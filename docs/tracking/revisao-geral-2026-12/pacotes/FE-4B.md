@@ -29,3 +29,16 @@ Do FE-18: setas do p-inputnumber empilhado têm uns 22 px no toque; nas telas no
 
 ## Ações fixas no celular (FE-22)
 Barra: jogador com pontos, "Distribuir pontos (N)" (o botão do aviso some no celular); Mestre, "Dar XP"; sem isso, nenhuma barra. Componente e regras em [FE-22](FE-22.md), sem editá-lo; se ainda não estiver integrado, pular e avisar.
+
+## Roteiro do QA (revisão 3a do Cerne; 390 e 360, claro e escuro; XP, índole e NPC só depois do FE-4A)
+1. Jogo padrão, nível 1 e 0 XP: faltam 3.000, barra em 0; dar 1.500: 50%.
+2. Jogo sem níveis: texto próprio, Mestre com atalho; jogador sem.
+3. Último nível: "Nível máximo".
+4. Ficha sem raça e sem classe; jogo sem bônus, sem atributos, sem aptidões: textos, sem linha vazia.
+5. Bônus com nome longo e vida de 4 dígitos a 360: sem rolagem lateral nem palavra cortada.
+6. Aptidões: recolhidas, abrir, buscar sem acento, grupos com nomes do Mestre, teclado não cobre a busca, total igual à soma.
+7. Atributos: nome e sigla renomeados; atributo excluído some; total = base + nível + outros.
+8. Cada "?" abre a um toque, 44 px, fecha e devolve a tela; nomes de vida e essência do jogo.
+9. Conceder XP só Mestre; toque duplo em rede lenta dá XP uma vez.
+10. NPC liberado visto pelo jogador e pelo Mestre.
+11. Derrubar a rede ao abrir: aviso de níveis e retomada.

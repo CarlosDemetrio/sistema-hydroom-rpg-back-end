@@ -35,3 +35,7 @@ Sem ação própria, salvo "Continuar no assistente" no rascunho. Abas embaixo p
 Decisão do FE-22: com o celular deitado (TelaCelular.deitado), as abas ficam no topo e rolam com a página; embaixo só a barra de ações.
 
 Do FE-4B: passar [ficha]=ficha() no app-ficha-resumo-tab (sem isso o J31 não se resolve) e tirar [atributos] do resumo.
+
+Da revisão do FE-4B:
+- ficha-detail.component.ts:692-699 só carrega atributos e aptidões se a lista está vazia: ficam velhos depois de XP ou de distribuir pontos. Reler quando a ficha muda.
+- Os inputs de pontos da aba Atributos nunca são passados, e o convite para distribuir pontos não aparece: ligar.

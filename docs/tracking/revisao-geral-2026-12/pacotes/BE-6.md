@@ -44,3 +44,5 @@ Do QA (R9 do QA-3B.md): conta banida com sessão aberta continua recebendo 200. 
 (R10) Banido que tenta entrar volta ao login sem mensagem: a falha do OAuth redireciona para o login com o motivo no endereço.
 
 Do BE-2 (Fole): requisito de ATRIBUTO confere só a base; o jogador vê base + pontos de nível na ficha. Conferir base + pontos distribuídos, sem bônus de vantagem ou item. Teste pela API.
+
+Do FE-4B: bônus do resumo da ficha na ordem do Mestre (ordemExibicao) e com as parcelas da conta (base da fórmula, vantagens, classe, raça, itens), para o "?" explicar de onde veio cada número. Campo novo, nada sai.

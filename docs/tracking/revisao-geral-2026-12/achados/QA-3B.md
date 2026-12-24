@@ -117,3 +117,14 @@ Jogos "QA FE11" (id 8) e "Jogo Vazio". Prints `prints/3b/fe10-*`. Encerrado aqui
 | Claro e escuro | passou nas abas vistas; 1440 visto só no diálogo da classe, num tema |
 
 Observações: a aba Equipamentos num jogo sem itens não tem o atalho para cadastrar; o toast cobre os campos (QA-05); no celular "Salvar" e "Cancelar" ficam empilhados à esquerda.
+
+## FE-1 · sessão, papéis, menu e troca de jogo (24/12)
+
+### R5 · P0 · no celular e no tablet, o menu trava o app inteiro
+- Passos: em 390 ou 360, abrir o menu e tocar em qualquer item (Painel, NPCs, inclusive o da tela atual).
+- O que se vê: a tela nova aparece normal, mas **nenhum toque funciona**, nem o cabeçalho, nem o menu. Só recarregando.
+- Medido: fica `div.p-drawer-mask.p-overlay-mask-leave-active` por cima de tudo, fundo transparente, `pointer-events: auto`, com a animação de saída já terminada.
+- "Fechar menu" e tocar fora fecham direito. O defeito é só quando o app fecha a gaveta: `main-layout.component.ts`, `this.menuAberto.set(false)` no fim da navegação (`p-drawer` do PrimeNG 21.1.1 com `[visible]` trocado de fora).
+- Com Esc a gaveta continuou na tela depois de 3 s: conferir junto.
+- Print: `prints/3b/fe1-360-mascara-presa.png` (a tela parece normal).
+- Aceite: depois de tocar num item, `document.querySelector('.p-drawer-mask')` é nulo e a tela responde.

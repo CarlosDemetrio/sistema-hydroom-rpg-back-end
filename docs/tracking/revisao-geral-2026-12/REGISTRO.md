@@ -58,6 +58,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | FE-23 identidade visual: Cereja, decidida pelo Orquestrador (dono pode trocar) | desenho Pigmento (Opus); Builder FE - Encaixe | fix/fe-fundo | primeira leva integrada (b53ed32); faltam itens 4 e 5 |
 | FE-24 fundo neutro, fonte dos botões e listas (R26 a R28, dono) | A: Builder FE - Encaixe; B: desenho Pigmento (Opus) pronto, Encaixe constrói depois do FE-23 | fix/fe-fundo | em andamento, prioridade |
 | FE-25 padrão de tela nas configurações e Minhas fichas | Builder FE - Corrimão | fix/fe-padrao-config | em andamento |
+| FE-26 um topo só no app, tema e perfil na configuração (dono) | Builder FE - Alvorada | fix/fe-topo-unico | em andamento |
 | FE-3 contratos e serviços da ficha | Builder FE - Rebite | fix/fe-contratos (sobre fix/fe-sessao-integra) | integrado (ffc2f3c; 3a Âncora aprovada); 3b na fila do QA; 3b passou, menos R29 (vai no FE-4A) |
 | FE-5A base da criação de personagem | Alvorada; 3a Revisor - Cerne | fix/fe-wizard | revisado; ajuste do distribuidor vai no FE-5D; integra junto com 5B, 5C e 5D |
 | FE-4B resumo, atributos e aptidões da ficha | Mosaico; 3a Revisor - Cerne | fix/fe-ficha-aba (sobre fix/fe-contratos) | integrado (95c453d); 3b junto com o FE-4A, que liga [ficha] |

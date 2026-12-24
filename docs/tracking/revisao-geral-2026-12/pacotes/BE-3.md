@@ -163,3 +163,12 @@ Sem ajuste: custo com muitas fichas (60 fichas em 1,7 s; o grupo tem 5 pessoas).
 
 ## Bloco 3, acréscimo (QA-64, achado no FE-7A)
 Item do catálogo volta com raridadeId, raridadeNome e raridadeCor nulos: FichaItemMapper lê só item.raridade, que FichaItemService.adicionarItem não grava. O mapper usa item.raridade e, na falta, itemConfig.raridade (sem N+1: trazer no fetch). Teste pela API: item do catálogo com raridade, item customizado com e sem raridade.
+
+## Bloco 3, condição e acréscimos da revisão 3a (Bruma)
+- OBRIGATÓRIO (P1): Mestre sobe o XP de um nível e a ficha que já gastou os pontos cai de nível; aí PUT /fichas/{id} dá 422 "Pontos de atributo excedidos" até para renomear ou dar XP (FichaService, validarERecalcular, linhas 420 e 1150). Saldo negativo não bloqueia nada que não gaste mais. Provar com pontos gastos: renomear, mudar XP, e PUT de atributos e aptidões retirando parte.
+- P2: renomear para o nome de um excluído estoura a restrição do banco na gravação (bônus, provável em todas): mesmo tratamento do cadastro. Teste com flush.
+- P2, decidido: XP da tabela de níveis tem de crescer com o nível. Fora de ordem dá 422 dizendo entre quais valores pode ficar ("O XP do nível 2 deve ficar entre 1.000 e 3.000").
+- P3 aceitos como estão: vida atual não volta ao desfazer o nível; Insólitus com custo vazio dá 400.
+
+## Roteiro do QA, blocos 1 e 2 (acréscimo da revisão)
+(a) gastar todos os pontos, Mestre sobe o XP do nível: renomear, dar XP, redistribuir, desfazer (só depois do bloco 3); (b) NPC liberado a um jogador aparece para ele com nível e não para outro; visível sem liberação aparece sem nível e não abre; (c) limpar valor, durabilidade, subcategoria, faixas e mínimo/máximo, reabrir; (d) editar item, tipo, raridade e atributo sem tocar nesses campos, e reordenar: nada some; (e) jogador com raça de penalidade salva atributos; sorte só o Mestre; (f) ficha morta não muda ao alterar nível ou criar atributo; (g) excluir raridade usada numa ficha: recusa com nomes.

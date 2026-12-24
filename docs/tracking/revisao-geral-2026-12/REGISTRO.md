@@ -44,7 +44,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | FE-5B vantagens da criação de personagem | Alvorada; ajustes Corrimão; 3a Cerne | fix/fe-wizard | 3a aprovada, com o FE-5A (6cfd044); integra com o FE-5D |
 | FE-4C vantagens e subir de nível na ficha | Builder FE - Corrimão | fix/fe-ficha-vantagens | em andamento |
 | FE-6A aba Sessão: salva sozinha, dano por membro, barra fixa | Alvorada; 3a Revisor - Âncora (Opus) | fix/fe-sessao-jogo | revisado: 4 graves; desenho novo com ação aplicada no servidor (BE-10), pacotes prontos; ajuste espera o BE-10 |
-| BE-10 vida e essência por ação, uma vez só | a definir | - | pronto para construir; espera o BE-3 (blocos 1 e 2) integrar; antes do BE-6 |
+| BE-10 vida e essência por ação, uma vez só | Builder BE - Faísca | fix/be-acoes-sessao | em andamento |
 | FE-7A mochila | Builder FE - Alvorada | fix/fe-mochila | em andamento |
 | FE-5C quem é e revisão | Semente; 3a Revisor - Cerne | fix/fe-wizard-identificacao | revisado; ajustes no FE-5D |
 | FE-5D montagem da criação de personagem, com barra fixa | Builder FE - Semente | fix/fe-wizard-casca | em andamento |
@@ -76,8 +76,8 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | FE-10 classes e raças | Lume; 3a Prisco aprovado | fix/fe-config-classes | integrado (7341259); 3b na fila do QA |
 | FE-11 itens, tipos e raridades | Vime; 3a Lente aprovado | fix/fe-config-itens | integrado (6705acc); 3b na fila do QA |
 | BE-2 pontos, vantagens e vida | Fole; 3a Quartzo (Opus) aprovado | fix/be-pontos | integrado (89e3c47, com BE-9A afde69a); 3b na fila do QA |
-| BE-3 configuração em uso, bloco 1 | Esteio; 3a Revisor - Bruma | fix/be-config-em-uso | blocos 1 e 2 em revisão (c065ab1, 3a Bruma); bloco 3 com o Alicerce |
-| BE-3 blocos 2 e 3 | Builder BE - Alicerce | fix/be-config-em-uso | em andamento |
+| BE-3 blocos 1 e 2, configuração em uso | Esteio e Alicerce; 3a Revisor - Bruma | fix/be-config-em-uso | integrado (c065ab1; 3a aprovada); 3b na fila do QA |
+| BE-3 bloco 3 | Builder BE - Alicerce | fix/be-config-em-uso | em andamento, com condição da Bruma |
 | BE-1 contrato | Builder BE - Bigorna | fix/be-contrato | integrado (9233f7e), 3a aprovado; 3b com o Vigia |
 | BE-5 duplicar e exportar jogo | Builder BE - Tenaz | fix/be-duplicar-jogo | integrado (f79d261), 3a aprovado; sem tela ainda (FE-17) |
 

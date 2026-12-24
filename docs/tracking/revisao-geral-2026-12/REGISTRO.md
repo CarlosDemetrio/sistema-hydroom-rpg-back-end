@@ -68,7 +68,8 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | BE-14 kit inicial da classe e da raça com escolha (dono) | Analista - Baú | | pacotes BE-14A, FE-29 e FE-30 aprovados; construir depois do BE-3 bloco 3, BE-10 e BE-12; BE-14A e FE-29 entram juntos. Depois: BE-15 e F4, F10, F11, F5 |
 | BE-15 dinheiro do personagem, moedas configuráveis (dono) | Analista - Baú (encerrada) | | pacotes BE-15A, FE-31 e FE-32 prontos; construir depois do kit |
 | BE-17 dado de cada vantagem, ajuste do Mestre e Sorte | Analista - Astrolábio | | BE-17A e FE-34 aprovados, a construir depois de BE-13 e BE-10 |
-| BE-18 histórico de XP; BE-19 condições temporárias | Analista - Astrolábio | | em análise (telas FE-35 e FE-36) |
+| BE-18 histórico de XP com correção | Analista - Astrolábio | | BE-18A e FE-35 aprovados, a construir depois do BE-17A |
+| BE-19 condições temporárias | Analista - Astrolábio | | em análise (tela FE-36) |
 | BE-20 quem é o personagem: aparência com limites da raça, origem, títulos e desvantagens (dono) | Analista - Heráldica | | BE-20A e FE-33 prontos, publicar juntos, depois do BE-3 bloco 3 e do BE-10 e antes do BE-14A; C e B em análise |
 | FE-3 contratos e serviços da ficha | Builder FE - Rebite | fix/fe-contratos (sobre fix/fe-sessao-integra) | integrado (ffc2f3c; 3a Âncora aprovada); 3b na fila do QA; 3b passou, menos R29 (vai no FE-4A) |
 | FE-5A base da criação de personagem | Alvorada; 3a Revisor - Cerne | fix/fe-wizard | revisado; ajuste do distribuidor vai no FE-5D; integra junto com 5B, 5C e 5D |

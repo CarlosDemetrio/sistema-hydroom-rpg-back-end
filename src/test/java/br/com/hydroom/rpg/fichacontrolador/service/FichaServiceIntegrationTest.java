@@ -818,6 +818,26 @@ class FichaServiceIntegrationTest {
                 .satisfies(b -> assertThat(b.getBase()).isEqualTo(2));
     }
 
+    @Test
+    @DisplayName("Atributo e aptidão criados depois da ficha passam a existir nela")
+    void configuracaoNovaChegaNasFichasAntigas() {
+        autenticarComo(mestre);
+        Ficha ficha = fichaService.criar(new CreateFichaRequest(jogo.getId(), "Antiga", null, null, null, null, null, null, false));
+        AtributoConfig sorte = atributoRepository.save(AtributoConfig.builder()
+                .jogo(jogo).nome("Fortuna").abreviacao("FTN").ordemExibicao(90).build());
+
+        fichaService.atualizarAtributos(ficha.getId(),
+                List.of(new AtualizarAtributoRequest(sorte.getId(), 1, null, null)));
+        BonusConfig bonus = bonusRepository.save(BonusConfig.builder()
+                .jogo(jogo).nome("Bônus Novo").sigla("BNV").formulaBase("FTN").ordemExibicao(91).build());
+        fichaService.recalcularFicha(ficha.getId());
+
+        assertThat(fichaBonusRepository.findByFichaIdWithConfig(ficha.getId()))
+                .filteredOn(b -> b.getBonusConfig().getId().equals(bonus.getId()))
+                .singleElement()
+                .satisfies(b -> assertThat(b.getBase()).isEqualTo(1));
+    }
+
     // =========================================================
     // TESTES DE NPC
     // =========================================================

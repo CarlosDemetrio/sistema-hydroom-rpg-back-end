@@ -22,6 +22,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaResumoResponse;
 
@@ -192,7 +195,7 @@ public class FichaService {
         ficha = fichaRepository.save(ficha);
 
         // 7. Inicializar sub-registros
-        inicializarSubRegistros(ficha, jogo);
+        completarSubRegistros(ficha);
 
         // 8. Auto-conceder vantagens pré-definidas para nível 1 (classe + raça)
         List<FichaVantagem> autoVantagens =
@@ -681,6 +684,8 @@ public class FichaService {
                 .findByJogoIdAndNivel(jogoId, ficha.getNivel())
                 .orElse(null);
 
+        completarSubRegistros(ficha);
+
         for (AtualizarAtributoRequest req : requests) {
             FichaAtributo fichaAtributo = fichaAtributoRepository
                     .findByFichaIdAndAtributoConfigId(fichaId, req.atributoConfigId())
@@ -732,6 +737,8 @@ public class FichaService {
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
 
         verificarAcessoEscrita(ficha);
+
+        completarSubRegistros(ficha);
 
         for (AtualizarAptidaoRequest req : requests) {
             FichaAptidao fichaAptidao = fichaAptidaoRepository
@@ -789,89 +796,66 @@ public class FichaService {
     // ==================== PRIVADOS ====================
 
     /**
-     * Inicializa todos os sub-registros de uma nova ficha (tudo zerado).
+     * Cria os sub-registros que faltam na ficha, zerados: todos numa ficha nova, e os de
+     * configuração criada depois numa ficha antiga. Os existentes não são tocados.
      */
-    private void inicializarSubRegistros(Ficha ficha, Jogo jogo) {
-        Long jogoId = jogo.getId();
+    private void completarSubRegistros(Ficha ficha) {
+        Long fichaId = ficha.getId();
+        Long jogoId = ficha.getJogo().getId();
 
-        // FichaAtributo: 1 por AtributoConfig do jogo
-        List<AtributoConfig> atributos = atributoConfigRepository.findByJogoIdOrderByOrdemExibicao(jogoId);
-        List<FichaAtributo> fichaAtributos = atributos.stream()
-                .map(atributo -> FichaAtributo.builder()
-                        .ficha(ficha)
-                        .atributoConfig(atributo)
-                        .build())
+        fichaAtributoRepository.saveAll(faltantes(
+                atributoConfigRepository.findByJogoIdOrderByOrdemExibicao(jogoId),
+                AtributoConfig::getId,
+                fichaAtributoRepository.findByFichaId(fichaId), a -> a.getAtributoConfig().getId(),
+                config -> FichaAtributo.builder().ficha(ficha).atributoConfig(config).build()));
+
+        fichaAptidaoRepository.saveAll(faltantes(
+                aptidaoConfigRepository.findByJogoIdOrderByOrdemExibicao(jogoId),
+                AptidaoConfig::getId,
+                fichaAptidaoRepository.findByFichaId(fichaId), a -> a.getAptidaoConfig().getId(),
+                config -> FichaAptidao.builder().ficha(ficha).aptidaoConfig(config).build()));
+
+        fichaBonusRepository.saveAll(faltantes(
+                bonusConfigRepository.findByJogoIdOrderByOrdemExibicao(jogoId),
+                BonusConfig::getId,
+                fichaBonusRepository.findByFichaId(fichaId), b -> b.getBonusConfig().getId(),
+                config -> FichaBonus.builder().ficha(ficha).bonusConfig(config).build()));
+
+        fichaVidaMembroRepository.saveAll(faltantes(
+                membroCorpoConfigRepository.findByJogoIdOrderByOrdemExibicao(jogoId),
+                MembroCorpoConfig::getId,
+                fichaVidaMembroRepository.findByFichaId(fichaId), m -> m.getMembroCorpoConfig().getId(),
+                config -> FichaVidaMembro.builder().ficha(ficha).membroCorpoConfig(config).build()));
+
+        fichaProspeccaoRepository.saveAll(faltantes(
+                dadoProspeccaoConfigRepository.findByJogoIdOrderByOrdemExibicao(jogoId),
+                DadoProspeccaoConfig::getId,
+                fichaProspeccaoRepository.findByFichaId(fichaId), p -> p.getDadoProspeccaoConfig().getId(),
+                config -> FichaProspeccao.builder().ficha(ficha).dadoProspeccaoConfig(config).build()));
+
+        if (fichaVidaRepository.findByFichaId(fichaId).isEmpty()) {
+            fichaVidaRepository.save(FichaVida.builder().ficha(ficha).build());
+        }
+        if (fichaEssenciaRepository.findByFichaId(fichaId).isEmpty()) {
+            fichaEssenciaRepository.save(FichaEssencia.builder().ficha(ficha).build());
+        }
+        if (fichaAmeacaRepository.findByFichaId(fichaId).isEmpty()) {
+            fichaAmeacaRepository.save(FichaAmeaca.builder().ficha(ficha).build());
+        }
+        if (fichaDescricaoFisicaRepository.findByFichaId(fichaId).isEmpty()) {
+            fichaDescricaoFisicaRepository.save(FichaDescricaoFisica.builder().ficha(ficha).build());
+        }
+    }
+
+    /** Os registros a criar: um por configuração que a ficha ainda não tem. */
+    private <C, R> List<R> faltantes(List<C> configs, Function<C, Long> idDaConfig,
+                                     List<R> existentes, Function<R, Long> configDoRegistro,
+                                     Function<C, R> criar) {
+        Set<Long> jaTem = existentes.stream().map(configDoRegistro).collect(Collectors.toSet());
+        return configs.stream()
+                .filter(config -> !jaTem.contains(idDaConfig.apply(config)))
+                .map(criar)
                 .toList();
-        fichaAtributoRepository.saveAll(fichaAtributos);
-
-        // FichaAptidao: 1 por AptidaoConfig do jogo
-        List<AptidaoConfig> aptidoes = aptidaoConfigRepository.findByJogoIdOrderByOrdemExibicao(jogoId);
-        List<FichaAptidao> fichaAptidoes = aptidoes.stream()
-                .map(aptidao -> FichaAptidao.builder()
-                        .ficha(ficha)
-                        .aptidaoConfig(aptidao)
-                        .build())
-                .toList();
-        fichaAptidaoRepository.saveAll(fichaAptidoes);
-
-        // FichaBonus: 1 por BonusConfig do jogo
-        List<BonusConfig> bonusConfigs = bonusConfigRepository.findByJogoIdOrderByOrdemExibicao(jogoId);
-        List<FichaBonus> fichaBonus = bonusConfigs.stream()
-                .map(bonus -> FichaBonus.builder()
-                        .ficha(ficha)
-                        .bonusConfig(bonus)
-                        .build())
-                .toList();
-        fichaBonusRepository.saveAll(fichaBonus);
-
-        // FichaVida: 1 por ficha
-        FichaVida fichaVida = FichaVida.builder()
-                .ficha(ficha)
-                .build();
-        fichaVidaRepository.save(fichaVida);
-
-        // FichaVidaMembro: 1 por MembroCorpoConfig do jogo
-        List<MembroCorpoConfig> membros = membroCorpoConfigRepository.findByJogoIdOrderByOrdemExibicao(jogoId);
-        List<FichaVidaMembro> fichaVidaMembros = membros.stream()
-                .map(membro -> FichaVidaMembro.builder()
-                        .ficha(ficha)
-                        .membroCorpoConfig(membro)
-                        .build())
-                .toList();
-        fichaVidaMembroRepository.saveAll(fichaVidaMembros);
-
-        // FichaEssencia: 1 por ficha
-        FichaEssencia fichaEssencia = FichaEssencia.builder()
-                .ficha(ficha)
-                .build();
-        fichaEssenciaRepository.save(fichaEssencia);
-
-        // FichaAmeaca: 1 por ficha
-        FichaAmeaca fichaAmeaca = FichaAmeaca.builder()
-                .ficha(ficha)
-                .build();
-        fichaAmeacaRepository.save(fichaAmeaca);
-
-        // FichaProspeccao: 1 por DadoProspeccaoConfig do jogo
-        List<DadoProspeccaoConfig> dadosProspeccao = dadoProspeccaoConfigRepository.findByJogoIdOrderByOrdemExibicao(jogoId);
-        List<FichaProspeccao> fichaProspeccoes = dadosProspeccao.stream()
-                .map(dado -> FichaProspeccao.builder()
-                        .ficha(ficha)
-                        .dadoProspeccaoConfig(dado)
-                        .build())
-                .toList();
-        fichaProspeccaoRepository.saveAll(fichaProspeccoes);
-
-        // FichaDescricaoFisica: 1 por ficha
-        FichaDescricaoFisica descricaoFisica = FichaDescricaoFisica.builder()
-                .ficha(ficha)
-                .build();
-        fichaDescricaoFisicaRepository.save(descricaoFisica);
-
-        log.debug("Sub-registros inicializados para ficha '{}' (ID: {}): {} atributos, {} aptidões, {} bônus, {} membros, {} prospecções",
-                ficha.getNome(), ficha.getId(),
-                fichaAtributos.size(), fichaAptidoes.size(), fichaBonus.size(),
-                fichaVidaMembros.size(), fichaProspeccoes.size());
     }
 
     /**
@@ -1137,6 +1121,7 @@ public class FichaService {
      */
     private void recalcular(Ficha ficha) {
         Long fichaId = ficha.getId();
+        completarSubRegistros(ficha);
 
         List<FichaAtributo> atributos = fichaAtributoRepository.findByFichaIdWithConfig(fichaId);
         List<FichaAptidao> aptidoes = fichaAptidaoRepository.findByFichaIdWithConfig(fichaId);

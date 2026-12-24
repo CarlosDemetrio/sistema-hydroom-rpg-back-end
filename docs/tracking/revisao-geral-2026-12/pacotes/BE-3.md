@@ -95,3 +95,10 @@ Sugestão da revisão do BE-7: ReordenarItemRequest.ordemExibicao vira Integer c
 Confirmado por sonda na entrega do BE-1 (P0): excluir bônus ou aptidão usado por classe, ou atributo usado por raça, faz GET por id e a LISTA de classes e raças darem 500. Além do 409, tratar as linhas que já ficaram órfãs. Também: Content-Type errado e upload sem arquivo ainda dão 500 (devem ser 415 e 400).
 
 Ligado ao BE-35 (BE-2): FichaAptidao.classe também é digitado à mão, então o recálculo não o zera. Ao REMOVER ou trocar a aptidão de um bônus de classe na configuração, zerar esse campo só nas fichas daquela classe e só naquela aptidão, antes de recalcular.
+
+## Limpar campo opcional de item, tipo e raridade (revisão do FE-11)
+Hoje o mapper de update ignora nulo, e a tela diz "atualizado" com o valor antigo no lugar.
+- P1 ItemConfigController:108-118: `valor`, `duracaoPadrao` e nível mínimo (se opcional). Limpar Durabilidade = indestrutível.
+- P2 TipoItemConfigController:82-85: `subcategoria` (Arma/Espada para Consumível mantém ESPADA).
+- P2 RaridadeItemConfigController:82-85: faixas de bônus.
+Nestes três PUT, só nesses campos opcionais, nulo = apagar: os formulários enviam sempre o registro inteiro (confira que nenhum outro ponto do front chama com parte dos campos; se houver, PARE e reporte). O resto do contrato não muda. Teste por campo: preencher, limpar, reler.

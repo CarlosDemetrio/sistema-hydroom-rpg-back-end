@@ -53,7 +53,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | Sobras do FE-1: trocar isMestre() por ContextService.ehMestreAtivo() em ficha-management-facade (FE-3), prospeccao (FE-6B), ficha-detail (FE-4A), ficha-wizard (FE-5D) | nos pacotes citados | - | anotado |
 | FE-12B editor de fórmulas | Cinzel; 3a Lente aprovado | fix/fe-formulas | integrado (85d0ecf); 3b pendente com o FE-12 |
 | FE-10 | Builder FE - Lume | fix/fe-config-classes | em revisão (Revisor - Prisco); Jev 0,61 |
-| FE-11 | Builder FE - Vime | fix/fe-config-itens | em revisão (Revisor - Lente); Jev 0,31 |
+| FE-11 itens, tipos e raridades | Vime; 3a Lente aprovado | fix/fe-config-itens | integrado (6705acc); 3b na fila do QA |
 | BE-2 pontos, vida e vantagens | Builder BE - Fole | fix/be-pontos | em andamento |
 | BE-1 contrato | Builder BE - Bigorna | fix/be-contrato | integrado (9233f7e), 3a aprovado; 3b com o Vigia |
 | BE-5 duplicar e exportar jogo | Builder BE - Tenaz | fix/be-duplicar-jogo | integrado (f79d261), 3a aprovado; sem tela ainda (FE-17) |
@@ -111,3 +111,4 @@ Testes: um processo por vez, pela fila scripts/qa/um-teste.sh.
 - BE-7: enviar foto acima de 10 MB mostra o aviso, não erro genérico; adicionar item sem informar quantidade entra com 1.
 - BE-1: tela de usuários do admin sem busca (PostgreSQL); jogador pede entrada e é aprovado; excluir jogo e entrar de novo.
 - Publicação: a imagem nativa (GraalVM) não foi testada; a importação lê records por reflexão. Usar o modo JVM até alguém testar.
+- FE-11 (itens, tipos e raridades), em 390, 360 e 1440, claro e escuro: cartões sem rolagem lateral; cor, Sim/Não e faixas em raridades; criar item com peso 1,5, efeito e requisito, fechar e reabrir sem perder nada; remover pede confirmação; as 3 abas e o rodapé cabem a 360; jogo sem raridade ou tipo leva à tela certa e a máscara do diálogo não fica presa; excluir em uso mostra o motivo. Limpar Durabilidade ainda não funciona: é do BE-3.

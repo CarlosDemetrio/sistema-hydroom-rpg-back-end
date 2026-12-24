@@ -10,3 +10,8 @@ Teste primeiro: em cada tela, o "?" abre o texto certo pelo toque. Aceite em 390
 
 ## Desenho que faltou em classes e raças (TELAS-2, 7.2 e 7.3)
 Só em CFG/{classes-config,racas-config}: na lista, sai a coluna Descrição e entra um resumo legível ("+1 Força · 2 classes"); no formulário, seções recolhidas em p-fieldset dizendo o efeito de estarem vazias, "Salvar e criar outro" só no Novo, botões em coluna no celular. Nenhum campo ou função some. Reordenar não pode piscar o esqueleto da lista inteira.
+
+## Miudezas da revisão do FE-11
+- Valor, Durabilidade e Nível mínimo do item só aceitam inteiro (`maxFractionDigits=0`): o back é Integer.
+- `tabela-em-cartoes.styles.ts` repete o bloco @media de base-config-table: extrair uma constante em shared e usar nos dois; `.caixa` vira `.surface-100`.
+- Testes que faltam: aba volta a "Dados" (FM-81), select da FM-08, payload ao editar item, template de raridades com jogo.

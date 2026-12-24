@@ -25,4 +25,4 @@ Detalhe de cada ID em ../achados/QA.md. Teste primeiro para cada um.
 - **QA-27 (P1), e a variável `total` do QA-29:** `FOR +` e `FOR / 0` são aceitas em bônus, e `total +` no ímpeto. Depois do BE-4, validar avaliando com valores de teste (não zero), em bônus, ímpeto e efeito: fórmula incompleta ou divisão fixa por zero dá 422. Em bônus, `total` segue a mesma regra de `base` (item 5): recusar em fórmula nova ou alterada, pois o cálculo não a fornece. Conferir antes que nenhuma fórmula padrão de bônus usa `total`; se usar, PARE. No ímpeto, `total` continua válida. `for + 1` é do BE-4 (BE-13).
 - **QA-55 (P1, parte do back):** a compra com fórmula quebrada responde texto em inglês ("Invalid number of operands"). Responder 422 em português, com o nome da vantagem e "fórmula de custo inválida".
 
-Acréscimo (D-N1): RegrasJogo ganha danoMembroAfetaVidaTotal (padrão false, como hoje). Com true, o dano registrado em um membro também sai da vida atual, e desfazer devolve.
+Acréscimo (D-N1): RegrasJogo ganha danoMembroAfetaVidaTotal, padrão TRUE para jogos novos e existentes (regra do dono, 24/12; o comportamento entra no BE-2, aqui só a opção de desligar).

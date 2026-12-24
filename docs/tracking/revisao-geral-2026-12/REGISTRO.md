@@ -326,7 +326,7 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | BE-20A aparência e origem no servidor | Builder BE - Espelho | fix/be-aparencia (wt-be20a) | em construção ([pacote](pacotes/BE-20A.md)); integra junto com o FE-33 |
 | FE-59 miúdos do voltar: menu lateral fecha no "Continuar aqui"; Diário trata o segundo voltar; versão nova não empilha histórico | - | - | na fila, baixa ([parecer](achados/REVISAO-JUNCAO-FE.md)) |
 | BE-35 + FE-60 aprovar a conta já como Jogador ou Mestre (dono) | Builder FE - Guarida | fix/be-aprovar-papel e fix/fe-sem-acesso | em construção ([pacote](pacotes/FE-60.md)) |
-| BE-32 penalidade por excesso de peso: decidido pelo dono (-2 e -5, configurável) | Builder BE - Roldana | sobre o BE-17A | pacote pronto ([pacote](pacotes/BE-32.md)); começa quando o BE-17A for aprovado |
+| BE-32 penalidade por excesso de peso: decidido pelo dono (-2 e -5, configurável) | Builder BE - Roldana | sobre o BE-17A | em construção em fix/be-peso-penalidade ([pacote](pacotes/BE-32.md)) |
 | **Tela integrada em 0453a4e** (24/12, 20:12): cores e contraste, instalar no celular, versão nova, passos da criação até Vantagens | Orquestrador | fix/revisao-geral | build ok, 2943 testes ok em 79a5786 (mesma árvore); 3b com o Vigia |
 | **Virada para o servidor próprio** (24/12, 20:13, pedida pelo dono) | Ops - Cais | main 8a6fd70, Worker 020535d2 | no ar: / 200, me 401, login 302. Main já tem o repasse. Voltar: versão ed31ca44 no Worker. Falta: login do dono, imagem, IP por aparelho, cópia do banco |
 | FE-45 ajustes da 3a (entrega) | Builder FE - Alavanca; Revisor - Bitola | fix/fe-partes (f512b46) | reconferência ([entrega](pacotes/FE-45-ENTREGA-2.md)) |
@@ -335,3 +335,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | FE-45 segunda rodada: configuração não sai da tela e troca de papel sequestrada | Builder FE - Trinco | fix/fe-partes | em construção ([parecer](achados/REVISAO-FE-45-2.md)) |
 | Lentidão depois da virada: sobra a travessia até a Europa (~200 ms) e conexão nova (~250 ms) | Ops - Cais | - | medido ([achado](achados/LENTIDAO-POS-VIRADA.md)); falta com login |
 | FE-27 passos, parte 3: rascunho não se perde, Vantagens no celular (entrega) | Builder FE - Cadarço; Revisor - Bisel | fix/fe-wizard-passos (797568a) | em 3a ([entrega](pacotes/FE-27-ENTREGA-3.md)) |
+| BE-17A ajuste do Mestre e dado por vantagem (entrega final) | Builder BE - Roldana; Revisor - Goniômetro (Opus) | fix/be-ajuste-dado (9180e275) | em 3a ([entrega](pacotes/BE-17A-ENTREGA-2.md)) |

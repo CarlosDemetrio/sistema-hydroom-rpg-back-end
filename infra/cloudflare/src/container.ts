@@ -1,6 +1,20 @@
 export const PORTA = 8081;
 const INATIVIDADE_MS = 15 * 60 * 1000;
-const TAMANHO = { vcpu: 1, memoryMib: 2048, diskMb: 4000 };
+/**
+ * Por imagem (a conta por mês está no PUBLICAR.md). CPU só é cobrada quando usada; memória e disco
+ * são cobrados pelo reservado enquanto o servidor está ligado.
+ */
+const TAMANHOS = {
+	jvm: { vcpu: 1, memoryMib: 2048, diskMb: 4000 },
+	// usou 133 MiB depois da fumaça; a fumaça, na máquina, roda com este mesmo limite (PUBLICAR.md)
+	nativa: { vcpu: 1, memoryMib: 512, diskMb: 2000 },
+};
+type Tamanho = (typeof TAMANHOS)["jvm"];
+
+/** IMAGEM só existe na publicação da nativa (config-nativa.sh) */
+export function tamanhoDe(imagem: string | undefined): Tamanho {
+	return imagem === "nativa" ? TAMANHOS.nativa : TAMANHOS.jvm;
+}
 /** Prazo para o servidor antigo terminar o que está fazendo */
 const ESPERA_PARA_SAIR_MS = 8000;
 
@@ -14,7 +28,7 @@ export interface Container {
 	destroy(): Promise<void>;
 	start(opcoes: {
 		image: string;
-		instance: typeof TAMANHO;
+		instance: Tamanho;
 		enableInternet: boolean;
 		env: Record<string, string>;
 		labels: Record<string, string>;
@@ -32,7 +46,7 @@ export async function marcaDe(variaveis: Record<string, string>): Promise<string
 export async function ligar(
 	container: Container,
 	variaveis: Record<string, string>,
-	{ esperaMs = ESPERA_PARA_SAIR_MS, inatividadeMs = INATIVIDADE_MS } = {},
+	{ esperaMs = ESPERA_PARA_SAIR_MS, inatividadeMs = INATIVIDADE_MS, tamanho = TAMANHOS.jvm } = {},
 ): Promise<void> {
 	const marca = await marcaDe(variaveis);
 	if (container.running) {
@@ -45,7 +59,7 @@ export async function ligar(
 	if (!container.running) {
 		container.start({
 			image: container.images.base,
-			instance: TAMANHO,
+			instance: tamanho,
 			enableInternet: true,
 			env: variaveis,
 			labels: { marca },
@@ -88,7 +102,7 @@ export async function atender(subir: () => Promise<void>, encaminhar: () => Prom
 export async function esperarPronto(
 	container: { readonly running: boolean },
 	porta: { fetch(url: string, init?: RequestInit): Promise<Response> },
-	{ limiteMs = 120_000, pausaMs = 500 } = {},
+	{ limiteMs = 120_000, pausaMs = 200 } = {},
 ): Promise<void> {
 	const fim = Date.now() + limiteMs;
 	while (Date.now() < fim) {

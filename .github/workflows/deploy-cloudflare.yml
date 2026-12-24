@@ -8,9 +8,23 @@ on:
         description: Branch, tag ou commit do front
         default: main
         required: true
+      imagem:
+        description: "Servidor: jvm (o de sempre) ou nativa (já compilada e aprovada na fumaça)"
+        type: choice
+        options: [jvm, nativa]
+        default: jvm
+        required: true
+      nativa_execucao:
+        description: "Só na nativa: número da execução do Testar imagem nativa que a compilou"
+        required: false
+      nativa_sha256:
+        description: "Só na nativa: sha256 do api-nativa.tar.gz que passou na fumaça"
+        required: false
 
 permissions:
   contents: read
+  # para baixar a imagem guardada por outra execução
+  actions: read
 
 concurrency:
   group: publicar-cloudflare
@@ -31,6 +45,24 @@ jobs:
           repository: CarlosDemetrio/sistema-hydroom-rpg-front-end
           ref: ${{ inputs.front_ref }}
           path: front
+      # A nativa não é compilada nem testada aqui: sobe o arquivo que passou na fumaça, e só ele.
+      - name: Imagem nativa aprovada
+        if: ${{ inputs.imagem == 'nativa' }}
+        timeout-minutes: 10
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXECUCAO: ${{ inputs.nativa_execucao }}
+          ESPERADO: ${{ inputs.nativa_sha256 }}
+        run: |
+          [[ "$EXECUCAO" =~ ^[0-9]+$ && "$ESPERADO" =~ ^[0-9a-f]{64}$ ]] ||
+            { echo "::error::informe nativa_execucao e nativa_sha256 (64 caracteres)"; exit 1; }
+          gh run download "$EXECUCAO" --repo "$GITHUB_REPOSITORY" --name api-nativa --dir nativa
+          echo "$ESPERADO  nativa/api-nativa.tar.gz" | sha256sum --check
+          docker load < nativa/api-nativa.tar.gz
+          docker image inspect api:nativa > /dev/null
+          commit=$(gh run view "$EXECUCAO" --repo "$GITHUB_REPOSITORY" --json headSha --jq .headSha)
+          echo "imagem nativa: execução $EXECUCAO, commit $commit, sha256 $ESPERADO" >> "$GITHUB_STEP_SUMMARY"
+
       - uses: actions/setup-node@v7
         with:
           node-version: "24"
@@ -53,10 +85,14 @@ jobs:
           FRONT_DIR: ${{ github.workspace }}/front
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          IMAGEM: ${{ inputs.imagem }}
         run: |
           npm run site
-          npm run publicar
+          if [ "$IMAGEM" = nativa ]; then npm run publicar:nativa; else npm run publicar; fi
       - name: O que foi publicado
+        env:
+          IMAGEM: ${{ inputs.imagem }}
         run: |
+          echo "servidor $IMAGEM" >> "$GITHUB_STEP_SUMMARY"
           echo "back  $(git -C back rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
           echo "front $(git -C front rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"

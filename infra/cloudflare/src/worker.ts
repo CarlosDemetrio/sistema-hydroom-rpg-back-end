@@ -1,5 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
-import { PORTA, atender, esperarPronto, ligar, variaveisDoContainer } from "./container.ts";
+import { PORTA, atender, esperarPronto, ligar, tamanhoDe, variaveisDoContainer } from "./container.ts";
 import { Permanencia } from "./permanencia.ts";
 import { decidirRota, pedidoParaOContainer, responderTela } from "./rotas.ts";
 
@@ -7,6 +7,7 @@ interface Env {
 	ASSETS: Fetcher;
 	API: DurableObjectNamespace<Api>;
 	PUBLIC_URL?: string;
+	IMAGEM?: string;
 }
 
 /** Um só, de nome fixo: o tempo real e o limite de requisições vivem na memória do servidor. */
@@ -54,7 +55,10 @@ export class Api extends DurableObject<Env> {
 
 	private async subir(origem: string): Promise<void> {
 		const container = this.ctx.container!;
-		await ligar(container, variaveisDoContainer(this.env, origem), { inatividadeMs: this.permanencia.ms() });
+		await ligar(container, variaveisDoContainer(this.env, origem), {
+			inatividadeMs: this.permanencia.ms(),
+			tamanho: tamanhoDe(this.env.IMAGEM),
+		});
 		await esperarPronto(container, container.getTcpPort(PORTA));
 		this.pronto = true;
 	}

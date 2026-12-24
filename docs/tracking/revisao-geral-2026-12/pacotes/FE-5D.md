@@ -85,3 +85,5 @@ a. Atributo com 3: tocar, apagar, digitar 5: fica 5. b. Digitar acima do limite:
 
 Os itens 1 a 3 "Da revisão 3a do FE-5A" são feitos antes, pelo Corrimão, no ramo fix/fe-wizard: conferir que estão lá e não refazer. Aqui fica só pôr Dividir e Zerar em "Mais" na barra.
 Do FE-5B: "Próximo" espera a compra em andamento terminar; sair do passo não perde a atualização do saldo.
+
+Do QA do FE-13 (GRAVE, critério de aceite): Editar de um NPC mostra "Pontos 273/0, limite por atributo 10" e o Mestre só consegue baixar atributo. Com NPC não há saldo nem teto: o Mestre sobe e desce qualquer valor, salva e reabre igual. Teste com NPC de dificuldade alta (atributos em 40), em 390 px.

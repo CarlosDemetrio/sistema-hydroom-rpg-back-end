@@ -3,7 +3,7 @@ Dono, 24/12: "e pode pôr isso tudo na fila de desenvolvimento" (os quatro grupo
 
 ## 1. Mínimo para jogar
 1. Criação de personagem nova: FE-5D (ajustes), FE-27 (desenho, bônus ao vivo), BE-13 (de onde vem cada número)
-2. BE-20 A: aparência com limites da raça, e origem
+2. BE-20A e FE-33: aparência com limites da raça, e origem
 3. Aba Sessão: BE-10, FE-6A
 4. Página da ficha: FE-4A, FE-4C
 5. Visual: FE-28 (PrimeNG no padrão) e a direção de RPG

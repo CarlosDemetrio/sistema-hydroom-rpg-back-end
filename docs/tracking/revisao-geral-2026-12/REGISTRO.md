@@ -65,6 +65,8 @@ Testes: um processo por vez, pela fila scripts/qa/um-teste.sh.
 ## Regras de jogo (dono liberou em 24/12: aplicar o que fizer sentido, configurável e avisado)
 - Vida, essência e carga: o Mestre escolhe o atributo; sem escolha, VIG, SAB e FOR como hoje.
 - Custo de vantagem: o jogo escolhe entre total ou por nível; padrão total, como hoje. Custo base passa a existir.
+- Importar jogo aceita custo e efeito customizado como vieram da origem (BE-5).
+- Em fórmula de custo, nivel vale o mesmo que nivel_vantagem (BE-2).
 - Fórmula customizada calcula quando tem fórmula e alvo; sem isso é efeito narrativo, com selo.
 - Quem cria um jogo é o Mestre dele.
 - Diagnóstico do jogo avisa o que falta ou está incoerente e leva à tela que resolve.

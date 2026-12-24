@@ -563,3 +563,10 @@ Passou: distribuir atributos e aptidões, "Voltar" e seguir (nada some); Esc dur
 - **R39 · alta:** em ficha recém-aberta o botão "N atrib. + N apt. para distribuir" **não faz nada**. Só funciona depois de visitar a aba Atributos (o diálogo exige `atributos().length > 0`, `ficha-detail.component.ts:387`). Reproduzir: abrir `/jogador/fichas/61` e tocar no botão.
 - **R40 · média:** no NPC o cabeçalho ainda mostra "4 atrib. + 3 apt. para distribuir" (NPC não deveria ter saldo). Print `fe1-390-4c-npc.png`.
 - **R41 · baixa:** a 390, "Comprar vantagem" quebra em duas linhas na barra do Mestre.
+
+## FE-7B · Diário (390, 360 e 1440, claro e escuro) · passou
+
+Passou: escrever e salvar (toque duplo cria uma), campos vazios explicam, fechar com texto pergunta, erro ao salvar mantém o texto, pasta e subpasta, excluir pasta e anotação com confirmação, anotação só do Mestre invisível ao jogador (tela e API), envio de imagem falha e o reenvio leva o mesmo arquivo e título.
+
+- **R42 · baixa:** quando o envio falha a mensagem diz "A foto continua aqui", mas ao lado do botão está "Nenhum arquivo escolhido".
+- **R43 · média:** para o Mestre o editor oferece "Tipo: Jogador | Mestre", e a anotação que ele cria como "Jogador" **não aparece para o jogador** (o jogador só vê as que ele mesmo escreveu e as de Mestre liberadas). O rótulo dá a entender o contrário.

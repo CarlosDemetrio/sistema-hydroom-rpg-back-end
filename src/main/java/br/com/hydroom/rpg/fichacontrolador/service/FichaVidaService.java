@@ -184,7 +184,7 @@ public class FichaVidaService {
 
         verificarAcessoLeitura(ficha);
 
-        return fichaProspeccaoRepository.findByFichaId(fichaId);
+        return fichaProspeccaoRepository.findByFichaIdWithConfig(fichaId);
     }
 
     /**

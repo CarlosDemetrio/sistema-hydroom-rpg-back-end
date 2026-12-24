@@ -16,6 +16,7 @@ import br.com.hydroom.rpg.fichacontrolador.dto.request.FichaPreviewRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.NpcCreateRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.UpdateFichaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.UsarProspeccaoRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaProspeccaoResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.DuplicarFichaResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaAptidaoResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaAtributoResponse;
@@ -348,6 +349,20 @@ public class FichaController {
     }
 
     // ==================== PROSPECÇÃO ====================
+
+    @GetMapping("/api/v1/fichas/{id}/prospeccao")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @Operation(summary = "Listar quantidades de dados de prospecção da ficha")
+    public ResponseEntity<List<FichaProspeccaoResponse>> listarProspeccoes(@PathVariable Long id) {
+        var response = fichaVidaService.listarProspeccoes(id).stream()
+                .map(p -> {
+                    var dado = p.getDadoProspeccaoConfig();
+                    return new FichaProspeccaoResponse(
+                            dado.getId(), dado.getNome(), dado.getNumeroFaces(), p.getQuantidade());
+                })
+                .toList();
+        return ResponseEntity.ok(response);
+    }
 
     @PutMapping("/api/v1/fichas/{id}/prospeccao")
     @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")

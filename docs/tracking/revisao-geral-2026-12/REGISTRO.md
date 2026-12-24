@@ -49,7 +49,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | FE-7B diário | Builder FE - Pena | fix/fe-diario | em andamento |
 | FE-14 painel da sessão do Mestre | Builder FE - Atalaia | fix/fe-painel-mestre | em andamento |
 | FE-5C quem é e revisão | Semente; 3a Revisor - Cerne | fix/fe-wizard-identificacao | revisado; ajustes no FE-5D |
-| FE-5D montagem da criação de personagem, com barra fixa | Builder FE - Semente; 3a Revisor - Quilate (Opus) | fix/fe-wizard-casca | em revisão (0aa89fe), 3 ajustes em paralelo |
+| FE-5D montagem da criação de personagem, com barra fixa | Builder FE - Semente; 3a Revisor - Quilate (Opus) | fix/fe-wizard-casca | 3a pediu ajustes (2 altos): achados/REVISAO-FE-5D.md |
 | TST testes e lint leves | Builder - Pluma (dispensado) | fix/testes-fe, fix/testes-be | 3a aprovado, integrado nos dois repos; suíte completa só no fim |
 | BE-7 campos opcionais e upload grande | Builder BE - Fole | fix/be-campos-opcionais | 3a aprovado, integrado (8c14c56); falta 3b |
 | BE-4 fórmulas, dados padrão, imagem, visibilidade | Builder BE - Fole | fix/be-formulas | 3a aprovado, integrado (498160a); falta 3b na tela |

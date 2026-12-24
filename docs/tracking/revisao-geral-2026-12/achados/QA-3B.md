@@ -164,3 +164,14 @@ Observações: a aba Equipamentos num jogo sem itens não tem o atalho para cada
 
 - **R9 · alta (back, segurança) · conta banida continua usando a API.** Com a sessão do jogador2 aberta, depois do banimento `GET /api/v1/jogos`, `/jogos/meus` e `/usuarios/me` respondem 200. No app, sem F5, as telas seguem carregando. Aceite: 401/403 na próxima chamada. (Só testei leitura. jogador2 foi reativado.)
 - **R10 · média · banido que tenta entrar não recebe explicação.** Volta para `/login?error=true` com a tela normal de entrar, sem mensagem. Print `fe1-360-f-banido.png`.
+
+| g. Primeiro acesso | **passou** (jogador) | Sem jogo: convite "Encontrar jogo"; pendente: "Aguardando aprovação"; aprovado: "Atualizar", "Entrar" sem F5 leva a "Minhas Fichas". "Mestre sem jogo" não testado (não há usuário assim no ambiente) |
+| h. Menu | **não passou (R6, R11)** | Fecha ao navegar. Ao fechar, o foco vai para o `body`, não volta ao botão |
+| i. Seletor | passou no que deu | Enter abre com o foco em "Encontrar jogo"; "Criar jogo" alcançável por Tab; nome longo cortado com reticências a 360, sem rolagem. Leitor de tela não testado |
+| j. Configurações | passou | Contagens e "Falta para criar fichas" certas no jogo vazio; 5 entradas e saídas em menos de um minuto: 50 chamadas, nenhum 429; "Voltar ao jogo" funciona |
+| k. Avisos | **não passou (R12)** | Opacos e no topo; o de sucesso some sozinho |
+
+- **R11 · média · girar o tablet com a gaveta aberta prende a camada escura.** Abrir o menu a 820x1180 e girar para 1180x820: a gaveta some (`lg:hidden`), a máscara fica e nada responde até recarregar. Print `fe1-1180-h-girado.png`.
+- **R12 · média · aviso de erro a 360/390 cobre o seletor e o menu** e fica até tocar no X.
+- **R13 · baixa · detalhe do jogo a 390 rola de lado** (416 px) e "Excluir" fica cortado.
+- Claro: cabeçalho, menu, painel, detalhe do jogo (360/390) e seletor (1440) legíveis. O resto do roteiro foi visto no escuro.

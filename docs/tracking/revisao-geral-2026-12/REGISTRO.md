@@ -190,3 +190,6 @@ IDENTIDADE (24/12): o dono recusou Cereja e Archivo. Organização da tela de At
 FILA (24/12): o dono autorizou os quatro grupos. A ordem está em FILA.md; substitui a "proposta feita ao dono" da seção O que foi prometido e falta.
 
 IDENTIDADE (24/12): Escama (verde de dragão, cobre, Almendra nos títulos, Source Sans 3 no resto). Alternativas prontas: Runa e Animus.
+
+INTEGRAÇÃO EM ESPERA (24/12): enquanto o dono testa no 4211, o que é aprovado no front entra na branch fix/integracao (wt-integ). Quando ele disser "terminei": fix/revisao-geral avança para ela (ff), e o back sobe com jar novo (BE-11).
+Dentro: 9978325 listas no body, 491f9cc Meus Jogos.

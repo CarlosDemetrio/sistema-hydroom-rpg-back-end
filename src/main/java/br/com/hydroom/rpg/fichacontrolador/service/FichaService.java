@@ -329,9 +329,11 @@ public class FichaService {
         limparReferenciasExcluidas(ficha);
 
         Long jogoId = ficha.getJogo().getId();
-        // Medida antes da mudança: quem já devia pontos segue salvando
-        int dividaAtributo = dividaDeAtributo(ficha);
-        int dividaAptidao = dividaDeAptidao(ficha);
+        // Medida antes da mudança: quem já devia pontos segue salvando. No rascunho a troca de
+        // raça ou classe pode deixar devendo: quem cobra é o concluir
+        boolean rascunho = ficha.getStatus() == FichaStatus.RASCUNHO;
+        int dividaAtributo = rascunho ? Integer.MAX_VALUE : dividaDeAtributo(ficha);
+        int dividaAptidao = rascunho ? Integer.MAX_VALUE : dividaDeAptidao(ficha);
 
         // Atualizar campos simples
         if (request.nome() != null) {
@@ -551,6 +553,7 @@ public class FichaService {
 
         fichaValidationService.validarCompletude(ficha);
         fichaValidationService.validarVantagensDoPerfil(ficha);
+        validarSaldoDeAtributoEAptidao(ficha);
         validarSaldoDeVantagem(ficha);
 
         ficha.setStatus(FichaStatus.ATIVA);
@@ -828,6 +831,18 @@ public class FichaService {
         return Math.max(0, PontosFichaService.aptidoesGastas(
                         fichaAptidaoRepository.findByFichaIdWithConfig(ficha.getId()))
                 - pontosFichaService.calcularTotais(ficha).aptidao());
+    }
+
+    /** O rascunho aceita ficar devendo; concluído, não. NPC não valida. */
+    private void validarSaldoDeAtributoEAptidao(Ficha ficha) {
+        if (ficha.isNpc()) {
+            return;
+        }
+        PontosFichaService.PontosFicha totais = pontosFichaService.calcularTotais(ficha);
+        fichaValidationService.validarPontosAtributo(
+                fichaAtributoRepository.findByFichaIdWithConfig(ficha.getId()), totais);
+        fichaValidationService.validarPontosAptidao(
+                fichaAptidaoRepository.findByFichaIdWithConfig(ficha.getId()), totais);
     }
 
     /** Trocar raça ou classe pode deixar compras acima do saldo: não se conclui assim. NPC não valida. */

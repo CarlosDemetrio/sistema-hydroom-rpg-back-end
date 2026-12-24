@@ -101,7 +101,8 @@ public class FichaValidationService {
         if (distribuidos - totais.aptidao() > dividaAnterior) {
             throw new BusinessException(
                     "Pontos de aptidão excedidos: distribuídos " + distribuidos
-                            + ", disponíveis " + totais.aptidao());
+                            + ", disponíveis " + totais.aptidao()
+                            + ". Retire " + (distribuidos - totais.aptidao()) + ".");
         }
     }
 

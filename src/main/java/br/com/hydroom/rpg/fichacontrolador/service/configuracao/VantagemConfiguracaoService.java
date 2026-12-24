@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.VantagemPreRequisitoRequest;
@@ -66,6 +67,9 @@ public class VantagemConfiguracaoService extends AbstractConfiguracaoService<Van
 
     @Autowired
     private ConfiguracaoAptidaoRepository aptidaoRepository;
+
+    @Autowired
+    private Eventos eventos;
 
     public VantagemConfiguracaoService(VantagemConfigRepository repository) {
         super(repository, "Vantagem");
@@ -154,6 +158,7 @@ public class VantagemConfiguracaoService extends AbstractConfiguracaoService<Van
         VantagemConfig vantagem = buscarPorId(vantagemId);
         Long jogoId = vantagem.getJogo().getId();
 
+        eventos.regras(jogoId);
         return switch (request.tipo()) {
             case VANTAGEM -> adicionarPreRequisitoVantagem(vantagem, jogoId, request);
             case RACA -> adicionarPreRequisitoRaca(vantagem, jogoId, request);
@@ -187,6 +192,7 @@ public class VantagemConfiguracaoService extends AbstractConfiguracaoService<Van
             .requisito(requisito)
             .nivelMinimo(nivelMinimo != null ? nivelMinimo : 1)
             .build();
+        eventos.regras(vantagem.getJogo().getId());
         return prerequisitoRepository.save(pr);
     }
 
@@ -317,6 +323,7 @@ public class VantagemConfiguracaoService extends AbstractConfiguracaoService<Van
      * Lista pré-requisitos de uma vantagem.
      */
     public List<VantagemPreRequisito> listarPreRequisitos(Long vantagemId) {
+        buscarPorId(vantagemId);
         return prerequisitoRepository.findByVantagemId(vantagemId);
     }
 
@@ -324,10 +331,12 @@ public class VantagemConfiguracaoService extends AbstractConfiguracaoService<Van
      * Remove um pré-requisito (hard delete).
      */
     @Transactional
-    public void removerPreRequisito(Long prId) {
+    public void removerPreRequisito(Long vantagemId, Long prId) {
         VantagemPreRequisito pr = prerequisitoRepository.findById(prId)
+            .filter(p -> p.getVantagem().getId().equals(vantagemId))
             .orElseThrow(() -> new ResourceNotFoundException("VantagemPreRequisito", prId));
         prerequisitoRepository.delete(pr);
+        eventos.regras(pr.getVantagem().getJogo().getId());
     }
 
     private void verificarCiclo(Long vantagemId, Long requisitoId) {

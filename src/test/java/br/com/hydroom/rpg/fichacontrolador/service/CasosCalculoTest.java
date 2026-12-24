@@ -83,6 +83,12 @@ class CasosCalculoTest {
             case "bonusTotal" -> calculo.calcularTotalBonus(
                     FichaBonus.builder().base(i(e, "base")).vantagens(i(e, "vantagens")).classe(i(e, "classe"))
                             .itens(i(e, "itens")).gloria(i(e, "gloria")).outros(i(e, "outros")).build());
+            // informada nula: o PUT /vida veio sem vidaAtual
+            case "vidaAtual" -> FichaCalculationService.vidaAtualAposGravar(i(e, "vidaTotal"), i(e, "vidaAtual"),
+                    e.get("informada").isNull() ? null : i(e, "informada"), i(e, "danoNovo"));
+            case "membroPerdido" -> FichaVidaMembro.builder().vida(i(e, "vida")).danoRecebido(i(e, "dano")).build()
+                    .isPerdido() ? 1 : 0;
+
             default -> throw new IllegalArgumentException("Tipo de caso desconhecido: " + tipo);
         };
     }

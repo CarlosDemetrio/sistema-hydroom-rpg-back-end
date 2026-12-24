@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
 import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
@@ -35,6 +36,7 @@ public class JogoParticipanteService {
     private final JogoParticipanteRepository participanteRepository;
     private final JogoRepository jogoRepository;
     private final UsuarioRepository usuarioRepository;
+    private final Eventos eventos;
 
     /**
      * Jogador solicita entrada em um jogo. Status inicial: PENDENTE.
@@ -72,6 +74,7 @@ public class JogoParticipanteService {
             p.setStatus(StatusParticipante.PENDENTE);
             p.restore();
             log.info("Reativando participação {} para usuário {} no jogo {}", p.getId(), usuario.getId(), jogoId);
+            eventos.participantes(jogoId, usuario.getId(), "pediu para entrar no jogo");
             return participanteRepository.save(p);
         }
 
@@ -83,6 +86,7 @@ public class JogoParticipanteService {
             .build();
 
         log.info("Usuário {} solicitou entrada no jogo {}", usuario.getId(), jogoId);
+        eventos.participantes(jogoId, usuario.getId(), "pediu para entrar no jogo");
         return participanteRepository.save(participante);
     }
 
@@ -99,6 +103,7 @@ public class JogoParticipanteService {
 
         participante.setStatus(StatusParticipante.APROVADO);
         log.info("Mestre {} aprovou participante {} no jogo {}", mestre.getId(), participanteId, jogoId);
+        eventos.participantes(jogoId, participante.getUsuario().getId(), "aprovou um jogador");
         return participanteRepository.save(participante);
     }
 
@@ -115,6 +120,7 @@ public class JogoParticipanteService {
 
         participante.setStatus(StatusParticipante.REJEITADO);
         log.info("Mestre {} rejeitou participante {} no jogo {}", mestre.getId(), participanteId, jogoId);
+        eventos.participantes(jogoId, participante.getUsuario().getId(), "recusou um pedido de entrada");
         return participanteRepository.save(participante);
     }
 
@@ -134,6 +140,7 @@ public class JogoParticipanteService {
 
         participante.setStatus(StatusParticipante.BANIDO);
         log.info("Mestre {} baniu participante {} no jogo {}", mestre.getId(), participanteId, jogoId);
+        eventos.participantes(jogoId, participante.getUsuario().getId(), "baniu um jogador");
         return participanteRepository.save(participante);
     }
 
@@ -150,6 +157,7 @@ public class JogoParticipanteService {
 
         participante.setStatus(StatusParticipante.APROVADO);
         log.info("Mestre {} desbaniu participante {} no jogo {}", mestre.getId(), participanteId, jogoId);
+        eventos.participantes(jogoId, participante.getUsuario().getId(), "desbaniu um jogador");
         return participanteRepository.save(participante);
     }
 
@@ -168,6 +176,7 @@ public class JogoParticipanteService {
         participante.delete();
         log.info("Mestre {} removeu participante {} do jogo {}", mestre.getId(), participanteId, jogoId);
         participanteRepository.save(participante);
+        eventos.participantes(jogoId, participante.getUsuario().getId(), "removeu um jogador");
     }
 
     /**
@@ -197,6 +206,7 @@ public class JogoParticipanteService {
         participante.delete();
         log.info("Usuário {} cancelou solicitação no jogo {}", usuario.getId(), jogoId);
         participanteRepository.save(participante);
+        eventos.participantes(jogoId, usuario.getId(), "cancelou o pedido de entrada");
     }
 
     /**
@@ -224,6 +234,7 @@ public class JogoParticipanteService {
         jp.setStatus(StatusParticipante.APROVADO);
 
         log.info("Mestre {} entrou como Jogador no jogo {}", usuario.getId(), jogoId);
+        eventos.participantes(jogoId, usuario.getId(), "entrou também como jogador");
         return participanteRepository.save(jp);
     }
 
@@ -241,6 +252,7 @@ public class JogoParticipanteService {
             .ifPresent(jp -> {
                 jp.delete();
                 participanteRepository.save(jp);
+                eventos.participantes(jogoId, usuario.getId(), "saiu do papel de jogador");
                 log.info("Mestre {} saiu como Jogador do jogo {}", usuario.getId(), jogoId);
             });
     }

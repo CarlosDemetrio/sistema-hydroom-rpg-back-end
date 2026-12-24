@@ -1,6 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.config;
 
 import br.com.hydroom.rpg.fichacontrolador.service.CustomOAuth2UserService;
+import jakarta.servlet.DispatcherType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -51,6 +52,8 @@ public class SecurityConfig {
                         .ignoringRequestMatchers("/api/**", "/oauth2/**", "/login/**", "/error")
                 )
                 .authorizeHttpRequests(auth -> auth
+                        // Fim do canal SSE: a resposta já foi autorizada e já começou
+                        .dispatcherTypeMatchers(DispatcherType.ASYNC).permitAll()
                         .requestMatchers("/", "/error", "/webjars/**", "/login/**", "/oauth2/**").permitAll()
                         .requestMatchers("/api/public/**").permitAll()
                         // Swagger/OpenAPI públicos
@@ -135,7 +138,8 @@ public class SecurityConfig {
                 "Accept",
                 "X-Requested-With",
                 "X-XSRF-TOKEN",
-                "Cache-Control"
+                "Cache-Control",
+                "X-Cliente-Id"
         ));
         configuration.setExposedHeaders(Arrays.asList(
                 "X-Total-Count",

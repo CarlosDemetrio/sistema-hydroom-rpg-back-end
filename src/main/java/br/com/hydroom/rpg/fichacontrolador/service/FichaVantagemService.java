@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Parte;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.ClassePersonagem;
 import br.com.hydroom.rpg.fichacontrolador.model.Raca;
@@ -77,6 +79,7 @@ public class FichaVantagemService {
     private final PartesDoJogoService partesDoJogoService;
     private final FichaService fichaService;
     private final FichaValidationService fichaValidationService;
+    private final Eventos eventos;
 
     /**
      * Compra uma vantagem para uma ficha.
@@ -87,6 +90,9 @@ public class FichaVantagemService {
      */
     @Transactional
     public FichaVantagem comprar(Long fichaId, Long vantagemConfigId) {
+        // Antes de qualquer leitura: o recálculo não grava por cima do que o Mestre acabou de mudar
+        fichaRepository.findByIdParaAlterar(fichaId);
+
         // 1. Buscar ficha (com os relacionamentos: raça ou classe excluída vem vazia)
         Ficha ficha = fichaRepository.findByIdWithRelationships(fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
@@ -126,6 +132,7 @@ public class FichaVantagemService {
         fichaVantagem = fichaVantagemRepository.save(fichaVantagem);
         fichaService.recalcularFicha(fichaId);
         log.info("Vantagem '{}' comprada para ficha {} (custo: {})", vantagemConfig.getNome(), fichaId, custo);
+        eventos.ficha(ficha, Parte.VANTAGENS, "comprou a vantagem " + vantagemConfig.getNome());
         return fichaVantagem;
     }
 
@@ -138,6 +145,9 @@ public class FichaVantagemService {
      */
     @Transactional
     public FichaVantagem aumentarNivel(Long fichaId, Long fichaVantagemId) {
+        // Antes de qualquer leitura: o recálculo não grava por cima do que o Mestre acabou de mudar
+        fichaRepository.findByIdParaAlterar(fichaId);
+
         // Antes da vantagem, para a ficha dela já vir com raça ou classe excluída vazia
         fichaRepository.findByIdWithRelationships(fichaId);
 
@@ -183,6 +193,7 @@ public class FichaVantagemService {
         fichaService.recalcularFicha(fichaId);
         log.info("Vantagem '{}' da ficha {} subiu para nível {} (custo: {})",
                 fichaVantagem.getVantagemConfig().getNome(), fichaId, novoNivel, novoCusto);
+        eventos.ficha(fichaVantagem.getFicha(), Parte.VANTAGENS, "subiu " + fichaVantagem.getVantagemConfig().getNome() + " para o nível " + novoNivel);
         return fichaVantagem;
     }
 
@@ -227,6 +238,7 @@ public class FichaVantagemService {
         fichaService.recalcularFicha(fichaId);
         log.info("Insólitus '{}' concedido pelo Mestre para ficha {} (custo: 0)",
                 vantagemConfig.getNome(), fichaId);
+        eventos.ficha(ficha, Parte.VANTAGENS, "concedeu " + vantagemConfig.getNome());
         return fichaVantagem;
     }
 
@@ -257,6 +269,7 @@ public class FichaVantagemService {
         fichaService.recalcularFicha(fichaId);
         log.info("Vantagem '{}' revogada da ficha {} pelo Mestre",
                 fichaVantagem.getVantagemConfig().getNome(), fichaId);
+        eventos.ficha(fichaVantagem.getFicha(), Parte.VANTAGENS, "retirou " + fichaVantagem.getVantagemConfig().getNome());
     }
 
     /**

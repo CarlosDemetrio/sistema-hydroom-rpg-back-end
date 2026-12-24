@@ -71,7 +71,7 @@ public class ClasseController {
     private final ClasseVantagemPreDefinidaMapper classeVantagemPreDefinidaMapper;
 
     @PutMapping("/reordenar")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('JOGO', #jogoId)")
     @Operation(summary = "Reordenar classes (Apenas MESTRE)", description = "Atualiza a ordem de exibição de múltiplos itens em batch")
     public ResponseEntity<Void> reordenar(
             @RequestParam Long jogoId,
@@ -81,7 +81,7 @@ public class ClasseController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('JOGO', #jogoId)")
     @Operation(
         summary = "Listar classes de um jogo",
         description = "Retorna todas as classes ativas do jogo especificado"
@@ -106,7 +106,7 @@ public class ClasseController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('CLASSE', #id)")
     @Operation(summary = "Buscar classe por ID")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "Classe encontrada"),
@@ -123,7 +123,7 @@ public class ClasseController {
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('JOGO', #request.jogoId())")
     @Operation(
         summary = "Criar nova classe (Apenas MESTRE)",
         description = "Cria uma nova classe para o jogo. O nome deve ser único dentro do jogo."
@@ -158,7 +158,7 @@ public class ClasseController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('CLASSE', #id)")
     @Operation(
         summary = "Atualizar classe (Apenas MESTRE)",
         description = "Atualiza uma classe existente. Campos null não serão alterados."
@@ -192,7 +192,7 @@ public class ClasseController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('CLASSE', #id)")
     @Operation(
         summary = "Deletar classe (Apenas MESTRE)",
         description = "Soft delete - marca a classe como inativa, mantendo dados históricos"
@@ -217,7 +217,7 @@ public class ClasseController {
     // ===== SUB-RECURSO: PONTOS POR NÍVEL =====
 
     @GetMapping("/{id}/pontos-config")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('CLASSE', #id)")
     @Operation(summary = "Listar configurações de pontos por nível de uma classe")
     public ResponseEntity<List<ClassePontosConfigResponse>> listarPontosConfig(@PathVariable Long id) {
         List<ClassePontosConfig> pontos = classePontosConfigService.listarPorClasse(id);
@@ -225,7 +225,7 @@ public class ClasseController {
     }
 
     @PostMapping("/{id}/pontos-config")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('CLASSE', #id)")
     @Operation(summary = "Criar configuração de pontos para um nível da classe (Apenas MESTRE)")
     public ResponseEntity<ClassePontosConfigResponse> criarPontosConfig(
             @PathVariable Long id,
@@ -237,7 +237,7 @@ public class ClasseController {
     }
 
     @PutMapping("/{id}/pontos-config/{pontosConfigId}")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('CLASSE', #id)")
     @Operation(summary = "Atualizar configuração de pontos de uma classe (Apenas MESTRE)")
     public ResponseEntity<ClassePontosConfigResponse> atualizarPontosConfig(
             @PathVariable Long id,
@@ -249,7 +249,7 @@ public class ClasseController {
     }
 
     @DeleteMapping("/{id}/pontos-config/{pontosConfigId}")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('CLASSE', #id)")
     @Operation(summary = "Deletar configuração de pontos de uma classe (Apenas MESTRE)")
     public ResponseEntity<Void> deletarPontosConfig(
             @PathVariable Long id,
@@ -261,7 +261,7 @@ public class ClasseController {
     // ===== SUB-RECURSO: VANTAGENS PRÉ-DEFINIDAS =====
 
     @GetMapping("/{id}/vantagens-predefinidas")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('CLASSE', #id)")
     @Operation(summary = "Listar vantagens pré-definidas de uma classe")
     public ResponseEntity<List<ClasseVantagemPreDefinidaResponse>> listarVantagensPreDefinidas(
             @PathVariable Long id) {
@@ -270,7 +270,7 @@ public class ClasseController {
     }
 
     @PostMapping("/{id}/vantagens-predefinidas")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('CLASSE', #id)")
     @Operation(summary = "Adicionar vantagem pré-definida a uma classe (Apenas MESTRE)")
     public ResponseEntity<ClasseVantagemPreDefinidaResponse> criarVantagemPreDefinida(
             @PathVariable Long id,
@@ -281,7 +281,7 @@ public class ClasseController {
     }
 
     @DeleteMapping("/{id}/vantagens-predefinidas/{predefinidaId}")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('CLASSE', #id)")
     @Operation(summary = "Remover vantagem pré-definida de uma classe (Apenas MESTRE)")
     public ResponseEntity<Void> deletarVantagemPreDefinida(
             @PathVariable Long id,
@@ -293,7 +293,7 @@ public class ClasseController {
     // ===== ENDPOINTS DE BÔNUS =====
 
     @GetMapping("/{id}/bonus")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('CLASSE', #id)")
     @Operation(summary = "Listar bônus de uma classe")
     public ResponseEntity<List<ClasseBonusResponse>> listarBonus(@PathVariable Long id) {
         return ResponseEntity.ok(
@@ -302,7 +302,7 @@ public class ClasseController {
     }
 
     @PostMapping("/{id}/bonus")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('CLASSE', #id)")
     @Operation(summary = "Adicionar bônus a uma classe (Apenas MESTRE)")
     public ResponseEntity<ClasseBonusResponse> adicionarBonus(
             @PathVariable Long id,
@@ -312,7 +312,7 @@ public class ClasseController {
     }
 
     @DeleteMapping("/{id}/bonus/{bonusId}")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('CLASSE', #id)")
     @Operation(summary = "Remover bônus de uma classe (Apenas MESTRE)")
     public ResponseEntity<Void> removerBonus(@PathVariable Long id, @PathVariable Long bonusId) {
         configuracaoService.removerBonus(id, bonusId);
@@ -322,7 +322,7 @@ public class ClasseController {
     // ===== ENDPOINTS DE BÔNUS DE APTIDÃO =====
 
     @GetMapping("/{id}/aptidao-bonus")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('CLASSE', #id)")
     @Operation(summary = "Listar bônus de aptidão de uma classe")
     public ResponseEntity<List<ClasseAptidaoBonusResponse>> listarAptidaoBonus(@PathVariable Long id) {
         return ResponseEntity.ok(
@@ -331,7 +331,7 @@ public class ClasseController {
     }
 
     @PostMapping("/{id}/aptidao-bonus")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('CLASSE', #id)")
     @Operation(summary = "Adicionar bônus de aptidão a uma classe (Apenas MESTRE)")
     public ResponseEntity<ClasseAptidaoBonusResponse> adicionarAptidaoBonus(
             @PathVariable Long id,
@@ -341,7 +341,7 @@ public class ClasseController {
     }
 
     @DeleteMapping("/{id}/aptidao-bonus/{aptidaoBonusId}")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('CLASSE', #id)")
     @Operation(summary = "Remover bônus de aptidão de uma classe (Apenas MESTRE)")
     public ResponseEntity<Void> removerAptidaoBonus(@PathVariable Long id, @PathVariable Long aptidaoBonusId) {
         configuracaoService.removerAptidaoBonus(id, aptidaoBonusId);

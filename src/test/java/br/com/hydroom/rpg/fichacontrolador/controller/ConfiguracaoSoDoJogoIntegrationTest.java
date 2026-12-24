@@ -1,0 +1,351 @@
+package br.com.hydroom.rpg.fichacontrolador.controller;
+
+import br.com.hydroom.rpg.fichacontrolador.model.*;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import org.hibernate.SessionFactory;
+import org.hibernate.stat.Statistics;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.core.MethodParameter;
+import org.springframework.http.HttpMethod;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.method.HandlerMethod;
+import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
+
+import java.lang.reflect.ParameterizedType;
+import java.lang.reflect.RecordComponent;
+import java.lang.reflect.Type;
+import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+/** BE-31: varre as rotas de configuração que o Spring conhece. Rota nova sem conferência do jogo falha aqui. */
+@DisplayName("Configuração só para quem é do jogo")
+class ConfiguracaoSoDoJogoIntegrationTest extends ContratoMvcTestBase {
+
+    private static final Pattern VARIAVEL = Pattern.compile("([^/{}]+)/\\{([^}]+)}");
+    private static final String CONFIG = "/api/v1/configuracoes";
+
+    /** Dono do registro, pela parte do endereço que vem antes do id. */
+    private static final Map<String, Class<?>> DONOS = Map.ofEntries(
+            Map.entry("atributos", AtributoConfig.class), Map.entry("aptidoes", AptidaoConfig.class),
+            Map.entry("bonus", BonusConfig.class), Map.entry("classes", ClassePersonagem.class),
+            Map.entry("dados-prospeccao", DadoProspeccaoConfig.class), Map.entry("generos", GeneroConfig.class),
+            Map.entry("indoles", IndoleConfig.class), Map.entry("membros-corpo", MembroCorpoConfig.class),
+            Map.entry("niveis", NivelConfig.class), Map.entry("presencas", PresencaConfig.class),
+            Map.entry("racas", Raca.class), Map.entry("tipos-aptidao", TipoAptidao.class),
+            Map.entry("vantagens", VantagemConfig.class), Map.entry("npc-dificuldades", NpcDificuldadeConfig.class),
+            Map.entry("raridades-item", RaridadeItemConfig.class), Map.entry("tipos-item", TipoItemConfig.class),
+            Map.entry("itens", ItemConfig.class), Map.entry("categorias-vantagem", CategoriaVantagem.class),
+            Map.entry("pontos-vantagem", PontosVantagemConfig.class), Map.entry("habilidades", HabilidadeConfig.class));
+
+    @Autowired @Qualifier("requestMappingHandlerMapping") private RequestMappingHandlerMapping rotas;
+
+    private Usuario outroMestre;
+    private Jogo outroJogo;
+    private Map<String, Long> ids;
+
+    enum Situacao { MESTRE_DE_OUTRO_JOGO, BANIDO, PENDENTE, REJEITADO, REMOVIDO, NUNCA_ENTROU }
+
+    private record Rota(String metodo, String caminho, HandlerMethod handler) {
+        boolean leitura() {
+            return metodo.equals("GET");
+        }
+
+        String nome() {
+            return metodo + " " + caminho;
+        }
+    }
+
+    @BeforeEach
+    void montar() throws Exception {
+        outroMestre = criarUsuario("Mestre de fora", "MESTRE");
+        outroJogo = criarJogo(outroMestre, "Outro jogo " + UUID.randomUUID());
+        como(mestre, post("/api/jogos/{j}/config/habilidades", jogo.getId())
+                .content("{\"nome\":\"Corte\",\"ordemExibicao\":1}")).andExpect(status().isCreated());
+        como(mestre, post(CONFIG + "/npc-dificuldades")
+                .content("{\"jogoId\":%d,\"nome\":\"Chefe\",\"foco\":\"FISICO\",\"ordemExibicao\":1}".formatted(jogo.getId())))
+                .andExpect(status().isCreated());
+        ids = new HashMap<>();
+        DONOS.forEach((parte, tipo) -> ids.put(parte, primeiro(tipo, jogo)));
+    }
+
+    // ==================== ESCRITA ====================
+
+    @ParameterizedTest(name = "{0}")
+    @EnumSource(Situacao.class)
+    @DisplayName("Toda escrita recusa quem não é do jogo, mesmo com conta de Mestre")
+    void escritaRecusaQuemEstaFora(Situacao situacao) throws Exception {
+        recusar(fora(situacao), rotas(false));
+    }
+
+    @Test
+    @DisplayName("Participante com conta de Mestre só escreve habilidades")
+    void participanteSoEscreveHabilidades() throws Exception {
+        Usuario participante = criarUsuario("Mestre que joga aqui", "MESTRE");
+        participar(jogo, participante, RoleJogo.JOGADOR, StatusParticipante.APROVADO);
+
+        recusar(participante, rotas(false).stream().filter(r -> !r.caminho().contains("/habilidades")).toList());
+        escreverHabilidades(participante);
+
+        participar(jogo, jogador, RoleJogo.JOGADOR, StatusParticipante.APROVADO);
+        escreverHabilidades(jogador);
+    }
+
+    @Test
+    @DisplayName("O Mestre do jogo passa pela conferência em toda escrita")
+    void mestreDoJogoEscreve() throws Exception {
+        List<String> erros = new ArrayList<>();
+        for (Rota rota : rotas(false)) {
+            int codigo = chamar(mestre, rota, jogo.getId());
+            if (codigo == 403 || codigo >= 500) erros.add(rota.nome() + " -> " + codigo);
+        }
+        assertThat(erros).isEmpty();
+    }
+
+    @Test
+    @DisplayName("Endereço com um jogo e registro de outro responde 404 e nada muda")
+    void jogoDoEnderecoDiferente() throws Exception {
+        participar(outroJogo, mestre, RoleJogo.MESTRE, StatusParticipante.APROVADO);
+        List<String> erros = new ArrayList<>();
+        for (Rota rota : rotas(false)) {
+            if (!rota.caminho().contains("{jogoId}") || !rota.caminho().contains("{id}")
+                    && !rota.caminho().contains("{vantagemId}")) continue;
+            int codigo = chamar(mestre, rota, outroJogo.getId());
+            if (codigo != 404) erros.add(rota.nome() + " -> " + codigo);
+        }
+        assertThat(erros).isEmpty();
+        como(mestre, get("/api/jogos/{j}/config/habilidades/{id}", jogo.getId(), ids.get("habilidades")))
+                .andExpect(jsonPath("$.nome").value("Corte"));
+    }
+
+    @Test
+    @DisplayName("Pré-requisito e efeito de outro jogo não saem pelo endereço de uma vantagem minha")
+    void filhoDeOutroJogo() throws Exception {
+        String prerequisitos = CONFIG + "/vantagens/{v}/prerequisitos";
+        String efeitos = "/api/v1/jogos/{j}/configuracoes/vantagens/{v}/efeitos";
+        Long vantagem = ids.get("vantagens");
+        Long minha = primeiro(VantagemConfig.class, outroJogo);
+        Long prerequisito = criarEObterId(prerequisitos, "{\"tipo\":\"NIVEL\",\"valorMinimo\":2}", vantagem);
+        Long efeito = criarEObterId(efeitos, "{\"tipoEfeito\":\"BONUS_VIDA\",\"valorFixo\":1}", jogo.getId(), vantagem);
+
+        como(outroMestre, delete(prerequisitos + "/{id}", minha, prerequisito)).andExpect(status().isNotFound());
+        como(outroMestre, delete(efeitos + "/{id}", outroJogo.getId(), minha, efeito)).andExpect(status().isNotFound());
+
+        como(mestre, delete(prerequisitos + "/{id}", vantagem, prerequisito)).andExpect(status().isNoContent());
+        como(mestre, delete(efeitos + "/{id}", jogo.getId(), vantagem, efeito)).andExpect(status().isNoContent());
+    }
+
+    @Test
+    @DisplayName("ADMIN fora do jogo continua editando")
+    void adminEdita() throws Exception {
+        como(criarUsuario("Admin", "ADMIN"), put(CONFIG + "/generos/{id}", ids.get("generos"))
+                .content("{\"nome\":\"Do admin\"}")).andExpect(status().isOk());
+    }
+
+    // ==================== LEITURA ====================
+
+    @ParameterizedTest(name = "{0}")
+    @EnumSource(Situacao.class)
+    @DisplayName("Toda leitura recusa quem não é do jogo")
+    void leituraRecusaQuemEstaFora(Situacao situacao) throws Exception {
+        recusar(fora(situacao), rotas(true));
+    }
+
+    @Test
+    @DisplayName("Participante lê tudo, menos dificuldades de NPC; e a conferência custa no máximo uma ida ao banco")
+    void participanteLe() throws Exception {
+        participar(jogo, jogador, RoleJogo.JOGADOR, StatusParticipante.APROVADO);
+        Usuario admin = criarUsuario("Admin", "ADMIN");
+        Statistics idas = estatisticas();
+        List<String> erros = new ArrayList<>();
+        for (Rota rota : rotas(true)) {
+            boolean npc = rota.caminho().contains("npc-dificuldades");
+            int codigo = chamar(jogador, rota, jogo.getId());
+            if (codigo != (npc ? 403 : 200)) erros.add("Jogador " + rota.nome() + " -> " + codigo);
+
+            if (chamar(mestre, rota, jogo.getId()) != 200) erros.add("Mestre " + rota.nome());
+            long comConferencia = idas.getPrepareStatementCount();
+            // O ADMIN não é conferido: a diferença entre os dois é o custo da conferência
+            if (chamar(admin, rota, jogo.getId()) != 200) erros.add("ADMIN " + rota.nome());
+            long custo = comConferencia - idas.getPrepareStatementCount();
+            if (custo != 1) erros.add("Custo de " + rota.nome() + " -> " + custo);
+        }
+        assertThat(erros).isEmpty();
+    }
+
+    @Test
+    @DisplayName("Registro excluído responde 404 também nas sub-listas")
+    void registroExcluido() throws Exception {
+        Long classe = criarEObterId(CONFIG + "/classes",
+                "{\"jogoId\":%d,\"nome\":\"Classe passageira\"}".formatted(jogo.getId()));
+        como(mestre, post(CONFIG + "/classes/{id}/pontos-config", classe)
+                .content("{\"nivel\":1,\"pontosAtributo\":1,\"pontosVantagem\":1}")).andExpect(status().isCreated());
+        como(mestre, delete(CONFIG + "/classes/{id}", classe)).andExpect(status().isNoContent());
+
+        for (Usuario quem : List.of(mestre, fora(Situacao.BANIDO))) {
+            como(quem, get(CONFIG + "/classes/{id}/pontos-config", classe)).andExpect(status().isNotFound());
+        }
+    }
+
+    // ==================== JOGO E PARTICIPANTES ====================
+
+    @ParameterizedTest(name = "{0}")
+    @EnumSource(Situacao.class)
+    @DisplayName("Jogo e participantes não aparecem para quem não é do jogo")
+    void jogoEParticipantesRecusam(Situacao situacao) throws Exception {
+        Usuario quem = fora(situacao);
+        como(quem, get("/api/v1/jogos/{id}", jogo.getId())).andExpect(status().isForbidden());
+        como(quem, get("/api/v1/jogos/{id}/participantes", jogo.getId())).andExpect(status().isForbidden());
+    }
+
+    @Test
+    @DisplayName("Aprovado e Mestre leem o jogo e os participantes; o pendente ainda vê o próprio pedido")
+    void jogoEParticipantesDeQuemParticipa() throws Exception {
+        participar(jogo, jogador, RoleJogo.JOGADOR, StatusParticipante.APROVADO);
+        for (Usuario quem : List.of(mestre, jogador)) {
+            como(quem, get("/api/v1/jogos/{id}", jogo.getId())).andExpect(status().isOk());
+            como(quem, get("/api/v1/jogos/{id}/participantes", jogo.getId())).andExpect(status().isOk());
+        }
+        como(criarUsuario("Admin", "ADMIN"), get("/api/v1/jogos/{id}/participantes", jogo.getId()))
+                .andExpect(status().isOk());
+        como(fora(Situacao.PENDENTE), get("/api/v1/jogos/{id}/participantes/meu-status", jogo.getId()))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("PENDENTE"));
+    }
+
+    // ==================== APOIO ====================
+
+    /** Sempre com conta de Mestre: a recusa tem de vir do jogo, não do papel da conta. */
+    private Usuario fora(Situacao situacao) {
+        if (situacao == Situacao.MESTRE_DE_OUTRO_JOGO) return outroMestre;
+        Usuario usuario = criarUsuario(situacao.name(), "MESTRE");
+        switch (situacao) {
+            case BANIDO, PENDENTE, REJEITADO -> participar(jogo, usuario, RoleJogo.JOGADOR,
+                    StatusParticipante.valueOf(situacao.name()));
+            case REMOVIDO -> entityManager.merge(
+                    participar(jogo, usuario, RoleJogo.JOGADOR, StatusParticipante.APROVADO)).delete();
+            default -> { }
+        }
+        return usuario;
+    }
+
+    /** Recusa com 403 e uma única ida ao banco, também quando o endereço traz um jogo do próprio usuário. */
+    private void recusar(Usuario quem, List<Rota> lista) throws Exception {
+        Statistics idas = estatisticas();
+        List<String> erros = new ArrayList<>();
+        for (Rota rota : lista) {
+            int codigo = chamar(quem, rota, jogo.getId());
+            long total = idas.getPrepareStatementCount();
+            if (codigo != 403 || total != 1) erros.add(rota.nome() + " -> " + codigo + ", idas ao banco: " + total);
+            if (quem == outroMestre && rota.caminho().matches(".*\\{jogoId}.*\\{.*")) {
+                codigo = chamar(quem, rota, outroJogo.getId());
+                if (codigo != 403) erros.add(rota.nome() + " com o jogo dele no endereço -> " + codigo);
+            }
+        }
+        assertThat(erros).isEmpty();
+    }
+
+    private void escreverHabilidades(Usuario quem) throws Exception {
+        String url = "/api/jogos/{j}/config/habilidades";
+        Long id = ((Number) ler(como(quem, post(url, jogo.getId())
+                .content("{\"nome\":\"De %s\",\"ordemExibicao\":2}".formatted(quem.getNome())))
+                .andExpect(status().isCreated()), "$.id")).longValue();
+        como(quem, put(url + "/{id}", jogo.getId(), id).content("{\"descricao\":\"d\"}")).andExpect(status().isOk());
+        como(quem, delete(url + "/{id}", jogo.getId(), id)).andExpect(status().isNoContent());
+    }
+
+    /** Filhos antes dos donos e exclusões por último, para o Mestre poder percorrer todas. */
+    private List<Rota> rotas(boolean leitura) {
+        List<Rota> lista = new ArrayList<>();
+        rotas.getHandlerMethods().forEach((info, handler) -> {
+            if (!handler.getBeanType().getPackageName().endsWith("controller.configuracao")) return;
+            info.getPatternValues().forEach(caminho -> info.getMethodsCondition().getMethods().forEach(metodo ->
+                    lista.add(new Rota(metodo.name(), caminho, handler))));
+        });
+        lista.removeIf(rota -> rota.leitura() != leitura);
+        lista.sort(Comparator.comparing((Rota r) -> r.metodo().equals("DELETE"))
+                .thenComparing(r -> -r.caminho().split("/").length).thenComparing(Rota::nome));
+        assertThat(lista).hasSizeGreaterThanOrEqualTo(leitura ? 55 : 90);
+        return lista;
+    }
+
+    private int chamar(Usuario quem, Rota rota, Long jogoDoEndereco) throws Exception {
+        var pedido = request(HttpMethod.valueOf(rota.metodo()), preencher(rota, jogoDoEndereco))
+                .param("jogoId", jogo.getId().toString());
+        for (MethodParameter parametro : rota.handler().getMethodParameters()) {
+            if (parametro.hasParameterAnnotation(RequestBody.class)) {
+                pedido.content(corpo(parametro.getParameterType()));
+            }
+        }
+        sincronizar();
+        estatisticas().clear();
+        return como(quem, pedido).andReturn().getResponse().getStatus();
+    }
+
+    /** O id do dono é real. O do filho não importa: a recusa vem antes de procurá-lo. */
+    private String preencher(Rota rota, Long jogoDoEndereco) {
+        Matcher variavel = VARIAVEL.matcher(rota.caminho());
+        StringBuilder url = new StringBuilder();
+        boolean temDono = false;
+        while (variavel.find()) {
+            String parte = variavel.group(1);
+            Long id = parte.equals("jogos") ? jogoDoEndereco : temDono ? Long.valueOf(0) : ids.get(parte);
+            assertThat(id).as("Rota nova %s: diga em DONOS de quem é '%s'", rota.nome(), parte).isNotNull();
+            temDono |= !parte.equals("jogos");
+            variavel.appendReplacement(url, parte + "/" + id);
+        }
+        return variavel.appendTail(url).toString();
+    }
+
+    /** Só os campos obrigatórios. A validação vem antes da conferência: corpo inválido daria 400. */
+    private String corpo(Class<?> tipo) throws NoSuchFieldException {
+        StringJoiner campos = new StringJoiner(",", "{", "}");
+        for (RecordComponent campo : tipo.getRecordComponents()) {
+            var declarado = tipo.getDeclaredField(campo.getName());
+            if (campo.getName().equals("jogoId")) {
+                campos.add("\"jogoId\":" + jogo.getId());
+            } else if (declarado.isAnnotationPresent(NotNull.class) || declarado.isAnnotationPresent(NotBlank.class)
+                    || declarado.isAnnotationPresent(NotEmpty.class)) {
+                campos.add("\"" + campo.getName() + "\":" + valor(campo.getName(), campo.getGenericType()));
+            }
+        }
+        return campos.toString();
+    }
+
+    private String valor(String nome, Type tipo) throws NoSuchFieldException {
+        if (tipo instanceof ParameterizedType lista) {
+            return "[" + corpo((Class<?>) lista.getActualTypeArguments()[0]) + "]";
+        }
+        Class<?> classe = (Class<?>) tipo;
+        if (classe == String.class) return nome.equals("cor") ? "\"#112233\"" : "\"Zzz\"";
+        if (classe == Boolean.class) return "true";
+        if (classe.isEnum()) return "\"" + ((Enum<?>) classe.getEnumConstants()[0]).name() + "\"";
+        return "1";
+    }
+
+    private Long primeiro(Class<?> tipo, Jogo dono) {
+        return entityManager.createQuery("SELECT r.id FROM " + tipo.getSimpleName()
+                        + " r WHERE r.jogo.id = :jogo ORDER BY r.id", Long.class)
+                .setParameter("jogo", dono.getId()).setMaxResults(1).getSingleResult();
+    }
+
+    private Statistics estatisticas() {
+        Statistics estatisticas = entityManager.getEntityManagerFactory().unwrap(SessionFactory.class).getStatistics();
+        estatisticas.setStatisticsEnabled(true);
+        return estatisticas;
+    }
+}

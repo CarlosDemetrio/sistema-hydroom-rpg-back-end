@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarJogoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.EditarJogoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.JogoPublicoResponse;
@@ -36,6 +37,7 @@ public class JogoService {
     private final UsuarioRepository usuarioRepository;
     private final GameConfigInitializerService configInitializerService;
     private final FichaRepository fichaRepository;
+    private final Eventos eventos;
 
     public List<Jogo> listarJogosDoUsuario() {
         Usuario usuarioAtual = getUsuarioAtual();
@@ -145,6 +147,7 @@ public class JogoService {
         if (request.getDataInicio() != null) jogo.setDataInicio(request.getDataInicio());
         if (request.getDataFim() != null) jogo.setDataFim(request.getDataFim());
 
+        eventos.jogo(id, "mudou os dados do jogo");
         return jogoRepository.save(jogo);
     }
 
@@ -157,6 +160,9 @@ public class JogoService {
         if (!usuarioEhMestreDoJogo(usuarioAtual.getId(), id)) {
             throw new AccessDeniedException("Apenas o Mestre do jogo pode deletá-lo");
         }
+
+        // Avisa antes: depois já não há participante a quem avisar
+        eventos.jogo(id, "excluiu o jogo");
 
         // As participações são encerradas junto com o jogo
         jogoParticipanteRepository.findByJogoId(id).forEach(JogoParticipante::delete);
@@ -189,6 +195,7 @@ public class JogoService {
         // Ativa o jogo selecionado
         jogo.restore(); // Remove soft delete se houver
         jogo.setJogoAtivo(true);
+        eventos.jogo(id, "ativou o jogo");
         return jogoRepository.save(jogo);
     }
 

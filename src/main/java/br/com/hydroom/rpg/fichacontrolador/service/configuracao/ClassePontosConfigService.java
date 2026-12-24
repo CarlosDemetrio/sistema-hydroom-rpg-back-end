@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
 import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
@@ -27,6 +28,7 @@ public class ClassePontosConfigService {
     private final ClassePontosConfigRepository repository;
     private final RegistrosExcluidos registrosExcluidos;
     private final ConfiguracaoClasseRepository classeRepository;
+    private final Eventos eventos;
 
     public List<ClassePontosConfig> listarPorClasse(Long classeId) {
         return repository.findByClassePersonagemIdOrderByNivel(classeId);
@@ -46,6 +48,7 @@ public class ClassePontosConfigService {
         pontosConfig.setClassePersonagem(classe);
         registrosExcluidos.apagar("classe_pontos_config",
             java.util.Map.of("classe_personagem_id", classeId, "nivel", pontosConfig.getNivel()));
+        eventos.regras(classe.getJogo().getId());
         return repository.save(pontosConfig);
     }
 
@@ -67,6 +70,7 @@ public class ClassePontosConfigService {
         existente.setNivel(atualizado.getNivel());
         existente.setPontosAtributo(atualizado.getPontosAtributo());
         existente.setPontosVantagem(atualizado.getPontosVantagem());
+        eventos.regras(existente.getClassePersonagem().getJogo().getId());
         return repository.save(existente);
     }
 
@@ -81,5 +85,6 @@ public class ClassePontosConfigService {
 
         existente.delete();
         repository.save(existente);
+        eventos.regras(existente.getClassePersonagem().getJogo().getId());
     }
 }

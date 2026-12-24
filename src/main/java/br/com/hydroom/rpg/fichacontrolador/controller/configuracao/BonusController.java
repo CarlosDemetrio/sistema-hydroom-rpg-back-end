@@ -50,7 +50,7 @@ public class BonusController {
     private final ReordenacaoService reordenacaoService;
 
     @PutMapping("/reordenar")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('JOGO', #jogoId)")
     @Operation(summary = "Reordenar bônus (Apenas MESTRE)", description = "Atualiza a ordem de exibição de múltiplos itens em batch")
     public ResponseEntity<Void> reordenar(
             @RequestParam Long jogoId,
@@ -60,7 +60,7 @@ public class BonusController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('JOGO', #jogoId)")
     @Operation(summary = "Listar bônus de um jogo", description = "Retorna todos os bônus ativos do jogo")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "Lista retornada com sucesso"),
@@ -80,7 +80,7 @@ public class BonusController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('BONUS', #id)")
     @Operation(summary = "Buscar bônus por ID")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "Bônus encontrado"),
@@ -92,7 +92,7 @@ public class BonusController {
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('JOGO', #request.jogoId())")
     @Operation(summary = "Criar bônus (Apenas MESTRE)")
     @ApiResponses({
         @ApiResponse(responseCode = "201", description = "Bônus criado com sucesso"),
@@ -109,7 +109,7 @@ public class BonusController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('BONUS', #id)")
     @Operation(summary = "Atualizar bônus (Apenas MESTRE)")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "Bônus atualizado"),
@@ -123,7 +123,7 @@ public class BonusController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('BONUS', #id)")
     @Operation(summary = "Deletar bônus (Apenas MESTRE)", description = "Soft delete")
     @ApiResponses({
         @ApiResponse(responseCode = "204", description = "Bônus deletado"),

@@ -39,7 +39,7 @@ public class HabilidadeConfigController {
     private final HabilidadeConfigMapper mapper;
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('JOGO', #jogoId)")
     @Operation(summary = "Listar habilidades do jogo")
     public ResponseEntity<List<HabilidadeConfigResponse>> listar(@PathVariable Long jogoId) {
         log.info("Listando habilidades do jogo: {}", jogoId);
@@ -47,7 +47,7 @@ public class HabilidadeConfigController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('HABILIDADE', #id)")
     @Operation(summary = "Buscar habilidade por ID")
     public ResponseEntity<HabilidadeConfigResponse> buscar(
             @PathVariable Long jogoId,
@@ -57,7 +57,7 @@ public class HabilidadeConfigController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('JOGO', #jogoId)")
     @Operation(summary = "Criar nova habilidade (MESTRE e JOGADOR)")
     public ResponseEntity<HabilidadeConfigResponse> criar(
             @PathVariable Long jogoId,
@@ -71,7 +71,7 @@ public class HabilidadeConfigController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('HABILIDADE', #id, #jogoId)")
     @Operation(summary = "Atualizar habilidade (MESTRE e JOGADOR)")
     public ResponseEntity<HabilidadeConfigResponse> atualizar(
             @PathVariable Long jogoId,
@@ -86,7 +86,7 @@ public class HabilidadeConfigController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('HABILIDADE', #id, #jogoId)")
     @Operation(summary = "Deletar habilidade (MESTRE e JOGADOR)")
     public ResponseEntity<Void> deletar(
             @PathVariable Long jogoId,

@@ -35,7 +35,7 @@ public class JogoParticipanteController {
     private final JogoParticipanteMapper mapper;
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('JOGO', #jogoId)")
     @Operation(
         summary = "Listar participantes do jogo",
         description = "Mestre vê todos os participantes (filtro opcional por status). Jogador vê apenas APROVADOS."
@@ -43,6 +43,7 @@ public class JogoParticipanteController {
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "Lista retornada com sucesso"),
         @ApiResponse(responseCode = "401", description = "Não autenticado"),
+        @ApiResponse(responseCode = "403", description = "Não participa deste jogo"),
         @ApiResponse(responseCode = "404", description = "Jogo não encontrado")
     })
     public ResponseEntity<List<ParticipanteResponse>> listar(

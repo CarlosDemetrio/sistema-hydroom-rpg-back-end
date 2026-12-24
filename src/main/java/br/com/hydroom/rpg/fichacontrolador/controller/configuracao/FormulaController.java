@@ -31,7 +31,7 @@ public class FormulaController {
     private final FormulaPreviewService formulaPreviewService;
 
     @PostMapping("/preview")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('JOGO', #jogoId)")
     @Operation(
         summary = "Testa uma fórmula com valores de exemplo",
         description = "Valida a fórmula e calcula o resultado com os valores fornecidos, sem persistir nada."
@@ -43,7 +43,7 @@ public class FormulaController {
     }
 
     @GetMapping("/variaveis")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('JOGO', #jogoId)")
     @Operation(
         summary = "Lista variáveis disponíveis para fórmulas",
         description = "Retorna siglas agrupadas por tipo (atributos, bônus, vantagens) e variáveis fixas do sistema."

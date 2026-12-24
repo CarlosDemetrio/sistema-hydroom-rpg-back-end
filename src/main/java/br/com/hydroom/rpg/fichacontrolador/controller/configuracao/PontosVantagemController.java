@@ -33,21 +33,21 @@ public class PontosVantagemController {
     private final PontosVantagemMapper mapper;
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('JOGO', #jogoId)")
     @Operation(summary = "Listar pontos de vantagem por nível do jogo")
     public ResponseEntity<List<PontosVantagemResponse>> listar(@PathVariable Long jogoId) {
         return ResponseEntity.ok(service.listar(jogoId).stream().map(mapper::toResponse).toList());
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('PONTOS_VANTAGEM', #id)")
     @Operation(summary = "Buscar configuração de pontos de vantagem por ID")
     public ResponseEntity<PontosVantagemResponse> buscar(@PathVariable Long jogoId, @PathVariable Long id) {
         return ResponseEntity.ok(mapper.toResponse(service.buscarPorId(id)));
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('JOGO', #jogoId)")
     @Operation(summary = "Criar configuração de pontos de vantagem (Apenas MESTRE)")
     public ResponseEntity<PontosVantagemResponse> criar(
             @PathVariable Long jogoId,
@@ -58,7 +58,7 @@ public class PontosVantagemController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('PONTOS_VANTAGEM', #id, #jogoId)")
     @Operation(summary = "Atualizar configuração de pontos de vantagem (Apenas MESTRE)")
     public ResponseEntity<PontosVantagemResponse> atualizar(
             @PathVariable Long jogoId,
@@ -70,7 +70,7 @@ public class PontosVantagemController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('PONTOS_VANTAGEM', #id, #jogoId)")
     @Operation(summary = "Deletar configuração de pontos de vantagem (Apenas MESTRE)")
     public ResponseEntity<Void> deletar(@PathVariable Long jogoId, @PathVariable Long id) {
         service.deletar(id);

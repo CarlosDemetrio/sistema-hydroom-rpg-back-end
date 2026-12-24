@@ -36,7 +36,7 @@ public class DadoProspeccaoController {
     private final ReordenacaoService reordenacaoService;
 
     @PutMapping("/reordenar")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('JOGO', #jogoId)")
     @Operation(summary = "Reordenar dados de prospecção (Apenas MESTRE)", description = "Atualiza a ordem de exibição de múltiplos itens em batch")
     public ResponseEntity<Void> reordenar(
             @RequestParam Long jogoId,
@@ -46,7 +46,7 @@ public class DadoProspeccaoController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('JOGO', #jogoId)")
     @Operation(summary = "Listar dados de prospecção de um jogo")
     public ResponseEntity<List<DadoProspeccaoResponse>> listar(
             @RequestParam Long jogoId,
@@ -55,14 +55,14 @@ public class DadoProspeccaoController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('DADO_PROSPECCAO', #id)")
     @Operation(summary = "Buscar dado de prospecção por ID")
     public ResponseEntity<DadoProspeccaoResponse> buscar(@PathVariable Long id) {
         return ResponseEntity.ok(mapper.toResponse(configuracaoService.buscarPorId(id)));
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('JOGO', #request.jogoId())")
     @Operation(summary = "Criar dado de prospecção (Apenas MESTRE)")
     public ResponseEntity<DadoProspeccaoResponse> criar(@Valid @RequestBody CreateDadoProspeccaoRequest request) {
         DadoProspeccaoConfig dado = mapper.toEntity(request);
@@ -71,7 +71,7 @@ public class DadoProspeccaoController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('DADO_PROSPECCAO', #id)")
     @Operation(summary = "Atualizar dado de prospecção (Apenas MESTRE)")
     public ResponseEntity<DadoProspeccaoResponse> atualizar(@PathVariable Long id, @Valid @RequestBody UpdateDadoProspeccaoRequest request) {
         DadoProspeccaoConfig dado = configuracaoService.buscarPorId(id);
@@ -80,7 +80,7 @@ public class DadoProspeccaoController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('DADO_PROSPECCAO', #id)")
     @Operation(summary = "Deletar dado de prospecção (Apenas MESTRE)")
     public ResponseEntity<Void> deletar(@PathVariable Long id) {
         configuracaoService.deletar(id);

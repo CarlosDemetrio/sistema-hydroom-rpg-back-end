@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ClasseEquipamentoInicialRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ClasseEquipamentoInicialUpdateRequest;
 import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
@@ -32,6 +33,7 @@ public class ClasseEquipamentoInicialService {
     private final ClasseEquipamentoInicialRepository equipamentoRepository;
     private final ConfiguracaoClasseRepository classeRepository;
     private final ItemConfigRepository itemConfigRepository;
+    private final Eventos eventos;
 
     /**
      * Lista todos os equipamentos iniciais de uma classe com itens carregados.
@@ -83,6 +85,7 @@ public class ClasseEquipamentoInicialService {
 
         ClasseEquipamentoInicial salvo = equipamentoRepository.save(equipamento);
         log.info("Equipamento inicial criado. ID: {}, Classe: {}, Item: {}", salvo.getId(), classeId, request.itemConfigId());
+        eventos.regras(classe.getJogo().getId());
         return salvo;
     }
 
@@ -112,6 +115,7 @@ public class ClasseEquipamentoInicialService {
 
         ClasseEquipamentoInicial atualizado = equipamentoRepository.save(equipamento);
         log.info("Equipamento inicial ID: {} atualizado com sucesso", id);
+        eventos.regras(equipamento.getClasse().getJogo().getId());
         return atualizado;
     }
 
@@ -132,5 +136,6 @@ public class ClasseEquipamentoInicialService {
         equipamento.delete();
         equipamentoRepository.save(equipamento);
         log.info("Equipamento inicial ID: {} deletado (soft delete) da classe ID: {}", id, classeId);
+        eventos.regras(equipamento.getClasse().getJogo().getId());
     }
 }

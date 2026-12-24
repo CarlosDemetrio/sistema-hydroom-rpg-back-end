@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
 import br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages;
 import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
@@ -49,6 +50,9 @@ public class ClasseConfiguracaoService extends AbstractConfiguracaoService<Class
 
     @Autowired
     private jakarta.persistence.EntityManager entityManager;
+
+    @Autowired
+    private Eventos eventos;
 
     public ClasseConfiguracaoService(ConfiguracaoClasseRepository repository) {
         super(repository, "Classe");
@@ -127,6 +131,7 @@ public class ClasseConfiguracaoService extends AbstractConfiguracaoService<Class
             ClasseBonus.builder().classe(classe).bonus(bonus).valorPorNivel(valorPorNivel).build()
         );
         recalculoFichas.recalcular(classe.getJogo().getId());
+        eventos.regras(classe.getJogo().getId());
         return salvo;
     }
 
@@ -144,6 +149,7 @@ public class ClasseConfiguracaoService extends AbstractConfiguracaoService<Class
         Long jogoId = cb.getClasse().getJogo().getId();
         classeBonusRepository.delete(cb);
         recalculoFichas.recalcular(jogoId);
+        eventos.regras(jogoId);
     }
 
     // ===== CLASSE APTIDAO BONUS =====
@@ -165,6 +171,7 @@ public class ClasseConfiguracaoService extends AbstractConfiguracaoService<Class
             ClasseAptidaoBonus.builder().classe(classe).aptidao(aptidao).bonus(bonus).build()
         );
         recalculoFichas.recalcular(classe.getJogo().getId());
+        eventos.regras(classe.getJogo().getId());
         return salvo;
     }
 
@@ -191,6 +198,7 @@ public class ClasseConfiguracaoService extends AbstractConfiguracaoService<Class
             .forEach(a -> a.setClasse(0));
         classeAptidaoBonusRepository.delete(cab);
         recalculoFichas.recalcular(jogoId);
+        eventos.regras(jogoId);
     }
 
     private void validateUniqueNome(String nome, Long jogoId) {

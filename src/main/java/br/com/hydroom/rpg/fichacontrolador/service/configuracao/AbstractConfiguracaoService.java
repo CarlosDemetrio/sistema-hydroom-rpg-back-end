@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
 import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.model.BaseEntity;
@@ -41,6 +42,9 @@ public abstract class AbstractConfiguracaoService<T extends BaseEntity & Configu
     @Autowired
     private RecalculoFichasService recalculoFichas;
 
+    @Autowired
+    private Eventos eventos;
+
     protected AbstractConfiguracaoService(R repository, String entityName) {
         this.repository = repository;
         this.entityName = entityName;
@@ -68,6 +72,7 @@ public abstract class AbstractConfiguracaoService<T extends BaseEntity & Configu
         T saved = repository.save(restaurado != null ? restaurado : configuracao);
         recalcularSeAfeta(saved);
         log.info("{} criado com sucesso: ID {}", entityName, saved.getId());
+        eventos.regras(saved.getJogo().getId());
         return saved;
     }
 
@@ -115,6 +120,7 @@ public abstract class AbstractConfiguracaoService<T extends BaseEntity & Configu
         T saved = repository.save(configuracao);
         recalcularSeAfeta(saved);
         log.info("{} atualizado com sucesso: ID {}", entityName, saved.getId());
+        eventos.regras(saved.getJogo().getId());
         return saved;
     }
 
@@ -130,6 +136,7 @@ public abstract class AbstractConfiguracaoService<T extends BaseEntity & Configu
         recalcularSeAfeta(configuracao);
 
         log.info("{} deletado com sucesso: ID {}", entityName, id);
+        eventos.regras(configuracao.getJogo().getId());
     }
 
     /** Recusa a exclusão do que ainda está em uso. */

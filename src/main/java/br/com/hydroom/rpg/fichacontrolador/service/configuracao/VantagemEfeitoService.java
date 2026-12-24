@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.CriarVantagemEfeitoRequest;
 import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
 import br.com.hydroom.rpg.fichacontrolador.service.DadosVantagemService;
@@ -46,6 +47,7 @@ public class VantagemEfeitoService {
     private final BonusConfigRepository bonusRepository;
     private final MembroCorpoConfigRepository membroRepository;
     private final RecalculoFichasService recalculoFichas;
+    private final Eventos eventos;
 
     /**
      * Lista todos os efeitos de uma vantagem.
@@ -93,6 +95,7 @@ public class VantagemEfeitoService {
         log.debug("Criando efeito {} para vantagem ID: {}", request.tipoEfeito(), vantagemConfigId);
         VantagemEfeito salvo = efeitoRepository.save(efeito);
         recalculoFichas.recalcular(jogoId);
+        eventos.regras(jogoId);
         return salvo;
     }
 
@@ -105,12 +108,13 @@ public class VantagemEfeitoService {
             .orElseThrow(() -> new ResourceNotFoundException("VantagemEfeito", efeitoId));
 
         if (!efeito.getVantagemConfig().getJogo().getId().equals(jogoId)) {
-            throw new ValidationException("O efeito não pertence ao jogo informado");
+            throw new ResourceNotFoundException("VantagemEfeito", efeitoId);
         }
 
         efeitoRepository.delete(efeito);
         recalculoFichas.recalcular(jogoId);
         log.debug("Efeito ID {} deletado", efeitoId);
+        eventos.regras(jogoId);
     }
 
     // ===== HELPERS PRIVADOS =====

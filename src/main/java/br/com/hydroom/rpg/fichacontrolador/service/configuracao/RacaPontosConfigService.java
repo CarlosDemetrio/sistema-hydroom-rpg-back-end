@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
 import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
@@ -27,6 +28,7 @@ public class RacaPontosConfigService {
     private final RacaPontosConfigRepository repository;
     private final RegistrosExcluidos registrosExcluidos;
     private final ConfiguracaoRacaRepository racaRepository;
+    private final Eventos eventos;
 
     public List<RacaPontosConfig> listarPorRaca(Long racaId) {
         return repository.findByRacaIdOrderByNivel(racaId);
@@ -46,6 +48,7 @@ public class RacaPontosConfigService {
         pontosConfig.setRaca(raca);
         registrosExcluidos.apagar("raca_pontos_config",
             java.util.Map.of("raca_id", racaId, "nivel", pontosConfig.getNivel()));
+        eventos.regras(raca.getJogo().getId());
         return repository.save(pontosConfig);
     }
 
@@ -67,6 +70,7 @@ public class RacaPontosConfigService {
         existente.setNivel(atualizado.getNivel());
         existente.setPontosAtributo(atualizado.getPontosAtributo());
         existente.setPontosVantagem(atualizado.getPontosVantagem());
+        eventos.regras(existente.getRaca().getJogo().getId());
         return repository.save(existente);
     }
 
@@ -81,5 +85,6 @@ public class RacaPontosConfigService {
 
         existente.delete();
         repository.save(existente);
+        eventos.regras(existente.getRaca().getJogo().getId());
     }
 }

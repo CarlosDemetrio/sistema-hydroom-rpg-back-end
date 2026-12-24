@@ -31,6 +31,9 @@ public class CloudinaryUploadService {
 
     private final Cloudinary cloudinary;
 
+    private static final String MENSAGEM_FALHA_UPLOAD =
+            "Não foi possível enviar a imagem agora. Tente de novo mais tarde.";
+
     private static final Set<String> TIPOS_PERMITIDOS = Set.of(
             "image/jpeg", "image/png", "image/webp", "image/gif"
     );
@@ -62,7 +65,15 @@ public class CloudinaryUploadService {
                     "public_id", (String) uploadResult.get("public_id")
             );
         } catch (IOException e) {
-            throw new ExternalServiceException("Falha ao fazer upload da imagem para o Cloudinary: " + e.getMessage(), e);
+            log.error("Falha ao enviar imagem ao Cloudinary: {} - {}",
+                    e.getClass().getSimpleName(), semSegredos(e.getMessage()));
+            throw new ExternalServiceException(MENSAGEM_FALHA_UPLOAD);
+        } catch (RuntimeException e) {
+            // Cliente mal configurado ou recusado pelo serviço. A causa não é anexada à exceção
+            // para que chave e segredo não cheguem ao log.
+            log.error("Falha no cliente Cloudinary ao enviar imagem: {} - {}",
+                    e.getClass().getSimpleName(), semSegredos(e.getMessage()));
+            throw new ExternalServiceException(MENSAGEM_FALHA_UPLOAD);
         }
     }
 
@@ -79,6 +90,16 @@ public class CloudinaryUploadService {
         } catch (Exception e) {
             log.error("Falha ao deletar imagem do Cloudinary. publicId={}, erro={}", publicId, e.getMessage());
         }
+    }
+
+    private String semSegredos(String mensagem) {
+        String limpa = String.valueOf(mensagem);
+        for (String segredo : new String[]{cloudinary.config.apiKey, cloudinary.config.apiSecret}) {
+            if (segredo != null && !segredo.isBlank()) {
+                limpa = limpa.replace(segredo, "***");
+            }
+        }
+        return limpa;
     }
 
     private void validarArquivo(MultipartFile arquivo) {

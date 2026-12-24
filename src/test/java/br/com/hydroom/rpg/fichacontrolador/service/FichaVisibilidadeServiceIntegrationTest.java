@@ -56,7 +56,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  *   <li>NPCs com visivelGlobalmente=true aparecem na listagem para Jogadores</li>
  * </ul>
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
+@SpringBootTest
 @Transactional
 @ActiveProfiles("test")
 @DisplayName("FichaVisibilidadeService — Testes de Integração")
@@ -326,5 +326,31 @@ class FichaVisibilidadeServiceIntegrationTest {
     private void autenticarComo(Usuario usuario) {
         var auth = new UsernamePasswordAuthenticationToken(usuario.getEmail(), "n/a");
         SecurityContextHolder.getContext().setAuthentication(auth);
+    }
+
+    @Test
+    @DisplayName("Salvar a lista mantendo um jogador que já estava não dá conflito")
+    void substituirMantendoJogador_naoConflita() {
+        autenticarComo(mestre);
+        var request = new AtualizarVisibilidadeRequest(List.of(jogador.getId()), true);
+        fichaVisibilidadeService.atualizar(npc.getId(), request);
+
+        var response = fichaVisibilidadeService.atualizar(npc.getId(), request);
+
+        assertThat(response.jogadoresComAcesso()).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("Jogador removido da lista pode voltar")
+    void jogadorRemovido_podeVoltar() {
+        autenticarComo(mestre);
+        var comJogador = new AtualizarVisibilidadeRequest(List.of(jogador.getId()), true);
+        fichaVisibilidadeService.atualizar(npc.getId(), comJogador);
+        var vazia = fichaVisibilidadeService.atualizar(npc.getId(), new AtualizarVisibilidadeRequest(List.of(), true));
+        assertThat(vazia.jogadoresComAcesso()).isEmpty();
+
+        var response = fichaVisibilidadeService.atualizar(npc.getId(), comJogador);
+
+        assertThat(response.jogadoresComAcesso()).hasSize(1);
     }
 }

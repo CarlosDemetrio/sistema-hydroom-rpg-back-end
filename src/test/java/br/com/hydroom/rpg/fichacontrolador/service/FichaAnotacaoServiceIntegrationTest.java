@@ -39,7 +39,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  *   <li>MESTRE pode deletar qualquer anotação; JOGADOR apenas as suas</li>
  * </ul>
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
+@SpringBootTest
 @Transactional
 @ActiveProfiles("test")
 @DisplayName("FichaAnotacaoService - Testes de Integração")

@@ -1,0 +1,21 @@
+# PACOTE FE-9 · Vantagens
+Worktree: a criar pelo Orquestrador (branch fix/fe-vantagens). Depende de: FE-2.
+Regras comuns: leia /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/FICHA.md. Trabalhe só na sua worktree, por caminho absoluto. PrimeNG 21.1.1: confira toda API em node_modules/primeng/types. Teste primeiro. A máquina está carregada: rode um arquivo de spec por vez com `node node_modules/vitest/vitest.mjs run <arquivo> --maxWorkers=1`; não rode a suíte inteira (o Orquestrador roda). No fim: `node node_modules/@angular/cli/bin/ng.js build` e eslint nos arquivos alterados. Um commit por item, em português, semântico, git add por caminho, sem Co-Authored-By, sem push. Se algo não bater, PARE e reporte. Entrega: hashes, diff --stat, saída dos testes e do build, veredito do jev-decide gate.
+
+CFG = features/mestre/pages/config/configs. Detalhe, linha e correção exata de cada ID em /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/achados/FE-MESTRE.md.
+
+Arquivos do pacote e seus specs (não toque em outros): CFG/vantagens-config/** e core/models/vantagem-config.model.ts.
+
+Itens: FM-03, FM-60, FM-61, FM-62, FM-66, FM-67, FM-68, FM-81, CT-10 (requisitoId/requisitoNome, ver CONTRATO.md).
+Em todos os arquivos do pacote: classes Tailwind viram PrimeFlex; sem toast duplicado; textos com acento; excluir mostra a mensagem 409 do back; estado vazio diz o que falta, para que serve e leva até lá; erro de carga oferece Tentar novamente e nunca parece lista vazia.
+
+## Acréscimos do relatório de fluxo (/Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/achados/FLUXO-UX.md)
+CT-25 (Insólitus sem fórmula de custo), QA-23.
+
+Aviso com link quando faltar a configuração anterior; botões do dialog no #footer; tirar app-page-header onde houver (FX-06).
+
+## Celular (achados/MOBILE.md, Analista - Bolso)
+Leia /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/achados/MOBILE.md: "Tradução de classes", "Regras para todo pacote" e os IDs abaixo (linha, efeito e correção). Aceite em 390x844, depois 360x800 e 1440, sem rolagem horizontal.
+- MB-62 e MB-66: botões no `#footer`; formulário e linhas de efeito em `col-12 md:col-6`; largura do diálogo definida (a tela cheia vem do FE-18).
+
+Da entrega do FE-2, nas telas deste pacote: remover o override de loadData onde houver (habilidades, raridades, tipos de item, itens), para herdar "Tentar novamente" e o cancelamento da resposta do jogo anterior; listas auxiliares carregadas só no ngOnInit (classes, raças, vantagens, aptidões) precisam recarregar ao trocar de jogo.

@@ -16,6 +16,10 @@ public record FichaItemCustomizadoRequest(
         @NotBlank @Size(max = 100) String nome,
         @NotNull Long raridadeId,
         @NotNull @DecimalMin("0.00") BigDecimal peso,
-        @Min(1) int quantidade,
+        @Min(1) Integer quantidade,
         @Size(max = 500) String notas
-) {}
+) {
+    public FichaItemCustomizadoRequest {
+        if (quantidade == null) quantidade = 1;
+    }
+}

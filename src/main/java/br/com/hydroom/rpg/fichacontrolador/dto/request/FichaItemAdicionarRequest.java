@@ -9,7 +9,12 @@ import jakarta.validation.constraints.Size;
  */
 public record FichaItemAdicionarRequest(
         @NotNull Long itemConfigId,
-        @Min(1) int quantidade,
+        @Min(1) Integer quantidade,
         @Size(max = 500) String notas,
-        boolean forcarAdicao
-) {}
+        Boolean forcarAdicao
+) {
+    public FichaItemAdicionarRequest {
+        if (quantidade == null) quantidade = 1;
+        if (forcarAdicao == null) forcarAdicao = false;
+    }
+}

@@ -57,7 +57,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  *   <li>Motivo com mais de 500 chars → violação de constraint @Size</li>
  * </ul>
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
+@SpringBootTest
 @Transactional
 @ActiveProfiles("test")
 @DisplayName("Concessão de XP - Testes de Integração (Spec 006 T4)")

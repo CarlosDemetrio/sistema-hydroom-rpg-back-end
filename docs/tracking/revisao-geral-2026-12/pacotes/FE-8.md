@@ -1,0 +1,21 @@
+# PACOTE FE-8 · Listas do jogador
+Worktree: a criar pelo Orquestrador (branch fix/fe-listas). Depende de: FE-1 e BE-1.
+Regras comuns: leia /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/FICHA.md. Trabalhe só na sua worktree, por caminho absoluto. PrimeNG 21.1.1: confira toda API em node_modules/primeng/types. Teste primeiro. A máquina está carregada: rode um arquivo de spec por vez com `node node_modules/vitest/vitest.mjs run <arquivo> --maxWorkers=1`; não rode a suíte inteira (o Orquestrador roda). No fim: `node node_modules/@angular/cli/bin/ng.js build` e eslint nos arquivos alterados. Um commit por item, em português, semântico, git add por caminho, sem Co-Authored-By, sem push. Se algo não bater, PARE e reporte. Entrega: hashes, diff --stat, saída dos testes e do build, veredito do jev-decide gate.
+
+JD = features/jogador/pages/ficha-detail; WZ = features/jogador/pages/ficha-form. Detalhe e correção exata de cada ID em /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/achados/FE-JOGADOR.md.
+
+Arquivos do pacote (não toque em outros): features/jogador/pages/{fichas-list,jogos-disponiveis,habilidades}/*.
+
+Itens: J55 a J57, J59, J58 (lista de GET /jogos/publicos com botão Pedir para entrar).
+Em todos os arquivos do pacote: J07 (classes Tailwind viram PrimeFlex), J70 (toast duplicado), J73 (acentos).
+
+## Acréscimos do relatório de fluxo (/Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/achados/FLUXO-UX.md)
+Seção 4.6 e FX-11.
+
+Habilidades: o jogador só consulta; criar, editar e excluir somem para ele (D-F4).
+
+## Celular (achados/MOBILE.md, Analista - Bolso)
+Leia /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/achados/MOBILE.md: "Tradução de classes", "Regras para todo pacote" e os IDs abaixo (linha, efeito e correção). Aceite em 390x844, depois 360x800 e 1440, sem rolagem horizontal.
+- MB-10 (P0): cartões em `grid` + `col-12 md:col-6 lg:col-4`, botões `[fluid]="true"`.
+- MB-12: botão "Continuar" visível no rascunho, sem depender da etiqueta com tooltip.
+- MB-11, 13, 14: status vindo da lista quando houver; busca em `w-full sm:w-auto`; habilidades em cartões.

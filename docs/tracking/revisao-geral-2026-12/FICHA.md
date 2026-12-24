@@ -24,3 +24,43 @@ Pedido do dono: "várias telas estão usando de forma incorreta as coisas do pri
 `ID | severidade | arquivo:linha | o que o usuário vê | causa | correção exata | confirmado por`
 P0 = tela ou fluxo não funciona; P1 = funciona errado; P2 = cosmético ou dívida.
 Só entra o que foi confirmado lendo o código (ou o fonte do PrimeNG). Dúvida vai para a seção "A confirmar em tela". Agrupe causas repetidas num achado só, com a lista de arquivos. No fim, proponha pacotes (seção 6 do MAESTRI.md) sem dois pacotes tocando o mesmo arquivo.
+
+## Prioridade definida pelo dono (24/12)
+"a grande questão desse sistema é que tudo é configurável, o que faz ele poder ter vários problemas, mas o principal é realmente de fluxo, UI/UX e funcionalidade do front"
+
+1. Ordem de ataque: fluxo quebrado ou confuso > funcionalidade do front > UI/UX > back (só o que quebra tela, corrompe dado ou abre acesso indevido).
+2. Nada pode supor configuração existente ou com nome fixo. Testar cada tela e fluxo em quatro estados:
+   a. jogo com a configuração padrão;
+   b. jogo sem nenhum item daquela configuração (lista vazia, select vazio): a tela explica o que falta e leva até lá;
+   c. configuração parcial (raça sem classe permitida, classe sem bônus, vantagem sem efeito, nível sem pontos, fórmula com sigla que não existe mais);
+   d. configuração renomeada, alterada ou excluída depois que já existem fichas usando.
+3. Para cada fluxo, registrar: de onde o usuário vem, quantos passos, onde trava, como sabe que deu certo e para onde vai depois.
+
+## Segurança (decisão do dono, 24/12)
+"segurança nem é problema, isso vai ser usado por umas 5 pessoas e casualmente, apenas atualizando e arrumando as CVEs acho que tá ok já"
+- Fora do escopo: endurecimento, IDOR, rate limit, auditoria de autorização. Não gera pacote.
+- Dentro: atualizar dependências com CVE (PrimeNG continua em 21.1.1) e permissão que atrapalhe o uso (tela que oferece ação e a API nega).
+
+## Testes: um por vez (pedido do dono, 24/12). Vale sobre qualquer pacote
+- Um único processo de teste ou build por vez na máquina. Sempre pela fila: `/Users/carlosdemetrio/IdeaProjects/ficha-controlador/scripts/qa/um-teste.sh <comando>`.
+- Um arquivo ou classe por comando, só do que você alterou. Não divida em processos simultâneos, não rode a suíte inteira.
+- A suíte inteira é só do Orquestrador, uma vez, no fim de tudo. Nas integrações roda apenas o que foi tocado.
+- Testes só em H2 ou no Postgres descartável `rpg-qa-postgres`. Nunca em outro banco da máquina.
+- Lint entra na mesma fila, só nos arquivos alterados, com cache: `/Users/carlosdemetrio/IdeaProjects/ficha-controlador/scripts/qa/um-teste.sh node node_modules/eslint/bin/eslint.js --cache <arquivos>`. Nunca `ng lint` no projeto todo.
+
+## Celular primeiro (pedido do dono, 24/12). Vale sobre qualquer pacote de front
+Dono: "o site precisa ser SUPER otimizado para mobile, porque vai ser o que os jogadores irão usar principalmente".
+- Toda tela do jogador é desenhada primeiro em 360 a 390 px e só depois ampliada. As do Mestre também precisam funcionar no celular.
+- Sem rolagem horizontal da página; tabela vira lista ou cartões; diálogo ocupa a tela toda no celular, com o botão principal sempre alcançável.
+- Alvo de toque de no mínimo 44 px. Campo com fonte de 16 px ou mais (evita zoom no iOS) e teclado certo (inputmode). Nada que dependa de passar o mouse.
+- O que se usa durante a sessão (vida, essência, dados, vantagens) fica a no máximo um toque da ficha aberta.
+- Leve em rede móvel: rota sob demanda, imagem no tamanho certo, sem carregar aba que não foi aberta.
+- Aceite do QA: 390x844 primeiro, depois 360x800 e 1440. Tela do jogador reprovada no celular está reprovada.
+
+## Pedidos do dono feitos direto ao QA (24/12)
+- "olha principalmente as modais, porque várias estão cagadas, vários forms bem ruins, configuracao também tá meio ruim"
+- "o maior erro era na criação de npc que tava uma porcaria"
+- "testa principalmente usar essas regras novas e criar fichas (...) principalmente a parte de fórmulas e usar pra criar ficha de npc"
+- Criação de personagem: "ta HORRIVEL". Refazer a tela, não só corrigir (QA-48).
+- Anotação: "ridicula de ruim". Refazer (QA-60).
+- "e lembra do light mode": toda tela é conferida nos dois temas; sem cor fixa que só funcione em um.

@@ -38,7 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  *   <li>MESTRE pode editar atributos de ficha de outro jogador</li>
  * </ul>
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
+@SpringBootTest
 @Transactional
 @ActiveProfiles("test")
 @DisplayName("FichaService - Atualização Direta de Atributos e Aptidões")

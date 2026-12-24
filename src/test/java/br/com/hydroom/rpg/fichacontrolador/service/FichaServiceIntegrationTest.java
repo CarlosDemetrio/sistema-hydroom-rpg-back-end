@@ -39,7 +39,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  *   <li>Acesso negado</li>
  * </ul>
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
+@SpringBootTest
 @Transactional
 @ActiveProfiles("test")
 @DisplayName("FichaService - Testes de Integração")

@@ -390,3 +390,15 @@ Game game = aGame()
 - Dados compartilhados entre testes
 - Ignorar verificação de persistência
 - Só testar happy path
+
+## Como rodar sem pesar a máquina
+
+Um processo de teste por vez (`scripts/qa/um-teste.sh <comando>`), em um fork só e com 1 GB de heap (`pom.xml`).
+
+```bash
+# uma classe, incluindo as classes @Nested dela
+scripts/qa/um-teste.sh ./mvnw test -Dtest='MinhaClasseTest,MinhaClasseTest$*'
+
+# listar/contar os testes sem executar
+scripts/qa/um-teste.sh ./mvnw test -Djunit.platform.execution.dryRun.enabled=true
+```

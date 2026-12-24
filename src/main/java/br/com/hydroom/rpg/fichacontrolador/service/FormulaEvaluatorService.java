@@ -3,12 +3,15 @@ package br.com.hydroom.rpg.fichacontrolador.service;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.configuracao.FormulaValidationResult;
 import net.objecthunter.exp4j.Expression;
 import net.objecthunter.exp4j.ExpressionBuilder;
+import net.objecthunter.exp4j.function.Function;
 import org.springframework.stereotype.Service;
 
+import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -33,6 +36,21 @@ import java.util.stream.Collectors;
 @Service
 public class FormulaEvaluatorService {
 
+    /** exp4j não traz min nem max: precisam ser registradas em todo ExpressionBuilder. */
+    private static final Function MIN = new Function("min", 2) {
+        @Override
+        public double apply(double... a) {
+            return Math.min(a[0], a[1]);
+        }
+    };
+
+    private static final Function MAX = new Function("max", 2) {
+        @Override
+        public double apply(double... a) {
+            return Math.max(a[0], a[1]);
+        }
+    };
+
     /**
      * Avalia uma fórmula com variáveis contextuais.
      *
@@ -48,10 +66,11 @@ public class FormulaEvaluatorService {
 
         try {
             // Normalizar fórmula (lowercase para funções)
-            String normalizedFormula = normalizeFormula(formula);
+            String normalizedFormula = alinharVariaveis(normalizeFormula(formula), variables.keySet());
 
             // Construir expressão com exp4j
-            ExpressionBuilder builder = new ExpressionBuilder(normalizedFormula);
+            ExpressionBuilder builder = new ExpressionBuilder(normalizedFormula)
+                    .functions(MIN, MAX);
 
             // Adicionar variáveis
             variables.keySet().forEach(builder::variable);
@@ -87,8 +106,9 @@ public class FormulaEvaluatorService {
         }
 
         try {
-            String normalizedFormula = normalizeFormula(formula);
-            ExpressionBuilder builder = new ExpressionBuilder(normalizedFormula);
+            String normalizedFormula = alinharVariaveis(normalizeFormula(formula), List.of(expectedVariables));
+            ExpressionBuilder builder = new ExpressionBuilder(normalizedFormula)
+                    .functions(MIN, MAX);
 
             // Declarar variáveis esperadas
             for (String var : expectedVariables) {
@@ -108,6 +128,8 @@ public class FormulaEvaluatorService {
     }
 
     private static final Set<String> FUNCOES_CONHECIDAS = Set.of("floor", "ceil", "min", "max", "abs", "sqrt");
+    private static final Pattern FUNCAO_MAIUSCULA_PATTERN =
+            Pattern.compile("\\b(MIN|MAX|ABS|SQRT|CEIL|FLOOR)(?=\\s*\\()");
     private static final Pattern VARIAVEL_PATTERN = Pattern.compile("[A-Za-z_][A-Za-z0-9_.]*");
 
     /**
@@ -132,7 +154,8 @@ public class FormulaEvaluatorService {
 
         // Passo 2: testar sintaxe declarando TODAS as variáveis extraídas (evita erro por variável desconhecida)
         try {
-            ExpressionBuilder builder = new ExpressionBuilder(normalized);
+            ExpressionBuilder builder = new ExpressionBuilder(normalized)
+                    .functions(MIN, MAX);
             variaveisUsadas.forEach(builder::variable);
             builder.build().validate();
         } catch (Exception e) {
@@ -175,6 +198,24 @@ public class FormulaEvaluatorService {
     }
 
     /**
+     * Reescreve cada variável da fórmula com a grafia declarada, pois o exp4j diferencia
+     * maiúsculas de minúsculas e as siglas do sistema não.
+     */
+    private String alinharVariaveis(String formula, Collection<String> variaveis) {
+        Map<String, String> porNome = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+        variaveis.forEach(v -> porNome.put(v, v));
+
+        return VARIAVEL_PATTERN.matcher(formula).replaceAll(m -> {
+            String token = m.group();
+            boolean isFunctionCall = m.end() < formula.length() && formula.charAt(m.end()) == '(';
+            if (isFunctionCall || variaveis.contains(token)) {
+                return token;
+            }
+            return porNome.getOrDefault(token, token);
+        });
+    }
+
+    /**
      * Normaliza fórmula para formato exp4j.
      * Converte funções maiúsculas para minúsculas.
      *
@@ -182,13 +223,8 @@ public class FormulaEvaluatorService {
      * @return Fórmula normalizada
      */
     private String normalizeFormula(String formula) {
-        return formula
-                .replace("MIN", "min")
-                .replace("MAX", "max")
-                .replace("ABS", "abs")
-                .replace("SQRT", "sqrt")
-                .replace("CEIL", "ceil")
-                .replace("FLOOR", "floor")
+        return FUNCAO_MAIUSCULA_PATTERN.matcher(formula)
+                .replaceAll(m -> m.group().toLowerCase())
                 .trim();
     }
 

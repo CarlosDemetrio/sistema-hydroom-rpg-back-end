@@ -76,4 +76,34 @@ class FormulaEvaluatorServiceTest {
         FormulaValidationResult result = service.validarFormula("for + agi", Set.of("FOR", "AGI"));
         assertThat(result.valid()).isTrue();
     }
+
+    @Test
+    @DisplayName("min(total / 20, 3) com total 80 dá 3 e a fórmula é aceita no cadastro")
+    void min_eCalculadoEValidado() {
+        assertThat(service.calcularImpeto("min(total / 20, 3)", 80)).isEqualTo(3.0);
+        assertThat(service.validarFormula("min(total / 20, 3)", Set.of("total")).valid()).isTrue();
+        assertThat(service.isValid("MIN(total / 20, 3)", "total")).isTrue();
+    }
+
+    @Test
+    @DisplayName("max retorna o maior dos dois valores")
+    void max_eCalculado() {
+        assertThat(service.calcularImpeto("MAX(total, 3)", 1)).isEqualTo(3.0);
+    }
+
+    @Test
+    @DisplayName("Sigla em minúsculas é calculada como a validação promete")
+    void siglaMinuscula_eCalculada() {
+        assertThat(service.calcularDerivado("for+Agi", java.util.Map.of("FOR", 10, "AGI", 4))).isEqualTo(14.0);
+        assertThat(service.calcularImpeto("TOTAL * 2", 5)).isEqualTo(10.0);
+        assertThat(service.isValid("for + agi", "FOR", "AGI")).isTrue();
+    }
+
+    @Test
+    @DisplayName("Sigla que contém nome de função não é alterada")
+    void siglaContendoNomeDeFuncao_eMantida() {
+        assertThat(service.validarFormula("MAXV", Set.of("FOR")).variaveisInvalidas()).containsExactly("MAXV");
+        assertThat(service.calcularDerivado("MAXV + ABSX", java.util.Map.of("MAXV", 2, "ABSX", 3))).isEqualTo(5.0);
+        assertThat(service.calcularDerivado("MAX (MAXV, 1)", java.util.Map.of("MAXV", 2))).isEqualTo(2.0);
+    }
 }

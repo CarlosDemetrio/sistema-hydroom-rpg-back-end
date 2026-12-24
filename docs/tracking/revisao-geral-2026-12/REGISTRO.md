@@ -11,14 +11,88 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 ## Etapas
 | Frente | Agente | Relatório | Estado |
 |---|---|---|---|
-| Front mestre, shared, PrimeNG | Analista - Prisma | achados/FE-MESTRE.md | em andamento |
-| Front jogador, core | Analista - Bússola | achados/FE-JOGADOR.md | em andamento |
-| Back | Analista - Granito | achados/BE.md | em andamento |
-| Contrato front x back | Analista - Ponte | achados/CONTRATO.md | em andamento |
+| Front mestre, shared, PrimeNG | Analista - Prisma (dispensado) | achados/FE-MESTRE.md | entregue: 5 P0, 39 P1, 22 P2 |
+| Front jogador, core | Analista - Bússola (dispensado) | achados/FE-JOGADOR.md | entregue: 7 P0, 51 P1, 13 P2 |
+| Celular (telas do jogador primeiro) | Analista - Bolso (dispensado) | achados/MOBILE.md | entregue |
+| Cobertura: cada achado do QA tem pacote dono | Analista - Trama | achados/COBERTURA.md | em andamento |
+| Desenho das telas a refazer (criação de personagem, anotação, subir de nível, NPC) | Analista - Croqui | achados/TELAS.md | entregue: desenho de 4 telas e do modelo de diálogo; FE-5 dividido; decisões D-T1 a D-T3 |
+| Back | Analista - Granito (dispensado) | achados/BE.md | entregue: 10 P0 (9 reproduzidos), 35 P1, 4 P2 |
+| Contrato front x back | Analista - Ponte (dispensado) | achados/CONTRATO.md | entregue: 19 P0, 24 P1, 3 P2 |
 | Passeio nas telas | QA - Vigia | achados/QA.md | em andamento |
+| Fluxo e UI/UX (prioridade do dono) | Analista - Trilha (dispensado) | achados/FLUXO-UX.md | entregue |
+| Padrões de fábrica | Analista - Molde (dispensado) | achados/PADROES.md | entregue |
 
 ## Já feito
 - Trabalho da Spec 027 que estava sem commit preservado nos dois repositórios.
 - node_modules (1118 arquivos) fora do versionamento do back.
 - Front voltou a compilar (severity "warning" não existe no PrimeNG 21).
 - Proxy de dev não captura mais a rota /login do Angular.
+
+## Construção
+| Pacote | Agente | Branch | Estado |
+|---|---|---|---|
+| CVE (Angular 21.2.28, Boot 4.0.11, PrimeNG fixo em 21.1.1) | Orquestrador | fix/cves | integrado no back (923 testes, 0 falhas); front verde fora as 26 falhas antigas |
+| FE-1 sessão e navegação | Builder FE - Bilro | fix/fe-sessao | em andamento |
+| FE-2 base de configuração e tema | Builder FE - Urdume | fix/fe-config-base | 3a pediu 1 correção; com Urdume |
+| FE-9 a FE-13 telas do Mestre | a recrutar | ver pacotes | aguardando FE-1, FE-2 e BE-1 |
+| FE-3 contratos da ficha | a recrutar | fix/fe-contratos | aguardando FE-1 |
+| FE-4 a FE-8 | a recrutar | ver pacotes | aguardando FE-3 e BE-1 (FE-4 também FE-5A e FE-5B) |
+| FE-5A distribuidor de pontos | a recrutar | fix/fe-wizard | aguardando FE-3 e FE-9 |
+| FE-5B vantagens do wizard | a recrutar | fix/fe-wizard-vantagens | aguardando FE-5A e BE-2 |
+| FE-5C quem é e revisão | a recrutar | fix/fe-wizard-identificacao | aguardando FE-5A (paralelo ao 5B) |
+| FE-5D casca do wizard | a recrutar | fix/fe-wizard-casca | aguardando FE-5B e FE-5C |
+| TST testes e lint leves | Builder - Pluma (dispensado) | fix/testes-fe, fix/testes-be | 3a aprovado, integrado nos dois repos; suíte completa só no fim |
+| FE-18 base de celular e peso | a recrutar | ver pacote | aguardando FE-1 e FE-2; antes ou junto das telas |
+| BE-7 campos opcionais e upload grande | Builder BE - Fole | fix/be-campos-opcionais | 3a aprovado, integrado (8c14c56); falta 3b |
+| BE-4 fórmulas, dados padrão, imagem, visibilidade | Builder BE - Fole | fix/be-formulas | 3a aprovado, integrado (498160a); falta 3b na tela |
+| BE-1 contrato | Builder BE - Bigorna | fix/be-contrato | em revisão (Revisor - Calibre) |
+| BE-5 duplicar e exportar jogo | Builder BE - Tenaz | fix/be-duplicar-jogo | 3a pediu 1 ajuste (homônimo excluído no import) |
+
+## Decisões tomadas com a carta branca do dono (reversíveis)
+- D01: jogador novo encontra jogos numa lista pública e pede entrada; o Mestre aprova.
+- J07: classes Tailwind viram PrimeFlex, pacote a pacote.
+- Excluir configuração em uso por ficha: bloquear com a contagem de fichas (regra já registrada para classe, estendida às demais).
+- Campo "Ativo" das configurações sai das telas: o back nunca o gravou.
+- Atributos do NPC preenchidos pela dificuldade passam a ser gravados.
+- Dado de prospecção aceita de 1 a 100 faces, como o back.
+- Teto de atributo do nível vale para base + nível + pontos adicionados, como o back já valida (raça, vantagem e itens ficam fora).
+- Configuração alterada: fichas recalculam sozinhas e o Mestre vê quantas mudaram.
+- XP para vários personagens de uma vez no painel da sessão.
+- Comprar vantagem depois da criação sempre que houver pontos; quem distribui os pontos é o Jogador (em NPC, o Mestre).
+
+## Ordem
+BE-1 > BE-2 > BE-3 > BE-6 > BE-8; BE-5 antes do BE-6; BE-4 antes do BE-8. FE-1 e FE-2 > FE-3, FE-9 a FE-13 > FE-5A > FE-5B e FE-5C (paralelo) > FE-5D > FE-4, FE-6 a FE-8, FE-14; FE-15 > FE-17 por último.
+Testes: um processo por vez, pela fila scripts/qa/um-teste.sh.
+- D-09: "em uso" conta só ficha com valor distribuído, não o registro zerado que toda ficha tem.
+- D-10: vida atual acompanha a total enquanto a ficha é rascunho; depois, não.
+
+## Decisões do desenho (24/12)
+- D-T1: NPC criado pelo diálogo com os campos completos nasce Ativo (FE-13).
+- D-T2: para o jogador, raça e classe só vêm escolhidas se houver uma única opção; gênero, índole e presença vêm com o primeiro; NPC vem todo preenchido (FE-5C).
+- D-T3: só o Mestre desfaz compra de vantagem, como hoje.
+
+## Regras de jogo (dono liberou em 24/12: aplicar o que fizer sentido, configurável e avisado)
+- Vida, essência e carga: o Mestre escolhe o atributo; sem escolha, VIG, SAB e FOR como hoje.
+- Custo de vantagem: o jogo escolhe entre total ou por nível; padrão total, como hoje. Custo base passa a existir.
+- Importar jogo aceita custo e efeito customizado como vieram da origem (BE-5).
+- Em fórmula de custo, nivel vale o mesmo que nivel_vantagem (BE-2).
+- Fórmula customizada calcula quando tem fórmula e alvo; sem isso é efeito narrativo, com selo.
+- Quem cria um jogo é o Mestre dele.
+- Diagnóstico do jogo avisa o que falta ou está incoerente e leva à tela que resolve.
+- Habilidades do jogo: só o Mestre edita; o jogador consulta (FE-8).
+- Pacotes: BE-6 (depois de BE-3) e FE-15 (por último, seguido só do FE-17).
+
+## Decisões do contrato (24/12)
+- DP-1: personagem nasce no nível 1; a tela mostra quanto XP falta para o 2 (FE-4). A tabela padrão não muda.
+- DP-2: jogador com NPC liberado vê só o Resumo (FE-4).
+- DP-3: em configuração e na descrição da ficha, texto vazio apaga e nulo mantém. Donos: BE-3 (mappers, `Update*Request` e services de configuração), FE-12 (habilidades), FE-5 (descrição da ficha). As demais telas já enviam vazio: FE-9, FE-10 e FE-11 só não podem converter para nulo. Número opcional fica fora.
+- DP-4: referência já excluída aparece como "(excluído)" e não derruba a tela (BE-3). Nada é restaurado.
+- DP-5: tela de dificuldades de NPC (FE-16).
+- DP-6: atributo de vida, essência e carga escolhido pelo Mestre (BE-6).
+- Pacotes novos: BE-7 (campo opcional ausente; independente) e FE-16 (depois de FE-1, FE-2, FE-10, FE-13 e BE-3; antes do FE-15, que mexe na mesma rota e no mesmo menu).
+- NPC não valida saldo de pontos nem teto de atributo (BE-2). Assim o FE-13 consegue gravar os atributos da dificuldade em NPC de qualquer nível.
+
+## Fila do QA (3b), quando o ambiente for atualizado
+- BE-4: em PostgreSQL, salvar visibilidade de NPC mantendo, tirando e devolvendo jogador; editar Intuição; jogo novo com vantagens iniciais de classe; imagem até 10 MB.
+- TST: na suíte final, atenção à ordem entre classes (um H2 só) e aos 77 specs sem deps.inline. Se quebrar, reverter 723e9da (back) ou 25f0506 (front). O deploy do front só passa depois do FE-1 (26 falhas antigas).
+- BE-7: enviar foto acima de 10 MB mostra o aviso, não erro genérico; adicionar item sem informar quantidade entra com 1.

@@ -11,3 +11,13 @@
 **Na conta, com o dono (Cicerone):** aviso de cobrança por e-mail em valor baixo e a regra gratuita de limite de pedidos da zona. Nada pago.
 **Teste primeiro:** cookie inventado não acorda; passe vencido ou adulterado não vale; 21ª tentativa de login sem passe não acorda; dono com passe entra mesmo com o limite estourado; mesa com 10 celulares no mesmo IP não é barrada.
 **Não segura a primeira publicação;** vai logo depois.
+
+## Parte de conta, pedida pelo dono (24/12): "bloquear todos ips de servidores, todos ips fora do brasil também"
+Quem faz: Cicerone, no painel da Cloudflare já logado, só na zona hydroon.com.br. Autorizado: criar estas regras. Não autorizado: contratar nada pago, mexer em outra zona.
+1. **Regra 1, fora do Brasil:** bloquear quando o país não é BR. Expressão: `(ip.src.country ne "BR")`. Vale para o site todo, inclusive telas.
+2. **Regra 2, redes de servidor:** bloquear por número de rede (ASN), também as com IP no Brasil: AWS, Google Cloud, Azure, Oracle Cloud, DigitalOcean, OVH, Hetzner, Linode/Akamai Cloud, Vultr, Contabo, Alibaba, Tencent, Huawei Cloud, Scaleway, Leaseweb, M247, Datacamp e as hospedagens brasileiras conhecidas (Locaweb, HostGator, KingHost, UOL Host e afins). Conferir cada número numa fonte oficial ou no RDAP antes de incluir; nada de memória. Se o plano tiver lista ou categoria pronta de hospedagem sem custo, preferir.
+3. **NÃO bloquear** as redes de saída do Relé Privado do iPhone (Cloudflare, Fastly e Akamai de borda) nem operadoras e provedores de internet. Conferir na documentação da Apple e na lista de saída dela.
+4. Modo de combate a robôs gratuito: ligar só se não puser desafio nas chamadas `/api/*`, que quebraria o app. Na dúvida, deixar desligado e anotar.
+5. Aviso de cobrança por e-mail em valor baixo, com o dono confirmando o valor.
+6. Prova: antes da publicação, as regras aparecem ativas; depois, abrir do celular do dono no 4G e no Wi-Fi, e um acesso de fora do Brasil ou de servidor recebe o bloqueio (o próprio GitHub Actions serve). Olhar os eventos de segurança no dia seguinte para ver se barrou jogador.
+Como desligar numa emergência (jogador viajando ou barrado): escrever em PUBLICAR.md, um parágrafo.

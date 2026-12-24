@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { esperarPronto, ligar, variaveisDoContainer } from "../src/container.ts";
+import { atender, esperarPronto, ligar, variaveisDoContainer } from "../src/container.ts";
 
-function falso(estado: { running: boolean; image?: string }) {
+function falso(estado: { running: boolean; image?: string; obedece?: boolean }) {
 	const chamadas: string[] = [];
 	let opcoes: any;
 	const c = {
@@ -10,7 +10,13 @@ function falso(estado: { running: boolean; image?: string }) {
 		get running() {
 			return estado.running;
 		},
-		inspect: async () => (estado.running ? { image: estado.image ?? "", labels: {} } : null),
+		inspect: async () =>
+			estado.running ? { image: estado.image ?? "", labels: {} } : null,
+		signal: (n: number) => {
+			chamadas.push(`sinal ${n}`);
+			if (estado.obedece) estado.running = false;
+		},
+		monitor: () => (estado.running ? new Promise<void>(() => {}) : Promise.resolve()),
 		destroy: async () => {
 			chamadas.push("destroy");
 			estado.running = false;
@@ -37,18 +43,41 @@ test("parado: liga com o tamanho combinado, internet e 15 minutos de sobra", asy
 	});
 });
 
-test("publicação nova: derruba a imagem antiga e liga a nova", async () => {
-	const f = falso({ running: true, image: "img-antiga" });
-	await ligar(f.c, {});
-	assert.deepEqual(f.chamadas, ["destroy", "start", "inatividade 900000"]);
+test("publicação nova: pede para a imagem antiga sair e liga a nova", async () => {
+	const f = falso({ running: true, image: "img-antiga", obedece: true });
+	await ligar(f.c, {}, { esperaMs: 20 });
+	assert.deepEqual(f.chamadas, ["sinal 15", "start", "inatividade 900000"]);
 });
 
-test("ligado com a imagem certa, ou ainda ligando (imagem vazia), não é derrubado", async () => {
+test("se não sair sozinho no prazo, é derrubado", async () => {
+	const f = falso({ running: true, image: "img-antiga" });
+	await ligar(f.c, {}, { esperaMs: 20 });
+	assert.deepEqual(f.chamadas, ["sinal 15", "destroy", "start", "inatividade 900000"]);
+});
+
+test("com a imagem certa, ou ainda ligando (imagem vazia), não é derrubado", async () => {
 	for (const image of ["img-nova", ""]) {
 		const f = falso({ running: true, image });
 		await ligar(f.c, {});
 		assert.deepEqual(f.chamadas, ["inatividade 900000"], `imagem "${image}"`);
 	}
+});
+
+test("falha na partida: 503 com Retry-After, e o pedido não é entregue", async () => {
+	let entregas = 0;
+	const r = await atender(
+		async () => { throw new Error("não subiu"); },
+		async () => { entregas++; return new Response(); },
+	);
+	assert.equal(r.status, 503);
+	assert.equal(r.headers.get("retry-after"), "5");
+	assert.equal(entregas, 0);
+});
+
+test("falha depois de entregar o pedido: 502 sem Retry-After, para ninguém repetir a gravação", async () => {
+	const r = await atender(async () => {}, async () => { throw new Error("caiu no meio"); });
+	assert.equal(r.status, 502);
+	assert.equal(r.headers.get("retry-after"), null);
 });
 
 test("espera o servidor responder antes de liberar", async () => {

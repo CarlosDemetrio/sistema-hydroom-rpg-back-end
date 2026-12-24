@@ -1,5 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
-import { PORTA, esperarPronto, ligar, variaveisDoContainer } from "./container.ts";
+import { PORTA, atender, esperarPronto, ligar, variaveisDoContainer } from "./container.ts";
 import { decidirRota, pedidoParaOContainer } from "./rotas.ts";
 
 interface Env {
@@ -23,18 +23,22 @@ export class Api extends DurableObject<Env> {
 
 	async fetch(pedido: Request): Promise<Response> {
 		const container = this.ctx.container!;
-		try {
-			if (!this.pronto || !container.running) {
+		return atender(
+			async () => {
+				if (this.pronto && container.running) return;
 				this.pronto = false;
 				this.partida ??= this.subir(new URL(pedido.url).origin).finally(() => (this.partida = undefined));
 				await this.partida;
-			}
-			return await container.getTcpPort(PORTA).fetch(pedidoParaOContainer(pedido) as unknown as Request);
-		} catch (erro) {
-			console.error("Servidor indisponível", erro);
-			this.pronto = false;
-			return new Response("Servidor acordando", { status: 503, headers: { "retry-after": "5" } });
-		}
+			},
+			async () => {
+				try {
+					return await container.getTcpPort(PORTA).fetch(pedidoParaOContainer(pedido) as unknown as Request);
+				} catch (erro) {
+					this.pronto = false;
+					throw erro;
+				}
+			},
+		);
 	}
 
 	private async subir(origem: string): Promise<void> {

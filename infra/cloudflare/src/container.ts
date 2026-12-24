@@ -1,12 +1,16 @@
 export const PORTA = 8081;
 const INATIVIDADE_MS = 15 * 60 * 1000;
 const TAMANHO = { vcpu: 1, memoryMib: 2048, diskMb: 4000 };
+/** Prazo para o servidor antigo terminar o que está fazendo */
+const ESPERA_PARA_SAIR_MS = 8000;
 
 /** Parte de ctx.container que usamos: https://developers.cloudflare.com/containers/api/durable-object-container/ */
 export interface Container {
 	readonly running: boolean;
 	readonly images: Record<string, string>;
 	inspect(): Promise<{ image: string } | null>;
+	signal(numero: number): void;
+	monitor(): Promise<unknown>;
 	destroy(): Promise<void>;
 	start(opcoes: {
 		image: string;
@@ -17,16 +21,58 @@ export interface Container {
 	setInactivityTimeout(ms: number): Promise<void>;
 }
 
-export async function ligar(container: Container, env: Record<string, string>): Promise<void> {
+export async function ligar(
+	container: Container,
+	variaveis: Record<string, string>,
+	{ esperaMs = ESPERA_PARA_SAIR_MS } = {},
+): Promise<void> {
 	if (container.running) {
 		// Nesta política, publicar não reinicia o container. Imagem vazia = ainda ligando.
-		const atual = (await container.inspect())?.image;
-		if (atual && atual !== container.images.base) await container.destroy();
+		const atual = await container.inspect();
+		if (atual?.image && atual.image !== container.images.base) {
+			await desligar(container, esperaMs);
+		}
 	}
 	if (!container.running) {
-		container.start({ image: container.images.base, instance: TAMANHO, enableInternet: true, env });
+		container.start({
+			image: container.images.base,
+			instance: TAMANHO,
+			enableInternet: true,
+			env: variaveis,
+		});
 	}
 	await container.setInactivityTimeout(INATIVIDADE_MS);
+}
+
+/** Pede para sair (SIGTERM) e só derruba se não sair no prazo, para não cortar gravação no meio */
+async function desligar(container: Container, esperaMs: number): Promise<void> {
+	container.signal(15);
+	let prazo: ReturnType<typeof setTimeout> | undefined;
+	await Promise.race([
+		container.monitor().catch(() => {}),
+		new Promise<void>((resolve) => (prazo = setTimeout(resolve, esperaMs))),
+	]);
+	clearTimeout(prazo!);
+	if (container.running) await container.destroy();
+}
+
+/**
+ * Só a falha na partida convida a repetir (503). Depois que o pedido foi entregue não se sabe se
+ * ele gravou: 502 sem Retry-After, para ninguém repetir.
+ */
+export async function atender(subir: () => Promise<void>, encaminhar: () => Promise<Response>): Promise<Response> {
+	try {
+		await subir();
+	} catch (erro) {
+		console.error("Servidor não subiu", erro);
+		return new Response("Servidor acordando", { status: 503, headers: { "retry-after": "5" } });
+	}
+	try {
+		return await encaminhar();
+	} catch (erro) {
+		console.error("Servidor caiu durante o pedido", erro);
+		return new Response("O servidor não respondeu. Confira antes de repetir.", { status: 502 });
+	}
 }
 
 export async function esperarPronto(
@@ -64,14 +110,14 @@ const SEGREDOS = [
 	"APP_ADMIN_SEEDEMAILS",
 ];
 
-export function variaveisDoContainer(env: object, origemDoPedido: string): Record<string, string> {
-	const valores = env as Record<string, unknown>;
+export function variaveisDoContainer(ambiente: object, origemDoPedido: string): Record<string, string> {
+	const valores = ambiente as Record<string, unknown>;
 	const saida: Record<string, string> = {};
 	for (const nome of SEGREDOS) {
 		const valor = valores[nome];
 		if (typeof valor === "string" && valor) saida[nome] = valor;
 	}
-	// Sem PUBLIC_URL (ensaio em workers.dev), vale o endereço por onde o pedido chegou
+	// PUBLIC_URL vem do wrangler.jsonc; o endereço do pedido só vale no wrangler dev sem ela
 	const publico = (valores.PUBLIC_URL as string) || origemDoPedido;
 	saida.FRONTEND_URL = publico;
 	saida.BACKEND_URL = publico;

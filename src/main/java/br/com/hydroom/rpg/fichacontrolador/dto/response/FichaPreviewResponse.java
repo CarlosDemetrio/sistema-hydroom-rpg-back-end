@@ -30,7 +30,8 @@ public record FichaPreviewResponse(
             Integer outros,
             Integer total,
             Double impeto,
-            List<OrigemValorResponse> origens
+            List<OrigemValorResponse> origens,
+            Integer ajuste
     ) {}
 
     public record AptidaoPreview(
@@ -42,7 +43,8 @@ public record FichaPreviewResponse(
             Integer classe,
             Integer outros,
             Integer total,
-            List<OrigemValorResponse> origens
+            List<OrigemValorResponse> origens,
+            Integer ajuste
     ) {}
 
     public record BonusPreview(
@@ -57,7 +59,8 @@ public record FichaPreviewResponse(
             Integer gloria,
             Integer outros,
             Integer total,
-            List<OrigemValorResponse> origens
+            List<OrigemValorResponse> origens,
+            Integer ajuste
     ) {}
 
     public record VidaPreview(
@@ -65,7 +68,8 @@ public record FichaPreviewResponse(
             Integer outros,
             Integer vidaTotal,
             List<MembroPreview> membros,
-            List<OrigemValorResponse> origens
+            List<OrigemValorResponse> origens,
+            Integer ajuste
     ) {}
 
     public record MembroPreview(
@@ -79,7 +83,8 @@ public record FichaPreviewResponse(
             Integer vantagens,
             Integer outros,
             Integer total,
-            List<OrigemValorResponse> origens
+            List<OrigemValorResponse> origens,
+            Integer ajuste
     ) {}
 
     public record AmeacaPreview(
@@ -87,6 +92,8 @@ public record FichaPreviewResponse(
             Integer titulos,
             Integer renascimentos,
             Integer outros,
-            Integer total
+            Integer total,
+            List<OrigemValorResponse> origens,
+            Integer ajuste
     ) {}
 }

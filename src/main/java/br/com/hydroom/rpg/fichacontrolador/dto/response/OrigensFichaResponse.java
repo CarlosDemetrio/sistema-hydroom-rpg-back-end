@@ -11,10 +11,11 @@ public record OrigensFichaResponse(
         List<Numero> aptidoes,
         List<Numero> bonus,
         Numero vida,
-        Numero essencia
+        Numero essencia,
+        Numero ameaca
 ) {
 
-    /** {@code id} é o da linha na ficha; {@code configId}, o da configuração (nulo em vida e essência). */
+    /** {@code id} é o da linha na ficha; {@code configId}, o da configuração (nulo em vida, essência e ameaça). */
     public record Numero(
             Long id,
             Long configId,
@@ -34,6 +35,7 @@ public record OrigensFichaResponse(
                 aptidoes.stream().map(Numero::semParcelas).toList(),
                 bonus.stream().map(Numero::semParcelas).toList(),
                 vida.semParcelas(),
-                essencia != null ? essencia.semParcelas() : null);
+                essencia != null ? essencia.semParcelas() : null,
+                ameaca != null ? ameaca.semParcelas() : null);
     }
 }

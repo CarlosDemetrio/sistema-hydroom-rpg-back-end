@@ -90,6 +90,8 @@ public class FichaService {
     // Services de cálculo e validação
     private final FichaCalculationService fichaCalculationService;
     private final PartesDoJogoService partesDoJogoService;
+    private final EfeitosTemporariosService efeitosTemporariosService;
+    private final FichaAjusteRepository fichaAjusteRepository;
     private final FichaValidationService fichaValidationService;
     private final FichaResumoService fichaResumoService;
     private final VantagemAutoConcessaoService vantagemAutoConcessaoService;
@@ -973,6 +975,17 @@ public class FichaService {
      * Usa queries com JOIN FETCH para evitar N+1 ao acessar configs durante cópia.
      */
     private void copiarSubRegistros(Long fichaOrigemId, Ficha novaFicha) {
+        fichaAjusteRepository.saveAll(fichaAjusteRepository.findByFichaIdOrderById(fichaOrigemId).stream()
+                .map(a -> FichaAjuste.builder()
+                        .ficha(novaFicha)
+                        .alvo(a.getAlvo())
+                        .alvoConfigId(a.getAlvoConfigId())
+                        .valor(a.getValor())
+                        .nome(a.getNome())
+                        .categoria(a.getCategoria())
+                        .build())
+                .toList());
+
         // FichaAtributo
         List<FichaAtributo> atributos = fichaAtributoRepository.findByFichaIdWithConfig(fichaOrigemId);
         List<FichaAtributo> copiaAtributos = atributos.stream()
@@ -1321,7 +1334,8 @@ public class FichaService {
                 ficha, atributos, aptidoes, bonus, vida, membros, essencia, ameaca,
                 racaBonusAtributos, classeBonus, classeAptidaoBonus, vantagens,
                 dadosOrdenados, prospeccoes, itensEquipados,
-                partesDoJogoService.doJogo(ficha.getJogo().getId()));
+                partesDoJogoService.doJogo(ficha.getJogo().getId()),
+                efeitosTemporariosService.daFicha(fichaId));
 
         // Persistir sub-registros recalculados
         fichaAtributoRepository.saveAll(atributos);

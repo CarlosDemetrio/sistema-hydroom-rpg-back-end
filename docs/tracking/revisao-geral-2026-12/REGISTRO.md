@@ -342,4 +342,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | BE-36 servidor diz o motivo a quem foi banido + FE-57 item 1 | Builder FE - Guarida | fix/be-aprovar-papel e fix/fe-sem-acesso | entregue (servidor 0f5b492d, tela e2cb9c4, [entrega](pacotes/BE-36-ENTREGA.md)); em 3a com a Zênite, junto do BE-35, FE-57 e FE-60 |
 | FE-40 três temas (3a) | Revisor - Caleidoscópio | fix/fe-temas (47aeb70) | AJUSTES 1 a 4 ([parecer](achados/REVISAO-FE-40.md)) |
 | BE-30 menos idas ao banco e menos espera por tela | Analista - Cronômetro (encerrado); Builder BE - Lançadeira | fix/be-menos-idas | itens 1, 4 e 5 em construção; 2 e 3 na tela depois do FE-20 ([medição](achados/MEDICAO-TELAS.md), [pacote](pacotes/BE-30.md)) |
-| OPS-3 C imagens na tela (entrega) | Builder BE - Moldura; Revisor - Bisel | fix/fe-imagens-r2 (762e516) | em 3a ([entrega](pacotes/OPS-3-ENTREGA-TELA.md)); publica com o servidor |
+| OPS-3 C imagens na tela (entrega) | Builder BE - Moldura; Revisor - Bisel | fix/fe-imagens-r2 (762e516) | 3a 2 AJUSTES ([parecer](achados/REVISAO-OPS-3-TELA.md)), com a Moldura ([entrega](pacotes/OPS-3-ENTREGA-TELA.md)); publica com o servidor |

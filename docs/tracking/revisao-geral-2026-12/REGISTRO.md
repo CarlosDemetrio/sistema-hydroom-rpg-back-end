@@ -261,3 +261,4 @@ BE-9B/9C e FE-20, ao ligar o tempo real: incluir o evento jogo/mural (BE-21A).
 
 **Canal de entrega (24/12):** agentes não usam mais `maestri ask "Claude Code"`; gravam arquivo em `/private/tmp/claude-501/s/713755736772/scratchpad/entregas/`. Motivo: as mensagens cortavam o que o dono digitava.
 | FE-4A parte 1, ficha nova: abas, cabeçalho, barra (entrega) | Cumeeira (encerrada); 3a Revisor - Candeia | fix/fe-ficha-casca 2dd8bf7, ce05309, com FE-6B por merge | em 3a; não conferido: jogador vendo NPC liberado; parte 2 com outro builder depois da 3a |
+| FE-4A ajustes da 3a e parte 2 | Builder FE - Arremate; 3a Revisor - Candeia | fix/fe-ficha-casca (wt-fe4a) | em construção; [parecer](achados/REVISAO-FE-4A.md); item 5: usar "Ajustar pontos" com saldo negativo |

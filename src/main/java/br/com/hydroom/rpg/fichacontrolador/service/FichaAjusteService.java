@@ -12,6 +12,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.FichaStatus;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
 import br.com.hydroom.rpg.fichacontrolador.repository.*;
+import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -39,6 +40,7 @@ public class FichaAjusteService {
     private final AuthorizationService authorizationService;
     private final PartesDoJogoService partesDoJogoService;
     private final FichaService fichaService;
+    private final EntityManager entityManager;
 
     public List<FichaAjusteResponse> listar(Long fichaId) {
         Ficha ficha = fichaRepository.findById(fichaId)
@@ -92,6 +94,8 @@ public class FichaAjusteService {
     private Ficha travarParaGravar(Long fichaId) {
         Ficha ficha = fichaRepository.findByIdParaAlterar(fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
+        // Se a ficha já estava carregada, a trava não a atualiza: relê antes de conferir e calcular
+        entityManager.refresh(ficha);
         if (!ehMestre(ficha.getJogo().getId(), usuarioAtual())) {
             throw new ForbiddenException("Apenas o Mestre pode ajustar uma ficha.");
         }

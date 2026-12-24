@@ -29,6 +29,8 @@ public interface FichaMapper {
     @Mapping(target = "jogadorTemAcessoStats", ignore = true)
     @Mapping(target = "dataCriacao", source = "createdAt")
     @Mapping(target = "dataUltimaAtualizacao", source = "updatedAt")
+    // A entidade expõe "npc" e o record "isNpc": sem isto a resposta saía sempre falsa
+    @Mapping(target = "isNpc", source = "npc")
     FichaResponse toResponse(Ficha ficha);
 
     @Mapping(target = "id", ignore = true)

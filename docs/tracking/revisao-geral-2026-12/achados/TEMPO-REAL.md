@@ -170,3 +170,5 @@ Ressalva: o CI do front não baixa o back; lá o spec é pulado quando o arquivo
 3. S-2: tirar o maximumSessions(1). Celular e computador ao mesmo tempo.
 4. S-1: tirar o max-age do cookie e usar sessão de 12 h.
 5. Limite geral de 600 requisições por minuto; o de login fica como está.
+
+6. Vida e essência atuais ao distribuir pontos (corrige a tabela da parte d): em RASCUNHO acompanham a variação do total; nas demais, ficam como estão, limitadas ao novo total. Subir o máximo não cura.

@@ -42,7 +42,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | FE-2 base de configuração e tema | Builder FE - Urdume (dispensado) | fix/fe-config-base | 3a aprovado, integrado (0bc880f); 3b com o Vigia; 3b: 2 ajustes (R1, R2) com o Cinzel no FE-19 |
 | FE-4 a FE-8 | a recrutar | ver pacotes | aguardando FE-3 e BE-1 (FE-4 também FE-5A e FE-5B) |
 | FE-5B vantagens da criação de personagem | Alvorada; ajustes Corrimão; 3a Cerne | fix/fe-wizard | 3a aprovada, com o FE-5A (6cfd044); integra com o FE-5D |
-| FE-4C vantagens e subir de nível na ficha | Builder FE - Timão; 3a Revisor - Cerne | fix/fe-ficha-vantagens | ajustes entregues (9a12ca8), Cerne reconfere |
+| FE-4C vantagens e subir de nível na ficha | Timão e Cerne (encerrados); 3a APROVADO | fix/fe-ficha-vantagens | integrado (d3ccfaf), falta 3b: 390 e 1440, saldo fixo, alinhamento, Esc no salvamento |
 | FE-6A aba Sessão: salva sozinha, dano por membro, barra fixa | Alvorada; 3a Revisor - Âncora (Opus) | fix/fe-sessao-jogo | revisado: 4 graves; desenho novo com ação aplicada no servidor (BE-10), pacotes prontos; ajuste espera o BE-10 |
 | BE-10 vida e essência por ação, uma vez só | Builder BE - Faísca; 3a Revisor - Âncora (Opus) | fix/be-acoes-sessao | integrado (091b7b6), 3a Âncora aprovada; 3b com o FE-6A |
 | FE-7A mochila | Builder FE - Alvorada; 3a Revisor - Bruma | fix/fe-mochila | integrado (09b5dba; 3a aprovada); 3b na fila do QA |

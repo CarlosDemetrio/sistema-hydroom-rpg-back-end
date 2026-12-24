@@ -84,8 +84,8 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | FE-12C base única das 13 telas simples e ajustes da revisão | Builder FE - Encaixe | fix/fe-configs (junta FE-12A e FE-12B2) | integrado (cba4a79; 3a aprovada); 3b na fila do QA |
 | FE-19C ajuda e desenho 7.2/7.3 em classes, raças e itens | Builder FE - Cinzel | fix/fe-ajuda-config | integrado (e22e1ba; 3a aprovada); 3b na fila do QA; 3b passou |
 | BE-9A casos de cálculo | Cadinho; 3a Revisor - Prisco | fix/be-casos-calculo (sobre o BE-2) | 3a aprovado (afde69a), 42 casos; integrar junto com o BE-2; integrar junto com o BE-2 |
-| BE-9B canal, sessão e pacote de regras | a definir | fix/be-tempo-real | na fila; depois do BE-3; libera o FE-20 |
-| BE-9C ligar os eventos | a definir | fix/be-tempo-real | na fila; depois do BE-8 |
+| BE-9B canal, sessão e pacote de regras | Builder BE - Sineta | fix/be-tempo-real (wt-be9b) | adiantado: o Mestre muda muita coisa na ficha durante a sessão (dono) |
+| BE-9C ligar os eventos | Builder BE - Sineta | fix/be-tempo-real | logo depois do B, nos services de hoje; cada pacote novo (BE-6, 8, 14 a 22) acrescenta a própria linha |
 | FE-20 canal e regras no aparelho | a definir | a criar | na fila; depois de FE-1, FE-3 e BE-9B |
 | FE-21 cálculos na hora | Compasso; 3a Nível aprovado | fix/fe-calculos | integrado (69243e5) |
 | Sobras do FE-1: trocar isMestre() por ContextService.ehMestreAtivo() em ficha-management-facade (FE-3), prospeccao (FE-6B), ficha-detail (FE-4A), ficha-wizard (FE-5D) | nos pacotes citados | - | anotado |
@@ -235,7 +235,7 @@ BE-9B/9C e FE-20, ao ligar o tempo real: incluir o evento jogo/mural (BE-21A).
 | BE-10B restauracaoId | Builder BE - Bornal; diff lido pelo Orquestrador | fix/be-restaurado-em | integrado (309179c) |
 | FE-7B Diário | Pena (encerrada); 3a Lanterna APROVADO | fix/fe-diario | integrado (f6e56a4), falta 3b; teclado aberto só em aparelho real |
 | FE-28 entrega 1, tema Escama | Builder FE - Encaixe; 3a Revisor - Lanterna, depois de integrar | fix/fe-fundo | integrado (7bfb9eb), 3a Lanterna APROVADO; falta 3b |
-| FE-28 entrega 2 | Builder FE - Encaixe | fix/fe-fundo | faixa verde e topo primeiro, depois peças comuns, dez estados e créditos |
+| FE-28 entrega 2 | etapa a: Encaixe; b a d: Builder FE - Talha; 3a Revisor - Peneira, depois do FE-25 | fix/fe-fundo | etapa a (9079bd9, b513af1, 1834267) integrada para o dono ver; faltam traço de título, medidor, dez estados, créditos, faixa em Minhas fichas |
 | FE-6B prospecção na Sessão | Builder FE - Cadência | fix/fe-prospeccao (wt-fe6b) | em construção; leva junto a sobra de buscar() da fila da Sessão |
 | FE-4A ficha nova: cinco abas, barra embaixo, cabeçalho compacto | Builder FE - Cumeeira | fix/fe-ficha-casca (wt-fe4a) | em construção; peças da Escama com o Encaixe; liga a prospecção quando o FE-6B entrar |
 | BE-24A partes do jogo que se ligam e desligam | Builder BE - Comporta | fix/be-partes (wt-be24a) | em construção |

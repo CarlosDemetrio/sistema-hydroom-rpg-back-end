@@ -99,17 +99,17 @@ class FichaAjusteIntegrationTest {
         int bonus = totalDoBonus();
         List<Map<String, Object>> outros = outros();
 
-        ajustar(AlvoEfeito.ATRIBUTO, vigor.getId(), 2, "Bênção", CategoriaAjuste.OUTROS);
+        ajustar(AlvoEfeito.ATRIBUTO, vigor.getId(), 6, "Bênção", CategoriaAjuste.OUTROS);
 
-        assertThat(totalDoVigor()).isEqualTo(atributo + 2);
-        assertThat(vidaTotal()).isEqualTo(vida + 2);
+        assertThat(totalDoVigor()).isEqualTo(atributo + 6);
+        assertThat(vidaTotal()).isEqualTo(vida + 6);
         assertThat(totalDoBonus()).isNotEqualTo(bonus);
         int bonusAjustado = totalDoBonus();
         for (int i = 0; i < 3; i++) {
             recalcular();
         }
-        assertThat(totalDoVigor()).isEqualTo(atributo + 2);
-        assertThat(vidaTotal()).isEqualTo(vida + 2);
+        assertThat(totalDoVigor()).isEqualTo(atributo + 6);
+        assertThat(vidaTotal()).isEqualTo(vida + 6);
         assertThat(totalDoBonus()).isEqualTo(bonusAjustado);
         assertThat(outros()).isEqualTo(outros);
     }

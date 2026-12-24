@@ -25,7 +25,7 @@ public interface FichaAptidaoRepository extends JpaRepository<FichaAptidao, Long
 
     /**
      * Busca aptidões da ficha com JOIN FETCH para evitar N+1 ao acessar aptidaoConfig.
-     * Usar na duplicação de fichas (copiarSubRegistros).
+     * Deixa de fora a aptidão excluída da configuração: usar onde os pontos são contados.
      */
     @Query("SELECT fa FROM FichaAptidao fa JOIN FETCH fa.aptidaoConfig WHERE fa.ficha.id = :fichaId AND fa.deletedAt IS NULL")
     List<FichaAptidao> findByFichaIdWithConfig(@Param("fichaId") Long fichaId);

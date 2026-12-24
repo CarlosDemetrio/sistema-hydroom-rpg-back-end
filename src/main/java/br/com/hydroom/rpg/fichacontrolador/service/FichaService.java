@@ -750,7 +750,8 @@ public class FichaService {
             if (req.classe() != null) fichaAptidao.setClasse(req.classe());
         }
 
-        List<FichaAptidao> todasAptidoes = fichaAptidaoRepository.findByFichaId(fichaId);
+        // Com a config: aptidão excluída fica de fora e os pontos dela voltam ao saldo
+        List<FichaAptidao> todasAptidoes = fichaAptidaoRepository.findByFichaIdWithConfig(fichaId);
         if (!ficha.isNpc()) {
             fichaValidationService.validarPontosAptidao(todasAptidoes, pontosFichaService.calcularTotais(ficha));
         }
@@ -759,7 +760,7 @@ public class FichaService {
         recalcular(ficha);
 
         log.info("Aptidões da ficha {} atualizadas em lote ({} itens)", fichaId, requests.size());
-        return fichaAptidaoRepository.findByFichaId(fichaId);
+        return fichaAptidaoRepository.findByFichaIdWithConfig(fichaId);
     }
 
     /**
@@ -1117,7 +1118,7 @@ public class FichaService {
 
         // Carregar sub-registros (JOIN FETCH para evitar N+1)
         List<FichaAtributo> atributos = fichaAtributoRepository.findByFichaIdWithConfig(fichaId);
-        List<FichaAptidao> aptidoes = fichaAptidaoRepository.findByFichaId(fichaId);
+        List<FichaAptidao> aptidoes = fichaAptidaoRepository.findByFichaIdWithConfig(fichaId);
 
         // NivelConfig do nível da ficha (null se não configurado)
         NivelConfig nivelConfig = nivelConfigRepository

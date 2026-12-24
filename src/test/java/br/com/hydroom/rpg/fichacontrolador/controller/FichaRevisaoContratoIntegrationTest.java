@@ -14,6 +14,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @DisplayName("Revisão do BE-2: a ficha não pode parar de salvar")
 class FichaRevisaoContratoIntegrationTest extends ContratoMvcTestBase {
 
+    @Autowired private ConfiguracaoNivelRepository nivelRepository;
     @Autowired private VantagemConfigRepository vantagemRepository;
     @Autowired private VantagemPreRequisitoRepository preRequisitoRepository;
     @Autowired private ConfiguracaoClasseRepository classeRepository;
@@ -74,6 +75,28 @@ class FichaRevisaoContratoIntegrationTest extends ContratoMvcTestBase {
         renomear(ficha).andExpect(status().isOk());
     }
 
+    // ==================== APTIDÃO EXCLUÍDA ====================
+
+    @Test
+    @DisplayName("Excluir uma aptidão devolve os pontos ao saldo e a distribuição continua funcionando")
+    void aptidaoExcluidaDevolveOsPontos() throws Exception {
+        NivelConfig nivelUm = nivelRepository.findByJogoIdAndNivel(jogo.getId(), 1).orElseThrow();
+        nivelUm.setPontosAptidao(3);
+        nivelRepository.save(nivelUm);
+        Long ficha = criarFicha("");
+        var lista = como(jogador, get("/api/v1/fichas/{f}/aptidoes", ficha));
+        Long some = ((Number) ler(lista, "$[0].aptidaoConfigId")).longValue();
+        Long fica = ((Number) ler(lista, "$[1].aptidaoConfigId")).longValue();
+        distribuirAptidao(ficha, some, 3).andExpect(status().isOk());
+
+        como(mestre, delete("/api/v1/configuracoes/aptidoes/{a}", some)).andExpect(status().isNoContent());
+
+        como(jogador, get("/api/v1/fichas/{f}/resumo", ficha))
+                .andExpect(jsonPath("$.pontosAptidaoDisponiveis").value(3));
+        distribuirAptidao(ficha, fica, 3).andExpect(status().isOk());
+        renomear(ficha).andExpect(status().isOk());
+    }
+
     // ==================== APOIO ====================
 
     private VantagemConfig vantagem(String nome) {
@@ -104,6 +127,12 @@ class FichaRevisaoContratoIntegrationTest extends ContratoMvcTestBase {
 
     private org.springframework.test.web.servlet.ResultActions renomear(Long ficha) throws Exception {
         return como(jogador, put("/api/v1/fichas/{f}", ficha).content("{\"nome\":\"Renomeado\"}"));
+    }
+
+    private org.springframework.test.web.servlet.ResultActions distribuirAptidao(Long ficha, Long aptidao, int base)
+            throws Exception {
+        return como(jogador, put("/api/v1/fichas/{f}/aptidoes", ficha)
+                .content("[{\"aptidaoConfigId\":%d,\"base\":%d}]".formatted(aptidao, base)));
     }
 
     private Long idDe(org.springframework.test.web.servlet.ResultActions resultado) throws Exception {

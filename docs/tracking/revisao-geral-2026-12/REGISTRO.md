@@ -246,7 +246,7 @@ BE-9B/9C e FE-20, ao ligar o tempo real: incluir o evento jogo/mural (BE-21A).
 | FE-5C/FE-27 criação: casca, voltar um passo e saída com aviso | Builder FE - Semente; 3a Revisor - Ampulheta | fix/fe-wizard-casca | entregue (2c35dbc), em 3a |
 | FE-27 passos da criação na Escama, NPC, bônus ao vivo e vantagens por categoria | Builder FE - Vitral | fix/fe-wizard-passos (wt-fe27) | em construção |
 | OPS-4 primeiro acesso quase instantâneo (dono) | A: Rastelo com a OPS-E; B a D: Ops - Fagulha | fix/ops-partida (wt-partida) | em andamento; não trava a publicação; [pacote](pacotes/OPS-4.md) |
-| FE-25 listas da configuração e Minhas fichas (entrega) | Corrimão; 3a Revisor - Peneira | fix/fe-padrao-config | entregue (d9e6aaa, 2cf4724, 386eb8a, 4b8fae3), 3a pediu 2 ajustes médios (número sem nome no celular; claro a 390 não conferido), com o Corrimão. Segunda passada: Itens, Tipos de Item, rodapés de Classes, Raças, Vantagens, Raridades e Itens, R33 a R35 |
+| FE-25 listas da configuração e Minhas fichas (entrega) | Corrimão; 3a Revisor - Peneira | fix/fe-padrao-config | entregue (d9e6aaa, 2cf4724, 386eb8a, 4b8fae3), ajustes entregues (4d2af1c, 568ab21, f67cfee); Corrimão encerrado; reconferência com a Peneira |
 | BE-25 quem saiu do jogo não mexe mais na ficha (QA, GRAVE) | Builder BE - Cancela | fix/be-acesso-ficha (wt-be25) | em construção; [pacote](pacotes/BE-25.md) |
 | FE-48 instalar no celular (webapp), pedido do dono | Builder FE - Rastelo, depois do OPS-E | a criar | na fila; [pacote](pacotes/FE-48.md); prova final só no site publicado, em Android e iPhone reais |
 | FE-49 diário: quem lê a anotação do Mestre (R42, R43 do QA) | próximo Builder FE livre | a criar | na fila; [pacote](pacotes/FE-49.md) |
@@ -262,3 +262,4 @@ BE-9B/9C e FE-20, ao ligar o tempo real: incluir o evento jogo/mural (BE-21A).
 **Canal de entrega (24/12):** agentes não usam mais `maestri ask "Claude Code"`; gravam arquivo em `/private/tmp/claude-501/s/713755736772/scratchpad/entregas/`. Motivo: as mensagens cortavam o que o dono digitava.
 | FE-4A parte 1, ficha nova: abas, cabeçalho, barra (entrega) | Cumeeira (encerrada); 3a Revisor - Candeia | fix/fe-ficha-casca 2dd8bf7, ce05309, com FE-6B por merge | em 3a; não conferido: jogador vendo NPC liberado; parte 2 com outro builder depois da 3a |
 | FE-4A ajustes da 3a e parte 2 | Builder FE - Arremate; 3a Revisor - Candeia | fix/fe-ficha-casca (wt-fe4a) | em construção; [parecer](achados/REVISAO-FE-4A.md); item 5: usar "Ajustar pontos" com saldo negativo |
+| OPS-6 robô não gasta o servidor (medo do dono) | novo Ops, depois da entrega do Estaleiro (mesmos arquivos); 3a Aldrava | a criar | na fila, logo após a primeira publicação; [pacote](pacotes/OPS-6.md) |

@@ -43,7 +43,8 @@ public class FichaValidationService {
         if (distribuidos > totais.atributo()) {
             throw new BusinessException(
                     "Pontos de atributo excedidos: distribuídos " + distribuidos
-                            + ", disponíveis " + totais.atributo());
+                            + ", disponíveis " + totais.atributo()
+                            + ". Retire " + (distribuidos - totais.atributo()) + ".");
         }
     }
 

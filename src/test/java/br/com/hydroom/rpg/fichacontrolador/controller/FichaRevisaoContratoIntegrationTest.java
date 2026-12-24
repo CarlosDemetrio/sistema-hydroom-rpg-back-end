@@ -15,6 +15,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class FichaRevisaoContratoIntegrationTest extends ContratoMvcTestBase {
 
     @Autowired private ConfiguracaoNivelRepository nivelRepository;
+    @Autowired private ClassePontosConfigRepository classePontosRepository;
+    @Autowired private FichaVantagemRepository fichaVantagemRepository;
     @Autowired private ConfiguracaoRacaRepository racaRepository;
     @Autowired private VantagemConfigRepository vantagemRepository;
     @Autowired private VantagemPreRequisitoRepository preRequisitoRepository;
@@ -117,6 +119,56 @@ class FichaRevisaoContratoIntegrationTest extends ContratoMvcTestBase {
         como(jogador, put("/api/v1/fichas/{f}/vantagens/{v}", comRaca, comprada)).andExpect(status().isOk());
     }
 
+    // ==================== SALDO AO CONCLUIR E AO TROCAR ====================
+
+    @Test
+    @DisplayName("Concluir com vantagem acima do saldo é recusado dizendo quanto falta")
+    void concluirConfereSaldoDeVantagem() throws Exception {
+        var generos = como(mestre, get("/api/v1/configuracoes/generos").param("jogoId", jogo.getId().toString()));
+        var indoles = como(mestre, get("/api/v1/configuracoes/indoles").param("jogoId", jogo.getId().toString()));
+        var presencas = como(mestre, get("/api/v1/configuracoes/presencas").param("jogoId", jogo.getId().toString()));
+        Raca raca = racaRepository.save(Raca.builder().jogo(jogo).nome("Raça Livre").ordemExibicao(92).build());
+        ClassePersonagem classe = classeRepository.save(ClassePersonagem.builder()
+                .jogo(jogo).nome("Classe Livre").ordemExibicao(92).build());
+        Long ficha = criarFicha(",\"racaId\":%d,\"classeId\":%d,\"generoId\":%s,\"indoleId\":%s,\"presencaId\":%s"
+                .formatted(raca.getId(), classe.getId(), ler(generos, "$[0].id"), ler(indoles, "$[0].id"),
+                        ler(presencas, "$[0].id")));
+        Long comprada = idDe(comprar(ficha, vantagem("Cara")));
+        int saldo = saldoDeVantagem(ficha);
+        FichaVantagem registro = fichaVantagemRepository.findById(comprada).orElseThrow();
+        registro.setCustoPago(saldo + 3);
+        fichaVantagemRepository.save(registro);
+
+        como(jogador, put("/api/v1/fichas/{f}/completar", ficha))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.message").value(
+                        "Faltam 3 pontos de vantagem: remova ou troque alguma"));
+    }
+
+    @Test
+    @DisplayName("Trocar de classe com pontos de atributo a mais diz quantos tirar")
+    void trocarDeClasseDizQuantosPontosTirar() throws Exception {
+        NivelConfig nivelUm = nivelRepository.findByJogoIdAndNivel(jogo.getId(), 1).orElseThrow();
+        nivelUm.setPontosAtributo(3);
+        nivelRepository.save(nivelUm);
+        ClassePersonagem comPontos = classeRepository.save(ClassePersonagem.builder()
+                .jogo(jogo).nome("Classe Com Pontos").ordemExibicao(93).build());
+        ClassePersonagem semPontos = classeRepository.save(ClassePersonagem.builder()
+                .jogo(jogo).nome("Classe Sem Pontos").ordemExibicao(94).build());
+        classePontosRepository.save(ClassePontosConfig.builder()
+                .classePersonagem(comPontos).nivel(1).pontosAtributo(2).pontosVantagem(0).build());
+        Long ficha = criarFicha(",\"classeId\":" + comPontos.getId());
+        var atributos = como(jogador, get("/api/v1/fichas/{f}/atributos", ficha));
+        como(jogador, put("/api/v1/fichas/{f}/atributos", ficha)
+                .content("[{\"atributoConfigId\":%s,\"base\":5}]".formatted(ler(atributos, "$[0].atributoConfigId").toString())))
+                .andExpect(status().isOk());
+
+        como(jogador, put("/api/v1/fichas/{f}", ficha).content("{\"classeId\":%d}".formatted(semPontos.getId())))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.message").value(
+                        "Pontos de atributo excedidos: distribuídos 5, disponíveis 3. Retire 2."));
+    }
+
     // ==================== APOIO ====================
 
     private VantagemConfig vantagem(String nome) {
@@ -153,6 +205,13 @@ class FichaRevisaoContratoIntegrationTest extends ContratoMvcTestBase {
             throws Exception {
         return como(jogador, put("/api/v1/fichas/{f}/aptidoes", ficha)
                 .content("[{\"aptidaoConfigId\":%d,\"base\":%d}]".formatted(aptidao, base)));
+    }
+
+    private int saldoDeVantagem(Long ficha) throws Exception {
+        return ((Number) ler(como(jogador, get("/api/v1/fichas/{f}/resumo", ficha)),
+                "$.pontosVantagemDisponiveis")).intValue()
+                + fichaVantagemRepository.findByFichaIdWithConfig(ficha).stream()
+                        .mapToInt(FichaVantagem::getCustoPago).sum();
     }
 
     private Long idDe(org.springframework.test.web.servlet.ResultActions resultado) throws Exception {

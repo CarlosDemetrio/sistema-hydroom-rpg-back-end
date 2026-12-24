@@ -5,6 +5,7 @@ import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarAtributoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.ConcederXpRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CreateFichaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.UpdateFichaRequest;
+import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
@@ -535,6 +536,7 @@ public class FichaService {
 
         fichaValidationService.validarCompletude(ficha);
         fichaValidationService.validarVantagensDoPerfil(ficha);
+        validarSaldoDeVantagem(ficha);
 
         ficha.setStatus(FichaStatus.ATIVA);
         return fichaRepository.save(ficha);
@@ -794,6 +796,20 @@ public class FichaService {
     }
 
     // ==================== PRIVADOS ====================
+
+    /** Trocar raça ou classe pode deixar compras acima do saldo: não se conclui assim. NPC não valida. */
+    private void validarSaldoDeVantagem(Ficha ficha) {
+        if (ficha.isNpc()) {
+            return;
+        }
+        int faltam = PontosFichaService.vantagensGastas(
+                fichaVantagemRepository.findByFichaIdWithConfig(ficha.getId()))
+                - pontosFichaService.calcularTotais(ficha).vantagem();
+        if (faltam > 0) {
+            throw new BusinessException((faltam == 1 ? "Falta 1 ponto" : "Faltam " + faltam + " pontos")
+                    + " de vantagem: remova ou troque alguma");
+        }
+    }
 
     /**
      * Classe ou raça excluída depois de usada na ficha vira vazia: o Hibernate não consegue

@@ -33,3 +33,5 @@ Da revisão do FE-3: isMestre do ficha-detail segue a regra de canEdit (papel no
 Sem ação própria, salvo "Continuar no assistente" no rascunho. Abas embaixo pelo sinal `TelaCelular`, definir `--barra-abas-altura`, passar `ativa` a cada aba, cabeçalho não preso no celular (FE-22, "A ficha em jogo"). "Visibilidade do NPC" abre em diálogo com "Salvar" no rodapé. Componente e regras em [FE-22](FE-22.md), sem editá-lo; se ainda não estiver integrado, pular e avisar.
 
 Decisão do FE-22: com o celular deitado (TelaCelular.deitado), as abas ficam no topo e rolam com a página; embaixo só a barra de ações.
+
+Do FE-4B: passar [ficha]=ficha() no app-ficha-resumo-tab (sem isso o J31 não se resolve) e tirar [atributos] do resumo.

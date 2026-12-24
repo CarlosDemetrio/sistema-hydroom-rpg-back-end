@@ -31,3 +31,7 @@ Quando a causa não foi lida no código, está marcada como "a apurar".
 - **QA-20 | P2** | `itens-config` | Texto técnico para o usuário: "Durabilidade Padrão (null = indestrutível)". | Texto. | "deixe vazio para indestrutível". | Print `modal-novo-itens.png`.
 - **QA-21 | P2** | `base-config-table` | Depois de criar, se o item cair em outra página da tabela ele some da vista: parece que não salvou. | Paginação não vai até o item. | Ir à página do item ou destacá-lo. | Aptidões, item 36.
 
+- **QA-22 | P0** | `categorias-vantagem-config` / service, `POST /api/jogos/{id}/config/categorias-vantagem` | Não dá para criar categoria de vantagem: "Dados inválidos". A ordem de exibição digitada nem é enviada. | Mesma causa do QA-13: falta `jogoId` no corpo (400). | Igual ao QA-13. | Tela + resposta da API.
+- **QA-23 | P1** | `vantagens-config` | A modal não marca "Fórmula de Custo" como obrigatória; ao salvar vazia vem só "Dados inválidos", sem dizer qual campo (a API responde `formulaCusto: Fórmula de custo é obrigatória`). | Validador ausente no front e o interceptor ignora `errors`. | Marcar obrigatório e mostrar os erros por campo. | Tela + resposta da API.
+- **QA-24 | P1** | `bonus-config` | Mesma situação da fórmula vazia, a confirmar junto com o teste de fórmulas (seção 3). | - | - | -
+

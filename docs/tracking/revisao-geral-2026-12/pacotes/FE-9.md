@@ -1,0 +1,10 @@
+# PACOTE FE-9 · Vantagens
+Worktree: a criar pelo Orquestrador (branch fix/fe-vantagens). Depende de: FE-2.
+Regras comuns: leia /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/FICHA.md. Trabalhe só na sua worktree, por caminho absoluto. PrimeNG 21.1.1: confira toda API em node_modules/primeng/types. Teste primeiro. A máquina está carregada: rode um arquivo de spec por vez com `node node_modules/vitest/vitest.mjs run <arquivo> --maxWorkers=1`; não rode a suíte inteira (o Orquestrador roda). No fim: `node node_modules/@angular/cli/bin/ng.js build` e eslint nos arquivos alterados. Um commit por item, em português, semântico, git add por caminho, sem Co-Authored-By, sem push. Se algo não bater, PARE e reporte. Entrega: hashes, diff --stat, saída dos testes e do build, veredito do jev-decide gate.
+
+CFG = features/mestre/pages/config/configs. Detalhe, linha e correção exata de cada ID em /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/achados/FE-MESTRE.md.
+
+Arquivos do pacote e seus specs (não toque em outros): CFG/vantagens-config/** e core/models/vantagem-config.model.ts.
+
+Itens: FM-03, FM-60, FM-61, FM-62, FM-66, FM-67, FM-68, FM-81, CT-10 (requisitoId/requisitoNome, ver CONTRATO.md).
+Em todos os arquivos do pacote: classes Tailwind viram PrimeFlex; sem toast duplicado; textos com acento; excluir mostra a mensagem 409 do back; estado vazio diz o que falta, para que serve e leva até lá; erro de carga oferece Tentar novamente e nunca parece lista vazia.

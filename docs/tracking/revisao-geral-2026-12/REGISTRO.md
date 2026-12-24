@@ -11,7 +11,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 ## Etapas
 | Frente | Agente | Relatório | Estado |
 |---|---|---|---|
-| Front mestre, shared, PrimeNG | Analista - Prisma | achados/FE-MESTRE.md | em andamento |
+| Front mestre, shared, PrimeNG | Analista - Prisma (dispensado) | achados/FE-MESTRE.md | entregue: 5 P0, 39 P1, 22 P2 |
 | Front jogador, core | Analista - Bússola (dispensado) | achados/FE-JOGADOR.md | entregue: 7 P0, 51 P1, 13 P2 |
 | Back | Analista - Granito | achados/BE.md | em andamento |
 | Contrato front x back | Analista - Ponte | achados/CONTRATO.md | em andamento |
@@ -27,9 +27,10 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 ## Construção
 | Pacote | Agente | Branch | Estado |
 |---|---|---|---|
-| CVE (Angular 21.2.28, Boot 4.0.11, PrimeNG fixo em 21.1.1) | Orquestrador | fix/cves | testando |
+| CVE (Angular 21.2.28, Boot 4.0.11, PrimeNG fixo em 21.1.1) | Orquestrador | fix/cves | verde (front: só as 26 falhas antigas) |
 | FE-1 sessão e navegação | Builder FE - Bilro | fix/fe-sessao | em andamento |
-| FE-2 base de configuração e tema | a recrutar | fix/fe-config-base | aguardando máquina |
+| FE-2 base de configuração e tema | Builder FE - Urdume | fix/fe-config-base | em andamento |
+| FE-9 a FE-13 telas do Mestre | a recrutar | ver pacotes | aguardando FE-1, FE-2 e BE-1 |
 | FE-3 contratos da ficha | a recrutar | fix/fe-contratos | aguardando FE-1 |
 | FE-4 a FE-8 | a recrutar | ver pacotes | aguardando FE-3 e BE-1 |
 | BE-1 contrato | Builder BE - Bigorna | fix/be-contrato | em andamento |
@@ -37,3 +38,8 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 ## Decisões tomadas com a carta branca do dono (reversíveis)
 - D01: jogador novo encontra jogos numa lista pública e pede entrada; o Mestre aprova.
 - J07: classes Tailwind viram PrimeFlex, pacote a pacote.
+- Excluir configuração em uso por ficha: bloquear com a contagem de fichas (regra já registrada para classe, estendida às demais).
+- Campo "Ativo" das configurações sai das telas: o back nunca o gravou.
+- Atributos do NPC preenchidos pela dificuldade passam a ser gravados.
+- Dado de prospecção aceita de 1 a 100 faces, como o back.
+- Teto de atributo do nível vale para o valor base, como o back já valida.

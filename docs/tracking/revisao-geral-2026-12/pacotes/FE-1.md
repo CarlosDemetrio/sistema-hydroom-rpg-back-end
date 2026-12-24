@@ -27,3 +27,5 @@ Arquivos do pacote: app.routes.ts, app.html, guards/*, interceptors/error.interc
 18. J25: `ehMestreAtivo` fica no ContextService, não no AuthService. Vale sobre o item 7.
 19. J75 SKIP_ERROR_INTERCEPTOR em meuStatus. J81 conferir no relatório.
 20. J07 Nos arquivos do pacote, trocar classes Tailwind (flex-col, items-center, justify-between, grid-cols-*, truncate, w-56...) pelas do PrimeFlex.
+
+21. config-layout e config-sidebar entram neste pacote: FM-29, FM-82 e botão para voltar ao app (ver achados/FE-MESTRE.md, seção 4, fluxo 2).

@@ -97,3 +97,22 @@ Do QA do FE-13 (GRAVE, critério de aceite): Editar de um NPC mostra "Pontos 273
 O componente do FE-22 está em ajuste (não edite): a API principal, secundaria, mais e estado não muda. Os ajustes do FE-5A e FE-5B chegam pelo ramo fix/fe-wizard: trazer por merge antes da entrega.
 
 Divisão (24/12): `comprando` em step-vantagens e os ajustes do distribuidor vêm do Corrimão, em fix/fe-wizard. `mostrarErros = input(false)` em step-identificacao é da Semente, em commit próprio.
+
+## Da revisão 3a do FE-5C (Cerne): em commits próprios, arquivos liberados: WZ/steps/step-identificacao/*, WZ/steps/efeitos-escolha/* e, só para o A2, os 4 list* de config-api.service.ts
+- A1 MÉDIO limparExcluidos: classe que só deixou de ser permitida pela raça aparece como "excluída pelo Mestre". Se a raça restringe e o id não está em classesPermitidas: "A classe anterior não é permitida para <raça>. Escolha outra."; "excluída" só no resto. Cobrir a lista filtrada vazia, que hoje esconde o id antigo e o manda ao servidor. Teste.
+- A2 MÉDIO efeitos-escolha, forkJoin: falha dispara até 4 avisos além do "Não deu para ver tudo". Context opcional com SKIP_ERROR_INTERCEPTOR nos 4 list*. Teste.
+- B1 raça que só restringe classes lê "Anão dá: Classes: X": pôr "Classes permitidas" em linha própria. B2 decimal em pt-BR (0,5). B3 mesma vantagem inicial em dois níveis não repete. B4 penalidade com severity warn, para se distinguir do bônus.
+- Sem passar carregando e erroCarga, uma lista que falhou vira "Este jogo ainda não tem raças", o que é falso: critério de aceite do FE-5D.
+- Fica de fora: o nome do que foi excluído e "(da classe)" na revisão.
+
+## Roteiro do QA do primeiro passo e da revisão (390x844, 360x800, 1440; claro e escuro)
+1. Ficha nova com várias raças e classes: gênero, índole e presença preenchidos; raça e classe vazias.
+2. Raça com penalidade, restrição de classes, pontos e vantagem inicial: comparar o que a tela diz com os valores depois de salvar.
+3. Trocar raça A > B > A rápido com rede lenta: sempre a escolhida.
+4. Classe escolhida e raça que a proíbe: aviso, campo vazio (NPC: muda sozinho).
+5. Rascunho; o Mestre tira a classe da raça; reabrir. Excluir gênero em uso; reabrir.
+6. Jogo sem raças e sem índoles: Mestre abre os links; jogador vê "Fale com o Mestre".
+7. Sem rede ao trocar de raça: um aviso só.
+8. NPC novo com cinco campos; NPC existente com o interruptor travado.
+9. Revisão: nome longo, 30 atributos e aptidões, "Ver todos", cada "Editar" leva ao passo certo; um só botão de criar.
+10. Descrição: digitar, apagar, contador, salvar e reabrir.

@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.service.configuracao;
 
+import static br.com.hydroom.rpg.fichacontrolador.service.MesmoJogo.doJogo;
+
 import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
@@ -149,16 +151,18 @@ public class ItemConfigService extends AbstractConfiguracaoService<ItemConfig, I
     /**
      * Busca RaridadeItemConfig por ID ou lança ResourceNotFoundException.
      */
-    public RaridadeItemConfig buscarRaridade(Long raridadeId) {
+    public RaridadeItemConfig buscarRaridade(Long raridadeId, Long jogoId) {
         return raridadeRepository.findById(raridadeId)
+            .filter(doJogo(jogoId))
             .orElseThrow(() -> new ResourceNotFoundException("RaridadeItemConfig", raridadeId));
     }
 
     /**
      * Busca TipoItemConfig por ID ou lança ResourceNotFoundException.
      */
-    public TipoItemConfig buscarTipo(Long tipoId) {
+    public TipoItemConfig buscarTipo(Long tipoId, Long jogoId) {
         return tipoRepository.findById(tipoId)
+            .filter(doJogo(jogoId))
             .orElseThrow(() -> new ResourceNotFoundException("TipoItemConfig", tipoId));
     }
 
@@ -171,11 +175,7 @@ public class ItemConfigService extends AbstractConfiguracaoService<ItemConfig, I
     }
 
     private void validarRaridadeEhDoMesmoJogo(Long raridadeId, Long jogoId) {
-        RaridadeItemConfig raridade = raridadeRepository.findById(raridadeId)
-            .orElseThrow(() -> new ResourceNotFoundException("RaridadeItemConfig", raridadeId));
-        if (!raridade.getJogo().getId().equals(jogoId)) {
-            throw new ValidationException("A raridade informada não pertence ao jogo deste item");
-        }
+        buscarRaridade(raridadeId, jogoId);
     }
 
     private void validarTipoEhDoMesmoJogo(ItemConfig configuracao) {
@@ -185,10 +185,6 @@ public class ItemConfigService extends AbstractConfiguracaoService<ItemConfig, I
     }
 
     private void validarTipoEhDoMesmoJogo(Long tipoId, Long jogoId) {
-        TipoItemConfig tipo = tipoRepository.findById(tipoId)
-            .orElseThrow(() -> new ResourceNotFoundException("TipoItemConfig", tipoId));
-        if (!tipo.getJogo().getId().equals(jogoId)) {
-            throw new ValidationException("O tipo de item informado não pertence ao jogo deste item");
-        }
+        buscarTipo(tipoId, jogoId);
     }
 }

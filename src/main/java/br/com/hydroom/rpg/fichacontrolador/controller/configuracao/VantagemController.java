@@ -73,7 +73,8 @@ public class VantagemController {
         VantagemConfig vantagem = mapper.toEntity(request);
         vantagem.setJogo(jogoService.buscarJogo(request.jogoId()));
         if (request.categoriaVantagemId() != null) {
-            vantagem.setCategoriaVantagem(categoriaVantagemService.buscarPorId(request.categoriaVantagemId()));
+            vantagem.setCategoriaVantagem(categoriaVantagemService.buscarDoJogo(
+                request.categoriaVantagemId(), vantagem.getJogo().getId()));
         }
         return ResponseEntity.status(HttpStatus.CREATED).body(mapper.toResponse(configuracaoService.criar(vantagem)));
     }
@@ -85,7 +86,8 @@ public class VantagemController {
         VantagemConfig vantagem = configuracaoService.buscarPorId(id);
         mapper.updateEntity(request, vantagem);
         if (request.categoriaVantagemId() != null) {
-            vantagem.setCategoriaVantagem(categoriaVantagemService.buscarPorId(request.categoriaVantagemId()));
+            vantagem.setCategoriaVantagem(categoriaVantagemService.buscarDoJogo(
+                request.categoriaVantagemId(), vantagem.getJogo().getId()));
         }
         return ResponseEntity.ok(mapper.toResponse(configuracaoService.atualizar(id, vantagem)));
     }

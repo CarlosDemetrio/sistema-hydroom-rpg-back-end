@@ -211,7 +211,7 @@ class ClasseEquipamentoInicialServiceIntegrationTest {
         );
 
         // Act & Assert
-        assertThrows(BusinessException.class,
+        assertThrows(br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException.class,
             () -> equipamentoService.criar(classeJogo.getId(), request));
     }
 

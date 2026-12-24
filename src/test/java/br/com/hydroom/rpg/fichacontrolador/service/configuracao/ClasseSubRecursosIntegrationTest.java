@@ -190,7 +190,7 @@ class ClasseSubRecursosIntegrationTest {
                 .build());
 
         // Act & Assert
-        assertThrows(ValidationException.class,
+        assertThrows(br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException.class,
                 () -> classeService.adicionarBonus(classe.getId(), bonusOutroJogo.getId(), BigDecimal.ONE));
     }
 
@@ -313,7 +313,7 @@ class ClasseSubRecursosIntegrationTest {
                 .build());
 
         // Act & Assert
-        assertThrows(ValidationException.class,
+        assertThrows(br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException.class,
                 () -> classeService.adicionarAptidaoBonus(classe.getId(), aptidaoOutroJogo.getId(), 2));
     }
 

@@ -57,7 +57,7 @@ class UploadAcimaDoLimiteTest {
         String corpo = "--limite\r\n"
                 + "Content-Disposition: form-data; name=\"arquivo\"; filename=\"foto.png\"\r\n"
                 + "Content-Type: image/png\r\n\r\n"
-                + "x".repeat(4 * 1024)
+                + "x".repeat(8 * 1024 * 1024)
                 + "\r\n--limite--\r\n";
         HttpRequest request = HttpRequest.newBuilder(
                         URI.create("http://localhost:" + porta + "/api/v1/fichas/1/imagens"))

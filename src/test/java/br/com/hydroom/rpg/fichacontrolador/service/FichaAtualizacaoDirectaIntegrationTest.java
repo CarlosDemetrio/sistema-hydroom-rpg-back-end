@@ -156,7 +156,7 @@ class FichaAtualizacaoDirectaIntegrationTest {
 
         // Avançar para nível 1 (xp=1000) para que o NivelConfig de nivel=1 seja usado nas validações
         fichaService.atualizar(ficha.getId(), new UpdateFichaRequest(
-                null, null, null, null, null, null, 1000L, null));
+                null, null, null, null, null, null, 1000L, null, null));
     }
 
     // =========================================================

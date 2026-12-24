@@ -539,7 +539,7 @@ class FichaServiceIntegrationTest {
         Ficha ficha = fichaService.criar(new CreateFichaRequest(jogo.getId(), "Nome Original", jogador.getId(), null, null, null, null, null, false));
 
         // Act
-        var updateRequest = new UpdateFichaRequest("Nome Atualizado", null, null, null, null, null, 1000L, 2);
+        var updateRequest = new UpdateFichaRequest("Nome Atualizado", null, null, null, null, null, 1000L, 2, null);
         Ficha atualizada = fichaService.atualizar(ficha.getId(), updateRequest);
 
         // Assert
@@ -556,10 +556,10 @@ class FichaServiceIntegrationTest {
         Ficha ficha = fichaService.criar(new CreateFichaRequest(jogo.getId(), "Nome Fixo", null, null, null, null, null, null, false));
 
         // Atualizar xp primeiro
-        fichaService.atualizar(ficha.getId(), new UpdateFichaRequest(null, null, null, null, null, null, 500L, null));
+        fichaService.atualizar(ficha.getId(), new UpdateFichaRequest(null, null, null, null, null, null, 500L, null, null));
 
         // Act - update com tudo null (não deve alterar nada)
-        var updateRequest = new UpdateFichaRequest(null, null, null, null, null, null, null, null);
+        var updateRequest = new UpdateFichaRequest(null, null, null, null, null, null, null, null, null);
         Ficha atualizada = fichaService.atualizar(ficha.getId(), updateRequest);
 
         // Assert - valores mantidos
@@ -576,7 +576,7 @@ class FichaServiceIntegrationTest {
 
         // Act - atualizar como jogador
         autenticarComo(jogador);
-        Ficha atualizada = fichaService.atualizar(ficha.getId(), new UpdateFichaRequest("Atualizado Pelo Jogador", null, null, null, null, null, null, null));
+        Ficha atualizada = fichaService.atualizar(ficha.getId(), new UpdateFichaRequest("Atualizado Pelo Jogador", null, null, null, null, null, null, null, null));
 
         // Assert
         assertThat(atualizada.getNome()).isEqualTo("Atualizado Pelo Jogador");
@@ -591,7 +591,7 @@ class FichaServiceIntegrationTest {
 
         // Act - tentar atualizar como jogador
         autenticarComo(jogador);
-        var updateRequest = new UpdateFichaRequest("Tentativa", null, null, null, null, null, null, null);
+        var updateRequest = new UpdateFichaRequest("Tentativa", null, null, null, null, null, null, null, null);
 
         // Assert
         assertThrows(ForbiddenException.class, () -> fichaService.atualizar(fichaDoMestre.getId(), updateRequest));
@@ -606,7 +606,7 @@ class FichaServiceIntegrationTest {
         ClassePersonagem classe = classeRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).get(0);
 
         // Act
-        Ficha atualizada = fichaService.atualizar(ficha.getId(), new UpdateFichaRequest(null, null, classe.getId(), null, null, null, null, null));
+        Ficha atualizada = fichaService.atualizar(ficha.getId(), new UpdateFichaRequest(null, null, classe.getId(), null, null, null, null, null, null));
 
         // Assert
         assertThat(atualizada.getClasse()).isNotNull();
@@ -627,7 +627,7 @@ class FichaServiceIntegrationTest {
 
         // Act & Assert
         assertThrows(ForbiddenException.class,
-                () -> fichaService.atualizar(ficha.getId(), new UpdateFichaRequest(null, null, classeOutroJogo.getId(), null, null, null, null, null)));
+                () -> fichaService.atualizar(ficha.getId(), new UpdateFichaRequest(null, null, classeOutroJogo.getId(), null, null, null, null, null, null)));
     }
 
     // =========================================================
@@ -722,7 +722,7 @@ class FichaServiceIntegrationTest {
 
         // Act & Assert
         autenticarComo(jogador);
-        var update = new UpdateFichaRequest("Tentativa", null, null, null, null, null, null, null);
+        var update = new UpdateFichaRequest("Tentativa", null, null, null, null, null, null, null, null);
         assertThrows(ForbiddenException.class, () -> fichaService.atualizar(npc.getId(), update));
     }
 
@@ -751,7 +751,7 @@ class FichaServiceIntegrationTest {
 
         // Act & Assert
         autenticarComo(jogador);
-        var update = new UpdateFichaRequest("Hack", null, null, null, null, null, null, null);
+        var update = new UpdateFichaRequest("Hack", null, null, null, null, null, null, null, null);
         assertThrows(ForbiddenException.class, () -> fichaService.atualizar(fichaDeOutro.getId(), update));
     }
 

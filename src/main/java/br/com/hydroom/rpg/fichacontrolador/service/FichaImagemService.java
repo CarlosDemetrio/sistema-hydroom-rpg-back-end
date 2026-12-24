@@ -21,13 +21,17 @@ import br.com.hydroom.rpg.fichacontrolador.service.imagens.ImagemAberta;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.BufferedInputStream;
 import java.io.IOException;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 /**
  * Service para gerenciamento da galeria de imagens de fichas.
@@ -53,6 +57,7 @@ import java.util.UUID;
 public class FichaImagemService {
 
     private static final int LIMITE_IMAGENS_POR_FICHA = 20;
+    private static final int TAMANHO_DO_TITULO = 200;
 
     private final FichaImagemRepository fichaImagemRepository;
     private final FichaRepository fichaRepository;
@@ -104,14 +109,18 @@ public class FichaImagemService {
                     "Limite de " + LIMITE_IMAGENS_POR_FICHA + " imagens por ficha atingido");
         }
 
+        if (titulo != null && titulo.length() > TAMANHO_DO_TITULO) {
+            throw new IllegalArgumentException(
+                    "Título deve ter no máximo " + TAMANHO_DO_TITULO + " caracteres");
+        }
         ArquivoDeImagem original = ArquivoDeImagem.de(arquivo);
         ArquivoDeImagem pequena = miniatura == null ? null : ArquivoDeImagem.de(miniatura);
 
         String chave = "rpg-fichas/" + ficha.getJogo().getId() + "/fichas/" + fichaId + "/" + UUID.randomUUID();
         String chaveMiniatura = pequena == null ? null : chave + "-mini";
-        armazenamento.guardar(chave, original.conteudo());
+        guardarAteConfirmar(chave, original);
         if (pequena != null) {
-            armazenamento.guardar(chaveMiniatura, pequena.conteudo());
+            guardarAteConfirmar(chaveMiniatura, pequena);
         }
 
         if (TipoImagem.AVATAR.equals(tipoImagem)) {
@@ -165,7 +174,7 @@ public class FichaImagemService {
     }
 
     /**
-     * Deleta imagem: apaga os arquivos (falha é logada, não propagada) e realiza soft delete local.
+     * Deleta imagem: soft delete local e, confirmado o commit, apaga os arquivos (falha é logada).
      *
      * @param fichaId        ID da ficha (validação de pertencimento)
      * @param imagemId       ID da imagem
@@ -177,8 +186,15 @@ public class FichaImagemService {
         verificarPertencimento(imagem, fichaId);
         verificarAcesso(imagem.getFicha(), usuarioAtualId);
 
-        apagarArquivo(imagem.getChave());
-        apagarArquivo(imagem.getChaveMiniatura());
+        // Só depois do commit: se a transação voltar atrás, o registro continua e o arquivo também
+        String chave = imagem.getChave();
+        String chaveMiniatura = imagem.getChaveMiniatura();
+        aoEncerrarATransacao(confirmada -> {
+            if (confirmada) {
+                apagarArquivo(chave);
+                apagarArquivo(chaveMiniatura);
+            }
+        });
 
         imagem.delete();
         fichaImagemRepository.save(imagem);
@@ -187,15 +203,24 @@ public class FichaImagemService {
     }
 
     /**
-     * Arquivo da imagem (ou a miniatura) em fluxo, só para quem pode ver a ficha.
+     * Confere o acesso e devolve a chave do arquivo (ou da miniatura). Transação curta.
      */
-    public ImagemAberta abrirArquivo(Long fichaId, Long imagemId, boolean miniatura, Long usuarioAtualId) {
+    public String localizarArquivo(Long fichaId, Long imagemId, boolean miniatura, Long usuarioAtualId) {
+        buscarFichaOuLancar(fichaId);
         FichaImagem imagem = buscarImagemOuLancar(imagemId);
         verificarPertencimento(imagem, fichaId);
         verificarAcesso(imagem.getFicha(), usuarioAtualId);
 
-        String chave = miniatura && imagem.getChaveMiniatura() != null
+        return miniatura && imagem.getChaveMiniatura() != null
                 ? imagem.getChaveMiniatura() : imagem.getChave();
+    }
+
+    /**
+     * Abre em fluxo a chave devolvida por {@link #localizarArquivo}. Fora de transação, para não
+     * segurar conexão do banco durante a rede.
+     */
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    public ImagemAberta abrirArquivo(String chave, Long imagemId) {
         var aberto = armazenamento.abrir(chave)
                 .orElseThrow(() -> new ResourceNotFoundException("Imagem não encontrada: " + imagemId));
 
@@ -207,7 +232,7 @@ public class FichaImagemService {
             fluxo.reset();
             return new ImagemAberta(fluxo, aberto.tamanho(),
                     tipo != null ? tipo : "application/octet-stream");
-        } catch (IOException e) {
+        } catch (IOException | RuntimeException e) {
             try {
                 fluxo.close();
             } catch (IOException aoFechar) {
@@ -219,6 +244,28 @@ public class FichaImagemService {
     }
 
     // ==================== PRIVADOS ====================
+
+    /** Guarda o arquivo e o apaga se o registro não chegar a ser gravado. */
+    private void guardarAteConfirmar(String chave, ArquivoDeImagem arquivo) {
+        armazenamento.guardar(chave, arquivo.conteudo());
+        aoEncerrarATransacao(confirmada -> {
+            if (!confirmada) {
+                apagarArquivo(chave);
+            }
+        });
+    }
+
+    private void aoEncerrarATransacao(Consumer<Boolean> acao) {
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCompletion(int situacao) {
+                // Resultado desconhecido não apaga: um arquivo a mais custa menos que um a menos
+                if (situacao != STATUS_UNKNOWN) {
+                    acao.accept(situacao == STATUS_COMMITTED);
+                }
+            }
+        });
+    }
 
     private void apagarArquivo(String chave) {
         if (chave == null) {

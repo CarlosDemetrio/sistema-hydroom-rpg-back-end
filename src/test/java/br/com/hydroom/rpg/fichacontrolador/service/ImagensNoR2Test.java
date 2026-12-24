@@ -120,13 +120,30 @@ class ImagensNoR2Test {
         assertThatCode(() -> imagens.apagar("a")).doesNotThrowAnyException();
     }
 
+    @Test
+    @DisplayName("Chave colada com quebra de linha: erro nosso, sem repetir a mensagem do SDK")
+    void chaveMalformada() {
+        var quebrada = new ImagensNoR2(endereco(), "balde", "chave\nde-teste", "segredo-de-teste");
+
+        assertThatThrownBy(() -> quebrada.guardar("a", new byte[]{1}))
+                .isInstanceOf(ExternalServiceException.class)
+                .hasMessage("Não foi possível enviar a imagem agora. Tente de novo mais tarde.")
+                .hasNoCause();
+        assertThatThrownBy(() -> quebrada.abrir("a")).isInstanceOf(ExternalServiceException.class);
+        assertThatCode(() -> quebrada.apagar("a")).doesNotThrowAnyException();
+    }
+
     @ParameterizedTest
     @CsvSource(value = {
             "'', balde, c, s",
             "https://conta.exemplo, '', c, s",
             "https://conta.exemplo, balde, '', s",
             "https://conta.exemplo, balde, c, ''",
-            "sem-esquema, balde, c, s"
+            "sem-esquema, balde, c, s",
+            "https://, balde, c, s",
+            "https://conta errada.r2.cloudflarestorage.com, balde, c, s",
+            "https://<conta>.r2.cloudflarestorage.com, balde, c, s",
+            "https://conta_errada.r2.cloudflarestorage.com, balde, c, s"
     })
     @DisplayName("Sem as quatro variáveis o sistema sobe e só o envio avisa que falta configurar")
     void semConfiguracao(String url, String balde, String chave, String segredo) {

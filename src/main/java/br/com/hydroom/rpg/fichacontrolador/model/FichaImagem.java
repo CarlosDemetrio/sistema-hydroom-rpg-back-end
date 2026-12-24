@@ -10,9 +10,11 @@ import lombok.NoArgsConstructor;
 import org.hibernate.annotations.SQLRestriction;
 
 @Entity
-@Table(name = "ficha_imagens", indexes = {
-    @Index(name = "idx_ficha_imagem_ficha", columnList = "ficha_id"),
-    @Index(name = "idx_ficha_imagem_tipo",  columnList = "tipo_imagem")
+// Tabela de nome novo: a antiga "ficha_imagens" tem colunas obrigatórias do Cloudinary que o
+// ddl-auto não remove; ela fica parada. Índices também com nome novo, que é único no esquema.
+@Table(name = "imagens_da_ficha", indexes = {
+    @Index(name = "idx_imagem_da_ficha_ficha", columnList = "ficha_id"),
+    @Index(name = "idx_imagem_da_ficha_tipo",  columnList = "tipo_imagem")
 })
 @SQLRestriction("deleted_at IS NULL")
 @Data

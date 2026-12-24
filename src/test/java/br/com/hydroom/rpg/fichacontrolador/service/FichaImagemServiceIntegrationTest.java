@@ -25,7 +25,13 @@ import org.springframework.web.multipart.MultipartFile;
 
 import br.com.hydroom.rpg.fichacontrolador.service.imagens.ArmazenamentoImagens;
 import java.io.ByteArrayInputStream;
+import br.com.hydroom.rpg.fichacontrolador.exception.ExternalServiceException;
+import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
+import br.com.hydroom.rpg.fichacontrolador.service.imagens.ImagemAberta;
+import jakarta.persistence.EntityManager;
+import java.io.InputStream;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.Optional;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -68,6 +74,9 @@ class FichaImagemServiceIntegrationTest {
 
     @MockitoBean
     private ArmazenamentoImagens armazenamento;
+
+    @Autowired
+    private EntityManager entityManager;
 
     @Autowired
     private FichaImagemRepository fichaImagemRepository;
@@ -331,7 +340,7 @@ class FichaImagemServiceIntegrationTest {
         when(armazenamento.abrir(imagem.getChave())).thenReturn(Optional.of(aberto(PNG)));
 
         assertThat(imagem.getChaveMiniatura()).isNull();
-        assertThat(fichaImagemService.abrirArquivo(fichaDoJogador.getId(), imagem.getId(), true, jogador.getId())
+        assertThat(abrir(fichaDoJogador.getId(), imagem.getId(), true, jogador.getId())
                 .fluxo()).hasBinaryContent(PNG);
     }
 
@@ -353,7 +362,7 @@ class FichaImagemServiceIntegrationTest {
         FichaImagem imagem = criarImagemMock(fichaDoJogador, TipoImagem.GALERIA, "Abrir");
         when(armazenamento.abrir(imagem.getChaveMiniatura())).thenReturn(Optional.of(aberto(PNG)));
 
-        var arquivo = fichaImagemService.abrirArquivo(fichaDoJogador.getId(), imagem.getId(), true, jogador.getId());
+        var arquivo = abrir(fichaDoJogador.getId(), imagem.getId(), true, jogador.getId());
 
         assertThat(arquivo.tipo()).isEqualTo("image/png");
         assertThat(arquivo.tamanho()).isEqualTo(PNG.length);
@@ -366,13 +375,13 @@ class FichaImagemServiceIntegrationTest {
         FichaImagem alheia = criarImagemMock(fichaDoOutroJogador, TipoImagem.GALERIA, "Alheia");
         FichaImagem npc = criarImagemMock(fichaDeNpc, TipoImagem.AVATAR, "Npc");
 
-        assertThatThrownBy(() -> fichaImagemService.abrirArquivo(
+        assertThatThrownBy(() -> abrir(
                 fichaDoOutroJogador.getId(), alheia.getId(), false, jogador.getId()))
                 .isInstanceOf(ForbiddenException.class);
-        assertThatThrownBy(() -> fichaImagemService.abrirArquivo(
+        assertThatThrownBy(() -> abrir(
                 fichaDeNpc.getId(), npc.getId(), false, jogador.getId()))
                 .isInstanceOf(ForbiddenException.class);
-        assertThatThrownBy(() -> fichaImagemService.abrirArquivo(
+        assertThatThrownBy(() -> abrir(
                 fichaDoJogador.getId(), alheia.getId(), false, jogador.getId()))
                 .isInstanceOf(ForbiddenException.class);
         verify(armazenamento, never()).abrir(anyString());
@@ -477,13 +486,7 @@ class FichaImagemServiceIntegrationTest {
         autenticarComo(mestre);
         FichaImagem imagem = criarImagemMock(fichaDoJogador, TipoImagem.GALERIA, "Para Deletar");
         Long imagemId = imagem.getId();
-        String chave = imagem.getChave();
-        String chaveMiniatura = imagem.getChaveMiniatura();
-
         fichaImagemService.deletar(fichaDoJogador.getId(), imagemId, mestre.getId());
-
-        verify(armazenamento).apagar(chave);
-        verify(armazenamento).apagar(chaveMiniatura);
 
         FichaImagem deletada = fichaImagemRepository.findById(imagemId).orElse(null);
         if (deletada != null) {
@@ -516,23 +519,50 @@ class FichaImagemServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("Falha ao apagar o arquivo deve ser logada mas não impedir soft delete local")
-    void falhaAoApagarNaoImpedeSoftDelete() {
-        autenticarComo(mestre);
-        FichaImagem imagem = criarImagemMock(fichaDoJogador, TipoImagem.GALERIA, "Teste Falha");
-        Long imagemId = imagem.getId();
+    @DisplayName("Título longo demais é recusado antes de subir o arquivo")
+    void tituloLongoNaoSobeNada() {
+        assertThatThrownBy(() -> fichaImagemService.adicionar(fichaDoJogador.getId(), criarArquivoMock(), null,
+                TipoImagem.GALERIA, "x".repeat(201), mestre.getId()))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Título deve ter no máximo 200 caracteres");
+        verify(armazenamento, never()).guardar(anyString(), any());
+    }
 
-        doThrow(new RuntimeException("armazenamento indisponível"))
-                .when(armazenamento).apagar(anyString());
+    @Test
+    @DisplayName("Imagem de ficha excluída responde como a lista: ficha não encontrada")
+    void imagemDeFichaExcluida() {
+        FichaImagem imagem = criarImagemMock(fichaDoJogador, TipoImagem.GALERIA, "Excluída");
+        fichaDoJogador.delete();
+        fichaRepository.saveAndFlush(fichaDoJogador);
+        entityManager.clear();
 
-        assertThatCode(() ->
-                fichaImagemService.deletar(fichaDoJogador.getId(), imagemId, mestre.getId())
-        ).doesNotThrowAnyException();
+        assertThatThrownBy(() -> abrir(fichaDoJogador.getId(), imagem.getId(), false, mestre.getId()))
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessageContaining("Ficha não encontrada");
+    }
 
-        FichaImagem deletada = fichaImagemRepository.findById(imagemId).orElse(null);
-        if (deletada != null) {
-            assertThat(deletada.getDeletedAt()).isNotNull();
-        }
+    @Test
+    @DisplayName("Erro qualquer ao espiar o começo do arquivo fecha o fluxo")
+    void erroAoEspiarFechaOFluxo() {
+        FichaImagem imagem = criarImagemMock(fichaDoJogador, TipoImagem.GALERIA, "Fluxo");
+        AtomicBoolean fechado = new AtomicBoolean();
+        var quebrado = new InputStream() {
+            @Override
+            public int read() {
+                throw new IllegalStateException("caiu");
+            }
+
+            @Override
+            public void close() {
+                fechado.set(true);
+            }
+        };
+        when(armazenamento.abrir(imagem.getChave()))
+                .thenReturn(Optional.of(new ArmazenamentoImagens.Aberto(quebrado, 3)));
+
+        assertThatThrownBy(() -> abrir(fichaDoJogador.getId(), imagem.getId(), false, mestre.getId()))
+                .isInstanceOf(ExternalServiceException.class);
+        assertThat(fechado).isTrue();
     }
 
     // =========================================================
@@ -546,6 +576,12 @@ class FichaImagemServiceIntegrationTest {
 
     private static ArmazenamentoImagens.Aberto aberto(byte[] conteudo) {
         return new ArmazenamentoImagens.Aberto(new ByteArrayInputStream(conteudo), conteudo.length);
+    }
+
+    /** Como o controller: primeiro confere o acesso, depois abre o arquivo fora da transação. */
+    private ImagemAberta abrir(Long fichaId, Long imagemId, boolean miniatura, Long usuarioId) {
+        return fichaImagemService.abrirArquivo(
+                fichaImagemService.localizarArquivo(fichaId, imagemId, miniatura, usuarioId), imagemId);
     }
 
     private MultipartFile criarArquivoMock() {

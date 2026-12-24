@@ -124,8 +124,10 @@ public class FichaImagemController {
             @PathVariable Long fichaId,
             @PathVariable Long id,
             @RequestParam(value = "tamanho", required = false) String tamanho) {
-        var arquivo = fichaImagemService.abrirArquivo(
+        // Duas chamadas de propósito: a conexão do banco é solta antes de falar com o R2
+        String chave = fichaImagemService.localizarArquivo(
                 fichaId, id, "miniatura".equals(tamanho), getUsuarioAtualId());
+        var arquivo = fichaImagemService.abrirArquivo(chave, id);
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType(arquivo.tipo()))
                 .contentLength(arquivo.tamanho())

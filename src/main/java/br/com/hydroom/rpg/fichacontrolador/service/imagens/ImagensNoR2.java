@@ -12,7 +12,6 @@ import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
 import software.amazon.awssdk.core.ResponseInputStream;
 import software.amazon.awssdk.core.checksums.RequestChecksumCalculation;
 import software.amazon.awssdk.core.checksums.ResponseChecksumValidation;
-import software.amazon.awssdk.core.exception.SdkException;
 import software.amazon.awssdk.core.retry.RetryMode;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.http.urlconnection.UrlConnectionHttpClient;
@@ -21,6 +20,7 @@ import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.S3Configuration;
 import software.amazon.awssdk.services.s3.model.GetObjectResponse;
 import software.amazon.awssdk.services.s3.model.NoSuchKeyException;
+import software.amazon.awssdk.services.s3.model.S3Exception;
 
 import java.net.URI;
 import java.time.Duration;
@@ -42,6 +42,9 @@ public class ImagensNoR2 implements ArmazenamentoImagens {
 
     static final String SEM_CONFIGURACAO = "Envio de imagens ainda não configurado";
 
+    private static final String ENDERECO_INVALIDO =
+            "R2_ENDPOINT inválido (esperado https://<conta>.r2.cloudflarestorage.com); o envio de imagens fica desligado";
+
     private final String balde;
     private final S3Client s3;
 
@@ -58,12 +61,24 @@ public class ImagensNoR2 implements ArmazenamentoImagens {
             log.warn("R2 sem configuração: o envio de imagens fica desligado");
             return null;
         }
-        if (!endpoint.startsWith("https://") && !endpoint.startsWith("http://")) {
-            log.error("R2_ENDPOINT precisa começar com https://; o envio de imagens fica desligado");
+        // O endereço é digitado à mão: errado, desliga o envio em vez de impedir o sistema de subir
+        try {
+            URI uri = URI.create(endpoint);
+            if (uri.getHost() == null || !("https".equals(uri.getScheme()) || "http".equals(uri.getScheme()))) {
+                log.error(ENDERECO_INVALIDO);
+                return null;
+            }
+            return cliente(uri, chave, segredo);
+        } catch (RuntimeException e) {
+            // Sem a mensagem da exceção: ela repete o que foi digitado
+            log.error(ENDERECO_INVALIDO);
             return null;
         }
+    }
+
+    private static S3Client cliente(URI endpoint, String chave, String segredo) {
         return S3Client.builder()
-                .endpointOverride(URI.create(endpoint))
+                .endpointOverride(endpoint)
                 .region(Region.of("auto"))
                 .credentialsProvider(StaticCredentialsProvider.create(AwsBasicCredentials.create(chave, segredo)))
                 .serviceConfiguration(S3Configuration.builder()
@@ -91,8 +106,8 @@ public class ImagensNoR2 implements ArmazenamentoImagens {
         try {
             s3.putObject(p -> p.bucket(balde).key(chave).contentType(ArquivoDeImagem.tipoDe(conteudo)),
                     RequestBody.fromBytes(conteudo));
-        } catch (SdkException e) {
-            log.error("Falha ao gravar a imagem {} no R2: {}", chave, e.getMessage());
+        } catch (RuntimeException e) {
+            log.error("Falha ao gravar a imagem {} no R2: {}", chave, resumo(e));
             throw new ExternalServiceException(FALHA_AO_ENVIAR);
         }
     }
@@ -107,8 +122,8 @@ public class ImagensNoR2 implements ArmazenamentoImagens {
             return Optional.of(new Aberto(fluxo, fluxo.response().contentLength()));
         } catch (NoSuchKeyException e) {
             return Optional.empty();
-        } catch (SdkException e) {
-            log.error("Falha ao ler a imagem {} do R2: {}", chave, e.getMessage());
+        } catch (RuntimeException e) {
+            log.error("Falha ao ler a imagem {} do R2: {}", chave, resumo(e));
             throw new ExternalServiceException(FALHA_AO_ABRIR);
         }
     }
@@ -121,9 +136,14 @@ public class ImagensNoR2 implements ArmazenamentoImagens {
         }
         try {
             s3.deleteObject(p -> p.bucket(balde).key(chave));
-        } catch (SdkException e) {
-            log.error("Falha ao apagar a imagem {} do R2: {}", chave, e.getMessage());
+        } catch (RuntimeException e) {
+            log.error("Falha ao apagar a imagem {} do R2: {}", chave, resumo(e));
         }
+    }
+
+    /** Só o tipo e o status: a mensagem do SDK pode trazer o id da chave e a assinatura. */
+    private static String resumo(RuntimeException e) {
+        return e instanceof S3Exception s3e ? "HTTP " + s3e.statusCode() : e.getClass().getSimpleName();
     }
 
     @PreDestroy

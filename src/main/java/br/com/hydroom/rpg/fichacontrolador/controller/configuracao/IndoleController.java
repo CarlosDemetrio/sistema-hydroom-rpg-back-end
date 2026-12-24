@@ -36,7 +36,7 @@ public class IndoleController {
     private final ReordenacaoService reordenacaoService;
 
     @PutMapping("/reordenar")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('JOGO', #jogoId)")
     @Operation(summary = "Reordenar índoles (Apenas MESTRE)", description = "Atualiza a ordem de exibição de múltiplos itens em batch")
     public ResponseEntity<Void> reordenar(
             @RequestParam Long jogoId,
@@ -62,7 +62,7 @@ public class IndoleController {
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('JOGO', #request.jogoId())")
     @Operation(summary = "Criar índole (Apenas MESTRE)")
     public ResponseEntity<IndoleResponse> criar(@Valid @RequestBody CreateIndoleRequest request) {
         IndoleConfig indole = mapper.toEntity(request);
@@ -71,7 +71,7 @@ public class IndoleController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('INDOLE', #id)")
     @Operation(summary = "Atualizar índole (Apenas MESTRE)")
     public ResponseEntity<IndoleResponse> atualizar(@PathVariable Long id, @Valid @RequestBody UpdateIndoleRequest request) {
         IndoleConfig indole = configuracaoService.buscarPorId(id);
@@ -80,7 +80,7 @@ public class IndoleController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('INDOLE', #id)")
     @Operation(summary = "Deletar índole (Apenas MESTRE)")
     public ResponseEntity<Void> deletar(@PathVariable Long id) {
         configuracaoService.deletar(id);

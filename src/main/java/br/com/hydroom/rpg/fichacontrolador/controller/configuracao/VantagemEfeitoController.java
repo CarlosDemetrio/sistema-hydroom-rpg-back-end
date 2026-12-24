@@ -47,7 +47,7 @@ public class VantagemEfeitoController {
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('VANTAGEM', #vantagemId, #jogoId)")
     @Operation(summary = "Adicionar efeito a uma vantagem (Apenas MESTRE)")
     public ResponseEntity<VantagemEfeitoResponse> criar(
             @PathVariable Long jogoId,
@@ -59,7 +59,7 @@ public class VantagemEfeitoController {
     }
 
     @DeleteMapping("/{efeitoId}")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('VANTAGEM', #vantagemId, #jogoId)")
     @Operation(summary = "Remover efeito de uma vantagem (Apenas MESTRE)")
     public ResponseEntity<Void> deletar(
             @PathVariable Long jogoId,

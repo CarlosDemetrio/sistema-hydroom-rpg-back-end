@@ -36,7 +36,7 @@ public class MembroCorpoController {
     private final ReordenacaoService reordenacaoService;
 
     @PutMapping("/reordenar")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('JOGO', #jogoId)")
     @Operation(summary = "Reordenar membros do corpo (Apenas MESTRE)", description = "Atualiza a ordem de exibição de múltiplos itens em batch")
     public ResponseEntity<Void> reordenar(
             @RequestParam Long jogoId,
@@ -62,7 +62,7 @@ public class MembroCorpoController {
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('JOGO', #request.jogoId())")
     @Operation(summary = "Criar membro do corpo (Apenas MESTRE)")
     public ResponseEntity<MembroCorpoResponse> criar(@Valid @RequestBody CreateMembroCorpoRequest request) {
         MembroCorpoConfig membro = mapper.toEntity(request);
@@ -71,7 +71,7 @@ public class MembroCorpoController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('MEMBRO_CORPO', #id)")
     @Operation(summary = "Atualizar membro do corpo (Apenas MESTRE)")
     public ResponseEntity<MembroCorpoResponse> atualizar(@PathVariable Long id, @Valid @RequestBody UpdateMembroCorpoRequest request) {
         MembroCorpoConfig membro = configuracaoService.buscarPorId(id);
@@ -80,7 +80,7 @@ public class MembroCorpoController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('MEMBRO_CORPO', #id)")
     @Operation(summary = "Deletar membro do corpo (Apenas MESTRE)")
     public ResponseEntity<Void> deletar(@PathVariable Long id) {
         configuracaoService.deletar(id);

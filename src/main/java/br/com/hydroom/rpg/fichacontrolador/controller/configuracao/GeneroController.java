@@ -36,7 +36,7 @@ public class GeneroController {
     private final ReordenacaoService reordenacaoService;
 
     @PutMapping("/reordenar")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('JOGO', #jogoId)")
     @Operation(summary = "Reordenar gêneros (Apenas MESTRE)", description = "Atualiza a ordem de exibição de múltiplos itens em batch")
     public ResponseEntity<Void> reordenar(
             @RequestParam Long jogoId,
@@ -62,7 +62,7 @@ public class GeneroController {
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('JOGO', #request.jogoId())")
     @Operation(summary = "Criar gênero (Apenas MESTRE)")
     public ResponseEntity<GeneroResponse> criar(@Valid @RequestBody CreateGeneroRequest request) {
         GeneroConfig genero = mapper.toEntity(request);
@@ -71,7 +71,7 @@ public class GeneroController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('GENERO', #id)")
     @Operation(summary = "Atualizar gênero (Apenas MESTRE)")
     public ResponseEntity<GeneroResponse> atualizar(@PathVariable Long id, @Valid @RequestBody UpdateGeneroRequest request) {
         GeneroConfig genero = configuracaoService.buscarPorId(id);
@@ -80,7 +80,7 @@ public class GeneroController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('GENERO', #id)")
     @Operation(summary = "Deletar gênero (Apenas MESTRE)")
     public ResponseEntity<Void> deletar(@PathVariable Long id) {
         configuracaoService.deletar(id);

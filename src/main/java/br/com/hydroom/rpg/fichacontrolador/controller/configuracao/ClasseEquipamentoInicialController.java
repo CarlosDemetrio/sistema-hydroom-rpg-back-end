@@ -47,7 +47,7 @@ public class ClasseEquipamentoInicialController {
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('CLASSE', #classeId)")
     @Operation(summary = "Adicionar equipamento inicial a uma classe (Apenas MESTRE)")
     public ResponseEntity<ClasseEquipamentoInicialResponse> criar(
             @PathVariable Long classeId,
@@ -60,7 +60,7 @@ public class ClasseEquipamentoInicialController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('CLASSE', #classeId)")
     @Operation(summary = "Atualizar equipamento inicial de uma classe (Apenas MESTRE)")
     public ResponseEntity<ClasseEquipamentoInicialResponse> atualizar(
             @PathVariable Long classeId,
@@ -74,7 +74,7 @@ public class ClasseEquipamentoInicialController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('CLASSE', #classeId)")
     @Operation(summary = "Remover equipamento inicial de uma classe (soft delete - Apenas MESTRE)")
     public ResponseEntity<Void> deletar(
             @PathVariable Long classeId,

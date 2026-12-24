@@ -81,7 +81,7 @@ public class ItemConfigController {
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('JOGO', #request.jogoId())")
     @Operation(summary = "Criar novo item (Apenas MESTRE)")
     public ResponseEntity<ItemConfigResponse> criar(@Valid @RequestBody ItemConfigRequest request) {
         log.info("Criando item para jogo ID: {} - Nome: {}", request.jogoId(), request.nome());
@@ -98,7 +98,7 @@ public class ItemConfigController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('ITEM', #id)")
     @Operation(summary = "Atualizar item (Apenas MESTRE)")
     public ResponseEntity<ItemConfigResponse> atualizar(
             @PathVariable Long id,
@@ -122,7 +122,7 @@ public class ItemConfigController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('ITEM', #id)")
     @Operation(summary = "Deletar item (soft delete - Apenas MESTRE)")
     public ResponseEntity<Void> deletar(@PathVariable Long id) {
         log.info("Deletando item ID: {}", id);
@@ -142,7 +142,7 @@ public class ItemConfigController {
     }
 
     @PostMapping("/{id}/efeitos")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('ITEM', #id)")
     @Operation(summary = "Adicionar efeito a um item (Apenas MESTRE)")
     public ResponseEntity<ItemEfeitoResponse> adicionarEfeito(
             @PathVariable Long id,
@@ -153,7 +153,7 @@ public class ItemConfigController {
     }
 
     @PutMapping("/{id}/efeitos/{efeitoId}")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('ITEM', #id)")
     @Operation(summary = "Atualizar efeito de um item (Apenas MESTRE)")
     public ResponseEntity<ItemEfeitoResponse> atualizarEfeito(
             @PathVariable Long id,
@@ -165,7 +165,7 @@ public class ItemConfigController {
     }
 
     @DeleteMapping("/{id}/efeitos/{efeitoId}")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('ITEM', #id)")
     @Operation(summary = "Remover efeito de um item (Apenas MESTRE)")
     public ResponseEntity<Void> removerEfeito(@PathVariable Long id, @PathVariable Long efeitoId) {
         efeitoService.removerEfeito(id, efeitoId);
@@ -184,7 +184,7 @@ public class ItemConfigController {
     }
 
     @PostMapping("/{id}/requisitos")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('ITEM', #id)")
     @Operation(summary = "Adicionar requisito a um item (Apenas MESTRE)")
     public ResponseEntity<ItemRequisitoResponse> adicionarRequisito(
             @PathVariable Long id,
@@ -195,7 +195,7 @@ public class ItemConfigController {
     }
 
     @DeleteMapping("/{id}/requisitos/{reqId}")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('ITEM', #id)")
     @Operation(summary = "Remover requisito de um item (Apenas MESTRE)")
     public ResponseEntity<Void> removerRequisito(@PathVariable Long id, @PathVariable Long reqId) {
         requisitoService.removerRequisito(id, reqId);

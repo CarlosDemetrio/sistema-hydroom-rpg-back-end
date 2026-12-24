@@ -101,7 +101,7 @@ public class VantagemEfeitoService {
             .orElseThrow(() -> new ResourceNotFoundException("VantagemEfeito", efeitoId));
 
         if (!efeito.getVantagemConfig().getJogo().getId().equals(jogoId)) {
-            throw new ValidationException("O efeito não pertence ao jogo informado");
+            throw new ResourceNotFoundException("VantagemEfeito", efeitoId);
         }
 
         efeitoRepository.delete(efeito);

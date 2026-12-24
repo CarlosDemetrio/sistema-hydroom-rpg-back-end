@@ -113,7 +113,7 @@ public class NpcDificuldadeConfigController {
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('JOGO', #request.jogoId())")
     @Operation(
         summary = "Criar novo nível de dificuldade NPC (Apenas MESTRE)",
         description = "Cria um novo nível de dificuldade com valores de atributos pré-definidos. " +
@@ -167,7 +167,7 @@ public class NpcDificuldadeConfigController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('NPC_DIFICULDADE', #id)")
     @Operation(
         summary = "Atualizar nível de dificuldade NPC (Apenas MESTRE)",
         description = "Atualiza um nível de dificuldade existente. Campos não enviados (null) não serão alterados. " +
@@ -219,7 +219,7 @@ public class NpcDificuldadeConfigController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('NPC_DIFICULDADE', #id)")
     @Operation(
         summary = "Deletar nível de dificuldade NPC (Apenas MESTRE)",
         description = "Soft delete - marca o registro como inativo, mantendo dados históricos."

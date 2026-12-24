@@ -55,7 +55,7 @@ public class AtributoController {
     private final ReordenacaoService reordenacaoService;
 
     @PutMapping("/reordenar")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('JOGO', #jogoId)")
     @Operation(summary = "Reordenar atributos (Apenas MESTRE)", description = "Atualiza a ordem de exibição de múltiplos atributos em batch")
     public ResponseEntity<Void> reordenar(
             @RequestParam Long jogoId,
@@ -137,7 +137,7 @@ public class AtributoController {
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('JOGO', #request.jogoId())")
     @Operation(
         summary = "Criar novo atributo (Apenas MESTRE)",
         description = "Cria um novo atributo para o jogo. Apenas o MESTRE pode criar atributos. " +
@@ -198,7 +198,7 @@ public class AtributoController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('ATRIBUTO', #id)")
     @Operation(
         summary = "Atualizar atributo (Apenas MESTRE)",
         description = "Atualiza um atributo existente. Apenas o MESTRE do jogo pode atualizar. " +
@@ -262,7 +262,7 @@ public class AtributoController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('ATRIBUTO', #id)")
     @Operation(
         summary = "Deletar atributo (Apenas MESTRE)",
         description = "Soft delete - marca o atributo como inativo, mantendo dados históricos. " +

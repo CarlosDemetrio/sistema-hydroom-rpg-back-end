@@ -404,7 +404,7 @@ class VantagemPreRequisitoPolimorficosIntegrationTest {
         VantagemPreRequisito pr = vantagemService.adicionarPreRequisito(v.getId(),
             new VantagemPreRequisitoRequest(TipoPreRequisito.RACA, null, null, elfo.getId(), null, null, null, null));
 
-        vantagemService.removerPreRequisito(pr.getId());
+        vantagemService.removerPreRequisito(v.getId(), pr.getId());
 
         assertThat(vantagemService.listarPreRequisitos(v.getId())).isEmpty();
     }

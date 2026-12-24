@@ -31,7 +31,7 @@ public class FormulaController {
     private final FormulaPreviewService formulaPreviewService;
 
     @PostMapping("/preview")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('JOGO', #jogoId)")
     @Operation(
         summary = "Testa uma fórmula com valores de exemplo",
         description = "Valida a fórmula e calcula o resultado com os valores fornecidos, sem persistir nada."

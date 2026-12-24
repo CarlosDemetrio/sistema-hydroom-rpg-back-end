@@ -41,7 +41,7 @@ public class VantagemController {
     private final ReordenacaoService reordenacaoService;
 
     @PutMapping("/reordenar")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('JOGO', #jogoId)")
     @Operation(summary = "Reordenar vantagens (Apenas MESTRE)", description = "Atualiza a ordem de exibição de múltiplos itens em batch")
     public ResponseEntity<Void> reordenar(
             @RequestParam Long jogoId,
@@ -67,7 +67,7 @@ public class VantagemController {
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('JOGO', #request.jogoId())")
     @Operation(summary = "Criar vantagem (Apenas MESTRE)")
     public ResponseEntity<VantagemResponse> criar(@Valid @RequestBody CreateVantagemRequest request) {
         VantagemConfig vantagem = mapper.toEntity(request);
@@ -79,7 +79,7 @@ public class VantagemController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('VANTAGEM', #id)")
     @Operation(summary = "Atualizar vantagem (Apenas MESTRE)")
     public ResponseEntity<VantagemResponse> atualizar(@PathVariable Long id, @Valid @RequestBody UpdateVantagemRequest request) {
         VantagemConfig vantagem = configuracaoService.buscarPorId(id);
@@ -91,7 +91,7 @@ public class VantagemController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('VANTAGEM', #id)")
     @Operation(summary = "Deletar vantagem (Apenas MESTRE)")
     public ResponseEntity<Void> deletar(@PathVariable Long id) {
         configuracaoService.deletar(id);
@@ -112,7 +112,7 @@ public class VantagemController {
     }
 
     @PostMapping("/{id}/prerequisitos")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('VANTAGEM', #id)")
     @Operation(summary = "Adicionar pré-requisito a uma vantagem (Apenas MESTRE)")
     public ResponseEntity<VantagemPreRequisitoResponse> adicionarPreRequisito(
             @PathVariable Long id,
@@ -122,10 +122,10 @@ public class VantagemController {
     }
 
     @DeleteMapping("/{id}/prerequisitos/{prId}")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('VANTAGEM', #id)")
     @Operation(summary = "Remover pré-requisito de uma vantagem (Apenas MESTRE)")
     public ResponseEntity<Void> removerPreRequisito(@PathVariable Long id, @PathVariable Long prId) {
-        configuracaoService.removerPreRequisito(prId);
+        configuracaoService.removerPreRequisito(id, prId);
         return ResponseEntity.noContent().build();
     }
 }

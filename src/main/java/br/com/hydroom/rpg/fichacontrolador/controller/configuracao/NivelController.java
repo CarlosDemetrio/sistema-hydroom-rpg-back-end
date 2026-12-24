@@ -51,7 +51,7 @@ public class NivelController {
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('JOGO', #request.jogoId())")
     @Operation(summary = "Criar nível (Apenas MESTRE)")
     public ResponseEntity<NivelResponse> criar(@Valid @RequestBody CreateNivelRequest request) {
         log.info("Criando nível {} para jogo ID: {}", request.nivel(), request.jogoId());
@@ -61,7 +61,7 @@ public class NivelController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('NIVEL', #id)")
     @Operation(summary = "Atualizar nível (Apenas MESTRE)")
     public ResponseEntity<NivelResponse> atualizar(@PathVariable Long id, @Valid @RequestBody UpdateNivelRequest request) {
         NivelConfig nivel = configuracaoService.buscarPorId(id);
@@ -70,7 +70,7 @@ public class NivelController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('NIVEL', #id)")
     @Operation(summary = "Deletar nível (Apenas MESTRE)")
     public ResponseEntity<Void> deletar(@PathVariable Long id) {
         configuracaoService.deletar(id);

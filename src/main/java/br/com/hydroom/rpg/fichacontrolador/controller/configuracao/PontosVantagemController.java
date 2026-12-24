@@ -47,7 +47,7 @@ public class PontosVantagemController {
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('JOGO', #jogoId)")
     @Operation(summary = "Criar configuração de pontos de vantagem (Apenas MESTRE)")
     public ResponseEntity<PontosVantagemResponse> criar(
             @PathVariable Long jogoId,
@@ -58,7 +58,7 @@ public class PontosVantagemController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('PONTOS_VANTAGEM', #id, #jogoId)")
     @Operation(summary = "Atualizar configuração de pontos de vantagem (Apenas MESTRE)")
     public ResponseEntity<PontosVantagemResponse> atualizar(
             @PathVariable Long jogoId,
@@ -70,7 +70,7 @@ public class PontosVantagemController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('PONTOS_VANTAGEM', #id, #jogoId)")
     @Operation(summary = "Deletar configuração de pontos de vantagem (Apenas MESTRE)")
     public ResponseEntity<Void> deletar(@PathVariable Long jogoId, @PathVariable Long id) {
         service.deletar(id);

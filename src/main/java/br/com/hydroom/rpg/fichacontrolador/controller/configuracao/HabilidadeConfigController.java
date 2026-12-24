@@ -57,7 +57,7 @@ public class HabilidadeConfigController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('JOGO', #jogoId)")
     @Operation(summary = "Criar nova habilidade (MESTRE e JOGADOR)")
     public ResponseEntity<HabilidadeConfigResponse> criar(
             @PathVariable Long jogoId,
@@ -71,7 +71,7 @@ public class HabilidadeConfigController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('HABILIDADE', #id, #jogoId)")
     @Operation(summary = "Atualizar habilidade (MESTRE e JOGADOR)")
     public ResponseEntity<HabilidadeConfigResponse> atualizar(
             @PathVariable Long jogoId,
@@ -86,7 +86,7 @@ public class HabilidadeConfigController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('HABILIDADE', #id, #jogoId)")
     @Operation(summary = "Deletar habilidade (MESTRE e JOGADOR)")
     public ResponseEntity<Void> deletar(
             @PathVariable Long jogoId,

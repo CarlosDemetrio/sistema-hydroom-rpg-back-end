@@ -33,3 +33,5 @@ Contrato do PUT /vida (TELAS-2 2.2): o desconto entra no BE-2. Aqui, só respeit
 
 Regra do dono (24/12): vantagem pode ser exclusiva de uma classe, de uma raça, ou de raça + classe. Já é representada por pré-requisitos RACA e CLASSE (OU dentro do tipo, E entre tipos: Elfo + Mago exige os dois).
 Diagnóstico: avisar vantagem exclusiva de raça ou classe excluída, e raça + classe impossível porque a raça não permite aquela classe.
+
+Da revisão do FE-12B: sigla com acento ("FÉ") é aceita no cadastro, mas validarFormula a recusa (regex só ASCII) e a minúscula falha no cálculo. Aceitar letras acentuadas nas fórmulas, na validação e no cálculo, com teste.

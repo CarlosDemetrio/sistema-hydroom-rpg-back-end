@@ -69,3 +69,5 @@ O rodapé do assistente usa `app-barra-acoes`: principal "Próximo: …" ou "Cri
 - Passar também nível e id, isMestre, semNiveis, semLimite (NPC trava por saldo e teto até lá), vitais; limitador null quando não há níveis.
 - Dividir e Zerar entram na barra do FE-22.
 - FE-5A, 5B, 5C e 5D vão juntos para a principal: a base sozinha mostra saldo errado.
+
+Do QA (R17, R19): nas gravações de atributos e aptidões mandar só o que a pessoa edita (id, base e nivel; id e base), nunca outros, sorte ou classe. Teste com raça que tira atributo.

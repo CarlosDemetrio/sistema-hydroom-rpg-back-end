@@ -30,3 +30,5 @@ Ao usar core/calculo (FE-21): custoBase nulo até o BE-6; preencher snapshot.ras
 
 ## Ações fixas no celular (FE-22)
 Barra: "Comprar vantagem" (sem saldo, desabilitada com o motivo); Mestre, secundária "Conceder Insólitus". Componente e regras em [FE-22](FE-22.md), sem editá-lo; se ainda não estiver integrado, pular e avisar.
+
+Do QA (R17, R19): nas gravações de atributos e aptidões mandar só o que a pessoa edita (id, base e nivel; id e base), nunca outros, sorte ou classe. Teste com raça que tira atributo.

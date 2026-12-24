@@ -150,3 +150,9 @@ Sem ajuste: custo com muitas fichas (60 fichas em 1,7 s; o grupo tem 5 pessoas).
 6. Vantagem exclusiva de raça ou classe como requisito de outra: salva.
 7. Mudar fórmula de bônus: a ficha mostra o valor novo sem editar a ficha.
 8. Excluir gênero e recadastrar com o mesmo nome: salva. Dificuldade de NPC recadastrada: ficam os valores novos.
+
+## Do QA do BE-2 (24/12): PRIMEIRO de tudo no bloco 2
+- R17 ALTA: PUT /fichas/{id}/atributos com `outros` negativo (raça com penalidade: Atlas, Inteligência -3) dá 500, e o front devolve o que recebeu. `outros` é calculado (raça, vantagens, itens): tirar o @Min e IGNORAR o valor recebido (FichaService.java:715). Campo continua aceito no corpo.
+- R19 ALTA: PUT de aptidões grava `sorte` e `classe` vindos do jogador (FichaService.java:763-764). `classe` é calculada: ignorar sempre. `sorte` só o Mestre do jogo muda, inclusive para negativo; de jogador, ignorar e manter o que está. Tirar o @Min dos dois.
+- R18 MÉDIA: HandlerMethodValidationException responde 500; tratar no GlobalExceptionHandler com 400 e o motivo, no formato dos outros erros de validação.
+- Testes pela API: jogador com raça de penalidade manda de volta a lista que recebeu: 200, bônus preservado; jogador manda sorte=99 e classe=99: nada muda; Mestre muda a sorte: muda; base=-1: 400 com motivo.

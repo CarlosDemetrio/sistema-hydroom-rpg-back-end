@@ -508,6 +508,10 @@ def comparavel(resposta):
             limpo["bonusAtributos"] = sorted(
                 ({k: v for k, v in b.items() if k != "id"} for b in limpo["bonusAtributos"] or []),
                 key=lambda b: json.dumps(b, sort_keys=True))
+        # os bônus de cada classe são um HashSet na entidade: saem em qualquer ordem, também na JVM
+        for chave in ("aptidaoBonus", "bonusConfig"):
+            if isinstance(limpo.get(chave), list):
+                limpo[chave] = sorted(limpo[chave], key=lambda b: json.dumps(b, sort_keys=True))
         return limpo
     return resposta
 

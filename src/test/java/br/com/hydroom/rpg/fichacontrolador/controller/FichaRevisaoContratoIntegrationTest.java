@@ -132,7 +132,7 @@ class FichaRevisaoContratoIntegrationTest extends ContratoMvcTestBase {
     // ==================== SALDO AO CONCLUIR E AO TROCAR ====================
 
     @Test
-    @DisplayName("Concluir com vantagem acima do saldo é recusado dizendo quanto falta")
+    @DisplayName("Concluir acima do saldo é recusado dizendo quanto falta e o que cada papel pode fazer")
     void concluirConfereSaldoDeVantagem() throws Exception {
         var generos = como(mestre, get("/api/v1/configuracoes/generos").param("jogoId", jogo.getId().toString()));
         var indoles = como(mestre, get("/api/v1/configuracoes/indoles").param("jogoId", jogo.getId().toString()));
@@ -151,8 +151,12 @@ class FichaRevisaoContratoIntegrationTest extends ContratoMvcTestBase {
 
         como(jogador, put("/api/v1/fichas/{f}/completar", ficha))
                 .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.message").value("Faltam 3 pontos de vantagem. "
+                        + "Peça ao Mestre para retirar uma vantagem ou escolha outra raça ou classe."));
+        como(mestre, put("/api/v1/fichas/{f}/completar", ficha))
+                .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.message").value(
-                        "Faltam 3 pontos de vantagem: remova ou troque alguma"));
+                        "Faltam 3 pontos de vantagem: retire alguma vantagem ou dê mais pontos."));
     }
 
     @Test

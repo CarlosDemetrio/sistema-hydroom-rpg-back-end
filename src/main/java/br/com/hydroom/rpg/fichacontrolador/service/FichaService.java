@@ -818,8 +818,13 @@ public class FichaService {
                 fichaVantagemRepository.findByFichaIdWithConfig(ficha.getId()))
                 - pontosFichaService.calcularTotais(ficha).vantagem();
         if (faltam > 0) {
+            // Só o Mestre retira vantagem: ao jogador se diz o que ele pode fazer
+            boolean mestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
+                    ficha.getJogo().getId(), getUsuarioAtual().getId(), RoleJogo.MESTRE);
             throw new BusinessException((faltam == 1 ? "Falta 1 ponto" : "Faltam " + faltam + " pontos")
-                    + " de vantagem: remova ou troque alguma");
+                    + " de vantagem" + (mestre
+                            ? ": retire alguma vantagem ou dê mais pontos."
+                            : ". Peça ao Mestre para retirar uma vantagem ou escolha outra raça ou classe."));
         }
     }
 

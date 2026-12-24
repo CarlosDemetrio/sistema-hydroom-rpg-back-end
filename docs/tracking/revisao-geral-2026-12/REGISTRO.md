@@ -150,3 +150,5 @@ Testes: um processo por vez, pela fila scripts/qa/um-teste.sh.
 - A provar antes: conexão do container ao Postgres na 5432 (a doc diz que outras portas saem direto com enableInternet true), tempo de partida da JVM, SSE pelo Worker, latência container x banco.
 - Sessão do login hoje fica na memória: dormir ou reiniciar o container derruba todo mundo. Precisa ir para o banco.
 - Fontes: developers.cloudflare.com/containers (pricing, limits, outbound-traffic), /d1, /hyperdrive; planetscale.com/pricing; neon.com/pricing (lidas em 24/12/2026).
+
+- R17 a R19 adiantados na principal (548b538, cópia de 8023885 do BE-3) e no ar no ambiente do QA em 24/12.

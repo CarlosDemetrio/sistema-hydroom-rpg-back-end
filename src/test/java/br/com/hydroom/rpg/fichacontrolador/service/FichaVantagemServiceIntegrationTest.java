@@ -298,6 +298,15 @@ class FichaVantagemServiceIntegrationTest {
     }
 
     @Test
+    @DisplayName("Recusa a compra de Insólitus, que só o Mestre concede")
+    void recusaCompraDeInsolitus() {
+        VantagemConfig insolitus = criarVantagemInsolitus("Sangue Antigo", "0", 1);
+
+        assertThrows(BusinessException.class,
+                () -> fichaVantagemService.comprar(ficha.getId(), insolitus.getId()));
+    }
+
+    @Test
     @DisplayName("NPC compra vantagem sem saldo de pontos")
     void npcCompraSemSaldo() {
         definirPontosVantagem(0);

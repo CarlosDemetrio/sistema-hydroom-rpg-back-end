@@ -89,6 +89,11 @@ public class FichaVantagemService {
         VantagemConfig vantagemConfig = vantagemConfigRepository.findById(vantagemConfigId)
                 .orElseThrow(() -> new ResourceNotFoundException("Vantagem não encontrada: " + vantagemConfigId));
 
+        if (vantagemConfig.getTipoVantagem() == TipoVantagem.INSOLITUS) {
+            throw new BusinessException("'" + vantagemConfig.getNome()
+                    + "' é um Insólitus: não pode ser comprado, apenas concedido pelo Mestre.");
+        }
+
         // 5. Verificar pré-requisitos (lógica polimórfica OR-por-tipo AND-entre-tipos)
         List<VantagemPreRequisito> preRequisitos = vantagemPreRequisitoRepository.findByVantagemId(vantagemConfigId);
         if (!preRequisitos.isEmpty()) {

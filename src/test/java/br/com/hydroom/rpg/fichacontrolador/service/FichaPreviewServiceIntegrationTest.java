@@ -172,6 +172,7 @@ class FichaPreviewServiceIntegrationTest {
                 .extracting(FichaBonus::getVantagens, FichaBonus::getClasse, FichaBonus::getItens)
                 .containsExactly(tuple(5, 3, 12));
         assertThat(vida.getVt()).isEqualTo(6);
+        assertThat(vida.getItens()).isEqualTo(10);
         assertThat(membros).filteredOn(m -> m.getMembroCorpoConfig().getId().equals(membro.getId()))
                 .extracting(FichaVidaMembro::getBonusVantagens).containsExactly(7);
         assertThat(essencia.getVantagens()).isEqualTo(8);

@@ -32,5 +32,13 @@
  {"nome":"custo com nivel como sinonimo","tipo":"custo","entrada":{"formula":"nivel * 5","custoBase":0,"nivel":1},"esperado":5},
  {"nome":"custo com NIVEL em maiuscula","tipo":"custo","entrada":{"formula":"NIVEL*2","custoBase":0,"nivel":3},"esperado":6},
  {"nome":"custo menor que um sobe para um","tipo":"custo","entrada":{"formula":"nivel_vantagem/3","custoBase":0,"nivel":1},"esperado":1},
- {"nome":"custo considera 2 casas antes de subir","tipo":"custo","entrada":{"formula":"nivel*1.001","custoBase":0,"nivel":1},"esperado":1}
+ {"nome":"custo considera 2 casas antes de subir","tipo":"custo","entrada":{"formula":"nivel*1.001","custoBase":0,"nivel":1},"esperado":1},
+ {"nome":"impeto com formula vazia vale zero","tipo":"impeto","entrada":{"formula":"","total":15},"esperado":0},
+ {"nome":"impeto com total zero","tipo":"impeto","entrada":{"formula":"total*3","total":0},"esperado":0},
+ {"nome":"bonus com formula vazia vale zero","tipo":"bonus","entrada":{"formula":"","valores":{"FOR":5}},"esperado":0},
+ {"nome":"bonus com sintaxe invalida vale zero","tipo":"bonus","entrada":{"formula":"(FOR+","valores":{"FOR":5}},"esperado":0},
+ {"nome":"bonus arredonda a 2 casas e depois para inteiro","tipo":"bonus","entrada":{"formula":"FOR*0.4999","valores":{"FOR":5}},"esperado":3},
+ {"nome":"membro com vida total zero","tipo":"membro","entrada":{"vidaTotal":0,"porcentagem":0.35,"bonus":0},"esperado":0},
+ {"nome":"membro 50% de 35","tipo":"membro","entrada":{"vidaTotal":35,"porcentagem":0.5,"bonus":0},"esperado":17},
+ {"nome":"custo zero","tipo":"custo","entrada":{"formula":"0","custoBase":0,"nivel":1},"esperado":0}
 ]}

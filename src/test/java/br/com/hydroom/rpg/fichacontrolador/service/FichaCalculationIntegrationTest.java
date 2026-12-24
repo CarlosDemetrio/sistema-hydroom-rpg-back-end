@@ -186,7 +186,7 @@ class FichaCalculationIntegrationTest {
         Long fichaId = ficha.getId();
 
         // Avançar para nível 1 primeiro (xp=1000)
-        fichaService.atualizar(fichaId, new UpdateFichaRequest(null, null, null, null, null, null, 1000L, null));
+        fichaService.atualizar(fichaId, new UpdateFichaRequest(null, null, null, null, null, null, 1000L, null, null));
 
         // Buscar o primeiro atributo e mudar sua base
         List<FichaAtributo> atributos = fichaAtributoRepository.findByFichaId(fichaId);
@@ -197,7 +197,7 @@ class FichaCalculationIntegrationTest {
         fichaAtributoRepository.save(atributo);
 
         // Act - atualizar a ficha para triggar recalcular
-        var updateRequest = new UpdateFichaRequest(null, null, null, null, null, null, null, null);
+        var updateRequest = new UpdateFichaRequest(null, null, null, null, null, null, null, null, null);
         fichaService.atualizar(fichaId, updateRequest);
 
         // Assert - total deve ser recalculado: 7 + 0 + 0 = 7
@@ -223,7 +223,7 @@ class FichaCalculationIntegrationTest {
         assertThat(ficha.getNivel()).isEqualTo(1); // nível inicial (xp=0, nivel0 < 1, mantém 1)
 
         // Act - dar XP suficiente para nível 5 (xpNecessaria=15000)
-        var updateRequest = new UpdateFichaRequest(null, null, null, null, null, null, 15000L, null);
+        var updateRequest = new UpdateFichaRequest(null, null, null, null, null, null, 15000L, null, null);
         Ficha fichaAtualizada = fichaService.atualizar(ficha.getId(), updateRequest);
 
         // Assert
@@ -239,7 +239,7 @@ class FichaCalculationIntegrationTest {
         Ficha ficha = fichaService.criar(request);
 
         // Act
-        var updateRequest = new UpdateFichaRequest(null, null, null, null, null, null, 1000L, null);
+        var updateRequest = new UpdateFichaRequest(null, null, null, null, null, null, 1000L, null, null);
         Ficha fichaAtualizada = fichaService.atualizar(ficha.getId(), updateRequest);
 
         // Assert - xp=1000 exatamente = nível 1
@@ -330,7 +330,7 @@ class FichaCalculationIntegrationTest {
         Long fichaId = ficha.getId();
 
         // Atualizar XP para ficar no nível 1
-        fichaService.atualizar(fichaId, new UpdateFichaRequest(null, null, null, null, null, null, 1000L, null));
+        fichaService.atualizar(fichaId, new UpdateFichaRequest(null, null, null, null, null, null, 1000L, null, null));
 
         // Colocar atributo com valor acima do limitador
         List<FichaAtributo> atributos = fichaAtributoRepository.findByFichaId(fichaId);
@@ -339,7 +339,7 @@ class FichaCalculationIntegrationTest {
         fichaAtributoRepository.save(atributo);
 
         // Act & Assert
-        var updateRequest = new UpdateFichaRequest(null, null, null, null, null, null, null, null);
+        var updateRequest = new UpdateFichaRequest(null, null, null, null, null, null, null, null, null);
         assertThrows(BusinessException.class,
                 () -> fichaService.atualizar(fichaId, updateRequest));
     }
@@ -363,7 +363,7 @@ class FichaCalculationIntegrationTest {
         Long fichaId = ficha.getId();
 
         // Atualizar XP para ficar no nível 1
-        fichaService.atualizar(fichaId, new UpdateFichaRequest(null, null, null, null, null, null, 1000L, null));
+        fichaService.atualizar(fichaId, new UpdateFichaRequest(null, null, null, null, null, null, 1000L, null, null));
 
         // Distribuir mais pontos do que o disponível
         List<FichaAtributo> atributos = fichaAtributoRepository.findByFichaId(fichaId);
@@ -374,7 +374,7 @@ class FichaCalculationIntegrationTest {
             fichaAtributoRepository.saveAll(List.of(atributos.get(0), atributos.get(1)));
 
             // Act & Assert
-            var updateRequest = new UpdateFichaRequest(null, null, null, null, null, null, null, null);
+            var updateRequest = new UpdateFichaRequest(null, null, null, null, null, null, null, null, null);
             assertThrows(BusinessException.class,
                     () -> fichaService.atualizar(fichaId, updateRequest));
         }

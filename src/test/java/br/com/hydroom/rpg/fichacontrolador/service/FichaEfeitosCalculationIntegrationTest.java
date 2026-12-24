@@ -791,7 +791,7 @@ class FichaEfeitosCalculationIntegrationTest {
         entityManager.flush();
         entityManager.clear();
         fichaService.atualizar(ficha.getId(),
-                new UpdateFichaRequest(null, null, null, null, null, null, null, null));
+                new UpdateFichaRequest(null, null, null, null, null, null, null, null, null));
     }
 
     private VantagemConfig criarVantagem(String nome) {

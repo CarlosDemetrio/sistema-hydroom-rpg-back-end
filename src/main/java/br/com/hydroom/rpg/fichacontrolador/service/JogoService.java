@@ -2,6 +2,8 @@ package br.com.hydroom.rpg.fichacontrolador.service;
 
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarJogoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.EditarJogoRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.JogoPublicoResponse;
+import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.MeuJogoResponse;
 import br.com.hydroom.rpg.fichacontrolador.model.Jogo;
 import br.com.hydroom.rpg.fichacontrolador.model.JogoParticipante;
@@ -38,6 +40,24 @@ public class JogoService {
     public List<Jogo> listarJogosDoUsuario() {
         Usuario usuarioAtual = getUsuarioAtual();
         return jogoRepository.findByParticipantesUsuarioId(usuarioAtual.getId());
+    }
+
+    /**
+     * Lista os jogos que o usuário atual ainda pode solicitar para entrar.
+     */
+    public List<JogoPublicoResponse> listarPublicos() {
+        return jogoRepository.findSemParticipacaoDoUsuario(getUsuarioAtual().getId()).stream()
+                .map(jogo -> new JogoPublicoResponse(
+                        jogo.getId(),
+                        jogo.getNome(),
+                        jogo.getDescricao(),
+                        jogo.getParticipantes().stream()
+                                .filter(p -> p.isActive() && p.getRole() == RoleJogo.MESTRE)
+                                .map(p -> p.getUsuario().getNome())
+                                .findFirst()
+                                .orElse(null),
+                        jogo.contarJogadoresAprovados()))
+                .toList();
     }
 
     /**
@@ -119,10 +139,11 @@ public class JogoService {
         }
 
         jogo.setNome(request.getNome());
-        jogo.setDescricao(request.getDescricao());
-        jogo.setImagemUrl(request.getImagemUrl());
-        jogo.setDataInicio(request.getDataInicio());
-        jogo.setDataFim(request.getDataFim());
+        // Campo não enviado mantém o valor atual
+        if (request.getDescricao() != null) jogo.setDescricao(request.getDescricao());
+        if (request.getImagemUrl() != null) jogo.setImagemUrl(request.getImagemUrl());
+        if (request.getDataInicio() != null) jogo.setDataInicio(request.getDataInicio());
+        if (request.getDataFim() != null) jogo.setDataFim(request.getDataFim());
 
         return jogoRepository.save(jogo);
     }
@@ -136,6 +157,9 @@ public class JogoService {
         if (!usuarioEhMestreDoJogo(usuarioAtual.getId(), id)) {
             throw new AccessDeniedException("Apenas o Mestre do jogo pode deletá-lo");
         }
+
+        // As participações são encerradas junto com o jogo
+        jogoParticipanteRepository.findByJogoId(id).forEach(JogoParticipante::delete);
 
         // Soft delete (seta deleted_at)
         jogo.delete();
@@ -173,12 +197,12 @@ public class JogoService {
      * Jogo ativo = jogo selecionado atualmente (jogoAtivo=true).
      *
      * @return Jogo ativo
-     * @throws IllegalStateException se não houver jogo ativo
+     * @throws ResourceNotFoundException se não houver jogo ativo
      */
     public Jogo buscarJogoAtivo() {
         Usuario usuarioAtual = getUsuarioAtual();
         return jogoRepository.findByMestreIdAndJogoAtivoTrue(usuarioAtual.getId())
-                .orElseThrow(() -> new IllegalStateException("Nenhum jogo ativo encontrado"));
+                .orElseThrow(() -> new ResourceNotFoundException("Nenhum jogo ativo encontrado"));
     }
 
     public boolean usuarioEhMestreDoJogo(Long usuarioId, Long jogoId) {
@@ -195,7 +219,11 @@ public class JogoService {
     }
 
     public RoleJogo getMeuRole(Long usuarioId, Long jogoId) {
-        return jogoParticipanteRepository.findRoleByJogoIdAndUsuarioId(jogoId, usuarioId).orElse(null);
+        List<RoleJogo> roles = jogoParticipanteRepository.findRolesByJogoIdAndUsuarioId(jogoId, usuarioId);
+        if (roles.contains(RoleJogo.MESTRE)) {
+            return RoleJogo.MESTRE;
+        }
+        return roles.isEmpty() ? null : roles.get(0);
     }
 
     private Usuario getUsuarioAtual() {

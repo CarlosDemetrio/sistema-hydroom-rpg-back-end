@@ -11,7 +11,6 @@ import jakarta.validation.constraints.NotNull;
  * @param pontosGanhos Quantidade de pontos de vantagem ganhos ao atingir este nível
  */
 public record CreatePontosVantagemRequest(
-    @NotNull(message = "Jogo é obrigatório")
     Long jogoId,
 
     @NotNull(message = "Nível é obrigatório")

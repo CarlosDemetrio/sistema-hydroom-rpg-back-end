@@ -174,7 +174,7 @@ class FichaCalculationServiceBugsIntegrationTest {
 
         // Act: recalcular via atualizar
         fichaService.atualizar(ficha.getId(), new UpdateFichaRequest(
-                null, null, null, null, null, null, null, null));
+                null, null, null, null, null, null, null, null, null));
 
         // Assert: FichaBonus de B.B.A. deve ter classe=10 (2 * 5)
         List<FichaBonus> bonusList = fichaBonusRepository.findByFichaIdWithConfig(ficha.getId());
@@ -221,7 +221,7 @@ class FichaCalculationServiceBugsIntegrationTest {
 
         // Act: recalcular via atualizar
         fichaService.atualizar(ficha.getId(), new UpdateFichaRequest(
-                null, null, null, null, null, null, null, null));
+                null, null, null, null, null, null, null, null, null));
 
         // Assert: FichaAptidao deve ter classe=3
         List<FichaAptidao> aptidoes = fichaAptidaoRepository.findByFichaIdWithConfig(ficha.getId());
@@ -262,7 +262,7 @@ class FichaCalculationServiceBugsIntegrationTest {
 
         // Act: recalcular via atualizar
         fichaService.atualizar(ficha.getId(), new UpdateFichaRequest(
-                null, null, null, null, null, null, null, null));
+                null, null, null, null, null, null, null, null, null));
 
         // Assert: FichaAtributo.AGI.outros deve ser 3 (bônus da raça Anakarys)
         List<FichaAtributo> atributos = fichaAtributoRepository.findByFichaIdWithConfig(ficha.getId());
@@ -303,7 +303,7 @@ class FichaCalculationServiceBugsIntegrationTest {
 
         // Act: recalcular via atualizar
         fichaService.atualizar(ficha.getId(), new UpdateFichaRequest(
-                null, null, null, null, null, null, null, null));
+                null, null, null, null, null, null, null, null, null));
 
         // Assert: FichaAtributo.VIG.outros deve ser -9 (penalidade da raça Ikarúz)
         List<FichaAtributo> atributos = fichaAtributoRepository.findByFichaIdWithConfig(ficha.getId());
@@ -353,7 +353,7 @@ class FichaCalculationServiceBugsIntegrationTest {
         ficha.setNivel(5);
         ficha = fichaRepository.save(ficha);
 
-        var updateRequest = new UpdateFichaRequest(null, null, null, null, null, null, null, null);
+        var updateRequest = new UpdateFichaRequest(null, null, null, null, null, null, null, null, null);
 
         // Act: recalcular DUAS vezes
         fichaService.atualizar(ficha.getId(), updateRequest);

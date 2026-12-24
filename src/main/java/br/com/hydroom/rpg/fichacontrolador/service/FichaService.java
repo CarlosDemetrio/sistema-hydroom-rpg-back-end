@@ -339,6 +339,10 @@ public class FichaService {
             ficha.setRenascimentos(request.renascimentos());
         }
 
+        if (request.descricao() != null) {
+            ficha.setDescricao(request.descricao());
+        }
+
         // Atualizar FKs com validação de jogo
         if (request.racaId() != null) {
             Raca raca = racaRepository.findById(request.racaId())

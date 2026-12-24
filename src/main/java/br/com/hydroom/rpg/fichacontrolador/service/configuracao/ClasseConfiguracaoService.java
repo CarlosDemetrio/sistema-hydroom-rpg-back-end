@@ -127,7 +127,7 @@ public class ClasseConfiguracaoService extends AbstractConfiguracaoService<Class
     }
 
     public List<ClasseBonus> listarBonus(Long classeId) {
-        return classeBonusRepository.findByClasseId(classeId);
+        return classeBonusRepository.findByClasseIdWithBonusConfig(classeId);
     }
 
     @Transactional
@@ -161,7 +161,7 @@ public class ClasseConfiguracaoService extends AbstractConfiguracaoService<Class
     }
 
     public List<ClasseAptidaoBonus> listarAptidaoBonus(Long classeId) {
-        return classeAptidaoBonusRepository.findByClasseId(classeId);
+        return classeAptidaoBonusRepository.findByClasseIdWithAptidao(classeId);
     }
 
     @Transactional

@@ -46,7 +46,7 @@ public interface JogoParticipanteRepository extends JpaRepository<JogoParticipan
         AND p.usuario.id = :usuarioId
         AND p.deletedAt IS NULL
     """)
-    Optional<RoleJogo> findRoleByJogoIdAndUsuarioId(@Param("jogoId") Long jogoId, @Param("usuarioId") Long usuarioId);
+    List<RoleJogo> findRolesByJogoIdAndUsuarioId(@Param("jogoId") Long jogoId, @Param("usuarioId") Long usuarioId);
 
     @Query("""
         SELECT p FROM JogoParticipante p
@@ -80,7 +80,8 @@ public interface JogoParticipanteRepository extends JpaRepository<JogoParticipan
         @Param("status") StatusParticipante status
     );
 
-    @Query("SELECT p FROM JogoParticipante p WHERE p.usuario.id = :usuarioId AND p.deletedAt IS NULL")
+    // Participação em jogo excluído não conta: ler o jogo dela falharia
+    @Query("SELECT p FROM JogoParticipante p WHERE p.usuario.id = :usuarioId AND p.deletedAt IS NULL AND p.jogo.deletedAt IS NULL")
     List<JogoParticipante> findByUsuarioIdNotDeleted(@Param("usuarioId") Long usuarioId);
 
     /**
@@ -105,6 +106,16 @@ public interface JogoParticipanteRepository extends JpaRepository<JogoParticipan
         ORDER BY created_at DESC LIMIT 1
     """, nativeQuery = true)
     Optional<JogoParticipante> findByJogoIdAndUsuarioIdIncluindoRemovidos(
+        @Param("jogoId") Long jogoId,
+        @Param("usuarioId") Long usuarioId
+    );
+
+    /** Linha de JOGADOR do usuário, inclusive excluída (a unique (jogo, usuario, role) a mantém ocupada). */
+    @Query(value = """
+        SELECT * FROM jogo_participantes
+        WHERE jogo_id = :jogoId AND usuario_id = :usuarioId AND role = 'JOGADOR'
+    """, nativeQuery = true)
+    Optional<JogoParticipante> findJogadorIncluindoRemovidos(
         @Param("jogoId") Long jogoId,
         @Param("usuarioId") Long usuarioId
     );

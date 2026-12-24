@@ -77,7 +77,7 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
         }
 
         // Atualiza dados do usuário se mudaram
-        if (atualizarDadosUsuario(usuario, email, nome, imagemUrl)) {
+        if (atualizarDadosUsuario(usuario, email, imagemUrl)) {
             usuarioRepository.save(usuario);
             log.info("Dados do usuário atualizados - ID: {}, Email: {}", usuario.getId(), email);
         }
@@ -86,7 +86,7 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
         Set<GrantedAuthority> authorities = new HashSet<>(oauth2User.getAuthorities());
 
         // Resolver role global: ADMIN sobrepõe campo legado role
-        String roleGlobal = resolveRoleGlobal(usuario);
+        String roleGlobal = usuario.resolverRoleGlobal();
         authorities.add(new SimpleGrantedAuthority("ROLE_" + roleGlobal));
 
         log.info("Authorities configuradas para usuário {}: {}", email, authorities);
@@ -107,18 +107,6 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
         return super.loadUser(userRequest);
     }
 
-    private String resolveRoleGlobal(Usuario usuario) {
-        if (TipoUsuario.ADMIN.equals(usuario.getTipoUsuario())) {
-            return "ADMIN";
-        }
-        String roleLegado = usuario.getRole();
-        if (roleLegado != null && !roleLegado.isBlank()) {
-            return roleLegado;
-        }
-        log.warn("Usuario sem role definida, aplicando JOGADOR como fallback: {}", usuario.getEmail());
-        return "JOGADOR";
-    }
-
     private Usuario criarNovoUsuario(String provider, String providerId, String email, String nome, String imagemUrl) {
         Usuario usuario = Usuario.builder()
                 .provider(provider)
@@ -134,16 +122,11 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
         return usuarioRepository.save(usuario);
     }
 
-    private boolean atualizarDadosUsuario(Usuario usuario, String email, String nome, String imagemUrl) {
+    private boolean atualizarDadosUsuario(Usuario usuario, String email, String imagemUrl) {
         boolean atualizado = false;
 
         if (!usuario.getEmail().equals(email)) {
             usuario.setEmail(email);
-            atualizado = true;
-        }
-
-        if (!usuario.getNome().equals(nome)) {
-            usuario.setNome(nome);
             atualizado = true;
         }
 

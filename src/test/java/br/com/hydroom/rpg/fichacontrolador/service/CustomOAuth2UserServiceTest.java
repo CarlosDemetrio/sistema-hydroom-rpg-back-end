@@ -137,6 +137,18 @@ class CustomOAuth2UserServiceTest {
         assertThat(capturado.getStatus()).isEqualTo(UsuarioStatus.ATIVO);
     }
 
+    @Test
+    @DisplayName("login não sobrescreve o nome editado no perfil")
+    void loginNaoSobrescreveNomeEditado() {
+        Usuario usuario = criarUsuario(TipoUsuario.USUARIO, UsuarioStatus.ATIVO, "JOGADOR");
+        usuario.setNome("Nome Editado");
+        when(usuarioRepository.findByProviderId(PROVIDER_ID)).thenReturn(Optional.of(usuario));
+
+        service.loadUser(userRequest);
+
+        assertThat(usuario.getNome()).isEqualTo("Nome Editado");
+    }
+
     private Usuario criarUsuario(TipoUsuario tipoUsuario, UsuarioStatus status, String role) {
         return Usuario.builder()
                 .id(1L)

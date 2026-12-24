@@ -48,7 +48,7 @@ public class RefreshAuthoritiesFilter extends OncePerRequestFilter {
                 // Buscar usuário no banco
                 usuarioRepository.findByEmail(email).ifPresent(usuario -> {
                     // Verificar se as authorities precisam ser atualizadas
-                    String expectedAuthority = "ROLE_" + usuario.getRole();
+                    String expectedAuthority = "ROLE_" + usuario.resolverRoleGlobal();
                     boolean hasCorrectAuthority = authentication.getAuthorities().stream()
                             .anyMatch(auth -> auth.getAuthority().equals(expectedAuthority));
 
@@ -60,7 +60,7 @@ public class RefreshAuthoritiesFilter extends OncePerRequestFilter {
                         updatedAuthorities.removeIf(auth -> auth.getAuthority().startsWith("ROLE_"));
 
                         // Adicionar authority correta do banco
-                        updatedAuthorities.add(new SimpleGrantedAuthority("ROLE_" + usuario.getRole()));
+                        updatedAuthorities.add(new SimpleGrantedAuthority(expectedAuthority));
 
                         // Criar novo OAuth2User com authorities atualizadas
                         OAuth2User updatedUser = new DefaultOAuth2User(

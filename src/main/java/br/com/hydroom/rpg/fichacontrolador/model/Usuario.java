@@ -72,4 +72,12 @@ public class Usuario extends BaseEntity {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private UsuarioStatus status = UsuarioStatus.ATIVO;
+
+    /** Role que vira authority ROLE_*: ADMIN sobrepõe o campo legado role. */
+    public String resolverRoleGlobal() {
+        if (TipoUsuario.ADMIN.equals(tipoUsuario)) {
+            return "ADMIN";
+        }
+        return role != null && !role.isBlank() ? role : "JOGADOR";
+    }
 }

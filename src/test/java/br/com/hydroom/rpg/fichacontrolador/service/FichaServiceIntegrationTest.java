@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarAptidaoRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarAtributoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CreateFichaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.UpdateFichaRequest;
 import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
@@ -628,6 +630,41 @@ class FichaServiceIntegrationTest {
         // Act & Assert
         assertThrows(ForbiddenException.class,
                 () -> fichaService.atualizar(ficha.getId(), new UpdateFichaRequest(null, null, classeOutroJogo.getId(), null, null, null, null, null, null)));
+    }
+
+    // =========================================================
+    // PONTOS E LIMITADOR AO SALVAR
+    // =========================================================
+
+    @Test
+    @DisplayName("Renomeia a ficha depois de distribuir todos os pontos do nível 1")
+    void renomeiaDepoisDeDistribuirPontos() {
+        autenticarComo(mestre);
+        Ficha ficha = fichaService.criar(new CreateFichaRequest(jogo.getId(), "Distribuida", jogador.getId(), null, null, null, null, null, false));
+        Long atributoId = atributoRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).get(0).getId();
+        autenticarComo(jogador);
+        fichaService.atualizarAtributos(ficha.getId(), List.of(new AtualizarAtributoRequest(atributoId, 3, null, null)));
+
+        Ficha atualizada = fichaService.atualizar(ficha.getId(),
+                new UpdateFichaRequest("Renomeada", null, null, null, null, null, null, null, null));
+
+        assertThat(atualizada.getNome()).isEqualTo("Renomeada");
+    }
+
+    @Test
+    @DisplayName("NPC aceita atributos e aptidões acima do saldo e do limitador, e continua salvando")
+    void npcNaoValidaPontosNemLimitador() {
+        autenticarComo(mestre);
+        Ficha npc = fichaService.criar(new CreateFichaRequest(jogo.getId(), "Dragão", null, null, null, null, null, null, true));
+        Long atributoId = atributoRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).get(0).getId();
+        Long aptidaoId = aptidaoRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).get(0).getId();
+
+        fichaService.atualizarAtributos(npc.getId(), List.of(new AtualizarAtributoRequest(atributoId, 80, null, null)));
+        fichaService.atualizarAptidoes(npc.getId(), List.of(new AtualizarAptidaoRequest(aptidaoId, 80, null, null)));
+        Ficha atualizada = fichaService.atualizar(npc.getId(),
+                new UpdateFichaRequest("Dragão Ancião", null, null, null, null, null, null, null, null));
+
+        assertThat(atualizada.getNome()).isEqualTo("Dragão Ancião");
     }
 
     // =========================================================

@@ -84,6 +84,7 @@ public class FichaService {
     private final FichaValidationService fichaValidationService;
     private final FichaResumoService fichaResumoService;
     private final VantagemAutoConcessaoService vantagemAutoConcessaoService;
+    private final PontosFichaService pontosFichaService;
 
     /**
      * Cria uma nova ficha e inicializa todos os sub-registros automaticamente.
@@ -668,8 +669,8 @@ public class FichaService {
 
         Long jogoId = ficha.getJogo().getId();
 
-        // Buscar NivelConfig atual para validar limitador
-        NivelConfig nivelConfig = nivelConfigRepository
+        // Buscar NivelConfig atual para validar limitador (NPC não tem limitador)
+        NivelConfig nivelConfig = ficha.isNpc() ? null : nivelConfigRepository
                 .findByJogoIdAndNivel(jogoId, ficha.getNivel())
                 .orElse(null);
 
@@ -1086,13 +1087,14 @@ public class FichaService {
         List<FichaVantagem> vantagens = fichaVantagemRepository.findByFichaIdWithConfig(fichaId);
         List<FichaBonus> bonus = fichaBonusRepository.findByFichaIdWithConfig(fichaId);
 
-        // NivelConfig atual (null se não configurado)
+        // NivelConfig do nível da ficha (null se não configurado)
         NivelConfig nivelConfig = nivelConfigRepository
-                .findNivelPorExperiencia(jogoId, ficha.getXp() != null ? ficha.getXp() : 0L)
+                .findByJogoIdAndNivel(jogoId, ficha.getNivel())
                 .orElse(null);
 
         // Validações de negócio (null-safe)
-        fichaValidationService.validarTudo(ficha, atributos, aptidoes, vantagens, nivelConfig);
+        fichaValidationService.validarTudo(ficha, atributos, aptidoes, vantagens, nivelConfig,
+                pontosFichaService.calcularTotais(ficha));
 
         // Recalcular valores derivados
         recalcular(ficha);

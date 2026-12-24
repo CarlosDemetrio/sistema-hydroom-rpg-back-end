@@ -33,21 +33,16 @@ public class FichaValidationService {
     private final RacaClassePermitidaRepository racaClassePermitidaRepository;
 
     /**
-     * Valida se os pontos de atributo distribuídos não excedem o limite do nível.
+     * Valida se os pontos de atributo distribuídos não excedem o total acumulado da ficha.
      */
-    public void validarPontosAtributo(Ficha ficha, List<FichaAtributo> atributos, NivelConfig nivel) {
-        if (nivel == null) return;
+    public void validarPontosAtributo(List<FichaAtributo> atributos, PontosFichaService.PontosFicha totais) {
+        if (!totais.temNivelConfigurado()) return;
 
-        int distribuidos = atributos.stream()
-                .mapToInt(a -> (a.getBase() != null ? a.getBase() : 0)
-                        + (a.getNivel() != null ? a.getNivel() : 0))
-                .sum();
-
-        Integer disponíveis = nivel.getPontosAtributo();
-        if (disponíveis != null && distribuidos > disponíveis) {
+        int distribuidos = PontosFichaService.atributosGastos(atributos);
+        if (distribuidos > totais.atributo()) {
             throw new BusinessException(
                     "Pontos de atributo excedidos: distribuídos " + distribuidos
-                            + ", disponíveis " + disponíveis);
+                            + ", disponíveis " + totais.atributo());
         }
     }
 
@@ -76,20 +71,16 @@ public class FichaValidationService {
     }
 
     /**
-     * Valida se os pontos de aptidão distribuídos não excedem o limite do nível.
+     * Valida se os pontos de aptidão distribuídos não excedem o total acumulado da ficha.
      */
-    public void validarPontosAptidao(Ficha ficha, List<FichaAptidao> aptidoes, NivelConfig nivel) {
-        if (nivel == null) return;
+    public void validarPontosAptidao(List<FichaAptidao> aptidoes, PontosFichaService.PontosFicha totais) {
+        if (!totais.temNivelConfigurado()) return;
 
-        int distribuidos = aptidoes.stream()
-                .mapToInt(a -> a.getBase() != null ? a.getBase() : 0)
-                .sum();
-
-        Integer disponíveis = nivel.getPontosAptidao();
-        if (disponíveis != null && distribuidos > disponíveis) {
+        int distribuidos = PontosFichaService.aptidoesGastas(aptidoes);
+        if (distribuidos > totais.aptidao()) {
             throw new BusinessException(
                     "Pontos de aptidão excedidos: distribuídos " + distribuidos
-                            + ", disponíveis " + disponíveis);
+                            + ", disponíveis " + totais.aptidao());
         }
     }
 
@@ -189,17 +180,24 @@ public class FichaValidationService {
     /**
      * Executa todas as validações de negócio da ficha.
      * Tolerante a dados faltando (null-safe).
+     * NPC não valida saldo de pontos nem limitador: os modelos de dificuldade passam do nível.
+     *
+     * @param nivel  configuração do nível da ficha, usada para o limitador por atributo
+     * @param totais pontos acumulados da ficha
      */
     public void validarTudo(
             Ficha ficha,
             List<FichaAtributo> atributos,
             List<FichaAptidao> aptidoes,
             List<FichaVantagem> vantagens,
-            NivelConfig nivel) {
+            NivelConfig nivel,
+            PontosFichaService.PontosFicha totais) {
 
-        validarPontosAtributo(ficha, atributos, nivel);
-        validarLimitadorAtributo(atributos, nivel);
-        validarPontosAptidao(ficha, aptidoes, nivel);
+        if (!ficha.isNpc()) {
+            validarPontosAtributo(atributos, totais);
+            validarLimitadorAtributo(atributos, nivel);
+            validarPontosAptidao(aptidoes, totais);
+        }
         validarClassePermitidaPorRaca(ficha);
         validarPreRequisitosVantagens(ficha, vantagens);
     }

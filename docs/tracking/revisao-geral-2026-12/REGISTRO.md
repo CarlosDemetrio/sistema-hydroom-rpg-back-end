@@ -222,7 +222,7 @@ HABILIDADES: lido como aprovado no "pode terminar tudo"; BE-22 vai para a fila d
 | FE-26 topo único | Builder FE - Alvorada; 3a Revisor - Lanterna | fix/fe-topo-unico | entregue (3d65c0d), em revisão |
 | BE-22 habilidades do personagem (dono) | Analista - Grimório | | BE-22A e FE-43 aprovados, publicar juntos |
 | BE-21 mural do grupo e FE-39 imprimir | Analista - Grimório (dispensado) | | aprovados: BE-21A+FE-44 publicam juntos (independe da fila do cálculo); FE-39 por último |
-| BE-24 partes do jogo que se ligam e desligam (dono) | Analista - Chaveiro | | em análise; telas FE-45; passa à frente das funções novas |
+| BE-24 partes do jogo que se ligam e desligam (dono) | Analista - Chaveiro (dispensado) | | aprovados BE-24A e FE-45, publicar juntos; BE-24A logo depois de BE-10 e BE-13; FE-45 depois de FE-4A, FE-6A e FE-27 |
 
 BE-9B/9C e FE-20, ao ligar o tempo real: incluir o evento jogo/mural (BE-21A).
 | FE-14 painel do Mestre | Builder FE - Atalaia; 3a Revisor - Lanterna | fix/fe-painel-mestre | entregue (1160da1); ajustes: leitura de fundo sem toast e com menos pedidos; depois um resumo em lote no back |

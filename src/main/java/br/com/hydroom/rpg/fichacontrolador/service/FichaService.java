@@ -135,6 +135,10 @@ public class FichaService {
         if (!isMestre) {
             // Jogador só pode criar ficha para si mesmo
             jogadorId = usuarioAtual.getId();
+        } else if (jogadorId != null && !Boolean.TRUE.equals(request.isNpc())
+                && !jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndStatus(
+                        jogoId, jogadorId, br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante.APROVADO)) {
+            throw new ValidationException("Jogador " + jogadorId + " não é participante aprovado do jogo.");
         }
 
         // 5. Validar FK do mesmo jogo (se fornecidos)

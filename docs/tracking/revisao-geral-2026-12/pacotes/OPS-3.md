@@ -71,3 +71,12 @@ Branch `wip/ops-3-imagens` (um commit "wip", sobre `613abb1`; era o stash da `wt
 Roteiro em `/private/tmp/claude-501/s/233658794379/scratchpad/carga.sh` e `carga.mjs` (pasta temporária: some ao reiniciar o Mac). Uso: `scripts/qa/um-teste.sh bash carga.sh 2g 150 20`.
 Se sumiu, refazer assim: postgres:18-alpine e a imagem amd64 numa rede Docker, `--memory 2g --cpus 1`; login pelo `scripts/qa/google-falso.mjs` (porta própria, URIs do provedor passadas por argumento, escopo profile,email); promover o Mestre por SQL (quem entra é Jogador); 20 pedidos em paralelo criando jogo e fichas, PUT em atributos, resumo e listas; limites de requisição altos; pico por `/sys/fs/cgroup/memory.peak` e `docker stats`; depois `copiar.sh`, decifrar e `restaurar.sh` comparando contagens.
 Já medido só parado: cerca de 510 MiB em 2 GiB (amd64 emulado). O ensaio curto deu 403 ao criar o jogo (faltava promover; já corrigido no roteiro, não rodado de novo).
+
+## Mudança de 24/12, 20:02 (vale sobre o texto acima)
+O dono reafirmou: imagens no R2, sem Cloudinary. O back saiu do container da Cloudflare e vai para o servidor próprio (Coolify); não existe mais o Worker no meio para guardar arquivo.
+1. **A parte B (Worker) acabou.** O Java fala direto com o R2 pela API compatível com S3, com chave própria: `R2_ENDPOINT`, `R2_IMAGENS_BUCKET`, `R2_IMAGENS_CHAVE`, `R2_IMAGENS_SEGREDO`, digitadas pelo dono no Coolify (token só deste balde, ler e gravar). Usar o SDK oficial da AWS para S3 (só o módulo s3 com cliente HTTP leve), com prazo e novas tentativas curtas. Assinatura escrita à mão não.
+2. Sem as quatro variáveis em `prod`, o sistema sobe normalmente e só o envio responde 503 "Envio de imagens ainda não configurado"; o resto não é afetado.
+3. O arquivo continua saindo pelo nosso endereço, com a regra de acesso da lista, inclusive quem saiu do jogo (BE-25). A leitura é em fluxo, sem carregar a imagem inteira na memória. `Cache-Control: private, max-age` longo, porque a chave nunca muda de conteúdo.
+4. Banco novo começa vazio: nada a migrar. Jogo excluído ou duplicado: dizer na entrega o que acontece com as imagens hoje e com a mudança.
+5. Base: `fix/revisao-geral` de hoje; aproveitar `2642bc0` (dois conflitos: FichaImagemService e application.properties). Avisar o tempo real como hoje.
+Testes: servidor S3 falso local ou dublê do cliente; nunca o R2 de verdade nem chave real. A parte C (tela) segue como está escrita e publica junto.

@@ -207,6 +207,12 @@ class FichaServiceIntegrationTest {
     // TESTES DE CRIAÇÃO
     // =========================================================
 
+    /** O Mestre só cria ficha para participante aprovado. */
+    private void aprovarNoJogo(Usuario usuario) {
+        jogoParticipanteRepository.save(JogoParticipante.builder()
+                .jogo(jogo).usuario(usuario).role(RoleJogo.JOGADOR).status(StatusParticipante.APROVADO).build());
+    }
+
     @Test
     @DisplayName("Deve criar ficha simples como Mestre")
     void deveCriarFichaComoMestre() {
@@ -1010,6 +1016,7 @@ class FichaServiceIntegrationTest {
     @DisplayName("Jogador não pode acessar ficha de outro jogador via buscarPorId")
     void jogadorNaoPodeAcessarFichaDeOutroJogador() {
         // Arrange — Mestre cria ficha atribuída a outroUsuario
+        aprovarNoJogo(outroUsuario);
         autenticarComo(mestre);
         Ficha fichaDeOutro = fichaService.criar(
                 new CreateFichaRequest(jogo.getId(), "Ficha de Outro", outroUsuario.getId(), null, null, null, null, null, false));
@@ -1025,6 +1032,7 @@ class FichaServiceIntegrationTest {
     @DisplayName("Jogador não pode atualizar ficha de outro jogador")
     void jogadorNaoPodeAtualizarFichaDeOutroJogador() {
         // Arrange
+        aprovarNoJogo(outroUsuario);
         autenticarComo(mestre);
         Ficha fichaDeOutro = fichaService.criar(
                 new CreateFichaRequest(jogo.getId(), "Ficha do Outro", outroUsuario.getId(), null, null, null, null, null, false));
@@ -1090,6 +1098,7 @@ class FichaServiceIntegrationTest {
     @DisplayName("Jogador não pode listar atributos de ficha de outro jogador")
     void jogadorNaoPodeListarAtributosDeOutroJogador() {
         // Arrange
+        aprovarNoJogo(outroUsuario);
         autenticarComo(mestre);
         Ficha fichaDeOutro = fichaService.criar(new CreateFichaRequest(
                 jogo.getId(), "Ficha do Outro", outroUsuario.getId(), null, null, null, null, null, false));
@@ -1151,6 +1160,7 @@ class FichaServiceIntegrationTest {
     @DisplayName("Jogador não pode listar aptidões de ficha de outro jogador")
     void jogadorNaoPodeListarAptidoesDeOutroJogador() {
         // Arrange
+        aprovarNoJogo(outroUsuario);
         autenticarComo(mestre);
         Ficha fichaDeOutro = fichaService.criar(new CreateFichaRequest(
                 jogo.getId(), "Ficha Outro Aptidoes", outroUsuario.getId(), null, null, null, null, null, false));
@@ -1303,6 +1313,7 @@ class FichaServiceIntegrationTest {
     @DisplayName("Jogador não pode completar ficha de outro jogador")
     void jogadorNaoPodeCompletarFichaDeOutro() {
         // Arrange
+        aprovarNoJogo(outroUsuario);
         autenticarComo(mestre);
         Raca raca = racaRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).get(0);
         ClassePersonagem classe = classeRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).get(0);

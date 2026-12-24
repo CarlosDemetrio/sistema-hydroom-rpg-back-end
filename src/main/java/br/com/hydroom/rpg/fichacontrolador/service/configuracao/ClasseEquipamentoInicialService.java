@@ -1,9 +1,9 @@
 package br.com.hydroom.rpg.fichacontrolador.service.configuracao;
 
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
+import static br.com.hydroom.rpg.fichacontrolador.service.MesmoJogo.doJogo;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ClasseEquipamentoInicialRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ClasseEquipamentoInicialUpdateRequest;
-import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
 import br.com.hydroom.rpg.fichacontrolador.model.ClasseEquipamentoInicial;
@@ -67,11 +67,9 @@ public class ClasseEquipamentoInicialService {
                 .orElseThrow(() -> new ResourceNotFoundException("ClassePersonagem", classeId));
 
         ItemConfig itemConfig = itemConfigRepository.findById(request.itemConfigId())
+                .filter(doJogo(classe.getJogo().getId()))
                 .orElseThrow(() -> new ResourceNotFoundException("ItemConfig", request.itemConfigId()));
 
-        if (!itemConfig.getJogo().getId().equals(classe.getJogo().getId())) {
-            throw new BusinessException("Item deve pertencer ao mesmo jogo que a classe");
-        }
 
         int quantidade = request.quantidade() > 0 ? request.quantidade() : 1;
 

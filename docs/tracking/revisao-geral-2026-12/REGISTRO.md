@@ -219,7 +219,7 @@ DESCONGELADO (24/12): dono disse "pode terminar tudo e depois eu testo". Integra
 HABILIDADES: lido como aprovado no "pode terminar tudo"; BE-22 vai para a fila depois do BE-16A.
 | OPS-2 Cloudflare, Neon, R2 e pipeline (dono) | Ops - Estaleiro | fix/ops-cloudflare (back e front) | iniciado; conta, cartão, segredos e domínio são do dono |
 | BE-23 carga de 8 kg por ponto, pela fórmula do atributo (dono) | Builder BE - Faísca | fix/be-textos-padrao | junto do BE-12 |
-| FE-26 topo único | Alvorada; 3a Lanterna APROVADO | fix/fe-topo-unico | integrado (c8d482d), falta 3b: Esc e foco da gaveta, flash ao escolher jogo de Jogador |
+| FE-26 topo único | Alvorada; 3a Lanterna APROVADO | fix/fe-topo-unico | integrado (c8d482d), 3b passou; botão de tema sem nome vai com o FE-28: Esc e foco da gaveta, flash ao escolher jogo de Jogador |
 | BE-22 habilidades do personagem (dono) | Analista - Grimório | | BE-22A e FE-43 aprovados, publicar juntos |
 | BE-21 mural do grupo e FE-39 imprimir | Analista - Grimório (dispensado) | | aprovados: BE-21A+FE-44 publicam juntos (independe da fila do cálculo); FE-39 por último |
 | BE-24 partes do jogo que se ligam e desligam (dono) | Analista - Chaveiro (dispensado) | | aprovados BE-24A e FE-45, publicar juntos; BE-24A logo depois de BE-10 e BE-13; FE-45 depois de FE-4A, FE-6A e FE-27 |

@@ -2,6 +2,7 @@ package br.com.hydroom.rpg.fichacontrolador.service;
 
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ConfigImportRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.ConfigExportResponse;
+import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
@@ -20,11 +21,14 @@ import jakarta.persistence.Table;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
+import org.springframework.beans.BeanWrapper;
+import org.springframework.beans.PropertyAccessorFactory;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.lang.reflect.RecordComponent;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -346,8 +350,8 @@ public class ConfigExportImportService {
 
     /**
      * Importa configurações para um jogo destino.
-     * Ignora itens cujo nome já existe no jogo (sem sobrescrever) e restaura os excluídos; os
-     * sub-recursos só são criados para os itens criados ou restaurados nesta importação. Sigla, ímpeto, bônus e fórmula de item são validados como no cadastro;
+     * Ignora itens cujo nome já existe no jogo (sem sobrescrever) e restaura os excluídos: o usado por
+     * ficha volta como estava. Os sub-recursos só são criados para os itens criados ou atualizados aqui. Sigla, ímpeto, bônus e fórmula de item são validados como no cadastro;
      * custo de vantagem e efeito customizado são copiados como estão na origem.
      */
     @Transactional
@@ -370,9 +374,9 @@ public class ConfigExportImportService {
                     .valorMaximo(ou(item.valorMaximo(), 999))
                     .ordemExibicao(ou(item.ordemExibicao(), 0))
                     .build();
-            gravar(AtributoConfig.class, jogoId, "nome", item.nome(), "abreviacao", item.abreviacao(), dados,
+            gravar(AtributoConfig.class, jogoId, "nome", item.nome(), item, "abreviacao", item.abreviacao(), dados,
                     atributoService::criar, id -> {
-                        siglaValidationService.validarSiglaDisponivel(item.abreviacao(), jogoId, id, TipoSigla.ATRIBUTO);
+                        siglaValidationService.validarSiglaDisponivel(dados.getAbreviacao(), jogoId, id, TipoSigla.ATRIBUTO);
                         atributoService.atualizar(id, dados);
                     });
         }
@@ -380,7 +384,7 @@ public class ConfigExportImportService {
         // TiposAptidao
 
         for (var item : request.tiposAptidao()) {
-            gravar(TipoAptidao.class, jogoId, "nome", item.nome(), TipoAptidao.builder()
+            gravar(TipoAptidao.class, jogoId, "nome", item.nome(), item, TipoAptidao.builder()
                     .jogo(jogo)
                     .nome(item.nome())
                     .descricao(item.descricao())
@@ -398,7 +402,7 @@ public class ConfigExportImportService {
                         item.tipoAptidaoNome(), jogoId, item.nome());
                 continue;
             }
-            gravar(AptidaoConfig.class, jogoId, "nome", item.nome(), AptidaoConfig.builder()
+            gravar(AptidaoConfig.class, jogoId, "nome", item.nome(), item, AptidaoConfig.builder()
                     .jogo(jogo)
                     .tipoAptidao(tipo)
                     .nome(item.nome())
@@ -417,9 +421,9 @@ public class ConfigExportImportService {
                     .formulaBase(item.formulaBase())
                     .ordemExibicao(ou(item.ordemExibicao(), 0))
                     .build();
-            gravar(BonusConfig.class, jogoId, "nome", item.nome(), "sigla", item.sigla(), dados,
+            gravar(BonusConfig.class, jogoId, "nome", item.nome(), item, "sigla", item.sigla(), dados,
                     bonusService::criar, id -> {
-                        siglaValidationService.validarSiglaDisponivel(item.sigla(), jogoId, id, TipoSigla.BONUS);
+                        siglaValidationService.validarSiglaDisponivel(dados.getSigla(), jogoId, id, TipoSigla.BONUS);
                         bonusService.atualizar(id, dados);
                     });
         }
@@ -428,7 +432,7 @@ public class ConfigExportImportService {
 
         Map<ClassePersonagem, ConfigExportResponse.ClasseExport> classesNovas = new LinkedHashMap<>();
         for (var item : request.classes()) {
-            gravar(ClassePersonagem.class, jogoId, "nome", item.nome(), ClassePersonagem.builder()
+            gravar(ClassePersonagem.class, jogoId, "nome", item.nome(), item, ClassePersonagem.builder()
                     .jogo(jogo)
                     .nome(item.nome())
                     .descricao(item.descricao())
@@ -440,7 +444,7 @@ public class ConfigExportImportService {
         // DadosProspeccao
 
         for (var item : request.dadosProspeccao()) {
-            gravar(DadoProspeccaoConfig.class, jogoId, "nome", item.nome(), DadoProspeccaoConfig.builder()
+            gravar(DadoProspeccaoConfig.class, jogoId, "nome", item.nome(), item, DadoProspeccaoConfig.builder()
                     .jogo(jogo)
                     .nome(item.nome())
                     .descricao(item.descricao())
@@ -452,7 +456,7 @@ public class ConfigExportImportService {
         // Generos
 
         for (var item : request.generos()) {
-            gravar(GeneroConfig.class, jogoId, "nome", item.nome(), GeneroConfig.builder()
+            gravar(GeneroConfig.class, jogoId, "nome", item.nome(), item, GeneroConfig.builder()
                     .jogo(jogo)
                     .nome(item.nome())
                     .descricao(item.descricao())
@@ -463,7 +467,7 @@ public class ConfigExportImportService {
         // Indoles
 
         for (var item : request.indoles()) {
-            gravar(IndoleConfig.class, jogoId, "nome", item.nome(), IndoleConfig.builder()
+            gravar(IndoleConfig.class, jogoId, "nome", item.nome(), item, IndoleConfig.builder()
                     .jogo(jogo)
                     .nome(item.nome())
                     .descricao(item.descricao())
@@ -474,7 +478,7 @@ public class ConfigExportImportService {
         // MembrosCorpo
 
         for (var item : request.membrosCorpo()) {
-            gravar(MembroCorpoConfig.class, jogoId, "nome", item.nome(), MembroCorpoConfig.builder()
+            gravar(MembroCorpoConfig.class, jogoId, "nome", item.nome(), item, MembroCorpoConfig.builder()
                     .jogo(jogo)
                     .nome(item.nome())
                     .porcentagemVida(item.porcentagemVida())
@@ -485,7 +489,7 @@ public class ConfigExportImportService {
         // Niveis
 
         for (var item : request.niveis()) {
-            gravar(NivelConfig.class, jogoId, "nivel", item.nivel(), NivelConfig.builder()
+            gravar(NivelConfig.class, jogoId, "nivel", item.nivel(), item, NivelConfig.builder()
                     .jogo(jogo)
                     .nivel(item.nivel())
                     .xpNecessaria(item.xpNecessaria())
@@ -499,7 +503,7 @@ public class ConfigExportImportService {
         // Presencas
 
         for (var item : request.presencas()) {
-            gravar(PresencaConfig.class, jogoId, "nome", item.nome(), PresencaConfig.builder()
+            gravar(PresencaConfig.class, jogoId, "nome", item.nome(), item, PresencaConfig.builder()
                     .jogo(jogo)
                     .nome(item.nome())
                     .descricao(item.descricao())
@@ -511,7 +515,7 @@ public class ConfigExportImportService {
 
         Map<Raca, ConfigExportResponse.RacaExport> racasNovas = new LinkedHashMap<>();
         for (var item : request.racas()) {
-            gravar(Raca.class, jogoId, "nome", item.nome(), Raca.builder()
+            gravar(Raca.class, jogoId, "nome", item.nome(), item, Raca.builder()
                     .jogo(jogo)
                     .nome(item.nome())
                     .descricao(item.descricao())
@@ -522,7 +526,7 @@ public class ConfigExportImportService {
 
         // Categorias de vantagem
         for (var item : request.categoriasVantagem()) {
-            gravar(CategoriaVantagem.class, jogoId, "nome", item.nome(), CategoriaVantagem.builder()
+            gravar(CategoriaVantagem.class, jogoId, "nome", item.nome(), item, CategoriaVantagem.builder()
                     .jogo(jogo)
                     .nome(item.nome())
                     .descricao(item.descricao())
@@ -548,19 +552,19 @@ public class ConfigExportImportService {
                     .ordemExibicao(ou(item.ordemExibicao(), 0))
                     .build();
             // custo vai como está na origem: o padrão usa variáveis que o cadastro não aceita
-            gravar(VantagemConfig.class, jogoId, "nome", item.nome(), "sigla", item.sigla(), dados,
+            gravar(VantagemConfig.class, jogoId, "nome", item.nome(), item, "sigla", item.sigla(), dados,
                     nova -> {
                         siglaValidationService.validarSiglaDisponivel(item.sigla(), jogoId, null, TipoSigla.VANTAGEM);
                         return vantagemRepository.save(nova);
                     },
-                    id -> siglaValidationService.validarSiglaDisponivel(item.sigla(), jogoId, id, TipoSigla.VANTAGEM))
+                    id -> siglaValidationService.validarSiglaDisponivel(dados.getSigla(), jogoId, id, TipoSigla.VANTAGEM))
                     .ifPresent(gravada -> vantagensNovas.put(gravada, item));
         }
 
         // Pontos de vantagem por nível
 
         for (var item : request.pontosVantagem()) {
-            gravar(PontosVantagemConfig.class, jogoId, "nivel", item.nivel(), PontosVantagemConfig.builder()
+            gravar(PontosVantagemConfig.class, jogoId, "nivel", item.nivel(), item, PontosVantagemConfig.builder()
                     .jogo(jogo)
                     .nivel(item.nivel())
                     .pontosGanhos(ou(item.pontosGanhos(), 1))
@@ -569,7 +573,7 @@ public class ConfigExportImportService {
 
         // Raridades, tipos de item e itens
         for (var item : request.raridades()) {
-            gravar(RaridadeItemConfig.class, jogoId, "nome", item.nome(), RaridadeItemConfig.builder()
+            gravar(RaridadeItemConfig.class, jogoId, "nome", item.nome(), item, RaridadeItemConfig.builder()
                     .jogo(jogo)
                     .nome(item.nome())
                     .cor(item.cor())
@@ -584,7 +588,7 @@ public class ConfigExportImportService {
         }
         var raridades = porNome(raridadeRepository.findByJogoIdOrderByOrdemExibicao(jogoId), RaridadeItemConfig::getNome);
         for (var item : request.tiposItem()) {
-            gravar(TipoItemConfig.class, jogoId, "nome", item.nome(), TipoItemConfig.builder()
+            gravar(TipoItemConfig.class, jogoId, "nome", item.nome(), item, TipoItemConfig.builder()
                     .jogo(jogo)
                     .nome(item.nome())
                     .categoria(item.categoria())
@@ -604,7 +608,7 @@ public class ConfigExportImportService {
                         item.nome(), item.raridadeNome(), item.tipoNome());
                 continue;
             }
-            gravar(ItemConfig.class, jogoId, "nome", item.nome(), ItemConfig.builder()
+            gravar(ItemConfig.class, jogoId, "nome", item.nome(), item, ItemConfig.builder()
                     .jogo(jogo)
                     .nome(item.nome())
                     .raridade(raridade)
@@ -639,7 +643,7 @@ public class ConfigExportImportService {
 
         // Habilidades
         for (var item : request.habilidades()) {
-            gravar(HabilidadeConfig.class, jogoId, "nome", item.nome(), HabilidadeConfig.builder()
+            gravar(HabilidadeConfig.class, jogoId, "nome", item.nome(), item, HabilidadeConfig.builder()
                     .jogo(jogo)
                     .nome(item.nome())
                     .descricao(item.descricao())
@@ -650,7 +654,7 @@ public class ConfigExportImportService {
 
         // Dificuldades de NPC
         for (var item : request.dificuldadesNpc()) {
-            gravar(NpcDificuldadeConfig.class, jogoId, "nome", item.nome(), NpcDificuldadeConfig.builder()
+            gravar(NpcDificuldadeConfig.class, jogoId, "nome", item.nome(), item, NpcDificuldadeConfig.builder()
                     .jogo(jogo)
                     .nome(item.nome())
                     .descricao(item.descricao())
@@ -674,16 +678,74 @@ public class ConfigExportImportService {
         log.info("Configurações importadas para o jogo ID={}", jogoId);
     }
 
-    /** Sub-recursos de um registro restaurado: os antigos são apagados, só os do arquivo voltam. */
-    private static final Map<Class<?>, List<String>> SUB_REGISTROS = Map.of(
-            VantagemConfig.class, List.of("vantagem_efeito.vantagem_config_id", "vantagem_pre_requisitos.vantagem_id"),
-            ClassePersonagem.class, List.of("classe_bonus.classe_id", "classe_aptidao_bonus.classe_id",
-                    "classe_pontos_config.classe_personagem_id", "classe_vantagem_predefinida.classe_personagem_id",
-                    "classe_equipamentos_iniciais.classe_id"),
-            Raca.class, List.of("raca_bonus_atributos.raca_id", "raca_classes_permitidas.raca_id",
-                    "raca_pontos_config.raca_id", "raca_vantagem_predefinida.raca_id"),
-            ItemConfig.class, List.of("item_efeitos.item_config_id", "item_requisitos.item_config_id"),
-            NpcDificuldadeConfig.class, List.of("npc_dificuldade_atributo.npc_dificuldade_config_id"));
+    /** Sub-registros de um registro restaurado, por campo do arquivo: só são trocados os que o arquivo traz. */
+    private static final Map<Class<?>, Map<String, String>> SUB_REGISTROS = Map.of(
+            VantagemConfig.class, Map.of(
+                    "efeitos", "vantagem_efeito.vantagem_config_id",
+                    "preRequisitos", "vantagem_pre_requisitos.vantagem_id"),
+            ClassePersonagem.class, Map.of(
+                    "bonus", "classe_bonus.classe_id",
+                    "aptidaoBonus", "classe_aptidao_bonus.classe_id",
+                    "pontos", "classe_pontos_config.classe_personagem_id",
+                    "vantagensPreDefinidas", "classe_vantagem_predefinida.classe_personagem_id",
+                    "equipamentosIniciais", "classe_equipamentos_iniciais.classe_id"),
+            Raca.class, Map.of(
+                    "bonusAtributos", "raca_bonus_atributos.raca_id",
+                    "classesPermitidas", "raca_classes_permitidas.raca_id",
+                    "pontos", "raca_pontos_config.raca_id",
+                    "vantagensPreDefinidas", "raca_vantagem_predefinida.raca_id"),
+            ItemConfig.class, Map.of(
+                    "efeitos", "item_efeitos.item_config_id",
+                    "requisitos", "item_requisitos.item_config_id"),
+            NpcDificuldadeConfig.class, Map.of(
+                    "valoresAtributo", "npc_dificuldade_atributo.npc_dificuldade_config_id"));
+
+    /**
+     * Condição "alguma ficha do jogo usa o registro :id". Atributo, aptidão, bônus, membro e dado existem
+     * em toda ficha, então só contam com valor distribuído (D-09). Tipos ausentes não ligam com ficha.
+     */
+    private static final Map<Class<?>, String> USO_EM_FICHA = Map.ofEntries(
+            Map.entry(AtributoConfig.class, usoEm("ficha_atributos x",
+                    "x.atributo_config_id = :id and (x.base <> 0 or x.nivel <> 0)")),
+            Map.entry(AptidaoConfig.class, usoEm("ficha_aptidoes x",
+                    "x.aptidao_config_id = :id and (x.base <> 0 or x.sorte <> 0)")),
+            Map.entry(TipoAptidao.class, usoEm("ficha_aptidoes x join aptidao_config c on c.id = x.aptidao_config_id",
+                    "c.tipo_aptidao_id = :id and (x.base <> 0 or x.sorte <> 0)")),
+            Map.entry(BonusConfig.class, usoEm("ficha_bonus x",
+                    "x.bonus_config_id = :id and (x.gloria <> 0 or x.outros <> 0)")),
+            Map.entry(MembroCorpoConfig.class, usoEm("ficha_vida_membros x",
+                    "x.membro_corpo_config_id = :id and x.dano_recebido <> 0")),
+            Map.entry(DadoProspeccaoConfig.class, usoEm("ficha_prospeccao x",
+                    "x.dado_prospeccao_config_id = :id and x.quantidade <> 0")),
+            Map.entry(VantagemConfig.class, usoEm("ficha_vantagens x", "x.vantagem_config_id = :id")),
+            Map.entry(CategoriaVantagem.class,
+                    usoEm("ficha_vantagens x join vantagem_config c on c.id = x.vantagem_config_id",
+                            "c.categoria_vantagem_id = :id")),
+            Map.entry(ItemConfig.class, usoEm("ficha_itens x", "x.item_config_id = :id")),
+            Map.entry(RaridadeItemConfig.class,
+                    usoEm("ficha_itens x left join item_configs c on c.id = x.item_config_id",
+                            "(x.raridade_id = :id or c.raridade_id = :id)")),
+            Map.entry(TipoItemConfig.class, usoEm("ficha_itens x join item_configs c on c.id = x.item_config_id",
+                    "c.tipo_id = :id")),
+            Map.entry(ClassePersonagem.class, fichaCom("f.classe_id = :id")),
+            Map.entry(Raca.class, fichaCom("f.raca_id = :id")),
+            Map.entry(GeneroConfig.class, fichaCom("f.genero_id = :id")),
+            Map.entry(IndoleConfig.class, fichaCom("f.indole_id = :id")),
+            Map.entry(PresencaConfig.class, fichaCom("f.presenca_id = :id")),
+            // nível e pontos de vantagem acumulam: valem para toda ficha naquele nível ou acima
+            Map.entry(NivelConfig.class, fichaCom("exists (select 1 from niveis_config c "
+                    + "where c.id = :id and c.jogo_id = f.jogo_id and f.nivel >= c.nivel)")),
+            Map.entry(PontosVantagemConfig.class, fichaCom("exists (select 1 from pontos_vantagem_config c "
+                    + "where c.id = :id and c.jogo_id = f.jogo_id and f.nivel >= c.nivel)")));
+
+    private static String fichaCom(String condicao) {
+        return "select count(*) from fichas f where f.deleted_at is null and " + condicao;
+    }
+
+    private static String usoEm(String origem, String condicao) {
+        return "select count(*) from " + origem + " join fichas f on f.id = x.ficha_id "
+                + "where f.deleted_at is null and x.deleted_at is null and " + condicao;
+    }
 
     /** Campos que a restauração não sobrescreve: identidade, auditoria e coleções. */
     private static final String[] CAMPOS_PRESERVADOS = {
@@ -692,22 +754,25 @@ public class ConfigExportImportService {
             "vantagensPreDefinidas", "bonusAtributos", "classesPermitidas", "valoresAtributo"};
 
     private <T extends BaseEntity> Optional<T> gravar(Class<T> tipo, Long jogoId, String coluna, Object valor,
-            T dados, UnaryOperator<T> criar) {
-        return gravar(tipo, jogoId, coluna, valor, null, null, dados, criar, id -> { });
+            Record item, T dados, UnaryOperator<T> criar) {
+        return gravar(tipo, jogoId, coluna, valor, item, null, null, dados, criar, id -> { });
     }
 
     /**
      * Grava um registro do arquivo: homônimo ativo é pulado; excluído (mesmo nome, ou mesma sigla) é
-     * restaurado com os dados do arquivo; senão é criado. Devolve vazio quando foi pulado.
+     * restaurado; senão é criado. O excluído usado por alguma ficha volta como estava; o não usado recebe
+     * o que o arquivo traz. Devolve vazio quando nada do arquivo foi aplicado.
      */
     private <T extends BaseEntity> Optional<T> gravar(Class<T> tipo, Long jogoId, String coluna, Object valor,
-            String colunaSigla, String sigla, T dados, UnaryOperator<T> criar, Consumer<Long> validarRestauracao) {
+            Record item, String colunaSigla, String sigla, T dados, UnaryOperator<T> criar,
+            Consumer<Long> validarRestauracao) {
         String tabela = tipo.getAnnotation(Table.class).name();
         if (!ids(tabela, coluna, jogoId, valor, false).isEmpty()) {
             return Optional.empty();
         }
+        boolean temSigla = sigla != null && !sigla.isBlank();
         List<Long> excluidos = ids(tabela, coluna, jogoId, valor, true);
-        if (excluidos.isEmpty() && sigla != null && !sigla.isBlank()) {
+        if (excluidos.isEmpty() && temSigla) {
             excluidos = ids(tabela, colunaSigla, jogoId, sigla, true);
         }
         if (excluidos.isEmpty()) {
@@ -715,20 +780,98 @@ public class ConfigExportImportService {
         }
 
         Long id = excluidos.get(0);
-        for (String subRegistro : SUB_REGISTROS.getOrDefault(tipo, List.of())) {
-            String[] alvo = subRegistro.split("\\.");
-            entityManager.createNativeQuery("delete from " + alvo[0] + " where " + alvo[1] + " = :id")
-                    .setParameter("id", id)
-                    .executeUpdate();
+        if (usadoEmFicha(tipo, id)) {
+            T mantido = reativar(tipo, tabela, id);
+            if (colunaSigla != null) {
+                // volta com a sigla que tinha: ela não pode ter sido ocupada por outra configuração
+                validarSiglaDe(mantido, jogoId, id);
+            }
+            log.warn("Importação no jogo {}: {} id={} ('{}' no arquivo) é usado por ficha e foi restaurado como estava.",
+                    jogoId, tipo.getSimpleName(), id, valor);
+            return Optional.empty();
         }
-        entityManager.createNativeQuery("update " + tabela + " set deleted_at = null where id = :id")
-                .setParameter("id", id)
-                .executeUpdate();
-        T restaurado = entityManager.find(tipo, id);
-        entityManager.refresh(restaurado);
+        if (temSigla) {
+            recusarSiglaDeExcluido(tabela, colunaSigla, jogoId, sigla, id);
+        }
+
+        Map<String, String> subRegistros = SUB_REGISTROS.getOrDefault(tipo, Map.of());
+        subRegistros.forEach((campo, alvo) -> {
+            if (valorDoArquivo(item, campo) != null) {
+                String[] partes = alvo.split("\\.");
+                entityManager.createNativeQuery("delete from " + partes[0] + " where " + partes[1] + " = :id")
+                        .setParameter("id", id)
+                        .executeUpdate();
+            }
+        });
+        T restaurado = reativar(tipo, tabela, id);
+        completar(dados, restaurado, item);
         validarRestauracao.accept(id);
         BeanUtils.copyProperties(dados, restaurado, CAMPOS_PRESERVADOS);
         return Optional.of(restaurado);
+    }
+
+    private <T extends BaseEntity> T reativar(Class<T> tipo, String tabela, Long id) {
+        entityManager.createNativeQuery("update " + tabela + " set deleted_at = null where id = :id")
+                .setParameter("id", id)
+                .executeUpdate();
+        // sem refresh: ele cascateia nas coleções e tropeça em referências que ainda estão excluídas
+        return entityManager.find(tipo, id);
+    }
+
+    private boolean usadoEmFicha(Class<?> tipo, Long id) {
+        String consulta = USO_EM_FICHA.get(tipo);
+        return consulta != null && ((Number) entityManager.createNativeQuery(consulta)
+                .setParameter("id", id)
+                .getSingleResult()).longValue() > 0;
+    }
+
+    private void validarSiglaDe(Object registro, Long jogoId, Long id) {
+        if (registro instanceof AtributoConfig atributo) {
+            siglaValidationService.validarSiglaDisponivel(atributo.getAbreviacao(), jogoId, id, TipoSigla.ATRIBUTO);
+        } else if (registro instanceof BonusConfig bonus) {
+            siglaValidationService.validarSiglaDisponivel(bonus.getSigla(), jogoId, id, TipoSigla.BONUS);
+        } else if (registro instanceof VantagemConfig vantagem) {
+            siglaValidationService.validarSiglaDisponivel(vantagem.getSigla(), jogoId, id, TipoSigla.VANTAGEM);
+        }
+    }
+
+    /** A sigla do arquivo está presa a outro registro excluído: a unique barraria sem explicar. */
+    private void recusarSiglaDeExcluido(String tabela, String colunaSigla, Long jogoId, String sigla, Long id) {
+        ids(tabela, colunaSigla, jogoId, sigla, true).stream()
+                .filter(dono -> !dono.equals(id))
+                .findFirst()
+                .ifPresent(dono -> {
+                    Object nome = entityManager.createNativeQuery("select nome from " + tabela + " where id = :id")
+                            .setParameter("id", dono)
+                            .getSingleResult();
+                    throw new ConflictException("Sigla '%s' já está em uso em um registro excluído ('%s') deste jogo."
+                            .formatted(sigla.toUpperCase(Locale.ROOT), nome));
+                });
+    }
+
+    /** O que o arquivo não traz (campo nulo ou referência não encontrada) fica como estava. */
+    private void completar(Object dados, Object restaurado, Record item) {
+        BeanWrapper novo = PropertyAccessorFactory.forBeanPropertyAccess(dados);
+        BeanWrapper atual = PropertyAccessorFactory.forBeanPropertyAccess(restaurado);
+        for (RecordComponent componente : item.getClass().getRecordComponents()) {
+            String campo = switch (componente.getName()) {
+                case "categoriaNome" -> "categoriaVantagem";
+                case "raridadeNome" -> "raridade";
+                case "tipoNome" -> "tipo";
+                case "tipoAptidaoNome" -> "tipoAptidao";
+                default -> componente.getName();
+            };
+            if (List.class.isAssignableFrom(componente.getType()) || !novo.isWritableProperty(campo)) {
+                continue;
+            }
+            if (valorDoArquivo(item, componente.getName()) == null || novo.getPropertyValue(campo) == null) {
+                novo.setPropertyValue(campo, atual.getPropertyValue(campo));
+            }
+        }
+    }
+
+    private static Object valorDoArquivo(Record item, String campo) {
+        return PropertyAccessorFactory.forDirectFieldAccess(item).getPropertyValue(campo);
     }
 
     /**

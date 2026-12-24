@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.dto.request.CreateFichaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarJogoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ConfigImportRequest;
 import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
@@ -7,6 +8,8 @@ import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.ConfigExportResponse;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoEfeito;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
 import br.com.hydroom.rpg.fichacontrolador.repository.*;
 import jakarta.persistence.EntityManager;
@@ -21,6 +24,7 @@ import org.springframework.test.context.transaction.TestTransaction;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -40,6 +44,7 @@ class ConfigExportImportServiceIntegrationTest {
     @Autowired private ConfiguracaoAtributoRepository atributoRepository;
     @Autowired private GeneroConfigRepository generoRepository;
     @Autowired private JogoService jogoService;
+    @Autowired private FichaService fichaService;
     @Autowired private EntityManager entityManager;
     @Autowired private ObjectMapper objectMapper;
 
@@ -254,7 +259,7 @@ class ConfigExportImportServiceIntegrationTest {
                 {"atributos":[],"tiposAptidao":[],"aptidoes":[],"bonus":[],"classes":[],"dadosProspeccao":[],
                  "generos":[],"indoles":[],"membrosCorpo":[],"niveis":[],"presencas":[],"racas":[],"vantagens":[],
                  "categoriasVantagem":[{"nome":"%s","cor":"#000000"}],
-                 "itens":[{"nome":"%s","raridadeNome":"%s","tipoNome":"%s","peso":9.5,"nivelMinimo":3}]}
+                 "itens":[{"nome":"%s","raridadeNome":"%s","tipoNome":"%s","peso":9.5,"nivelMinimo":3,"efeitos":[],"requisitos":[]}]}
                 """.formatted(categoria.getNome(), item.getNome(), raridade, tipo), ConfigImportRequest.class));
         entityManager.flush();
         entityManager.clear();
@@ -291,6 +296,182 @@ class ConfigExportImportServiceIntegrationTest {
             jogoRepository.deleteById(jogoB.getId());
             usuarioRepository.deleteById(mestre.getId());
         }
+    }
+
+    @Test
+    @DisplayName("arquivo no formato antigo restaura sem apagar o que ele não traz")
+    void deveRestaurarPeloFormatoAntigoSemApagarSubRegistros() {
+        Jogo jogo = jogoCompleto("Formato antigo");
+        Map<String, Long> esperado = ContagemConfiguracoes.contar(entityManager, jogo.getId());
+        ClassePersonagem classe = excluir(porNome(ClassePersonagem.class, jogo.getId(), "Classe Extra"));
+        Raca raca = excluirPrimeiro(Raca.class, jogo.getId());
+        VantagemConfig vantagem = excluir(porNome(VantagemConfig.class, jogo.getId(), "Insólitus Extra"));
+
+        configExportImportService.importar(jogo.getId(), objectMapper.readValue("""
+                {"atributos":[],"tiposAptidao":[],"aptidoes":[],"bonus":[],
+                 "classes":[{"nome":"Classe Extra","ordemExibicao":1}],"dadosProspeccao":[],
+                 "generos":[],"indoles":[],"membrosCorpo":[],"niveis":[],"presencas":[],
+                 "racas":[{"nome":"%s","ordemExibicao":1}],
+                 "vantagens":[{"nome":"Insólitus Extra","formulaCusto":"custo_base"}]}
+                """.formatted(raca.getNome()), ConfigImportRequest.class));
+        entityManager.flush();
+        entityManager.clear();
+
+        assertThat(ContagemConfiguracoes.contar(entityManager, jogo.getId())).isEqualTo(esperado);
+        assertThat(entityManager.find(ClassePersonagem.class, classe.getId()).getDeletedAt()).isNull();
+        VantagemConfig restaurada = entityManager.find(VantagemConfig.class, vantagem.getId());
+        assertThat(restaurada.getTipoVantagem()).isEqualTo(TipoVantagem.INSOLITUS);
+        assertThat(restaurada.getCategoriaVantagem()).isNotNull();
+        assertThat(restaurada.getSigla()).isEqualTo("ZZZ");
+    }
+
+    @Test
+    @DisplayName("vantagem excluída usada por ficha volta como estava e os números não mudam")
+    void deveRestaurarComoEstavaAVantagemUsadaPorFicha() {
+        Jogo jogo = jogoCompleto("Ficha com vantagem");
+        VantagemConfig vantagem = porNome(VantagemConfig.class, jogo.getId(), "Insólitus Extra");
+        Long fichaId = fichaCom(jogo, vantagem);
+        List<String> antes = numeros(fichaId);
+        excluir(vantagem);
+
+        configExportImportService.importar(jogo.getId(), arquivoDeVantagem("Insólitus Extra", "QQQ"));
+
+        assertThat(numeros(fichaId)).isEqualTo(antes);
+        VantagemConfig restaurada = entityManager.find(VantagemConfig.class, vantagem.getId());
+        assertThat(restaurada.getDeletedAt()).isNull();
+        assertThat(restaurada.getSigla()).isEqualTo("ZZZ");
+        assertThat(restaurada.getFormulaCusto()).isEqualTo("custo_base");
+        assertThat(restaurada.getEfeitos()).singleElement()
+                .satisfies(e -> assertThat(e.getTipoEfeito()).isEqualTo(TipoEfeito.BONUS_ATRIBUTO));
+    }
+
+    @Test
+    @DisplayName("registro usado por ficha achado pela sigla volta com o próprio nome")
+    void naoDeveRenomearRegistroUsadoAchadoPelaSigla() {
+        Jogo jogo = jogoCompleto("Sigla usada");
+        VantagemConfig vantagem = porNome(VantagemConfig.class, jogo.getId(), "Insólitus Extra");
+        fichaCom(jogo, vantagem);
+        excluir(vantagem);
+
+        configExportImportService.importar(jogo.getId(), arquivoDeVantagem("Outro Nome", "ZZZ"));
+        entityManager.flush();
+        entityManager.clear();
+
+        VantagemConfig restaurada = entityManager.find(VantagemConfig.class, vantagem.getId());
+        assertThat(restaurada.getDeletedAt()).isNull();
+        assertThat(restaurada.getNome()).isEqualTo("Insólitus Extra");
+    }
+
+    @Test
+    @DisplayName("atributo só conta como usado quando alguma ficha distribuiu valor nele")
+    void deveContarAtributoComoUsadoApenasComValorDistribuido() {
+        Jogo jogo = jogoCompleto("Atributo usado");
+        List<AtributoConfig> atributos = atributoRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId());
+        AtributoConfig comValor = atributos.get(0);
+        AtributoConfig semValor = atributos.get(1);
+        Long fichaId = fichaCom(jogo, porNome(VantagemConfig.class, jogo.getId(), "Insólitus Extra"));
+        entityManager.createQuery("UPDATE FichaAtributo a SET a.base = 5 "
+                        + "WHERE a.ficha.id = :ficha AND a.atributoConfig.id = :atributo")
+                .setParameter("ficha", fichaId)
+                .setParameter("atributo", comValor.getId())
+                .executeUpdate();
+        entityManager.clear();
+        excluir(entityManager.find(AtributoConfig.class, comValor.getId()));
+        excluir(entityManager.find(AtributoConfig.class, semValor.getId()));
+
+        configExportImportService.importar(jogo.getId(), objectMapper.readValue("""
+                {"atributos":[{"nome":"%s","abreviacao":"%s","descricao":"do arquivo"},
+                              {"nome":"%s","abreviacao":"%s","descricao":"do arquivo"}],
+                 "tiposAptidao":[],"aptidoes":[],"bonus":[],"classes":[],"dadosProspeccao":[],"generos":[],
+                 "indoles":[],"membrosCorpo":[],"niveis":[],"presencas":[],"racas":[],"vantagens":[]}
+                """.formatted(comValor.getNome(), comValor.getAbreviacao(),
+                semValor.getNome(), semValor.getAbreviacao()), ConfigImportRequest.class));
+        entityManager.flush();
+        entityManager.clear();
+
+        assertThat(entityManager.find(AtributoConfig.class, comValor.getId()).getDescricao())
+                .isNotEqualTo("do arquivo");
+        assertThat(entityManager.find(AtributoConfig.class, semValor.getId()).getDescricao())
+                .isEqualTo("do arquivo");
+    }
+
+    @Test
+    @DisplayName("sigla presa a um registro excluído é recusada dizendo que ele está excluído")
+    void deveAvisarQueODonoDaSiglaEstaExcluido() {
+        Jogo jogo = jogoCompleto("Duas excluídas");
+        excluir(porNome(VantagemConfig.class, jogo.getId(), "Requisito Extra"));
+        excluir(porNome(VantagemConfig.class, jogo.getId(), "Insólitus Extra"));
+
+        assertThatThrownBy(() -> configExportImportService.importar(
+                jogo.getId(), arquivoDeVantagem("Requisito Extra", "ZZZ")))
+                .isInstanceOf(ConflictException.class)
+                .hasMessageContaining("excluído")
+                .hasMessageContaining("Insólitus Extra");
+    }
+
+    private Jogo jogoCompleto(String nome) {
+        Jogo jogo = jogoService.criarJogo(CriarJogoRequest.builder().nome(nome).build());
+        entityManager.flush();
+        ContagemConfiguracoes.completar(entityManager, jogo.getId());
+        return jogo;
+    }
+
+    private Long fichaCom(Jogo jogo, VantagemConfig vantagem) {
+        Long racaId = entityManager.createQuery("SELECT MIN(r.id) FROM Raca r WHERE r.jogo.id = :id", Long.class)
+                .setParameter("id", jogo.getId()).getSingleResult();
+        Long classeId = porNome(ClassePersonagem.class, jogo.getId(), "Classe Extra").getId();
+        Ficha ficha = fichaService.criar(new CreateFichaRequest(
+                jogo.getId(), "Personagem", null, racaId, classeId, null, null, null, false));
+        entityManager.persist(FichaVantagem.builder().ficha(ficha)
+                .vantagemConfig(entityManager.getReference(VantagemConfig.class, vantagem.getId()))
+                .nivelAtual(1).custoPago(0).build());
+        entityManager.flush();
+        entityManager.clear();
+        return ficha.getId();
+    }
+
+    private List<String> numeros(Long fichaId) {
+        entityManager.flush();
+        entityManager.clear();
+        fichaService.recalcularFicha(fichaId);
+        entityManager.flush();
+        entityManager.clear();
+        List<String> numeros = new ArrayList<>();
+        entityManager.createQuery("SELECT a FROM FichaAtributo a WHERE a.ficha.id = :id ORDER BY a.id",
+                        FichaAtributo.class)
+                .setParameter("id", fichaId)
+                .getResultList()
+                .forEach(a -> numeros.add("atributo " + a.getOutros() + "/" + a.getTotal()));
+        entityManager.createQuery("SELECT v FROM FichaVida v WHERE v.ficha.id = :id", FichaVida.class)
+                .setParameter("id", fichaId)
+                .getResultList()
+                .forEach(v -> numeros.add("vida " + v.getVidaTotal()));
+        return numeros;
+    }
+
+    private ConfigImportRequest arquivoDeVantagem(String nome, String sigla) {
+        return objectMapper.readValue("""
+                {"atributos":[],"tiposAptidao":[],"aptidoes":[],"bonus":[],"classes":[],"dadosProspeccao":[],
+                 "generos":[],"indoles":[],"membrosCorpo":[],"niveis":[],"presencas":[],"racas":[],
+                 "vantagens":[{"nome":"%s","sigla":"%s","formulaCusto":"nivel * 9","tipoVantagem":"VANTAGEM",
+                               "efeitos":[{"tipoEfeito":"BONUS_VIDA","valorFixo":50}]}]}
+                """.formatted(nome, sigla), ConfigImportRequest.class);
+    }
+
+    private <T extends BaseEntity> T porNome(Class<T> tipo, Long jogoId, String nome) {
+        return entityManager.createQuery("SELECT e FROM " + tipo.getSimpleName()
+                        + " e WHERE e.jogo.id = :jogoId AND e.nome = :nome AND e.deletedAt IS NULL", tipo)
+                .setParameter("jogoId", jogoId)
+                .setParameter("nome", nome)
+                .getSingleResult();
+    }
+
+    private <T extends BaseEntity> T excluir(T registro) {
+        registro.delete();
+        entityManager.merge(registro);
+        entityManager.flush();
+        entityManager.clear();
+        return registro;
     }
 
     private ConfigImportRequest comoArquivo(ConfigExportResponse arquivo) {

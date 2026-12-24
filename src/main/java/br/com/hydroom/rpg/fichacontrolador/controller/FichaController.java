@@ -562,12 +562,14 @@ public class FichaController {
             return base;
         }
         boolean temAcesso = fichaVisibilidadeService.temAcessoUsuarioAtual(ficha.getId());
+        // NPC só chega por esta rota ao Jogador: sem acesso, ele sabe que existe e não vê os números.
         return new FichaResponse(
                 base.id(), base.jogoId(), base.nome(), base.jogadorId(),
                 base.racaId(), base.racaNome(), base.classeId(), base.classeNome(),
                 base.generoId(), base.generoNome(), base.indoleId(), base.indoleNome(),
-                base.presencaId(), base.presencaNome(), base.nivel(), base.xp(),
-                base.renascimentos(), base.isNpc(), base.descricao(), base.status(),
+                base.presencaId(), base.presencaNome(),
+                temAcesso ? base.nivel() : null, temAcesso ? base.xp() : null,
+                temAcesso ? base.renascimentos() : null, base.isNpc(), base.descricao(), base.status(),
                 base.visivelGlobalmente(), temAcesso,
                 base.dataCriacao(), base.dataUltimaAtualizacao()
         );

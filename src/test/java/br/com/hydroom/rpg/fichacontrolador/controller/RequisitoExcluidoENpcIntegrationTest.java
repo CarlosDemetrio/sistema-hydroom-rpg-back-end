@@ -52,6 +52,51 @@ class RequisitoExcluidoENpcIntegrationTest extends ContratoMvcTestBase {
                 .andExpect(jsonPath("$.message").value(containsString("requisito excluído pelo Mestre")));
     }
 
+    @Test
+    @DisplayName("Jogador recebe o NPC visível e o liberado para ele, uma vez, sem números quando não liberado")
+    void jogadorRecebeNpcsVisiveisELiberados() throws Exception {
+        Usuario outro = criarUsuario("Outro Jogador", "JOGADOR");
+        participar(jogo, jogador, RoleJogo.JOGADOR, StatusParticipante.APROVADO);
+        participar(jogo, outro, RoleJogo.JOGADOR, StatusParticipante.APROVADO);
+        Long ambos = npc("NPC ambos", true, jogador);
+        Long visivel = npc("NPC visivel", true, null);
+        Long liberado = npc("NPC liberado", false, jogador);
+        npc("NPC oculto", false, null);
+        npc("NPC do outro", false, outro);
+
+        var lista = como(jogador, get("/api/v1/jogos/{j}/fichas", jogo.getId())).andExpect(status().isOk());
+        List<Integer> ids = ler(lista, "$[*].id");
+        assertThat(ids).containsExactlyInAnyOrder(ambos.intValue(), visivel.intValue(), liberado.intValue());
+
+        for (Long id : new Long[] {ambos, liberado}) {
+            lista.andExpect(jsonPath(campo(id, "jogadorTemAcessoStats")).value(true))
+                    .andExpect(jsonPath(campo(id, "nivel")).value(1));
+        }
+        lista.andExpect(jsonPath(campo(visivel, "jogadorTemAcessoStats")).value(false))
+                .andExpect(jsonPath(campo(visivel, "nivel")).value(contains(nullValue())))
+                .andExpect(jsonPath(campo(visivel, "xp")).value(contains(nullValue())))
+                .andExpect(jsonPath(campo(visivel, "renascimentos")).value(contains(nullValue())));
+    }
+
+    private String campo(Long ficha, String campo) {
+        return "$[?(@.id == %d)].%s".formatted(ficha, campo);
+    }
+
+    private Long npc(String nome, boolean visivel, Usuario comAcesso) throws Exception {
+        Long id = criarEObterId("/api/v1/jogos/{j}/npcs",
+                "{\"jogoId\":%d,\"nome\":\"%s\"}".formatted(jogo.getId(), nome), jogo.getId());
+        if (comAcesso != null) {
+            como(mestre, post("/api/v1/fichas/{f}/visibilidade", id)
+                    .content("{\"jogadoresIds\":[%d],\"substituir\":false}".formatted(comAcesso.getId())))
+                    .andExpect(status().isOk());
+        }
+        if (visivel) {
+            como(mestre, patch("/api/v1/fichas/{f}/visibilidade/global", id).content("{\"visivelGlobalmente\":true}"))
+                    .andExpect(status().isOk());
+        }
+        return id;
+    }
+
     private Long criarEObterIdComo(String json) throws Exception {
         var resposta = como(jogador, post("/api/v1/jogos/{j}/fichas", jogo.getId()).content(json))
                 .andExpect(status().isCreated());

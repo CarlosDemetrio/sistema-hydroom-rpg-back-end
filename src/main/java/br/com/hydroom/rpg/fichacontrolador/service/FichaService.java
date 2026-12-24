@@ -249,7 +249,7 @@ public class FichaService {
 
     /**
      * Lista fichas de um jogo com filtros opcionais.
-     * Mestre vê todas (isNpc=false); Jogador vê as suas e NPCs com visivelGlobalmente=true.
+     * Mestre vê todas (isNpc=false); Jogador vê as suas, os NPCs visíveis para todos e os liberados para ele.
      * Usa JOIN FETCH para carregar relacionamentos ManyToOne e evitar N+1 no mapper.
      */
     public List<Ficha> listarComFiltros(Long jogoId, String nome, Long classeId, Long racaId, Integer nivel) {
@@ -277,8 +277,8 @@ public class FichaService {
                 fichasJogador = fichaRepository.findByJogoIdAndJogadorIdWithNomeFilterAndRelationships(
                         jogoId, usuarioAtual.getId(), nomeNormalizado, classeId, racaId, nivel);
             }
-            // NPCs revelados globalmente pelo Mestre
-            List<Ficha> npcsVisiveis = fichaRepository.findNpcsVisivelGlobalmenteByJogoId(jogoId);
+            // NPCs revelados a todos ou liberados para este jogador
+            List<Ficha> npcsVisiveis = fichaRepository.findNpcsDoJogador(jogoId, usuarioAtual.getId());
 
             List<Ficha> resultado = new java.util.ArrayList<>(fichasJogador);
             resultado.addAll(npcsVisiveis);

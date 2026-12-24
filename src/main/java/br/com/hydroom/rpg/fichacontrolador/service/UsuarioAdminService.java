@@ -25,12 +25,19 @@ public class UsuarioAdminService {
 
     private final UsuarioRepository usuarioRepository;
 
-    public Page<UsuarioAdminResponse> listar(int page, int size, String search, TipoUsuario tipo) {
-        var pageable = PageRequest.of(page, size, Sort.by("nome").ascending());
+    public Page<UsuarioAdminResponse> listar(int page, int size, String search, TipoUsuario tipo,
+                                             UsuarioStatus status) {
+        // Fila de aprovação: quem pediu primeiro aparece primeiro
+        var ordem = status == UsuarioStatus.PENDENTE ? Sort.by("createdAt", "id") : Sort.by("nome");
+        var pageable = PageRequest.of(page, size, ordem.ascending());
         // Padrão montado aqui: parâmetro nulo dentro de LOWER() falha no PostgreSQL
         String padrao = (search == null || search.isBlank()) ? "%" : "%" + search.toLowerCase() + "%";
-        return usuarioRepository.findBySearchAndTipo(padrao, tipo, pageable)
+        return usuarioRepository.findBySearchAndTipo(padrao, tipo, status, pageable)
                 .map(this::toResponse);
+    }
+
+    public long contarPendentes() {
+        return usuarioRepository.countByStatus(UsuarioStatus.PENDENTE);
     }
 
     @Transactional
@@ -42,11 +49,14 @@ public class UsuarioAdminService {
             usuario.setRole("MESTRE");
         } else {
             // Rebaixando para USUARIO — verificar se não é o último ADMIN
-            if (usuario.getTipoUsuario() == TipoUsuario.ADMIN) {
-                long totalAdmins = usuarioRepository.countByTipoUsuario(TipoUsuario.ADMIN);
+            if (usuario.getTipoUsuario() == TipoUsuario.ADMIN && usuario.getStatus() == UsuarioStatus.ATIVO) {
+                long totalAdmins = usuarioRepository.countByTipoUsuarioAndStatus(TipoUsuario.ADMIN, UsuarioStatus.ATIVO);
                 if (totalAdmins <= 1) {
                     throw new ConflictException("Não é possível rebaixar o único administrador do sistema");
                 }
+            }
+            if (usuario.getTipoUsuario() == TipoUsuario.ADMIN && usuario.getEmail().equalsIgnoreCase(emailAdmin)) {
+                throw new ConflictException("Administrador não pode remover o próprio acesso");
             }
             usuario.setTipoUsuario(TipoUsuario.USUARIO);
             String novaRole = req.novaRole() != null ? req.novaRole() : "JOGADOR";
@@ -65,6 +75,10 @@ public class UsuarioAdminService {
 
         if (adminAtual.getId().equals(id)) {
             throw new ConflictException("Administrador não pode alterar o próprio status");
+        }
+
+        if (req.status() == UsuarioStatus.PENDENTE) {
+            throw new ConflictException("Usuário não pode voltar para pendente");
         }
 
         Usuario usuario = buscarPorId(id);

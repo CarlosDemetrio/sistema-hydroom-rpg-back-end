@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.config.AdminSeeds;
 import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoUsuario;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.UsuarioStatus;
@@ -33,6 +34,7 @@ import java.util.Set;
 public class CustomOAuth2UserService extends DefaultOAuth2UserService {
 
     private final UsuarioRepository usuarioRepository;
+    private final AdminSeeds adminSeeds;
 
     @Autowired
     public void configureRestTemplate(@Qualifier("oAuth2RestTemplate") RestTemplate restTemplate) {
@@ -50,7 +52,17 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
         String nome = oauth2User.getAttribute("name");
         String imagemUrl = oauth2User.getAttribute("picture");
 
+        // Ausente vale como não confirmado
+        boolean emailVerificado = Boolean.parseBoolean(String.valueOf(oauth2User.<Object>getAttribute("email_verified")));
+
         log.info("Processando login OAuth2 - Provider: {}, Email: {}", provider, email);
+
+        // A sessão é ligada à conta pelo e-mail: sem confirmação ele não prova quem é,
+        // e uma conta criada assim passaria a valer pela do dono verdadeiro quando ele entrasse
+        if (!emailVerificado) {
+            throw new OAuth2AuthenticationException(new OAuth2Error("email_nao_verificado"),
+                    "O Google não confirmou este e-mail.");
+        }
 
         // Busca usuário por providerId OU por email (para casos de seed data)
         Usuario usuario = usuarioRepository.findByProviderId(providerId)
@@ -74,6 +86,14 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
             usuario.setProvider(provider);
             usuarioRepository.save(usuario);
             log.info("ProviderId atualizado para usuário existente - ID: {}, Email: {}", usuario.getId(), email);
+        }
+
+        // Administrador da configuração entra liberado já no primeiro login
+        if (adminSeeds.contem(email)
+                && (usuario.getTipoUsuario() != TipoUsuario.ADMIN || usuario.getStatus() != UsuarioStatus.ATIVO)) {
+            usuario.tornarAdminAtivo();
+            usuarioRepository.save(usuario);
+            log.info("Administrador da configuração liberado - ID: {}", usuario.getId());
         }
 
         // Atualiza dados do usuário se mudaram
@@ -116,7 +136,7 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
                 .imagemUrl(imagemUrl)
                 .role("JOGADOR")
                 .tipoUsuario(TipoUsuario.USUARIO)
-                .status(UsuarioStatus.ATIVO)
+                .status(UsuarioStatus.PENDENTE)
                 .build();
 
         return usuarioRepository.save(usuario);

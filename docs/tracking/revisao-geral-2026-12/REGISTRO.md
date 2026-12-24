@@ -61,7 +61,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | BE-11 mesma conta em vários aparelhos (dono) | Builder BE - Faísca | fix/be-varios-logins | integrado (d5f450c); falta subir no ambiente quando o dono terminar |
 | FE-27 desenho da criação de personagem (dono) | desenho Analista - Pigmento (Opus); Builder FE - Semente | fix/fe-wizard-casca | direção Escama aplicada; os seis passos desenhados e liberados; em construção com a Semente; faltam desenhar "Ainda não", "Minhas" e a ficha |
 | FE-28 PrimeNG no padrão dele (decisão do dono) | Builder FE - Encaixe com Analista - Pigmento | fix/fe-fundo | direção Escama aprovada; em construção |
-| FE-40 temas à escolha: Escama, Runa e Animus (dono) | Builder FE - Encaixe; Analista - Pigmento | fix/fe-fundo | depois do FE-28 |
+| FE-40 temas à escolha: Escama, Runa e Animus (dono) | Builder FE - Verniz | fix/fe-temas, sobre fix/fe-tema-cores | em construção ([pacote](pacotes/FE-40.md)) |
 | BE-12 textos das vantagens, itens e dados padrão; subpasta recriada (dono) | Builder BE - Bornal; 3a Revisor - Candeia | fix/be-textos-padrao (wt-be12) | APROVADO, integrado; suíte geral pendente |
 | BE-13 origem de cada número da ficha (dono) | Bornal; 3a Âncora (encerrada) APROVADO | fix/be-origem-bonus | integrado (74b2c62); sugestão: jsonPath das origens no teste de contrato, vai no BE-24A |
 | BE-14 kit inicial da classe e da raça com escolha (dono) | Analista - Baú | | pacotes BE-14A, FE-29 e FE-30 aprovados; construir depois do BE-3 bloco 3, BE-10 e BE-12; BE-14A e FE-29 entram juntos. Depois: BE-15 e F4, F10, F11, F5 |
@@ -242,7 +242,7 @@ BE-9B/9C e FE-20, ao ligar o tempo real: incluir o evento jogo/mural (BE-21A).
 | Suíte do back verde | Ops - Estaleiro | fix/testes-banco | 1211 testes, 0 falhas, 2 pulados (d3b728a, aa1bda7); era o teste de concorrência gravando no H2 comum |
 | Suíte do front verde | Builder FE - Rastelo | fix/fe-suite | VERDE em 76a1173: 2675 ok, 0 falha de código, 2 todo (assistente e passo de vantagens, cobertos pelo FE-27), 89 s. A esteira pulava os 42 casos de cálculo em silêncio: CASOS_CALCULO no yml, com o Estaleiro |
 | OPS-E front: aviso de servidor acordando e _headers | Builder FE - Rastelo | fix/ops-cloudflare do front (wt-ops-fe) | depois do commit do endereço da API |
-| FE-5C/FE-27 criação: casca, voltar um passo e saída com aviso | Semente (encerrada); ajustes Builder FE - Cadarço; 3a Revisor - Ampulheta | fix/fe-wizard-casca (wt-fe5c) | 3a AJUSTES: 3 bloqueiam, sessão que cai no meio ([parecer](achados/REVISAO-FE-27-CASCA.md)); em correção |
+| FE-5C/FE-27 criação: casca, voltar um passo e saída com aviso | Builder FE - Cadarço; Revisor - Ampulheta | 08f915f | APROVADO ([parecer](achados/REVISAO-FE-27-CASCA-2.md)) e integrado (a608f4b: build ok, suíte 2780 ok); 3b com o Vigia |
 | FE-27 passos da criação na Escama, NPC, bônus ao vivo e vantagens por categoria | Vitral (encerrada): Atributos entregue (13b8c03), aguarda 3a; Vantagens e demais com Builder FE - Cadarço | fix/fe-wizard-passos (wt-fe27) | em construção |
 | OPS-4 primeiro acesso quase instantâneo (dono) | A: Rastelo com a OPS-E; B a D: Ops - Fagulha | fix/ops-partida (wt-partida) | em andamento; não trava a publicação; [pacote](pacotes/OPS-4.md) |
 | FE-25 listas da configuração e Minhas fichas (entrega) | Corrimão; 3a Revisor - Peneira | fix/fe-padrao-config | entregue (d9e6aaa, 2cf4724, 386eb8a, 4b8fae3), ajustes entregues (4d2af1c, 568ab21, f67cfee); Corrimão encerrado; 3a APROVADO, integrado (cfab317), build verde, 3b PASSOU; sobras baixas na segunda passada, depois do tema das cores |
@@ -291,10 +291,16 @@ REGRA DO DONO (24/12 18:26): nada de teste nem lint na GitHub Actions, minutos c
 | OPS-6 robô não gasta o servidor (entrega) | Ops - Muralha; 3a Revisor - Rosca, depois da nativa | fix/ops-passe (a0fc203) | entregue ([entrega](pacotes/OPS-6-ENTREGA.md)); o dono cadastra PASSE_SEGREDO na publicação dela |
 | BE-29 limite por IP do servidor barra mesa no mesmo Wi-Fi (10 entradas e 100 pedidos por minuto) | Builder BE - Cancela, depois do BE-25 | - | na fila; folgar os dois, antes da primeira mesa |
 SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. Cópia do banco FALHOU (51671129000): segredo BACKUP_DATABASE_URL gravado com texto errado; dono regrava com a conexão direta do Neon. Partida a frio ainda não medida.
-| FE-50 tela da aprovação de contas (3a) | Builder FE - Postigo; Revisor - Bitola | fix/fe-aprovacao (9dbb63f) | 1 AJUSTE: a lista de usuários encolhe com pendentes ([parecer](achados/REVISAO-FE-50.md)); decisão: pendente fica na lista com etiqueta "Aguardando" |
+| FE-50 tela da aprovação de contas (3a) | Builder FE - Postigo; Revisor - Bitola | fix/fe-aprovacao (4364c21) | APROVADO ([parecer](achados/REVISAO-FE-50-2.md)); integrar quando o Vigia terminar a criação, junto com back QA novo; aviso da tela de Usuários cortado a 390 px entra na FE-25 |
 | FE-4A parte 2 (3a) | Builder FE - Bainha; Revisor - Cisma | fix/fe-ficha-casca (bf9fea4) | AJUSTAR, 4 itens ([parecer](achados/REVISAO-FE-4A-PARTE-2.md)) |
 | FE-53 aviso "ligando o servidor" ao entrar | front Postigo, depois da FE-50; Worker Ops - Muralha | - | em construção ([pacote](pacotes/FE-53.md)); **trava a integração do OPS-6**, que fechava a rota usada pela entrada |
 | BE-25 quem saiu do jogo perde a ficha (3a) | Cancela; Revisor - Tramela (encerrada) | fix/be-acesso-ficha (8f83e66) | APROVADO ([parecer](achados/REVISAO-BE-25.md)) e integrado; suíte 1286, 0 falhas (cfcc31f) |
 | OPS-6 (3a) | Muralha; Revisor - Rosca | fix/ops-passe (a0fc203) | NÃO INTEGRAR ([parecer](achados/REVISAO-OPS-6.md)): itens 1 a 3 em correção, junto com FE-53; item 4 aceito (teto de cerca de US$ 13 no mês, com aviso de cobrança) |
 | FE-48 instalar no celular (3a) e FE-52 versão nova com o site aberto | Builder FE - Soleira; Revisor - Bitola | fix/fe-instalar (fafcf0f) | AJUSTES ([parecer](achados/REVISAO-FE-48.md)); o item 1 é o FE-52, na mesma branch |
-| OPS-8 site lento: servidor em Newark, banco em São Paulo | Ops - Balsa | - | causa principal confirmada; proposta em preparo |
+| OPS-8 site lento: servidor em Newark, banco em São Paulo | - | - | [análise](pacotes/OPS-8.md); substituído pelo OPS-9 |
+| BE-29 limite por IP | Cancela; Revisor - Rosca | fix/be-limite-ip (29d4424) | APROVADO e integrado; suíte geral na próxima rodada |
+| BE-30 menos idas ao banco por pedido | Analista - Cronômetro | - | em análise |
+| OPS-9 servidor e banco no servidor do dono, via Coolify (decisão de 24/12, 18:50) | Ops - Cais, direto com o dono | - | em conversa ([requisitos](pacotes/OPS-9-REQUISITOS.md)); Cloudflare + Neon seguem no ar até a virada |
+| Parados pela mudança: OPS-4 e OPS-7 nativa, OPS-6 passe, FE-53 | encerrados Fagulha, Muralha e Balsa | fix/ops-nativa-final (8870317), fix/ops-passe (6f7c38b), wip | não integrar ([passagem](pacotes/OPS-4-PASSAGEM.md)) |
+| FE-27 passos, parte 1: rodapé e menu de passos | Cadarço; Revisor - Ampulheta | fix/fe-wizard-passos (d8edb4b, 51cfd2e) | em 3a |
+| FE-51 cores do tema, segunda parte (entrega) | Verniz; 3a Revisor - Bitola | fix/fe-tema-cores (b2d0dcc) | em 3a ([entrega](pacotes/FE-51-ENTREGA-2.md)); sobras da ficha com a Bainha |

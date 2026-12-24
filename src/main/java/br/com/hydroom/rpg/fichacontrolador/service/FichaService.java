@@ -592,7 +592,7 @@ public class FichaService {
         Ficha ficha = fichaRepository.findById(fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
 
-        verificarAcessoMestreDoJogo(ficha);
+        verificarAcessoMestreDoJogo(ficha, "mudar a situação da ficha");
 
         FichaStatus statusAtual = ficha.getStatus();
 
@@ -629,7 +629,7 @@ public class FichaService {
         Ficha ficha = fichaRepository.findById(fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
 
-        verificarAcessoMestreDoJogo(ficha);
+        verificarAcessoMestreDoJogo(ficha, "excluir NPC");
 
         if (!ficha.isNpc()) {
             throw new ValidationException("Exclusão inválida",
@@ -652,7 +652,7 @@ public class FichaService {
         Ficha ficha = fichaRepository.findById(fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
 
-        verificarAcessoMestreDoJogo(ficha);
+        verificarAcessoMestreDoJogo(ficha, "conceder XP");
 
         if (request.motivo() != null && !request.motivo().isBlank()) {
             log.info("XP concedido com motivo: {}", request.motivo());
@@ -703,13 +703,13 @@ public class FichaService {
         }
     }
 
-    private void verificarAcessoMestreDoJogo(Ficha ficha) {
+    private void verificarAcessoMestreDoJogo(Ficha ficha, String acao) {
         Usuario usuarioAtual = getUsuarioAtual();
         Long jogoId = ficha.getJogo().getId();
         boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
                 jogoId, usuarioAtual.getId(), RoleJogo.MESTRE);
         if (!isMestre) {
-            throw new ForbiddenException("Acesso negado: somente o Mestre pode conceder XP.");
+            throw new ForbiddenException("Acesso negado: somente o Mestre pode " + acao + ".");
         }
     }
 

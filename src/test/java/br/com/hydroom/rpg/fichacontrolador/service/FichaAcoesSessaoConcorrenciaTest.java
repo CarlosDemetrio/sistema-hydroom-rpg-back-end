@@ -4,6 +4,8 @@ import br.com.hydroom.rpg.fichacontrolador.dto.request.AcoesSessaoRequest.AcaoSe
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AcoesSessaoRequest.TipoAcaoSessao;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CreateFichaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarJogoRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.FichaAjusteRequest;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito;
 import br.com.hydroom.rpg.fichacontrolador.model.Ficha;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaVida;
 import br.com.hydroom.rpg.fichacontrolador.model.Jogo;
@@ -49,6 +51,7 @@ class FichaAcoesSessaoConcorrenciaTest {
 
     @Autowired private FichaVidaService fichaVidaService;
     @Autowired private FichaService fichaService;
+    @Autowired private FichaAjusteService ajusteService;
     @Autowired private JogoService jogoService;
     @Autowired private UsuarioRepository usuarioRepository;
     @Autowired private FichaVidaRepository fichaVidaRepository;
@@ -155,6 +158,36 @@ class FichaAcoesSessaoConcorrenciaTest {
         assertThat(vidaAtual()).isEqualTo(total);
     }
 
+    @Test
+    @DisplayName("10 ajustes criados ao mesmo tempo entram todos no total")
+    void ajustesSimultaneos() throws Exception {
+        int total = prepararTotal();
+
+        aoMesmoTempo(10, () -> ajusteService.criar(ficha.getId(), ajusteDeVida(1)));
+
+        assertThat(vidaTotal()).isEqualTo(total + 10);
+    }
+
+    @Test
+    @DisplayName("Dano dado enquanto um ajuste grava não se perde nem apaga o ajuste")
+    void danoDuranteAjuste() throws Exception {
+        int total = prepararTotal();
+        definirVida(total, total);
+
+        duranteORecalculo(() -> ajusteService.criar(ficha.getId(), ajusteDeVida(-5)), -5);
+
+        assertThat(vidaTotal()).isEqualTo(total - 5);
+        assertThat(vidaAtual()).isEqualTo(total - 10);
+    }
+
+    private static FichaAjusteRequest ajusteDeVida(int valor) {
+        return new FichaAjusteRequest(AlvoEfeito.VIDA, null, valor, "Ajuste", null);
+    }
+
+    private int vidaTotal() {
+        return jdbc.queryForObject("SELECT vida_total FROM ficha_vida WHERE ficha_id = ?", Integer.class, ficha.getId());
+    }
+
     /** O total que o recálculo dá a esta ficha. */
     private int prepararTotal() {
         jdbc.update("UPDATE ficha_atributos SET base = 20 WHERE ficha_id = ?", ficha.getId());
@@ -169,6 +202,10 @@ class FichaAcoesSessaoConcorrenciaTest {
 
     /** Para o recálculo depois de ele ter lido tudo, manda a ação e solta. */
     private void duranteORecalculo(int valor) throws Exception {
+        duranteORecalculo(() -> fichaService.recalcularFicha(ficha.getId()), valor);
+    }
+
+    private void duranteORecalculo(Runnable gravacao, int valor) throws Exception {
         CountDownLatch leu = new CountDownLatch(1);
         CountDownLatch solta = new CountDownLatch(1);
         doAnswer(chamada -> {
@@ -178,7 +215,7 @@ class FichaAcoesSessaoConcorrenciaTest {
         }).when(calculo).recalcular(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(),
                 any(), any(), any(), any(), any(), any());
 
-        CompletableFuture<Void> recalculo = emOutraThread(() -> fichaService.recalcularFicha(ficha.getId()));
+        CompletableFuture<Void> recalculo = emOutraThread(gravacao);
         aguardar(leu);
         CompletableFuture<Void> acao = emOutraThread(() -> fichaVidaService.aplicarAcoes(
                 ficha.getId(), List.of(dano(UUID.randomUUID().toString(), valor))));

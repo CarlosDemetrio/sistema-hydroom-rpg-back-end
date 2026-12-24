@@ -202,6 +202,51 @@ class ConfiguracaoSoDoJogoIntegrationTest extends ContratoMvcTestBase {
         }
     }
 
+    // ==================== AJUSTES DA FICHA ====================
+
+    @ParameterizedTest(name = "{0}")
+    @EnumSource(Situacao.class)
+    @DisplayName("Ajustes da ficha: quem não é do jogo não lê nem grava")
+    void ajustesRecusamQuemEstaFora(Situacao situacao) throws Exception {
+        recusarAjustes(fora(situacao), rotasDeAjuste());
+    }
+
+    @Test
+    @DisplayName("Ajustes da ficha: só o Mestre do jogo grava, mesmo que o participante tenha conta de Mestre")
+    void ajustesSoOMestreDoJogoGrava() throws Exception {
+        Usuario participante = criarUsuario("Mestre que joga aqui", "MESTRE");
+        participar(jogo, participante, RoleJogo.JOGADOR, StatusParticipante.APROVADO);
+
+        recusarAjustes(participante, rotasDeAjuste().stream().filter(r -> !r.leitura()).toList());
+    }
+
+    private List<Rota> rotasDeAjuste() {
+        List<Rota> lista = new ArrayList<>();
+        rotas.getHandlerMethods().forEach((info, handler) -> {
+            if (handler.getBeanType() != FichaAjusteController.class) return;
+            info.getPatternValues().forEach(caminho -> info.getMethodsCondition().getMethods().forEach(metodo ->
+                    lista.add(new Rota(metodo.name(), caminho, handler))));
+        });
+        assertThat(lista).hasSizeGreaterThanOrEqualTo(4);
+        return lista;
+    }
+
+    private void recusarAjustes(Usuario quem, List<Rota> lista) throws Exception {
+        Long ficha = ((Number) ler(como(mestre, post("/api/v1/jogos/{j}/npcs", jogo.getId())
+                .content("{\"jogoId\":%d,\"nome\":\"Alvo %s\"}".formatted(jogo.getId(), UUID.randomUUID())))
+                .andExpect(status().isCreated()), "$.id")).longValue();
+        List<String> erros = new ArrayList<>();
+        for (Rota rota : lista) {
+            var pedido = request(HttpMethod.valueOf(rota.metodo()),
+                    rota.caminho().replace("{fichaId}", ficha.toString()).replace("{ajusteId}", "0"))
+                    .content("{\"alvo\":\"VIDA\",\"valor\":1,\"nome\":\"Zzz\"}");
+            sincronizar();
+            int codigo = como(quem, pedido).andReturn().getResponse().getStatus();
+            if (codigo != 403) erros.add(rota.nome() + " -> " + codigo);
+        }
+        assertThat(erros).isEmpty();
+    }
+
     // ==================== JOGO E PARTICIPANTES ====================
 
     @ParameterizedTest(name = "{0}")

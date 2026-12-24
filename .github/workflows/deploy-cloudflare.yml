@@ -46,6 +46,9 @@ jobs:
         run: ./mvnw -B -q test
       - name: Testes e build do front
         working-directory: front
+        env:
+          # sem isto, os casos que comparam a conta da tela com a do servidor são pulados em silêncio
+          CASOS_CALCULO: ${{ github.workspace }}/back/src/test/resources/calculos/casos-calculo.json
         run: |
           npm ci
           npm test

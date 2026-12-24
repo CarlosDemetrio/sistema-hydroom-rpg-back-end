@@ -47,8 +47,8 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | BE-7 campos opcionais e upload grande | Builder BE - Fole | fix/be-campos-opcionais | 3a aprovado, integrado (8c14c56); falta 3b |
 | BE-4 fórmulas, dados padrão, imagem, visibilidade | Builder BE - Fole | fix/be-formulas | 3a aprovado, integrado (498160a); falta 3b na tela |
 | BE-2 pontos, vida e vantagens | Builder BE - Fole | fix/be-pontos | em andamento |
-| BE-1 contrato | Builder BE - Bigorna | fix/be-contrato | em revisão (Revisor - Calibre) |
-| BE-5 duplicar e exportar jogo | Builder BE - Tenaz | fix/be-duplicar-jogo | 3a pediu 1 ajuste (homônimo excluído no import) |
+| BE-1 contrato | Builder BE - Bigorna | fix/be-contrato | integrado (9233f7e), 3a aprovado; 3b com o Vigia |
+| BE-5 duplicar e exportar jogo | Builder BE - Tenaz | fix/be-duplicar-jogo | integrado (f79d261), 3a aprovado; sem tela ainda (FE-17) |
 
 ## Decisões tomadas com a carta branca do dono (reversíveis)
 - D01: jogador novo encontra jogos numa lista pública e pede entrada; o Mestre aprova.
@@ -98,3 +98,5 @@ Testes: um processo por vez, pela fila scripts/qa/um-teste.sh.
 - BE-4: em PostgreSQL, salvar visibilidade de NPC mantendo, tirando e devolvendo jogador; editar Intuição; jogo novo com vantagens iniciais de classe; imagem até 10 MB.
 - TST: na suíte final, atenção à ordem entre classes (um H2 só) e aos 77 specs sem deps.inline. Se quebrar, reverter 723e9da (back) ou 25f0506 (front). O deploy do front só passa depois do FE-1 (26 falhas antigas).
 - BE-7: enviar foto acima de 10 MB mostra o aviso, não erro genérico; adicionar item sem informar quantidade entra com 1.
+- BE-1: tela de usuários do admin sem busca (PostgreSQL); jogador pede entrada e é aprovado; excluir jogo e entrar de novo.
+- Publicação: a imagem nativa (GraalVM) não foi testada; a importação lê records por reflexão. Usar o modo JVM até alguém testar.

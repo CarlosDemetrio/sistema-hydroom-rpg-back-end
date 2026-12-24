@@ -108,6 +108,16 @@ class ImagensNoR2Test {
     }
 
     @Test
+    @DisplayName("Endereço com o esquema em maiúsculas vale")
+    void esquemaEmMaiusculas() {
+        var maiusculas = new ImagensNoR2(endereco().replace("http://", "HTTP://"), "balde", "c", "s");
+
+        maiusculas.guardar("a", new byte[]{1});
+
+        assertThat(objetos).containsKey("/balde/a");
+    }
+
+    @Test
     @DisplayName("Erro do R2: tenta de novo, o envio e a leitura falham e apagar não interrompe")
     void falhas() {
         falhaForcada = 500;

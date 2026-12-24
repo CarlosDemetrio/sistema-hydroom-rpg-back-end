@@ -64,7 +64,7 @@ public class ImagensNoR2 implements ArmazenamentoImagens {
         // O endereço é digitado à mão: errado, desliga o envio em vez de impedir o sistema de subir
         try {
             URI uri = URI.create(endpoint);
-            if (uri.getHost() == null || !("https".equals(uri.getScheme()) || "http".equals(uri.getScheme()))) {
+            if (uri.getHost() == null || !("https".equalsIgnoreCase(uri.getScheme()) || "http".equalsIgnoreCase(uri.getScheme()))) {
                 log.error(ENDERECO_INVALIDO);
                 return null;
             }

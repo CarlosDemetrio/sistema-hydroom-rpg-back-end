@@ -46,6 +46,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.endsWith;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
@@ -157,6 +158,17 @@ class ImagensTransacaoTest {
     @DisplayName("Falha na miniatura apaga o original")
     void falhaNaMiniaturaApagaOOriginal() {
         doThrow(new ExternalServiceException("falhou")).when(armazenamento).guardar(endsWith("-mini"), any());
+
+        assertThatThrownBy(this::enviar).isInstanceOf(ExternalServiceException.class);
+
+        verify(armazenamento).apagar(endsWith("-mini"));
+        verify(armazenamento, times(2)).apagar(anyString());
+    }
+
+    @Test
+    @DisplayName("Tempo esgotado no envio apaga o que o R2 possa ter gravado")
+    void tempoEsgotadoNaoDeixaOrfao() {
+        doThrow(new ExternalServiceException("tempo esgotado")).when(armazenamento).guardar(anyString(), any());
 
         assertThatThrownBy(this::enviar).isInstanceOf(ExternalServiceException.class);
 

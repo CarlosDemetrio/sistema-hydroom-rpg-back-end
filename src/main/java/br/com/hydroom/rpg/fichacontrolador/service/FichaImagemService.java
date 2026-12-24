@@ -247,12 +247,13 @@ public class FichaImagemService {
 
     /** Guarda o arquivo e o apaga se o registro não chegar a ser gravado. */
     private void guardarAteConfirmar(String chave, ArquivoDeImagem arquivo) {
-        armazenamento.guardar(chave, arquivo.conteudo());
+        // Antes de guardar: se a resposta se perder, o R2 pode ter gravado. Apagar o que não existe não faz mal
         aoEncerrarATransacao(confirmada -> {
             if (!confirmada) {
                 apagarArquivo(chave);
             }
         });
+        armazenamento.guardar(chave, arquivo.conteudo());
     }
 
     private void aoEncerrarATransacao(Consumer<Boolean> acao) {

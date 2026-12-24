@@ -8,7 +8,7 @@ const ESPERA_PARA_SAIR_MS = 8000;
 export interface Container {
 	readonly running: boolean;
 	readonly images: Record<string, string>;
-	inspect(): Promise<{ image: string } | null>;
+	inspect(): Promise<{ image: string; labels: Record<string, string> } | null>;
 	signal(numero: number): void;
 	monitor(): Promise<unknown>;
 	destroy(): Promise<void>;
@@ -17,8 +17,16 @@ export interface Container {
 		instance: typeof TAMANHO;
 		enableInternet: boolean;
 		env: Record<string, string>;
+		labels: Record<string, string>;
 	}): void;
 	setInactivityTimeout(ms: number): Promise<void>;
+}
+
+/** Resumo das variáveis, guardado no rótulo do container para saber se mudaram */
+export async function marcaDe(variaveis: Record<string, string>): Promise<string> {
+	const texto = JSON.stringify(Object.entries(variaveis).sort(([a], [b]) => (a < b ? -1 : 1)));
+	const resumo = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(texto));
+	return Array.from(new Uint8Array(resumo).slice(0, 16), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 export async function ligar(
@@ -26,10 +34,11 @@ export async function ligar(
 	variaveis: Record<string, string>,
 	{ esperaMs = ESPERA_PARA_SAIR_MS } = {},
 ): Promise<void> {
+	const marca = await marcaDe(variaveis);
 	if (container.running) {
-		// Nesta política, publicar não reinicia o container. Imagem vazia = ainda ligando.
+		// Nesta política, publicar ou trocar segredo não reinicia o container. Imagem vazia = ainda ligando.
 		const atual = await container.inspect();
-		if (atual?.image && atual.image !== container.images.base) {
+		if (atual?.image && (atual.image !== container.images.base || atual.labels.marca !== marca)) {
 			await desligar(container, esperaMs);
 		}
 	}
@@ -39,6 +48,7 @@ export async function ligar(
 			instance: TAMANHO,
 			enableInternet: true,
 			env: variaveis,
+			labels: { marca },
 		});
 	}
 	await container.setInactivityTimeout(INATIVIDADE_MS);

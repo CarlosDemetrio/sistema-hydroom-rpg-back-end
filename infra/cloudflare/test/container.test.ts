@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { atender, esperarPronto, ligar, variaveisDoContainer } from "../src/container.ts";
+import { atender, esperarPronto, ligar, marcaDe, variaveisDoContainer } from "../src/container.ts";
 
-function falso(estado: { running: boolean; image?: string; obedece?: boolean }) {
+function falso(estado: { running: boolean; image?: string; marca?: string; obedece?: boolean }) {
 	const chamadas: string[] = [];
 	let opcoes: any;
 	const c = {
@@ -11,7 +11,7 @@ function falso(estado: { running: boolean; image?: string; obedece?: boolean }) 
 			return estado.running;
 		},
 		inspect: async () =>
-			estado.running ? { image: estado.image ?? "", labels: {} } : null,
+			estado.running ? { image: estado.image ?? "", labels: { marca: estado.marca ?? "" } } : null,
 		signal: (n: number) => {
 			chamadas.push(`sinal ${n}`);
 			if (estado.obedece) estado.running = false;
@@ -36,6 +36,7 @@ test("parado: liga com o tamanho combinado, internet e 15 minutos de sobra", asy
 	await ligar(f.c, { A: "1" });
 	assert.deepEqual(f.chamadas, ["start", "inatividade 900000"]);
 	assert.deepEqual(f.opcoes(), {
+		labels: { marca: await marcaDe({ A: "1" }) },
 		image: "img-nova",
 		instance: { vcpu: 1, memoryMib: 2048, diskMb: 4000 },
 		enableInternet: true,
@@ -55,12 +56,25 @@ test("se não sair sozinho no prazo, é derrubado", async () => {
 	assert.deepEqual(f.chamadas, ["sinal 15", "destroy", "start", "inatividade 900000"]);
 });
 
-test("com a imagem certa, ou ainda ligando (imagem vazia), não é derrubado", async () => {
+test("segredo ou endereço trocado reinicia o container que estava ligado", async () => {
+	const f = falso({ running: true, image: "img-nova", marca: await marcaDe({ URL: "antigo" }), obedece: true });
+	await ligar(f.c, { URL: "novo" }, { esperaMs: 20 });
+	assert.deepEqual(f.chamadas, ["sinal 15", "start", "inatividade 900000"]);
+});
+
+test("com a imagem e os segredos certos, ou ainda ligando (imagem vazia), não é derrubado", async () => {
 	for (const image of ["img-nova", ""]) {
-		const f = falso({ running: true, image });
-		await ligar(f.c, {});
+		const f = falso({ running: true, image, marca: image ? await marcaDe({ A: "1" }) : "" });
+		await ligar(f.c, { A: "1" });
 		assert.deepEqual(f.chamadas, ["inatividade 900000"], `imagem "${image}"`);
 	}
+});
+
+test("a marca não depende da ordem, muda com o valor e cabe no rótulo", async () => {
+	const marca = await marcaDe({ A: "1", B: "2" });
+	assert.equal(marca, await marcaDe({ B: "2", A: "1" }));
+	assert.notEqual(marca, await marcaDe({ A: "1", B: "3" }));
+	assert.ok(marca.length <= 64);
 });
 
 test("falha na partida: 503 com Retry-After, e o pedido não é entregue", async () => {

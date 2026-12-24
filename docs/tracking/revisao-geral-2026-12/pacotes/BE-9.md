@@ -33,3 +33,5 @@ Do BE-10, para a parte C: FichaVidaService.aplicarAcoes também dispara ficha/es
 O `.maximumSessions(1)` do item 3 saiu antes, no BE-11 (24/12). Não refazer.
 
 Banido com sessão aberta continua acessando (achado do BE-11): RefreshAuthoritiesFilter recarrega o usuário e não olha o status. Recusar BANIDO ali com 401, com teste. Baixa prioridade.
+
+Mudança (24/12, OPS-A 5e17bf2): sessão no banco e cookie de 30 dias já feitos pelo Estaleiro. O item 4 daqui (apagar max-age e timeout 12h) NÃO vale mais; só o limite geral de pedidos continua. Banido com sessão aberta também sai daqui: o Estaleiro faz.

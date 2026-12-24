@@ -50,3 +50,9 @@ Da entrega do FE-6A:
 - Na Sessão, o cabeçalho e as abas não podem empurrar os 8 botões para fora da primeira tela a 390x844 (aceite 1 da TELAS-2 2.5).
 
 Do QA (R29, média): na página da ficha, os botões de Mestre (Deletar, Conceder XP e os demais) seguem o jogo ativo no topo, e não o jogo da ficha. Aparecem em ficha de um jogo onde a pessoa é só jogador. O papel vem do jogo da ficha (ficha.jogoId), nunca do contexto. Teste: Mestre no jogo 1, jogador no jogo 2, ficha do jogo 2 aberta com o jogo 1 ativo, e o inverso.
+
+Das entregas do FE-4C e do FE-7A (casca da ficha):
+- Botão de distribuir do cabeçalho só abre o diálogo depois de visitar a aba Atributos (J04).
+- Passar [ativa] às abas Vantagens e Mochila; ligar (inventarioAlterado) à releitura do resumo.
+- Tirar handlers e a carga antiga de vantagens e Insólitus, o resetarConcedendo vazio e os inputs antigos do level-up.
+- Tirar o cartão branco em volta das abas; cabeçalho "Vida9/18" sem espaço.

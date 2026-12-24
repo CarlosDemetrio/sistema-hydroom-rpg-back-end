@@ -242,3 +242,5 @@ BE-9B/9C e FE-20, ao ligar o tempo real: incluir o evento jogo/mural (BE-21A).
 | FE-6B prospecção (entrega) | Cadência; 3a Revisor - Lanterna | fix/fe-prospeccao | entregue (c3b7a2c, f414dbc, 1d106ac), em 3a; entra junto com o FE-4A |
 | Suíte do back quebrada (460 de 1202) na main 3133899 | Ops - Estaleiro | | GRAVE para publicar; suspeita: H2 único (723e9da) e testes que gravam sem desfazer |
 | Suíte do front verde | Builder FE - Rastelo | fix/fe-suite (wt-fesuite) | condição para publicar |
+| FE-5C/FE-27 criação: casca, voltar um passo e saída com aviso | Builder FE - Semente; 3a Revisor - Ampulheta | fix/fe-wizard-casca | entregue (2c35dbc), em 3a |
+| FE-27 passos da criação na Escama, NPC, bônus ao vivo e vantagens por categoria | Builder FE - Vitral | fix/fe-wizard-passos (wt-fe27) | em construção |

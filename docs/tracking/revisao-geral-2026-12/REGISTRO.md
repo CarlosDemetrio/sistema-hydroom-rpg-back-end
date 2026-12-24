@@ -292,3 +292,5 @@ REGRA DO DONO (24/12 18:26): nada de teste nem lint na GitHub Actions, minutos c
 | BE-29 limite por IP do servidor barra mesa no mesmo Wi-Fi (10 entradas e 100 pedidos por minuto) | Builder BE - Cancela, depois do BE-25 | - | na fila; folgar os dois, antes da primeira mesa |
 SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. Cópia do banco FALHOU (51671129000): segredo BACKUP_DATABASE_URL gravado com texto errado; dono regrava com a conexão direta do Neon. Partida a frio ainda não medida.
 | FE-50 tela da aprovação de contas (3a) | Builder FE - Postigo; Revisor - Bitola | fix/fe-aprovacao (9dbb63f) | 1 AJUSTE: a lista de usuários encolhe com pendentes ([parecer](achados/REVISAO-FE-50.md)); decisão: pendente fica na lista com etiqueta "Aguardando" |
+| FE-4A parte 2 (3a) | Builder FE - Bainha; Revisor - Cisma | fix/fe-ficha-casca (bf9fea4) | AJUSTAR, 4 itens ([parecer](achados/REVISAO-FE-4A-PARTE-2.md)) |
+| FE-53 aviso "ligando o servidor" ao entrar | front Postigo, depois da FE-50; Worker Ops - Muralha | - | em construção ([pacote](pacotes/FE-53.md)); **trava a integração do OPS-6**, que fechava a rota usada pela entrada |

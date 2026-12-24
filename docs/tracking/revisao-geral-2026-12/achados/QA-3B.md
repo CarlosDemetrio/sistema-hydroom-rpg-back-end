@@ -577,3 +577,11 @@ Passou: aprovar, recusar (com confirmação), pedir de novo; prospecção confir
 
 - **R44 · baixa:** com resposta perdida o painel mostra "Erro · Sem conexão" junto de "Sucesso"; e, sem releitura, diz "Não foi para: …" embora o XP tenha chegado (o "Tentar de novo" corrige).
 - **R45 · baixa (configuração):** o cadastro aceita um nível com XP menor que o do nível anterior. No jogo de teste, o nível 38 com 5 XP (criado por mim) fez o personagem saltar do nível 1 ao 38 com 25 XP.
+
+## FE-28 entrega 1 · cores e fontes (passada rápida, 390 e 1440, claro e escuro)
+
+Varredura automática de contraste e de azul, mais conferência dos prints (Mestre: painel, jogos, jogo, NPCs, prospecções, 5 telas de configuração, ficha; Jogador: fichas, jogos, habilidades, criação passo 1, ficha, perfil). **Não** passei por todas as telas de configuração nem pelas de Admin. Fontes e tema aplicados; sem elemento sem estilo.
+
+- **R46 · baixa:** sobra azul nas etiquetas "info" (papel "Jogador" no topo, "Nv.", "NPC", tipo de conta no perfil), nos dois temas.
+- **R47 · média:** contraste baixo no tema claro: "Resetar Estado" 2,8:1 e "Deletar" 3,8:1 no cabeçalho da ficha; "Excluir" do NPC 3,1:1 (mínimo 4,5:1).
+- Anotado, sem número: a 390 os rótulos dos passos da criação ficam colados e cortados, e faltam acentos ("Identificacao", "Raca", "Indole"). A criação está em correção.

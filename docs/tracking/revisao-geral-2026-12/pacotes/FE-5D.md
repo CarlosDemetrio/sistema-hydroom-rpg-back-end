@@ -116,3 +116,5 @@ Divisão (24/12): `comprando` em step-vantagens e os ajustes do distribuidor vê
 8. NPC novo com cinco campos; NPC existente com o interruptor travado.
 9. Revisão: nome longo, 30 atributos e aptidões, "Ver todos", cada "Editar" leva ao passo certo; um só botão de criar.
 10. Descrição: digitar, apagar, contador, salvar e reabrir.
+
+Da conferência do FE-5B (OBRIGATÓRIO): destruir o passo de vantagens com compra em andamento deixa `comprando` em true e perde o saldo, mas o servidor pode já ter gravado. Enquanto comprar, travar Próximo, Voltar e os passos do topo, com o motivo; se o passo for destruído mesmo assim, zerar a trava e reler o resumo. Teste dos dois.

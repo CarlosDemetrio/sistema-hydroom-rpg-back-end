@@ -15,6 +15,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class FichaRevisaoContratoIntegrationTest extends ContratoMvcTestBase {
 
     @Autowired private ConfiguracaoNivelRepository nivelRepository;
+    @Autowired private ConfiguracaoRacaRepository racaRepository;
     @Autowired private VantagemConfigRepository vantagemRepository;
     @Autowired private VantagemPreRequisitoRepository preRequisitoRepository;
     @Autowired private ConfiguracaoClasseRepository classeRepository;
@@ -95,6 +96,25 @@ class FichaRevisaoContratoIntegrationTest extends ContratoMvcTestBase {
                 .andExpect(jsonPath("$.pontosAptidaoDisponiveis").value(3));
         distribuirAptidao(ficha, fica, 3).andExpect(status().isOk());
         renomear(ficha).andExpect(status().isOk());
+    }
+
+    // ==================== RAÇA OU CLASSE EXCLUÍDA ====================
+
+    @Test
+    @DisplayName("Ficha com raça excluída compra e sobe vantagem sem erro, e a exclusiva de outra é recusada")
+    void racaExcluidaNaoDerrubaACompra() throws Exception {
+        Raca excluida = racaRepository.save(Raca.builder().jogo(jogo).nome("Raça Passageira").ordemExibicao(90).build());
+        Raca outra = racaRepository.save(Raca.builder().jogo(jogo).nome("Raça Que Fica").ordemExibicao(91).build());
+        VantagemConfig livre = vantagem("Livre");
+        VantagemConfig exclusiva = vantagem("Exclusiva");
+        preRequisitoRepository.save(VantagemPreRequisito.builder()
+                .vantagem(exclusiva).tipo(TipoPreRequisito.RACA).raca(outra).build());
+        Long comRaca = criarFicha(",\"racaId\":" + excluida.getId());
+        como(mestre, delete("/api/v1/configuracoes/racas/{r}", excluida.getId())).andExpect(status().isNoContent());
+
+        comprar(comRaca, exclusiva).andExpect(status().isBadRequest());
+        Long comprada = idDe(comprar(comRaca, livre).andExpect(status().isCreated()));
+        como(jogador, put("/api/v1/fichas/{f}/vantagens/{v}", comRaca, comprada)).andExpect(status().isOk());
     }
 
     // ==================== APOIO ====================

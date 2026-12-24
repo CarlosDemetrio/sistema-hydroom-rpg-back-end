@@ -82,8 +82,8 @@ public class FichaVantagemService {
         // 1. Verificar se já existe
         Optional<FichaVantagem> revogada = linhaRevogada(fichaId, vantagemConfigId);
 
-        // 2. Buscar ficha
-        Ficha ficha = fichaRepository.findById(fichaId)
+        // 2. Buscar ficha (com os relacionamentos: raça ou classe excluída vem vazia)
+        Ficha ficha = fichaRepository.findByIdWithRelationships(fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
 
         // 3. Verificar acesso de escrita
@@ -130,6 +130,9 @@ public class FichaVantagemService {
      */
     @Transactional
     public FichaVantagem aumentarNivel(Long fichaId, Long fichaVantagemId) {
+        // Antes da vantagem, para a ficha dela já vir com raça ou classe excluída vazia
+        fichaRepository.findByIdWithRelationships(fichaId);
+
         // 1. Buscar FichaVantagem
         FichaVantagem fichaVantagem = fichaVantagemRepository.findById(fichaVantagemId)
                 .orElseThrow(() -> new ResourceNotFoundException("FichaVantagem não encontrada: " + fichaVantagemId));

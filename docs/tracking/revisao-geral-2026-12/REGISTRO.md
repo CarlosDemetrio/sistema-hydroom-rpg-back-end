@@ -246,3 +246,4 @@ BE-9B/9C e FE-20, ao ligar o tempo real: incluir o evento jogo/mural (BE-21A).
 | FE-5C/FE-27 criação: casca, voltar um passo e saída com aviso | Builder FE - Semente; 3a Revisor - Ampulheta | fix/fe-wizard-casca | entregue (2c35dbc), em 3a |
 | FE-27 passos da criação na Escama, NPC, bônus ao vivo e vantagens por categoria | Builder FE - Vitral | fix/fe-wizard-passos (wt-fe27) | em construção |
 | OPS-4 primeiro acesso quase instantâneo (dono) | A: Rastelo com a OPS-E; B a D: Ops - Fagulha | fix/ops-partida (wt-partida) | em andamento; não trava a publicação; [pacote](pacotes/OPS-4.md) |
+| FE-25 listas da configuração e Minhas fichas (entrega) | Corrimão; 3a Revisor - Peneira | fix/fe-padrao-config | entregue (d9e6aaa, 2cf4724, 386eb8a, 4b8fae3), em 3a; junta sem conflito. Segunda passada: Itens, Tipos de Item, rodapés de Classes, Raças, Vantagens, Raridades e Itens, R33 a R35 |

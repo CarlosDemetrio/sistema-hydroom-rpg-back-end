@@ -314,3 +314,5 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | FE-54 voltar do celular fecha o diálogo aberto em vez de sair da tela (achado do Vigia, "Novo NPC"; vale para todo diálogo) | - | - | na fila, depois da criação |
 | BE-33 registro citado no corpo é do mesmo jogo | Builder BE - Cadeado | fix/be-config-ids, sobre fix/be-config-acesso | em construção ([pacote](pacotes/BE-33.md)) |
 | FE-51 cores, parte 2 (3a) | Builder FE - Verniz; Revisor - Bitola | fix/fe-tema-cores (b2d0dcc) | APROVADO ([parecer](achados/REVISAO-FE-51-2.md)); integrar quando o Vigia e o Periscópio terminarem |
+| FE-45 ligar e desligar partes do jogo (entrega) | Builder FE - Alavanca; Revisor - Bitola | fix/fe-partes (838c50e) | entregue ([entrega](pacotes/FE-45-ENTREGA.md)); trazendo a versão de trabalho, depois 3a |
+| FE-55 textos de ajuda não citam parte desligada; efeito gravado de aptidão ou essência desligada avisa; criação sem o passo de aptidões | Cadarço faz a criação; resto na fila | - | na fila |

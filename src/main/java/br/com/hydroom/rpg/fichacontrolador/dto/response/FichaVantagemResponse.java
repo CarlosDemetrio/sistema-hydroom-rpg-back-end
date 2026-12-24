@@ -14,5 +14,7 @@ public record FichaVantagemResponse(
     Integer custoPago,
     Boolean concedidoPeloMestre,
     String origem,
-    Integer custoProximoNivel
+    Integer custoProximoNivel,
+    /** Vazia quando a vantagem não dá dado. */
+    java.util.List<DadoVantagemResponse> dados
 ) {}

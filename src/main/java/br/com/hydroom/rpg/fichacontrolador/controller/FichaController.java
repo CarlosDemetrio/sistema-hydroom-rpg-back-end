@@ -35,6 +35,8 @@ import br.com.hydroom.rpg.fichacontrolador.mapper.FichaAptidaoMapper;
 import br.com.hydroom.rpg.fichacontrolador.mapper.FichaAtributoMapper;
 import br.com.hydroom.rpg.fichacontrolador.mapper.FichaMapper;
 import br.com.hydroom.rpg.fichacontrolador.mapper.FichaVantagemMapper;
+import br.com.hydroom.rpg.fichacontrolador.service.DadosVantagemService;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.DadoVantagemResponse;
 import br.com.hydroom.rpg.fichacontrolador.model.Ficha;
 import br.com.hydroom.rpg.fichacontrolador.service.FichaPreviewService;
 import br.com.hydroom.rpg.fichacontrolador.service.FichaResumoService;
@@ -68,6 +70,7 @@ public class FichaController {
     private final FichaMapper fichaMapper;
     private final FichaVantagemService fichaVantagemService;
     private final FichaVantagemMapper fichaVantagemMapper;
+    private final DadosVantagemService dadosVantagemService;
     private final FichaPreviewService fichaPreviewService;
     private final FichaResumoService fichaResumoService;
     private final FichaAtributoMapper fichaAtributoMapper;
@@ -230,7 +233,8 @@ public class FichaController {
     @Operation(summary = "Listar vantagens da ficha")
     public ResponseEntity<List<FichaVantagemResponse>> listarVantagens(@PathVariable Long id) {
         var vantagens = fichaVantagemService.listar(id);
-        var response = vantagens.stream().map(this::responder).toList();
+        var dados = dadosVantagemService.porVantagem(id);
+        var response = vantagens.stream().map(v -> responder(v, dados)).toList();
         return ResponseEntity.ok(response);
     }
 
@@ -243,8 +247,14 @@ public class FichaController {
     }
 
     private FichaVantagemResponse responder(FichaVantagem fichaVantagem) {
+        return responder(fichaVantagem, dadosVantagemService.porVantagem(fichaVantagem.getFicha().getId()));
+    }
+
+    private FichaVantagemResponse responder(FichaVantagem fichaVantagem,
+                                            java.util.Map<Long, List<DadoVantagemResponse>> dados) {
         return fichaVantagemMapper.toResponse(fichaVantagem,
-                fichaVantagemService.custoProximoNivel(fichaVantagem));
+                fichaVantagemService.custoProximoNivel(fichaVantagem),
+                dados.getOrDefault(fichaVantagem.getId(), List.of()));
     }
 
     @PostMapping("/api/v1/fichas/{id}/vantagens")

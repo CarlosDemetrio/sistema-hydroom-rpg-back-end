@@ -67,6 +67,7 @@ public class FichaVidaService {
     private final FichaAcaoSessaoRepository fichaAcaoSessaoRepository;
     private final RegrasSessaoService regrasSessaoService;
     private final PartesDoJogoService partesDoJogoService;
+    private final DadosVantagemService dadosVantagemService;
     private final EntityManager entityManager;
 
     private static final int DIAS_DE_MEMORIA_DAS_ACOES = 30;
@@ -197,7 +198,8 @@ public class FichaVidaService {
                 temEssencia ? Integer.valueOf(essencia.getTotal() != null ? essencia.getTotal() : 0) : null,
                 membrosResponse,
                 podeEscrever(ficha) && !estaEncerrada(ficha),
-                vida.getRestauracoes()
+                vida.getRestauracoes(),
+                dadosVantagemService.daFicha(fichaId)
         );
     }
 

@@ -17,5 +17,15 @@ public record VantagemEfeitoDefault(
         BigDecimal valorFixo,
         BigDecimal valorPorNivel,
         String formula,
-        String descricaoEfeito
-) {}
+        String descricaoEfeito,
+        String dadoNome,
+        String dadoFaces,
+        Boolean dadoReinicia
+) {
+    public VantagemEfeitoDefault(TipoEfeito tipoEfeito, String atributoAlvoSigla, String aptidaoAlvoNome,
+                                 String bonusAlvoNome, String membroAlvoNome, BigDecimal valorFixo,
+                                 BigDecimal valorPorNivel, String formula, String descricaoEfeito) {
+        this(tipoEfeito, atributoAlvoSigla, aptidaoAlvoNome, bonusAlvoNome, membroAlvoNome, valorFixo,
+                valorPorNivel, formula, descricaoEfeito, null, null, null);
+    }
+}

@@ -35,8 +35,9 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | FE-9 a FE-13 telas do Mestre | a recrutar | ver pacotes | aguardando FE-1, FE-2 e BE-1 |
 | FE-3 contratos da ficha | a recrutar | fix/fe-contratos | aguardando FE-1 |
 | FE-4 a FE-8 | a recrutar | ver pacotes | aguardando FE-3 e BE-1 |
-| TST testes e lint leves | Builder - Pluma | fix/testes-fe, fix/testes-be | em andamento |
-| BE-4 fórmulas, dados padrão, imagem, visibilidade | Builder BE - Fole | fix/be-formulas | em andamento |
+| TST testes e lint leves | Builder - Pluma | fix/testes-fe, fix/testes-be | em revisão (Revisor - Lupa) |
+| BE-7 campos opcionais e upload grande | Builder BE - Fole | fix/be-campos-opcionais | em andamento |
+| BE-4 fórmulas, dados padrão, imagem, visibilidade | Builder BE - Fole | fix/be-formulas | em revisão (Revisor - Crivo) |
 | BE-1 contrato | Builder BE - Bigorna | fix/be-contrato | em andamento |
 | BE-5 duplicar e exportar jogo | Builder BE - Tenaz | fix/be-duplicar-jogo | em andamento |
 

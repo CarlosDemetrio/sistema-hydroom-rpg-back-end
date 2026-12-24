@@ -28,3 +28,6 @@ Teste primeiro: novo `RequestsOpcionaisTest`, com o ObjectMapper do contexto. Da
 
 Verificação, uma por vez, com `/Users/carlosdemetrio/IdeaProjects/ficha-controlador/scripts/qa/um-teste.sh ./mvnw -q test -Dtest='<Classe>,<Classe>$*'`: `RequestsOpcionaisTest`, `FichaItemServiceIntegrationTest`, `FichaVisibilidadeServiceIntegrationTest`, `ClasseEquipamentoInicialServiceIntegrationTest`, `FichaCalculationItemEfeitoIntegrationTest`.
 Pronto quando: testes verdes e jev gate COMPLETE ≥ 0,90.
+
+Worktree: /private/tmp/claude-501/s/713755736772/scratchpad/wt-be7 (branch fix/be-campos-opcionais). Trabalhe só nela.
+Acréscimo do Orquestrador: arquivo acima do limite de upload responde 413 com a mensagem "A imagem é grande demais. O limite é 10 MB." (MaxUploadSizeExceededException no GlobalExceptionHandler: só acrescente um método no fim, porque BE-1 e BE-4 mexem em outros trechos). O limite de 10 MB vem do BE-4; no teste, use propriedade própria. Commit separado.

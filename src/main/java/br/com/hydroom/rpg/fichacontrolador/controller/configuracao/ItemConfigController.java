@@ -88,8 +88,8 @@ public class ItemConfigController {
 
         ItemConfig item = mapper.toEntity(request);
         item.setJogo(jogoService.buscarJogo(request.jogoId()));
-        item.setRaridade(itemConfigService.buscarRaridade(request.raridadeId()));
-        item.setTipo(itemConfigService.buscarTipo(request.tipoId()));
+        item.setRaridade(itemConfigService.buscarRaridade(request.raridadeId(), item.getJogo().getId()));
+        item.setTipo(itemConfigService.buscarTipo(request.tipoId(), item.getJogo().getId()));
 
         ItemConfig criado = itemConfigService.criar(item);
         log.info("Item criado com sucesso. ID: {}", criado.getId());
@@ -109,10 +109,10 @@ public class ItemConfigController {
         mapper.updateEntity(request, item);
 
         if (request.raridadeId() != null) {
-            item.setRaridade(itemConfigService.buscarRaridade(request.raridadeId()));
+            item.setRaridade(itemConfigService.buscarRaridade(request.raridadeId(), item.getJogo().getId()));
         }
         if (request.tipoId() != null) {
-            item.setTipo(itemConfigService.buscarTipo(request.tipoId()));
+            item.setTipo(itemConfigService.buscarTipo(request.tipoId(), item.getJogo().getId()));
         }
 
         ItemConfig atualizado = itemConfigService.atualizar(id, item);

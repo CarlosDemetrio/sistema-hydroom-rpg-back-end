@@ -143,7 +143,7 @@ class RacaSubResourcesIntegrationTest {
             .ordemExibicao(1)
             .build());
 
-        assertThrows(ValidationException.class, () ->
+        assertThrows(br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException.class, () ->
             racaService.adicionarBonusAtributo(raca.getId(), atributoOutroJogo.getId(), 2)
         );
     }
@@ -204,7 +204,7 @@ class RacaSubResourcesIntegrationTest {
             .ordemExibicao(1)
             .build());
 
-        assertThrows(ValidationException.class, () ->
+        assertThrows(br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException.class, () ->
             racaService.permitirClasse(raca.getId(), classeOutroJogo.getId())
         );
     }

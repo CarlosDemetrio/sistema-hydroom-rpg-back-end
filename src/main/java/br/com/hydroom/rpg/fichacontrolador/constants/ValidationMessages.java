@@ -253,8 +253,6 @@ public final class ValidationMessages {
     public static final class ClasseBonus {
         public static final String JA_EXISTE =
             "Este bônus já está registrado para esta classe.";
-        public static final String JOGO_DIFERENTE =
-            "O bônus deve pertencer ao mesmo jogo da classe.";
 
         private ClasseBonus() {}
     }
@@ -263,8 +261,6 @@ public final class ValidationMessages {
     public static final class ClasseAptidaoBonus {
         public static final String JA_EXISTE =
             "Este bônus de aptidão já está registrado para esta classe.";
-        public static final String JOGO_DIFERENTE =
-            "A aptidão deve pertencer ao mesmo jogo da classe.";
 
         private ClasseAptidaoBonus() {}
     }
@@ -273,8 +269,6 @@ public final class ValidationMessages {
     public static final class RacaClassePermitida {
         public static final String JA_EXISTE =
             "Esta classe já é permitida para esta raça.";
-        public static final String JOGO_DIFERENTE =
-            "A classe deve pertencer ao mesmo jogo da raça.";
 
         private RacaClassePermitida() {}
     }
@@ -283,8 +277,6 @@ public final class ValidationMessages {
     public static final class RacaBonusAtributo {
         public static final String JA_EXISTE =
             "Este bônus de atributo já está registrado para esta raça.";
-        public static final String JOGO_DIFERENTE =
-            "O atributo deve pertencer ao mesmo jogo da raça.";
 
         private RacaBonusAtributo() {}
     }

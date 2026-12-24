@@ -30,3 +30,9 @@ Durable Object: cidade não observada; pela documentação, hint 'sam' não cria
 - Exige mudar o código do Worker e publicar; SAM pode custar mais de tráfego de saída (a documentação não diz a faixa). https://developers.cloudflare.com/containers/platform/pricing/
 **C: recriar o objeto para nascer perto: não serve.** 'sam' não cria Durable Object lá. https://developers.cloudflare.com/durable-objects/reference/data-location/
 **Depois, em qualquer caso:** reduzir idas ao banco por pedido (código).
+
+## Depois da virada (24/12, 20:18, 12 pedidos por endereço, medidos de fora, conexão nova a cada um)
+- `/usuarios/me` sem cookie: 127 ms, **respondido pelo Worker, não passa pelo servidor**; não serve de medida.
+- `/usuarios/me` com cookie inválido (servidor e sessão no banco): 318 a 849 ms, meio 577 ms.
+- Entrada com o Google: 736 a 1.178 ms, meio 864 ms (antes 656 ms, medido dentro do Worker: não é a mesma régua).
+- Falta: `/usuarios/me` e `/jogos` com login, para comparar com 1.268 e 1.397 ms; e achar a causa da variação.

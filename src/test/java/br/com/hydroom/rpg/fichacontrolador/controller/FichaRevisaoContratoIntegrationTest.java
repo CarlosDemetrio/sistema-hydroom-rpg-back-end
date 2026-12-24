@@ -102,7 +102,8 @@ class FichaRevisaoContratoIntegrationTest extends ContratoMvcTestBase {
         Long fica = ((Number) ler(lista, "$[1].aptidaoConfigId")).longValue();
         distribuirAptidao(ficha, some, 3).andExpect(status().isOk());
 
-        como(mestre, delete("/api/v1/configuracoes/aptidoes/{a}", some)).andExpect(status().isNoContent());
+        // A API recusa excluir o que está em uso (409): jogo antigo, apagado direto
+        excluirPorFora(AptidaoConfig.class, some);
 
         como(jogador, get("/api/v1/fichas/{f}/resumo", ficha))
                 .andExpect(jsonPath("$.pontosAptidaoDisponiveis").value(3));
@@ -122,7 +123,7 @@ class FichaRevisaoContratoIntegrationTest extends ContratoMvcTestBase {
         preRequisitoRepository.save(VantagemPreRequisito.builder()
                 .vantagem(exclusiva).tipo(TipoPreRequisito.RACA).raca(outra).build());
         Long comRaca = criarFicha(",\"racaId\":" + excluida.getId());
-        como(mestre, delete("/api/v1/configuracoes/racas/{r}", excluida.getId())).andExpect(status().isNoContent());
+        excluirPorFora(Raca.class, excluida.getId());
 
         comprar(comRaca, exclusiva).andExpect(status().isBadRequest());
         Long comprada = idDe(comprar(comRaca, livre).andExpect(status().isCreated()));
@@ -375,5 +376,11 @@ class FichaRevisaoContratoIntegrationTest extends ContratoMvcTestBase {
 
     private Long idDe(org.springframework.test.web.servlet.ResultActions resultado) throws Exception {
         return ((Number) ler(resultado, "$.id")).longValue();
+    }
+
+    private void excluirPorFora(Class<? extends br.com.hydroom.rpg.fichacontrolador.model.BaseEntity> tipo, Long id) {
+        sincronizar();
+        entityManager.find(tipo, id).delete();
+        sincronizar();
     }
 }

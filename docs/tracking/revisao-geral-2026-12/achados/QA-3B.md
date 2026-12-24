@@ -390,3 +390,18 @@ Eu tinha passado essa tela no bloco 2 sem apontar nada disso: erro meu.
 | h | depende do FE-4A |
 
 - **R29 · média · botões de Mestre em jogo onde sou só jogador:** jogo 10 ativo (sou Mestre), abrir `/mestre/fichas/52` (jogo 9, sou jogador): aparecem Deletar, Conceder XP, Conceder Insólitus, Conceder Dado e Resetar (Mestre). Os botões seguem o jogo ativo, não o da ficha. O caso inverso mostra os botões de Mestre corretamente. `/jogador/fichas/52` com o 10 ativo cai em `/mestre/dashboard`.
+
+## FE-9 · passos 2 a 4 e 6 a 9 (390)
+
+| Passo | Resultado |
+|---|---|
+| 2. Trocar a raça, voltar para Todos, reabrir e recarregar | passou |
+| 3. Rede lenta: Salvar travado; fechar e abrir outra não perde nada | passou ("Salvar e criar outro" não testado) |
+| 4. Efeito e pré-requisito não adicionados: Salvar, Fechar, X e Esc avisam e mantêm | passou |
+| 6. Falha ao adicionar pré-requisito e repetir (um só gravado); raças falham e "Tentar novamente" | passou |
+| 7. Insólitus sem fórmula; `5 / 2` vira custo 3 na lista | passou |
+| 8. Sem rolagem lateral; cabeçalhos "Efeitos", "Outros pré-requisitos" e "Mais opções" com 28 px | **falhou** nos 44 px (baixa); teclado não simulável |
+| 9. Reordenação recusada em Classes volta à ordem do servidor | passou |
+
+- Observação: na vantagem nova os pré-requisitos só aparecem depois de salvar (o aviso explica).
+- Dados criados no jogo 8: "QA9 Req", "QA9 Insolito", "QA9 Metade".

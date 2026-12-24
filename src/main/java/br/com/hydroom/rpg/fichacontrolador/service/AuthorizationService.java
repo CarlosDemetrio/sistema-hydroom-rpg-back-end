@@ -6,6 +6,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.JogoParticipanteRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.UsuarioRepository;
+import br.com.hydroom.rpg.fichacontrolador.repository.VantagemConfigRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
@@ -23,6 +24,7 @@ public class AuthorizationService {
     private final JogoParticipanteRepository participanteRepository;
     private final UsuarioRepository usuarioRepository;
     private final FichaRepository fichaRepository;
+    private final VantagemConfigRepository vantagemConfigRepository;
 
     public boolean isAdmin() {
         return hasAuthority("ROLE_ADMIN");
@@ -42,6 +44,15 @@ public class AuthorizationService {
         if (userId == null || jogoId == null) return false;
         return participanteRepository.existsByJogoIdAndUsuarioIdAndStatus(
             jogoId, userId, StatusParticipante.APROVADO);
+    }
+
+    /** Vale o jogo da própria vantagem, não o que veio no endereço. Se ela não existe, segue para o 404. */
+    public boolean podeLerVantagem(Long vantagemId) {
+        Long userId = currentUserId();
+        if (userId == null) return false;
+        return vantagemConfigRepository.findJogoIdById(vantagemId)
+            .map(jogoId -> participaDoJogo(jogoId, userId))
+            .orElse(true);
     }
 
     public boolean isAutenticado() {

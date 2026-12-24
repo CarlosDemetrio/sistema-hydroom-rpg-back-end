@@ -336,6 +336,7 @@ public class FichaService {
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + id));
 
         verificarAcessoEscrita(ficha);
+        verificarValoresDoMestre(ficha, request);
         limparReferenciasExcluidas(ficha);
 
         Long jogoId = ficha.getJogo().getId();
@@ -685,6 +686,21 @@ public class FichaService {
         }
 
         return fichaResumoService.getResumo(fichaId);
+    }
+
+    /** XP e renascimentos são do Mestre. A tela manda a ficha inteira, então o valor atual passa. */
+    private void verificarValoresDoMestre(Ficha ficha, UpdateFichaRequest request) {
+        boolean mudaXp = request.xp() != null
+                && request.xp() != Objects.requireNonNullElse(ficha.getXp(), 0L).longValue();
+        boolean mudaRenascimentos = request.renascimentos() != null
+                && request.renascimentos() != Objects.requireNonNullElse(ficha.getRenascimentos(), 0).intValue();
+        if (!(mudaXp || mudaRenascimentos) || authorizationService.isAdmin()) {
+            return;
+        }
+        if (!jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
+                ficha.getJogo().getId(), getUsuarioAtual().getId(), RoleJogo.MESTRE)) {
+            throw new ForbiddenException("Somente o Mestre pode mudar o XP e os renascimentos da ficha.");
+        }
     }
 
     private void verificarAcessoMestreDoJogo(Ficha ficha) {

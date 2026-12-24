@@ -5,12 +5,17 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import jakarta.servlet.http.HttpServletRequest;
 import java.time.LocalDateTime;
@@ -209,6 +214,33 @@ public class GlobalExceptionHandler {
         );
 
         return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+    }
+
+    /**
+     * Requisição mal formada: JSON inválido, parâmetro ausente ou de tipo errado.
+     */
+    @ExceptionHandler({HttpMessageNotReadableException.class, MissingServletRequestParameterException.class,
+            MethodArgumentTypeMismatchException.class})
+    public ResponseEntity<ErrorResponse> handleRequisicaoInvalida(Exception ex, HttpServletRequest request) {
+        return erroCliente(HttpStatus.BAD_REQUEST, ValidationMessages.Erro.DADOS_INVALIDOS, ex, request);
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ErrorResponse> handleRotaInexistente(NoResourceFoundException ex, HttpServletRequest request) {
+        return erroCliente(HttpStatus.NOT_FOUND, ValidationMessages.Erro.NAO_ENCONTRADO, ex, request);
+    }
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ErrorResponse> handleVerboErrado(
+            HttpRequestMethodNotSupportedException ex, HttpServletRequest request) {
+        return erroCliente(HttpStatus.METHOD_NOT_ALLOWED, ValidationMessages.Erro.OPERACAO_INVALIDA, ex, request);
+    }
+
+    private ResponseEntity<ErrorResponse> erroCliente(
+            HttpStatus status, String mensagem, Exception ex, HttpServletRequest request) {
+        log.warn("Requisição inválida: {} - {}", request.getRequestURI(), ex.getMessage());
+        return ResponseEntity.status(status).body(
+                new ErrorResponse(LocalDateTime.now(), status.value(), mensagem, request.getRequestURI()));
     }
 
     /**

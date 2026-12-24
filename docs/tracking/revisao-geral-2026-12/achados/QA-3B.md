@@ -145,3 +145,18 @@ Observações: a aba Equipamentos num jogo sem itens não tem o atalho para cada
 - Logo depois de abrir, o foco fica no `body` e o Esc não faz nada.
 - Com o foco dentro da gaveta, o Esc tira a máscara mas a gaveta continua aberta e cobrindo a tela (menu principal e detalhe do item). Sai tocando no X. Print `fe1-360-r5-esc.png`.
 - Afeta teclado, leitor de tela e tablet com teclado; no toque não aparece.
+
+### Roteiro a-k (390 px, tema escuro salvo indicação)
+
+| Item | Resultado | O que se viu |
+|---|---|---|
+| a. Mestre em A, jogador em B | **passou**, com R8 | Trocar pelos dois lados muda tela, papel e menu; "Gerenciar" e "Entrar" levam certo. Em `/jogador/jogos` a 390 os botões "Gerenciar" e "Entrar" ficam cortados à direita (R8) |
+| b. Trocar de jogo em cada tela, rede lenta | passou | Painel, Habilidades e Atributos (config): com a resposta de A atrasada 4 s e troca para B, nada de A aparece. Em NPCs e Prospecções a troca leva ao Painel do jogo novo, sem resto do anterior |
+| c. Ver A com B atual e "Jogo e participantes" | passou | Abrir `/mestre/jogos/1` já torna o jogo 1 o atual; cabeçalho e tela batem |
+| d. F5 e link direto | passou | 15 rotas com jogo atual; sem jogo e com jogo excluído vai para "Meus jogos" com "Escolha o jogo"; `/mestre/jogos/999` dá 403; rota inexistente dá 404 |
+| e. Sessão expirada | **não passou (R7)** | Aviso e tela de login certos; depois de entrar, cai no painel em vez de voltar. "Back fora do ar" não testado (não derrubo o ambiente dos outros) |
+
+- **R7 · média · o destino não é retomado depois do login.** `/mestre/config/racas` ou `/mestre/npcs` ficam em `sessionStorage.REDIRECT_URL`, mas o back redireciona para a raiz (`app.frontend.url`) e só `/oauth2/callback` lê essa chave. A chave ainda fica guardada depois de entrar. Aceite: depois do login, abre a tela pedida.
+- **R8 · média · `/jogador/jogos` a 390:** botões "Gerenciar" e "Entrar" cortados na borda do cartão. Print `fe1-390-a-jogos.png`.
+- Observação: `/mestre/fichas/6` (ficha do jogo 1) abre com o cabeçalho de outro jogo ("QA FE11"); o link direto para ficha não troca o jogo atual.
+- Observação: a ficha a 390 rola de lado e as abas Equipado/Inventário ficam fora da tela (deve ser do FE-4).

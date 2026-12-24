@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.dto.request;
 
+import br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
@@ -21,7 +22,9 @@ import java.time.LocalDate;
 public class CriarJogoRequest {
 
     @NotBlank(message = "Nome do jogo é obrigatório")
-    @Size(max = 200, message = "Nome do jogo deve ter no máximo 200 caracteres")
+    @Size(min = ValidationMessages.Limites.JOGO_NOME_MIN,
+          max = ValidationMessages.Limites.JOGO_NOME_MAX,
+          message = ValidationMessages.Jogo.NOME_TAMANHO)
     private String nome;
 
     @Size(max = 1000, message = "Descrição deve ter no máximo 1000 caracteres")

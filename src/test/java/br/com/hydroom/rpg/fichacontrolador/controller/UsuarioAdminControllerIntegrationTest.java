@@ -236,5 +236,8 @@ class UsuarioAdminControllerIntegrationTest {
         mockMvc.perform(get(BASE_URL).param("search", "ADMIN TESTE").with(login))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].email", is(admin.getEmail())));
+        mockMvc.perform(get(BASE_URL).param("tipo", "ADMIN").with(login))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].tipoUsuario", is("ADMIN")));
     }
 }

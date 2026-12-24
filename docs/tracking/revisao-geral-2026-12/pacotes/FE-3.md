@@ -25,3 +25,5 @@ Todos em arquivos que já são deste pacote. Teste primeiro no service.
 
 Contrato de dano (PUT /fichas/{id}/vida), decidido: vidaAtual e essenciaAtual opcionais; ausente = não mexe no que está gravado. vidaAtual PRESENTE = valor final, sem desconto por cima. vidaAtual AUSENTE = gravada menos a soma de (danoNovo - danoGravado) dos membros enviados, entre 0 e a vida total. Membro não enviado não muda. A resposta traz os valores finais. estado-combate: cada membro ganha perdido = vida > 0 e danoRecebido >= vida.
 No front: ao registrar dano em membro, mandar só esse membro, sem vidaAtual; dano geral manda só vidaAtual; desfazer manda os dois valores anteriores; a tela sempre adota os números da resposta.
+
+Contrato das vantagens: achados/CONTRATO-BE2.md.

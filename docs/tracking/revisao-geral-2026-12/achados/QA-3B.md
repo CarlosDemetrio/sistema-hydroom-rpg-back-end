@@ -555,3 +555,11 @@ Como foi feito: Jogador na tela do portal; Mestre como segundo cliente pela API 
 Visual 360/390/1440 claro e escuro: sem rolagem lateral, toques com 44 px ou mais, nada abaixo de 14 px.
 **Não testado:** 11 (liga/desliga do dano por membro, BE-6), NPC visto por jogador, extra 3 (desequipar item que dá vida), fonte do aparelho aumentada, iPhone com teclado.
 Observação: abrir ficha sem acesso mostra "Verifique sua conexão" em vez de dizer que não há permissão.
+
+## FE-4C · vantagens e subir de nível (390 e 1440, claro e escuro) · passou no roteiro, com 1 defeito alto
+
+Passou: distribuir atributos e aptidões, "Voltar" e seguir (nada some); Esc durante o salvamento não fecha; toque duplo em "Subir" e em "Comprar" manda um pedido só e sobe um nível; saldo fixo no alto ao rolar; números alinhados; aba do NPC mostra "sem limite".
+
+- **R39 · alta:** em ficha recém-aberta o botão "N atrib. + N apt. para distribuir" **não faz nada**. Só funciona depois de visitar a aba Atributos (o diálogo exige `atributos().length > 0`, `ficha-detail.component.ts:387`). Reproduzir: abrir `/jogador/fichas/61` e tocar no botão.
+- **R40 · média:** no NPC o cabeçalho ainda mostra "4 atrib. + 3 apt. para distribuir" (NPC não deveria ter saldo). Print `fe1-390-4c-npc.png`.
+- **R41 · baixa:** a 390, "Comprar vantagem" quebra em duas linhas na barra do Mestre.

@@ -7,3 +7,5 @@
 **Nada se perde se cair mesmo assim** (manutenção da Cloudflare, falha): provar no container que toda ação respondida está no banco, que SIGTERM espera o que está gravando (server.shutdown=graceful dentro dos 8 s) e que o toque na fila do celular chega depois da volta, uma vez só.
 **Fora do escopo (dono, 24/12):** não há publicação com jogo em andamento; são 5 a 10 usuários. Nada de trava ou aviso na esteira. Fazer o mais simples que cumpra o objetivo.
 **Teste primeiro:** relógio falso: ação de jogo segura 3 h; pedido comum não encurta; 401 e 403 não contam; sem jogo, 15 min.
+
+**Acréscimo do dono (24/12):** quem não foi aprovado não mantém o servidor ligado. Resposta 401 ou 403 não estende prazo nenhum, nem o de 15 min: o tempo restante continua correndo. Se só esse tipo de pedido acordou o servidor, ele volta a dormir em 2 min (o login precisa acordá-lo para saber se a pessoa foi aprovada). Teste com pedidos 403 seguidos: o servidor dorme do mesmo jeito.

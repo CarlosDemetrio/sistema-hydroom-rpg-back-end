@@ -60,6 +60,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | FE-25 padrão de tela nas configurações e Minhas fichas | Builder FE - Corrimão | fix/fe-padrao-config | em andamento |
 | FE-26 um topo só no app, tema e perfil na configuração (dono) | Builder FE - Alvorada | fix/fe-topo-unico | em andamento |
 | BE-11 mesma conta em vários aparelhos (dono) | Builder BE - Faísca | fix/be-varios-logins | em andamento |
+| FE-27 desenho da criação de personagem (dono) | desenho Analista - Pigmento (Opus); Builder FE - Semente | fix/fe-wizard-casca | desenho em andamento |
 | FE-3 contratos e serviços da ficha | Builder FE - Rebite | fix/fe-contratos (sobre fix/fe-sessao-integra) | integrado (ffc2f3c; 3a Âncora aprovada); 3b na fila do QA; 3b passou, menos R29 (vai no FE-4A) |
 | FE-5A base da criação de personagem | Alvorada; 3a Revisor - Cerne | fix/fe-wizard | revisado; ajuste do distribuidor vai no FE-5D; integra junto com 5B, 5C e 5D |
 | FE-4B resumo, atributos e aptidões da ficha | Mosaico; 3a Revisor - Cerne | fix/fe-ficha-aba (sobre fix/fe-contratos) | integrado (95c453d); 3b junto com o FE-4A, que liga [ficha] |
@@ -175,3 +176,5 @@ achados/FALTANTES.md (F1 a F17, Analista - Memória). Proposta feita ao dono: Gr
 - Fontes: developers.cloudflare.com/containers (pricing, limits, outbound-traffic), /d1, /hyperdrive; planetscale.com/pricing; neon.com/pricing (lidas em 24/12/2026).
 
 - R17 a R19 adiantados na principal (548b538, cópia de 8023885 do BE-3) e no ar no ambiente do QA em 24/12.
+
+AMBIENTE CONGELADO (24/12): o dono está testando no 4211. Sem merge na fix/revisao-geral do front, sem reiniciar o 8091 e sem login do QA até ele avisar que terminou.

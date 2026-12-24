@@ -50,3 +50,17 @@ Do FE-18: setas do p-inputnumber empilhado têm uns 22 px no toque; nas telas no
 
 ## Ações fixas no celular (FE-22)
 Nenhuma barra própria; "Comprar" fica em cada cartão, visível, com texto. Componente e regras em [FE-22](FE-22.md), sem editá-lo; se ainda não estiver integrado, pular e avisar.
+
+## Ajustes da revisão 3a (Cerne), junto com os do FE-5A
+Worktree wt-fe5a (branch fix/fe-wizard). Arquivos: WZ/steps/step-vantagens/* e shared/components/distribuidor-pontos/*.
+A. Distribuidor: os itens 1, 2 e 3 da seção "Da revisão 3a do FE-5A" do FE-5D.md (o 1 é P1). No 3, só o "Desfazer"; a barra fica com o FE-5D.
+B. step-vantagens:
+1. P2 :450 semLimite deduzido da resposta engana: jogador com resumo lento lê "NPC não tem limite de pontos". Ler isNpc e o saldo na própria carga (getFicha + getFichaResumo no forkJoin); semLimite = isNpc; para NPC não mostrar "sugerido".
+2. P2 :464 Insólitus concedido aparece em "Minhas", com "Dado pelo Mestre" e sem botão (TELAS-2 3.1). Fora de "Comprar" e "Ainda não".
+3. P2 :713-718 busca ignora acento, como no distribuidor.
+4. P2 :684-686 no erro ou recusa, usar também o resumo recarregado e emitir pontosAtualizados.
+5. P3 :701 recarga que falha: aviso com "Tentar novamente", sem custo antigo clicável.
+Teste primeiro em A1 e em B1 a B4.
+
+## Roteiro do QA (390x844, 360x800, 1440; claro e escuro)
+a. 65 vantagens: abas com contagem, buscar com e sem acento, categoria, Mostrar mais, saldo fixo. b. Exclusiva de raça, de classe e das duas, com ficha que atende e que não atende. c. Pré-definida e Insólitus concedido em Minhas. d. Comprar e subir com rede lenta, tocar duas vezes. e. Recusa: um aviso, o item fica, saldo certo. f. Derrubar a rede depois de confirmar: saldo e Minhas batem. g. NPC com 0 ponto, acima do saldo e sem vantagens; jogador com resumo falhando. h. Trocar de raça depois de comprar. i. Detalhes em tela cheia; botões a 360 sem cortar "Subir (12 pts)".

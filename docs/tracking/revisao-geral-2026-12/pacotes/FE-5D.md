@@ -82,3 +82,6 @@ Casca: o assistente usa o limitador do nível 1 com `?? 20` (ficha-wizard.compon
 
 ## Roteiro do QA da base (390x844, 360x800, 1440; claro e escuro)
 a. Atributo com 3: tocar, apagar, digitar 5: fica 5. b. Digitar acima do limite: ajusta e diz "Máximo aqui". c. Colar 90 e -5. d. Zerar o saldo: + desabilitado e o motivo na barra. e. Rolar até o fim: saldo no topo sem cobrir o cabeçalho. f. Dividir com teto baixo, depois Zerar e Desfazer. g. 65 aptidões: buscar sem acento, abrir e fechar grupos, "Só com pontos". h. Jogo sem níveis, sem atributos, sem aptidões, como Mestre e como jogador. i. NPC: título e voltar para NPCs. j. Leitor de tela no - e no +. k. Nome longo sem rolagem lateral.
+
+Os itens 1 a 3 "Da revisão 3a do FE-5A" são feitos antes, pelo Corrimão, no ramo fix/fe-wizard: conferir que estão lá e não refazer. Aqui fica só pôr Dividir e Zerar em "Mais" na barra.
+Do FE-5B: "Próximo" espera a compra em andamento terminar; sair do passo não perde a atualização do saldo.

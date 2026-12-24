@@ -427,3 +427,8 @@ API, jogo novo "QA BE3" (12).
 - **R30 · média · criar vantagem pela API sem `tipoVantagem` dá 409** (grava nulo). A tela manda o campo e cria normalmente (conferido).
 - **R31 · baixa · ficha morta muda quando se altera o nível:** `pontosAtributo` do nível 1 +5 levou os disponíveis da ficha morta de 4 para 9.
 - Observação: no PUT, campo omitido agora apaga (mandar só o nome limpa valor, subcategoria, faixas, mínimo e máximo). As telas mandam tudo; quem usar a API precisa saber.
+
+## Tooltips e ajuda (pedido do dono, 24/12)
+
+- **R32 · média · a ajuda do "?" abre com uma moldura colada no texto:** o foco vai para o bloco inteiro (`.ajuda-conteudo`, contorno de 2px na cor de destaque) sem respiro interno; parece caixa selecionada. No computador e na gaveta do celular. Prints `fe1-1440-tt-ajuda2.png` e `fe1-390-tt-ajuda2.png`. Esperado: respiro interno e contorno só na navegação por teclado.
+- Tooltips de "Editar" e "Excluir" (1440): com o mouse entrando e saindo aparecem um por vez e somem. Vi os dois juntos, um cortando o outro, só com o ponteiro simulado do portal; se acontece com mouse de verdade, **não confirmado**.

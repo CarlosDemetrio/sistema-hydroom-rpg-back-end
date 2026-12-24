@@ -55,6 +55,17 @@ class Bloco3IntegrationTest extends ContratoMvcTestBase {
         return ((Number) ler(resposta, "$.id")).longValue();
     }
 
+    /** Ficha com tudo o que o concluir exige. */
+    private Long fichaCompleta() throws Exception {
+        String corpo = "{\"jogoId\":%d,\"nome\":\"Heroi\",\"racaId\":%d,\"classeId\":%d,\"generoId\":%d,"
+                + "\"indoleId\":%d,\"presencaId\":%d}";
+        var resposta = como(jogador, post("/api/v1/jogos/{j}/fichas", jogo.getId()).content(corpo.formatted(
+                jogo.getId(), primeiro("racas"), criar("classes", "\"nome\":\"Neutra\",\"ordemExibicao\":90"),
+                primeiro("generos"), primeiro("indoles"), primeiro("presencas"))))
+                .andExpect(status().isCreated());
+        return ((Number) ler(resposta, "$.id")).longValue();
+    }
+
     private RequestPostProcessor logado(Usuario usuario) {
         return authentication(new UsernamePasswordAuthenticationToken(
                 usuario.getEmail(), null, List.of(new SimpleGrantedAuthority("ROLE_" + usuario.getRole()))));
@@ -125,7 +136,7 @@ class Bloco3IntegrationTest extends ContratoMvcTestBase {
     @Test
     @DisplayName("Ficha que ficou devendo pontos mostra o saldo negativo, salva e não gasta mais")
     void saldoNegativo() throws Exception {
-        Long ficha = ficha();
+        Long ficha = fichaCompleta();
         var resumo = como(jogador, get("/api/v1/fichas/{f}/resumo", ficha));
         int atributos = ler(resumo, "$.pontosAtributoDisponiveis");
         int aptidoes = ler(resumo, "$.pontosAptidaoDisponiveis");
@@ -139,6 +150,8 @@ class Bloco3IntegrationTest extends ContratoMvcTestBase {
                 .andExpect(status().isOk());
         como(jogador, put("/api/v1/fichas/{f}/aptidoes", ficha).content(corpoAptidao.formatted(aptidoes)))
                 .andExpect(status().isOk());
+
+        como(jogador, put("/api/v1/fichas/{f}/completar", ficha)).andExpect(status().isOk());
 
         var niveis = como(mestre, get(API + "niveis").param("jogoId", jogo.getId().toString()));
         List<Integer> ids = ler(niveis, "$[?(@.nivel <= 1)].id");

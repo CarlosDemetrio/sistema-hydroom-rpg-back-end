@@ -214,3 +214,7 @@ PERGUNTA AO DONO, em aberto: Habilidades. Dono: "não entendi essa habilidades p
 
 DESENHO DA FICHA NA ESCAMA (24/12): pronto e confirmado; notas no fim do FE-4A. BE-22 habilidades do personagem: em planejamento, construção espera o "pode" do dono.
 PERGUNTA AO DONO, não trava: carga é Força x 3 kg (glossário); Guerreiro com Força 1 aguenta 3 kg e o kit sugerido pesa 8,58 kg.
+
+DESCONGELADO (24/12): dono disse "pode terminar tudo e depois eu testo". Integração volta à fix/revisao-geral (front em 62cf9a4); wt-integ sai. QA liberado.
+HABILIDADES: lido como aprovado no "pode terminar tudo"; BE-22 vai para a fila depois do BE-16A.
+| OPS-2 Cloudflare, Neon, R2 e pipeline (dono) | Ops - Estaleiro | fix/ops-cloudflare (back e front) | iniciado; conta, cartão, segredos e domínio são do dono |

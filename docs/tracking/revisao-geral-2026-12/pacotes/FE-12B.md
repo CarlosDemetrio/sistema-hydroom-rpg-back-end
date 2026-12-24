@@ -1,5 +1,5 @@
 # PACOTE FE-12B · Editor de fórmulas
-Worktree: a criar pelo Orquestrador (branch fix/fe-formulas). Depende de: FE-2 e BE-4. Vem antes de FE-12 e FE-9.
+Worktree: /private/tmp/claude-501/s/713755736772/scratchpad/wt-fe12b (branch fix/fe-formulas, node_modules já instalado). Depende de: FE-2 e BE-4. Vem antes de FE-12 e FE-9.
 Regras comuns, verificação e entrega: as do cabeçalho de [FE-12](FE-12.md) e a [FICHA](../FICHA.md). Se algo não bater, PARE e reporte.
 Arquivos do pacote e seus specs (não toque em outros): src/app/shared/components/formula-editor/**.
 

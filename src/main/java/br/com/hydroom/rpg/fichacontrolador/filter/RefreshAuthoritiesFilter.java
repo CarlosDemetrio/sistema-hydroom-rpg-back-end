@@ -43,6 +43,7 @@ import java.util.Set;
 public class RefreshAuthoritiesFilter extends OncePerRequestFilter {
 
     public static final String CODIGO_CONTA_PENDENTE = "CONTA_PENDENTE";
+    public static final String CODIGO_CONTA_BANIDA = "CONTA_BANIDA";
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
     private final UsuarioRepository usuarioRepository;
@@ -61,13 +62,16 @@ public class RefreshAuthoritiesFilter extends OncePerRequestFilter {
             Usuario encontrado = email == null ? null : usuarioRepository.findByEmail(email).orElse(null);
             if (encontrado != null && UsuarioStatus.BANIDO.equals(encontrado.getStatus())) {
                 encerrarSessao(request);
-                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                // Com código próprio: a tela diz que a conta foi bloqueada, e não que a sessão venceu
+                recusar(request, response, HttpServletResponse.SC_UNAUTHORIZED,
+                        CODIGO_CONTA_BANIDA, "Sua conta foi bloqueada pelo administrador.");
                 return;
             }
 
             if ((encontrado == null || UsuarioStatus.PENDENTE.equals(encontrado.getStatus()))
                     && !liberadaParaPendente(request)) {
-                recusarContaPendente(request, response);
+                recusar(request, response, HttpServletResponse.SC_FORBIDDEN,
+                        CODIGO_CONTA_PENDENTE, "Sua conta está aguardando liberação.");
                 return;
             }
 
@@ -126,15 +130,16 @@ public class RefreshAuthoritiesFilter extends OncePerRequestFilter {
                 || caminho.startsWith("/actuator/health/");
     }
 
-    private void recusarContaPendente(HttpServletRequest request, HttpServletResponse response) throws IOException {
+    private void recusar(HttpServletRequest request, HttpServletResponse response,
+                         int status, String codigo, String mensagem) throws IOException {
         // Mapa, e não uma classe: a imagem nativa serializa sem registro de reflexão
         Map<String, Object> corpo = new LinkedHashMap<>();
         corpo.put("timestamp", LocalDateTime.now().toString());
-        corpo.put("status", HttpServletResponse.SC_FORBIDDEN);
-        corpo.put("codigo", CODIGO_CONTA_PENDENTE);
-        corpo.put("message", "Sua conta está aguardando liberação.");
+        corpo.put("status", status);
+        corpo.put("codigo", codigo);
+        corpo.put("message", mensagem);
         corpo.put("path", request.getRequestURI());
-        response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+        response.setStatus(status);
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());
         response.getWriter().write(JSON.writeValueAsString(corpo));

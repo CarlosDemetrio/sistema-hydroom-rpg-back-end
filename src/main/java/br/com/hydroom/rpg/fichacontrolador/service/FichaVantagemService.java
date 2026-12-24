@@ -1,11 +1,14 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.dto.response.VantagemDisponivelResponse;
 import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
 import br.com.hydroom.rpg.fichacontrolador.model.Ficha;
+import br.com.hydroom.rpg.fichacontrolador.model.FichaAptidao;
+import br.com.hydroom.rpg.fichacontrolador.model.FichaAtributo;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaVantagem;
 import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
 import br.com.hydroom.rpg.fichacontrolador.model.VantagemConfig;
@@ -29,6 +32,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -62,6 +67,7 @@ public class FichaVantagemService {
     private final FormulaEvaluatorService formulaEvaluatorService;
     private final PontosFichaService pontosFichaService;
     private final FichaService fichaService;
+    private final FichaValidationService fichaValidationService;
 
     /**
      * Compra uma vantagem para uma ficha.
@@ -139,6 +145,11 @@ public class FichaVantagemService {
 
         // 3. Verificar acesso de escrita
         verificarAcessoEscrita(fichaVantagem.getFicha());
+
+        if (fichaValidationService.irregular(fichaVantagem.getFicha(), fichaVantagem)) {
+            throw new ValidationException(String.join("; ", motivosDeExclusividade(fichaVantagem.getFicha(),
+                    vantagemPreRequisitoRepository.findByVantagemId(fichaVantagem.getVantagemConfig().getId()))));
+        }
 
         // 4. Verificar se pode subir nível
         if (!fichaVantagem.podeSubirNivel()) {
@@ -261,6 +272,84 @@ public class FichaVantagemService {
         return fichaVantagemRepository.findByFichaIdWithConfig(fichaId);
     }
 
+    /**
+     * Uma linha por vantagem do jogo (menos Insólitus), com o que a ficha pode ou não comprar.
+     * Uma vantagem mal configurada vira motivo na própria linha, nunca erro da lista.
+     */
+    public List<VantagemDisponivelResponse> listarDisponiveis(Long fichaId) {
+        Ficha ficha = fichaRepository.findById(fichaId)
+                .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
+
+        verificarAcessoLeitura(ficha);
+
+        Map<Long, FichaVantagem> possuidas = fichaVantagemRepository.findByFichaIdWithConfig(fichaId).stream()
+                .collect(Collectors.toMap(fv -> fv.getVantagemConfig().getId(), fv -> fv));
+        int saldo = saldoDeVantagem(ficha);
+
+        return vantagemConfigRepository.findByJogoIdOrderByOrdemExibicao(ficha.getJogo().getId()).stream()
+                .filter(config -> config.getTipoVantagem() != TipoVantagem.INSOLITUS)
+                .map(config -> avaliar(ficha, config, possuidas.get(config.getId()), saldo))
+                .toList();
+    }
+
+    private VantagemDisponivelResponse avaliar(Ficha ficha, VantagemConfig config,
+                                               FichaVantagem possuida, int saldo) {
+        List<VantagemPreRequisito> preRequisitos = vantagemPreRequisitoRepository.findByVantagemId(config.getId());
+        boolean irregular = possuida != null && fichaValidationService.irregular(ficha, possuida);
+        boolean noMaximo = possuida != null && !possuida.podeSubirNivel();
+
+        List<String> motivos = new ArrayList<>();
+        Integer custo = null;
+        if (noMaximo) {
+            motivos.add("Já está no nível máximo");
+        } else {
+            // Subir de nível só volta a olhar raça e classe; os demais requisitos valem na compra
+            if (possuida == null) {
+                motivos.addAll(motivosDePreRequisitos(ficha, preRequisitos));
+            } else if (irregular) {
+                motivos.addAll(motivosDeExclusividade(ficha, preRequisitos));
+            }
+
+            custo = custoDoProximoNivel(config, possuida);
+            if (custo == null) {
+                motivos.add("Fórmula de custo inválida");
+            } else if (!ficha.isNpc() && custo > 0 && custo > saldo) {
+                int faltam = custo - saldo;
+                motivos.add(faltam == 1 ? "Falta 1 ponto" : "Faltam " + faltam + " pontos");
+            }
+        }
+
+        return new VantagemDisponivelResponse(
+                config.getId(),
+                possuida != null ? possuida.getNivelAtual() : 0,
+                config.getNivelMaximo(),
+                custo,
+                motivos.isEmpty(),
+                motivos,
+                new VantagemDisponivelResponse.ExclusivaDe(
+                        nomesDeRaca(preRequisitos), nomesDeClasse(preRequisitos)),
+                FichaValidationService.foraDoPerfil(ficha, preRequisitos),
+                irregular);
+    }
+
+    /** Pontos que subir um nível ainda custa; nulo no nível máximo ou com fórmula inválida. */
+    public Integer custoProximoNivel(FichaVantagem fichaVantagem) {
+        return fichaVantagem.podeSubirNivel()
+                ? custoDoProximoNivel(fichaVantagem.getVantagemConfig(), fichaVantagem)
+                : null;
+    }
+
+    private Integer custoDoProximoNivel(VantagemConfig config, FichaVantagem possuida) {
+        int nivel = possuida != null ? possuida.getNivelAtual() + 1 : 1;
+        try {
+            int custo = formulaEvaluatorService.calcularCustoVantagem(config.getFormulaCusto(), 0, nivel);
+            return possuida != null ? custo - possuida.getCustoPago() : custo;
+        } catch (RuntimeException e) {
+            log.warn("Fórmula de custo inválida na vantagem '{}': {}", config.getNome(), e.getMessage());
+            return null;
+        }
+    }
+
     // ==================== PRIVADOS ====================
 
     /**
@@ -294,20 +383,88 @@ public class FichaVantagemService {
      */
     private void verificarPreRequisitosPolimorficos(Ficha ficha, String nomeVantagem,
                                                     List<VantagemPreRequisito> preRequisitos) {
-        Map<TipoPreRequisito, List<VantagemPreRequisito>> gruposPorTipo = preRequisitos.stream()
-            .collect(Collectors.groupingBy(VantagemPreRequisito::getTipo));
-
-        for (Map.Entry<TipoPreRequisito, List<VantagemPreRequisito>> grupo : gruposPorTipo.entrySet()) {
-            boolean grupoAtendido = grupo.getValue().stream()
-                .anyMatch(prereq -> verificarPreRequisito(ficha, prereq));
-
-            if (!grupoAtendido) {
-                String descricaoGrupo = construirDescricaoGrupo(grupo.getKey(), grupo.getValue());
-                throw new ValidationException(
-                    "Pré-requisito não atendido para comprar '" + nomeVantagem + "': " + descricaoGrupo
-                );
-            }
+        List<String> motivos = motivosDePreRequisitos(ficha, preRequisitos);
+        if (!motivos.isEmpty()) {
+            throw new ValidationException("Pré-requisito não atendido para comprar '" + nomeVantagem + "': "
+                    + String.join("; ", motivos));
         }
+    }
+
+    /** Um motivo por tipo de pré-requisito que a ficha não atende. */
+    private List<String> motivosDePreRequisitos(Ficha ficha, List<VantagemPreRequisito> preRequisitos) {
+        Map<TipoPreRequisito, List<VantagemPreRequisito>> gruposPorTipo = preRequisitos.stream()
+                .collect(Collectors.groupingBy(VantagemPreRequisito::getTipo,
+                        () -> new EnumMap<>(TipoPreRequisito.class), Collectors.toList()));
+
+        List<String> motivos = new ArrayList<>();
+        gruposPorTipo.forEach((tipo, grupo) -> {
+            if (grupo.stream().anyMatch(prereq -> verificarPreRequisito(ficha, prereq))) {
+                return;
+            }
+            if (tipo == TipoPreRequisito.RACA) {
+                motivos.add(motivoDeRaca(ficha, grupo));
+            } else if (tipo == TipoPreRequisito.CLASSE) {
+                motivos.add(motivoDeClasse(ficha, grupo));
+            } else {
+                motivos.add("Requer " + grupo.stream()
+                        .map(prereq -> descrever(ficha, prereq))
+                        .collect(Collectors.joining(" ou ")));
+            }
+        });
+        return motivos;
+    }
+
+    private List<String> motivosDeExclusividade(Ficha ficha, List<VantagemPreRequisito> preRequisitos) {
+        return motivosDePreRequisitos(ficha, preRequisitos.stream()
+                .filter(p -> p.getTipo() == TipoPreRequisito.RACA || p.getTipo() == TipoPreRequisito.CLASSE)
+                .toList());
+    }
+
+    private String motivoDeRaca(Ficha ficha, List<VantagemPreRequisito> grupo) {
+        return "Exclusiva da raça " + nomesDeRaca(grupo).stream().collect(Collectors.joining(" ou "))
+                + (ficha.getRaca() == null ? " (raça ainda não escolhida)"
+                        : " (a ficha é " + ficha.getRaca().getNome() + ")");
+    }
+
+    private String motivoDeClasse(Ficha ficha, List<VantagemPreRequisito> grupo) {
+        return "Exclusiva da classe " + nomesDeClasse(grupo).stream().collect(Collectors.joining(" ou "))
+                + (ficha.getClasse() == null ? " (classe ainda não escolhida)"
+                        : " (a ficha é " + ficha.getClasse().getNome() + ")");
+    }
+
+    private List<String> nomesDeRaca(List<VantagemPreRequisito> preRequisitos) {
+        return preRequisitos.stream()
+                .filter(p -> p.getTipo() == TipoPreRequisito.RACA)
+                .map(p -> p.getRaca().getNome())
+                .toList();
+    }
+
+    private List<String> nomesDeClasse(List<VantagemPreRequisito> preRequisitos) {
+        return preRequisitos.stream()
+                .filter(p -> p.getTipo() == TipoPreRequisito.CLASSE)
+                .map(p -> p.getClasse().getNome())
+                .toList();
+    }
+
+    /** O que o pré-requisito pede e quanto a ficha tem. */
+    private String descrever(Ficha ficha, VantagemPreRequisito prereq) {
+        return switch (prereq.getTipo()) {
+            case VANTAGEM -> prereq.getRequisito().getNome() + " nível " + prereq.getNivelMinimo()
+                    + " (você tem " + fichaVantagemRepository
+                            .findByFichaIdAndVantagemConfigId(ficha.getId(), prereq.getRequisito().getId())
+                            .map(FichaVantagem::getNivelAtual).orElse(0) + ")";
+            case ATRIBUTO -> prereq.getAtributo().getNome() + " " + prereq.getValorMinimo()
+                    + " (você tem " + fichaAtributoRepository
+                            .findByFichaIdAndAtributoConfigId(ficha.getId(), prereq.getAtributo().getId())
+                            .map(FichaAtributo::getBase).orElse(0) + ")";
+            case APTIDAO -> prereq.getAptidao().getNome() + " " + prereq.getValorMinimo()
+                    + " (você tem " + fichaAptidaoRepository
+                            .findByFichaIdAndAptidaoConfigId(ficha.getId(), prereq.getAptidao().getId())
+                            .map(FichaAptidao::getBase).orElse(0) + ")";
+            case NIVEL -> "nível " + prereq.getValorMinimo() + " (você está no " + ficha.getNivel() + ")";
+            case RACA -> "raça " + prereq.getRaca().getNome();
+            case CLASSE -> "classe " + prereq.getClasse().getNome();
+        };
     }
 
     private boolean verificarPreRequisito(Ficha ficha, VantagemPreRequisito prereq) {
@@ -354,20 +511,6 @@ public class FichaVantagemService {
             .findByFichaIdAndAptidaoConfigId(fichaId, prereq.getAptidao().getId())
             .map(fa -> fa.getBase() >= prereq.getValorMinimo())
             .orElse(false);
-    }
-
-    private String construirDescricaoGrupo(TipoPreRequisito tipo, List<VantagemPreRequisito> grupo) {
-        String itens = grupo.stream()
-            .map(pr -> switch (tipo) {
-                case VANTAGEM -> "'" + pr.getRequisito().getNome() + "' nível " + pr.getNivelMinimo();
-                case RACA -> "Raça " + pr.getRaca().getNome();
-                case CLASSE -> "Classe " + pr.getClasse().getNome();
-                case ATRIBUTO -> pr.getAtributo().getNome() + " >= " + pr.getValorMinimo();
-                case NIVEL -> "Nível >= " + pr.getValorMinimo();
-                case APTIDAO -> pr.getAptidao().getNome() + " >= " + pr.getValorMinimo();
-            })
-            .collect(Collectors.joining(" ou "));
-        return itens;
     }
 
     private void verificarAcessoLeitura(Ficha ficha) {

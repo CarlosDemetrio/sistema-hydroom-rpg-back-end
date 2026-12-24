@@ -3,6 +3,8 @@ package br.com.hydroom.rpg.fichacontrolador.service;
 import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.OrigemVantagem;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoPreRequisito;
 import br.com.hydroom.rpg.fichacontrolador.repository.RacaClassePermitidaRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.VantagemPreRequisitoRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaVantagemRepository;
@@ -143,6 +145,52 @@ public class FichaValidationService {
                                     + nomeRequisito + "' no nível mínimo " + nivelMinimo);
                 }
             }
+        }
+    }
+
+    /** Falso quando a vantagem é restrita a raças ou classes e a ficha não é uma delas. */
+    public static boolean foraDoPerfil(Ficha ficha, List<VantagemPreRequisito> preRequisitos) {
+        return foraDaRaca(ficha, preRequisitos) || foraDaClasse(ficha, preRequisitos);
+    }
+
+    public static boolean foraDaRaca(Ficha ficha, List<VantagemPreRequisito> preRequisitos) {
+        List<Long> racas = preRequisitos.stream()
+                .filter(p -> p.getTipo() == TipoPreRequisito.RACA && p.getRaca() != null)
+                .map(p -> p.getRaca().getId())
+                .toList();
+        return !racas.isEmpty() && (ficha.getRaca() == null || !racas.contains(ficha.getRaca().getId()));
+    }
+
+    public static boolean foraDaClasse(Ficha ficha, List<VantagemPreRequisito> preRequisitos) {
+        List<Long> classes = preRequisitos.stream()
+                .filter(p -> p.getTipo() == TipoPreRequisito.CLASSE && p.getClasse() != null)
+                .map(p -> p.getClasse().getId())
+                .toList();
+        return !classes.isEmpty() && (ficha.getClasse() == null || !classes.contains(ficha.getClasse().getId()));
+    }
+
+    /**
+     * Vantagem que o jogador comprou e que a raça ou a classe atual não permite mais.
+     * Concedida pelo Mestre ou pré-definida da classe ou raça não conta.
+     */
+    public boolean irregular(Ficha ficha, FichaVantagem vantagem) {
+        return vantagem.getOrigem() == OrigemVantagem.JOGADOR
+                && !Boolean.TRUE.equals(vantagem.getConcedidoPeloMestre())
+                && foraDoPerfil(ficha, vantagemPreRequisitoRepository.findByVantagemId(
+                        vantagem.getVantagemConfig().getId()));
+    }
+
+    /** Impede concluir a ficha com vantagem fora do perfil. */
+    public void validarVantagensDoPerfil(Ficha ficha) {
+        List<String> nomes = fichaVantagemRepository.findByFichaIdWithConfig(ficha.getId()).stream()
+                .filter(v -> irregular(ficha, v))
+                .map(v -> v.getVantagemConfig().getNome())
+                .toList();
+
+        if (!nomes.isEmpty()) {
+            String lista = String.join(", ", nomes);
+            throw new ValidationException("Vantagens que a raça ou a classe da ficha não permite: " + lista,
+                    Map.of("vantagens", lista));
         }
     }
 

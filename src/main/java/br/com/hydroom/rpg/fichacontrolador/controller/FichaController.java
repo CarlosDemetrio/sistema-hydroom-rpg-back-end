@@ -25,6 +25,8 @@ import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaPreviewResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaResumoResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaVantagemResponse;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.VantagemDisponivelResponse;
+import br.com.hydroom.rpg.fichacontrolador.model.FichaVantagem;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaVisibilidadeResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.ProspeccaoUsoResponse;
 import br.com.hydroom.rpg.fichacontrolador.mapper.FichaAptidaoMapper;
@@ -226,8 +228,21 @@ public class FichaController {
     @Operation(summary = "Listar vantagens da ficha")
     public ResponseEntity<List<FichaVantagemResponse>> listarVantagens(@PathVariable Long id) {
         var vantagens = fichaVantagemService.listar(id);
-        var response = vantagens.stream().map(fichaVantagemMapper::toResponse).toList();
+        var response = vantagens.stream().map(this::responder).toList();
         return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/api/v1/fichas/{id}/vantagens/disponiveis")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @Operation(summary = "Vantagens do jogo para a ficha",
+               description = "Para cada vantagem (menos Insólitus): nível atual, custo do próximo, se pode comprar e os motivos")
+    public ResponseEntity<List<VantagemDisponivelResponse>> listarVantagensDisponiveis(@PathVariable Long id) {
+        return ResponseEntity.ok(fichaVantagemService.listarDisponiveis(id));
+    }
+
+    private FichaVantagemResponse responder(FichaVantagem fichaVantagem) {
+        return fichaVantagemMapper.toResponse(fichaVantagem,
+                fichaVantagemService.custoProximoNivel(fichaVantagem));
     }
 
     @PostMapping("/api/v1/fichas/{id}/vantagens")
@@ -237,7 +252,7 @@ public class FichaController {
             @PathVariable Long id,
             @Valid @RequestBody ComprarVantagemRequest request) {
         var fichaVantagem = fichaVantagemService.comprar(id, request.vantagemConfigId());
-        var response = fichaVantagemMapper.toResponse(fichaVantagem);
+        var response = responder(fichaVantagem);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
@@ -248,7 +263,7 @@ public class FichaController {
             @PathVariable Long id,
             @PathVariable Long vid) {
         var fichaVantagem = fichaVantagemService.aumentarNivel(id, vid);
-        var response = fichaVantagemMapper.toResponse(fichaVantagem);
+        var response = responder(fichaVantagem);
         return ResponseEntity.ok(response);
     }
 
@@ -262,7 +277,7 @@ public class FichaController {
             @PathVariable Long id,
             @PathVariable Long vantagemConfigId) {
         var fichaVantagem = fichaVantagemService.concederInsolitus(id, vantagemConfigId);
-        var response = fichaVantagemMapper.toResponse(fichaVantagem);
+        var response = responder(fichaVantagem);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 

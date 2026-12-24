@@ -3,6 +3,10 @@ package br.com.hydroom.rpg.fichacontrolador.service;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CreateFichaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarJogoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaVantagemResponse;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.VantagemDisponivelResponse;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.FichaStatus;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.OrigemVantagem;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoPreRequisito;
 import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
@@ -114,6 +118,21 @@ class FichaVantagemServiceIntegrationTest {
 
     @Autowired
     private FichaVantagemMapper fichaVantagemMapper;
+
+    @Autowired
+    private ConfiguracaoRacaRepository racaRepository;
+
+    @Autowired
+    private ConfiguracaoClasseRepository classeRepository;
+
+    @Autowired
+    private GeneroConfigRepository generoRepository;
+
+    @Autowired
+    private IndoleConfigRepository indoleRepository;
+
+    @Autowired
+    private PresencaConfigRepository presencaRepository;
 
     @Autowired
     private FormulaEvaluatorService formulaEvaluatorService;
@@ -304,6 +323,236 @@ class FichaVantagemServiceIntegrationTest {
 
         assertThrows(BusinessException.class,
                 () -> fichaVantagemService.comprar(ficha.getId(), insolitus.getId()));
+    }
+
+    // ==================== DISPONÍVEIS ====================
+
+    @Test
+    @DisplayName("Disponíveis: sem saldo diz quantos pontos faltam")
+    void disponiveisSemSaldo() {
+        definirPontosVantagem(1);
+        VantagemConfig vantagem = criarVantagem("Cara", "3", 5);
+
+        VantagemDisponivelResponse item = disponivel(vantagem);
+
+        assertThat(item.podeComprar()).isFalse();
+        assertThat(item.custoProximoNivel()).isEqualTo(3);
+        assertThat(item.nivelAtual()).isZero();
+        assertThat(item.motivos()).containsExactly("Faltam 2 pontos");
+    }
+
+    @Test
+    @DisplayName("Disponíveis: OU dentro do mesmo tipo de pré-requisito e E entre tipos")
+    void disponiveisOuDentroDoTipoEEntreTipos() {
+        VantagemConfig a = criarVantagem("Base A", "1", 5);
+        VantagemConfig b = criarVantagem("Base B", "1", 5);
+        VantagemConfig alvo = criarVantagem("Alvo", "1", 5);
+        exigir(alvo, VantagemPreRequisito.builder().requisito(a));
+        exigir(alvo, VantagemPreRequisito.builder().requisito(b));
+        exigir(alvo, VantagemPreRequisito.builder().tipo(TipoPreRequisito.NIVEL).valorMinimo(5));
+
+        assertThat(disponivel(alvo).motivos()).containsExactlyInAnyOrder(
+                "Requer Base A nível 1 (você tem 0) ou Base B nível 1 (você tem 0)",
+                "Requer nível 5 (você está no 1)");
+
+        fichaVantagemService.comprar(ficha.getId(), b.getId());
+
+        assertThat(disponivel(alvo).motivos()).containsExactly("Requer nível 5 (você está no 1)");
+    }
+
+    @Test
+    @DisplayName("Disponíveis: fórmula com nivel; comprada abaixo do máximo cobra a diferença; no máximo não cobra")
+    void disponiveisCompradaAbaixoENoMaximo() {
+        VantagemConfig vantagem = criarVantagem("Escalonada", "nivel * 3", 2);
+        FichaVantagem comprada = fichaVantagemService.comprar(ficha.getId(), vantagem.getId());
+
+        VantagemDisponivelResponse abaixo = disponivel(vantagem);
+        assertThat(abaixo.nivelAtual()).isEqualTo(1);
+        assertThat(abaixo.custoProximoNivel()).isEqualTo(3);
+        assertThat(abaixo.podeComprar()).isTrue();
+        assertThat(fichaVantagemService.custoProximoNivel(comprada)).isEqualTo(3);
+
+        fichaVantagemService.aumentarNivel(ficha.getId(), comprada.getId());
+
+        VantagemDisponivelResponse maximo = disponivel(vantagem);
+        assertThat(maximo.custoProximoNivel()).isNull();
+        assertThat(maximo.podeComprar()).isFalse();
+        assertThat(maximo.motivos()).containsExactly("Já está no nível máximo");
+    }
+
+    @Test
+    @DisplayName("Disponíveis: fórmula quebrada vira motivo, sem derrubar a lista")
+    void disponiveisFormulaQuebrada() {
+        VantagemConfig quebrada = criarVantagem("Quebrada", "xyz * 2", 5);
+
+        VantagemDisponivelResponse item = disponivel(quebrada);
+
+        assertThat(item.custoProximoNivel()).isNull();
+        assertThat(item.podeComprar()).isFalse();
+        assertThat(item.motivos()).containsExactly("Fórmula de custo inválida");
+    }
+
+    @Test
+    @DisplayName("Disponíveis: Insólitus não aparece")
+    void disponiveisSemInsolitus() {
+        VantagemConfig insolitus = criarVantagemInsolitus("Oculto", "0", 1);
+
+        assertThat(fichaVantagemService.listarDisponiveis(ficha.getId()))
+                .noneMatch(item -> item.vantagemConfigId().equals(insolitus.getId()));
+    }
+
+    @Test
+    @DisplayName("Disponíveis: jogador não lê ficha alheia")
+    void disponiveisDeFichaAlheia() {
+        autenticarComo(mestre);
+        Ficha alheia = fichaService.criar(new CreateFichaRequest(
+                jogo.getId(), "Alheia", null, null, null, null, null, null, false));
+        autenticarComo(jogador);
+
+        assertThrows(ForbiddenException.class,
+                () -> fichaVantagemService.listarDisponiveis(alheia.getId()));
+    }
+
+    @Test
+    @DisplayName("Disponíveis: tudo que diz poder comprar, compra")
+    void disponiveisTudoQuePodeCompraDeFato() {
+        List<VantagemDisponivelResponse> compraveis = fichaVantagemService.listarDisponiveis(ficha.getId())
+                .stream().filter(VantagemDisponivelResponse::podeComprar).toList();
+        assertThat(compraveis).isNotEmpty();
+
+        for (VantagemDisponivelResponse item : compraveis) {
+            definirPontosVantagem(1000);
+            assertThat(fichaVantagemService.comprar(ficha.getId(), item.vantagemConfigId()).getCustoPago())
+                    .isEqualTo(item.custoProximoNivel());
+        }
+    }
+
+    // ==================== EXCLUSIVAS DE RAÇA E CLASSE ====================
+
+    @Test
+    @DisplayName("Exclusiva de raça: recusada sem raça ou com outra, aceita com a certa")
+    void exclusivaDeRaca() {
+        Raca elfo = criarRaca("Elfo Teste");
+        VantagemConfig vantagem = criarVantagem("Visão Élfica", "1", 5);
+        exigir(vantagem, VantagemPreRequisito.builder().tipo(TipoPreRequisito.RACA).raca(elfo));
+
+        assertForaDoPerfil(vantagem, "Exclusiva da raça Elfo Teste (raça ainda não escolhida)");
+        assertThat(disponivel(vantagem).exclusivaDe().racas()).containsExactly("Elfo Teste");
+        assertThat(disponivel(vantagem).exclusivaDe().classes()).isEmpty();
+
+        vestir(criarRaca("Anão Teste"), null);
+        assertForaDoPerfil(vantagem, "Exclusiva da raça Elfo Teste (a ficha é Anão Teste)");
+
+        vestir(elfo, null);
+        assertDentroDoPerfil(vantagem);
+    }
+
+    @Test
+    @DisplayName("Exclusiva de classe: recusada com outra, aceita com a certa")
+    void exclusivaDeClasse() {
+        ClassePersonagem mago = criarClasse("Mago Teste");
+        VantagemConfig vantagem = criarVantagem("Grimório", "1", 5);
+        exigir(vantagem, VantagemPreRequisito.builder().tipo(TipoPreRequisito.CLASSE).classe(mago));
+
+        vestir(null, criarClasse("Guerreiro Teste"));
+        assertForaDoPerfil(vantagem, "Exclusiva da classe Mago Teste (a ficha é Guerreiro Teste)");
+
+        vestir(null, mago);
+        assertDentroDoPerfil(vantagem);
+    }
+
+    @Test
+    @DisplayName("Exclusiva de raça + classe: exige as duas")
+    void exclusivaDeRacaEClasse() {
+        Raca elfo = criarRaca("Elfo Duplo");
+        ClassePersonagem mago = criarClasse("Mago Duplo");
+        VantagemConfig vantagem = criarVantagem("Canto Arcano", "1", 5);
+        exigir(vantagem, VantagemPreRequisito.builder().tipo(TipoPreRequisito.RACA).raca(elfo));
+        exigir(vantagem, VantagemPreRequisito.builder().tipo(TipoPreRequisito.CLASSE).classe(mago));
+
+        vestir(elfo, criarClasse("Ladino Duplo"));
+        assertForaDoPerfil(vantagem, "Exclusiva da classe Mago Duplo (a ficha é Ladino Duplo)");
+
+        vestir(criarRaca("Orc Duplo"), mago);
+        assertForaDoPerfil(vantagem, "Exclusiva da raça Elfo Duplo (a ficha é Orc Duplo)");
+
+        vestir(elfo, mago);
+        assertDentroDoPerfil(vantagem);
+    }
+
+    @Test
+    @DisplayName("Trocar de raça deixa a vantagem irregular e impede concluir a ficha")
+    void trocarDeRacaDeixaIrregular() {
+        Raca elfo = criarRaca("Elfo Troca");
+        VantagemConfig vantagem = criarVantagem("Passo Leve", "1", 5);
+        exigir(vantagem, VantagemPreRequisito.builder().tipo(TipoPreRequisito.RACA).raca(elfo));
+        vestir(elfo, criarClasse("Classe Troca"));
+        completarDadosObrigatorios();
+        FichaVantagem comprada = fichaVantagemService.comprar(ficha.getId(), vantagem.getId());
+
+        vestir(criarRaca("Humano Troca"), ficha.getClasse());
+
+        VantagemDisponivelResponse item = disponivel(vantagem);
+        assertThat(item.irregular()).isTrue();
+        assertThat(item.podeComprar()).isFalse();
+        assertThrows(ValidationException.class,
+                () -> fichaVantagemService.aumentarNivel(ficha.getId(), comprada.getId()));
+        ValidationException erro = assertThrows(ValidationException.class,
+                () -> fichaService.completar(ficha.getId()));
+        assertThat(erro.getMessage()).contains("Passo Leve");
+
+        comprada.setOrigem(OrigemVantagem.SISTEMA);
+        fichaVantagemRepository.save(comprada);
+
+        assertThat(disponivel(vantagem).irregular()).isFalse();
+        assertThat(fichaService.completar(ficha.getId()).getStatus()).isEqualTo(FichaStatus.ATIVA);
+    }
+
+    private VantagemDisponivelResponse disponivel(VantagemConfig vantagem) {
+        return fichaVantagemService.listarDisponiveis(ficha.getId()).stream()
+                .filter(item -> item.vantagemConfigId().equals(vantagem.getId()))
+                .findFirst().orElseThrow();
+    }
+
+    private void exigir(VantagemConfig vantagem, VantagemPreRequisito.VantagemPreRequisitoBuilder requisito) {
+        vantagemPreRequisitoRepository.save(requisito.vantagem(vantagem).build());
+    }
+
+    private Raca criarRaca(String nome) {
+        return racaRepository.save(Raca.builder().jogo(jogo).nome(nome).ordemExibicao(90).build());
+    }
+
+    private ClassePersonagem criarClasse(String nome) {
+        return classeRepository.save(ClassePersonagem.builder().jogo(jogo).nome(nome).ordemExibicao(90).build());
+    }
+
+    private void vestir(Raca raca, ClassePersonagem classe) {
+        ficha.setRaca(raca);
+        ficha.setClasse(classe);
+        ficha = fichaRepository.save(ficha);
+    }
+
+    private void completarDadosObrigatorios() {
+        ficha.setGenero(generoRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).get(0));
+        ficha.setIndole(indoleRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).get(0));
+        ficha.setPresenca(presencaRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).get(0));
+        ficha = fichaRepository.save(ficha);
+    }
+
+    private void assertForaDoPerfil(VantagemConfig vantagem, String motivo) {
+        VantagemDisponivelResponse item = disponivel(vantagem);
+        assertThat(item.foraDoPerfil()).isTrue();
+        assertThat(item.podeComprar()).isFalse();
+        assertThat(item.motivos()).contains(motivo);
+        ValidationException erro = assertThrows(ValidationException.class,
+                () -> fichaVantagemService.comprar(ficha.getId(), vantagem.getId()));
+        assertThat(erro.getMessage()).contains(motivo);
+    }
+
+    private void assertDentroDoPerfil(VantagemConfig vantagem) {
+        assertThat(disponivel(vantagem).foraDoPerfil()).isFalse();
+        assertThat(disponivel(vantagem).podeComprar()).isTrue();
+        fichaVantagemService.comprar(ficha.getId(), vantagem.getId());
     }
 
     @Test
@@ -516,7 +765,7 @@ class FichaVantagemServiceIntegrationTest {
 
         // Act
         List<FichaVantagem> vantagens = fichaVantagemService.listar(ficha.getId());
-        FichaVantagemResponse response = fichaVantagemMapper.toResponse(vantagens.get(0));
+        FichaVantagemResponse response = fichaVantagemMapper.toResponse(vantagens.get(0), null);
 
         // Assert
         assertThat(response.categoriaNome()).isEqualTo("Combate");
@@ -533,7 +782,7 @@ class FichaVantagemServiceIntegrationTest {
 
         // Act
         List<FichaVantagem> vantagens = fichaVantagemService.listar(ficha.getId());
-        FichaVantagemResponse response = fichaVantagemMapper.toResponse(vantagens.get(0));
+        FichaVantagemResponse response = fichaVantagemMapper.toResponse(vantagens.get(0), null);
 
         // Assert
         assertThat(response.categoriaNome()).isNull();

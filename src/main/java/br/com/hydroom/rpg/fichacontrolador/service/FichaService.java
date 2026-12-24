@@ -522,6 +522,7 @@ public class FichaService {
         }
 
         fichaValidationService.validarCompletude(ficha);
+        fichaValidationService.validarVantagensDoPerfil(ficha);
 
         ficha.setStatus(FichaStatus.ATIVA);
         return fichaRepository.save(ficha);

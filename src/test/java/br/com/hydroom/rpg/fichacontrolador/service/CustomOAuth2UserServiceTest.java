@@ -38,6 +38,10 @@ class CustomOAuth2UserServiceTest {
     private UsuarioRepository usuarioRepository;
 
     @Spy
+    private br.com.hydroom.rpg.fichacontrolador.config.AdminSeeds adminSeeds =
+            new br.com.hydroom.rpg.fichacontrolador.config.AdminSeeds(" Dono@Test.com ,outro@test.com");
+
+    @Spy
     @InjectMocks
     private CustomOAuth2UserService service;
 
@@ -64,7 +68,8 @@ class CustomOAuth2UserServiceTest {
         when(clientRegistration.getRegistrationId()).thenReturn("google");
 
         // Interceptar chamada ao provider HTTP real — substitui super.loadUser()
-        doReturn(oauth2UserFake).when(service).carregarUsuarioDoProvider(userRequest);
+        // lenient: alguns testes trocam a resposta do Google
+        lenient().doReturn(oauth2UserFake).when(service).carregarUsuarioDoProvider(userRequest);
     }
 
     @Test
@@ -116,7 +121,7 @@ class CustomOAuth2UserServiceTest {
     }
 
     @Test
-    @DisplayName("novo usuario deve ser salvo com role=JOGADOR, tipoUsuario=USUARIO e status=ATIVO")
+    @DisplayName("novo usuario deve ser salvo com role=JOGADOR, tipoUsuario=USUARIO e status=PENDENTE")
     void novoUsuarioDeveReceberCamposCorretos() {
         when(usuarioRepository.findByProviderId(PROVIDER_ID)).thenReturn(Optional.empty());
         when(usuarioRepository.findByEmail(EMAIL)).thenReturn(Optional.empty());
@@ -134,7 +139,7 @@ class CustomOAuth2UserServiceTest {
         Usuario capturado = captor.getValue();
         assertThat(capturado.getRole()).isEqualTo("JOGADOR");
         assertThat(capturado.getTipoUsuario()).isEqualTo(TipoUsuario.USUARIO);
-        assertThat(capturado.getStatus()).isEqualTo(UsuarioStatus.ATIVO);
+        assertThat(capturado.getStatus()).isEqualTo(UsuarioStatus.PENDENTE);
     }
 
     @Test
@@ -166,5 +171,54 @@ class CustomOAuth2UserServiceTest {
         return user.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority)
                 .collect(Collectors.toSet());
+    }
+
+    private Usuario primeiroLogin(String email, Object verificado) {
+        Map<String, Object> atributos = new java.util.HashMap<>(Map.of("email", email, "sub", PROVIDER_ID, "name", NOME));
+        atributos.put("email_verified", verificado);
+        doReturn(new DefaultOAuth2User(List.of(() -> "SCOPE_email"), atributos, "email"))
+                .when(service).carregarUsuarioDoProvider(userRequest);
+        when(usuarioRepository.save(any())).thenAnswer(i -> i.getArgument(0));
+        service.loadUser(userRequest);
+        ArgumentCaptor<Usuario> salvo = ArgumentCaptor.forClass(Usuario.class);
+        verify(usuarioRepository, atLeastOnce()).save(salvo.capture());
+        return salvo.getValue();
+    }
+
+    @Test
+    @DisplayName("conta nova nasce PENDENTE")
+    void contaNovaNascePendente() {
+        Usuario usuario = primeiroLogin(EMAIL, true);
+        assertThat(usuario.getStatus()).isEqualTo(UsuarioStatus.PENDENTE);
+        assertThat(usuario.getTipoUsuario()).isEqualTo(TipoUsuario.USUARIO);
+    }
+
+    @Test
+    @DisplayName("e-mail seed verificado nasce ADMIN e ATIVO, sem diferenciar maiúsculas")
+    void seedNasceAdminAtivo() {
+        Usuario usuario = primeiroLogin("dono@test.com", true);
+        assertThat(usuario.getStatus()).isEqualTo(UsuarioStatus.ATIVO);
+        assertThat(usuario.getTipoUsuario()).isEqualTo(TipoUsuario.ADMIN);
+    }
+
+    @Test
+    @DisplayName("e-mail seed não verificado não vira admin")
+    void seedNaoVerificadoFicaPendente() {
+        Usuario usuario = primeiroLogin("dono@test.com", false);
+        assertThat(usuario.getStatus()).isEqualTo(UsuarioStatus.PENDENTE);
+        assertThat(usuario.getTipoUsuario()).isEqualTo(TipoUsuario.USUARIO);
+    }
+
+    @Test
+    @DisplayName("e-mail não verificado não assume conta que já existe")
+    void naoVerificadoNaoAssumeContaExistente() {
+        doReturn(new DefaultOAuth2User(List.of(() -> "SCOPE_email"),
+                Map.of("email", EMAIL, "sub", "outro-sub", "email_verified", false), "email"))
+                .when(service).carregarUsuarioDoProvider(userRequest);
+        when(usuarioRepository.findByEmail(EMAIL))
+                .thenReturn(Optional.of(criarUsuario(TipoUsuario.ADMIN, UsuarioStatus.ATIVO, "MESTRE")));
+
+        assertThatThrownBy(() -> service.loadUser(userRequest)).isInstanceOf(OAuth2AuthenticationException.class);
+        verify(usuarioRepository, never()).save(any());
     }
 }

@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.config.AdminSeeds;
 import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoUsuario;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.UsuarioStatus;
@@ -33,6 +34,7 @@ import java.util.Set;
 public class CustomOAuth2UserService extends DefaultOAuth2UserService {
 
     private final UsuarioRepository usuarioRepository;
+    private final AdminSeeds adminSeeds;
 
     @Autowired
     public void configureRestTemplate(@Qualifier("oAuth2RestTemplate") RestTemplate restTemplate) {
@@ -50,11 +52,20 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
         String nome = oauth2User.getAttribute("name");
         String imagemUrl = oauth2User.getAttribute("picture");
 
+        Boolean emailVerificado = lerEmailVerificado(oauth2User);
+
         log.info("Processando login OAuth2 - Provider: {}, Email: {}", provider, email);
 
         // Busca usuário por providerId OU por email (para casos de seed data)
         Usuario usuario = usuarioRepository.findByProviderId(providerId)
-                .or(() -> usuarioRepository.findByEmail(email))
+                .or(() -> usuarioRepository.findByEmail(email).map(existente -> {
+                    // sem verificação, o e-mail não prova que a conta existente é desta pessoa
+                    if (Boolean.FALSE.equals(emailVerificado)) {
+                        throw new OAuth2AuthenticationException(new OAuth2Error("email_nao_verificado"),
+                                "O Google não confirmou este e-mail.");
+                    }
+                    return existente;
+                }))
                 .orElseGet(() -> {
                     log.info("Criando novo usuário - Email: {}, Provider: {}", email, provider);
                     return criarNovoUsuario(provider, providerId, email, nome, imagemUrl);
@@ -74,6 +85,19 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
             usuario.setProvider(provider);
             usuarioRepository.save(usuario);
             log.info("ProviderId atualizado para usuário existente - ID: {}, Email: {}", usuario.getId(), email);
+        }
+
+        if (emailVerificado != null && !emailVerificado.equals(usuario.getEmailVerificado())) {
+            usuario.setEmailVerificado(emailVerificado);
+            usuarioRepository.save(usuario);
+        }
+
+        // Administrador da configuração entra liberado já no primeiro login
+        if (Boolean.TRUE.equals(emailVerificado) && adminSeeds.contem(email)
+                && (usuario.getTipoUsuario() != TipoUsuario.ADMIN || usuario.getStatus() != UsuarioStatus.ATIVO)) {
+            usuario.tornarAdminAtivo();
+            usuarioRepository.save(usuario);
+            log.info("Administrador da configuração liberado - ID: {}", usuario.getId());
         }
 
         // Atualiza dados do usuário se mudaram
@@ -116,10 +140,16 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
                 .imagemUrl(imagemUrl)
                 .role("JOGADOR")
                 .tipoUsuario(TipoUsuario.USUARIO)
-                .status(UsuarioStatus.ATIVO)
+                .status(UsuarioStatus.PENDENTE)
                 .build();
 
         return usuarioRepository.save(usuario);
+    }
+
+    /** Nulo quando o provedor não informa. */
+    private static Boolean lerEmailVerificado(OAuth2User oauth2User) {
+        Object valor = oauth2User.getAttributes().get("email_verified");
+        return valor == null ? null : Boolean.parseBoolean(valor.toString());
     }
 
     private boolean atualizarDadosUsuario(Usuario usuario, String email, String imagemUrl) {

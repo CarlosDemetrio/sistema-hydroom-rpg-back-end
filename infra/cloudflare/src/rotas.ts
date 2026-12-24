@@ -49,3 +49,13 @@ export async function responderTela(
 ): Promise<Response> {
 	return arquivoSumido(pedido, await assets.fetch(new Request(new URL("/", pedido.url), pedido)));
 }
+
+/**
+ * O que mostra que há uma mesa jogando (a lista mora só aqui). Abrir o site, listas e configuração
+ * não contam; arquivo estático nem chega ao servidor.
+ */
+const JOGO = /^\/api\/v1\/(fichas\/\d+\/(sessao|estado-combate|vida|essencia|xp|prospeccao|resetar-estado)|jogos\/\d+\/(dashboard|prospeccao|eventos))(\/|$)/;
+
+export function ehUsoDeJogo(caminho: string): boolean {
+	return JOGO.test(caminho);
+}

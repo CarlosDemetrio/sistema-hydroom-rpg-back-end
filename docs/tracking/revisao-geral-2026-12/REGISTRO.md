@@ -296,7 +296,7 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | FE-53 aviso "ligando o servidor" ao entrar | front Postigo, depois da FE-50; Worker Ops - Muralha | - | em construção ([pacote](pacotes/FE-53.md)); **trava a integração do OPS-6**, que fechava a rota usada pela entrada |
 | BE-25 quem saiu do jogo perde a ficha (3a) | Cancela; Revisor - Tramela (encerrada) | fix/be-acesso-ficha (8f83e66) | APROVADO ([parecer](achados/REVISAO-BE-25.md)) e integrado; suíte 1286, 0 falhas (cfcc31f) |
 | OPS-6 (3a) | Muralha; Revisor - Rosca | fix/ops-passe (a0fc203) | NÃO INTEGRAR ([parecer](achados/REVISAO-OPS-6.md)): itens 1 a 3 em correção, junto com FE-53; item 4 aceito (teto de cerca de US$ 13 no mês, com aviso de cobrança) |
-| FE-48 instalar no celular e FE-52 versão nova com o site aberto | Builder FE - Soleira; 3a Revisor - Ampulheta | fix/fe-instalar (72fb26c) | 3a 2 AJUSTES: recarga apaga formulário e derruba o app sem sinal ([parecer](achados/REVISAO-FE-52.md)); entrega anterior, em 3a ([entrega](pacotes/FE-52-ENTREGA.md)) |
+| FE-48 instalar no celular e FE-52 versão nova com o site aberto | Builder FE - Soleira; 3a Revisor - Ampulheta | fix/fe-instalar (3461f9d) | 3a 2 AJUSTES: recarga apaga formulário e derruba o app sem sinal ([parecer](achados/REVISAO-FE-52.md)); ajustes entregues, em reconferência, em 3a ([entrega](pacotes/FE-52-ENTREGA.md)) |
 | OPS-8 site lento: servidor em Newark, banco em São Paulo | - | - | [análise](pacotes/OPS-8.md); substituído pelo OPS-9 |
 | BE-29 limite por IP | Cancela; Revisor - Rosca | fix/be-limite-ip (29d4424) | APROVADO e integrado; suíte geral na próxima rodada |
 | BE-30 menos idas ao banco por pedido | Analista - Cronômetro | - | em análise |

@@ -54,3 +54,20 @@ Quem pode ver, enviar e apagar; limite de 20; regra do AVATAR; tipos e 10 MB; te
 Pode construir A e B depois da OPS-D; C com a OPS-E.
 
 Correção (24/12, Cicerone): a conta do dono já passa dos 10 GB grátis do R2 com outros projetos; as imagens e cópias do ficha pagam desde o primeiro GB (US$ 0,015 por GB no mês, centavos).
+
+## Passagem (Estaleiro, 24/12)
+
+### Rascunho da parte A (back)
+Branch `wip/ops-3-imagens` (um commit "wip", sobre `613abb1`; era o stash da `wt-ops`). Não integrado nem revisado. Rebasear sobre `fix/revisao-geral` antes de continuar.
+
+- Feito: `service/imagens/` (`ArmazenamentoImagens`, `ImagensEmPasta` fora de prod, `ImagensNoR2` em prod, `ArquivoDeImagem` com tipo pelos primeiros bytes); `FichaImagem` com `chave` e `chaveMiniatura`; resposta com `url` e `urlMiniatura`; `GET /api/v1/fichas/{id}/imagens/{imagemId}/arquivo?tamanho=miniatura`; envio aceita `miniatura`; max-request-size 12MB; Cloudinary removido (pom, propriedades, hints, teste antigo).
+- Testes `FichaImagemServiceIntegrationTest`, `ImagensNoR2Test` e `MultipartLimiteTest` passaram antes de guardar (28). Suíte inteira não rodada com ele.
+- Banco já existente: as colunas antigas `url_cloudinary` e `public_id` (NOT NULL) ficam na tabela `ficha_imagens` e o envio falha até `ALTER TABLE ficha_imagens DROP COLUMN url_cloudinary, DROP COLUMN public_id` (apagar as linhas antes, pois `chave` é NOT NULL). Não rodar no banco do QA sem pedir.
+
+### Falta a parte B (Worker)
+`WorkerEntrypoint` (ex.: `ArmazemImagens`) com PUT/GET/DELETE sobre o binding R2 `IMAGENS` (bucket `ficha-imagens`); no Durable Object, `container.interceptOutboundHttp("imagens.r2", this.ctx.exports.ArmazemImagens)` a cada start; teste com bucket falso primeiro; tirar `CLOUDINARY_*` da lista de segredos em `container.ts`. A parte C é do front.
+
+### Medição de memória (item 5 da Aldrava), pendente
+Roteiro em `/private/tmp/claude-501/s/233658794379/scratchpad/carga.sh` e `carga.mjs` (pasta temporária: some ao reiniciar o Mac). Uso: `scripts/qa/um-teste.sh bash carga.sh 2g 150 20`.
+Se sumiu, refazer assim: postgres:18-alpine e a imagem amd64 numa rede Docker, `--memory 2g --cpus 1`; login pelo `scripts/qa/google-falso.mjs` (porta própria, URIs do provedor passadas por argumento, escopo profile,email); promover o Mestre por SQL (quem entra é Jogador); 20 pedidos em paralelo criando jogo e fichas, PUT em atributos, resumo e listas; limites de requisição altos; pico por `/sys/fs/cgroup/memory.peak` e `docker stats`; depois `copiar.sh`, decifrar e `restaurar.sh` comparando contagens.
+Já medido só parado: cerca de 510 MiB em 2 GiB (amd64 emulado). O ensaio curto deu 403 ao criar o jogo (faltava promover; já corrigido no roteiro, não rodado de novo).

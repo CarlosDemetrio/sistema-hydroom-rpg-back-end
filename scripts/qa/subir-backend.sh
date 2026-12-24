@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # Sobe o backend de teste (porta 8091) com Postgres descartavel e login falso.
+# So admin@qa.local.test entra liberado; as demais contas nascem pendentes e ele aprova.
+# Banco criado antes do status PENDENTE recusa a conta nova: docker rm -f rpg-qa-postgres
 # Uso: ./mvnw -q package -DskipTests && scripts/qa/subir-backend.sh
 set -euo pipefail
 cd "$(dirname "$0")/../.."

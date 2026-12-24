@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.VantagemPreRequisitoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.configuracao.FormulaValidationResult;
@@ -132,6 +133,10 @@ public class VantagemConfiguracaoService extends AbstractConfiguracaoService<Van
                 configuracaoExistente.getId(),
                 TipoSigla.VANTAGEM
             );
+        }
+        if (configuracaoAtualizada.getFormulaCusto().isBlank()
+                && configuracaoExistente.getTipoVantagem() == TipoVantagem.INSOLITUS) {
+            configuracaoAtualizada.setFormulaCusto("0");
         }
         if (configuracaoAtualizada.getFormulaCusto().isBlank()) {
             throw new ValidationException("A fórmula de custo é obrigatória");

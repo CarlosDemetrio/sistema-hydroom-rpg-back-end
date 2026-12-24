@@ -301,7 +301,7 @@ class SessaoNativaHintsTest {
                     ? "{\"access_token\":\"falso\",\"token_type\":\"Bearer\",\"expires_in\":3600,\"scope\":\"profile email\"}"
                     : "{\"error\":\"invalid_grant\"}"));
             servidor.createContext("/userinfo", troca -> responder(troca, statusDoPerfil,
-                    "{\"sub\":\"" + email + "\",\"email\":\"" + email + "\",\"name\":\"Pessoa\"}"));
+                    "{\"sub\":\"" + email + "\",\"email\":\"" + email + "\",\"name\":\"Pessoa\",\"email_verified\":true}"));
             servidor.start();
             return servidor;
         } catch (IOException e) {

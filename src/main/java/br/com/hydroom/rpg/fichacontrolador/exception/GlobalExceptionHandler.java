@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.exception;
 
+import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -246,9 +248,15 @@ public class GlobalExceptionHandler {
      * Requisição mal formada: JSON inválido, parâmetro ausente ou de tipo errado.
      */
     @ExceptionHandler({HttpMessageNotReadableException.class, MissingServletRequestParameterException.class,
-            MethodArgumentTypeMismatchException.class})
+            MethodArgumentTypeMismatchException.class, MissingServletRequestPartException.class})
     public ResponseEntity<ErrorResponse> handleRequisicaoInvalida(Exception ex, HttpServletRequest request) {
         return erroCliente(HttpStatus.BAD_REQUEST, ValidationMessages.Erro.DADOS_INVALIDOS, ex, request);
+    }
+
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    public ResponseEntity<ErrorResponse> handleTipoDeConteudo(
+            HttpMediaTypeNotSupportedException ex, HttpServletRequest request) {
+        return erroCliente(HttpStatus.UNSUPPORTED_MEDIA_TYPE, ValidationMessages.Erro.DADOS_INVALIDOS, ex, request);
     }
 
     @ExceptionHandler(NoResourceFoundException.class)

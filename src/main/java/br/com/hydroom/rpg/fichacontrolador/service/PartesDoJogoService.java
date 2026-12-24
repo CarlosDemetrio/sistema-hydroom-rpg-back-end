@@ -1,0 +1,47 @@
+package br.com.hydroom.rpg.fichacontrolador.service;
+
+import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
+import br.com.hydroom.rpg.fichacontrolador.model.RegrasJogo;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
+import br.com.hydroom.rpg.fichacontrolador.repository.RegrasJogoRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Arrays;
+import java.util.EnumSet;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+/** O único que decide se uma parte do jogo está ligada. */
+@Service
+@Transactional(readOnly = true)
+@RequiredArgsConstructor
+public class PartesDoJogoService {
+
+    private final RegrasJogoRepository regrasJogoRepository;
+
+    public PartesDoJogo doJogo(Long jogoId) {
+        return regrasJogoRepository.findByJogoId(jogoId)
+                .map(PartesDoJogoService::retrato)
+                .orElse(PartesDoJogo.TUDO);
+    }
+
+    public boolean ligada(Long jogoId, ParteDoJogo parte) {
+        return doJogo(jogoId).ligada(parte);
+    }
+
+    /** Recusa a ação própria de uma parte desligada. */
+    public void exigir(Long jogoId, ParteDoJogo parte) {
+        if (!ligada(jogoId, parte)) {
+            throw new BusinessException(parte.getRecusa());
+        }
+    }
+
+    private static PartesDoJogo retrato(RegrasJogo regras) {
+        Set<ParteDoJogo> desligadas = Arrays.stream(ParteDoJogo.values())
+                .filter(parte -> regras.getPartesDesligadas().contains(parte.name()))
+                .collect(Collectors.toCollection(() -> EnumSet.noneOf(ParteDoJogo.class)));
+        return new PartesDoJogo(desligadas, !Boolean.FALSE.equals(regras.getDanoMembroAfetaVidaTotal()));
+    }
+}

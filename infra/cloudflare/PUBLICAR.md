@@ -21,17 +21,27 @@ GitHub → Actions → **Publicar na Cloudflare** → Run workflow. Anote os doi
 | # | O que fazer | Passa se |
 |---|---|---|
 | 1 | Abrir `https://hydroon.com.br` | certificado válido e tela de entrada (o certificado pode levar de minutos a 24 h) |
+| 1b | `curl -sI` num `main-*.js` do site | `max-age=31536000, immutable` |
 | 2 | Entrar com o Google, no computador e no celular | entra e volta para `hydroon.com.br` |
 | 3 | Recarregar a página em `/jogos` | a tela volta, sem erro |
 | 4 | Criar um jogo e uma ficha; mudar um valor | grava e continua depois de recarregar |
-| 5 | Parar tudo por 20 minutos e abrir no celular | responde em menos de 60 s |
-| 6 | No painel da Cloudflare e do Neon, 1 h sem uso | container e banco parados |
+| 4b | Numa ficha em Sessão, mexer na vida; esperar 1 h sem tocar e mexer de novo | responde na hora (o servidor fica 3 h depois do último uso de jogo) |
+| 5 | Sem ter usado a Sessão há 3 h, parar tudo por 20 minutos e abrir no celular | responde em menos de 60 s |
+| 6 | No painel da Cloudflare e do Neon, 1 h sem uso | container e banco parados (3 h depois, se houve uso de Sessão) |
 | 7 | Imagem: enviar e abrir na ficha; abrir o mesmo link sem login | aparece logado; sem login dá erro (**depois da OPS-3**) |
 | 8 | Tempo real: dois aparelhos por mais de 15 min | a mudança aparece no outro (**depois do canal de tempo real**, BE-9) |
 | 9 | Rodar a esteira **Cópia do banco** | o arquivo aparece em `ficha-copias/neon/` |
 | 10 | Restaurar essa cópia num banco vazio do Neon (ver README) | contagem de jogos, fichas e usuários igual |
 
-O administrador só vale na partida seguinte ao primeiro login (ver README).
+O administrador vale já no primeiro login; as demais contas aguardam a aprovação dele (ver README).
+
+## Página aberta na versão anterior
+
+O front **não recarrega sozinho** quando um pedaço da versão antiga some: a troca de tela não acontece. Depois de publicar, quem estava com o site aberto precisa recarregar a página.
+
+## Depois da publicação (ainda não provado)
+
+Que o `SIGTERM` espera a gravação em andamento dentro dos 8 s e que o toque guardado no celular chega depois da volta uma única vez (pacote OPS-5).
 
 ## Voltar atrás
 
@@ -44,3 +54,6 @@ O administrador só vale na partida seguinte ao primeiro login (ver README).
 3. Conferir o site.
 
 Não desligue o Firebase Hosting nem apague o `TXT hosting-site` antes de os itens 1 a 6 passarem.
+
+## Jogador barrado (viagem ou VPN)
+Cloudflare > hydroon.com.br > Security > Security rules. Em Security > Events veja qual regra barrou. No menu da regra, Disable; para voltar, Enable. "bloquear fora do Brasil" barra quem viaja; "bloquear redes de servidor" barra quem usa VPN nessas redes. Lista completa em docs/tracking/revisao-geral-2026-12/local/OPS-6-REGRAS.md (só na máquina do dono).

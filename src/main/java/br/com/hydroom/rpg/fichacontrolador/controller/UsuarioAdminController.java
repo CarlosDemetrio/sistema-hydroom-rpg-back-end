@@ -4,6 +4,7 @@ import br.com.hydroom.rpg.fichacontrolador.dto.request.AlterarStatusUsuarioReque
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AlterarTipoUsuarioRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.UsuarioAdminResponse;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoUsuario;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.UsuarioStatus;
 import br.com.hydroom.rpg.fichacontrolador.service.UsuarioAdminService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -20,6 +21,7 @@ import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
+import java.util.Map;
 
 @Slf4j
 @RestController
@@ -42,10 +44,18 @@ public class UsuarioAdminController {
             @Parameter(description = "Busca por nome ou email (parcial, case-insensitive)")
             @RequestParam(required = false) String search,
             @Parameter(description = "Filtro por tipo de usuário")
-            @RequestParam(required = false) TipoUsuario tipo) {
+            @RequestParam(required = false) TipoUsuario tipo,
+            @Parameter(description = "Filtro por status")
+            @RequestParam(required = false) UsuarioStatus status) {
 
         log.info("Admin listando usuários: page={}, size={}, search={}, tipo={}", page, size, search, tipo);
-        return ResponseEntity.ok(usuarioAdminService.listar(page, size, search, tipo));
+        return ResponseEntity.ok(usuarioAdminService.listar(page, size, search, tipo, status));
+    }
+
+    @GetMapping("/pendentes/contagem")
+    @Operation(summary = "Quantas contas aguardam aprovação")
+    public ResponseEntity<Map<String, Long>> contarPendentes() {
+        return ResponseEntity.ok(Map.of("total", usuarioAdminService.contarPendentes()));
     }
 
     @PutMapping("/{id}/tipo-usuario")

@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.ClassePersonagem;
 import br.com.hydroom.rpg.fichacontrolador.model.Raca;
 import br.com.hydroom.rpg.fichacontrolador.model.AptidaoConfig;
@@ -72,6 +73,7 @@ public class FichaVantagemService {
     private final UsuarioRepository usuarioRepository;
     private final FormulaEvaluatorService formulaEvaluatorService;
     private final PontosFichaService pontosFichaService;
+    private final PartesDoJogoService partesDoJogoService;
     private final FichaService fichaService;
     private final FichaValidationService fichaValidationService;
 
@@ -288,7 +290,7 @@ public class FichaVantagemService {
         Map<Long, List<VantagemPreRequisito>> preRequisitos = vantagemPreRequisitoRepository
                 .findByJogoId(ficha.getJogo().getId()).stream()
                 .collect(Collectors.groupingBy(p -> p.getVantagem().getId()));
-        Situacao situacao = situacaoDe(fichaId);
+        Situacao situacao = situacaoDe(ficha);
 
         return vantagemConfigRepository.findByJogoIdOrderByOrdemExibicao(ficha.getJogo().getId()).stream()
                 .filter(config -> config.getTipoVantagem() != TipoVantagem.INSOLITUS)
@@ -300,18 +302,21 @@ public class FichaVantagemService {
     private VantagemDisponivelResponse avaliar(Ficha ficha, VantagemConfig config,
                                                FichaVantagem possuida, int saldo,
                                                List<VantagemPreRequisito> preRequisitos, Situacao situacao) {
-        boolean irregular = possuida != null
-                && FichaValidationService.irregular(ficha, possuida, preRequisitos);
+        boolean comprada = possuida != null && comprada(possuida);
+        List<String> faltando = possuida == null || comprada
+                ? motivosDePreRequisitos(ficha, situacao, preRequisitos) : List.of();
+        // Comprada que perdeu o perfil ou um requisito: aparece, mas não trava o salvar
+        boolean irregular = comprada
+                && (!faltando.isEmpty() || FichaValidationService.foraDoPerfil(ficha, preRequisitos));
         boolean noMaximo = possuida != null && !possuida.podeSubirNivel();
 
         List<String> motivos = new ArrayList<>();
         Integer custo = null;
         if (noMaximo) {
             motivos.add("Já está no nível máximo");
+            motivos.addAll(faltando);
         } else {
-            if (possuida == null || comprada(possuida)) {
-                motivos.addAll(motivosDePreRequisitos(ficha, situacao, preRequisitos));
-            }
+            motivos.addAll(faltando);
 
             custo = custoDoProximoNivel(config, possuida);
             if (custo == null) {
@@ -411,7 +416,7 @@ public class FichaVantagemService {
      */
     private void verificarPreRequisitosPolimorficos(Ficha ficha, String acao,
                                                     List<VantagemPreRequisito> preRequisitos) {
-        List<String> motivos = motivosDePreRequisitos(ficha, situacaoDe(ficha.getId()), preRequisitos);
+        List<String> motivos = motivosDePreRequisitos(ficha, situacaoDe(ficha), preRequisitos);
         if (!motivos.isEmpty()) {
             throw new ValidationException("Pré-requisito não atendido para " + acao + ": "
                     + String.join("; ", motivos));
@@ -474,16 +479,18 @@ public class FichaVantagemService {
 
     /** O que a ficha já tem, por id de configuração: lido uma vez para conferir os requisitos. */
     private record Situacao(Map<Long, Integer> vantagens, Map<Long, Integer> atributos,
-                            Map<Long, Integer> aptidoes) {}
+                            Map<Long, Integer> aptidoes, boolean temAptidoes) {}
 
-    private Situacao situacaoDe(Long fichaId) {
+    private Situacao situacaoDe(Ficha ficha) {
+        Long fichaId = ficha.getId();
         return new Situacao(
                 fichaVantagemRepository.findByFichaIdWithConfig(fichaId).stream().collect(Collectors.toMap(
                         v -> v.getVantagemConfig().getId(), FichaVantagem::getNivelAtual)),
                 fichaAtributoRepository.findByFichaIdWithConfig(fichaId).stream().collect(Collectors.toMap(
                         a -> a.getAtributoConfig().getId(), FichaAtributo::getBase)),
                 fichaAptidaoRepository.findByFichaIdWithConfig(fichaId).stream().collect(Collectors.toMap(
-                        a -> a.getAptidaoConfig().getId(), FichaAptidao::getBase)));
+                        a -> a.getAptidaoConfig().getId(), FichaAptidao::getBase)),
+                partesDoJogoService.ligada(ficha.getJogo().getId(), ParteDoJogo.APTIDOES));
     }
 
     /** O que o pré-requisito pede e quanto a ficha tem. */
@@ -508,7 +515,9 @@ public class FichaVantagemService {
         return switch (prereq.getTipo()) {
             case VANTAGEM -> atende(situacao.vantagens().get(prereq.getRequisito().getId()), prereq.getNivelMinimo());
             case ATRIBUTO -> atende(situacao.atributos().get(prereq.getAtributo().getId()), prereq.getValorMinimo());
-            case APTIDAO -> atende(situacao.aptidoes().get(prereq.getAptidao().getId()), prereq.getValorMinimo());
+            // Sem aptidões no jogo, o requisito conta como atendido: senão ninguém compraria
+            case APTIDAO -> !situacao.temAptidoes()
+                    || atende(situacao.aptidoes().get(prereq.getAptidao().getId()), prereq.getValorMinimo());
             case RACA -> ficha.getRaca() != null && ficha.getRaca().getId().equals(prereq.getRaca().getId());
             case CLASSE -> ficha.getClasse() != null && ficha.getClasse().getId().equals(prereq.getClasse().getId());
             case NIVEL -> ficha.getNivel() >= prereq.getValorMinimo();

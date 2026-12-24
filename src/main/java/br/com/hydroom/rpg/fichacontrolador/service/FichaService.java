@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarAptidaoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarAtributoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.ConcederXpRequest;
@@ -87,6 +88,7 @@ public class FichaService {
 
     // Services de cálculo e validação
     private final FichaCalculationService fichaCalculationService;
+    private final PartesDoJogoService partesDoJogoService;
     private final FichaValidationService fichaValidationService;
     private final FichaResumoService fichaResumoService;
     private final VantagemAutoConcessaoService vantagemAutoConcessaoService;
@@ -329,6 +331,16 @@ public class FichaService {
         limparReferenciasExcluidas(ficha);
 
         Long jogoId = ficha.getJogo().getId();
+        Long racaAnterior = ficha.getRaca() != null ? ficha.getRaca().getId() : null;
+        Long classeAnterior = ficha.getClasse() != null ? ficha.getClasse().getId() : null;
+
+        // O saldo só é cobrado na troca de raça ou classe fora do rascunho, medido antes da mudança
+        // para quem já devia pontos. Renomear ou baixar o XP salva; no rascunho quem cobra é o concluir
+        boolean cobraSaldo = ficha.getStatus() != FichaStatus.RASCUNHO
+                && (request.racaId() != null && !request.racaId().equals(racaAnterior)
+                || request.classeId() != null && !request.classeId().equals(classeAnterior));
+        int dividaAtributo = cobraSaldo ? dividaDeAtributo(ficha) : Integer.MAX_VALUE;
+        int dividaAptidao = cobraSaldo ? dividaDeAptidao(ficha) : Integer.MAX_VALUE;
 
         // Atualizar campos simples
         if (request.nome() != null) {
@@ -350,9 +362,6 @@ public class FichaService {
         if (request.descricao() != null) {
             ficha.setDescricao(request.descricao());
         }
-
-        Long racaAnterior = ficha.getRaca() != null ? ficha.getRaca().getId() : null;
-        Long classeAnterior = ficha.getClasse() != null ? ficha.getClasse().getId() : null;
 
         // Atualizar FKs com validação de jogo
         if (request.racaId() != null) {
@@ -417,7 +426,7 @@ public class FichaService {
         }
 
         // Validar e recalcular após salvar campos básicos
-        validarERecalcular(fichaAtualizada);
+        validarERecalcular(fichaAtualizada, dividaAtributo, dividaAptidao);
 
         return fichaAtualizada;
     }
@@ -548,7 +557,9 @@ public class FichaService {
 
         fichaValidationService.validarCompletude(ficha);
         fichaValidationService.validarVantagensDoPerfil(ficha);
-        validarSaldoDeVantagem(ficha);
+        PontosFichaService.PontosFicha totais = pontosFichaService.calcularTotais(ficha);
+        validarSaldoDeAtributoEAptidao(ficha, totais);
+        validarSaldoDeVantagem(ficha, totais);
 
         ficha.setStatus(FichaStatus.ATIVA);
         return fichaRepository.save(ficha);
@@ -702,6 +713,7 @@ public class FichaService {
                 .orElse(null);
 
         completarSubRegistros(ficha);
+        int divida = dividaDeAtributo(ficha);
 
         List<FichaAtributo> alterados = new ArrayList<>();
         for (AtualizarAtributoRequest req : requests) {
@@ -710,10 +722,12 @@ public class FichaService {
                     .orElseThrow(() -> new ResourceNotFoundException(
                             "Atributo de ficha não encontrado para atributoConfigId: " + req.atributoConfigId()));
 
+            int somaAnterior = baseMaisNivel(fichaAtributo);
             if (req.base() != null) fichaAtributo.setBase(req.base());
             if (req.nivel() != null) fichaAtributo.setNivel(req.nivel());
             // "outros" é calculado (raça, vantagens, itens): o valor recebido é ignorado
-            alterados.add(fichaAtributo);
+            // O limitador só barra quem sobe: quem já passou do teto segue salvando e baixando
+            if (baseMaisNivel(fichaAtributo) > somaAnterior) alterados.add(fichaAtributo);
         }
 
         // Com os pontos já aplicados; a exceção desfaz a transação
@@ -725,7 +739,8 @@ public class FichaService {
 
         List<FichaAtributo> todosAtributos = fichaAtributoRepository.findByFichaIdWithConfig(fichaId);
         if (!ficha.isNpc()) {
-            fichaValidationService.validarPontosAtributo(todosAtributos, pontosFichaService.calcularTotais(ficha));
+            fichaValidationService.validarPontosAtributo(
+                    todosAtributos, pontosFichaService.calcularTotais(ficha), divida);
         }
         fichaAtributoRepository.saveAll(todosAtributos);
 
@@ -750,8 +765,10 @@ public class FichaService {
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
 
         verificarAcessoEscrita(ficha);
+        partesDoJogoService.exigir(ficha.getJogo().getId(), ParteDoJogo.APTIDOES);
 
         completarSubRegistros(ficha);
+        int divida = dividaDeAptidao(ficha);
 
         boolean mestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
                 ficha.getJogo().getId(), getUsuarioAtual().getId(), RoleJogo.MESTRE);
@@ -769,7 +786,8 @@ public class FichaService {
         // Com a config: aptidão excluída fica de fora e os pontos dela voltam ao saldo
         List<FichaAptidao> todasAptidoes = fichaAptidaoRepository.findByFichaIdWithConfig(fichaId);
         if (!ficha.isNpc()) {
-            fichaValidationService.validarPontosAptidao(todasAptidoes, pontosFichaService.calcularTotais(ficha));
+            fichaValidationService.validarPontosAptidao(
+                    todasAptidoes, pontosFichaService.calcularTotais(ficha), divida);
         }
         fichaAptidaoRepository.saveAll(todasAptidoes);
 
@@ -806,19 +824,52 @@ public class FichaService {
 
         verificarAcessoLeitura(ficha);
 
+        if (!partesDoJogoService.ligada(ficha.getJogo().getId(), ParteDoJogo.APTIDOES)) {
+            return List.of();
+        }
         return fichaAptidaoRepository.findByFichaIdWithConfigOrdenado(fichaId);
     }
 
     // ==================== PRIVADOS ====================
 
+    private static int baseMaisNivel(FichaAtributo atributo) {
+        return Objects.requireNonNullElse(atributo.getBase(), 0)
+                + Objects.requireNonNullElse(atributo.getNivel(), 0);
+    }
+
+    private int dividaDeAtributo(Ficha ficha) {
+        return Math.max(0, PontosFichaService.atributosGastos(
+                        fichaAtributoRepository.findByFichaIdWithConfig(ficha.getId()))
+                - pontosFichaService.calcularTotais(ficha).atributo());
+    }
+
+    private int dividaDeAptidao(Ficha ficha) {
+        return Math.max(0, PontosFichaService.aptidoesGastas(
+                        fichaAptidaoRepository.findByFichaIdWithConfig(ficha.getId()))
+                - pontosFichaService.calcularTotais(ficha).aptidao());
+    }
+
+    /** O rascunho aceita ficar devendo; concluído, não. NPC não valida. */
+    private void validarSaldoDeAtributoEAptidao(Ficha ficha, PontosFichaService.PontosFicha totais) {
+        if (ficha.isNpc()) {
+            return;
+        }
+        fichaValidationService.validarPontosAtributo(
+                fichaAtributoRepository.findByFichaIdWithConfig(ficha.getId()), totais);
+        if (partesDoJogoService.ligada(ficha.getJogo().getId(), ParteDoJogo.APTIDOES)) {
+            fichaValidationService.validarPontosAptidao(
+                    fichaAptidaoRepository.findByFichaIdWithConfig(ficha.getId()), totais);
+        }
+    }
+
     /** Trocar raça ou classe pode deixar compras acima do saldo: não se conclui assim. NPC não valida. */
-    private void validarSaldoDeVantagem(Ficha ficha) {
+    private void validarSaldoDeVantagem(Ficha ficha, PontosFichaService.PontosFicha totais) {
         if (ficha.isNpc()) {
             return;
         }
         int faltam = PontosFichaService.vantagensGastas(
                 fichaVantagemRepository.findByFichaIdWithConfig(ficha.getId()))
-                - pontosFichaService.calcularTotais(ficha).vantagem();
+                - totais.vantagem();
         if (faltam > 0) {
             // Só o Mestre retira vantagem: ao jogador se diz o que ele pode fazer
             boolean mestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
@@ -1149,22 +1200,19 @@ public class FichaService {
      * Tolerante a configurações ausentes (nível, atributos etc.).
      * Usa queries com JOIN FETCH para evitar N+1 ao acessar configs durante validação.
      */
-    private void validarERecalcular(Ficha ficha) {
+    private void validarERecalcular(Ficha ficha, int dividaAtributo, int dividaAptidao) {
         Long fichaId = ficha.getId();
         Long jogoId = ficha.getJogo().getId();
 
         // Carregar sub-registros (JOIN FETCH para evitar N+1)
         List<FichaAtributo> atributos = fichaAtributoRepository.findByFichaIdWithConfig(fichaId);
-        List<FichaAptidao> aptidoes = fichaAptidaoRepository.findByFichaIdWithConfig(fichaId);
-
-        // NivelConfig do nível da ficha (null se não configurado)
-        NivelConfig nivelConfig = nivelConfigRepository
-                .findByJogoIdAndNivel(jogoId, ficha.getNivel())
-                .orElse(null);
+        List<FichaAptidao> aptidoes = partesDoJogoService.ligada(jogoId, ParteDoJogo.APTIDOES)
+                ? fichaAptidaoRepository.findByFichaIdWithConfig(fichaId)
+                : List.of();
 
         // Validações de negócio (null-safe)
-        fichaValidationService.validarTudo(ficha, atributos, aptidoes, nivelConfig,
-                pontosFichaService.calcularTotais(ficha));
+        fichaValidationService.validarTudo(ficha, atributos, aptidoes,
+                pontosFichaService.calcularTotais(ficha), dividaAtributo, dividaAptidao);
 
         // Recalcular valores derivados
         recalcular(ficha);
@@ -1260,7 +1308,8 @@ public class FichaService {
         fichaCalculationService.recalcular(
                 ficha, atributos, aptidoes, bonus, vida, membros, essencia, ameaca,
                 racaBonusAtributos, classeBonus, classeAptidaoBonus, vantagens,
-                dadosOrdenados, prospeccoes, itensEquipados);
+                dadosOrdenados, prospeccoes, itensEquipados,
+                partesDoJogoService.doJogo(ficha.getJogo().getId()));
 
         // Persistir sub-registros recalculados
         fichaAtributoRepository.saveAll(atributos);

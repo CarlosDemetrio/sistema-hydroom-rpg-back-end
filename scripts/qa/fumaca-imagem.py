@@ -20,8 +20,8 @@ def sql(banco, comando):
     return sh("psql", "-h", "127.0.0.1", "-U", "ficha", "-d", banco, "-v", "ON_ERROR_STOP=1", "-Atc", comando).strip()
 
 # Google de mentira: só a troca do código e o perfil; a tela de autorização continua a do Google.
-MESTRE = {"sub": "teste-1", "email": "teste@example.com", "name": "Pessoa Mestre"}
-JOGADOR = {"sub": "teste-2", "email": "jogador@example.com", "name": "Pessoa Jogadora"}
+MESTRE = {"sub": "teste-1", "email": "teste@example.com", "name": "Pessoa Mestre", "email_verified": True}
+JOGADOR = {"sub": "teste-2", "email": "jogador@example.com", "name": "Pessoa Jogadora", "email_verified": True}
 PESSOA = dict(MESTRE)
 class Google(BaseHTTPRequestHandler):
     def responder(self, corpo):
@@ -93,8 +93,8 @@ def subir(imagem, banco):
         # o Mestre de mentira é administrador: conta nova pode nascer pendente de aprovação
         "APP_ADMIN_SEEDEMAILS": MESTRE["email"],
     }
-    # o tamanho da instância na Cloudflare: 1 vCPU e 2 GiB (FUMACA_MEMORIA muda o limite)
-    memoria = os.environ.get("FUMACA_MEMORIA", "2g")
+    # o tamanho da instância na Cloudflare: 1 vCPU e 2 GiB (FUMACA_MEMORIA muda o da nativa)
+    memoria = os.environ.get("FUMACA_MEMORIA", "2g") if imagem.endswith("nativa") else "2g"
     args = ["docker", "run", "-d", "--name", "api", "--network", "host", "--cpus=1",
             f"--memory={memoria}", f"--memory-swap={memoria}"]
     for k, v in variaveis.items():
@@ -215,7 +215,7 @@ def mascarar(v):
     if isinstance(v, dict):
         return {k: mascarar(x) for k, x in sorted(v.items()) if k != "timestamp"}
     if isinstance(v, list):
-        return sorted((mascarar(x) for x in v), key=lambda x: json.dumps(x, sort_keys=True))
+        return [mascarar(x) for x in v]
     return DATA.sub("<data>", v) if isinstance(v, str) else v
 
 def roteiro(m, banco):
@@ -409,16 +409,23 @@ def roteiro(m, banco):
         p("jogo mudar", "PUT", f"/api/v1/jogos/{jogo}", {"nome": "Jogo da fumaça", "descricao": "mudado"})
         for caminho in ("", "/meus", "/publicos", f"/{jogo}"):
             p(f"jogos ler{caminho and caminho.replace(str(jogo), '{id}')}", "GET", f"/api/v1/jogos{caminho}")
+        antes = pico_de_memoria()
         p("jogo duplicar", "POST", f"/api/v1/jogos/{jogo}/duplicar", {"novoNome": "Jogo copiado"}, 201)
         exportado = p("config exportar", "GET", f"/api/v1/jogos/{jogo}/config/export")
         outro = p("jogo para importar", "POST", "/api/v1/jogos", {"nome": "Jogo importado"}, 201)["id"]
         p("config importar", "POST", f"/api/v1/jogos/{outro}/config/import", exportado, (200, 201, 204))
+        anotar(f"- pico de memória antes de duplicar e importar um jogo: {antes:.0f} MiB; depois: {pico_de_memoria():.0f} MiB")
     bloco("duplicar jogo, exportar e importar", jogos)
 
     def jogadora():
         ela = Navegador()
         ela.entrar(JOGADOR)
         base = f"/api/v1/jogos/{jogo}/participantes"
+        # conta nova nasce pendente: só entra em jogo depois de o administrador aprovar
+        p("pendente não pede entrada", "POST", f"{base}/solicitar", esperado=403, quem=ela)
+        sql(banco, "update usuarios set tipo_usuario='ADMIN' where email='teste@example.com'")
+        dela_id = sql(banco, "select id from usuarios where email='jogador@example.com'").strip()
+        p("admin aprova a conta", "PUT", f"/api/v1/admin/usuarios/{dela_id}/status", {"status": "ATIVO"})
         pedido = p("jogadora pede para entrar", "POST", f"{base}/solicitar", esperado=201, quem=ela)
         p("mestre aprova", "PUT", f"{base}/{pedido['id']}/aprovar")
         p("participantes", "GET", base)
@@ -436,6 +443,10 @@ def roteiro(m, banco):
     bloco("administração", administracao)
 
     return falhas, respostas
+
+def pico_de_memoria():
+    # o maior uso desde que o contêiner subiu, contado pelo próprio Linux
+    return int(sh("docker", "exec", "api", "cat", "/sys/fs/cgroup/memory.peak")) / 2**20
 
 def testar(nome, banco):
     sql("ficha", f"create database {banco}")
@@ -502,7 +513,11 @@ def comparavel(resposta):
 
 RESPOSTAS = {}
 existe = {n: bool(sh("docker", "images", "-q", f"api:{n}").strip()) for n in ("jvm", "nativa")}
-passou = {n: testar(n, f"banco_{n}") for n in ("jvm", "nativa") if existe[n]}
+# sem as duas não há comparação de schema nem de respostas: não pode aprovar
+if not all(existe.values()):
+    anotar(f"**FALHOU**: falta a imagem {', '.join(f'api:{n}' for n, ha in existe.items() if not ha)}")
+    raise SystemExit(1)
+passou = {n: testar(n, f"banco_{n}") for n in ("jvm", "nativa")}
 if len(passou) == 2:
     jvm, nativa = schema("banco_jvm"), schema("banco_nativa")
     anotar("\n## Schema criado pelas duas imagens")

@@ -304,7 +304,7 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | Parados pela mudança: OPS-4 e OPS-7 nativa, OPS-6 passe, FE-53 | encerrados Fagulha, Muralha e Balsa | fix/ops-nativa-final (8870317), fix/ops-passe (6f7c38b), wip | não integrar ([passagem](pacotes/OPS-4-PASSAGEM.md)) |
 | FE-27 passos, parte 1: rodapé e menu de passos | Cadarço; Revisor - Ampulheta | fix/fe-wizard-passos (d8edb4b, 51cfd2e) | 3a 1 AJUSTE no menu ([parecer](achados/REVISAO-FE-27-PASSOS.md)) |
 | FE-51 cores do tema, segunda parte (entrega) | Verniz; 3a Revisor - Bitola | fix/fe-tema-cores (b2d0dcc) | em 3a ([entrega](pacotes/FE-51-ENTREGA-2.md)); sobras da ficha com a Bainha |
-| BE-28 XP só do Mestre; vantagens só para quem participa | Cancela; Revisor - Ferrolho (Opus) | fix/be-xp-jogador (085504e) | 1 AJUSTE pequeno ([parecer](achados/REVISAO-BE-28.md)) |
+| BE-28 XP só do Mestre; vantagens só para quem participa | Cancela; Revisor - Ferrolho (Opus) | fix/be-xp-jogador (3b38e76) | ajuste entregue, em reconferência ([parecer](achados/REVISAO-BE-28.md)) |
 | BE-17A ajuste do Mestre em qualquer número e dado por vantagem (início) | Builder BE - Moenda | fix/be-ajuste-dado | em construção |
 | FE-4A defeitos do 3b e ajustes da parte 2 (entrega) | Builder FE - Bainha; Revisor - Cisma | fix/fe-ficha-casca (1873c80) | APROVADO ([parecer](achados/REVISAO-FE-4A-PARTE-2B.md)); integrar com a FE-50 quando o Vigia terminar a criação; ([entrega](pacotes/FE-4A-BAINHA-ENTREGA.md)); depois integrar e 3b |
 | BE-9 parte C, tempo real (entrega) | Builder BE - Sineta; 3a Revisor - Candelabro (Opus) | fix/be-tempo-real (1b13417) | em 3a; suíte geral em andamento ([entrega](pacotes/BE-9C-ENTREGA.md)) |

@@ -35,3 +35,7 @@ build/
 # JaCoCo
 target/site/jacoco/
 .claude/
+
+# Dependencias JS e lixo do macOS nunca entram neste repositorio
+node_modules/
+.DS_Store

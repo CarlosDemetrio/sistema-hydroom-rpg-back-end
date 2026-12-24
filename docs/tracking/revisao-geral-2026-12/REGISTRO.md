@@ -325,7 +325,7 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | FE-40 temas à escolha: Escama, Runa e Animus (entrega) | Verniz (encerrada); 3a Revisor - Caleidoscópio | fix/fe-temas (47aeb70) | prints vistos e aceitos pelo Orquestrador; em 3a ([entrega](pacotes/FE-40-ENTREGA.md)); Animus com ação dourada e essência roxa, como no material |
 | BE-20A aparência e origem no servidor | Builder BE - Espelho | fix/be-aparencia (wt-be20a) | em construção ([pacote](pacotes/BE-20A.md)); integra junto com o FE-33 |
 | FE-59 miúdos do voltar: menu lateral fecha no "Continuar aqui"; Diário trata o segundo voltar; versão nova não empilha histórico | - | - | na fila, baixa ([parecer](achados/REVISAO-JUNCAO-FE.md)) |
-| BE-35 + FE-60 aprovar a conta já como Jogador ou Mestre (dono) | Builder FE - Guarida | fix/be-aprovar-papel e fix/fe-sem-acesso | em construção ([pacote](pacotes/FE-60.md)) |
+| BE-35 + FE-60 aprovar a conta já como Jogador ou Mestre (dono) | Builder FE - Guarida | fix/be-aprovar-papel e fix/fe-sem-acesso | entregue (tela 5db358c, servidor 73ebeb4c, [entrega](pacotes/FE-57-ENTREGA.md)); 3a com a Zênite depois do BE-36 ([pacote](pacotes/FE-60.md)) |
 | BE-32 penalidade por excesso de peso: decidido pelo dono (-2 e -5, configurável) | Builder BE - Roldana | sobre o BE-17A | em construção em fix/be-peso-penalidade ([pacote](pacotes/BE-32.md)) |
 | **Tela integrada em 0453a4e** (24/12, 20:12): cores e contraste, instalar no celular, versão nova, passos da criação até Vantagens | Orquestrador | fix/revisao-geral | build ok, 2943 testes ok em 79a5786 (mesma árvore); 3b com o Vigia |
 | **Virada para o servidor próprio** (24/12, 20:13, pedida pelo dono) | Ops - Cais | main 8a6fd70, Worker 020535d2 | no ar: / 200, me 401, login 302. Main já tem o repasse. Voltar: versão ed31ca44 no Worker. Falta: login do dono, imagem, IP por aparelho, cópia do banco |
@@ -339,3 +339,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | BE-20A aparência no servidor (entrega) | Espelho (encerrado); Revisor - Alicate | fix/be-aparencia (06b856dc) | na fila da 3a ([entrega](pacotes/BE-20A-ENTREGA.md)); integra só com o FE-33 |
 | FE-33 aparência na criação, na ficha e na raça | Builder FE - Camafeu | fix/fe-aparencia (wt-fe33) | em construção ([pacote](pacotes/FE-33.md)) |
 | FE-45 na criação: partes desligadas somem do assistente | Builder FE - Trinco | fix/fe-partes-criacao, sobre fix/fe-partes e fix/fe-wizard-passos | em construção |
+| BE-36 servidor diz o motivo a quem foi banido + FE-57 item 1 | Builder FE - Guarida | fix/be-aprovar-papel e fix/fe-sem-acesso | em construção |

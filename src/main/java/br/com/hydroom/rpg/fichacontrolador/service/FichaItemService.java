@@ -155,7 +155,7 @@ public class FichaItemService {
                 .quantidade(request.quantidade())
                 .notas(request.notas())
                 .duracaoAtual(itemConfig.getDuracaoPadrao())
-                .adicionadoPor(usuarioAtual.getEmail())
+                .adicionadoPor(usuarioAtual.getNome())
                 .build();
 
         fichaItem = fichaItemRepository.save(fichaItem);
@@ -197,7 +197,7 @@ public class FichaItemService {
                 .peso(request.peso())
                 .quantidade(request.quantidade())
                 .notas(request.notas())
-                .adicionadoPor(usuarioAtual.getEmail())
+                .adicionadoPor(usuarioAtual.getNome())
                 .build();
 
         fichaItem = fichaItemRepository.save(fichaItem);

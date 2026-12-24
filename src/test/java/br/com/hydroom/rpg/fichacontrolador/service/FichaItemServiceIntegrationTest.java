@@ -468,6 +468,16 @@ class FichaItemServiceIntegrationTest {
     }
 
     @Test
+    @DisplayName("Item adicionado registra o nome de quem adicionou, não o e-mail")
+    void adicionadoPorGravaONome() {
+        autenticarComo(mestre);
+        FichaItem fichaItem = fichaItemService.adicionarItem(fichaDoJogador.getId(),
+                new FichaItemAdicionarRequest(itemComum.getId(), 1, null, false), mestre.getId());
+
+        assertThat(fichaItem.getAdicionadoPor()).isEqualTo("Mestre Item");
+    }
+
+    @Test
     @DisplayName("Mestre deve restaurar durabilidade de item")
     void deveMestreRestaurarDurabilidade() {
         // Arrange — item com duracaoPadrao definido via ItemConfig

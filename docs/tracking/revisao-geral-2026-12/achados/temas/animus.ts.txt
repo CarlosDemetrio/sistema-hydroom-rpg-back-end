@@ -1,0 +1,19 @@
+import { definePreset } from '@primeng/themes';
+import Aura from '@primeng/themes/aura';
+
+/** Direção Animus: Aura padrão com cor, neutros e canto próprios. Títulos em Macondo Swash Caps, texto e números em Nunito Sans. */
+export const Preset = definePreset(Aura, {
+  primitive: { borderRadius: {none: '0', xs: '2px', sm: '6px', md: '10px', lg: '12px', xl: '18px'} },
+  semantic: {
+    primary: {50: '#FBF5FE', 100: '#F3E4FB', 200: '#E8CDF7', 300: '#DDB6F4', 400: '#D3A2F0', 500: '#7B3FA0', 600: '#69338A', 700: '#612F80', 800: '#4B2364', 900: '#351847', 950: '#1E0C2A'},
+    colorScheme: {
+      light: { surface: {0: '#FFFFFF', 50: '#F8F5F9', 100: '#ECE6EF', 200: '#D8CEDD', 300: '#BAABC2', 400: '#8E7C98', 500: '#65546F', 600: '#4F4058', 700: '#3A2D43', 800: '#2A1F32', 900: '#1E1525', 950: '#140D19'}, primary: { color: '{primary.500}', contrastColor: '#FFFFFF', hoverColor: '{primary.600}', activeColor: '{primary.600}' } },
+      dark: { surface: {0: '#FFFFFF', 50: '#F7F2F9', 100: '#EADFEE', 200: '#D9CADF', 300: '#C6B4CE', 400: '#B09DB9', 500: '#897593', 600: '#65526F', 700: '#4B3A56', 800: '#3A2B45', 900: '#271A30', 950: '#170E1D'}, primary: { color: '{primary.400}', contrastColor: '{primary.950}', hoverColor: '{primary.300}', activeColor: '{primary.300}' } },
+    },
+  },
+  components: {
+    button: { colorScheme: { light: { root: { danger: { background: '#B3261E', borderColor: '#B3261E', hoverBackground: '#B3261E', hoverBorderColor: '#B3261E' } }, text: { primary: { color: '{primary.700}' } }, outlined: { primary: { color: '{primary.700}' } }, link: { color: '{primary.700}' } } } },
+    tabs: { colorScheme: { light: { tab: { activeColor: '{primary.700}' } }, dark: { tab: { activeColor: '{primary.400}' } } } },
+    stepper: { colorScheme: { light: { stepTitle: { activeColor: '{text.color}' }, stepNumber: { activeBackground: '{primary.color}', activeBorderColor: '{primary.color}', activeColor: '{primary.contrast.color}' } }, dark: { stepTitle: { activeColor: '{text.color}' }, stepNumber: { activeBackground: '{primary.color}', activeBorderColor: '{primary.color}', activeColor: '{primary.contrast.color}' } } } },
+  },
+});

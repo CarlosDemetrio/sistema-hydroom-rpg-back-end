@@ -1,0 +1,12 @@
+/* Direção Animus */
+:root {
+  --app-fonte-titulo: 'Macondo Swash Caps', Georgia, serif; --app-peso-titulo: 400; --app-fonte: 'Nunito Sans', system-ui, sans-serif;
+  --app-faixa: #38184F; --app-faixa-texto: #F9F2FC; --app-faixa-apoio: #D6BFE3; --app-traco: #F0C987;
+  --app-ja-veio: #3A2D43; --app-pontos: #A66BC9; --app-perda: #B3261E; --app-vida: #B3261E; --app-essencia: #7B3FA0;
+  --app-emblema: #38184F; --app-ornamento: #BAABC2; --app-fundo: #ECE6EF;
+}
+html.app-dark {
+  --app-faixa: #38184F; --app-faixa-texto: #F9F2FC; --app-faixa-apoio: #D6BFE3; --app-traco: #F0C987;
+  --app-ja-veio: #826E8C; --app-pontos: #FBE3BA; --app-perda: #FF9E94; --app-vida: #FF9E94; --app-essencia: #D3A2F0;
+  --app-emblema: #4B3A56; --app-ornamento: #897593; --app-fundo: #170E1D;
+}

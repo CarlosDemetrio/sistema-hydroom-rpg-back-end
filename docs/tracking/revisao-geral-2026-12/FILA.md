@@ -6,7 +6,7 @@ Dono, 24/12: "e pode pôr isso tudo na fila de desenvolvimento" (os quatro grupo
 2. BE-20A e FE-33: aparência com limites da raça, e origem
 3. Aba Sessão: BE-10, FE-6A
 4. Página da ficha: FE-4A, FE-4C
-5. Visual: FE-28 (PrimeNG no padrão) e a direção de RPG
+5. Visual: FE-28 (PrimeNG no padrão e tema Escama) e FE-40 (Runa e Animus como temas à escolha)
 ## 2. Itens e dinheiro
 6. BE-14A, FE-29, FE-30: kit inicial com escolha, requisitos de item
 7. BE-15A, FE-31, FE-32: dinheiro
@@ -19,5 +19,5 @@ Dono, 24/12: "e pode pôr isso tudo na fila de desenvolvimento" (os quatro grupo
 ## 4. Depois
 13. BE-21: mural do grupo (F9)
 14. FE-39: imprimir a ficha (F15)
-Fora: finalizar sessão (F13), ficha afiliada (F14), temas à escolha (F17).
+Fora: finalizar sessão (F13), ficha afiliada (F14).
 O resto do plano antigo (BE-6, BE-8, BE-9, FE-15, FE-16, FE-17, FE-20, Cloudflare) segue no REGISTRO.md.

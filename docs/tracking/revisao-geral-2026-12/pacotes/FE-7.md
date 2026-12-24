@@ -20,3 +20,8 @@ Leia /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-
 - MB-55: imagem pela transformação da URL do Cloudinary (miniatura `f_auto,q_auto,c_fill,w_400,h_400`; ampliada `f_auto,q_auto,w_1200`), `loading="lazy"`, `width` e `height`. URL que não é do Cloudinary fica como está. Sem dependência.
   Teste primeiro: a miniatura usa a URL transformada; URL de outro host não muda.
 - MB-51, 52, 54 e 56: catálogo em lista, motivos em texto, editor com `40dvh`, imagem ampliada em `80dvh`.
+
+## Achados do QA
+Detalhe de cada ID em ../achados/QA.md. Teste primeiro para cada um.
+- **QA-60 (P0, pedido do dono: redesenhar):** vale ../achados/TELAS.md, se houver. Aceite em 1440 e 390: título em largura total e legível; editor largo, barra em uma linha no desktop; tipo e compartilhamento abaixo, sem corte; rodapé sempre visível; textos acentuados.
+- **QA-64 (P2):** cada item mostra uma etiqueta só ("Do catálogo" ou "Customizado"), a quantidade e o nome de quem adicionou (vem do BE-2); capacidade reflete o FOR da ficha e atualiza sem reabrir.

@@ -28,3 +28,11 @@ Leia /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-
 - MB-21 (P0): rodapé fixo (`sticky`, `bottom: 0`, `env(safe-area-inset-bottom)`), com o aviso de salvamento em linha própria.
 - MB-22 a MB-25: saldo fixo no topo dos passos 3 a 5, aptidões em duas linhas, "Ver mais" na vantagem, `autocapitalize="words"` no nome.
 - `step-vantagens` é reusado em diálogo na ficha (FX-13): precisa funcionar em 360 px nos dois lugares.
+
+## Achados do QA
+Detalhe de cada ID em ../achados/QA.md. Teste primeiro para cada um.
+- **QA-48 (P0, pedido do dono: redesenhar):** vale o desenho de ../achados/TELAS.md, se houver, com FLUXO 4.7 e MOBILE. Aceite: passos clicáveis e marcados como feitos; saldo e Voltar/Próximo sempre visíveis; atributos e aptidões em grade compacta no desktop (nome junto do +/-) com entrada numérica direta; resumo ao vivo de vida, essência e bônus; vantagens separando o que dá para comprar; título "Editar" ou NPC quando for o caso; textos acentuados.
+- **QA-54 (P1):** `step-atributos` diz "Outros bônus", não "Bonus de raca" (o campo `outros` soma vantagens também).
+- **QA-75 (P0):** ficha cuja raça, classe, gênero, índole ou presença foi excluída abre o passo 1 dizendo qual foi excluído e deixa escolher outro.
+- **QA-77 (P0):** com alguma dessas listas vazia, o passo 1 diz qual falta; Mestre ganha link para a configuração, jogador lê "Fale com o Mestre".
+- **QA-97 (P2):** cartões de atributo com a cor de borda do tema, nos dois temas.

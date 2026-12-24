@@ -34,3 +34,10 @@ Leia /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-
 - MB-30 (P0): Sessão primeiro (ficha ativa), com a prospecção dentro dela; Vantagens em 3º.
 - MB-32: `@defer` por aba (menos `FichaVantagensTabComponent`, usado em `viewChild`).
 - MB-33 a MB-38: tradução de classes (P0), cabeçalho compacto com `p-menu [popup]="true"`, atributos e aptidões em cartões, motivo de botão desabilitado em texto, botões do level-up no `#footer`.
+
+## Achados do QA
+Detalhe de cada ID em ../achados/QA.md. Teste primeiro para cada um.
+- **QA-45 (P1):** cabeçalho da ficha com botão de voltar, etiquetas de nível e status no tamanho do texto, rótulo "NPC" visível (depende do `isNpc` do BE-2), Vida e Essência separadas do número e com barra. "Nenhum atributo distribuído" só quando todos forem zero de fato.
+- **QA-66 (P2):** ao duplicar, o aviso diz que a cópia nasce como rascunho. O status não muda.
+- **QA-86 (P0):** no diálogo de subir de nível, um atributo por linha (todos alcançáveis), pontos disponíveis visíveis em cada passo, passos numerados 1, 2, 3, limite igual ao `limitadorAtributo` do nível (nunca "/999"), Cancelar e Próximo sempre à vista em 1440 e 390.
+- **QA-55 (P1):** um único toast por erro.

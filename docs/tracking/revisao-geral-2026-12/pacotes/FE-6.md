@@ -21,3 +21,7 @@ Leia /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-
 - MB-42: o mesmo ciclo relê `getEstadoCombate` quando não há edição pendente.
 - MB-43 (P0): vida e essência em coluna, `p-inputnumber` em largura total, "Salvar estado" fixo no rodapé quando houver alteração.
 - MB-44 (P0) e MB-45: histórico em cartões no celular; nunca `hidden sm:table-cell` (a classe não existe e a coluna some sempre).
+
+## Achados do QA
+Detalhe em ../achados/QA.md. Teste primeiro.
+- **QA-63 (P1):** "Resetar (Mestre)" na aba Sessão (`ficha-sessao-tab.component.ts:400`) chama a API direto. Pedir confirmação. Aceite: cancelar não chama `resetarEstado`; confirmar chama uma vez.

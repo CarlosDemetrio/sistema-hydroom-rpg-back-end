@@ -33,3 +33,8 @@ Decisão do Orquestrador: NPC não valida saldo de pontos nem o limitador do ní
 
 Acréscimo (achado do BE-5): vantagens do jogo padrão têm custo com `nivel` ("nivel", "nivel * N"), mas calcularCustoVantagem (FormulaEvaluatorService) só conhece custo_base e nivel_vantagem. Confirmado por leitura, falta provar. Em fórmula de custo, aceite `nivel` como sinônimo de nivel_vantagem, na validação do cadastro e no cálculo, sem mudar os dados padrão nem os outros tipos de fórmula. BE-4 já está integrado, então esse arquivo é do BE-2 agora.
 Teste primeiro: para TODA vantagem do jogo padrão, o custo do nível 1 até o máximo calcula sem erro e fica acima de 0; e comprar uma com `nivel` responde sucesso.
+
+## Achados do QA
+Detalhe de cada ID em ../achados/QA.md. Teste primeiro para cada um.
+- **QA-40 (P1, mas afeta todas as fichas):** `mapper/FichaMapper.java`, `toResponse`. A resposta sai sempre com `isNpc: false` (o `FichaMapperImpl` gerado tem `boolean isNpc = false;`: a propriedade da entidade é `npc`, o campo do record é `isNpc`). Acrescentar `@Mapping(target = "isNpc", source = "npc")`. Aceite: criar NPC, `GET /fichas/{id}` e `GET /jogos/{id}/npcs` trazem `isNpc: true`; ficha de jogador, `false`. O status inicial do NPC não muda (continua rascunho até `completar`).
+- **QA-64 (P2):** `service/FichaItemService.java:158,200` grava o e-mail em `adicionadoPor`, e a tela o mostra. Gravar o nome do usuário nos registros novos; registros antigos ficam. Se algum código comparar esse campo com o e-mail, PARE. Aceite: item recém-adicionado traz o nome, sem `@`.

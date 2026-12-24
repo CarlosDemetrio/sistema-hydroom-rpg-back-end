@@ -19,3 +19,9 @@ Schema por ddl-auto=update em banco já existente: prefira tabela nova; coluna n
 8. Duplicar, exportar e importar (BE-5) passam a levar RegrasJogo, custoBase e modo de custo. Arquivo antigo continua importável.
 
 Teste primeiro: jogo com atributo de vida trocado de VIG para outro: a vida segue o novo. Jogo padrão: diagnóstico sem BLOQUEIA. Jogo vazio: lista cada configuração que falta.
+
+## Achados do QA
+Detalhe de cada ID em ../achados/QA.md. Teste primeiro para cada um.
+- **QA-25 (P0):** fórmula de custo só aceita `custo_base` e `nivel_vantagem` (`VantagemConfiguracaoService:348`, `FormulaEvaluatorService.calcularCustoVantagem`), mas a tela ensina `nivel` e a vantagem padrão "Riqueza" usa `nivel * 5` (`DefaultVantagensProvider:433`): não se edita nem se compra. Na fórmula de CUSTO, `nivel` passa a valer o mesmo que `nivel_vantagem`, na validação e no cálculo. Aceite: salvar `nivel * 2` responde sucesso; comprar Riqueza no nível 1 custa 5.
+- **QA-27 (P1), e a variável `total` do QA-29:** `FOR +` e `FOR / 0` são aceitas em bônus, e `total +` no ímpeto. Depois do BE-4, validar avaliando com valores de teste (não zero), em bônus, ímpeto e efeito: fórmula incompleta ou divisão fixa por zero dá 422. Em bônus, `total` segue a mesma regra de `base` (item 5): recusar em fórmula nova ou alterada, pois o cálculo não a fornece. Conferir antes que nenhuma fórmula padrão de bônus usa `total`; se usar, PARE. No ímpeto, `total` continua válida. `for + 1` é do BE-4 (BE-13).
+- **QA-55 (P1, parte do back):** a compra com fórmula quebrada responde texto em inglês ("Invalid number of operands"). Responder 422 em português, com o nome da vantagem e "fórmula de custo inválida".

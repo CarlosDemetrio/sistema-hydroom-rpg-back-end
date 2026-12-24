@@ -37,7 +37,6 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | CVE (Angular 21.2.28, Boot 4.0.11, PrimeNG fixo em 21.1.1) | Orquestrador | fix/cves | integrado no back (923 testes, 0 falhas); front verde fora as 26 falhas antigas |
 | FE-1 sessão, papéis e navegação | Bilro (dispensado); 3a Quilha pediu ajustes (achados/REVISAO-FE-1.md); ajuste: Builder FE - Fecho (Opus) | fix/fe-sessao | em ajuste |
 | FE-2 base de configuração e tema | Builder FE - Urdume (dispensado) | fix/fe-config-base | 3a aprovado, integrado (0bc880f); 3b com o Vigia; 3b: 2 ajustes (R1, R2) com o Cinzel no FE-19 |
-| FE-9 a FE-13 telas do Mestre | a recrutar | ver pacotes | aguardando FE-1, FE-2 e BE-1 |
 | FE-3 contratos da ficha | a recrutar | fix/fe-contratos | aguardando FE-1 |
 | FE-4 a FE-8 | a recrutar | ver pacotes | aguardando FE-3 e BE-1 (FE-4 também FE-5A e FE-5B) |
 | FE-5A distribuidor de pontos | a recrutar | fix/fe-wizard | aguardando FE-3 e FE-9 |
@@ -48,7 +47,10 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | FE-18 base de celular e peso | a recrutar | ver pacote | aguardando FE-1 e FE-2; antes ou junto das telas |
 | BE-7 campos opcionais e upload grande | Builder BE - Fole | fix/be-campos-opcionais | 3a aprovado, integrado (8c14c56); falta 3b |
 | BE-4 fórmulas, dados padrão, imagem, visibilidade | Builder BE - Fole | fix/be-formulas | 3a aprovado, integrado (498160a); falta 3b na tela |
-| FE-19 ajuda e primeiros passos | Builder FE - Cinzel | fix/fe-ajuda | em revisão (Revisor - Malha), com R1 e R2 do QA; antes de FE-9, FE-12, FE-13 e das telas do jogador |
+| FE-19 ajuda e primeiros passos | Cinzel; 3a Revisor - Malha pediu ajustes | fix/fe-ajuda | em ajuste; leva R1 e R2 do QA no FE-2 |
+| FE-9 vantagens, com "Quem pode ter" | Builder FE - Sinete | fix/fe-vantagens | em andamento |
+| FE-12A atributos, bônus, aptidões, membros e níveis | Builder FE - Prelo | fix/fe-configs-a | em andamento |
+| FE-12B2 gêneros, índoles, presenças, dados, habilidades e categorias | Builder FE - Trena | fix/fe-configs-b | em andamento |
 | FE-19C ajuda em classes, raças e itens; desenho 7.2 e 7.3 em classes e raças | a definir | fix/fe-ajuda-config | na fila; depois de FE-19, FE-10 e FE-11 |
 | BE-9A casos de cálculo | Cadinho; 3a Revisor - Prisco | fix/be-casos-calculo (sobre o BE-2) | 3a aprovado (afde69a), 42 casos; integrar junto com o BE-2; integrar junto com o BE-2 |
 | BE-9B canal, sessão e pacote de regras | a definir | fix/be-tempo-real | na fila; depois do BE-3; libera o FE-20 |

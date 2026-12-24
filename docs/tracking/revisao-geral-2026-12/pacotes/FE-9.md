@@ -1,5 +1,5 @@
 # PACOTE FE-9 · Vantagens
-Worktree: a criar pelo Orquestrador (branch fix/fe-vantagens). Depende de: FE-2.
+Worktree: /private/tmp/claude-501/s/713755736772/scratchpad/wt-fe9 (branch fix/fe-vantagens, já com o FE-19 e node_modules). Depende de: FE-2.
 Regras comuns: leia /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/FICHA.md. Trabalhe só na sua worktree, por caminho absoluto. PrimeNG 21.1.1: confira toda API em node_modules/primeng/types. Teste primeiro. A máquina está carregada: rode um arquivo de spec por vez com `node node_modules/vitest/vitest.mjs run <arquivo> --maxWorkers=1`; não rode a suíte inteira (o Orquestrador roda). No fim: `node node_modules/@angular/cli/bin/ng.js build` e eslint nos arquivos alterados. Um commit por item, em português, semântico, git add por caminho, sem Co-Authored-By, sem push. Se algo não bater, PARE e reporte. Entrega: hashes, diff --stat, saída dos testes e do build, veredito do jev-decide gate.
 
 CFG = features/mestre/pages/config/configs. Detalhe, linha e correção exata de cada ID em /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/achados/FE-MESTRE.md.
@@ -49,3 +49,5 @@ Colocar `<app-ajuda>` com estas chaves, conforme [achados/AJUDA.md](../achados/A
 
 ## Tempo real e cálculo (achados/TEMPO-REAL.md)
 - Depois do FE-20 (dono do `base-config`): evento `regras` relê a lista; com formulário aberto, `app-aviso-mudou-fora`. Vale para todas as telas de configuração. Tabela de custo por nível usa `custoVantagem` (FE-21).
+
+Enquanto o BE-6 não entra: não ler `usaDanoPorMembro` nem mostrar custo base; quem liga é o FE-15. Tempo real: nada agora (FE-20).

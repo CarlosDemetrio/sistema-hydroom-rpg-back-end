@@ -372,3 +372,9 @@ Eu tinha passado essa tela no bloco 2 sem apontar nada disso: erro meu.
 - **Novo NPC, 1440:** atributos recolhidos numa coluna e o resto vazio (5). Print `fe1-1440-light-npc-form.png`.
 - **Duplicar Ficha, 390:** 4 e 5 (R24).
 - **Primeiros passos, 390:** "Fechar" é o botão mais forte, acima das ações dos passos (1); texto miúdo (2). Print `fe1-390-guia.png`.
+
+## FE-19 C · ajuda em classes, raças e itens: passou (360)
+
+- "?" 44x44 em Classes, Raças, Itens, Raridades e Tipos de item; texto e exemplo abrem sem rolagem lateral (Raridades: só o botão conferido).
+- Efeito do item, "Valor Fixo": menos e mais 44x44; −2 pelo botão grava ("Efeito adicionado"); efeito de teste removido depois.
+- Observação: o cartão do efeito mostra "Bônus em Atributo +1 / −2" sem dizer qual atributo.

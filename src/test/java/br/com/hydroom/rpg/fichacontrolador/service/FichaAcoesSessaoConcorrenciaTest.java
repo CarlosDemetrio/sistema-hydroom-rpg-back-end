@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.dto.request.AcoesSessaoRequest.AcaoSessaoRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.AcoesSessaoRequest.TipoAcaoSessao;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CreateFichaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarJogoRequest;
 import br.com.hydroom.rpg.fichacontrolador.model.Ficha;
@@ -21,10 +23,12 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -37,6 +41,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @DisplayName("Ações da sessão — concorrência")
 class FichaAcoesSessaoConcorrenciaTest {
 
+    @Autowired private FichaVidaService fichaVidaService;
     @Autowired private FichaService fichaService;
     @Autowired private JogoService jogoService;
     @Autowired private UsuarioRepository usuarioRepository;
@@ -67,6 +72,26 @@ class FichaAcoesSessaoConcorrenciaTest {
     }
 
     @Test
+    @DisplayName("20 danos ao mesmo tempo, com ids diferentes, descontam os 20")
+    void danosSimultaneosNaoSePerdem() throws Exception {
+        aoMesmoTempo(20, () -> fichaVidaService.aplicarAcoes(ficha.getId(), List.of(dano(UUID.randomUUID().toString(), -1))));
+
+        assertThat(vidaAtual()).isEqualTo(80);
+    }
+
+    @Test
+    @DisplayName("10 envios simultâneos do mesmo id descontam uma vez e todos recebem o efeito")
+    void mesmoIdSimultaneo() throws Exception {
+        String id = UUID.randomUUID().toString();
+
+        aoMesmoTempo(10, () -> assertThat(
+                fichaVidaService.aplicarAcoes(ficha.getId(), List.of(dano(id, -5))).resultados().getFirst().vida())
+                .isEqualTo(-5));
+
+        assertThat(vidaAtual()).isEqualTo(95);
+    }
+
+    @Test
     @DisplayName("Recálculo que leu antes de um dano não grava o valor velho por cima")
     void recalculoNaoRegravaVidaAtual() throws Exception {
         CountDownLatch leu = new CountDownLatch(1);
@@ -86,6 +111,24 @@ class FichaAcoesSessaoConcorrenciaTest {
         recalculo.get(30, TimeUnit.SECONDS);
 
         assertThat(vidaAtual()).isEqualTo(95);
+    }
+
+    private static AcaoSessaoRequest dano(String id, int valor) {
+        return new AcaoSessaoRequest(id, TipoAcaoSessao.VIDA, valor, null, null);
+    }
+
+    private void aoMesmoTempo(int quantas, Runnable acao) throws Exception {
+        CountDownLatch largada = new CountDownLatch(1);
+        List<CompletableFuture<Void>> threads = IntStream.range(0, quantas)
+                .mapToObj(i -> emOutraThread(() -> {
+                    aguardar(largada);
+                    acao.run();
+                }))
+                .toList();
+        largada.countDown();
+        for (CompletableFuture<Void> thread : threads) {
+            thread.get(60, TimeUnit.SECONDS);
+        }
     }
 
     private int vidaAtual() {

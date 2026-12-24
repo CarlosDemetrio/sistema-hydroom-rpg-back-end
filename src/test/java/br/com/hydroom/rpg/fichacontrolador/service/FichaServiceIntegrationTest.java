@@ -1424,6 +1424,21 @@ class FichaServiceIntegrationTest {
     }
 
     @Test
+    @DisplayName("Recusa ao Jogador de excluir NPC e de mudar a situação não fala em XP")
+    void recusaDeMestreDizOQueFoiNegado() {
+        autenticarComo(mestre);
+        Ficha ficha = fichaService.criar(new CreateFichaRequest(
+                jogo.getId(), "Heroi Recusa", null, null, null, null, null, null, false));
+        autenticarComo(jogador);
+
+        assertThat(assertThrows(ForbiddenException.class, () -> fichaService.excluirNpc(ficha.getId())))
+                .hasMessage("Acesso negado: somente o Mestre pode excluir NPC.");
+        assertThat(assertThrows(ForbiddenException.class,
+                () -> fichaService.atualizarStatus(ficha.getId(), FichaStatus.MORTA)))
+                .hasMessage("Acesso negado: somente o Mestre pode mudar a situação da ficha.");
+    }
+
+    @Test
     @DisplayName("Não deve permitir reverter status MORTA para ATIVA (estado final)")
     void naoDevePermitirReverterStatusFinal() {
         // Arrange

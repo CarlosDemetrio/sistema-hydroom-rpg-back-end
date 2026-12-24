@@ -17,6 +17,8 @@ public record AcoesSessaoResponse(
             int essencia,
             Long membroId,
             int membro,
-            String motivo
+            String motivo,
+            /** Valor do contador de restaurações quando a ação foi aplicada. */
+            Integer restauracaoId
     ) {}
 }

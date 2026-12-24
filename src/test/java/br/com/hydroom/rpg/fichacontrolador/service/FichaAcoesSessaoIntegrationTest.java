@@ -397,6 +397,42 @@ class FichaAcoesSessaoIntegrationTest {
         assertThat(acaoRepository.findById(recente.id())).map(FichaAcaoSessao::getVida).contains(-1);
     }
 
+    // ==================== Contador de restaurações ====================
+
+    @Test
+    @DisplayName("Ficha nunca restaurada: restauracaoId nulo no estado e no resultado")
+    void nuncaRestaurada() {
+        var resposta = aplicar(vida(-5));
+
+        assertThat(resposta.estado().restauracaoId()).isNull();
+        assertThat(resposta.resultados().getFirst().restauracaoId()).isNull();
+    }
+
+    @Test
+    @DisplayName("Cada resultado guarda o contador de quando foi aplicado, inclusive na repetição")
+    void contadorPorAcao() {
+        AcaoSessaoRequest antes = vida(-5);
+
+        var resposta = aplicar(antes, acao(TipoAcaoSessao.RESTAURAR, null, null, null), vida(-2));
+
+        assertThat(resposta.resultados()).extracting(ResultadoAcaoResponse::restauracaoId)
+                .containsExactly(null, 1, 1);
+        assertThat(resposta.estado().restauracaoId()).isEqualTo(1);
+        sincronizar();
+        assertThat(unico(antes).restauracaoId()).isNull();
+    }
+
+    @Test
+    @DisplayName("Resetar estado também sobe o contador, sempre crescente")
+    void resetarEstadoSobeOContador() {
+        unico(acao(TipoAcaoSessao.RESTAURAR, null, null, null));
+        sincronizar();
+        fichaVidaService.resetarEstado(ficha.getId());
+        sincronizar();
+
+        assertThat(fichaVidaService.getEstadoCombate(ficha.getId()).restauracaoId()).isEqualTo(2);
+    }
+
     // ==================== Ajustes da revisão ====================
 
     @Test

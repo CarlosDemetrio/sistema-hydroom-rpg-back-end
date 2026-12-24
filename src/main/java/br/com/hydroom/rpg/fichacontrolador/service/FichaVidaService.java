@@ -179,7 +179,8 @@ public class FichaVidaService {
                 essencia.getEssenciaAtual() != null ? essencia.getEssenciaAtual() : 0,
                 essencia.getTotal() != null ? essencia.getTotal() : 0,
                 membrosResponse,
-                podeEscrever(ficha) && !estaEncerrada(ficha)
+                podeEscrever(ficha) && !estaEncerrada(ficha),
+                vida.getRestauracoes()
         );
     }
 
@@ -233,7 +234,7 @@ public class FichaVidaService {
         if (estaEncerrada(combate.ficha())) {
             return recusada(acao, combate.ficha().getStatus() == FichaStatus.MORTA
                     ? "Esta ficha está morta e não recebe mudanças."
-                    : "Esta ficha foi abandonada e não recebe mudanças.");
+                    : "Esta ficha foi abandonada e não recebe mudanças.", combate.vida());
         }
 
         FichaAcaoSessao efeito = FichaAcaoSessao.builder().id(acao.id()).fichaId(fichaId).build();
@@ -248,7 +249,7 @@ public class FichaVidaService {
                 } else {
                     FichaVidaMembro membro = combate.membro(acao.membroId());
                     if (membro == null) {
-                        return recusada(acao, "Esse membro do corpo não existe mais nesta ficha.");
+                        return recusada(acao, "Esse membro do corpo não existe mais nesta ficha.", combate.vida());
                     }
                     efeito.setMembroId(acao.membroId());
                     efeito.setMembroValor(somarNoMembro(membro, acao.valor()));
@@ -260,16 +261,16 @@ public class FichaVidaService {
             case DESFAZER -> {
                 FichaAcaoSessao alvo = entityManager.find(FichaAcaoSessao.class, acao.alvo());
                 if (alvo == null || !alvo.getFichaId().equals(fichaId)) {
-                    return recusada(acao, "Não dá mais para desfazer essa mudança.");
+                    return recusada(acao, "Não dá mais para desfazer essa mudança.", combate.vida());
                 }
                 if (Boolean.TRUE.equals(alvo.getRestauracao())) {
-                    return recusada(acao, "Restaurar não se desfaz");
+                    return recusada(acao, "Restaurar não se desfaz", combate.vida());
                 }
                 if (Boolean.TRUE.equals(alvo.getRestaurada())) {
-                    return recusada(acao, "A ficha foi restaurada depois disso");
+                    return recusada(acao, "A ficha foi restaurada depois disso", combate.vida());
                 }
                 if (alvo.isDesfeita()) {
-                    return recusada(acao, "Essa mudança já foi desfeita.");
+                    return recusada(acao, "Essa mudança já foi desfeita.", combate.vida());
                 }
                 desfazer(alvo, efeito, combate);
                 alvo.setDesfeita(true);
@@ -281,6 +282,7 @@ public class FichaVidaService {
             }
         }
 
+        efeito.setRestauracaoId(combate.vida().getRestauracoes());
         entityManager.persist(efeito);
         return resultado(efeito);
     }
@@ -353,11 +355,12 @@ public class FichaVidaService {
 
     private static ResultadoAcaoResponse resultado(FichaAcaoSessao efeito) {
         return new ResultadoAcaoResponse(efeito.getId(), efeito.getVida(), efeito.getEssencia(),
-                efeito.getMembroId(), efeito.getMembroValor(), efeito.getMotivo());
+                efeito.getMembroId(), efeito.getMembroValor(), efeito.getMotivo(),
+                efeito.getRestauracaoId());
     }
 
-    private static ResultadoAcaoResponse recusada(AcaoSessaoRequest acao, String motivo) {
-        return new ResultadoAcaoResponse(acao.id(), 0, 0, null, 0, motivo);
+    private static ResultadoAcaoResponse recusada(AcaoSessaoRequest acao, String motivo, FichaVida vida) {
+        return new ResultadoAcaoResponse(acao.id(), 0, 0, null, 0, motivo, vida.getRestauracoes());
     }
 
     private static boolean estaEncerrada(Ficha ficha) {
@@ -371,6 +374,7 @@ public class FichaVidaService {
     }
 
     private static void encher(FichaVida vida, FichaEssencia essencia, List<FichaVidaMembro> membros) {
+        vida.setRestauracoes(vida.getRestauracoes() == null ? 1 : vida.getRestauracoes() + 1);
         vida.setVidaAtual(vida.getVidaTotal());
         essencia.setEssenciaAtual(essencia.getTotal());
         membros.forEach(m -> m.setDanoRecebido(0));

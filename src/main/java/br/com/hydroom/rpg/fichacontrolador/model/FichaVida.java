@@ -78,4 +78,8 @@ public class FichaVida extends BaseEntity {
     @Builder.Default
     @Column(name = "vida_atual", nullable = false)
     private Integer vidaAtual = 0;
+
+    /** Quantas vezes "restaurar tudo" foi aplicado; só cresce. Nulo se nunca. */
+    @Column(name = "restauracoes")
+    private Integer restauracoes;
 }

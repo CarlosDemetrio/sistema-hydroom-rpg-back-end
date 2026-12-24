@@ -68,6 +68,10 @@ public class FichaAcaoSessao {
     @Column(name = "motivo", length = 200)
     private String motivo;
 
+    /** Contador de restaurações da ficha quando a ação foi aplicada. */
+    @Column(name = "restauracao_id")
+    private Integer restauracaoId;
+
     @Builder.Default
     @Column(name = "criado_em", nullable = false)
     private LocalDateTime criadoEm = LocalDateTime.now();

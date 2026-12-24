@@ -91,8 +91,24 @@ public class NpcDificuldadeConfiguracaoService
         if (atualizado.getOrdemExibicao() != null) {
             existente.setOrdemExibicao(atualizado.getOrdemExibicao());
         }
-        // valoresAtributo: gerenciado diretamente no controller via substituirValoresAtributo()
-        // antes de chamar atualizar(), para preservar a referência gerenciada pelo Hibernate.
+        copiarValores(existente, atualizado.getValoresAtributo());
+    }
+
+    /**
+     * Atualiza linha a linha por atributo. Apagar tudo e reinserir esbarra na chave única
+     * (dificuldade, atributo), porque o Hibernate insere antes de excluir.
+     */
+    private void copiarValores(NpcDificuldadeConfig existente, List<NpcDificuldadeAtributo> novos) {
+        java.util.Map<Long, Integer> porAtributo = new java.util.LinkedHashMap<>();
+        novos.forEach(v -> porAtributo.put(v.getAtributoConfig().getId(), v.getValorBase()));
+
+        existente.getValoresAtributo().removeIf(v -> !porAtributo.containsKey(v.getAtributoConfig().getId()));
+        existente.getValoresAtributo().forEach(v -> v.setValorBase(porAtributo.remove(v.getAtributoConfig().getId())));
+        porAtributo.forEach((atributoId, valor) -> existente.getValoresAtributo().add(NpcDificuldadeAtributo.builder()
+            .npcDificuldadeConfig(existente)
+            .atributoConfig(buscarAtributo(atributoId))
+            .valorBase(valor)
+            .build()));
     }
 
     /**

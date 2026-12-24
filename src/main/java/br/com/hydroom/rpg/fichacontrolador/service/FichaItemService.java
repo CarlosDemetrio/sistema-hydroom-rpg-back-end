@@ -278,7 +278,10 @@ public class FichaItemService {
             fichaItem.setDuracaoAtual(duracaoPadrao);
             log.info("Durabilidade do item '{}' restaurada na ficha {}", fichaItem.getNome(), fichaId);
         } else {
-            int duracaoAtual = fichaItem.getDuracaoAtual() != null ? fichaItem.getDuracaoAtual() : 0;
+            if (fichaItem.getDuracaoAtual() == null) {
+                throw new BusinessException("O item '" + fichaItem.getNome() + "' não tem durabilidade.");
+            }
+            int duracaoAtual = fichaItem.getDuracaoAtual();
             int novaDuracao = Math.max(0, duracaoAtual - request.decremento());
             fichaItem.setDuracaoAtual(novaDuracao);
 

@@ -25,3 +25,15 @@ export function pedidoParaOContainer(pedido: Request) {
 	saida.headers.set("x-forwarded-host", origem.host);
 	return saida;
 }
+
+const ARQUIVO = /^\/media\/|\.(js|mjs|css|map|json|woff2?|ttf|otf|eot|png|jpe?g|gif|webp|svg|ico|txt|webmanifest)$/i;
+
+/**
+ * O site devolve o index.html para o que não existe, o que serve às rotas de tela. Para um arquivo
+ * (um pedaço da versão anterior, por exemplo) isso faria o aparelho guardar HTML no lugar dele.
+ */
+export function arquivoSumido(pedido: Request, resposta: Response): Response {
+	if (!ARQUIVO.test(new URL(pedido.url).pathname)) return resposta;
+	if (!(resposta.headers.get("content-type") ?? "").includes("text/html")) return resposta;
+	return new Response("Arquivo não encontrado", { status: 404, headers: { "cache-control": "no-store" } });
+}

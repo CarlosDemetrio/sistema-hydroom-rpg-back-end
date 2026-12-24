@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { decidirRota, pedidoParaOContainer } from "../src/rotas.ts";
+import { decidirRota, pedidoParaOContainer, arquivoSumido } from "../src/rotas.ts";
 
 const pedido = (caminho: string, headers: Record<string, string> = {}) =>
 	new Request(`https://ficha.example${caminho}`, { headers });
@@ -45,4 +45,22 @@ test("cabeçalhos de origem são os da Cloudflare, nunca os enviados pelo aparel
 
 test("redirecionamento do login volta para o navegador, sem ser seguido pelo Worker", () => {
 	assert.equal(pedidoParaOContainer(pedido("/oauth2/authorization/google")).redirect, "manual");
+});
+
+test("arquivo que não existe responde 404 sem guardar, nunca o index.html", () => {
+	const index = () => new Response("<html>", { headers: { "content-type": "text/html; charset=utf-8" } });
+	for (const caminho of ["/chunk-ABC.js", "/styles-X.css", "/media/x.woff2", "/media/sem-extensao", "/fontes/a.TTF", "/favicon.ico", "/img/a.webp", "/main.js.map"]) {
+		const r = arquivoSumido(new Request(`https://hydroon.com.br${caminho}`), index());
+		assert.equal(r.status, 404, caminho);
+		assert.equal(r.headers.get("cache-control"), "no-store", caminho);
+	}
+});
+
+test("rota de tela recebe o index.html e arquivo que existe passa como veio", () => {
+	const index = new Response("<html>", { headers: { "content-type": "text/html" } });
+	for (const caminho of ["/", "/jogos", "/jogos/1/fichas/2", "/index.html"]) {
+		assert.equal(arquivoSumido(new Request(`https://hydroon.com.br${caminho}`), index), index, caminho);
+	}
+	const js = new Response("x", { headers: { "content-type": "text/javascript" } });
+	assert.equal(arquivoSumido(new Request("https://hydroon.com.br/main-1.js"), js), js);
 });

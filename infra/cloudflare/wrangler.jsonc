@@ -13,7 +13,8 @@
 		"directory": "./site",
 		"binding": "ASSETS",
 		"not_found_handling": "single-page-application",
-		"run_worker_first": ["/api/*", "/oauth2/authorization/*", "/login/oauth2/*"]
+		// todo pedido passa pelo Worker: ele troca por 404 o index.html devolvido no lugar de um arquivo
+		"run_worker_first": true
 	},
 	"containers": [
 		{

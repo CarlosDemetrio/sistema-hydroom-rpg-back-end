@@ -33,6 +33,10 @@ GitHub → Actions → **Publicar na Cloudflare** → Run workflow. Anote os doi
 
 O administrador só vale na partida seguinte ao primeiro login (ver README).
 
+## Página aberta na versão anterior
+
+O front **não recarrega sozinho** quando um pedaço da versão antiga some: a troca de tela não acontece. Depois de publicar, quem estava com o site aberto precisa recarregar a página.
+
 ## Voltar atrás
 
 **Uma versão com defeito:** rode a esteira de novo escolhendo a tag ou o commit anterior (do back em *Use workflow from*, do front em `front_ref`). Colunas novas continuam no banco.

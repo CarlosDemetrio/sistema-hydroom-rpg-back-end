@@ -49,7 +49,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | BE-7 campos opcionais e upload grande | Builder BE - Fole | fix/be-campos-opcionais | 3a aprovado, integrado (8c14c56); falta 3b |
 | BE-4 fórmulas, dados padrão, imagem, visibilidade | Builder BE - Fole | fix/be-formulas | 3a aprovado, integrado (498160a); falta 3b na tela |
 | FE-19 ajuda e primeiros passos (parte central) | Cinzel; 3a Malha, ajustes conferidos | fix/fe-ajuda | integrado (7ead971), com R1 e R2 do QA; FE-19 B espera o FE-1 |
-| FE-3 contratos e serviços da ficha | Builder FE - Rebite | fix/fe-contratos (sobre fix/fe-sessao-integra) | em andamento |
+| FE-3 contratos e serviços da ficha | Builder FE - Rebite | fix/fe-contratos (sobre fix/fe-sessao-integra) | em revisão (Revisor - Âncora, Opus) |
 | FE-8 listas do jogador: fichas, jogos e habilidades | Builder FE - Vereda | fix/fe-listas (sobre fix/fe-sessao-integra) | em ajuste (3a Cerne) |
 | FE-13 telas do Mestre e criação de NPC | Builder FE - Mirante | fix/fe-mestre (sobre fix/fe-sessao-integra) | bloco 1 (NPC) ajustado até 239c51a, aprovado menos 1 ponto (dificuldade ao tentar novamente), só integra com o BE-2; bloco 2 em andamento |
 | FE-18 base do celular, login e perfil | Batente; 3a Cerne, ajustes conferidos pelo Orquestrador | fix/fe-mobile-base | integrado (236cb04); 3b na fila do QA |

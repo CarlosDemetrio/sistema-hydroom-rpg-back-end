@@ -78,3 +78,20 @@ Observações:
 - Em item novo, as abas Efeitos e Requisitos ficam desabilitadas sem explicar por quê, e "Criar Item" fecha o diálogo. Para dar um efeito é preciso achar o item e reabrir. Sugestão: avisar "salve para adicionar efeitos" ou continuar no diálogo em modo de edição.
 - Contraste baixo no texto dos filtros "Filtrar por raridade/categoria" no escuro (2,4).
 - No jogo "QA 3B FE2" o catálogo responde 500 depois de excluído um tipo de aptidão: é o QA-74 (back), não a tela.
+
+## FE-12B · editor de fórmulas em Atributos, 390 px (24/12)
+
+Prints `prints/3b/formula-390-*`.
+
+**Veredito: o editor passou.** A tela ainda salva fórmula que o editor recusa (R3).
+
+| Item | Resultado |
+|---|---|
+| Claro e escuro, sem corte | passou |
+| Botões "Total" e "min( , )" inserem; botões de 44 px ou mais | passou |
+| Válidas: `total / 10`, `min(total / 20, 3)`, `TOTAL / 10` | "Fórmula válida" e exemplo em frase com o resultado certo |
+| Inválidas: `total +`, `nivel * 2`, `total / 0`, `abc + 1`, `max(total, 5` | cada uma com a sua mensagem em português |
+| Ajuda "Como escrever fórmulas" | abre e explica |
+| Salvar com fórmula inválida | **não passou (R3)**: com `total +` na tela, "Criar Atributo" segue ativo, dá "criado com sucesso" e o back grava `total +`. É o QA-28, que está no pacote FE-12; o back (400) só recusou a sigla desconhecida (`abc + 1`), não a sintaxe |
+
+Observações: ao abrir, `min( , )` num campo vazio já mostra "Falta um número antes do ,"; "Como escrever fórmulas" tem alvo de toque baixo; Cancelar e Criar ainda ficam no fim da rolagem (QA-14, pacote da tela).

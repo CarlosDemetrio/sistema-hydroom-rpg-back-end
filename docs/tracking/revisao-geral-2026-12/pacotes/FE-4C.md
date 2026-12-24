@@ -10,3 +10,6 @@ Itens: J33, J41, J42, J64, J71 (revogar), J77 (vantagens); CT-42; MB-37, MB-38; 
 Entradas novas da aba: `fichaId`, `jogoId`; saída `vantagensAlteradas` para o FE-4A reler o resumo. Usar `app-distribuidor-pontos`, `app-barra-saldo` e `step-vantagens` sem editá-los.
 Teste primeiro: saldo 2 e próximo nível custando 2, então "Subir" fica habilitado mesmo com custo já pago 4; teto 10, base 6, nível 3, aceita 1 ponto.
 Pronto quando: aceites de TELAS-2 3.1 e TELAS 3.3, specs verdes, gate COMPLETE ≥ 0,90.
+
+Regra do dono (24/12): vantagem pode ser exclusiva de uma classe, de uma raça, ou de raça + classe. Já é representada por pré-requisitos RACA e CLASSE (OU dentro do tipo, E entre tipos: Elfo + Mago exige os dois).
+Vantagem com `foraDoPerfil` não aparece em "Posso comprar" nem em "Ainda não"; fica atrás de "Ver as de outras raças e classes". As exclusivas do personagem vêm primeiro, com a etiqueta ("Exclusiva: Elfo + Mago"). `irregular` mostra aviso com o que fazer.

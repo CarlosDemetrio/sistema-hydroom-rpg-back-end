@@ -35,3 +35,6 @@ Regra do gancho: um único Observable (forkJoin + tap), sem subscribe dentro, e 
 Leia [achados/TELAS-2.md](../achados/TELAS-2.md). Onde divergir das seções acima, vale o desenho.
 - Partes 7.2 e 7.3. Custo da vantagem com `app-formula-editor` (FE-12B, sem editá-lo), com a tabela por nível de 7.4. Depende do FE-12B.
 - Dano por membro desligado no jogo (`usaDanoPorMembro`, BE-6): o efeito de vantagem não oferece "vida de membro"; os já gravados ficam, marcados "sem efeito: dano por membro desligado".
+
+Regra do dono (24/12): vantagem pode ser exclusiva de uma classe, de uma raça, ou de raça + classe. Já é representada por pré-requisitos RACA e CLASSE (OU dentro do tipo, E entre tipos: Elfo + Mago exige os dois).
+No formulário da vantagem, seção própria "Quem pode ter": Todos (padrão), ou seleção múltipla de raças e de classes, com a frase do resultado ("Só Elfo que também seja Mago"). Grava como pré-requisito RACA e CLASSE; os demais pré-requisitos ficam em outra seção, sem repetir esses dois. Na lista, etiqueta "Elfo + Mago" e filtro por raça e por classe.

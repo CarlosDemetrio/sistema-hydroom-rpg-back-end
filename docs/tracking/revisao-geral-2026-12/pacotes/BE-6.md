@@ -30,3 +30,6 @@ Acréscimo (D-N1): RegrasJogo ganha danoMembroAfetaVidaTotal, padrão TRUE para 
 Acréscimo do dono (24/12): "até essa parte de membro pode ser configurável e desativada". RegrasJogo ganha usaDanoPorMembro (padrão true). Desligado: a API ignora e não devolve membros na sessão, só existe vida total, nada é apagado (religar traz de volta), e o diagnóstico não cobra membros do corpo.
 
 Contrato do PUT /vida (TELAS-2 2.2): o desconto entra no BE-2. Aqui, só respeitar `danoMembroAfetaVidaTotal` desligado quando `vidaAtual` vier ausente.
+
+Regra do dono (24/12): vantagem pode ser exclusiva de uma classe, de uma raça, ou de raça + classe. Já é representada por pré-requisitos RACA e CLASSE (OU dentro do tipo, E entre tipos: Elfo + Mago exige os dois).
+Diagnóstico: avisar vantagem exclusiva de raça ou classe excluída, e raça + classe impossível porque a raça não permite aquela classe.

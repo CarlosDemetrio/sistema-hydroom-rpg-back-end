@@ -80,6 +80,7 @@ Testes: um processo por vez, pela fila scripts/qa/um-teste.sh.
 - Vida, essência e carga: o Mestre escolhe o atributo; sem escolha, VIG, SAB e FOR como hoje.
 - Custo de vantagem: o jogo escolhe entre total ou por nível; padrão total, como hoje. Custo base passa a existir.
 - Dano em membro também sai da vida total (dono: "tira a vida total também, o dano por membro é mais para a ficha perder aquele membro"). Dano igual ou maior que a vida do membro = membro perdido. Nas regras do jogo (BE-6) o Mestre pode desligar esse desconto ou o dano por membro inteiro.
+- Vantagem pode ser exclusiva de raça, de classe ou de raça + classe (BE-2, FE-9, FE-5B, FE-4C, BE-6).
 - Importar jogo aceita custo e efeito customizado como vieram da origem (BE-5).
 - Em fórmula de custo, nivel vale o mesmo que nivel_vantagem (BE-2).
 - Fórmula customizada calcula quando tem fórmula e alvo; sem isso é efeito narrativo, com selo.

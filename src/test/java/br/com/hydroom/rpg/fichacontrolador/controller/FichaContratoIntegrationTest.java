@@ -49,7 +49,8 @@ class FichaContratoIntegrationTest extends ContratoMvcTestBase {
         como(criarUsuario("Intruso", "JOGADOR"), get("/api/v1/fichas/{id}/prospeccao", id))
                 .andExpect(status().isForbidden());
 
-        como(mestre, delete("/api/v1/configuracoes/dados-prospeccao/{d}", dadoId)).andExpect(status().isNoContent());
+        como(mestre, delete("/api/v1/configuracoes/dados-prospeccao/{d}", dadoId)).andExpect(status().isConflict());
+        entityManager.find(DadoProspeccaoConfig.class, dadoId).delete();
         como(jogador, get("/api/v1/fichas/{id}/prospeccao", id)).andExpect(status().isOk())
                 .andExpect(jsonPath(filtro, empty()));
     }

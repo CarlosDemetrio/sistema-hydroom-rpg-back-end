@@ -27,6 +27,7 @@ import java.util.List;
 public class ClasseVantagemPreDefinidaService {
 
     private final ClasseVantagemPreDefinidaRepository repository;
+    private final RegistrosExcluidos registrosExcluidos;
     private final ConfiguracaoClasseRepository classeRepository;
     private final VantagemConfigRepository vantagemConfigRepository;
 
@@ -58,6 +59,8 @@ public class ClasseVantagemPreDefinidaService {
             .vantagemConfig(vantagem)
             .build();
 
+        registrosExcluidos.apagar("classe_vantagem_predefinida", java.util.Map.of(
+            "classe_personagem_id", classeId, "nivel", request.nivel(), "vantagem_config_id", vantagem.getId()));
         return repository.save(predefinida);
     }
 

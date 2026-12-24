@@ -32,6 +32,15 @@ public abstract class AbstractConfiguracaoService<T extends BaseEntity & Configu
     @Autowired
     private EntityManager entityManager;
 
+    @Autowired
+    protected UsoConfiguracaoService usoConfiguracao;
+
+    @Autowired
+    private RegistrosExcluidos registrosExcluidos;
+
+    @Autowired
+    private RecalculoFichasService recalculoFichas;
+
     protected AbstractConfiguracaoService(R repository, String entityName) {
         this.repository = repository;
         this.entityName = entityName;
@@ -50,9 +59,11 @@ public abstract class AbstractConfiguracaoService<T extends BaseEntity & Configu
         log.info("Criando {} '{}'", entityName, getEntityIdentifier(configuracao));
 
         validarAntesCriar(configuracao);
+        T restaurado = registrosExcluidos.restaurar(configuracao);
         configuracao.restore();
 
-        T saved = repository.save(configuracao);
+        T saved = repository.save(restaurado != null ? restaurado : configuracao);
+        recalcularSeAfeta(saved);
         log.info("{} criado com sucesso: ID {}", entityName, saved.getId());
         return saved;
     }
@@ -82,11 +93,17 @@ public abstract class AbstractConfiguracaoService<T extends BaseEntity & Configu
     public T atualizar(Long id, T configuracaoAtualizada) {
         log.info("Atualizando {} ID: {}", entityName, id);
 
+        // O controller altera a instância gerenciada: sem soltá-la, a busca devolve a mesma
+        // e toda comparação "mudou?" responde que não.
+        if (entityManager.contains(configuracaoAtualizada)) {
+            entityManager.detach(configuracaoAtualizada);
+        }
         T configuracao = buscarPorId(id);
         validarAntesAtualizar(configuracao, configuracaoAtualizada);
         atualizarCampos(configuracao, configuracaoAtualizada);
 
         T saved = repository.save(configuracao);
+        recalcularSeAfeta(saved);
         log.info("{} atualizado com sucesso: ID {}", entityName, saved.getId());
         return saved;
     }
@@ -97,10 +114,28 @@ public abstract class AbstractConfiguracaoService<T extends BaseEntity & Configu
         log.info("Deletando {} ID: {}", entityName, id);
 
         T configuracao = buscarPorId(id);
+        validarAntesExcluir(configuracao);
         configuracao.delete();
         repository.save(configuracao);
+        recalcularSeAfeta(configuracao);
 
         log.info("{} deletado com sucesso: ID {}", entityName, id);
+    }
+
+    /** Recusa a exclusão do que ainda está em uso. */
+    protected void validarAntesExcluir(T configuracao) {
+        usoConfiguracao.exigirSemUso(configuracao);
+    }
+
+    /** {@code true} quando mudar esta configuração muda os números das fichas. */
+    protected boolean afetaCalculo() {
+        return false;
+    }
+
+    private void recalcularSeAfeta(T configuracao) {
+        if (afetaCalculo()) {
+            recalculoFichas.recalcular(configuracao.getJogo().getId());
+        }
     }
 
     /**

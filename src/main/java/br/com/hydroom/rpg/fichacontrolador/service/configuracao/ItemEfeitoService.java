@@ -39,6 +39,7 @@ public class ItemEfeitoService {
     private final ConfiguracaoAptidaoRepository aptidaoRepository;
     private final BonusConfigRepository bonusRepository;
     private final FormulaEvaluatorService formulaEvaluatorService;
+    private final RecalculoFichasService recalculoFichas;
 
     /**
      * Lista todos os efeitos de um item.
@@ -72,7 +73,9 @@ public class ItemEfeitoService {
         validarCamposObrigatorios(efeito);
 
         log.debug("Adicionando efeito {} ao item ID: {}", request.tipoEfeito(), itemConfigId);
-        return efeitoRepository.save(efeito);
+        ItemEfeito salvo = efeitoRepository.save(efeito);
+        recalculoFichas.recalcular(jogoId);
+        return salvo;
     }
 
     /**
@@ -101,7 +104,9 @@ public class ItemEfeitoService {
         validarCamposObrigatorios(efeito);
 
         log.debug("Atualizando efeito ID: {} do item ID: {}", efeitoId, itemConfigId);
-        return efeitoRepository.save(efeito);
+        ItemEfeito salvo = efeitoRepository.save(efeito);
+        recalculoFichas.recalcular(jogoId);
+        return salvo;
     }
 
     /**
@@ -116,7 +121,9 @@ public class ItemEfeitoService {
             throw new ValidationException("O efeito não pertence ao item informado");
         }
 
+        Long jogoId = efeito.getItemConfig().getJogo().getId();
         efeitoRepository.delete(efeito);
+        recalculoFichas.recalcular(jogoId);
         log.debug("Efeito ID: {} removido do item ID: {}", efeitoId, itemConfigId);
     }
 

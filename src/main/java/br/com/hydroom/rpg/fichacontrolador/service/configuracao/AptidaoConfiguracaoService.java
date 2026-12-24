@@ -4,7 +4,6 @@ import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
 import br.com.hydroom.rpg.fichacontrolador.model.AptidaoConfig;
 import br.com.hydroom.rpg.fichacontrolador.model.TipoAptidao;
 import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoAptidaoRepository;
-import br.com.hydroom.rpg.fichacontrolador.repository.VantagemPreRequisitoRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -24,9 +23,6 @@ import java.util.List;
 @Transactional(readOnly = true)
 @Slf4j
 public class AptidaoConfiguracaoService extends AbstractConfiguracaoService<AptidaoConfig, ConfiguracaoAptidaoRepository> {
-
-    @Autowired
-    private VantagemPreRequisitoRepository vantagemPreRequisitoRepository;
 
     public AptidaoConfiguracaoService(ConfiguracaoAptidaoRepository repository) {
         super(repository, "Aptidão");
@@ -78,7 +74,7 @@ public class AptidaoConfiguracaoService extends AbstractConfiguracaoService<Apti
 
     @Override
     protected void validarAntesAtualizar(AptidaoConfig configuracaoExistente, AptidaoConfig configuracaoAtualizada) {
-        if (!configuracaoExistente.getNome().equals(configuracaoAtualizada.getNome())) {
+        if (!configuracaoExistente.getNome().equalsIgnoreCase(configuracaoAtualizada.getNome())) {
             validateUniqueNome(configuracaoAtualizada.getNome(), configuracaoExistente.getJogo().getId());
         }
     }
@@ -91,21 +87,14 @@ public class AptidaoConfiguracaoService extends AbstractConfiguracaoService<Apti
         existente.setTipoAptidao(atualizado.getTipoAptidao());
     }
 
-    @Override
-    @Transactional
-    public void deletar(Long id) {
-        long count = vantagemPreRequisitoRepository.countByAptidaoId(id);
-        if (count > 0) {
-            throw new ConflictException(
-                "Não é possível excluir: AptidaoConfig usada como pré-requisito em " + count + " vantagem(ns)."
-            );
-        }
-        super.deletar(id);
-    }
-
     private void validateUniqueNome(String nome, Long jogoId) {
         if (repository.existsByJogoIdAndNomeIgnoreCase(jogoId, nome)) {
             throw new ConflictException("Já existe uma aptidão com o nome '" + nome + "' neste jogo");
         }
+    }
+
+    @Override
+    protected boolean afetaCalculo() {
+        return true;
     }
 }

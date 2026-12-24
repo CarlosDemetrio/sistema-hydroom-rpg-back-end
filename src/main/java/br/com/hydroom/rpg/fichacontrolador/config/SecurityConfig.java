@@ -133,6 +133,7 @@ public class SecurityConfig {
         ));
         configuration.setExposedHeaders(Arrays.asList(
                 "X-Total-Count",
+                "X-Fichas-Recalculadas",
                 "Link"
         ));
         configuration.setAllowCredentials(true);

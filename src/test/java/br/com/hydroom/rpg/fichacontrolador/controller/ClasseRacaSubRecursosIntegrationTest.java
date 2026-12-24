@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.controller;
 
+import br.com.hydroom.rpg.fichacontrolador.model.*;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -69,10 +70,12 @@ class ClasseRacaSubRecursosIntegrationTest extends ContratoMvcTestBase {
     }
 
     private void excluirReferenciaEListarVazio(
-            String base, Long donoId, String sub, String corpo, String recurso, Long referenciaId) throws Exception {
+            String base, Long donoId, String sub, String corpo, Class<? extends BaseEntity> tipo, Long referenciaId)
+            throws Exception {
         String url = base + "/{id}/" + sub;
         criarEObterId(url, corpo, donoId);
-        como(mestre, delete("/api/v1/configuracoes/" + recurso + "/{id}", referenciaId)).andExpect(status().isNoContent());
+        // Jogo antigo: excluído antes de a API passar a recusar o que está em uso.
+        entityManager.find(tipo, referenciaId).delete();
         como(mestre, get(url, donoId)).andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(0)));
     }
 
@@ -82,10 +85,10 @@ class ClasseRacaSubRecursosIntegrationTest extends ContratoMvcTestBase {
         Long aptidaoId = primeiroId("aptidoes");
         Long classeId = novaClasse();
         excluirReferenciaEListarVazio(CLASSES, classeId, "bonus",
-                "{\"bonusId\":%d,\"valorPorNivel\":1}".formatted(bonusId), "bonus", bonusId);
+                "{\"bonusId\":%d,\"valorPorNivel\":1}".formatted(bonusId), BonusConfig.class, bonusId);
         excluirReferenciaEListarVazio(CLASSES, criarEObterId(CLASSES,
                 "{\"jogoId\":%d,\"nome\":\"Classe CT02 b\",\"ordemExibicao\":98}".formatted(jogo.getId())), "aptidao-bonus",
-                "{\"aptidaoId\":%d,\"bonus\":1}".formatted(aptidaoId), "aptidoes", aptidaoId);
+                "{\"aptidaoId\":%d,\"bonus\":1}".formatted(aptidaoId), AptidaoConfig.class, aptidaoId);
     }
 
     @Test
@@ -94,10 +97,10 @@ class ClasseRacaSubRecursosIntegrationTest extends ContratoMvcTestBase {
         Long classeId = novaClasse();
         Long racaId = novaRaca();
         excluirReferenciaEListarVazio(RACAS, racaId, "bonus-atributos",
-                "{\"atributoId\":%d,\"bonus\":1}".formatted(atributoId), "atributos", atributoId);
+                "{\"atributoId\":%d,\"bonus\":1}".formatted(atributoId), AtributoConfig.class, atributoId);
         excluirReferenciaEListarVazio(RACAS, criarEObterId(RACAS,
                 "{\"jogoId\":%d,\"nome\":\"Raca CT02 b\",\"ordemExibicao\":98}".formatted(jogo.getId())), "classes-permitidas",
-                "{\"classeId\":%d}".formatted(classeId), "classes", classeId);
+                "{\"classeId\":%d}".formatted(classeId), ClassePersonagem.class, classeId);
     }
 
     @Test

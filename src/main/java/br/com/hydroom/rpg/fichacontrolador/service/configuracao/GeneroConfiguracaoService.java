@@ -62,7 +62,7 @@ public class GeneroConfiguracaoService extends AbstractConfiguracaoService<Gener
 
     @Override
     protected void validarAntesAtualizar(GeneroConfig configuracaoExistente, GeneroConfig configuracaoAtualizada) {
-        if (!configuracaoExistente.getNome().equals(configuracaoAtualizada.getNome())) {
+        if (!configuracaoExistente.getNome().equalsIgnoreCase(configuracaoAtualizada.getNome())) {
             if (repository.existsByJogoIdAndNomeIgnoreCase(configuracaoExistente.getJogo().getId(), configuracaoAtualizada.getNome())) {
                 throw new ConflictException("Já existe um gênero com o nome '" + configuracaoAtualizada.getNome() + "' neste jogo");
             }

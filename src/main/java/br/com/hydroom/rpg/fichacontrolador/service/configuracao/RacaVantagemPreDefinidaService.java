@@ -27,6 +27,7 @@ import java.util.List;
 public class RacaVantagemPreDefinidaService {
 
     private final RacaVantagemPreDefinidaRepository repository;
+    private final RegistrosExcluidos registrosExcluidos;
     private final ConfiguracaoRacaRepository racaRepository;
     private final VantagemConfigRepository vantagemConfigRepository;
 
@@ -58,6 +59,8 @@ public class RacaVantagemPreDefinidaService {
             .vantagemConfig(vantagem)
             .build();
 
+        registrosExcluidos.apagar("raca_vantagem_predefinida", java.util.Map.of(
+            "raca_id", racaId, "nivel", request.nivel(), "vantagem_config_id", vantagem.getId()));
         return repository.save(predefinida);
     }
 

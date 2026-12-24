@@ -42,6 +42,7 @@ public class VantagemEfeitoService {
     private final ConfiguracaoAptidaoRepository aptidaoRepository;
     private final BonusConfigRepository bonusRepository;
     private final MembroCorpoConfigRepository membroRepository;
+    private final RecalculoFichasService recalculoFichas;
 
     /**
      * Lista todos os efeitos de uma vantagem.
@@ -86,7 +87,9 @@ public class VantagemEfeitoService {
         validarCamposObrigatorios(efeito);
 
         log.debug("Criando efeito {} para vantagem ID: {}", request.tipoEfeito(), vantagemConfigId);
-        return efeitoRepository.save(efeito);
+        VantagemEfeito salvo = efeitoRepository.save(efeito);
+        recalculoFichas.recalcular(jogoId);
+        return salvo;
     }
 
     /**
@@ -102,6 +105,7 @@ public class VantagemEfeitoService {
         }
 
         efeitoRepository.delete(efeito);
+        recalculoFichas.recalcular(jogoId);
         log.debug("Efeito ID {} deletado", efeitoId);
     }
 

@@ -14,7 +14,6 @@ import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoClasseReposito
 import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoRacaRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.RacaBonusAtributoRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.RacaClassePermitidaRepository;
-import br.com.hydroom.rpg.fichacontrolador.repository.VantagemPreRequisitoRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -45,7 +44,7 @@ public class RacaConfiguracaoService extends AbstractConfiguracaoService<Raca, C
     private ConfiguracaoClasseRepository classeRepository;
 
     @Autowired
-    private VantagemPreRequisitoRepository vantagemPreRequisitoRepository;
+    private RecalculoFichasService recalculoFichas;
 
     public RacaConfiguracaoService(ConfiguracaoRacaRepository repository) {
         super(repository, "Raça");
@@ -91,7 +90,7 @@ public class RacaConfiguracaoService extends AbstractConfiguracaoService<Raca, C
 
     @Override
     protected void validarAntesAtualizar(Raca configuracaoExistente, Raca configuracaoAtualizada) {
-        if (!configuracaoExistente.getNome().equals(configuracaoAtualizada.getNome())) {
+        if (!configuracaoExistente.getNome().equalsIgnoreCase(configuracaoAtualizada.getNome())) {
             validateUniqueNome(configuracaoAtualizada.getNome(), configuracaoExistente.getJogo().getId());
         }
     }
@@ -118,9 +117,11 @@ public class RacaConfiguracaoService extends AbstractConfiguracaoService<Raca, C
             throw new ConflictException(ValidationMessages.RacaBonusAtributo.JA_EXISTE);
         }
 
-        return bonusAtributoRepository.save(
+        RacaBonusAtributo salvo = bonusAtributoRepository.save(
             RacaBonusAtributo.builder().raca(raca).atributo(atributo).bonus(bonus).build()
         );
+        recalculoFichas.recalcular(raca.getJogo().getId());
+        return salvo;
     }
 
     public List<RacaBonusAtributo> listarBonusAtributo(Long racaId) {
@@ -134,7 +135,9 @@ public class RacaConfiguracaoService extends AbstractConfiguracaoService<Raca, C
         if (!rba.getRaca().getId().equals(racaId)) {
             throw new ValidationException("Bônus de atributo não pertence à raça informada.");
         }
+        Long jogoId = rba.getRaca().getJogo().getId();
         bonusAtributoRepository.delete(rba);
+        recalculoFichas.recalcular(jogoId);
     }
 
     // ===== CLASSES PERMITIDAS =====
@@ -169,18 +172,6 @@ public class RacaConfiguracaoService extends AbstractConfiguracaoService<Raca, C
             throw new ValidationException("Classe permitida não pertence à raça informada.");
         }
         classePermitidaRepository.delete(rcp);
-    }
-
-    @Override
-    @Transactional
-    public void deletar(Long id) {
-        long count = vantagemPreRequisitoRepository.countByRacaId(id);
-        if (count > 0) {
-            throw new ConflictException(
-                "Não é possível excluir: Raça usada como pré-requisito em " + count + " vantagem(ns)."
-            );
-        }
-        super.deletar(id);
     }
 
     private void validateUniqueNome(String nome, Long jogoId) {

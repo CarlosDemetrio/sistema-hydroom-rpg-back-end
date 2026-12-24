@@ -294,3 +294,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | FE-50 tela da aprovação de contas (3a) | Builder FE - Postigo; Revisor - Bitola | fix/fe-aprovacao (9dbb63f) | 1 AJUSTE: a lista de usuários encolhe com pendentes ([parecer](achados/REVISAO-FE-50.md)); decisão: pendente fica na lista com etiqueta "Aguardando" |
 | FE-4A parte 2 (3a) | Builder FE - Bainha; Revisor - Cisma | fix/fe-ficha-casca (bf9fea4) | AJUSTAR, 4 itens ([parecer](achados/REVISAO-FE-4A-PARTE-2.md)) |
 | FE-53 aviso "ligando o servidor" ao entrar | front Postigo, depois da FE-50; Worker Ops - Muralha | - | em construção ([pacote](pacotes/FE-53.md)); **trava a integração do OPS-6**, que fechava a rota usada pela entrada |
+| BE-25 quem saiu do jogo perde a ficha (3a) | Cancela; Revisor - Tramela (encerrada) | fix/be-acesso-ficha (8f83e66) | APROVADO ([parecer](achados/REVISAO-BE-25.md)) e integrado; suíte geral em andamento |

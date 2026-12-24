@@ -33,6 +33,19 @@ Decisão do Orquestrador: NPC não valida saldo de pontos nem o limitador do ní
 
 Acréscimo (achado do BE-5): vantagens do jogo padrão têm custo com `nivel` ("nivel", "nivel * N"), mas calcularCustoVantagem (FormulaEvaluatorService) só conhece custo_base e nivel_vantagem. Confirmado por leitura, falta provar. Em fórmula de custo, aceite `nivel` como sinônimo de nivel_vantagem, na validação do cadastro e no cálculo, sem mudar os dados padrão nem os outros tipos de fórmula. BE-4 já está integrado, então esse arquivo é do BE-2 agora.
 Teste primeiro: para TODA vantagem do jogo padrão, o custo do nível 1 até o máximo calcula sem erro e fica acima de 0; e comprar uma com `nivel` responde sucesso.
+QA-25 (P0): a tela já ensina `nivel`, e a recusa está em `VantagemConfiguracaoService:348`; a padrão "Riqueza" usa `nivel * 5` (`DefaultVantagensProvider:433`) e hoje não se edita nem se compra. Aceite: salvar `nivel * 2` responde sucesso; comprar Riqueza no nível 1 custa 5.
+
+## Vantagens disponíveis para a ficha (pedido do desenho, TELAS.md 1.7)
+Fazer depois dos itens de `PontosFichaService` e `FichaVantagemService` acima. A tela precisa separar o que dá e o que não dá para comprar; custo e pré-requisito são configuráveis e o front não avalia fórmula.
+- `controller/FichaController.java` (junto de `GET /api/v1/fichas/{id}/vantagens`) → `GET /api/v1/fichas/{id}/vantagens/disponiveis`.
+- Novo `dto/response/VantagemDisponivelResponse.java`: `record(Long vantagemConfigId, Integer nivelAtual, Integer nivelMaximo, Integer custoProximoNivel, boolean podeComprar, List<String> motivos)`.
+- `service/FichaVantagemService.java` → um item para cada `VantagemConfig` do jogo (`findByJogoIdOrderByOrdemExibicao`), menos as `INSOLITUS`. Mesma permissão de leitura da ficha (`verificarAcessoLeitura`).
+  - Não comprada: `nivelAtual` 0, custo do nível 1.
+  - Comprada: custo = custo(nível + 1) − `custoPago` (J41). No nível máximo: custo nulo, `podeComprar` falso, motivo "Já está no nível máximo".
+  - `motivos` em português, um por grupo não atendido ("Requer Força 5 (você tem 3)", OU dentro do tipo, E entre tipos) e "Faltam 2 pontos". Reusar a verificação de `verificarPreRequisitosPolimorficos` (extrair, sem duplicar regra).
+  - Saldo pelo `PontosFichaService`, o mesmo da compra. Fórmula inválida: custo nulo, `podeComprar` falso, motivo "Fórmula de custo inválida"; a lista nunca responde erro por causa de uma vantagem.
+  - NPC não valida saldo (decisão abaixo): não entra motivo de pontos.
+- Teste primeiro (`FichaVantagemServiceIntegrationTest`, um caso por vez): sem saldo; pré-requisito OU do mesmo tipo e E entre tipos; fórmula com `nivel`; comprada abaixo e no máximo; fórmula quebrada; Insólitus fora; jogador em ficha alheia 403. E: todo item com `podeComprar` verdadeiro compra com sucesso.
 
 ## Achados do QA
 Detalhe de cada ID em ../achados/QA.md. Teste primeiro para cada um.

@@ -1,0 +1,42 @@
+# PACOTE FE-5D · Casca do wizard
+Worktree: a criar pelo Orquestrador (branch fix/fe-wizard-casca). Depende de: FE-5B e FE-5C integrados (logo FE-3, FE-5A e FE-9). Último dos quatro.
+Regras comuns: leia /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/FICHA.md. Trabalhe só na sua worktree, por caminho absoluto. PrimeNG 21.1.1: confira toda API em node_modules/primeng/types. Teste primeiro. A máquina está carregada: rode um arquivo de spec por vez com `node node_modules/vitest/vitest.mjs run <arquivo> --maxWorkers=1`; não rode a suíte inteira (o Orquestrador roda). No fim: `node node_modules/@angular/cli/bin/ng.js build` e eslint nos arquivos alterados. Um commit por item, em português, semântico, git add por caminho, sem Co-Authored-By, sem push. Se algo não bater, PARE e reporte. Entrega: hashes, diff --stat, saída dos testes e do build, veredito do jev-decide gate.
+
+JD = features/jogador/pages/ficha-detail; WZ = features/jogador/pages/ficha-form. Detalhe e correção exata de cada J em /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/achados/FE-JOGADOR.md; de cada QA em achados/QA.md; de cada MB em achados/MOBILE.md ("Tradução de classes" e "Regras para todo pacote" valem).
+**Desenho:** /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/achados/TELAS.md, partes 1.2, 1.3 e 1.9. Onde ele divergir dos achados, vale o desenho.
+
+## Arquivos (dono único: não toque em outros)
+- `WZ/ficha-wizard.component.ts`, `WZ/ficha-wizard.component.spec.ts`, `WZ/ficha-wizard-passo4.component.spec.ts`.
+- `shared/components/wizard-rodape/*`.
+- Novo: `shared/components/resumo-ao-vivo/*`.
+- `WZ/steps/step-descricao/*` (remover, com o spec).
+
+## Itens
+- J01 / QA-47 (P0): concluir abre `/jogador/fichas/{id}` ou `/mestre/fichas/{id}` (NPC e Mestre), com toast. Hoje `['/fichas', id]` cai em 404.
+- QA-48 (casca): 5 passos clicáveis e marcados como feitos, saldo e rodapé sempre visíveis, resumo ao vivo, título "Editar" ou NPC.
+- J10 / QA-49: total do passo = disponíveis do resumo + já gasto (atributos `base + nivel`; aptidões `base`), fixado no carregamento; a revisão recebe o que sobra de verdade.
+- J11: sem atributos ou aptidões, carregar uma vez só (marcar carregado em sucesso e erro), com "Tentar novamente". Hoje dispara sem parar.
+- J12 (front) e DP-3: a descrição (`formPasso1.descricao`) vai no PUT, inclusive `''`; em ficha nova, enviar logo depois de criar.
+- J15: teto do nível da ficha (`resumo.nivel`), não fixo no 1. Sem níveis: `limitadorAtributo` nulo e `semNiveis`, sem travar o avanço.
+- J16: salvar o passo 1 com raça ou classe diferente invalida atributos, aptidões e vantagens.
+- J18: o voltar segue o papel ativo. J19: títulos por modo e `npcTravado` quando há `fichaId`.
+- FX-14: "Sair e continuar depois", gravando o passo atual.
+- MB-20 (P0, QA-93): `p-stepper`, nenhum passo fora de 360 px. MB-21 (P0): rodapé fixo com `env(safe-area-inset-bottom)` e aviso de salvamento em linha própria.
+- FX-12 (parte): só impedir o avanço por configuração faltando, com o motivo em texto; campo faltando mostra erro ao tocar.
+- Em todos os arquivos do pacote: J07 (classes Tailwind viram PrimeFlex), J70 (toast duplicado), J73 (acentos).
+
+## Ligações
+- Rascunho completo abre no passo 2. `irParaPasso` e `numeracao` com 5 passos.
+- Guardar `id` e `nivel` nos itens dos passos; `previewFicha` com `debounceTime(400)` e `switchMap`, passando `vitais` aos passos e ao resumo. Falha no preview não trava nada.
+- Passar aos passos as entradas novas: `aplicarPadroes`, `carregando`, `erroCarga`, `npcTravado`, `nivelFicha`, `semNiveis`, `semLimite`, `isMestre`, `vitais`.
+- Gravar o passo atual também ao voltar, clicar em outro passo e sair.
+- `step-atributos`, `step-aptidoes`, `step-vantagens`, `step-identificacao` e `step-revisao` não são deste pacote: se faltar algo neles, PARE.
+
+## Specs a reescrever
+`ficha-wizard` e `ficha-wizard-passo4` estão 100% comentados (74 de 75 falham ao reativar; o passo4 tem um `describe` ativo no fim). Reescrever cobrindo o fluxo novo, em vez de reativar.
+
+## Teste primeiro
+Os aceites 1 a 14 do TELAS 1.9 que forem do wizard; no mínimo: concluir navega para a rota certa; `listNiveis` vazia mantém o avanço; sem atributos faz uma chamada só; descrição apagada vai como `''`; "Sair" grava o passo.
+
+## Celular
+Aceite em 390x844, depois 360x800 e 1440, claro e escuro, sem rolagem horizontal; toque de 44 px; nenhum motivo escondido em tooltip.

@@ -15,3 +15,10 @@ atualizarStatus em fichas-api.service.ts (CT-22).
 ## Celular (achados/MOBILE.md, Analista - Bolso)
 Leia /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/achados/MOBILE.md: "Tradução de classes", "Regras para todo pacote" e os IDs abaixo (linha, efeito e correção). Aceite em 390x844, depois 360x800 e 1440, sem rolagem horizontal.
 - MB-39: tradução de classes em `npc-visibilidade`; lista e botões em coluna no celular, "Salvar visibilidade" com `[fluid]="true"`.
+
+## Acréscimos do desenho (achados/TELAS.md)
+Todos em arquivos que já são deste pacote. Teste primeiro no service.
+- `core/models/anotacao.model.ts`: `CriarAnotacaoDto` ganha `visivelParaTodos?: boolean` e `pastaPaiId?: number` (o back já aceita; hoje "Compartilhar" é ignorado na criação).
+- `core/models/dtos/ficha.dto.ts`: `NpcCreateDto` ganha `descricao?: string` e `visivelGlobalmente?: boolean` (o back já aceita).
+- `core/models/ficha.model.ts`: tipo `FichaPreview` (espelho de `dto/response/FichaPreviewResponse.java`) e `VantagemDisponivel { vantagemConfigId; nivelAtual; nivelMaximo; custoProximoNivel: number | null; podeComprar; motivos: string[] }`.
+- `core/services/api/fichas-api.service.ts`: `previewFicha` tipado (`{ atributoBase?: Record<number, number>; aptidaoBase?: Record<number, number> }`, chaves = `FichaAtributo.id` e `FichaAptidao.id`, devolve `FichaPreview`) e `listarVantagensDisponiveis(fichaId)` → `GET /fichas/{id}/vantagens/disponiveis` (BE-2).

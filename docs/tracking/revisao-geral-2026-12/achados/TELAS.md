@@ -121,7 +121,14 @@ Presença *      [ Bom      ⌄ ]
 | NPC (só Mestre) | `p-toggleswitch` "Este personagem é um NPC", como hoje |
 | Descrição | `p-fieldset [toggleable]="true" [collapsed]="true"` com `textarea pTextarea [autoResize]="true" maxlength="2000"` e contador. Abre sozinho se já houver texto. Apagar tudo envia `''` (DP-3) |
 
-**Valores padrão (só em ficha nova, campo ainda não tocado):** o primeiro item por `ordemExibicao` em raça, classe (primeira permitida pela raça), gênero, índole e presença. Trocar de raça mantém a classe se ela for permitida; senão, escolhe a primeira permitida e avisa: "Guerreiro não é permitido para Elfo. Mudamos para Arqueiro." Rascunho e edição mostram o que está gravado, sem preencher nada.
+**Valores padrão** (decisão D-T2; só em ficha nova e em campo ainda não tocado):
+
+| Campo | Jogador | NPC |
+|---|---|---|
+| Raça e classe | vazias; vêm escolhidas só se houver uma única opção (classe: uma única permitida pela raça) | primeira por `ordemExibicao` (classe: primeira permitida) |
+| Gênero, índole, presença | primeiro por `ordemExibicao` | primeiro por `ordemExibicao` |
+
+Trocar de raça mantém a classe se ela for permitida. Se não for, o jogador volta a ficar sem classe (ou recebe a única permitida) com o aviso "Guerreiro não é permitido para Elfo. Escolha outra classe."; no NPC entra a primeira permitida, com "Mudamos para Arqueiro." Rascunho e edição mostram o que está gravado, sem preencher nada.
 
 **Estados**
 
@@ -231,7 +238,7 @@ Ataque Poderoso                      8 pts
 
 **Estados:** jogo sem vantagens ("Este jogo ainda não tem vantagens. Pode avançar.", atalho do Mestre); sem saldo ("Você não tem pontos de vantagem agora. Eles chegam ao subir de nível.", e a aba "Posso comprar" lista só as de custo 0); aba vazia ("Nada para comprar com 1 ponto. Veja em 'Ainda não' o que falta."); comprando (`[loading]` só naquele botão); erro de compra (um toast com a mensagem do back; item continua na lista); erro de carga ("Tentar novamente").
 
-O componente tem entradas `fichaId`, `jogoId`, `saldo` e saída `comprada`: serve ao wizard, à aba da ficha (FX-13) e ao subir de nível.
+O componente mantém as entradas `fichaId`, `jogoId`, `pontosDisponiveis` e a saída `pontosAtualizados`: serve ao wizard, à aba da ficha (FX-13) e ao subir de nível.
 
 ### 1.8 Passo 5 · Revisão
 
@@ -268,7 +275,7 @@ Vantagens (2)                            [Editar]
 4. "Dividir o que sobra por igual" com 10 pontos e 7 atributos zerados: 2, 2, 2, 1, 1, 1, 1.
 5. Subir VIG atualiza vida e essência em até 1 s, sem gravar (recarregar mostra o valor antigo até avançar).
 6. Trocar de raça mostra o que a nova raça dá antes de avançar.
-7. Ficha nova abre o passo 1 com raça, classe, gênero, índole e presença preenchidos; rascunho não é sobrescrito.
+7. Personagem novo de jogador, num jogo com várias raças e classes, abre com as duas vazias e gênero, índole e presença preenchidos; com uma única opção, ela vem escolhida. NPC abre com os cinco preenchidos. Rascunho não é sobrescrito.
 8. Jogo sem raças: aparece o aviso; Mestre tem link, jogador lê "Avise o Mestre".
 9. "Sair e continuar depois" no passo 3 e reabrir traz os pontos gravados.
 10. Vantagem sem saldo ou sem pré-requisito aparece só em "Ainda não", com o motivo escrito.
@@ -450,9 +457,9 @@ O Mestre põe um goblin em jogo em poucos toques, com os atributos que escolheu 
 
 **Padrões:** nome "NPC {n}" (selecionado ao focar, para digitar por cima); primeiro item por ordem em raça, classe, gênero, índole e presença; atributos no mínimo configurado (ou 0); visibilidade desligada.
 
-**Depois de criar:** `POST` do NPC, `PUT /fichas/{id}/atributos` com todos os valores, abre `/mestre/fichas/{id}` com o toast "Goblin 3 criado.". Se o `PUT` falhar, o NPC já existe: abrir a ficha com aviso "O NPC foi criado, mas os atributos não foram gravados." + "Tentar novamente". Não repetir o `POST`.
+**Depois de criar:** `POST` do NPC, `PUT /fichas/{id}/atributos` com todos os valores e, com raça, classe, gênero, índole e presença preenchidos, `PUT /fichas/{id}/completar`: o NPC nasce Ativo (D-T1). Abre `/mestre/fichas/{id}` com o toast "Goblin 3 criado.". Faltando algum dos cinco (jogo sem aquela configuração), não chamar `completar`: fica Rascunho. Se um `PUT` falhar, o NPC já existe: abrir a ficha com aviso "O NPC foi criado, mas os atributos não foram gravados." (ou "não foi concluído") + "Tentar novamente". Não repetir o `POST`.
 
-**Na ficha do NPC em rascunho:** faixa `p-message` "Rascunho." + "Continuar no assistente" (abre o wizard como "Criar NPC"). Ver D-T1.
+**Na ficha do NPC em rascunho:** faixa `p-message` "Rascunho." + "Continuar no assistente" (abre o wizard como "Criar NPC").
 
 **Estados**
 
@@ -472,7 +479,7 @@ O Mestre põe um goblin em jogo em poucos toques, com os atributos que escolheu 
 2. Sem tocar em nada além de "Criar NPC", o NPC é criado.
 3. 30 atributos em 390x844: rodapé sempre visível, sem rolagem lateral.
 4. Sem dificuldades: não há select vazio e há o caminho para cadastrar.
-5. Depois de criar, a ficha do NPC está aberta.
+5. Depois de criar, a ficha do NPC está aberta; com os cinco campos preenchidos, o status é Ativo, e sem algum deles é Rascunho.
 6. Nenhum "No results found"; claro e escuro.
 
 ---
@@ -527,50 +534,31 @@ Fora destas quatro telas, o diálogo de adicionar item (QA-61, QA-99) segue este
 
 ## 6. Pacotes e dependências
 
-### 6.1 Dividir o FE-5: sim
+### 6.1 FE-5 dividido
 
-Um pacote só hoje significa reescrever 894 linhas do wizard, seis passos e dois specs comentados, com dois componentes que o FE-4 também precisa. Proposta, um dono por arquivo:
+| Pacote | O quê | Partes |
+|---|---|---|
+| [FE-5A](../pacotes/FE-5A.md) | distribuidor de pontos, barra de saldo, atributos e aptidões | 1.5, 1.6 |
+| [FE-5B](../pacotes/FE-5B.md) | vantagens | 1.7 |
+| [FE-5C](../pacotes/FE-5C.md) | quem é e revisão | 1.4, 1.8 |
+| [FE-5D](../pacotes/FE-5D.md) | casca do wizard | 1.2, 1.3 |
 
-| Pacote | Arquivos (dono único) | Entrega | Modelo sugerido |
-|---|---|---|---|
-| **FE-5A · Distribuidor de pontos** | novos `shared/components/distribuidor-pontos/*` e `shared/components/barra-saldo/*`; `WZ/steps/step-atributos/*`, `WZ/steps/step-aptidoes/*` | 1.5, 1.6 | Sonnet |
-| **FE-5B · Vantagens** | `WZ/steps/step-vantagens/*` | 1.7, reutilizável | Sonnet |
-| **FE-5C · Quem é e revisão** | `WZ/steps/step-identificacao/*`, `WZ/steps/step-revisao/*`, novo `WZ/steps/efeitos-escolha/*` | 1.4, 1.8 | Sonnet |
-| **FE-5D · Casca** | `WZ/ficha-wizard.component.ts` e spec, `WZ/ficha-wizard.types.ts`, specs de passo na raiz de `WZ/`, `shared/components/wizard-rodape/*`, novo `shared/components/resumo-ao-vivo/*`, `WZ/steps/step-descricao/*` (removido no fim) | 1.2, 1.3, preview, J01, sair, padrões | Opus ou Sonnet high |
+Ordem: 5A → (5B e 5C em paralelo) → 5D → FE-4. Arquivos e contratos de cada um estão no próprio pacote.
 
-**Ordem:** 5A → (5B e 5C em paralelo) → 5D → FE-4. Cada um compila sozinho: entradas novas nascem opcionais e as antigas só saem no 5D. O FE-4 usa `distribuidor-pontos`, `barra-saldo` e `step-vantagens` sem editá-los.
+### 6.2 Back
 
-**Contratos entre eles**
+`GET /api/v1/fichas/{id}/vantagens/disponiveis` entrou no BE-2. Bloqueia o FE-5B.
 
-```ts
-// app-distribuidor-pontos (burro)
-itens = input.required<{ id: number; nome: string; sigla?: string; grupo?: string;
-                         valor: number; minimo: number; fixo: number; detalhe?: string }[]>();
-restantes = input.required<number>();
-teto = input<number | null>(null);            // vale para fixo + valor; null = sem teto
-semLimiteDeSaldo = input(false);              // NPC
-mudou = output<{ id: number; valor: number }[]>();
-// app-barra-saldo: restantes, total, rotulo, vitais?: { nome, antes, depois }[]
-// app-step-vantagens: fichaId, jogoId, saldo; comprada = output<void>()
-```
+### 6.3 Modelos e ficha
 
-### 6.2 Item de back novo (sugestão ao Orquestrador)
-
-`GET /api/v1/fichas/{id}/vantagens/disponiveis` (1.7). Mexe em `FichaVantagemService` e no controller: entrar no **BE-2** se ainda não começou, ou um pacote curto depois dele. Testes: sem saldo, pré-requisito OU do mesmo tipo e E entre tipos, fórmula com `nivel_vantagem`, já comprada, Insólitus fora. Bloqueia o FE-5B; o BE-6 (custo base, modo de custo) passa a valer na tela sem mudar o front.
-
-### 6.3 Arquivos que este desenho toca fora dos pacotes atuais
-
-| O quê | Onde encaixar |
-|---|---|
-| `visivelParaTodos` e `pastaPaiId` em `CriarAnotacaoDto`; `descricao` e `visivelGlobalmente` em `NpcCreateDto` | FE-3 (dono dos modelos) |
-| Faixa "Rascunho · Continuar no assistente" do NPC na ficha | FE-4 |
+Campos de anotação e de NPC, tipo do preview e método das vantagens disponíveis: FE-3. Faixa de rascunho do NPC: FE-4.
 
 ---
 
-## 7. Decisões pendentes
+## 7. Decisões (24/12)
 
-| ID | Pergunta | Recomendação |
+| ID | Pergunta | Decisão do dono |
 |---|---|---|
-| D-T1 | O NPC criado pelo diálogo com os cinco campos deve nascer "Ativo" (chamar `completar`)? Hoje nasce "Rascunho" (QA-40) | Sim. Até o dono decidir, fica como hoje, com "Continuar no assistente" |
-| D-T2 | Preencher raça, classe etc. com o primeiro da lista pode levar o jogador a avançar sem escolher. Aceito? (o dono pediu padrão em tudo) | Sim; a revisão mostra tudo antes de concluir |
-| D-T3 | Desfazer a compra de vantagem enquanto a ficha é rascunho? Hoje só o Mestre | Manter como está |
+| D-T1 | NPC criado pelo diálogo nasce Ativo? | Sim, quando os campos estão completos (4.2) |
+| D-T2 | O que vem preenchido no passo 1? | Jogador: raça e classe só se houver uma única opção; gênero, índole e presença com o primeiro. NPC: tudo (1.4) |
+| D-T3 | Jogador desfaz compra de vantagem no rascunho? | Não. Só o Mestre, como hoje |

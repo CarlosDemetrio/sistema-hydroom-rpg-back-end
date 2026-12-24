@@ -1,5 +1,5 @@
 # PACOTE FE-4 · Detalhe da ficha e level-up
-Worktree: a criar pelo Orquestrador (branch fix/fe-ficha). Depende de: FE-3.
+Worktree: a criar pelo Orquestrador (branch fix/fe-ficha). Depende de: FE-3, FE-5A e FE-5B.
 Regras comuns: leia /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/FICHA.md. Trabalhe só na sua worktree, por caminho absoluto. PrimeNG 21.1.1: confira toda API em node_modules/primeng/types. Teste primeiro. A máquina está carregada: rode um arquivo de spec por vez com `node node_modules/vitest/vitest.mjs run <arquivo> --maxWorkers=1`; não rode a suíte inteira (o Orquestrador roda). No fim: `node node_modules/@angular/cli/bin/ng.js build` e eslint nos arquivos alterados. Um commit por item, em português, semântico, git add por caminho, sem Co-Authored-By, sem push. Se algo não bater, PARE e reporte. Entrega: hashes, diff --stat, saída dos testes e do build, veredito do jev-decide gate.
 
 JD = features/jogador/pages/ficha-detail; WZ = features/jogador/pages/ficha-form. Detalhe e correção exata de cada ID em /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/achados/FE-JOGADOR.md.
@@ -46,4 +46,6 @@ Detalhe de cada ID em ../achados/QA.md. Teste primeiro para cada um.
 Leia /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/achados/TELAS.md. Onde ele divergir das seções acima, vale o desenho.
 - Parte 3 (subir de nível) inteira, com os aceites de 3.3; diálogo pelo modelo da parte 5.
 - Usar `app-distribuidor-pontos`, `app-barra-saldo` (FE-5A) e `step-vantagens` (FE-5B) sem editá-los.
-- Faixa "Rascunho · Continuar no assistente" na ficha de NPC (4.2 e 6.3).
+- **Faixa de rascunho** (`JD/ficha-detail.component.ts`, TELAS 4.2): NPC com `status === 'RASCUNHO'` visto pelo Mestre mostra, acima das abas, `p-message severity="warn"` "Rascunho." com o botão "Continuar no assistente", que abre `/mestre/fichas/{id}/edit`. NPC criado completo nasce Ativo (D-T1) e não mostra a faixa.
+  Teste primeiro: dado NPC em rascunho e Mestre, então a faixa aparece e o botão navega; dado NPC ativo, então não aparece.
+- `step-vantagens`: entradas `fichaId`, `jogoId`, `pontosDisponiveis`; saída `pontosAtualizados` (ver FE-5B).

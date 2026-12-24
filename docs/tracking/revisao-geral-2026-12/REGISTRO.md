@@ -15,7 +15,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | Front jogador, core | Analista - Bússola (dispensado) | achados/FE-JOGADOR.md | entregue: 7 P0, 51 P1, 13 P2 |
 | Celular (telas do jogador primeiro) | Analista - Bolso (dispensado) | achados/MOBILE.md | entregue |
 | Cobertura: cada achado do QA tem pacote dono | Analista - Trama | achados/COBERTURA.md | em andamento |
-| Desenho das telas a refazer (criação de personagem, anotação, subir de nível, NPC) | Analista - Croqui | achados/TELAS.md | em andamento |
+| Desenho das telas a refazer (criação de personagem, anotação, subir de nível, NPC) | Analista - Croqui | achados/TELAS.md | entregue: desenho de 4 telas e do modelo de diálogo; FE-5 dividido; decisões D-T1 a D-T3 |
 | Back | Analista - Granito (dispensado) | achados/BE.md | entregue: 10 P0 (9 reproduzidos), 35 P1, 4 P2 |
 | Contrato front x back | Analista - Ponte (dispensado) | achados/CONTRATO.md | entregue: 19 P0, 24 P1, 3 P2 |
 | Passeio nas telas | QA - Vigia | achados/QA.md | em andamento |
@@ -36,7 +36,11 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | FE-2 base de configuração e tema | Builder FE - Urdume | fix/fe-config-base | em andamento |
 | FE-9 a FE-13 telas do Mestre | a recrutar | ver pacotes | aguardando FE-1, FE-2 e BE-1 |
 | FE-3 contratos da ficha | a recrutar | fix/fe-contratos | aguardando FE-1 |
-| FE-4 a FE-8 | a recrutar | ver pacotes | aguardando FE-3 e BE-1 |
+| FE-4 a FE-8 | a recrutar | ver pacotes | aguardando FE-3 e BE-1 (FE-4 também FE-5A e FE-5B) |
+| FE-5A distribuidor de pontos | a recrutar | fix/fe-wizard | aguardando FE-3 e FE-9 |
+| FE-5B vantagens do wizard | a recrutar | fix/fe-wizard-vantagens | aguardando FE-5A e BE-2 |
+| FE-5C quem é e revisão | a recrutar | fix/fe-wizard-identificacao | aguardando FE-5A (paralelo ao 5B) |
+| FE-5D casca do wizard | a recrutar | fix/fe-wizard-casca | aguardando FE-5B e FE-5C |
 | TST testes e lint leves | Builder - Pluma (dispensado) | fix/testes-fe, fix/testes-be | 3a aprovado, integrado nos dois repos; suíte completa só no fim |
 | FE-18 base de celular e peso | a recrutar | ver pacote | aguardando FE-1 e FE-2; antes ou junto das telas |
 | BE-7 campos opcionais e upload grande | Builder BE - Fole | fix/be-campos-opcionais | em andamento |
@@ -57,10 +61,15 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 - Comprar vantagem depois da criação sempre que houver pontos; quem distribui os pontos é o Jogador (em NPC, o Mestre).
 
 ## Ordem
-BE-1 > BE-2 > BE-3 > BE-6 > BE-8; BE-5 antes do BE-6; BE-4 antes do BE-8. FE-1 e FE-2 > FE-3, FE-9 a FE-13 > FE-5 > FE-4, FE-6 a FE-8, FE-14; FE-15 > FE-17 por último.
+BE-1 > BE-2 > BE-3 > BE-6 > BE-8; BE-5 antes do BE-6; BE-4 antes do BE-8. FE-1 e FE-2 > FE-3, FE-9 a FE-13 > FE-5A > FE-5B e FE-5C (paralelo) > FE-5D > FE-4, FE-6 a FE-8, FE-14; FE-15 > FE-17 por último.
 Testes: um processo por vez, pela fila scripts/qa/um-teste.sh.
 - D-09: "em uso" conta só ficha com valor distribuído, não o registro zerado que toda ficha tem.
 - D-10: vida atual acompanha a total enquanto a ficha é rascunho; depois, não.
+
+## Decisões do desenho (24/12)
+- D-T1: NPC criado pelo diálogo com os campos completos nasce Ativo (FE-13).
+- D-T2: para o jogador, raça e classe só vêm escolhidas se houver uma única opção; gênero, índole e presença vêm com o primeiro; NPC vem todo preenchido (FE-5C).
+- D-T3: só o Mestre desfaz compra de vantagem, como hoje.
 
 ## Regras de jogo (dono liberou em 24/12: aplicar o que fizer sentido, configurável e avisado)
 - Vida, essência e carga: o Mestre escolhe o atributo; sem escolha, VIG, SAB e FOR como hoje.

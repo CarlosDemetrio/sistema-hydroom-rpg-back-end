@@ -135,8 +135,9 @@ public class FichaCalculationService {
     /**
      * Recalcula todos os bônus usando os atributos como variáveis para fórmulas.
      */
-    public void recalcularBonus(List<FichaAtributo> atributos, List<FichaBonus> bonus) {
+    public void recalcularBonus(Ficha ficha, List<FichaAtributo> atributos, List<FichaBonus> bonus) {
         Map<String, Integer> variaveis = buildVariaveisAtributos(atributos);
+        variaveis.put("nivel", ficha.getNivel() != null ? ficha.getNivel() : 1);
         for (FichaBonus fichaBonus : bonus) {
             if (fichaBonus.getBonusConfig() != null) {
                 calcularBaseBonus(fichaBonus, fichaBonus.getBonusConfig(), variaveis);
@@ -348,7 +349,7 @@ public class FichaCalculationService {
         aptidoes.forEach(FichaAptidao::recalcularTotal);
 
         // PASSO 8: recalcular bônus derivados (base via fórmula + demais parcelas)
-        recalcularBonus(atributos, bonus);
+        recalcularBonus(ficha, atributos, bonus);
 
         // PASSO 10: encontrar VIG e SAB pelo atributoConfig.abreviacao
         int vigorTotal = atributos.stream()

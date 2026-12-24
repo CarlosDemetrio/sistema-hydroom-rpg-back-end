@@ -803,6 +803,21 @@ class FichaServiceIntegrationTest {
                 .orElseThrow().getClasse();
     }
 
+    @Test
+    @DisplayName("Fórmula de bônus com nivel é calculada na ficha")
+    void bonusComNivelNaFormula() {
+        BonusConfig bonus = bonusRepository.save(BonusConfig.builder()
+                .jogo(jogo).nome("Experiência de Vida").sigla("EXV").formulaBase("nivel * 2").ordemExibicao(90).build());
+        autenticarComo(mestre);
+
+        Ficha ficha = fichaService.criar(new CreateFichaRequest(jogo.getId(), "Veterana", null, null, null, null, null, null, false));
+
+        assertThat(fichaBonusRepository.findByFichaIdWithConfig(ficha.getId()))
+                .filteredOn(b -> b.getBonusConfig().getId().equals(bonus.getId()))
+                .singleElement()
+                .satisfies(b -> assertThat(b.getBase()).isEqualTo(2));
+    }
+
     // =========================================================
     // TESTES DE NPC
     // =========================================================

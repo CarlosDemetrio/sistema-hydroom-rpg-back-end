@@ -10,3 +10,15 @@ D. **Imagem nativa GraalVM (Fagulha), experimento separado.** Dockerfile.native,
 **Pronto quando:** tabela com tempo por opção (3 partidas cada), recomendação e o que muda no Dockerfile. A troca da imagem publicada passa por revisão e pelo ok do dono.
 
 **Regra do dono (24/12):** nada de compilar a imagem nativa na máquina dele. Só na GitHub Actions, que está parada por cobrança na conta.
+
+## Resultado 1 do teste nativo (24/12, execução 51648078142, main 0f01c91)
+| | JVM | Nativa |
+|---|---|---|
+| compilar na Actions | 59 s | 8 min 16 s (pico 8,6 GB) |
+| imagem | 187 MB | 104 MB |
+| ligar com banco pronto (mediana de 3) | 14,92 s | **1,43 s** |
+| ligar com banco vazio | 15,95 s | 1,84 s |
+| memória depois da fumaça | 373 MiB | 131 MiB |
+| fumaça | 7 de 7 | 2 de 7 |
+
+Falha única por trás das cinco: `ConversionFailedException` de Object para byte[] ao gravar o contexto de segurança na sessão do banco; a serialização Java dessas classes não está registrada na nativa. "Schema diferente" é falso: só espaço no fim da linha, no comparador.

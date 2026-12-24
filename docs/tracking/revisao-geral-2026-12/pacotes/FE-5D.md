@@ -125,3 +125,18 @@ Da conferência do FE-5B (OBRIGATÓRIO): destruir o passo de vantagens com compr
 3. Trazer a fix/revisao-geral (identidade nova, ad351bc) por merge e refazer os prints; tirar cor ou tamanho fixo que brigue com o tema.
 4. Botões do computador com 33 px: ok, é o padrão com mouse.
 5. Toast junto com a mensagem na tela: fica por ora; o FE-17 cria um jeito de calar o toast sem perder o tratamento do 401.
+
+## Bônus evidente no passo de Atributos (dono, 24/12, com print da tela antiga)
+Palavras dele: "bônus de raça poderia ficar mais evidente. os que ele tem também. parece que ele fica com zero naquele atributo. na linha deveria ser de uma cor o valor preenchido sozinho. para deixar mais fácil ele decidir onde irá colocar os pontos".
+Hoje, na tela nova: "Outros bônus -2 · total -2" miúdo e cinza, e o único número grande é o que a pessoa digitou (0).
+Arquivos: shared/components/distribuidor-pontos/**, o passo de atributos do ficha-wizard e os specs.
+1. O número que manda na linha é o TOTAL (o que já ganhou + pontos postos). O campo com - e + continua sendo só os pontos da pessoa, com rótulo que não deixe confundir os dois.
+2. Barra em cada atributo com dois trechos de cores diferentes: primeiro o que veio sozinho (raça, classe, vantagens), depois os pontos da pessoa. Legenda uma vez só, no alto da lista. A cor nunca é o único sinal: o valor vai escrito.
+3. De onde veio, por extenso e legível: "Raça +5", "Raça -9". Classe e vantagens separadas só se o dado já chega na tela; senão, "Outros +N". Não inventar a origem nem mudar o back.
+4. Bônus negativo: não some nem vira barra vazia. Trecho próprio, na cor de perda do tema, e total negativo escrito.
+5. O limite por atributo continua valendo como hoje, pela regra do servidor; o bônus não gasta pontos nem limite. A escala da barra é a mesma em todas as linhas e cabe limite + maior bônus, para comparar atributos de relance.
+6. Mudou ponto, a barra e o total mudam na hora. Atributo sem bônus não mostra texto vazio.
+7. Aptidões usam o mesmo componente: a barra só aparece onde o passo informar os valores; sem isso, a linha fica como está. Conferir aptidões e NPC.
+Cores: só tokens do tema, claro e escuro, escolhidas com a Pigmento (contraste 3:1 entre trechos e com o fundo).
+Teste primeiro: raça +5 com 0 pontos mostra total 5; com 2 pontos, total 7 e dois trechos; raça -9 mostra total -9; limite não muda com o bônus.
+Prints: 360, 390 e 1440, claro e escuro, com raça que dá e que tira.

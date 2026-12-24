@@ -34,7 +34,7 @@ public class RateLimitConfig {
 
     /**
      * Cria bucket de rate limiting para endpoints gerais.
-     * Limite: 100 requisições por minuto por IP.
+     * Limite em {@code app.rate-limit.general} (a mesa inteira pode usar o mesmo IP).
      */
     public Bucket resolveBucket(String key) {
         return bucketCache.computeIfAbsent(key, k -> createNewBucket());
@@ -42,7 +42,7 @@ public class RateLimitConfig {
 
     /**
      * Cria bucket de rate limiting para endpoints de login/autenticação.
-     * Limite mais restritivo: 10 tentativas por minuto por IP.
+     * Limite mais restritivo, em {@code app.rate-limit.auth}.
      */
     public Bucket resolveAuthBucket(String key) {
         return bucketCache.computeIfAbsent(key + ":auth", k -> createAuthBucket());

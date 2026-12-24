@@ -56,6 +56,7 @@ public class AnotacaoPastaService {
     private final FichaRepository fichaRepository;
     private final JogoParticipanteRepository jogoParticipanteRepository;
     private final UsuarioRepository usuarioRepository;
+    private final AuthorizationService authorizationService;
     private final AnotacaoPastaMapper anotacaoPastaMapper;
     private final FichaAnotacaoRepository fichaAnotacaoRepository;
     private final Eventos eventos;
@@ -108,12 +109,21 @@ public class AnotacaoPastaService {
 
         int ordem = request.ordemExibicao() != null ? request.ordemExibicao() : 0;
 
-        AnotacaoPasta pasta = AnotacaoPasta.builder()
-                .ficha(ficha)
-                .nome(request.nome())
-                .pastaPai(pastaPai)
-                .ordemExibicao(ordem)
-                .build();
+        // Na raiz o pai é nulo e a unique não alcança; só numa subpasta a excluída volta
+        AnotacaoPasta pasta = pastaPai == null ? null : anotacaoPastaRepository
+                .findExcluida(fichaId, pastaPai.getId(), request.nome())
+                .orElse(null);
+        if (pasta != null) {
+            pasta.restore();
+            pasta.setOrdemExibicao(ordem);
+        } else {
+            pasta = AnotacaoPasta.builder()
+                    .ficha(ficha)
+                    .nome(request.nome())
+                    .pastaPai(pastaPai)
+                    .ordemExibicao(ordem)
+                    .build();
+        }
 
         pasta = anotacaoPastaRepository.save(pasta);
         log.info("Pasta '{}' criada na ficha {} por usuário {}", pasta.getNome(), fichaId, usuarioAtualId);
@@ -145,6 +155,9 @@ public class AnotacaoPastaService {
         if (request.nome() != null && !request.nome().equals(pasta.getNome())) {
             Long pastaPaiId = pasta.getPastaPai() != null ? pasta.getPastaPai().getId() : null;
             validarNomeDuplicado(fichaId, pastaPaiId, request.nome());
+            if (pastaPaiId != null) {
+                anotacaoPastaRepository.liberarNomeDeExcluida(fichaId, pastaPaiId, request.nome());
+            }
         }
 
         anotacaoPastaMapper.atualizarEntidade(request, pasta);
@@ -219,6 +232,7 @@ public class AnotacaoPastaService {
         if (!usuarioAtualId.equals(ficha.getJogadorId())) {
             throw new ForbiddenException("Acesso negado: você não tem permissão para acessar esta ficha.");
         }
+        authorizationService.exigirParticipacao(jogoId, usuarioAtualId);
 
         return ficha;
     }

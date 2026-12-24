@@ -2,6 +2,7 @@ package br.com.hydroom.rpg.fichacontrolador.service;
 
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Parte;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.FichaItemAdicionarRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.FichaItemCustomizadoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.FichaItemDuracaoRequest;
@@ -32,6 +33,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -60,8 +62,11 @@ public class FichaItemService {
     private final FichaAtributoRepository fichaAtributoRepository;
     private final JogoParticipanteRepository jogoParticipanteRepository;
     private final UsuarioRepository usuarioRepository;
+    private final AuthorizationService authorizationService;
     private final FichaService fichaService;
     private final Eventos eventos;
+    private final PartesDoJogoService partesDoJogoService;
+    private final FormulaEvaluatorService formulaEvaluatorService;
 
     /**
      * Lista o inventário completo de uma ficha, separado por equipados e em estoque.
@@ -100,17 +105,28 @@ public class FichaItemService {
     }
 
     /**
-     * Calcula a capacidade de carga da ficha (FOR.total * 3).
-     * Retorna ZERO se não houver atributo FOR configurado.
+     * Capacidade de carga em kg: a fórmula de ímpeto do atributo FOR, que o Mestre edita.
+     * Zero (sem limite) se não há FOR, não há fórmula ou a fórmula falha.
      */
     public BigDecimal calcularCapacidadeCarga(Long fichaId) {
-        // TODO [Spec 016 T5]: integrar capacidade de carga usando FichaAtributo de FOR quando FichaCalculationService estiver disponível
-        // Tentativa de buscar atributo FOR para calcular capacidade de carga: FOR.total * 3
         return fichaAtributoRepository.findByFichaIdWithConfig(fichaId).stream()
                 .filter(fa -> "FOR".equalsIgnoreCase(fa.getAtributoConfig().getAbreviacao()))
                 .findFirst()
-                .map(fa -> BigDecimal.valueOf(fa.getTotal()).multiply(BigDecimal.valueOf(3)))
+                .map(fa -> cargaPela(fa.getAtributoConfig().getFormulaImpeto(), fa.getTotal()))
                 .orElse(BigDecimal.ZERO);
+    }
+
+    private BigDecimal cargaPela(String formula, int totalForca) {
+        if (formula == null || formula.isBlank()) {
+            return BigDecimal.ZERO;
+        }
+        try {
+            double carga = formulaEvaluatorService.calcularImpeto(formula, totalForca);
+            return BigDecimal.valueOf(Math.max(0, carga)).setScale(2, RoundingMode.HALF_UP);
+        } catch (RuntimeException e) {
+            log.warn("Fórmula de carga inválida '{}': {}", formula, e.getMessage());
+            return BigDecimal.ZERO;
+        }
     }
 
     /**
@@ -223,7 +239,9 @@ public class FichaItemService {
         FichaItem fichaItem = buscarFichaItem(fichaId, itemId);
         verificarAcessoEscritaItem(fichaItem, usuarioAtualId);
 
-        if (fichaItem.getDuracaoAtual() != null && fichaItem.getDuracaoAtual() == 0) {
+        // Com o desgaste desligado, item não quebra: o gravado como quebrado pode ser equipado
+        if (fichaItem.getDuracaoAtual() != null && fichaItem.getDuracaoAtual() == 0
+                && partesDoJogoService.ligada(fichaItem.getFicha().getJogo().getId(), ParteDoJogo.DURABILIDADE)) {
             throw new BusinessException("Item quebrado não pode ser equipado.");
         }
 
@@ -275,6 +293,7 @@ public class FichaItemService {
                                               Long usuarioAtualId) {
         FichaItem fichaItem = buscarFichaItem(fichaId, itemId);
         verificarAcessoMestre(fichaItem.getFicha(), usuarioAtualId);
+        partesDoJogoService.exigir(fichaItem.getFicha().getJogo().getId(), ParteDoJogo.DURABILIDADE);
 
         boolean estaEquipadoAntes = fichaItem.isEquipado();
 
@@ -398,6 +417,7 @@ public class FichaItemService {
         if (!usuarioAtualId.equals(ficha.getJogadorId())) {
             throw new ForbiddenException("Acesso negado: você não tem permissão para acessar esta ficha.");
         }
+        authorizationService.exigirParticipacao(jogoId, usuarioAtualId);
     }
 
     private void verificarAcessoMestre(Ficha ficha, Long usuarioAtualId) {
@@ -415,6 +435,7 @@ public class FichaItemService {
         if (!usuarioAtualId.equals(ficha.getJogadorId())) {
             throw new ForbiddenException("Acesso negado: você só pode modificar suas próprias fichas.");
         }
+        authorizationService.exigirParticipacao(ficha.getJogo().getId(), usuarioAtualId);
     }
 
     private void verificarAcessoEscritaItem(FichaItem fichaItem, Long usuarioAtualId) {
@@ -428,6 +449,7 @@ public class FichaItemService {
         if (!usuarioAtualId.equals(ficha.getJogadorId())) {
             throw new ForbiddenException("Acesso negado: você só pode modificar suas próprias fichas.");
         }
+        authorizationService.exigirParticipacao(ficha.getJogo().getId(), usuarioAtualId);
     }
 
     private Usuario getUsuarioAtual() {

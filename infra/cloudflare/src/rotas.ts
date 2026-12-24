@@ -25,3 +25,37 @@ export function pedidoParaOContainer(pedido: Request) {
 	saida.headers.set("x-forwarded-host", origem.host);
 	return saida;
 }
+
+const ARQUIVO = /^\/media\/|\.(js|mjs|css|map|json|woff2?|ttf|otf|eot|png|jpe?g|gif|webp|svg|ico|txt|webmanifest)$/i;
+
+/**
+ * O site devolve o index.html para o que não existe, o que serve às rotas de tela. Para um arquivo
+ * (um pedaço da versão anterior, por exemplo) isso faria o aparelho guardar HTML no lugar dele.
+ */
+export function arquivoSumido(pedido: Request, resposta: Response): Response {
+	if (!ARQUIVO.test(new URL(pedido.url).pathname)) return resposta;
+	// 304 sem tipo: o aparelho mandou a etiqueta do index.html
+	if (resposta.status !== 304 && !(resposta.headers.get("content-type") ?? "").includes("text/html")) return resposta;
+	return new Response("Arquivo não encontrado", { status: 404, headers: { "cache-control": "no-store" } });
+}
+
+/**
+ * Só chega aqui o que não é arquivo do site (os que existem a Cloudflare entrega direto): tela aberta
+ * pelo endereço, que recebe o index.html da raiz, ou arquivo que sumiu.
+ */
+export async function responderTela(
+	pedido: Request,
+	assets: { fetch(pedido: Request): Promise<Response> },
+): Promise<Response> {
+	return arquivoSumido(pedido, await assets.fetch(new Request(new URL("/", pedido.url), pedido)));
+}
+
+/**
+ * O que mostra que há uma mesa jogando (a lista mora só aqui). Abrir o site, listas e configuração
+ * não contam; arquivo estático nem chega ao servidor.
+ */
+const JOGO = /^\/api\/v1\/(fichas\/\d+\/(sessao|estado-combate|vida|essencia|xp|prospeccao|resetar-estado)|jogos\/\d+\/(dashboard|prospeccao|eventos))(\/|$)/;
+
+export function ehUsoDeJogo(caminho: string): boolean {
+	return JOGO.test(caminho);
+}

@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.OrigemValorResponse;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.FichaStatus;
@@ -333,6 +334,30 @@ public class FichaCalculationService {
             List<FichaProspeccao> prospeccoes,
             List<FichaItem> itensEquipados) {
 
+        return recalcular(ficha, atributos, aptidoes, bonus, vida, membros, essencia, ameaca,
+                racaBonusAtributos, classeBonus, classeAptidaoBonus, vantagens,
+                dadosOrdenados, prospeccoes, itensEquipados, PartesDoJogo.TUDO);
+    }
+
+    /** O mesmo cálculo, respeitando o que o Mestre desligou no jogo da ficha. */
+    public OrigensCalculo recalcular(
+            Ficha ficha,
+            List<FichaAtributo> atributos,
+            List<FichaAptidao> aptidoes,
+            List<FichaBonus> bonus,
+            FichaVida vida,
+            List<FichaVidaMembro> membros,
+            FichaEssencia essencia,
+            FichaAmeaca ameaca,
+            List<RacaBonusAtributo> racaBonusAtributos,
+            List<ClasseBonus> classeBonus,
+            List<ClasseAptidaoBonus> classeAptidaoBonus,
+            List<FichaVantagem> vantagens,
+            List<DadoProspeccaoConfig> dadosOrdenados,
+            List<FichaProspeccao> prospeccoes,
+            List<FichaItem> itensEquipados,
+            PartesDoJogo partes) {
+
         OrigensCalculo origens = new OrigensCalculo();
 
         // PASSO 0: aplicar efeitos de vantagens (antes dos demais cálculos)
@@ -360,7 +385,8 @@ public class FichaCalculationService {
         // PASSO 5: zerar contribuições de itens e reaplicar efeitos dos itens equipados
         zerarContribuicoesItens(bonus, vida, essencia);
         aplicarEfeitosItens(ficha, itensEquipados != null ? itensEquipados : List.of(),
-                atributos, aptidoes, bonus, vida, essencia, origens);
+                atributos, aptidoes, bonus, vida, essencia, origens,
+                partes.ligada(ParteDoJogo.DURABILIDADE));
 
         // PASSO 6: recalcular totais de atributos (total = base + nivel + outros)
         recalcularAtributos(atributos);
@@ -847,7 +873,8 @@ public class FichaCalculationService {
             List<FichaBonus> bonus,
             FichaVida vida,
             FichaEssencia essencia,
-            OrigensCalculo origens) {
+            OrigensCalculo origens,
+            boolean itemQuebra) {
 
         if (itensEquipados == null || itensEquipados.isEmpty()) return;
 
@@ -867,7 +894,7 @@ public class FichaCalculationService {
             if (!fichaItem.isEquipado()) continue;
 
             // Item com durabilidade esgotada não aplica efeitos
-            if (fichaItem.getDuracaoAtual() != null && fichaItem.getDuracaoAtual() == 0) continue;
+            if (itemQuebra && fichaItem.getDuracaoAtual() != null && fichaItem.getDuracaoAtual() == 0) continue;
 
             // Item customizado (sem ItemConfig) não tem efeitos definidos
             if (fichaItem.getItemConfig() == null) continue;

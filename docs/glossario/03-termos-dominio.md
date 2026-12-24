@@ -13,7 +13,7 @@
 | **Nível (campo)** | Pontos de atributo distribuídos ao subir de nível | +3 em Força por nível |
 | **Outros** | Bônus diversos de fontes variadas (itens, magias temporárias, etc.) | +2 de item mágico |
 | **Total** | Soma automática: Base + Nível + Outros | 10 + 3 + 2 = 15 |
-| **Ímpeto** | Efeito derivado calculado a partir do Total de um atributo. Cada atributo gera um ímpeto diferente com significado narrativo | Ímpeto de Força = Total × 3 (capacidade de carga em kg). Se Força Total = 15, Ímpeto = 45 kg |
+| **Ímpeto** | Efeito derivado calculado a partir do Total de um atributo. Cada atributo gera um ímpeto diferente com significado narrativo | Ímpeto de Força = Total × 8 (capacidade de carga em kg). Se Força Total = 15, Ímpeto = 120 kg. O × 8 é o padrão: o Mestre configura a fórmula |
 | **Limitador** | Teto máximo que qualquer atributo pode atingir no nível atual. Impede que personagens de baixo nível tenham atributos desproporcionais | Nível 1: Limitador 10. Nível 5: Limitador 50 |
 
 ---

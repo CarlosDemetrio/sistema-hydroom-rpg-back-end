@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaResumoResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.OrigensFichaResponse;
 import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
@@ -37,8 +38,10 @@ public class FichaResumoService {
     private final FichaVisibilidadeRepository fichaVisibilidadeRepository;
     private final JogoParticipanteRepository jogoParticipanteRepository;
     private final UsuarioRepository usuarioRepository;
+    private final AuthorizationService authorizationService;
     private final PontosFichaService pontosFichaService;
     private final FichaPreviewService fichaPreviewService;
+    private final PartesDoJogoService partesDoJogoService;
 
     /** Sem origens: é a resposta das gravações, que não precisam do cálculo de novo. */
     public FichaResumoResponse getResumo(Long fichaId) {
@@ -97,13 +100,17 @@ public class FichaResumoService {
         int nivelAtual = ficha.getNivel() != null ? ficha.getNivel() : 1;
 
         PontosFichaService.PontosFicha totais = pontosFichaService.calcularTotais(ficha);
-        int pontosAtributoDisponiveis = Math.max(0,
-                totais.atributo() - PontosFichaService.atributosGastos(fichaAtributos));
+        // Negativo quando a ficha ficou devendo (o Mestre reduziu pontos)
+        int pontosAtributoDisponiveis = totais.atributo() - PontosFichaService.atributosGastos(fichaAtributos);
         List<FichaAptidao> fichaAptidoes = fichaAptidaoRepository.findByFichaIdWithConfig(fichaId);
-        int pontosAptidaoDisponiveis = Math.max(0,
-                totais.aptidao() - PontosFichaService.aptidoesGastas(fichaAptidoes));
-        int pontosVantagemDisponiveis = Math.max(0, totais.vantagem()
-                - PontosFichaService.vantagensGastas(fichaVantagemRepository.findByFichaIdWithConfig(fichaId)));
+        int pontosAptidaoDisponiveis = totais.aptidao() - PontosFichaService.aptidoesGastas(fichaAptidoes);
+        int pontosVantagemDisponiveis = totais.vantagem()
+                - PontosFichaService.vantagensGastas(fichaVantagemRepository.findByFichaIdWithConfig(fichaId));
+
+        PartesDoJogo partes = partesDoJogoService.doJogo(ficha.getJogo().getId());
+        if (!partes.ligada(ParteDoJogo.APTIDOES)) {
+            pontosAptidaoDisponiveis = 0;
+        }
 
         OrigensFichaResponse origens = null;
         if (comOrigens && vida != null && essencia != null && ameaca != null) {
@@ -122,9 +129,9 @@ public class FichaResumoService {
                 bonusTotais,
                 vidaAtual,
                 vidaTotal,
-                essenciaAtual,
-                essenciaTotal,
-                ameacaTotal,
+                partes.ligada(ParteDoJogo.ESSENCIA) ? essenciaAtual : null,
+                partes.ligada(ParteDoJogo.ESSENCIA) ? essenciaTotal : null,
+                partes.ligada(ParteDoJogo.AMEACA) ? ameacaTotal : null,
                 pontosAtributoDisponiveis,
                 pontosAptidaoDisponiveis,
                 pontosVantagemDisponiveis,
@@ -157,12 +164,14 @@ public class FichaResumoService {
                     ficha.getId(), usuarioAtual.getId())) {
                 throw new ForbiddenException("Acesso negado: você não tem acesso às estatísticas deste NPC.");
             }
+            authorizationService.exigirParticipacao(jogoId, usuarioAtual.getId());
             return false;
         }
 
         if (!usuarioAtual.getId().equals(ficha.getJogadorId())) {
             throw new ForbiddenException("Acesso negado: você não tem permissão para acessar esta ficha.");
         }
+        authorizationService.exigirParticipacao(jogoId, usuarioAtual.getId());
         return false;
     }
 

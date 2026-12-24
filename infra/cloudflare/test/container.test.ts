@@ -125,3 +125,9 @@ test("o servidor recebe os segredos e o endereço público; o que não existe fi
 	});
 	assert.equal(variaveisDoContainer({ PUBLIC_URL: "https://hydroon.com.br" }, "https://outro").FRONTEND_URL, "https://hydroon.com.br");
 });
+
+test("liga com o prazo de inatividade que receber", async () => {
+	const f = falso({ running: false });
+	await ligar(f.c, {}, { inatividadeMs: 120_000 });
+	assert.deepEqual(f.chamadas.at(-1), "inatividade 120000");
+});

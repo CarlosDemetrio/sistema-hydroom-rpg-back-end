@@ -34,6 +34,6 @@ public record OrigensFichaResponse(
                 aptidoes.stream().map(Numero::semParcelas).toList(),
                 bonus.stream().map(Numero::semParcelas).toList(),
                 vida.semParcelas(),
-                essencia.semParcelas());
+                essencia != null ? essencia.semParcelas() : null);
     }
 }

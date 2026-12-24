@@ -19,6 +19,7 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.savedrequest.NullRequestCache;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -70,8 +71,14 @@ public class SecurityConfig {
                                 .userService(customOAuth2UserService)
                         )
                         .successHandler(oauth2SuccessHandler())
-                        .failureUrl(frontendUrl + "/login?error=true")
+                        // Só redireciona. O tratamento padrão guardaria a exceção na sessão, e ela
+                        // carrega o registro do cliente Google, com o segredo, para o banco.
+                        .failureHandler((request, response, exception) ->
+                                response.sendRedirect(frontendUrl + "/login?error=true"))
                 )
+                // Ninguém volta ao pedido recusado depois do login, e guardá-lo criava uma sessão no banco a
+                // cada 401. Desligar o configurador não basta: o filtro de erros voltaria ao cache de sessão.
+                .requestCache(cache -> cache.requestCache(new NullRequestCache()))
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
                 )

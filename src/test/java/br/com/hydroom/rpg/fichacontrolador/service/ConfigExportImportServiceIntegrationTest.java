@@ -7,6 +7,7 @@ import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.ConfigExportResponse;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoEfeito;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoVantagem;
@@ -27,6 +28,7 @@ import tools.jackson.databind.ObjectMapper;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.*;
@@ -47,6 +49,8 @@ class ConfigExportImportServiceIntegrationTest {
     @Autowired private FichaService fichaService;
     @Autowired private EntityManager entityManager;
     @Autowired private ObjectMapper objectMapper;
+    @Autowired private RegrasJogoRepository regrasJogoRepository;
+    @Autowired private PartesDoJogoService partesDoJogoService;
 
     private static final AtomicInteger counter = new AtomicInteger();
 
@@ -175,6 +179,43 @@ class ConfigExportImportServiceIntegrationTest {
                 .containsEntry("Raca", 1L)
                 .containsEntry("VantagemConfig", 1L)
                 .containsEntry("NivelConfig", 1L);
+    }
+
+    @Test
+    @DisplayName("as partes desligadas vão no arquivo e valem no jogo que importa")
+    void deveLevarAsRegrasNoArquivo() {
+        regrasJogoRepository.save(RegrasJogo.builder().jogo(jogoA)
+                .partesDesligadas(Set.of("ESSENCIA", "PESO_CARGA"))
+                .danoMembroAfetaVidaTotal(false).build());
+
+        String arquivo = objectMapper.writeValueAsString(configExportImportService.exportar(jogoA.getId()));
+        configExportImportService.importar(jogoB.getId(), objectMapper.readValue(arquivo, ConfigImportRequest.class));
+        entityManager.flush();
+        entityManager.clear();
+
+        PartesDoJogo partes = partesDoJogoService.doJogo(jogoB.getId());
+        assertThat(partes.desligadas())
+                .containsExactlyInAnyOrder(ParteDoJogo.ESSENCIA, ParteDoJogo.PESO_CARGA);
+        assertThat(partes.danoMembroAfetaVidaTotal()).isFalse();
+    }
+
+    @Test
+    @DisplayName("arquivo sem as regras não mexe nas partes do jogo")
+    void arquivoSemRegrasNaoMexe() {
+        regrasJogoRepository.save(RegrasJogo.builder().jogo(jogoB)
+                .partesDesligadas(Set.of("AMEACA")).build());
+        String antigo = """
+                {"jogoNome":"Antigo","atributos":[],"tiposAptidao":[],"aptidoes":[],"bonus":[],"classes":[],
+                 "dadosProspeccao":[],"generos":[],"indoles":[],"membrosCorpo":[],"niveis":[],
+                 "presencas":[],"racas":[],"vantagens":[]}
+                """;
+
+        configExportImportService.importar(jogoB.getId(), objectMapper.readValue(antigo, ConfigImportRequest.class));
+        entityManager.flush();
+        entityManager.clear();
+
+        assertThat(partesDoJogoService.doJogo(jogoB.getId()).desligadas())
+                .containsExactly(ParteDoJogo.AMEACA);
     }
 
     @Test

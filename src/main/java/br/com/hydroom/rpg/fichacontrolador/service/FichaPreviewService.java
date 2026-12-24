@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.FichaPreviewRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaPreviewResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.OrigemValorResponse;
@@ -50,10 +51,12 @@ public class FichaPreviewService {
     private final ConfiguracaoNivelRepository nivelConfigRepository;
     private final JogoParticipanteRepository jogoParticipanteRepository;
     private final UsuarioRepository usuarioRepository;
+    private final AuthorizationService authorizationService;
 
     private final FichaItemRepository fichaItemRepository;
 
     private final FichaCalculationService calculationService;
+    private final PartesDoJogoService partesDoJogoService;
 
     /**
      * Simula o recálculo da ficha com as mudanças informadas, sem persistir.
@@ -87,6 +90,7 @@ public class FichaPreviewService {
         FichaEssencia essencia = gravados.essencia();
         Simulacao simulacao = calcularEmMemoria(ficha, gravados, null);
         OrigensCalculo origens = simulacao.origens();
+        PartesDoJogo partes = simulacao.partes();
 
         // As cópias têm o id da linha gravada: o total comparado é sempre o gravado.
         Map<Long, List<OrigemValorResponse>> deAtributos = simulacao.atributos().stream()
@@ -101,7 +105,7 @@ public class FichaPreviewService {
                         .map(a -> numero(ficha, a.getId(), a.getAtributoConfig().getId(),
                                 a.getAtributoConfig().getNome(), a.getTotal(), deAtributos.get(a.getId())))
                         .toList(),
-                gravados.aptidoes().stream()
+                (partes.ligada(ParteDoJogo.APTIDOES) ? gravados.aptidoes() : List.<FichaAptidao>of()).stream()
                         .map(a -> numero(ficha, a.getId(), a.getAptidaoConfig().getId(),
                                 a.getAptidaoConfig().getNome(), a.getTotal(), deAptidoes.get(a.getId())))
                         .toList(),
@@ -111,8 +115,10 @@ public class FichaPreviewService {
                         .toList(),
                 numero(ficha, vida.getId(), null, "Vida", vida.getVidaTotal(),
                         origens.de(simulacao.vida())),
-                numero(ficha, essencia.getId(), null, "Essência", essencia.getTotal(),
-                        origens.de(simulacao.essencia()))
+                partes.ligada(ParteDoJogo.ESSENCIA)
+                        ? numero(ficha, essencia.getId(), null, "Essência", essencia.getTotal(),
+                                origens.de(simulacao.essencia()))
+                        : null
         );
     }
 
@@ -125,7 +131,8 @@ public class FichaPreviewService {
 
     private record Simulacao(Ficha ficha, List<FichaAtributo> atributos, List<FichaAptidao> aptidoes,
                              List<FichaBonus> bonus, FichaVida vida, List<FichaVidaMembro> membros,
-                             FichaEssencia essencia, FichaAmeaca ameaca, OrigensCalculo origens) {}
+                             FichaEssencia essencia, FichaAmeaca ameaca, OrigensCalculo origens,
+                             PartesDoJogo partes) {}
 
     /** Linhas gravadas da ficha, lidas uma vez só. */
     record Gravados(List<FichaAtributo> atributos, List<FichaAptidao> aptidoes, List<FichaBonus> bonus,
@@ -212,14 +219,15 @@ public class FichaPreviewService {
         }
 
         // 6. Recalcular tudo em memória
+        PartesDoJogo partes = partesDoJogoService.doJogo(jogoId);
         OrigensCalculo origens = calculationService.recalcular(
                 fichaSimulada, atributosSimulados, aptidoesSimuladas, bonusSimulados,
                 vidaSimulada, membrosSimulados, essenciaSimulada, ameacaSimulada,
                 racaBonusAtributos, classeBonus, classeAptidaoBonus, vantagens,
-                dadosOrdenados, prospeccoesSimuladas, itensEquipados);
+                dadosOrdenados, prospeccoesSimuladas, itensEquipados, partes);
 
         return new Simulacao(fichaSimulada, atributosSimulados, aptidoesSimuladas, bonusSimulados,
-                vidaSimulada, membrosSimulados, essenciaSimulada, ameacaSimulada, origens);
+                vidaSimulada, membrosSimulados, essenciaSimulada, ameacaSimulada, origens, partes);
     }
 
     // ==================== CLONAGEM EM MEMÓRIA ====================
@@ -349,6 +357,7 @@ public class FichaPreviewService {
         FichaEssencia essencia = simulacao.essencia();
         FichaAmeaca ameaca = simulacao.ameaca();
         OrigensCalculo origens = simulacao.origens();
+        PartesDoJogo partes = simulacao.partes();
 
         List<FichaPreviewResponse.AtributoPreview> atributosPrev = atributos.stream()
                 .map(a -> new FichaPreviewResponse.AtributoPreview(
@@ -365,7 +374,7 @@ public class FichaPreviewService {
                 ))
                 .toList();
 
-        List<FichaPreviewResponse.AptidaoPreview> aptidoesPrev = simulacao.aptidoes().stream()
+        List<FichaPreviewResponse.AptidaoPreview> aptidoesPrev = (partes.ligada(ParteDoJogo.APTIDOES) ? simulacao.aptidoes() : List.<FichaAptidao>of()).stream()
                 .map(a -> new FichaPreviewResponse.AptidaoPreview(
                         a.getId(),
                         a.getAptidaoConfig() != null ? a.getAptidaoConfig().getId() : null,
@@ -396,7 +405,8 @@ public class FichaPreviewService {
                 ))
                 .toList();
 
-        List<FichaPreviewResponse.MembroPreview> membrosPrev = membros.stream()
+        List<FichaPreviewResponse.MembroPreview> membrosPrev =
+                (partes.ligada(ParteDoJogo.DANO_MEMBRO) ? membros : List.<FichaVidaMembro>of()).stream()
                 .map(m -> new FichaPreviewResponse.MembroPreview(
                         m.getId(),
                         m.getMembroCorpoConfig() != null ? m.getMembroCorpoConfig().getId() : null,
@@ -413,14 +423,16 @@ public class FichaPreviewService {
                 ConferenciaOrigens.conferir(ficha, "vida", origens.de(vida), vida.getVidaTotal())
         );
 
-        FichaPreviewResponse.EssenciaPreview essenciaPrev = new FichaPreviewResponse.EssenciaPreview(
+        FichaPreviewResponse.EssenciaPreview essenciaPrev = !partes.ligada(ParteDoJogo.ESSENCIA)
+                ? null : new FichaPreviewResponse.EssenciaPreview(
                 essencia.getVantagens(),
                 essencia.getOutros(),
                 essencia.getTotal(),
                 ConferenciaOrigens.conferir(ficha, "essência", origens.de(essencia), essencia.getTotal())
         );
 
-        FichaPreviewResponse.AmeacaPreview ameacaPrev = new FichaPreviewResponse.AmeacaPreview(
+        FichaPreviewResponse.AmeacaPreview ameacaPrev = !partes.ligada(ParteDoJogo.AMEACA)
+                ? null : new FichaPreviewResponse.AmeacaPreview(
                 ameaca.getItens(),
                 ameaca.getTitulos(),
                 ameaca.getRenascimentos(),
@@ -462,6 +474,7 @@ public class FichaPreviewService {
         if (!usuarioAtual.getId().equals(ficha.getJogadorId())) {
             throw new ForbiddenException("Acesso negado: você não tem permissão para acessar esta ficha.");
         }
+        authorizationService.exigirParticipacao(jogoId, usuarioAtual.getId());
     }
 
     private Usuario getUsuarioAtual() {

@@ -22,7 +22,7 @@ Segredos do Worker, um por vez, com `npx wrangler secret put NOME` nesta pasta:
 
 Trocar um segredo reinicia o servidor no próximo pedido.
 
-**Administrador:** só vira administrador quem **já entrou uma vez**, e a promoção acontece na partida seguinte do servidor. Depois do primeiro login, deixe o sistema parado por 20 minutos (ele dorme) e abra de novo; publicar outra versão do back também reinicia.
+**Administrador:** o e-mail configurado em `APP_ADMIN_SEEDEMAILS`, confirmado pelo Google, já entra como administrador no primeiro login. As demais contas ficam aguardando a aprovação dele.
 
 No repositório do back, em *Settings → Secrets and variables → Actions*:
 

@@ -159,3 +159,5 @@ Material e notas: achados/temas/LEIA.md. Vale sobre o texto antigo quando diverg
 - Tela com barra fixa tem a folga no fim da rolagem descrita no LEIA.md.
 
 Imagens das telas: achados/temas/telas/ (só neste computador, fora do git). Fonte do desenho: achados/temas/fonte-do-desenho/.
+
+**Etiquetas (FE-51):** quatro cores por sentido, vindas do tema: neutro (papel, nível, NPC, tipo), pendente (rascunho, aguardando), positivo (ativa, aprovado, aliado), negativo (morta, banido). Sem azul e sem cor por enfeite. Vida e Essência têm sempre as mesmas cores (`--app-vida`, `--app-essencia`). Vermelho só para perigo. Nas confirmações, Cancelar é secundário com contorno. Detalhe em achados/CORES.md.

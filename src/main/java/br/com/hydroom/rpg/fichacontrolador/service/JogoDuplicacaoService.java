@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -65,6 +66,7 @@ public class JogoDuplicacaoService {
     private final ItemRequisitoRepository itemRequisitoRepository;
     private final HabilidadeConfigRepository habilidadeRepository;
     private final NpcDificuldadeConfigRepository npcRepository;
+    private final RegrasJogoRepository regrasJogoRepository;
 
     /**
      * Duplica um jogo com todas as suas configurações.
@@ -133,12 +135,22 @@ public class JogoDuplicacaoService {
         copiarEquipamentoInicial(classes, itens);
         copiarHabilidades(jogoOrigemId, novoJogo);
         copiarDificuldadesNpc(jogoOrigemId, novoJogo, atributos);
+        copiarRegras(jogoOrigemId, novoJogo);
 
         log.info("Jogo duplicado com sucesso: origem={}, novo={}", jogoOrigemId, novoJogo.getId());
         return novoJogo;
     }
 
     /** Copia os registros não excluídos e devolve o mapa id antigo -> cópia. */
+    private void copiarRegras(Long jogoOrigemId, Jogo novoJogo) {
+        regrasJogoRepository.findByJogoId(jogoOrigemId).ifPresent(origem ->
+                regrasJogoRepository.save(RegrasJogo.builder()
+                        .jogo(novoJogo)
+                        .partesDesligadas(new LinkedHashSet<>(origem.getPartesDesligadas()))
+                        .danoMembroAfetaVidaTotal(origem.getDanoMembroAfetaVidaTotal())
+                        .build()));
+    }
+
     private <T extends BaseEntity> Map<Long, T> copiar(List<T> originais, Function<T, Long> id, UnaryOperator<T> copiador) {
         Map<Long, T> copias = new LinkedHashMap<>();
         for (T original : ativos(originais)) {

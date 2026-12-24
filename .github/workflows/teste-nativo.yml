@@ -110,7 +110,8 @@ jobs:
               return sh("psql", "-h", "127.0.0.1", "-U", "ficha", "-d", banco, "-v", "ON_ERROR_STOP=1", "-Atc", comando).strip()
 
           # Google de mentira: só a troca do código e o perfil; a tela de autorização continua a do Google.
-          PESSOA = {"sub": "teste-1", "email": "teste@example.com", "name": "Pessoa de Teste"}
+          PESSOA = {"sub": "teste-1", "email": "teste@example.com", "name": "Pessoa de Teste",
+                    "email_verified": True}
           class Google(BaseHTTPRequestHandler):
               def responder(self, corpo):
                   dados = json.dumps(corpo).encode()
@@ -176,6 +177,8 @@ jobs:
                   "DB_USERNAME": "ficha", "DB_PASSWORD": "descartavel",
                   "GOOGLE_CLIENT_ID": "falso", "GOOGLE_CLIENT_SECRET": "falso",
                   "FRONTEND_URL": "http://telas.teste",
+                  # conta nova nasce pendente; a de mentira é o administrador e entra liberada
+                  "APP_ADMIN_SEEDEMAILS": "teste@example.com",
               }
               # o tamanho da instância na Cloudflare: 1 vCPU e 2 GiB
               args = ["docker", "run", "-d", "--name", "api", "--network", "host", "--cpus=1", "--memory=2g", "--memory-swap=2g"]

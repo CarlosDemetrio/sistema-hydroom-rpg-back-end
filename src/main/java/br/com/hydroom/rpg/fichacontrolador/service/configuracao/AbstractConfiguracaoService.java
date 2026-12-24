@@ -113,6 +113,8 @@ public abstract class AbstractConfiguracaoService<T extends BaseEntity & Configu
         }
         T configuracao = buscarPorId(id);
         validarAntesAtualizar(configuracao, configuracaoAtualizada);
+        // Antes de copiar os campos: depois, a consulta gravaria a mudança e bateria na chave única
+        registrosExcluidos.liberar(configuracaoAtualizada);
         atualizarCampos(configuracao, configuracaoAtualizada);
 
         T saved = repository.save(configuracao);

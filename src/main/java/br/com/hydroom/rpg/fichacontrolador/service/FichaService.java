@@ -555,8 +555,9 @@ public class FichaService {
 
         fichaValidationService.validarCompletude(ficha);
         fichaValidationService.validarVantagensDoPerfil(ficha);
-        validarSaldoDeAtributoEAptidao(ficha);
-        validarSaldoDeVantagem(ficha);
+        PontosFichaService.PontosFicha totais = pontosFichaService.calcularTotais(ficha);
+        validarSaldoDeAtributoEAptidao(ficha, totais);
+        validarSaldoDeVantagem(ficha, totais);
 
         ficha.setStatus(FichaStatus.ATIVA);
         return fichaRepository.save(ficha);
@@ -843,11 +844,10 @@ public class FichaService {
     }
 
     /** O rascunho aceita ficar devendo; concluído, não. NPC não valida. */
-    private void validarSaldoDeAtributoEAptidao(Ficha ficha) {
+    private void validarSaldoDeAtributoEAptidao(Ficha ficha, PontosFichaService.PontosFicha totais) {
         if (ficha.isNpc()) {
             return;
         }
-        PontosFichaService.PontosFicha totais = pontosFichaService.calcularTotais(ficha);
         fichaValidationService.validarPontosAtributo(
                 fichaAtributoRepository.findByFichaIdWithConfig(ficha.getId()), totais);
         fichaValidationService.validarPontosAptidao(
@@ -855,13 +855,13 @@ public class FichaService {
     }
 
     /** Trocar raça ou classe pode deixar compras acima do saldo: não se conclui assim. NPC não valida. */
-    private void validarSaldoDeVantagem(Ficha ficha) {
+    private void validarSaldoDeVantagem(Ficha ficha, PontosFichaService.PontosFicha totais) {
         if (ficha.isNpc()) {
             return;
         }
         int faltam = PontosFichaService.vantagensGastas(
                 fichaVantagemRepository.findByFichaIdWithConfig(ficha.getId()))
-                - pontosFichaService.calcularTotais(ficha).vantagem();
+                - totais.vantagem();
         if (faltam > 0) {
             // Só o Mestre retira vantagem: ao jogador se diz o que ele pode fazer
             boolean mestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(

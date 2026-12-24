@@ -1,4 +1,5 @@
-# Publica back e front juntos num Worker só. Só na mão: nada publica por push.
+# Publica as telas e o Worker. O back roda no servidor próprio (Coolify > ficha-api > Deploy).
+# Só na mão: nada publica por push.
 name: Publicar na Cloudflare
 
 on:
@@ -8,6 +9,10 @@ on:
         description: Branch, tag ou commit do front
         default: main
         required: true
+      incluir_container:
+        description: Construir e publicar também o container (só para voltar a API à Cloudflare)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -53,9 +58,14 @@ jobs:
           FRONT_DIR: ${{ github.workspace }}/front
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          INCLUIR_CONTAINER: ${{ inputs.incluir_container }}
         run: |
           npm run site
-          npm run publicar
+          if [ "$INCLUIR_CONTAINER" = "true" ]; then
+            npm run publicar
+          else
+            npm run publicar -- --containers-rollout=none
+          fi
       - name: O que foi publicado
         run: |
           echo "back  $(git -C back rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"

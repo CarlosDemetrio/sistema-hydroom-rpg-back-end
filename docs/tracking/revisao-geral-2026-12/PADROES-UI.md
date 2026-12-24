@@ -157,3 +157,5 @@ Material e notas: achados/temas/LEIA.md. Vale sobre o texto antigo quando diverg
 - Botão vermelho só para o que tira algo (dano, banir, excluir). Desligar uma parte do jogo é reversível: usa a cor principal.
 - p-selectbutton com [fluid] não leva a classe "block" do PrimeFlex.
 - Tela com barra fixa tem a folga no fim da rolagem descrita no LEIA.md.
+
+Imagens das telas: achados/temas/telas/ (só neste computador, fora do git). Fonte do desenho: achados/temas/fonte-do-desenho/.

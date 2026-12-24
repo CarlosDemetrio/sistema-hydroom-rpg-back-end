@@ -200,7 +200,7 @@ Cartão acima da vida, só quando há condição. Com uma condição, vida, ess�
 1. Molde de configuração: faixa com título e resumo ("Tudo ligado" ou "Tudo ligado, menos 2 partes"). É a primeira do menu, no grupo "Jogo", sem contagem.
 2. Grupos com `sec`, linhas direto na página, 736 px no máximo no computador, para a chave não ficar longe do nome. A linha inteira é o `<label>`.
 3. A sub-opção fica recuada 20 px, sem linha separando da chave de que depende.
-4. Sem barra embaixo: grava no toque. A confirmação começa com o foco em "Manter ligada".
+4. Sem barra embaixo: grava no toque. A confirmação começa com o foco em "Manter ligada", e "Desligar" usa a cor principal, não a de perigo: é reversível e nada se apaga.
 
 ## Diálogos (`../png/mestre-6-dano-xp-*.png`, `mestre-5-regras-*.png`)
 1. **Quantidade ou decisão:** no celular encosta embaixo (`position="bottom"`), largura toda, cantos arredondados só em cima; no computador, 448 px no centro.
@@ -208,7 +208,7 @@ Cartão acima da vida, só quando há condição. Com uma condição, vida, ess�
 3. Dois botões: metade para cada um no celular, o principal à direita. Três: a regra do molde de formulário.
 4. O botão diz o que faz, com o número: "Dano de 5", "Dar 1.200 XP a 2", "Banir Caio".
 5. **Dano ou cura:** quantidade em 28 px; "Com 5 de dano" mostra antes e depois. "Onde" começa em "Geral" e some com Dano por membro desligado; [Vida | Essência] some com Essência desligada. Em Essência os botões são "Gastar 5" e "Recuperar 5", sem vermelho. É o mesmo diálogo de "Aplicar dano" e "Curar" da Sessão do jogador.
-6. **XP:** quem recebe, com antes e depois. "Sobe para o nível 2" só se a tela souber o XP do próximo nível; sem esse dado, a linha sai. Não calcular com valor fixo.
+6. **XP:** quem recebe, com antes e depois. "Sobe para o nível 2" sai da tabela de níveis do jogo. Não calcular com valor fixo.
 7. `p-selectbutton [fluid]="true"`: não pôr a classe `block` do PrimeFlex junto. Ela anula o `flex` e empilha as opções.
 
 ## Habilidades (`../png/ficha-1-sessao-*.png`, `ficha-2-resumo-*.png`, `ficha-7-habilidade-*.png`)
@@ -219,7 +219,7 @@ Cartão acima da vida, só quando há condição. Com uma condição, vida, ess�
 
 ## Diário (`../png/ficha-8-diario-*.png`, `ficha-9-diario-escrever-*.png`)
 1. As três opções cabem a 360. A ação da barra muda: "Nova anotação", "Adicionar imagem"; no Mural do jogador não há barra de ação.
-2. Anotação: título 20, duas linhas do texto, autor e data. Etiqueta só para exceção: "Do Mestre", "Todos leem". "Ações" só em quem pode mudar.
+2. Anotação: título 20, duas linhas do texto, autor e data. Uma etiqueta só, "Do Mestre". Sem "Todos leem" e sem o interruptor "Todos os participantes podem ler": a marca não tem efeito; para o grupo existe o mural (FE-7B). "Ações" só em quem pode mudar.
 3. Computador: pastas em 256 px à esquerda; celular, `p-select` ao lado da busca.
 4. Imagens: retrato na largura toda no celular, as outras em duas colunas; quatro colunas no computador. Proporção 4 por 3, com `object-fit: cover`. **Os desenhos verdes são lugar da foto**, não vão para o aplicativo.
 5. A barra do editor na imagem é só representação do `p-editor` do FE-7B.
@@ -232,6 +232,13 @@ Um cartão por aviso. "Novo" só para quem lê; no do Mestre, "Ações" ocupa o 
 2. Participante: nome da pessoa e, embaixo, personagem e nível.
 3. Computador: abas à esquerda; pedido, avisos e "Configurar jogo" à direita, em 320 px.
 4. Jogo novo: "Próximos passos" no lugar do pedido, até haver um jogador aprovado.
+
+## Últimos quadros (`../png/geral-2-ultimos-*.png`)
+1. **Avisos novos em Minhas fichas:** uma linha acima da lista, 48 px, fundo `--p-highlight-background`, inteira tocável, leva ao mural. Só aparece com aviso novo; "1 aviso novo" no singular. A ficha embaixo é só contexto: vale o desenho do FE-25.
+2. **Imagem aberta:** tela cheia, sempre escura, nos dois modos (`app-dark` no contêiner). Título em cima, imagem inteira (`object-fit: contain`), ações embaixo só para quem pode. "Excluir" confirma. No computador, igual, com os botões na largura do texto, à direita. Sem título, escrever "Imagem".
+3. **Consumíveis na Sessão:** depois de Habilidades. Quantidade em 28 px à esquerda, alinhada à direita na coluna, para comparar. Até quatro com quantidade; "Ver todos (6)" só quando há mais. Também em `ficha-1-sessao-*.png`.
+4. **Jogo, aba Fichas:** a linha inteira abre a ficha. Mesma ordem de Participantes, com o personagem em cima. Vazia: "Nenhuma ficha neste jogo ainda."
+5. **Jogo, aba Sobre:** descrição, datas e "Editar jogo". Campo vazio não aparece; sem data de fim, "Em andamento". No computador, a mesma coluna, texto com 736 px no máximo.
 
 ## Folga no fim da rolagem
 Nas imagens a barra é `position: sticky`, no fluxo, e o último cartão termina acima dela. Se no aplicativo ela for `fixed`, a página precisa de `padding-bottom` igual à altura da barra mais 8 px, inclusive `env(safe-area-inset-bottom)`. Vale para toda tela com barra.

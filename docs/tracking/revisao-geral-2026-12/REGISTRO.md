@@ -291,7 +291,7 @@ REGRA DO DONO (24/12 18:26): nada de teste nem lint na GitHub Actions, minutos c
 | OPS-6 robô não gasta o servidor (entrega) | Ops - Muralha; 3a Revisor - Rosca, depois da nativa | fix/ops-passe (a0fc203) | entregue ([entrega](pacotes/OPS-6-ENTREGA.md)); o dono cadastra PASSE_SEGREDO na publicação dela |
 | BE-29 limite por IP do servidor barra mesa no mesmo Wi-Fi (10 entradas e 100 pedidos por minuto) | Builder BE - Cancela, depois do BE-25 | - | na fila; folgar os dois, antes da primeira mesa |
 SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. Cópia do banco FALHOU (51671129000): segredo BACKUP_DATABASE_URL gravado com texto errado; dono regrava com a conexão direta do Neon. Partida a frio ainda não medida.
-| FE-50 tela da aprovação de contas (3a) | Builder FE - Postigo; Revisor - Bitola | fix/fe-aprovacao (4364c21) | APROVADO ([parecer](achados/REVISAO-FE-50-2.md)); integrado (48d5383, suíte 2818 ok); 3b com o Periscópio; aviso da tela de Usuários cortado a 390 px entra na FE-25 |
+| FE-50 tela da aprovação de contas (3a) | Builder FE - Postigo; Revisor - Bitola | fix/fe-aprovacao (4364c21) | APROVADO ([parecer](achados/REVISAO-FE-50-2.md)); integrado (48d5383, suíte 2818 ok); 3b PASSOU ([relato](achados/QA-FE-50.md)); dono decide quem pode ser Mestre; aviso da tela de Usuários cortado a 390 px entra na FE-25 |
 | FE-4A parte 2 (3a) | Builder FE - Bainha; Revisor - Cisma | fix/fe-ficha-casca (bf9fea4) | AJUSTAR, 4 itens ([parecer](achados/REVISAO-FE-4A-PARTE-2.md)) |
 | FE-53 aviso "ligando o servidor" ao entrar | front Postigo, depois da FE-50; Worker Ops - Muralha | - | em construção ([pacote](pacotes/FE-53.md)); **trava a integração do OPS-6**, que fechava a rota usada pela entrada |
 | BE-25 quem saiu do jogo perde a ficha (3a) | Cancela; Revisor - Tramela (encerrada) | fix/be-acesso-ficha (8f83e66) | APROVADO ([parecer](achados/REVISAO-BE-25.md)) e integrado; suíte 1286, 0 falhas (cfcc31f) |
@@ -317,3 +317,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | FE-45 ligar e desligar partes do jogo (entrega) | Builder FE - Alavanca; Revisor - Bitola | fix/fe-partes (838c50e) | entregue ([entrega](pacotes/FE-45-ENTREGA.md)); trazendo a versão de trabalho, depois 3a |
 | FE-55 textos de ajuda não citam parte desligada; efeito gravado de aptidão ou essência desligada avisa; criação sem o passo de aptidões | Cadarço faz a criação; resto na fila | - | na fila |
 | FE-56 ficha com o celular deitado: o topo ocupa a tela inteira antes da vida (Vigia, baixa) | - | - | na fila |
+| FE-57 quem perdeu o acesso entende o que aconteceu; selo de contas aguardando | - | - | na fila, espera o relato do Vigia ([pacote](pacotes/FE-57.md)) |

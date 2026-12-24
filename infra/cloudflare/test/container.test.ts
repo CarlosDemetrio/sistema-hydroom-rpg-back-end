@@ -145,3 +145,12 @@ test("a nativa liga menor; sem a marca, ou com marca desconhecida, vale o tamanh
 test("a imagem JVM não sabe do tamanho: a marca de imagem não vai para o servidor", () => {
 	assert.equal(variaveisDoContainer({ IMAGEM: "nativa" }, "https://x.example").IMAGEM, undefined);
 });
+
+test("partida curta (a nativa leva 1 a 3 s): o pedido é liberado logo que o servidor responde", async () => {
+	const inicio = Date.now();
+	const porta = { fetch: async () => new Response("", { status: Date.now() - inicio >= 1050 ? 200 : 503 }) };
+	await esperarPronto({ running: true }, porta);
+	const demora = Date.now() - inicio;
+	// perguntando a cada 500 ms seriam 1500 ms
+	assert.ok(demora < 1400, `${demora} ms`);
+});

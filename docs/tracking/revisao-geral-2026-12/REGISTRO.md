@@ -33,7 +33,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 |---|---|---|---|
 | CVE (Angular 21.2.28, Boot 4.0.11, PrimeNG fixo em 21.1.1) | Orquestrador | fix/cves | integrado no back (923 testes, 0 falhas); front verde fora as 26 falhas antigas |
 | FE-1 sessão e navegação | Builder FE - Bilro | fix/fe-sessao | em andamento |
-| FE-2 base de configuração e tema | Builder FE - Urdume | fix/fe-config-base | em andamento |
+| FE-2 base de configuração e tema | Builder FE - Urdume | fix/fe-config-base | em revisão (Revisor - Lente) |
 | FE-9 a FE-13 telas do Mestre | a recrutar | ver pacotes | aguardando FE-1, FE-2 e BE-1 |
 | FE-3 contratos da ficha | a recrutar | fix/fe-contratos | aguardando FE-1 |
 | FE-4 a FE-8 | a recrutar | ver pacotes | aguardando FE-3 e BE-1 (FE-4 também FE-5A e FE-5B) |

@@ -17,3 +17,5 @@ Aviso com link quando faltar a configuração anterior; botões do dialog no #fo
 ## Celular (achados/MOBILE.md, Analista - Bolso)
 Leia /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/achados/MOBILE.md: "Tradução de classes", "Regras para todo pacote" e os IDs abaixo (linha, efeito e correção). Aceite em 390x844, depois 360x800 e 1440, sem rolagem horizontal.
 - MB-62 e MB-66: botões no `#footer`; formulário e linhas de efeito em `col-12 md:col-6`; largura do diálogo definida (a tela cheia vem do FE-18).
+
+Da entrega do FE-2, nas telas deste pacote: remover o override de loadData onde houver (habilidades, raridades, tipos de item, itens), para herdar "Tentar novamente" e o cancelamento da resposta do jogo anterior; listas auxiliares carregadas só no ngOnInit (classes, raças, vantagens, aptidões) precisam recarregar ao trocar de jogo.

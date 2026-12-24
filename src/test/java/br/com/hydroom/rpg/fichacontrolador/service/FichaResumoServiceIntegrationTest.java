@@ -219,6 +219,27 @@ class FichaResumoServiceIntegrationTest {
         assertThat(resumo.pontosVantagemDisponiveis()).isEqualTo(0);
     }
 
+    @Test
+    @DisplayName("Deve acumular pontos de atributo e aptidao de todos os niveis ate o atual")
+    void deveAcumularPontosDosNiveisAteOAtual() {
+        int atributoEsperado = 0;
+        int aptidaoEsperado = 0;
+        for (int nivel = 0; nivel <= 3; nivel++) {
+            NivelConfig config = nivelConfigRepository.findByJogoIdAndNivel(jogo.getId(), nivel).orElse(null);
+            if (config != null) {
+                atributoEsperado += config.getPontosAtributo();
+                aptidaoEsperado += config.getPontosAptidao();
+            }
+        }
+        ficha.setNivel(3);
+        fichaRepository.save(ficha);
+
+        FichaResumoResponse resumo = fichaResumoService.getResumo(ficha.getId());
+
+        assertThat(resumo.pontosAtributoDisponiveis()).isEqualTo(atributoEsperado);
+        assertThat(resumo.pontosAptidaoDisponiveis()).isEqualTo(aptidaoEsperado);
+    }
+
     private void autenticarComo(Usuario usuario) {
         var auth = new UsernamePasswordAuthenticationToken(usuario.getEmail(), "n/a");
         SecurityContextHolder.getContext().setAuthentication(auth);

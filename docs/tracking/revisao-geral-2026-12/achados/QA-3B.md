@@ -286,3 +286,29 @@ Observações: a aba Equipamentos num jogo sem itens não tem o atalho para cada
 
 - Observação: com global ligado e ninguém liberado, o NPC aparece na lista e abrir dá 403 (é a decisão do FE-3).
 - O back aceita uma sessão por usuário: entrar de novo com a mesma conta derruba a outra ("Sua sessão expirou").
+
+## R17, R18, R19 · reteste (back novo): passaram
+
+API e tela: ficha Atlas (Inteligência −3) salva atributos no assistente e no NPC novo; `outros` negativo ecoado dá 200; base −1 dá 400 "base não pode ser negativo"; jogador mandando sorte/classe 99 não muda nada e não zera o que o Mestre pôs.
+
+## NPC novo (FE-13 bloco 1), jogo "QA BE2"; 390 claro, 360 escuro, 1440 claro e escuro
+
+| Roteiro | Resultado |
+|---|---|
+| 1 e 2. Criar com raça, classe, dificuldade (40), detalhes e visibilidade | **passou**: Ativo, valores gravados iguais aos da tela; o valor editado vale mesmo trocando raça e classe |
+| Fórmulas, abas novas da ficha, dano (vida 36/41 salva) | passou |
+| 4. Raça com classe permitida (Anakarys/Mago) | passou |
+| 5. Configuração falha: explica, trava o Criar, "Tentar novamente" mantém o nome | passou |
+| 6. Falha nos atributos e no concluir: avisa, tentar de novo não duplica, "Abrir a ficha" | passou |
+| 7. Visibilidade para o jogador (lista, liberar, esconder os números) | passou |
+| 9. Lista, falha com "Tentar novamente", excluir com confirmação | passou; "Continuar" cai no R23 |
+| 10. Trocar de jogo | passou |
+| 3 (jogo sem raça/classe/atributos) e 8 (30 atributos) | não testados |
+| **Editar** | **falhou (R23)** |
+| **Duplicar** | cópia certa; **diálogo quebrado (R24)** |
+
+- **R23 · alta · "Editar" e "Continuar" do NPC abrem o assistente do jogador:** "Pontos utilizados 273 / 0, limite por atributo 10", botões de mais travados. O Mestre só consegue baixar atributo (e baixar grava). Esperado: editar o NPC sem as regras de pontos, como na criação. Print `fe1-390-npc-editar.png`.
+- **R24 · média · "Duplicar Ficha" em 390:** rótulo, texto e campo na mesma linha; campo com 78 px e conteúdo com 786 px de largura. Print `fe1-390-npc-duplicar.png`.
+- Baixa: o X do formulário de NPC fica no meio do cabeçalho; o "Criar NPC" desabilitado quebra em 79x50; o formulário não mostra o bônus ou a penalidade da raça (Atlas +8/−3 só aparece na ficha).
+- A cópia de um NPC nasce em Rascunho e invisível (o original era Ativo e visível).
+- Ainda não há tela para cadastrar dificuldade (FE-16); cadastrei "Alta QA" pela API no jogo 10.

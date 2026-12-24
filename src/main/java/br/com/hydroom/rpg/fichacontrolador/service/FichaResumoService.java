@@ -1,6 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
 import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaResumoResponse;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.OrigensFichaResponse;
 import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
@@ -43,7 +44,7 @@ public class FichaResumoService {
         Ficha ficha = fichaRepository.findByIdWithRelationships(fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
 
-        verificarAcessoLeitura(ficha);
+        boolean isMestre = verificarAcessoLeitura(ficha);
 
         // Atributos: abreviação → total (JOIN FETCH evita N+1 ao acessar atributoConfig.abreviacao)
         List<FichaAtributo> fichaAtributos = fichaAtributoRepository.findByFichaIdWithConfig(fichaId);
@@ -110,11 +111,18 @@ public class FichaResumoService {
                 pontosAtributoDisponiveis,
                 pontosAptidaoDisponiveis,
                 pontosVantagemDisponiveis,
-                fichaPreviewService.origensDosGravados(ficha)
+                origensPara(ficha, isMestre)
         );
     }
 
-    private void verificarAcessoLeitura(Ficha ficha) {
+    /** Origens de NPC são só do Mestre: o jogador vê os totais, com as listas vazias. */
+    private OrigensFichaResponse origensPara(Ficha ficha, boolean isMestre) {
+        OrigensFichaResponse origens = fichaPreviewService.origensDosGravados(ficha);
+        return origens != null && ficha.isNpc() && !isMestre ? origens.semParcelas() : origens;
+    }
+
+    /** @return se quem lê é o Mestre do jogo */
+    private boolean verificarAcessoLeitura(Ficha ficha) {
         Usuario usuarioAtual = getUsuarioAtual();
         Long jogoId = ficha.getJogo().getId();
 
@@ -122,7 +130,7 @@ public class FichaResumoService {
                 jogoId, usuarioAtual.getId(), RoleJogo.MESTRE);
 
         if (isMestre) {
-            return;
+            return true;
         }
 
         // NPCs: Jogadores com FichaVisibilidade ativa podem acessar o resumo
@@ -131,12 +139,13 @@ public class FichaResumoService {
                     ficha.getId(), usuarioAtual.getId())) {
                 throw new ForbiddenException("Acesso negado: você não tem acesso às estatísticas deste NPC.");
             }
-            return;
+            return false;
         }
 
         if (!usuarioAtual.getId().equals(ficha.getJogadorId())) {
             throw new ForbiddenException("Acesso negado: você não tem permissão para acessar esta ficha.");
         }
+        return false;
     }
 
     private Usuario getUsuarioAtual() {

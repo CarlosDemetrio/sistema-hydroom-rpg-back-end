@@ -21,5 +21,19 @@ public record OrigensFichaResponse(
             String nome,
             int total,
             List<OrigemValorResponse> origens
-    ) {}
+    ) {
+        private Numero semParcelas() {
+            return new Numero(id, configId, nome, total, List.of());
+        }
+    }
+
+    /** Os mesmos números e totais, sem dizer de onde vêm. */
+    public OrigensFichaResponse semParcelas() {
+        return new OrigensFichaResponse(
+                atributos.stream().map(Numero::semParcelas).toList(),
+                aptidoes.stream().map(Numero::semParcelas).toList(),
+                bonus.stream().map(Numero::semParcelas).toList(),
+                vida.semParcelas(),
+                essencia.semParcelas());
+    }
 }

@@ -7,6 +7,7 @@ import br.com.hydroom.rpg.fichacontrolador.dto.request.FichaPreviewRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaPreviewResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.OrigemValorResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.OrigensFichaResponse;
+import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.*;
 import br.com.hydroom.rpg.fichacontrolador.repository.*;
@@ -27,6 +28,7 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
 
 @SpringBootTest
@@ -57,6 +59,7 @@ class FichaOrigensIntegrationTest {
     @Autowired private TipoItemConfigRepository tipoItemRepository;
     @Autowired private ItemConfigRepository itemRepository;
     @Autowired private ItemEfeitoRepository itemEfeitoRepository;
+    @Autowired private FichaVisibilidadeRepository visibilidadeRepository;
     @Autowired private EntityManager entityManager;
     @Autowired private JdbcTemplate jdbc;
 
@@ -211,6 +214,30 @@ class FichaOrigensIntegrationTest {
         jdbc.update("UPDATE ficha_vida SET vida_total = vida_total + 7 WHERE ficha_id = ?", fichaId);
 
         assertThat(origens().vida().origens()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("NPC: origens só para o Mestre; o jogador com acesso recebe listas vazias")
+    void origensDeNpcSoParaOMestre() {
+        String sufixo = UUID.randomUUID().toString();
+        Usuario jogador = usuarioRepository.save(Usuario.builder()
+                .nome("Jogador Origens").email(sufixo + "@test.com")
+                .provider("google").providerId(sufixo).role("JOGADOR").build());
+        jdbc.update("UPDATE fichas SET is_npc = true, jogador_id = NULL WHERE id = ?", fichaId);
+        sincronizar();
+        visibilidadeRepository.save(FichaVisibilidade.builder()
+                .ficha(fichaRepository.findById(fichaId).orElseThrow()).jogadorId(jogador.getId()).build());
+
+        assertThat(todos(origens())).anySatisfy(n -> assertThat(n.origens()).isNotEmpty());
+
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(jogador.getEmail(), "n/a"));
+        OrigensFichaResponse doJogador = origens();
+
+        assertThat(todos(doJogador)).allSatisfy(n -> assertThat(n.origens()).isEmpty());
+        assertThat(doJogador.vida().total()).isPositive();
+        assertThatThrownBy(() -> previewService.simular(fichaId, new FichaPreviewRequest(null, null, null)))
+                .isInstanceOf(ForbiddenException.class);
     }
 
     // ==================== HELPERS ====================

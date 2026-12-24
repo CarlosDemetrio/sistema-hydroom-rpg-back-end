@@ -3,6 +3,7 @@ package br.com.hydroom.rpg.fichacontrolador.controller;
 import br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.UsuarioResponse;
 import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
+import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.mapper.JogoMapper;
 import br.com.hydroom.rpg.fichacontrolador.mapper.UsuarioMapper;
 import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
@@ -72,7 +73,7 @@ public class AuthController {
                 var jogoAtivo = jogoService.buscarJogoAtivo();
                 response.setJogoAtivo(jogoMapper.toResumoResponse(jogoAtivo));
                 log.debug("Jogo ativo encontrado para mestre - Jogo ID: {}", jogoAtivo.getId());
-            } catch (IllegalStateException e) {
+            } catch (ResourceNotFoundException e) {
                 // Nenhum jogo ativo - jogoAtivo fica null
                 log.debug("Nenhum jogo ativo para o mestre - ID: {}", usuario.getId());
             }

@@ -3,6 +3,7 @@ package br.com.hydroom.rpg.fichacontrolador.service;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarJogoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.EditarJogoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.JogoPublicoResponse;
+import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.MeuJogoResponse;
 import br.com.hydroom.rpg.fichacontrolador.model.Jogo;
 import br.com.hydroom.rpg.fichacontrolador.model.JogoParticipante;
@@ -193,12 +194,12 @@ public class JogoService {
      * Jogo ativo = jogo selecionado atualmente (jogoAtivo=true).
      *
      * @return Jogo ativo
-     * @throws IllegalStateException se não houver jogo ativo
+     * @throws ResourceNotFoundException se não houver jogo ativo
      */
     public Jogo buscarJogoAtivo() {
         Usuario usuarioAtual = getUsuarioAtual();
         return jogoRepository.findByMestreIdAndJogoAtivoTrue(usuarioAtual.getId())
-                .orElseThrow(() -> new IllegalStateException("Nenhum jogo ativo encontrado"));
+                .orElseThrow(() -> new ResourceNotFoundException("Nenhum jogo ativo encontrado"));
     }
 
     public boolean usuarioEhMestreDoJogo(Long usuarioId, Long jogoId) {

@@ -67,7 +67,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * - BUG-SCHEMA: VantagemPreRequisito.tipo deve persistir com valor DEFAULT 'VANTAGEM'
  * - BUG-006: ordemExibicao auto-calculado quando null/0 ao criar configuração
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
+@SpringBootTest
 @Transactional
 @ActiveProfiles("test")
 @DisplayName("BugFix - Testes de Regressão P0")

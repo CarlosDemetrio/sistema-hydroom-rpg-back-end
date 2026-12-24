@@ -58,7 +58,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  *   <li>Mestre de outro jogo não pode resetar</li>
  * </ul>
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
+@SpringBootTest
 @Transactional
 @ActiveProfiles("test")
 @DisplayName("FichaVidaService.resetarEstado — Testes de Integração")

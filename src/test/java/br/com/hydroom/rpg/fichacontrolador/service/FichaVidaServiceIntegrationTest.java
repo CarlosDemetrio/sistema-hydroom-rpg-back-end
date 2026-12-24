@@ -63,7 +63,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  *   <li>DadoProspeccao inexistente retorna ResourceNotFoundException</li>
  * </ul>
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
+@SpringBootTest
 @Transactional
 @ActiveProfiles("test")
 @DisplayName("FichaVidaService - Testes de Integração")

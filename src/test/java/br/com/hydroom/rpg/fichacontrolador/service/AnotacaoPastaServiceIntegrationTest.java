@@ -44,7 +44,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  *   <li>Controle de acesso (Jogador em ficha alheia, Mestre em qualquer ficha)</li>
  * </ul>
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
+@SpringBootTest
 @Transactional
 @ActiveProfiles("test")
 @DisplayName("AnotacaoPastaService - Testes de Integração")

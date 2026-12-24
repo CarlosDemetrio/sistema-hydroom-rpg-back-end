@@ -35,7 +35,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  *   <li>Restrição de acesso: Jogador não pode duplicar ficha de outro</li>
  * </ul>
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
+@SpringBootTest
 @Transactional
 @ActiveProfiles("test")
 @DisplayName("FichaService.duplicar() - Testes de Integração")

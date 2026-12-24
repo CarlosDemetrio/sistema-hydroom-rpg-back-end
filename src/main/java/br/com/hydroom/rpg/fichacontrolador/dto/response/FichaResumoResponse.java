@@ -28,6 +28,9 @@ public record FichaResumoResponse(
         int pontosAtributoDisponiveis,
         int pontosAptidaoDisponiveis,
         int pontosVantagemDisponiveis,
-        /** De onde vem cada número; nulo se a ficha ainda não tem vida, essência e ameaça. */
+        /**
+         * De onde vem cada número. Só no GET /resumo: nulo nas respostas de gravação e na ficha
+         * que ainda não tem vida, essência e ameaça.
+         */
         OrigensFichaResponse origens
 ) {}

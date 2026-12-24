@@ -411,7 +411,9 @@ public class FichaCalculationService {
             }
         }
 
+        int nivelFicha = ficha.getNivel() != null ? ficha.getNivel() : 1;
         Map<String, Integer> variaveis = buildVariaveisAtributos(atributos);
+        variaveis.put("nivel", nivelFicha);
         for (FichaBonus fichaBonus : bonus) {
             if (fichaBonus.getBonusConfig() != null) {
                 String formula = fichaBonus.getBonusConfig().getFormulaBase();
@@ -421,8 +423,6 @@ public class FichaCalculationService {
             origens.adicionar(fichaBonus, TipoOrigem.OUTROS, "Glória", fichaBonus.getGloria());
             origens.adicionar(fichaBonus, TipoOrigem.OUTROS, "Outros", fichaBonus.getOutros());
         }
-
-        int nivelFicha = ficha.getNivel() != null ? ficha.getNivel() : 1;
 
         String vigor = nomeDoAtributo(atributos, "VIG", "Vigor");
         origens.adicionar(vida, parcelaDeFormula(vigor, vigorTotal, "VIG", Map.of("VIG", vigorTotal)));
@@ -449,7 +449,9 @@ public class FichaCalculationService {
         Map<String, Integer> usadas = new LinkedHashMap<>();
         if (formula != null) {
             variaveis.forEach((sigla, total) -> {
-                if (Pattern.compile("\\b" + Pattern.quote(sigla) + "\\b").matcher(formula).find()) {
+                // Aceita minúscula e número colado ("2vig"), que também calculam
+                if (Pattern.compile("(?<![A-Za-z_])" + Pattern.quote(sigla) + "(?![A-Za-z0-9_])",
+                        Pattern.CASE_INSENSITIVE).matcher(formula).find()) {
                     usadas.put(sigla, total);
                 }
             });

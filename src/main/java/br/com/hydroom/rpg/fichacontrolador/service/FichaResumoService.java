@@ -40,7 +40,17 @@ public class FichaResumoService {
     private final PontosFichaService pontosFichaService;
     private final FichaPreviewService fichaPreviewService;
 
+    /** Sem origens: é a resposta das gravações, que não precisam do cálculo de novo. */
     public FichaResumoResponse getResumo(Long fichaId) {
+        return montar(fichaId, false);
+    }
+
+    /** Resumo da leitura da ficha, com a origem de cada número. */
+    public FichaResumoResponse getResumoComOrigens(Long fichaId) {
+        return montar(fichaId, true);
+    }
+
+    private FichaResumoResponse montar(Long fichaId, boolean comOrigens) {
         Ficha ficha = fichaRepository.findByIdWithRelationships(fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
 
@@ -89,10 +99,17 @@ public class FichaResumoService {
         PontosFichaService.PontosFicha totais = pontosFichaService.calcularTotais(ficha);
         int pontosAtributoDisponiveis = Math.max(0,
                 totais.atributo() - PontosFichaService.atributosGastos(fichaAtributos));
-        int pontosAptidaoDisponiveis = Math.max(0, totais.aptidao()
-                - PontosFichaService.aptidoesGastas(fichaAptidaoRepository.findByFichaIdWithConfig(fichaId)));
+        List<FichaAptidao> fichaAptidoes = fichaAptidaoRepository.findByFichaIdWithConfig(fichaId);
+        int pontosAptidaoDisponiveis = Math.max(0,
+                totais.aptidao() - PontosFichaService.aptidoesGastas(fichaAptidoes));
         int pontosVantagemDisponiveis = Math.max(0, totais.vantagem()
                 - PontosFichaService.vantagensGastas(fichaVantagemRepository.findByFichaIdWithConfig(fichaId)));
+
+        OrigensFichaResponse origens = null;
+        if (comOrigens && vida != null && essencia != null && ameaca != null) {
+            origens = origensPara(ficha, isMestre, new FichaPreviewService.Gravados(
+                    fichaAtributos, fichaAptidoes, fichaBonus, vida, essencia, ameaca));
+        }
 
         return new FichaResumoResponse(
                 ficha.getId(),
@@ -111,14 +128,15 @@ public class FichaResumoService {
                 pontosAtributoDisponiveis,
                 pontosAptidaoDisponiveis,
                 pontosVantagemDisponiveis,
-                origensPara(ficha, isMestre)
+                origens
         );
     }
 
     /** Origens de NPC são só do Mestre: o jogador vê os totais, com as listas vazias. */
-    private OrigensFichaResponse origensPara(Ficha ficha, boolean isMestre) {
-        OrigensFichaResponse origens = fichaPreviewService.origensDosGravados(ficha);
-        return origens != null && ficha.isNpc() && !isMestre ? origens.semParcelas() : origens;
+    private OrigensFichaResponse origensPara(Ficha ficha, boolean isMestre,
+                                             FichaPreviewService.Gravados gravados) {
+        OrigensFichaResponse origens = fichaPreviewService.origensDosGravados(ficha, gravados);
+        return ficha.isNpc() && !isMestre ? origens.semParcelas() : origens;
     }
 
     /** @return se quem lê é o Mestre do jogo */

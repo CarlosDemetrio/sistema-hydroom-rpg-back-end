@@ -24,11 +24,14 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.entry;
 import static org.assertj.core.api.Assertions.tuple;
 
 @SpringBootTest
@@ -162,17 +165,105 @@ class FichaOrigensIntegrationTest {
                 .doesNotContain(TipoOrigem.RACA);
         assertThat(doBonus).filteredOn(o -> o.origem() == TipoOrigem.FORMULA).singleElement().satisfies(o -> {
             assertThat(o.formula()).isEqualTo(bonus.getFormulaBase());
-            assertThat(o.atributos()).isNotEmpty()
-                    .allSatisfy((sigla, total) -> assertThat(o.formula()).contains(sigla));
+            Map<String, Integer> esperados = new LinkedHashMap<>();
+            atributoRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).stream()
+                    .map(AtributoConfig::getAbreviacao)
+                    .filter(sigla -> o.formula().matches(".*\\b" + sigla + "\\b.*"))
+                    .forEach(sigla -> esperados.put(sigla, totalDoAtributo(sigla)));
+            assertThat(esperados).isNotEmpty();
+            assertThat(o.atributos()).containsExactlyInAnyOrderEntriesOf(esperados);
         });
 
-        assertThat(porConfig(origens.aptidoes(), aptidao.getId()).origens())
-                .extracting(OrigemValorResponse::nome)
-                .contains("Pontos", "Sorte", "Classe de teste", "Pacto de teste", "Anel de ferro de teste");
-        assertThat(origens.vida().origens()).extracting(OrigemValorResponse::nome).contains(
-                vigor.getNome(), "Nível", "Renascimentos", "Outros", "Pacto de teste", "Anel de ferro de teste");
+        parcelas(porConfig(origens.aptidoes(), aptidao.getId())).containsExactlyInAnyOrder(
+                tuple(TipoOrigem.PONTOS, "Pontos", 2, false),
+                tuple(TipoOrigem.OUTROS, "Sorte", 1, false),
+                tuple(TipoOrigem.CLASSE, "Classe de teste", 3, false),
+                tuple(TipoOrigem.VANTAGEM, "Muralha de teste", 1, false),
+                tuple(TipoOrigem.VANTAGEM, "Pacto de teste", 1, true),
+                tuple(TipoOrigem.ITEM, "Anel de ferro de teste", 1, false));
+
+        int nivel = numero("SELECT nivel FROM fichas WHERE id = ?");
+        parcelas(porConfig(origens.bonus(), bonus.getId())).containsExactlyInAnyOrder(
+                tuple(TipoOrigem.FORMULA, "Fórmula", baseDoBonus(), false),
+                tuple(TipoOrigem.CLASSE, "Classe de teste", 2 * nivel, false),
+                tuple(TipoOrigem.VANTAGEM, "Muralha de teste", 1, false),
+                tuple(TipoOrigem.VANTAGEM, "Pacto de teste", 1, true),
+                tuple(TipoOrigem.ITEM, "Anel de ferro de teste", 1, false),
+                tuple(TipoOrigem.OUTROS, "Glória", 1, false),
+                tuple(TipoOrigem.OUTROS, "Outros", -1, false));
+
+        int vigorTotal = totalDoAtributo("VIG");
+        parcelas(origens.vida()).containsExactlyInAnyOrder(
+                tuple(TipoOrigem.FORMULA, vigor.getNome(), vigorTotal, false),
+                tuple(TipoOrigem.NIVEL, "Nível", nivel, false),
+                tuple(TipoOrigem.OUTROS, "Renascimentos", 1, false),
+                tuple(TipoOrigem.OUTROS, "Outros", 3, false),
+                tuple(TipoOrigem.VANTAGEM, "Muralha de teste", 4, false),
+                tuple(TipoOrigem.VANTAGEM, "Pacto de teste", 4, true),
+                tuple(TipoOrigem.ITEM, "Anel de ferro de teste", 1, false));
+
+        int sabedoriaTotal = totalDoAtributo("SAB");
+        String sabedoria = atributo("SAB").getNome();
+        parcelas(origens.essencia()).containsExactlyInAnyOrder(
+                tuple(TipoOrigem.FORMULA, "(" + vigor.getNome() + " + " + sabedoria + ") / 2",
+                        (vigorTotal + sabedoriaTotal) / 2, false),
+                tuple(TipoOrigem.NIVEL, "Nível", nivel, false),
+                tuple(TipoOrigem.OUTROS, "Renascimentos", 1, false),
+                tuple(TipoOrigem.OUTROS, "Outros", 1, false),
+                tuple(TipoOrigem.VANTAGEM, "Muralha de teste", 2, false),
+                tuple(TipoOrigem.VANTAGEM, "Pacto de teste", 2, true),
+                tuple(TipoOrigem.ITEM, "Anel de ferro de teste", 1, false));
+        assertThat(formulaDe(origens.essencia()).atributos())
+                .containsOnly(entry("VIG", vigorTotal), entry("SAB", sabedoriaTotal));
+        assertThat(formulaDe(origens.vida()).atributos()).containsOnly(entry("VIG", vigorTotal));
+
         assertThat(todos(origens)).flatExtracting(OrigensFichaResponse.Numero::origens)
                 .noneMatch(o -> o.valor() == 0);
+    }
+
+    @Test
+    @DisplayName("Dois efeitos da mesma vantagem no mesmo número viram uma parcela só")
+    void mesmaFonteViraUmaParcela() {
+        VantagemConfig treino = vantagemRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).stream()
+                .filter(v -> v.getNome().equals("Muralha de teste")).findFirst().orElseThrow();
+        efeito(treino, TipoEfeito.BONUS_DERIVADO, 5);
+        efeito(treino, TipoEfeito.BONUS_VIDA, 5);
+        sincronizar();
+        fichaService.recalcularFicha(fichaId);
+
+        OrigensFichaResponse origens = origens();
+
+        assertThat(porConfig(origens.bonus(), bonus.getId()).origens())
+                .filteredOn(o -> o.nome().equals("Muralha de teste"))
+                .extracting(OrigemValorResponse::valor).containsExactly(6);
+        assertThat(origens.vida().origens())
+                .filteredOn(o -> o.nome().equals("Muralha de teste"))
+                .extracting(OrigemValorResponse::valor).containsExactly(9);
+    }
+
+    @Test
+    @DisplayName("Fórmula com sigla em minúscula, número colado e nível mostra tudo o que usou")
+    void formulaMostraTudoOQueUsou() {
+        jdbc.update("UPDATE bonus_config SET formula_base = 'nivel + vig + 2SAB' WHERE id = ?", bonus.getId());
+        sincronizar();
+        fichaService.recalcularFicha(fichaId);
+
+        var numero = porConfig(origens().bonus(), bonus.getId());
+
+        int nivel = numero("SELECT nivel FROM fichas WHERE id = ?");
+        int vig = totalDoAtributo("VIG");
+        int sab = totalDoAtributo("SAB");
+        assertThat(formulaDe(numero).valor()).isEqualTo(nivel + vig + 2 * sab);
+        assertThat(formulaDe(numero).atributos())
+                .containsOnly(entry("nivel", nivel), entry("VIG", vig), entry("SAB", sab));
+    }
+
+    @Test
+    @DisplayName("Respostas de escrita não calculam origens")
+    void respostaDeEscritaSemOrigens() {
+        sincronizar();
+
+        assertThat(resumoService.getResumo(fichaId).origens()).isNull();
     }
 
     @Test
@@ -244,7 +335,33 @@ class FichaOrigensIntegrationTest {
 
     private OrigensFichaResponse origens() {
         sincronizar();
-        return resumoService.getResumo(fichaId).origens();
+        return resumoService.getResumoComOrigens(fichaId).origens();
+    }
+
+    private static org.assertj.core.api.ListAssert<org.assertj.core.groups.Tuple> parcelas(
+            OrigensFichaResponse.Numero numero) {
+        return (org.assertj.core.api.ListAssert<org.assertj.core.groups.Tuple>) assertThat(numero.origens())
+                .extracting(OrigemValorResponse::origem, OrigemValorResponse::nome,
+                        OrigemValorResponse::valor, OrigemValorResponse::insolitus);
+    }
+
+    private static OrigemValorResponse formulaDe(OrigensFichaResponse.Numero numero) {
+        return numero.origens().stream().filter(o -> o.origem() == TipoOrigem.FORMULA).findFirst().orElseThrow();
+    }
+
+    private AtributoConfig atributo(String sigla) {
+        return atributoRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).stream()
+                .filter(a -> sigla.equals(a.getAbreviacao())).findFirst().orElseThrow();
+    }
+
+    private int totalDoAtributo(String sigla) {
+        return jdbc.queryForObject("SELECT total FROM ficha_atributos WHERE ficha_id = ? AND atributo_config_id = ?",
+                Integer.class, fichaId, atributo(sigla).getId());
+    }
+
+    private int baseDoBonus() {
+        return jdbc.queryForObject("SELECT base FROM ficha_bonus WHERE ficha_id = ? AND bonus_config_id = ?",
+                Integer.class, fichaId, bonus.getId());
     }
 
     private static List<OrigensFichaResponse.Numero> todos(OrigensFichaResponse o) {

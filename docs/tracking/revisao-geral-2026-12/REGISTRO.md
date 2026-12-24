@@ -332,9 +332,10 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | FE-45 ajustes da 3a (entrega) | Builder FE - Alavanca; Revisor - Bitola | fix/fe-partes (f512b46) | reconferência ([entrega](pacotes/FE-45-ENTREGA-2.md)) |
 | FE-20 tempo real na tela (entrega) | Builder FE - Eco; Revisor - Zênite | fix/fe-tempo-real (09e87ce) | em 3a ([entrega](pacotes/FE-20-ENTREGA.md)) |
 | OPS-3 A imagens no R2 (entrega) | Builder BE - Moldura; Revisor - Alicate (Opus) | fix/be-imagens-r2 (95241a8) | em 3a ([entrega](pacotes/OPS-3-ENTREGA.md)); parte C (tela) em construção com a Moldura, fix/fe-imagens-r2; publicam juntas |
-| FE-45 segunda rodada: configuração não sai da tela e troca de papel sequestrada | Builder FE - Trinco | fix/fe-partes | em construção ([parecer](achados/REVISAO-FE-45-2.md)) |
+| FE-45 segunda rodada: configuração não sai da tela e troca de papel sequestrada | Builder FE - Trinco | fix/fe-partes | entregue (f336ba0), reconferência com a Bitola ([entrega](pacotes/FE-45-ENTREGA-3.md)) ([parecer](achados/REVISAO-FE-45-2.md)) |
 | Lentidão depois da virada: sobra a travessia até a Europa (~200 ms) e conexão nova (~250 ms) | Ops - Cais | - | medido ([achado](achados/LENTIDAO-POS-VIRADA.md)); falta com login |
 | FE-27 passos, parte 3: rascunho não se perde, Vantagens no celular (entrega) | Builder FE - Cadarço; Revisor - Bisel | fix/fe-wizard-passos (797568a) | em 3a ([entrega](pacotes/FE-27-ENTREGA-3.md)) |
 | BE-17A ajuste do Mestre e dado por vantagem (entrega final) | Builder BE - Roldana; Revisor - Goniômetro (Opus) | fix/be-ajuste-dado (9180e275) | em 3a ([entrega](pacotes/BE-17A-ENTREGA-2.md)) |
 | BE-20A aparência no servidor (entrega) | Espelho (encerrado); Revisor - Alicate | fix/be-aparencia (06b856dc) | na fila da 3a ([entrega](pacotes/BE-20A-ENTREGA.md)); integra só com o FE-33 |
 | FE-33 aparência na criação, na ficha e na raça | Builder FE - Camafeu | fix/fe-aparencia (wt-fe33) | em construção ([pacote](pacotes/FE-33.md)) |
+| FE-45 na criação: partes desligadas somem do assistente | Builder FE - Trinco | fix/fe-partes-criacao, sobre fix/fe-partes e fix/fe-wizard-passos | em construção |

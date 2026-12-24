@@ -26,3 +26,5 @@ Aceite B: dois usuários conectados, o não autorizado não recebe evento de fic
 Teste primeiro: um caso por `tipo`/`parte`, e um que percorre os `service/configuracao/*` conferindo que criar, atualizar e excluir somam `versaoRegras` (sub-registros inclusive: bônus de classe, efeito, pré-requisito).
 
 Com o BE-2 pronto: incluir no casos-calculo.json (BE-9A) os tipos vida atual e membro perdido (contrato do PUT /vida), lidos pelos dois lados.
+
+Do BE-10, para a parte C: FichaVidaService.aplicarAcoes também dispara ficha/estado.

@@ -43,7 +43,8 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | FE-4 a FE-8 | a recrutar | ver pacotes | aguardando FE-3 e BE-1 (FE-4 também FE-5A e FE-5B) |
 | FE-5B vantagens da criação de personagem | Alvorada; ajustes Corrimão; 3a Cerne | fix/fe-wizard | 3a aprovada, com o FE-5A (6cfd044); integra com o FE-5D |
 | FE-4C vantagens e subir de nível na ficha | Builder FE - Corrimão | fix/fe-ficha-vantagens | em andamento |
-| FE-6A aba Sessão: salva sozinha, dano por membro, barra fixa | Alvorada; 3a Revisor - Âncora (Opus) | fix/fe-sessao-jogo | revisado: 4 graves; desenho novo com ação aplicada no servidor (BE-10), pacote com o Âncora |
+| FE-6A aba Sessão: salva sozinha, dano por membro, barra fixa | Alvorada; 3a Revisor - Âncora (Opus) | fix/fe-sessao-jogo | revisado: 4 graves; desenho novo com ação aplicada no servidor (BE-10), pacotes prontos; ajuste espera o BE-10 |
+| BE-10 vida e essência por ação, uma vez só | a definir | - | pronto para construir; espera o BE-3 (blocos 1 e 2) integrar; antes do BE-6 |
 | FE-7A mochila | Builder FE - Alvorada | fix/fe-mochila | em andamento |
 | FE-5C quem é e revisão | Semente; 3a Revisor - Cerne | fix/fe-wizard-identificacao | revisado; ajustes no FE-5D |
 | FE-5D montagem da criação de personagem, com barra fixa | Builder FE - Semente | fix/fe-wizard-casca | em andamento |

@@ -347,3 +347,5 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | 3b da junção 0453a4e (cores, instalar, criação, Diário, acesso, configuração) | QA - Vigia | fix/revisao-geral | PASSOU nas 6 frentes; 1 média (FE-54) e 2 baixas de cor (Azulejo) ([relatório](achados/QA-JUNCAO-2.md)) |
 | FE-54 + FE-59 voltar do celular fecha só o que está aberto | Builder FE - Dobradiça | fix/fe-voltar-dialogo, sobre fix/fe-wizard-passos | em construção ([pacote](pacotes/FE-54.md)) |
 | FE-61 galeria: trocar de foto durante a redução manda a primeira e descarta a segunda (Bisel) | - | - | na fila, miúdo |
+| BE-30-1, 4 e 5 menos idas ao banco (entrega) | Builder BE - Lançadeira; Revisor - Alicate | fix/be-menos-idas (49d17740) | em 3a ([entrega](pacotes/BE-30-ENTREGA.md)): vantagens 147 para 6 consultas, pacote de regras 199 para 29 |
+| FE-45 na criação (entrega) | Builder FE - Trinco; Revisor - Bisel | fix/fe-partes-criacao (23269fd) | em 3a ([entrega](pacotes/FE-45-ENTREGA-4.md)) |

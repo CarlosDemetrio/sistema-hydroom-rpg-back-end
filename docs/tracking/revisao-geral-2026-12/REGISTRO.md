@@ -282,7 +282,7 @@ AO RENOVAR A COTA (~18:25 de 24/12): 1) Vigia: 3b da ficha nova no 4211 (tema cl
 | FE-52 versão nova com o site aberto, dois "Voltar" e M6 | builder novo | - | na fila ([pacote](pacotes/FE-52.md)) |
 Em 24/12 18:15: Revisor - Bitola (3a do tema, FE-50, FE-48), Revisor - Garoa (fim da 3a do BE-24A), Builder FE - Verniz (resto do tema), QA - Vigia (3b da ficha nova). Aldrava encerrada.
 | OPS-4 nativa | Ops - Fagulha; 3a Revisor - Rosca | fix/ops-partida-4 (0400790) | rodada 5: NATIVA 7 DE 7 (1,13 s x 10,96 s; 133 x 375 MiB) ([resultado](pacotes/OPS-4-RODADA-5-RESULTADO.md)); falta prova de TLS (banco, Google), 3a e integrar |
-| OPS-7 publicar com a imagem nativa | Ops - Turbina | fix/ops-nativa | em construção ([pacote](pacotes/OPS-7.md)) |
+| OPS-7 publicar com a imagem nativa | Turbina (encerrada); 3a Revisor - Rosca | fix/ops-nativa (3f96f09) | entregue ([entrega](pacotes/OPS-7-ENTREGA.md)); não publicar sem TLS provado e fumaça com 512 MiB (Fagulha) |
 | FE-4A parte 2 da ficha (entrega) | Arremate (encerrado); 3a Revisor - Cisma | fix/fe-ficha-casca (f5d53a3, b664eec, 8684700, bf9fea4) | em 3a ([entrega](pacotes/FE-4A-PARTE-2-ENTREGA.md)) |
 | OPS-6 robô não gasta o servidor, código | Ops - Muralha | fix/ops-passe | em construção |
 REGRA DO DONO (24/12 18:26): nada de teste nem lint na GitHub Actions, minutos contados. deploy-cloudflare.yml só monta e publica (main 791efbe); suíte completa na máquina antes de publicar. 51668769815 falhou num teste de tempo fixo e a 2a tentativa foi cancelada; publicação em curso: 51669981347.
@@ -290,3 +290,4 @@ REGRA DO DONO (24/12 18:26): nada de teste nem lint na GitHub Actions, minutos c
 | FE-4A 3b da ficha nova | QA - Vigia | 4211 | NÃO PASSA: 2 altas (sanfona fechada ocupa 1.900 px; Diário perde texto ao voltar) ([relato](achados/QA-FE-4A.md)); correção Builder FE - Bainha |
 | OPS-6 robô não gasta o servidor (entrega) | Ops - Muralha; 3a Revisor - Rosca, depois da nativa | fix/ops-passe (a0fc203) | entregue ([entrega](pacotes/OPS-6-ENTREGA.md)); o dono cadastra PASSE_SEGREDO na publicação dela |
 | BE-29 limite por IP do servidor barra mesa no mesmo Wi-Fi (10 entradas e 100 pedidos por minuto) | Builder BE - Cancela, depois do BE-25 | - | na fila; folgar os dois, antes da primeira mesa |
+SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. Cópia do banco FALHOU (51671129000): segredo BACKUP_DATABASE_URL gravado com texto errado; dono regrava com a conexão direta do Neon. Partida a frio ainda não medida.

@@ -272,3 +272,5 @@ BE-9B/9C e FE-20, ao ligar o tempo real: incluir o evento jogo/mural (BE-21A).
 | BE-28 Jogador não muda o próprio XP; Insólitus | | | na fila, depois do BE-3 e do BE-25; [pacote](pacotes/BE-28.md) |
 | BE-3 bloco 3, ajustes: configuração com fichas em uso | Builder BE - Estribo (encerrado); 3a Revisor - Esquadro APROVADO | fix/be-config-em-uso (be4fc7a) | integrado, fora da primeira publicação; suíte geral e 3b pendentes ([parecer](achados/REVISAO-BE-3-B3.md)) |
 | Primeira publicação | Orquestrador; Ops - Balsa | back main b40161d, front main ca84c36 | SINAL DADO; suítes verdes (back 1218, front 2745); em publicação |
+| BE-24A partes do jogo ligadas e desligadas (entrega) | Builder BE - Comporta; 3a Revisor - Candeia | fix/be-partes (08d5ee1, 7b59afe, 7444bf0, b845c0b) | entregue ([entrega](pacotes/BE-24A-ENTREGA.md)), em 3a; entra junto com o FE-45 |
+| BE-26 aprovação de contas, servidor (entrega) | Builder BE - Porteiro; 3a Revisor - Aldrava | fix/be-aprovacao (657a4b2) | em 3a; e-mail não confirmado não assume conta: aceito; entra junto com a FE-50 (9dbb63f) e com o banco recriado |

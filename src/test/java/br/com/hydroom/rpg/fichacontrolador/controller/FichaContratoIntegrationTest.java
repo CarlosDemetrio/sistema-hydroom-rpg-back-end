@@ -53,4 +53,44 @@ class FichaContratoIntegrationTest extends ContratoMvcTestBase {
         como(jogador, get("/api/v1/fichas/{id}/prospeccao", id)).andExpect(status().isOk())
                 .andExpect(jsonPath(filtro, empty()));
     }
+
+    @Test
+    @DisplayName("BE-2: vantagens disponíveis, compra sem saldo, dano sem vida atual e NPC pela API")
+    void contratosDePontosEDano() throws Exception {
+        Long id = criarFicha();
+        como(jogador, get("/api/v1/fichas/{id}/vantagens/disponiveis", id)).andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].vantagemConfigId").isNumber())
+                .andExpect(jsonPath("$[0].motivos").isArray())
+                .andExpect(jsonPath("$[0].exclusivaDe.racas").isArray())
+                .andExpect(jsonPath("$[0].foraDoPerfil").isBoolean())
+                .andExpect(jsonPath("$[0].irregular").value(false));
+
+        var cara = como(mestre, post("/api/v1/configuracoes/vantagens").content(
+                "{\"jogoId\":%d,\"nome\":\"Cara Demais\",\"formulaCusto\":\"nivel * 900\",\"nivelMaximo\":2,\"ordemExibicao\":99,\"tipoVantagem\":\"VANTAGEM\"}"
+                        .formatted(jogo.getId())))
+                .andExpect(status().isCreated());
+        Long vantagemId = ((Number) ler(cara, "$.id")).longValue();
+        como(jogador, post("/api/v1/fichas/{id}/vantagens", id)
+                .content("{\"vantagemConfigId\":%d}".formatted(vantagemId)))
+                .andExpect(status().isUnprocessableEntity());
+
+        var previa = como(mestre, post("/api/jogos/{j}/formulas/preview", jogo.getId())
+                .content("{\"formula\":\"nivel * 5\",\"tipo\":\"CUSTO_VANTAGEM\",\"valores\":{\"nivel_vantagem\":2}}"))
+                .andExpect(status().isOk());
+        assertThat(((Number) ler(previa, "$.resultado")).intValue()).isEqualTo(10);
+
+        var estado = como(jogador, get("/api/v1/fichas/{id}/estado-combate", id)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.membros[0].perdido").value(false));
+        Long membro = ((Number) ler(estado, "$.membros[0].membroCorpoConfigId")).longValue();
+        como(jogador, put("/api/v1/fichas/{id}/vida", id)
+                .content("{\"membros\":[{\"membroCorpoConfigId\":%d,\"danoRecebido\":1}]}".formatted(membro)))
+                .andExpect(status().isOk());
+
+        var npc = como(mestre, post("/api/v1/jogos/{j}/fichas", jogo.getId())
+                .content("{\"jogoId\":%d,\"nome\":\"Guarda\",\"isNpc\":true}".formatted(jogo.getId())))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.isNpc").value(true));
+        como(mestre, get("/api/v1/fichas/{id}", ((Number) ler(npc, "$.id")).longValue()))
+                .andExpect(jsonPath("$.isNpc").value(true));
+    }
 }

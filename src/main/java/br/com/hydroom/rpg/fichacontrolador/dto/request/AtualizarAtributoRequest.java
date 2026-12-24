@@ -19,6 +19,5 @@ public record AtualizarAtributoRequest(
     @Min(value = 0, message = "nivel não pode ser negativo")
     Integer nivel,
 
-    @Min(value = 0, message = "outros não pode ser negativo")
     Integer outros
 ) {}

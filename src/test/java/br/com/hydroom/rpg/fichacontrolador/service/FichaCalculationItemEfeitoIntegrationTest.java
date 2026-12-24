@@ -117,6 +117,9 @@ class FichaCalculationItemEfeitoIntegrationTest {
     private ItemEfeitoRepository itemEfeitoRepository;
 
     @Autowired
+    private ConfiguracaoAtributoRepository atributoConfigRepository;
+
+    @Autowired
     private EntityManager entityManager;
 
     private static final AtomicInteger counter = new AtomicInteger(1);
@@ -599,6 +602,35 @@ class FichaCalculationItemEfeitoIntegrationTest {
         entityManager.clear();
 
         return itemConfigRepository.findById(itemConfig.getId()).orElseThrow();
+    }
+
+    @Test
+    @DisplayName("Dois anéis iguais de +1 somam 2 no atributo")
+    void doisItensIguaisSomamUmaVezCada() {
+        AtributoConfig forca = atributoConfigRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).get(0);
+        ItemConfig anel = itemConfigRepository.save(ItemConfig.builder()
+                .jogo(jogo).nome("Anel da Força").raridade(raridadeComum).tipo(tipoItem)
+                .peso(new BigDecimal("0.10")).nivelMinimo(1).ordemExibicao(50).build());
+        itemEfeitoRepository.save(ItemEfeito.builder()
+                .itemConfig(anel).tipoEfeito(TipoItemEfeito.BONUS_ATRIBUTO).atributoAlvo(forca).valorFixo(1).build());
+        Long primeiro = fichaItemService.adicionarItem(ficha.getId(),
+                new FichaItemAdicionarRequest(anel.getId(), 1, null, false), mestre.getId()).getId();
+        Long segundo = fichaItemService.adicionarItem(ficha.getId(),
+                new FichaItemAdicionarRequest(anel.getId(), 1, null, false), mestre.getId()).getId();
+        entityManager.flush();
+        entityManager.clear();
+
+        fichaItemService.equiparItem(ficha.getId(), primeiro, mestre.getId());
+        fichaItemService.equiparItem(ficha.getId(), segundo, mestre.getId());
+        entityManager.flush();
+        entityManager.clear();
+        // Recálculo com a sessão vazia, como numa requisição nova
+        fichaService.recalcularFicha(ficha.getId());
+        entityManager.flush();
+        entityManager.clear();
+
+        assertThat(fichaAtributoRepository.findByFichaIdAndAtributoConfigId(ficha.getId(), forca.getId())
+                .orElseThrow().getTotal()).isEqualTo(2);
     }
 
     private void autenticarComo(Usuario usuario) {

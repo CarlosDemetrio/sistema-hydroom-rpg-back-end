@@ -1,5 +1,5 @@
 # PACOTE BE-3
-Leia /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/FICHA.md inteira (a seção Testes vale sobre tudo). Worktree: a criar pelo Orquestrador depois do BE-2. Trabalhe só nela, por caminho absoluto.
+Leia /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/FICHA.md inteira (a seção Testes vale sobre tudo). Worktree: /private/tmp/claude-501/s/713755736772/scratchpad/wt-be3 (branch fix/be-config-em-uso, criada sobre o BE-2, que ainda está em revisão). Trabalhe só nela, por caminho absoluto.
 Detalhe de cada ID em /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/achados/BE.md. Raiz do código: src/main/java/br/com/hydroom/rpg/fichacontrolador.
 Um commit por item, teste primeiro, português, semântico, git add por caminho, sem Co-Authored-By, sem push. Uma classe de teste por comando, pela fila, só do que tocou. Se algo não bater, PARE e reporte.
 Entrega: hashes, diff --stat, saída dos testes, veredito do jev-decide gate e o que mudou de contrato para o front.
@@ -76,7 +76,7 @@ Teste primeiro (MockMvc): criar a referência, excluir o item direto pelo reposi
 - **Nunca** em nome, abreviação de atributo, sigla de bônus, cor de raridade ou fórmula de custo de vantagem comum: vazio nesses campos responde 400 ou 422 com mensagem clara.
 - `UpdateVantagemRequest.sigla` tem `@Size(min = 2, max = 5)` e recusa `''`: trocar por `@Pattern(regexp = "^$|^.{2,5}$")`, com a mesma mensagem.
 - `HabilidadeConfigService`, `ItemConfigService`, `RaridadeItemConfigService`, `TipoItemConfigService` e `NpcDificuldadeConfiguracaoService` filtram nulo ao copiar campos: deixar o texto apagado chegar à entidade.
-- Número opcional (valor e durabilidade de item, BE-52) fica como está: a decisão vale para texto.
+- Número opcional de item, tipo e raridade: vale a seção "Limpar campo opcional", mais abaixo. Nos demais, fica como está.
 
 Teste primeiro (MockMvc): bônus com fórmula, PUT com `formulaBase: ""`, então GET traz nulo; PUT com `formulaBase: null`, então mantém. Repetir os dois casos para descrição em cada configuração, e nome vazio, que não pode apagar o nome.
 
@@ -111,3 +111,6 @@ Do QA 3b (24/12, provado na tela): excluir a classe "Guerreiro", usada pela fich
 ## Sobras do BE-2 (entrega do Fole)
 - P1: pré-requisito de vantagem tem uma regra só. Na compra é OU dentro do tipo e E entre tipos; ao salvar a ficha, VANTAGEM virou E. Vale a da compra nos dois. Revogar uma vantagem exigida por outra não pode travar o salvar para sempre: a que ficou sem requisito aparece como irregular, com o nome e o que fazer.
 - `POST /configuracoes/vantagens` sem `tipoVantagem` responde 409: assumir VANTAGEM.
+
+## Ordem de entrega (Orquestrador)
+Avise com o hash ao fim de cada bloco, sem esperar o resto: 1) excluir e editar em uso (409), leitura com "(excluído)" e recálculo das fichas; 2) texto e campo opcional que apagam; 3) o restante. Mensagem do 409 é lida pelo Mestre: diz onde está em uso, quantas fichas e o que fazer.

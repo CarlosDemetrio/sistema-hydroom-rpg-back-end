@@ -440,3 +440,51 @@ API, jogo novo "QA BE3" (12).
 | 1. Criar, reabrir com todos os campos, apagar a descrição (390): Gêneros, Atributos, Aptidões | passou |
 | 9 (parte). Tipos de aptidão a 360 com a identidade nova: lista e formulário sem corte, quebra ou rolagem | passou |
 | Demais telas e itens 2 a 8, 10 e o roteiro extra | **não testados** (o dono está usando o 4211) |
+
+## Roteiro preparado · criação de personagem com os pontos do dono (não executado)
+
+Preparado sem abrir o app. 390 primeiro, depois 360 e 1440; claro e escuro. Conta de jogador. Recarregar antes.
+
+**Preparação (pela conta do Mestre, quando liberado):** jogo com raça que dá e tira (Atlas: Força +8, Inteligência −3), classe com bônus, vantagem Insólitus, vantagem exclusiva, vantagem com descrição longa e efeito com sigla e com dado que evolui, vantagem bloqueada por requisito, e nível 1 com pontos de atributo, aptidão e vantagem.
+
+### A. Bônus evidente (FE-5D), passo Atributos e Aptidões
+| # | Passo | Esperado |
+|---|---|---|
+| A1 | Atlas, 0 pontos em Força | número grande é o total (8); o campo com − e + mostra só os pontos da pessoa (0), com rótulo que não confunde |
+| A2 | Pôr 2 pontos | total 10 e barra com dois trechos de cores diferentes, na hora; legenda uma vez no alto |
+| A3 | Origem | "Raça +8" por extenso; classe e vantagens separadas só se o dado existir, senão "Outros +N" |
+| A4 | Inteligência (−3) | trecho próprio na cor de perda, total −3 escrito; não some nem vira barra vazia |
+| A5 | Limite | chegar ao limite do nível: o bônus não gasta ponto nem limite; a escala é igual em todas as linhas |
+| A6 | Atributo sem bônus | nenhum texto vazio ("total 0", "Outros 0") |
+| A7 | Aptidões e NPC | sem valores informados a linha fica como antes; nada quebrado |
+| A8 | Cores | o valor vai escrito (cor nunca é o único sinal); 3:1 entre trechos e com o fundo nos dois temas |
+| A9 | Salvar, voltar ao passo e recarregar | pontos e totais iguais; na ficha, o mesmo total |
+
+### B. Passo de Vantagens (FE-27)
+| # | Passo | Esperado |
+|---|---|---|
+| B1 | Abrir o passo | cada cartão mostra, sem toque: nome, custo, descrição legível e, à parte, "O que dá" |
+| B2 | Descrição longa | corta com "Ler tudo"; abrir e fechar |
+| B3 | Siglas e dado | primeira vez por extenso, "Bônus Base de Ataque (B.B.A)"; dado do nível 1 e do próximo |
+| B4 | Efeito neste personagem | "B.B.A 9 → 10" só se o dado existir; anotar se ficou de fora |
+| B5 | Botões e saldo | Comprar pesa mais que Detalhes; bloqueada diz o que falta; saldo sempre visível |
+| B6 | Comprar | custo descontado, um aviso só, descrição continua visível; subir de nível da vantagem |
+| B7 | Comparar com o cadastro | o texto do cartão bate com a descrição e os efeitos configurados pelo Mestre |
+
+### C. Vantagens e navegação (FE-27)
+| # | Passo | Esperado |
+|---|---|---|
+| C1 | Jogador e Insólitus | não aparece para comprar; recebida aparece "Dado pelo Mestre" |
+| C2 | Mestre e Insólitus | com cadeado e o motivo |
+| C3 | Barra "Próximo" | visível em todos os passos, larguras e no fim da rolagem; não cobre a última linha |
+| C4 | Categorias | acordeão com a contagem do que dá para comprar; abertas: "Exclusivas do seu personagem" e as com compra; resto fechado |
+| C5 | Busca | abre só as categorias com resultado; limpar volta ao estado anterior |
+| C6 | Comprar com categorias abertas à mão | continuam abertas |
+| C7 | Voltar do navegador do passo 5 | recua um passo por vez (4, depois 3), sem perder o digitado nem o comprado; endereço com `?passo=` |
+| C8 | Recarregar no passo 3 | mesmo passo, mesma ficha |
+| C9 | Voltar no passo 1 | sai para Minhas fichas |
+| C10 | `?passo=6` sem ter liberado | cai no último liberado |
+| C11 | Voltar durante uma compra em andamento | a trava vale; não duplica nem perde |
+| C12 | Erro numa compra (rede cortada) | um aviso só, não dois |
+
+Na passagem de layout (identidade nova, letra maior): texto cortado, botão com quebra de linha e rolagem lateral a 390 e 360 em todos os passos.

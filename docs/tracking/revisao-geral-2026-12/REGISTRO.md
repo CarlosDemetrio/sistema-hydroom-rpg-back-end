@@ -304,3 +304,5 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | Parados pela mudança: OPS-4 e OPS-7 nativa, OPS-6 passe, FE-53 | encerrados Fagulha, Muralha e Balsa | fix/ops-nativa-final (8870317), fix/ops-passe (6f7c38b), wip | não integrar ([passagem](pacotes/OPS-4-PASSAGEM.md)) |
 | FE-27 passos, parte 1: rodapé e menu de passos | Cadarço; Revisor - Ampulheta | fix/fe-wizard-passos (d8edb4b, 51cfd2e) | 3a 1 AJUSTE no menu ([parecer](achados/REVISAO-FE-27-PASSOS.md)) |
 | FE-51 cores do tema, segunda parte (entrega) | Verniz; 3a Revisor - Bitola | fix/fe-tema-cores (b2d0dcc) | em 3a ([entrega](pacotes/FE-51-ENTREGA-2.md)); sobras da ficha com a Bainha |
+| BE-28 XP só do Mestre; vantagens só para quem participa | Cancela; 3a Revisor - Ferrolho (Opus) | fix/be-xp-jogador (085504e) | entregue, 223 testes; em 3a |
+| BE-17A ajuste do Mestre em qualquer número e dado por vantagem (início) | Builder BE - Moenda | fix/be-ajuste-dado | em construção |

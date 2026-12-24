@@ -44,7 +44,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | FE-5B vantagens da criação de personagem | Alvorada; ajustes Corrimão; 3a Cerne | fix/fe-wizard | 3a aprovada, com o FE-5A (6cfd044); integra com o FE-5D |
 | FE-4C vantagens e subir de nível na ficha | Builder FE - Corrimão; 3a Revisor - Cerne | fix/fe-ficha-vantagens | em revisão (0aa6d2f) |
 | FE-6A aba Sessão: salva sozinha, dano por membro, barra fixa | Alvorada; 3a Revisor - Âncora (Opus) | fix/fe-sessao-jogo | revisado: 4 graves; desenho novo com ação aplicada no servidor (BE-10), pacotes prontos; ajuste espera o BE-10 |
-| BE-10 vida e essência por ação, uma vez só | Builder BE - Faísca; 3a Revisor - Âncora (Opus) | fix/be-acoes-sessao | em revisão (22370aa) |
+| BE-10 vida e essência por ação, uma vez só | Builder BE - Faísca; 3a Revisor - Âncora (Opus) | fix/be-acoes-sessao | 3a pediu ajustes (1 grave: dano some com recálculo simultâneo), com o Faísca (22370aa) |
 | FE-7A mochila | Builder FE - Alvorada; 3a Revisor - Bruma | fix/fe-mochila | integrado (09b5dba; 3a aprovada); 3b na fila do QA |
 | FE-7B diário | Builder FE - Pena | fix/fe-diario | em andamento |
 | FE-14 painel da sessão do Mestre | Builder FE - Atalaia | fix/fe-painel-mestre | em andamento |

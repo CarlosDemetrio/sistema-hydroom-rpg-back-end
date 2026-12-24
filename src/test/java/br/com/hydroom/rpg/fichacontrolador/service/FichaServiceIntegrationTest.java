@@ -13,6 +13,8 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.FichaStatus;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
 import br.com.hydroom.rpg.fichacontrolador.repository.*;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -122,6 +124,9 @@ class FichaServiceIntegrationTest {
 
     @Autowired
     private PresencaConfigRepository presencaRepository;
+
+    @PersistenceContext
+    private EntityManager entityManager;
 
     @Autowired
     private ClasseAptidaoBonusRepository classeAptidaoBonusRepository;
@@ -836,6 +841,31 @@ class FichaServiceIntegrationTest {
                 .filteredOn(b -> b.getBonusConfig().getId().equals(bonus.getId()))
                 .singleElement()
                 .satisfies(b -> assertThat(b.getBase()).isEqualTo(1));
+    }
+
+    @Test
+    @DisplayName("Ficha com classe e raça excluídas volta a salvar, com os campos vazios")
+    void salvaDepoisDeExcluirClasseERaca() {
+        autenticarComo(mestre);
+        ClassePersonagem classe = classeRepository.save(ClassePersonagem.builder()
+                .jogo(jogo).nome("Classe Passageira").ordemExibicao(90).build());
+        Raca raca = racaRepository.save(Raca.builder().jogo(jogo).nome("Raça Passageira").ordemExibicao(90).build());
+        Ficha ficha = fichaService.criar(new CreateFichaRequest(jogo.getId(), "Órfã", null,
+                raca.getId(), classe.getId(), null, null, null, false));
+        classe.delete();
+        classeRepository.save(classe);
+        raca.delete();
+        racaRepository.save(raca);
+        // Cada requisição carrega a ficha do zero
+        entityManager.flush();
+        entityManager.clear();
+
+        Ficha atualizada = fichaService.atualizar(ficha.getId(),
+                new UpdateFichaRequest("Órfã Renomeada", null, null, null, null, null, null, null, null));
+        entityManager.flush();
+
+        assertThat(atualizada.getClasse()).isNull();
+        assertThat(atualizada.getRaca()).isNull();
     }
 
     // =========================================================

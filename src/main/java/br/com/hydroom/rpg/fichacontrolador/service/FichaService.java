@@ -323,6 +323,7 @@ public class FichaService {
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + id));
 
         verificarAcessoEscrita(ficha);
+        limparReferenciasExcluidas(ficha);
 
         Long jogoId = ficha.getJogo().getId();
 
@@ -796,6 +797,19 @@ public class FichaService {
     // ==================== PRIVADOS ====================
 
     /**
+     * Classe ou raça excluída depois de usada na ficha vira vazia: o Hibernate não consegue
+     * carregar o registro escondido pelo soft delete e nada mais salvaria.
+     */
+    private void limparReferenciasExcluidas(Ficha ficha) {
+        if (ficha.getRaca() != null && !racaRepository.existsById(ficha.getRaca().getId())) {
+            ficha.setRaca(null);
+        }
+        if (ficha.getClasse() != null && !classeRepository.existsById(ficha.getClasse().getId())) {
+            ficha.setClasse(null);
+        }
+    }
+
+    /**
      * Cria os sub-registros que faltam na ficha, zerados: todos numa ficha nova, e os de
      * configuração criada depois numa ficha antiga. Os existentes não são tocados.
      */
@@ -1121,6 +1135,7 @@ public class FichaService {
      */
     private void recalcular(Ficha ficha) {
         Long fichaId = ficha.getId();
+        limparReferenciasExcluidas(ficha);
         completarSubRegistros(ficha);
 
         List<FichaAtributo> atributos = fichaAtributoRepository.findByFichaIdWithConfig(fichaId);

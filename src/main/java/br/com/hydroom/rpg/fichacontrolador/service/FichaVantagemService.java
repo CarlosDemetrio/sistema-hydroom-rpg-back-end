@@ -266,7 +266,8 @@ public class FichaVantagemService {
      * Uma vantagem mal configurada vira motivo na própria linha, nunca erro da lista.
      */
     public List<VantagemDisponivelResponse> listarDisponiveis(Long fichaId) {
-        Ficha ficha = fichaRepository.findById(fichaId)
+        // Com os relacionamentos: raça ou classe excluída vem vazia em vez de estourar ao ler o nome
+        Ficha ficha = fichaRepository.findByIdWithRelationships(fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
 
         verificarAcessoLeitura(ficha);

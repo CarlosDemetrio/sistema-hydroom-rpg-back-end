@@ -32,7 +32,7 @@ export async function marcaDe(variaveis: Record<string, string>): Promise<string
 export async function ligar(
 	container: Container,
 	variaveis: Record<string, string>,
-	{ esperaMs = ESPERA_PARA_SAIR_MS } = {},
+	{ esperaMs = ESPERA_PARA_SAIR_MS, inatividadeMs = INATIVIDADE_MS } = {},
 ): Promise<void> {
 	const marca = await marcaDe(variaveis);
 	if (container.running) {
@@ -51,7 +51,7 @@ export async function ligar(
 			labels: { marca },
 		});
 	}
-	await container.setInactivityTimeout(INATIVIDADE_MS);
+	await container.setInactivityTimeout(inatividadeMs);
 }
 
 /** Pede para sair (SIGTERM) e só derruba se não sair no prazo, para não cortar gravação no meio */

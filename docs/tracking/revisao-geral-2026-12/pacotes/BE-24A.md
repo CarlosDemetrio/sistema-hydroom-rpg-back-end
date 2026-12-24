@@ -137,3 +137,6 @@ Vale para quem constrói cada pacote: junte à sua tarefa a linha dele e a da te
 | BE-6, FE-15 (regras e avisos) | usa a tabela daqui | BE-6 só acrescenta atributos de vida, essência e carga e o modo de custo; diagnóstico não cobra parte desligada (aptidão, membro, essência, carga). FE-15 entra na tela que o FE-45 cria, sem repetir as duas chaves de membro |
 | BE-9B/9C, FE-20 (tempo real) | todas | PUT de regras dispara `jogo/regras`; FE-20 estende o `PartesJogoService` |
 | FE-14 (painel) | DANO_MEMBRO, ESSENCIA, AMEACA, PROSPECCAO | painel não mostra o que está desligado |
+
+## Decisões do Orquestrador (24/12)
+Commit B aceito com as três interpretações: durabilidade desligada libera equipar item quebrado; prévia devolve essencia null; dano por membro desligado ignora os membros no PUT /vida.

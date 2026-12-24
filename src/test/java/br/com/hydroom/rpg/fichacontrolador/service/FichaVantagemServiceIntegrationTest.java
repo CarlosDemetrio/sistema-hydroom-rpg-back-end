@@ -265,7 +265,7 @@ class FichaVantagemServiceIntegrationTest {
     @Test
     @DisplayName("Comprar, subir e revogar vantagem atualizam os números da ficha")
     void comprarSubirERevogarRecalculamAFicha() {
-        VantagemConfig vantagem = criarVantagem("Saúde de Ferro", "1", 5);
+        VantagemConfig vantagem = criarVantagem("Saúde de Teste", "1", 5);
         vantagem.getEfeitos().add(vantagemEfeitoRepository.save(VantagemEfeito.builder()
                 .vantagemConfig(vantagem)
                 .tipoEfeito(TipoEfeito.BONUS_VIDA)

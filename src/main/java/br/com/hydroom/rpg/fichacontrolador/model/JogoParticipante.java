@@ -13,8 +13,8 @@ import lombok.*;
 @Table(
     name = "jogo_participantes",
     uniqueConstraints = @UniqueConstraint(
-        name = "uk_jogo_usuario",
-        columnNames = {"jogo_id", "usuario_id"}
+        name = "uk_jogo_usuario_role",
+        columnNames = {"jogo_id", "usuario_id", "role"}
     )
 )
 @Data

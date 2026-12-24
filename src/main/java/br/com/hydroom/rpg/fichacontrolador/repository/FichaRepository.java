@@ -266,6 +266,19 @@ public interface FichaRepository extends JpaRepository<Ficha, Long> {
             @Param("jogadorId") Long jogadorId);
 
     /**
+     * Retorna o jogoId de uma ficha pelo seu ID, sem carregar a entidade completa.
+     * Usado pelo AuthorizationService para verificar permissões sem overhead de JOIN FETCH.
+     */
+    @Query("SELECT f.jogo.id FROM Ficha f WHERE f.id = :id")
+    Optional<Long> findJogoIdById(@Param("id") Long id);
+
+    /**
+     * Verifica se uma ficha pertence a um jogador específico.
+     * Usado pelo AuthorizationService para o bypass de dono da ficha.
+     */
+    boolean existsByIdAndJogadorId(Long id, Long jogadorId);
+
+    /**
      * Busca NPCs com visivelGlobalmente=true de um jogo com JOIN FETCH nos relacionamentos.
      * Usado para Jogadores verem NPCs revelados globalmente pelo Mestre.
      */

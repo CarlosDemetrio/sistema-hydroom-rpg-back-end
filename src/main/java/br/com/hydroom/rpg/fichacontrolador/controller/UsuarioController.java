@@ -33,10 +33,9 @@ public class UsuarioController {
     @GetMapping("/me")
     @PreAuthorize("isAuthenticated()")
     @Operation(summary = "Obter perfil do usuário autenticado",
-               description = "Retorna os dados do usuário logado via OAuth2")
+               description = "Retorna os dados do usuário logado via OAuth2, incluindo contexto de participação em jogos")
     public ResponseEntity<UsuarioResponse> getMe() {
-        var usuario = usuarioService.buscarAtual();
-        var response = usuarioMapper.toResponse(usuario);
+        var response = usuarioService.buscarAtualComContexto();
         return ResponseEntity.ok(response);
     }
 

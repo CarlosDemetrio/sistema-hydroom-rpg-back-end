@@ -1,6 +1,8 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
 import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoUsuario;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.UsuarioStatus;
 import br.com.hydroom.rpg.fichacontrolador.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -11,6 +13,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.client.userinfo.DefaultOAuth2UserService;
 import org.springframework.security.oauth2.client.userinfo.OAuth2UserRequest;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
+import org.springframework.security.oauth2.core.OAuth2Error;
 import org.springframework.security.oauth2.core.user.DefaultOAuth2User;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Service;
@@ -39,7 +42,7 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
     @Override
     @Transactional
     public OAuth2User loadUser(OAuth2UserRequest userRequest) throws OAuth2AuthenticationException {
-        OAuth2User oauth2User = super.loadUser(userRequest);
+        OAuth2User oauth2User = carregarUsuarioDoProvider(userRequest);
 
         String provider = userRequest.getClientRegistration().getRegistrationId().toUpperCase();
         String providerId = oauth2User.getAttribute("sub"); // Google uses "sub" for user ID
@@ -57,6 +60,14 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
                     return criarNovoUsuario(provider, providerId, email, nome, imagemUrl);
                 });
 
+        // Verificar banimento antes de qualquer outra operação
+        if (UsuarioStatus.BANIDO.equals(usuario.getStatus())) {
+            log.warn("Login bloqueado — usuario banido: {}", email);
+            throw new OAuth2AuthenticationException(
+                    new OAuth2Error("user_banned"),
+                    "Seu acesso foi suspenso. Entre em contato com o administrador.");
+        }
+
         // Se usuário existia mas não tinha providerId (seed data), atualizar
         if (usuario.getProviderId() == null || !usuario.getProviderId().equals(providerId)) {
             usuario.setProviderId(providerId);
@@ -71,12 +82,12 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
             log.info("Dados do usuário atualizados - ID: {}, Email: {}", usuario.getId(), email);
         }
 
-        // Criar authorities baseadas na role do usuário
+        // Criar authorities baseadas na role global do usuário
         Set<GrantedAuthority> authorities = new HashSet<>(oauth2User.getAuthorities());
 
-        // Adicionar role do banco de dados como authority
-        // Spring Security espera prefixo "ROLE_" para @PreAuthorize("hasRole('...')")
-        authorities.add(new SimpleGrantedAuthority("ROLE_" + usuario.getRole()));
+        // Resolver role global: ADMIN sobrepõe campo legado role
+        String roleGlobal = resolveRoleGlobal(usuario);
+        authorities.add(new SimpleGrantedAuthority("ROLE_" + roleGlobal));
 
         log.info("Authorities configuradas para usuário {}: {}", email, authorities);
 
@@ -88,6 +99,26 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
         );
     }
 
+    /**
+     * Delega ao super.loadUser() para buscar o usuário no provider OAuth2.
+     * Extraído como método protegido para permitir spy em testes unitários.
+     */
+    protected OAuth2User carregarUsuarioDoProvider(OAuth2UserRequest userRequest) {
+        return super.loadUser(userRequest);
+    }
+
+    private String resolveRoleGlobal(Usuario usuario) {
+        if (TipoUsuario.ADMIN.equals(usuario.getTipoUsuario())) {
+            return "ADMIN";
+        }
+        String roleLegado = usuario.getRole();
+        if (roleLegado != null && !roleLegado.isBlank()) {
+            return roleLegado;
+        }
+        log.warn("Usuario sem role definida, aplicando JOGADOR como fallback: {}", usuario.getEmail());
+        return "JOGADOR";
+    }
+
     private Usuario criarNovoUsuario(String provider, String providerId, String email, String nome, String imagemUrl) {
         Usuario usuario = Usuario.builder()
                 .provider(provider)
@@ -95,6 +126,9 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
                 .email(email)
                 .nome(nome)
                 .imagemUrl(imagemUrl)
+                .role("JOGADOR")
+                .tipoUsuario(TipoUsuario.USUARIO)
+                .status(UsuarioStatus.ATIVO)
                 .build();
 
         return usuarioRepository.save(usuario);

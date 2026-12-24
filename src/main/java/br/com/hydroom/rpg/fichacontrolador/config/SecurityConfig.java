@@ -6,6 +6,9 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.hierarchicalroles.RoleHierarchy;
+import org.springframework.security.access.hierarchicalroles.RoleHierarchyImpl;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -24,6 +27,7 @@ import java.util.Arrays;
 
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity
 @RequiredArgsConstructor
 public class SecurityConfig {
 
@@ -77,6 +81,19 @@ public class SecurityConfig {
                 );
 
         return http.build();
+    }
+
+    /**
+     * Define hierarquia de roles: ADMIN herda MESTRE, MESTRE herda JOGADOR.
+     * Permite que usuários ADMIN acessem endpoints que exigem MESTRE ou JOGADOR,
+     * e que MESTREs acessem endpoints que exigem JOGADOR.
+     */
+    @Bean
+    public RoleHierarchy roleHierarchy() {
+        return RoleHierarchyImpl.fromHierarchy("""
+                ROLE_ADMIN > ROLE_MESTRE
+                ROLE_MESTRE > ROLE_JOGADOR
+                """);
     }
 
     @Bean

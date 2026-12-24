@@ -198,4 +198,40 @@ public class JogoParticipanteController {
         participanteService.cancelarSolicitacao(jogoId);
         return ResponseEntity.noContent().build();
     }
+
+    @PostMapping("/entrar-como-jogador")
+    @PreAuthorize("@authz.isMestreNoJogo(#jogoId)")
+    @Operation(
+        summary = "Mestre entra no jogo como Jogador (dual-role)",
+        description = "Cria JP(JOGADOR, APROVADO) para o Mestre, permitindo acesso como jogador. Idempotente."
+    )
+    @ApiResponses({
+        @ApiResponse(responseCode = "201", description = "Inscrito como Jogador com sucesso"),
+        @ApiResponse(responseCode = "401", description = "Não autenticado"),
+        @ApiResponse(responseCode = "403", description = "Usuário não é o Mestre do jogo"),
+        @ApiResponse(responseCode = "404", description = "Jogo não encontrado"),
+        @ApiResponse(responseCode = "409", description = "Já inscrito como Jogador")
+    })
+    public ResponseEntity<ParticipanteResponse> entrarComoJogador(@PathVariable Long jogoId) {
+        log.info("Mestre entrando como Jogador no jogo {}", jogoId);
+        return ResponseEntity.status(HttpStatus.CREATED)
+            .body(mapper.toResponse(participanteService.entrarComoJogador(jogoId)));
+    }
+
+    @DeleteMapping("/sair-como-jogador")
+    @PreAuthorize("@authz.isMestreNoJogo(#jogoId)")
+    @Operation(
+        summary = "Mestre sai do jogo como Jogador (dual-role)",
+        description = "Soft delete do JP(JOGADOR). O JP(MESTRE) permanece intocado. Idempotente — 204 mesmo sem JP(JOGADOR)."
+    )
+    @ApiResponses({
+        @ApiResponse(responseCode = "204", description = "Saiu como Jogador (ou já não estava inscrito)"),
+        @ApiResponse(responseCode = "401", description = "Não autenticado"),
+        @ApiResponse(responseCode = "403", description = "Usuário não é o Mestre do jogo")
+    })
+    public ResponseEntity<Void> sairComoJogador(@PathVariable Long jogoId) {
+        log.info("Mestre saindo como Jogador do jogo {}", jogoId);
+        participanteService.sairComoJogador(jogoId);
+        return ResponseEntity.noContent().build();
+    }
 }

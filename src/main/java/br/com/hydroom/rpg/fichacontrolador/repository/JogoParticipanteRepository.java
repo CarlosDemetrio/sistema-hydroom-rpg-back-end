@@ -62,6 +62,9 @@ public interface JogoParticipanteRepository extends JpaRepository<JogoParticipan
     @Query("SELECT COUNT(p) > 0 FROM JogoParticipante p WHERE p.jogo.id = :jogoId AND p.usuario.id = :usuarioId AND p.status = :status AND p.deletedAt IS NULL")
     boolean existsByJogoIdAndUsuarioIdAndStatus(@Param("jogoId") Long jogoId, @Param("usuarioId") Long usuarioId, @Param("status") StatusParticipante status);
 
+    @Query("SELECT COUNT(p) > 0 FROM JogoParticipante p WHERE p.jogo.id = :jogoId AND p.usuario.id = :usuarioId AND p.role = :role AND p.status = :status AND p.deletedAt IS NULL")
+    boolean existsByJogoIdAndUsuarioIdAndRoleAndStatus(@Param("jogoId") Long jogoId, @Param("usuarioId") Long usuarioId, @Param("role") RoleJogo role, @Param("status") StatusParticipante status);
+
     @Query("SELECT COUNT(p) FROM JogoParticipante p WHERE p.jogo.id = :jogoId AND p.status = :status AND p.deletedAt IS NULL")
     long countByJogoIdAndStatus(@Param("jogoId") Long jogoId, @Param("status") StatusParticipante status);
 
@@ -79,6 +82,17 @@ public interface JogoParticipanteRepository extends JpaRepository<JogoParticipan
 
     @Query("SELECT p FROM JogoParticipante p WHERE p.usuario.id = :usuarioId AND p.deletedAt IS NULL")
     List<JogoParticipante> findByUsuarioIdNotDeleted(@Param("usuarioId") Long usuarioId);
+
+    /**
+     * Busca participação ativa por jogo, usuário e role (dual-role support — S027-T8).
+     * Retorna apenas registros não soft-deleted.
+     */
+    @Query("SELECT p FROM JogoParticipante p WHERE p.jogo.id = :jogoId AND p.usuario.id = :usuarioId AND p.role = :role AND p.deletedAt IS NULL")
+    Optional<JogoParticipante> findByJogoIdAndUsuarioIdAndRole(
+        @Param("jogoId") Long jogoId,
+        @Param("usuarioId") Long usuarioId,
+        @Param("role") RoleJogo role
+    );
 
     /**
      * Busca participação incluindo registros soft-deleted.

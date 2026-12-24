@@ -48,6 +48,8 @@ public class FichaPreviewService {
     private final JogoParticipanteRepository jogoParticipanteRepository;
     private final UsuarioRepository usuarioRepository;
 
+    private final FichaItemRepository fichaItemRepository;
+
     private final FichaCalculationService calculationService;
 
     /**
@@ -89,6 +91,7 @@ public class FichaPreviewService {
         List<ClasseAptidaoBonus> classeAptidaoBonus = ficha.getClasse() != null
                 ? classeAptidaoBonusRepository.findByClasseIdWithAptidao(ficha.getClasse().getId())
                 : List.of();
+        List<FichaItem> itensEquipados = fichaItemRepository.findEquipadosWithEfeitos(fichaId);
 
         // 4. Criar cópias em memória para não contaminar o contexto JPA
         // FichaVantagem, RacaBonusAtributo, ClasseBonus, ClasseAptidaoBonus e DadoProspeccaoConfig
@@ -142,7 +145,7 @@ public class FichaPreviewService {
                 fichaSimulada, atributosSimulados, aptidoesSimuladas, bonusSimulados,
                 vidaSimulada, membrosSimulados, essenciaSimulada, ameacaSimulada,
                 racaBonusAtributos, classeBonus, classeAptidaoBonus, vantagens,
-                dadosOrdenados, prospeccoesSimuladas);
+                dadosOrdenados, prospeccoesSimuladas, itensEquipados);
 
         // 7. Montar resposta
         return montarResposta(fichaSimulada, atributosSimulados, bonusSimulados,

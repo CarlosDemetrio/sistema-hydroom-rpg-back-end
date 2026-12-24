@@ -1,10 +1,10 @@
-# Handoff de Sessao — 2026-04-16 (sessao 22 — Rodada 19: FichaStatus FE + Aba Sessao + S026 T05/T08 + T-025-13)
+# Handoff de Sessao — 2026-04-17 (sessao 23 — Rodada 20: Spec 027 Roles Multi-Contexto + ADMIN — CONCLUIDA)
 
 > Branch atual: `main`
-> Backend: **832 testes** pre-R18 + **+21 afetados** em R19 (JogoResumoResponse.criadoEm) — contagem global a reconciliar
-> Frontend: entregas R18 + R19 consolidadas (multiplos commits — contagem total a reconciliar)
-> Sprint 4: **ENCERRADO NA PRATICA** — todas P0 + todas P1 + 4 de 5 P2 entregues. GAP-EXPRT-01 CANCELADO. R19 fecha residuais de FichaStatus no FE + aba Sessao + badges sidebar. Unico P2 residual: AUDIT-BE-FE (baixa prio) + novo gap: endpoint `estado-combate` para `danoRecebido`.
-> Ultima atualizacao: 2026-04-16 [R19 — FichaStatus FE (badges/canEdit/remove Excluir) + Aba Sessao (vida/essencia/membros + polling 30s) + S026-T05/T08 + T-025-13]
+> Backend: **904 testes** pos-R20 (T3 CustomOAuth2UserService consolidou o total)
+> Frontend: **~1700+ testes** pos-R20 (1576 pos-T9 + 46 T10 + 24 T11 + novos T12)
+> Sprint 5: INICIADO — Spec 027 CONCLUIDA (12/12 tasks). Proxima prioridade: GAP-ESTADO-COMBATE.
+> Ultima atualizacao: 2026-04-17 [R20 — Spec 027 T1-T12 completo: RoleHierarchy + TipoUsuario + OAuth2 BANIDO + AuthorizationService + AdminController + /usuarios/me enriquecido + AdminSeedRunner + dual role + ContextService + AdminLayout + guards atualizados + banner MESTRE simulando JOGADOR]
 
 ---
 
@@ -133,6 +133,7 @@ Durante a implementacao da aba Sessao, detectou-se que `FichaResumoResponse` nao
 | 022 | DefaultGameConfigProvider refactor | CONCLUIDO | — |
 | **023** | **Pre-requisitos Polimorficos Vantagem** | **CONCLUIDO BE+FE** | BE commit `934eaff`, FE commit `d08d1c9` (+56 testes) |
 | **024** | **UX Melhorias Sprint 4** | **CONCLUIDO (2/2)** | T1 (UX-TIPO-VANTAGEM) entregue R17 (+14 testes); T2 (UX-NIVEL-MIN-PREREQ) via Spec 023 FE |
+| **027** | **Roles Multi-Contexto + ADMIN** | **CONCLUIDO (12/12)** | T1-T8 BE (R20): RoleHierarchy, TipoUsuario, OAuth2 BANIDO, AuthorizationService, AdminController, /usuarios/me enriquecido, AdminSeedRunner, dual role. T9-T12 FE (R20): ContextService, AdminLayout, guards, banner MESTRE-JOGADOR. 904 BE / 1700+ FE testes. |
 
 **Specs CORTADAS:** ~~010~~ (ADMIN), ~~013~~ (docs), ~~014~~ T2-T4+T6 (cobertura), ~~PA-017-04~~ (export/import)
 
@@ -221,6 +222,32 @@ Spec 024 T1 era a ultima P1 pendente; entregue na R17. **14/14 P1 entregues.**
 | 19.7 | T-025-13 (remove Criar Ficha sidebar Jogador) | FE | **CONCLUIDO** (`aaa1abc`) |
 | 19.8 | S026-T08 BE (`criadoEm` no JogoResumoResponse + mapper) | BE | **CONCLUIDO** (21 testes afetados, `2fc8ece`) |
 
+### Rodada 20 — CONCLUIDA (sessao 23, 2026-04-17) — Spec 027 Roles Multi-Contexto + ADMIN
+
+**Backend (T1–T8):**
+
+| # | Task | Status |
+|---|------|--------|
+| 20.1 | T1 — RoleHierarchy + `@EnableMethodSecurity` + bean static | **CONCLUIDO** |
+| 20.2 | T2 — `TipoUsuario` enum + `UsuarioStatus` enum + campos em `Usuario` | **CONCLUIDO** |
+| 20.3 | T3 — `CustomOAuth2UserService`: BANIDO bloqueia OAuth2; ADMIN bypass; USUARIO automatico | **CONCLUIDO** (904 testes) |
+| 20.4 | T4 — `AuthorizationService` (@authz bean): `isMestreNoJogo`, `isDonoDaFicha`, ADMIN bypass | **CONCLUIDO** |
+| 20.5 | T5 — `UsuarioAdminController`: GET paginado, PUT tipo-usuario (inclui ADMIN — PA-027-01), PUT status | **CONCLUIDO** |
+| 20.6 | T6 — `buscarAtualComContexto()`: enriquece GET /usuarios/me com tipoUsuario + status + jogos (dual role) | **CONCLUIDO** |
+| 20.7 | T7 — `AdminSeedRunner` idempotente via `app.admin.seed-emails` | **CONCLUIDO** |
+| 20.8 | T8 — Dual role MESTRE+JOGADOR: constraint relaxada + `ConstraintMigrationRunner` + entrar/sair-como-jogador | **CONCLUIDO** |
+
+**Frontend (T9–T12):**
+
+| # | Task | Testes | Status |
+|---|------|--------|--------|
+| 20.9 | T9 — `ContextService` + `AuthService` enriquecido + header widget contexto + badge ADM | 1576 total | **CONCLUIDO** |
+| 20.10 | T10 — `AdminLayoutComponent` + `/admin/usuarios` + `AdminUsuariosComponent` + sidebar/header link ADMIN | +46 novos | **CONCLUIDO** |
+| 20.11 | T11 — `authGuard` (BANIDO→/unauthorized) + `roleGuard` (ADMIN bypass + ContextService) + `adminGuard` (novo) | +24 | **CONCLUIDO** |
+| 20.12 | T12 — Banner laranja MESTRE simulando JOGADOR + `JogoContextoApiService` + `context.service.ts` auto-entrar | +11 novos, 670 mestre | **CONCLUIDO** |
+
+**Spec 027 CONCLUIDA — 12/12 tasks (8 BE + 4 FE).**
+
 ---
 
 ## Bloqueados / Pontos em Aberto
@@ -271,7 +298,7 @@ Spec 024 T1 era a ultima P1 pendente; entregue na R17. **14/14 P1 entregues.**
 
 Sprint 4: **17/17 tasks P1 + 4/5 P2** entregues + Spec 026 T05/T08 + T-025-* (R19). **GAP-EXPRT-01 CANCELADO**. Unico P2 residual: AUDIT-BE-FE. Gap novo: **GAP-ESTADO-COMBATE** (P1, R20).
 
-**Prioridade imediata — Rodada 20:**
+**Prioridade imediata — Rodada 21:**
 1. **GAP-ESTADO-COMBATE (BE + FE)** — criar endpoint `GET /fichas/{id}/estado-combate` (ou similar) que retorne `vidaAtual`, `essenciaAtual` e `danoRecebido` por membro. FE atualiza aba Sessao para consumir esse endpoint em vez do `FichaResumoResponse`.
 
 Opcoes complementares:
@@ -281,7 +308,7 @@ Opcoes complementares:
 5. **Fechamento v0.0.1-RC** — apos GAP-ESTADO-COMBATE, avaliar tag de versao.
 6. **Novo ciclo** — PO prioriza proximos epicos (modo sessao real SSE/WebSocket, XP em lote, galeria multimedia, etc.).
 
-**Specs ativas:** nenhuma pendente de implementacao. `docs/specs/024-ux-melhorias-sprint4/` CONCLUIDA.
+**Specs ativas:** nenhuma pendente de implementacao. `docs/specs/027-roles-multi-contexto/` CONCLUIDA (R20). `docs/specs/024-ux-melhorias-sprint4/` CONCLUIDA.
 
 ---
 

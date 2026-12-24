@@ -229,26 +229,35 @@ class JogoParticipanteRepositoryTest {
     }
 
     @Test
-    @DisplayName("Deve impedir participante duplicado (unique constraint)")
-    void testParticipanteDuplicado() {
-        // Arrange
+    @DisplayName("Deve permitir dual role MESTRE+JOGADOR no mesmo jogo (Spec 027-T8)")
+    void testDualRolePermitido() {
+        // Constraint relaxada de (jogo_id, usuario_id) para (jogo_id, usuario_id, role)
+        JogoParticipante mreJP = JogoParticipante.builder()
+            .jogo(jogo).usuario(mestre).role(RoleJogo.MESTRE).build();
+        participanteRepository.save(mreJP);
+
+        JogoParticipante jogJP = JogoParticipante.builder()
+            .jogo(jogo).usuario(mestre).role(RoleJogo.JOGADOR).build();
+        participanteRepository.saveAndFlush(jogJP);
+
+        long count = participanteRepository.findAll().stream()
+            .filter(jp -> jp.getUsuario().getId().equals(mestre.getId()))
+            .count();
+        assertThat(count).isEqualTo(2);
+    }
+
+    @Test
+    @DisplayName("Deve impedir mesmo role duplicado para mesmo usuario+jogo")
+    void testParticipanteDuplicadoMesmaRole() {
         JogoParticipante participante1 = JogoParticipante.builder()
-            .jogo(jogo)
-            .usuario(mestre)
-            .role(RoleJogo.MESTRE)
-            .build();
+            .jogo(jogo).usuario(mestre).role(RoleJogo.MESTRE).build();
         participanteRepository.save(participante1);
 
         JogoParticipante participante2 = JogoParticipante.builder()
-            .jogo(jogo)
-            .usuario(mestre)
-            .role(RoleJogo.JOGADOR)
-            .build();
+            .jogo(jogo).usuario(mestre).role(RoleJogo.MESTRE).build();
 
-        // Act & Assert
-        assertThatThrownBy(() -> {
-            participanteRepository.saveAndFlush(participante2);
-        }).isInstanceOf(DataIntegrityViolationException.class);
+        assertThatThrownBy(() -> participanteRepository.saveAndFlush(participante2))
+            .isInstanceOf(DataIntegrityViolationException.class);
     }
 
     @Test

@@ -1,6 +1,8 @@
 package br.com.hydroom.rpg.fichacontrolador.model;
 
 import br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoUsuario;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.UsuarioStatus;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -58,8 +60,16 @@ public class Usuario extends BaseEntity {
     @Column(nullable = false, unique = true, length = ValidationMessages.Limites.USUARIO_PROVIDER_ID_MAX)
     private String providerId;
 
-
     @Builder.Default
     @Column(nullable = false, length = 20)
     private String role = "JOGADOR"; // JOGADOR (padrão) ou MESTRE (apenas via banco)
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "tipo_usuario", nullable = true, length = 20)
+    private TipoUsuario tipoUsuario;
+
+    @Builder.Default
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private UsuarioStatus status = UsuarioStatus.ATIVO;
 }

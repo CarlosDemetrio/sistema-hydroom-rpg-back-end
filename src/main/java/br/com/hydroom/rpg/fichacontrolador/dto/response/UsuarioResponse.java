@@ -1,11 +1,14 @@
 package br.com.hydroom.rpg.fichacontrolador.dto.response;
 
+import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoUsuario;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.UsuarioStatus;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * DTO de resposta com dados do usuário autenticado.
@@ -29,4 +32,8 @@ public class UsuarioResponse {
 
     // Jogo ativo do mestre (null se jogador ou se não houver jogo ativo)
     private JogoResumoResponse jogoAtivo;
+
+    private TipoUsuario tipoUsuario;
+    private UsuarioStatus status;
+    private List<JogoContextoResponse> jogos;
 }

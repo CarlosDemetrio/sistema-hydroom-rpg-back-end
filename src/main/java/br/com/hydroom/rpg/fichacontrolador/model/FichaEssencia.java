@@ -47,6 +47,15 @@ public class FichaEssencia extends BaseEntity {
     @Column(name = "vantagens", nullable = false)
     private Integer vantagens = 0;
 
+    /**
+     * Bônus de essência proveniente de itens equipados.
+     * Zerado e recalculado a cada chamada de FichaCalculationService.recalcular().
+     */
+    @NotNull
+    @Builder.Default
+    @Column(name = "itens", nullable = false, columnDefinition = "INTEGER DEFAULT 0")
+    private Integer itens = 0;
+
     @NotNull
     @Min(value = 0)
     @Builder.Default
@@ -54,7 +63,7 @@ public class FichaEssencia extends BaseEntity {
     private Integer outros = 0;
 
     /**
-     * Total calculado: renascimentos + vantagens + outros.
+     * Total calculado: renascimentos + vantagens + itens + outros.
      */
     @NotNull
     @Builder.Default
@@ -77,6 +86,7 @@ public class FichaEssencia extends BaseEntity {
     public void recalcularTotal() {
         this.total = (renascimentos != null ? renascimentos : 0) +
                      (vantagens != null ? vantagens : 0) +
+                     (itens != null ? itens : 0) +
                      (outros != null ? outros : 0);
     }
 }

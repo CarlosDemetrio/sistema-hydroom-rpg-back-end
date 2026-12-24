@@ -340,7 +340,7 @@ class FichaCalculationServiceTest {
                 List.of(),
                 essencia,
                 ameaca,
-                List.of(), List.of(), List.of(), List.of(), List.of(), List.of()
+                List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of()
         );
 
         // Assert - atributos calculados
@@ -375,7 +375,7 @@ class FichaCalculationServiceTest {
         calculationService.recalcular(
                 ficha, List.of(forAtributo), List.of(), List.of(),
                 vida, List.of(), essencia, ameaca,
-                List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
+                List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
 
         // Assert - vigorTotal=0, sabedoriaTotal=0 usados como padrão
         // vida: 0 + 5 + 0 + 1 + 0 = 6

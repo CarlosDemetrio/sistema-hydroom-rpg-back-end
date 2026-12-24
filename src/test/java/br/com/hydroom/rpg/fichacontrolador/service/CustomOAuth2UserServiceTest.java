@@ -1,0 +1,158 @@
+package br.com.hydroom.rpg.fichacontrolador.service;
+
+import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoUsuario;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.UsuarioStatus;
+import br.com.hydroom.rpg.fichacontrolador.repository.UsuarioRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.Spy;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.oauth2.client.userinfo.OAuth2UserRequest;
+import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
+import org.springframework.security.oauth2.core.user.DefaultOAuth2User;
+import org.springframework.security.oauth2.core.user.OAuth2User;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
+@DisplayName("CustomOAuth2UserService - Testes Unitários")
+class CustomOAuth2UserServiceTest {
+
+    @Mock
+    private UsuarioRepository usuarioRepository;
+
+    @Spy
+    @InjectMocks
+    private CustomOAuth2UserService service;
+
+    @Mock
+    private OAuth2UserRequest userRequest;
+
+    private OAuth2User oauth2UserFake;
+
+    private static final String EMAIL = "usuario@test.com";
+    private static final String PROVIDER_ID = "google-sub-123";
+    private static final String NOME = "Usuario Teste";
+
+    @BeforeEach
+    void setUp() {
+        oauth2UserFake = new DefaultOAuth2User(
+                List.of(() -> "SCOPE_email"),
+                Map.of("email", EMAIL, "sub", PROVIDER_ID, "name", NOME),
+                "email"
+        );
+
+        org.springframework.security.oauth2.client.registration.ClientRegistration clientRegistration =
+                mock(org.springframework.security.oauth2.client.registration.ClientRegistration.class);
+        when(userRequest.getClientRegistration()).thenReturn(clientRegistration);
+        when(clientRegistration.getRegistrationId()).thenReturn("google");
+
+        // Interceptar chamada ao provider HTTP real — substitui super.loadUser()
+        doReturn(oauth2UserFake).when(service).carregarUsuarioDoProvider(userRequest);
+    }
+
+    @Test
+    @DisplayName("usuario ADMIN deve receber authority ROLE_ADMIN")
+    void usuarioAdminDeveReceberRoleAdmin() {
+        Usuario admin = criarUsuario(TipoUsuario.ADMIN, UsuarioStatus.ATIVO, "JOGADOR");
+        when(usuarioRepository.findByProviderId(PROVIDER_ID)).thenReturn(Optional.of(admin));
+
+        OAuth2User resultado = service.loadUser(userRequest);
+
+        Set<String> roles = extrairRoles(resultado);
+        assertThat(roles).contains("ROLE_ADMIN");
+    }
+
+    @Test
+    @DisplayName("usuario BANIDO deve lançar OAuth2AuthenticationException")
+    void usuarioBanidoDeveLancarExcecao() {
+        Usuario banido = criarUsuario(TipoUsuario.USUARIO, UsuarioStatus.BANIDO, "JOGADOR");
+        when(usuarioRepository.findByProviderId(PROVIDER_ID)).thenReturn(Optional.of(banido));
+
+        assertThatThrownBy(() -> service.loadUser(userRequest))
+                .isInstanceOf(OAuth2AuthenticationException.class)
+                .hasMessageContaining("Seu acesso foi suspenso");
+    }
+
+    @Test
+    @DisplayName("usuario com tipoUsuario=USUARIO e role=MESTRE deve receber ROLE_MESTRE")
+    void usuarioComumComRoleMestreDeveReceberRoleMestre() {
+        Usuario mestre = criarUsuario(TipoUsuario.USUARIO, UsuarioStatus.ATIVO, "MESTRE");
+        when(usuarioRepository.findByProviderId(PROVIDER_ID)).thenReturn(Optional.of(mestre));
+
+        OAuth2User resultado = service.loadUser(userRequest);
+
+        Set<String> roles = extrairRoles(resultado);
+        assertThat(roles).contains("ROLE_MESTRE");
+        assertThat(roles).doesNotContain("ROLE_ADMIN");
+    }
+
+    @Test
+    @DisplayName("usuario legado com tipoUsuario=null e role=MESTRE deve receber ROLE_MESTRE")
+    void usuarioLegadoComTipoNullDeveUsarRoleLegado() {
+        Usuario legado = criarUsuario(null, UsuarioStatus.ATIVO, "MESTRE");
+        when(usuarioRepository.findByProviderId(PROVIDER_ID)).thenReturn(Optional.of(legado));
+
+        OAuth2User resultado = service.loadUser(userRequest);
+
+        Set<String> roles = extrairRoles(resultado);
+        assertThat(roles).contains("ROLE_MESTRE");
+    }
+
+    @Test
+    @DisplayName("novo usuario deve ser salvo com role=JOGADOR, tipoUsuario=USUARIO e status=ATIVO")
+    void novoUsuarioDeveReceberCamposCorretos() {
+        when(usuarioRepository.findByProviderId(PROVIDER_ID)).thenReturn(Optional.empty());
+        when(usuarioRepository.findByEmail(EMAIL)).thenReturn(Optional.empty());
+
+        // save() retorna entidade completa para que o fluxo continue sem NPE
+        Usuario usuarioSalvo = criarUsuario(TipoUsuario.USUARIO, UsuarioStatus.ATIVO, "JOGADOR");
+        usuarioSalvo.setProviderId(PROVIDER_ID);
+        when(usuarioRepository.save(any(Usuario.class))).thenReturn(usuarioSalvo);
+
+        service.loadUser(userRequest);
+
+        ArgumentCaptor<Usuario> captor = ArgumentCaptor.forClass(Usuario.class);
+        verify(usuarioRepository).save(captor.capture());
+
+        Usuario capturado = captor.getValue();
+        assertThat(capturado.getRole()).isEqualTo("JOGADOR");
+        assertThat(capturado.getTipoUsuario()).isEqualTo(TipoUsuario.USUARIO);
+        assertThat(capturado.getStatus()).isEqualTo(UsuarioStatus.ATIVO);
+    }
+
+    private Usuario criarUsuario(TipoUsuario tipoUsuario, UsuarioStatus status, String role) {
+        return Usuario.builder()
+                .id(1L)
+                .email(EMAIL)
+                .nome(NOME)
+                .provider("GOOGLE")
+                .providerId(PROVIDER_ID)
+                .role(role)
+                .tipoUsuario(tipoUsuario)
+                .status(status)
+                .build();
+    }
+
+    private Set<String> extrairRoles(OAuth2User user) {
+        return user.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .collect(Collectors.toSet());
+    }
+}

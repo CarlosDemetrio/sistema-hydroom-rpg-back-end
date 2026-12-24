@@ -42,6 +42,15 @@ public class FichaVida extends BaseEntity {
     @Column(name = "vt", nullable = false)
     private Integer vt = 0;
 
+    /**
+     * Bônus de vida proveniente de itens equipados.
+     * Zerado e recalculado a cada chamada de FichaCalculationService.recalcular().
+     */
+    @NotNull
+    @Builder.Default
+    @Column(name = "itens", nullable = false, columnDefinition = "INTEGER DEFAULT 0")
+    private Integer itens = 0;
+
     @NotNull
     @Builder.Default
     @Column(name = "outros", nullable = false)

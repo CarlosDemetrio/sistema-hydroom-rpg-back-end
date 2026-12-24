@@ -18,5 +18,6 @@ public interface UsuarioMapper {
     @Mapping(target = "dataUltimaAtualizacao", source = "updatedAt")
     @Mapping(target = "ativo", expression = "java(usuario.isActive())")
     @Mapping(target = "jogoAtivo", ignore = true)
+    @Mapping(target = "jogos", ignore = true)
     UsuarioResponse toResponse(Usuario usuario);
 }

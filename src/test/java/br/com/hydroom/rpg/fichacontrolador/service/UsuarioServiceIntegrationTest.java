@@ -1,7 +1,14 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.dto.response.UsuarioResponse;
 import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
+import br.com.hydroom.rpg.fichacontrolador.model.Jogo;
+import br.com.hydroom.rpg.fichacontrolador.model.JogoParticipante;
 import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
+import br.com.hydroom.rpg.fichacontrolador.repository.JogoParticipanteRepository;
+import br.com.hydroom.rpg.fichacontrolador.repository.JogoRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.UsuarioRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -13,6 +20,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -39,6 +47,12 @@ class UsuarioServiceIntegrationTest {
 
     @Autowired
     private UsuarioRepository usuarioRepository;
+
+    @Autowired
+    private JogoRepository jogoRepository;
+
+    @Autowired
+    private JogoParticipanteRepository participanteRepository;
 
     private static final AtomicInteger counter = new AtomicInteger(1);
 
@@ -163,6 +177,76 @@ class UsuarioServiceIntegrationTest {
         // Act & Assert
         assertThrows(ForbiddenException.class,
                 () -> usuarioService.atualizarNome("Qualquer Nome"));
+    }
+
+    // =========================================================
+    // TESTES: BUSCAR ATUAL COM CONTEXTO DE JOGOS
+    // =========================================================
+
+    @Test
+    @DisplayName("Mestre com 1 jogo aprovado deve retornar jogos com roles [MESTRE]")
+    void mestreComUmJogoAprovadoDeveRetornarContextoComRoleMestre() {
+        // Arrange
+        int n = counter.getAndIncrement();
+        Jogo jogo = jogoRepository.save(Jogo.builder()
+                .nome("Campanha Contexto " + n)
+                .dataInicio(LocalDate.now())
+                .build());
+        participanteRepository.save(JogoParticipante.builder()
+                .jogo(jogo)
+                .usuario(mestre)
+                .role(RoleJogo.MESTRE)
+                .status(StatusParticipante.APROVADO)
+                .build());
+        autenticarComo(mestre);
+
+        // Act
+        UsuarioResponse response = usuarioService.buscarAtualComContexto();
+
+        // Assert
+        assertThat(response.getId()).isEqualTo(mestre.getId());
+        assertThat(response.getNome()).isEqualTo(mestre.getNome());
+        assertThat(response.getEmail()).isEqualTo(mestre.getEmail());
+        assertThat(response.getRole()).isEqualTo("MESTRE");
+        assertThat(response.getJogos()).hasSize(1);
+        assertThat(response.getJogos().get(0).jogoId()).isEqualTo(jogo.getId());
+        assertThat(response.getJogos().get(0).jogoNome()).isEqualTo(jogo.getNome());
+        assertThat(response.getJogos().get(0).roles()).containsExactly(RoleJogo.MESTRE);
+        assertThat(response.getJogos().get(0).statusParticipacao()).isEqualTo(StatusParticipante.APROVADO);
+    }
+
+    @Test
+    @DisplayName("Usuário sem jogos deve retornar jogos como lista vazia")
+    void usuarioSemJogosDeveRetornarListaDeJogosVazia() {
+        // Arrange — jogador sem participação em nenhum jogo
+        autenticarComo(jogador);
+
+        // Act
+        UsuarioResponse response = usuarioService.buscarAtualComContexto();
+
+        // Assert
+        assertThat(response.getId()).isEqualTo(jogador.getId());
+        assertThat(response.getEmail()).isEqualTo(jogador.getEmail());
+        assertThat(response.getJogos()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("buscarAtualComContexto deve manter campos existentes sem regressão")
+    void buscarAtualComContextoDeveManterCamposExistentes() {
+        // Arrange
+        autenticarComo(mestre);
+
+        // Act
+        UsuarioResponse response = usuarioService.buscarAtualComContexto();
+
+        // Assert — campos originais presentes
+        assertThat(response.getId()).isNotNull();
+        assertThat(response.getNome()).isNotBlank();
+        assertThat(response.getEmail()).isNotBlank();
+        assertThat(response.getRole()).isEqualTo("MESTRE");
+        assertThat(response.getAtivo()).isTrue();
+        assertThat(response.getStatus()).isNotNull();
+        assertThat(response.getJogos()).isNotNull();
     }
 
     // =========================================================

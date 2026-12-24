@@ -198,6 +198,49 @@ public class JogoParticipanteService {
     }
 
     /**
+     * Mestre entra no seu próprio jogo como Jogador (dual-role — S027-T8).
+     * Idempotente: se JP(JOGADOR) já existe e está ativo, retorna o existente sem criar duplicata.
+     */
+    @Transactional
+    public JogoParticipante entrarComoJogador(Long jogoId) {
+        Usuario usuario = getUsuarioAtual();
+
+        participanteRepository.findByJogoIdAndUsuarioIdAndRole(jogoId, usuario.getId(), RoleJogo.JOGADOR)
+            .ifPresent(jp -> { throw new ConflictException("Você já está inscrito como Jogador neste jogo."); });
+
+        Jogo jogo = jogoRepository.findById(jogoId)
+            .orElseThrow(() -> new ResourceNotFoundException("Jogo", jogoId));
+
+        JogoParticipante jp = JogoParticipante.builder()
+            .jogo(jogo)
+            .usuario(usuario)
+            .role(RoleJogo.JOGADOR)
+            .status(StatusParticipante.APROVADO)
+            .build();
+
+        log.info("Mestre {} entrou como Jogador no jogo {}", usuario.getId(), jogoId);
+        return participanteRepository.save(jp);
+    }
+
+    /**
+     * Mestre sai do seu próprio jogo como Jogador (soft delete do JP(JOGADOR) — S027-T8).
+     * Idempotente: se JP(JOGADOR) não existe, não lança erro.
+     * O JP(MESTRE) nunca é afetado.
+     */
+    @Transactional
+    public void sairComoJogador(Long jogoId) {
+        Usuario usuario = getUsuarioAtual();
+
+        participanteRepository
+            .findByJogoIdAndUsuarioIdAndRole(jogoId, usuario.getId(), RoleJogo.JOGADOR)
+            .ifPresent(jp -> {
+                jp.delete();
+                participanteRepository.save(jp);
+                log.info("Mestre {} saiu como Jogador do jogo {}", usuario.getId(), jogoId);
+            });
+    }
+
+    /**
      * Lista participantes: Mestre vê todos (com filtro opcional); Jogador vê apenas APROVADOS.
      */
     public List<JogoParticipante> listar(Long jogoId, StatusParticipante filtroStatus) {

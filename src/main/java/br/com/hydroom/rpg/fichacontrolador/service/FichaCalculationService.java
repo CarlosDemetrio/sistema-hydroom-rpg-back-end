@@ -2,6 +2,7 @@ package br.com.hydroom.rpg.fichacontrolador.service;
 
 import br.com.hydroom.rpg.fichacontrolador.model.*;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoEfeito;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoItemEfeito;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -156,9 +157,10 @@ public class FichaCalculationService {
         int nivelFicha = ficha.getNivel() != null ? ficha.getNivel() : 1;
         int renascimentos = ficha.getRenascimentos() != null ? ficha.getRenascimentos() : 0;
         int vt = vida.getVt() != null ? vida.getVt() : 0;
+        int itens = vida.getItens() != null ? vida.getItens() : 0;
         int outros = vida.getOutros() != null ? vida.getOutros() : 0;
 
-        int vidaTotal = vigorTotal + nivelFicha + vt + renascimentos + outros;
+        int vidaTotal = vigorTotal + nivelFicha + vt + itens + renascimentos + outros;
         vida.setVidaTotal(vidaTotal);
 
         // Inicializa vidaAtual com vidaTotal se ainda estiver zerada (nova ficha)
@@ -195,10 +197,11 @@ public class FichaCalculationService {
         int nivelFicha = ficha.getNivel() != null ? ficha.getNivel() : 1;
         int renascimentos = ficha.getRenascimentos() != null ? ficha.getRenascimentos() : 0;
         int vantagens = essencia.getVantagens() != null ? essencia.getVantagens() : 0;
+        int itens = essencia.getItens() != null ? essencia.getItens() : 0;
         int outros = essencia.getOutros() != null ? essencia.getOutros() : 0;
 
         int baseEssencia = (int) Math.floor((vigorTotal + sabedoriaTotal) / 2.0);
-        int total = baseEssencia + nivelFicha + renascimentos + vantagens + outros;
+        int total = baseEssencia + nivelFicha + renascimentos + vantagens + itens + outros;
         essencia.setTotal(total);
 
         // Inicializa essenciaAtual com total se ainda estiver zerada (nova ficha)
@@ -299,7 +302,8 @@ public class FichaCalculationService {
             List<ClasseAptidaoBonus> classeAptidaoBonus,
             List<FichaVantagem> vantagens,
             List<DadoProspeccaoConfig> dadosOrdenados,
-            List<FichaProspeccao> prospeccoes) {
+            List<FichaProspeccao> prospeccoes,
+            List<FichaItem> itensEquipados) {
 
         // PASSO 0: aplicar efeitos de vantagens (antes dos demais cálculos)
         // zerarContribuicoesVantagens é sempre chamado (dentro de aplicarEfeitosVantagens)
@@ -322,16 +326,21 @@ public class FichaCalculationService {
         // PASSO 4: aplicar bônus de classe em FichaAptidao.classe (GAP-CALC-02)
         aplicarClasseAptidaoBonus(ficha, aptidoes, classeAptidaoBonus);
 
-        // PASSO 5: recalcular totais de atributos (total = base + nivel + outros)
+        // PASSO 5: zerar contribuições de itens e reaplicar efeitos dos itens equipados
+        zerarContribuicoesItens(bonus, vida, essencia);
+        aplicarEfeitosItens(ficha, itensEquipados != null ? itensEquipados : List.of(),
+                atributos, aptidoes, bonus, vida, essencia);
+
+        // PASSO 6: recalcular totais de atributos (total = base + nivel + outros)
         recalcularAtributos(atributos);
 
-        // PASSO 6: recalcular totais de aptidões (total = base + sorte + classe + outros)
+        // PASSO 7: recalcular totais de aptidões (total = base + sorte + classe + outros)
         aptidoes.forEach(FichaAptidao::recalcularTotal);
 
-        // PASSO 7: recalcular bônus derivados (base via fórmula + demais parcelas)
+        // PASSO 8: recalcular bônus derivados (base via fórmula + demais parcelas)
         recalcularBonus(atributos, bonus);
 
-        // PASSO 8: encontrar VIG e SAB pelo atributoConfig.abreviacao
+        // PASSO 10: encontrar VIG e SAB pelo atributoConfig.abreviacao
         int vigorTotal = atributos.stream()
                 .filter(a -> a.getAtributoConfig() != null
                         && "VIG".equalsIgnoreCase(a.getAtributoConfig().getAbreviacao()))
@@ -346,7 +355,7 @@ public class FichaCalculationService {
                 .findFirst()
                 .orElse(0);
 
-        // PASSO 9: recalcular estado (vida, membros, essência, ameaça)
+        // PASSO 11: recalcular estado (vida, membros, essência, ameaça)
         recalcularEstado(ficha, vida, membros, essencia, ameaca, vigorTotal, sabedoriaTotal);
     }
 
@@ -667,6 +676,109 @@ public class FichaCalculationService {
         vida.setVt(0);
         membros.forEach(m -> m.setBonusVantagens(0));
         essencia.setVantagens(0);
+    }
+
+    /**
+     * Zera os campos de contribuição de itens em bonus, vida e essência.
+     * Chamado antes de aplicarEfeitosItens() para garantir idempotência.
+     */
+    private void zerarContribuicoesItens(
+            List<FichaBonus> bonus,
+            FichaVida vida,
+            FichaEssencia essencia) {
+
+        bonus.forEach(b -> b.setItens(0));
+        vida.setItens(0);
+        essencia.setItens(0);
+    }
+
+    /**
+     * Aplica os efeitos dos itens equipados nas entidades de ficha em memória.
+     *
+     * <p>Itens com duracaoAtual=0 são ignorados (item destruído ainda marcado como equipado).</p>
+     * <p>Itens sem ItemConfig (customizados) são ignorados pois não têm efeitos definidos.</p>
+     *
+     * <p>Tipos suportados: BONUS_DERIVADO, BONUS_VIDA, BONUS_ESSENCIA, BONUS_ATRIBUTO, BONUS_APTIDAO.</p>
+     */
+    private void aplicarEfeitosItens(
+            Ficha ficha,
+            List<FichaItem> itensEquipados,
+            List<FichaAtributo> atributos,
+            List<FichaAptidao> aptidoes,
+            List<FichaBonus> bonus,
+            FichaVida vida,
+            FichaEssencia essencia) {
+
+        if (itensEquipados == null || itensEquipados.isEmpty()) return;
+
+        Map<Long, FichaBonus> bonusMap = bonus.stream()
+                .filter(b -> b.getBonusConfig() != null)
+                .collect(Collectors.toMap(b -> b.getBonusConfig().getId(), b -> b));
+
+        Map<Long, FichaAtributo> atributosMap = atributos.stream()
+                .filter(a -> a.getAtributoConfig() != null)
+                .collect(Collectors.toMap(a -> a.getAtributoConfig().getId(), a -> a));
+
+        Map<Long, FichaAptidao> aptidoesMap = aptidoes.stream()
+                .filter(a -> a.getAptidaoConfig() != null)
+                .collect(Collectors.toMap(a -> a.getAptidaoConfig().getId(), a -> a));
+
+        for (FichaItem fichaItem : itensEquipados) {
+            if (!fichaItem.isEquipado()) continue;
+
+            // Item com durabilidade esgotada não aplica efeitos
+            if (fichaItem.getDuracaoAtual() != null && fichaItem.getDuracaoAtual() == 0) continue;
+
+            // Item customizado (sem ItemConfig) não tem efeitos definidos
+            if (fichaItem.getItemConfig() == null) continue;
+
+            List<ItemEfeito> efeitos = fichaItem.getItemConfig().getEfeitos();
+            if (efeitos == null || efeitos.isEmpty()) continue;
+
+            for (ItemEfeito efeito : efeitos) {
+                if (efeito.getTipoEfeito() == null) continue;
+                int valor = efeito.getValorFixo() != null ? efeito.getValorFixo() : 0;
+
+                switch (efeito.getTipoEfeito()) {
+                    case BONUS_DERIVADO -> {
+                        if (efeito.getBonusAlvo() == null) {
+                            log.warn("BONUS_DERIVADO (item) sem bonusAlvo — ItemEfeito ID {}", efeito.getId());
+                            break;
+                        }
+                        FichaBonus alvoBonus = bonusMap.get(efeito.getBonusAlvo().getId());
+                        if (alvoBonus != null) {
+                            alvoBonus.setItens(alvoBonus.getItens() + valor);
+                        } else {
+                            log.warn("BONUS_DERIVADO (item): FichaBonus não encontrada para BonusConfig ID {}",
+                                    efeito.getBonusAlvo().getId());
+                        }
+                    }
+                    case BONUS_VIDA -> vida.setItens(vida.getItens() + valor);
+                    case BONUS_ESSENCIA -> essencia.setItens(essencia.getItens() + valor);
+                    case BONUS_ATRIBUTO -> {
+                        if (efeito.getAtributoAlvo() == null) {
+                            log.warn("BONUS_ATRIBUTO (item) sem atributoAlvo — ItemEfeito ID {}", efeito.getId());
+                            break;
+                        }
+                        FichaAtributo alvoAtributo = atributosMap.get(efeito.getAtributoAlvo().getId());
+                        if (alvoAtributo != null) {
+                            alvoAtributo.setOutros(alvoAtributo.getOutros() + valor);
+                        }
+                    }
+                    case BONUS_APTIDAO -> {
+                        if (efeito.getAptidaoAlvo() == null) {
+                            log.warn("BONUS_APTIDAO (item) sem aptidaoAlvo — ItemEfeito ID {}", efeito.getId());
+                            break;
+                        }
+                        FichaAptidao alvoAptidao = aptidoesMap.get(efeito.getAptidaoAlvo().getId());
+                        if (alvoAptidao != null) {
+                            alvoAptidao.setOutros(alvoAptidao.getOutros() + valor);
+                        }
+                    }
+                    default -> { /* FORMULA_CUSTOMIZADA, EFEITO_DADO — futuros */ }
+                }
+            }
+        }
     }
 
     /**

@@ -1,11 +1,12 @@
-export type Rota = "tela" | "api" | "sem-sessao";
+export type Rota = "tela" | "api" | "sem-sessao" | "nao-existe";
 
 export function decidirRota(pedido: Request): Rota {
 	const { pathname } = new URL(pedido.url);
 	if (pathname.startsWith("/oauth2/authorization/") || pathname.startsWith("/login/oauth2/")) return "api";
 	if (!pathname.startsWith("/api/")) return "tela";
-	// Robô e aba deslogada não acordam o servidor
-	if (pathname.startsWith("/api/public/")) return "api";
+	// Nada no site usa a rota pública; e o app é do mesmo endereço, então não há consulta OPTIONS
+	if (pathname.startsWith("/api/public/") || pedido.method === "OPTIONS") return "nao-existe";
+	// Aba deslogada não acorda o servidor. Cookie inventado é barrado no porteiro (passe.ts)
 	return /(^|;\s*)SESSIONID=/.test(pedido.headers.get("cookie") ?? "") ? "api" : "sem-sessao";
 }
 

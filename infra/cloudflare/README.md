@@ -19,6 +19,7 @@ Segredos do Worker, um por vez, com `npx wrangler secret put NOME` nesta pasta:
 | `DB_USERNAME`, `DB_PASSWORD` | usuário e senha do Neon |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | login do Google |
 | `APP_ADMIN_SEEDEMAILS` | e-mails que viram administrador |
+| `PASSE_SEGREDO` | texto aleatório longo que assina o passe (ver PUBLICAR.md); o container não o recebe |
 
 Trocar um segredo reinicia o servidor no próximo pedido.
 

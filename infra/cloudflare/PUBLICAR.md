@@ -9,6 +9,7 @@ Não há endereço provisório: o que se provaria nele é conferido logo depois 
 - [ ] Registros antigos anotados. Vistos em 24/12: `A 199.36.158.100` (Firebase), `TXT hosting-site=hydroon-rpg-2bedc`, `TXT google-site-verification=…` (manter este).
 - [ ] O registro `A` antigo apagado na Cloudflare, **na hora de publicar** (o site sai do ar até a publicação terminar).
 - [ ] Segredos do Worker e do GitHub gravados (ver README).
+- [ ] `PASSE_SEGREDO` gravado pelo dono (ver "Robô não gasta o servidor").
 - [ ] No Google, a URI `https://hydroon.com.br/login/oauth2/code/google`.
 - [ ] Buckets `ficha-imagens` e `ficha-copias` existem.
 
@@ -34,6 +35,29 @@ GitHub → Actions → **Publicar na Cloudflare** → Run workflow. Anote os doi
 | 10 | Restaurar essa cópia num banco vazio do Neon (ver README) | contagem de jogos, fichas e usuários igual |
 
 O administrador vale já no primeiro login; as demais contas aguardam a aprovação dele (ver README).
+
+## Robô não gasta o servidor
+
+O dono cadastra o segredo, uma vez, nesta pasta (o valor vai direto do gerador para a Cloudflare, sem aparecer na tela):
+
+```bash
+openssl rand -base64 48 | npx wrangler secret put PASSE_SEGREDO
+```
+
+**Com o segredo:**
+
+- Quem o servidor atende como conta aprovada ganha um passe de 30 dias no aparelho, renovado com o uso. Sair apaga o passe. O passe não dá acesso a nada.
+- Com o servidor ligado, nada muda para ninguém.
+- Com o servidor desligado, quem tem passe o acorda sempre. Sem passe, só o botão de entrar acorda, no máximo 20 vezes por dia somando todo mundo (uma entrada demorada pode contar 2). Depois disso aparece "Tente mais tarde" até o dia seguinte; um aparelho com passe que abra o site acorda o servidor, e enquanto ele estiver ligado todos entram.
+- Aparelho sem passe com o servidor desligado vê a tela de entrada, mesmo com a sessão ainda válida: basta entrar de novo.
+
+**Sem o segredo** o site funciona como antes: não há passe nem limite de acordar, e qualquer cookie de sessão acorda o servidor. O registro do Worker avisa "PASSE_SEGREDO não cadastrado".
+
+**Trocar o segredo** invalida todos os passes (use se um aparelho ou conta bloqueada ficar acordando o servidor; conta bloqueada não entra, mas o passe que já tinha vale até vencer).
+
+**Limite por IP** (vale com ou sem segredo): 600 pedidos e 60 entradas por minuto. Acima disso, "Muitos pedidos" por um minuto. A contagem é aproximada, por região da Cloudflare. Os valores estão em `wrangler.jsonc`.
+
+Conferir depois de publicar: entrar, abrir um jogo e ver no navegador o cookie `__Host-passe`; sair e ver que ele sumiu; numa janela anônima, `/api/public/health` responde 404.
 
 ## Página aberta na versão anterior
 

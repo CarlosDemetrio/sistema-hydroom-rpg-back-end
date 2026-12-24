@@ -1,0 +1,227 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { COOKIE, LOGINS_POR_DIA, Portaria, emitirPasse, passeAte, porteiro, receber } from "../src/passe.ts";
+
+const SEGREDO = "segredo-de-teste";
+const DIA = 24 * 60 * 60_000;
+const AGORA = Date.UTC(2026, 0, 10, 15);
+const LOGIN = "/oauth2/authorization/google";
+const DADOS = "/api/v1/jogos";
+
+const pedido = (caminho: string, cookie = "", method = "GET") =>
+	new Request(`https://ficha.example${caminho}`, { method, headers: cookie ? { cookie } : {} });
+
+const passe = async (agora = AGORA, segredo = SEGREDO) => `${COOKIE}=${await emitirPasse(segredo, agora)}`;
+
+function casa({ segredo = SEGREDO as string | undefined, guardado = new Map<string, any>() } = {}) {
+	const estado = { dormindo: true, acordadas: 0, status: 200, agora: AGORA };
+	const portaria = new Portaria(
+		{ get: async (c) => guardado.get(c), put: async (c, v) => void guardado.set(c, v) },
+		() => estado.agora,
+	);
+	const pedir = (caminho: string, cookie = "", method = "GET") =>
+		porteiro(pedido(caminho, cookie, method), {
+			segredo,
+			portaria,
+			agora: () => estado.agora,
+			dormindo: () => estado.dormindo,
+			encaminhar: async () => {
+				if (estado.dormindo) estado.acordadas++;
+				return new Response("ok", { status: estado.status, headers: { "set-cookie": "SESSIONID=s" } });
+			},
+		});
+	return { estado, portaria, pedir, guardado };
+}
+
+const passeNovo = (r: Response) => r.headers.getSetCookie().find((c) => c.startsWith(`${COOKIE}=`));
+
+test("cookie inventado não acorda o servidor", async () => {
+	const c = casa();
+	for (const cookie of ["SESSIONID=x", `SESSIONID=x; ${COOKIE}=v1.99999999999999.abc`, `SESSIONID=x; ${COOKIE}=%%%`]) {
+		assert.equal((await c.pedir(DADOS, cookie)).status, 401, cookie);
+	}
+	assert.equal(c.estado.acordadas, 0);
+});
+
+test("passe válido vale 30 dias e acorda o servidor", async () => {
+	const c = casa();
+	assert.equal(await passeAte(await passe(), SEGREDO, AGORA), AGORA + 30 * DIA);
+	assert.equal((await c.pedir(DADOS, `SESSIONID=s; ${await passe()}`)).status, 200);
+	assert.equal(c.estado.acordadas, 1);
+});
+
+test("passe vencido, adulterado ou de outro segredo não vale", async () => {
+	const bom = await passe();
+	const [nome, versao, ate, assinatura] = [COOKIE, ...bom.slice(COOKIE.length + 1).split(".")];
+	for (const ruim of [
+		await passe(AGORA - 31 * DIA),
+		await passe(AGORA, "outro"),
+		`${nome}=${versao}.${Number(ate) + DIA}.${assinatura}`,
+		`${nome}=${versao}.${ate}.${assinatura.slice(0, -2)}`,
+		`x${bom}`,
+	]) {
+		assert.equal(await passeAte(ruim, SEGREDO, AGORA), 0, ruim);
+	}
+});
+
+test("2xx de conta aprovada grava o passe, sem perder os cookies do servidor", async () => {
+	const c = casa();
+	c.estado.dormindo = false;
+	const r = await c.pedir(DADOS, "SESSIONID=s");
+	const novo = passeNovo(r)!;
+	for (const parte of ["Path=/", "Max-Age=2592000", "HttpOnly", "Secure", "SameSite=Lax"]) assert.ok(novo.includes(parte), parte);
+	assert.ok(await passeAte(novo.split(";")[0], SEGREDO, AGORA));
+	assert.ok(r.headers.getSetCookie().includes("SESSIONID=s"));
+	assert.equal(await r.text(), "ok");
+});
+
+test("conta pendente ou banida, login e recusa não ganham passe", async () => {
+	const c = casa();
+	c.estado.dormindo = false;
+	// a conta pendente recebe 200 só em "quem sou eu" e ao sair
+	for (const caminho of ["/api/v1/usuarios/me", "/api/v1/auth/me", LOGIN, "/login/oauth2/code/google"]) {
+		assert.equal(passeNovo(await c.pedir(caminho, "SESSIONID=s")), undefined, caminho);
+	}
+	for (const status of [302, 401, 403, 404, 502]) {
+		c.estado.status = status;
+		assert.equal(passeNovo(await c.pedir(DADOS, "SESSIONID=s")), undefined, String(status));
+	}
+});
+
+test("o passe é renovado uma vez por dia, não a cada pedido", async () => {
+	const c = casa();
+	c.estado.dormindo = false;
+	const cookie = `SESSIONID=s; ${await passe()}`;
+	assert.equal(passeNovo(await c.pedir(DADOS, cookie)), undefined);
+	c.estado.agora += 2 * DIA;
+	assert.ok(passeNovo(await c.pedir(DADOS, cookie)));
+});
+
+test(`a ${LOGINS_POR_DIA + 1}ª entrada sem passe no dia não acorda; no dia seguinte volta`, async () => {
+	const c = casa();
+	for (let i = 0; i < LOGINS_POR_DIA; i++) assert.equal((await c.pedir(LOGIN)).status, 200);
+	const r = await c.pedir(LOGIN);
+	assert.equal(r.status, 429);
+	assert.match(r.headers.get("content-type")!, /text\/html/);
+	assert.match(await r.text(), /Tente mais tarde/);
+	assert.equal(c.estado.acordadas, LOGINS_POR_DIA);
+	c.estado.agora += DIA;
+	assert.equal((await c.pedir(LOGIN)).status, 200);
+});
+
+test("a contagem sobrevive ao reinício do objeto", async () => {
+	const antes = casa();
+	for (let i = 0; i < LOGINS_POR_DIA; i++) await antes.pedir(LOGIN);
+	const depois = casa({ guardado: antes.guardado });
+	await depois.portaria.carregar();
+	assert.equal((await depois.pedir(LOGIN)).status, 429);
+});
+
+test("dono com passe entra mesmo com o limite estourado", async () => {
+	const c = casa();
+	for (let i = 0; i <= LOGINS_POR_DIA; i++) await c.pedir(LOGIN);
+	const cookie = `SESSIONID=s; ${await passe()}`;
+	assert.equal((await c.pedir(LOGIN, cookie)).status, 200);
+	assert.equal((await c.pedir(DADOS, cookie)).status, 200);
+});
+
+test("servidor acordado não pede passe nem gasta a contagem: ninguém é barrado no meio da sessão", async () => {
+	const c = casa();
+	c.estado.dormindo = false;
+	for (let i = 0; i < 100; i++) {
+		assert.equal((await c.pedir(LOGIN)).status, 200);
+		assert.equal((await c.pedir(DADOS, "SESSIONID=s")).status, 200);
+	}
+});
+
+test("sem o segredo cadastrado nada é barrado nem carimbado", async () => {
+	const c = casa({ segredo: "" });
+	for (let i = 0; i <= LOGINS_POR_DIA; i++) assert.equal((await c.pedir(LOGIN)).status, 200);
+	const r = await c.pedir(DADOS, "SESSIONID=s");
+	assert.equal(r.status, 200);
+	assert.equal(passeNovo(r), undefined);
+});
+
+function limitador(limite: number) {
+	const vezes = new Map<string, number>();
+	return {
+		limit: async ({ key }: { key: string }) => {
+			vezes.set(key, (vezes.get(key) ?? 0) + 1);
+			return { success: vezes.get(key)! <= limite };
+		},
+	};
+}
+
+function borda(limites: { api?: any; login?: any } = {}) {
+	let noServidor = 0;
+	const pedir = (caminho: string, cookie = "SESSIONID=s", method = "GET", ip = "203.0.113.7") => {
+		const p = pedido(caminho, cookie, method);
+		p.headers.set("cf-connecting-ip", ip);
+		return receber(p, {
+			assets: { fetch: async () => new Response("<html>", { headers: { "content-type": "text/html" } }) },
+			limiteApi: limites.api,
+			limiteLogin: limites.login,
+			servidor: async () => (noServidor++, new Response("ok")),
+		});
+	};
+	return { pedir, noServidor: () => noServidor };
+}
+
+/** Os limites publicados */
+function publicado(nome: string): number {
+	const texto = readFileSync(join(import.meta.dirname, "../wrangler.jsonc"), "utf8");
+	const achado = texto.match(new RegExp(`"name": "${nome}", "namespace_id": "\\d+", "simple": \\{ "limit": (\\d+), "period": 60 \\}`));
+	assert.ok(achado, nome);
+	return Number(achado[1]);
+}
+
+test("mesa com 10 celulares no mesmo IP não é barrada", async () => {
+	const b = borda({ api: limitador(publicado("LIMITE_API")), login: limitador(publicado("LIMITE_LOGIN")) });
+	for (let celular = 0; celular < 10; celular++) {
+		// todos entram no mesmo minuto, um deles duas vezes, abrem a ficha e atualizam duas vezes
+		for (let i = 0; i < 2; i++) {
+			assert.equal((await b.pedir(LOGIN)).status, 200);
+			assert.equal((await b.pedir("/login/oauth2/code/google")).status, 200);
+		}
+		for (let i = 0; i < 40; i++) assert.equal((await b.pedir(DADOS)).status, 200);
+	}
+});
+
+test("acima do limite por IP o pedido não chega ao servidor, e outro IP segue", async () => {
+	const b = borda({ api: limitador(2), login: limitador(1) });
+	await b.pedir(DADOS);
+	await b.pedir(DADOS);
+	const r = await b.pedir(DADOS);
+	assert.equal(r.status, 429);
+	assert.equal(r.headers.get("retry-after"), "60");
+	await b.pedir(LOGIN);
+	assert.equal((await b.pedir(LOGIN)).status, 429);
+	assert.equal(b.noServidor(), 3);
+	assert.equal((await b.pedir(DADOS, "SESSIONID=s", "GET", "198.51.100.1")).status, 200);
+});
+
+test("limitador ausente ou com defeito não tranca ninguém", async () => {
+	assert.equal((await borda().pedir(DADOS)).status, 200);
+	const quebrado = { limit: async () => { throw new Error("fora"); } };
+	assert.equal((await borda({ api: quebrado }).pedir(DADOS)).status, 200);
+});
+
+test("o que não precisa do servidor não chega nele", async () => {
+	const b = borda();
+	assert.equal((await b.pedir("/api/public/health")).status, 404);
+	assert.equal((await b.pedir(DADOS, "SESSIONID=s", "OPTIONS")).status, 404);
+	assert.equal((await b.pedir(DADOS, "")).status, 401);
+	assert.equal((await b.pedir("/jogos")).status, 200);
+	assert.equal(b.noServidor(), 0);
+});
+
+test("sair apaga o passe, mesmo sem sessão", async () => {
+	const b = borda();
+	for (const cookie of ["SESSIONID=s", ""]) {
+		const r = await b.pedir("/api/v1/auth/logout", cookie, "POST");
+		assert.match(passeNovo(r)!, /^__Host-passe=;.*Max-Age=0/);
+	}
+	assert.equal(passeNovo(await b.pedir(DADOS)), undefined);
+});

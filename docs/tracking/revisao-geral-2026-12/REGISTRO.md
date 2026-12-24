@@ -233,7 +233,7 @@ BE-9B/9C e FE-20, ao ligar o tempo real: incluir o evento jogo/mural (BE-21A).
 | FE-47 jogo e participantes, dano ou cura e XP no desenho da Escama | a definir | | depois de FE-28, FE-14 e FE-24; ../achados/temas/LEIA.md. "Sobe para o nível N" sai da tabela de níveis do jogo, que a tela já pode ler. Banir não mexe na ficha (JogoParticipanteService.banir) |
 | FE-6A Sessão na tela | Cadência; 3a Quilate (encerrado) APROVADO | fix/fe-sessao-jogo | integrado (76a1173) com o back 13dc6b5; 3b PASSOU (sem rede, resposta perdida, 500, sessão expirada, duas abas); R36 no BE-25, R37 e R38 no FE-4A; não testado: NPC visto por jogador, item que dá vida, iPhone |
 | BE-10B restauracaoId | Builder BE - Bornal; diff lido pelo Orquestrador | fix/be-restaurado-em | integrado (309179c) |
-| FE-7B Diário | Pena (encerrada); 3a Lanterna APROVADO | fix/fe-diario | integrado (f6e56a4), falta 3b; teclado aberto só em aparelho real |
+| FE-7B Diário | Pena (encerrada); 3a Lanterna APROVADO | fix/fe-diario | integrado (f6e56a4), 3b PASSOU; R42 e R43 no FE-49; teclado aberto só em aparelho real |
 | FE-28 entrega 1, tema Escama | Builder FE - Encaixe; 3a Revisor - Lanterna, depois de integrar | fix/fe-fundo | integrado (7bfb9eb), 3a Lanterna APROVADO; falta 3b |
 | FE-28 entrega 2 | etapa a: Encaixe; b a d: Builder FE - Talha; 3a Revisor - Peneira, depois do FE-25 | fix/fe-fundo | etapa a (9079bd9, b513af1, 1834267) integrada para o dono ver; faltam traço de título, medidor, dez estados, créditos, faixa em Minhas fichas |
 | FE-6B prospecção na Sessão | Builder FE - Cadência | fix/fe-prospeccao (wt-fe6b) | em construção; leva junto a sobra de buscar() da fila da Sessão |
@@ -249,3 +249,4 @@ BE-9B/9C e FE-20, ao ligar o tempo real: incluir o evento jogo/mural (BE-21A).
 | FE-25 listas da configuração e Minhas fichas (entrega) | Corrimão; 3a Revisor - Peneira | fix/fe-padrao-config | entregue (d9e6aaa, 2cf4724, 386eb8a, 4b8fae3), 3a pediu 2 ajustes médios (número sem nome no celular; claro a 390 não conferido), com o Corrimão. Segunda passada: Itens, Tipos de Item, rodapés de Classes, Raças, Vantagens, Raridades e Itens, R33 a R35 |
 | BE-25 quem saiu do jogo não mexe mais na ficha (QA, GRAVE) | Builder BE - Cancela | fix/be-acesso-ficha (wt-be25) | em construção; [pacote](pacotes/BE-25.md) |
 | FE-48 instalar no celular (webapp), pedido do dono | Builder FE - Rastelo, depois do OPS-E | a criar | na fila; [pacote](pacotes/FE-48.md); prova final só no site publicado, em Android e iPhone reais |
+| FE-49 diário: quem lê a anotação do Mestre (R42, R43 do QA) | próximo Builder FE livre | a criar | na fila; [pacote](pacotes/FE-49.md) |

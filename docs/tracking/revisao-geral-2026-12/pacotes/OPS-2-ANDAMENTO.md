@@ -17,3 +17,8 @@
 ## 24/12 · chave das cópias
 - Dono gerou a chave clássica do age em `~/ficha-copia-classica.key` (a privada fica só com ele). A `~/ficha-copia.key` é pós-quântica e não será usada.
 - Próximo: variável `BACKUP_AGE_RECIPIENT` (chave pública) no repositório do back.
+- 24/12, no GitHub do back: variável `BACKUP_AGE_RECIPIENT`; segredos `BACKUP_DATABASE_URL`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` (token `ficha-esteira`, modelo Edit Cloudflare Workers, vale até 24/12/2027).
+- Faltam: `FRONT_REPO_TOKEN` e os segredos do Worker (banco, Google, administrador).
+- Lembrete no Todoist do dono para refazer o token `ficha-esteira`: 10/12/2027 (vence 24/12/2027).
+- Estaleiro tirou o `FRONT_REPO_TOKEN` (front é público). Nada aparece no GitHub até o push (precisa do ok do dono). O token só se prova na primeira publicação.
+- Próximo: login do Google para o endereço provisório https://ficha.demetrio7500.workers.dev

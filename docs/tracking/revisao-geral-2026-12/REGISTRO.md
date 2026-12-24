@@ -234,5 +234,5 @@ BE-9B/9C e FE-20, ao ligar o tempo real: incluir o evento jogo/mural (BE-21A).
 | FE-6A Sessão na tela | Builder FE - Cadência; 3a Revisor - Quilate | fix/fe-sessao-jogo | 3a pediu ajustes (1 alto), em achados/REVISAO-FE-6A.md |
 | BE-10B restauracaoId | Builder BE - Bornal; diff lido pelo Orquestrador | fix/be-restaurado-em | integrado (309179c) |
 | FE-7B Diário | Pena (encerrada); 3a Lanterna APROVADO | fix/fe-diario | integrado (f6e56a4), falta 3b; teclado aberto só em aparelho real |
-| FE-28 entrega 1, tema Escama | Builder FE - Encaixe; 3a Revisor - Lanterna, depois de integrar | fix/fe-fundo | integrado (7bfb9eb) a pedido do dono de ver logo; falta 3a e 3b |
+| FE-28 entrega 1, tema Escama | Builder FE - Encaixe; 3a Revisor - Lanterna, depois de integrar | fix/fe-fundo | integrado (7bfb9eb), 3a Lanterna APROVADO; falta 3b |
 | FE-28 entrega 2 | Builder FE - Encaixe | fix/fe-fundo | faixa verde e topo primeiro, depois peças comuns, dez estados e créditos |

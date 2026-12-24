@@ -47,7 +47,7 @@ Valores mais usados: `{atributoVida}`, `{atributoEssencia}`, `{atributoCarga}` (
 **Membros do corpo.** Permitem anotar o dano em uma parte específica. Cada parte aguenta uma porcentagem da vida total. *Ex.:* vida 40 e braço com 25% dão 10 ao braço.
 
 `config.genero.tela`
-**Gêneros.** São as opções que aparecem na criação do personagem. Sem nenhuma, a ficha não pode ser concluída. *Ex.:* 3 opções cadastradas aparecem como 3 itens na lista.
+**Gêneros.** São as opções que aparecem na criação do personagem. Sem nenhuma, a ficha não pode ser concluída.
 
 `config.indole.tela`
 **Índoles.** É a inclinação moral do personagem, entre o bem e o mal. Serve para guiar a interpretação. *Ex.:* 3 opções: Bom, Mau e Neutro.
@@ -295,7 +295,7 @@ Até o BE-2 integrado, sem a frase do membro perdido.
 ## Entrar
 
 `jogador.jogos` · título de Jogos
-**Entrar em um jogo.** Peça para entrar e aguarde o Mestre aprovar. Depois de aprovado, você cria o personagem. *Ex.:* 1 pedido, 1 aprovação.
+**Entrar em um jogo.** Peça para entrar e aguarde o Mestre aprovar. Depois de aprovado, você cria o personagem.
 
 ## Criação do personagem (um "?" no título de cada passo)
 
@@ -303,7 +303,7 @@ Até o BE-2 integrado, sem a frase do membro perdido.
 **Quem é.** Escolha nome, raça, classe e o jeito do personagem. Raça e classe mudam os valores, e abaixo de cada uma aparece o que ela dá. *Ex.:* uma raça com +1 em Força leva 3 para 4.
 
 `criacao.atributos`
-**Atributos.** Distribua os pontos entre as características. Cada uma tem um teto pelo nível. *Ex.:* com 10 pontos e teto {teto|10}, dá para pôr 6 em uma e 4 em outra.
+**Atributos.** Distribua os pontos entre as características. Cada uma tem um teto pelo nível. *Ex.:* cada atributo pode receber até {teto} neste nível.
 
 `criacao.aptidoes`
 **Aptidões.** São as perícias para testes específicos. Têm pontos próprios, separados dos atributos. *Ex.:* 3 pontos: 2 em Furtividade e 1 em Atletismo.
@@ -387,14 +387,14 @@ Valores opcionais: `{atributo}`, `{formula}`, `{unidade}`, se a tela mostrar o �
 **Pontos de vantagem.** Vêm dos níveis e, às vezes, da raça e da classe. *Ex.:* 9 ganhos, 4 gastos, restam 5.
 
 `vantagens.custo` · na gaveta da vantagem, ao lado do botão "Subir"
-**Custo.** Segue a fórmula que o Mestre definiu para esta vantagem. Ao subir, você paga a diferença. *Ex.:* nível 1 custou 2 e o 2 vale 4: paga 2.
+**Custo.** Segue a fórmula que o Mestre definiu para esta vantagem. Ao subir, você paga a diferença. *Ex.:* se o nível 1 custou 2 e o nível 2 custa 4, você paga 2.
 ⏳ BE-2/BE-6 (no modo "por nível", o exemplo é outro: `vantagens.custoPorNivel`).
 
 `vantagens.custoPorNivel` ⏳
 **Custo.** Cada nível é pago à parte, pela fórmula do Mestre. *Ex.:* se o nível 2 custa 4, você paga 4.
 
 `vantagens.origem` · na gaveta, "Origem"
-**De onde veio.** Comprada, dada pela classe ou raça, ou concedida pelo Mestre. As dadas não gastam pontos. *Ex.:* 1 da classe com custo 0.
+**De onde veio.** Comprada, dada pela classe ou raça, ou concedida pelo Mestre. As dadas não gastam pontos. *Ex.:* uma vantagem dada pela classe aparece com custo 0.
 
 `vantagens.insolitus` · título do grupo "Insólitus"
 **Insólitus.** São traços especiais que o Mestre concede sem custo. Só ele tira. *Ex.:* 1 traço, 0 pontos.
@@ -413,7 +413,7 @@ Antes do BE-6, `{multiplicador}` = 3.
 **Itens disponíveis.** Algumas raridades só o Mestre entrega. *Ex.:* você pode pegar "Comum", não "Lendário".
 
 `subirNivel.tela` · título do diálogo
-**Você subiu de nível.** Distribua os pontos novos; a vida e a essência já subiram. Pode deixar para depois. *Ex.:* 3 de atributo, 3 de aptidão, 2 de vantagem.
+**Você subiu de nível.** Distribua os pontos novos. O máximo de vida e de essência já subiu; os pontos atuais continuam como estavam. Pode deixar para depois. *Ex.:* 3 de atributo, 3 de aptidão, 2 de vantagem.
 
 `diario.visibilidade` · campo de visibilidade da anotação
 **Quem vê.** Define se a anotação é só sua ou também de outros. *Ex.:* 1 nota secreta e 1 compartilhada.

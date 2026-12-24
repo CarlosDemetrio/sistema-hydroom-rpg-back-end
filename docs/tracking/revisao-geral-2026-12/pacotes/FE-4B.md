@@ -18,3 +18,5 @@ Colocar `<app-ajuda>` com estas chaves, conforme [achados/AJUDA.md](../achados/A
 
 ## Tempo real e cálculo (achados/TEMPO-REAL.md)
 - Totais pelo snapshot; reler no sinal que o FE-4A repassa. Ímpeto e bônus nunca calculados à mão: `core/calculo` (FE-21).
+
+Do FE-21: aplicarDistribuicao recebe {atributos: {fichaAtributoId: {base?, nivel?}}, aptidoes: {fichaAptidaoId: base}}; saldo e teto por saldoDePontos e cabeNoTeto.

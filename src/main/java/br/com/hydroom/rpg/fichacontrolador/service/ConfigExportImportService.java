@@ -2,23 +2,48 @@ package br.com.hydroom.rpg.fichacontrolador.service;
 
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ConfigImportRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.ConfigExportResponse;
+import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
+import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoItemEfeito;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoPreRequisito;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.repository.*;
+import br.com.hydroom.rpg.fichacontrolador.service.configuracao.AtributoConfiguracaoService;
+import br.com.hydroom.rpg.fichacontrolador.service.configuracao.BonusConfiguracaoService;
+import br.com.hydroom.rpg.fichacontrolador.service.configuracao.SiglaValidationService;
+import br.com.hydroom.rpg.fichacontrolador.service.configuracao.SiglaValidationService.TipoSigla;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.Table;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.BeanWrapper;
+import org.springframework.beans.PropertyAccessorFactory;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.lang.reflect.RecordComponent;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.function.UnaryOperator;
+import java.util.stream.Collectors;
 
 /**
  * Service para exportação e importação de configurações de jogos.
- * A exportação serializa todas as 13 configurações.
+ * A exportação serializa todas as configurações, com referências por nome.
  * A importação cria novas configurações no jogo destino (sem substituir as existentes).
  */
 @Slf4j
@@ -44,6 +69,31 @@ public class ConfigExportImportService {
     private final ConfiguracaoRacaRepository racaRepository;
     private final TipoAptidaoRepository tipoAptidaoRepository;
     private final VantagemConfigRepository vantagemRepository;
+    private final CategoriaVantagemRepository categoriaRepository;
+    private final VantagemEfeitoRepository efeitoRepository;
+    private final VantagemPreRequisitoRepository preRequisitoRepository;
+    private final PontosVantagemConfigRepository pontosVantagemRepository;
+    private final ClasseBonusRepository classeBonusRepository;
+    private final ClasseAptidaoBonusRepository classeAptidaoBonusRepository;
+    private final ClassePontosConfigRepository classePontosRepository;
+    private final ClasseVantagemPreDefinidaRepository classeVantagemRepository;
+    private final ClasseEquipamentoInicialRepository equipamentoRepository;
+    private final RacaBonusAtributoRepository racaBonusRepository;
+    private final RacaClassePermitidaRepository racaClasseRepository;
+    private final RacaPontosConfigRepository racaPontosRepository;
+    private final RacaVantagemPreDefinidaRepository racaVantagemRepository;
+    private final RaridadeItemConfigRepository raridadeRepository;
+    private final TipoItemConfigRepository tipoItemRepository;
+    private final ItemConfigRepository itemRepository;
+    private final ItemEfeitoRepository itemEfeitoRepository;
+    private final ItemRequisitoRepository itemRequisitoRepository;
+    private final HabilidadeConfigRepository habilidadeRepository;
+    private final NpcDificuldadeConfigRepository npcRepository;
+    private final AtributoConfiguracaoService atributoService;
+    private final BonusConfiguracaoService bonusService;
+    private final SiglaValidationService siglaValidationService;
+    private final FormulaEvaluatorService formulaEvaluatorService;
+    private final EntityManager entityManager;
 
     /**
      * Exporta todas as configurações de um jogo.
@@ -54,90 +104,238 @@ public class ConfigExportImportService {
 
         verificarAcessoMestre(jogoId);
 
-        List<ConfigExportResponse.AtributoExport> atributos = atributoRepository
-                .findByJogoIdOrderByOrdemExibicao(jogoId).stream()
+        var listaAtributos = ativos(atributoRepository.findByJogoIdOrderByOrdemExibicao(jogoId));
+        var listaTipos = ativos(tipoAptidaoRepository.findByJogoIdOrderByOrdemExibicao(jogoId));
+        var listaAptidoes = ativos(aptidaoRepository.findByJogoIdOrderByOrdemExibicao(jogoId));
+        var listaBonus = ativos(bonusRepository.findByJogoIdOrderByOrdemExibicao(jogoId));
+        var listaClasses = ativos(classeRepository.findByJogoIdOrderByOrdemExibicao(jogoId));
+        var listaMembros = ativos(membroCorpoRepository.findByJogoIdOrderByOrdemExibicao(jogoId));
+        var listaRacas = ativos(racaRepository.findByJogoIdOrderByOrdemExibicao(jogoId));
+        var listaCategorias = ativos(categoriaRepository.findByJogoIdOrderByOrdemExibicao(jogoId));
+        var listaVantagens = ativos(vantagemRepository.findByJogoIdOrderByOrdemExibicao(jogoId));
+        var listaRaridades = ativos(raridadeRepository.findByJogoIdOrderByOrdemExibicao(jogoId));
+        var listaTiposItem = ativos(tipoItemRepository.findByJogoIdOrderByOrdemExibicao(jogoId));
+        var listaItens = ativos(itemRepository.findByJogoIdOrderByOrdemExibicao(jogoId));
+
+        // id -> nome dos registros não excluídos, para exportar as referências
+        var nomesAtributos = nomes(listaAtributos, AtributoConfig::getId, AtributoConfig::getNome);
+        var nomesTipos = nomes(listaTipos, TipoAptidao::getId, TipoAptidao::getNome);
+        var nomesAptidoes = nomes(listaAptidoes, AptidaoConfig::getId, AptidaoConfig::getNome);
+        var nomesBonus = nomes(listaBonus, BonusConfig::getId, BonusConfig::getNome);
+        var nomesClasses = nomes(listaClasses, ClassePersonagem::getId, ClassePersonagem::getNome);
+        var nomesMembros = nomes(listaMembros, MembroCorpoConfig::getId, MembroCorpoConfig::getNome);
+        var nomesRacas = nomes(listaRacas, Raca::getId, Raca::getNome);
+        var nomesCategorias = nomes(listaCategorias, CategoriaVantagem::getId, CategoriaVantagem::getNome);
+        var nomesVantagens = nomes(listaVantagens, VantagemConfig::getId, VantagemConfig::getNome);
+        var nomesRaridades = nomes(listaRaridades, RaridadeItemConfig::getId, RaridadeItemConfig::getNome);
+        var nomesTiposItem = nomes(listaTiposItem, TipoItemConfig::getId, TipoItemConfig::getNome);
+        var nomesItens = nomes(listaItens, ItemConfig::getId, ItemConfig::getNome);
+
+        var atributos = listaAtributos.stream()
                 .map(a -> new ConfigExportResponse.AtributoExport(
                         a.getNome(), a.getAbreviacao(), a.getDescricao(),
                         a.getFormulaImpeto(), a.getDescricaoImpeto(),
                         a.getValorMinimo(), a.getValorMaximo(), a.getOrdemExibicao()))
                 .toList();
 
-        List<ConfigExportResponse.TipoAptidaoExport> tiposAptidao = tipoAptidaoRepository
-                .findByJogoIdOrderByOrdemExibicao(jogoId).stream()
+        var tiposAptidao = listaTipos.stream()
                 .map(t -> new ConfigExportResponse.TipoAptidaoExport(
                         t.getNome(), t.getDescricao(), t.getOrdemExibicao()))
                 .toList();
 
-        List<ConfigExportResponse.AptidaoExport> aptidoes = aptidaoRepository
-                .findByJogoIdOrderByOrdemExibicao(jogoId).stream()
+        var aptidoes = listaAptidoes.stream()
                 .map(a -> new ConfigExportResponse.AptidaoExport(
                         a.getNome(), a.getDescricao(),
-                        a.getTipoAptidao() != null ? a.getTipoAptidao().getNome() : null,
+                        nome(nomesTipos, a.getTipoAptidao(), TipoAptidao::getId),
                         a.getOrdemExibicao()))
                 .toList();
 
-        List<ConfigExportResponse.BonusExport> bonus = bonusRepository
-                .findByJogoIdOrderByOrdemExibicao(jogoId).stream()
+        var bonus = listaBonus.stream()
                 .map(b -> new ConfigExportResponse.BonusExport(
                         b.getNome(), b.getDescricao(), b.getSigla(),
                         b.getFormulaBase(), b.getOrdemExibicao()))
                 .toList();
 
-        List<ConfigExportResponse.ClasseExport> classes = classeRepository
-                .findByJogoIdOrderByOrdemExibicao(jogoId).stream()
+        var classes = listaClasses.stream()
                 .map(c -> new ConfigExportResponse.ClasseExport(
-                        c.getNome(), c.getDescricao(), c.getOrdemExibicao()))
+                        c.getNome(), c.getDescricao(), c.getOrdemExibicao(),
+                        ativos(classeBonusRepository.findByClasseId(c.getId())).stream()
+                                .map(b -> new ConfigExportResponse.ClasseBonusExport(
+                                        nome(nomesBonus, b.getBonus(), BonusConfig::getId), b.getValorPorNivel()))
+                                .filter(b -> b.bonusNome() != null)
+                                .toList(),
+                        ativos(classeAptidaoBonusRepository.findByClasseId(c.getId())).stream()
+                                .map(b -> new ConfigExportResponse.ClasseAptidaoBonusExport(
+                                        nome(nomesAptidoes, b.getAptidao(), AptidaoConfig::getId), b.getBonus()))
+                                .filter(b -> b.aptidaoNome() != null)
+                                .toList(),
+                        ativos(classePontosRepository.findByClassePersonagemIdOrderByNivel(c.getId())).stream()
+                                .map(p -> new ConfigExportResponse.PontosNivelExport(
+                                        p.getNivel(), p.getPontosAtributo(), p.getPontosVantagem()))
+                                .toList(),
+                        ativos(classeVantagemRepository.findByClassePersonagemIdOrderByNivel(c.getId())).stream()
+                                .map(v -> new ConfigExportResponse.VantagemPreDefinidaExport(
+                                        v.getNivel(), nome(nomesVantagens, v.getVantagemConfig(), VantagemConfig::getId)))
+                                .filter(v -> v.vantagemNome() != null)
+                                .toList(),
+                        ativos(equipamentoRepository.findByClasseId(c.getId())).stream()
+                                .map(e -> new ConfigExportResponse.EquipamentoInicialExport(
+                                        nome(nomesItens, e.getItemConfig(), ItemConfig::getId),
+                                        e.isObrigatorio(), e.getGrupoEscolha(), e.getQuantidade()))
+                                .filter(e -> e.itemNome() != null)
+                                .toList()))
                 .toList();
 
-        List<ConfigExportResponse.DadoProspeccaoExport> dadosProspeccao = dadoProspeccaoRepository
-                .findByJogoIdOrderByOrdemExibicao(jogoId).stream()
+        var dadosProspeccao = ativos(dadoProspeccaoRepository.findByJogoIdOrderByOrdemExibicao(jogoId)).stream()
                 .map(d -> new ConfigExportResponse.DadoProspeccaoExport(
                         d.getNome(), d.getDescricao(), d.getNumeroFaces(), d.getOrdemExibicao()))
                 .toList();
 
-        List<ConfigExportResponse.GeneroExport> generos = generoRepository
-                .findByJogoIdOrderByOrdemExibicao(jogoId).stream()
+        var generos = ativos(generoRepository.findByJogoIdOrderByOrdemExibicao(jogoId)).stream()
                 .map(g -> new ConfigExportResponse.GeneroExport(
                         g.getNome(), g.getDescricao(), g.getOrdemExibicao()))
                 .toList();
 
-        List<ConfigExportResponse.IndoleExport> indoles = indoleRepository
-                .findByJogoIdOrderByOrdemExibicao(jogoId).stream()
+        var indoles = ativos(indoleRepository.findByJogoIdOrderByOrdemExibicao(jogoId)).stream()
                 .map(i -> new ConfigExportResponse.IndoleExport(
                         i.getNome(), i.getDescricao(), i.getOrdemExibicao()))
                 .toList();
 
-        List<ConfigExportResponse.MembroCorpoExport> membrosCorpo = membroCorpoRepository
-                .findByJogoIdOrderByOrdemExibicao(jogoId).stream()
+        var membrosCorpo = listaMembros.stream()
                 .map(m -> new ConfigExportResponse.MembroCorpoExport(
                         m.getNome(), m.getPorcentagemVida(), m.getOrdemExibicao()))
                 .toList();
 
-        List<ConfigExportResponse.NivelExport> niveis = nivelRepository
-                .findByJogoIdOrderByNivel(jogoId).stream()
+        var niveis = ativos(nivelRepository.findByJogoIdOrderByNivel(jogoId)).stream()
                 .map(n -> new ConfigExportResponse.NivelExport(
                         n.getNivel(), n.getXpNecessaria(), n.getPontosAtributo(),
-                        n.getPontosAptidao(), n.getLimitadorAtributo()))
+                        n.getPontosAptidao(), n.getLimitadorAtributo(), n.getPermitirRenascimento()))
                 .toList();
 
-        List<ConfigExportResponse.PresencaExport> presencas = presencaRepository
-                .findByJogoIdOrderByOrdemExibicao(jogoId).stream()
+        var presencas = ativos(presencaRepository.findByJogoIdOrderByOrdemExibicao(jogoId)).stream()
                 .map(p -> new ConfigExportResponse.PresencaExport(
                         p.getNome(), p.getDescricao(), p.getOrdemExibicao()))
                 .toList();
 
-        List<ConfigExportResponse.RacaExport> racas = racaRepository
-                .findByJogoIdOrderByOrdemExibicao(jogoId).stream()
+        var racas = listaRacas.stream()
                 .map(r -> new ConfigExportResponse.RacaExport(
-                        r.getNome(), r.getDescricao(), r.getOrdemExibicao()))
+                        r.getNome(), r.getDescricao(), r.getOrdemExibicao(),
+                        ativos(racaBonusRepository.findByRacaId(r.getId())).stream()
+                                .map(b -> new ConfigExportResponse.RacaBonusExport(
+                                        nome(nomesAtributos, b.getAtributo(), AtributoConfig::getId), b.getBonus()))
+                                .filter(b -> b.atributoNome() != null)
+                                .toList(),
+                        ativos(racaClasseRepository.findByRacaId(r.getId())).stream()
+                                .map(c -> nome(nomesClasses, c.getClasse(), ClassePersonagem::getId))
+                                .filter(Objects::nonNull)
+                                .toList(),
+                        ativos(racaPontosRepository.findByRacaIdOrderByNivel(r.getId())).stream()
+                                .map(p -> new ConfigExportResponse.PontosNivelExport(
+                                        p.getNivel(), p.getPontosAtributo(), p.getPontosVantagem()))
+                                .toList(),
+                        ativos(racaVantagemRepository.findByRacaIdOrderByNivel(r.getId())).stream()
+                                .map(v -> new ConfigExportResponse.VantagemPreDefinidaExport(
+                                        v.getNivel(), nome(nomesVantagens, v.getVantagemConfig(), VantagemConfig::getId)))
+                                .filter(v -> v.vantagemNome() != null)
+                                .toList()))
                 .toList();
 
-        List<ConfigExportResponse.VantagemExport> vantagens = vantagemRepository
-                .findByJogoIdOrderByOrdemExibicao(jogoId).stream()
+        var vantagens = listaVantagens.stream()
                 .map(v -> new ConfigExportResponse.VantagemExport(
                         v.getNome(), v.getDescricao(), v.getSigla(),
                         v.getNivelMaximo(), v.getFormulaCusto(),
-                        v.getDescricaoEfeito(), v.getOrdemExibicao()))
+                        v.getDescricaoEfeito(), v.getOrdemExibicao(), v.getTipoVantagem(),
+                        nome(nomesCategorias, v.getCategoriaVantagem(), CategoriaVantagem::getId),
+                        ativos(efeitoRepository.findByVantagemConfigId(v.getId())).stream()
+                                // efeito que aponta para configuração excluída fica de fora
+                                .filter(e -> !perdeuAlvo(e.getAtributoAlvo(), nome(nomesAtributos, e.getAtributoAlvo(), AtributoConfig::getId))
+                                        && !perdeuAlvo(e.getAptidaoAlvo(), nome(nomesAptidoes, e.getAptidaoAlvo(), AptidaoConfig::getId))
+                                        && !perdeuAlvo(e.getBonusAlvo(), nome(nomesBonus, e.getBonusAlvo(), BonusConfig::getId))
+                                        && !perdeuAlvo(e.getMembroAlvo(), nome(nomesMembros, e.getMembroAlvo(), MembroCorpoConfig::getId)))
+                                .map(e -> new ConfigExportResponse.VantagemEfeitoExport(
+                                        e.getTipoEfeito(),
+                                        nome(nomesAtributos, e.getAtributoAlvo(), AtributoConfig::getId),
+                                        nome(nomesAptidoes, e.getAptidaoAlvo(), AptidaoConfig::getId),
+                                        nome(nomesBonus, e.getBonusAlvo(), BonusConfig::getId),
+                                        nome(nomesMembros, e.getMembroAlvo(), MembroCorpoConfig::getId),
+                                        e.getValorFixo(), e.getValorPorNivel(), e.getFormula(), e.getDescricaoEfeito()))
+                                .toList(),
+                        ativos(preRequisitoRepository.findByVantagemId(v.getId())).stream()
+                                .filter(p -> !perdeuAlvo(p.getRequisito(), nome(nomesVantagens, p.getRequisito(), VantagemConfig::getId))
+                                        && !perdeuAlvo(p.getRaca(), nome(nomesRacas, p.getRaca(), Raca::getId))
+                                        && !perdeuAlvo(p.getClasse(), nome(nomesClasses, p.getClasse(), ClassePersonagem::getId))
+                                        && !perdeuAlvo(p.getAtributo(), nome(nomesAtributos, p.getAtributo(), AtributoConfig::getId))
+                                        && !perdeuAlvo(p.getAptidao(), nome(nomesAptidoes, p.getAptidao(), AptidaoConfig::getId)))
+                                .map(p -> new ConfigExportResponse.PreRequisitoExport(
+                                        p.getTipo(),
+                                        nome(nomesVantagens, p.getRequisito(), VantagemConfig::getId),
+                                        nome(nomesRacas, p.getRaca(), Raca::getId),
+                                        nome(nomesClasses, p.getClasse(), ClassePersonagem::getId),
+                                        nome(nomesAtributos, p.getAtributo(), AtributoConfig::getId),
+                                        nome(nomesAptidoes, p.getAptidao(), AptidaoConfig::getId),
+                                        p.getNivelMinimo(), p.getValorMinimo()))
+                                .toList()))
+                .toList();
+
+        var categorias = listaCategorias.stream()
+                .map(c -> new ConfigExportResponse.CategoriaVantagemExport(
+                        c.getNome(), c.getDescricao(), c.getCor(), c.getOrdemExibicao()))
+                .toList();
+
+        var pontosVantagem = ativos(pontosVantagemRepository.findByJogoIdOrderByNivel(jogoId)).stream()
+                .map(p -> new ConfigExportResponse.PontosVantagemExport(p.getNivel(), p.getPontosGanhos()))
+                .toList();
+
+        var raridades = listaRaridades.stream()
+                .map(r -> new ConfigExportResponse.RaridadeExport(
+                        r.getNome(), r.getCor(), r.getOrdemExibicao(), r.isPodeJogadorAdicionar(),
+                        r.getBonusAtributoMin(), r.getBonusAtributoMax(),
+                        r.getBonusDerivadoMin(), r.getBonusDerivadoMax(), r.getDescricao()))
+                .toList();
+
+        var tiposItem = listaTiposItem.stream()
+                .map(t -> new ConfigExportResponse.TipoItemExport(
+                        t.getNome(), t.getCategoria(), t.getSubcategoria(), t.isRequerDuasMaos(),
+                        t.getOrdemExibicao(), t.getDescricao()))
+                .toList();
+
+        var itens = listaItens.stream()
+                .map(i -> new ConfigExportResponse.ItemExport(
+                        i.getNome(),
+                        nome(nomesRaridades, i.getRaridade(), RaridadeItemConfig::getId),
+                        nome(nomesTiposItem, i.getTipo(), TipoItemConfig::getId),
+                        i.getPeso(), i.getValor(), i.getDuracaoPadrao(), i.getNivelMinimo(),
+                        i.getPropriedades(), i.getDescricao(), i.getOrdemExibicao(),
+                        itemEfeitoRepository.findByItemConfigId(i.getId()).stream()
+                                .filter(e -> !perdeuAlvo(e.getAtributoAlvo(), nome(nomesAtributos, e.getAtributoAlvo(), AtributoConfig::getId))
+                                        && !perdeuAlvo(e.getAptidaoAlvo(), nome(nomesAptidoes, e.getAptidaoAlvo(), AptidaoConfig::getId))
+                                        && !perdeuAlvo(e.getBonusAlvo(), nome(nomesBonus, e.getBonusAlvo(), BonusConfig::getId)))
+                                .map(e -> new ConfigExportResponse.ItemEfeitoExport(
+                                        e.getTipoEfeito(),
+                                        nome(nomesAtributos, e.getAtributoAlvo(), AtributoConfig::getId),
+                                        nome(nomesAptidoes, e.getAptidaoAlvo(), AptidaoConfig::getId),
+                                        nome(nomesBonus, e.getBonusAlvo(), BonusConfig::getId),
+                                        e.getValorFixo(), e.getFormula(), e.getDescricaoEfeito()))
+                                .toList(),
+                        itemRequisitoRepository.findByItemConfigId(i.getId()).stream()
+                                .map(r -> new ConfigExportResponse.ItemRequisitoExport(
+                                        r.getTipo(), r.getAlvo(), r.getValorMinimo()))
+                                .toList()))
+                .toList();
+
+        var habilidades = ativos(habilidadeRepository.findByJogoIdOrderByOrdemExibicao(jogoId)).stream()
+                .map(h -> new ConfigExportResponse.HabilidadeExport(
+                        h.getNome(), h.getDescricao(), h.getDanoEfeito(), h.getOrdemExibicao()))
+                .toList();
+
+        var dificuldadesNpc = ativos(npcRepository.findByJogoIdOrderByOrdemExibicao(jogoId)).stream()
+                .map(n -> new ConfigExportResponse.DificuldadeNpcExport(
+                        n.getNome(), n.getDescricao(), n.getFoco(), n.getOrdemExibicao(),
+                        ativos(n.getValoresAtributo()).stream()
+                                .map(v -> new ConfigExportResponse.ValorAtributoExport(
+                                        nome(nomesAtributos, v.getAtributoConfig(), AtributoConfig::getId), v.getValorBase()))
+                                .filter(v -> v.atributoNome() != null)
+                                .toList()))
                 .toList();
 
         log.info("Configurações exportadas do jogo ID={}", jogoId);
@@ -145,13 +343,16 @@ public class ConfigExportImportService {
                 jogo.getNome(),
                 atributos, tiposAptidao, aptidoes, bonus, classes,
                 dadosProspeccao, generos, indoles, membrosCorpo, niveis,
-                presencas, racas, vantagens
+                presencas, racas, vantagens,
+                categorias, pontosVantagem, raridades, tiposItem, itens, habilidades, dificuldadesNpc
         );
     }
 
     /**
      * Importa configurações para um jogo destino.
-     * Ignora itens cujo nome já existe no jogo (sem sobrescrever).
+     * Ignora itens cujo nome já existe no jogo (sem sobrescrever) e restaura os excluídos: o usado por
+     * ficha volta como estava. Os sub-recursos só são criados para os itens criados ou atualizados aqui. Sigla, ímpeto, bônus e fórmula de item são validados como no cadastro;
+     * custo de vantagem e efeito customizado são copiados como estão na origem.
      */
     @Transactional
     public void importar(Long jogoId, ConfigImportRequest request) {
@@ -161,186 +362,739 @@ public class ConfigExportImportService {
         verificarAcessoMestre(jogoId);
 
         // Atributos
-        for (ConfigExportResponse.AtributoExport item : request.atributos()) {
-            if (!atributoRepository.existsByJogoIdAndNomeIgnoreCase(jogoId, item.nome())) {
-                atributoRepository.save(AtributoConfig.builder()
-                        .jogo(jogo)
-                        .nome(item.nome())
-                        .abreviacao(item.abreviacao())
-                        .descricao(item.descricao())
-                        .formulaImpeto(item.formulaImpeto())
-                        .descricaoImpeto(item.descricaoImpeto())
-                        .valorMinimo(item.valorMinimo() != null ? item.valorMinimo() : 0)
-                        .valorMaximo(item.valorMaximo() != null ? item.valorMaximo() : 999)
-                        .ordemExibicao(item.ordemExibicao() != null ? item.ordemExibicao() : 0)
-                        .build());
-            }
+        for (var item : request.atributos()) {
+            AtributoConfig dados = AtributoConfig.builder()
+                    .jogo(jogo)
+                    .nome(item.nome())
+                    .abreviacao(item.abreviacao())
+                    .descricao(item.descricao())
+                    .formulaImpeto(item.formulaImpeto())
+                    .descricaoImpeto(item.descricaoImpeto())
+                    .valorMinimo(ou(item.valorMinimo(), 0))
+                    .valorMaximo(ou(item.valorMaximo(), 999))
+                    .ordemExibicao(ou(item.ordemExibicao(), 0))
+                    .build();
+            gravar(AtributoConfig.class, jogoId, "nome", item.nome(), item, "abreviacao", item.abreviacao(), dados,
+                    atributoService::criar, id -> {
+                        siglaValidationService.validarSiglaDisponivel(dados.getAbreviacao(), jogoId, id, TipoSigla.ATRIBUTO);
+                        atributoService.atualizar(id, dados);
+                    });
         }
 
         // TiposAptidao
-        for (ConfigExportResponse.TipoAptidaoExport item : request.tiposAptidao()) {
-            if (!tipoAptidaoRepository.existsByJogoIdAndNomeIgnoreCase(jogoId, item.nome())) {
-                tipoAptidaoRepository.save(TipoAptidao.builder()
-                        .jogo(jogo)
-                        .nome(item.nome())
-                        .descricao(item.descricao())
-                        .ordemExibicao(item.ordemExibicao() != null ? item.ordemExibicao() : 0)
-                        .build());
-            }
+
+        for (var item : request.tiposAptidao()) {
+            gravar(TipoAptidao.class, jogoId, "nome", item.nome(), item, TipoAptidao.builder()
+                    .jogo(jogo)
+                    .nome(item.nome())
+                    .descricao(item.descricao())
+                    .ordemExibicao(ou(item.ordemExibicao(), 0))
+                    .build(), tipoAptidaoRepository::save);
         }
 
-        // Aptidoes: precisa resolver tipoAptidao pelo nome
-        for (ConfigExportResponse.AptidaoExport item : request.aptidoes()) {
-            if (!aptidaoRepository.existsByJogoIdAndNomeIgnoreCase(jogoId, item.nome())) {
-                TipoAptidao tipo = tipoAptidaoRepository.findByJogoIdOrderByOrdemExibicao(jogoId).stream()
-                        .filter(t -> t.getNome().equalsIgnoreCase(item.tipoAptidaoNome()))
-                        .findFirst()
-                        .orElse(null);
-                if (tipo == null) {
-                    log.warn("TipoAptidao '{}' não encontrado no jogo {}, aptidão '{}' ignorada.",
-                            item.tipoAptidaoNome(), jogoId, item.nome());
-                    continue;
-                }
-                aptidaoRepository.save(AptidaoConfig.builder()
-                        .jogo(jogo)
-                        .tipoAptidao(tipo)
-                        .nome(item.nome())
-                        .descricao(item.descricao())
-                        .ordemExibicao(item.ordemExibicao() != null ? item.ordemExibicao() : 0)
-                        .build());
+        var tipos = porNome(tipoAptidaoRepository.findByJogoIdOrderByOrdemExibicao(jogoId), TipoAptidao::getNome);
+
+        // Aptidoes
+        for (var item : request.aptidoes()) {
+            TipoAptidao tipo = buscar(tipos, item.tipoAptidaoNome());
+            if (tipo == null) {
+                log.warn("TipoAptidao '{}' não encontrado no jogo {}, aptidão '{}' ignorada.",
+                        item.tipoAptidaoNome(), jogoId, item.nome());
+                continue;
             }
+            gravar(AptidaoConfig.class, jogoId, "nome", item.nome(), item, AptidaoConfig.builder()
+                    .jogo(jogo)
+                    .tipoAptidao(tipo)
+                    .nome(item.nome())
+                    .descricao(item.descricao())
+                    .ordemExibicao(ou(item.ordemExibicao(), 0))
+                    .build(), aptidaoRepository::save);
         }
 
-        // Bonus
-        for (ConfigExportResponse.BonusExport item : request.bonus()) {
-            if (!bonusRepository.existsByJogoIdAndNomeIgnoreCase(jogoId, item.nome())) {
-                bonusRepository.save(BonusConfig.builder()
-                        .jogo(jogo)
-                        .nome(item.nome())
-                        .descricao(item.descricao())
-                        .sigla(item.sigla())
-                        .formulaBase(item.formulaBase())
-                        .ordemExibicao(item.ordemExibicao() != null ? item.ordemExibicao() : 0)
-                        .build());
-            }
+        // Bonus (depois dos atributos: a fórmula usa as siglas deles)
+        for (var item : request.bonus()) {
+            BonusConfig dados = BonusConfig.builder()
+                    .jogo(jogo)
+                    .nome(item.nome())
+                    .descricao(item.descricao())
+                    .sigla(item.sigla())
+                    .formulaBase(item.formulaBase())
+                    .ordemExibicao(ou(item.ordemExibicao(), 0))
+                    .build();
+            gravar(BonusConfig.class, jogoId, "nome", item.nome(), item, "sigla", item.sigla(), dados,
+                    bonusService::criar, id -> {
+                        siglaValidationService.validarSiglaDisponivel(dados.getSigla(), jogoId, id, TipoSigla.BONUS);
+                        bonusService.atualizar(id, dados);
+                    });
         }
 
         // Classes
-        for (ConfigExportResponse.ClasseExport item : request.classes()) {
-            if (!classeRepository.existsByJogoIdAndNomeIgnoreCase(jogoId, item.nome())) {
-                classeRepository.save(ClassePersonagem.builder()
-                        .jogo(jogo)
-                        .nome(item.nome())
-                        .descricao(item.descricao())
-                        .ordemExibicao(item.ordemExibicao() != null ? item.ordemExibicao() : 0)
-                        .build());
-            }
+
+        Map<ClassePersonagem, ConfigExportResponse.ClasseExport> classesNovas = new LinkedHashMap<>();
+        for (var item : request.classes()) {
+            gravar(ClassePersonagem.class, jogoId, "nome", item.nome(), item, ClassePersonagem.builder()
+                    .jogo(jogo)
+                    .nome(item.nome())
+                    .descricao(item.descricao())
+                    .ordemExibicao(ou(item.ordemExibicao(), 0))
+                    .build(), classeRepository::save)
+                    .ifPresent(gravada -> classesNovas.put(gravada, item));
         }
 
         // DadosProspeccao
-        for (ConfigExportResponse.DadoProspeccaoExport item : request.dadosProspeccao()) {
-            if (!dadoProspeccaoRepository.existsByJogoIdAndNomeIgnoreCase(jogoId, item.nome())) {
-                dadoProspeccaoRepository.save(DadoProspeccaoConfig.builder()
-                        .jogo(jogo)
-                        .nome(item.nome())
-                        .descricao(item.descricao())
-                        .numeroFaces(item.numeroFaces())
-                        .ordemExibicao(item.ordemExibicao() != null ? item.ordemExibicao() : 0)
-                        .build());
-            }
+
+        for (var item : request.dadosProspeccao()) {
+            gravar(DadoProspeccaoConfig.class, jogoId, "nome", item.nome(), item, DadoProspeccaoConfig.builder()
+                    .jogo(jogo)
+                    .nome(item.nome())
+                    .descricao(item.descricao())
+                    .numeroFaces(item.numeroFaces())
+                    .ordemExibicao(ou(item.ordemExibicao(), 0))
+                    .build(), dadoProspeccaoRepository::save);
         }
 
         // Generos
-        for (ConfigExportResponse.GeneroExport item : request.generos()) {
-            if (!generoRepository.existsByJogoIdAndNomeIgnoreCase(jogoId, item.nome())) {
-                generoRepository.save(GeneroConfig.builder()
-                        .jogo(jogo)
-                        .nome(item.nome())
-                        .descricao(item.descricao())
-                        .ordemExibicao(item.ordemExibicao() != null ? item.ordemExibicao() : 0)
-                        .build());
-            }
+
+        for (var item : request.generos()) {
+            gravar(GeneroConfig.class, jogoId, "nome", item.nome(), item, GeneroConfig.builder()
+                    .jogo(jogo)
+                    .nome(item.nome())
+                    .descricao(item.descricao())
+                    .ordemExibicao(ou(item.ordemExibicao(), 0))
+                    .build(), generoRepository::save);
         }
 
         // Indoles
-        for (ConfigExportResponse.IndoleExport item : request.indoles()) {
-            if (!indoleRepository.existsByJogoIdAndNomeIgnoreCase(jogoId, item.nome())) {
-                indoleRepository.save(IndoleConfig.builder()
-                        .jogo(jogo)
-                        .nome(item.nome())
-                        .descricao(item.descricao())
-                        .ordemExibicao(item.ordemExibicao() != null ? item.ordemExibicao() : 0)
-                        .build());
-            }
+
+        for (var item : request.indoles()) {
+            gravar(IndoleConfig.class, jogoId, "nome", item.nome(), item, IndoleConfig.builder()
+                    .jogo(jogo)
+                    .nome(item.nome())
+                    .descricao(item.descricao())
+                    .ordemExibicao(ou(item.ordemExibicao(), 0))
+                    .build(), indoleRepository::save);
         }
 
         // MembrosCorpo
-        for (ConfigExportResponse.MembroCorpoExport item : request.membrosCorpo()) {
-            if (!membroCorpoRepository.existsByJogoIdAndNomeIgnoreCase(jogoId, item.nome())) {
-                membroCorpoRepository.save(MembroCorpoConfig.builder()
-                        .jogo(jogo)
-                        .nome(item.nome())
-                        .porcentagemVida(item.porcentagemVida())
-                        .ordemExibicao(item.ordemExibicao() != null ? item.ordemExibicao() : 0)
-                        .build());
-            }
+
+        for (var item : request.membrosCorpo()) {
+            gravar(MembroCorpoConfig.class, jogoId, "nome", item.nome(), item, MembroCorpoConfig.builder()
+                    .jogo(jogo)
+                    .nome(item.nome())
+                    .porcentagemVida(item.porcentagemVida())
+                    .ordemExibicao(ou(item.ordemExibicao(), 0))
+                    .build(), membroCorpoRepository::save);
         }
 
         // Niveis
-        for (ConfigExportResponse.NivelExport item : request.niveis()) {
-            if (!nivelRepository.existsByJogoIdAndNivel(jogoId, item.nivel())) {
-                nivelRepository.save(NivelConfig.builder()
-                        .jogo(jogo)
-                        .nivel(item.nivel())
-                        .xpNecessaria(item.xpNecessaria())
-                        .pontosAtributo(item.pontosAtributo() != null ? item.pontosAtributo() : 3)
-                        .pontosAptidao(item.pontosAptidao() != null ? item.pontosAptidao() : 3)
-                        .limitadorAtributo(item.limitadorAtributo())
-                        .build());
-            }
+
+        for (var item : request.niveis()) {
+            gravar(NivelConfig.class, jogoId, "nivel", item.nivel(), item, NivelConfig.builder()
+                    .jogo(jogo)
+                    .nivel(item.nivel())
+                    .xpNecessaria(item.xpNecessaria())
+                    .pontosAtributo(ou(item.pontosAtributo(), 3))
+                    .pontosAptidao(ou(item.pontosAptidao(), 3))
+                    .limitadorAtributo(item.limitadorAtributo())
+                    .permitirRenascimento(ou(item.permitirRenascimento(), false))
+                    .build(), nivelRepository::save);
         }
 
         // Presencas
-        for (ConfigExportResponse.PresencaExport item : request.presencas()) {
-            if (!presencaRepository.existsByJogoIdAndNomeIgnoreCase(jogoId, item.nome())) {
-                presencaRepository.save(PresencaConfig.builder()
-                        .jogo(jogo)
-                        .nome(item.nome())
-                        .descricao(item.descricao())
-                        .ordemExibicao(item.ordemExibicao() != null ? item.ordemExibicao() : 0)
-                        .build());
-            }
+
+        for (var item : request.presencas()) {
+            gravar(PresencaConfig.class, jogoId, "nome", item.nome(), item, PresencaConfig.builder()
+                    .jogo(jogo)
+                    .nome(item.nome())
+                    .descricao(item.descricao())
+                    .ordemExibicao(ou(item.ordemExibicao(), 0))
+                    .build(), presencaRepository::save);
         }
 
         // Racas
-        for (ConfigExportResponse.RacaExport item : request.racas()) {
-            if (!racaRepository.existsByJogoIdAndNomeIgnoreCase(jogoId, item.nome())) {
-                racaRepository.save(Raca.builder()
-                        .jogo(jogo)
-                        .nome(item.nome())
-                        .descricao(item.descricao())
-                        .ordemExibicao(item.ordemExibicao() != null ? item.ordemExibicao() : 0)
-                        .build());
-            }
+
+        Map<Raca, ConfigExportResponse.RacaExport> racasNovas = new LinkedHashMap<>();
+        for (var item : request.racas()) {
+            gravar(Raca.class, jogoId, "nome", item.nome(), item, Raca.builder()
+                    .jogo(jogo)
+                    .nome(item.nome())
+                    .descricao(item.descricao())
+                    .ordemExibicao(ou(item.ordemExibicao(), 0))
+                    .build(), racaRepository::save)
+                    .ifPresent(gravada -> racasNovas.put(gravada, item));
         }
 
+        // Categorias de vantagem
+        for (var item : request.categoriasVantagem()) {
+            gravar(CategoriaVantagem.class, jogoId, "nome", item.nome(), item, CategoriaVantagem.builder()
+                    .jogo(jogo)
+                    .nome(item.nome())
+                    .descricao(item.descricao())
+                    .cor(item.cor())
+                    .ordemExibicao(ou(item.ordemExibicao(), 0))
+                    .build(), categoriaRepository::save);
+        }
+        var categorias = porNome(categoriaRepository.findByJogoIdOrderByOrdemExibicao(jogoId), CategoriaVantagem::getNome);
+
         // Vantagens
-        for (ConfigExportResponse.VantagemExport item : request.vantagens()) {
-            if (!vantagemRepository.existsByJogoIdAndNomeIgnoreCase(jogoId, item.nome())) {
-                vantagemRepository.save(VantagemConfig.builder()
-                        .jogo(jogo)
-                        .nome(item.nome())
-                        .descricao(item.descricao())
-                        .sigla(item.sigla())
-                        .nivelMaximo(item.nivelMaximo() != null ? item.nivelMaximo() : 10)
-                        .formulaCusto(item.formulaCusto())
-                        .descricaoEfeito(item.descricaoEfeito())
-                        .ordemExibicao(item.ordemExibicao() != null ? item.ordemExibicao() : 0)
-                        .build());
+        Map<VantagemConfig, ConfigExportResponse.VantagemExport> vantagensNovas = new LinkedHashMap<>();
+        for (var item : request.vantagens()) {
+            VantagemConfig dados = VantagemConfig.builder()
+                    .jogo(jogo)
+                    .nome(item.nome())
+                    .descricao(item.descricao())
+                    .sigla(item.sigla())
+                    .nivelMaximo(ou(item.nivelMaximo(), 10))
+                    .formulaCusto(item.formulaCusto())
+                    .descricaoEfeito(item.descricaoEfeito())
+                    .tipoVantagem(ou(item.tipoVantagem(), TipoVantagem.VANTAGEM))
+                    .categoriaVantagem(buscar(categorias, item.categoriaNome()))
+                    .ordemExibicao(ou(item.ordemExibicao(), 0))
+                    .build();
+            // custo vai como está na origem: o padrão usa variáveis que o cadastro não aceita
+            gravar(VantagemConfig.class, jogoId, "nome", item.nome(), item, "sigla", item.sigla(), dados,
+                    nova -> {
+                        siglaValidationService.validarSiglaDisponivel(item.sigla(), jogoId, null, TipoSigla.VANTAGEM);
+                        return vantagemRepository.save(nova);
+                    },
+                    id -> siglaValidationService.validarSiglaDisponivel(dados.getSigla(), jogoId, id, TipoSigla.VANTAGEM))
+                    .ifPresent(gravada -> vantagensNovas.put(gravada, item));
+        }
+
+        // Pontos de vantagem por nível
+
+        for (var item : request.pontosVantagem()) {
+            gravar(PontosVantagemConfig.class, jogoId, "nivel", item.nivel(), item, PontosVantagemConfig.builder()
+                    .jogo(jogo)
+                    .nivel(item.nivel())
+                    .pontosGanhos(ou(item.pontosGanhos(), 1))
+                    .build(), pontosVantagemRepository::save);
+        }
+
+        // Raridades, tipos de item e itens
+        for (var item : request.raridades()) {
+            gravar(RaridadeItemConfig.class, jogoId, "nome", item.nome(), item, RaridadeItemConfig.builder()
+                    .jogo(jogo)
+                    .nome(item.nome())
+                    .cor(item.cor())
+                    .ordemExibicao(ou(item.ordemExibicao(), 0))
+                    .podeJogadorAdicionar(ou(item.podeJogadorAdicionar(), false))
+                    .bonusAtributoMin(item.bonusAtributoMin())
+                    .bonusAtributoMax(item.bonusAtributoMax())
+                    .bonusDerivadoMin(item.bonusDerivadoMin())
+                    .bonusDerivadoMax(item.bonusDerivadoMax())
+                    .descricao(item.descricao())
+                    .build(), raridadeRepository::save);
+        }
+        var raridades = porNome(raridadeRepository.findByJogoIdOrderByOrdemExibicao(jogoId), RaridadeItemConfig::getNome);
+        for (var item : request.tiposItem()) {
+            gravar(TipoItemConfig.class, jogoId, "nome", item.nome(), item, TipoItemConfig.builder()
+                    .jogo(jogo)
+                    .nome(item.nome())
+                    .categoria(item.categoria())
+                    .subcategoria(item.subcategoria())
+                    .requerDuasMaos(ou(item.requerDuasMaos(), false))
+                    .ordemExibicao(ou(item.ordemExibicao(), 0))
+                    .descricao(item.descricao())
+                    .build(), tipoItemRepository::save);
+        }
+        var tiposItem = porNome(tipoItemRepository.findByJogoIdOrderByOrdemExibicao(jogoId), TipoItemConfig::getNome);
+        Map<ItemConfig, ConfigExportResponse.ItemExport> itensNovos = new LinkedHashMap<>();
+        for (var item : request.itens()) {
+            RaridadeItemConfig raridade = buscar(raridades, item.raridadeNome());
+            TipoItemConfig tipo = buscar(tiposItem, item.tipoNome());
+            if (raridade == null || tipo == null) {
+                log.warn("Item '{}' ignorado: raridade '{}' ou tipo '{}' não encontrado.",
+                        item.nome(), item.raridadeNome(), item.tipoNome());
+                continue;
             }
+            gravar(ItemConfig.class, jogoId, "nome", item.nome(), item, ItemConfig.builder()
+                    .jogo(jogo)
+                    .nome(item.nome())
+                    .raridade(raridade)
+                    .tipo(tipo)
+                    .peso(item.peso())
+                    .valor(item.valor())
+                    .duracaoPadrao(item.duracaoPadrao())
+                    .nivelMinimo(ou(item.nivelMinimo(), 1))
+                    .propriedades(item.propriedades())
+                    .descricao(item.descricao())
+                    .ordemExibicao(ou(item.ordemExibicao(), 0))
+                    .build(), itemRepository::save)
+                    .ifPresent(gravado -> itensNovos.put(gravado, item));
+        }
+        var itens = porNome(itemRepository.findByJogoIdOrderByOrdemExibicao(jogoId), ItemConfig::getNome);
+
+        // Sub-recursos: agora que tudo existe, resolver as referências por nome
+        var atributos = porNome(atributoRepository.findByJogoIdOrderByOrdemExibicao(jogoId), AtributoConfig::getNome);
+        var aptidoes = porNome(aptidaoRepository.findByJogoIdOrderByOrdemExibicao(jogoId), AptidaoConfig::getNome);
+        var bonus = porNome(bonusRepository.findByJogoIdOrderByOrdemExibicao(jogoId), BonusConfig::getNome);
+        var membros = porNome(membroCorpoRepository.findByJogoIdOrderByOrdemExibicao(jogoId), MembroCorpoConfig::getNome);
+        var classes = porNome(classeRepository.findByJogoIdOrderByOrdemExibicao(jogoId), ClassePersonagem::getNome);
+        var racas = porNome(racaRepository.findByJogoIdOrderByOrdemExibicao(jogoId), Raca::getNome);
+        var vantagens = porNome(vantagemRepository.findByJogoIdOrderByOrdemExibicao(jogoId), VantagemConfig::getNome);
+
+        vantagensNovas.forEach((vantagem, item) -> importarSubRecursosDeVantagem(
+                vantagem, item, atributos, aptidoes, bonus, membros, vantagens, racas, classes));
+        classesNovas.forEach((classe, item) -> importarSubRecursosDeClasse(
+                classe, item, bonus, aptidoes, vantagens, itens));
+        racasNovas.forEach((raca, item) -> importarSubRecursosDeRaca(raca, item, atributos, classes, vantagens));
+        itensNovos.forEach((novo, item) -> importarSubRecursosDeItem(novo, item, atributos, aptidoes, bonus));
+
+        // Habilidades
+        for (var item : request.habilidades()) {
+            gravar(HabilidadeConfig.class, jogoId, "nome", item.nome(), item, HabilidadeConfig.builder()
+                    .jogo(jogo)
+                    .nome(item.nome())
+                    .descricao(item.descricao())
+                    .danoEfeito(item.danoEfeito())
+                    .ordemExibicao(ou(item.ordemExibicao(), 0))
+                    .build(), habilidadeRepository::save);
+        }
+
+        // Dificuldades de NPC
+        for (var item : request.dificuldadesNpc()) {
+            gravar(NpcDificuldadeConfig.class, jogoId, "nome", item.nome(), item, NpcDificuldadeConfig.builder()
+                    .jogo(jogo)
+                    .nome(item.nome())
+                    .descricao(item.descricao())
+                    .foco(item.foco())
+                    .ordemExibicao(ou(item.ordemExibicao(), 0))
+                    .build(), npcRepository::save)
+                    .ifPresent(dificuldade -> {
+                        for (var valor : lista(item.valoresAtributo())) {
+                            AtributoConfig atributo = buscar(atributos, valor.atributoNome());
+                            if (atributo != null) {
+                                dificuldade.getValoresAtributo().add(NpcDificuldadeAtributo.builder()
+                                        .npcDificuldadeConfig(dificuldade)
+                                        .atributoConfig(atributo)
+                                        .valorBase(valor.valorBase())
+                                        .build());
+                            }
+                        }
+                    });
         }
 
         log.info("Configurações importadas para o jogo ID={}", jogoId);
+    }
+
+    /** Sub-registros de um registro restaurado, por campo do arquivo: só são trocados os que o arquivo traz. */
+    private static final Map<Class<?>, Map<String, String>> SUB_REGISTROS = Map.of(
+            VantagemConfig.class, Map.of(
+                    "efeitos", "vantagem_efeito.vantagem_config_id",
+                    "preRequisitos", "vantagem_pre_requisitos.vantagem_id"),
+            ClassePersonagem.class, Map.of(
+                    "bonus", "classe_bonus.classe_id",
+                    "aptidaoBonus", "classe_aptidao_bonus.classe_id",
+                    "pontos", "classe_pontos_config.classe_personagem_id",
+                    "vantagensPreDefinidas", "classe_vantagem_predefinida.classe_personagem_id",
+                    "equipamentosIniciais", "classe_equipamentos_iniciais.classe_id"),
+            Raca.class, Map.of(
+                    "bonusAtributos", "raca_bonus_atributos.raca_id",
+                    "classesPermitidas", "raca_classes_permitidas.raca_id",
+                    "pontos", "raca_pontos_config.raca_id",
+                    "vantagensPreDefinidas", "raca_vantagem_predefinida.raca_id"),
+            ItemConfig.class, Map.of(
+                    "efeitos", "item_efeitos.item_config_id",
+                    "requisitos", "item_requisitos.item_config_id"),
+            NpcDificuldadeConfig.class, Map.of(
+                    "valoresAtributo", "npc_dificuldade_atributo.npc_dificuldade_config_id"));
+
+    /**
+     * Condição "alguma ficha do jogo usa o registro :id". Atributo, aptidão, bônus, membro e dado existem
+     * em toda ficha, então só contam com valor distribuído (D-09). Tipos ausentes não ligam com ficha.
+     */
+    private static final Map<Class<?>, String> USO_EM_FICHA = Map.ofEntries(
+            Map.entry(AtributoConfig.class, usoEm("ficha_atributos x",
+                    "x.atributo_config_id = :id and (x.base <> 0 or x.nivel <> 0)")),
+            Map.entry(AptidaoConfig.class, usoEm("ficha_aptidoes x",
+                    "x.aptidao_config_id = :id and (x.base <> 0 or x.sorte <> 0)")),
+            Map.entry(TipoAptidao.class, usoEm("ficha_aptidoes x join aptidao_config c on c.id = x.aptidao_config_id",
+                    "c.tipo_aptidao_id = :id and (x.base <> 0 or x.sorte <> 0)")),
+            Map.entry(BonusConfig.class, usoEm("ficha_bonus x",
+                    "x.bonus_config_id = :id and (x.gloria <> 0 or x.outros <> 0)")),
+            Map.entry(MembroCorpoConfig.class, usoEm("ficha_vida_membros x",
+                    "x.membro_corpo_config_id = :id and x.dano_recebido <> 0")),
+            Map.entry(DadoProspeccaoConfig.class, usoEm("ficha_prospeccao x",
+                    "x.dado_prospeccao_config_id = :id and x.quantidade <> 0")),
+            Map.entry(VantagemConfig.class, usoEm("ficha_vantagens x", "x.vantagem_config_id = :id")),
+            Map.entry(CategoriaVantagem.class,
+                    usoEm("ficha_vantagens x join vantagem_config c on c.id = x.vantagem_config_id",
+                            "c.categoria_vantagem_id = :id")),
+            Map.entry(ItemConfig.class, usoEm("ficha_itens x", "x.item_config_id = :id")),
+            Map.entry(RaridadeItemConfig.class,
+                    usoEm("ficha_itens x left join item_configs c on c.id = x.item_config_id",
+                            "(x.raridade_id = :id or c.raridade_id = :id)")),
+            Map.entry(TipoItemConfig.class, usoEm("ficha_itens x join item_configs c on c.id = x.item_config_id",
+                    "c.tipo_id = :id")),
+            Map.entry(ClassePersonagem.class, fichaCom("f.classe_id = :id")),
+            Map.entry(Raca.class, fichaCom("f.raca_id = :id")),
+            Map.entry(GeneroConfig.class, fichaCom("f.genero_id = :id")),
+            Map.entry(IndoleConfig.class, fichaCom("f.indole_id = :id")),
+            Map.entry(PresencaConfig.class, fichaCom("f.presenca_id = :id")),
+            // nível e pontos de vantagem acumulam: valem para toda ficha naquele nível ou acima
+            Map.entry(NivelConfig.class, fichaCom("exists (select 1 from niveis_config c "
+                    + "where c.id = :id and c.jogo_id = f.jogo_id and f.nivel >= c.nivel)")),
+            Map.entry(PontosVantagemConfig.class, fichaCom("exists (select 1 from pontos_vantagem_config c "
+                    + "where c.id = :id and c.jogo_id = f.jogo_id and f.nivel >= c.nivel)")));
+
+    private static String fichaCom(String condicao) {
+        return "select count(*) from fichas f where f.deleted_at is null and " + condicao;
+    }
+
+    private static String usoEm(String origem, String condicao) {
+        return "select count(*) from " + origem + " join fichas f on f.id = x.ficha_id "
+                + "where f.deleted_at is null and x.deleted_at is null and " + condicao;
+    }
+
+    /** Campos que a restauração não sobrescreve: identidade, auditoria e coleções. */
+    private static final String[] CAMPOS_PRESERVADOS = {
+            "id", "createdAt", "updatedAt", "createdBy", "updatedBy", "deletedAt",
+            "preRequisitos", "efeitos", "requisitos", "bonusConfig", "aptidaoBonus", "pontosConfig",
+            "vantagensPreDefinidas", "bonusAtributos", "classesPermitidas", "valoresAtributo"};
+
+    private <T extends BaseEntity> Optional<T> gravar(Class<T> tipo, Long jogoId, String coluna, Object valor,
+            Record item, T dados, UnaryOperator<T> criar) {
+        return gravar(tipo, jogoId, coluna, valor, item, null, null, dados, criar, id -> { });
+    }
+
+    /**
+     * Grava um registro do arquivo: homônimo ativo é pulado; excluído (mesmo nome, ou mesma sigla) é
+     * restaurado; senão é criado. O excluído usado por alguma ficha volta como estava; o não usado recebe
+     * o que o arquivo traz. Devolve vazio quando nada do arquivo foi aplicado.
+     */
+    private <T extends BaseEntity> Optional<T> gravar(Class<T> tipo, Long jogoId, String coluna, Object valor,
+            Record item, String colunaSigla, String sigla, T dados, UnaryOperator<T> criar,
+            Consumer<Long> validarRestauracao) {
+        String tabela = tipo.getAnnotation(Table.class).name();
+        if (!ids(tabela, coluna, jogoId, valor, false).isEmpty()) {
+            return Optional.empty();
+        }
+        boolean temSigla = sigla != null && !sigla.isBlank();
+        List<Long> excluidos = ids(tabela, coluna, jogoId, valor, true);
+        if (excluidos.isEmpty() && temSigla) {
+            excluidos = ids(tabela, colunaSigla, jogoId, sigla, true);
+        }
+        if (excluidos.isEmpty()) {
+            return Optional.of(criar.apply(dados));
+        }
+
+        Long id = excluidos.get(0);
+        if (usadoEmFicha(tipo, id)) {
+            T mantido = reativar(tipo, tabela, id);
+            if (colunaSigla != null) {
+                // volta com a sigla que tinha: ela não pode ter sido ocupada por outra configuração
+                validarSiglaDe(mantido, jogoId, id);
+            }
+            log.warn("Importação no jogo {}: {} id={} ('{}' no arquivo) é usado por ficha e foi restaurado como estava.",
+                    jogoId, tipo.getSimpleName(), id, valor);
+            return Optional.empty();
+        }
+        if (temSigla) {
+            recusarSiglaDeExcluido(tabela, colunaSigla, jogoId, sigla, id);
+        }
+
+        Map<String, String> subRegistros = SUB_REGISTROS.getOrDefault(tipo, Map.of());
+        subRegistros.forEach((campo, alvo) -> {
+            if (valorDoArquivo(item, campo) != null) {
+                String[] partes = alvo.split("\\.");
+                entityManager.createNativeQuery("delete from " + partes[0] + " where " + partes[1] + " = :id")
+                        .setParameter("id", id)
+                        .executeUpdate();
+            }
+        });
+        T restaurado = reativar(tipo, tabela, id);
+        completar(dados, restaurado, item);
+        validarRestauracao.accept(id);
+        BeanUtils.copyProperties(dados, restaurado, CAMPOS_PRESERVADOS);
+        return Optional.of(restaurado);
+    }
+
+    private <T extends BaseEntity> T reativar(Class<T> tipo, String tabela, Long id) {
+        entityManager.createNativeQuery("update " + tabela + " set deleted_at = null where id = :id")
+                .setParameter("id", id)
+                .executeUpdate();
+        // sem refresh: ele cascateia nas coleções e tropeça em referências que ainda estão excluídas
+        return entityManager.find(tipo, id);
+    }
+
+    private boolean usadoEmFicha(Class<?> tipo, Long id) {
+        String consulta = USO_EM_FICHA.get(tipo);
+        return consulta != null && ((Number) entityManager.createNativeQuery(consulta)
+                .setParameter("id", id)
+                .getSingleResult()).longValue() > 0;
+    }
+
+    private void validarSiglaDe(Object registro, Long jogoId, Long id) {
+        if (registro instanceof AtributoConfig atributo) {
+            siglaValidationService.validarSiglaDisponivel(atributo.getAbreviacao(), jogoId, id, TipoSigla.ATRIBUTO);
+        } else if (registro instanceof BonusConfig bonus) {
+            siglaValidationService.validarSiglaDisponivel(bonus.getSigla(), jogoId, id, TipoSigla.BONUS);
+        } else if (registro instanceof VantagemConfig vantagem) {
+            siglaValidationService.validarSiglaDisponivel(vantagem.getSigla(), jogoId, id, TipoSigla.VANTAGEM);
+        }
+    }
+
+    /** A sigla do arquivo está presa a outro registro excluído: a unique barraria sem explicar. */
+    private void recusarSiglaDeExcluido(String tabela, String colunaSigla, Long jogoId, String sigla, Long id) {
+        ids(tabela, colunaSigla, jogoId, sigla, true).stream()
+                .filter(dono -> !dono.equals(id))
+                .findFirst()
+                .ifPresent(dono -> {
+                    Object nome = entityManager.createNativeQuery("select nome from " + tabela + " where id = :id")
+                            .setParameter("id", dono)
+                            .getSingleResult();
+                    throw new ConflictException("Sigla '%s' já está em uso em um registro excluído ('%s') deste jogo."
+                            .formatted(sigla.toUpperCase(Locale.ROOT), nome));
+                });
+    }
+
+    /** O que o arquivo não traz (campo nulo ou referência não encontrada) fica como estava. */
+    private void completar(Object dados, Object restaurado, Record item) {
+        BeanWrapper novo = PropertyAccessorFactory.forBeanPropertyAccess(dados);
+        BeanWrapper atual = PropertyAccessorFactory.forBeanPropertyAccess(restaurado);
+        for (RecordComponent componente : item.getClass().getRecordComponents()) {
+            String campo = switch (componente.getName()) {
+                case "categoriaNome" -> "categoriaVantagem";
+                case "raridadeNome" -> "raridade";
+                case "tipoNome" -> "tipo";
+                case "tipoAptidaoNome" -> "tipoAptidao";
+                default -> componente.getName();
+            };
+            if (List.class.isAssignableFrom(componente.getType()) || !novo.isWritableProperty(campo)) {
+                continue;
+            }
+            if (valorDoArquivo(item, componente.getName()) == null || novo.getPropertyValue(campo) == null) {
+                novo.setPropertyValue(campo, atual.getPropertyValue(campo));
+            }
+        }
+    }
+
+    private static Object valorDoArquivo(Record item, String campo) {
+        return PropertyAccessorFactory.forDirectFieldAccess(item).getPropertyValue(campo);
+    }
+
+    /**
+     * Ids do jogo com aquele nome, sigla ou nível. SQL nativo porque o {@code @SQLRestriction}
+     * esconde os excluídos; tabela e coluna vêm do código, nunca do arquivo.
+     */
+    @SuppressWarnings("unchecked")
+    private List<Long> ids(String tabela, String coluna, Long jogoId, Object valor, boolean excluido) {
+        String comparacao = valor instanceof String ? "lower(" + coluna + ") = lower(:valor)" : coluna + " = :valor";
+        List<Number> encontrados = entityManager.createNativeQuery("select id from " + tabela
+                        + " where jogo_id = :jogoId and " + comparacao
+                        + " and deleted_at is " + (excluido ? "not null" : "null") + " order by id")
+                .setParameter("jogoId", jogoId)
+                .setParameter("valor", valor)
+                .getResultList();
+        return encontrados.stream().map(Number::longValue).toList();
+    }
+
+    private void importarSubRecursosDeVantagem(VantagemConfig vantagem, ConfigExportResponse.VantagemExport item,
+            Map<String, AtributoConfig> atributos, Map<String, AptidaoConfig> aptidoes,
+            Map<String, BonusConfig> bonus, Map<String, MembroCorpoConfig> membros,
+            Map<String, VantagemConfig> vantagens, Map<String, Raca> racas, Map<String, ClassePersonagem> classes) {
+        for (var efeito : lista(item.efeitos())) {
+            AtributoConfig atributo = buscar(atributos, efeito.atributoNome());
+            AptidaoConfig aptidao = buscar(aptidoes, efeito.aptidaoNome());
+            BonusConfig derivado = buscar(bonus, efeito.bonusNome());
+            MembroCorpoConfig membro = buscar(membros, efeito.membroNome());
+            if (perdeuAlvo(efeito.atributoNome(), atributo) || perdeuAlvo(efeito.aptidaoNome(), aptidao)
+                    || perdeuAlvo(efeito.bonusNome(), derivado) || perdeuAlvo(efeito.membroNome(), membro)) {
+                log.warn("Efeito da vantagem '{}' ignorado: alvo não encontrado.", vantagem.getNome());
+                continue;
+            }
+            efeitoRepository.save(VantagemEfeito.builder()
+                    .vantagemConfig(vantagem)
+                    .tipoEfeito(efeito.tipoEfeito())
+                    .atributoAlvo(atributo)
+                    .aptidaoAlvo(aptidao)
+                    .bonusAlvo(derivado)
+                    .membroAlvo(membro)
+                    .valorFixo(efeito.valorFixo())
+                    .valorPorNivel(efeito.valorPorNivel())
+                    .formula(efeito.formula())
+                    .descricaoEfeito(efeito.descricaoEfeito())
+                    .build());
+        }
+        for (var pre : lista(item.preRequisitos())) {
+            VantagemConfig requisito = buscar(vantagens, pre.vantagemNome());
+            Raca raca = buscar(racas, pre.racaNome());
+            ClassePersonagem classe = buscar(classes, pre.classeNome());
+            AtributoConfig atributo = buscar(atributos, pre.atributoNome());
+            AptidaoConfig aptidao = buscar(aptidoes, pre.aptidaoNome());
+            if (perdeuAlvo(pre.vantagemNome(), requisito) || perdeuAlvo(pre.racaNome(), raca)
+                    || perdeuAlvo(pre.classeNome(), classe) || perdeuAlvo(pre.atributoNome(), atributo)
+                    || perdeuAlvo(pre.aptidaoNome(), aptidao)) {
+                log.warn("Pré-requisito da vantagem '{}' ignorado: referência não encontrada.", vantagem.getNome());
+                continue;
+            }
+            preRequisitoRepository.save(VantagemPreRequisito.builder()
+                    .vantagem(vantagem)
+                    .tipo(ou(pre.tipo(), TipoPreRequisito.VANTAGEM))
+                    .requisito(requisito)
+                    .raca(raca)
+                    .classe(classe)
+                    .atributo(atributo)
+                    .aptidao(aptidao)
+                    .nivelMinimo(pre.nivelMinimo())
+                    .valorMinimo(pre.valorMinimo())
+                    .build());
+        }
+    }
+
+    private void importarSubRecursosDeClasse(ClassePersonagem classe, ConfigExportResponse.ClasseExport item,
+            Map<String, BonusConfig> bonus, Map<String, AptidaoConfig> aptidoes,
+            Map<String, VantagemConfig> vantagens, Map<String, ItemConfig> itens) {
+        for (var b : lista(item.bonus())) {
+            BonusConfig alvo = buscar(bonus, b.bonusNome());
+            if (alvo != null) {
+                classeBonusRepository.save(ClasseBonus.builder()
+                        .classe(classe).bonus(alvo).valorPorNivel(b.valorPorNivel()).build());
+            }
+        }
+        for (var b : lista(item.aptidaoBonus())) {
+            AptidaoConfig alvo = buscar(aptidoes, b.aptidaoNome());
+            if (alvo != null) {
+                classeAptidaoBonusRepository.save(ClasseAptidaoBonus.builder()
+                        .classe(classe).aptidao(alvo).bonus(b.bonus()).build());
+            }
+        }
+        for (var p : lista(item.pontos())) {
+            classePontosRepository.save(ClassePontosConfig.builder()
+                    .classePersonagem(classe)
+                    .nivel(p.nivel())
+                    .pontosAtributo(ou(p.pontosAtributo(), 0))
+                    .pontosVantagem(ou(p.pontosVantagem(), 0))
+                    .build());
+        }
+        for (var v : lista(item.vantagensPreDefinidas())) {
+            VantagemConfig alvo = buscar(vantagens, v.vantagemNome());
+            if (alvo != null) {
+                classeVantagemRepository.save(ClasseVantagemPreDefinida.builder()
+                        .classePersonagem(classe).nivel(v.nivel()).vantagemConfig(alvo).build());
+            }
+        }
+        for (var e : lista(item.equipamentosIniciais())) {
+            ItemConfig alvo = buscar(itens, e.itemNome());
+            if (alvo != null) {
+                equipamentoRepository.save(ClasseEquipamentoInicial.builder()
+                        .classe(classe)
+                        .itemConfig(alvo)
+                        .obrigatorio(ou(e.obrigatorio(), false))
+                        .grupoEscolha(e.grupoEscolha())
+                        .quantidade(ou(e.quantidade(), 1))
+                        .build());
+            }
+        }
+    }
+
+    private void importarSubRecursosDeRaca(Raca raca, ConfigExportResponse.RacaExport item,
+            Map<String, AtributoConfig> atributos, Map<String, ClassePersonagem> classes,
+            Map<String, VantagemConfig> vantagens) {
+        for (var b : lista(item.bonusAtributos())) {
+            AtributoConfig alvo = buscar(atributos, b.atributoNome());
+            if (alvo != null) {
+                racaBonusRepository.save(RacaBonusAtributo.builder()
+                        .raca(raca).atributo(alvo).bonus(b.bonus()).build());
+            }
+        }
+        for (String classeNome : lista(item.classesPermitidas())) {
+            ClassePersonagem alvo = buscar(classes, classeNome);
+            if (alvo != null) {
+                racaClasseRepository.save(RacaClassePermitida.builder().raca(raca).classe(alvo).build());
+            }
+        }
+        for (var p : lista(item.pontos())) {
+            racaPontosRepository.save(RacaPontosConfig.builder()
+                    .raca(raca)
+                    .nivel(p.nivel())
+                    .pontosAtributo(ou(p.pontosAtributo(), 0))
+                    .pontosVantagem(ou(p.pontosVantagem(), 0))
+                    .build());
+        }
+        for (var v : lista(item.vantagensPreDefinidas())) {
+            VantagemConfig alvo = buscar(vantagens, v.vantagemNome());
+            if (alvo != null) {
+                racaVantagemRepository.save(RacaVantagemPreDefinida.builder()
+                        .raca(raca).nivel(v.nivel()).vantagemConfig(alvo).build());
+            }
+        }
+    }
+
+    private void importarSubRecursosDeItem(ItemConfig novo, ConfigExportResponse.ItemExport item,
+            Map<String, AtributoConfig> atributos, Map<String, AptidaoConfig> aptidoes,
+            Map<String, BonusConfig> bonus) {
+        for (var efeito : lista(item.efeitos())) {
+            AtributoConfig atributo = buscar(atributos, efeito.atributoNome());
+            AptidaoConfig aptidao = buscar(aptidoes, efeito.aptidaoNome());
+            BonusConfig derivado = buscar(bonus, efeito.bonusNome());
+            if (perdeuAlvo(efeito.atributoNome(), atributo) || perdeuAlvo(efeito.aptidaoNome(), aptidao)
+                    || perdeuAlvo(efeito.bonusNome(), derivado)) {
+                log.warn("Efeito do item '{}' ignorado: alvo não encontrado.", novo.getNome());
+                continue;
+            }
+            if (efeito.tipoEfeito() == TipoItemEfeito.FORMULA_CUSTOMIZADA
+                    && (efeito.formula() == null || !formulaEvaluatorService.isValid(efeito.formula(), "total", "nivel", "base"))) {
+                throw new ValidationException("Fórmula inválida: '" + efeito.formula() + "'");
+            }
+            itemEfeitoRepository.save(ItemEfeito.builder()
+                    .itemConfig(novo)
+                    .tipoEfeito(efeito.tipoEfeito())
+                    .atributoAlvo(atributo)
+                    .aptidaoAlvo(aptidao)
+                    .bonusAlvo(derivado)
+                    .valorFixo(efeito.valorFixo())
+                    .formula(efeito.formula())
+                    .descricaoEfeito(efeito.descricaoEfeito())
+                    .build());
+        }
+        for (var requisito : lista(item.requisitos())) {
+            itemRequisitoRepository.save(ItemRequisito.builder()
+                    .itemConfig(novo)
+                    .tipo(requisito.tipo())
+                    .alvo(requisito.alvo())
+                    .valorMinimo(requisito.valorMinimo())
+                    .build());
+        }
+    }
+
+    private static <T extends BaseEntity> List<T> ativos(List<T> registros) {
+        return registros.stream().filter(BaseEntity::isActive).toList();
+    }
+
+    private static <T> Map<Long, String> nomes(List<T> registros, Function<T, Long> id, Function<T, String> nome) {
+        return registros.stream().collect(Collectors.toMap(id, nome));
+    }
+
+    private static <T> String nome(Map<Long, String> nomes, T referencia, Function<T, Long> id) {
+        return referencia == null ? null : nomes.get(id.apply(referencia));
+    }
+
+    private static <T extends BaseEntity> Map<String, T> porNome(List<T> registros, Function<T, String> nome) {
+        return ativos(registros).stream()
+                .collect(Collectors.toMap(r -> chave(nome.apply(r)), Function.identity(), (a, b) -> a, HashMap::new));
+    }
+
+    private static String chave(String nome) {
+        return nome.toLowerCase(Locale.ROOT);
+    }
+
+    private static <T> T buscar(Map<String, T> registros, String nome) {
+        return nome == null ? null : registros.get(chave(nome));
+    }
+
+    /** Havia uma referência, mas o alvo não existe (mais). */
+    private static boolean perdeuAlvo(Object referencia, Object alvo) {
+        return referencia != null && alvo == null;
+    }
+
+    private static <T> List<T> lista(List<T> valores) {
+        return Objects.requireNonNullElse(valores, List.of());
+    }
+
+    private static <T> T ou(T valor, T padrao) {
+        return Objects.requireNonNullElse(valor, padrao);
     }
 
     private void verificarAcessoMestre(Long jogoId) {

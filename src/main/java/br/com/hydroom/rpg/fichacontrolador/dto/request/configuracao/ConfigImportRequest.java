@@ -5,6 +5,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Request para importação de configurações para um jogo.
@@ -23,5 +24,23 @@ public record ConfigImportRequest(
         @NotNull @Valid List<ConfigExportResponse.NivelExport> niveis,
         @NotNull @Valid List<ConfigExportResponse.PresencaExport> presencas,
         @NotNull @Valid List<ConfigExportResponse.RacaExport> racas,
-        @NotNull @Valid List<ConfigExportResponse.VantagemExport> vantagens
-) {}
+        @NotNull @Valid List<ConfigExportResponse.VantagemExport> vantagens,
+        List<ConfigExportResponse.CategoriaVantagemExport> categoriasVantagem,
+        List<ConfigExportResponse.PontosVantagemExport> pontosVantagem,
+        List<ConfigExportResponse.RaridadeExport> raridades,
+        List<ConfigExportResponse.TipoItemExport> tiposItem,
+        List<ConfigExportResponse.ItemExport> itens,
+        List<ConfigExportResponse.HabilidadeExport> habilidades,
+        List<ConfigExportResponse.DificuldadeNpcExport> dificuldadesNpc
+) {
+    /** Listas novas são opcionais: arquivos exportados antes delas continuam importáveis. */
+    public ConfigImportRequest {
+        categoriasVantagem = Objects.requireNonNullElse(categoriasVantagem, List.of());
+        pontosVantagem = Objects.requireNonNullElse(pontosVantagem, List.of());
+        raridades = Objects.requireNonNullElse(raridades, List.of());
+        tiposItem = Objects.requireNonNullElse(tiposItem, List.of());
+        itens = Objects.requireNonNullElse(itens, List.of());
+        habilidades = Objects.requireNonNullElse(habilidades, List.of());
+        dificuldadesNpc = Objects.requireNonNullElse(dificuldadesNpc, List.of());
+    }
+}

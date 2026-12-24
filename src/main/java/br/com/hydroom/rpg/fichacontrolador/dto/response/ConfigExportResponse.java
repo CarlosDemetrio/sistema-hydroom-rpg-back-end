@@ -1,11 +1,20 @@
 package br.com.hydroom.rpg.fichacontrolador.dto.response;
 
+import br.com.hydroom.rpg.fichacontrolador.model.FocoNpc;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.CategoriaItem;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.SubcategoriaItem;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoEfeito;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoItemEfeito;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoPreRequisito;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoRequisito;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoVantagem;
+
 import java.math.BigDecimal;
 import java.util.List;
 
 /**
  * Resposta do export de configurações de um jogo.
- * Contém todas as 13 configurações sem IDs (portável entre jogos).
+ * Contém todas as configurações sem IDs (portável entre jogos); referências são por nome.
  */
 public record ConfigExportResponse(
         String jogoNome,
@@ -21,7 +30,14 @@ public record ConfigExportResponse(
         List<NivelExport> niveis,
         List<PresencaExport> presencas,
         List<RacaExport> racas,
-        List<VantagemExport> vantagens
+        List<VantagemExport> vantagens,
+        List<CategoriaVantagemExport> categoriasVantagem,
+        List<PontosVantagemExport> pontosVantagem,
+        List<RaridadeExport> raridades,
+        List<TipoItemExport> tiposItem,
+        List<ItemExport> itens,
+        List<HabilidadeExport> habilidades,
+        List<DificuldadeNpcExport> dificuldadesNpc
 ) {
     public record AtributoExport(
             String nome,
@@ -58,7 +74,12 @@ public record ConfigExportResponse(
     public record ClasseExport(
             String nome,
             String descricao,
-            Integer ordemExibicao
+            Integer ordemExibicao,
+            List<ClasseBonusExport> bonus,
+            List<ClasseAptidaoBonusExport> aptidaoBonus,
+            List<PontosNivelExport> pontos,
+            List<VantagemPreDefinidaExport> vantagensPreDefinidas,
+            List<EquipamentoInicialExport> equipamentosIniciais
     ) {}
 
     public record DadoProspeccaoExport(
@@ -91,7 +112,8 @@ public record ConfigExportResponse(
             Long xpNecessaria,
             Integer pontosAtributo,
             Integer pontosAptidao,
-            Integer limitadorAtributo
+            Integer limitadorAtributo,
+            Boolean permitirRenascimento
     ) {}
 
     public record PresencaExport(
@@ -103,7 +125,11 @@ public record ConfigExportResponse(
     public record RacaExport(
             String nome,
             String descricao,
-            Integer ordemExibicao
+            Integer ordemExibicao,
+            List<RacaBonusExport> bonusAtributos,
+            List<String> classesPermitidas,
+            List<PontosNivelExport> pontos,
+            List<VantagemPreDefinidaExport> vantagensPreDefinidas
     ) {}
 
     public record VantagemExport(
@@ -113,6 +139,109 @@ public record ConfigExportResponse(
             Integer nivelMaximo,
             String formulaCusto,
             String descricaoEfeito,
-            Integer ordemExibicao
+            Integer ordemExibicao,
+            TipoVantagem tipoVantagem,
+            String categoriaNome,
+            List<VantagemEfeitoExport> efeitos,
+            List<PreRequisitoExport> preRequisitos
     ) {}
+
+    public record ClasseBonusExport(String bonusNome, BigDecimal valorPorNivel) {}
+
+    public record ClasseAptidaoBonusExport(String aptidaoNome, Integer bonus) {}
+
+    public record RacaBonusExport(String atributoNome, Integer bonus) {}
+
+    public record PontosNivelExport(Integer nivel, Integer pontosAtributo, Integer pontosVantagem) {}
+
+    public record VantagemPreDefinidaExport(Integer nivel, String vantagemNome) {}
+
+    public record EquipamentoInicialExport(String itemNome, Boolean obrigatorio, Integer grupoEscolha, Integer quantidade) {}
+
+    public record VantagemEfeitoExport(
+            TipoEfeito tipoEfeito,
+            String atributoNome,
+            String aptidaoNome,
+            String bonusNome,
+            String membroNome,
+            BigDecimal valorFixo,
+            BigDecimal valorPorNivel,
+            String formula,
+            String descricaoEfeito
+    ) {}
+
+    public record PreRequisitoExport(
+            TipoPreRequisito tipo,
+            String vantagemNome,
+            String racaNome,
+            String classeNome,
+            String atributoNome,
+            String aptidaoNome,
+            Integer nivelMinimo,
+            Integer valorMinimo
+    ) {}
+
+    public record CategoriaVantagemExport(String nome, String descricao, String cor, Integer ordemExibicao) {}
+
+    public record PontosVantagemExport(Integer nivel, Integer pontosGanhos) {}
+
+    public record RaridadeExport(
+            String nome,
+            String cor,
+            Integer ordemExibicao,
+            Boolean podeJogadorAdicionar,
+            Integer bonusAtributoMin,
+            Integer bonusAtributoMax,
+            Integer bonusDerivadoMin,
+            Integer bonusDerivadoMax,
+            String descricao
+    ) {}
+
+    public record TipoItemExport(
+            String nome,
+            CategoriaItem categoria,
+            SubcategoriaItem subcategoria,
+            Boolean requerDuasMaos,
+            Integer ordemExibicao,
+            String descricao
+    ) {}
+
+    public record ItemExport(
+            String nome,
+            String raridadeNome,
+            String tipoNome,
+            BigDecimal peso,
+            Integer valor,
+            Integer duracaoPadrao,
+            Integer nivelMinimo,
+            String propriedades,
+            String descricao,
+            Integer ordemExibicao,
+            List<ItemEfeitoExport> efeitos,
+            List<ItemRequisitoExport> requisitos
+    ) {}
+
+    public record ItemEfeitoExport(
+            TipoItemEfeito tipoEfeito,
+            String atributoNome,
+            String aptidaoNome,
+            String bonusNome,
+            Integer valorFixo,
+            String formula,
+            String descricaoEfeito
+    ) {}
+
+    public record ItemRequisitoExport(TipoRequisito tipo, String alvo, Integer valorMinimo) {}
+
+    public record HabilidadeExport(String nome, String descricao, String danoEfeito, Integer ordemExibicao) {}
+
+    public record DificuldadeNpcExport(
+            String nome,
+            String descricao,
+            FocoNpc foco,
+            Integer ordemExibicao,
+            List<ValorAtributoExport> valoresAtributo
+    ) {}
+
+    public record ValorAtributoExport(String atributoNome, Integer valorBase) {}
 }

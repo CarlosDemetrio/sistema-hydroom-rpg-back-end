@@ -892,6 +892,8 @@ public class FichaService {
      */
     private void completarSubRegistros(Ficha ficha) {
         Long fichaId = ficha.getId();
+        // Mesma trava das ações da sessão, antes de ler: o recálculo não grava por cima de um dano.
+        fichaRepository.findByIdParaAlterar(fichaId);
         Long jogoId = ficha.getJogo().getId();
 
         fichaAtributoRepository.saveAll(faltantes(

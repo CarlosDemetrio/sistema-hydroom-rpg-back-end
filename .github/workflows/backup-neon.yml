@@ -1,0 +1,38 @@
+# Cópia do banco, cifrada, para o bucket ficha-copias. Só na mão.
+name: Cópia do banco
+
+on:
+  workflow_dispatch:
+  # A cópia diária fica DESLIGADA até o dono confirmar. Para ligar (passo do dono):
+  # 1) tirar o comentário das duas linhas abaixo; 2) criar a variável COPIA_DIARIA=true no repositório.
+  # schedule:
+  #   - cron: "17 7 * * *"   # 04h17 de Brasília
+
+permissions:
+  contents: read
+
+concurrency:
+  group: copia-banco
+  cancel-in-progress: false
+
+jobs:
+  copia:
+    if: github.event_name == 'workflow_dispatch' || vars.COPIA_DIARIA == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Instalar o age
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq age
+      - name: Copiar e cifrar
+        env:
+          PGURL: ${{ secrets.BACKUP_DATABASE_URL }}
+          AGE_RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
+        run: scripts/backup/copiar.sh "ficha-$(date -u +%Y-%m-%d-%H%M).dump.age"
+      - name: Guardar no R2
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          arquivo="$(ls ficha-*.dump.age)"
+          npx --yes wrangler@4.177.0 r2 object put "ficha-copias/neon/$arquivo" --file "$arquivo" --remote

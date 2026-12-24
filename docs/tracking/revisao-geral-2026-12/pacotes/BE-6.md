@@ -46,3 +46,7 @@ Do QA (R9 do QA-3B.md): conta banida com sessão aberta continua recebendo 200. 
 Do BE-2 (Fole): requisito de ATRIBUTO confere só a base; o jogador vê base + pontos de nível na ficha. Conferir base + pontos distribuídos, sem bônus de vantagem ou item. Teste pela API.
 
 Do FE-4B: bônus do resumo da ficha na ordem do Mestre (ordemExibicao) e com as parcelas da conta (base da fórmula, vantagens, classe, raça, itens), para o "?" explicar de onde veio cada número. Campo novo, nada sai.
+
+Do BE-10 (integra antes): trocar o corpo de RegrasSessaoService.doJogo pelas regras do jogo e, com membro desligado, não devolver membros. Depois disso o QA roda o item 11 e o resto do 7 do roteiro do FE-6A.
+
+Mudança (24/12): multiplicadorCarga sai deste pacote (a carga vem da fórmula do atributo, BE-23). RegrasJogo nasce no BE-24A, com as chaves de ligar e desligar; aqui ficam os atributos de vida, essência e carga e o modo de custo.

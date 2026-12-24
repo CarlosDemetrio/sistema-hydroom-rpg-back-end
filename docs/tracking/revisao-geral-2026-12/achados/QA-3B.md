@@ -231,3 +231,371 @@ Observações: a aba Equipamentos num jogo sem itens não tem o atalho para cada
 - Observações: cancelar pedido já aprovado mostra o texto do back sem acentos ("Não é possível cancelar solicitacao participante com status APROVADO"); a ficha aberta (477 px) e o assistente (413 px) rolam de lado; "Editar" abre uma tela chamada "Criar Personagem"; botões medidos com 39 px com mouse (o toque não é emulado aqui).
 - Claro em 360 e 1440: Jogos e Fichas legíveis, sem rolagem lateral (Habilidades vista em 360).
 - Dados de teste no jogo 8: fichas 10 a 20 do jogador2, NPCs 21 e 22, uma habilidade.
+
+## FE-9 · vantagens (24/12, parcial: interrompido pela prioridade do BE-2)
+
+- Passo 1 **passou** (390): criar para todos, só raça e raça + classe; frase ("Só Humano que também seja Guerreiro."), etiqueta, filtros por raça e classe (mantidos corretos após recarregar) e setas de reordenar somem com busca ou filtro.
+- Observação: ao criar, "Salvar" mantém o diálogo aberto; o desenho não diz. Confirmar se é intencional.
+- Observação: as seções "Efeitos" e "Outros pré-requisitos" têm 28 px de altura com mouse (passo 8 pede 44; toque não emulado).
+- Passos 2 a 4 e 6 a 9: **não testados**. Passo 5 fora (BE-3). Jogo 8: vantagens "QA9 Raca" e "QA9 Ambos".
+
+## BE-2 · regras da ficha (24/12, pela API, jogo "QA BE2" id 10)
+
+| Roteiro | Resultado |
+|---|---|
+| 1. Criar, distribuir, XP até o nível 2, saldo exato, +1, renomear | **passou**: +1 dá 422 com "Retire 1" (atributo) e o motivo (aptidão); renomear sempre salva |
+| 2. Vantagem que exige A ou B: só B, comprar, renomear, trocar raça | passou |
+| 3. Mestre revoga o requisito; comprar de novo no nível 1; insólitus (jogador não compra nem concede; Mestre concede, revoga, concede) | passou |
+
+- **R17 · ALTA · raça com penalidade trava o salvar de atributos.** A API devolve `outros` = bônus de raça (Atlas: Inteligência −3) e o `PUT /fichas/{id}/atributos` com esse valor responde **500**. A tela antiga devolve o que recebeu (`ficha-wizard.component.ts:721`). Fichas 24, 26 e 27 falham; a mesma chamada sem `outros` dá 200 e preserva o bônus.
+- **R18 · média · valor negativo dá 500 em vez de 400** (`AtualizarAtributoRequest` tem `@Min(0)`; `GlobalExceptionHandler` não trata `HandlerMethodValidationException`). É a causa do R17 (o arquivo é antigo: não sei se o R17 já ocorria antes do BE-2).
+- **R19 · alta · jogador grava "sorte" e "classe" de aptidão:** `sorte=99, classe=99` aceito, total 198. Não sei se é de antes do BE-2.
+- Observação: ao subir para o nível 2 com a ficha cheia, a vida fica 2/3 e a essência 1/2.
+
+### BE-2, itens 4 a 10 e acréscimo
+
+| Roteiro | Resultado |
+|---|---|
+| 4. Só raça, só classe, as duas: sem escolha, errada, certa; trocar raça depois | **passou**: motivos claros; vira irregular e concluir cita os nomes |
+| 5. Dano por membro, salvar igual, membro perdido, ficha e NPC | **passou, menos o desfazer (R20)** |
+| 6. Vida e essência zeradas não voltam (atributo, equipar, renomear) | passou |
+| 7. Dois anéis +1: 2, 1, 2 | passou |
+| 8. Atributo, aptidão e bônus criados depois; excluir aptidão com e sem pontos | passou, com R22; os pontos da excluída voltam ao saldo |
+| 9. NPC forte salva; duplicar traz itens, descrição, vantagens, vida e essência cheias | passou |
+| 10. Riqueza no nível 1 custa 5; editar fórmula com `nivel` salva | passou |
+| Classe A > B > A no rascunho; atributo a mais recusa ("Retire 1") sem mexer nas vantagens | passou |
+
+- **R20 · média · desfazer dano com pouca vida devolve a mais.** Vida 3, dano 5 (vai a 0), dano de volta a 0 mandando só `membros`: fica 5, não 3 (ficha e NPC). Fica certo se o cliente mandar também `vidaAtual=3`: a tela nova precisa fazer isso ou o back guardar o que de fato tirou.
+- **R21 · média · a API aceita `vidaAtual` acima do total** (999/43, pelo jogador).
+- **R22 · média · ficha existente não mostra atributo, aptidão nem bônus novos ao abrir**; só depois de uma gravação (ex.: renomear).
+- Observação: comprei "Concentracao" como Guerreiro (3 pontos) e troquei para Monge, que a dá de graça: continua paga. É o que a regra "compradas ficam" diz; confirmar se o dono quer assim.
+- Só pela API: as telas antigas da ficha não foram usadas. Dados no jogo 10.
+
+## FE-3 · visibilidade do NPC (24/12, interrompido pela prioridade do NPC)
+
+390 px, jogo "QA BE2", NPC 32.
+
+| Item | Resultado |
+|---|---|
+| a. Dois liberados + global: salvar e reabrir mantém; o NPC está na lista dos jogadores e abre | passou (o R15 está corrigido no back; lista conferida pela API) |
+| b. Ligar e desligar o global sem salvar: seleção intacta, Salvar travado | passou |
+| c. Um, trocar, nenhum: conferido por jogador (200/403) | passou |
+| d. Rede lenta trava os campos; corte ao salvar não grava; corte ao abrir explica e "Tentar novamente" funciona | passou |
+| Liberado sem ficha aparece "(sem ficha neste jogo)" | passou |
+| e, f, g e abas novas da ficha | não testados ainda |
+
+- Observação: com global ligado e ninguém liberado, o NPC aparece na lista e abrir dá 403 (é a decisão do FE-3).
+- O back aceita uma sessão por usuário: entrar de novo com a mesma conta derruba a outra ("Sua sessão expirou").
+
+## R17, R18, R19 · reteste (back novo): passaram
+
+API e tela: ficha Atlas (Inteligência −3) salva atributos no assistente e no NPC novo; `outros` negativo ecoado dá 200; base −1 dá 400 "base não pode ser negativo"; jogador mandando sorte/classe 99 não muda nada e não zera o que o Mestre pôs.
+
+## NPC novo (FE-13 bloco 1), jogo "QA BE2"; 390 claro, 360 escuro, 1440 claro e escuro
+
+| Roteiro | Resultado |
+|---|---|
+| 1 e 2. Criar com raça, classe, dificuldade (40), detalhes e visibilidade | **passou**: Ativo, valores gravados iguais aos da tela; o valor editado vale mesmo trocando raça e classe |
+| Fórmulas, abas novas da ficha, dano (vida 36/41 salva) | passou |
+| 4. Raça com classe permitida (Anakarys/Mago) | passou |
+| 5. Configuração falha: explica, trava o Criar, "Tentar novamente" mantém o nome | passou |
+| 6. Falha nos atributos e no concluir: avisa, tentar de novo não duplica, "Abrir a ficha" | passou |
+| 7. Visibilidade para o jogador (lista, liberar, esconder os números) | passou |
+| 9. Lista, falha com "Tentar novamente", excluir com confirmação | passou; "Continuar" cai no R23 |
+| 10. Trocar de jogo | passou |
+| 3 (jogo sem raça/classe/atributos) e 8 (30 atributos) | não testados |
+| **Editar** | **falhou (R23)** |
+| **Duplicar** | cópia certa; **diálogo quebrado (R24)** |
+
+- **R23 · alta · "Editar" e "Continuar" do NPC abrem o assistente do jogador:** "Pontos utilizados 273 / 0, limite por atributo 10", botões de mais travados. O Mestre só consegue baixar atributo (e baixar grava). Esperado: editar o NPC sem as regras de pontos, como na criação. Print `fe1-390-npc-editar.png`.
+- **R24 · média · "Duplicar Ficha" em 390:** rótulo, texto e campo na mesma linha; campo com 78 px e conteúdo com 786 px de largura. Print `fe1-390-npc-duplicar.png`.
+- Baixa: o X do formulário de NPC fica no meio do cabeçalho; o "Criar NPC" desabilitado quebra em 79x50; o formulário não mostra o bônus ou a penalidade da raça (Atlas +8/−3 só aparece na ficha).
+- A cópia de um NPC nasce em Rascunho e invisível (o original era Ativo e visível).
+- Ainda não há tela para cadastrar dificuldade (FE-16); cadastrei "Alta QA" pela API no jogo 10.
+
+## FE-13 bloco 2 · telas do Mestre e admin (390 claro; admin em 360 escuro)
+
+| Roteiro | Resultado |
+|---|---|
+| 1. Criar jogo > detalhe com Próximos passos; nome longo sem espaços quebra sem rolar | passou (vazio sem nenhum jogo e rede lenta não testados) |
+| 2. Editar e limpar a descrição (conferido na API) | passou; o formulário não tem datas e salvar volta à lista, não ao detalhe |
+| 3. Aprovar com toque duplo (um envio), recusar cancelando e confirmando, contagem sem o Mestre | passou |
+| 4. Banir, desbanir, remover, filtro vazio | passou |
+| 5. `?aba=fichas`; excluir o jogo atual (texto diz o que se perde; fica sem jogo atual) | passou |
+| 6. Mestre que é jogador em outro jogo | lista passou; **link direto `/mestre/jogos/9` dá 403 sem atalho para a visão de jogador** (R25, baixa) |
+| 7. Prospecções (5): confirmar, reverter, falha com "Tentar novamente", troca de jogo | passou (não testado com 50); confirmar e reverter agem sem confirmação |
+| 8. Admin: busca, própria linha, promover, rebaixar, banir, desbanir, diálogo cheio no escuro | passou (4 usuários, sem página 2) |
+
+- Observação: promover a Administrador troca o papel padrão para Mestre, e rebaixar não devolve "Jogador" (voltei pelo diálogo).
+
+## FE-22 · barra de ações fixa no celular: passou
+
+| Roteiro | Resultado |
+|---|---|
+| 1. Minhas fichas com 0, 2 e 11: um só botão de criar; com 2 não rola; a última linha fica acima da barra (390, 360x640, 844x390) | passou |
+| 2. Atributos, Classes, Itens, Tipos de item cheios: um só "Novo", paginação visível acima da barra | passou (listas vazias não testadas) |
+| 3. Sair para Jogos: sem barra nem espaço sobrando | passou |
+| 5 e 6. Filtro sem resultado: "Limpar filtros" no vazio e em "Mais"; Esc fecha e o foco volta | passou |
+| 7. Diálogo e gaveta de configurações cobrem a barra; 2 avisos ficam no alto | passou |
+| 8. Girar com "Mais" aberta: fecha, sem máscara, texto mantido | passou |
+| 10. 1280 px sem barra | passou |
+| 4 (teclado) e 9 (área segura) | o portal não simula; falta aparelho real |
+
+- A 844 px as telas de configuração voltam ao botão no cabeçalho; Minhas fichas mantém a barra.
+
+## Reprovado pelo dono · "Meus Jogos" e o fundo azul (24/12)
+
+Eu tinha passado essa tela no bloco 2 sem apontar nada disso: erro meu.
+
+- **R26 · alta · texto sem a fonte do app:** o cartão é um `<button>` que não herda a fonte: `system-ui` em vez de Inter, nome do jogo com 11px, menor que a descrição (12,25px). `features/mestre/pages/jogos-list/jogos-list.component.ts`. Conferir outros botões usados como cartão.
+- **R27 · alta · espaço jogado fora:** em 390 cada jogo ocupa 134px, com "Editar/Excluir" numa linha própria; em 1440 é uma faixa larga quase vazia, texto miúdo num canto e ações no outro. Dono: "ridículo, é bug".
+- **R28 · alta · fundo azul em degradê:** `--app-bg-gradient` (`styles.css:55`, `theme-colors.ts:73`), no app inteiro. Dono: "muito feio". Precisa de decisão de UI/UX (paleta e fundo), não de remendo.
+- Print: `fe1-1440-jogos-fonte.png`.
+
+## FE-19 E · volta após login, gavetas, avisos e guia
+
+| Roteiro | Resultado |
+|---|---|
+| a. Sessão expira em Raças: volta à tela, recarregar fica, raiz leva ao painel; outra conta cai no painel dela | passou |
+| b. Link direto para ficha com `?aba` sem sessão volta a ela | passou; cancelar no login e tentar de novo **não testado** |
+| c. Menu aberto a 820 px, girar e voltar: fecha sem máscara | passou |
+| d. Menu: Tab, Esc, foco volta ao botão | passou; no formulário "Novo" o Esc fecha mas o foco cai no conteúdo, não no botão (baixa) |
+| e. Recusas seguidas a 360x640 e 640x360: avisos dentro da tela | passou (2 avisos, não 4 diferentes) |
+| f. Primeiros passos aberto pelo menu em NPCs: fechar fica em NPCs | passou |
+| Guia aberto numa ficha e em Jogos | não testado |
+
+## Portão de design (critérios da FICHA) · reprovações vistas até aqui
+
+- **Listas de configuração (Atributos e iguais), 390:** título "Atributos" repetido (barra e cartão) e duas setas/voltar no alto (critério 1); cartão em volta da tela inteira, com faixa "Configurando" dentro (3); cada registro vira lista rótulo/valor com o mesmo peso, o nome não se destaca (2). Print `fe1-360-avisos4.png`.
+- **Meus Jogos, 390 e 1440:** 1, 2 e 5 (R26, R27).
+- **Ficha (cabeçalho), 390:** Editar, Duplicar, Resetar, Deletar e Visibilidade com o mesmo peso, "Deletar" junto da ação principal (1, 6); vida e essência menores que os rótulos das abas (2). Print `fe1-390-3-visib.png`.
+- **Novo NPC, 1440:** atributos recolhidos numa coluna e o resto vazio (5). Print `fe1-1440-light-npc-form.png`.
+- **Duplicar Ficha, 390:** 4 e 5 (R24).
+- **Primeiros passos, 390:** "Fechar" é o botão mais forte, acima das ações dos passos (1); texto miúdo (2). Print `fe1-390-guia.png`.
+
+## FE-19 C · ajuda em classes, raças e itens: passou (360)
+
+- "?" 44x44 em Classes, Raças, Itens, Raridades e Tipos de item; texto e exemplo abrem sem rolagem lateral (Raridades: só o botão conferido).
+- Efeito do item, "Valor Fixo": menos e mais 44x44; −2 pelo botão grava ("Efeito adicionado"); efeito de teste removido depois.
+- Observação: o cartão do efeito mostra "Bônus em Atributo +1 / −2" sem dizer qual atributo.
+
+## FE-3 · restante (e, f, g, abas)
+
+| Item | Resultado |
+|---|---|
+| e. Jogo sem jogador aprovado: explica, "Ver participantes", Salvar travado | passou |
+| f. Conceder XP: soma (600+600+1800=3000), sobe ao nível 2, sem erro 400 | passou; na subida saem 2 avisos ("XP concedido" e "Nível 2!"), o roteiro pede um (baixa) |
+| g. Ficha de outro jogo por link, com o outro ativo | **falhou (R29)** |
+| Abas novas (resumo, atributos) abrem sem erro | passou |
+| h | depende do FE-4A |
+
+- **R29 · média · botões de Mestre em jogo onde sou só jogador:** jogo 10 ativo (sou Mestre), abrir `/mestre/fichas/52` (jogo 9, sou jogador): aparecem Deletar, Conceder XP, Conceder Insólitus, Conceder Dado e Resetar (Mestre). Os botões seguem o jogo ativo, não o da ficha. O caso inverso mostra os botões de Mestre corretamente. `/jogador/fichas/52` com o 10 ativo cai em `/mestre/dashboard`.
+
+## FE-9 · passos 2 a 4 e 6 a 9 (390)
+
+| Passo | Resultado |
+|---|---|
+| 2. Trocar a raça, voltar para Todos, reabrir e recarregar | passou |
+| 3. Rede lenta: Salvar travado; fechar e abrir outra não perde nada | passou ("Salvar e criar outro" não testado) |
+| 4. Efeito e pré-requisito não adicionados: Salvar, Fechar, X e Esc avisam e mantêm | passou |
+| 6. Falha ao adicionar pré-requisito e repetir (um só gravado); raças falham e "Tentar novamente" | passou |
+| 7. Insólitus sem fórmula; `5 / 2` vira custo 3 na lista | passou |
+| 8. Sem rolagem lateral; cabeçalhos "Efeitos", "Outros pré-requisitos" e "Mais opções" com 28 px | **falhou** nos 44 px (baixa); teclado não simulável |
+| 9. Reordenação recusada em Classes volta à ordem do servidor | passou |
+
+- Observação: na vantagem nova os pré-requisitos só aparecem depois de salvar (o aviso explica).
+- Dados criados no jogo 8: "QA9 Req", "QA9 Insolito", "QA9 Metade".
+
+## BE-3 · blocos 1 e 2 (servidor das 13:33): passam, com R30 e R31
+
+API, jogo novo "QA BE3" (12).
+
+| Roteiro | Resultado |
+|---|---|
+| Bloco 1, itens 1 a 4: excluir o que está em uso recusa dizendo onde; sem uso exclui e a ficha abre e salva; revogar e excluir | passou |
+| 5 e 6. Sigla em fórmula não troca; sigla repetida recusada; só maiúscula salva; exclusiva como requisito salva | passou |
+| 7 e 8. Fórmula nova aparece na ficha sem editar; recadastrar gênero e dificuldade | passou |
+| (b) NPC: liberado vê com nível e abre; sem liberação vê sem nível e dá 403 | passou |
+| (c) Limpar valor, durabilidade, subcategoria, faixas, mínimo e máximo | passou |
+| (d) Salvar item, tipo, raridade e atributo pela tela sem mexer; reordenar | passou |
+| (e) Raça com penalidade salva; sorte e classe do jogador ignoradas | passou |
+| (f) Ficha morta não ganha atributo criado depois | passou, **menos R31** |
+| (g) Raridade usada numa ficha: recusa com o nome | passou |
+| R21 (999 grava o total) e R22 (atributo, aptidão e bônus novos na ficha sem gravar) | passou |
+| (a) | só depois do bloco 3 |
+
+- **R30 · média · criar vantagem pela API sem `tipoVantagem` dá 409** (grava nulo). A tela manda o campo e cria normalmente (conferido).
+- **R31 · baixa · ficha morta muda quando se altera o nível:** `pontosAtributo` do nível 1 +5 levou os disponíveis da ficha morta de 4 para 9.
+- Observação: no PUT, campo omitido agora apaga (mandar só o nome limpa valor, subcategoria, faixas, mínimo e máximo). As telas mandam tudo; quem usar a API precisa saber.
+
+## Tooltips e ajuda (pedido do dono, 24/12)
+
+- **R32 · média · a ajuda do "?" abre com uma moldura colada no texto:** o foco vai para o bloco inteiro (`.ajuda-conteudo`, contorno de 2px na cor de destaque) sem respiro interno; parece caixa selecionada. No computador e na gaveta do celular. Prints `fe1-1440-tt-ajuda2.png` e `fe1-390-tt-ajuda2.png`. Esperado: respiro interno e contorno só na navegação por teclado.
+- Tooltips de "Editar" e "Excluir" (1440): com o mouse entrando e saindo aparecem um por vez e somem. Vi os dois juntos, um cortando o outro, só com o ponteiro simulado do portal; se acontece com mouse de verdade, **não confirmado**.
+
+## FE-12C · 13 telas simples (parcial, parado em 14:01 a pedido)
+
+| Roteiro | Resultado |
+|---|---|
+| 1. Criar, reabrir com todos os campos, apagar a descrição (390): Gêneros, Atributos, Aptidões | passou |
+| 9 (parte). Tipos de aptidão a 360 com a identidade nova: lista e formulário sem corte, quebra ou rolagem | passou |
+| Demais telas e itens 2 a 8, 10 e o roteiro extra | **não testados** (o dono está usando o 4211) |
+
+## Roteiro preparado · criação de personagem com os pontos do dono (não executado)
+
+Preparado sem abrir o app. 390 primeiro, depois 360 e 1440; claro e escuro. Conta de jogador. Recarregar antes.
+
+**Preparação (pela conta do Mestre, quando liberado):** jogo com raça que dá e tira (Atlas: Força +8, Inteligência −3), classe com bônus, vantagem Insólitus, vantagem exclusiva, vantagem com descrição longa e efeito com sigla e com dado que evolui, vantagem bloqueada por requisito, e nível 1 com pontos de atributo, aptidão e vantagem.
+
+### A. Bônus evidente (FE-5D), passo Atributos e Aptidões
+| # | Passo | Esperado |
+|---|---|---|
+| A1 | Atlas, 0 pontos em Força | número grande é o total (8); o campo com − e + mostra só os pontos da pessoa (0), com rótulo que não confunde |
+| A2 | Pôr 2 pontos | total 10 e barra com dois trechos de cores diferentes, na hora; legenda uma vez no alto |
+| A3 | Origem | "Raça +8" por extenso; classe e vantagens separadas só se o dado existir, senão "Outros +N" |
+| A4 | Inteligência (−3) | trecho próprio na cor de perda, total −3 escrito; não some nem vira barra vazia |
+| A5 | Limite | chegar ao limite do nível: o bônus não gasta ponto nem limite; a escala é igual em todas as linhas |
+| A6 | Atributo sem bônus | nenhum texto vazio ("total 0", "Outros 0") |
+| A7 | Aptidões e NPC | sem valores informados a linha fica como antes; nada quebrado |
+| A8 | Cores | o valor vai escrito (cor nunca é o único sinal); 3:1 entre trechos e com o fundo nos dois temas |
+| A9 | Salvar, voltar ao passo e recarregar | pontos e totais iguais; na ficha, o mesmo total |
+
+### B. Passo de Vantagens (FE-27)
+| # | Passo | Esperado |
+|---|---|---|
+| B1 | Abrir o passo | cada cartão mostra, sem toque: nome, custo, descrição legível e, à parte, "O que dá" |
+| B2 | Descrição longa | corta com "Ler tudo"; abrir e fechar |
+| B3 | Siglas e dado | primeira vez por extenso, "Bônus Base de Ataque (B.B.A)"; dado do nível 1 e do próximo |
+| B4 | Efeito neste personagem | "B.B.A 9 → 10" só se o dado existir; anotar se ficou de fora |
+| B5 | Botões e saldo | Comprar pesa mais que Detalhes; bloqueada diz o que falta; saldo sempre visível |
+| B6 | Comprar | custo descontado, um aviso só, descrição continua visível; subir de nível da vantagem |
+| B7 | Comparar com o cadastro | o texto do cartão bate com a descrição e os efeitos configurados pelo Mestre |
+
+### C. Vantagens e navegação (FE-27)
+| # | Passo | Esperado |
+|---|---|---|
+| C1 | Jogador e Insólitus | não aparece para comprar; recebida aparece "Dado pelo Mestre" |
+| C2 | Mestre e Insólitus | com cadeado e o motivo |
+| C3 | Barra "Próximo" | visível em todos os passos, larguras e no fim da rolagem; não cobre a última linha |
+| C4 | Categorias | acordeão com a contagem do que dá para comprar; abertas: "Exclusivas do seu personagem" e as com compra; resto fechado |
+| C5 | Busca | abre só as categorias com resultado; limpar volta ao estado anterior |
+| C6 | Comprar com categorias abertas à mão | continuam abertas |
+| C7 | Voltar do navegador do passo 5 | recua um passo por vez (4, depois 3), sem perder o digitado nem o comprado; endereço com `?passo=` |
+| C8 | Recarregar no passo 3 | mesmo passo, mesma ficha |
+| C9 | Voltar no passo 1 | sai para Minhas fichas |
+| C10 | `?passo=6` sem ter liberado | cai no último liberado |
+| C11 | Voltar durante uma compra em andamento | a trava vale; não duplica nem perde |
+| C12 | Erro numa compra (rede cortada) | um aviso só, não dois |
+
+Na passagem de layout (identidade nova, letra maior): texto cortado, botão com quebra de linha e rolagem lateral a 390 e 360 em todos os passos.
+
+## Rodada de 24/12 após liberação (front c8d482d para a Mochila; 62cf9a4 nos itens 1 a 3 · BE-11)
+
+| # | Item | Resultado |
+|---|---|---|
+| 1 | Mesma conta em dois clientes (portal + um segundo pela API, não um segundo navegador) | **passou**: os dois seguem logados, a saída do segundo não derruba o portal, sem SyntaxError no console |
+| 2 | Listas da criação (Gênero, Raça, Classe, Índole, Presença) a 390 e 1440, claro e escuro | **passou**: lista inteira na tela, por cima do cartão, Esc fecha só a lista (criação não testada além disso) |
+| 3 | Meus Jogos novo, 390 e 1440, claro e escuro | **passou**: destaque do jogo atual, busca (com e sem resultado), menu Ações, confirmação de excluir (cancelada), última linha não coberta, sem rolagem lateral |
+| 4 | Mochila (FE-7A), a a h | **passou**, ver abaixo |
+
+Mochila: a) vazia, um só "Adicionar item", sem erro no console; b) catálogo com quantidade 3 e nota, raridade restrita com "Só o Mestre", toque duplo cria um, peso muda na hora; c) equipar e tirar com toque duplo; d) cancelar mantém, confirmar remove com um aviso; e) Mestre gasta até 0 no item equipado (desequipa, "Quebrado", não equipa), restaura, cria item próprio; f) rede cortada ao adicionar mantém o digitado; g) barra não aparece no Resumo; h) 23 itens, última linha livre a 390, 360 e 1440.
+**Não testado:** jogo sem raridade e sem item; limite de peso.
+
+Observação (fora do FE-7A): no cabeçalho da ficha o Mestre ainda vê "Deletar", e a regra é que ficha não se apaga (INCONS-02). Não cliquei.
+
+## FE-12C · fechamento (390, claro)
+
+| Roteiro | Resultado |
+|---|---|
+| 1. Criar, reabrir e apagar descrição nas 13 | passou (categorias, índoles, presenças, prospecção, tipos, bônus, membros, pontos, níveis, somados a gêneros, atributos, aptidões) |
+| 2. Rede lenta: criar outro + cancelar, abrir outro antes da resposta, salvar/cancelar/reabrir, trocar de jogo | passou |
+| 3. Enter duas vezes; 5 gêneros em série | passou (um só registro, ordem em sequência, foco no nome); ver R33 |
+| 4. Jogo vazio, lista com servidor fora e "Tentar novamente", bônus sem atributos | passou |
+| 5. Fórmulas | passou; o servidor não deixa apagar sigla em uso e diz onde |
+| 6. Mínimo/máximo, -5, limpar mínimo, nível 36, número travado na edição, limite 0 (vira 1) | passou; ver R35 |
+| 7. Reordenar, editar logo depois, ordem recusada | passou (volta à ordem salva); ver R34 |
+| 8. Categoria: cor, excluir, excluir com vantagens | passou |
+| 10. Trocar de jogo com diálogo aberto | passou |
+| 9. Teclado real do celular, "Mais opções"/renascimento e cada "?" | **não testado** por inteiro |
+
+- **R33 · baixa:** Enter duas vezes cria um só registro, mas mostra "Sucesso" e logo "Atenção · Preencha todos os campos obrigatórios" (3 de 3 vezes em Gêneros).
+- **R34 · baixa:** ordem recusada gera dois avisos para um erro ("Sem conexão" e "Erro ao salvar a ordem").
+- **R35 · baixa:** atributo com máximo menor que mínimo: "Salvar" fica ligado e o aviso diz "Preencha todos os campos obrigatórios"; a mensagem certa só está no campo.
+
+Dados: no teste da exclusão meu seletor apagou o atributo **Astúcia** do jogo 12 (QA BE3, de teste).
+
+## FE-26 · topo único na configuração (d3ccfaf, 390 e 1440, claro) · passou
+
+Topo com menu (390), jogo e conta fixo ao rolar; tema dentro do menu da conta a 390. Gaveta fecha com Esc e devolve o foco a "Abrir menu". Trocar de jogo de Mestre recarrega a tela; escolher jogo em que sou Jogador vai para "Minhas fichas" sem aviso de erro e sem tela de Mestre no caminho. Sem rolagem lateral.
+Baixa: a 1440 o botão de tema não tem nome acessível e mede 40×40. Escuro: fica na passada do FE-28.
+
+## FE-6A · aba Sessão nova (front d3ccfaf + 8091 com BE-10B) · passou no funcional, com 3 achados
+
+Como foi feito: Jogador na tela do portal; Mestre como segundo cliente pela API (e na tela no extra 1); "segunda aba" num quadro da mesma página; rede cortada, resposta perdida, erro 500 e lentidão simulados no navegador (não derrubei servidor). Fichas 60 (ficou morta) e 61, jogo 12.
+
+| Roteiro | Resultado |
+|---|---|
+| 1, 2 sem rede com duas abas | passou: 13 nas duas e no servidor |
+| 3 Mestre muda enquanto o jogador está sem rede | passou: 13; braço com 5 e vida 13; 16→6→+5 = 11 |
+| 4, 5 Desfazer, inclusive a mesma ação nas duas abas | passou: conta uma vez, braço volta |
+| 6 três toques sem rede e recarregar | passou: entram uma vez (recarga, não fechamento do navegador) |
+| 7 resposta perdida, Mestre muda no meio | passou: conta uma vez, sem pergunta; essência também |
+| 8 erro 500 | passou: tentativas em cerca de 2, 5, 15 e 30 s; "Não salvou · Tentar" |
+| 9 ficha morta | passou: "Não entrou: −5 de vida. Esta ficha está morta…" |
+| 10 sessão expirada e outra conta | passou: entra uma vez; a outra conta não envia a fila |
+| 12 Curar, Mais, Restaurar só do Mestre, cancelar | passou |
+| 13 toques simultâneos (60 → 40), 14 XP durante o toque | passou |
+| Extras 1, 2, 5, 6, 7 | passou (6: valor limitado a 100000, toque pendente não se perde) |
+| Extra 4 jogador tirado do jogo sem rede | **falhou**, ver R36 |
+
+- **R36 · alta (segurança, virou BE-25):** jogador banido ou removido do jogo continua lendo e gravando a própria ficha (`GET` ficha/estado/minhas, `POST sessao/acoes`, `PUT vida` = 200). Na tela, o toque guardado entrou depois do banimento. Retestar com banido, removido, pendente e desbanido.
+- **R37 · média:** celular deitado (844×390): o cabeçalho fixo da ficha ocupa quase a tela toda; sobra uma faixa de uns 40 px para a Sessão. Print `fe1-6a-844-dark.png`.
+- **R38 · baixa:** a 360 o botão "Outro…" da essência sai cortado. Print `fe1-6a-360-light.png`.
+
+Visual 360/390/1440 claro e escuro: sem rolagem lateral, toques com 44 px ou mais, nada abaixo de 14 px.
+**Não testado:** 11 (liga/desliga do dano por membro, BE-6), NPC visto por jogador, extra 3 (desequipar item que dá vida), fonte do aparelho aumentada, iPhone com teclado.
+Observação: abrir ficha sem acesso mostra "Verifique sua conexão" em vez de dizer que não há permissão.
+
+## FE-4C · vantagens e subir de nível (390 e 1440, claro e escuro) · passou no roteiro, com 1 defeito alto
+
+Passou: distribuir atributos e aptidões, "Voltar" e seguir (nada some); Esc durante o salvamento não fecha; toque duplo em "Subir" e em "Comprar" manda um pedido só e sobe um nível; saldo fixo no alto ao rolar; números alinhados; aba do NPC mostra "sem limite".
+
+- **R39 · alta:** em ficha recém-aberta o botão "N atrib. + N apt. para distribuir" **não faz nada**. Só funciona depois de visitar a aba Atributos (o diálogo exige `atributos().length > 0`, `ficha-detail.component.ts:387`). Reproduzir: abrir `/jogador/fichas/61` e tocar no botão.
+- **R40 · média:** no NPC o cabeçalho ainda mostra "4 atrib. + 3 apt. para distribuir" (NPC não deveria ter saldo). Print `fe1-390-4c-npc.png`.
+- **R41 · baixa:** a 390, "Comprar vantagem" quebra em duas linhas na barra do Mestre.
+
+## FE-7B · Diário (390, 360 e 1440, claro e escuro) · passou
+
+Passou: escrever e salvar (toque duplo cria uma), campos vazios explicam, fechar com texto pergunta, erro ao salvar mantém o texto, pasta e subpasta, excluir pasta e anotação com confirmação, anotação só do Mestre invisível ao jogador (tela e API), envio de imagem falha e o reenvio leva o mesmo arquivo e título.
+
+- **R42 · baixa:** quando o envio falha a mensagem diz "A foto continua aqui", mas ao lado do botão está "Nenhum arquivo escolhido".
+- **R43 · média:** para o Mestre o editor oferece "Tipo: Jogador | Mestre", e a anotação que ele cria como "Jogador" **não aparece para o jogador** (o jogador só vê as que ele mesmo escreveu e as de Mestre liberadas). O rótulo dá a entender o contrário.
+
+## FE-14 · painel do Mestre (390, 360 e 1440, claro e escuro) · passou
+
+Passou: aprovar, recusar (com confirmação), pedir de novo; prospecção confirmar (toque duplo manda um só) e devolver (sem rede dá um aviso e o item fica); XP individual com toque duplo soma uma vez; resposta perdida não soma em dobro; com a releitura também perdida, "Tentar de novo" reconhece que chegou e não reenvia; mesmo valor duas vezes soma as duas; grupo com um personagem fora da vista entrega aos dois; 70 s sem rede: faixa "Sem conexão, última leitura às…", nenhum aviso em cascata.
+
+- **R44 · baixa:** com resposta perdida o painel mostra "Erro · Sem conexão" junto de "Sucesso"; e, sem releitura, diz "Não foi para: …" embora o XP tenha chegado (o "Tentar de novo" corrige).
+- **R45 · baixa (configuração):** o cadastro aceita um nível com XP menor que o do nível anterior. No jogo de teste, o nível 38 com 5 XP (criado por mim) fez o personagem saltar do nível 1 ao 38 com 25 XP.
+
+## FE-28 entrega 1 · cores e fontes (passada rápida, 390 e 1440, claro e escuro)
+
+Varredura automática de contraste e de azul, mais conferência dos prints (Mestre: painel, jogos, jogo, NPCs, prospecções, 5 telas de configuração, ficha; Jogador: fichas, jogos, habilidades, criação passo 1, ficha, perfil). **Não** passei por todas as telas de configuração nem pelas de Admin. Fontes e tema aplicados; sem elemento sem estilo.
+
+- **R46 · baixa:** sobra azul nas etiquetas "info" (papel "Jogador" no topo, "Nv.", "NPC", tipo de conta no perfil), nos dois temas.
+- **R47 · média:** contraste baixo no tema claro: "Resetar Estado" 2,8:1 e "Deletar" 3,8:1 no cabeçalho da ficha; "Excluir" do NPC 3,1:1 (mínimo 4,5:1).
+- Anotado, sem número: a 390 os rótulos dos passos da criação ficam colados e cortados, e faltam acentos ("Identificacao", "Raca", "Indole"). A criação está em correção.
+
+## FE-25 · listas de configuração e Minhas fichas (cfab317)
+
+
+Passou: todo dado com nome/valor legível; sem título repetido nem "Configurando:"; sem rolagem lateral; Ações por toque (44 px) e teclado (Enter, setas, Esc devolve o foco); subir/descer por toque e teclado e arrastar a 1440 gravam e ficam depois de recarregar, inclusive atravessando a página 1→2; com busca ligada some subir/descer e avisa "Limpe a busca para reordenar"; busca só com mais de 8; criar, "Criar e abrir outro" (limpa o campo), duplo toque em Salvar cria um só; excluir confirma (Esc cancela); Minhas fichas cabe a 360 e o menu Ações funciona; R33 corrigido (Enter 2x cria um só, sem aviso falso).
+
+Sobras:
+1. R34 (baixa): ordem recusada ainda mostra dois avisos ("Sem conexão" + "Erro ao salvar a ordem"); a tela volta certo.
+2. R35 (baixa): máximo < mínimo mostra a mensagem certa no campo, mas o aviso ainda diz "Preencha todos os campos obrigatórios".
+3. R48 (baixa, novo): depois de subir/descer pelo teclado, o foco pula para o X do aviso de sucesso, não volta ao item movido.
+
+Fora deste commit (é a segunda passada, não contei como defeito): Itens e Tipos de Item ainda com lápis/lixeira soltos. Menor: "Mais opções" no diálogo tem 41 px de altura.
+Não testado: teclado de celular de verdade; uma por uma, as ações de todas as 14 listas (testei a fundo Gêneros; Atributos só o editar).
+Criei e apaguei gêneros "ZV" no jogo 12.

@@ -57,3 +57,15 @@ Se algo não bater: PARE e reporte.
 
 ## Ações fixas no celular (FE-22)
 O "Novo X" das listas vai para a barra pelo `base-config-table` (FE-22): não criar barra nem botão fixo nestas telas. Diálogos seguem com o `#footer`. Componente e regras em [FE-22](FE-22.md), sem editá-lo; se ainda não estiver integrado, pular e avisar.
+
+## Ajustes da revisão 3a (Bruma, sobre 57570d3)
+1. ALTA atributos-config:251 e 255: mínimo e máximo aceitam negativo e perderam as setas; botões dos lados (showButtons, buttonLayout horizontal, pi-plus e pi-minus, 44px).
+2. BAIXA pontos-vantagem-config:~212: feminino = true ("Configuração criada").
+3. MÉDIA bonus-config:191-206: listAtributos falhou, o diálogo não pode ficar carregando para sempre: "Não deu para carregar os atributos" e tentar de novo ali.
+4. BAIXA bonus-config:119: sem fórmula mostra "—".
+5. BAIXA config-simples.base.ts, openDialog: registro com envio pendente não reabre com valores velhos (Editar espera a resposta).
+6. Tirar os 5 imports mortos de AjudaComponent.
+7. minLength(3) do nome também sai de classes, raças e vantagens, se o back aceitar: conferir nos DTOs. Só essa linha e o teste.
+
+## Roteiro do QA extra
+iPhone: atributo com mínimo -5, salvar e reabrir. Pontos de Vantagem: texto do aviso. Bônus com atributos fora do ar. Lista de bônus com um sem fórmula e um com sigla excluída. Nome de 1 e 2 letras. Nível: criar outro (número seguinte e foco) e editar (número travado). Rede lenta: salvar, cancelar e reabrir.

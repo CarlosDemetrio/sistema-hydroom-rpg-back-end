@@ -13,7 +13,11 @@ public record FichaEstadoCombateResponse(
         int vidaTotal,
         int essenciaAtual,
         int essenciaTotal,
-        List<MembroEstadoResponse> membros
+        List<MembroEstadoResponse> membros,
+        /** Pode escrever na ficha e ela não está morta nem abandonada. */
+        boolean podeEditar,
+        /** Contador de restaurações da ficha: só cresce; nulo se nunca foi restaurada. */
+        Integer restauracaoId
 ) {
 
     public record MembroEstadoResponse(

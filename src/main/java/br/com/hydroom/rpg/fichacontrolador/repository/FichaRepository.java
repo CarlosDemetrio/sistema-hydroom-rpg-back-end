@@ -1,7 +1,9 @@
 package br.com.hydroom.rpg.fichacontrolador.repository;
 
 import br.com.hydroom.rpg.fichacontrolador.model.Ficha;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -294,4 +296,11 @@ public interface FichaRepository extends JpaRepository<Ficha, Long> {
            "WHERE v.ficha = f AND v.jogadorId = :jogadorId AND v.deletedAt IS NULL)) " +
            "ORDER BY f.nome")
     List<Ficha> findNpcsDoJogador(@Param("jogoId") Long jogoId, @Param("jogadorId") Long jogadorId);
+    /**
+     * Trava a linha da ficha até o fim da transação. Sem JOIN FETCH: o PostgreSQL recusa
+     * {@code FOR UPDATE} com outer join.
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT f FROM Ficha f WHERE f.id = :id")
+    Optional<Ficha> findByIdParaAlterar(@Param("id") Long id);
 }

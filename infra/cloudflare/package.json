@@ -1,0 +1,17 @@
+{
+	"name": "ficha-cloudflare",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"test": "node --test test/*.test.ts",
+		"tipos": "tsc --noEmit",
+		"site": "sh site.sh",
+		"ensaio": "wrangler deploy --dry-run",
+		"publicar": "wrangler deploy"
+	},
+	"devDependencies": {
+		"@cloudflare/workers-types": "5.20261217.1",
+		"typescript": "^5",
+		"wrangler": "4.177.0"
+	}
+}

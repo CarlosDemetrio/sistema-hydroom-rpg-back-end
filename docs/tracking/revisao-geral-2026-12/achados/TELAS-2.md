@@ -640,3 +640,5 @@ Respondida (24/12):
 | D-N1 | Dano em um membro também tira da vida total? | Sim. Membro com dano igual ou maior que a vida dele fica perdido. O Mestre pode desligar o desconto ou o dano por membro inteiro |
 
 Sugestões, fora dos pacotes: aplicar dano a vários personagens de uma vez; manter a tela acesa na sessão (Wake Lock).
+
+Atualização da 2.3 (24/12): a leitura antes de gravar e a pergunta de conflito foram substituídas por ações aplicadas no servidor. Vale o BE-10 e a seção nova do FE-6A.

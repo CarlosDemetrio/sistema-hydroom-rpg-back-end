@@ -1,9 +1,12 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.dto.response.OrigemValorResponse;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.FichaStatus;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoEfeito;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoItemEfeito;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoOrigem;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoVantagem;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -11,8 +14,10 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
@@ -298,8 +303,9 @@ public class FichaCalculationService {
      * @param vantagens          lista de FichaVantagem com VantagemConfig.efeitos carregados via JOIN FETCH
      * @param dadosOrdenados     lista de DadoProspeccaoConfig do jogo ordenada por ordemExibicao ASC
      * @param prospeccoes        lista de FichaProspeccao da ficha (para aplicar DADO_UP)
+     * @return de onde veio cada número calculado, só em memória
      */
-    public void recalcular(
+    public OrigensCalculo recalcular(
             Ficha ficha,
             List<FichaAtributo> atributos,
             List<FichaAptidao> aptidoes,
@@ -316,6 +322,8 @@ public class FichaCalculationService {
             List<FichaProspeccao> prospeccoes,
             List<FichaItem> itensEquipados) {
 
+        OrigensCalculo origens = new OrigensCalculo();
+
         // PASSO 0: aplicar efeitos de vantagens (antes dos demais cálculos)
         // zerarContribuicoesVantagens é sempre chamado (dentro de aplicarEfeitosVantagens)
         // para garantir idempotência mesmo quando não há vantagens.
@@ -323,16 +331,17 @@ public class FichaCalculationService {
                 vantagens != null ? vantagens : List.of(),
                 atributos, aptidoes, bonus, vida, membros, essencia,
                 dadosOrdenados != null ? dadosOrdenados : List.of(),
-                prospeccoes != null ? prospeccoes : List.of());
+                prospeccoes != null ? prospeccoes : List.of(),
+                origens);
 
         // PASSO 1: zerar campos de raça/classe que serão recalculados nos passos 2–4
         resetarCamposDerivaveis(bonus);
 
         // PASSO 2: aplicar bônus raciais em FichaAtributo.outros (GAP-CALC-03)
-        aplicarRacaBonusAtributo(ficha, atributos, racaBonusAtributos);
+        aplicarRacaBonusAtributo(ficha, atributos, racaBonusAtributos, origens);
 
         // PASSO 3: aplicar bônus de classe em FichaBonus.classe (GAP-CALC-01)
-        aplicarClasseBonus(ficha, bonus, classeBonus);
+        aplicarClasseBonus(ficha, bonus, classeBonus, origens);
 
         // PASSO 4: aplicar bônus de classe em FichaAptidao.classe (GAP-CALC-02)
         aplicarClasseAptidaoBonus(ficha, aptidoes, classeAptidaoBonus);
@@ -340,7 +349,7 @@ public class FichaCalculationService {
         // PASSO 5: zerar contribuições de itens e reaplicar efeitos dos itens equipados
         zerarContribuicoesItens(bonus, vida, essencia);
         aplicarEfeitosItens(ficha, itensEquipados != null ? itensEquipados : List.of(),
-                atributos, aptidoes, bonus, vida, essencia);
+                atributos, aptidoes, bonus, vida, essencia, origens);
 
         // PASSO 6: recalcular totais de atributos (total = base + nivel + outros)
         recalcularAtributos(atributos);
@@ -368,6 +377,95 @@ public class FichaCalculationService {
 
         // PASSO 11: recalcular estado (vida, membros, essência, ameaça)
         recalcularEstado(ficha, vida, membros, essencia, ameaca, vigorTotal, sabedoriaTotal);
+
+        registrarParcelasDaFicha(origens, ficha, atributos, aptidoes, bonus, vida, essencia,
+                vigorTotal, sabedoriaTotal);
+
+        return origens;
+    }
+
+    /** Parcelas que já são campos da ficha; raça, classe, vantagem e item entram onde são aplicadas. */
+    private void registrarParcelasDaFicha(
+            OrigensCalculo origens,
+            Ficha ficha,
+            List<FichaAtributo> atributos,
+            List<FichaAptidao> aptidoes,
+            List<FichaBonus> bonus,
+            FichaVida vida,
+            FichaEssencia essencia,
+            int vigorTotal,
+            int sabedoriaTotal) {
+
+        for (FichaAtributo atributo : atributos) {
+            origens.adicionar(atributo, TipoOrigem.PONTOS, "Pontos", atributo.getBase());
+            origens.adicionar(atributo, TipoOrigem.NIVEL, "Nível", atributo.getNivel());
+        }
+
+        for (FichaAptidao aptidao : aptidoes) {
+            origens.adicionar(aptidao, TipoOrigem.PONTOS, "Pontos", aptidao.getBase());
+            origens.adicionar(aptidao, TipoOrigem.OUTROS, "Sorte", aptidao.getSorte());
+            if (ficha.getClasse() != null) {
+                origens.adicionar(aptidao, TipoOrigem.CLASSE, ficha.getClasse().getNome(), aptidao.getClasse());
+            } else {
+                origens.adicionar(aptidao, TipoOrigem.OUTROS, "Classe", aptidao.getClasse());
+            }
+        }
+
+        int nivelFicha = ficha.getNivel() != null ? ficha.getNivel() : 1;
+        Map<String, Integer> variaveis = buildVariaveisAtributos(atributos);
+        variaveis.put("nivel", nivelFicha);
+        for (FichaBonus fichaBonus : bonus) {
+            if (fichaBonus.getBonusConfig() != null) {
+                String formula = fichaBonus.getBonusConfig().getFormulaBase();
+                origens.adicionar(fichaBonus, parcelaDeFormula("Fórmula", fichaBonus.getBase(), formula,
+                        usadasNaFormula(formula, variaveis)));
+            }
+            origens.adicionar(fichaBonus, TipoOrigem.OUTROS, "Glória", fichaBonus.getGloria());
+            origens.adicionar(fichaBonus, TipoOrigem.OUTROS, "Outros", fichaBonus.getOutros());
+        }
+
+        String vigor = nomeDoAtributo(atributos, "VIG", "Vigor");
+        origens.adicionar(vida, parcelaDeFormula(vigor, vigorTotal, "VIG", Map.of("VIG", vigorTotal)));
+        origens.adicionar(vida, TipoOrigem.NIVEL, "Nível", nivelFicha);
+        origens.adicionar(vida, TipoOrigem.OUTROS, "Renascimentos", ficha.getRenascimentos());
+        origens.adicionar(vida, TipoOrigem.OUTROS, "Outros", vida.getOutros());
+
+        String sabedoria = nomeDoAtributo(atributos, "SAB", "Sabedoria");
+        origens.adicionar(essencia, parcelaDeFormula("(" + vigor + " + " + sabedoria + ") / 2",
+                (int) Math.floor((vigorTotal + sabedoriaTotal) / 2.0), "(VIG + SAB) / 2",
+                Map.of("VIG", vigorTotal, "SAB", sabedoriaTotal)));
+        origens.adicionar(essencia, TipoOrigem.NIVEL, "Nível", nivelFicha);
+        origens.adicionar(essencia, TipoOrigem.OUTROS, "Renascimentos", ficha.getRenascimentos());
+        origens.adicionar(essencia, TipoOrigem.OUTROS, "Outros", essencia.getOutros());
+    }
+
+    private OrigemValorResponse parcelaDeFormula(String nome, Integer valor, String formula,
+                                                 Map<String, Integer> atributos) {
+        return new OrigemValorResponse(TipoOrigem.FORMULA, nome, valor != null ? valor : 0,
+                false, formula, atributos);
+    }
+
+    private Map<String, Integer> usadasNaFormula(String formula, Map<String, Integer> variaveis) {
+        Map<String, Integer> usadas = new LinkedHashMap<>();
+        if (formula != null) {
+            variaveis.forEach((sigla, total) -> {
+                // Aceita minúscula e número colado ("2vig"), que também calculam
+                if (Pattern.compile("(?<![A-Za-z_])" + Pattern.quote(sigla) + "(?![A-Za-z0-9_])",
+                        Pattern.CASE_INSENSITIVE).matcher(formula).find()) {
+                    usadas.put(sigla, total);
+                }
+            });
+        }
+        return usadas;
+    }
+
+    private String nomeDoAtributo(List<FichaAtributo> atributos, String sigla, String padrao) {
+        return atributos.stream()
+                .filter(a -> a.getAtributoConfig() != null
+                        && sigla.equalsIgnoreCase(a.getAtributoConfig().getAbreviacao()))
+                .map(a -> a.getAtributoConfig().getNome())
+                .findFirst()
+                .orElse(padrao);
     }
 
     // ==================== PROSPECÇÃO ====================
@@ -442,7 +540,8 @@ public class FichaCalculationService {
     private void aplicarRacaBonusAtributo(
             Ficha ficha,
             List<FichaAtributo> atributos,
-            List<RacaBonusAtributo> racaBonusAtributos) {
+            List<RacaBonusAtributo> racaBonusAtributos,
+            OrigensCalculo origens) {
 
         if (racaBonusAtributos == null || racaBonusAtributos.isEmpty()) return;
 
@@ -456,6 +555,7 @@ public class FichaCalculationService {
             FichaAtributo alvo = atributosMap.get(racaBonus.getAtributo().getId());
             if (alvo != null) {
                 alvo.setOutros(alvo.getOutros() + racaBonus.getBonus());
+                origens.adicionar(alvo, TipoOrigem.RACA, nomeRaca, racaBonus.getBonus());
             } else {
                 log.warn("RacaBonusAtributo: FichaAtributo não encontrado para AtributoConfig ID {} (raça: {})",
                         racaBonus.getAtributo().getId(), nomeRaca);
@@ -473,7 +573,8 @@ public class FichaCalculationService {
      * @param bonus       lista de FichaBonus da ficha
      * @param classeBonus lista de ClasseBonus da classe (carregados pelo FichaService via JOIN FETCH)
      */
-    private void aplicarClasseBonus(Ficha ficha, List<FichaBonus> bonus, List<ClasseBonus> classeBonus) {
+    private void aplicarClasseBonus(Ficha ficha, List<FichaBonus> bonus, List<ClasseBonus> classeBonus,
+                                    OrigensCalculo origens) {
         if (ficha.getClasse() == null || classeBonus.isEmpty()) return;
 
         int nivel = ficha.getNivel() != null ? ficha.getNivel() : 1;
@@ -491,6 +592,7 @@ public class FichaCalculationService {
                                 .setScale(0, RoundingMode.HALF_UP).intValue()
                         : 0;
                 alvo.setClasse(alvo.getClasse() + valorClasse);
+                origens.adicionar(alvo, TipoOrigem.CLASSE, ficha.getClasse().getNome(), valorClasse);
             } else {
                 log.warn("ClasseBonus: FichaBonus não encontrado para BonusConfig ID {} (classe: {})",
                         cb.getBonus().getId(), ficha.getClasse().getNome());
@@ -564,7 +666,8 @@ public class FichaCalculationService {
             List<FichaVidaMembro> membros,
             FichaEssencia essencia,
             List<DadoProspeccaoConfig> dadosOrdenados,
-            List<FichaProspeccao> prospeccoes) {
+            List<FichaProspeccao> prospeccoes,
+            OrigensCalculo origens) {
 
         zerarContribuicoesVantagens(atributos, aptidoes, bonus, vida, membros, essencia);
 
@@ -602,7 +705,9 @@ public class FichaCalculationService {
                         }
                         FichaAtributo alvo = atributosMap.get(efeito.getAtributoAlvo().getId());
                         if (alvo != null) {
-                            alvo.setOutros(alvo.getOutros() + calcularValorEfeito(efeito, nivel));
+                            int valor = calcularValorEfeito(efeito, nivel);
+                            alvo.setOutros(alvo.getOutros() + valor);
+                            origens.adicionar(alvo, parcelaDeVantagem(fichaVantagem, valor));
                         } else {
                             log.warn("BONUS_ATRIBUTO: FichaAtributo não encontrado para AtributoConfig ID {}",
                                     efeito.getAtributoAlvo().getId());
@@ -615,7 +720,9 @@ public class FichaCalculationService {
                         }
                         FichaAptidao alvo = aptidoesMap.get(efeito.getAptidaoAlvo().getId());
                         if (alvo != null) {
-                            alvo.setOutros(alvo.getOutros() + calcularValorEfeito(efeito, nivel));
+                            int valor = calcularValorEfeito(efeito, nivel);
+                            alvo.setOutros(alvo.getOutros() + valor);
+                            origens.adicionar(alvo, parcelaDeVantagem(fichaVantagem, valor));
                         } else {
                             log.warn("BONUS_APTIDAO: FichaAptidao não encontrada para AptidaoConfig ID {}",
                                     efeito.getAptidaoAlvo().getId());
@@ -624,10 +731,12 @@ public class FichaCalculationService {
                     case BONUS_VIDA -> {
                         int bonus2 = calcularValorEfeito(efeito, nivel);
                         vida.setVt(vida.getVt() + bonus2);
+                        origens.adicionar(vida, parcelaDeVantagem(fichaVantagem, bonus2));
                     }
                     case BONUS_ESSENCIA -> {
                         int bonus2 = calcularValorEfeito(efeito, nivel);
                         essencia.setVantagens(essencia.getVantagens() + bonus2);
+                        origens.adicionar(essencia, parcelaDeVantagem(fichaVantagem, bonus2));
                     }
                     case BONUS_DERIVADO -> {
                         if (efeito.getBonusAlvo() == null) {
@@ -636,7 +745,9 @@ public class FichaCalculationService {
                         }
                         FichaBonus alvoBonus = bonusMap.get(efeito.getBonusAlvo().getId());
                         if (alvoBonus != null) {
-                            alvoBonus.setVantagens(alvoBonus.getVantagens() + calcularValorEfeito(efeito, nivel));
+                            int valor = calcularValorEfeito(efeito, nivel);
+                            alvoBonus.setVantagens(alvoBonus.getVantagens() + valor);
+                            origens.adicionar(alvoBonus, parcelaDeVantagem(fichaVantagem, valor));
                         } else {
                             log.warn("BONUS_DERIVADO: FichaBonus não encontrada para BonusConfig ID {}",
                                     efeito.getBonusAlvo().getId());
@@ -666,6 +777,12 @@ public class FichaCalculationService {
         for (FichaProspeccao prospeccao : prospeccoes) {
             prospeccao.setDadoDisponivel(dadoResultante);
         }
+    }
+
+    private OrigemValorResponse parcelaDeVantagem(FichaVantagem fichaVantagem, int valor) {
+        VantagemConfig config = fichaVantagem.getVantagemConfig();
+        return new OrigemValorResponse(TipoOrigem.VANTAGEM, config.getNome(), valor,
+                config.getTipoVantagem() == TipoVantagem.INSOLITUS, null, null);
     }
 
     /**
@@ -718,7 +835,8 @@ public class FichaCalculationService {
             List<FichaAptidao> aptidoes,
             List<FichaBonus> bonus,
             FichaVida vida,
-            FichaEssencia essencia) {
+            FichaEssencia essencia,
+            OrigensCalculo origens) {
 
         if (itensEquipados == null || itensEquipados.isEmpty()) return;
 
@@ -759,13 +877,20 @@ public class FichaCalculationService {
                         FichaBonus alvoBonus = bonusMap.get(efeito.getBonusAlvo().getId());
                         if (alvoBonus != null) {
                             alvoBonus.setItens(alvoBonus.getItens() + valor);
+                            origens.adicionar(alvoBonus, TipoOrigem.ITEM, fichaItem.getNome(), valor);
                         } else {
                             log.warn("BONUS_DERIVADO (item): FichaBonus não encontrada para BonusConfig ID {}",
                                     efeito.getBonusAlvo().getId());
                         }
                     }
-                    case BONUS_VIDA -> vida.setItens(vida.getItens() + valor);
-                    case BONUS_ESSENCIA -> essencia.setItens(essencia.getItens() + valor);
+                    case BONUS_VIDA -> {
+                        vida.setItens(vida.getItens() + valor);
+                        origens.adicionar(vida, TipoOrigem.ITEM, fichaItem.getNome(), valor);
+                    }
+                    case BONUS_ESSENCIA -> {
+                        essencia.setItens(essencia.getItens() + valor);
+                        origens.adicionar(essencia, TipoOrigem.ITEM, fichaItem.getNome(), valor);
+                    }
                     case BONUS_ATRIBUTO -> {
                         if (efeito.getAtributoAlvo() == null) {
                             log.warn("BONUS_ATRIBUTO (item) sem atributoAlvo — ItemEfeito ID {}", efeito.getId());
@@ -774,6 +899,7 @@ public class FichaCalculationService {
                         FichaAtributo alvoAtributo = atributosMap.get(efeito.getAtributoAlvo().getId());
                         if (alvoAtributo != null) {
                             alvoAtributo.setOutros(alvoAtributo.getOutros() + valor);
+                            origens.adicionar(alvoAtributo, TipoOrigem.ITEM, fichaItem.getNome(), valor);
                         }
                     }
                     case BONUS_APTIDAO -> {
@@ -784,6 +910,7 @@ public class FichaCalculationService {
                         FichaAptidao alvoAptidao = aptidoesMap.get(efeito.getAptidaoAlvo().getId());
                         if (alvoAptidao != null) {
                             alvoAptidao.setOutros(alvoAptidao.getOutros() + valor);
+                            origens.adicionar(alvoAptidao, TipoOrigem.ITEM, fichaItem.getNome(), valor);
                         }
                     }
                     default -> { /* FORMULA_CUSTOMIZADA, EFEITO_DADO — futuros */ }

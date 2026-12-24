@@ -1,0 +1,27 @@
+/* Cereja: a única tabela de cores do app. Trocar a direção = trocar estes valores. */
+:root {
+  --app-fundo: #EBE8E8;        --app-cartao: #FFFFFF;       --app-apoio: #F0ECEC;
+  --app-linha: #D6CFCF;        --app-texto: #221719;        --app-apagado: #665659;
+  --app-acao: #F2B52C;         --app-acao-hover: #DFA31C;   --app-acao-ativa: #CC9212;   --app-sobre-acao: #221508;
+  --app-campo: #FFFFFF;        --app-campo-borda: #8A7A7D;
+  --app-vida: #96173A;         --app-essencia: #1E5F73;     --app-trilho: #DDD5D5;
+  --app-dano: #96173A;         --app-dano-hover: #7D1230;   --app-sobre-dano: #FFFFFF;
+  --app-perda: #A3183C;        --app-fundo-perda: #FBE6EB;
+  --app-sucesso: #1F6B45;      --app-fundo-sucesso: #DDEFE4;
+  --app-aviso: #7E5000;        --app-fundo-aviso: #FBE8BC;
+  --app-mascara: rgb(24 19 20 / .5);
+  --app-sombra-solta: 0 8px 24px rgb(34 23 25 / .18);
+}
+html.app-dark {
+  --app-fundo: #181314;        --app-cartao: #251D1F;       --app-apoio: #3A2F31;
+  --app-linha: #483B3E;        --app-texto: #F8F2F2;        --app-apagado: #C4B4B7;
+  --app-acao: #F2B52C;         --app-acao-hover: #F7C65A;   --app-acao-ativa: #FAD583;   --app-sobre-acao: #221508;
+  --app-campo: #181314;        --app-campo-borda: #8A777B;
+  --app-vida: #83163A;         --app-essencia: #82C6D8;     --app-trilho: #483B3E;
+  --app-dano: #A81D45;         --app-dano-hover: #BC2651;   --app-sobre-dano: #FFFFFF;
+  --app-perda: #FF9DB2;        --app-fundo-perda: #45202B;
+  --app-sucesso: #8CD9AC;      --app-fundo-sucesso: #1D3529;
+  --app-aviso: #F2B52C;        --app-fundo-aviso: #43331A;
+  --app-mascara: rgb(0 0 0 / .65);
+  --app-sombra-solta: 0 8px 24px rgb(0 0 0 / .5);
+}

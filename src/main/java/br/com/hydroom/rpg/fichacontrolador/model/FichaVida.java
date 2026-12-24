@@ -8,12 +8,15 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.DynamicUpdate;
 import org.hibernate.annotations.SQLRestriction;
 
 /**
  * Entidade que armazena os dados de vida de uma ficha.
  */
 @Entity
+// Só a coluna que mudou vai no UPDATE: um recálculo não regrava vida, essência ou dano que leu antes.
+@DynamicUpdate
 @Table(name = "ficha_vida", uniqueConstraints = {
     @UniqueConstraint(name = "uk_ficha_vida", columnNames = {"ficha_id"})
 })
@@ -75,4 +78,8 @@ public class FichaVida extends BaseEntity {
     @Builder.Default
     @Column(name = "vida_atual", nullable = false)
     private Integer vidaAtual = 0;
+
+    /** Quantas vezes "restaurar tudo" foi aplicado; só cresce. Nulo se nunca. */
+    @Column(name = "restauracoes")
+    private Integer restauracoes;
 }

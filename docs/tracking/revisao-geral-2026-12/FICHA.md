@@ -104,3 +104,31 @@ Dono: "o site precisa ser SUPER otimizado para mobile, porque vai ser o que os j
 - A barra não cobre a última linha do conteúdo, nem o aviso (toast), respeita a área segura do iPhone, tem 44 px de toque e some atrás de diálogo e gaveta. Com o teclado aberto, não cobre o campo que está sendo digitado.
 - A mesma barra em todas as telas: um componente só em shared/. Diálogos já têm o rodapé fixo e seguem assim.
 - No computador, as ações continuam onde estão.
+
+## Número que aceita negativo no celular (24/12)
+O teclado numérico do iPhone não tem sinal de menos. Campo de número com mínimo abaixo de zero usa p-inputnumber com showButtons, buttonLayout="horizontal" e ícones pi-plus e pi-minus, com 44 px. Campo com mínimo zero ou maior fica sem as setas.
+
+## Identidade visual e hierarquia (pedido do dono em 24/12)
+Palavras dele: "esse azul tá pavoroso, ainda mais que existe zero hierarquia visual, tudo bagunçado, cores que não fazem sentido". Pacote FE-23.
+Até o FE-23 fechar, em tela nova: nenhuma cor fixa, só tokens; cor só quando significa algo; uma ação principal por tela; um só elemento dominante por bloco; etiqueta colorida só para estado que muda a decisão.
+
+## Padrões de tela (pedido do dono, 24/12)
+Palavras dele: "deveria ser mais criterioso no quesito ui/ux. tá muito feio, não tem hierarquia visual, mal uso dos cards e dos componentes do PrimeNG".
+Depois: "não precisa disso tudo. precisa de regras claras e padrões definidos".
+O detalhe de cada padrão fica em [PADROES-UI.md](PADROES-UI.md). Quem constrói segue; a revisão 3a e o QA conferem no mesmo passo de sempre, sem etapa extra. Toda tela, a 390 e a 1440, no claro e no escuro:
+1. Em 3 segundos dá para dizer o que é mais importante e qual é a ação principal. Uma só de cada.
+2. Tamanho, peso e espaço seguem a importância: título maior que o conteúdo, nome maior que a descrição, dado maior que o rótulo. Exceção: o dado que domina a tela. Tamanhos exatos: PADROES-UI.md.
+3. Cartão só agrupa coisas que andam juntas. Nunca cartão dentro de cartão, um cartão por campo, nem cartão em volta da tela inteira.
+4. O componente PrimeNG é o certo para o caso e está completo (estado vazio, carregando, erro, foco, desabilitado), sem imitação feita à mão do que ele já faz.
+5. A largura é usada: no computador sem faixa vazia com texto miúdo num canto; no celular sem linha gasta só com botões secundários.
+6. Cor só com significado; ação destrutiva nunca compete com a principal.
+7. Alinhamentos e espaços repetem os mesmos valores.
+
+## Partes que o Mestre liga e desliga (dono, 24/12)
+Antes de construir função nova, leia a linha do seu pacote na tabela do fim de pacotes/BE-24A.md. No back só PartesDoJogoService decide se algo está ligado; na tela, só o PartesJogoService. Se eles ainda não existirem na sua base, siga sem a chave e diga na entrega.
+
+## O Mestre muda a ficha do jogador durante a sessão (dono, 24/12)
+"em uma sessão o mestre consegue aplicar e mudar bastante coisa na ficha de um player". Vale para toda tela e todo serviço da ficha:
+- O Mestre faz tudo de dentro da ficha do jogador e, as ações rápidas, do painel: dano, cura, essência, membro, condição, ajuste, XP, item, dinheiro, vantagem e Insólitus, prospecção.
+- A tela do jogador mostra a mudança sozinha e diz o que foi ("O Mestre deu 5 de dano"), sem fechar o que ele está digitando.
+- Dois mexendo ao mesmo tempo não se apagam: gravar manda só o que mudou, nunca a ficha inteira guardada no aparelho; o servidor soma a partir do valor atual. Teste obrigatório: Mestre muda X enquanto o jogador, com a tela velha, grava Y; ficam os dois.

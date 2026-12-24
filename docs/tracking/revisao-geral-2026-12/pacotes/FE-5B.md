@@ -1,5 +1,5 @@
 # PACOTE FE-5B · Vantagens do wizard
-Worktree: a criar pelo Orquestrador (branch fix/fe-wizard-vantagens). Depende de: FE-3, FE-5A, FE-9 e BE-2 (`GET /fichas/{id}/vantagens/disponiveis`). Paralelo ao FE-5C.
+Worktree: /private/tmp/claude-501/s/713755736772/scratchpad/wt-fe5a (branch fix/fe-wizard, com node_modules; já tem FE-3, FE-5A e FE-9). Paralelo ao FE-5C.
 Regras comuns: leia /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/FICHA.md. Trabalhe só na sua worktree, por caminho absoluto. PrimeNG 21.1.1: confira toda API em node_modules/primeng/types. Teste primeiro. A máquina está carregada: rode um arquivo de spec por vez com `node node_modules/vitest/vitest.mjs run <arquivo> --maxWorkers=1`; não rode a suíte inteira (o Orquestrador roda). No fim: `node node_modules/@angular/cli/bin/ng.js build` e eslint nos arquivos alterados. Um commit por item, em português, semântico, git add por caminho, sem Co-Authored-By, sem push. Se algo não bater, PARE e reporte. Entrega: hashes, diff --stat, saída dos testes e do build, veredito do jev-decide gate.
 
 JD = features/jogador/pages/ficha-detail; WZ = features/jogador/pages/ficha-form. Detalhe e correção exata de cada J em /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/achados/FE-JOGADOR.md; de cada QA em achados/QA.md; de cada MB em achados/MOBILE.md ("Tradução de classes" e "Regras para todo pacote" valem).
@@ -50,3 +50,18 @@ Do FE-18: setas do p-inputnumber empilhado têm uns 22 px no toque; nas telas no
 
 ## Ações fixas no celular (FE-22)
 Nenhuma barra própria; "Comprar" fica em cada cartão, visível, com texto. Componente e regras em [FE-22](FE-22.md), sem editá-lo; se ainda não estiver integrado, pular e avisar.
+
+## Ajustes da revisão 3a (Cerne), junto com os do FE-5A
+Worktree wt-fe5a (branch fix/fe-wizard). Arquivos: WZ/steps/step-vantagens/* e shared/components/distribuidor-pontos/*.
+A. Distribuidor: os itens 1, 2 e 3 da seção "Da revisão 3a do FE-5A" do FE-5D.md (o 1 é P1). No 3, só o "Desfazer"; a barra fica com o FE-5D.
+B. step-vantagens:
+1. P2 :450 semLimite deduzido da resposta engana: jogador com resumo lento lê "NPC não tem limite de pontos". Ler isNpc e o saldo na própria carga (getFicha + getFichaResumo no forkJoin); semLimite = isNpc; para NPC não mostrar "sugerido".
+2. P2 :464 Insólitus concedido aparece em "Minhas", com "Dado pelo Mestre" e sem botão (TELAS-2 3.1). Fora de "Comprar" e "Ainda não".
+3. P2 :713-718 busca ignora acento, como no distribuidor.
+4. P2 :684-686 no erro ou recusa, usar também o resumo recarregado e emitir pontosAtualizados.
+5. P3 :701 recarga que falha: aviso com "Tentar novamente", sem custo antigo clicável.
+Teste primeiro em A1 e em B1 a B4.
+
+## Roteiro do QA (390x844, 360x800, 1440; claro e escuro)
+a. 65 vantagens: abas com contagem, buscar com e sem acento, categoria, Mostrar mais, saldo fixo. b. Exclusiva de raça, de classe e das duas, com ficha que atende e que não atende. c. Pré-definida e Insólitus concedido em Minhas. d. Comprar e subir com rede lenta, tocar duas vezes. e. Recusa: um aviso, o item fica, saldo certo. f. Derrubar a rede depois de confirmar: saldo e Minhas batem. g. NPC com 0 ponto, acima do saldo e sem vantagens; jogador com resumo falhando. h. Trocar de raça depois de comprar. i. Detalhes em tela cheia; botões a 360 sem cortar "Subir (12 pts)".
+B6. (pedido do FE-5D) saída `comprando = output<boolean>()`: true ao enviar compra ou subida, false ao terminar, inclusive no erro. Teste.

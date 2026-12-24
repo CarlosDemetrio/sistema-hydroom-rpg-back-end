@@ -150,3 +150,27 @@ Sem ajuste: custo com muitas fichas (60 fichas em 1,7 s; o grupo tem 5 pessoas).
 6. Vantagem exclusiva de raça ou classe como requisito de outra: salva.
 7. Mudar fórmula de bônus: a ficha mostra o valor novo sem editar a ficha.
 8. Excluir gênero e recadastrar com o mesmo nome: salva. Dificuldade de NPC recadastrada: ficam os valores novos.
+
+## Do QA do BE-2 (24/12): PRIMEIRO de tudo no bloco 2
+- R17 ALTA: PUT /fichas/{id}/atributos com `outros` negativo (raça com penalidade: Atlas, Inteligência -3) dá 500, e o front devolve o que recebeu. `outros` é calculado (raça, vantagens, itens): tirar o @Min e IGNORAR o valor recebido (FichaService.java:715). Campo continua aceito no corpo.
+- R19 ALTA: PUT de aptidões grava `sorte` e `classe` vindos do jogador (FichaService.java:763-764). `classe` é calculada: ignorar sempre. `sorte` só o Mestre do jogo muda, inclusive para negativo; de jogador, ignorar e manter o que está. Tirar o @Min dos dois.
+- R18 MÉDIA: HandlerMethodValidationException responde 500; tratar no GlobalExceptionHandler com 400 e o motivo, no formato dos outros erros de validação.
+- Testes pela API: jogador com raça de penalidade manda de volta a lista que recebeu: 200, bônus preservado; jogador manda sorte=99 e classe=99: nada muda; Mestre muda a sorte: muda; base=-1: 400 com motivo.
+
+## Do QA do BE-2, segunda leva (bloco 2, depois do R17 a R19)
+- R21: vidaAtual e essenciaAtual acima do total: gravar o total, sem erro. Teste pela API (999 em 43 grava 43).
+- R22: atributo, aptidão, bônus ou membro criado depois só aparece na ficha existente após uma gravação. Ao criar a configuração, completar e recalcular as fichas do jogo na mesma transação, pelo mesmo caminho do RecalculoFichasService (fora mortas e abandonadas). Teste: criar atributo e abrir a ficha sem gravar nada.
+
+## Bloco 3, acréscimo (QA-64, achado no FE-7A)
+Item do catálogo volta com raridadeId, raridadeNome e raridadeCor nulos: FichaItemMapper lê só item.raridade, que FichaItemService.adicionarItem não grava. O mapper usa item.raridade e, na falta, itemConfig.raridade (sem N+1: trazer no fetch). Teste pela API: item do catálogo com raridade, item customizado com e sem raridade.
+
+## Bloco 3, condição e acréscimos da revisão 3a (Bruma)
+- OBRIGATÓRIO (P1): Mestre sobe o XP de um nível e a ficha que já gastou os pontos cai de nível; aí PUT /fichas/{id} dá 422 "Pontos de atributo excedidos" até para renomear ou dar XP (FichaService, validarERecalcular, linhas 420 e 1150). Saldo negativo não bloqueia nada que não gaste mais. Provar com pontos gastos: renomear, mudar XP, e PUT de atributos e aptidões retirando parte.
+- P2: renomear para o nome de um excluído estoura a restrição do banco na gravação (bônus, provável em todas): mesmo tratamento do cadastro. Teste com flush.
+- P2, decidido: XP da tabela de níveis tem de crescer com o nível. Fora de ordem dá 422 dizendo entre quais valores pode ficar ("O XP do nível 2 deve ficar entre 1.000 e 3.000").
+- P3 aceitos como estão: vida atual não volta ao desfazer o nível; Insólitus com custo vazio dá 400.
+
+## Roteiro do QA, blocos 1 e 2 (acréscimo da revisão)
+(a) gastar todos os pontos, Mestre sobe o XP do nível: renomear, dar XP, redistribuir, desfazer (só depois do bloco 3); (b) NPC liberado a um jogador aparece para ele com nível e não para outro; visível sem liberação aparece sem nível e não abre; (c) limpar valor, durabilidade, subcategoria, faixas e mínimo/máximo, reabrir; (d) editar item, tipo, raridade e atributo sem tocar nesses campos, e reordenar: nada some; (e) jogador com raça de penalidade salva atributos; sorte só o Mestre; (f) ficha morta não muda ao alterar nível ou criar atributo; (g) excluir raridade usada numa ficha: recusa com nomes.
+
+- Bloco 3, do QA (R30, média; já existia antes do BE-3): POST /configuracoes/vantagens sem tipoVantagem grava nulo e dá 409 "Violação de integridade". O @Builder.Default da entidade se perde no mapper. Sem o campo, vale VANTAGEM, como diz a documentação do CreateVantagemRequest. Conferir por leitura se outro create tem o mesmo caso (campo com valor padrão na entidade, coluna not null e DTO opcional) e corrigir igual. Teste pela API com flush.

@@ -37,8 +37,8 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | CVE (Angular 21.2.28, Boot 4.0.11, PrimeNG fixo em 21.1.1) | Orquestrador | fix/cves | integrado no back (923 testes, 0 falhas); front verde fora as 26 falhas antigas |
 | FE-1 sessão, papéis e navegação | Bilro e Fecho; 3a Quilha (Opus) aprovado | fix/fe-sessao-integra | integrado (7fcaaea); 3b na fila do QA |
 | P0 menu trava o app no celular (R5 do QA-3B) | Fecho; causa conferida pelo Orquestrador | fix/fe-menu-trava | integrado (a46dcf5); QA repete o R5 |
-| FE-19 D gaveta destruída enquanto fecha | Builder FE - Fecho | fix/fe-guia | depois do FE-19 B |
-| FE-19 B guia no menu e no início, sinal ruim e voltar do celular | Builder FE - Fecho | fix/fe-guia | em andamento |
+| FE-19 D gaveta destruída enquanto fecha; E achados do QA | Builder FE - Fecho | fix/fe-guia | D em revisão (Cerne), E em andamento |
+| FE-19 B guia de primeiros passos, sinal ruim e voltar do celular | Builder FE - Fecho | fix/fe-guia | em revisão (Revisor - Cerne) |
 | FE-2 base de configuração e tema | Builder FE - Urdume (dispensado) | fix/fe-config-base | 3a aprovado, integrado (0bc880f); 3b com o Vigia; 3b: 2 ajustes (R1, R2) com o Cinzel no FE-19 |
 | FE-4 a FE-8 | a recrutar | ver pacotes | aguardando FE-3 e BE-1 (FE-4 também FE-5A e FE-5B) |
 | FE-5B vantagens do wizard | a recrutar | fix/fe-wizard-vantagens | aguardando FE-5A e BE-2 |
@@ -52,7 +52,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | FE-5A base da criação de personagem | Builder FE - Alvorada | fix/fe-wizard (sobre fix/fe-contratos) | em andamento |
 | FE-4B resumo, atributos e aptidões da ficha | Builder FE - Mosaico | fix/fe-ficha-aba (sobre fix/fe-contratos) | em andamento |
 | FE-8 listas do jogador: fichas, jogos e habilidades | Builder FE - Vereda | fix/fe-listas (sobre fix/fe-sessao-integra) | em ajuste (3a Cerne) |
-| FE-13 telas do Mestre e criação de NPC | Builder FE - Mirante | fix/fe-mestre (sobre fix/fe-sessao-integra) | bloco 1 (NPC) ajustado até 239c51a, aprovado menos 1 ponto (dificuldade ao tentar novamente), só integra com o BE-2; bloco 2 em andamento |
+| FE-13 telas do Mestre e criação de NPC | Builder FE - Mirante | fix/fe-mestre (sobre fix/fe-sessao-integra) | bloco 1 (NPC) ajustado até 239c51a, aprovado (Cerne; último ponto 53f3639 conferido pelo Orquestrador), só integra com o BE-2; bloco 2 em andamento |
 | FE-18 base do celular, login e perfil | Batente; 3a Cerne, ajustes conferidos pelo Orquestrador | fix/fe-mobile-base | integrado (236cb04); 3b na fila do QA |
 | FE-9 vantagens e Quem pode ter | Sinete; 3a Verso aprovado | fix/fe-vantagens | integrado (7d0441f); 3b na fila do QA |
 | FE-12A atributos, bônus, aptidões, membros e níveis | Builder FE - Prelo | fix/fe-configs-a | 3a Bruma: ajustes no FE-12C |

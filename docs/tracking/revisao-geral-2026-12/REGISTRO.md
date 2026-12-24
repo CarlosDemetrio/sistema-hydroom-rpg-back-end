@@ -48,7 +48,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | FE-18 base de celular e peso | a recrutar | ver pacote | aguardando FE-1 e FE-2; antes ou junto das telas |
 | BE-7 campos opcionais e upload grande | Builder BE - Fole | fix/be-campos-opcionais | 3a aprovado, integrado (8c14c56); falta 3b |
 | BE-4 fórmulas, dados padrão, imagem, visibilidade | Builder BE - Fole | fix/be-formulas | 3a aprovado, integrado (498160a); falta 3b na tela |
-| FE-19 ajuda e primeiros passos | Builder FE - Cinzel | fix/fe-ajuda | em andamento (parte central); antes de FE-9, FE-12, FE-13 e das telas do jogador |
+| FE-19 ajuda e primeiros passos | Builder FE - Cinzel | fix/fe-ajuda | em revisão (Revisor - Malha), com R1 e R2 do QA; antes de FE-9, FE-12, FE-13 e das telas do jogador |
 | FE-19C ajuda em classes, raças e itens; desenho 7.2 e 7.3 em classes e raças | a definir | fix/fe-ajuda-config | na fila; depois de FE-19, FE-10 e FE-11 |
 | BE-9A casos de cálculo | Cadinho; 3a Revisor - Prisco | fix/be-casos-calculo (sobre o BE-2) | em revisão (f17489a); integrar junto com o BE-2 |
 | BE-9B canal, sessão e pacote de regras | a definir | fix/be-tempo-real | na fila; depois do BE-3; libera o FE-20 |
@@ -93,6 +93,7 @@ Testes: um processo por vez, pela fila scripts/qa/um-teste.sh.
 - Vantagem pode ser exclusiva de raça, de classe ou de raça + classe (BE-2, FE-9, FE-5B, FE-4C, BE-6).
 - Tempo real por SSE; sessão de 12 h; vários aparelhos ao mesmo tempo; limite geral 600/min (achados/TEMPO-REAL.md). Mudança no deploy-gcp.yml espera o dono.
 - O CI do front não baixa o back: os casos de cálculo são conferidos na máquina, na suíte final.
+- Ajuda: exemplo com número só aparece quando a tela passa o valor do jogo; as telas devem passar (FE-19).
 - Importar jogo aceita custo e efeito customizado como vieram da origem (BE-5).
 - Em fórmula de custo, nivel vale o mesmo que nivel_vantagem (BE-2).
 - Fórmula customizada calcula quando tem fórmula e alvo; sem isso é efeito narrativo, com selo.

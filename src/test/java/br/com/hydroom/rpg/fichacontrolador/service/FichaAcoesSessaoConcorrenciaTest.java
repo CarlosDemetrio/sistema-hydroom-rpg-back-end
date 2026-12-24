@@ -197,7 +197,8 @@ class FichaAcoesSessaoConcorrenciaTest {
     }
 
     private void definirVida(int atual, int total) {
-        jdbc.update("UPDATE ficha_vida SET vida_atual = ?, vida_total = ? WHERE ficha_id = ?", atual, total, ficha.getId());
+        jdbc.update("UPDATE ficha_vida SET vida_atual = ?, vida_total = ?, teto = ? WHERE ficha_id = ?",
+                atual, total, total, ficha.getId());
     }
 
     /** Para o recálculo depois de ele ter lido tudo, manda a ação e solta. */

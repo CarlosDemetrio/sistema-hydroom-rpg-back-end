@@ -96,6 +96,7 @@ public class FichaVida extends BaseEntity {
     private Integer teto;
 
     public int tetoOuTotal() {
-        return teto != null ? teto : (vidaTotal != null ? vidaTotal : 0);
+        // Nunca abaixo do total: sem penalidade os dois são o mesmo número
+        return Math.max(teto != null ? teto : 0, vidaTotal != null ? vidaTotal : 0);
     }
 }

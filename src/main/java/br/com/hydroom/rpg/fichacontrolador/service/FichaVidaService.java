@@ -269,17 +269,17 @@ public class FichaVidaService {
 
         FichaAcaoSessao efeito = FichaAcaoSessao.builder().id(acao.id()).fichaId(fichaId).build();
         switch (acao.tipo()) {
-            case VIDA -> efeito.setVida(somarVida(combate.vida(), acao.valor()));
+            case VIDA -> somarVida(combate.vida(), acao.valor(), efeito);
             case ESSENCIA -> {
                 if (!combate.temEssencia()) {
                     return recusada(acao, ParteDoJogo.ESSENCIA.getRecusa(), combate.vida());
                 }
-                efeito.setEssencia(somarEssencia(combate.essencia(), acao.valor()));
+                somarEssencia(combate.essencia(), acao.valor(), efeito);
             }
             case MEMBRO -> {
                 if (!combate.regras().usaDanoPorMembro()) {
                     if (combate.regras().danoMembroAfetaVidaTotal()) {
-                        efeito.setVida(somarVida(combate.vida(), acao.valor()));
+                        somarVida(combate.vida(), acao.valor(), efeito);
                     }
                 } else {
                     FichaVidaMembro membro = combate.membro(acao.membroId());
@@ -289,7 +289,7 @@ public class FichaVidaService {
                     efeito.setMembroId(acao.membroId());
                     efeito.setMembroValor(somarNoMembro(membro, acao.valor()));
                     if (combate.regras().danoMembroAfetaVidaTotal()) {
-                        efeito.setVida(somarVida(combate.vida(), efeito.getMembroValor()));
+                        somarVida(combate.vida(), efeito.getMembroValor(), efeito);
                     }
                 }
             }
@@ -307,7 +307,7 @@ public class FichaVidaService {
                 if (alvo.isDesfeita()) {
                     return recusada(acao, "Essa mudança já foi desfeita.", combate.vida());
                 }
-                if (alvo.getEssencia() != 0 && !combate.temEssencia()) {
+                if (alvo.essenciaGravada() != 0 && !combate.temEssencia()) {
                     return recusada(acao, ParteDoJogo.ESSENCIA.getRecusa(), combate.vida());
                 }
                 desfazer(alvo, efeito, combate);
@@ -327,11 +327,11 @@ public class FichaVidaService {
 
     /** Aplica o contrário do efeito gravado, sem olhar se o desconto na vida ainda vale. */
     private void desfazer(FichaAcaoSessao alvo, FichaAcaoSessao efeito, CombateEmCurso combate) {
-        if (alvo.getVida() != 0) {
-            efeito.setVida(somarVida(combate.vida(), -alvo.getVida()));
+        if (alvo.vidaGravada() != 0) {
+            reverterVida(combate.vida(), alvo.vidaGravada(), efeito);
         }
-        if (alvo.getEssencia() != 0) {
-            efeito.setEssencia(somarEssencia(combate.essencia(), -alvo.getEssencia()));
+        if (alvo.essenciaGravada() != 0) {
+            reverterEssencia(combate.essencia(), alvo.essenciaGravada(), efeito);
         }
         if (alvo.getMembroId() == null || !combate.regras().usaDanoPorMembro()) {
             return;
@@ -345,26 +345,53 @@ public class FichaVidaService {
         efeito.setMembroValor(somarNoMembro(membro, -alvo.getMembroValor()));
     }
 
-    /** Devolve o quanto a vida realmente mudou, entre zero e o total (total negativo vale zero). */
-    private int somarVida(FichaVida vida, int valor) {
+    /** Anota o quanto a vida mostrada mudou, entre zero e o total (total negativo vale zero). */
+    private void somarVida(FichaVida vida, int valor, FichaAcaoSessao efeito) {
         int total = Math.max(0, vida.getVidaTotal());
-        int antes = Math.max(0, Math.min(vida.getVidaAtual(), total));
+        int gravado = vida.getVidaAtual();
+        int antes = Math.max(0, Math.min(gravado, total));
         int depois = Math.max(0, Math.min(total, antes + valor));
+        efeito.setVida(depois - antes);
         // Sem efeito real não grava: o total reduzido por penalidade sobrescreveria o atual
         if (depois != antes) {
             vida.setVidaAtual(depois);
+            efeito.setVidaCorte(gravado - antes);
         }
-        return depois - antes;
     }
 
-    private int somarEssencia(FichaEssencia essencia, int valor) {
+    private void somarEssencia(FichaEssencia essencia, int valor, FichaAcaoSessao efeito) {
         int total = Math.max(0, essencia.getTotal());
-        int antes = Math.max(0, Math.min(essencia.getEssenciaAtual(), total));
+        int gravado = essencia.getEssenciaAtual();
+        int antes = Math.max(0, Math.min(gravado, total));
         int depois = Math.max(0, Math.min(total, antes + valor));
+        efeito.setEssencia(depois - antes);
         if (depois != antes) {
             essencia.setEssenciaAtual(depois);
+            efeito.setEssenciaCorte(gravado - antes);
         }
-        return depois - antes;
+    }
+
+    /** Desfaz no valor gravado, sem passar do total sem as penalidades. */
+    private void reverterVida(FichaVida vida, int mudou, FichaAcaoSessao efeito) {
+        int total = Math.max(0, vida.getVidaTotal());
+        int gravado = vida.getVidaAtual();
+        int novo = Math.max(0, Math.min(Math.max(total, vida.tetoOuTotal()), gravado - mudou));
+        vida.setVidaAtual(novo);
+        efeito.setVida(mostrado(novo, total) - mostrado(gravado, total));
+        efeito.setVidaCorte(efeito.getVida() - (novo - gravado));
+    }
+
+    private void reverterEssencia(FichaEssencia essencia, int mudou, FichaAcaoSessao efeito) {
+        int total = Math.max(0, essencia.getTotal());
+        int gravado = essencia.getEssenciaAtual();
+        int novo = Math.max(0, Math.min(Math.max(total, essencia.tetoOuTotal()), gravado - mudou));
+        essencia.setEssenciaAtual(novo);
+        efeito.setEssencia(mostrado(novo, total) - mostrado(gravado, total));
+        efeito.setEssenciaCorte(efeito.getEssencia() - (novo - gravado));
+    }
+
+    private static int mostrado(int gravado, int total) {
+        return Math.max(0, Math.min(gravado, total));
     }
 
     /** Valor negativo soma dano; positivo cura só o que havia. */

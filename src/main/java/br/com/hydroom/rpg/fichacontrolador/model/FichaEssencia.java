@@ -96,7 +96,8 @@ public class FichaEssencia extends BaseEntity {
     private Integer teto;
 
     public int tetoOuTotal() {
-        return teto != null ? teto : (total != null ? total : 0);
+        // Nunca abaixo do total: sem penalidade os dois são o mesmo número
+        return Math.max(teto != null ? teto : 0, total != null ? total : 0);
     }
 
     /**

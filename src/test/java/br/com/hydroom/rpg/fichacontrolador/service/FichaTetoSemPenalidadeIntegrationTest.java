@@ -82,6 +82,38 @@ class FichaTetoSemPenalidadeIntegrationTest {
     }
 
     @Test
+    void desfazerForaDeOrdemDevolveTudo() {
+        int antes = vida(ficha);
+        Long a = ajustar(AlvoEfeito.VIDA, null, -5);
+        String primeira = acao(TipoAcaoSessao.VIDA, -1, null);
+        String segunda = acao(TipoAcaoSessao.VIDA, -1, null);
+        acao(TipoAcaoSessao.DESFAZER, null, primeira);
+        acao(TipoAcaoSessao.DESFAZER, null, segunda);
+        ajustes.retirar(ficha, a);
+        sinc();
+        assertThat(vida(ficha)).isEqualTo(antes);
+    }
+
+    @Test
+    void desfazerODesfazerRepeteODanoEDeVolta() {
+        int antes = vida(ficha);
+        ajustar(AlvoEfeito.VIDA, null, -5);
+        String dano = acao(TipoAcaoSessao.VIDA, -1, null);
+        int ferida = vida(ficha);
+        String volta = acao(TipoAcaoSessao.DESFAZER, null, dano);
+        assertThat(vida(ficha)).isEqualTo(antes);
+        acao(TipoAcaoSessao.DESFAZER, null, volta);
+        assertThat(vida(ficha)).isEqualTo(ferida);
+    }
+
+    String acao(TipoAcaoSessao tipo, Integer valor, String alvo) {
+        String id = UUID.randomUUID().toString();
+        vidas.aplicarAcoes(ficha, List.of(new AcaoSessaoRequest(id, tipo, valor, null, alvo)));
+        sinc();
+        return id;
+    }
+
+    @Test
     void copiaDeFeridoNasceCheiaEContinuaCheia() {
         int total = vida(ficha), essenciaTotal = essencia(ficha);
         jdbc.update("UPDATE ficha_vida SET vida_atual = ? WHERE ficha_id = ?", total - 2, ficha);

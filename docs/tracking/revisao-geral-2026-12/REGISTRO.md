@@ -37,7 +37,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | FE-9 a FE-13 telas do Mestre | a recrutar | ver pacotes | aguardando FE-1, FE-2 e BE-1 |
 | FE-3 contratos da ficha | a recrutar | fix/fe-contratos | aguardando FE-1 |
 | FE-4 a FE-8 | a recrutar | ver pacotes | aguardando FE-3 e BE-1 |
-| TST testes e lint leves | Builder - Pluma | fix/testes-fe, fix/testes-be | em revisão (Revisor - Lupa) |
+| TST testes e lint leves | Builder - Pluma (dispensado) | fix/testes-fe, fix/testes-be | 3a aprovado, integrado nos dois repos; suíte completa só no fim |
 | FE-18 base de celular e peso | a recrutar | ver pacote | aguardando FE-1 e FE-2; antes ou junto das telas |
 | BE-7 campos opcionais e upload grande | Builder BE - Fole | fix/be-campos-opcionais | em andamento |
 | BE-4 fórmulas, dados padrão, imagem, visibilidade | Builder BE - Fole | fix/be-formulas | 3a aprovado, integrado (498160a); falta 3b na tela |
@@ -85,3 +85,4 @@ Testes: um processo por vez, pela fila scripts/qa/um-teste.sh.
 
 ## Fila do QA (3b), quando o ambiente for atualizado
 - BE-4: em PostgreSQL, salvar visibilidade de NPC mantendo, tirando e devolvendo jogador; editar Intuição; jogo novo com vantagens iniciais de classe; imagem até 10 MB.
+- TST: na suíte final, atenção à ordem entre classes (um H2 só) e aos 77 specs sem deps.inline. Se quebrar, reverter 723e9da (back) ou 25f0506 (front). O deploy do front só passa depois do FE-1 (26 falhas antigas).

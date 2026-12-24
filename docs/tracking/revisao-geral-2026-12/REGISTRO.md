@@ -225,8 +225,8 @@ HABILIDADES: lido como aprovado no "pode terminar tudo"; BE-22 vai para a fila d
 | BE-24 partes do jogo que se ligam e desligam (dono) | Analista - Chaveiro (dispensado) | | aprovados BE-24A e FE-45, publicar juntos; BE-24A logo depois de BE-10 e BE-13; FE-45 depois de FE-4A, FE-6A e FE-27 |
 
 BE-9B/9C e FE-20, ao ligar o tempo real: incluir o evento jogo/mural (BE-21A).
-| FE-14 painel do Mestre | Atalaia (encerrada); 3a Lanterna APROVADO | fix/fe-painel-mestre | integrado (896dcdd), falta 3b; dano ou cura e aviso de saída no meio do XP no FE-46 |
-| FE-46 painel do Mestre no desenho da Escama | a definir | | depois de FE-28 e FE-14 integrados; ../achados/temas/LEIA.md, "Painel do Mestre" |
+| FE-14 painel do Mestre | Atalaia (encerrada); 3a Lanterna APROVADO | fix/fe-painel-mestre | integrado (896dcdd), 3b PASSOU; R44 no FE-46, R45 na segunda passada do FE-25; dano ou cura e aviso de saída no meio do XP no FE-46 |
+| FE-46 painel do Mestre no desenho da Escama | a definir | | depois de FE-28 e FE-14 integrados; ../achados/temas/LEIA.md, "Painel do Mestre"; R44: com resposta perdida dizer "Não deu para confirmar", reler o XP e só então dizer se foi; nunca Erro junto de Sucesso |
 | OPS-A a OPS-D sessão no banco, Neon, imagem, Worker, esteiras, banido fora na hora | Ops - Estaleiro; 3a Revisor - Aldrava (Opus) | fix/ops-cloudflare | na main dos dois repos (back 3133899, front 76a1173) por ordem do dono em 24/12; esteiras aparecem no GitHub, só na mão; ajustes 66d49aa 293d6a7 81b55a7 fdd3ba9 613abb1 APROVADOS pela Aldrava; front na main 76d0312 com o endereço certo; publicar espera domínio ativo, segredos e suítes verdes |
 | OPS-3 imagens no R2 | Ops - Estaleiro | fix/ops-cloudflare | plano aprovado; depois da OPS-D |
 | OPS-2 contas, Neon (PG 18), R2, domínio | Ops - Cicerone, com o dono | | domínio na Cloudflare, em transição (conferir DS vazio no fim); GitHub com 3 segredos e 1 variável; faltam login Google, segredos do Worker, ok de push e a publicação. DONO: publicação e cópia SEMPRE na mão |

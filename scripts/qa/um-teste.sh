@@ -12,6 +12,15 @@ case "$1 ${2:-}" in
         exit 2 ;;
     esac ;;
 esac
+# O mesmo vale para o build escondido num arquivo de script.
+for f in "$1" "${2:-}"; do
+  case "$f" in *.sh)
+    if [ -f "$f" ] && grep -qE 'npm run build|ng(\.js)? build' "$f"; then
+      echo "um-teste.sh: tire o build de dentro de $f e rode sozinho: scripts/qa/um-teste.sh npm run build > arquivo.log" >&2
+      exit 2
+    fi ;;
+  esac
+done
 case "$*" in
   *ng.js\ build*|*"npm run build"*|*"ng build"*) : "${MAX_SEG:=300}" ;;
 esac

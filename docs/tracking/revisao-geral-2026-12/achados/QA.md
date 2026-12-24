@@ -82,3 +82,29 @@ Quando a causa não foi lida no código, está marcada como "a apurar".
 - **QA-26 confirmado na ficha:** INTU com total 4 deveria ter ímpeto 0,2 e fica 0.
 - **Decisão pendente:** custo por nível. Com `nivel_vantagem * 2`, chegar ao nível 3 custa 6 no total (o custo do nível atual substitui o anterior), não 2+4+6. Confirmar a regra com o dono.
 
+## 5. Causa única das telas "espremidas" e ações da ficha
+
+- **QA-56 | P0 (vale por dezenas de telas)** | classes CSS em muitos componentes | Modais e telas com os campos lado a lado, espremidos: "Nova Anotação" (título com 20px de largura, texto cortado), "Adicionar Item" (busca vira uma faixa vertical, botão + cortado), cabeçalho da ficha. | O código usa classes do Tailwind (`flex-col`, `items-center`, `justify-between`, `grid-cols-N`, `space-y-N`), mas o projeto só carrega PrimeFlex, onde os nomes são `flex-column`, `align-items-center`, `justify-content-between`. Medido em tela: `flex-col` deixa `flex-direction: row`. `text-red-400` também não existe (QA-16). | Trocar as classes nos arquivos. Lista: anotacao-card ficha-anotacoes-tab ficha-aptidoes-tab ficha-atributos-tab ficha-detail ficha-equipamentos-tab ficha-galeria-tab ficha-header ficha-item-adicionar-dialog ficha-item-card ficha-item-detalhe-drawer ficha-resumo-tab ficha-sessao-tab ficha-vantagens-tab jogos-disponiveis level-up-atributos-step npc-visibilidade  | Prints `npc-add-item2.png`, `npc-anotacao.png`, `npc-ficha.png`.
+- **QA-57 | P0** | `PUT /fichas/{id}/xp` | Conceder XP não funciona: "Dados inválidos" e em seguida outro toast "Erro ao conceder XP". Sem isso não há como subir de nível. | Front manda `{quantidade}`; a API exige `{xp}`. | Alinhar o nome e definir se é soma ou total. | Tela + resposta da API.
+- **QA-58 | P0** | `FichaResumoService` | Ao subir para o nível 2 (XP dado pela API) a ficha não ganha nenhum ponto: continua 0 de atributo, 0 de aptidão, e o botão de distribuir não aparece. O nível 2 dá 3 e 3. | Saldo não acumula entre níveis (BE-33). | Somar os níveis de 1 ao atual. | API `/resumo` antes e depois.
+- **QA-59 | P1** | aba Prospecção | Conceder um dado mostra sucesso, mas a aba segue "Nenhum uso registrado" e não diz quais dados a ficha tem, nem depois de reabrir. | A tela só lista usos, não saldo. | Mostrar os dados disponíveis e a quantidade. | Print `npc-prospeccao.png`.
+- **QA-52, complemento:** o +2 de Reflexo só apareceu depois que o XP mudou e forçou o recálculo.
+
+- **QA-60 | P0, redesenho pedido pelo dono em 24/12 ("ridícula de ruim")** | `ficha-anotacoes-tab.component.ts` | Modal "Nova Anotação": rótulos, campos e editor numa linha só; título com cerca de 20px, onde não se lê o que digita; barra do editor quebrada em 7 linhas; opção "Compartilhar com todos os participantes" cortada na borda; textos sem acento. | QA-56 (`flex-col` sem efeito) mais layout. | Além de trocar as classes: título em largura total, editor largo com barra em uma linha, tipo e compartilhamento numa linha abaixo, rodapé fixo. | Print `npc-anotacao.png`. Salvar funciona (201).
+
+- **QA-61 | P0** | `ficha-item-adicionar-dialog.component.ts` | Não dá para adicionar item com o mouse: ao escolher um item, o painel com quantidade e "Confirmar Adicao" abre fora da borda da modal, inalcançável. | QA-56. | Trocar as classes; painel abaixo da lista. | Print `npc-item-adicionado.png`.
+
+- **QA-62 | P1** | aba Sessão x `ficha-header` | Depois de "Resetar", a aba mostra vida 17/17 e o topo da mesma tela segue 11/17 (essência 4 x 1). | Cabeçalho não recarrega o resumo. | Atualizar o resumo após mudar o estado. | Print `npc-sessao.png`.
+- **QA-63 | P1** | aba Sessão e botão "Resetar Estado" | "Resetar (Mestre)" apaga o estado de combate sem pedir confirmação. | Sem confirmação. | Confirmar antes. | Tela.
+- **QA-64 | P2** | `ficha-equipamentos-tab`, `ficha-item-card` | Capacidade "0.0 / 0 kg" mesmo com item de 0,45 kg; o mesmo item recebe as etiquetas "Do catalogo" e "Customizado"; mostra o e-mail de quem adicionou; não oferece quantidade. | A apurar. | Corrigir cálculo e etiquetas; mostrar o nome. | Print `npc-equipamentos.png`.
+
+- **QA-65 | P1** | `ficha-sessao-tab` | A vida por membro do corpo (Cabeça, Tronco...), que a API entrega em `/estado-combate`, não aparece em lugar nenhum: não há como registrar dano por membro. T-03 não pode ser testado por isso. | Tela não mostra `membros`. | Listar membros com dano. | API devolve 7 membros ou mais; nenhum na tela.
+- **QA-66 | P2** | `duplicar` | A cópia de uma ficha ativa nasce como Rascunho, sem aviso. | A apurar. | Avisar ou manter o status. | Goblin Copia.
+- Funcionou: salvar vida e essência, resetar, duplicar, equipar, conceder dado.
+
+## 6. Edição, busca, reordenação e exclusão
+
+- **QA-67 | P1** | `aptidoes-config` | A sigla digitada na aptidão é aceita e some: ao reabrir para editar o campo está vazio. | A API não tem o campo. | Retirar o campo ou gravar. | Aptidão "QA Teste" criada com sigla QAX.
+- **QA-68 | P1** | modais com "Ativo" | A caixa "Ativo" não faz nada: a API não devolve nem guarda esse valor em classe (`GET /classes/25` sem `ativo`), e ao editar a caixa volta desmarcada. | Campo sem correspondente no back. | Retirar o campo. | Resposta da API; demais entidades a conferir no CONTRATO.md.
+- Editar e buscar funcionam em: atributos, aptidões, tipos de aptidão, classes, raças, prospecção, presenças, gêneros, índoles, membros, tipos de item, habilidades, bônus e vantagens. Raridades edita, mas não tem busca.
+

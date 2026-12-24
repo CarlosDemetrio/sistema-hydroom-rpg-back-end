@@ -1,6 +1,6 @@
 # CONTRATO · Front x Back (Analista - Ponte)
 
-Estado: EM ANDAMENTO (gravação incremental). Base: branch `fix/revisao-geral` nos dois repositórios. Nada foi executado em tela. "Prova em execução" = teste HTTP (MockMvc + H2) rodado numa cópia isolada do back, fora do repositório; o resto vem de leitura de código.
+Estado: CONCLUÍDO em 24/12/2026. Base: branch `fix/revisao-geral` nos dois repositórios. Nada foi executado em tela. "Prova em execução" = teste HTTP (MockMvc + H2) rodado numa cópia isolada do back, fora do repositório; o resto vem de leitura de código.
 
 Abreviações: `API/` = `src/app/core/services/api/`; `CFG/` = `src/app/features/mestre/pages/config/configs/`; `BE/` = `src/main/java/br/com/hydroom/rpg/fichacontrolador/`.
 Formato: ID | severidade | arquivo:linha | o que o usuário vê | causa | correção exata | confirmado por.
@@ -26,7 +26,7 @@ Formato: ID | severidade | arquivo:linha | o que o usuário vê | causa | corre�
 | CT-15 | P1 | `BE/exception/GlobalExceptionHandler.java` `handleGenericException`; `interceptors/error.interceptor.ts` | Rota inexistente, verbo errado, parâmetro faltando, id não numérico e JSON inválido aparecem como "erro interno" (500); mensagens de 404 do back são trocadas por "Recurso não encontrado"; erro de validação não diz qual campo | `@ExceptionHandler(Exception.class)` engole as exceções do Spring MVC. O interceptor ignora `error.error.message` no 404 e nunca lê `errors` (mapa campo → mensagem) | Back: mapear 400 (`HttpMessageNotReadable`, parâmetro ausente, tipo errado), 404 (`NoResourceFound`), 405. Front: no 404 usar a mensagem do corpo; no 400 com `errors`, listar as mensagens dos campos | Handler e interceptor lidos |
 | CT-16 | P1 | `interceptors/error.interceptor.ts` caso 403 | Qualquer chamada secundária negada expulsa o usuário da tela para `/unauthorized` | Navegação global no 403, inclusive em chamadas de fundo e em escrita | Só mostrar a mensagem do back; deixar a navegação para os guards | Interceptor lido |
 | CT-17 | P0 | `core/models/dtos/ficha.dto.ts` `UpdateFichaDto.descricao`; `NpcCreateDto` | Passo 2 do assistente (Descrição) mostra "salvo" e o texto é perdido (`ficha-wizard.component.ts` `salvarPasso2`) | `UpdateFichaRequest` não tem `descricao` (campo descartado). `NpcCreateDto` não declara `descricao` nem `visivelGlobalmente`, que o back aceita | Incluir `descricao` em `UpdateFichaRequest` e no service; completar o DTO de NPC | DTOs e `salvarPasso2` lidos |
-| CT-18 | P1 | `BE/service/JogoService.java` `usuarioPertenceAoJogo` + `existsByUsuarioIdAndJogoId` | Quem está PENDENTE, REJEITADO ou BANIDO aparece com o jogo na lista e abre os dados dele | As consultas só excluem soft delete, não olham `status` | Exigir `APROVADO` no acesso; na listagem devolver o status para o front mostrar | Queries lidas |
+| CT-18 | P2 | `BE/service/JogoService.java` `usuarioPertenceAoJogo` + `existsByUsuarioIdAndJogoId` | Quem está PENDENTE, REJEITADO ou BANIDO aparece com o jogo na lista e abre os dados dele | As consultas só excluem soft delete, não olham `status` | Só a parte de uso: o front ignora participação não aprovada (FE-1, item 2). O acesso em si é endurecimento, fora do escopo por decisão do dono | Queries lidas |
 | CT-19 | P1 | `BE/service/JogoService.java` `atualizarJogo`; `core/models/dtos/jogo.dto.ts` | Editar nome ou descrição apaga data de início, data de fim e imagem do jogo | O PUT grava `null` no que não veio; `UpdateJogoDto` só tem `nome` e `descricao` | Alterar só os campos enviados, como nos demais updates | Prova em execução: `dataInicio` 2026-01-10 vira `null` após PUT com nome e descrição |
 | CT-20 | P1 | `BE/service/CustomOAuth2UserService.java` `atualizarDadosUsuario` | Nome alterado no Perfil volta ao nome do Google no próximo login | O login sempre sobrescreve `nome` | Não sobrescrever `nome` depois da criação do usuário | Service lido |
 | CT-21 | P1 | `BE/mapper/JogoMapper.java` `totalParticipantes` | "N jogadores" conta também o Mestre, pendentes, rejeitados e banidos | Filtro só por `isActive()` (soft delete) | Contar role JOGADOR com status APROVADO | Mapper lido |
@@ -48,7 +48,7 @@ Formato: ID | severidade | arquivo:linha | o que o usuário vê | causa | corre�
 | CT-37 | P1 | `core/stores/config.store.ts`; `config-sidebar.component.ts:156-254`; `ficha-detail.component.ts:564`; `level-up-dialog.component.ts:118`; `ficha-sessao-tab.component.ts:296`; `categorias-vantagem-config.component.ts:263`; `ficha-calculation.service.ts:101` | Contadores do menu de configuração sempre 0; dados do nível atual ausentes na ficha; aptidões do level up sem agrupamento; contagem por categoria sempre 0 | O `ConfigStore` é lido em 6 lugares e nenhum código chama os seus `set...` | Carregar o store ao selecionar o jogo (`CurrentGameService`) e atualizá-lo após cada gravação nas telas de configuração | grep em todo `src/app` |
 | CT-38 | P1 | `BE/controller/configuracao/*Controller.java` `atualizar` + `AbstractConfiguracaoService.java:82` | Mestre consegue dar a um atributo a sigla já usada por um bônus: a regra de sigla única não vale na edição. Nome repetido dá mensagem genérica "Este recurso já existe" | O controller altera a própria entidade gerenciada antes de validar; `existente` e `atualizado` são o mesmo objeto e a comparação nunca acusa mudança | Validar contra o request antes de aplicar (passar nome/sigla originais) ou mapear para uma entidade nova não gerenciada | Prova em execução: PUT atributo com sigla `BBA` → 200 |
 | CT-39 | P1 | requests do back com `boolean`/`int` primitivo: `DuplicarFichaRequest`, `FichaItemAdicionarRequest`, `FichaItemDuracaoRequest`, `AtualizarVisibilidadeRequest`, `TipoItemConfigRequest`, `ClasseEquipamentoInicialRequest` | Se a tela não envia o campo, ou envia `null`, a resposta é "Erro interno" (500) | O Jackson 3 recusa `null` em primitivo e a falha cai no handler genérico (CT-15) | Trocar por `Boolean`/`Integer` com valor padrão no construtor compacto | Prova em execução: duplicar sem `manterJogador` → 500 |
-| CT-40 | P0 | `BE/service/configuracao/CategoriaVantagemService.java`, `TipoAptidaoConfiguracaoService.java` (sem regra em `deletar`); `AbstractConfiguracaoService.java:94-101`; mappers `VantagemConfigMapper.java:19-20`, `AptidaoConfigMapper` | Mestre exclui uma categoria de vantagem (ou um tipo de aptidão) em uso e a tela inteira de Vantagens (ou de Aptidões) para de abrir, com "Erro interno". Nem o assistente de criação lista mais. Não há como desfazer pela tela | Exclusão lógica: o item referenciado fica invisível por `@SQLRestriction` e o mapper estoura `EntityNotFoundException` ao ler o nome | Bloquear a exclusão com 409 e a contagem ("usada em N vantagens"), como raça e atributo já fazem para pré-requisito. O BE-10 conta só uso em FICHAS: acrescentar uso em OUTRAS CONFIGURAÇÕES (ver CT-41). Para jogos já afetados, o mapper deve tolerar o pai ausente | Prova em execução: DELETE categoria em uso → 204, depois `GET vantagens` → 500; DELETE tipo de aptidão em uso → 204, depois `GET aptidoes` → 500 |
+| CT-40 | P0 | `BE/service/configuracao/AbstractConfiguracaoService.java:94-101` e os `deletar` próprios | Mestre exclui um item usado por OUTRA configuração e telas inteiras param de abrir com "Erro interno", sem saída pela tela (quadro em "Exclusão x telas") | Mesma causa do BE-09: o item some por `@SQLRestriction`, a referência fica e o mapper estoura `EntityNotFoundException` | A do BE-3 (409 por uso em outras configurações). **Falta no pacote:** jogo que já excluiu continua quebrado; ver DP-4 | Prova em execução |
 | CT-42 | P1 | `BE/service/FichaValidationService.java` `validarLimitadorAtributo`; `level-up-dialog.component.ts` `salvarAtributos`; `level-up-atributos-step.component.ts` `podeAdicionar` | Risco na correção do J64: o "+" do level-up deixa de travar no teto e o erro aparece só depois, ao salvar outra tela | O registro diz que o teto vale para o valor base "como o back já valida", mas o back valida `base + nivel`. E o level-up grava os pontos em `nivel`, não em `base`: comparar só `base` nunca chega ao teto | No FE-4, comparar `a.base + a.nivel + adicionados` com o teto (sem raça, vantagem e itens). Corrigir a frase da decisão no REGISTRO | Leitura dos três arquivos |
 | CT-43 | P1 | mappers com `NullValuePropertyMappingStrategy.IGNORE` (todos os de `BE/mapper/configuracao`) x formulários de `CFG/` | Mestre apaga um campo opcional (descrição, fórmula do bônus), salva, vê "sucesso" e o valor antigo continua | O front manda `null` (ou omite); o back entende `null` como "não mudar". O BE-52 cita itens, habilidades e NPC, mas vale para todas as configurações | Contrato único: o front manda `""` para limpar texto, e o back converte `""` em nulo nos `atualizarCampos`. Conferir a validação de cada campo com `""` | Prova em execução: PUT bônus com `formulaBase:null` mantém a fórmula |
 | CT-44 | P1 | `CFG/niveis-config/niveis-config.component.ts:274`; `BE/model/NivelConfig.java:77-78`; `CreateNivelRequest.java:39` | Criar um nível sem tocar em "Permitir renascimento" dá "Violação de integridade dos dados" | `form.reset()` deixa o campo `null` (mesma raiz de FM-04 e CT-35); o mapper copia o nulo para coluna obrigatória | FM-04 resolve no front. No back, nulo vira `false` ao criar | Prova em execução: POST nível com `permitirRenascimento:null` → 409 |
@@ -65,15 +65,97 @@ CT-02 (14 chamadas) e CT-13 (2 chamadas). Nenhuma outra.
 Sem método no front: `GET /api/v1/auth/me`, `GET /api/user`, `GET /api/public/health`, `PUT /fichas/{id}/status`, `POST /api/jogos/{id}/formulas/preview`, `GET /api/jogos/{id}/formulas/variaveis`, `GET /api/jogos/{id}/siglas`, `GET/{id}`, `POST`, `PUT`, `DELETE` de `npc-dificuldades`.
 Com método no front, mas nenhuma tela chama: jogos `ativar`, `duplicar`, `ativo`, `config/export`, `config/import`; `fichas/{id}/preview`; `updateItemEfeito`, `updateClassePontosConfig`, `updateClasseEquipamentoInicial`; `listItemEfeitos`, `listItemRequisitos`, `listVantagemPreRequisitos`; os `GET/{id}` das configurações simples.
 
-## A confirmar
-- Campos primitivos ausentes em records (`boolean manterJogador`, `forcarAdicao`, `restaurar`, `substituir`, `requerDuasMaos`; `int quantidade`) podem virar erro no Jackson 3. Testar.
-- `ClasseResponse` não devolve `pontosConfig` nem `vantagensPreDefinidas`, que o model do front declara obrigatórios: ver uso em `classes-config`.
-- `CriarAnotacaoDto` não tem `pastaPaiId` nem `visivelParaTodos`: ver se a tela perde a pasta.
-- Excluir ficha: o back só exclui NPC (`excluirNpc`); ver se `ficha-detail:878` oferece a ação para ficha de jogador.
+## Exclusão x telas (prova em execução)
+Uma ficha existente, exclusões feitas em sequência no mesmo jogo. Só está atribuído a cada exclusão o erro que cita o item excluído.
 
-## Arquivos do escopo ainda não lidos
-Front: `ficha-detail`, `ficha-wizard` e steps, abas (`anotacoes`, `galeria`, `sessao`, `vantagens`, `equipamentos` e dialogs, `prospeccao`, `npc-visibilidade`), `level-up-dialog`, `npcs`, `prospeccao-pendentes`, `dashboard-mestre`, `jogador-dashboard`, `jogo-form`, `jogo-detail`, `jogos-list`, `fichas-list`, `jogador-habilidades`, `admin-usuarios`, todas as telas de `CFG/`, `formula-editor`.
-Back: mappers de configuração e de ficha, services de ficha (`FichaService`, `FichaResumoService`, `FichaVidaService`, `FichaVantagemService`, `ProspeccaoService`, `FichaVisibilidadeService`) e de configuração.
+| Mestre exclui (em uso) | Resposta | O que para de abrir (500) |
+|---|---|---|
+| Categoria de vantagem | 204 | Vantagens (lista inteira) |
+| Tipo de aptidão | 204 | Aptidões (lista inteira) |
+| Atributo com efeito ou bônus de raça | 204 | Vantagens e Raças (listas), efeitos da vantagem |
+| Aptidão com bônus de classe ou efeito | 204 | Classes (lista), efeitos da vantagem |
+| Bônus com bônus de classe ou efeito | 204 | Classes (lista), efeitos da vantagem |
+| Membro do corpo com efeito | 204 | Efeitos da vantagem |
+| Vantagem pré-definida de classe | 204 | Aba Vantagens da classe |
+| Item do equipamento inicial | 204 | Nada quebra, mas o item some da classe sem aviso |
+| Raça ou atributo usados como pré-requisito | 409 | Nada: já bloqueia |
+
+As fichas continuam abrindo, ganhando XP e sendo criadas nesses casos. A exceção é raça ou classe excluída da própria ficha (CT-36).
+
+## Os quatro estados pedidos pelo dono
+| Fluxo | (a) padrão | (b) sem itens | (c) parcial | (d) alterada ou excluída com fichas |
+|---|---|---|---|---|
+| Criar jogo e configurar | CT-04, CT-35, CT-44 | contadores zerados (CT-37) | CT-27 | CT-40, CT-38, CT-28 |
+| Vantagens | CT-25, CT-10 | falta categoria: campo obrigatório vazio | pré-requisito em cadeia dá 500 (BE-23, provado) | CT-40 |
+| Classes e raças | CT-02, CT-03 | selects vazios (FM-53) | raça sem classe permitida libera todas | CT-36, CT-40 |
+| Criar personagem | CT-32, CT-33, CT-17 | passo 1 trava sem explicar (FX-12) | **jogo sem níveis**: cria a ficha, só com pontos de classe e raça, e a tela não diz por quê | CT-26 |
+| Progredir (XP, level-up) | CT-01, CT-45, CT-42 | sem níveis: aceita XP e nunca sobe, sem aviso (provado) | BE-33 | CT-26, CT-30 |
+| NPC | CT-09, CT-46 | sem dificuldade: CT-23 | atributos da dificuldade perdidos (FM-76) | BE-19 |
+
+Percurso (de onde vem, passos, onde trava, para onde vai) está em FLUXO-UX.md; aqui só entrou o que a API decide.
+
+## Situação em cada pacote
+Já cobertos: BE-1 (CT-02, 04, 05, 06, 07, 14, 15, 17, 19, 20, 21), BE-2 (CT-26, 27, 30, 36), BE-3 (CT-25, 28, 31, 38, 40), FE-1 (CT-11, 12, 13, 16, 18, menu do CT-34), FE-4 (exclusão do CT-34, FX-19), FE-2 (CT-35), FE-3 (CT-01, 09, 22, 37), FE-5 (CT-32, 33), FE-9 (CT-10, 25), FE-10 e FE-7 (CT-03, 08).
+
+**Acréscimos pedidos a pacotes existentes** (mesmos arquivos, sem pacote novo):
+- **FE-4:** CT-42, trocar "comparar o valor base" (J64) por "comparar base + nível + adicionados". CT-46, abas do jogador em NPC.
+- **FE-12:** CT-47, tirar o máximo 35 de níveis e pontos de vantagem.
+- **FE-5:** jogo sem níveis: o passo de atributos avisa que o Mestre ainda não configurou níveis.
+- **BE-3:** CT-40, jogos que já têm exclusão feita (depende da DP-4).
+
+Sem pacote, aguardando decisão: CT-23 (DP-5), CT-29 (DP-6), CT-43 (DP-3), CT-45 (DP-1). CT-24 é só alinhamento de tipos, sem efeito para o usuário.
+
+## Decisões pendentes
+- **DP-1 · Nível inicial:** personagem nasce no nível 1 com 0 XP, mas o padrão cobra 1000 XP pelo nível 1. Recomendo manter o nascimento no nível 1 e só avisar na tela quanto falta para o nível 2; mudar a tabela altera a configuração padrão.
+- **DP-2 · NPC liberado ao jogador:** ele vê só o resumo, ou também vantagens e equipamentos? Recomendo só o resumo, que é o que a API permite hoje.
+- **DP-3 · Limpar campo opcional:** adotar "texto vazio apaga, nulo mantém" em todas as configurações? Recomendo sim. Toca os formulários e o back juntos.
+- **DP-4 · Jogos já quebrados por exclusão:** restaurar o item excluído, ou mostrar a referência como "(excluído)"? Recomendo a segunda, que não desfaz o que o Mestre fez. Antes, conferir em produção se existe algum caso.
+- **DP-5 · Dificuldades de NPC:** o cadastro existe no back e não tem tela. Criar a tela agora ou depois?
+- **DP-6 · VIG e SAB fixos no cálculo de vida e essência** (também D-08 em BE.md): deixar o Mestre escolher o atributo?
+
+## Pacote proposto
+```
+PACOTE BE-6 · Campo opcional ausente não derruba a requisição
+Objetivo: omitir (ou mandar nulo em) um campo opcional usa o valor padrão, em vez de 500 ou 409.
+Não mudar: campos obrigatórios, regras de negócio, respostas, nomes de campos. Não tocar em services.
+Repo, branch e worktree: ficha-controlador, branch fix/be-campos-opcionais, worktree a criar pelo Orquestrador. Independe dos demais pacotes.
+Mudanças (CT-39 e CT-44), em src/main/java/br/com/hydroom/rpg/fichacontrolador/dto/request:
+  - DuplicarFichaRequest.manterJogador, FichaItemAdicionarRequest.forcarAdicao, FichaItemDuracaoRequest.restaurar,
+    AtualizarVisibilidadeRequest.substituir, configuracao/TipoItemConfigRequest.requerDuasMaos
+      -> boolean vira Boolean, padrão false no construtor compacto
+  - FichaItemAdicionarRequest.quantidade, FichaItemCustomizadoRequest.quantidade, configuracao/ClasseEquipamentoInicialRequest.quantidade
+      -> int vira Integer, padrão 1 no construtor compacto; manter @Min e @Max
+  - configuracao/CreateNivelRequest.permitirRenascimento -> padrão false no construtor compacto
+Modelo:
+    public record DuplicarFichaRequest(
+        @NotBlank(message = "Novo nome é obrigatório") @Size(max = 100) String novoNome,
+        Boolean manterJogador
+    ) {
+        public DuplicarFichaRequest {
+            if (manterJogador == null) manterJogador = false;
+        }
+    }
+Teste a escrever primeiro: novo RequestsOpcionaisTest, só com ObjectMapper do contexto:
+  dado {"novoNome":"X"}, quando desserializa DuplicarFichaRequest, então manterJogador é false; um caso por record, ausente e nulo.
+Comandos de verificação (um por vez): scripts/qa/um-teste.sh ./mvnw -q test -Dtest=RequestsOpcionaisTest
+  depois, um por comando: FichaItemServiceIntegrationTest, FichaVisibilidadeServiceIntegrationTest, ClasseEquipamentoInicialServiceIntegrationTest,
+  FichaCalculationItemEfeitoIntegrationTest (com "Classe,Classe$*" para incluir as aninhadas).
+Pronto quando: testes verdes + jev gate COMPLETE >= 0,90
+Se algo não bater com o pacote: PARE e reporte. Não improvise.
+Entrega: hash + diff --stat + saída dos comandos + veredito do gate
+```
+
+## A confirmar em tela
+- CT-46: abrir um NPC liberado como jogador e tocar em Vantagens e Equipamentos.
+- CT-42: level-up com atributo perto do teto do nível.
+- Pastas de anotação: o jogador consegue abrir pasta criada pelo Mestre?
+
+## O que ficou sem ler
+Todos os endpoints e todas as chamadas HTTP do front foram extraídos por script e cruzados (232 endpoints, 238 chamadas; anexo). O número CT-41 não foi usado. Não li por inteiro:
+- **Front, lógica lida e template só por busca:** abas da ficha, level-up, passos Descrição e Revisão, `npcs`, `jogo-*`, `fichas-list`, `prospeccao-pendentes`, `admin-usuarios`, `jogador-habilidades`, `config-layout`, `efeito-form`, `classe-equip-inicial`, `formula-editor`.
+- **Front, só formulário e gravação:** telas simples de `CFG/`, itens, raridades e tipos de item.
+- **Front, não lidos:** abas Atributos e Aptidões, `idle.service`, `WZ/sections/*` (código morto, J80).
+- **Back, não lidos:** `AnotacaoPastaService`, `FichaImagemService`, `VantagemAutoConcessaoService`, `JogoDuplicacaoService`, `ConfigExportImportService`, e parte dos services e mappers das configurações simples.
 
 <!-- ANEXO -->
 ## Anexo: inventário completo de endpoints e chamadas

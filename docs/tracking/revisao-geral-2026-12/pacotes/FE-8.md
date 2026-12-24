@@ -11,3 +11,5 @@ Em todos os arquivos do pacote: J07 (classes Tailwind viram PrimeFlex), J70 (toa
 
 ## Acréscimos do relatório de fluxo (/Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/achados/FLUXO-UX.md)
 Seção 4.6 e FX-11.
+
+Habilidades: o jogador só consulta; criar, editar e excluir somem para ele (D-F4).

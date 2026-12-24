@@ -1,0 +1,20 @@
+# PACOTE BE-6 · Regras do jogo configuráveis e avisos
+Leia /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/FICHA.md inteira (a seção Testes vale sobre tudo). Worktree: a criar pelo Orquestrador. Depende de: BE-2 e BE-3 (mesmos arquivos de cálculo) e BE-1.
+Decisão do dono (24/12): "pode aplicar as regras que achar que fazem sentido, como tudo é configurável essas coisas devem ser avisadas e bom, configuráveis né..."
+Um commit por item, teste primeiro, português, semântico, git add por caminho, sem Co-Authored-By, sem push. Uma classe ou um spec por comando, pela fila, só do que tocou. Se algo não bater, PARE e reporte.
+Entrega: hashes, diff --stat, saída dos testes, veredito do jev-decide gate, exemplos de JSON.
+
+Objetivo: o que hoje é fixo no código vira configuração do Mestre, e configuração incompleta é avisada em vez de virar 0 em silêncio.
+Não mudar: resultado das fichas e jogos que já existem. Sem registro novo, tudo calcula como hoje.
+Schema por ddl-auto=update em banco já existente: prefira tabela nova; coluna nova em tabela existente é nullable ou tem DEFAULT na columnDefinition. Conferir também em PostgreSQL (rpg-qa-postgres, em um database próprio).
+
+1. RegrasJogo (tabela nova, 1 por jogo): atributoVida, atributoEssencia, atributoCarga (FK opcionais para AtributoConfig), multiplicadorCarga (padrão 3), modoCustoVantagem. GET e PUT /api/v1/jogos/{id}/regras (leitura participante, escrita MESTRE). FichaCalculationService e FichaItemService usam as regras; papel não definido cai na sigla VIG, SAB ou FOR, como hoje. Jogo novo já nasce com os três papéis preenchidos. Atributo com papel não pode ser excluído (409).
+2. custoBase em VantagemConfig (nullable, glossário 02 linha 184), usado na variável custo_base. Fórmula que usa custo_base sem o valor preenchido: 422 ao salvar, com mensagem clara. As vantagens existentes não mudam.
+3. modoCustoVantagem: TOTAL (padrão, é o de hoje: a fórmula dá o custo total no nível atingido) ou POR_NIVEL (a fórmula dá o custo daquele nível e os anteriores somam). custoPago, saldo e custoProximoNivel respeitam o modo.
+4. FORMULA_CUSTOMIZADA (specs/007, plan 2.8 e spec 3.8): com fórmula e alvo, avaliar com nivel_vantagem, nivel (personagem) e siglas dos atributos, e somar no alvo. Sem fórmula ou sem alvo é NARRATIVO: não calcula, e a resposta do efeito traz narrativo=true. Nas fórmulas padrão, "nivel" significa o nível da vantagem (ex.: "nivel * 2", +2 por nível): documente e trate essa ambiguidade sem mudar a configuração padrão. Fórmula inválida: 422 ao salvar.
+   Atributo alvo de fórmula que usa atributo: usar o valor antes deste efeito, para não haver laço.
+5. Variável base em fórmula de bônus: não tem significado definido. Recusar com 422 em fórmula nova ou alterada; fórmula já gravada continua carregando e aparece no diagnóstico.
+6. Quem cria um jogo é o Mestre dele: POST /jogos aceita JOGADOR; ao criar, usuário com papel JOGADOR passa a MESTRE (o filtro atualiza a sessão na requisição seguinte). Ele continua podendo ser jogador nos jogos dos outros: testar os dois lados.
+7. GET /api/v1/jogos/{id}/diagnostico (MESTRE): lista de avisos {codigo, severidade: BLOQUEIA|ATENCAO|INFO, mensagem em português simples, rota da tela que resolve, itens afetados}. Cobrir: sem raça, classe, gênero, índole, presença, atributo, aptidão ou nível (BLOQUEIA o que impede concluir a ficha); lacuna na sequência de níveis; papel de vida, essência ou carga sem atributo; fórmula com sigla inexistente ou variável base; bônus sem fórmula; raça sem classe permitida, dizendo o efeito real; membros do corpo ausentes; vantagem com custo_base sem valor; efeito com fórmula e sem alvo; item sem raridade ou tipo cadastrados. GET /api/v1/jogos/{id}/pronto-para-fichas (participante): {pronto, faltando[]} só com o que BLOQUEIA.
+
+Teste primeiro: jogo com atributo de vida trocado de VIG para outro: a vida segue o novo. Jogo padrão: diagnóstico sem BLOQUEIA. Jogo vazio: lista cada configuração que falta.

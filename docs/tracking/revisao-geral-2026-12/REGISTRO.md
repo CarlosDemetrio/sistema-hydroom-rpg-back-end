@@ -55,8 +55,11 @@ Testes: um processo por vez, pela fila scripts/qa/um-teste.sh.
 - D-09: "em uso" conta só ficha com valor distribuído, não o registro zerado que toda ficha tem.
 - D-10: vida atual acompanha a total enquanto a ficha é rascunho; depois, não.
 
-## Perguntas para o dono (juntar no fim)
-- D-08 atributos que alimentam vida, essência e carga sem VIG, SAB e FOR.
-- D-02 custo base de vantagem; D-01 variável base; D-05 custo total ou por nível.
-- D-11 52 dos 70 efeitos padrão de vantagem são fórmula customizada, que o cálculo ignora.
-- D-F4 jogador edita Habilidades? D-F6 quem cria jogo vira Mestre?
+## Regras de jogo (dono liberou em 24/12: aplicar o que fizer sentido, configurável e avisado)
+- Vida, essência e carga: o Mestre escolhe o atributo; sem escolha, VIG, SAB e FOR como hoje.
+- Custo de vantagem: o jogo escolhe entre total ou por nível; padrão total, como hoje. Custo base passa a existir.
+- Fórmula customizada calcula quando tem fórmula e alvo; sem isso é efeito narrativo, com selo.
+- Quem cria um jogo é o Mestre dele.
+- Diagnóstico do jogo avisa o que falta ou está incoerente e leva à tela que resolve.
+- Habilidades do jogo: só o Mestre edita; o jogador consulta (FE-8).
+- Pacotes: BE-6 (depois de BE-3) e FE-15 (por último).

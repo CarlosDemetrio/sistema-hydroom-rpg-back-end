@@ -486,7 +486,11 @@ def schema(banco):
 def comparavel(resposta):
     # os bônus de raça padrão nascem de um Map sem ordem: o id e a posição deles mudam a cada partida
     if isinstance(resposta, list):
-        return [comparavel(v) for v in resposta]
+        itens = [comparavel(v) for v in resposta]
+        # raças com a mesma ordem de exibição saem do banco em qualquer ordem
+        if itens and all(isinstance(i, dict) and "bonusAtributos" in i for i in itens):
+            return sorted(itens, key=lambda r: json.dumps(r, sort_keys=True))
+        return itens
     if isinstance(resposta, dict):
         limpo = {k: comparavel(v) for k, v in resposta.items()}
         if "bonusAtributos" in limpo:

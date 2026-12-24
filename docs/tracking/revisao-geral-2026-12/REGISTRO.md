@@ -306,3 +306,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | FE-51 cores do tema, segunda parte (entrega) | Verniz; 3a Revisor - Bitola | fix/fe-tema-cores (b2d0dcc) | em 3a ([entrega](pacotes/FE-51-ENTREGA-2.md)); sobras da ficha com a Bainha |
 | BE-28 XP só do Mestre; vantagens só para quem participa | Cancela; 3a Revisor - Ferrolho (Opus) | fix/be-xp-jogador (085504e) | entregue, 223 testes; em 3a |
 | BE-17A ajuste do Mestre em qualquer número e dado por vantagem (início) | Builder BE - Moenda | fix/be-ajuste-dado | em construção |
+| FE-4A defeitos do 3b e ajustes da parte 2 (entrega) | Builder FE - Bainha; Revisor - Cisma | fix/fe-ficha-casca (1873c80) | reconferência em andamento ([entrega](pacotes/FE-4A-BAINHA-ENTREGA.md)); depois integrar e 3b |

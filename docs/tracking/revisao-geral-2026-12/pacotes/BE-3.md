@@ -160,3 +160,6 @@ Sem ajuste: custo com muitas fichas (60 fichas em 1,7 s; o grupo tem 5 pessoas).
 ## Do QA do BE-2, segunda leva (bloco 2, depois do R17 a R19)
 - R21: vidaAtual e essenciaAtual acima do total: gravar o total, sem erro. Teste pela API (999 em 43 grava 43).
 - R22: atributo, aptidão, bônus ou membro criado depois só aparece na ficha existente após uma gravação. Ao criar a configuração, completar e recalcular as fichas do jogo na mesma transação, pelo mesmo caminho do RecalculoFichasService (fora mortas e abandonadas). Teste: criar atributo e abrir a ficha sem gravar nada.
+
+## Bloco 3, acréscimo (QA-64, achado no FE-7A)
+Item do catálogo volta com raridadeId, raridadeNome e raridadeCor nulos: FichaItemMapper lê só item.raridade, que FichaItemService.adicionarItem não grava. O mapper usa item.raridade e, na falta, itemConfig.raridade (sem N+1: trazer no fetch). Teste pela API: item do catálogo com raridade, item customizado com e sem raridade.

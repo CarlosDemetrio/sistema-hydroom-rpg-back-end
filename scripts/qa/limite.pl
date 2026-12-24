@@ -5,7 +5,7 @@
 # Uso: limite.pl <segundos> <comando...>
 use strict; use warnings;
 my $max = shift @ARGV;
-my $ng = "@ARGV" =~ /ng\.js build\b/ && "@ARGV" !~ /--watch/;
+my $ng = "@ARGV" =~ /\bng(?:\.js)?["']?\s+build\b/ && "@ARGV" !~ /--watch/;
 pipe(my $r, my $w) or die $! if $ng;
 my $pid = fork() // die "nao executou: $!\n";
 if (!$pid) {

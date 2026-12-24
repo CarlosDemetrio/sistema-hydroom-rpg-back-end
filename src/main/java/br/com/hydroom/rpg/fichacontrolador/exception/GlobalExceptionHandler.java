@@ -12,6 +12,7 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
@@ -58,6 +59,30 @@ public class GlobalExceptionHandler {
         );
 
         return ResponseEntity.badRequest().body(response);
+    }
+
+    /**
+     * Mesma validação quando o corpo é uma lista: o Spring lança outra exceção.
+     */
+    @ExceptionHandler(HandlerMethodValidationException.class)
+    public ResponseEntity<ValidationErrorResponse> handleMethodValidationException(
+            HandlerMethodValidationException ex,
+            HttpServletRequest request) {
+
+        Map<String, String> errors = new HashMap<>();
+        ex.getAllErrors().forEach(error -> errors.put(
+                error instanceof FieldError campo ? campo.getField() : "requisicao",
+                error.getDefaultMessage()));
+
+        log.warn("Erro de validação na requisição {} - Campos inválidos: {}",
+                request.getRequestURI(), errors.keySet());
+
+        return ResponseEntity.badRequest().body(new ValidationErrorResponse(
+                LocalDateTime.now(),
+                HttpStatus.BAD_REQUEST.value(),
+                ValidationMessages.Erro.DADOS_INVALIDOS,
+                request.getRequestURI(),
+                errors));
     }
 
     /**

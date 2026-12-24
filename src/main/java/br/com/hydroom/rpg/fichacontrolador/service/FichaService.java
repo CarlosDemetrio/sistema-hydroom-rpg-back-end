@@ -712,7 +712,7 @@ public class FichaService {
 
             if (req.base() != null) fichaAtributo.setBase(req.base());
             if (req.nivel() != null) fichaAtributo.setNivel(req.nivel());
-            if (req.outros() != null) fichaAtributo.setOutros(req.outros());
+            // "outros" é calculado (raça, vantagens, itens): o valor recebido é ignorado
             alterados.add(fichaAtributo);
         }
 
@@ -753,6 +753,8 @@ public class FichaService {
 
         completarSubRegistros(ficha);
 
+        boolean mestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
+                ficha.getJogo().getId(), getUsuarioAtual().getId(), RoleJogo.MESTRE);
         for (AtualizarAptidaoRequest req : requests) {
             FichaAptidao fichaAptidao = fichaAptidaoRepository
                     .findByFichaIdAndAptidaoConfigId(fichaId, req.aptidaoConfigId())
@@ -760,8 +762,8 @@ public class FichaService {
                             "Aptidão de ficha não encontrada para aptidaoConfigId: " + req.aptidaoConfigId()));
 
             if (req.base() != null) fichaAptidao.setBase(req.base());
-            if (req.sorte() != null) fichaAptidao.setSorte(req.sorte());
-            if (req.classe() != null) fichaAptidao.setClasse(req.classe());
+            // "classe" é calculada e nunca vem do cliente; "sorte" é do Mestre
+            if (req.sorte() != null && mestre) fichaAptidao.setSorte(req.sorte());
         }
 
         // Com a config: aptidão excluída fica de fora e os pontos dela voltam ao saldo

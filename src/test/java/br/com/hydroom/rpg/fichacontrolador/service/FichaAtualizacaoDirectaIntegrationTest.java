@@ -361,7 +361,7 @@ class FichaAtualizacaoDirectaIntegrationTest {
     }
 
     @Test
-    @DisplayName("Deve atualizar múltiplos campos da aptidão (base, sorte, classe)")
+    @DisplayName("Mestre atualiza base e sorte da aptidão; classe é calculada e ignorada")
     void deveAtualizarMultiplosCamposDaAptidao() {
         // Arrange
         List<FichaAptidao> aptidoes = fichaAptidaoRepository.findByFichaId(ficha.getId());
@@ -369,7 +369,7 @@ class FichaAtualizacaoDirectaIntegrationTest {
         FichaAptidao aptidao = aptidoes.get(0);
 
         // Act
-        autenticarComo(jogador);
+        autenticarComo(mestre);
         List<FichaAptidao> resultado = fichaService.atualizarAptidoes(ficha.getId(),
                 List.of(new AtualizarAptidaoRequest(aptidao.getAptidaoConfig().getId(), 3, 2, 1)));
 
@@ -380,13 +380,13 @@ class FichaAtualizacaoDirectaIntegrationTest {
                 .orElseThrow();
         assertThat(aptidaoAtualizada.getBase()).isEqualTo(3);
         assertThat(aptidaoAtualizada.getSorte()).isEqualTo(2);
-        assertThat(aptidaoAtualizada.getClasse()).isEqualTo(1);
+        assertThat(aptidaoAtualizada.getClasse()).isZero();
 
         // Assert - persistido no banco
         FichaAptidao persistida = fichaAptidaoRepository.findById(aptidao.getId()).orElseThrow();
         assertThat(persistida.getBase()).isEqualTo(3);
         assertThat(persistida.getSorte()).isEqualTo(2);
-        assertThat(persistida.getClasse()).isEqualTo(1);
+        assertThat(persistida.getClasse()).isZero();
     }
 
     @Test
@@ -423,7 +423,8 @@ class FichaAtualizacaoDirectaIntegrationTest {
         fichaService.atualizarAptidoes(ficha.getId(),
                 List.of(new AtualizarAptidaoRequest(aptidao.getAptidaoConfig().getId(), 3, null, null)));
 
-        // Act - segundo update: apenas sorte, base deve ser mantida
+        // Act - segundo update: apenas sorte (só o Mestre muda), base deve ser mantida
+        autenticarComo(mestre);
         List<FichaAptidao> resultado = fichaService.atualizarAptidoes(ficha.getId(),
                 List.of(new AtualizarAptidaoRequest(aptidao.getAptidaoConfig().getId(), null, 2, null)));
 

@@ -13,9 +13,7 @@ public record AtualizarAptidaoRequest(
     @Min(value = 0, message = "base não pode ser negativo")
     Integer base,
 
-    @Min(value = 0, message = "sorte não pode ser negativo")
     Integer sorte,
 
-    @Min(value = 0, message = "classe não pode ser negativo")
     Integer classe
 ) {}

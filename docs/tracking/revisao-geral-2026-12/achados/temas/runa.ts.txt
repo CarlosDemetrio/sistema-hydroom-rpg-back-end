@@ -13,7 +13,7 @@ export const Preset = definePreset(Aura, {
   },
   components: {
     message: { colorScheme: { light: { warn: { color: '{yellow.800}' } } } },
-    button: { colorScheme: { light: { root: { danger: { background: '#A8321F', borderColor: '#A8321F', hoverBackground: '#A8321F', hoverBorderColor: '#A8321F' } }, text: { primary: { color: '{primary.700}' } }, outlined: { primary: { color: '{primary.700}' } }, link: { color: '{primary.700}' } } } },
+    button: { colorScheme: { light: { root: { danger: { background: '#A8321F', borderColor: '#A8321F', hoverBackground: '#A8321F', hoverBorderColor: '#A8321F' } }, text: { primary: { color: '{primary.700}' } }, outlined: { primary: { color: '{primary.700}' }, danger: { color: '#A8321F', borderColor: '#A8321F' } }, link: { color: '{primary.700}' } }, dark: { root: { danger: { background: '#FF9A86', borderColor: '#FF9A86', hoverBackground: '#FF9A86', hoverBorderColor: '#FF9A86' } }, outlined: { danger: { color: '#FF9A86', borderColor: '#FF9A86' } } } } },
     tabs: { colorScheme: { light: { tab: { activeColor: '{primary.700}' } }, dark: { tab: { activeColor: '{primary.400}' } } } },
     stepper: { colorScheme: { light: { stepTitle: { activeColor: '{text.color}' }, stepNumber: { activeBackground: '{primary.color}', activeBorderColor: '{primary.color}', activeColor: '{primary.contrast.color}' } }, dark: { stepTitle: { activeColor: '{text.color}' }, stepNumber: { activeBackground: '{primary.color}', activeBorderColor: '{primary.color}', activeColor: '{primary.contrast.color}' } } } },
   },

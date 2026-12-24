@@ -211,3 +211,6 @@ DECISÕES DE REGRA PARA O DONO CONFERIR, não travam: desvantagem devolve 0 pont
 
 FE-28 EM DUAS ENTREGAS (24/12, dono cobrou ver o visual): 1) tema Escama, fontes e raiz de 16 px; 2) limpeza e peças comuns.
 PERGUNTA AO DONO, em aberto: Habilidades. Dono: "não entendi essa habilidades perdida aqui". Recomendado: sair do menu do jogador e entrar na ficha e na Sessão, com dano e custo de essência; o jogador cria as próprias. Nada muda até a resposta.
+
+DESENHO DA FICHA NA ESCAMA (24/12): pronto e confirmado; notas no fim do FE-4A. BE-22 habilidades do personagem: em planejamento, construção espera o "pode" do dono.
+PERGUNTA AO DONO, não trava: carga é Força x 3 kg (glossário); Guerreiro com Força 1 aguenta 3 kg e o kit sugerido pesa 8,58 kg.

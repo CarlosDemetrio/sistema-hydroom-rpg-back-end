@@ -83,6 +83,62 @@ Ordem no celular: faixa, título com saldo, bônus que mudaram, passo, lista, ro
 7. Computador: "Já são suas" ao lado. Celular: fica em Minhas.
 8. A imagem mostra 3 das 4 vantagens de "Vantagem Geral" e 4 das 8 categorias.
 
+## Vantagens na criação: "Ainda não" e "Minhas" (`../png/escama-4b-ainda-nao-*.png`, `escama-4c-minhas-*.png`)
+1. "Ainda não" agrupa pelo motivo, não por categoria: Faltam pontos, Falta requisito, O Mestre concede. Grupo vazio não aparece. Com dois motivos, entra em Falta requisito e mostra os dois.
+2. O motivo vem logo abaixo do nome, com cadeado, antes da descrição. Usar o texto de `motivos` do servidor. "Você tem 0" só se o dado existir; o servidor hoje manda só "Requer …".
+3. O Mestre concede: sem preço e sem botão. As de outras raças e classes ficam atrás do botão no fim.
+4. "Minhas": Compradas, Desvantagens, Da classe, Da raça. "Subir" com o custo; sem saldo, desabilitado e com o motivo escrito embaixo.
+5. Compra não se desfaz aqui: só o Mestre revoga. "Retirar" existe só na desvantagem que o jogador escolheu, em rascunho.
+
+## A ficha aberta (`../png/ficha-*.png`)
+Abas de TELAS-2: Sessão, Ficha (o Resumo), Vantagens, Mochila (Equipamentos), Diário (não desenhado).
+
+**Três níveis**
+| Nível | O que | Onde |
+|---|---|---|
+| 1. Sempre à vista | vida, essência, dado, total de atributo e bônus | número de 24 a 48 px, no topo de cada aba |
+| 2. A um toque | membros, aptidões em 0, histórico de XP, detalhe da vantagem | linha com seta ou botão |
+| 3. A conta | de onde vem e onde conta | gaveta ao tocar no número |
+
+**Topo**
+1. Nome em Almendra 30, título embaixo em Source Sans 16; no computador 48 e 20. O título quebra linha, o nome não é cortado. Sem título, a linha some.
+2. No celular, vida e essência entram numa terceira linha, menos na Sessão, que já as mostra grandes. Não fica preso.
+3. O nível é número em Source Sans. Nunca número em Almendra: o 1 parece um I.
+
+**Sessão**
+1. A 390x844 cabem sem rolar vida, essência, os oito botões e Meus dados.
+   "Outro valor" não tem botão no cartão: fica em "Aplicar dano" e "Curar" da barra (FE-22); essência em "Mais".
+2. Vermelho só em perder vida. Gastar essência é secundário com borda.
+3. "Para rolar" (os bônus) vem aberto, antes dos membros. **Muda TELAS-2, que deixava "Números de combate" recolhido no fim.**
+4. Condições (FE-36) entram acima da vida e só quando existem; aí Meus dados desce.
+5. Membro com dano: número em `--app-perda` e "Dano 6" escrito. Perdido: `p-tag danger`.
+
+**Ficha**
+1. Ordem no celular: pontos a usar, atributos, bônus, vida e essência, aptidões, desvantagens e ajustes, experiência, títulos, quem é.
+2. Desvantagem ou ajuste negativo aparece embaixo do próprio atributo ("Corpo Fraco −2"), além do cartão próprio.
+3. Bônus: no celular, parcelas pelo nome; no computador, colunas. Coluna sem valor em nenhuma linha não aparece.
+4. Aptidões: só as que têm valor; "Ver as outras 19, todas em 0" abre o resto com busca.
+5. Títulos com `p-radiobutton` e "Nenhum" (FE-38). Para o Mestre: "Dar título" e "Dar ajuste" na linha do título do cartão.
+6. O jogador sem desvantagem nem ajuste não vê esse cartão.
+
+**Vantagens**
+1. O dado é o maior elemento depois do nome: 30 px, com o nome dele e "no nível 2 vira 1D4". Sem próximo dado, a linha some.
+2. Grupos: Vantagens, Insólitus, Desvantagens. O nome do grupo faz o papel da etiqueta do FE-37. Títulos ficam só na aba Ficha.
+3. A gaveta compara o nível de agora com o próximo. "Subir" leva o custo; sem saldo, desabilitado com o motivo.
+
+**Mochila**
+1. Carga primeiro. Acima do limite: número em `--app-perda` e aviso dizendo quanto passou. Dentro do limite: `p-progressbar`.
+2. "O limite vem da Força" usa o nome do atributo de carga do jogo. Sem o dado, omitir a frase.
+3. Tirar com borda, Equipar secundário cheio, só em item que se equipa.
+
+**Peças**
+1. Abas: `p-tabs`; no celular, fixas embaixo, ícone sobre o nome de 14 px, 56 px de altura, só com CSS de posição. Barra de ações do FE-22 acima delas.
+2. Gaveta: `p-drawer` embaixo no celular (até 88% da altura), à direita no computador (448 px).
+3. Botão danger com borda usa `--app-perda`; o do Aura dá 3,8:1 no claro. Já está em `temas/`.
+
+**Exemplo meu:** Bênção do templo, a poção na mochila e "Vagante entre Mundos" em O Mestre concede. Corpo Fraco e os dois títulos são do BE-20B e BE-20C.
+**Depende de:** BE-13 (nome das parcelas), BE-17A (dado e ajuste), BE-20A, B e C.
+
 ## Equipamentos (`../png/escama-5-equipamentos-*.png`)
 1. Só existe com kit. Primeiro o que a pessoa precisa escolher, depois o que já vem.
 2. Escolha com `p-radiobutton`; a linha inteira é o rótulo, 56 px de altura.

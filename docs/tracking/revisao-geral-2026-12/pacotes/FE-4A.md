@@ -62,3 +62,13 @@ Da revisão do FE-7A (arquivos da mochila liberados só para isto, commit própr
 - Peso do item próprio com máximo 999,99 (a coluna é precision 5,2; acima dá 500).
 - Detalhe do item: o valor de gastar durabilidade volta a 1 ao abrir outro item.
 - Catálogo corta em 200 itens: avisar ou buscar no servidor.
+
+## Desenho da ficha na Escama (24/12), vale sobre o TELAS-2 onde divergir
+Notas: ../achados/temas/LEIA.md, seção "A ficha aberta". Imagens: /private/tmp/claude-501/s/713755736772/scratchpad/desenho-criacao/png/ficha-{1-sessao,2-resumo,3-vantagens,4-equipamentos,5-gavetas}-{claro,escuro}.png.
+Confirmado pelo Orquestrador:
+1. Sessão (FE-6A): bônus ("Para rolar") abertos, antes dos membros. Vida, essência, botões e dados cabem sem rolar a 390x844.
+2. Aviso de pontos a distribuir só na aba Ficha; a aba Vantagens mostra o saldo dela.
+3. Desvantagem sem etiqueta vermelha (FE-37): grupo próprio, efeito em vermelho com sinal.
+4. Tocar num número abre a gaveta "De onde vem" e "Onde conta". Depende do BE-13; sem o dado, o número não é tocável.
+5. O que depende de pacote futuro (títulos, desvantagens, ajustes, dados, histórico de XP) fica fora até ele chegar; nada de espaço vazio.
+6. "Você tem 0" depois do requisito: só quando o servidor mandar o valor.

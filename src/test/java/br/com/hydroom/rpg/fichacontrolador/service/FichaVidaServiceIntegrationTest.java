@@ -557,6 +557,94 @@ class FichaVidaServiceIntegrationTest {
     // HELPERS
     // =========================================================
 
+    // ==================== DANO EM MEMBRO SAI DA VIDA ====================
+
+    @Test
+    @DisplayName("Sem vida atual na requisição, desconta a diferença do dano dos membros uma vez só")
+    void danoEmMembroSaiDaVidaPelaDiferenca() {
+        Long membro = prepararVida(fichaJogador, 30);
+
+        danificar(fichaJogador, membro, 5);
+        assertThat(vidaAtual(fichaJogador)).isEqualTo(25);
+
+        danificar(fichaJogador, membro, 5);
+        assertThat(vidaAtual(fichaJogador)).isEqualTo(25);
+
+        danificar(fichaJogador, membro, 8);
+        assertThat(vidaAtual(fichaJogador)).isEqualTo(22);
+
+        danificar(fichaJogador, membro, 0);
+        assertThat(vidaAtual(fichaJogador)).isEqualTo(30);
+    }
+
+    @Test
+    @DisplayName("A vida atual descontada fica entre zero e a vida total")
+    void vidaDescontadaRespeitaOsLimites() {
+        Long membro = prepararVida(fichaJogador, 4);
+
+        danificar(fichaJogador, membro, 10);
+        assertThat(vidaAtual(fichaJogador)).isZero();
+
+        danificar(fichaJogador, membro, 0);
+        assertThat(vidaAtual(fichaJogador)).isEqualTo(4);
+    }
+
+    @Test
+    @DisplayName("Vida atual presente é o valor final, sem desconto por cima; essência ausente não muda")
+    void vidaAtualPresenteEOValorFinal() {
+        Long membro = prepararVida(fichaJogador, 30);
+        int essencia = fichaEssenciaRepository.findByFichaId(fichaJogador.getId()).orElseThrow().getEssenciaAtual();
+
+        fichaVidaService.atualizarVida(fichaJogador.getId(), new AtualizarVidaRequest(
+                20, null, List.of(new AtualizarVidaRequest.MembroVidaRequest(membro, 5))));
+
+        assertThat(vidaAtual(fichaJogador)).isEqualTo(20);
+        assertThat(fichaEssenciaRepository.findByFichaId(fichaJogador.getId()).orElseThrow().getEssenciaAtual())
+                .isEqualTo(essencia);
+    }
+
+    @Test
+    @DisplayName("Membro fica perdido quando o dano alcança a vida dele, também no NPC")
+    void membroPerdidoNoNpc() {
+        autenticarComo(mestre);
+        Long membro = prepararVida(fichaMestre, 30);
+        FichaVidaMembro registro = fichaVidaMembroRepository
+                .findByFichaIdAndMembroCorpoConfigId(fichaMestre.getId(), membro).orElseThrow();
+        registro.setVida(6);
+        fichaVidaMembroRepository.save(registro);
+
+        danificar(fichaMestre, membro, 5);
+        assertThat(perdido(fichaMestre, membro)).isFalse();
+
+        danificar(fichaMestre, membro, 6);
+        assertThat(perdido(fichaMestre, membro)).isTrue();
+        assertThat(vidaAtual(fichaMestre)).isEqualTo(24);
+    }
+
+    private Long prepararVida(Ficha ficha, int total) {
+        FichaVida vida = fichaVidaRepository.findByFichaId(ficha.getId()).orElseThrow();
+        vida.setVidaTotal(total);
+        vida.setVidaAtual(total);
+        fichaVidaRepository.save(vida);
+        return fichaVidaMembroRepository.findByFichaIdWithConfig(ficha.getId()).get(0)
+                .getMembroCorpoConfig().getId();
+    }
+
+    private void danificar(Ficha ficha, Long membro, int dano) {
+        fichaVidaService.atualizarVida(ficha.getId(), new AtualizarVidaRequest(
+                null, null, List.of(new AtualizarVidaRequest.MembroVidaRequest(membro, dano))));
+    }
+
+    private int vidaAtual(Ficha ficha) {
+        return fichaVidaRepository.findByFichaId(ficha.getId()).orElseThrow().getVidaAtual();
+    }
+
+    private boolean perdido(Ficha ficha, Long membro) {
+        return fichaVidaService.getEstadoCombate(ficha.getId()).membros().stream()
+                .filter(m -> m.membroCorpoConfigId().equals(membro))
+                .findFirst().orElseThrow().perdido();
+    }
+
     private void autenticarComo(Usuario usuario) {
         var auth = new UsernamePasswordAuthenticationToken(usuario.getEmail(), "n/a");
         SecurityContextHolder.getContext().setAuthentication(auth);

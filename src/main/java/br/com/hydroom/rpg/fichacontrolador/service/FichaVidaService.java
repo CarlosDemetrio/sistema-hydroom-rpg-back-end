@@ -60,6 +60,9 @@ public class FichaVidaService {
      *   <li>Jogador só pode atualizar suas próprias fichas.</li>
      *   <li>Não recalcula atributos derivados.</li>
      *   <li>Membros informados são atualizados; membros não informados mantêm estado atual.</li>
+     *   <li>Vida atual presente é o valor final. Ausente, a diferença do dano dos membros sai da
+     *       vida gravada (ou volta, se o dano foi desfeito), entre zero e a vida total.</li>
+     *   <li>Essência atual ausente não muda.</li>
      * </ul>
      */
     @Transactional
@@ -73,17 +76,17 @@ public class FichaVidaService {
         FichaVida fichaVida = fichaVidaRepository.findByFichaId(fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Dados de vida não encontrados para ficha: " + fichaId));
 
-        fichaVida.setVidaAtual(request.vidaAtual());
-        fichaVidaRepository.save(fichaVida);
-
         // Atualizar FichaEssencia
         FichaEssencia fichaEssencia = fichaEssenciaRepository.findByFichaId(fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Dados de essência não encontrados para ficha: " + fichaId));
 
-        fichaEssencia.setEssenciaAtual(request.essenciaAtual());
-        fichaEssenciaRepository.save(fichaEssencia);
+        if (request.essenciaAtual() != null) {
+            fichaEssencia.setEssenciaAtual(request.essenciaAtual());
+            fichaEssenciaRepository.save(fichaEssencia);
+        }
 
         // Atualizar membros (apenas os informados)
+        int danoNovo = 0;
         if (request.membros() != null && !request.membros().isEmpty()) {
             for (AtualizarVidaRequest.MembroVidaRequest membroRequest : request.membros()) {
                 FichaVidaMembro membro = fichaVidaMembroRepository
@@ -92,13 +95,23 @@ public class FichaVidaService {
                                 "Membro do corpo não encontrado para ficha " + fichaId
                                         + " e configuração " + membroRequest.membroCorpoConfigId()));
 
+                danoNovo += membroRequest.danoRecebido()
+                        - (membro.getDanoRecebido() != null ? membro.getDanoRecebido() : 0);
                 membro.setDanoRecebido(membroRequest.danoRecebido());
                 fichaVidaMembroRepository.save(membro);
             }
         }
 
+        if (request.vidaAtual() != null) {
+            fichaVida.setVidaAtual(request.vidaAtual());
+        } else if (danoNovo != 0) {
+            fichaVida.setVidaAtual(Math.max(0,
+                    Math.min(fichaVida.getVidaTotal(), fichaVida.getVidaAtual() - danoNovo)));
+        }
+        fichaVidaRepository.save(fichaVida);
+
         log.info("Vida da ficha {} atualizada: vidaAtual={}, essenciaAtual={}",
-                fichaId, request.vidaAtual(), request.essenciaAtual());
+                fichaId, fichaVida.getVidaAtual(), fichaEssencia.getEssenciaAtual());
 
         return ficha;
     }
@@ -130,7 +143,8 @@ public class FichaVidaService {
                             config.getNome(),
                             m.getVida() != null ? m.getVida() : 0,
                             m.getDanoRecebido() != null ? m.getDanoRecebido() : 0,
-                            m.calcularVidaRestante()
+                            m.calcularVidaRestante(),
+                            m.isPerdido()
                     );
                 })
                 .toList();

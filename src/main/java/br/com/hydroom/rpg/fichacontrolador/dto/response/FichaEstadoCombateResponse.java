@@ -21,6 +21,7 @@ public record FichaEstadoCombateResponse(
             String nome,
             int vida,
             int danoRecebido,
-            int vidaRestante
+            int vidaRestante,
+            boolean perdido
     ) {}
 }

@@ -345,7 +345,7 @@ public class FichaController {
     @PutMapping("/api/v1/fichas/{id}/vida")
     @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
     @Operation(summary = "Atualizar estado de vida da ficha",
-               description = "Atualiza vida atual, essência atual e dano nos membros. Mestre pode editar qualquer ficha; Jogador só as próprias. Não recalcula atributos derivados.")
+               description = "Vida atual presente é o valor final; ausente, desconta a diferença do dano dos membros. Essência atual ausente não muda. Mestre pode editar qualquer ficha; Jogador só as próprias. Não recalcula atributos derivados.")
     public ResponseEntity<FichaResumoResponse> atualizarVida(
             @PathVariable Long id,
             @Valid @RequestBody AtualizarVidaRequest request) {

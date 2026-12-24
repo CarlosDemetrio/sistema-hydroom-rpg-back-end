@@ -30,6 +30,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -60,6 +61,7 @@ public class FichaItemService {
     private final UsuarioRepository usuarioRepository;
     private final AuthorizationService authorizationService;
     private final FichaService fichaService;
+    private final FormulaEvaluatorService formulaEvaluatorService;
 
     /**
      * Lista o inventário completo de uma ficha, separado por equipados e em estoque.
@@ -98,17 +100,28 @@ public class FichaItemService {
     }
 
     /**
-     * Calcula a capacidade de carga da ficha (FOR.total * 3).
-     * Retorna ZERO se não houver atributo FOR configurado.
+     * Capacidade de carga em kg: a fórmula de ímpeto do atributo FOR, que o Mestre edita.
+     * Zero (sem limite) se não há FOR, não há fórmula ou a fórmula falha.
      */
     public BigDecimal calcularCapacidadeCarga(Long fichaId) {
-        // TODO [Spec 016 T5]: integrar capacidade de carga usando FichaAtributo de FOR quando FichaCalculationService estiver disponível
-        // Tentativa de buscar atributo FOR para calcular capacidade de carga: FOR.total * 3
         return fichaAtributoRepository.findByFichaIdWithConfig(fichaId).stream()
                 .filter(fa -> "FOR".equalsIgnoreCase(fa.getAtributoConfig().getAbreviacao()))
                 .findFirst()
-                .map(fa -> BigDecimal.valueOf(fa.getTotal()).multiply(BigDecimal.valueOf(3)))
+                .map(fa -> cargaPela(fa.getAtributoConfig().getFormulaImpeto(), fa.getTotal()))
                 .orElse(BigDecimal.ZERO);
+    }
+
+    private BigDecimal cargaPela(String formula, int totalForca) {
+        if (formula == null || formula.isBlank()) {
+            return BigDecimal.ZERO;
+        }
+        try {
+            double carga = formulaEvaluatorService.calcularImpeto(formula, totalForca);
+            return BigDecimal.valueOf(Math.max(0, carga)).setScale(2, RoundingMode.HALF_UP);
+        } catch (RuntimeException e) {
+            log.warn("Fórmula de carga inválida '{}': {}", formula, e.getMessage());
+            return BigDecimal.ZERO;
+        }
     }
 
     /**

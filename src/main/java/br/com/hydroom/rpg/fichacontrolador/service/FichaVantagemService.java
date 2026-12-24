@@ -301,18 +301,21 @@ public class FichaVantagemService {
     private VantagemDisponivelResponse avaliar(Ficha ficha, VantagemConfig config,
                                                FichaVantagem possuida, int saldo,
                                                List<VantagemPreRequisito> preRequisitos, Situacao situacao) {
-        boolean irregular = possuida != null
-                && FichaValidationService.irregular(ficha, possuida, preRequisitos);
+        boolean comprada = possuida != null && comprada(possuida);
+        List<String> faltando = possuida == null || comprada
+                ? motivosDePreRequisitos(ficha, situacao, preRequisitos) : List.of();
+        // Comprada que perdeu o perfil ou um requisito: aparece, mas não trava o salvar
+        boolean irregular = comprada
+                && (!faltando.isEmpty() || FichaValidationService.foraDoPerfil(ficha, preRequisitos));
         boolean noMaximo = possuida != null && !possuida.podeSubirNivel();
 
         List<String> motivos = new ArrayList<>();
         Integer custo = null;
         if (noMaximo) {
             motivos.add("Já está no nível máximo");
+            motivos.addAll(faltando);
         } else {
-            if (possuida == null || comprada(possuida)) {
-                motivos.addAll(motivosDePreRequisitos(ficha, situacao, preRequisitos));
-            }
+            motivos.addAll(faltando);
 
             custo = custoDoProximoNivel(config, possuida);
             if (custo == null) {

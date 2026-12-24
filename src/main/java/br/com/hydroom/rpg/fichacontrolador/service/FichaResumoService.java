@@ -98,13 +98,12 @@ public class FichaResumoService {
         int nivelAtual = ficha.getNivel() != null ? ficha.getNivel() : 1;
 
         PontosFichaService.PontosFicha totais = pontosFichaService.calcularTotais(ficha);
-        int pontosAtributoDisponiveis = Math.max(0,
-                totais.atributo() - PontosFichaService.atributosGastos(fichaAtributos));
+        // Negativo quando a ficha ficou devendo (o Mestre reduziu pontos)
+        int pontosAtributoDisponiveis = totais.atributo() - PontosFichaService.atributosGastos(fichaAtributos);
         List<FichaAptidao> fichaAptidoes = fichaAptidaoRepository.findByFichaIdWithConfig(fichaId);
-        int pontosAptidaoDisponiveis = Math.max(0,
-                totais.aptidao() - PontosFichaService.aptidoesGastas(fichaAptidoes));
-        int pontosVantagemDisponiveis = Math.max(0, totais.vantagem()
-                - PontosFichaService.vantagensGastas(fichaVantagemRepository.findByFichaIdWithConfig(fichaId)));
+        int pontosAptidaoDisponiveis = totais.aptidao() - PontosFichaService.aptidoesGastas(fichaAptidoes);
+        int pontosVantagemDisponiveis = totais.vantagem()
+                - PontosFichaService.vantagensGastas(fichaVantagemRepository.findByFichaIdWithConfig(fichaId));
 
         OrigensFichaResponse origens = null;
         if (comOrigens && vida != null && essencia != null && ameaca != null) {

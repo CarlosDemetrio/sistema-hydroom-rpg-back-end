@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.mapper;
 
+import br.com.hydroom.rpg.fichacontrolador.model.RaridadeItemConfig;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaItemResponse;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaItem;
 import org.mapstruct.Mapper;
@@ -16,11 +17,22 @@ public interface FichaItemMapper {
 
     @Mapping(target = "fichaId", source = "ficha.id")
     @Mapping(target = "itemConfigId", source = "itemConfig.id")
-    @Mapping(target = "raridadeId", source = "raridade.id")
-    @Mapping(target = "raridadeNome", source = "raridade.nome")
-    @Mapping(target = "raridadeCor", source = "raridade.cor")
+    @Mapping(target = "raridadeId",
+            expression = "java(raridadeDe(fichaItem) == null ? null : raridadeDe(fichaItem).getId())")
+    @Mapping(target = "raridadeNome",
+            expression = "java(raridadeDe(fichaItem) == null ? null : raridadeDe(fichaItem).getNome())")
+    @Mapping(target = "raridadeCor",
+            expression = "java(raridadeDe(fichaItem) == null ? null : raridadeDe(fichaItem).getCor())")
     @Mapping(target = "duracaoPadrao", source = "itemConfig.duracaoPadrao")
     @Mapping(target = "dataCriacao", source = "createdAt")
     @Mapping(target = "pesoEfetivo", ignore = true)
     FichaItemResponse toResponse(FichaItem fichaItem);
+
+    /** Item do catálogo não grava a raridade: vale a do catálogo. */
+    default RaridadeItemConfig raridadeDe(FichaItem fichaItem) {
+        if (fichaItem.getRaridade() != null) {
+            return fichaItem.getRaridade();
+        }
+        return fichaItem.getItemConfig() != null ? fichaItem.getItemConfig().getRaridade() : null;
+    }
 }

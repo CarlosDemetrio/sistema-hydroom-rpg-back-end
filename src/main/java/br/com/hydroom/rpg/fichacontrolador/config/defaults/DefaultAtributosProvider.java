@@ -10,7 +10,7 @@ public class DefaultAtributosProvider {
 
     public List<AtributoConfigDTO> get() {
         return List.of(
-            AtributoConfigDTO.of("Força",        "FOR",  "Capacidade física bruta, determina capacidade de carga",    "total * 3",         "kg",          1, 120, 1),
+            AtributoConfigDTO.of("Força",        "FOR",  "Capacidade física bruta, determina capacidade de carga",    "total * 8",         "kg",          1, 120, 1),
             AtributoConfigDTO.of("Agilidade",    "AGI",  "Velocidade e reflexos, determina deslocamento",             "total / 3",         "metros",      1, 120, 2),
             AtributoConfigDTO.of("Vigor",        "VIG",  "Resistência física, redução de dano físico",                "total / 10",        "RD",          1, 120, 3),
             AtributoConfigDTO.of("Sabedoria",    "SAB",  "Resistência mágica, redução de dano mágico",                "total / 10",        "RDM",         1, 120, 4),

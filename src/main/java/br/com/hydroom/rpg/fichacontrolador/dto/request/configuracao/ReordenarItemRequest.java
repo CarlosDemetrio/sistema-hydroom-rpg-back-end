@@ -8,5 +8,5 @@ import jakarta.validation.constraints.NotNull;
  */
 public record ReordenarItemRequest(
         @NotNull Long id,
-        @Min(0) int ordemExibicao
+        @NotNull(message = "Ordem de exibição é obrigatória") @Min(0) Integer ordemExibicao
 ) {}

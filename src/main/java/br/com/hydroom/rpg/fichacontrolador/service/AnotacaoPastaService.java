@@ -107,12 +107,21 @@ public class AnotacaoPastaService {
 
         int ordem = request.ordemExibicao() != null ? request.ordemExibicao() : 0;
 
-        AnotacaoPasta pasta = AnotacaoPasta.builder()
-                .ficha(ficha)
-                .nome(request.nome())
-                .pastaPai(pastaPai)
-                .ordemExibicao(ordem)
-                .build();
+        // Na raiz o pai é nulo e a unique não alcança; só numa subpasta a excluída volta
+        AnotacaoPasta pasta = pastaPai == null ? null : anotacaoPastaRepository
+                .findExcluida(fichaId, pastaPai.getId(), request.nome())
+                .orElse(null);
+        if (pasta != null) {
+            pasta.restore();
+            pasta.setOrdemExibicao(ordem);
+        } else {
+            pasta = AnotacaoPasta.builder()
+                    .ficha(ficha)
+                    .nome(request.nome())
+                    .pastaPai(pastaPai)
+                    .ordemExibicao(ordem)
+                    .build();
+        }
 
         pasta = anotacaoPastaRepository.save(pasta);
         log.info("Pasta '{}' criada na ficha {} por usuário {}", pasta.getNome(), fichaId, usuarioAtualId);
@@ -143,6 +152,9 @@ public class AnotacaoPastaService {
         if (request.nome() != null && !request.nome().equals(pasta.getNome())) {
             Long pastaPaiId = pasta.getPastaPai() != null ? pasta.getPastaPai().getId() : null;
             validarNomeDuplicado(fichaId, pastaPaiId, request.nome());
+            if (pastaPaiId != null) {
+                anotacaoPastaRepository.liberarNomeDeExcluida(fichaId, pastaPaiId, request.nome());
+            }
         }
 
         anotacaoPastaMapper.atualizarEntidade(request, pasta);

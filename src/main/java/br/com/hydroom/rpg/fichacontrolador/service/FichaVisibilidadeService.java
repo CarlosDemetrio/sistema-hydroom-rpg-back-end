@@ -58,7 +58,7 @@ public class FichaVisibilidadeService {
     /**
      * Atualiza a lista de jogadores com acesso aos stats de um NPC.
      *
-     * <p>Se substituir=true, soft-deleta os registros existentes e recria.
+     * <p>Se substituir=true, soft-deleta quem saiu da lista; quem continua não muda.
      * Se substituir=false (padrão), apenas adiciona os novos — idempotente por par (fichaId, jogadorId).</p>
      */
     @Transactional
@@ -69,12 +69,13 @@ public class FichaVisibilidadeService {
         Long jogoId = ficha.getJogo().getId();
 
         if (request.substituir()) {
-            // Soft-delete todos os registros existentes
-            List<FichaVisibilidade> existentes = fichaVisibilidadeRepository.findByFichaId(fichaId);
-            existentes.forEach(fv -> {
-                fv.delete();
-                fichaVisibilidadeRepository.save(fv);
-            });
+            // Soft-delete somente de quem saiu da lista
+            fichaVisibilidadeRepository.findByFichaId(fichaId).stream()
+                    .filter(fv -> !request.jogadoresIds().contains(fv.getJogadorId()))
+                    .forEach(fv -> {
+                        fv.delete();
+                        fichaVisibilidadeRepository.save(fv);
+                    });
         }
 
         // Adicionar novos jogadores (idempotente: não duplica se já existir)
@@ -87,12 +88,15 @@ public class FichaVisibilidadeService {
                         "Jogador " + jogadorId + " não é participante aprovado do jogo.");
             }
 
-            // Idempotência: verificar se já existe (ativo)
-            if (!fichaVisibilidadeRepository.existsByFichaIdAndJogadorId(fichaId, jogadorId)) {
-                FichaVisibilidade visibilidade = FichaVisibilidade.builder()
-                        .ficha(ficha)
-                        .jogadorId(jogadorId)
-                        .build();
+            // Idempotência: ativo não muda, excluído é restaurado
+            FichaVisibilidade visibilidade = fichaVisibilidadeRepository
+                    .findIncluindoExcluidas(fichaId, jogadorId)
+                    .orElseGet(() -> FichaVisibilidade.builder()
+                            .ficha(ficha)
+                            .jogadorId(jogadorId)
+                            .build());
+            if (visibilidade.getId() == null || visibilidade.isDeleted()) {
+                visibilidade.restore();
                 fichaVisibilidadeRepository.save(visibilidade);
                 log.info("Visibilidade concedida: fichaId={}, jogadorId={}", fichaId, jogadorId);
             }

@@ -19,6 +19,15 @@ public interface FichaVisibilidadeRepository extends JpaRepository<FichaVisibili
     boolean existsByFichaIdAndJogadorId(Long fichaId, Long jogadorId);
 
     /**
+     * Busca o par (ficha, jogador) mesmo quando excluído: a query nativa ignora o @SQLRestriction,
+     * e a unique do banco também vale para a linha excluída.
+     */
+    @Query(value = "SELECT * FROM ficha_visibilidades WHERE ficha_id = :fichaId AND jogador_id = :jogadorId",
+            nativeQuery = true)
+    Optional<FichaVisibilidade> findIncluindoExcluidas(@Param("fichaId") Long fichaId,
+                                                       @Param("jogadorId") Long jogadorId);
+
+    /**
      * Busca IDs dos jogadores com acesso aos stats de um NPC específico.
      */
     @Query("SELECT fv.jogadorId FROM FichaVisibilidade fv WHERE fv.ficha.id = :fichaId AND fv.deletedAt IS NULL")

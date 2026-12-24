@@ -523,3 +523,8 @@ Observação (fora do FE-7A): no cabeçalho da ficha o Mestre ainda vê "Deletar
 - **R35 · baixa:** atributo com máximo menor que mínimo: "Salvar" fica ligado e o aviso diz "Preencha todos os campos obrigatórios"; a mensagem certa só está no campo.
 
 Dados: no teste da exclusão meu seletor apagou o atributo **Astúcia** do jogo 12 (QA BE3, de teste).
+
+## FE-26 · topo único na configuração (d3ccfaf, 390 e 1440, claro) · passou
+
+Topo com menu (390), jogo e conta fixo ao rolar; tema dentro do menu da conta a 390. Gaveta fecha com Esc e devolve o foco a "Abrir menu". Trocar de jogo de Mestre recarrega a tela; escolher jogo em que sou Jogador vai para "Minhas fichas" sem aviso de erro e sem tela de Mestre no caminho. Sem rolagem lateral.
+Baixa: a 1440 o botão de tema não tem nome acessível e mede 40×40. Escuro: fica na passada do FE-28.

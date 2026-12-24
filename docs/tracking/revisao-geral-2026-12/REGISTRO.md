@@ -263,6 +263,6 @@ BE-9B/9C e FE-20, ao ligar o tempo real: incluir o evento jogo/mural (BE-21A).
 | FE-4A parte 1, ficha nova: abas, cabeçalho, barra (entrega) | Cumeeira (encerrada); 3a Revisor - Candeia | fix/fe-ficha-casca 2dd8bf7, ce05309, com FE-6B por merge | em 3a; não conferido: jogador vendo NPC liberado; parte 2 com outro builder depois da 3a |
 | FE-4A ajustes da 3a e parte 2 | Builder FE - Arremate; 3a Revisor - Candeia | fix/fe-ficha-casca (wt-fe4a) | em construção; [parecer](achados/REVISAO-FE-4A.md); item 5: usar "Ajustar pontos" com saldo negativo |
 | OPS-6 robô não gasta o servidor (medo do dono) | novo Ops, depois da entrega do Estaleiro (mesmos arquivos); 3a Aldrava | a criar | parte de conta FEITA (regras em local/), falta o valor do aviso de cobrança; código na fila, logo após a primeira publicação; [pacote](pacotes/OPS-6.md) |
-| Build que encerra (31ac847) e 404 de arquivo inexistente (a23aa38) | Ops - Estaleiro; 3a Revisor - Aldrava | fix/esteira-front | 3a AJUSTES: front pela metade e código de erro perdido, mais arquivo existente fora do Worker ([parecer](achados/REVISAO-ESTEIRA-FRONT.md)); OPS-5 vem na mesma branch |
+| Build que encerra (31ac847) e 404 de arquivo inexistente (a23aa38) | Ops - Estaleiro; 3a Revisor - Aldrava | fix/esteira-front | APROVADO e integrado (ef50a1d, 3f6e1af; [parecer](achados/REVISAO-ESTEIRA-FRONT.md)); exige o _headers da fix/ops-cloudflare no front; OPS-5 vem na mesma branch |
 
 **Repositório público:** estado de contas, domínio e regras de bloqueio ficam em `local/`, fora do git.

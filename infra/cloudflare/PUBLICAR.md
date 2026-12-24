@@ -18,9 +18,20 @@ GitHub → Actions → **Publicar na Cloudflare** → Run workflow. Anote os doi
 
 ## Servidor: JVM ou nativa
 
-No *Run workflow*, o campo **imagem** escolhe. O padrão é `jvm`. Em `nativa`, a mesma execução compila a imagem (uns 9 min a mais), roda a fumaça nela com 512 MiB e só publica se passar inteira.
+No *Run workflow*, o campo **imagem** escolhe. O padrão é `jvm`. A `nativa` não é compilada nem testada na publicação: sobe a que já passou na fumaça, identificada pelo sha256 do arquivo.
 
-Antes da primeira vez com `nativa`: o **Testar imagem nativa** precisa ter passado inteiro nesse commit ou num anterior sem mudança no servidor (é ele que compara schema e respostas com a JVM).
+1. GitHub → Actions → **Testar imagem nativa** → Run workflow (só compila e guarda o artefato `api-nativa`, por **7 dias**). Anote o número da execução, que aparece no endereço dela.
+2. Na máquina, no mesmo commit:
+
+       gh run download <execução> --name api-nativa --dir <pasta>
+       shasum -a 256 <pasta>/api-nativa.tar.gz
+       docker load < <pasta>/api-nativa.tar.gz
+       FUMACA_MEMORIA=512m python3 scripts/qa/fumaca-imagem.py
+
+   O roteiro precisa de um PostgreSQL descartável em `127.0.0.1:5432` (usuário e banco `ficha`, senha `descartavel`), do `psql`, de `PGPASSWORD` e `GITHUB_STEP_SUMMARY`, e da pasta `log/`. Com a imagem `api:jvm` também presente, ele compara as duas. Só siga se passar **inteira**.
+3. **Publicar na Cloudflare** → imagem = `nativa`, `nativa_execucao` = o número, `nativa_sha256` = o hash do passo 2.
+
+Passados os 7 dias o artefato some: compile e teste de novo.
 
 | | JVM | Nativa |
 |---|---|---|
@@ -42,7 +53,7 @@ Conta, já com os US$ 5 do plano; sem impostos:
 
 ### Voltar para a JVM
 
-1. GitHub → Actions → **Publicar na Cloudflare** → Run workflow, com **imagem** = `jvm` e os mesmos commits.
+1. GitHub → Actions → **Publicar na Cloudflare** → Run workflow, com **imagem** = `jvm` e os mesmos commits (os dois campos da nativa ficam vazios).
 2. Abrir o site: o primeiro pedido derruba o servidor nativo e liga o da JVM, já com 2 GiB (a JVM leva mais de 15 s para ligar).
 3. Entrar de novo, se o site pedir, e conferir um jogo e uma ficha.
 

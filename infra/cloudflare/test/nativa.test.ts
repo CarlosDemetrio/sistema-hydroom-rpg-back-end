@@ -23,12 +23,12 @@ test("a imagem publicada parte da que passou na fumaça e liga o perfil de produ
 	assert.deepEqual(linhas, ["FROM api:nativa", "ENV SPRING_PROFILES_ACTIVE=prod PORT=8081"]);
 });
 
-test("a esteira compila, testa e só então publica a nativa; o padrão é a JVM", () => {
+test("a esteira publica a nativa já aprovada, pelo hash, sem compilar nem testar; o padrão é a JVM", () => {
 	const esteira = ler("../../.github/workflows/deploy-cloudflare.yml");
 	assert.match(esteira, /imagem:\n(.*\n){1,3} +default: jvm\n/);
-	const ordem = ["-t api:nativa .", "python3 scripts/qa/fumaca-imagem.py", "npm run publicar:nativa"].map((t) => esteira.indexOf(t));
+	const ordem = ["gh run download", "sha256sum --check", "docker load", "npm run publicar:nativa"].map((t) => esteira.indexOf(t));
 	assert.ok(ordem.every((i) => i >= 0), String(ordem));
 	assert.deepEqual([...ordem].sort((a, b) => a - b), ordem);
-	assert.match(esteira, /FUMACA_MEMORIA: 512m/);
-	assert.doesNotMatch(esteira, /continue-on-error|\n {2}push:|schedule:/);
+	const comandos = esteira.replace(/#.*$/gm, "");
+	assert.doesNotMatch(comandos, /docker build|Dockerfile\.native|fumaca|npm test|npm run (tipos|lint)|mvnw|\n {2}push:|schedule:/);
 });

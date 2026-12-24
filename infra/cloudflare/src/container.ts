@@ -6,7 +6,7 @@ const INATIVIDADE_MS = 15 * 60 * 1000;
  */
 const TAMANHOS = {
 	jvm: { vcpu: 1, memoryMib: 2048, diskMb: 4000 },
-	// usou 131 MiB depois da fumaça; a esteira roda a fumaça com este mesmo limite
+	// usou 131 MiB depois da fumaça; a fumaça, na máquina, roda com este mesmo limite (PUBLICAR.md)
 	nativa: { vcpu: 1, memoryMib: 512, diskMb: 2000 },
 };
 type Tamanho = (typeof TAMANHOS)["jvm"];

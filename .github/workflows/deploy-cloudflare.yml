@@ -9,14 +9,22 @@ on:
         default: main
         required: true
       imagem:
-        description: "Servidor: jvm (o de sempre) ou nativa (só publica se passar na fumaça)"
+        description: "Servidor: jvm (o de sempre) ou nativa (já compilada e aprovada na fumaça)"
         type: choice
         options: [jvm, nativa]
         default: jvm
         required: true
+      nativa_execucao:
+        description: "Só na nativa: número da execução do Testar imagem nativa que a compilou"
+        required: false
+      nativa_sha256:
+        description: "Só na nativa: sha256 do api-nativa.tar.gz que passou na fumaça"
+        required: false
 
 permissions:
   contents: read
+  # para baixar a imagem guardada por outra execução
+  actions: read
 
 concurrency:
   group: publicar-cloudflare
@@ -25,7 +33,7 @@ concurrency:
 jobs:
   publicar:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 45
     steps:
       - name: Back
         uses: actions/checkout@v7
@@ -37,6 +45,24 @@ jobs:
           repository: CarlosDemetrio/sistema-hydroom-rpg-front-end
           ref: ${{ inputs.front_ref }}
           path: front
+      # A nativa não é compilada nem testada aqui: sobe o arquivo que passou na fumaça, e só ele.
+      - name: Imagem nativa aprovada
+        if: ${{ inputs.imagem == 'nativa' }}
+        timeout-minutes: 10
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXECUCAO: ${{ inputs.nativa_execucao }}
+          ESPERADO: ${{ inputs.nativa_sha256 }}
+        run: |
+          [[ "$EXECUCAO" =~ ^[0-9]+$ && "$ESPERADO" =~ ^[0-9a-f]{64}$ ]] ||
+            { echo "::error::informe nativa_execucao e nativa_sha256 (64 caracteres)"; exit 1; }
+          gh run download "$EXECUCAO" --repo "$GITHUB_REPOSITORY" --name api-nativa --dir nativa
+          echo "$ESPERADO  nativa/api-nativa.tar.gz" | sha256sum --check
+          docker load < nativa/api-nativa.tar.gz
+          docker image inspect api:nativa > /dev/null
+          commit=$(gh run view "$EXECUCAO" --repo "$GITHUB_REPOSITORY" --json headSha --jq .headSha)
+          echo "imagem nativa: execução $EXECUCAO, commit $commit, sha256 $ESPERADO" >> "$GITHUB_STEP_SUMMARY"
+
       - uses: actions/setup-node@v7
         with:
           node-version: "24"
@@ -52,41 +78,6 @@ jobs:
       - name: Ferramentas do Worker
         working-directory: back/infra/cloudflare
         run: npm ci
-
-      # A nativa é compilada e testada aqui mesmo: o que passar é o que sobe. Falhou, nada é publicado.
-      - name: Compilar a imagem nativa
-        if: ${{ inputs.imagem == 'nativa' }}
-        timeout-minutes: 45
-        working-directory: back
-        run: DOCKER_BUILDKIT=1 docker build --progress=plain -f Dockerfile.native -t api:nativa .
-      - name: Banco descartável da fumaça
-        if: ${{ inputs.imagem == 'nativa' }}
-        timeout-minutes: 3
-        run: |
-          docker run -d --name banco -p 5432:5432 \
-            -e POSTGRES_USER=ficha -e POSTGRES_PASSWORD=descartavel -e POSTGRES_DB=ficha postgres:18-alpine
-          until docker exec banco pg_isready -h 127.0.0.1 -U ficha; do sleep 2; done
-      - name: Fumaça da imagem nativa
-        if: ${{ inputs.imagem == 'nativa' }}
-        timeout-minutes: 15
-        working-directory: back
-        env:
-          PGPASSWORD: descartavel
-          # o mesmo limite com que ela roda na Cloudflare (infra/cloudflare/src/container.ts)
-          FUMACA_MEMORIA: 512m
-        run: |
-          # sem isto a fumaça rodaria com 2 GiB e a nativa subiria sem ter sido testada no tamanho dela
-          grep -q FUMACA_MEMORIA scripts/qa/fumaca-imagem.py
-          mkdir -p log
-          python3 scripts/qa/fumaca-imagem.py
-      - name: Guardar o log da fumaça
-        if: ${{ always() && inputs.imagem == 'nativa' }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: fumaca-da-publicacao
-          path: back/log/
-          if-no-files-found: ignore
-          retention-days: 14
 
       - name: Publicar
         working-directory: back/infra/cloudflare

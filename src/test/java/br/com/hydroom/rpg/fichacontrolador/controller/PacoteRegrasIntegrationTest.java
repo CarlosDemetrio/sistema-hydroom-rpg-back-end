@@ -28,7 +28,7 @@ class PacoteRegrasIntegrationTest extends ContratoMvcTestBase {
     @Autowired private VantagemPreRequisitoRepository preRequisitoRepository;
     @Autowired private ConfiguracaoClasseRepository classeRepository;
     @Autowired private ClasseVantagemPreDefinidaRepository classeVantagemRepository;
-    @Autowired private Eventos eventos;
+    @Autowired private br.com.hydroom.rpg.fichacontrolador.repository.JogoRepository jogoRepository;
 
     @BeforeEach
     void setUp() {
@@ -97,7 +97,8 @@ class PacoteRegrasIntegrationTest extends ContratoMvcTestBase {
     void versaoConhecida() throws Exception {
         como(jogador, get(URL + "?conhecida=0", jogo.getId())).andExpect(status().isNoContent());
 
-        eventos.regras(jogo.getId());
+        // direto no banco: o aviso de regras só soma no commit, e este teste não faz commit
+        jogoRepository.somarVersaoRegras(jogo.getId());
 
         como(jogador, get(URL + "?conhecida=0", jogo.getId()))
                 .andExpect(status().isOk())

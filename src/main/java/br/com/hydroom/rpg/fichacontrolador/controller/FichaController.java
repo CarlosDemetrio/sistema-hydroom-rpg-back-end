@@ -206,7 +206,7 @@ public class FichaController {
     @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
     @Operation(summary = "Resumo calculado da ficha", description = "Retorna valores calculados agregados da ficha: atributos, bônus, vida, essência e ameaça")
     public ResponseEntity<FichaResumoResponse> getResumo(@PathVariable Long id) {
-        var resumo = fichaResumoService.getResumo(id);
+        var resumo = fichaResumoService.getResumoComOrigens(id);
         return ResponseEntity.ok(resumo);
     }
 

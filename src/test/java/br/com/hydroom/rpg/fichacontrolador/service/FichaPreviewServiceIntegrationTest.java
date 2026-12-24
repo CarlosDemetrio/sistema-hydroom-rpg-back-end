@@ -159,7 +159,8 @@ class FichaPreviewServiceIntegrationTest {
 
         FichaEssencia essencia = fichaEssenciaRepository.findByFichaId(id).orElseThrow();
         assertThat(preview.essencia()).isEqualTo(new FichaPreviewResponse.EssenciaPreview(
-                essencia.getVantagens(), essencia.getOutros(), essencia.getTotal()));
+                essencia.getVantagens(), essencia.getOutros(), essencia.getTotal(),
+                preview.essencia().origens()));
         FichaAmeaca ameaca = fichaAmeacaRepository.findByFichaId(id).orElseThrow();
         assertThat(preview.ameaca()).isEqualTo(new FichaPreviewResponse.AmeacaPreview(
                 ameaca.getItens(), ameaca.getTitulos(), ameaca.getRenascimentos(),

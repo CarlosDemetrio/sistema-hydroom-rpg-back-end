@@ -2,6 +2,8 @@ package br.com.hydroom.rpg.fichacontrolador.service;
 
 import br.com.hydroom.rpg.fichacontrolador.dto.request.FichaPreviewRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaPreviewResponse;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.OrigemValorResponse;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.OrigensFichaResponse;
 import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
@@ -17,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 /**
  * Service para preview de cálculos da ficha sem persistir.
@@ -67,17 +70,85 @@ public class FichaPreviewService {
         // 2. Verificar acesso de leitura
         verificarAcessoLeitura(ficha);
 
+        Simulacao simulacao = calcularEmMemoria(ficha, carregarGravados(fichaId), request);
+
+        // 7. Montar resposta
+        return montarResposta(simulacao);
+    }
+
+    /**
+     * De onde vem cada número gravado da ficha, pelo mesmo cálculo do preview. Não confere acesso:
+     * quem chama já conferiu. Número cujas parcelas não fecham vem sem origens.
+     *
+     * @param gravados linhas da ficha que quem chama já leu; não são alteradas
+     */
+    OrigensFichaResponse origensDosGravados(Ficha ficha, Gravados gravados) {
+        FichaVida vida = gravados.vida();
+        FichaEssencia essencia = gravados.essencia();
+        Simulacao simulacao = calcularEmMemoria(ficha, gravados, null);
+        OrigensCalculo origens = simulacao.origens();
+
+        // As cópias têm o id da linha gravada: o total comparado é sempre o gravado.
+        Map<Long, List<OrigemValorResponse>> deAtributos = simulacao.atributos().stream()
+                .collect(Collectors.toMap(FichaAtributo::getId, origens::de));
+        Map<Long, List<OrigemValorResponse>> deAptidoes = simulacao.aptidoes().stream()
+                .collect(Collectors.toMap(FichaAptidao::getId, origens::de));
+        Map<Long, List<OrigemValorResponse>> deBonus = simulacao.bonus().stream()
+                .collect(Collectors.toMap(FichaBonus::getId, origens::de));
+
+        return new OrigensFichaResponse(
+                gravados.atributos().stream()
+                        .map(a -> numero(ficha, a.getId(), a.getAtributoConfig().getId(),
+                                a.getAtributoConfig().getNome(), a.getTotal(), deAtributos.get(a.getId())))
+                        .toList(),
+                gravados.aptidoes().stream()
+                        .map(a -> numero(ficha, a.getId(), a.getAptidaoConfig().getId(),
+                                a.getAptidaoConfig().getNome(), a.getTotal(), deAptidoes.get(a.getId())))
+                        .toList(),
+                gravados.bonus().stream()
+                        .map(b -> numero(ficha, b.getId(), b.getBonusConfig().getId(),
+                                b.getBonusConfig().getNome(), b.getTotal(), deBonus.get(b.getId())))
+                        .toList(),
+                numero(ficha, vida.getId(), null, "Vida", vida.getVidaTotal(),
+                        origens.de(simulacao.vida())),
+                numero(ficha, essencia.getId(), null, "Essência", essencia.getTotal(),
+                        origens.de(simulacao.essencia()))
+        );
+    }
+
+    private OrigensFichaResponse.Numero numero(Ficha ficha, Long id, Long configId, String nome,
+                                              Integer total, List<OrigemValorResponse> parcelas) {
+        int valor = total != null ? total : 0;
+        return new OrigensFichaResponse.Numero(id, configId, nome, valor,
+                ConferenciaOrigens.conferir(ficha, nome, parcelas != null ? parcelas : List.of(), valor));
+    }
+
+    private record Simulacao(Ficha ficha, List<FichaAtributo> atributos, List<FichaAptidao> aptidoes,
+                             List<FichaBonus> bonus, FichaVida vida, List<FichaVidaMembro> membros,
+                             FichaEssencia essencia, FichaAmeaca ameaca, OrigensCalculo origens) {}
+
+    /** Linhas gravadas da ficha, lidas uma vez só. */
+    record Gravados(List<FichaAtributo> atributos, List<FichaAptidao> aptidoes, List<FichaBonus> bonus,
+                    FichaVida vida, FichaEssencia essencia, FichaAmeaca ameaca) {}
+
+    private Gravados carregarGravados(Long fichaId) {
+        return new Gravados(
+                fichaAtributoRepository.findByFichaIdWithConfig(fichaId),
+                fichaAptidaoRepository.findByFichaIdWithConfig(fichaId),
+                fichaBonusRepository.findByFichaIdWithConfig(fichaId),
+                fichaVidaRepository.findByFichaId(fichaId).orElseThrow(
+                        () -> new ResourceNotFoundException("FichaVida não encontrada para ficha: " + fichaId)),
+                fichaEssenciaRepository.findByFichaId(fichaId).orElseThrow(
+                        () -> new ResourceNotFoundException("FichaEssencia não encontrada para ficha: " + fichaId)),
+                fichaAmeacaRepository.findByFichaId(fichaId).orElseThrow(
+                        () -> new ResourceNotFoundException("FichaAmeaca não encontrada para ficha: " + fichaId)));
+    }
+
+    private Simulacao calcularEmMemoria(Ficha ficha, Gravados gravados, FichaPreviewRequest request) {
+        Long fichaId = ficha.getId();
+
         // 3. Carregar sub-registros (JOIN FETCH para evitar N+1 ao acessar configs)
-        List<FichaAtributo> atributos = fichaAtributoRepository.findByFichaIdWithConfig(fichaId);
-        List<FichaAptidao> aptidoes = fichaAptidaoRepository.findByFichaIdWithConfig(fichaId);
-        List<FichaBonus> bonus = fichaBonusRepository.findByFichaIdWithConfig(fichaId);
-        FichaVida vida = fichaVidaRepository.findByFichaId(fichaId)
-                .orElseThrow(() -> new ResourceNotFoundException("FichaVida não encontrada para ficha: " + fichaId));
         List<FichaVidaMembro> membros = fichaVidaMembroRepository.findByFichaIdWithConfig(fichaId);
-        FichaEssencia essencia = fichaEssenciaRepository.findByFichaId(fichaId)
-                .orElseThrow(() -> new ResourceNotFoundException("FichaEssencia não encontrada para ficha: " + fichaId));
-        FichaAmeaca ameaca = fichaAmeacaRepository.findByFichaId(fichaId)
-                .orElseThrow(() -> new ResourceNotFoundException("FichaAmeaca não encontrada para ficha: " + fichaId));
         List<FichaVantagem> vantagens = fichaVantagemRepository.findByFichaIdWithEfeitos(fichaId);
         List<FichaProspeccao> prospeccoes = fichaProspeccaoRepository.findByFichaIdWithConfig(fichaId);
         Long jogoId = ficha.getJogo().getId();
@@ -97,13 +168,13 @@ public class FichaPreviewService {
         // FichaVantagem, RacaBonusAtributo, ClasseBonus, ClasseAptidaoBonus e DadoProspeccaoConfig
         // são lidas mas não modificadas pelo cálculo — não precisam de clone.
         Ficha fichaSimulada = clonarFicha(ficha);
-        List<FichaAtributo> atributosSimulados = atributos.stream().map(this::clonarAtributo).toList();
-        List<FichaAptidao> aptidoesSimuladas = aptidoes.stream().map(this::clonarAptidao).toList();
-        List<FichaBonus> bonusSimulados = bonus.stream().map(this::clonarBonus).toList();
-        FichaVida vidaSimulada = clonarVida(vida);
+        List<FichaAtributo> atributosSimulados = gravados.atributos().stream().map(this::clonarAtributo).toList();
+        List<FichaAptidao> aptidoesSimuladas = gravados.aptidoes().stream().map(this::clonarAptidao).toList();
+        List<FichaBonus> bonusSimulados = gravados.bonus().stream().map(this::clonarBonus).toList();
+        FichaVida vidaSimulada = clonarVida(gravados.vida());
         List<FichaVidaMembro> membrosSimulados = membros.stream().map(this::clonarVidaMembro).toList();
-        FichaEssencia essenciaSimulada = clonarEssencia(essencia);
-        FichaAmeaca ameacaSimulada = clonarAmeaca(ameaca);
+        FichaEssencia essenciaSimulada = clonarEssencia(gravados.essencia());
+        FichaAmeaca ameacaSimulada = clonarAmeaca(gravados.ameaca());
         List<FichaProspeccao> prospeccoesSimuladas = prospeccoes.stream().map(this::clonarProspeccao).toList();
 
         // 5. Aplicar mudanças da request em memória
@@ -141,15 +212,14 @@ public class FichaPreviewService {
         }
 
         // 6. Recalcular tudo em memória
-        calculationService.recalcular(
+        OrigensCalculo origens = calculationService.recalcular(
                 fichaSimulada, atributosSimulados, aptidoesSimuladas, bonusSimulados,
                 vidaSimulada, membrosSimulados, essenciaSimulada, ameacaSimulada,
                 racaBonusAtributos, classeBonus, classeAptidaoBonus, vantagens,
                 dadosOrdenados, prospeccoesSimuladas, itensEquipados);
 
-        // 7. Montar resposta
-        return montarResposta(fichaSimulada, atributosSimulados, bonusSimulados,
-                vidaSimulada, membrosSimulados, essenciaSimulada, ameacaSimulada);
+        return new Simulacao(fichaSimulada, atributosSimulados, aptidoesSimuladas, bonusSimulados,
+                vidaSimulada, membrosSimulados, essenciaSimulada, ameacaSimulada, origens);
     }
 
     // ==================== CLONAGEM EM MEMÓRIA ====================
@@ -270,14 +340,15 @@ public class FichaPreviewService {
 
     // ==================== MONTAR RESPOSTA ====================
 
-    private FichaPreviewResponse montarResposta(
-            Ficha ficha,
-            List<FichaAtributo> atributos,
-            List<FichaBonus> bonus,
-            FichaVida vida,
-            List<FichaVidaMembro> membros,
-            FichaEssencia essencia,
-            FichaAmeaca ameaca) {
+    private FichaPreviewResponse montarResposta(Simulacao simulacao) {
+        Ficha ficha = simulacao.ficha();
+        List<FichaAtributo> atributos = simulacao.atributos();
+        List<FichaBonus> bonus = simulacao.bonus();
+        FichaVida vida = simulacao.vida();
+        List<FichaVidaMembro> membros = simulacao.membros();
+        FichaEssencia essencia = simulacao.essencia();
+        FichaAmeaca ameaca = simulacao.ameaca();
+        OrigensCalculo origens = simulacao.origens();
 
         List<FichaPreviewResponse.AtributoPreview> atributosPrev = atributos.stream()
                 .map(a -> new FichaPreviewResponse.AtributoPreview(
@@ -289,7 +360,22 @@ public class FichaPreviewService {
                         a.getNivel(),
                         a.getOutros(),
                         a.getTotal(),
-                        a.getImpeto()
+                        a.getImpeto(),
+                        ConferenciaOrigens.conferir(ficha, "atributo " + a.getId(), origens.de(a), a.getTotal())
+                ))
+                .toList();
+
+        List<FichaPreviewResponse.AptidaoPreview> aptidoesPrev = simulacao.aptidoes().stream()
+                .map(a -> new FichaPreviewResponse.AptidaoPreview(
+                        a.getId(),
+                        a.getAptidaoConfig() != null ? a.getAptidaoConfig().getId() : null,
+                        a.getAptidaoConfig() != null ? a.getAptidaoConfig().getNome() : null,
+                        a.getBase(),
+                        a.getSorte(),
+                        a.getClasse(),
+                        a.getOutros(),
+                        a.getTotal(),
+                        ConferenciaOrigens.conferir(ficha, "aptidão " + a.getId(), origens.de(a), a.getTotal())
                 ))
                 .toList();
 
@@ -305,7 +391,8 @@ public class FichaPreviewService {
                         b.getItens(),
                         b.getGloria(),
                         b.getOutros(),
-                        b.getTotal()
+                        b.getTotal(),
+                        ConferenciaOrigens.conferir(ficha, "bônus " + b.getId(), origens.de(b), b.getTotal())
                 ))
                 .toList();
 
@@ -322,13 +409,15 @@ public class FichaPreviewService {
                 vida.getVt(),
                 vida.getOutros(),
                 vida.getVidaTotal(),
-                membrosPrev
+                membrosPrev,
+                ConferenciaOrigens.conferir(ficha, "vida", origens.de(vida), vida.getVidaTotal())
         );
 
         FichaPreviewResponse.EssenciaPreview essenciaPrev = new FichaPreviewResponse.EssenciaPreview(
                 essencia.getVantagens(),
                 essencia.getOutros(),
-                essencia.getTotal()
+                essencia.getTotal(),
+                ConferenciaOrigens.conferir(ficha, "essência", origens.de(essencia), essencia.getTotal())
         );
 
         FichaPreviewResponse.AmeacaPreview ameacaPrev = new FichaPreviewResponse.AmeacaPreview(
@@ -347,7 +436,8 @@ public class FichaPreviewService {
                 bonusPrev,
                 vidaPrev,
                 essenciaPrev,
-                ameacaPrev
+                ameacaPrev,
+                aptidoesPrev
         );
     }
 

@@ -62,6 +62,7 @@ public class FichaVidaService {
     private final FichaVisibilidadeRepository fichaVisibilidadeRepository;
     private final JogoParticipanteRepository jogoParticipanteRepository;
     private final UsuarioRepository usuarioRepository;
+    private final AuthorizationService authorizationService;
     private final FichaAcaoSessaoRepository fichaAcaoSessaoRepository;
     private final RegrasSessaoService regrasSessaoService;
     private final EntityManager entityManager;
@@ -484,6 +485,7 @@ public class FichaVidaService {
 
     private void verificarAcessoEscrita(Ficha ficha) {
         if (podeEscrever(ficha)) {
+            authorizationService.exigirParticipacao(ficha.getJogo().getId(), getUsuarioAtual().getId());
             return;
         }
 
@@ -520,12 +522,14 @@ public class FichaVidaService {
                     ficha.getId(), usuarioAtual.getId())) {
                 throw new ForbiddenException("Acesso negado: você não tem acesso às estatísticas deste NPC.");
             }
+            authorizationService.exigirParticipacao(jogoId, usuarioAtual.getId());
             return;
         }
 
         if (!usuarioAtual.getId().equals(ficha.getJogadorId())) {
             throw new ForbiddenException("Acesso negado: você não tem permissão para acessar esta ficha.");
         }
+        authorizationService.exigirParticipacao(jogoId, usuarioAtual.getId());
     }
 
     private Usuario getUsuarioAtual() {

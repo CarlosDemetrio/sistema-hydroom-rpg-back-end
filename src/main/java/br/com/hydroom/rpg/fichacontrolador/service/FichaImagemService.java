@@ -48,6 +48,7 @@ public class FichaImagemService {
     private final FichaImagemRepository fichaImagemRepository;
     private final FichaRepository fichaRepository;
     private final JogoParticipanteRepository jogoParticipanteRepository;
+    private final AuthorizationService authorizationService;
     private final CloudinaryUploadService cloudinaryUploadService;
     private final FichaImagemMapper fichaImagemMapper;
 
@@ -202,5 +203,6 @@ public class FichaImagemService {
         if (!usuarioAtualId.equals(ficha.getJogadorId())) {
             throw new ForbiddenException("Acesso negado: você não tem permissão para acessar esta ficha.");
         }
+        authorizationService.exigirParticipacao(jogoId, usuarioAtualId);
     }
 }

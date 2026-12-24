@@ -50,6 +50,7 @@ public class FichaPreviewService {
     private final ConfiguracaoNivelRepository nivelConfigRepository;
     private final JogoParticipanteRepository jogoParticipanteRepository;
     private final UsuarioRepository usuarioRepository;
+    private final AuthorizationService authorizationService;
 
     private final FichaItemRepository fichaItemRepository;
 
@@ -462,6 +463,7 @@ public class FichaPreviewService {
         if (!usuarioAtual.getId().equals(ficha.getJogadorId())) {
             throw new ForbiddenException("Acesso negado: você não tem permissão para acessar esta ficha.");
         }
+        authorizationService.exigirParticipacao(jogoId, usuarioAtual.getId());
     }
 
     private Usuario getUsuarioAtual() {

@@ -55,6 +55,7 @@ public class AnotacaoPastaService {
     private final FichaRepository fichaRepository;
     private final JogoParticipanteRepository jogoParticipanteRepository;
     private final UsuarioRepository usuarioRepository;
+    private final AuthorizationService authorizationService;
     private final AnotacaoPastaMapper anotacaoPastaMapper;
     private final FichaAnotacaoRepository fichaAnotacaoRepository;
 
@@ -214,6 +215,7 @@ public class AnotacaoPastaService {
         if (!usuarioAtualId.equals(ficha.getJogadorId())) {
             throw new ForbiddenException("Acesso negado: você não tem permissão para acessar esta ficha.");
         }
+        authorizationService.exigirParticipacao(jogoId, usuarioAtualId);
 
         return ficha;
     }

@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaRepository;
@@ -61,7 +62,28 @@ public class AuthorizationService {
         if (isAdmin()) return true;
         Long userId = currentUserId();
         if (userId == null || fichaId == null) return false;
-        return fichaRepository.existsByIdAndJogadorId(fichaId, userId);
+        return fichaRepository.existsByIdAndJogadorId(fichaId, userId)
+            && fichaRepository.findJogoIdById(fichaId)
+                .map(jogoId -> participaDoJogo(jogoId, userId))
+                .orElse(false);
+    }
+
+    /**
+     * Ter o {@code jogadorId} da ficha só vale enquanto se participa do jogo dela: banido, removido,
+     * rejeitado ou pendente fica de fora. Mestre e administrador não dependem disso.
+     */
+    public boolean participaDoJogo(Long jogoId, Long usuarioId) {
+        return isAdmin()
+            || participanteRepository.existsByJogoIdAndUsuarioIdAndStatus(
+                jogoId, usuarioId, StatusParticipante.APROVADO)
+            || participanteRepository.existsByJogoIdAndUsuarioIdAndRole(jogoId, usuarioId, RoleJogo.MESTRE);
+    }
+
+    /** Recusa quem não participa do jogo. Chamar depois das outras recusas, que têm mensagem própria. */
+    public void exigirParticipacao(Long jogoId, Long usuarioId) {
+        if (!participaDoJogo(jogoId, usuarioId)) {
+            throw new ForbiddenException("Você não participa mais deste jogo.");
+        }
     }
 
     private boolean hasAuthority(String authority) {

@@ -58,6 +58,7 @@ public class FichaItemService {
     private final FichaAtributoRepository fichaAtributoRepository;
     private final JogoParticipanteRepository jogoParticipanteRepository;
     private final UsuarioRepository usuarioRepository;
+    private final AuthorizationService authorizationService;
     private final FichaService fichaService;
 
     /**
@@ -389,6 +390,7 @@ public class FichaItemService {
         if (!usuarioAtualId.equals(ficha.getJogadorId())) {
             throw new ForbiddenException("Acesso negado: você não tem permissão para acessar esta ficha.");
         }
+        authorizationService.exigirParticipacao(jogoId, usuarioAtualId);
     }
 
     private void verificarAcessoMestre(Ficha ficha, Long usuarioAtualId) {
@@ -406,6 +408,7 @@ public class FichaItemService {
         if (!usuarioAtualId.equals(ficha.getJogadorId())) {
             throw new ForbiddenException("Acesso negado: você só pode modificar suas próprias fichas.");
         }
+        authorizationService.exigirParticipacao(ficha.getJogo().getId(), usuarioAtualId);
     }
 
     private void verificarAcessoEscritaItem(FichaItem fichaItem, Long usuarioAtualId) {
@@ -419,6 +422,7 @@ public class FichaItemService {
         if (!usuarioAtualId.equals(ficha.getJogadorId())) {
             throw new ForbiddenException("Acesso negado: você só pode modificar suas próprias fichas.");
         }
+        authorizationService.exigirParticipacao(ficha.getJogo().getId(), usuarioAtualId);
     }
 
     private Usuario getUsuarioAtual() {

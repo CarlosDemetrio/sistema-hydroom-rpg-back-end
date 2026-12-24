@@ -21,3 +21,5 @@ Colocar `<app-ajuda>` com estas chaves, conforme [achados/AJUDA.md](../achados/A
 Barra: "Nova anotação" nas anotações, "Adicionar imagem" nas imagens (no limite, desabilitada com o motivo). Componente e regras em [FE-22](FE-22.md), sem editá-lo; se ainda não estiver integrado, pular e avisar.
 
 Worktree pronta: /private/tmp/claude-501/s/713755736772/scratchpad/wt-fe7b (branch fix/fe-diario, com node_modules). Aparência: ../PADROES-UI.md vale sobre o desenho antigo.
+
+Decisão (24/12): o interruptor "Todos os participantes podem ler" e a etiqueta "Compartilhada" SAEM da tela. O back grava visivelParaTodos, mas nunca lê, e jogador só abre a própria ficha. Volta quando houver compartilhamento de verdade (item para a análise do que falta).

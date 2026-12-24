@@ -1,3 +1,18 @@
+# Como publicar hoje
+
+Tudo na mão; nada publica por push.
+
+| Mudou | Como publicar |
+|---|---|
+| Telas ou Worker | GitHub > Actions > **Publicar na Cloudflare**, com `incluir_container` desmarcado |
+| Back (`main`) | Coolify > projeto `ficha` > `ficha-api` > **Deploy** (constrói a ponta da `main`) |
+
+Mudou os dois: primeiro o back, depois as telas.
+
+**Voltar a API para o container da Cloudflare** (banco Neon; o que foi gravado no servidor não vai junto): apagar `ORIGEM_API` do `wrangler.jsonc` e rodar a esteira com `incluir_container` marcado.
+
+O que vem abaixo é o roteiro da primeira publicação, de antes da mudança de servidor.
+
 # Primeira publicação, direto em hydroon.com.br
 
 Não há endereço provisório: o que se provaria nele é conferido logo depois de publicar. Publique num horário em que ninguém vá jogar.

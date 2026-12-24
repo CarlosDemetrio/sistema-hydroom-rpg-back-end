@@ -16,3 +16,6 @@ Colocar `<app-ajuda>` com estas chaves, conforme [achados/AJUDA.md](../achados/A
 
 ## Tempo real e cálculo (achados/TEMPO-REAL.md)
 - Depois do FE-20: reler no sinal `ficha/itens` ou 'tudo', sem fechar diálogo aberto.
+
+## Ações fixas no celular (FE-22)
+Barra: "Adicionar item". Componente e regras em [FE-22](FE-22.md), sem editá-lo; se ainda não estiver integrado, pular e avisar.

@@ -18,3 +18,6 @@ Do FE-1: trocar o isMestre() antigo por ContextService.ehMestreAtivo() em prospe
 
 ## Tempo real e cálculo (achados/TEMPO-REAL.md)
 - Depois do FE-20: `recarregar` também no sinal `ficha/prospeccao` ou 'tudo'. Botão "Usar" travado durante a chamada.
+
+## Ações fixas no celular (FE-22)
+Nenhuma barra própria; os botões ficam na seção, dentro da Sessão. Componente e regras em [FE-22](FE-22.md), sem editá-lo; se ainda não estiver integrado, pular e avisar.

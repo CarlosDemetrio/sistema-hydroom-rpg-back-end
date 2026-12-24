@@ -28,3 +28,6 @@ Colocar `<app-ajuda>` com estas chaves, conforme [achados/AJUDA.md](../achados/A
 Ao usar core/calculo (FE-21): custoBase nulo até o BE-6; preencher snapshot.rascunho (o preview não traz); atributoVidaId e atributoEssenciaId são os ids de VIG e SAB até o BE-6.
 
 Do FE-18: setas do p-inputnumber empilhado têm uns 22 px no toque; nas telas novas, usar buttonLayout horizontal ou deixar sem setas.
+
+## Ações fixas no celular (FE-22)
+Barra: "Aplicar dano" e "Curar"; em "Mais" essência e, para o Mestre, "Restaurar tudo". A linha de salvamento de TELAS-2 2.2 vira o `[estado]` desta barra (com vida, essência e "Desfazer"), não uma segunda barra. Esboço em FE-22. Componente e regras em [FE-22](FE-22.md), sem editá-lo; se ainda não estiver integrado, pular e avisar.

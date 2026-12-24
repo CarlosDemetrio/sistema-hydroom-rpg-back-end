@@ -60,3 +60,6 @@ Saldo de pontos pode vir negativo (BE-3): mostrar "Você distribuiu 2 pontos a m
 Ao usar core/calculo (FE-21): custoBase nulo até o BE-6; preencher snapshot.rascunho (o preview não traz); atributoVidaId e atributoEssenciaId são os ids de VIG e SAB até o BE-6.
 
 Do FE-18: setas do p-inputnumber empilhado têm uns 22 px no toque; nas telas novas, usar buttonLayout horizontal ou deixar sem setas.
+
+## Ações fixas no celular (FE-22)
+O rodapé do assistente usa `app-barra-acoes`: principal "Próximo: …" ou "Criar personagem" (desabilitada com motivo), secundária "Voltar", em "Mais" "Sair e continuar depois", salvamento na linha `[estado]`. Componente e regras em [FE-22](FE-22.md), sem editá-lo; se ainda não estiver integrado, pular e avisar.

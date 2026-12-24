@@ -16,3 +16,6 @@ Colocar `<app-ajuda>` com estas chaves, conforme [achados/AJUDA.md](../achados/A
 
 ## Tempo real e cálculo (achados/TEMPO-REAL.md)
 - Depois do FE-20: reler em `ficha/anotacoes` e `ficha/imagens`; editor aberto não é sobrescrito (`app-aviso-mudou-fora`).
+
+## Ações fixas no celular (FE-22)
+Barra: "Nova anotação" nas anotações, "Adicionar imagem" nas imagens (no limite, desabilitada com o motivo). Componente e regras em [FE-22](FE-22.md), sem editá-lo; se ainda não estiver integrado, pular e avisar.

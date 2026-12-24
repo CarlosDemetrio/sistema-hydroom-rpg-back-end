@@ -52,3 +52,6 @@ Colocar `<app-ajuda>` com estas chaves, conforme [achados/AJUDA.md](../achados/A
 - `criacao.atributos`, `criacao.aptidoes` (título do passo), `criacao.saldo` (barra-saldo). Valor: `teto`. Nenhum "?" por linha do distribuidor.
 
 Da revisão do FE-13: aberto para um NPC, o assistente mostra "Criar Personagem" e volta para /jogador/fichas. Para NPC: título "Concluir NPC" e voltar para a lista de NPCs do Mestre.
+
+## Ações fixas no celular (FE-22)
+Nenhuma barra própria: a do assistente é da casca (FE-5D). Componente e regras em [FE-22](FE-22.md), sem editá-lo; se ainda não estiver integrado, pular e avisar.

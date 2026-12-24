@@ -54,3 +54,6 @@ Se algo não bater: PARE e reporte.
 8. Categoria: cor, apagar, excluir com vantagens, depois abrir Vantagens.
 9. Rodapé visível com teclado, sem rolagem lateral, Mais opções, setas de número, checkbox de renascimento, cada "?".
 10. Trocar de jogo com o diálogo aberto: fecha, e a lista é a do jogo novo.
+
+## Ações fixas no celular (FE-22)
+O "Novo X" das listas vai para a barra pelo `base-config-table` (FE-22): não criar barra nem botão fixo nestas telas. Diálogos seguem com o `#footer`. Componente e regras em [FE-22](FE-22.md), sem editá-lo; se ainda não estiver integrado, pular e avisar.

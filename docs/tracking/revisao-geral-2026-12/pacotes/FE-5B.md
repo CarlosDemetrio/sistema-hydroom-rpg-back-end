@@ -47,3 +47,6 @@ Colocar `<app-ajuda>` com estas chaves, conforme [achados/AJUDA.md](../achados/A
 Do FE-9: step-vantagens lê preRequisitoNome, que o back nunca envia; usar requisitoNome e motivos de vantagens/disponiveis, e então apagar os 2 campos deprecated de vantagem-config.model.ts.
 
 Do FE-18: setas do p-inputnumber empilhado têm uns 22 px no toque; nas telas novas, usar buttonLayout horizontal ou deixar sem setas.
+
+## Ações fixas no celular (FE-22)
+Nenhuma barra própria; "Comprar" fica em cada cartão, visível, com texto. Componente e regras em [FE-22](FE-22.md), sem editá-lo; se ainda não estiver integrado, pular e avisar.

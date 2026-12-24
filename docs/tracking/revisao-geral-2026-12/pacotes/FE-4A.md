@@ -28,3 +28,8 @@ Da revisão do FE-13: ficha de NPC em rascunho precisa da faixa "Continuar no as
 Do FE-3 (23efa91): o painel de visibilidade carrega a própria lista. Remover do ficha-detail a busca repetida da visibilidade e o input jogadoresComAcesso, que ficou sem uso. Chamar ConfigLoaderService.carregar(jogoId) ao abrir a ficha e recalcular quando a regra chegar. Trocar o isMestre antigo por ehMestreAtivo.
 
 Da revisão do FE-3: isMestre do ficha-detail segue a regra de canEdit (papel no jogo DA FICHA, não no jogo atual).
+
+## Ações fixas no celular (FE-22)
+Sem ação própria, salvo "Continuar no assistente" no rascunho. Abas embaixo pelo sinal `TelaCelular`, definir `--barra-abas-altura`, passar `ativa` a cada aba, cabeçalho não preso no celular (FE-22, "A ficha em jogo"). "Visibilidade do NPC" abre em diálogo com "Salvar" no rodapé. Componente e regras em [FE-22](FE-22.md), sem editá-lo; se ainda não estiver integrado, pular e avisar.
+
+Decisão do FE-22: com o celular deitado (TelaCelular.deitado), as abas ficam no topo e rolam com a página; embaixo só a barra de ações.

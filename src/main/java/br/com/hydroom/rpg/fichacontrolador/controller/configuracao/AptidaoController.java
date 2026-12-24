@@ -138,7 +138,7 @@ public class AptidaoController {
 
         AptidaoConfig aptidao = mapper.toEntity(request);
         Jogo jogo = jogoService.buscarJogo(request.jogoId());
-        TipoAptidao tipoAptidao = tipoAptidaoService.buscarPorId(request.tipoAptidaoId());
+        TipoAptidao tipoAptidao = tipoAptidaoService.buscarDoJogo(request.tipoAptidaoId(), jogo.getId());
 
         aptidao.setJogo(jogo);
         aptidao.setTipoAptidao(tipoAptidao);
@@ -180,7 +180,8 @@ public class AptidaoController {
 
         // Se o tipo de aptidão foi alterado, buscar e setar
         if (request.tipoAptidaoId() != null) {
-            TipoAptidao tipoAptidao = tipoAptidaoService.buscarPorId(request.tipoAptidaoId());
+            TipoAptidao tipoAptidao = tipoAptidaoService.buscarDoJogo(
+                request.tipoAptidaoId(), aptidao.getJogo().getId());
             aptidao.setTipoAptidao(tipoAptidao);
         }
 

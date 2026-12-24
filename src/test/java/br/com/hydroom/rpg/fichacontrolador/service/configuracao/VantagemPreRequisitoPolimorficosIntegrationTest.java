@@ -290,7 +290,7 @@ class VantagemPreRequisitoPolimorficosIntegrationTest {
         Raca racaOutroJogo = racaRepository.save(Raca.builder().jogo(outroJogo).nome("Orc").build());
         VantagemConfig v = criarVantagem("Vantagem Cross Jogo");
 
-        assertThrows(ValidationException.class, () ->
+        assertThrows(br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException.class, () ->
             vantagemService.adicionarPreRequisito(v.getId(),
                 new VantagemPreRequisitoRequest(TipoPreRequisito.RACA, null, null, racaOutroJogo.getId(), null, null, null, null)));
     }

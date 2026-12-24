@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.service.configuracao;
 
+import static br.com.hydroom.rpg.fichacontrolador.service.MesmoJogo.doJogo;
+
 import br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages;
 import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
@@ -108,11 +110,9 @@ public class RacaConfiguracaoService extends AbstractConfiguracaoService<Raca, C
     public RacaBonusAtributo adicionarBonusAtributo(Long racaId, Long atributoId, Integer bonus) {
         Raca raca = buscarPorId(racaId);
         AtributoConfig atributo = atributoRepository.findById(atributoId)
+            .filter(doJogo(raca.getJogo().getId()))
             .orElseThrow(() -> new ResourceNotFoundException("AtributoConfig", atributoId));
 
-        if (!atributo.getJogo().getId().equals(raca.getJogo().getId())) {
-            throw new ValidationException(ValidationMessages.RacaBonusAtributo.JOGO_DIFERENTE);
-        }
         if (bonusAtributoRepository.existsByRacaIdAndAtributoId(racaId, atributoId)) {
             throw new ConflictException(ValidationMessages.RacaBonusAtributo.JA_EXISTE);
         }
@@ -146,11 +146,9 @@ public class RacaConfiguracaoService extends AbstractConfiguracaoService<Raca, C
     public RacaClassePermitida permitirClasse(Long racaId, Long classeId) {
         Raca raca = buscarPorId(racaId);
         ClassePersonagem classe = classeRepository.findById(classeId)
+            .filter(doJogo(raca.getJogo().getId()))
             .orElseThrow(() -> new ResourceNotFoundException("ClassePersonagem", classeId));
 
-        if (!classe.getJogo().getId().equals(raca.getJogo().getId())) {
-            throw new ValidationException(ValidationMessages.RacaClassePermitida.JOGO_DIFERENTE);
-        }
         if (classePermitidaRepository.existsByRacaIdAndClasseId(racaId, classeId)) {
             throw new ConflictException(ValidationMessages.RacaClassePermitida.JA_EXISTE);
         }

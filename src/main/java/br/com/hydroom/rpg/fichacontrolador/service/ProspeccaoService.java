@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import static br.com.hydroom.rpg.fichacontrolador.service.MesmoJogo.doJogo;
+
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.ConcederProspeccaoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.UsarProspeccaoRequest;
@@ -179,6 +181,7 @@ public class ProspeccaoService {
         partesDoJogoService.exigir(ficha.getJogo().getId(), ParteDoJogo.PROSPECCAO);
 
         DadoProspeccaoConfig dadoConfig = dadoProspeccaoConfigRepository.findById(request.dadoProspeccaoConfigId())
+                .filter(doJogo(ficha.getJogo().getId()))
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "DadoProspeccaoConfig não encontrado: " + request.dadoProspeccaoConfigId()));
 

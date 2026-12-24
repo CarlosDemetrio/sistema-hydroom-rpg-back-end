@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.service.configuracao;
 
+import static br.com.hydroom.rpg.fichacontrolador.service.MesmoJogo.doJogo;
+
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ClasseVantagemPreDefinidaRequest;
 import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
@@ -41,11 +43,9 @@ public class ClasseVantagemPreDefinidaService {
             .orElseThrow(() -> new ResourceNotFoundException("ClassePersonagem", classeId));
 
         VantagemConfig vantagem = vantagemConfigRepository.findById(request.vantagemConfigId())
+            .filter(doJogo(classe.getJogo().getId()))
             .orElseThrow(() -> new ResourceNotFoundException("VantagemConfig", request.vantagemConfigId()));
 
-        if (!vantagem.getJogo().getId().equals(classe.getJogo().getId())) {
-            throw new ValidationException("VantagemConfig deve pertencer ao mesmo jogo da classe");
-        }
 
         if (repository.existsByClassePersonagemIdAndNivelAndVantagemConfigId(
                 classeId, request.nivel(), request.vantagemConfigId())) {

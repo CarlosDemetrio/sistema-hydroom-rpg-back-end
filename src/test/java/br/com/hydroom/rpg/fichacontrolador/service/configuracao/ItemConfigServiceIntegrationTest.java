@@ -290,7 +290,7 @@ class ItemConfigServiceIntegrationTest extends
         );
 
         // Act & Assert
-        assertThrows(ValidationException.class,
+        assertThrows(br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException.class,
             () -> itemEfeitoService.adicionarEfeito(item.getId(), request));
     }
 

@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.service.configuracao;
 
+import static br.com.hydroom.rpg.fichacontrolador.service.MesmoJogo.doJogo;
+
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ItemEfeitoRequest;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
@@ -136,10 +138,8 @@ public class ItemEfeitoService {
                     throw new ValidationException("atributoAlvoId é obrigatório para BONUS_ATRIBUTO");
                 }
                 AtributoConfig atributo = atributoRepository.findById(request.atributoAlvoId())
+                    .filter(doJogo(jogoId))
                     .orElseThrow(() -> new ResourceNotFoundException("AtributoConfig", request.atributoAlvoId()));
-                if (!atributo.getJogo().getId().equals(jogoId)) {
-                    throw new ValidationException("AtributoConfig não pertence ao jogo do item");
-                }
                 efeito.setAtributoAlvo(atributo);
             }
             case BONUS_APTIDAO -> {
@@ -147,10 +147,8 @@ public class ItemEfeitoService {
                     throw new ValidationException("aptidaoAlvoId é obrigatório para BONUS_APTIDAO");
                 }
                 AptidaoConfig aptidao = aptidaoRepository.findById(request.aptidaoAlvoId())
+                    .filter(doJogo(jogoId))
                     .orElseThrow(() -> new ResourceNotFoundException("AptidaoConfig", request.aptidaoAlvoId()));
-                if (!aptidao.getJogo().getId().equals(jogoId)) {
-                    throw new ValidationException("AptidaoConfig não pertence ao jogo do item");
-                }
                 efeito.setAptidaoAlvo(aptidao);
             }
             case BONUS_DERIVADO -> {
@@ -158,10 +156,8 @@ public class ItemEfeitoService {
                     throw new ValidationException("bonusAlvoId é obrigatório para BONUS_DERIVADO");
                 }
                 BonusConfig bonus = bonusRepository.findById(request.bonusAlvoId())
+                    .filter(doJogo(jogoId))
                     .orElseThrow(() -> new ResourceNotFoundException("BonusConfig", request.bonusAlvoId()));
-                if (!bonus.getJogo().getId().equals(jogoId)) {
-                    throw new ValidationException("BonusConfig não pertence ao jogo do item");
-                }
                 efeito.setBonusAlvo(bonus);
             }
             case BONUS_VIDA, BONUS_ESSENCIA, EFEITO_DADO, FORMULA_CUSTOMIZADA -> {

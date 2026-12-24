@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.service.configuracao;
 
+import static br.com.hydroom.rpg.fichacontrolador.service.MesmoJogo.doJogo;
+
 import br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages;
 import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
@@ -114,11 +116,9 @@ public class ClasseConfiguracaoService extends AbstractConfiguracaoService<Class
     public ClasseBonus adicionarBonus(Long classeId, Long bonusId, BigDecimal valorPorNivel) {
         ClassePersonagem classe = buscarPorId(classeId);
         BonusConfig bonus = bonusConfigRepository.findById(bonusId)
+            .filter(doJogo(classe.getJogo().getId()))
             .orElseThrow(() -> new ResourceNotFoundException("BonusConfig", bonusId));
 
-        if (!bonus.getJogo().getId().equals(classe.getJogo().getId())) {
-            throw new ValidationException(ValidationMessages.ClasseBonus.JOGO_DIFERENTE);
-        }
         if (classeBonusRepository.existsByClasseIdAndBonusId(classeId, bonusId)) {
             throw new ConflictException(ValidationMessages.ClasseBonus.JA_EXISTE);
         }
@@ -152,11 +152,9 @@ public class ClasseConfiguracaoService extends AbstractConfiguracaoService<Class
     public ClasseAptidaoBonus adicionarAptidaoBonus(Long classeId, Long aptidaoId, Integer bonus) {
         ClassePersonagem classe = buscarPorId(classeId);
         AptidaoConfig aptidao = aptidaoRepository.findById(aptidaoId)
+            .filter(doJogo(classe.getJogo().getId()))
             .orElseThrow(() -> new ResourceNotFoundException("AptidaoConfig", aptidaoId));
 
-        if (!aptidao.getJogo().getId().equals(classe.getJogo().getId())) {
-            throw new ValidationException(ValidationMessages.ClasseAptidaoBonus.JOGO_DIFERENTE);
-        }
         if (classeAptidaoBonusRepository.existsByClasseIdAndAptidaoId(classeId, aptidaoId)) {
             throw new ConflictException(ValidationMessages.ClasseAptidaoBonus.JA_EXISTE);
         }

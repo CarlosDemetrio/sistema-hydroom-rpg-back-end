@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import static br.com.hydroom.rpg.fichacontrolador.service.MesmoJogo.doJogo;
+
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.ClassePersonagem;
 import br.com.hydroom.rpg.fichacontrolador.model.Raca;
@@ -99,6 +101,7 @@ public class FichaVantagemService {
 
         // 4. Buscar VantagemConfig
         VantagemConfig vantagemConfig = vantagemConfigRepository.findById(vantagemConfigId)
+                .filter(doJogo(ficha.getJogo().getId()))
                 .orElseThrow(() -> new ResourceNotFoundException("Vantagem não encontrada: " + vantagemConfigId));
 
         if (vantagemConfig.getTipoVantagem() == TipoVantagem.INSOLITUS) {
@@ -208,6 +211,7 @@ public class FichaVantagemService {
 
         // 4. Buscar VantagemConfig
         VantagemConfig vantagemConfig = vantagemConfigRepository.findById(vantagemConfigId)
+                .filter(doJogo(ficha.getJogo().getId()))
                 .orElseThrow(() -> new ResourceNotFoundException("Vantagem não encontrada: " + vantagemConfigId));
 
         // 5. Verificar que e do tipo INSOLITUS

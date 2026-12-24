@@ -227,7 +227,7 @@ HABILIDADES: lido como aprovado no "pode terminar tudo"; BE-22 vai para a fila d
 BE-9B/9C e FE-20, ao ligar o tempo real: incluir o evento jogo/mural (BE-21A).
 | FE-14 painel do Mestre | Builder FE - Atalaia; 3a Revisor - Lanterna | fix/fe-painel-mestre | 3a pediu ajustes (achados/REVISAO-FE-14.md); dano ou cura no painel fica para o FE-46 |
 | FE-46 painel do Mestre no desenho da Escama | a definir | | depois de FE-28 e FE-14 integrados; ../achados/temas/LEIA.md, "Painel do Mestre" |
-| OPS-A e OPS-B sessão no banco (30 dias) e pool do Neon | Ops - Estaleiro | fix/ops-cloudflare | entregues (5e17bf2, d907bfd), suíte do back 1151 ok segundo ele; falta 3a |
+| OPS-A a OPS-D sessão no banco, Neon, imagem, Worker, esteiras, banido fora na hora | Ops - Estaleiro; 3a Revisor - Aldrava (Opus) | fix/ops-cloudflare | entregues (até f5a9380), em 3a; não provado: publicação real, login Google real, esteiras no GitHub |
 | OPS-3 imagens no R2 | Ops - Estaleiro | fix/ops-cloudflare | plano aprovado; depois da OPS-D |
 | OPS-2 contas, Neon (PG 18) e R2 | Ops - Cicerone, com o dono | | pronto; falta do dono: 60 dias das cópias, segredos, domínio. DONO: publicação e cópia SEMPRE na mão, nunca por push |
 | FE-47 jogo e participantes, dano ou cura e XP no desenho da Escama | a definir | | depois de FE-28, FE-14 e FE-24; ../achados/temas/LEIA.md. "Sobe para o nível N" sai da tabela de níveis do jogo, que a tela já pode ler. Banir não mexe na ficha (JogoParticipanteService.banir) |

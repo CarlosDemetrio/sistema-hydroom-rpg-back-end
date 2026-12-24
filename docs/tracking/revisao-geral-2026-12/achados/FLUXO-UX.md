@@ -1,6 +1,6 @@
 # FLUXO-UX · Fluxos ponta a ponta e redesenho mínimo
 
-Analista - Trilha · 2026-12-24 · **EM ANDAMENTO** (gravação por partes)
+Analista - Trilha · 2026-12-24 · **CONCLUÍDO**
 
 Só leitura de código, specs e prints do QA. Nada foi executado: nem teste, nem build, nem navegador.
 Caminhos relativos a `src/app/` do front, salvo indicação. `WZ/` = `features/jogador/pages/ficha-form/`; `JD/` = `features/jogador/pages/ficha-detail/`; `CFG/` = `features/mestre/pages/config/`.
@@ -13,11 +13,11 @@ Nenhum dos cinco fluxos chega ao fim sem travar.
 
 | Fluxo | Onde para hoje | O que destrava |
 |---|---|---|
-| 1. Mestre cria, configura, convida, aprova | Mestre sem jogo não entra em `/mestre/*`; a configuração não tem saída; não há como convidar | F1, F2, F4, F9 |
-| 2. Jogador entra, cria, usa, sobe de nível | Jogador novo não passa da home; sem "jogo atual" não cria ficha; o wizard termina em 404; os pontos do nível não abrem | F1, F4, F5, F6 |
-| 3. Mestre conduz a sessão | XP sempre dá erro; dano por membro não aparece; cada ação exige abrir uma ficha | F6, F8 |
-| 4. Configuração com fichas existentes | A mudança não chega às fichas e excluir algo em uso não avisa | B1, F10, F11 |
-| 5. Troca de papel e de jogo | Dois "atuais" independentes: o cabeçalho diz um jogo e a tela edita outro | F1, F2 |
+| 1. Mestre cria, configura, convida, aprova | Mestre sem jogo não entra em `/mestre/*`; a configuração não tem saída; não há como convidar | FE-1, FE-8, FE-13 |
+| 2. Jogador entra, cria, usa, sobe de nível | Jogador novo não passa da home; sem "jogo atual" não cria ficha; o wizard termina em 404; os pontos do nível não abrem | FE-1, FE-8, FE-5, FE-4 |
+| 3. Mestre conduz a sessão | XP sempre dá erro; dano por membro não aparece; cada ação exige abrir uma ficha | FE-3, FE-6, FE-13 e o pacote novo N1 |
+| 4. Configuração com fichas existentes | A mudança não chega às fichas e excluir algo em uso não avisa | pacote novo N2, FE-9 a FE-12 |
+| 5. Troca de papel e de jogo | Dois "atuais" independentes: o cabeçalho diz um jogo e a tela edita outro | FE-1 |
 
 A causa que mais se repete: **"jogo atual", "contexto" e "papel global" são três estados separados**. Unificar isso resolve boa parte dos fluxos 1, 2 e 5.
 
@@ -37,7 +37,7 @@ A causa que mais se repete: **"jogo atual", "contexto" e "papel global" são tr�
 
 - **FX-01 | P0 | `guards/role.guard.ts:30-38`, `core/services/context.service.ts:40-89`** | Quem ainda não tem jogo clica em "Criar Novo Jogo" ou "Jogos Disponíveis" e recebe "sem permissão". | O papel ativo sai só de `user.jogos`; lista vazia dá papel nulo e o guard recusa. | Sem contexto, usar `user.role` como papel ativo. Liberar sempre `/mestre/jogos`, `/mestre/jogos/novo` a quem tem `role=MESTRE`, e `/jogador/jogos` a qualquer autenticado. | Leitura dos dois arquivos. Confirma o "possível P0, primeiro jogo" do FE-MESTRE.
 - **FX-05 | P1 | `features/mestre/pages/jogo-form/jogo-form.component.ts` (sucesso do criar)** | Cria o jogo, volta à lista e não sabe o próximo passo. | Só navega para `/mestre/jogos`; não seleciona o jogo. | Selecionar o jogo criado e ir para `/mestre/jogos/:id`, com o bloco "Próximos passos" (seção 4.3). | Leitura; QA-03.
-- **FX-06 | P0 | `CFG/config-layout.component.ts:44-164`, `app.routes.ts:252`, `backRoute="/mestre/config"` em 10 telas** | Entra em Configurações e não consegue voltar ao resto do sistema. O botão "Voltar" leva sempre para Atributos. | A rota fica fora do `MainLayoutComponent`, e o layout próprio só tem hambúrguer, seletor e etiqueta: nenhum link de saída. `/mestre/config` redireciona para `atributos` (`app.routes.ts:20-23`). | No cabeçalho do layout, botão "Voltar ao jogo" → `/mestre/jogos/{id atual}`. Remover `app-page-header` das 10 telas: o título já está na tabela. | Leitura; print `modal-novo-vantagens.png`.
+- **FX-06 | P0 | `CFG/config-layout.component.ts:44-164`, `app.routes.ts:252`, `backRoute="/mestre/config"` em 10 telas** | Entra em Configurações e não consegue voltar ao resto do sistema. O botão "Voltar" leva sempre para Atributos. | A rota fica fora do `MainLayoutComponent`, e o layout próprio só tem hambúrguer, seletor e etiqueta: nenhum link de saída. `/mestre/config` redireciona para `atributos` (`app.routes.ts:20-23`). | No cabeçalho do layout, botão "Voltar ao jogo" → `/mestre/jogos/{id atual}`. Remover `app-page-header` das 10 telas: o título já está na tabela. | Leitura; confirmado em tela por QA-12.
 - **FX-07 | P1 | `CFG/config-sidebar.component.ts:150-262`** | Menu com 19 itens em ordem que contraria a dependência: Vantagens vem antes de Categorias, que é obrigatória; Dica de Atributos cita "DES, CON, CAR", que não são do sistema. | Lista fixa sem agrupamento nem dependência. | Agrupar e ordenar como na seção 4.4, com contagem e alerta "falta configurar". | Leitura.
 - **FX-08 | P1 | `features/dashboard/mestre-dashboard`, `features/mestre/pages/dashboard/dashboard-mestre.component.ts`** | Chega pedido de entrada e o Mestre não fica sabendo se não abrir o jogo. No computador, o selo de pendentes nem aparece. | O selo está só na sidebar global, que no desktop fica escondida (FM-25). | Mostrar pendentes no painel do jogo, com Aprovar e Recusar ali mesmo. | Leitura.
 - **FX-09 | P2 | `jogos-api.service.ts:108-136`** | Reativar, duplicar, exportar e importar jogo existem na API e não têm botão. O filtro "Inativo" nunca encontra nada. | Ações sem tela; `ativo` equivale a "não excluído". | Tirar o filtro agora. Duplicar e exportar ficam na decisão D-F5: hoje perdem configuração (BE-24, BE-25). | Busca em `src/app`.
@@ -93,8 +93,8 @@ Uma sessão com 5 personagens hoje, só para dar XP: 5 × (abrir jogo → aba Fi
 | Exclui e recria com o mesmo nome | 409 sem explicação (BE-18) | erro genérico |
 | Usa sigla já existente ao editar | a validação não acusa (BE-26) | "atualizado com sucesso" |
 
-- **FX-22 | P1 | telas de `CFG/configs/*`, `core/services/business/config/*`** | O Mestre não tem como saber que uma mudança não chegou às fichas. | O sucesso do cadastro não fala das fichas. | O back recalcula as fichas do jogo ao salvar (pacote B1) e o toast informa: "Atributo salvo. 5 fichas atualizadas." | Leitura; BE-16.
-- **FX-23 | P1 | `shared/components/base-config/base-config.component.ts:165-189`** | Excluir algo em uso não explica a consequência. | A confirmação é texto fixo e o back não informa uso. | Com o 409 do back trazendo a contagem, mostrar "Guerreiro está em 3 fichas: Aldric, Lyra, Thorin". O comportamento é a decisão D-F1. | Leitura.
+- **FX-22 | P1 | telas de `CFG/configs/*`, `core/services/business/config/*`** | O Mestre não tem como saber que uma mudança não chegou às fichas. | O sucesso do cadastro não fala das fichas. | O back recalcula as fichas do jogo ao salvar (pacote N2) e o toast informa: "Atributo salvo. 5 fichas atualizadas." | Leitura; BE-16.
+- **FX-23 | P1 | `shared/components/base-config/base-config.component.ts:165-189`** | Excluir algo em uso não explica a consequência. | A confirmação é texto fixo e o back não informa uso. | Com o 409 do back trazendo a contagem, mostrar "Guerreiro está em 3 fichas: Aldric, Lyra, Thorin". Bloquear já foi decidido (REGISTRO); falta a tela dizer quais fichas. | Leitura.
 
 **Dependências que a interface não explica** (ordem em que precisam existir):
 
@@ -233,7 +233,6 @@ A fusão de abas é a parte mais cara. Se faltar fôlego, basta mover Sessão pa
 
 | ID | Pergunta | Recomendação |
 |---|---|---|
-| D-F1 | Excluir configuração usada por fichas: impedir ou permitir? (= BE D-04) | Impedir, mostrando quais fichas usam |
 | D-F2 | O Mestre pode criar ficha de personagem para um jogador? (= J D02) | Por ora, só NPC. Se sim, com escolha obrigatória do jogador |
 | D-F3 | XP para vários personagens de uma vez? O PO marcou como futuro | Sim: é a ação mais repetida da sessão |
 | D-F4 | Jogador pode criar, editar e excluir Habilidades do jogo inteiro? Hoje pode (GAP-025-14) | Só consultar; o Mestre edita |
@@ -243,114 +242,69 @@ A fusão de abas é a parte mais cara. Se faltar fôlego, basta mover Sessão pa
 | D-F8 | Depois de dar XP, quem distribui os pontos? Hoje a janela abre para o Mestre | O Jogador, na ficha dele; em NPC, o Mestre |
 | D-F9 | Mudou a configuração: fichas recalculam sozinhas ou por botão? (= BE D-03) | Sozinhas, informando quantas mudaram |
 
-Já decidido no REGISTRO: jogador novo encontra os jogos em lista pública e pede entrada (D01).
+Já decidido no REGISTRO: lista pública de jogos com aprovação do Mestre (D01); excluir configuração em uso é bloqueado com a contagem de fichas; os atributos da dificuldade passam a ser gravados no NPC; o campo "Ativo" sai das telas de configuração.
 
 ## 6. A confirmar em tela
 
 - **T-01:** abrir ficha cuja raça, classe ou atributo foi excluído (BE C-01).
 - **T-02:** wizard com raça sem nenhuma classe permitida: mostra todas as classes ou nenhuma?
 - **T-03:** aba Sessão com membro do corpo sem porcentagem de vida.
-- **T-04:** o que acontece ao trocar de jogo no seletor com um dialog de configuração aberto (FM-06).
+- **T-04:** o que acontece ao trocar de jogo com um dialog de configuração aberto. A lista do jogo anterior continuar na tela já foi confirmada (QA-11).
 - **T-05:** NPC de dificuldade alta: o limite de atributo do nível recusa os valores? Pelo código, sim, quando o valor passa do `limitadorAtributo` do nível da ficha.
 - **T-06:** 390px de largura: abas da ficha, passos do wizard e dialog de 56rem com abas.
 
-## 7. Pacotes propostos, em ordem de valor
+## 7. Pacotes, em ordem de valor para o usuário
 
-Regras comuns: branch `fix/revisao-geral`, worktree própria, teste primeiro, rodar só os specs tocados (`npx vitest run <arquivo>`), depois lint dos arquivos e `ng build`. Texto em português com acento. PrimeNG 21.1.1. Trocar por PrimeFlex as classes Tailwind dos arquivos do pacote. Se algo não bater, PARE e reporte. Sem push. Entrega: hash, `diff --stat`, saída dos comandos e veredito do gate.
+O Orquestrador já abriu BE-1 e FE-1 a FE-13. Para não haver dois pacotes no mesmo arquivo, este relatório **não cria uma divisão paralela**: a seção 7.1 diz o que cada pacote existente precisa ganhar, a 7.2 aponta correções sem dono e a 7.3 traz só os pacotes que faltam.
 
-Nenhum arquivo aparece em dois pacotes. Estes pacotes **somam** os IDs dos outros relatórios que caem nos mesmos arquivos: o Orquestrador deve distribuir por arquivo, não por relatório. O detalhe de cada ID citado está no relatório de origem.
+### 7.1 Acréscimos aos pacotes existentes, na ordem de valor
 
-| Ordem | Pacote | Depende de | Pode ir junto com |
+| Ordem | Pacote | Acrescentar | Pronto quando |
 |---|---|---|---|
-| 1 | F1 Contexto único e rotas | BE-1 | F3, B1, B2 |
-| 1 | F3 Componentes do padrão | nada | F1, B1, B2 |
-| 1 | B1 Configuração alterada chega às fichas | D-F1, D-F9 | F1, F3 |
-| 1 | B2 Pontos e vantagens | BE-1 | F1, F3 |
-| 2 | F2, F4, F5, F6, F7 | F1, F3 (F4 e F6 também BE-1) | entre si |
-| 3 | F8, F9 | F1, F2, F3, F6 | entre si |
-| 3 | F10, F11 | F3, B1 | entre si |
+| 1 | **FE-1** sessão e navegação | `features/mestre/mestre-layout.component.ts` (sem dono) vira só `router-outlet`, com um menu único por papel (4.1). Home como ponto de passagem (4.2). Menu de configuração agrupado por dependência, com contagem vinda da API (4.4). FX-01, FX-02, FX-03, FX-04, FX-06, FX-07, FX-10, FX-24, FX-25, FX-26, FX-27. Remover a rota órfã `mestre/fichas/criar-npc`. | Mestre e Jogador sem jogo saem da home para a próxima ação; no celular há um só menu e dá para trocar de jogo |
+| 2 | **FE-8** listas do jogador | Seção 4.6: "Meus jogos" e "Jogos abertos". "Entrar" seleciona o jogo e abre as fichas. FX-11: reler o status ao voltar o foco. | Jogador novo pede entrada, é aprovado e chega a "Nova Ficha" sem recarregar a página |
+| 3 | **FE-5** wizard | FX-12 (aviso do que falta no passo 1), FX-14 (sair e continuar depois), FX-15 (confirmar compra), seção 4.7. `step-vantagens` utilizável fora do wizard: entradas `fichaId`, `jogoId`, `saldo`; saída `comprada`. | Jogo sem raça mostra o motivo e o link, em vez de só "Próximo" apagado |
+| 4 | **FE-3** contratos da ficha | `atualizarStatus` em `fichas-api.service.ts` (CT-22). | método com spec |
+| 5 | **FE-4** ficha e level-up | FX-13 (comprar vantagem na aba, usando o `step-vantagens`), FX-19 (excluir NPC volta a `/mestre/npcs`), FX-20 (marcar morta ou abandonada), aba Sessão em primeiro lugar e abas roláveis (4.8). **Passa a depender do FE-5** por causa do `step-vantagens`. | Subir de nível permite gastar os três tipos de ponto sem sair da ficha |
+| 6 | **FE-6** sessão e prospecção | Botões de vida e essência com toque de 44px no celular; membro sem configuração explicado. | |
+| 7 | **FE-13** jogos, NPC, painel | FX-05 (jogo criado abre o detalhe com "Próximos passos", 4.3), aba na URL, FX-08 (pedidos pendentes no painel), FX-09 (tirar o filtro "Inativo"), FX-18, seção 4.9. O painel da sessão fica no N1. | Criar um jogo leva a configurar e a aprovar jogadores sem procurar no menu |
+| 8 | **FE-2** base de configuração | `subtitle` e `[acoes]` no page-header; `actionLabel` e `(action)` no empty-state; dialog com `#footer` como padrão (QA-14). Atenção: o caminho certo é `shared/components/empty-state.component.ts`, fora de pasta. | |
+| 9 | **FE-9 a FE-12** configurações | Aviso com link quando faltar a configuração anterior, no modelo de `aptidoes-config:79`; botões do dialog no `#footer` (QA-14); tirar o `app-page-header` das 10 telas que o usam (FX-06). | Jogo vazio: cada tela diz o que cadastrar antes e leva até lá |
 
-### PACOTE F1 · Um só contexto: jogo e papel
-- **Objetivo:** cabeçalho, menu, guards e telas sempre concordam sobre jogo e papel, e quem não tem jogo consegue começar.
-- **Não mudar:** nomes públicos de `CurrentGameService` e `AuthService`; papéis; login Google.
-- **Mudanças:**
-  - `core/services/context.service.ts`: fonte única; só participação APROVADA; sem contexto, papel = `user.role`; uma tentativa em `entrarComoJogador` (FX-01, FX-03, FX-25, J27).
-  - `core/services/current-game.service.ts`: `currentGameId` derivado do contexto; `selectGame` troca o contexto (QA-02).
-  - `services/auth.service.ts`: mapear `nome` e foto; `isMestre` pelo contexto; `recarregarUsuario()`; não sobrescrever o destino do login; limpar tudo no logout (CT-11, FM-27, J25, FX-26).
-  - `guards/*.ts` e `app.routes.ts`: `authGuard` num nível acima dos demais em `mestre/config` e `admin` (QA-01); liberar as rotas de início de FX-01; `currentGameGuard` no wizard, redirecionando por papel (J13, J14); remover a rota `criar-npc`; `jogador/fichas/criar` redireciona para `nova` mantendo os parâmetros.
-  - `interceptors/error.interceptor.ts`, `pages/unauthorized/*`, `pages/not-found/*`: FX-27, FM-20.
-  - `core/services/api/jogo-contexto-api.service.ts`: caminhos do CT-13.
-- **Teste primeiro:** `context.service.spec.ts`: dado usuário MESTRE sem jogos, quando lê o papel ativo, então é MESTRE; dado dois jogos, quando `selectGame(2)`, então contexto e jogo atual são o 2.
-- **Pronto quando:** F5 em `/mestre/config/classes` permanece na tela; usuário sem jogo abre `/jogador/jogos` e `/mestre/jogos/novo`.
+### 7.2 Correções P0 e P1 que hoje não estão em nenhum pacote
 
-### PACOTE F3 · Componentes do padrão único
-- **Objetivo:** as telas ganham o padrão da seção 3 por componentes compartilhados.
-- **Não mudar:** nomes e entradas atuais dos componentes; as novas são opcionais.
-- **Mudanças:** `shared/components/page-header/*` (`subtitle`, `[acoes]`, Tooltip); `empty-state.component.ts` (`actionLabel`, `action`); novo `error-state`; `loading-spinner`; `base-config/base-config.component.ts` (FM-04, FM-05, FM-06, FM-16); `base-config/base-config-table.component.ts` (FM-01, FM-02, FM-15, suporte a `#customCell` do FM-54); `formula-editor/*`; `src/styles.css` (aliases do FM-40, contraste do QA-08); `app.config.ts` ou `main.ts` com o locale pt-BR (J05); `app.html` com o toast da seção 3.
-- **Teste primeiro:** `base-config.component.spec.ts`: dado form com padrão `nivelMaximo=1`, quando abre "Novo", então o valor é 1; quando o jogo atual muda, então recarrega e fecha o dialog.
-- **Pronto quando:** nenhum spec das telas de configuração quebra.
+| O quê | Efeito | Onde encaixar |
+|---|---|---|
+| **CT-25** | não dá para criar vantagem Insólitus (400) | front no FE-9; back (`formulaCusto` opcional para Insólitus) no N2 |
+| **QA-23** | fórmula de custo obrigatória não é sinalizada | FE-9 |
+| **CT-08**, `core/services/api/config-api.service.ts` | publicado, categorias, pontos de vantagem e habilidades não carregam | FE-10, que já precisa desse arquivo para o CT-03 e não o tem na lista |
+| **CT-08**, `core/services/api/ficha-item.service.ts` | publicado, o inventário não carrega | FE-7 |
+| **CT-26 / BE-17, BE-16, BE-11** | mudar configuração não chega às fichas | N2 |
+| **BE-03, BE-30, BE-31, BE-33** | salvar a ficha é recusado depois de distribuir pontos; pontos não acumulam; vantagem não muda os números | N3 |
 
-### PACOTE F2 · Cabeçalho e menu únicos
-- **Objetivo:** um seletor e um menu, iguais no computador e no celular, e saída da configuração.
-- **Não mudar:** rotas; layout de admin.
-- **Mudanças:** `shared/layout/header.component.ts`, `sidebar.component.ts`, `main-layout.component.ts`; `features/mestre/mestre-layout.component.ts` (vira só `router-outlet`); `CFG/config-layout.component.ts`, `CFG/config-sidebar.component.ts`; `core/services/business/participante-business.service.ts` (FM-23, FM-24, J75). Seções 4.1 e 4.4. Contagens por API, não pelo store vazio (FM-29).
-- **Teste primeiro:** `sidebar.component.spec.ts`: dado contexto Jogador, então o menu mostra "Minhas fichas" e não mostra "Configurações"; dado erro ao contar pendentes, então o menu aparece mesmo assim.
+### 7.3 Pacotes novos
 
-### PACOTE F4 · Jogador entra no jogo
-- **Objetivo:** jogador novo acha um jogo, pede entrada, vê a aprovação e chega às suas fichas.
-- **Não mudar:** a aprovação continua com o Mestre.
-- **Mudanças:** `features/jogador/pages/jogos-disponiveis/*` (4.6, FX-02, FX-11, J57); `core/services/api/jogos-api.service.ts` (`listPublicos`); `features/dashboard/jogador-dashboard/*` e `pages/dashboard/*` (4.2); `features/jogador/pages/fichas-list/*` (J55, J56); `features/jogador/pages/habilidades/*` (J59; D-F4).
-- **Teste primeiro:** `jogos-disponiveis.component.spec.ts`: dado jogo aberto, quando clica em "Pedir para entrar", então o cartão mostra "Aguardando aprovação".
+Valem as regras comuns dos pacotes do Orquestrador (FICHA.md, worktree própria, teste primeiro, um spec por vez, commits por item em português, sem Co-Authored-By, sem push). Se algo não bater, PARE e reporte. Entrega: hashes, `diff --stat`, saída dos testes e do build, veredito do gate.
 
-### PACOTE F5 · Wizard chega ao fim
-- **Objetivo:** criar, retomar e editar personagem ou NPC sem 404, sem laço e com saldo certo.
-- **Não mudar:** os 6 passos e o salvamento de rascunho.
-- **Mudanças:** todo o `WZ/`: J01, J10, J11, J12 (parte do front), J15 a J22, FX-12, FX-14, FX-15, seção 4.7. `step-vantagens` precisa funcionar fora do wizard (entradas `fichaId`, `jogoId`, `saldo`; saída `comprada`), para o F6 usar.
-- **Teste primeiro:** `ficha-wizard.component.spec.ts`: dado jogo sem atributos, quando abre o passo 3, então a API é chamada uma vez e aparece o aviso; quando conclui como Jogador, então navega para `/jogador/fichas/{id}`.
+#### PACOTE N3 · Pontos e vantagens coerentes (back)
+- **Objetivo:** pontos acumulam por nível, a compra respeita o saldo e a vantagem muda os números na hora.
+- **Vem primeiro:** sem ele, o level-up do FE-4 abre, mas mostra e grava saldo errado.
+- **Não mudar:** fórmulas e configuração padrão.
+- **Mudanças** (detalhe em BE.md): `FichaResumoService` (BE-33), `FichaValidationService` (BE-03), `FichaVantagemService` (BE-20, BE-30, BE-31, `custoProximoNivel` do J41, recusar Insólitus na compra do J22), `FichaCalculationService` (BE-32, BE-35), `FichaService` (BE-34).
+- **Teste primeiro** (integração): dado nível 3 na configuração padrão, então o total de pontos de atributo é 9; dado saldo 0, quando compra vantagem, então 422.
+- **Verificação:** `./mvnw -q test -Dtest=<classes tocadas>`.
+- **Depende de:** BE-1, que também altera `FichaService`.
 
-### PACOTE F6 · Ficha: XP, nível, sessão e vantagens
-- **Objetivo:** dar XP, distribuir pontos, comprar vantagem e registrar dano funcionam, e a tela reflete na hora.
-- **Não mudar:** fórmulas e limites (são do back).
-- **Mudanças:** `core/services/api/fichas-api.service.ts` e `core/models/dtos/ficha.dto.ts` (J02, `atualizarStatus`); `core/stores/config.store.ts` e carga por jogo (J06); `JD/ficha-detail.component.ts`; `JD/components/` `ficha-header`, `ficha-resumo-tab`, `ficha-atributos-tab`, `ficha-aptidoes-tab`, `ficha-vantagens-tab`, `ficha-sessao-tab`, `level-up-dialog`. IDs J04, J28, J30 a J39, J41, J42, J77, FX-13, FX-19, FX-20 e seção 4.8.
-- **Dividir em dois commits:** primeiro carga de dados, XP e level-up; depois sessão, vantagens e abas.
-- **Teste primeiro:** `ficha-detail.component.spec.ts`: dado 2 pontos disponíveis e nenhuma aba visitada, quando clica em "Distribuir pontos", então o dialog abre com os atributos.
-- **Dependência com F5:** a compra de vantagem entra só depois de o F5 integrar o `step-vantagens`.
-
-### PACOTE F7 · Abas de apoio da ficha
-- **Objetivo:** prospecção, visibilidade de NPC, equipamentos e anotações param de falhar.
-- **Mudanças:** `JD/components/` `prospeccao`, `npc-visibilidade`, `ficha-equipamentos-tab/**`, `ficha-anotacoes-tab`, `anotacao-card`, `ficha-galeria-tab`, `imagem-card`; `core/services/api/ficha-visibilidade.api.service.ts`, `prospeccao.api.service.ts`, `ficha-item.service.ts`; store de equipamentos. IDs J03, J40, J43 a J51, CT-08 (parte do inventário).
-- **Teste primeiro:** `npc-visibilidade.component.spec.ts`: dado dois jogadores escolhidos, quando salva, então há um único PUT com `{ jogadoresIds, substituir: true }`.
-
-### PACOTE F8 · Painel do jogo e NPCs
-- **Objetivo:** o Mestre conduz a sessão de uma tela só e cria NPC que nasce com os atributos escolhidos.
-- **Não mudar:** rota `/mestre/dashboard`; `prospeccao-pendentes` continua acessível.
-- **Mudanças:** `features/mestre/pages/dashboard/*` (4.5, FX-08, FX-16); `features/mestre/pages/npcs/*` (4.9, FX-17, FX-18); `features/mestre/pages/prospeccao-pendentes/*` (FM-06). XP em grupo só com D-F3.
-- **Teste primeiro:** `npcs.component.spec.ts`: dado dificuldade com FOR 8, quando cria, então `atualizarAtributos` recebe FOR 8 e a tela abre a ficha.
-
-### PACOTE F9 · Jogos do Mestre
-- **Objetivo:** criar um jogo leva a configurar e a receber jogadores.
-- **Mudanças:** `features/mestre/pages/jogos-list/*`, `jogo-form/*`, `jogo-detail/*`; `core/services/business/jogo-business.service.ts` (ligar `loading`; recarregar o usuário após criar, editar ou excluir); `features/dashboard/mestre-dashboard/*`. FX-05, FX-09, FM-41 a FM-45, QA-03, QA-06, QA-07, QA-10, seção 4.3.
-- **Teste primeiro:** `jogo-form.component.spec.ts`: dado jogo criado com id 7, então ele vira o atual e a tela vai para `/mestre/jogos/7`.
-
-### PACOTE F10 · Classes, raças e vantagens
-- **Objetivo:** montar classe, raça e vantagem completas, sabendo o que falta antes.
-- **Mudanças:** `CFG/configs/classes-config/**`, `racas-config/*`, `vantagens-config/**`; `core/services/api/config-api.service.ts`, `core/models/config.models.ts`, `core/models/vantagem-config.model.ts`. CT-03, CT-08 (parte da configuração), CT-10, CT-25, FM-50, FM-51, FM-53, FM-59 a FM-63, FM-66 a FM-68, FX-23.
-- **Teste primeiro:** `vantagens-config.component.spec.ts`: dado jogo sem categoria, quando abre "Nova Vantagem", então aparece o aviso com link para Categorias.
-
-### PACOTE F11 · Demais configurações
-- **Objetivo:** as outras 16 telas seguem o padrão, sem perder valor nem ordem.
-- **Mudanças:** as demais pastas de `CFG/configs/` e `core/services/business/config/*`. FM-03, FM-07 a FM-14, FM-52, FM-55 a FM-58; remover `app-page-header` das telas (FX-06); toast com fichas atualizadas (FX-22).
-- **Teste primeiro:** `itens-config.component.spec.ts`: dado jogo sem raridades, quando abre "Novo Item", então aparece o aviso com link.
-
-### PACOTE B1 · Configuração alterada chega às fichas (back)
+#### PACOTE N2 · Configuração alterada chega às fichas (back)
 - **Objetivo:** criar, alterar ou excluir configuração não deixa ficha desatualizada nem quebrada.
-- **Não mudar:** fórmulas; configuração padrão.
-- **Mudanças:** `AbstractConfiguracaoService` e services de configuração: BE-10, BE-11, BE-16, BE-17 (= CT-26), BE-18, BE-26. O 409 devolve a lista de fichas que usam o item.
-- **Teste primeiro:** integração: dado jogo com ficha, quando cria um atributo, então a ficha passa a tê-lo com valor 0.
-- **Exige:** D-F1 e D-F9.
+- **Não mudar:** fórmulas, configuração padrão, contrato das respostas de sucesso.
+- **Mudanças** (detalhe em BE.md): `AbstractConfiguracaoService` e services de configuração: BE-10 (409 com quantidade e nomes das fichas), BE-11, BE-16, BE-17, BE-18, BE-26.
+- **Teste primeiro** (integração): dado jogo com ficha, quando cria um atributo, então a ficha passa a tê-lo com valor 0; dado classe usada por ficha, quando exclui, então 409 com o nome da ficha.
+- **Depende de:** N3 (usa o cálculo corrigido) e D-F9 para o recálculo automático.
 
-### PACOTE B2 · Pontos e vantagens coerentes (back)
-- **Objetivo:** pontos acumulam por nível, compra respeita o saldo e a vantagem muda os números na hora.
-- **Mudanças:** `FichaResumoService`, `FichaValidationService`, `FichaVantagemService`, `FichaCalculationService`, `FichaService`: BE-03, BE-20, BE-30 a BE-35, parte do back de J22 e J41.
-- **Teste primeiro:** integração: dado nível 3 com 3 pontos por nível, então o total disponível é 9.
-- **Atenção:** `FichaService` também está no BE-1 (CT-17). Começar só depois de o BE-1 integrar.
+#### PACOTE N1 · Painel da sessão do Mestre (front)
+- **Objetivo:** o Mestre vê o grupo e dá XP sem abrir ficha por ficha.
+- **Não mudar:** rota `/mestre/dashboard`; tela `prospeccao-pendentes`.
+- **Mudanças:** `features/mestre/pages/dashboard/*`, conforme a seção 4.5. **Tirar `dashboard` da lista do FE-13**, para o arquivo ter um dono só; FM-06 e FX-08 dessa tela vêm para cá. Usa `FichasApiService` como está depois do FE-3.
+- **Teste primeiro:** `dashboard-mestre.component.spec.ts`: dadas 2 fichas, quando concede 100 XP à primeira, então só o resumo dela é relido e a linha mostra o novo nível.
+- **Depende de:** FE-1, FE-2 e FE-3. XP para vários de uma vez, só com D-F3.

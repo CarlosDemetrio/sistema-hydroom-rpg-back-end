@@ -8,3 +8,6 @@ Arquivos do pacote e seus specs (não toque em outros): shared/components/base-c
 
 Itens: FM-01, FM-02, FM-04, FM-05, FM-06 (recarregar e fechar o dialog quando currentGameId mudar), FM-13 e FM-54 (suporte a customCell), FM-15, FM-16, FM-40 (conferir quais tokens --p-* existem de verdade), FM-44 (empty-state aceita pi-x e pi pi-x), FM-48, QA-08 (contraste de secondary e abas no tema escuro; aria-label nos botões de ícone). Rodar também os specs das telas que estendem a base, um por vez.
 Em todos os arquivos do pacote: classes Tailwind viram PrimeFlex; sem toast duplicado; textos com acento; excluir mostra a mensagem 409 do back; estado vazio diz o que falta, para que serve e leva até lá; erro de carga oferece Tentar novamente e nunca parece lista vazia.
+
+## Acréscimos do relatório de fluxo (/Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/achados/FLUXO-UX.md)
+page-header ganha subtitle e [acoes]; empty-state (caminho certo: shared/components/empty-state.component.ts) ganha actionLabel e (action); padrão de dialog com #footer (QA-14).

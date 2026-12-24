@@ -8,3 +8,6 @@ Arquivos do pacote (não toque em outros): features/jogador/pages/{fichas-list,j
 
 Itens: J55 a J57, J59, J58 (lista de GET /jogos/publicos com botão Pedir para entrar).
 Em todos os arquivos do pacote: J07 (classes Tailwind viram PrimeFlex), J70 (toast duplicado), J73 (acentos).
+
+## Acréscimos do relatório de fluxo (/Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/achados/FLUXO-UX.md)
+Seção 4.6 e FX-11.

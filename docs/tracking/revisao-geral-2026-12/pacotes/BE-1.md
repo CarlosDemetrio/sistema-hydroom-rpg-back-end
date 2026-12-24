@@ -17,7 +17,10 @@ Um commit por item, teste de integração primeiro:
 10. J45 GET /api/v1/fichas/{id}/prospeccao: lista das quantidades por dado (use FichaVidaService.listarProspeccoes), mesma permissão de leitura do resumo.
 11. CT-06 GET /api/v1/jogos/publicos: jogos não excluídos em que o usuário atual não tem participação, com id, nome, descricao, nome do mestre e total de jogadores aprovados. A entrada continua pelo endpoint solicitar, com aprovação do Mestre.
 
-Verificação: ./mvnw -q test -Dtest=<suas classes> a cada item. No fim a suíte inteira, dividida em 2 processos simultâneos (./mvnw -q test-compile uma vez; depois ./mvnw -q surefire:test -Dtest=... com -Dsurefire.reportsDirectory diferente em cada um).
+Verificação: ./mvnw -q test -Dtest=<suas classes> a cada item. Não rode a suíte inteira nem processos simultâneos: ver "Testes: um por vez" na FICHA.md. O Orquestrador roda a suíte.
 Se algo não bater com o pacote: PARE e reporte.
 Commits: português, semânticos, git add por caminho, sem Co-Authored-By. Sem push.
 Entrega: hashes, diff --stat, totais dos testes, veredito do jev-decide gate e exemplo de JSON de cada resposta nova ou alterada (o front vai consumir).
+
+## Atenção à suíte dividida
+-Dtest=Classe NÃO roda as classes @Nested (a divisão perde uns 395 testes sem avisar). Use "Classe,Classe$*" para cada classe e confira a soma: a base tem 923 testes; a entrega precisa ter 923 mais os seus.

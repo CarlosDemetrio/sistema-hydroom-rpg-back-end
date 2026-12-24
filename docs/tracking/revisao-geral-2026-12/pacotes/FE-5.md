@@ -8,3 +8,6 @@ Arquivos do pacote (não toque em outros): WZ/ficha-wizard.component.ts, WZ/fich
 
 Itens: J01, J10, J11, J12 (front), J15 a J21, J22 (front), J62, J63.
 Em todos os arquivos do pacote: J07 (classes Tailwind viram PrimeFlex), J70 (toast duplicado), J73 (acentos).
+
+## Acréscimos do relatório de fluxo (/Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/achados/FLUXO-UX.md)
+FX-12, FX-14, FX-15, seção 4.7; step-vantagens utilizável fora do wizard (entradas fichaId, jogoId, saldo; saída comprada).

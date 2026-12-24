@@ -29,3 +29,6 @@ Arquivos do pacote: app.routes.ts, app.html, guards/*, interceptors/error.interc
 20. J07 Nos arquivos do pacote, trocar classes Tailwind (flex-col, items-center, justify-between, grid-cols-*, truncate, w-56...) pelas do PrimeFlex.
 
 21. config-layout e config-sidebar entram neste pacote: FM-29, FM-82 e botão para voltar ao app (ver achados/FE-MESTRE.md, seção 4, fluxo 2).
+
+## Acréscimos do relatório de fluxo (/Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/achados/FLUXO-UX.md)
+22. features/mestre/mestre-layout.component.ts entra aqui: vira só router-outlet, com um menu único por papel (seção 4.1). Também 4.2, 4.4 e FX-01, 02, 03, 04, 06, 07, 10, 24 a 27; remover a rota órfã mestre/fichas/criar-npc.

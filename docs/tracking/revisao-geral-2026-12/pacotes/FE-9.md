@@ -8,3 +8,8 @@ Arquivos do pacote e seus specs (não toque em outros): CFG/vantagens-config/** 
 
 Itens: FM-03, FM-60, FM-61, FM-62, FM-66, FM-67, FM-68, FM-81, CT-10 (requisitoId/requisitoNome, ver CONTRATO.md).
 Em todos os arquivos do pacote: classes Tailwind viram PrimeFlex; sem toast duplicado; textos com acento; excluir mostra a mensagem 409 do back; estado vazio diz o que falta, para que serve e leva até lá; erro de carga oferece Tentar novamente e nunca parece lista vazia.
+
+## Acréscimos do relatório de fluxo (/Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/achados/FLUXO-UX.md)
+CT-25 (Insólitus sem fórmula de custo), QA-23.
+
+Aviso com link quando faltar a configuração anterior; botões do dialog no #footer; tirar app-page-header onde houver (FX-06).

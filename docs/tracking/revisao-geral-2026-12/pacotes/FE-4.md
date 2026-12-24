@@ -8,3 +8,6 @@ Arquivos do pacote (não toque em outros): JD/ficha-detail.component.ts, JD/comp
 
 Itens: J04, J06 (chamada ao abrir), J26, J28, J30 a J37, J41, J42, J64 (comparar o valor base, como o back), J71 (vantagem), J72, J77, J78. Ligar os outputs estadoAlterado e inventarioAlterado de FE-6 e FE-7.
 Em todos os arquivos do pacote: J07 (classes Tailwind viram PrimeFlex), J70 (toast duplicado), J73 (acentos).
+
+## Acréscimos do relatório de fluxo (/Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/achados/FLUXO-UX.md)
+FX-13 (comprar vantagem na aba, reusando step-vantagens), FX-19, FX-20, seção 4.8. Depende também do FE-5 e do BE-2.

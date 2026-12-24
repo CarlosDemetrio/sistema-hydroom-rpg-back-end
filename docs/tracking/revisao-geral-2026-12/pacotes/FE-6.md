@@ -8,3 +8,6 @@ Arquivos do pacote (não toque em outros): JD/components/{ficha-sessao-tab,prosp
 
 Itens: J06 (na aba), J38 (output estadoAlterado), J39, J45 (usa GET /fichas/{id}/prospeccao do BE-1).
 Em todos os arquivos do pacote: J07 (classes Tailwind viram PrimeFlex), J70 (toast duplicado), J73 (acentos).
+
+## Acréscimos do relatório de fluxo (/Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/achados/FLUXO-UX.md)
+Botões de vida e essência com toque de 44px; membro sem configuração explicado.

@@ -8,3 +8,6 @@ Arquivos do pacote (não toque em outros): core/services/api/{fichas-api,ficha-v
 
 Itens: J02, J03, J06 (carregador do ConfigStore), J25 (uso de ehMestreAtivo), J40, campos de J46.
 Em todos os arquivos do pacote: J07 (classes Tailwind viram PrimeFlex), J70 (toast duplicado), J73 (acentos).
+
+## Acréscimos do relatório de fluxo (/Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/achados/FLUXO-UX.md)
+atualizarStatus em fichas-api.service.ts (CT-22).

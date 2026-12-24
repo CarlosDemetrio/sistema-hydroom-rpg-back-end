@@ -8,3 +8,6 @@ Arquivos do pacote (não toque em outros): stores/ficha-equipamentos.store.ts, J
 
 Itens: J43, J44 (front), J46, J47, J48 (output inventarioAlterado) a J51, J71, J79, J82.
 Em todos os arquivos do pacote: J07 (classes Tailwind viram PrimeFlex), J70 (toast duplicado), J73 (acentos).
+
+## Acréscimos do relatório de fluxo (/Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/achados/FLUXO-UX.md)
+core/services/api/ficha-item.service.ts entra no pacote: CT-08 (URL que falha publicada).

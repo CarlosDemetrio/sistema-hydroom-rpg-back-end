@@ -40,3 +40,9 @@ Só entra o que foi confirmado lendo o código (ou o fonte do PrimeNG). Dúvida 
 "segurança nem é problema, isso vai ser usado por umas 5 pessoas e casualmente, apenas atualizando e arrumando as CVEs acho que tá ok já"
 - Fora do escopo: endurecimento, IDOR, rate limit, auditoria de autorização. Não gera pacote.
 - Dentro: atualizar dependências com CVE (PrimeNG continua em 21.1.1) e permissão que atrapalhe o uso (tela que oferece ação e a API nega).
+
+## Testes: um por vez (pedido do dono, 24/12). Vale sobre qualquer pacote
+- Um único processo de teste ou build por vez na máquina. Sempre pela fila: `/Users/carlosdemetrio/IdeaProjects/ficha-controlador/scripts/qa/um-teste.sh <comando>`.
+- Um arquivo ou classe por comando, só do que você alterou. Não divida em processos simultâneos, não rode a suíte inteira.
+- A suíte inteira é do Orquestrador, uma vez por integração, também pela fila.
+- Testes só em H2 ou no Postgres descartável `rpg-qa-postgres`. Nunca em outro banco da máquina.

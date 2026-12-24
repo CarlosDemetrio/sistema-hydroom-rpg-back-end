@@ -16,7 +16,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | Back | Analista - Granito | achados/BE.md | em andamento |
 | Contrato front x back | Analista - Ponte | achados/CONTRATO.md | em andamento |
 | Passeio nas telas | QA - Vigia | achados/QA.md | em andamento |
-| Fluxo e UI/UX (prioridade do dono) | Analista - Trilha | achados/FLUXO-UX.md | em andamento |
+| Fluxo e UI/UX (prioridade do dono) | Analista - Trilha (dispensado) | achados/FLUXO-UX.md | entregue |
 
 ## Já feito
 - Trabalho da Spec 027 que estava sem commit preservado nos dois repositórios.
@@ -27,7 +27,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 ## Construção
 | Pacote | Agente | Branch | Estado |
 |---|---|---|---|
-| CVE (Angular 21.2.28, Boot 4.0.11, PrimeNG fixo em 21.1.1) | Orquestrador | fix/cves | verde (front: só as 26 falhas antigas) |
+| CVE (Angular 21.2.28, Boot 4.0.11, PrimeNG fixo em 21.1.1) | Orquestrador | fix/cves | integrado no back (923 testes, 0 falhas); front verde fora as 26 falhas antigas |
 | FE-1 sessão e navegação | Builder FE - Bilro | fix/fe-sessao | em andamento |
 | FE-2 base de configuração e tema | Builder FE - Urdume | fix/fe-config-base | em andamento |
 | FE-9 a FE-13 telas do Mestre | a recrutar | ver pacotes | aguardando FE-1, FE-2 e BE-1 |
@@ -43,3 +43,10 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 - Atributos do NPC preenchidos pela dificuldade passam a ser gravados.
 - Dado de prospecção aceita de 1 a 100 faces, como o back.
 - Teto de atributo do nível vale para o valor base, como o back já valida.
+- Configuração alterada: fichas recalculam sozinhas e o Mestre vê quantas mudaram.
+- XP para vários personagens de uma vez no painel da sessão.
+- Comprar vantagem depois da criação sempre que houver pontos; quem distribui os pontos é o Jogador (em NPC, o Mestre).
+
+## Ordem
+BE-1 > BE-2 > BE-3. FE-1 e FE-2 > FE-3, FE-9 a FE-13 > FE-5 > FE-4, FE-6 a FE-8, FE-14.
+Testes: um processo por vez, pela fila scripts/qa/um-teste.sh.

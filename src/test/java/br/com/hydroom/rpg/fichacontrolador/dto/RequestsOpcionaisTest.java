@@ -6,6 +6,7 @@ import br.com.hydroom.rpg.fichacontrolador.dto.request.FichaItemAdicionarRequest
 import br.com.hydroom.rpg.fichacontrolador.dto.request.FichaItemCustomizadoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.FichaItemDuracaoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ClasseEquipamentoInicialRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.CreateNivelRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.TipoItemConfigRequest;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -38,7 +39,8 @@ class RequestsOpcionaisTest {
                 campo(TipoItemConfigRequest.class, "requerDuasMaos", TipoItemConfigRequest::requerDuasMaos, false),
                 campo(FichaItemAdicionarRequest.class, "quantidade", FichaItemAdicionarRequest::quantidade, 1),
                 campo(FichaItemCustomizadoRequest.class, "quantidade", FichaItemCustomizadoRequest::quantidade, 1),
-                campo(ClasseEquipamentoInicialRequest.class, "quantidade", ClasseEquipamentoInicialRequest::quantidade, 1));
+                campo(ClasseEquipamentoInicialRequest.class, "quantidade", ClasseEquipamentoInicialRequest::quantidade, 1),
+                campo(CreateNivelRequest.class, "permitirRenascimento", CreateNivelRequest::permitirRenascimento, false));
     }
 
     private static <T> Arguments campo(Class<T> tipo, String nome, Function<T, Object> leitor, Object padrao) {

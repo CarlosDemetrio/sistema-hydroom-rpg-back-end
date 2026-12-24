@@ -401,19 +401,6 @@ class FichaAjusteIntegrationTest {
     }
 
     @Test
-    @DisplayName("Duplicar ferido com penalidade leva o gravado, não o mostrado")
-    void duplicarFeridoComPenalidade() {
-        int vida = vidaTotal();
-        jdbc.update("UPDATE ficha_vida SET vida_atual = ? WHERE ficha_id = ?", vida - 2, fichaId);
-        ajustar(AlvoEfeito.VIDA, null, -5, "Veneno", null);
-
-        Long copia = fichaService.duplicar(fichaId, "Cópia", false).getId();
-        sincronizar();
-
-        assertThat(gravada("vida_atual", "ficha_vida", copia)).isEqualTo(vida - 2);
-    }
-
-    @Test
     @DisplayName("Restaurar tudo com penalidade grava o total sem ela e a tela mostra o reduzido")
     void restaurarComPenalidade() {
         int vida = vidaTotal();

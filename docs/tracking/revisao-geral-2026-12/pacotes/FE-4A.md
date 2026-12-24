@@ -81,3 +81,5 @@ Do Diário (Lanterna): 1) voltar do celular ou sair da rota com o editor de anot
 
 Do BE-13: origens vem null nas respostas de gravação; a tela não troca as origens já lidas por null.
 Do BE-3 bloco 3: saldos podem vir negativos (mostrar "Retire N"); em rascunho a troca de raça ou classe é aceita e só Concluir fica bloqueado.
+
+Do FE-6B (3a aprovada com condição): trazer fix/fe-prospeccao por merge e passar [isMestre] com o papel no jogo da ficha (ficha().jogoId); sem isso o Mestre perde Conceder, Confirmar e Reverter. "Cadastrar" deve levar à configuração do jogo da ficha, não do topo. Releitura que falha com saldo na tela: avisar discretamente.

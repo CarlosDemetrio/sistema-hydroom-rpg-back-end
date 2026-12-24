@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.controller;
 
+import java.time.Duration;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarImagemRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaImagemResponse;
 import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
@@ -16,6 +17,8 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.core.io.InputStreamResource;
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -65,7 +68,7 @@ public class FichaImagemController {
     @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
     @Operation(
         summary = "Fazer upload de imagem",
-        description = "Faz upload de imagem para o Cloudinary e vincula à ficha. " +
+        description = "Faz upload de imagem e vincula à ficha. " +
                       "Tipos aceitos: JPEG, PNG, WebP, GIF. Tamanho máximo: 10 MB. " +
                       "Ao adicionar um novo AVATAR, o avatar anterior é convertido para GALERIA."
     )
@@ -74,10 +77,11 @@ public class FichaImagemController {
     public ResponseEntity<FichaImagemResponse> adicionar(
             @PathVariable Long fichaId,
             @RequestParam("arquivo") MultipartFile arquivo,
+            @RequestParam(value = "miniatura", required = false) MultipartFile miniatura,
             @RequestParam("tipoImagem") TipoImagem tipoImagem,
             @RequestParam(value = "titulo", required = false) String titulo) {
         Long usuarioAtualId = getUsuarioAtualId();
-        var imagem = fichaImagemService.adicionar(fichaId, arquivo, tipoImagem, titulo, usuarioAtualId);
+        var imagem = fichaImagemService.adicionar(fichaId, arquivo, miniatura, tipoImagem, titulo, usuarioAtualId);
         return ResponseEntity.status(HttpStatus.CREATED).body(fichaImagemMapper.toResponse(imagem));
     }
 
@@ -86,7 +90,7 @@ public class FichaImagemController {
     @Operation(
         summary = "Atualizar metadados da imagem",
         description = "Atualiza título e/ou ordem de exibição. Campos nulos são ignorados. " +
-                      "urlCloudinary, publicId e tipoImagem são imutáveis após upload."
+                      "O arquivo e o tipoImagem são imutáveis após upload."
     )
     public ResponseEntity<FichaImagemResponse> atualizar(
             @PathVariable Long fichaId,
@@ -101,8 +105,8 @@ public class FichaImagemController {
     @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
     @Operation(
         summary = "Deletar imagem",
-        description = "Remove a imagem do Cloudinary e realiza soft delete local. " +
-                      "Se a remoção do Cloudinary falhar, ela é apenas logada — o soft delete local prossegue normalmente."
+        description = "Apaga os arquivos e realiza soft delete local. " +
+                      "Se apagar o arquivo falhar, a falha é apenas logada."
     )
     public ResponseEntity<Void> deletar(
             @PathVariable Long fichaId,
@@ -110,6 +114,26 @@ public class FichaImagemController {
         Long usuarioAtualId = getUsuarioAtualId();
         fichaImagemService.deletar(fichaId, id, usuarioAtualId);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/{id}/arquivo")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @Operation(summary = "Arquivo da imagem",
+               description = "Só para quem pode ver a ficha. tamanho=miniatura devolve a versão pequena.")
+    public ResponseEntity<InputStreamResource> arquivo(
+            @PathVariable Long fichaId,
+            @PathVariable Long id,
+            @RequestParam(value = "tamanho", required = false) String tamanho) {
+        // Duas chamadas de propósito: a conexão do banco é solta antes de falar com o R2
+        String chave = fichaImagemService.localizarArquivo(
+                fichaId, id, "miniatura".equals(tamanho), getUsuarioAtualId());
+        var arquivo = fichaImagemService.abrirArquivo(chave, id);
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(arquivo.tipo()))
+                .contentLength(arquivo.tamanho())
+                // A chave nunca muda de conteúdo: o aparelho pode guardar por muito tempo
+                .cacheControl(CacheControl.maxAge(Duration.ofDays(365)).cachePrivate().immutable())
+                .body(new InputStreamResource(arquivo.fluxo()));
     }
 
     // ==================== PRIVADOS ====================
@@ -132,6 +156,9 @@ public class FichaImagemController {
     private static class UploadImagemSchema {
         @Schema(type = "string", format = "binary", description = "Arquivo de imagem (JPEG, PNG, WebP, GIF, máx 10 MB)")
         public MultipartFile arquivo;
+
+        @Schema(type = "string", format = "binary", description = "Versão pequena, feita no aparelho (opcional)")
+        public MultipartFile miniatura;
 
         @Schema(description = "Tipo da imagem", allowableValues = {"AVATAR", "GALERIA"}, requiredMode = Schema.RequiredMode.REQUIRED)
         public TipoImagem tipoImagem;

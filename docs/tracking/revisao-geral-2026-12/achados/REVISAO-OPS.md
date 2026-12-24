@@ -6,3 +6,5 @@
 5. Antes da primeira publicação: medir memória com carga (criar jogo e fichas, recalcular, pedidos em paralelo); manter 2 GiB. Repetir a restauração com um jogo e fichas de verdade.
 6. A esteira roda a suíte inteira do front: enquanto houver falha antiga, ela não publica. A suíte geral é do Orquestrador, no fim.
 A tela (FE-6A, OPS-E) só repete sozinha: leitura, 503 de partida, ou ação da Sessão, que tem id e vale uma vez.
+
+7. **Decisão do dono (24/12, via Cicerone):** publicar direto em hydroon.com.br, sem ensaio no workers.dev. O que seria provado no provisório vira roteiro logo após publicar: login Google real, criar jogo e ficha, imagem no R2, tempo real aberto por mais de 15 min (SSE segura o container?), cópia e restauração Neon/R2. Antes: domínio ativo na Cloudflare, DS vazio, registros antigos anotados e passo de volta ao Firebase escrito.

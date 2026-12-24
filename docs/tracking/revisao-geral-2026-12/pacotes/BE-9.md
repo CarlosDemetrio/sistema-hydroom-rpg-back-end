@@ -28,3 +28,6 @@ Teste primeiro: um caso por `tipo`/`parte`, e um que percorre os `service/config
 Com o BE-2 pronto: incluir no casos-calculo.json (BE-9A) os tipos vida atual e membro perdido (contrato do PUT /vida), lidos pelos dois lados.
 
 Do BE-10, para a parte C: FichaVidaService.aplicarAcoes também dispara ficha/estado.
+
+
+O `.maximumSessions(1)` do item 3 saiu antes, no BE-11 (24/12). Não refazer.

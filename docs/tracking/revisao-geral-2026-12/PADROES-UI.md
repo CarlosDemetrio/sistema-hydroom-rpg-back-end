@@ -133,3 +133,6 @@ Raridade de item: a cor que o Mestre escolheu entra só num quadrado de 12 px ao
 
 ## Antes de entregar
 390 e 1440, claro e escuro: uma ação principal; o mais importante é o maior; sem vazio ao lado do conteúdo; sem rolagem lateral; toque de 44 px no celular; nenhum texto abaixo de 14 px.
+
+## Regra do dono (24/12), acima das outras deste documento
+Usar o PrimeNG no padrão dele (Aura): sem CSS por cima para aparência. Nosso é só cor principal, neutros, fonte e claro/escuro. Ver pacotes/FE-28.md.

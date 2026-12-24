@@ -153,3 +153,7 @@ Material e notas: achados/temas/LEIA.md. Vale sobre o texto antigo quando diverg
 - Configuração do Mestre: molde do LEIA.md, "Configuração do Mestre, molde", para lista e formulário.
 - Condição: quadrado de 12 px na cor escolhida e o nome em texto normal; nunca faixa nem fundo colorido.
 - Painel do Mestre: "+ XP" de um personagem fica em "Mais"; XP do grupo ou dos escolhidos fica na barra.
+- Diálogo de quantidade ou de decisão encosta embaixo no celular; o de escrever ocupa a tela.
+- Botão vermelho só para o que tira algo (dano, banir, excluir). Desligar uma parte do jogo é reversível: usa a cor principal.
+- p-selectbutton com [fluid] não leva a classe "block" do PrimeFlex.
+- Tela com barra fixa tem a folga no fim da rolagem descrita no LEIA.md.

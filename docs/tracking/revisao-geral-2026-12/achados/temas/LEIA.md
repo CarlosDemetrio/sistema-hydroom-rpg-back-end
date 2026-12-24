@@ -196,6 +196,46 @@ Cartão acima da vida, só quando há condição. Com uma condição, vida, ess�
 10. Rodapé no celular: principal na largura toda; Cancelar e "Criar e fazer outro" na linha de baixo. Economiza 52 px sobre os três em coluna do TELAS-2 7.3. Ao editar, só Cancelar e Salvar.
 11. Diálogo em tela cheia sem canto arredondado. O título do diálogo fica na fonte de texto, padrão do PrimeNG.
 
+## Regras do jogo, as chaves (`../png/mestre-5-regras-*.png`)
+1. Molde de configuração: faixa com título e resumo ("Tudo ligado" ou "Tudo ligado, menos 2 partes"). É a primeira do menu, no grupo "Jogo", sem contagem.
+2. Grupos com `sec`, linhas direto na página, 736 px no máximo no computador, para a chave não ficar longe do nome. A linha inteira é o `<label>`.
+3. A sub-opção fica recuada 20 px, sem linha separando da chave de que depende.
+4. Sem barra embaixo: grava no toque. A confirmação começa com o foco em "Manter ligada".
+
+## Diálogos (`../png/mestre-6-dano-xp-*.png`, `mestre-5-regras-*.png`)
+1. **Quantidade ou decisão:** no celular encosta embaixo (`position="bottom"`), largura toda, cantos arredondados só em cima; no computador, 448 px no centro.
+2. **Escrever ou preencher:** no celular, tela cheia sem canto arredondado.
+3. Dois botões: metade para cada um no celular, o principal à direita. Três: a regra do molde de formulário.
+4. O botão diz o que faz, com o número: "Dano de 5", "Dar 1.200 XP a 2", "Banir Caio".
+5. **Dano ou cura:** quantidade em 28 px; "Com 5 de dano" mostra antes e depois. "Onde" começa em "Geral" e some com Dano por membro desligado; [Vida | Essência] some com Essência desligada. Em Essência os botões são "Gastar 5" e "Recuperar 5", sem vermelho. É o mesmo diálogo de "Aplicar dano" e "Curar" da Sessão do jogador.
+6. **XP:** quem recebe, com antes e depois. "Sobe para o nível 2" só se a tela souber o XP do próximo nível; sem esse dado, a linha sai. Não calcular com valor fixo.
+7. `p-selectbutton [fluid]="true"`: não pôr a classe `block` do PrimeFlex junto. Ela anula o `flex` e empilha as opções.
+
+## Habilidades (`../png/ficha-1-sessao-*.png`, `ficha-2-resumo-*.png`, `ficha-7-habilidade-*.png`)
+1. Ficha: nome 18, dano e custo na linha de baixo, "Criada por você" em apoio. Chama e número para o custo, sempre com "de essência" escrito.
+2. Sessão: o nome pequeno e o dano grande, porque é o dano que se lê na mesa. A seta ao lado do nome abre a descrição.
+3. Sem custo não há "Usar". Sem essência, o botão fica desligado e o motivo escrito em `--app-perda`.
+4. Diálogo: na lista, dano e custo da escolhida em 36 px, para comparar.
+
+## Diário (`../png/ficha-8-diario-*.png`, `ficha-9-diario-escrever-*.png`)
+1. As três opções cabem a 360. A ação da barra muda: "Nova anotação", "Adicionar imagem"; no Mural do jogador não há barra de ação.
+2. Anotação: título 20, duas linhas do texto, autor e data. Etiqueta só para exceção: "Do Mestre", "Todos leem". "Ações" só em quem pode mudar.
+3. Computador: pastas em 256 px à esquerda; celular, `p-select` ao lado da busca.
+4. Imagens: retrato na largura toda no celular, as outras em duas colunas; quatro colunas no computador. Proporção 4 por 3, com `object-fit: cover`. **Os desenhos verdes são lugar da foto**, não vão para o aplicativo.
+5. A barra do editor na imagem é só representação do `p-editor` do FE-7B.
+
+## Mural (`../png/mestre-7-mural-*.png` e a terceira tela de `ficha-8-diario-*.png`)
+Um cartão por aviso. "Novo" só para quem lê; no do Mestre, "Ações" ocupa o lugar. Menu com `p-badge`: o tamanho padrão era 12 px, subiu para 14 em `temas/`. Largura máxima de 736 px.
+
+## Detalhe do jogo (`../png/mestre-8-jogo-*.png`)
+1. O pedido vem antes de tudo, com Aprovar e Recusar à vista; some quando não há. Depois os avisos, depois as abas.
+2. Participante: nome da pessoa e, embaixo, personagem e nível.
+3. Computador: abas à esquerda; pedido, avisos e "Configurar jogo" à direita, em 320 px.
+4. Jogo novo: "Próximos passos" no lugar do pedido, até haver um jogador aprovado.
+
+## Folga no fim da rolagem
+Nas imagens a barra é `position: sticky`, no fluxo, e o último cartão termina acima dela. Se no aplicativo ela for `fixed`, a página precisa de `padding-bottom` igual à altura da barra mais 8 px, inclusive `env(safe-area-inset-bottom)`. Vale para toda tela com barra.
+
 ## Depende de dado
 - Parcelas: `base`, `classe`, `vantagens` e `itens` do preview. Nome de cada origem só com o BE-13; até lá, "Outros".
 - "Raça +24" em atributo: só quando a origem vier no dado; senão "Outros +24".

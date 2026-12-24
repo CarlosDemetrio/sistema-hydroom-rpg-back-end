@@ -195,6 +195,12 @@ class LigacaoEventosTest extends LigacaoTestBase {
         pedir(mestre, delete("/api/v1/fichas/{f}/anotacoes/{a}", ficha, secreta));
         assertThat(enviados()).containsExactly("ficha/anotacoes" + SO_MESTRE + aviso);
 
+        // "para todos" sem "para o jogador" não aparece na lista dele, então ele não é avisado
+        pedir(mestre, post("/api/v1/fichas/{f}/anotacoes", ficha).content(
+                "{\"titulo\":\"Boato\",\"conteudo\":\"c\",\"tipoAnotacao\":\"MESTRE\",\"visivelParaTodos\":true}"));
+        assertThat(enviados()).containsExactly("ficha/anotacoes" + SO_MESTRE + aviso);
+        assertThat(pedir(dono, get("/api/v1/fichas/{f}/anotacoes", ficha))).isEqualTo("[]");
+
         Long pasta = id(dono, post("/api/v1/fichas/{f}/anotacao-pastas", ficha).content("{\"nome\":\"Diário\"}"));
         String doJogador = "ficha/anotacoes" + SO_OS_DOIS + "O jogador mexeu nas anotações";
         assertThat(enviados()).containsExactly(doJogador);

@@ -319,7 +319,6 @@ public class FichaAnotacaoService {
 
     private static boolean visivelAoDono(FichaAnotacao anotacao) {
         return Boolean.TRUE.equals(anotacao.getVisivelParaJogador())
-                || Boolean.TRUE.equals(anotacao.getVisivelParaTodos())
                 || (anotacao.getAutor() != null
                 && anotacao.getAutor().getId().equals(anotacao.getFicha().getJogadorId()));
     }

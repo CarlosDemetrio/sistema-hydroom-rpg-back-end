@@ -125,6 +125,12 @@ class FichaServiceIntegrationTest {
     @Autowired
     private PresencaConfigRepository presencaRepository;
 
+    @Autowired
+    private FichaItemRepository fichaItemRepository;
+
+    @Autowired
+    private br.com.hydroom.rpg.fichacontrolador.mapper.FichaMapper fichaMapper;
+
     @PersistenceContext
     private EntityManager entityManager;
 
@@ -866,6 +872,42 @@ class FichaServiceIntegrationTest {
 
         assertThat(atualizada.getClasse()).isNull();
         assertThat(atualizada.getRaca()).isNull();
+    }
+
+    @Test
+    @DisplayName("Ficha duplicada leva descrição, descrição física e itens")
+    void duplicarCopiaDescricaoEItens() {
+        autenticarComo(mestre);
+        Ficha ficha = fichaService.criar(new CreateFichaRequest(jogo.getId(), "Original", null, null, null, null, null, null, false));
+        fichaService.atualizarDescricao(ficha.getId(), "Cicatriz no rosto");
+        FichaDescricaoFisica fisica = fichaDescricaoFisicaRepository.findByFichaId(ficha.getId()).orElseThrow();
+        fisica.setAltura(182);
+        fisica.setDescricaoOlhos("castanhos");
+        fichaDescricaoFisicaRepository.save(fisica);
+        fichaItemRepository.save(FichaItem.builder()
+                .ficha(ficha).nome("Corda").quantidade(2).notas("15 m").adicionadoPor("Mestre").build());
+
+        Ficha copia = fichaService.duplicar(ficha.getId(), "Cópia", false);
+
+        assertThat(copia.getDescricao()).isEqualTo("Cicatriz no rosto");
+        assertThat(fichaDescricaoFisicaRepository.findByFichaId(copia.getId()).orElseThrow())
+                .extracting(FichaDescricaoFisica::getAltura, FichaDescricaoFisica::getDescricaoOlhos)
+                .containsExactly(182, "castanhos");
+        assertThat(fichaItemRepository.findByFichaId(copia.getId()))
+                .singleElement()
+                .extracting(FichaItem::getNome, FichaItem::getQuantidade, FichaItem::getNotas)
+                .containsExactly("Corda", 2, "15 m");
+    }
+
+    @Test
+    @DisplayName("A resposta da ficha diz quando ela é um NPC")
+    void respostaDizQueENpc() {
+        autenticarComo(mestre);
+        Ficha npc = fichaService.criar(new CreateFichaRequest(jogo.getId(), "Guarda", null, null, null, null, null, null, true));
+        Ficha comum = fichaService.criar(new CreateFichaRequest(jogo.getId(), "Heroína", null, null, null, null, null, null, false));
+
+        assertThat(fichaMapper.toResponse(npc).isNpc()).isTrue();
+        assertThat(fichaMapper.toResponse(comum).isNpc()).isFalse();
     }
 
     // =========================================================

@@ -473,6 +473,7 @@ public class FichaService {
                 .xp(original.getXp())
                 .renascimentos(original.getRenascimentos())
                 .isNpc(original.isNpc())
+                .descricao(original.getDescricao())
                 .build();
 
         copia = fichaRepository.save(copia);
@@ -901,6 +902,7 @@ public class FichaService {
                         .base(a.getBase())
                         .sorte(a.getSorte())
                         .classe(a.getClasse())
+                        .outros(a.getOutros())
                         .total(a.getTotal())
                         .build())
                 .toList();
@@ -998,11 +1000,33 @@ public class FichaService {
                 .toList();
         fichaVantagemRepository.saveAll(copiaVantagens);
 
-        // FichaDescricaoFisica — nova ficha começa com descrição em branco
-        FichaDescricaoFisica descricaoFisica = FichaDescricaoFisica.builder()
-                .ficha(novaFicha)
-                .build();
-        fichaDescricaoFisicaRepository.save(descricaoFisica);
+        // FichaDescricaoFisica
+        FichaDescricaoFisica.FichaDescricaoFisicaBuilder descricaoFisica =
+                FichaDescricaoFisica.builder().ficha(novaFicha);
+        fichaDescricaoFisicaRepository.findByFichaId(fichaOrigemId).ifPresent(d -> descricaoFisica
+                .altura(d.getAltura())
+                .peso(d.getPeso())
+                .idade(d.getIdade())
+                .descricaoOlhos(d.getDescricaoOlhos())
+                .descricaoCabelos(d.getDescricaoCabelos())
+                .descricaoPele(d.getDescricaoPele()));
+        fichaDescricaoFisicaRepository.save(descricaoFisica.build());
+
+        // FichaItem
+        fichaItemRepository.saveAll(fichaItemRepository.findByFichaId(fichaOrigemId).stream()
+                .map(i -> FichaItem.builder()
+                        .ficha(novaFicha)
+                        .itemConfig(i.getItemConfig())
+                        .nome(i.getNome())
+                        .equipado(i.isEquipado())
+                        .duracaoAtual(i.getDuracaoAtual())
+                        .quantidade(i.getQuantidade())
+                        .peso(i.getPeso())
+                        .notas(i.getNotas())
+                        .raridade(i.getRaridade())
+                        .adicionadoPor(i.getAdicionadoPor())
+                        .build())
+                .toList());
 
         log.debug("Sub-registros copiados para ficha '{}' (ID: {}): {} atributos, {} aptidões, {} bônus, {} membros, {} prospecções, {} vantagens",
                 novaFicha.getNome(), novaFicha.getId(),

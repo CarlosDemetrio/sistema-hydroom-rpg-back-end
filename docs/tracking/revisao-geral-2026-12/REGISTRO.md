@@ -232,7 +232,7 @@ BE-9B/9C e FE-20, ao ligar o tempo real: incluir o evento jogo/mural (BE-21A).
 | OPS-2 contas, Neon (PG 18) e R2 | Ops - Cicerone, com o dono | | pronto; falta do dono: 60 dias das cópias, segredos, domínio. DONO: publicação e cópia SEMPRE na mão, nunca por push |
 | FE-47 jogo e participantes, dano ou cura e XP no desenho da Escama | a definir | | depois de FE-28, FE-14 e FE-24; ../achados/temas/LEIA.md. "Sobe para o nível N" sai da tabela de níveis do jogo, que a tela já pode ler. Banir não mexe na ficha (JogoParticipanteService.banir) |
 | FE-6A Sessão na tela | Builder FE - Cadência; 3a Revisor - Quilate | fix/fe-sessao-jogo | 3a pediu ajustes (1 alto), em achados/REVISAO-FE-6A.md |
-| BE-10B restauracaoId no estado de combate | Builder BE - Bornal | fix/be-restaurado-em | na frente do BE-12 |
+| BE-10B restauracaoId | Builder BE - Bornal; diff lido pelo Orquestrador | fix/be-restaurado-em | integrado (309179c) |
 | FE-7B Diário | Pena (encerrada); 3a Lanterna APROVADO | fix/fe-diario | integrado (f6e56a4), falta 3b; teclado aberto só em aparelho real |
 | FE-28 entrega 1, tema Escama | Builder FE - Encaixe; 3a Revisor - Lanterna, depois de integrar | fix/fe-fundo | integrado (7bfb9eb) a pedido do dono de ver logo; falta 3a e 3b |
 | FE-28 entrega 2 | Builder FE - Encaixe | fix/fe-fundo | faixa verde e topo primeiro, depois peças comuns, dez estados e créditos |

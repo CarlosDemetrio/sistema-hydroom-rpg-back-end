@@ -221,4 +221,20 @@ class UsuarioAdminControllerIntegrationTest {
                         .content(objectMapper.writeValueAsString(body)))
                 .andExpect(status().isNotFound());
     }
+
+    @Test
+    @DisplayName("ADMIN autenticado por OAuth2 (com RefreshAuthoritiesFilter) lista sem busca e com busca")
+    void adminOauthListaSemBusca() throws Exception {
+        var login = org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors
+                .oauth2Login()
+                .attributes(a -> a.put("email", admin.getEmail()))
+                .authorities(new org.springframework.security.core.authority.SimpleGrantedAuthority("ROLE_ADMIN"));
+
+        mockMvc.perform(get(BASE_URL).with(login))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content").isArray());
+        mockMvc.perform(get(BASE_URL).param("search", "ADMIN TESTE").with(login))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].email", is(admin.getEmail())));
+    }
 }

@@ -24,12 +24,11 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
 
     @Query("""
             SELECT u FROM Usuario u
-            WHERE (:search IS NULL OR LOWER(u.nome) LIKE LOWER(CONCAT('%', :search, '%'))
-                                   OR LOWER(u.email) LIKE LOWER(CONCAT('%', :search, '%')))
+            WHERE (LOWER(u.nome) LIKE :padrao OR LOWER(u.email) LIKE :padrao)
               AND (:tipo IS NULL OR u.tipoUsuario = :tipo)
             """)
     Page<Usuario> findBySearchAndTipo(
-            @Param("search") String search,
+            @Param("padrao") String padrao,
             @Param("tipo") TipoUsuario tipo,
             Pageable pageable
     );

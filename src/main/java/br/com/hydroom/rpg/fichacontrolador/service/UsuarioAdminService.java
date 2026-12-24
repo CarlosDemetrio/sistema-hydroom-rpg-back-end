@@ -27,7 +27,9 @@ public class UsuarioAdminService {
 
     public Page<UsuarioAdminResponse> listar(int page, int size, String search, TipoUsuario tipo) {
         var pageable = PageRequest.of(page, size, Sort.by("nome").ascending());
-        return usuarioRepository.findBySearchAndTipo(search, tipo, pageable)
+        // Padrão montado aqui: parâmetro nulo dentro de LOWER() falha no PostgreSQL
+        String padrao = (search == null || search.isBlank()) ? "%" : "%" + search.toLowerCase() + "%";
+        return usuarioRepository.findBySearchAndTipo(padrao, tipo, pageable)
                 .map(this::toResponse);
     }
 

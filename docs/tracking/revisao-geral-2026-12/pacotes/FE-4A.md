@@ -26,3 +26,5 @@ Do FE-1: trocar o isMestre() antigo por ContextService.ehMestreAtivo() em ficha-
 Da revisão do FE-13: ficha de NPC em rascunho precisa da faixa "Continuar no assistente" (desenho 4.2), como a do jogador.
 
 Do FE-3 (23efa91): o painel de visibilidade carrega a própria lista. Remover do ficha-detail a busca repetida da visibilidade e o input jogadoresComAcesso, que ficou sem uso. Chamar ConfigLoaderService.carregar(jogoId) ao abrir a ficha e recalcular quando a regra chegar. Trocar o isMestre antigo por ehMestreAtivo.
+
+Da revisão do FE-3: isMestre do ficha-detail segue a regra de canEdit (papel no jogo DA FICHA, não no jogo atual).

@@ -37,3 +37,15 @@ Do FE-1: trocar o isMestre() antigo por ContextService.ehMestreAtivo() em ficha-
 ## Tempo real e cálculo (achados/TEMPO-REAL.md)
 - `config-loader.service` é o único ponto que carrega as regras do jogo (`carregar(jogoId)`): o FE-20 troca a fonte sem tocar nas telas.
 - `previewFicha` aceita `{}` (snapshot do FE-21).
+
+## Revisão 3a do Âncora: decisões e roteiro do QA
+Decisão: NPC "visível para todos" só aparece na lista; os números continuam liberados por jogador (GAP-05 e spec 009 T1). Nada muda no back.
+Roteiro (390x844, 360x800, 1440; claro e escuro):
+a. NPC com 2 jogadores liberados: ligar o global, salvar, reabrir: os 2 continuam marcados. Entrar como um deles: o NPC está na lista e a ficha abre.
+b. Ligar e desligar o global sem salvar: a seleção não muda e o Salvar fica desabilitado.
+c. Liberar 1, trocar por outro, remover todos; conferir com a conta de cada jogador.
+d. Rede lenta: Salvar travado com o motivo. Rede cortada: "Tentar novamente" funciona e nada é gravado.
+e. Jogo sem jogador aprovado: explica e leva ao jogo. Jogador que saiu do jogo não impede salvar.
+f. Conceder XP: soma, sobe de nível, sem erro 400 e um aviso só.
+g. Mestre no jogo A e jogador no B: abrir por link a ficha do B com o A ativo, e o inverso; conferir os botões.
+h. Depois do FE-4A: trocar de jogo rápido (A, B, A) e conferir membros e níveis; abrir 6 fichas em um minuto sem 429.

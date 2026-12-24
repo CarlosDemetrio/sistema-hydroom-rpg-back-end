@@ -528,3 +528,30 @@ Dados: no teste da exclusão meu seletor apagou o atributo **Astúcia** do jogo 
 
 Topo com menu (390), jogo e conta fixo ao rolar; tema dentro do menu da conta a 390. Gaveta fecha com Esc e devolve o foco a "Abrir menu". Trocar de jogo de Mestre recarrega a tela; escolher jogo em que sou Jogador vai para "Minhas fichas" sem aviso de erro e sem tela de Mestre no caminho. Sem rolagem lateral.
 Baixa: a 1440 o botão de tema não tem nome acessível e mede 40×40. Escuro: fica na passada do FE-28.
+
+## FE-6A · aba Sessão nova (front d3ccfaf + 8091 com BE-10B) · passou no funcional, com 3 achados
+
+Como foi feito: Jogador na tela do portal; Mestre como segundo cliente pela API (e na tela no extra 1); "segunda aba" num quadro da mesma página; rede cortada, resposta perdida, erro 500 e lentidão simulados no navegador (não derrubei servidor). Fichas 60 (ficou morta) e 61, jogo 12.
+
+| Roteiro | Resultado |
+|---|---|
+| 1, 2 sem rede com duas abas | passou: 13 nas duas e no servidor |
+| 3 Mestre muda enquanto o jogador está sem rede | passou: 13; braço com 5 e vida 13; 16→6→+5 = 11 |
+| 4, 5 Desfazer, inclusive a mesma ação nas duas abas | passou: conta uma vez, braço volta |
+| 6 três toques sem rede e recarregar | passou: entram uma vez (recarga, não fechamento do navegador) |
+| 7 resposta perdida, Mestre muda no meio | passou: conta uma vez, sem pergunta; essência também |
+| 8 erro 500 | passou: tentativas em cerca de 2, 5, 15 e 30 s; "Não salvou · Tentar" |
+| 9 ficha morta | passou: "Não entrou: −5 de vida. Esta ficha está morta…" |
+| 10 sessão expirada e outra conta | passou: entra uma vez; a outra conta não envia a fila |
+| 12 Curar, Mais, Restaurar só do Mestre, cancelar | passou |
+| 13 toques simultâneos (60 → 40), 14 XP durante o toque | passou |
+| Extras 1, 2, 5, 6, 7 | passou (6: valor limitado a 100000, toque pendente não se perde) |
+| Extra 4 jogador tirado do jogo sem rede | **falhou**, ver R36 |
+
+- **R36 · alta (segurança, virou BE-25):** jogador banido ou removido do jogo continua lendo e gravando a própria ficha (`GET` ficha/estado/minhas, `POST sessao/acoes`, `PUT vida` = 200). Na tela, o toque guardado entrou depois do banimento. Retestar com banido, removido, pendente e desbanido.
+- **R37 · média:** celular deitado (844×390): o cabeçalho fixo da ficha ocupa quase a tela toda; sobra uma faixa de uns 40 px para a Sessão. Print `fe1-6a-844-dark.png`.
+- **R38 · baixa:** a 360 o botão "Outro…" da essência sai cortado. Print `fe1-6a-360-light.png`.
+
+Visual 360/390/1440 claro e escuro: sem rolagem lateral, toques com 44 px ou mais, nada abaixo de 14 px.
+**Não testado:** 11 (liga/desliga do dano por membro, BE-6), NPC visto por jogador, extra 3 (desequipar item que dá vida), fonte do aparelho aumentada, iPhone com teclado.
+Observação: abrir ficha sem acesso mostra "Verifique sua conexão" em vez de dizer que não há permissão.

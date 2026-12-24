@@ -37,6 +37,7 @@ public class FichaResumoService {
     private final JogoParticipanteRepository jogoParticipanteRepository;
     private final UsuarioRepository usuarioRepository;
     private final PontosFichaService pontosFichaService;
+    private final FichaPreviewService fichaPreviewService;
 
     public FichaResumoResponse getResumo(Long fichaId) {
         Ficha ficha = fichaRepository.findByIdWithRelationships(fichaId)
@@ -108,7 +109,8 @@ public class FichaResumoService {
                 ameacaTotal,
                 pontosAtributoDisponiveis,
                 pontosAptidaoDisponiveis,
-                pontosVantagemDisponiveis
+                pontosVantagemDisponiveis,
+                fichaPreviewService.origensDosGravados(ficha)
         );
     }
 

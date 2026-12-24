@@ -27,5 +27,7 @@ public record FichaResumoResponse(
         int ameacaTotal,
         int pontosAtributoDisponiveis,
         int pontosAptidaoDisponiveis,
-        int pontosVantagemDisponiveis
+        int pontosVantagemDisponiveis,
+        /** De onde vem cada número; nulo se a ficha ainda não tem vida, essência e ameaça. */
+        OrigensFichaResponse origens
 ) {}

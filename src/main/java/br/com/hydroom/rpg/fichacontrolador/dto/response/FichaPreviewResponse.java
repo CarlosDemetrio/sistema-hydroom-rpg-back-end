@@ -16,7 +16,8 @@ public record FichaPreviewResponse(
         List<BonusPreview> bonus,
         VidaPreview vida,
         EssenciaPreview essencia,
-        AmeacaPreview ameaca
+        AmeacaPreview ameaca,
+        List<AptidaoPreview> aptidoes
 ) {
 
     public record AtributoPreview(
@@ -28,7 +29,20 @@ public record FichaPreviewResponse(
             Integer nivel,
             Integer outros,
             Integer total,
-            Double impeto
+            Double impeto,
+            List<OrigemValorResponse> origens
+    ) {}
+
+    public record AptidaoPreview(
+            Long fichaAptidaoId,
+            Long aptidaoConfigId,
+            String nome,
+            Integer base,
+            Integer sorte,
+            Integer classe,
+            Integer outros,
+            Integer total,
+            List<OrigemValorResponse> origens
     ) {}
 
     public record BonusPreview(
@@ -42,14 +56,16 @@ public record FichaPreviewResponse(
             Integer itens,
             Integer gloria,
             Integer outros,
-            Integer total
+            Integer total,
+            List<OrigemValorResponse> origens
     ) {}
 
     public record VidaPreview(
             Integer vt,
             Integer outros,
             Integer vidaTotal,
-            List<MembroPreview> membros
+            List<MembroPreview> membros,
+            List<OrigemValorResponse> origens
     ) {}
 
     public record MembroPreview(
@@ -62,7 +78,8 @@ public record FichaPreviewResponse(
     public record EssenciaPreview(
             Integer vantagens,
             Integer outros,
-            Integer total
+            Integer total,
+            List<OrigemValorResponse> origens
     ) {}
 
     public record AmeacaPreview(

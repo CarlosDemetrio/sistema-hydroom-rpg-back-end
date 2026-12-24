@@ -1,0 +1,19 @@
+# Imagem do back na Cloudflare Containers (a final precisa ser linux/amd64).
+# O jar não depende de arquitetura: o Maven roda na máquina que constrói, sem emulação.
+FROM --platform=$BUILDPLATFORM maven:3.9-eclipse-temurin-25 AS build
+WORKDIR /app
+COPY pom.xml .
+RUN mvn dependency:go-offline -B -q
+COPY src ./src
+RUN mvn clean package -DskipTests -q
+
+FROM eclipse-temurin:25-jre
+WORKDIR /app
+RUN groupadd -r appuser && useradd -r -g appuser appuser
+COPY --from=build /app/target/*.jar app.jar
+USER appuser
+ENV SPRING_PROFILES_ACTIVE=prod PORT=8081
+# Container pequeno: heap em 60% da memória, coletor serial e compilação leve para partir mais rápido
+ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=60 -XX:+UseSerialGC -Xss512k -XX:TieredStopAtLevel=1 -XX:+ExitOnOutOfMemoryError"
+EXPOSE 8081
+ENTRYPOINT ["java","-jar","app.jar"]

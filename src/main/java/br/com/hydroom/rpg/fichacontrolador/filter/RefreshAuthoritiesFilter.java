@@ -1,10 +1,13 @@
 package br.com.hydroom.rpg.fichacontrolador.filter;
 
+import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.UsuarioStatus;
 import br.com.hydroom.rpg.fichacontrolador.repository.UsuarioRepository;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.Authentication;
@@ -19,12 +22,13 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 import java.util.HashSet;
+import java.util.Optional;
 import java.util.Set;
 
 /**
  * Filtro que recarrega as authorities do usuário do banco de dados a cada requisição.
  * Isso garante que mudanças na role do usuário sejam refletidas imediatamente,
- * sem necessidade de fazer logout/login.
+ * sem necessidade de fazer logout/login. Quem foi banido recebe 401 e perde a sessão.
  */
 @Slf4j
 @Component
@@ -45,8 +49,14 @@ public class RefreshAuthoritiesFilter extends OncePerRequestFilter {
             String email = oauth2User.getAttribute("email");
 
             if (email != null) {
-                // Buscar usuário no banco
-                usuarioRepository.findByEmail(email).ifPresent(usuario -> {
+                Usuario encontrado = usuarioRepository.findByEmail(email).orElse(null);
+                if (encontrado != null && UsuarioStatus.BANIDO.equals(encontrado.getStatus())) {
+                    encerrarSessao(request);
+                    response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                    return;
+                }
+
+                Optional.ofNullable(encontrado).ifPresent(usuario -> {
                     // Verificar se as authorities precisam ser atualizadas
                     String expectedAuthority = "ROLE_" + usuario.resolverRoleGlobal();
                     boolean hasCorrectAuthority = authentication.getAuthorities().stream()
@@ -86,5 +96,13 @@ public class RefreshAuthoritiesFilter extends OncePerRequestFilter {
         }
 
         filterChain.doFilter(request, response);
+    }
+
+    private void encerrarSessao(HttpServletRequest request) {
+        SecurityContextHolder.clearContext();
+        HttpSession sessao = request.getSession(false);
+        if (sessao != null) {
+            sessao.invalidate();
+        }
     }
 }

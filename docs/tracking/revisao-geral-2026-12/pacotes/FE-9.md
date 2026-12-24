@@ -42,3 +42,7 @@ No formulário da vantagem, seção própria "Quem pode ter": Todos (padrão), o
 Do editor de fórmulas (FE-12B): passar fraseResultado, textoVazio e as variáveis; escrever o motivo do Salvar desabilitado. Ímpeto recebe só `total` (o desenho 7.4 dizia também nível: não vale). Em custo de vantagem, a tabela por nível arredonda para cima como o back, por entrada opcional nova no editor se preciso.
 
 Custo de vantagem: passar [arredondarParaCima]="true" ao editor de fórmulas (o padrão é false).
+
+## Ajuda (FE-19)
+Colocar `<app-ajuda>` com estas chaves, conforme [achados/AJUDA.md](../achados/AJUDA.md); regras de encaixe em [FE-19](FE-19.md). Não editar `ajuda.textos.ts`. Se o FE-19 ainda não estiver integrado, pular esta seção e avisar.
+- Tela: `config.vantagem.tela` (entrada `ajuda` do base-config-table). Campos: `config.sigla`, `config.ordemExibicao`, `config.vantagem.nivelMaximo`, `.formulaCusto`, `.custoBase` (só com o campo, FE-15), `.efeitos`, `.tipoEfeito`, `.dadoUp`, `.formulaCustomizada` (FE-15), `.preRequisitos`, `.quemPode`, `.insolitus`.

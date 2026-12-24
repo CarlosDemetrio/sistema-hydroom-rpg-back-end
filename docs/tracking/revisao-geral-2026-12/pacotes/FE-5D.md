@@ -40,3 +40,7 @@ Os aceites 1 a 14 do TELAS 1.9 que forem do wizard; no mínimo: concluir navega 
 
 ## Celular
 Aceite em 390x844, depois 360x800 e 1440, claro e escuro, sem rolagem horizontal; toque de 44 px; nenhum motivo escondido em tooltip.
+
+## Ajuda (FE-19)
+Colocar `<app-ajuda>` com estas chaves, conforme [achados/AJUDA.md](../achados/AJUDA.md); regras de encaixe em [FE-19](FE-19.md). Não editar `ajuda.textos.ts`. Se o FE-19 ainda não estiver integrado, pular esta seção e avisar.
+- A casca não tem "?" próprio: conferir que os passos 5A a 5C mostram os seus e que nada entra no stepper nem no rodapé.

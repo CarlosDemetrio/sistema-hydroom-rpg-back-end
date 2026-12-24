@@ -9,3 +9,7 @@ Em todos: J07 (Tailwind vira PrimeFlex), J70 (um toast só), J73 (acentos). O de
 Itens: J45, J78 (ícone); MB-44, MB-45; QA-59. Entrada nova `recarregar` (número que o FE-4A ou a sessão incrementa); sem ela, o componente lê ao abrir e ao voltar ao app.
 Teste primeiro: conceder 2 mostra "2 disponíveis" sem reabrir; usar pede confirmação e cai para 1; sem rede, "Usar" desabilitado.
 Pronto quando: aceite de 3.3, specs verdes, gate COMPLETE ≥ 0,90.
+
+## Ajuda (FE-19)
+Colocar `<app-ajuda>` com estas chaves, conforme [achados/AJUDA.md](../achados/AJUDA.md); regras de encaixe em [FE-19](FE-19.md). Não editar `ajuda.textos.ts`. Se o FE-19 ainda não estiver integrado, pular esta seção e avisar.
+- `sessao.prospeccao` no título.

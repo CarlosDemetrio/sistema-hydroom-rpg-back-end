@@ -25,3 +25,7 @@ Leia /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-
 Leia [achados/TELAS-2.md](../achados/TELAS-2.md). Onde divergir das seções acima, vale o desenho.
 - Partes 4.2 (jogos) e 4.3 (lista de fichas), com estados, textos e toques. Habilidades: regras visuais da TELAS parte 0.
 - Teste primeiro: "Pedir para entrar" vira "Aguardando o Mestre" sem recarregar; tocar na linha da ficha abre a ficha; rascunho mostra "Continuar".
+
+## Ajuda (FE-19)
+Colocar `<app-ajuda>` com estas chaves, conforme [achados/AJUDA.md](../achados/AJUDA.md); regras de encaixe em [FE-19](FE-19.md). Não editar `ajuda.textos.ts`. Se o FE-19 ainda não estiver integrado, pular esta seção e avisar.
+- `jogador.jogos` (título de Jogos), `habilidades.tela` (título de Habilidades do jogador). Lista de fichas sem "?".

@@ -27,3 +27,7 @@ Contrato de dano (PUT /fichas/{id}/vida), decidido: vidaAtual e essenciaAtual op
 No front: ao registrar dano em membro, mandar só esse membro, sem vidaAtual; dano geral manda só vidaAtual; desfazer manda os dois valores anteriores; a tela sempre adota os números da resposta.
 
 Contrato das vantagens: achados/CONTRATO-BE2.md.
+
+## Ajuda (FE-19)
+Colocar `<app-ajuda>` com estas chaves, conforme [achados/AJUDA.md](../achados/AJUDA.md); regras de encaixe em [FE-19](FE-19.md). Não editar `ajuda.textos.ts`. Se o FE-19 ainda não estiver integrado, pular esta seção e avisar.
+- `ficha.visibilidade` no título do painel `npc-visibilidade`.

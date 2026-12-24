@@ -9,3 +9,7 @@ Em todos: J07 (Tailwind vira PrimeFlex), J70 (um toast só), J73 (acentos). O de
 Itens: J44 (front), J48 a J51; CT-08 (ficha-item.service); MB-50 a MB-52; QA-61, QA-64, QA-99. Saída `inventarioAlterado`.
 Teste primeiro: item escolhido mostra só a confirmação, com o botão no rodapé; equipar relê peso e capacidade; limite 0 não mostra barra.
 Pronto quando: aceite de 3.2, specs verdes, gate COMPLETE ≥ 0,90.
+
+## Ajuda (FE-19)
+Colocar `<app-ajuda>` com estas chaves, conforme [achados/AJUDA.md](../achados/AJUDA.md); regras de encaixe em [FE-19](FE-19.md). Não editar `ajuda.textos.ts`. Se o FE-19 ainda não estiver integrado, pular esta seção e avisar.
+- `mochila.carga`, `mochila.equipado`, `mochila.durabilidade` (detalhe do item), `mochila.raridade` (adicionar). Valores: `atributoCarga`, `multiplicador` (3 até o BE-6).

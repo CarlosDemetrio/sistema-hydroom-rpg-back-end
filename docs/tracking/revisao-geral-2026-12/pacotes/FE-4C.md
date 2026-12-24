@@ -15,3 +15,7 @@ Regra do dono (24/12): vantagem pode ser exclusiva de uma classe, de uma raça, 
 Vantagem com `foraDoPerfil` não aparece em "Posso comprar" nem em "Ainda não"; fica atrás de "Ver as de outras raças e classes". As exclusivas do personagem vêm primeiro, com a etiqueta ("Exclusiva: Elfo + Mago"). `irregular` mostra aviso com o que fazer.
 
 Contrato das vantagens: achados/CONTRATO-BE2.md.
+
+## Ajuda (FE-19)
+Colocar `<app-ajuda>` com estas chaves, conforme [achados/AJUDA.md](../achados/AJUDA.md); regras de encaixe em [FE-19](FE-19.md). Não editar `ajuda.textos.ts`. Se o FE-19 ainda não estiver integrado, pular esta seção e avisar.
+- `vantagens.saldo`, `vantagens.custo` (modo por nível: `vantagens.custoPorNivel`), `vantagens.origem`, `vantagens.insolitus`, `subirNivel.tela`.

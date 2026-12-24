@@ -9,3 +9,7 @@ Em todos: J07 (Tailwind vira PrimeFlex), J70 (um toast só), J73 (acentos). O de
 Itens: J43, J46, J47, J71 (anotação e imagem), J79, J82; MB-53 a MB-56; QA-60, QA-100, QA-105.
 Teste primeiro: os aceites 2.4 da TELAS; na galeria, excluir pede confirmação e arquivo acima de 10 MB mostra o aviso.
 Pronto quando: aceites 2.4 (TELAS) e 3.4 (TELAS-2), specs verdes, gate COMPLETE ≥ 0,90.
+
+## Ajuda (FE-19)
+Colocar `<app-ajuda>` com estas chaves, conforme [achados/AJUDA.md](../achados/AJUDA.md); regras de encaixe em [FE-19](FE-19.md). Não editar `ajuda.textos.ts`. Se o FE-19 ainda não estiver integrado, pular esta seção e avisar.
+- `diario.visibilidade`: marcado ⚠; não colocar até conferir as opções da tela.

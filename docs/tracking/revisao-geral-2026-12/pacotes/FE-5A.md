@@ -46,3 +46,7 @@ O FE-4 usa estes dois componentes no subir de nível sem editá-los.
 
 ## Celular
 Aceite em 390x844, depois 360x800 e 1440, claro e escuro, sem rolagem horizontal; toque de 44 px; nenhum motivo escondido em tooltip.
+
+## Ajuda (FE-19)
+Colocar `<app-ajuda>` com estas chaves, conforme [achados/AJUDA.md](../achados/AJUDA.md); regras de encaixe em [FE-19](FE-19.md). Não editar `ajuda.textos.ts`. Se o FE-19 ainda não estiver integrado, pular esta seção e avisar.
+- `criacao.atributos`, `criacao.aptidoes` (título do passo), `criacao.saldo` (barra-saldo). Valor: `teto`. Nenhum "?" por linha do distribuidor.

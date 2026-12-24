@@ -13,3 +13,7 @@ Itens: J04, J06 (carga ao abrir), J26, J28, J30, J32, J34 a J37, J72, J78; CT-46
 Teste primeiro: dada ficha Ativa, então abre em Sessão e não pede itens, anotações, imagens nem vantagens; dado `?aba=mochila`, abre a Mochila; dado NPC e jogador, só o resumo.
 Pronto quando: aceites 1.6 de TELAS-2, specs tocados verdes, build limpo, gate COMPLETE ≥ 0,90.
 - `usaDanoPorMembro` desligado: o cabeçalho não mostra "membro perdido".
+
+## Ajuda (FE-19)
+Colocar `<app-ajuda>` com estas chaves, conforme [achados/AJUDA.md](../achados/AJUDA.md); regras de encaixe em [FE-19](FE-19.md). Não editar `ajuda.textos.ts`. Se o FE-19 ainda não estiver integrado, pular esta seção e avisar.
+- `ficha.pontos` (aviso de pontos a distribuir), `ficha.status` (só Rascunho). Nada na barra de abas nem no cabeçalho preso.

@@ -11,3 +11,7 @@ Novas entradas que o FE-4A passa: a ficha (identificação) no resumo. Combinar 
 Itens: J31, J77 (aptidões), J05 se aberto; CT-45; MB-35, MB-36.
 Teste primeiro: nível 1 e 0 XP na tabela padrão mostra "Faltam 3.000 XP para o nível 2"; sem níveis, o texto de jogo sem níveis.
 Pronto quando: sem tabela nem rolagem lateral em 390, specs verdes, gate COMPLETE ≥ 0,90.
+
+## Ajuda (FE-19)
+Colocar `<app-ajuda>` com estas chaves, conforme [achados/AJUDA.md](../achados/AJUDA.md); regras de encaixe em [FE-19](FE-19.md). Não editar `ajuda.textos.ts`. Se o FE-19 ainda não estiver integrado, pular esta seção e avisar.
+- Um "?" por título: `ficha.nivel`, `ficha.atributos`, `ficha.impeto`, `ficha.bonus`, `ficha.aptidoes`, `ficha.sorte` (⚠: não colocar até conferir), `ficha.gloria` (idem), `ficha.vida`, `ficha.essencia`, `ficha.ameaca`. Valores: `atributoVida`, `atributoEssencia`, `xp`, `xpProximo`.

@@ -350,8 +350,7 @@ Valores opcionais: `{atributo}`, `{formula}`, `{unidade}`, se a tela mostrar o �
 **De onde vem a vida.** Soma {atributoVida|o atributo de vida}, o nível, vantagens, itens, renascimentos e outros. *Ex.:* 18 + 5 + 10 = 33.
 
 `ficha.essencia`
-**Essência.** É a energia para magias e poderes. Vem da média de {atributoVida|dois atributos} e {atributoEssencia|outro}, arredondada para baixo, mais nível, vantagens, itens e outros. *Ex.:* 10 e 13 dão 11; no nível 2, total 13.
-Reserva quando faltam os nomes: "Vem da média dos atributos de vida e de essência, arredondada para baixo, mais nível, vantagens, itens e outros." (usar como `{atributoVida|vida}` e `{atributoEssencia|essência}`: "média de {atributoVida|vida} e {atributoEssencia|essência}").
+**Essência.** É a energia para magias e poderes. Vem da média entre {atributoVida|o atributo da vida} e {atributoEssencia|o da essência}, arredondada para baixo, mais nível, vantagens, itens e outros. *Ex.:* 10 e 13 dão 11; no nível 2, total 13.
 
 `ficha.ameaca`
 **Ameaça.** Mostra o quanto o personagem representa de perigo. Soma nível, itens, títulos, renascimentos e outros. *Ex.:* 10 + 3 + 2 + 1 = 16.

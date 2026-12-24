@@ -4,13 +4,18 @@ import br.com.hydroom.rpg.fichacontrolador.config.defaults.DefaultClassesProvide
 import br.com.hydroom.rpg.fichacontrolador.config.defaults.DefaultItensProvider;
 import br.com.hydroom.rpg.fichacontrolador.config.defaults.DefaultRacasProvider;
 import br.com.hydroom.rpg.fichacontrolador.config.defaults.DefaultVantagensProvider;
+import br.com.hydroom.rpg.fichacontrolador.controller.FichaItemController;
 import br.com.hydroom.rpg.fichacontrolador.dto.defaults.ItemConfigDefault;
 import br.com.hydroom.rpg.fichacontrolador.dto.defaults.TipoItemConfigDefault;
 import br.com.hydroom.rpg.fichacontrolador.dto.defaults.VantagemConfigDTO;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.CreateFichaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarJogoRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.FichaItemCustomizadoRequest;
+import br.com.hydroom.rpg.fichacontrolador.model.AtributoConfig;
 import br.com.hydroom.rpg.fichacontrolador.model.Jogo;
 import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
 import br.com.hydroom.rpg.fichacontrolador.model.VantagemConfig;
+import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoAtributoRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.UsuarioRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.VantagemConfigRepository;
 import jakarta.persistence.EntityManager;
@@ -26,6 +31,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -54,8 +60,12 @@ class TextosPadraoIntegrationTest {
             Pattern.CASE_INSENSITIVE);
 
     @Autowired private JogoService jogoService;
+    @Autowired private FichaService fichaService;
+    @Autowired private FichaItemService fichaItemService;
+    @Autowired private FichaItemController fichaItemController;
     @Autowired private UsuarioRepository usuarioRepository;
     @Autowired private VantagemConfigRepository vantagemRepository;
+    @Autowired private ConfiguracaoAtributoRepository atributoRepository;
     @Autowired private DefaultVantagensProvider vantagens;
     @Autowired private DefaultClassesProvider classes;
     @Autowired private DefaultRacasProvider racas;
@@ -127,6 +137,36 @@ class TextosPadraoIntegrationTest {
     }
 
     @Test
+    @DisplayName("Carga: 8 kg por ponto de Força no padrão, pela fórmula que o Mestre editar")
+    void cargaPelaFormula() {
+        Long fichaId = fichaService.criar(new CreateFichaRequest(
+                jogo.getId(), "Carregador", null, null, null, null, null, null, false)).getId();
+        AtributoConfig forca = atributoRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).stream()
+                .filter(a -> "FOR".equals(a.getAbreviacao())).findFirst().orElseThrow();
+        sincronizar();
+        jdbc.update("UPDATE ficha_atributos SET base = 1 WHERE ficha_id = ? AND atributo_config_id = ?",
+                fichaId, forca.getId());
+        fichaService.recalcularFicha(fichaId);
+        fichaItemService.adicionarItemCustomizado(fichaId, pedra(jdbc.queryForObject(
+                "SELECT MIN(id) FROM raridade_item_configs WHERE jogo_id = ?", Long.class, jogo.getId())),
+                mestre.getId());
+        sincronizar();
+
+        assertThat(carga(fichaId)).isEqualByComparingTo("8");
+        assertThat(mochila(fichaId).capacidadeCarga()).isEqualByComparingTo("8");
+        assertThat(mochila(fichaId).sobrecarregado()).isTrue();
+
+        formula(forca.getId(), "total * 3 + 10");
+        assertThat(carga(fichaId)).isEqualByComparingTo("13");
+
+        for (String semConta : new String[]{null, "  ", "total * ", "total - 100"}) {
+            formula(forca.getId(), semConta);
+            assertThat(carga(fichaId)).as(semConta).isEqualByComparingTo(BigDecimal.ZERO);
+            assertThat(mochila(fichaId).sobrecarregado()).as(semConta).isFalse();
+        }
+    }
+
+    @Test
     @DisplayName("Fórmulas padrão continuam com as variáveis sem acento")
     void formulasIntactas() {
         assertThat(vantagens.getVantagens()).allSatisfy(v -> {
@@ -134,6 +174,27 @@ class TextosPadraoIntegrationTest {
             v.getEfeitos().forEach(e -> assertThat(String.valueOf(e.formula())).as(v.getSigla())
                     .matches("[\\x00-\\x7F]+"));
         });
+    }
+
+    // ==================== HELPERS ====================
+
+    private static FichaItemCustomizadoRequest pedra(Long raridadeId) {
+        return new FichaItemCustomizadoRequest("Pedra", raridadeId, new BigDecimal("9"), 1, null);
+    }
+
+    private BigDecimal carga(Long fichaId) {
+        return fichaItemService.calcularCapacidadeCarga(fichaId);
+    }
+
+    private br.com.hydroom.rpg.fichacontrolador.dto.response.FichaInventarioResponse mochila(Long fichaId) {
+        return fichaItemController.listarInventario(fichaId).getBody();
+    }
+
+    private void formula(Long atributoId, String formula) {
+        sincronizar();
+        AtributoConfig config = atributoRepository.findById(atributoId).orElseThrow();
+        config.setFormulaImpeto(formula);
+        sincronizar();
     }
 
     private int ligacoes(String tabela, String coluna, String dona) {

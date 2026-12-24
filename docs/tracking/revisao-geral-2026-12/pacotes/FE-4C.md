@@ -1,5 +1,5 @@
 # PACOTE FE-4C · Vantagens e subir de nível
-Worktree: a criar pelo Orquestrador (branch fix/fe-ficha-vantagens). Depende de: FE-3, FE-5A, FE-5B e BE-2.
+Worktree: /private/tmp/claude-501/s/713755736772/scratchpad/wt-fe4c (branch fix/fe-ficha-vantagens, sobre fix/fe-wizard, com node_modules; já tem FE-3, FE-4B, FE-5A, FE-5B, FE-9, FE-19 e FE-22). BE-2 integrado no back.
 Regras comuns, verificação e entrega: as do cabeçalho de [FE-4](FE-4.md) e a [FICHA](../FICHA.md) (testes um por vez, pela fila). Se algo não bater, PARE e reporte.
 Desenho: [achados/TELAS-2.md](../achados/TELAS-2.md). Onde divergir do texto antigo de FE-4.md, vale o desenho.
 Arquivos do pacote e seus specs (não toque em outros): JD/components/{ficha-vantagens-tab,level-up-dialog}/**.

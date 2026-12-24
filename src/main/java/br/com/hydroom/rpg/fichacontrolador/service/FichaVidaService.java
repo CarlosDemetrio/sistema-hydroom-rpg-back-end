@@ -125,11 +125,10 @@ public class FichaVidaService {
             }
         }
 
-        if (request.vidaAtual() != null) {
-            fichaVida.setVidaAtual(Math.min(request.vidaAtual(), fichaVida.getVidaTotal()));
-        } else if (danoNovo != 0) {
-            fichaVida.setVidaAtual(Math.max(0,
-                    Math.min(fichaVida.getVidaTotal(), fichaVida.getVidaAtual() - danoNovo)));
+        // Sem vida informada e sem dano novo, a gravada fica como está
+        if (request.vidaAtual() != null || danoNovo != 0) {
+            fichaVida.setVidaAtual(FichaCalculationService.vidaAtualAposGravar(fichaVida.getVidaTotal(),
+                    ouZero(fichaVida.getVidaAtual()), request.vidaAtual(), danoNovo));
         }
         fichaVidaRepository.save(fichaVida);
 

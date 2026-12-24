@@ -154,6 +154,17 @@ public class FichaCalculationService {
     // ==================== VIDA / ESSÊNCIA / AMEAÇA ====================
 
     /**
+     * Vida atual depois de um PUT /vida: presente é o valor final (até o total); ausente, a
+     * diferença do dano dos membros sai da gravada (ou volta), entre zero e o total.
+     */
+    public static int vidaAtualAposGravar(int total, int atual, Integer informada, int danoNovo) {
+        if (informada != null) {
+            return Math.min(informada, total);
+        }
+        return Math.max(0, Math.min(total, atual - danoNovo));
+    }
+
+    /**
      * Calcula a vida total da ficha.
      * Formula: vigorTotal + ficha.nivel + vida.vt + ficha.renascimentos + vida.outros
      *

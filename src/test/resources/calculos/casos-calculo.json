@@ -40,5 +40,15 @@
  {"nome":"bonus arredonda a 2 casas e depois para inteiro","tipo":"bonus","entrada":{"formula":"FOR*0.4999","valores":{"FOR":5}},"esperado":3},
  {"nome":"membro com vida total zero","tipo":"membro","entrada":{"vidaTotal":0,"porcentagem":0.35,"bonus":0},"esperado":0},
  {"nome":"membro 50% de 35","tipo":"membro","entrada":{"vidaTotal":35,"porcentagem":0.5,"bonus":0},"esperado":17},
- {"nome":"custo zero","tipo":"custo","entrada":{"formula":"0","custoBase":0,"nivel":1},"esperado":0}
+ {"nome":"custo zero","tipo":"custo","entrada":{"formula":"0","custoBase":0,"nivel":1},"esperado":0},
+{"nome":"vida atual enviada e o valor final","tipo":"vidaAtual","entrada":{"vidaTotal":30,"vidaAtual":20,"informada":12,"danoNovo":0},"esperado":12},
+{"nome":"vida atual enviada acima do total","tipo":"vidaAtual","entrada":{"vidaTotal":30,"vidaAtual":20,"informada":40,"danoNovo":0},"esperado":30},
+{"nome":"vida atual enviada vale mais que o dano do membro","tipo":"vidaAtual","entrada":{"vidaTotal":30,"vidaAtual":20,"informada":18,"danoNovo":5},"esperado":18},
+{"nome":"sem vida atual o dano novo do membro sai da gravada","tipo":"vidaAtual","entrada":{"vidaTotal":30,"vidaAtual":20,"informada":null,"danoNovo":5},"esperado":15},
+{"nome":"sem vida atual o dano desfeito volta ate o total","tipo":"vidaAtual","entrada":{"vidaTotal":30,"vidaAtual":28,"informada":null,"danoNovo":-5},"esperado":30},
+{"nome":"sem vida atual o dano nao passa de zero","tipo":"vidaAtual","entrada":{"vidaTotal":30,"vidaAtual":3,"informada":null,"danoNovo":10},"esperado":0},
+{"nome":"membro perdido com dano igual a vida","tipo":"membroPerdido","entrada":{"vida":10,"dano":10},"esperado":1},
+{"nome":"membro perdido com dano acima da vida","tipo":"membroPerdido","entrada":{"vida":10,"dano":12},"esperado":1},
+{"nome":"membro quase perdido","tipo":"membroPerdido","entrada":{"vida":10,"dano":9},"esperado":0},
+{"nome":"membro sem vida nao conta como perdido","tipo":"membroPerdido","entrada":{"vida":0,"dano":0},"esperado":0}
 ]}

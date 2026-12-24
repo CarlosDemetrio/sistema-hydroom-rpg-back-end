@@ -175,3 +175,17 @@ Observações: a aba Equipamentos num jogo sem itens não tem o atalho para cada
 - **R12 · média · aviso de erro a 360/390 cobre o seletor e o menu** e fica até tocar no X.
 - **R13 · baixa · detalhe do jogo a 390 rola de lado** (416 px) e "Excluir" fica cortado.
 - Claro: cabeçalho, menu, painel, detalhe do jogo (360/390) e seletor (1440) legíveis. O resto do roteiro foi visto no escuro.
+
+## FE-18 · base do celular, login e perfil (24/12)
+
+| Item | Resultado | O que se viu |
+|---|---|---|
+| a. Login e perfil no celular | **passou** | Botão do Google visível sem rolar a 360x640 e 390x844; e-mail de 60 caracteres (trocado só na tela) quebra sem rolagem lateral; salvar o nome sem rede mantém o texto e avisa |
+| Telas curtas sem rolagem nova | passou | Login, perfil a 390x844 e lista vazia (360x800, 390x844). Perfil a 360x640 rola, pelo tamanho do conteúdo |
+| b. iPhone deitado (844x390) | parcial | Sem área segura (não há simulador). Diálogo: botões alcançáveis rolando. No login o botão fica a 412 px, abaixo da dobra |
+| c. Rodapé acima do indicador | não testado | Precisa de aparelho ou simulador |
+| d. Teclado aberto | não testado | Precisa de aparelho |
+| e. Sessão da ficha a 360 | **não passou** | A página tem 653 px de largura; o botão "+" de vida e essência fica cortado. Print `fe1-360-18-sessao.png` (a ficha toda é assim; deve ser do FE-4) |
+| f. Tablet 1024x768 | parcial | Tabela, paginador e diálogo cabem. O portal não emula toque (`pointer: coarse` falso): não dá para validar os 44 px; com mouse os botões têm 35x35 |
+| g. Computador | passou | Painel, menu lateral e seletor a 1440 normais |
+| h. Cabeçalhos de cache | não testado | Só depois de publicar |

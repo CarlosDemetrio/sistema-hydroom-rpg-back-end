@@ -28,7 +28,7 @@ public class SiglaController {
     private final SiglaValidationService siglaValidationService;
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('JOGO', #jogoId)")
     @Operation(
         summary = "Lista todas as siglas em uso no jogo",
         description = "Retorna siglas de atributos, bônus e vantagens, ordenadas alfabeticamente. " +

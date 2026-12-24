@@ -46,7 +46,7 @@ public class DadoProspeccaoController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('JOGO', #jogoId)")
     @Operation(summary = "Listar dados de prospecção de um jogo")
     public ResponseEntity<List<DadoProspeccaoResponse>> listar(
             @RequestParam Long jogoId,
@@ -55,7 +55,7 @@ public class DadoProspeccaoController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('DADO_PROSPECCAO', #id)")
     @Operation(summary = "Buscar dado de prospecção por ID")
     public ResponseEntity<DadoProspeccaoResponse> buscar(@PathVariable Long id) {
         return ResponseEntity.ok(mapper.toResponse(configuracaoService.buscarPorId(id)));

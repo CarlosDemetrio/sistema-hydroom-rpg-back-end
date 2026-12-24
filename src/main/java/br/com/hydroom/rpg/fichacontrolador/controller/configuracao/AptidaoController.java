@@ -63,7 +63,7 @@ public class AptidaoController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('JOGO', #jogoId)")
     @Operation(
         summary = "Listar aptidões de um jogo",
         description = "Retorna todas as aptidões ativas do jogo. Use tipoAptidaoId para filtrar por tipo."
@@ -97,7 +97,7 @@ public class AptidaoController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('APTIDAO', #id)")
     @Operation(summary = "Buscar aptidão por ID")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "Aptidão encontrada"),

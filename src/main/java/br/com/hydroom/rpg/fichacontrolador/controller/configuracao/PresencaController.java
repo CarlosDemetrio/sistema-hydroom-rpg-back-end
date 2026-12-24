@@ -46,7 +46,7 @@ public class PresencaController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('JOGO', #jogoId)")
     @Operation(summary = "Listar presenças de um jogo")
     public ResponseEntity<List<PresencaResponse>> listar(
             @RequestParam Long jogoId,
@@ -55,7 +55,7 @@ public class PresencaController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('PRESENCA', #id)")
     @Operation(summary = "Buscar presença por ID")
     public ResponseEntity<PresencaResponse> buscar(@PathVariable Long id) {
         return ResponseEntity.ok(mapper.toResponse(configuracaoService.buscarPorId(id)));

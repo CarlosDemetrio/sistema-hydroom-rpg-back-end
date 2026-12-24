@@ -33,14 +33,14 @@ public class CategoriaVantagemController {
     private final CategoriaVantagemMapper mapper;
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('JOGO', #jogoId)")
     @Operation(summary = "Listar categorias de vantagem do jogo")
     public ResponseEntity<List<CategoriaVantagemResponse>> listar(@PathVariable Long jogoId) {
         return ResponseEntity.ok(service.listar(jogoId).stream().map(mapper::toResponse).toList());
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('CATEGORIA_VANTAGEM', #id)")
     @Operation(summary = "Buscar categoria de vantagem por ID")
     public ResponseEntity<CategoriaVantagemResponse> buscar(@PathVariable Long jogoId, @PathVariable Long id) {
         return ResponseEntity.ok(mapper.toResponse(service.buscarPorId(id)));

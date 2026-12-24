@@ -57,7 +57,7 @@ public class ItemConfigController {
     // ===== ItemConfig CRUD =====
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('JOGO', #jogoId)")
     @Operation(summary = "Listar itens de um jogo com filtros opcionais")
     public ResponseEntity<Page<ItemConfigResumoResponse>> listar(
             @RequestParam Long jogoId,
@@ -72,7 +72,7 @@ public class ItemConfigController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('ITEM', #id)")
     @Operation(summary = "Buscar item por ID (inclui efeitos e requisitos)")
     public ResponseEntity<ItemConfigResponse> buscar(@PathVariable Long id) {
         log.info("Buscando item ID: {}", id);
@@ -133,7 +133,7 @@ public class ItemConfigController {
     // ===== ItemEfeito sub-resource =====
 
     @GetMapping("/{id}/efeitos")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('ITEM', #id)")
     @Operation(summary = "Listar efeitos de um item")
     public ResponseEntity<List<ItemEfeitoResponse>> listarEfeitos(@PathVariable Long id) {
         return ResponseEntity.ok(
@@ -175,7 +175,7 @@ public class ItemConfigController {
     // ===== ItemRequisito sub-resource =====
 
     @GetMapping("/{id}/requisitos")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('ITEM', #id)")
     @Operation(summary = "Listar requisitos de um item")
     public ResponseEntity<List<ItemRequisitoResponse>> listarRequisitos(@PathVariable Long id) {
         return ResponseEntity.ok(

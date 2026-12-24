@@ -53,7 +53,7 @@ public class NpcDificuldadeConfigController {
     private final NpcDificuldadeConfigMapper mapper;
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('JOGO', #jogoId)")
     @Operation(
         summary = "Listar níveis de dificuldade de NPC de um jogo",
         description = "Retorna todos os níveis de dificuldade ativos do jogo. " +
@@ -89,7 +89,7 @@ public class NpcDificuldadeConfigController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('NPC_DIFICULDADE', #id)")
     @Operation(
         summary = "Buscar nível de dificuldade NPC por ID",
         description = "Retorna os detalhes de um nível de dificuldade específico incluindo valores de atributos."

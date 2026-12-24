@@ -64,14 +64,14 @@ public class RacaController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('JOGO', #jogoId)")
     @Operation(summary = "Listar raças de um jogo")
     public ResponseEntity<List<RacaResponse>> listar(@RequestParam Long jogoId) {
         return ResponseEntity.ok(configuracaoService.listar(jogoId).stream().map(mapper::toResponse).toList());
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('RACA', #id)")
     @Operation(summary = "Buscar raça por ID")
     public ResponseEntity<RacaResponse> buscar(@PathVariable Long id) {
         return ResponseEntity.ok(mapper.toResponse(configuracaoService.buscarPorId(id)));
@@ -106,7 +106,7 @@ public class RacaController {
     // ===== SUB-RECURSO: PONTOS POR NÍVEL =====
 
     @GetMapping("/{id}/pontos-config")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('RACA', #id)")
     @Operation(summary = "Listar configurações de pontos por nível de uma raça")
     public ResponseEntity<List<RacaPontosConfigResponse>> listarPontosConfig(@PathVariable Long id) {
         List<RacaPontosConfig> pontos = racaPontosConfigService.listarPorRaca(id);
@@ -150,7 +150,7 @@ public class RacaController {
     // ===== SUB-RECURSO: VANTAGENS PRÉ-DEFINIDAS =====
 
     @GetMapping("/{id}/vantagens-predefinidas")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('RACA', #id)")
     @Operation(summary = "Listar vantagens pré-definidas de uma raça")
     public ResponseEntity<List<RacaVantagemPreDefinidaResponse>> listarVantagensPreDefinidas(
             @PathVariable Long id) {
@@ -182,7 +182,7 @@ public class RacaController {
     // ===== ENDPOINTS DE BÔNUS DE ATRIBUTO =====
 
     @GetMapping("/{id}/bonus-atributos")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('RACA', #id)")
     @Operation(summary = "Listar bônus de atributo de uma raça")
     public ResponseEntity<List<RacaBonusAtributoResponse>> listarBonusAtributo(@PathVariable Long id) {
         return ResponseEntity.ok(
@@ -214,7 +214,7 @@ public class RacaController {
     // ===== ENDPOINTS DE CLASSES PERMITIDAS =====
 
     @GetMapping("/{id}/classes-permitidas")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('RACA', #id)")
     @Operation(summary = "Listar classes permitidas para uma raça")
     public ResponseEntity<List<RacaClassePermitidaResponse>> listarClassesPermitidas(@PathVariable Long id) {
         return ResponseEntity.ok(

@@ -51,7 +51,7 @@ public class VantagemController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.isParticipanteNoJogo(#jogoId)")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('JOGO', #jogoId)")
     @Operation(summary = "Listar vantagens de um jogo")
     public ResponseEntity<List<VantagemResponse>> listar(
             @RequestParam Long jogoId,
@@ -60,7 +60,7 @@ public class VantagemController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.podeLerVantagem(#id)")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('VANTAGEM', #id)")
     @Operation(summary = "Buscar vantagem por ID")
     public ResponseEntity<VantagemResponse> buscar(@PathVariable Long id) {
         return ResponseEntity.ok(mapper.toResponse(configuracaoService.buscarPorId(id)));
@@ -101,7 +101,7 @@ public class VantagemController {
     // ===== ENDPOINTS DE PRÉ-REQUISITOS =====
 
     @GetMapping("/{id}/prerequisitos")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.podeLerVantagem(#id)")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('VANTAGEM', #id)")
     @Operation(summary = "Listar pré-requisitos de uma vantagem")
     public ResponseEntity<List<VantagemPreRequisitoResponse>> listarPreRequisitos(@PathVariable Long id) {
         return ResponseEntity.ok(

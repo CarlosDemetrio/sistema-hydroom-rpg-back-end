@@ -81,7 +81,7 @@ public class ClasseController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('JOGO', #jogoId)")
     @Operation(
         summary = "Listar classes de um jogo",
         description = "Retorna todas as classes ativas do jogo especificado"
@@ -106,7 +106,7 @@ public class ClasseController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('CLASSE', #id)")
     @Operation(summary = "Buscar classe por ID")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "Classe encontrada"),
@@ -217,7 +217,7 @@ public class ClasseController {
     // ===== SUB-RECURSO: PONTOS POR NÍVEL =====
 
     @GetMapping("/{id}/pontos-config")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('CLASSE', #id)")
     @Operation(summary = "Listar configurações de pontos por nível de uma classe")
     public ResponseEntity<List<ClassePontosConfigResponse>> listarPontosConfig(@PathVariable Long id) {
         List<ClassePontosConfig> pontos = classePontosConfigService.listarPorClasse(id);
@@ -261,7 +261,7 @@ public class ClasseController {
     // ===== SUB-RECURSO: VANTAGENS PRÉ-DEFINIDAS =====
 
     @GetMapping("/{id}/vantagens-predefinidas")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('CLASSE', #id)")
     @Operation(summary = "Listar vantagens pré-definidas de uma classe")
     public ResponseEntity<List<ClasseVantagemPreDefinidaResponse>> listarVantagensPreDefinidas(
             @PathVariable Long id) {
@@ -293,7 +293,7 @@ public class ClasseController {
     // ===== ENDPOINTS DE BÔNUS =====
 
     @GetMapping("/{id}/bonus")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('CLASSE', #id)")
     @Operation(summary = "Listar bônus de uma classe")
     public ResponseEntity<List<ClasseBonusResponse>> listarBonus(@PathVariable Long id) {
         return ResponseEntity.ok(
@@ -322,7 +322,7 @@ public class ClasseController {
     // ===== ENDPOINTS DE BÔNUS DE APTIDÃO =====
 
     @GetMapping("/{id}/aptidao-bonus")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('CLASSE', #id)")
     @Operation(summary = "Listar bônus de aptidão de uma classe")
     public ResponseEntity<List<ClasseAptidaoBonusResponse>> listarAptidaoBonus(@PathVariable Long id) {
         return ResponseEntity.ok(

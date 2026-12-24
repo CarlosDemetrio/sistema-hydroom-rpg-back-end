@@ -46,7 +46,7 @@ public class MembroCorpoController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('JOGO', #jogoId)")
     @Operation(summary = "Listar membros do corpo de um jogo")
     public ResponseEntity<List<MembroCorpoResponse>> listar(
             @RequestParam Long jogoId,
@@ -55,7 +55,7 @@ public class MembroCorpoController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('MEMBRO_CORPO', #id)")
     @Operation(summary = "Buscar membro do corpo por ID")
     public ResponseEntity<MembroCorpoResponse> buscar(@PathVariable Long id) {
         return ResponseEntity.ok(mapper.toResponse(configuracaoService.buscarPorId(id)));

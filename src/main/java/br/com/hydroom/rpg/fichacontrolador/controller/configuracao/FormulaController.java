@@ -43,7 +43,7 @@ public class FormulaController {
     }
 
     @GetMapping("/variaveis")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('JOGO', #jogoId)")
     @Operation(
         summary = "Lista variáveis disponíveis para fórmulas",
         description = "Retorna siglas agrupadas por tipo (atributos, bônus, vantagens) e variáveis fixas do sistema."

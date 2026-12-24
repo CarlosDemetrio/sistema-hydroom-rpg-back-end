@@ -46,7 +46,7 @@ public class IndoleController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('JOGO', #jogoId)")
     @Operation(summary = "Listar índoles de um jogo")
     public ResponseEntity<List<IndoleResponse>> listar(
             @RequestParam Long jogoId,
@@ -55,7 +55,7 @@ public class IndoleController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('INDOLE', #id)")
     @Operation(summary = "Buscar índole por ID")
     public ResponseEntity<IndoleResponse> buscar(@PathVariable Long id) {
         return ResponseEntity.ok(mapper.toResponse(configuracaoService.buscarPorId(id)));

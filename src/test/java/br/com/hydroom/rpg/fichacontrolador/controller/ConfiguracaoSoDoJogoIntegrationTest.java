@@ -157,6 +157,76 @@ class ConfiguracaoSoDoJogoIntegrationTest extends ContratoMvcTestBase {
                 .content("{\"nome\":\"Do admin\"}")).andExpect(status().isOk());
     }
 
+    // ==================== LEITURA ====================
+
+    @ParameterizedTest(name = "{0}")
+    @EnumSource(Situacao.class)
+    @DisplayName("Toda leitura recusa quem não é do jogo")
+    void leituraRecusaQuemEstaFora(Situacao situacao) throws Exception {
+        recusar(fora(situacao), rotas(true));
+    }
+
+    @Test
+    @DisplayName("Participante lê tudo, menos dificuldades de NPC; e a conferência custa no máximo uma ida ao banco")
+    void participanteLe() throws Exception {
+        participar(jogo, jogador, RoleJogo.JOGADOR, StatusParticipante.APROVADO);
+        Usuario admin = criarUsuario("Admin", "ADMIN");
+        Statistics idas = estatisticas();
+        List<String> erros = new ArrayList<>();
+        for (Rota rota : rotas(true)) {
+            boolean npc = rota.caminho().contains("npc-dificuldades");
+            int codigo = chamar(jogador, rota, jogo.getId());
+            if (codigo != (npc ? 403 : 200)) erros.add("Jogador " + rota.nome() + " -> " + codigo);
+
+            if (chamar(mestre, rota, jogo.getId()) != 200) erros.add("Mestre " + rota.nome());
+            long comConferencia = idas.getPrepareStatementCount();
+            // O ADMIN não é conferido: a diferença entre os dois é o custo da conferência
+            if (chamar(admin, rota, jogo.getId()) != 200) erros.add("ADMIN " + rota.nome());
+            long custo = comConferencia - idas.getPrepareStatementCount();
+            if (custo != 1) erros.add("Custo de " + rota.nome() + " -> " + custo);
+        }
+        assertThat(erros).isEmpty();
+    }
+
+    @Test
+    @DisplayName("Registro excluído responde 404 também nas sub-listas")
+    void registroExcluido() throws Exception {
+        Long classe = criarEObterId(CONFIG + "/classes",
+                "{\"jogoId\":%d,\"nome\":\"Classe passageira\"}".formatted(jogo.getId()));
+        como(mestre, post(CONFIG + "/classes/{id}/pontos-config", classe)
+                .content("{\"nivel\":1,\"pontosAtributo\":1,\"pontosVantagem\":1}")).andExpect(status().isCreated());
+        como(mestre, delete(CONFIG + "/classes/{id}", classe)).andExpect(status().isNoContent());
+
+        for (Usuario quem : List.of(mestre, fora(Situacao.BANIDO))) {
+            como(quem, get(CONFIG + "/classes/{id}/pontos-config", classe)).andExpect(status().isNotFound());
+        }
+    }
+
+    // ==================== JOGO E PARTICIPANTES ====================
+
+    @ParameterizedTest(name = "{0}")
+    @EnumSource(Situacao.class)
+    @DisplayName("Jogo e participantes não aparecem para quem não é do jogo")
+    void jogoEParticipantesRecusam(Situacao situacao) throws Exception {
+        Usuario quem = fora(situacao);
+        como(quem, get("/api/v1/jogos/{id}", jogo.getId())).andExpect(status().isForbidden());
+        como(quem, get("/api/v1/jogos/{id}/participantes", jogo.getId())).andExpect(status().isForbidden());
+    }
+
+    @Test
+    @DisplayName("Aprovado e Mestre leem o jogo e os participantes; o pendente ainda vê o próprio pedido")
+    void jogoEParticipantesDeQuemParticipa() throws Exception {
+        participar(jogo, jogador, RoleJogo.JOGADOR, StatusParticipante.APROVADO);
+        for (Usuario quem : List.of(mestre, jogador)) {
+            como(quem, get("/api/v1/jogos/{id}", jogo.getId())).andExpect(status().isOk());
+            como(quem, get("/api/v1/jogos/{id}/participantes", jogo.getId())).andExpect(status().isOk());
+        }
+        como(criarUsuario("Admin", "ADMIN"), get("/api/v1/jogos/{id}/participantes", jogo.getId()))
+                .andExpect(status().isOk());
+        como(fora(Situacao.PENDENTE), get("/api/v1/jogos/{id}/participantes/meu-status", jogo.getId()))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("PENDENTE"));
+    }
+
     // ==================== APOIO ====================
 
     /** Sempre com conta de Mestre: a recusa tem de vir do jogo, não do papel da conta. */

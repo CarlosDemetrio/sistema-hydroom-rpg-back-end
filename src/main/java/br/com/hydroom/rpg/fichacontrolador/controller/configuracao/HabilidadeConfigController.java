@@ -39,7 +39,7 @@ public class HabilidadeConfigController {
     private final HabilidadeConfigMapper mapper;
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('JOGO', #jogoId)")
     @Operation(summary = "Listar habilidades do jogo")
     public ResponseEntity<List<HabilidadeConfigResponse>> listar(@PathVariable Long jogoId) {
         log.info("Listando habilidades do jogo: {}", jogoId);
@@ -47,7 +47,7 @@ public class HabilidadeConfigController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('HABILIDADE', #id)")
     @Operation(summary = "Buscar habilidade por ID")
     public ResponseEntity<HabilidadeConfigResponse> buscar(
             @PathVariable Long jogoId,

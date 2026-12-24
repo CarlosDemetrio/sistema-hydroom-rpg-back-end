@@ -38,7 +38,7 @@ public class RaridadeItemConfigController {
     private final RaridadeItemConfigMapper mapper;
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('JOGO', #jogoId)")
     @Operation(summary = "Listar raridades de item de um jogo")
     public ResponseEntity<List<RaridadeItemConfigResponse>> listar(@RequestParam Long jogoId) {
         log.info("Listando raridades de item do jogo: {}", jogoId);
@@ -47,7 +47,7 @@ public class RaridadeItemConfigController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('RARIDADE_ITEM', #id)")
     @Operation(summary = "Buscar raridade de item por ID")
     public ResponseEntity<RaridadeItemConfigResponse> buscar(@PathVariable Long id) {
         log.info("Buscando raridade de item ID: {}", id);

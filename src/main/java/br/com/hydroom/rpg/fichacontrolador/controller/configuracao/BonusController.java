@@ -60,7 +60,7 @@ public class BonusController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('JOGO', #jogoId)")
     @Operation(summary = "Listar bônus de um jogo", description = "Retorna todos os bônus ativos do jogo")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "Lista retornada com sucesso"),
@@ -80,7 +80,7 @@ public class BonusController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('BONUS', #id)")
     @Operation(summary = "Buscar bônus por ID")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "Bônus encontrado"),

@@ -65,7 +65,7 @@ public class AtributoController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('JOGO', #jogoId)")
     @Operation(
         summary = "Listar atributos de um jogo",
         description = "Retorna todos os atributos ativos do jogo especificado. " +
@@ -103,7 +103,7 @@ public class AtributoController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('ATRIBUTO', #id)")
     @Operation(
         summary = "Buscar atributo por ID",
         description = "Retorna os detalhes de um atributo específico"

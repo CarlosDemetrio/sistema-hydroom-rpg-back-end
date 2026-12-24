@@ -46,7 +46,7 @@ public class GeneroController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('JOGO', #jogoId)")
     @Operation(summary = "Listar gêneros de um jogo")
     public ResponseEntity<List<GeneroResponse>> listar(
             @RequestParam Long jogoId,
@@ -55,7 +55,7 @@ public class GeneroController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('GENERO', #id)")
     @Operation(summary = "Buscar gênero por ID")
     public ResponseEntity<GeneroResponse> buscar(@PathVariable Long id) {
         return ResponseEntity.ok(mapper.toResponse(configuracaoService.buscarPorId(id)));

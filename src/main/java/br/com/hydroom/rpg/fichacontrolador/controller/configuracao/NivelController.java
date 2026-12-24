@@ -36,7 +36,7 @@ public class NivelController {
     private final NivelConfigMapper mapper;
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('JOGO', #jogoId)")
     @Operation(summary = "Listar níveis de um jogo")
     public ResponseEntity<List<NivelResponse>> listar(@RequestParam Long jogoId) {
         log.info("Listando níveis do jogo: {}", jogoId);
@@ -44,7 +44,7 @@ public class NivelController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('NIVEL', #id)")
     @Operation(summary = "Buscar nível por ID")
     public ResponseEntity<NivelResponse> buscar(@PathVariable Long id) {
         return ResponseEntity.ok(mapper.toResponse(configuracaoService.buscarPorId(id)));

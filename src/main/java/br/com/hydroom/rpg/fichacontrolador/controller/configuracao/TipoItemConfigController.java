@@ -38,7 +38,7 @@ public class TipoItemConfigController {
     private final TipoItemConfigMapper mapper;
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('JOGO', #jogoId)")
     @Operation(summary = "Listar tipos de item de um jogo")
     public ResponseEntity<List<TipoItemConfigResponse>> listar(@RequestParam Long jogoId) {
         log.info("Listando tipos de item do jogo: {}", jogoId);
@@ -47,7 +47,7 @@ public class TipoItemConfigController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('TIPO_ITEM', #id)")
     @Operation(summary = "Buscar tipo de item por ID")
     public ResponseEntity<TipoItemConfigResponse> buscar(@PathVariable Long id) {
         log.info("Buscando tipo de item ID: {}", id);

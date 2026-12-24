@@ -46,7 +46,7 @@ public class TipoAptidaoController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('JOGO', #jogoId)")
     @Operation(summary = "Listar tipos de aptidão de um jogo")
     public ResponseEntity<List<TipoAptidaoResponse>> listar(
             @RequestParam Long jogoId,
@@ -55,7 +55,7 @@ public class TipoAptidaoController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('TIPO_APTIDAO', #id)")
     @Operation(summary = "Buscar tipo de aptidão por ID")
     public ResponseEntity<TipoAptidaoResponse> buscar(@PathVariable Long id) {
         return ResponseEntity.ok(mapper.toResponse(configuracaoService.buscarPorId(id)));

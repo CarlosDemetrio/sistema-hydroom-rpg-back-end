@@ -260,7 +260,7 @@ BE-9B/9C e FE-20, ao ligar o tempo real: incluir o evento jogo/mural (BE-21A).
 
 **Canal de entrega (24/12):** agentes não usam mais `maestri ask "Claude Code"`; gravam arquivo em `/private/tmp/claude-501/s/713755736772/scratchpad/entregas/`. Motivo: as mensagens cortavam o que o dono digitava.
 | FE-4A parte 1, ficha nova: abas, cabeçalho, barra (entrega) | Cumeeira (encerrada); 3a Revisor - Candeia | fix/fe-ficha-casca 2dd8bf7, ce05309, com FE-6B por merge | em 3a; não conferido: jogador vendo NPC liberado; parte 2 com outro builder depois da 3a |
-| FE-4A ajustes da 3a e parte 2 | Builder FE - Arremate; 3a Revisor - Candeia | fix/fe-ficha-casca (wt-fe4a) | em construção; [parecer](achados/REVISAO-FE-4A.md); item 5: usar "Ajustar pontos" com saldo negativo |
+| FE-4A ajustes da 3a (entrega) | Builder FE - Arremate | fix/fe-ficha-casca (7d1b507, com FE-6B e a revisao-geral por merge) | entregue; falta reconferência 3a (revisor novo), tema claro e item 5 na tela; depois integrar e fazer a 3b; parte 2 em seguida |
 | OPS-6 robô não gasta o servidor (medo do dono) | novo Ops, depois da entrega do Estaleiro (mesmos arquivos); 3a Aldrava | a criar | parte de conta FEITA (regras em local/), falta o valor do aviso de cobrança; código na fila, logo após a primeira publicação; [pacote](pacotes/OPS-6.md) |
 | Build que encerra (31ac847) e 404 de arquivo inexistente (a23aa38) | Ops - Estaleiro; 3a Revisor - Aldrava | fix/esteira-front | APROVADO e integrado (ef50a1d, 3f6e1af; [parecer](achados/REVISAO-ESTEIRA-FRONT.md)); exige o _headers da fix/ops-cloudflare no front; OPS-5 vem na mesma branch |
 

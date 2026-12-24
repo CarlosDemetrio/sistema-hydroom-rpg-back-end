@@ -8,3 +8,5 @@ C. **Cache AOT do Java 25 (Fagulha).** Cache de classes gerado numa rodada de tr
 D. **Imagem nativa GraalVM (Fagulha), experimento separado.** Dockerfile.native, profile native e NativeHintsRegistrar já existem, e a esteira antiga publicou nativa em abril; o estado atual nunca foi validado (sessão no banco, fórmulas exp4j, tempo real, ddl-auto). Só depois de C medido e com a máquina livre: a construção usa muita memória. Aprova só com o roteiro de fumaça inteiro verde e a imagem JVM mantida como volta.
    **Dono, 24/12:** testar já na GitHub Actions, workflow só manual (teste-nativo.yml), sem publicar.
 **Pronto quando:** tabela com tempo por opção (3 partidas cada), recomendação e o que muda no Dockerfile. A troca da imagem publicada passa por revisão e pelo ok do dono.
+
+**Regra do dono (24/12):** nada de compilar a imagem nativa na máquina dele. Só na GitHub Actions, que está parada por cobrança na conta.

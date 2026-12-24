@@ -95,3 +95,25 @@ Prints `prints/3b/formula-390-*`.
 | Salvar com fórmula inválida | **não passou (R3)**: com `total +` na tela, "Criar Atributo" segue ativo, dá "criado com sucesso" e o back grava `total +`. É o QA-28, que está no pacote FE-12; o back (400) só recusou a sigla desconhecida (`abc + 1`), não a sintaxe |
 
 Observações: ao abrir, `min( , )` num campo vazio já mostra "Falta um número antes do ,"; "Como escrever fórmulas" tem alvo de toque baixo; Cancelar e Criar ainda ficam no fim da rolagem (QA-14, pacote da tela).
+
+## FE-10 · classes e raças (24/12)
+
+Jogos "QA FE11" (id 8) e "Jogo Vazio". Prints `prints/3b/fe10-*`. Encerrado aqui por causa da prioridade do FE-1.
+
+**Veredito: não passou por 1 item (R4).**
+
+| Item do roteiro | Resultado |
+|---|---|
+| Classe com bônus, aptidão, pontos, vantagem e equipamento: criar, recarregar e reabrir (390) | passou, nada se perde |
+| Raça com bônus −2, classe permitida, pontos e vantagem: criar, recarregar e reabrir (360) | passou |
+| Botões de menos e mais com 44 px | **não passou (R4)**: setas empilhadas de 35x21 em "Valor por nível", "Bônus fixo", Nível e pontos (classe e raça). No bônus de atributo da raça, 39x44 |
+| 6 abas sem corte a 1440 e roláveis a 360 | passou |
+| "Adicionar Equipamento" por cima do diálogo da classe no celular | passou |
+| Grupo de escolha a 360 | passou; o grupo é um número, não há campo de nome para testar "nome longo" |
+| Jogo vazio leva à tela certa (bônus, aptidões, vantagens), sem máscara presa | passou |
+| Remover pede confirmação (bônus) | passou |
+| Trocar de jogo com diálogo aberto | não dá para provocar pela tela: o diálogo cobre o seletor |
+| Excluir classe em uso | não testado aqui (BE-3); ver B1 |
+| Claro e escuro | passou nas abas vistas; 1440 visto só no diálogo da classe, num tema |
+
+Observações: a aba Equipamentos num jogo sem itens não tem o atalho para cadastrar; o toast cobre os campos (QA-05); no celular "Salvar" e "Cancelar" ficam empilhados à esquerda.

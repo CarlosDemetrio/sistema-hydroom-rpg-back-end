@@ -246,7 +246,7 @@ BE-9B/9C e FE-20, ao ligar o tempo real: incluir o evento jogo/mural (BE-21A).
 | FE-5C/FE-27 criação: casca, voltar um passo e saída com aviso | Builder FE - Semente; 3a Revisor - Ampulheta | fix/fe-wizard-casca | entregue (2c35dbc), em 3a |
 | FE-27 passos da criação na Escama, NPC, bônus ao vivo e vantagens por categoria | Builder FE - Vitral | fix/fe-wizard-passos (wt-fe27) | em construção |
 | OPS-4 primeiro acesso quase instantâneo (dono) | A: Rastelo com a OPS-E; B a D: Ops - Fagulha | fix/ops-partida (wt-partida) | em andamento; não trava a publicação; [pacote](pacotes/OPS-4.md) |
-| FE-25 listas da configuração e Minhas fichas (entrega) | Corrimão; 3a Revisor - Peneira | fix/fe-padrao-config | entregue (d9e6aaa, 2cf4724, 386eb8a, 4b8fae3), ajustes entregues (4d2af1c, 568ab21, f67cfee); Corrimão encerrado; 3a APROVADO, integrado (cfab317); falta build e 3b |
+| FE-25 listas da configuração e Minhas fichas (entrega) | Corrimão; 3a Revisor - Peneira | fix/fe-padrao-config | entregue (d9e6aaa, 2cf4724, 386eb8a, 4b8fae3), ajustes entregues (4d2af1c, 568ab21, f67cfee); Corrimão encerrado; 3a APROVADO, integrado (cfab317), build verde; em 3b com a Vigia |
 | BE-25 quem saiu do jogo não mexe mais na ficha (QA, GRAVE) | Builder BE - Cancela | fix/be-acesso-ficha (wt-be25) | em construção; [pacote](pacotes/BE-25.md) |
 | FE-48 instalar no celular (webapp), pedido do dono | Builder FE - Rastelo, depois do OPS-E | a criar | na fila; [pacote](pacotes/FE-48.md); prova final só no site publicado, em Android e iPhone reais |
 | FE-49 diário: quem lê a anotação do Mestre (R42, R43 do QA) | próximo Builder FE livre | a criar | na fila; [pacote](pacotes/FE-49.md) |

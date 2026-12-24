@@ -51,7 +51,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | FE-3 contratos e serviços da ficha | Builder FE - Rebite | fix/fe-contratos (sobre fix/fe-sessao-integra) | em ajuste (3a Âncora, Opus) |
 | FE-5A base da criação de personagem | Builder FE - Alvorada | fix/fe-wizard (sobre fix/fe-contratos) | em andamento |
 | FE-4B resumo, atributos e aptidões da ficha | Builder FE - Mosaico | fix/fe-ficha-aba (sobre fix/fe-contratos) | em andamento |
-| FE-8 listas do jogador: fichas, jogos e habilidades | Builder FE - Vereda | fix/fe-listas (sobre fix/fe-sessao-integra) | em ajuste final (3 pontos do Bruma) |
+| FE-8 fichas, jogos e habilidades do jogador | Vereda; 3a Cerne e Bruma, últimos 3 pontos conferidos pelo Orquestrador | fix/fe-listas | integrado (6ef5fc8); 3b na fila do QA |
 | FE-13 telas do Mestre e criação de NPC | Builder FE - Mirante | fix/fe-mestre (sobre fix/fe-sessao-integra) | bloco 1 (NPC) ajustado até 239c51a, aprovado (Cerne; último ponto 53f3639 conferido pelo Orquestrador), só integra com o BE-2; bloco 2 em andamento |
 | FE-18 base do celular, login e perfil | Batente; 3a Cerne, ajustes conferidos pelo Orquestrador | fix/fe-mobile-base | integrado (236cb04); 3b na fila do QA |
 | FE-9 vantagens e Quem pode ter | Sinete; 3a Verso aprovado | fix/fe-vantagens | integrado (7d0441f); 3b na fila do QA |
@@ -138,3 +138,4 @@ Testes: um processo por vez, pela fila scripts/qa/um-teste.sh.
 - FE-18, depois do FE-1: roteiro a até g no fim de pacotes/FE-18.md. Conferir também que telas curtas (login, perfil, lista vazia) não ganharam rolagem. A área segura do iPhone só aparece em simulador ou aparelho: se não houver, registrar como não testado.
 - FE-9, depois do FE-1 e do FE-18: roteiro no fim de pacotes/FE-9.md (o passo 5 espera o BE-3).
 - FE-19 B e D, depois do FE-18: roteiro no fim de pacotes/FE-19.md. O guia cita "Pedir para entrar", que só aparece quando o FE-8 entrar.
+- FE-8, depois do FE-18, PRIORIDADE sobre FE-9 e FE-19: roteiro no fim de pacotes/FE-8.md. Olhar bem, a 390: ao pedir para entrar, a tela rola até o cartão em Meus jogos com "Aguardando".

@@ -41,8 +41,8 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | FE-19 B e D guia de primeiros passos, sinal ruim, voltar do celular e gavetas | Fecho; 3a Cerne aprovado | fix/fe-guia | integrado (05461a3); 3b passou, com sobras em QA-3B.md (R13 a R16) |
 | FE-2 base de configuração e tema | Builder FE - Urdume (dispensado) | fix/fe-config-base | 3a aprovado, integrado (0bc880f); 3b com o Vigia; 3b: 2 ajustes (R1, R2) com o Cinzel no FE-19 |
 | FE-4 a FE-8 | a recrutar | ver pacotes | aguardando FE-3 e BE-1 (FE-4 também FE-5A e FE-5B) |
-| FE-5B vantagens do wizard | a recrutar | fix/fe-wizard-vantagens | aguardando FE-5A e BE-2 |
-| FE-5C quem é e revisão | a recrutar | fix/fe-wizard-identificacao | aguardando FE-5A (paralelo ao 5B) |
+| FE-5B vantagens da criação de personagem | Builder FE - Alvorada | fix/fe-wizard | em andamento |
+| FE-5C quem é e revisão | Builder FE - Semente | fix/fe-wizard-identificacao | em andamento |
 | FE-5D casca do wizard | a recrutar | fix/fe-wizard-casca | aguardando FE-5B e FE-5C |
 | TST testes e lint leves | Builder - Pluma (dispensado) | fix/testes-fe, fix/testes-be | 3a aprovado, integrado nos dois repos; suíte completa só no fim |
 | BE-7 campos opcionais e upload grande | Builder BE - Fole | fix/be-campos-opcionais | 3a aprovado, integrado (8c14c56); falta 3b |
@@ -50,7 +50,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | FE-19 ajuda e primeiros passos (parte central) | Cinzel; 3a Malha, ajustes conferidos | fix/fe-ajuda | integrado (7ead971), com R1 e R2 do QA; FE-19 B espera o FE-1 |
 | FE-22 ações fixas no celular (pedido do dono) | análise Leme; Builder FE - Corrimão | fix/fe-barra-acoes | em andamento |
 | FE-3 contratos e serviços da ficha | Builder FE - Rebite | fix/fe-contratos (sobre fix/fe-sessao-integra) | em conferência final (Âncora, ffc2f3c) |
-| FE-5A base da criação de personagem | Builder FE - Alvorada | fix/fe-wizard (sobre fix/fe-contratos) | em andamento |
+| FE-5A base da criação de personagem | Alvorada; 3a Revisor - Cerne | fix/fe-wizard | em revisão (215df36); integra junto com 5B, 5C e 5D |
 | FE-4B resumo, atributos e aptidões da ficha | Mosaico; 3a Revisor - Cerne | fix/fe-ficha-aba (sobre fix/fe-contratos) | 3a aprovada (95c453d); integra logo depois do FE-3 |
 | FE-8 fichas, jogos e habilidades do jogador | Vereda; 3a Cerne e Bruma, últimos 3 pontos conferidos pelo Orquestrador | fix/fe-listas | integrado (6ef5fc8); 3b passou, com sobras em QA-3B.md (R13 a R16) |
 | FE-13 telas do Mestre: NPC aprovado (Cerne); jogos, prospecções e admin em ajuste (3a Sextante) | Builder FE - Mirante | fix/fe-mestre | 205198f; integra depois do FE-3 e com o BE-2 |

@@ -63,3 +63,9 @@ Do FE-18: setas do p-inputnumber empilhado têm uns 22 px no toque; nas telas no
 
 ## Ações fixas no celular (FE-22)
 O rodapé do assistente usa `app-barra-acoes`: principal "Próximo: …" ou "Criar personagem" (desabilitada com motivo), secundária "Voltar", em "Mais" "Sair e continuar depois", salvamento na linha `[estado]`. Componente e regras em [FE-22](FE-22.md), sem editá-lo; se ainda não estiver integrado, pular e avisar.
+
+## Da entrega do FE-5A (obrigatório)
+- Hoje o assistente passa em pontosDisponiveis o RESTANTE, não o total (J10): ao retomar um rascunho com pontos gastos, a barra diria "N pontos a mais", o que é falso. Passar disponíveis + já gasto (atributo: base + nível; aptidão: base), fixado no carregamento.
+- Passar também nível e id, isMestre, semNiveis, semLimite (NPC trava por saldo e teto até lá), vitais; limitador null quando não há níveis.
+- Dividir e Zerar entram na barra do FE-22.
+- FE-5A, 5B, 5C e 5D vão juntos para a principal: a base sozinha mostra saldo errado.

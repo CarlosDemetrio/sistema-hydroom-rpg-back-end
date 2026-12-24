@@ -19,3 +19,5 @@ Colocar `<app-ajuda>` com estas chaves, conforme [achados/AJUDA.md](../achados/A
 
 ## Ações fixas no celular (FE-22)
 Barra: "Nova anotação" nas anotações, "Adicionar imagem" nas imagens (no limite, desabilitada com o motivo). Componente e regras em [FE-22](FE-22.md), sem editá-lo; se ainda não estiver integrado, pular e avisar.
+
+Worktree pronta: /private/tmp/claude-501/s/713755736772/scratchpad/wt-fe7b (branch fix/fe-diario, com node_modules). Aparência: ../PADROES-UI.md vale sobre o desenho antigo.

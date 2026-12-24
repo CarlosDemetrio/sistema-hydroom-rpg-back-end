@@ -250,7 +250,7 @@ BE-9B/9C e FE-20, ao ligar o tempo real: incluir o evento jogo/mural (BE-21A).
 | BE-25 quem saiu do jogo não mexe mais na ficha (QA, GRAVE) | Builder BE - Cancela | fix/be-acesso-ficha (wt-be25) | em construção; [pacote](pacotes/BE-25.md) |
 | FE-48 instalar no celular (webapp), pedido do dono | Builder FE - Rastelo, depois do OPS-E | a criar | na fila; [pacote](pacotes/FE-48.md); prova final só no site publicado, em Android e iPhone reais |
 | FE-49 diário: quem lê a anotação do Mestre (R42, R43 do QA) | próximo Builder FE livre | a criar | na fila; [pacote](pacotes/FE-49.md) |
-| FE-28 etapa a, faixa verde nas telas | Encaixe e Talha | fix/fe-fundo, fix/fe-menu-sobre | integrado (12cf03d, b20fa71), suíte verde, na main b20fa71; 3b rápida feita (R46, R47 na etapa b), falta 3a (Peneira) |
+| FE-28 etapa a, faixa verde nas telas | Encaixe e Talha | fix/fe-fundo, fix/fe-menu-sobre | integrado (12cf03d, b20fa71), suíte verde, na main b20fa71; 3a feita: média do topo fixo no FE-4A, baixas na etapa b e na criação; 3b rápida feita (R46 e R47 no FE-51) |
 | BE-3 bloco 3, ajustes da 3a | Builder BE - Estribo; 3a Revisor - Esquadro | a mesma do bloco 3 (wt-be3) | em construção; [pacote](pacotes/BE-3-AJUSTES.md) |
 | BE-26 conta só entra com aprovação do admin (pedido do dono; não segura a publicação) | Builder BE - Porteiro; 3a Revisor - Aldrava | fix/be-aprovacao (wt-be26) | em construção; [pacote](pacotes/BE-26.md) |
 | FE-50 tela de espera e aprovação no admin | Builder FE - Postigo | fix/fe-aprovacao (wt-fe50) | em construção; [pacote](pacotes/BE-26.md) |

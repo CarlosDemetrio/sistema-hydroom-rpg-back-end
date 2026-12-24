@@ -120,3 +120,5 @@ Do QA do FE-4C, critério de aceite: R39, ALTA, "N para distribuir" não faz nad
 - O spec troca o template por vazio; o que os filhos pedem se confere na tela.
 - Tela: a instância do backend 8091 devolve o login para a 4211. Usei porta 4233 com proxy próprio mandando `Origin: http://localhost:4211`, e `localStorage.currentGameId` e `app-theme` para jogo e tema.
 - "Entrar" na lista de jogos do jogador me levou a /404 uma vez no QA; não investiguei.
+
+Da 3a da faixa verde (Peneira), média: no computador o topo fixo ocupava 350 px. Aceite: em 1440x900 e 1366x768, fixo na rolagem só o essencial em uma linha (nome, vida, essência), ou nada; celular segue estático.

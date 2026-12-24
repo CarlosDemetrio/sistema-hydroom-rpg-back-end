@@ -22,3 +22,6 @@ D. **Imagem nativa GraalVM (Fagulha), experimento separado.** Dockerfile.native,
 | fumaça | 7 de 7 | 2 de 7 |
 
 Falha única por trás das cinco: `ConversionFailedException` de Object para byte[] ao gravar o contexto de segurança na sessão do banco; a serialização Java dessas classes não está registrada na nativa. "Schema diferente" é falso: só espaço no fim da linha, no comparador.
+
+## Resultado 2 do teste nativo (24/12, execução 51654905723, 0fe036b)
+JVM 7 de 7, com 174 chamadas. Nativa: 1,49 s contra 14,66 s, 128 MiB contra 375 MiB, schema igual; fumaça 3 de 7. A API sem sessão passou; falta uma classe na gravação do login: `java.util.Collections$UnmodifiableRandomAccessList`. O teste de descoberta não a viu porque ela tem `writeReplace`: nos bytes aparece outra classe no lugar dela.

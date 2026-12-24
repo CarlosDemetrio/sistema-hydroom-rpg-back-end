@@ -60,7 +60,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | FE-25 padrão de tela nas configurações e Minhas fichas | Builder FE - Corrimão | fix/fe-padrao-config | em andamento |
 | FE-26 um topo só no app, tema e perfil na configuração (dono) | Builder FE - Alvorada | fix/fe-topo-unico | em andamento |
 | BE-11 mesma conta em vários aparelhos (dono) | Builder BE - Faísca | fix/be-varios-logins | em andamento |
-| FE-27 desenho da criação de personagem (dono) | desenho Analista - Pigmento (Opus); Builder FE - Semente | fix/fe-wizard-casca | desenho em andamento |
+| FE-27 desenho da criação de personagem (dono) | desenho Analista - Pigmento (Opus); Builder FE - Semente | fix/fe-wizard-casca | Atributos desenhado e mostrado ao dono, aguardando a opinião; outros quatro em andamento |
 | FE-28 PrimeNG no padrão dele (decisão do dono) | Builder FE - Encaixe com Analista - Pigmento | fix/fe-fundo | a iniciar, depois das listas cortadas e antes de Meus Jogos |
 | BE-12 textos das vantagens padrão (dono) | Builder BE - Faísca, depois do BE-11 | fix/be-textos-padrao | na fila |
 | FE-3 contratos e serviços da ficha | Builder FE - Rebite | fix/fe-contratos (sobre fix/fe-sessao-integra) | integrado (ffc2f3c; 3a Âncora aprovada); 3b na fila do QA; 3b passou, menos R29 (vai no FE-4A) |

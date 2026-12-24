@@ -87,3 +87,8 @@ Dono: "o site precisa ser SUPER otimizado para mobile, porque vai ser o que os j
 - Regra mudada pelo Mestre no meio do jogo atualiza as regras guardadas de todos.
 - Evento nunca revela o que a pessoa não pode ver (NPC oculto, ficha alheia).
 - Queda de sinal no celular: reconecta sozinho e busca o que perdeu.
+
+## Formulário com seções e "Salvar e criar outro" (da revisão do FE-19C)
+- Algo escolhido ou digitado numa seção e não adicionado: avisar ao salvar e ao fechar, sem perder o valor. Nunca dizer "atualizado com sucesso" escondendo o que ficou de fora.
+- Se as seções gravam na hora, o botão é "Fechar", não "Cancelar".
+- Resposta de "Salvar e criar outro" só prepara o próximo se o diálogo ainda está aberto e o jogo é o mesmo do envio.

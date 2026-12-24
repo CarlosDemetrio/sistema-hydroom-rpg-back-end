@@ -124,7 +124,7 @@ public class RacaConfiguracaoService extends AbstractConfiguracaoService<Raca, C
     }
 
     public List<RacaBonusAtributo> listarBonusAtributo(Long racaId) {
-        return bonusAtributoRepository.findByRacaId(racaId);
+        return bonusAtributoRepository.findByRacaIdWithAtributo(racaId);
     }
 
     @Transactional
@@ -158,7 +158,7 @@ public class RacaConfiguracaoService extends AbstractConfiguracaoService<Raca, C
     }
 
     public List<RacaClassePermitida> listarClassesPermitidas(Long racaId) {
-        return classePermitidaRepository.findByRacaId(racaId);
+        return classePermitidaRepository.findByRacaIdWithClasse(racaId);
     }
 
     @Transactional

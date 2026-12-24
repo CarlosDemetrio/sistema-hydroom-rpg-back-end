@@ -68,6 +68,38 @@ class ClasseRacaSubRecursosIntegrationTest extends ContratoMvcTestBase {
                 "{\"classeId\":%d}".formatted(classeId), "classeId", classeId);
     }
 
+    private void excluirReferenciaEListarVazio(
+            String base, Long donoId, String sub, String corpo, String recurso, Long referenciaId) throws Exception {
+        String url = base + "/{id}/" + sub;
+        criarEObterId(url, corpo, donoId);
+        como(mestre, delete("/api/v1/configuracoes/" + recurso + "/{id}", referenciaId)).andExpect(status().isNoContent());
+        como(mestre, get(url, donoId)).andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(0)));
+    }
+
+    @Test
+    void referenciaExcluidaSaiDaListaDaClasse() throws Exception {
+        Long bonusId = primeiroId("bonus");
+        Long aptidaoId = primeiroId("aptidoes");
+        Long classeId = novaClasse();
+        excluirReferenciaEListarVazio(CLASSES, classeId, "bonus",
+                "{\"bonusId\":%d,\"valorPorNivel\":1}".formatted(bonusId), "bonus", bonusId);
+        excluirReferenciaEListarVazio(CLASSES, criarEObterId(CLASSES,
+                "{\"jogoId\":%d,\"nome\":\"Classe CT02 b\",\"ordemExibicao\":98}".formatted(jogo.getId())), "aptidao-bonus",
+                "{\"aptidaoId\":%d,\"bonus\":1}".formatted(aptidaoId), "aptidoes", aptidaoId);
+    }
+
+    @Test
+    void referenciaExcluidaSaiDaListaDaRaca() throws Exception {
+        Long atributoId = primeiroId("atributos");
+        Long classeId = novaClasse();
+        Long racaId = novaRaca();
+        excluirReferenciaEListarVazio(RACAS, racaId, "bonus-atributos",
+                "{\"atributoId\":%d,\"bonus\":1}".formatted(atributoId), "atributos", atributoId);
+        excluirReferenciaEListarVazio(RACAS, criarEObterId(RACAS,
+                "{\"jogoId\":%d,\"nome\":\"Raca CT02 b\",\"ordemExibicao\":98}".formatted(jogo.getId())), "classes-permitidas",
+                "{\"classeId\":%d}".formatted(classeId), "classes", classeId);
+    }
+
     @Test
     void reordenarClassesERacas() throws Exception {
         for (String base : new String[]{CLASSES, RACAS}) {

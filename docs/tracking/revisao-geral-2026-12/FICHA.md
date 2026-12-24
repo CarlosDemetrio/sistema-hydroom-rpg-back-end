@@ -126,3 +126,9 @@ O detalhe de cada padrão fica em [PADROES-UI.md](PADROES-UI.md). Quem constrói
 
 ## Partes que o Mestre liga e desliga (dono, 24/12)
 Antes de construir função nova, leia a linha do seu pacote na tabela do fim de pacotes/BE-24A.md. No back só PartesDoJogoService decide se algo está ligado; na tela, só o PartesJogoService. Se eles ainda não existirem na sua base, siga sem a chave e diga na entrega.
+
+## O Mestre muda a ficha do jogador durante a sessão (dono, 24/12)
+"em uma sessão o mestre consegue aplicar e mudar bastante coisa na ficha de um player". Vale para toda tela e todo serviço da ficha:
+- O Mestre faz tudo de dentro da ficha do jogador e, as ações rápidas, do painel: dano, cura, essência, membro, condição, ajuste, XP, item, dinheiro, vantagem e Insólitus, prospecção.
+- A tela do jogador mostra a mudança sozinha e diz o que foi ("O Mestre deu 5 de dano"), sem fechar o que ele está digitando.
+- Dois mexendo ao mesmo tempo não se apagam: gravar manda só o que mudou, nunca a ficha inteira guardada no aparelho; o servidor soma a partir do valor atual. Teste obrigatório: Mestre muda X enquanto o jogador, com a tela velha, grava Y; ficam os dois.

@@ -5,7 +5,6 @@ import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarAtributoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarJogoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CreateFichaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.UpdateFichaRequest;
-import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
@@ -224,7 +223,7 @@ class FichaAtualizacaoDirectaIntegrationTest {
     }
 
     @Test
-    @DisplayName("Limitador soma base e nivel: o teto exato passa e um acima é recusado nos dois caminhos")
+    @DisplayName("Limitador soma base e nivel: barra só quando a soma sobe acima do teto")
     void limitadorSomaBaseENivel() {
         Long configId = limitarNivelUmEm(5);
         autenticarComo(jogador);
@@ -241,8 +240,13 @@ class FichaAtualizacaoDirectaIntegrationTest {
                 .findByFichaIdAndAtributoConfigId(ficha.getId(), configId).orElseThrow();
         atributo.setNivel(3);
         fichaAtributoRepository.save(atributo);
-        assertThrows(BusinessException.class, () -> fichaService.atualizar(ficha.getId(), new UpdateFichaRequest(
-                "Acima", null, null, null, null, null, null, null, null)));
+        // Já acima do teto: renomear e baixar passam, subir não
+        fichaService.atualizar(ficha.getId(), new UpdateFichaRequest(
+                "Acima", null, null, null, null, null, null, null, null));
+        fichaService.atualizarAtributos(ficha.getId(),
+                List.of(new AtualizarAtributoRequest(configId, 2, null, null)));
+        assertThrows(ValidationException.class, () -> fichaService.atualizarAtributos(ficha.getId(),
+                List.of(new AtualizarAtributoRequest(configId, 3, null, null))));
     }
 
     @Test

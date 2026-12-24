@@ -35,3 +35,6 @@ O `.maximumSessions(1)` do item 3 saiu antes, no BE-11 (24/12). Não refazer.
 Banido com sessão aberta continua acessando (achado do BE-11): RefreshAuthoritiesFilter recarrega o usuário e não olha o status. Recusar BANIDO ali com 401, com teste. Baixa prioridade.
 
 Mudança (24/12, OPS-A 5e17bf2): sessão no banco e cookie de 30 dias já feitos pelo Estaleiro. O item 4 daqui (apagar max-age e timeout 12h) NÃO vale mais; só o limite geral de pedidos continua. Banido com sessão aberta também sai daqui: o Estaleiro faz.
+
+## Mudança de ordem (24/12, dono)
+B e C começam já, sem esperar BE-6 e BE-8. Em C, ligar os eventos nos services que existem hoje; os pacotes seguintes acrescentam a linha deles. Já feito fora daqui: sessão no banco e 30 dias (OPS-A); não mexer em max-age nem timeout (item 4), conferir se maximumSessions ainda existe (item 3). O container dorme com 15 min sem pedido: canal aberto o mantém ligado, então o cliente fecha o canal com a tela escondida; prever isso no contrato do FE-20. O evento diz quem fez e o que mudou em palavras curtas ("O Mestre deu 5 de dano"), sem expor NPC oculto nem anotação do Mestre. Incluir o teste de dois mexendo ao mesmo tempo (FICHA, última seção) e listar os endpoints que hoje gravam a ficha inteira.

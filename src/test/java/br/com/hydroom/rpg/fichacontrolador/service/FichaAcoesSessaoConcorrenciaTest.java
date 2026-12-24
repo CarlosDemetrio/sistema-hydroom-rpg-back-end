@@ -39,7 +39,10 @@ import static org.mockito.Mockito.doAnswer;
  * Concorrência das ações da sessão. Sem {@code @Transactional}: cada thread tem a sua transação
  * e o que ela confirma é visto pelas outras. O H2 não prova a trava; rodar também em PostgreSQL.
  */
-@SpringBootTest
+// Grava de verdade (cada thread confirma a sua transação): por isso tem um banco só dela.
+// No banco comum, o jogo e as configurações que sobram derrubam as classes seguintes.
+@SpringBootTest(properties =
+        "spring.datasource.url=jdbc:h2:mem:concorrencia;DB_CLOSE_DELAY=-1;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE")
 @ActiveProfiles("test")
 @DisplayName("Ações da sessão — concorrência")
 class FichaAcoesSessaoConcorrenciaTest {

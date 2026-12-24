@@ -8,9 +8,15 @@ import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaEstadoCombateRespon
 import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaPreviewResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaResumoResponse;
 import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
+import br.com.hydroom.rpg.fichacontrolador.model.Raca;
+import br.com.hydroom.rpg.fichacontrolador.model.PresencaConfig;
+import br.com.hydroom.rpg.fichacontrolador.model.IndoleConfig;
+import br.com.hydroom.rpg.fichacontrolador.model.GeneroConfig;
+import br.com.hydroom.rpg.fichacontrolador.model.ClassePersonagem;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaAptidao;
 import br.com.hydroom.rpg.fichacontrolador.model.VantagemConfig;
 import br.com.hydroom.rpg.fichacontrolador.model.VantagemPreRequisito;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.FichaStatus;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoPreRequisito;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CreateFichaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarJogoRequest;
@@ -306,10 +312,6 @@ class PartesDoJogoIntegrationTest {
         Long aptidao = jdbc.queryForObject("SELECT MIN(aptidao_config_id) FROM ficha_aptidoes WHERE ficha_id = ?",
                 Long.class, ficha.getId());
         var semMexer = new UpdateFichaRequest("Herói", null, null, null, null, null, null, null, null);
-        assertThatThrownBy(() -> fichaService.atualizar(ficha.getId(), semMexer))
-                .hasMessageStartingWith("Pontos de aptidão excedidos");
-        sincronizar();
-
         desligar(ParteDoJogo.APTIDOES);
         assertThat(fichaService.listarAptidoes(ficha.getId())).isEmpty();
         assertThat(preview().aptidoes()).isEmpty();

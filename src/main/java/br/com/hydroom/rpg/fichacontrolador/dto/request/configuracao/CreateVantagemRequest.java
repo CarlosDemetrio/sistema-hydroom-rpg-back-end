@@ -48,4 +48,12 @@ public record CreateVantagemRequest(
     Long categoriaVantagemId,
 
     TipoVantagem tipoVantagem
-) {}
+) {
+    public CreateVantagemRequest {
+        if (tipoVantagem == null) tipoVantagem = TipoVantagem.VANTAGEM;
+        // Insólitus não tem custo; a coluna é obrigatória
+        if (tipoVantagem == TipoVantagem.INSOLITUS && (formulaCusto == null || formulaCusto.isBlank())) {
+            formulaCusto = "0";
+        }
+    }
+}

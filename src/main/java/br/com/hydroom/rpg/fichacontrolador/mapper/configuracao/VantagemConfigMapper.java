@@ -47,6 +47,7 @@ public interface VantagemConfigMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "jogo", ignore = true)
     @Mapping(target = "categoriaVantagem", ignore = true)
+    @Mapping(target = "tipoVantagem", defaultValue = "VANTAGEM")
     VantagemConfig toEntity(CreateVantagemRequest request);
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)

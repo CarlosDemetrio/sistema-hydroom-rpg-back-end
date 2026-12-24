@@ -31,3 +31,10 @@ Não testado: celular de verdade (voltar por gesto, instalação real), queda de
 
 ## Dados
 Criei os jogos 15 "VIGIA 3B" e 16 "VIGIA 3B ADM" e apaguei os dois. Não toquei em qa-periscopio-*. Portal de volta: jogador2, jogo 12, tema claro, navegador no padrão.
+
+
+## PASSAGEM para quem seguir
+- Próxima: junção do tempo real com acesso perdido; esperar o aviso de que está na 4211.
+- Abertos: as 3 falhas acima (com quem corrige); do R36 (entregas/vigia-1954.md), ação recusada aplicada depois sem aviso e abas que culpam a conexão; R34, R35, R48.
+- Scripts: /private/tmp/claude-501/s/379627317830/scratchpad (h.sh para o portal, be.py para API, setup.py cria jogo e ficha, au.js mede contraste e azul).
+- Cuidado no portal: recarregar a página antes de usar o voltar faz sair do app; navegar por dentro.

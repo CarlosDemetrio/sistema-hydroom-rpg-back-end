@@ -251,3 +251,22 @@ Observações: a aba Equipamentos num jogo sem itens não tem o atalho para cada
 - **R18 · média · valor negativo dá 500 em vez de 400** (`AtualizarAtributoRequest` tem `@Min(0)`; `GlobalExceptionHandler` não trata `HandlerMethodValidationException`). É a causa do R17 (o arquivo é antigo: não sei se o R17 já ocorria antes do BE-2).
 - **R19 · alta · jogador grava "sorte" e "classe" de aptidão:** `sorte=99, classe=99` aceito, total 198. Não sei se é de antes do BE-2.
 - Observação: ao subir para o nível 2 com a ficha cheia, a vida fica 2/3 e a essência 1/2.
+
+### BE-2, itens 4 a 10 e acréscimo
+
+| Roteiro | Resultado |
+|---|---|
+| 4. Só raça, só classe, as duas: sem escolha, errada, certa; trocar raça depois | **passou**: motivos claros; vira irregular e concluir cita os nomes |
+| 5. Dano por membro, salvar igual, membro perdido, ficha e NPC | **passou, menos o desfazer (R20)** |
+| 6. Vida e essência zeradas não voltam (atributo, equipar, renomear) | passou |
+| 7. Dois anéis +1: 2, 1, 2 | passou |
+| 8. Atributo, aptidão e bônus criados depois; excluir aptidão com e sem pontos | passou, com R22; os pontos da excluída voltam ao saldo |
+| 9. NPC forte salva; duplicar traz itens, descrição, vantagens, vida e essência cheias | passou |
+| 10. Riqueza no nível 1 custa 5; editar fórmula com `nivel` salva | passou |
+| Classe A > B > A no rascunho; atributo a mais recusa ("Retire 1") sem mexer nas vantagens | passou |
+
+- **R20 · média · desfazer dano com pouca vida devolve a mais.** Vida 3, dano 5 (vai a 0), dano de volta a 0 mandando só `membros`: fica 5, não 3 (ficha e NPC). Fica certo se o cliente mandar também `vidaAtual=3`: a tela nova precisa fazer isso ou o back guardar o que de fato tirou.
+- **R21 · média · a API aceita `vidaAtual` acima do total** (999/43, pelo jogador).
+- **R22 · média · ficha existente não mostra atributo, aptidão nem bônus novos ao abrir**; só depois de uma gravação (ex.: renomear).
+- Observação: comprei "Concentracao" como Guerreiro (3 pontos) e troquei para Monge, que a dá de graça: continua paga. É o que a regra "compradas ficam" diz; confirmar se o dono quer assim.
+- Só pela API: as telas antigas da ficha não foram usadas. Dados no jogo 10.

@@ -342,3 +342,12 @@ API e tela: ficha Atlas (Inteligência −3) salva atributos no assistente e no 
 | 4 (teclado) e 9 (área segura) | o portal não simula; falta aparelho real |
 
 - A 844 px as telas de configuração voltam ao botão no cabeçalho; Minhas fichas mantém a barra.
+
+## Reprovado pelo dono · "Meus Jogos" e o fundo azul (24/12)
+
+Eu tinha passado essa tela no bloco 2 sem apontar nada disso: erro meu.
+
+- **R26 · alta · texto sem a fonte do app:** o cartão é um `<button>` que não herda a fonte: `system-ui` em vez de Inter, nome do jogo com 11px, menor que a descrição (12,25px). `features/mestre/pages/jogos-list/jogos-list.component.ts`. Conferir outros botões usados como cartão.
+- **R27 · alta · espaço jogado fora:** em 390 cada jogo ocupa 134px, com "Editar/Excluir" numa linha própria; em 1440 é uma faixa larga quase vazia, texto miúdo num canto e ações no outro. Dono: "ridículo, é bug".
+- **R28 · alta · fundo azul em degradê:** `--app-bg-gradient` (`styles.css:55`, `theme-colors.ts:73`), no app inteiro. Dono: "muito feio". Precisa de decisão de UI/UX (paleta e fundo), não de remendo.
+- Print: `fe1-1440-jogos-fonte.png`.

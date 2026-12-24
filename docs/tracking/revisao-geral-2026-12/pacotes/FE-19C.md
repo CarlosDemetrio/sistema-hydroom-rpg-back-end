@@ -7,3 +7,6 @@ Chaves:
 - Raridades: config.raridade.{tela,jogadorPode,faixas}. Tipos: config.tipoItem.tela. Itens: config.item.{tela,peso,durabilidade,efeitos}.
 - Sem "?" por enquanto: config.classe.equipamento e os demais marcados no fim do AJUDA.md. Editor de fórmulas já explica o próprio campo: não repetir.
 Teste primeiro: em cada tela, o "?" abre o texto certo pelo toque. Aceite em 390 px, claro e escuro. Um spec por comando, pela fila; build e eslint dos alterados.
+
+## Desenho que faltou em classes e raças (TELAS-2, 7.2 e 7.3)
+Só em CFG/{classes-config,racas-config}: na lista, sai a coluna Descrição e entra um resumo legível ("+1 Força · 2 classes"); no formulário, seções recolhidas em p-fieldset dizendo o efeito de estarem vazias, "Salvar e criar outro" só no Novo, botões em coluna no celular. Nenhum campo ou função some. Reordenar não pode piscar o esqueleto da lista inteira.

@@ -43,7 +43,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | FE-5D casca do wizard | a recrutar | fix/fe-wizard-casca | aguardando FE-5B e FE-5C |
 | TST testes e lint leves | Builder - Pluma (dispensado) | fix/testes-fe, fix/testes-be | 3a aprovado, integrado nos dois repos; suíte completa só no fim |
 | FE-18 base de celular e peso | a recrutar | ver pacote | aguardando FE-1 e FE-2; antes ou junto das telas |
-| BE-7 campos opcionais e upload grande | Builder BE - Fole | fix/be-campos-opcionais | em andamento |
+| BE-7 campos opcionais e upload grande | Builder BE - Fole | fix/be-campos-opcionais | em revisão (Revisor - Prumo) |
 | BE-4 fórmulas, dados padrão, imagem, visibilidade | Builder BE - Fole | fix/be-formulas | 3a aprovado, integrado (498160a); falta 3b na tela |
 | BE-1 contrato | Builder BE - Bigorna | fix/be-contrato | em andamento |
 | BE-5 duplicar e exportar jogo | Builder BE - Tenaz | fix/be-duplicar-jogo | 3a pediu 1 ajuste (homônimo excluído no import) |

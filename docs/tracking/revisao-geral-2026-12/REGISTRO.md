@@ -258,3 +258,5 @@ BE-9B/9C e FE-20, ao ligar o tempo real: incluir o evento jogo/mural (BE-21A).
 | FE-51 cores das etiquetas e contraste (pedido do dono) | Revisor - Aquarela (Opus), aplica Builder FE - Talha | na fix/fe-fundo | revisão em andamento; [pacote](pacotes/FE-51.md); absorve R46 e R47 |
 | OPS-5 servidor não dorme no meio do jogo (pedido do dono, antes de publicar) | Ops - Estaleiro; 3a Revisor - Aldrava | a criar | na fila, depois do build que não encerra; [pacote](pacotes/OPS-5.md) |
 | BE-27 segredo do Google fora da sessão gravada; vantagem sem tipo dá 409 | Ops - Fagulha, depois do teste nativo; 3a Aldrava | a criar | na fila; [pacote](pacotes/BE-27.md) |
+
+**Canal de entrega (24/12):** agentes não usam mais `maestri ask "Claude Code"`; gravam arquivo em `/private/tmp/claude-501/s/713755736772/scratchpad/entregas/`. Motivo: as mensagens cortavam o que o dono digitava.

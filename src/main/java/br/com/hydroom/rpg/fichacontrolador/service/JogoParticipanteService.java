@@ -176,7 +176,9 @@ public class JogoParticipanteService {
      */
     public Optional<JogoParticipante> meuStatus(Long jogoId) {
         Usuario usuario = getUsuarioAtual();
-        return participanteRepository.findByJogoIdAndUsuarioId(jogoId, usuario.getId());
+        // Com dois papéis no jogo vale o de JOGADOR; o Mestre sem esse papel continua vendo o seu.
+        return participanteRepository.findByJogoIdAndUsuarioIdAndRole(jogoId, usuario.getId(), RoleJogo.JOGADOR)
+            .or(() -> participanteRepository.findByJogoIdAndUsuarioIdAndRole(jogoId, usuario.getId(), RoleJogo.MESTRE));
     }
 
     /**
@@ -187,7 +189,7 @@ public class JogoParticipanteService {
         Usuario usuario = getUsuarioAtual();
 
         JogoParticipante participante = participanteRepository
-            .findByJogoIdAndUsuarioId(jogoId, usuario.getId())
+            .findByJogoIdAndUsuarioIdAndRole(jogoId, usuario.getId(), RoleJogo.JOGADOR)
             .orElseThrow(() -> new ResourceNotFoundException("Participacao", jogoId));
 
         assertStatus(participante, StatusParticipante.PENDENTE, "cancelar solicitacao");

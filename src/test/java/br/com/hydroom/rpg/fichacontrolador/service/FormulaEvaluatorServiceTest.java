@@ -76,4 +76,18 @@ class FormulaEvaluatorServiceTest {
         FormulaValidationResult result = service.validarFormula("for + agi", Set.of("FOR", "AGI"));
         assertThat(result.valid()).isTrue();
     }
+
+    @Test
+    @DisplayName("min(total / 20, 3) com total 80 dá 3 e a fórmula é aceita no cadastro")
+    void min_eCalculadoEValidado() {
+        assertThat(service.calcularImpeto("min(total / 20, 3)", 80)).isEqualTo(3.0);
+        assertThat(service.validarFormula("min(total / 20, 3)", Set.of("total")).valid()).isTrue();
+        assertThat(service.isValid("MIN(total / 20, 3)", "total")).isTrue();
+    }
+
+    @Test
+    @DisplayName("max retorna o maior dos dois valores")
+    void max_eCalculado() {
+        assertThat(service.calcularImpeto("MAX(total, 3)", 1)).isEqualTo(3.0);
+    }
 }

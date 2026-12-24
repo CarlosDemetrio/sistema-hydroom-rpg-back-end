@@ -3,6 +3,7 @@ package br.com.hydroom.rpg.fichacontrolador.service;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.configuracao.FormulaValidationResult;
 import net.objecthunter.exp4j.Expression;
 import net.objecthunter.exp4j.ExpressionBuilder;
+import net.objecthunter.exp4j.function.Function;
 import org.springframework.stereotype.Service;
 
 import java.util.LinkedHashSet;
@@ -33,6 +34,21 @@ import java.util.stream.Collectors;
 @Service
 public class FormulaEvaluatorService {
 
+    /** exp4j não traz min nem max: precisam ser registradas em todo ExpressionBuilder. */
+    private static final Function MIN = new Function("min", 2) {
+        @Override
+        public double apply(double... a) {
+            return Math.min(a[0], a[1]);
+        }
+    };
+
+    private static final Function MAX = new Function("max", 2) {
+        @Override
+        public double apply(double... a) {
+            return Math.max(a[0], a[1]);
+        }
+    };
+
     /**
      * Avalia uma fórmula com variáveis contextuais.
      *
@@ -51,7 +67,8 @@ public class FormulaEvaluatorService {
             String normalizedFormula = normalizeFormula(formula);
 
             // Construir expressão com exp4j
-            ExpressionBuilder builder = new ExpressionBuilder(normalizedFormula);
+            ExpressionBuilder builder = new ExpressionBuilder(normalizedFormula)
+                    .functions(MIN, MAX);
 
             // Adicionar variáveis
             variables.keySet().forEach(builder::variable);
@@ -88,7 +105,8 @@ public class FormulaEvaluatorService {
 
         try {
             String normalizedFormula = normalizeFormula(formula);
-            ExpressionBuilder builder = new ExpressionBuilder(normalizedFormula);
+            ExpressionBuilder builder = new ExpressionBuilder(normalizedFormula)
+                    .functions(MIN, MAX);
 
             // Declarar variáveis esperadas
             for (String var : expectedVariables) {
@@ -132,7 +150,8 @@ public class FormulaEvaluatorService {
 
         // Passo 2: testar sintaxe declarando TODAS as variáveis extraídas (evita erro por variável desconhecida)
         try {
-            ExpressionBuilder builder = new ExpressionBuilder(normalized);
+            ExpressionBuilder builder = new ExpressionBuilder(normalized)
+                    .functions(MIN, MAX);
             variaveisUsadas.forEach(builder::variable);
             builder.build().validate();
         } catch (Exception e) {

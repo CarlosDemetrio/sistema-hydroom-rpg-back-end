@@ -3,6 +3,8 @@ package br.com.hydroom.rpg.fichacontrolador.controller;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.*;
 import br.com.hydroom.rpg.fichacontrolador.repository.*;
+import org.hibernate.SessionFactory;
+import org.hibernate.stat.Statistics;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,6 +22,8 @@ class FichaRevisaoContratoIntegrationTest extends ContratoMvcTestBase {
 
     @Autowired private ConfiguracaoNivelRepository nivelRepository;
     @Autowired private FichaRepository fichaRepository;
+    @Autowired private ConfiguracaoAtributoRepository atributoRepository;
+    @Autowired private ConfiguracaoAptidaoRepository aptidaoRepository;
     @Autowired private RacaVantagemPreDefinidaRepository racaVantagemRepository;
     @Autowired private ClassePontosConfigRepository classePontosRepository;
     @Autowired private FichaVantagemRepository fichaVantagemRepository;
@@ -244,6 +248,56 @@ class FichaRevisaoContratoIntegrationTest extends ContratoMvcTestBase {
         trocarClasse(ficha, b);
 
         conferirVantagens(ficha, daA);
+    }
+
+    // ==================== CONSULTAS DA LISTA ====================
+
+    @Test
+    @DisplayName("Listar vantagens disponíveis faz o mesmo número de consultas com mais vantagens")
+    void listaNaoFazUmaConsultaPorVantagem() throws Exception {
+        Raca raca = raca("Raça da Lista");
+        ClassePersonagem classe = classe("Classe da Lista");
+        Long ficha = criarFicha(",\"classeId\":%d,\"racaId\":%d".formatted(classe.getId(), raca.getId()));
+        VantagemConfig requisito = vantagem("Requisito da lista");
+        comprar(ficha, requisito).andExpect(status().isCreated());
+        comQuatroTiposDeRequisito("A", requisito, raca, classe);
+        comprar(ficha, vantagemRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).stream()
+                .filter(v -> v.getNome().equals("A-vantagem")).findFirst().orElseThrow())
+                .andExpect(status().isCreated());
+        long antes = consultasDaLista(ficha);
+
+        for (String grupo : List.of("B", "C", "D")) {
+            comQuatroTiposDeRequisito(grupo, requisito, raca, classe);
+        }
+
+        assertThat(consultasDaLista(ficha)).isEqualTo(antes);
+    }
+
+    private void comQuatroTiposDeRequisito(String grupo, VantagemConfig requisito, Raca raca,
+                                           ClassePersonagem classe) {
+        exigir(vantagem(grupo + "-vantagem"), requisito);
+        preRequisitoRepository.save(VantagemPreRequisito.builder().vantagem(vantagem(grupo + "-raca"))
+                .tipo(TipoPreRequisito.RACA).raca(raca).build());
+        preRequisitoRepository.save(VantagemPreRequisito.builder().vantagem(vantagem(grupo + "-classe"))
+                .tipo(TipoPreRequisito.CLASSE).classe(classe).build());
+        preRequisitoRepository.save(VantagemPreRequisito.builder().vantagem(vantagem(grupo + "-atributo"))
+                .tipo(TipoPreRequisito.ATRIBUTO).valorMinimo(1)
+                .atributo(atributoRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).get(0)).build());
+        preRequisitoRepository.save(VantagemPreRequisito.builder().vantagem(vantagem(grupo + "-aptidao"))
+                .tipo(TipoPreRequisito.APTIDAO).valorMinimo(1)
+                .aptidao(aptidaoRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).get(0)).build());
+    }
+
+    private long consultasDaLista(Long ficha) throws Exception {
+        sincronizar();
+        Statistics estatisticas = entityManager.getEntityManagerFactory()
+                .unwrap(SessionFactory.class).getStatistics();
+        estatisticas.setStatisticsEnabled(true);
+        estatisticas.clear();
+        como(jogador, get("/api/v1/fichas/{f}/vantagens/disponiveis", ficha)).andExpect(status().isOk());
+        long consultas = estatisticas.getPrepareStatementCount();
+        estatisticas.setStatisticsEnabled(false);
+        return consultas;
     }
 
     // ==================== APOIO ====================

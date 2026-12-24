@@ -142,10 +142,15 @@ public class FichaValidationService {
      * Concedida pelo Mestre ou pré-definida da classe ou raça não conta.
      */
     public boolean irregular(Ficha ficha, FichaVantagem vantagem) {
+        return irregular(ficha, vantagem, vantagemPreRequisitoRepository.findByVantagemId(
+                vantagem.getVantagemConfig().getId()));
+    }
+
+    /** Para quem já carregou os pré-requisitos da vantagem. */
+    public static boolean irregular(Ficha ficha, FichaVantagem vantagem, List<VantagemPreRequisito> preRequisitos) {
         return vantagem.getOrigem() == OrigemVantagem.JOGADOR
                 && !Boolean.TRUE.equals(vantagem.getConcedidoPeloMestre())
-                && foraDoPerfil(ficha, vantagemPreRequisitoRepository.findByVantagemId(
-                        vantagem.getVantagemConfig().getId()));
+                && foraDoPerfil(ficha, preRequisitos);
     }
 
     /** Impede concluir a ficha com vantagem fora do perfil. */

@@ -133,3 +133,20 @@ O merge do BE-2 (186d43c) já está neste ramo: o bloco 3 pode tocar FichaServic
 ## Entram primeiro no bloco 2 (24/12)
 - Da conferência do BE-2: requisito nulo ou de vantagem excluída derruba GET vantagens/disponiveis (500 no jogo inteiro) e a compra da dependente. FichaVantagemService, verificarPreRequisito e descrever, caso VANTAGEM: conta como não atendido, com o motivo "requisito excluído pelo Mestre", sem derrubar a lista. Teste excluindo o requisito direto pelo repositório.
 - R15 do QA: o jogador não recebe NPC nenhum em GET /jogos/{id}/fichas. Tem de receber os visíveis para todos E os liberados para ele, uma vez cada, com jogadorTemAcessoStats certo, sem números quando não liberado. NPC nem visível nem liberado não aparece. Achar por que o caso do QA (NPC 21, jogo 8) falhou. Teste pela API com dois jogadores.
+
+## Revisão 3a do bloco 1 (Bruma): ajustes, entram no bloco 2
+1. P1 RegistrosExcluidos.java:81-85 e AbstractConfiguracaoService.java:62-65: recadastrar dificuldade de NPC com o nome de uma excluída responde 201 e descarta os valores de atributo novos. Aplicar copiarValores(restaurado, nova.getValoresAtributo()). Teste pela API: criar, excluir, recriar com outros valores. Conferir as outras coleções com o mesmo padrão.
+2. RegistrosExcluidos.java:52-66: não reaproveitar registro quando só a SIGLA bate; só quando o nome bate.
+3. UsoConfiguracaoService.java:136: o 409 cita até 3 nomes e "e mais N" ("Usada pelas fichas Aria, Brom e mais 2").
+4. Decisão: o recálculo (RecalculoFichasService.java:31) não toca fichas MORTAS nem ABANDONADAS; X-Fichas-Recalculadas conta só as recalculadas.
+Sem ajuste: custo com muitas fichas (60 fichas em 1,7 s; o grupo tem 5 pessoas).
+
+## Roteiro do QA do bloco 1 (Mestre)
+1. Excluir classe e raça usadas por ficha: recusa dizendo onde; a ficha mantém a classe.
+2. Excluir gênero, índole, presença em ficha; atributo e aptidão com ponto distribuído: recusa. Atributo, aptidão e bônus sem uso, com fichas existentes: exclui; a ficha abre e salva.
+3. Excluir categoria com vantagem e tipo de aptidão com aptidão: recusa; as listas continuam abrindo.
+4. Excluir vantagem dada a ficha: recusa; revogar na ficha e excluir: ok.
+5. Trocar sigla usada em fórmula de bônus: recusa com o nome do bônus. Sigla de atributo ou vantagem igual à de um bônus: recusa. Só mudar maiúscula do nome: salva.
+6. Vantagem exclusiva de raça ou classe como requisito de outra: salva.
+7. Mudar fórmula de bônus: a ficha mostra o valor novo sem editar a ficha.
+8. Excluir gênero e recadastrar com o mesmo nome: salva. Dificuldade de NPC recadastrada: ficam os valores novos.

@@ -51,6 +51,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | BE-4 fórmulas, dados padrão, imagem, visibilidade | Builder BE - Fole | fix/be-formulas | 3a aprovado, integrado (498160a); falta 3b na tela |
 | FE-19 ajuda e primeiros passos (parte central) | Cinzel; 3a Malha, ajustes conferidos | fix/fe-ajuda | integrado (7ead971), com R1 e R2 do QA; FE-19 B espera o FE-1 |
 | FE-22 ações fixas no celular (pedido do dono) | Corrimão; 3a Revisor - Bruma | fix/fe-barra-acoes | integrado (6a7c12b; 3a aprovada); 3b na fila do QA |
+| FE-23 identidade visual e hierarquia (pedido do dono) | Analista - Pigmento (Opus) | - | etapa 1: direções para o dono escolher |
 | FE-3 contratos e serviços da ficha | Builder FE - Rebite | fix/fe-contratos (sobre fix/fe-sessao-integra) | integrado (ffc2f3c; 3a Âncora aprovada); 3b na fila do QA |
 | FE-5A base da criação de personagem | Alvorada; 3a Revisor - Cerne | fix/fe-wizard | revisado; ajuste do distribuidor vai no FE-5D; integra junto com 5B, 5C e 5D |
 | FE-4B resumo, atributos e aptidões da ficha | Mosaico; 3a Revisor - Cerne | fix/fe-ficha-aba (sobre fix/fe-contratos) | integrado (95c453d); 3b junto com o FE-4A, que liga [ficha] |
@@ -150,7 +151,7 @@ Testes: um processo por vez, pela fila scripts/qa/um-teste.sh.
 - Recomendação: front em Workers static assets, back em Cloudflare Containers (JVM, linux/amd64), Postgres do PlanetScale pago pela fatura da Cloudflare. Não usar D1: é SQLite, acessado por Worker ou HTTP, sem JDBC documentado, e o back é Hibernate com transações.
 - A provar antes: conexão do container ao Postgres na 5432 (a doc diz que outras portas saem direto com enableInternet true), tempo de partida da JVM, SSE pelo Worker, latência container x banco.
 - Sessão do login hoje fica na memória: dormir ou reiniciar o container derruba todo mundo. Precisa ir para o banco.
-- Banco: o dono achou o PlanetScale caro. Recomendado o Neon grátis (1 GB, dorme e acorda sozinho); comparados Supabase (pausa após 1 semana, sem backup), Aiven (desliga por inatividade, religar à mão), Prisma Postgres (200 mil comandos SQL/mês), Render (expira em 30 dias).
+- Banco: o dono achou o PlanetScale caro. Recomendado o Neon grátis, aguardando o ok dele (1 GB, dorme e acorda sozinho); comparados Supabase (pausa após 1 semana, sem backup), Aiven (desliga por inatividade, religar à mão), Prisma Postgres (200 mil comandos SQL/mês), Render (expira em 30 dias).
 - Fontes: developers.cloudflare.com/containers (pricing, limits, outbound-traffic), /d1, /hyperdrive; planetscale.com/pricing; neon.com/pricing (lidas em 24/12/2026).
 
 - R17 a R19 adiantados na principal (548b538, cópia de 8023885 do BE-3) e no ar no ambiente do QA em 24/12.

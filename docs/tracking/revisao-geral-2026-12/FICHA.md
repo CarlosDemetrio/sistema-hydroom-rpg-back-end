@@ -107,3 +107,7 @@ Dono: "o site precisa ser SUPER otimizado para mobile, porque vai ser o que os j
 
 ## Número que aceita negativo no celular (24/12)
 O teclado numérico do iPhone não tem sinal de menos. Campo de número com mínimo abaixo de zero usa p-inputnumber com showButtons, buttonLayout="horizontal" e ícones pi-plus e pi-minus, com 44 px. Campo com mínimo zero ou maior fica sem as setas.
+
+## Identidade visual e hierarquia (pedido do dono em 24/12)
+Palavras dele: "esse azul tá pavoroso, ainda mais que existe zero hierarquia visual, tudo bagunçado, cores que não fazem sentido". Pacote FE-23.
+Até o FE-23 fechar, em tela nova: nenhuma cor fixa, só tokens; cor só quando significa algo; uma ação principal por tela; um só elemento dominante por bloco; etiqueta colorida só para estado que muda a decisão.

@@ -4,6 +4,7 @@ import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarAptidaoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarAtributoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CreateFichaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.UpdateFichaRequest;
+import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
@@ -649,6 +650,22 @@ class FichaServiceIntegrationTest {
                 new UpdateFichaRequest("Renomeada", null, null, null, null, null, null, null, null));
 
         assertThat(atualizada.getNome()).isEqualTo("Renomeada");
+    }
+
+    @Test
+    @DisplayName("Recusa distribuir mais pontos de atributo ou aptidão do que a ficha tem")
+    void recusaDistribuirAcimaDoSaldo() {
+        autenticarComo(mestre);
+        Ficha ficha = fichaService.criar(new CreateFichaRequest(jogo.getId(), "Gastadora", jogador.getId(), null, null, null, null, null, false));
+        var atributos = atributoRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId());
+        Long aptidaoId = aptidaoRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).get(0).getId();
+        autenticarComo(jogador);
+
+        assertThrows(BusinessException.class, () -> fichaService.atualizarAtributos(ficha.getId(), List.of(
+                new AtualizarAtributoRequest(atributos.get(0).getId(), 2, null, null),
+                new AtualizarAtributoRequest(atributos.get(1).getId(), 2, null, null))));
+        assertThrows(BusinessException.class, () -> fichaService.atualizarAptidoes(ficha.getId(),
+                List.of(new AtualizarAptidaoRequest(aptidaoId, 4, null, null))));
     }
 
     @Test

@@ -149,6 +149,12 @@ class FichaAtualizacaoDirectaIntegrationTest {
                 .status(StatusParticipante.APROVADO)
                 .build());
 
+        // Saldo folgado: estes testes cobrem a atualização, não o limite de pontos
+        NivelConfig nivelUm = nivelConfigRepository.findByJogoIdAndNivel(jogo.getId(), 1).orElseThrow();
+        nivelUm.setPontosAtributo(100);
+        nivelUm.setPontosAptidao(100);
+        nivelConfigRepository.save(nivelUm);
+
         // Criar ficha com o jogador como dono
         ficha = fichaService.criar(
                 new CreateFichaRequest(jogo.getId(), "Herói de Teste",

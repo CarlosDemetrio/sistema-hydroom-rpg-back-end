@@ -700,6 +700,9 @@ public class FichaService {
         }
 
         List<FichaAtributo> todosAtributos = fichaAtributoRepository.findByFichaIdWithConfig(fichaId);
+        if (!ficha.isNpc()) {
+            fichaValidationService.validarPontosAtributo(todosAtributos, pontosFichaService.calcularTotais(ficha));
+        }
         fichaAtributoRepository.saveAll(todosAtributos);
 
         recalcular(ficha);
@@ -736,6 +739,9 @@ public class FichaService {
         }
 
         List<FichaAptidao> todasAptidoes = fichaAptidaoRepository.findByFichaId(fichaId);
+        if (!ficha.isNpc()) {
+            fichaValidationService.validarPontosAptidao(todasAptidoes, pontosFichaService.calcularTotais(ficha));
+        }
         fichaAptidaoRepository.saveAll(todasAptidoes);
 
         recalcular(ficha);

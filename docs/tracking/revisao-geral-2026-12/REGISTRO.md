@@ -35,7 +35,8 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | Pacote | Agente | Branch | Estado |
 |---|---|---|---|
 | CVE (Angular 21.2.28, Boot 4.0.11, PrimeNG fixo em 21.1.1) | Orquestrador | fix/cves | integrado no back (923 testes, 0 falhas); front verde fora as 26 falhas antigas |
-| FE-1 sessão, papéis e navegação | Bilro (dispensado); 3a Quilha pediu ajustes (achados/REVISAO-FE-1.md); ajuste: Builder FE - Fecho (Opus) | fix/fe-sessao | ajustes entregues (f27326d), revisão final com o Quilha |
+| FE-1 sessão, papéis e navegação | Bilro e Fecho; 3a Quilha (Opus) aprovado | fix/fe-sessao-integra | integrado (7fcaaea); 3b na fila do QA |
+| FE-19 B guia no menu e no início, sinal ruim e voltar do celular | Builder FE - Fecho | fix/fe-guia | em andamento |
 | FE-2 base de configuração e tema | Builder FE - Urdume (dispensado) | fix/fe-config-base | 3a aprovado, integrado (0bc880f); 3b com o Vigia; 3b: 2 ajustes (R1, R2) com o Cinzel no FE-19 |
 | FE-4 a FE-8 | a recrutar | ver pacotes | aguardando FE-3 e BE-1 (FE-4 também FE-5A e FE-5B) |
 | FE-5A distribuidor de pontos | a recrutar | fix/fe-wizard | aguardando FE-3 e FE-9 |
@@ -129,3 +130,4 @@ Testes: um processo por vez, pela fila scripts/qa/um-teste.sh.
 - FE-11 (itens, tipos e raridades), em 390, 360 e 1440, claro e escuro: cartões sem rolagem lateral; cor, Sim/Não e faixas em raridades; criar item com peso 1,5, efeito e requisito, fechar e reabrir sem perder nada; remover pede confirmação; as 3 abas e o rodapé cabem a 360; jogo sem raridade ou tipo leva à tela certa e a máscara do diálogo não fica presa; excluir em uso mostra o motivo. Limpar Durabilidade ainda não funciona: é do BE-3.
 - FE-10 (classes e raças), em 390, 360 e 1440, claro e escuro: criar, salvar, fechar e reabrir classe com bônus, aptidão, pontos, vantagem e equipamento, e raça com bônus negativo, classe permitida, pontos e vantagem; toque real nos botões de menos e mais (44 px); 6 abas sem corte a 1440 e roláveis a 360; "Adicionar Equipamento" por cima do diálogo da classe no celular; nome de grupo longo a 360; trocar de jogo com diálogo aberto; jogo vazio leva à tela certa. Excluir classe em uso ainda não bloqueia: é do BE-3.
 - FE-19 e ajustes do FE-2, nas 16 telas de configuração e nos cabeçalhos: criar item que cai na página 2 rola até ele; rótulo "Descrição" inteiro no cartão; buscar no celular mostra "Limpe a busca para reordenar"; títulos sem mudança de layout. O "?" só aparece quando as telas passarem a chave (FE-9, FE-12, FE-19C).
+- FE-1, PRIORIDADE, em 390, 360 e 1440, claro e escuro: lista a até k no fim de achados/REVISAO-FE-1.md, principalmente a, b, c, e, f. Mais: "Voltar ao jogo" e "Ver jogos" na administração a 360; conta banida e o botão Sair; expirar a sessão com formulário aberto e entrar de novo; em Classes e Raças, trocar de jogo com o diálogo aberto e rede lenta. Voltar do celular após trocar de jogo e sinal caindo: esperar o FE-19 B.

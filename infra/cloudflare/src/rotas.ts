@@ -1,11 +1,16 @@
 /** A tela de entrada lê isto para ligar o servidor antes de ir ao Google */
 export const SAUDE = "/api/public/health";
 
+/** Os dois passos do Google; nenhum outro caminho de login chega ao servidor */
+export const LOGIN = ["/oauth2/authorization/google", "/login/oauth2/code/google"];
+
 export type Rota = "tela" | "api" | "sem-sessao" | "nao-existe";
 
 export function decidirRota(pedido: Request): Rota {
 	const { pathname } = new URL(pedido.url);
-	if (pathname.startsWith("/oauth2/authorization/") || pathname.startsWith("/login/oauth2/")) return "api";
+	if (pathname.startsWith("/oauth2/authorization/") || pathname.startsWith("/login/oauth2/")) {
+		return LOGIN.includes(pathname) && pedido.method === "GET" ? "api" : "nao-existe";
+	}
 	if (!pathname.startsWith("/api/")) return "tela";
 	// Da rota pública o site só usa a saúde; e o app é do mesmo endereço, então não há consulta OPTIONS
 	if (pathname === SAUDE && pedido.method === "GET") return "api";

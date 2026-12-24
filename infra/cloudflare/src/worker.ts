@@ -1,6 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
 import { PORTA, atender, esperarPronto, ligar, variaveisDoContainer } from "./container.ts";
-import { Portaria, porteiro, receber } from "./passe.ts";
+import { type Contagem, Portaria, porteiro, receber } from "./passe.ts";
 import { Permanencia } from "./permanencia.ts";
 import { pedidoParaOContainer } from "./rotas.ts";
 
@@ -28,7 +28,7 @@ export class Api extends DurableObject<Env> {
 			put: (chave, valor) => ctx.storage.put(chave, valor),
 		});
 		this.portaria = new Portaria({
-			get: (chave) => ctx.storage.get<{ dia: string; total: number }>(chave),
+			get: (chave) => ctx.storage.get<Contagem>(chave),
 			put: (chave, valor) => ctx.storage.put(chave, valor),
 		});
 		if (!env.PASSE_SEGREDO) console.warn("PASSE_SEGREDO não cadastrado: sem passe e sem limite para acordar");

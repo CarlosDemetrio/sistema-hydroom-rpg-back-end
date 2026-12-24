@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { COOKIE, LOGINS_POR_DIA, Portaria, emitirPasse, passeAte, porteiro, receber } from "../src/passe.ts";
+import { COOKIE, LOGINS_POR_DIA, LOGINS_POR_IP, Portaria, emitirPasse, passeAte, porteiro, receber } from "../src/passe.ts";
 
 const SEGREDO = "segredo-de-teste";
 const DIA = 24 * 60 * 60_000;
@@ -10,8 +10,15 @@ const AGORA = Date.UTC(2026, 0, 10, 15);
 const LOGIN = "/oauth2/authorization/google";
 const DADOS = "/api/v1/jogos";
 
-const pedido = (caminho: string, cookie = "", method = "GET") =>
-	new Request(`https://ficha.example${caminho}`, { method, headers: cookie ? { cookie } : {} });
+const pedido = (caminho: string, cookie = "", method = "GET", ip = "") =>
+	new Request(`https://ficha.example${caminho}`, {
+		method,
+		headers: { ...(cookie && { cookie }), ...(ip && { "cf-connecting-ip": ip }) },
+	});
+
+let aparelhos = 0;
+/** Um IP diferente a cada chamada, para o teto por IP não entrar onde não é o assunto */
+const outroIp = () => `198.51.${Math.floor(++aparelhos / 250)}.${aparelhos % 250}`;
 
 const passe = async (agora = AGORA, segredo = SEGREDO) => `${COOKIE}=${await emitirPasse(segredo, agora)}`;
 
@@ -21,8 +28,8 @@ function casa({ segredo = SEGREDO as string | undefined, guardado = new Map<stri
 		{ get: async (c) => guardado.get(c), put: async (c, v) => void guardado.set(c, v) },
 		() => estado.agora,
 	);
-	const pedir = (caminho: string, cookie = "", method = "GET") =>
-		porteiro(pedido(caminho, cookie, method), {
+	const pedir = (caminho: string, cookie = "", method = "GET", ip = outroIp()) =>
+		porteiro(pedido(caminho, cookie, method, ip), {
 			segredo,
 			portaria,
 			agora: () => estado.agora,
@@ -229,11 +236,12 @@ test("sair apaga o passe, mesmo sem sessão", async () => {
 /** Borda e porteiro ligados um no outro, como no Worker publicado */
 function site() {
 	const c = casa();
-	const pedir = (caminho: string, cookie = "", method = "GET") =>
-		receber(pedido(caminho, cookie, method), {
+	const pedir = (caminho: string, cookie = "", method = "GET", ip = outroIp()) =>
+		receber(pedido(caminho, cookie, method, ip), {
 			assets: { fetch: async () => new Response("<html>") },
 			servidor: async (p) => {
-				const r = await c.pedir(new URL(p.url).pathname, p.headers.get("cookie") ?? "");
+				const ip = p.headers.get("cf-connecting-ip")!;
+				const r = await c.pedir(new URL(p.url).pathname, p.headers.get("cookie") ?? "", "GET", ip);
 				// a partir daqui o servidor está ligado
 				if (r.ok) c.estado.dormindo = false;
 				return r;
@@ -284,4 +292,53 @@ test("o resto da rota pública continua fechado", async () => {
 		assert.equal((await s.pedir(caminho, "", method)).status, 404, `${method} ${caminho}`);
 	}
 	assert.equal(s.estado.acordadas, 0);
+});
+
+const MESA = "203.0.113.7";
+
+test("um IP só não gasta o dia: passa do teto dele e os outros seguem entrando", async () => {
+	const c = casa();
+	for (let i = 0; i < LOGINS_POR_IP; i++) assert.equal((await c.pedir(LOGIN, "", "GET", MESA)).status, 200);
+	for (let i = 0; i < LOGINS_POR_DIA; i++) assert.equal((await c.pedir(LOGIN, "", "GET", MESA)).status, 429);
+	assert.equal(c.estado.acordadas, LOGINS_POR_IP);
+	// as recusadas não contaram no dia
+	for (let i = LOGINS_POR_IP; i < LOGINS_POR_DIA; i++) assert.equal((await c.pedir(LOGIN)).status, 200);
+	c.estado.agora += DIA;
+	assert.equal((await c.pedir(LOGIN, "", "GET", MESA)).status, 200);
+});
+
+test("no IPv6 o teto vale para a rede do aparelho, não para cada endereço", async () => {
+	const c = casa();
+	const enderecos = ["2001:db8:1:2::1", "2001:db8:1:2:aaaa:bbbb:cccc:1", "2001:0db8:0001:0002:0:0:0:9"];
+	for (let i = 0; i < LOGINS_POR_IP; i++) await c.pedir(LOGIN, "", "GET", enderecos[i % 3]);
+	assert.equal((await c.pedir(LOGIN, "", "GET", "2001:db8:1:2::ffff")).status, 429);
+	assert.equal((await c.pedir(LOGIN, "", "GET", "2001:db8:1:3::1")).status, 200);
+	assert.equal((await c.pedir(LOGIN, "", "GET", "2001:db8::1")).status, 200);
+});
+
+test("dez celulares no mesmo Wi-Fi entram, e só quem liga o servidor conta", async () => {
+	const s = site();
+	for (let celular = 0; celular < 10; celular++) {
+		for (const caminho of [SAUDE, LOGIN, "/login/oauth2/code/google?code=x"]) {
+			assert.equal((await s.pedir(caminho, "", "GET", MESA)).status, 200, `${celular} ${caminho}`);
+		}
+	}
+	assert.equal(s.contadas(), 1);
+});
+
+test("do Google só os dois caminhos exatos, e só GET, chegam ao servidor", async () => {
+	const s = site();
+	for (const [caminho, method] of [
+		["/oauth2/authorization/x", "GET"],
+		["/oauth2/authorization/google/x", "GET"],
+		["/login/oauth2/code/x", "GET"],
+		["/login/oauth2/", "GET"],
+		[LOGIN, "POST"],
+		[LOGIN, "HEAD"],
+		["/login/oauth2/code/google", "POST"],
+	]) {
+		assert.equal((await s.pedir(caminho, "", method)).status, 404, `${method} ${caminho}`);
+	}
+	assert.equal(s.estado.acordadas, 0);
+	assert.equal(s.contadas(), 0);
 });

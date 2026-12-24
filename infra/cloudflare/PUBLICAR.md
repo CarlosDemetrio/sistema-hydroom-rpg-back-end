@@ -48,9 +48,10 @@ openssl rand -base64 48 | npx wrangler secret put PASSE_SEGREDO
 
 - Quem o servidor atende como conta aprovada ganha um passe de 30 dias no aparelho, renovado com o uso. Sair apaga o passe. O passe não dá acesso a nada.
 - Com o servidor ligado, nada muda para ninguém.
-- Com o servidor desligado, quem tem passe o acorda sempre. Sem passe, só a entrada acorda (a leitura de saúde `/api/public/health` que a tela de entrada faz, ou a ida ao Google), no máximo 20 vezes por dia somando todo mundo (uma entrada demorada pode contar 2). Depois disso a resposta é 429, sem ligar, até o dia seguinte; um aparelho com passe que abra o site acorda o servidor, e enquanto ele estiver ligado todos entram.
+- Com o servidor desligado, quem tem passe o acorda sempre. Sem passe, só a entrada acorda (a leitura de saúde `/api/public/health` que a tela de entrada faz, ou a ida ao Google), no máximo 20 vezes por dia somando todo mundo e 6 de um mesmo IP (uma entrada demorada pode contar 2). Só conta quem encontra o servidor desligado: dez celulares no mesmo Wi-Fi gastam 1 ou 2. Depois disso a resposta é 429, sem ligar, até o dia seguinte; um aparelho com passe que abra o site acorda o servidor, e enquanto ele estiver ligado todos entram.
 - Aparelho sem passe com o servidor desligado pode ver a tela de entrada, mesmo com a sessão ainda válida: basta entrar de novo.
-- O site precisa ir junto com a FE-53: enquanto abrir a tela de entrada ler a saúde sozinha, cada abertura sem passe com o servidor desligado gasta uma das 20.
+- O Worker e o front da FE-53 saem na mesma publicação: com o front antigo, abrir a tela de entrada lê a saúde sozinha e cada abertura sem passe com o servidor desligado gasta uma das 20.
+- **O limite é de vezes que acorda, não de tempo ligado.** Com o servidor ligado, um robô com cookie inventado passa e cada pedido recomeça a contagem de inatividade: dá para mantê-lo ligado sem parar. Risco aceito; o teto é o mês inteiro ligado, cerca de US$ 13.
 
 **Sem o segredo** o site funciona como antes: não há passe nem limite de acordar, e qualquer cookie de sessão acorda o servidor. O registro do Worker avisa "PASSE_SEGREDO não cadastrado".
 

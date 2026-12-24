@@ -2,11 +2,13 @@
  * Robô não gasta o servidor (OPS-6). O passe é um cookie assinado pelo Worker para quem o servidor
  * já atendeu como conta aprovada. Ele não dá acesso a nada: só permite acordar o servidor à vontade.
  */
-import { SAUDE, decidirRota, responderTela } from "./rotas.ts";
+import { LOGIN, SAUDE, decidirRota, responderTela } from "./rotas.ts";
 
 export const COOKIE = "__Host-passe";
 /** Vezes por dia, somando todo mundo, que alguém sem passe acorda o servidor para entrar */
 export const LOGINS_POR_DIA = 20;
+/** Teto de um mesmo IP dentro do dia. Com o servidor ligado nada conta: uma mesa no mesmo Wi-Fi gasta 1 ou 2 */
+export const LOGINS_POR_IP = 6;
 
 const DIA_MS = 24 * 60 * 60_000;
 const VALIDADE_MS = 30 * DIA_MS;
@@ -39,9 +41,18 @@ export async function passeAte(cookies: string, segredo: string, agora = Date.no
 	return confere && Number(ate) > agora ? Number(ate) : 0;
 }
 
-interface Contagem {
+export interface Contagem {
 	dia: string;
 	total: number;
+	porIp: Record<string, number>;
+}
+
+/** No IPv6 um aparelho troca de endereço à vontade dentro da própria rede (/64) */
+function redeDe(ip: string): string {
+	if (!ip.includes(":")) return ip;
+	const [antes, depois] = ip.split("::").map((lado) => lado.split(":").filter(Boolean));
+	const zeros = depois ? Array(8 - antes.length - depois.length).fill("0") : [];
+	return [...antes, ...zeros, ...(depois ?? [])].slice(0, 4).map((g) => parseInt(g, 16).toString(16)).join(":");
 }
 
 interface Guarda {
@@ -53,7 +64,7 @@ interface Guarda {
 export class Portaria {
 	private guarda: Guarda;
 	private relogio: () => number;
-	private contagem: Contagem = { dia: "", total: 0 };
+	private contagem: Contagem = { dia: "", total: 0, porIp: {} };
 
 	constructor(guarda: Guarda, relogio: () => number = Date.now) {
 		this.guarda = guarda;
@@ -65,19 +76,20 @@ export class Portaria {
 	}
 
 	/** Sem await, para dois pedidos ao mesmo tempo não contarem como um */
-	deixarAcordar(): boolean {
+	deixarAcordar(ip: string): boolean {
 		// dia no horário de Brasília
 		const dia = new Date(this.relogio() - 3 * 60 * 60_000).toISOString().slice(0, 10);
-		if (this.contagem.dia !== dia) this.contagem = { dia, total: 0 };
-		if (this.contagem.total >= LOGINS_POR_DIA) return false;
-		this.contagem = { dia, total: this.contagem.total + 1 };
+		if (this.contagem.dia !== dia) this.contagem = { dia, total: 0, porIp: {} };
+		const { total, porIp } = this.contagem;
+		const rede = redeDe(ip);
+		if (total >= LOGINS_POR_DIA || (porIp[rede] ?? 0) >= LOGINS_POR_IP) return false;
+		this.contagem = { dia, total: total + 1, porIp: { ...porIp, [rede]: (porIp[rede] ?? 0) + 1 } };
 		void this.guarda.put(CHAVE, this.contagem);
 		return true;
 	}
 }
 
-const ehLogin = (caminho: string) =>
-	caminho.startsWith("/oauth2/authorization/") || caminho.startsWith("/login/oauth2/");
+const ehLogin = (caminho: string) => LOGIN.includes(caminho);
 
 /** 2xx aqui só sai para conta aprovada: a pendente também recebe 200 em "quem sou eu" e ao sair */
 const provaAprovacao = (caminho: string, status: number) =>
@@ -118,7 +130,7 @@ export async function porteiro(pedido: Request, porta: Porta): Promise<Response>
 	if (!ate && porta.dormindo()) {
 		// a saúde é o primeiro passo da entrada: liga aqui e a ida ao Google já o encontra ligado
 		if (!ehLogin(pathname) && pathname !== SAUDE) return new Response(null, { status: 401 });
-		if (!porta.portaria.deixarAcordar()) {
+		if (!porta.portaria.deixarAcordar(pedido.headers.get("cf-connecting-ip") ?? "sem-ip")) {
 			return new Response(TENTE_MAIS_TARDE, {
 				status: 429,
 				headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "retry-after": "3600" },

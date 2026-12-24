@@ -270,3 +270,19 @@ Observações: a aba Equipamentos num jogo sem itens não tem o atalho para cada
 - **R22 · média · ficha existente não mostra atributo, aptidão nem bônus novos ao abrir**; só depois de uma gravação (ex.: renomear).
 - Observação: comprei "Concentracao" como Guerreiro (3 pontos) e troquei para Monge, que a dá de graça: continua paga. É o que a regra "compradas ficam" diz; confirmar se o dono quer assim.
 - Só pela API: as telas antigas da ficha não foram usadas. Dados no jogo 10.
+
+## FE-3 · visibilidade do NPC (24/12, interrompido pela prioridade do NPC)
+
+390 px, jogo "QA BE2", NPC 32.
+
+| Item | Resultado |
+|---|---|
+| a. Dois liberados + global: salvar e reabrir mantém; o NPC está na lista dos jogadores e abre | passou (o R15 está corrigido no back; lista conferida pela API) |
+| b. Ligar e desligar o global sem salvar: seleção intacta, Salvar travado | passou |
+| c. Um, trocar, nenhum: conferido por jogador (200/403) | passou |
+| d. Rede lenta trava os campos; corte ao salvar não grava; corte ao abrir explica e "Tentar novamente" funciona | passou |
+| Liberado sem ficha aparece "(sem ficha neste jogo)" | passou |
+| e, f, g e abas novas da ficha | não testados ainda |
+
+- Observação: com global ligado e ninguém liberado, o NPC aparece na lista e abrir dá 403 (é a decisão do FE-3).
+- O back aceita uma sessão por usuário: entrar de novo com a mesma conta derruba a outra ("Sua sessão expirou").

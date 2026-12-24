@@ -19,6 +19,7 @@ import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoAtributoReposi
 import br.com.hydroom.rpg.fichacontrolador.repository.MembroCorpoConfigRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.VantagemConfigRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.VantagemEfeitoRepository;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoEfeito;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

@@ -24,3 +24,5 @@ Aceite B: dois usuários conectados, o não autorizado não recebe evento de fic
 ## Parte C · ligar os eventos (depois do BE-8, que é o último a mexer nos services)
 10. Uma linha `eventos.xxx(...)` em cada método da tabela "Quem dispara" de TEMPO-REAL, nos services (nunca na controller). Inclui os services criados pelo BE-6 e BE-8 (regras, completar com o padrão) e `ReordenacaoService` para os cinco reordenar do BE-8.
 Teste primeiro: um caso por `tipo`/`parte`, e um que percorre os `service/configuracao/*` conferindo que criar, atualizar e excluir somam `versaoRegras` (sub-registros inclusive: bônus de classe, efeito, pré-requisito).
+
+Com o BE-2 pronto: incluir no casos-calculo.json (BE-9A) os tipos vida atual e membro perdido (contrato do PUT /vida), lidos pelos dois lados.

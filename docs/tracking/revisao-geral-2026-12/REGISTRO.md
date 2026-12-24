@@ -50,7 +50,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | BE-4 fórmulas, dados padrão, imagem, visibilidade | Builder BE - Fole | fix/be-formulas | 3a aprovado, integrado (498160a); falta 3b na tela |
 | FE-19 ajuda e primeiros passos | Builder FE - Cinzel | fix/fe-ajuda | em revisão (Revisor - Malha), com R1 e R2 do QA; antes de FE-9, FE-12, FE-13 e das telas do jogador |
 | FE-19C ajuda em classes, raças e itens; desenho 7.2 e 7.3 em classes e raças | a definir | fix/fe-ajuda-config | na fila; depois de FE-19, FE-10 e FE-11 |
-| BE-9A casos de cálculo | Cadinho; 3a Revisor - Prisco | fix/be-casos-calculo (sobre o BE-2) | em revisão (f17489a); integrar junto com o BE-2 |
+| BE-9A casos de cálculo | Cadinho; 3a Revisor - Prisco | fix/be-casos-calculo (sobre o BE-2) | 3a aprovado; casos extras a caminho; integrar junto com o BE-2 |
 | BE-9B canal, sessão e pacote de regras | a definir | fix/be-tempo-real | na fila; depois do BE-3; libera o FE-20 |
 | BE-9C ligar os eventos | a definir | fix/be-tempo-real | na fila; depois do BE-8 |
 | FE-20 canal e regras no aparelho | a definir | a criar | na fila; depois de FE-1, FE-3 e BE-9B |
@@ -94,6 +94,7 @@ Testes: um processo por vez, pela fila scripts/qa/um-teste.sh.
 - Tempo real por SSE; sessão de 12 h; vários aparelhos ao mesmo tempo; limite geral 600/min (achados/TEMPO-REAL.md). Mudança no deploy-gcp.yml espera o dono.
 - O CI do front não baixa o back: os casos de cálculo são conferidos na máquina, na suíte final.
 - Ajuda: exemplo com número só aparece quando a tela passa o valor do jogo; as telas devem passar (FE-19).
+- Arredondamento: 2 casas e depois inteiro, meio para cima; negativo no meio sobe (-2,5 vira -2), igual nos dois lados.
 - Importar jogo aceita custo e efeito customizado como vieram da origem (BE-5).
 - Em fórmula de custo, nivel vale o mesmo que nivel_vantagem (BE-2).
 - Fórmula customizada calcula quando tem fórmula e alvo; sem isso é efeito narrativo, com selo.

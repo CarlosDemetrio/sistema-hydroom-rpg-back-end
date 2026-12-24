@@ -229,5 +229,5 @@ Observações: a aba Equipamentos num jogo sem itens não tem o atalho para cada
 - **R15 · média (back) · o jogador não vê NPC nenhum em "Minhas fichas".** NPC 21 visível e liberado para o jogador2: `GET /fichas/21` responde 200, mas `GET /jogos/8/fichas` devolve ao jogador só as fichas dele (`FichaService.listar`), e `/jogos/8/npcs` é 403. A tela está preparada para o NPC, mas ele nunca chega.
 - **R16 · baixa · depois de recarregar, o cartão "Aguardando" perde o nome do Mestre** (fica só "0 jogadores").
 - Observações: cancelar pedido já aprovado mostra o texto do back sem acentos ("Não é possível cancelar solicitacao participante com status APROVADO"); a ficha aberta (477 px) e o assistente (413 px) rolam de lado; "Editar" abre uma tela chamada "Criar Personagem"; botões medidos com 39 px com mouse (o toque não é emulado aqui).
-- Claro e 360/1440 ainda não vistos no FE-8.
+- Claro em 360 e 1440: Jogos e Fichas legíveis, sem rolagem lateral (Habilidades vista em 360).
 - Dados de teste no jogo 8: fichas 10 a 20 do jogador2, NPCs 21 e 22, uma habilidade.

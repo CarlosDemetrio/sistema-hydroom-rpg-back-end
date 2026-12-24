@@ -18,9 +18,10 @@ test("API sem cookie de sessão é recusada sem acordar o servidor", () => {
 	assert.equal(decidirRota(pedido("/api/v1/usuarios/me", { cookie: "XSESSIONID=1; a=2" })), "sem-sessao");
 });
 
-test("API com cookie e login do Google vão para o servidor; rota pública não existe", () => {
+test("API com cookie e login do Google vão para o servidor; da rota pública só a saúde", () => {
 	assert.equal(decidirRota(pedido("/api/v1/jogos", { cookie: "a=1; SESSIONID=abc" })), "api");
-	assert.equal(decidirRota(pedido("/api/public/health")), "nao-existe");
+	assert.equal(decidirRota(pedido("/api/public/health")), "api");
+	assert.equal(decidirRota(pedido("/api/public/outra")), "nao-existe");
 	assert.equal(decidirRota(pedido("/oauth2/authorization/google")), "api");
 	assert.equal(decidirRota(pedido("/login/oauth2/code/google?code=x&state=y")), "api");
 });

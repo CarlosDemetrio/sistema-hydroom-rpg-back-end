@@ -210,7 +210,7 @@ test("limitador ausente ou com defeito não tranca ninguém", async () => {
 
 test("o que não precisa do servidor não chega nele", async () => {
 	const b = borda();
-	assert.equal((await b.pedir("/api/public/health")).status, 404);
+	assert.equal((await b.pedir("/api/public/outra")).status, 404);
 	assert.equal((await b.pedir(DADOS, "SESSIONID=s", "OPTIONS")).status, 404);
 	assert.equal((await b.pedir(DADOS, "")).status, 401);
 	assert.equal((await b.pedir("/jogos")).status, 200);
@@ -224,4 +224,64 @@ test("sair apaga o passe, mesmo sem sessão", async () => {
 		assert.match(passeNovo(r)!, /^__Host-passe=;.*Max-Age=0/);
 	}
 	assert.equal(passeNovo(await b.pedir(DADOS)), undefined);
+});
+
+/** Borda e porteiro ligados um no outro, como no Worker publicado */
+function site() {
+	const c = casa();
+	const pedir = (caminho: string, cookie = "", method = "GET") =>
+		receber(pedido(caminho, cookie, method), {
+			assets: { fetch: async () => new Response("<html>") },
+			servidor: async (p) => {
+				const r = await c.pedir(new URL(p.url).pathname, p.headers.get("cookie") ?? "");
+				// a partir daqui o servidor está ligado
+				if (r.ok) c.estado.dormindo = false;
+				return r;
+			},
+		});
+	const contadas = () => c.guardado.get("acordadasSemPasse")?.total ?? 0;
+	return { ...c, pedir, contadas };
+}
+
+const SAUDE = "/api/public/health";
+
+test("entrar com o servidor desligado: a saúde liga, conta uma vez e a ida ao Google não conta de novo", async () => {
+	const s = site();
+	const r = await s.pedir(SAUDE);
+	assert.equal(r.status, 200);
+	assert.equal(passeNovo(r), undefined);
+	assert.equal((await s.pedir(LOGIN)).status, 200);
+	assert.equal((await s.pedir("/login/oauth2/code/google?code=x")).status, 200);
+	assert.equal(s.estado.acordadas, 1);
+	assert.equal(s.contadas(), 1);
+});
+
+test("com o servidor ligado a saúde passa sem gastar o limite", async () => {
+	const s = site();
+	s.estado.dormindo = false;
+	for (let i = 0; i <= LOGINS_POR_DIA; i++) assert.equal((await s.pedir(SAUDE)).status, 200);
+	assert.equal(s.contadas(), 0);
+});
+
+test("limite do dia estourado: a saúde responde 429 sem ligar; quem tem passe liga", async () => {
+	const s = site();
+	for (let i = 0; i < LOGINS_POR_DIA; i++) {
+		s.estado.dormindo = true;
+		await s.pedir(LOGIN);
+	}
+	s.estado.dormindo = true;
+	const acordadas = s.estado.acordadas;
+	const r = await s.pedir(SAUDE);
+	assert.equal(r.status, 429);
+	assert.equal(s.estado.acordadas, acordadas);
+	assert.equal((await s.pedir(SAUDE, `${await passe()}`)).status, 200);
+	assert.equal(s.estado.acordadas, acordadas + 1);
+});
+
+test("o resto da rota pública continua fechado", async () => {
+	const s = site();
+	for (const [caminho, method] of [["/api/public/outra", "GET"], [`${SAUDE}/x`, "GET"], [SAUDE, "POST"], [SAUDE, "OPTIONS"]]) {
+		assert.equal((await s.pedir(caminho, "", method)).status, 404, `${method} ${caminho}`);
+	}
+	assert.equal(s.estado.acordadas, 0);
 });

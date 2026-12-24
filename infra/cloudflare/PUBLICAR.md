@@ -48,8 +48,9 @@ openssl rand -base64 48 | npx wrangler secret put PASSE_SEGREDO
 
 - Quem o servidor atende como conta aprovada ganha um passe de 30 dias no aparelho, renovado com o uso. Sair apaga o passe. O passe não dá acesso a nada.
 - Com o servidor ligado, nada muda para ninguém.
-- Com o servidor desligado, quem tem passe o acorda sempre. Sem passe, só o botão de entrar acorda, no máximo 20 vezes por dia somando todo mundo (uma entrada demorada pode contar 2). Depois disso aparece "Tente mais tarde" até o dia seguinte; um aparelho com passe que abra o site acorda o servidor, e enquanto ele estiver ligado todos entram.
-- Aparelho sem passe com o servidor desligado vê a tela de entrada, mesmo com a sessão ainda válida: basta entrar de novo.
+- Com o servidor desligado, quem tem passe o acorda sempre. Sem passe, só a entrada acorda (a leitura de saúde `/api/public/health` que a tela de entrada faz, ou a ida ao Google), no máximo 20 vezes por dia somando todo mundo (uma entrada demorada pode contar 2). Depois disso a resposta é 429, sem ligar, até o dia seguinte; um aparelho com passe que abra o site acorda o servidor, e enquanto ele estiver ligado todos entram.
+- Aparelho sem passe com o servidor desligado pode ver a tela de entrada, mesmo com a sessão ainda válida: basta entrar de novo.
+- O site precisa ir junto com a FE-53: enquanto abrir a tela de entrada ler a saúde sozinha, cada abertura sem passe com o servidor desligado gasta uma das 20.
 
 **Sem o segredo** o site funciona como antes: não há passe nem limite de acordar, e qualquer cookie de sessão acorda o servidor. O registro do Worker avisa "PASSE_SEGREDO não cadastrado".
 
@@ -57,7 +58,7 @@ openssl rand -base64 48 | npx wrangler secret put PASSE_SEGREDO
 
 **Limite por IP** (vale com ou sem segredo): 600 pedidos e 60 entradas por minuto. Acima disso, "Muitos pedidos" por um minuto. A contagem é aproximada, por região da Cloudflare. Os valores estão em `wrangler.jsonc`.
 
-Conferir depois de publicar: entrar, abrir um jogo e ver no navegador o cookie `__Host-passe`; sair e ver que ele sumiu; numa janela anônima, `/api/public/health` responde 404.
+Conferir depois de publicar: entrar, abrir um jogo e ver no navegador o cookie `__Host-passe`; sair e ver que ele sumiu; numa janela anônima, `/api/public/outra` responde 404 e `/api/public/health` responde 200 (liga o servidor).
 
 ## Página aberta na versão anterior
 

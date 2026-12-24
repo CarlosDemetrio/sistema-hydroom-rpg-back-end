@@ -1,10 +1,14 @@
+/** A tela de entrada lê isto para ligar o servidor antes de ir ao Google */
+export const SAUDE = "/api/public/health";
+
 export type Rota = "tela" | "api" | "sem-sessao" | "nao-existe";
 
 export function decidirRota(pedido: Request): Rota {
 	const { pathname } = new URL(pedido.url);
 	if (pathname.startsWith("/oauth2/authorization/") || pathname.startsWith("/login/oauth2/")) return "api";
 	if (!pathname.startsWith("/api/")) return "tela";
-	// Nada no site usa a rota pública; e o app é do mesmo endereço, então não há consulta OPTIONS
+	// Da rota pública o site só usa a saúde; e o app é do mesmo endereço, então não há consulta OPTIONS
+	if (pathname === SAUDE && pedido.method === "GET") return "api";
 	if (pathname.startsWith("/api/public/") || pedido.method === "OPTIONS") return "nao-existe";
 	// Aba deslogada não acorda o servidor. Cookie inventado é barrado no porteiro (passe.ts)
 	return /(^|;\s*)SESSIONID=/.test(pedido.headers.get("cookie") ?? "") ? "api" : "sem-sessao";

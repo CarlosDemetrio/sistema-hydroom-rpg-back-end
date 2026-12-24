@@ -2,10 +2,10 @@
  * Robô não gasta o servidor (OPS-6). O passe é um cookie assinado pelo Worker para quem o servidor
  * já atendeu como conta aprovada. Ele não dá acesso a nada: só permite acordar o servidor à vontade.
  */
-import { decidirRota, responderTela } from "./rotas.ts";
+import { SAUDE, decidirRota, responderTela } from "./rotas.ts";
 
 export const COOKIE = "__Host-passe";
-/** Vezes por dia, somando todo mundo, que alguém sem passe acorda o servidor pelo login */
+/** Vezes por dia, somando todo mundo, que alguém sem passe acorda o servidor para entrar */
 export const LOGINS_POR_DIA = 20;
 
 const DIA_MS = 24 * 60 * 60_000;
@@ -116,7 +116,8 @@ export async function porteiro(pedido: Request, porta: Porta): Promise<Response>
 	const ate = await passeAte(pedido.headers.get("cookie") ?? "", segredo, agora);
 	// Daqui até encaminhar não pode haver await: é ele que marca a partida como iniciada
 	if (!ate && porta.dormindo()) {
-		if (!ehLogin(pathname)) return new Response(null, { status: 401 });
+		// a saúde é o primeiro passo da entrada: liga aqui e a ida ao Google já o encontra ligado
+		if (!ehLogin(pathname) && pathname !== SAUDE) return new Response(null, { status: 401 });
 		if (!porta.portaria.deixarAcordar()) {
 			return new Response(TENTE_MAIS_TARDE, {
 				status: 429,

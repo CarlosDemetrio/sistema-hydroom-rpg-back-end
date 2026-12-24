@@ -23,3 +23,5 @@ Mudanças:
 Teste primeiro: `FormulaEvaluatorServiceTest`: `min(total / 20, 3)` com total 80 dá 3. Novo teste de inicialização: toda vantagem pré-definida de classe do provider existe no jogo criado.
 
 
+
+Autorizado também: service/CloudinaryUploadService.java (BE-44), só em volta da chamada ao cliente; falha de qualquer tipo segue o mesmo 502 do IOException, com mensagem clara.

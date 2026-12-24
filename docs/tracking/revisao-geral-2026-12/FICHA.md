@@ -47,3 +47,20 @@ Só entra o que foi confirmado lendo o código (ou o fonte do PrimeNG). Dúvida 
 - A suíte inteira é só do Orquestrador, uma vez, no fim de tudo. Nas integrações roda apenas o que foi tocado.
 - Testes só em H2 ou no Postgres descartável `rpg-qa-postgres`. Nunca em outro banco da máquina.
 - Lint entra na mesma fila, só nos arquivos alterados, com cache: `/Users/carlosdemetrio/IdeaProjects/ficha-controlador/scripts/qa/um-teste.sh node node_modules/eslint/bin/eslint.js --cache <arquivos>`. Nunca `ng lint` no projeto todo.
+
+## Celular primeiro (pedido do dono, 24/12). Vale sobre qualquer pacote de front
+Dono: "o site precisa ser SUPER otimizado para mobile, porque vai ser o que os jogadores irão usar principalmente".
+- Toda tela do jogador é desenhada primeiro em 360 a 390 px e só depois ampliada. As do Mestre também precisam funcionar no celular.
+- Sem rolagem horizontal da página; tabela vira lista ou cartões; diálogo ocupa a tela toda no celular, com o botão principal sempre alcançável.
+- Alvo de toque de no mínimo 44 px. Campo com fonte de 16 px ou mais (evita zoom no iOS) e teclado certo (inputmode). Nada que dependa de passar o mouse.
+- O que se usa durante a sessão (vida, essência, dados, vantagens) fica a no máximo um toque da ficha aberta.
+- Leve em rede móvel: rota sob demanda, imagem no tamanho certo, sem carregar aba que não foi aberta.
+- Aceite do QA: 390x844 primeiro, depois 360x800 e 1440. Tela do jogador reprovada no celular está reprovada.
+
+## Pedidos do dono feitos direto ao QA (24/12)
+- "olha principalmente as modais, porque várias estão cagadas, vários forms bem ruins, configuracao também tá meio ruim"
+- "o maior erro era na criação de npc que tava uma porcaria"
+- "testa principalmente usar essas regras novas e criar fichas (...) principalmente a parte de fórmulas e usar pra criar ficha de npc"
+- Criação de personagem: "ta HORRIVEL". Refazer a tela, não só corrigir (QA-48).
+- Anotação: "ridicula de ruim". Refazer (QA-60).
+- "e lembra do light mode": toda tela é conferida nos dois temas; sem cor fixa que só funcione em um.

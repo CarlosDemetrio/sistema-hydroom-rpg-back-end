@@ -18,3 +18,13 @@ FX-12, FX-14, FX-15, seção 4.7; step-vantagens utilizável fora do wizard (ent
   Teste primeiro: dado `listNiveis` vazia, então o aviso aparece, "Próximo" segue ativo e não há "/ 20" na tela.
 - **DP-3, texto vazio apaga** (`steps/step-descricao/step-descricao.component.ts`). Emitir o texto como está, inclusive `''`. Hoje `valor || null` faz a descrição antiga voltar, porque nulo mantém o valor. Nome do personagem não entra: é obrigatório.
   Teste primeiro: dada descrição preenchida, quando apaga tudo, então emite `''` e o PUT leva `descricao: ''`.
+
+Reescrever os specs do wizard hoje 100% comentados (ficha-wizard e ficha-wizard-passo4; 74 de 75 falham ao reativar), cobrindo o fluxo novo.
+
+## Celular (achados/MOBILE.md, Analista - Bolso)
+Leia /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/achados/MOBILE.md: "Tradução de classes", "Regras para todo pacote" e os IDs abaixo (linha, efeito e correção). Aceite em 390x844, depois 360x800 e 1440, sem rolagem horizontal.
+- Arquivo que ENTRA no pacote: `shared/components/wizard-rodape/*` (não era de ninguém).
+- MB-20 (P0): `p-stepper` com números e só o nome do passo atual; nenhum passo fora de 360 px.
+- MB-21 (P0): rodapé fixo (`sticky`, `bottom: 0`, `env(safe-area-inset-bottom)`), com o aviso de salvamento em linha própria.
+- MB-22 a MB-25: saldo fixo no topo dos passos 3 a 5, aptidões em duas linhas, "Ver mais" na vantagem, `autocapitalize="words"` no nome.
+- `step-vantagens` é reusado em diálogo na ficha (FX-13): precisa funcionar em 360 px nos dois lugares.

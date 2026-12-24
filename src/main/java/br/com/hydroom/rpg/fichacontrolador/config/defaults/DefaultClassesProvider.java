@@ -88,7 +88,7 @@ public class DefaultClassesProvider {
             List.of(
                 new ClasseVantagemPreDefinidaDefault("Treinamento em Combate Ofensivo", null, 1),
                 new ClasseVantagemPreDefinidaDefault("Treinamento em Combate Evasivo", null, 1),
-                new ClasseVantagemPreDefinidaDefault("Memória Fotográfica", null, 1)
+                new ClasseVantagemPreDefinidaDefault("Memória Fotográfica", "VMF", 1)
             )
         );
     }
@@ -113,7 +113,7 @@ public class DefaultClassesProvider {
             List.of(
                 new ClasseVantagemPreDefinidaDefault("Treinamento em Combate Evasivo", null, 2),
                 new ClasseVantagemPreDefinidaDefault("Treinamento em Combate Ofensivo", null, 1),
-                new ClasseVantagemPreDefinidaDefault("Concentração", null, 1)
+                new ClasseVantagemPreDefinidaDefault("Concentração", "VCON", 1)
             )
         );
     }
@@ -137,7 +137,7 @@ public class DefaultClassesProvider {
             ),
             List.of(
                 new ClasseVantagemPreDefinidaDefault("Treinamento em Combate Ofensivo", null, 2),
-                new ClasseVantagemPreDefinidaDefault("Saúde de Ferro", null, 1)
+                new ClasseVantagemPreDefinidaDefault("Saúde de Ferro", "VSFE", 1)
             )
         );
     }
@@ -163,7 +163,7 @@ public class DefaultClassesProvider {
             List.of(
                 new ClasseVantagemPreDefinidaDefault("Treinamento em Combate Ofensivo", null, 1),
                 new ClasseVantagemPreDefinidaDefault("Treinamento em Combate Evasivo", null, 1),
-                new ClasseVantagemPreDefinidaDefault("Saque Rápido", null, 1)
+                new ClasseVantagemPreDefinidaDefault("Saque Rápido", "VSRQ", 1)
             )
         );
     }
@@ -186,9 +186,9 @@ public class DefaultClassesProvider {
                 new ClasseAptidaoBonusDefault("Prontidão", 2, 4)
             ),
             List.of(
-                new ClasseVantagemPreDefinidaDefault("Treinamento Mágico", null, 1),
-                new ClasseVantagemPreDefinidaDefault("Treinamento em Percepção Mágica", null, 1),
-                new ClasseVantagemPreDefinidaDefault("Herança", null, 1)
+                new ClasseVantagemPreDefinidaDefault("Treinamento Mágico", "VTM", 1),
+                new ClasseVantagemPreDefinidaDefault("Treinamento em Percepção Mágica", "VTPM", 1),
+                new ClasseVantagemPreDefinidaDefault("Herança", "VHER", 1)
             )
         );
     }
@@ -211,9 +211,9 @@ public class DefaultClassesProvider {
                 new ClasseAptidaoBonusDefault("Prontidão", 2, 4)
             ),
             List.of(
-                new ClasseVantagemPreDefinidaDefault("Treinamento Mágico", null, 2),
-                new ClasseVantagemPreDefinidaDefault("Treinamento Lógico", null, 1),
-                new ClasseVantagemPreDefinidaDefault("Concentração", null, 1)
+                new ClasseVantagemPreDefinidaDefault("Treinamento Mágico", "VTM", 2),
+                new ClasseVantagemPreDefinidaDefault("Treinamento Lógico", "VTL", 1),
+                new ClasseVantagemPreDefinidaDefault("Concentração", "VCON", 1)
             )
         );
     }
@@ -236,9 +236,9 @@ public class DefaultClassesProvider {
                 new ClasseAptidaoBonusDefault("Sentir Motivação", 2, 4)
             ),
             List.of(
-                new ClasseVantagemPreDefinidaDefault("Treinamento Mágico", null, 1),
-                new ClasseVantagemPreDefinidaDefault("Treinamento em Percepção Mágica", null, 1),
-                new ClasseVantagemPreDefinidaDefault("Concentração", null, 1)
+                new ClasseVantagemPreDefinidaDefault("Treinamento Mágico", "VTM", 1),
+                new ClasseVantagemPreDefinidaDefault("Treinamento em Percepção Mágica", "VTPM", 1),
+                new ClasseVantagemPreDefinidaDefault("Concentração", "VCON", 1)
             )
         );
     }
@@ -261,9 +261,9 @@ public class DefaultClassesProvider {
                 new ClasseAptidaoBonusDefault("Sobrevivência", 2, 4)
             ),
             List.of(
-                new ClasseVantagemPreDefinidaDefault("Treinamento Mágico", null, 1),
-                new ClasseVantagemPreDefinidaDefault("Treinamento Lógico", null, 1),
-                new ClasseVantagemPreDefinidaDefault("Vínculo com Organização", null, 1)
+                new ClasseVantagemPreDefinidaDefault("Treinamento Mágico", "VTM", 1),
+                new ClasseVantagemPreDefinidaDefault("Treinamento Lógico", "VTL", 1),
+                new ClasseVantagemPreDefinidaDefault("Vínculo com Organização", "VVO", 1)
             )
         );
     }
@@ -286,9 +286,9 @@ public class DefaultClassesProvider {
                 new ClasseAptidaoBonusDefault("Observação", 2, 4)
             ),
             List.of(
-                new ClasseVantagemPreDefinidaDefault("Treinamento Mágico", null, 1),
-                new ClasseVantagemPreDefinidaDefault("Treinamento em Manipulação", null, 1),
-                new ClasseVantagemPreDefinidaDefault("Saúde de Ferro", null, 1)
+                new ClasseVantagemPreDefinidaDefault("Treinamento Mágico", "VTM", 1),
+                new ClasseVantagemPreDefinidaDefault("Treinamento em Manipulação", "VTMA", 1),
+                new ClasseVantagemPreDefinidaDefault("Saúde de Ferro", "VSFE", 1)
             )
         );
     }
@@ -313,8 +313,8 @@ public class DefaultClassesProvider {
             ),
             List.of(
                 new ClasseVantagemPreDefinidaDefault("Treinamento em Combate Evasivo", null, 1),
-                new ClasseVantagemPreDefinidaDefault("Saque Rápido", null, 2),
-                new ClasseVantagemPreDefinidaDefault("Ofícios", null, 1)
+                new ClasseVantagemPreDefinidaDefault("Saque Rápido", "VSRQ", 2),
+                new ClasseVantagemPreDefinidaDefault("Ofícios", "VOFI", 1)
             )
         );
     }
@@ -337,9 +337,9 @@ public class DefaultClassesProvider {
                 new ClasseAptidaoBonusDefault("Atuação", 2, 4)
             ),
             List.of(
-                new ClasseVantagemPreDefinidaDefault("Treinamento em Manipulação", null, 1),
-                new ClasseVantagemPreDefinidaDefault("Ofícios", null, 2),
-                new ClasseVantagemPreDefinidaDefault("Vínculo com Organização", null, 1)
+                new ClasseVantagemPreDefinidaDefault("Treinamento em Manipulação", "VTMA", 1),
+                new ClasseVantagemPreDefinidaDefault("Ofícios", "VOFI", 2),
+                new ClasseVantagemPreDefinidaDefault("Vínculo com Organização", "VVO", 1)
             )
         );
     }

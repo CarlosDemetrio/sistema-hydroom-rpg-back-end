@@ -327,4 +327,30 @@ class FichaVisibilidadeServiceIntegrationTest {
         var auth = new UsernamePasswordAuthenticationToken(usuario.getEmail(), "n/a");
         SecurityContextHolder.getContext().setAuthentication(auth);
     }
+
+    @Test
+    @DisplayName("Salvar a lista mantendo um jogador que já estava não dá conflito")
+    void substituirMantendoJogador_naoConflita() {
+        autenticarComo(mestre);
+        var request = new AtualizarVisibilidadeRequest(List.of(jogador.getId()), true);
+        fichaVisibilidadeService.atualizar(npc.getId(), request);
+
+        var response = fichaVisibilidadeService.atualizar(npc.getId(), request);
+
+        assertThat(response.jogadoresComAcesso()).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("Jogador removido da lista pode voltar")
+    void jogadorRemovido_podeVoltar() {
+        autenticarComo(mestre);
+        var comJogador = new AtualizarVisibilidadeRequest(List.of(jogador.getId()), true);
+        fichaVisibilidadeService.atualizar(npc.getId(), comJogador);
+        var vazia = fichaVisibilidadeService.atualizar(npc.getId(), new AtualizarVisibilidadeRequest(List.of(), true));
+        assertThat(vazia.jogadoresComAcesso()).isEmpty();
+
+        var response = fichaVisibilidadeService.atualizar(npc.getId(), comJogador);
+
+        assertThat(response.jogadoresComAcesso()).hasSize(1);
+    }
 }

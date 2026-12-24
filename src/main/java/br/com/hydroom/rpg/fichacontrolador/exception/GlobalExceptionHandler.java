@@ -294,7 +294,7 @@ public class GlobalExceptionHandler {
         ErrorResponse response = new ErrorResponse(
                 LocalDateTime.now(),
                 HttpStatus.BAD_GATEWAY.value(),
-                "Falha ao comunicar com serviço externo. Tente novamente em instantes.",
+                ex.getMessage(),
                 request.getRequestURI()
         );
 

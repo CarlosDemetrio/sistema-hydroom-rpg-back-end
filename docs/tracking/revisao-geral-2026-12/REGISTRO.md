@@ -13,10 +13,14 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 |---|---|---|---|
 | Front mestre, shared, PrimeNG | Analista - Prisma (dispensado) | achados/FE-MESTRE.md | entregue: 5 P0, 39 P1, 22 P2 |
 | Front jogador, core | Analista - Bússola (dispensado) | achados/FE-JOGADOR.md | entregue: 7 P0, 51 P1, 13 P2 |
+| Celular (telas do jogador primeiro) | Analista - Bolso (dispensado) | achados/MOBILE.md | entregue |
+| Cobertura: cada achado do QA tem pacote dono | Analista - Trama | achados/COBERTURA.md | em andamento |
+| Desenho das telas a refazer (criação de personagem, anotação, subir de nível, NPC) | Analista - Croqui | achados/TELAS.md | em andamento |
 | Back | Analista - Granito (dispensado) | achados/BE.md | entregue: 10 P0 (9 reproduzidos), 35 P1, 4 P2 |
-| Contrato front x back | Analista - Ponte | achados/CONTRATO.md | entregue: 19 P0, 24 P1, 3 P2 |
+| Contrato front x back | Analista - Ponte (dispensado) | achados/CONTRATO.md | entregue: 19 P0, 24 P1, 3 P2 |
 | Passeio nas telas | QA - Vigia | achados/QA.md | em andamento |
 | Fluxo e UI/UX (prioridade do dono) | Analista - Trilha (dispensado) | achados/FLUXO-UX.md | entregue |
+| Padrões de fábrica | Analista - Molde (dispensado) | achados/PADROES.md | entregue |
 
 ## Já feito
 - Trabalho da Spec 027 que estava sem commit preservado nos dois repositórios.
@@ -33,9 +37,12 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | FE-9 a FE-13 telas do Mestre | a recrutar | ver pacotes | aguardando FE-1, FE-2 e BE-1 |
 | FE-3 contratos da ficha | a recrutar | fix/fe-contratos | aguardando FE-1 |
 | FE-4 a FE-8 | a recrutar | ver pacotes | aguardando FE-3 e BE-1 |
-| TST testes e lint leves | Builder - Pluma | fix/testes-fe, fix/testes-be | em andamento |
-| BE-4 fórmulas, dados padrão, imagem, visibilidade | Builder BE - Fole | fix/be-formulas | em andamento |
+| TST testes e lint leves | Builder - Pluma | fix/testes-fe, fix/testes-be | em revisão (Revisor - Lupa) |
+| FE-18 base de celular e peso | a recrutar | ver pacote | aguardando FE-1 e FE-2; antes ou junto das telas |
+| BE-7 campos opcionais e upload grande | Builder BE - Fole | fix/be-campos-opcionais | em andamento |
+| BE-4 fórmulas, dados padrão, imagem, visibilidade | Builder BE - Fole | fix/be-formulas | 3a aprovado, integrado (498160a); falta 3b na tela |
 | BE-1 contrato | Builder BE - Bigorna | fix/be-contrato | em andamento |
+| BE-5 duplicar e exportar jogo | Builder BE - Tenaz | fix/be-duplicar-jogo | em andamento |
 
 ## Decisões tomadas com a carta branca do dono (reversíveis)
 - D01: jogador novo encontra jogos numa lista pública e pede entrada; o Mestre aprova.
@@ -50,7 +57,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 - Comprar vantagem depois da criação sempre que houver pontos; quem distribui os pontos é o Jogador (em NPC, o Mestre).
 
 ## Ordem
-BE-1 > BE-2 > BE-3; BE-4 e BE-5 independentes. FE-1 e FE-2 > FE-3, FE-9 a FE-13 > FE-5 > FE-4, FE-6 a FE-8, FE-14.
+BE-1 > BE-2 > BE-3 > BE-6 > BE-8; BE-5 antes do BE-6; BE-4 antes do BE-8. FE-1 e FE-2 > FE-3, FE-9 a FE-13 > FE-5 > FE-4, FE-6 a FE-8, FE-14; FE-15 > FE-17 por último.
 Testes: um processo por vez, pela fila scripts/qa/um-teste.sh.
 - D-09: "em uso" conta só ficha com valor distribuído, não o registro zerado que toda ficha tem.
 - D-10: vida atual acompanha a total enquanto a ficha é rascunho; depois, não.
@@ -58,11 +65,13 @@ Testes: um processo por vez, pela fila scripts/qa/um-teste.sh.
 ## Regras de jogo (dono liberou em 24/12: aplicar o que fizer sentido, configurável e avisado)
 - Vida, essência e carga: o Mestre escolhe o atributo; sem escolha, VIG, SAB e FOR como hoje.
 - Custo de vantagem: o jogo escolhe entre total ou por nível; padrão total, como hoje. Custo base passa a existir.
+- Importar jogo aceita custo e efeito customizado como vieram da origem (BE-5).
+- Em fórmula de custo, nivel vale o mesmo que nivel_vantagem (BE-2).
 - Fórmula customizada calcula quando tem fórmula e alvo; sem isso é efeito narrativo, com selo.
 - Quem cria um jogo é o Mestre dele.
 - Diagnóstico do jogo avisa o que falta ou está incoerente e leva à tela que resolve.
 - Habilidades do jogo: só o Mestre edita; o jogador consulta (FE-8).
-- Pacotes: BE-6 (depois de BE-3) e FE-15 (por último).
+- Pacotes: BE-6 (depois de BE-3) e FE-15 (por último, seguido só do FE-17).
 
 ## Decisões do contrato (24/12)
 - DP-1: personagem nasce no nível 1; a tela mostra quanto XP falta para o 2 (FE-4). A tabela padrão não muda.
@@ -72,4 +81,7 @@ Testes: um processo por vez, pela fila scripts/qa/um-teste.sh.
 - DP-5: tela de dificuldades de NPC (FE-16).
 - DP-6: atributo de vida, essência e carga escolhido pelo Mestre (BE-6).
 - Pacotes novos: BE-7 (campo opcional ausente; independente) e FE-16 (depois de FE-1, FE-2, FE-10, FE-13 e BE-3; antes do FE-15, que mexe na mesma rota e no mesmo menu).
-- Em aberto, para o Orquestrador: o BE-2 passa a recusar (422) atributos acima do saldo, e o FE-13 grava os atributos da dificuldade pelo mesmo endpoint. Um NPC de nível 1 tem poucos pontos, então a dificuldade falharia. Sugestão: NPC não valida saldo nem teto, no BE-2.
+- NPC não valida saldo de pontos nem teto de atributo (BE-2). Assim o FE-13 consegue gravar os atributos da dificuldade em NPC de qualquer nível.
+
+## Fila do QA (3b), quando o ambiente for atualizado
+- BE-4: em PostgreSQL, salvar visibilidade de NPC mantendo, tirando e devolvendo jogador; editar Intuição; jogo novo com vantagens iniciais de classe; imagem até 10 MB.

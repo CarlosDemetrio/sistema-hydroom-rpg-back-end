@@ -108,3 +108,117 @@ Quando a causa não foi lida no código, está marcada como "a apurar".
 - **QA-68 | P1** | modais com "Ativo" | A caixa "Ativo" não faz nada: a API não devolve nem guarda esse valor em classe (`GET /classes/25` sem `ativo`), e ao editar a caixa volta desmarcada. | Campo sem correspondente no back. | Retirar o campo. | Resposta da API; demais entidades a conferir no CONTRATO.md.
 - Editar e buscar funcionam em: atributos, aptidões, tipos de aptidão, classes, raças, prospecção, presenças, gêneros, índoles, membros, tipos de item, habilidades, bônus e vantagens. Raridades edita, mas não tem busca.
 
+- **QA-69 | P0** | `base-config-table.component.ts` (`handleRowReorder`) | Arrastar para reordenar mostra "Ordem salva com sucesso", mas ao reabrir a tela volta tudo como era. Vale para todas as telas com alça. | O PrimeNG já reordena o array recebido (`reorderArray(this.value, ...)` em `onRowDrop`) e o componente move de novo sobre a lista já movida: o envio sai na ordem original. Além disso a coluna "Ordem" não se atualiza, e com busca ativa ou outra página só parte da lista é enviada. | Usar a lista já movida pelo PrimeNG, sem segundo `splice`; recarregar após salvar; desligar a alça com busca ativa. | Tela (atributos, bônus, gêneros recarregados) + fonte do PrimeNG 21.1.1.
+- **QA-70 | P0** | `classes-config`, `racas-config` | Reordenar classes ou raças dá "Erro interno do servidor". | `ClasseController` e `RacaController` não têm `/reordenar`. | Criar os endpoints. | 500 nas duas telas.
+- **QA-71 | P2** | habilidades, categorias de vantagem, tipos de item, raridades, itens | Sem alça de arrastar, embora tenham "Ordem de Exibição". | Não habilitado. | Padronizar. | Tela.
+
+## 7. Configuração excluída com fichas em uso (T-01)
+
+- **QA-72 | P0** | todas as exclusões de configuração; `classes-config`, `racas-config`, `atributos-config` | Excluir classe, raça ou atributo usado por ficha ativa passa direto: a confirmação não diz que há fichas usando nem quantas. Na ficha, raça e classe somem e o atributo desaparece com os pontos gastos nele. A regra do projeto diz que classe usada em ficha ativa deveria dar 409. | Sem verificação de uso. | 409 com quantidade e nomes das fichas (BE-10); mostrar na confirmação. | Goblin QA usava classe 25, raça 13 e atributo QAX; três exclusões 204. Print `ficha-config-excluida.png`.
+- **QA-73 | P2** | `BaseConfigComponent.delete` | "Classe excluído com sucesso", "Raça excluído com sucesso". | Concordância fixa no masculino. | Tratar gênero. | Tela.
+- **QA-74 | P0, o mais grave da área de configuração** | listagens de configuração no back (relações com `@SQLRestriction`) | **Excluir um único item da configuração padrão derruba outras telas do jogo com erro 500, sem volta pela interface.** Medido em jogos novos: excluir o atributo VIG derruba Raças; excluir o bônus B.B.A derruba Classes e Vantagens; excluir o tipo de aptidão FISICA derruba Aptidões, Classes e Vantagens. A tela mostra "Nenhuma aptidão cadastrada", como se tudo tivesse sido apagado, e sem a lista de classes ninguém cria ficha. A confirmação ainda promete "As aptidões vinculadas ficarão sem tipo". | O item excluído (soft delete) fica referenciado por outros registros; ao listar, o Hibernate não o encontra. Exceção exata a confirmar no log. | Impedir a exclusão em uso (409 com a lista) ou desligar as referências junto; e as listagens devem tolerar referência excluída. | `saude` de 20 endpoints antes e depois de cada exclusão; prints `config-aptidoes-sem-tipo.png`, `wizard-apos-exclusao.png`.
+- **QA-75 | P0** | ficha com raça/classe/gênero excluídos | Editar a ficha volta ao passo 1 e o "Próximo" fica travado, sem dizer o motivo; com o QA-74 a lista de classes nem carrega e a ficha não pode mais ser editada. | Campos obrigatórios nulos após a exclusão. | Avisar o que foi excluído e permitir escolher outro. | Goblin QA; print `wizard-apos-exclusao.png`.
+- **QA-76 | P1** | `FichaCalculationService` | Excluir o atributo QAX, usado na fórmula de "QA Soma", passa sem aviso: o bônus continua +5 até o próximo recálculo e então vira 0. | Fórmulas não são conferidas ao excluir a sigla. | Avisar quais fórmulas usam a sigla. | API antes e depois de mudar o XP.
+- **QA-31 confirmado:** jogo sem o atributo VIG cria NPC com vida total 1, sem aviso.
+- Raridades e tipos de item em uso são recusados com 409: comportamento correto, a copiar para as demais.
+
+## 8. Jogo sem nenhuma configuração (jogo 5, esvaziado)
+
+- **QA-77 | P0** | `step-identificacao` + modal de NPC | A modal do NPC diz que raça, classe, gênero, índole e presença são opcionais e cria só com o nome; ao editar esse NPC, o wizard exige os cinco e o "Próximo" fica apagado. Em jogo sem essas configurações é impossível sair do passo 1, e a tela não diz por quê. | Regras diferentes entre a modal e o wizard; sem tratamento de lista vazia. | Mesmo critério nas duas; aviso "Este jogo não tem raças cadastradas" com link. | NPC Vazio; print `vazio-wizard.png`.
+- **QA-78 | P1** | modais de aptidão, vantagem e item em jogo vazio | O campo obrigatório (tipo, categoria, raridade) abre "No results found" e nada explica que é preciso cadastrar outra configuração antes. | Sem estado vazio. | Texto e link para a tela que falta. | Tela.
+- Nenhuma tela quebra com jogo vazio: listas dão 200 e mostram o estado vazio com botão de criar.
+
+## 9. Jogador
+
+- **QA-79 | P0** | `role.guard.ts` + `context.service.ts` | Jogador novo não consegue entrar em jogo nenhum: o único botão da home, "Buscar Jogos", leva a "403 Acesso Negado: área restrita a mestres". Todas as rotas `/jogador/*` ficam fechadas. | O papel ativo vem dos jogos da pessoa; sem jogo, `activeRole()` é nulo e o guard nega. | Sem contexto, cair no papel do usuário (`user.role`); mensagem do 403 sem citar mestres. | Conta "Jogador QA" recém-criada; print `jogador-jogos.png`.
+- **QA-80 | P0** | `GET /api/v1/jogos` e `/jogos/meus` | Mesmo com a tela aberta não haveria o que pedir: a API só devolve jogos de que a pessoa já participa. Não existe lista de jogos abertos, código ou convite. | Falta listagem de jogos ativos para quem não participa. | Endpoint de jogos abertos ou convite por link (decisão). | API devolveu `[]` com 5 jogos ativos. O pedido abaixo foi feito por chamada direta para seguir o teste.
+- **QA-81 | P1** | `jogador-dashboard` | "Bem-vindo, !" sem nome; manda "selecionar um jogo no topo", mas o jogador não tem seletor no topo. | QA-04; texto. | Corrigir. | Home do jogador.
+
+- **QA-82 | P0** | `shared/layout/header.component.ts:221` + `current-game.service.ts` | Jogador já aprovado não consegue ver nem criar ficha: "Nenhum jogo selecionado. Selecione um jogo no menu superior", com o topo mostrando "Klayrah QA / Jogador" e sem seletor para clicar. "Nova Ficha" fica apagado. F5, home e lista de jogos não resolvem. | A lista de jogos que alimenta o "jogo atual" só é carregada se `isMestre()`; para jogador fica vazia e nenhum jogo é escolhido. | Carregar para qualquer usuário autenticado e alinhar com o contexto do topo (ver QA-02). | Repetido com armazenamento limpo e com `currentGameId=1`; print `jogador-fichas.png`; código.
+- **QA-83 | P0** | `GET /api/v1/jogos` (campo `meuRole`) + `jogos-disponiveis.component.ts` | Em "Jogos Disponíveis" o jogador aparece com a etiqueta "Mestre" e sem os botões "Entrar", "Solicitar Entrada" ou "Cancelar": a tela não faz nada. | A API devolve `meuRole: null` para o jogador (`JogoMapper.java:38 e 49` ignoram o campo; `/usuarios/me` devolve JOGADOR certo) e a tela trata tudo que não é JOGADOR como mestre. | Preencher `meuRole`; não supor mestre no `@else`. | Resposta da API, com pedido pendente e aprovado; print `jogador-jogos-aprovado.png`.
+
+- **QA-47 ampliado:** o jogador também cai em 404 ao clicar "Criar Personagem". A ficha 6 "Aria QA" foi criada (200 em `/completar`), mas a pessoa vê "Página não encontrada". **QA-49 ampliado:** com os 4 pontos de atributo e 3 de aptidão gastos, a revisão diz "4 ponto(s) de atributo nao distribuidos" e "3 ponto(s) de aptidao nao distribuidos".
+- Wizard do jogador (jogo com configuração padrão): os seis passos salvam sozinhos e avançam. Só foi alcançado passando antes por `/jogador/habilidades`, que é a única rota de jogador que carrega o jogo (contorno do QA-82).
+
+- **QA-84 | P1** | `ficha-detail.component.ts:681-714` + `ficha-resumo-tab` | A ficha abre no Resumo dizendo "Nenhum atributo distribuido ainda", mesmo com os pontos gastos. Só depois de abrir a aba Atributos e voltar os valores aparecem. | Os atributos só são carregados ao abrir a outra aba. | Carregar junto com a ficha. | Aria QA: antes e depois de abrir Atributos.
+- Jogador, funcionou: salvar vida, abrir catálogo de itens, criar habilidade. Permissões corretas (403) para mudar XP, apagar ficha, ver NPC e criar configuração.
+- **Decisão do dono:** jogador pode criar, editar e excluir as habilidades do jogo inteiro (a API libera de propósito). Confirmar se é o desejado.
+
+- **QA-85 | P0** | `ficha-detail.component.ts:390` | O botão laranja "1 atrib. para distribuir" não faz nada ao abrir a ficha. Só funciona depois de a pessoa visitar a aba Atributos, e aí a modal salta sozinha. | A modal exige `atributos().length > 0`, e os atributos só carregam nessa aba (mesma causa do QA-84). | Carregar os atributos com a ficha. | Clique real e repetido; Aria QA nível 2.
+- **QA-86 | P0** | `level-up-dialog.component.ts` | Modal de subir de nível: atributos lado a lado numa fila cortada (só dá para ver 2 dos 7), "Cancelar" e "Próximo" fora da área visível, o número de pontos disponíveis não aparece, passos numerados 0, 1, 2 e limite "1/999" em vez de 10. | QA-56 (classes Tailwind) e limite não vindo do nível. | Lista vertical, rodapé fixo, passos 1 a 3, `limitadorAtributo` do nível. | Print `jogador-levelup-dialogo.png`. **Entra na lista de redesenho de telas.**
+- **QA-58 confirmado também para jogador:** nível 2 deu só 1 ponto, que veio da classe; os 3 do nível não acumulam com os do nível 1.
+
+- Funcionou: subir de nível grava o ponto (coluna Nível); prospecção completa: Mestre concede, jogador usa, Mestre confirma em Prospecção Pendentes.
+
+## 10. Itens T e telas restantes do Mestre
+
+- **QA-87 | P0** | `ficha-detail.component.ts:882` | Depois de excluir um NPC (ou qualquer ficha como Mestre), a pessoa cai em "404 Página não encontrada". | Navega para `/mestre/fichas`, rota que não existe. | Ir para `/mestre/npcs` ou para o jogo. | Goblin Copia: 204 e `/404`.
+- **T-01:** QA-72 a QA-75. **T-02:** raça sem classe permitida mostra todas as classes (12 de 12), coerente com "Sem restrições" da lista. **T-03:** não testável, membros não aparecem na ficha (QA-65).
+- **QA-88 | P1** | `itens-config` | Criar item sem "Ordem de Exibição" dá 400 "Dados inválidos". O campo não tem asterisco nem vem preenchido, e a modal não diz qual campo falta. | A API exige `ordemExibicao`, o formulário não. | Preencher sozinho com a próxima ordem ou tornar opcional no back. | 400 sem a ordem; 201 com 90.
+- **T-04:** com a modal aberta, a máscara cobre o seletor de jogo; a troca não é possível pelo mouse. Sem defeito. **T-05:** não há níveis de dificuldade (QA-39). Se os valores fossem enviados, seriam recusados: 80 em NPC de nível 1 dá 400 "excede o limitador do nível 1 (10)".
+- Excluir jogo: funciona, com confirmação. Editar jogo: a tela abre preenchida; o salvamento não foi testado.
+
+## 11. Admin
+
+- **QA-89 | P0** | `filter/RefreshAuthoritiesFilter.java:51-63` | O Administrador não consegue usar "Painel Admin": o menu existe, mas leva a "403 Acesso Negado: área restrita a mestres". Gestão de usuários inteira inacessível. | A cada requisição o filtro compara e troca a permissão pelo campo legado `role` (JOGADOR ou MESTRE), apagando o `ROLE_ADMIN` dado no login. Vale também para admin promovido pelo sistema, que recebe `role = MESTRE`. | Usar no filtro a mesma regra do login (`resolveRoleGlobal`). | `GET /api/v1/admin/usuarios` 403 com `/usuarios/me` dizendo ADMIN; repetido com armazenamento limpo; código.
+- **QA-90 | P1** | `mestre-dashboard`, header | O Admin sem jogo vê a home do Mestre ("Bem-vindo, Mestre !", "Criar Novo Jogo"), sem nenhum caminho para a administração além do menu do avatar. | Home sem variação para admin. | Levar o admin ao painel ou pôr um atalho. | Print `admin-dashboard.png`.
+- **Não testado por causa do QA-89:** lista, busca, troca de tipo, banir e reativar usuários.
+
+## 12. Excluir jogo tranca o Mestre fora do sistema
+
+- **QA-91 | P0, o mais grave de todos** | exclusão de jogo + `UsuarioService.java:50-68` | **O Mestre que exclui um jogo não consegue mais entrar.** Na próxima vez que carregar o sistema ou fizer login, volta sempre para a tela de login, sem mensagem. Não há como resolver pela interface. | Excluir o jogo não encerra as participações. `/usuarios/me` percorre as participações e lê o nome do jogo excluído (`primeiro.getJogo().getNome()`), que o soft delete esconde: 500. O `authGuard` trata qualquer erro como "não logado". | Encerrar as participações junto com o jogo; ignorar participação de jogo excluído em `/usuarios/me`; no guard, só mandar ao login em 401. | Mestre QA travado após excluir o jogo 3. No banco, jogo 3 excluído e participação ativa; ao encerrar só essa participação, `/usuarios/me` voltou de 500 para 200. Pela mesma leitura, **os jogadores aprovados no jogo excluído também ficariam trancados** (não testado).
+
+## 13. Celular, 390x844 (T-06)
+
+- **MOBILE · QA-92 | P1** | `ficha-resumo-tab` | Resumo da ficha em três colunas espremidas: a coluna de XP e estatísticas sai da tela e a página ganha rolagem lateral (529px em 390). | QA-56. | Uma coluna no celular. | Print `mobile-ficha.png`.
+- **MOBILE · QA-93 | P1** | `ficha-wizard` (`p-steps`) | Passos do wizard: nomes grudados ("IdentificacaoDescricaoAtributos") e o passo 6 cortado; a página rola para o lado. | Os 6 nomes não cabem. | No celular, "Passo 3 de 6: Atributos". | Print `mobile-wizard.png`.
+- **MOBILE · QA-94 | P2** | telas de configuração, jogos, NPCs | A tabela passa da largura (543px): as ações só aparecem rolando para o lado, sem indicação. O topo não mostra o jogo atual. | Tabela sem versão estreita. | Cartões no celular; mostrar o jogo. | Print `mobile-config-atributos.png`.
+- Funciona no celular: abas da ficha rolam com seta; modal de Classe cabe (370px), com abas roláveis e botões visíveis. A distribuição de atributos é legível.
+
+## 14. Modo claro
+
+- **QA-95 | P1** | `theme/custom-preset.ts`, cores fixas dos componentes | No modo claro os textos e botões azuis têm contraste baixo (2,5 a 2,8 para 1; o mínimo é 4,5 em texto comum e 3 em texto grande): "Novo NPC", "Nova Vantagem", "Editar", "Proximo", títulos dos atalhos da home. As siglas amarelas das tabelas de configuração quase somem (1,5 para 1). | Azul claro demais como cor primária; amarelo do tema escuro mantido no claro. | Azul mais escuro no claro; etiqueta de sigla com cor própria do tema. | Medição por script em 7 telas (textos sobre gradiente ficaram fora); prints `claro-*.png`.
+- **QA-96 | P1** | `mestre-dashboard` | Na home em modo claro os cartões "Jogadores Ativos" e "Fichas Criadas" mostram um vazio no lugar do ícone. "Fichas Criadas" diz 0 com fichas existentes. | A apurar. | Corrigir a cor do ícone e a contagem. | Print `claro-dashboard.png`.
+- **QA-97 | P2** | `ficha-wizard` passo de atributos | Cartões com borda preta forte no claro (branca no escuro), destoando do resto. | Classe `border` sem cor do tema. | Usar a cor de borda do tema. | Prints `claro-wizard.png`, `mobile-wizard.png`.
+- **QA-49 ampliado:** ao editar ficha já distribuída, o passo de atributos mostra "Pontos utilizados: 4 / 0".
+- O tema escolhido continua após F5. As modais quebradas (anotação, level up) quebram igual nos dois temas: print `claro-anotacao.png`.
+
+## 15. MOBILE: telas do jogador em 390x844 (repetidas em 360x800)
+
+Critério: seção "Celular primeiro" da FICHA. **Resultado: a ficha e o wizard do jogador estão reprovados no celular.**
+
+| Tela | Largura da página em 390 | Alvos menores que 44px |
+| --- | --- | --- |
+| Home, Jogos, Perfil, Habilidades, Minhas Fichas | cabe | 4/4, 3/3, 5/5, 10/11, 5/5 |
+| Ficha: Resumo | 465 | 5/14 |
+| Ficha: Atributos | 544 | 5/14 |
+| Ficha: Aptidões | 391 | 6/15 |
+| Ficha: Vantagens | 497 | 8/17 |
+| Ficha: Anotações | cabe | 6/16 |
+| Ficha: Equipamentos | 678 | 6/17 |
+| Ficha: Prospecção | 686 | 6/16 |
+| Ficha: Galeria | 460 | 6/16 |
+| Ficha: Sessão | 653 | 10/19 |
+| Wizard, passos 1 a 6 | 413 | 9/9, 5/5, 19/19, 55/55, 71/71, 9/9 |
+
+Em 360x800 o conteúdo não encolhe: as páginas largas ficam com os mesmos valores.
+
+- **MOBILE · QA-98 | P0** | `ficha-sessao-tab` | Na aba mais usada em jogo, os cartões de vida e essência passam da borda e "Salvar estado" fica fora da tela: só aparece arrastando a página para o lado. | QA-56. | Uma coluna; botão fixo embaixo ou salvar sozinho. | Print `mobile-jogador-sessao.png`; página com 653px.
+- **MOBILE · QA-99 | P0** | `ficha-item-adicionar-dialog` | Adicionar item: a busca vira uma faixa vertical de 20px, a lista mostra só o começo dos nomes e o "+" fica em x=655, fora da tela de 390. | QA-56. | Tela cheia, busca no topo, lista em cartões. | Print `mobile-jogador-item.png`.
+- **MOBILE · QA-100 | P0** | modal Nova Anotação | Título é uma faixa vertical de 20px, impossível de ler o que se digita; compartilhar sai cortado. | QA-56, junto do QA-60. | Tela cheia, campos empilhados. | Print `mobile-jogador-anotacao.png`.
+- **MOBILE · QA-101 | P1** | abas Resumo, Atributos, Vantagens, Equipamentos, Prospecção e Galeria | A página inteira rola para o lado; vantagens em colunas estreitas, com as raciais cortadas. | QA-56 e tabelas largas. | Lista ou cartões em uma coluna. | Prints `mobile-jogador-vantagens.png`, `mobile-jogador-atributos.png`.
+- **MOBILE · QA-102 | P1** | `ficha-detail` | Sessão é a nona aba: no celular é preciso rolar a barra de abas até o fim para mexer na vida. A regra pede no máximo um toque. | Ordem das abas. | Vida e essência editáveis no topo da ficha. | Tela.
+- **MOBILE · QA-103 | P1** | geral | Quase todos os botões têm menos de 44px (no wizard, todos), e busca e nome têm letra menor que 16px, o que provoca zoom no iPhone. | Tamanhos padrão do tema. | Ajustar no tema, não tela a tela. | Medição na tabela acima.
+- Passos 1 a 6 do wizard avançam no celular. Não repetido em 390: modal de subir de nível (QA-86, já quebrada em 1440).
+
+## 16. Últimas verificações e fechamento
+
+- **QA-104 | P0** | `vantagens-config`, aba Pré-requisitos | Adicionar pré-requisito do tipo Vantagem sempre dá erro 400. | O front envia `preRequisitoId`; a API exige `requisitoId`. | Alinhar o nome do campo. | Vantagem 1: 400 "requisitoId é obrigatório". Os outros 5 tipos não foram testados.
+- **QA-105 | P1** | `ficha-anotacoes-tab` | A lixeira apaga a anotação na hora, sem pedir confirmação. | Sem confirmação. | Confirmar ou permitir desfazer. | Aria QA, 204 direto.
+- Funcionou: salvar edição de jogo (com aviso de sucesso duplicado, como no QA-55), aprovar e banir participante, conceder Insólitus, excluir anotação.
+
+**Não testado:** painel do Admin (bloqueado pelo QA-89); editar anotação; envio de imagem na galeria; salvar equipamentos iniciais de classe; efeitos e requisitos de item; rejeitar e desbanir participante; configuração parcial além das exclusões da seção 7; T-03 (QA-65); subir de nível em 390px; telas do Mestre no modo claro além das 7 medidas; modo claro no celular.
+
+**Total: 105 achados. P0: 43. P1: 44. P2: 18.**
+
+**Dados alterados no banco de QA:** além do que criei pelas telas, encerrei por SQL a participação do Mestre QA no jogo 3, para sair do bloqueio do QA-91.

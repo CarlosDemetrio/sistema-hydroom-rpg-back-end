@@ -11,3 +11,7 @@ Em todos os arquivos do pacote: J07 (classes Tailwind viram PrimeFlex), J70 (toa
 
 ## Acréscimos do relatório de fluxo (/Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/achados/FLUXO-UX.md)
 atualizarStatus em fichas-api.service.ts (CT-22).
+
+## Celular (achados/MOBILE.md, Analista - Bolso)
+Leia /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/achados/MOBILE.md: "Tradução de classes", "Regras para todo pacote" e os IDs abaixo (linha, efeito e correção). Aceite em 390x844, depois 360x800 e 1440, sem rolagem horizontal.
+- MB-39: tradução de classes em `npc-visibilidade`; lista e botões em coluna no celular, "Salvar visibilidade" com `[fluid]="true"`.

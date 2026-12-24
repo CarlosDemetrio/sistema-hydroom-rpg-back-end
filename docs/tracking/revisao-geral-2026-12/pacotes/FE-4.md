@@ -26,3 +26,11 @@ FX-13 (comprar vantagem na aba, reusando step-vantagens), FX-19, FX-20, seção 
   ```
   Sem níveis configurados: "Este jogo ainda não tem níveis configurados", nunca barra cheia nem "nível máximo".
   Teste primeiro: tabela padrão, nível 1 e 0 XP, então "Faltam 3.000 XP para o nível 2" e barra em 0%; com 1.500 XP, 50%.
+
+## Celular (achados/MOBILE.md, Analista - Bolso)
+Leia /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/achados/MOBILE.md: "Tradução de classes", "Regras para todo pacote" e os IDs abaixo (linha, efeito e correção). Aceite em 390x844, depois 360x800 e 1440, sem rolagem horizontal.
+- MB-31 (P0): `<p-tabs [lazy]="true">` e conteúdo de cada `p-tabpanel` em `<ng-template #content>`. Sem o `ng-template`, o filho é criado mesmo com `lazy`.
+  Teste primeiro: dada a ficha recém-aberta, então anotações, inventário, galeria, prospecção e sessão não existem no DOM nem pedem dados; ao tocar na aba, passam a existir.
+- MB-30 (P0): Sessão primeiro (ficha ativa), com a prospecção dentro dela; Vantagens em 3º.
+- MB-32: `@defer` por aba (menos `FichaVantagensTabComponent`, usado em `viewChild`).
+- MB-33 a MB-38: tradução de classes (P0), cabeçalho compacto com `p-menu [popup]="true"`, atributos e aptidões em cartões, motivo de botão desabilitado em texto, botões do level-up no `#footer`.

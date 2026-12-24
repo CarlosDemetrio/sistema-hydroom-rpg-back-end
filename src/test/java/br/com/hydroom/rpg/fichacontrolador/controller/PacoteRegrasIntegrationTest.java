@@ -7,12 +7,17 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoPreRequisito;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.repository.*;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
+import org.hibernate.SessionFactory;
+import org.hibernate.stat.Statistics;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.test.web.servlet.ResultActions;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -29,6 +34,11 @@ class PacoteRegrasIntegrationTest extends ContratoMvcTestBase {
     @Autowired private ConfiguracaoClasseRepository classeRepository;
     @Autowired private ClasseVantagemPreDefinidaRepository classeVantagemRepository;
     @Autowired private br.com.hydroom.rpg.fichacontrolador.repository.JogoRepository jogoRepository;
+
+    @Autowired private ConfiguracaoRacaRepository racaRepository;
+    @Autowired private ClassePontosConfigRepository classePontosRepository;
+    @Autowired private RacaPontosConfigRepository racaPontosRepository;
+    @Autowired private RacaVantagemPreDefinidaRepository racaVantagemRepository;
 
     @BeforeEach
     void setUp() {
@@ -103,6 +113,81 @@ class PacoteRegrasIntegrationTest extends ContratoMvcTestBase {
         como(jogador, get(URL + "?conhecida=0", jogo.getId()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.versao").value(1));
+    }
+
+    @Test
+    @DisplayName("Mais classes e raças com pontos e vantagens não custam mais idas ao banco")
+    void idasNaoCrescemComClassesERacas() throws Exception {
+        VantagemConfig comum = vantagemRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).getFirst();
+        criarClasseERaca(900, comum);
+        long antes = idasDoPacote();
+
+        for (int i = 901; i < 904; i++) criarClasseERaca(i, comum);
+
+        assertThat(idasDoPacote()).isEqualTo(antes);
+    }
+
+    @Test
+    @DisplayName("Pontos e vantagens saem na ordem das classes e raças e, dentro delas, por nível")
+    void ordemDasSubListas() throws Exception {
+        VantagemConfig comum = vantagemRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).getFirst();
+        // Criadas fora de ordem: a segunda na tela nasce primeiro
+        Extra segunda = criarClasseERaca(901, comum);
+        Extra primeira = criarClasseERaca(900, comum);
+
+        var resposta = como(mestre, get(URL, jogo.getId()));
+
+        for (String lista : List.of("classePontos", "classeVantagens")) {
+            assertThat(donoENivel(resposta, lista, "classePersonagemId", primeira.classeId(), segunda.classeId()))
+                    .containsExactly(par(primeira.classeId(), 1), par(primeira.classeId(), 2),
+                            par(segunda.classeId(), 1), par(segunda.classeId(), 2));
+        }
+        for (String lista : List.of("racaPontos", "racaVantagens")) {
+            assertThat(donoENivel(resposta, lista, "racaId", primeira.racaId(), segunda.racaId()))
+                    .containsExactly(par(primeira.racaId(), 1), par(primeira.racaId(), 2),
+                            par(segunda.racaId(), 1), par(segunda.racaId(), 2));
+        }
+    }
+
+    private record Extra(Long classeId, Long racaId) {}
+
+    private static String par(Long dono, int nivel) {
+        return dono + ":" + nivel;
+    }
+
+    private List<String> donoENivel(ResultActions resposta, String lista, String campoDono, Long... donos)
+            throws Exception {
+        List<Map<String, Object>> itens = ler(resposta, "$." + lista);
+        Set<Long> procurados = Set.of(donos);
+        return itens.stream()
+                .filter(i -> procurados.contains(((Number) i.get(campoDono)).longValue()))
+                .map(i -> par(((Number) i.get(campoDono)).longValue(), (Integer) i.get("nivel")))
+                .toList();
+    }
+
+    private Extra criarClasseERaca(int ordem, VantagemConfig vantagem) {
+        ClassePersonagem classe = classeRepository.save(ClassePersonagem.builder()
+                .jogo(jogo).nome("Extra classe " + ordem).ordemExibicao(ordem).build());
+        Raca raca = racaRepository.save(Raca.builder()
+                .jogo(jogo).nome("Extra raça " + ordem).ordemExibicao(ordem).build());
+        for (int nivel = 2; nivel >= 1; nivel--) {
+            classePontosRepository.save(ClassePontosConfig.builder().classePersonagem(classe).nivel(nivel).build());
+            classeVantagemRepository.save(ClasseVantagemPreDefinida.builder()
+                    .classePersonagem(classe).vantagemConfig(vantagem).nivel(nivel).build());
+            racaPontosRepository.save(RacaPontosConfig.builder().raca(raca).nivel(nivel).build());
+            racaVantagemRepository.save(RacaVantagemPreDefinida.builder()
+                    .raca(raca).vantagemConfig(vantagem).nivel(nivel).build());
+        }
+        return new Extra(classe.getId(), raca.getId());
+    }
+
+    private long idasDoPacote() throws Exception {
+        Statistics idas = entityManager.getEntityManagerFactory().unwrap(SessionFactory.class).getStatistics();
+        idas.setStatisticsEnabled(true);
+        sincronizar();
+        idas.clear();
+        como(mestre, get(URL, jogo.getId())).andExpect(status().isOk());
+        return idas.getPrepareStatementCount();
     }
 
     @Test

@@ -22,6 +22,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.stream.Collectors;
+import java.util.Map;
 
 /**
  * Service para gerenciar Jogos/Campanhas.
@@ -231,6 +233,15 @@ public class JogoService {
             return RoleJogo.MESTRE;
         }
         return roles.isEmpty() ? null : roles.get(0);
+    }
+
+    /** O papel do usuário em cada jogo, com uma consulta só. Mesma regra de {@link #getMeuRole}. */
+    public Map<Long, RoleJogo> getMeusRoles(Long usuarioId) {
+        return jogoParticipanteRepository.findJogoIdERoleByUsuarioId(usuarioId).stream()
+                .collect(Collectors.toMap(
+                        linha -> (Long) linha[0],
+                        linha -> (RoleJogo) linha[1],
+                        (um, outro) -> um == RoleJogo.MESTRE ? um : outro));
     }
 
     private Usuario getUsuarioAtual() {

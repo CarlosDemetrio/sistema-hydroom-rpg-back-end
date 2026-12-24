@@ -16,6 +16,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collection;
 import java.util.List;
 
 /**
@@ -36,6 +37,11 @@ public class RacaVantagemPreDefinidaService {
 
     public List<RacaVantagemPreDefinida> listarPorRaca(Long racaId) {
         return repository.findByRacaIdOrderByNivel(racaId);
+    }
+
+    /** De várias de uma vez, numa consulta só; quem chama separa por dono. */
+    public List<RacaVantagemPreDefinida> listarPorRacas(Collection<Long> racaIds) {
+        return repository.findByRacaIdInOrderByNivel(racaIds);
     }
 
     @Transactional

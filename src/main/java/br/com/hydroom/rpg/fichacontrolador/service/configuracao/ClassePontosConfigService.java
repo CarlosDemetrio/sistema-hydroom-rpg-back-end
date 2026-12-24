@@ -12,6 +12,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collection;
 import java.util.List;
 
 /**
@@ -32,6 +33,11 @@ public class ClassePontosConfigService {
 
     public List<ClassePontosConfig> listarPorClasse(Long classeId) {
         return repository.findByClassePersonagemIdOrderByNivel(classeId);
+    }
+
+    /** De várias de uma vez, numa consulta só; quem chama separa por dono. */
+    public List<ClassePontosConfig> listarPorClasses(Collection<Long> classeIds) {
+        return repository.findByClassePersonagemIdInOrderByNivel(classeIds);
     }
 
     @Transactional

@@ -50,3 +50,5 @@ Do FE-1: trocar o isMestre() antigo por ContextService.ehMestreAtivo() em ficha-
 ## Tempo real e cálculo (achados/TEMPO-REAL.md)
 - No lugar de `previewFicha` com debounce: um snapshot ao entrar no passo (e após salvar) e `aplicarDistribuicao` (FE-21) a cada toque, sem chamada. Depende de FE-21.
 - Regras mudaram durante a criação (FE-20): recarregar listas e snapshot, mantendo o que foi distribuído.
+
+Da revisão do FE-1: o wizard termina em /fichas/:id, rota que não existe (ficha-wizard.component.ts:638); usar a rota do jogador ou do Mestre conforme o papel no jogo.

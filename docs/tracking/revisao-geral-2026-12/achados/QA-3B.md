@@ -208,3 +208,26 @@ Observações: a aba Equipamentos num jogo sem itens não tem o atalho para cada
 
 - **R14 · baixa · botões "Ir" do guia com 33 px de largura** (pedido: 44).
 - Criei a aptidão "Zzz QA R1" no jogo 1 (dado de teste).
+
+## FE-8 · fichas, jogos e habilidades do jogador (24/12)
+
+390 px, tema escuro, jogador2. Sem rolagem lateral em Jogos, Fichas e Habilidades.
+
+| Item | Resultado |
+|---|---|
+| Pedir para entrar: a tela sobe até o cartão em "Meus jogos" com "Aguardando" | **passou** |
+| a. Sem jogo aprovado: dois blocos; recarregar mantém | passou |
+| b. Toque duplo (um pedido só), cancelar (Voltar e Sim), pedir de novo | passou |
+| c. Recusado, aprovado com a aba aberta, banido sem botão, cancelar em cartão velho | passou |
+| d. Aprovado sem ficha: convite; voltar do navegador | passou |
+| e. Rascunho "Continuar", tocar a ficha, menu Editar; morta e abandonada no fim sem menu | passou |
+| f. NPC com e sem acesso | **não passou (R15)** |
+| g. Trocar de jogo com rede lenta; sem conexão e 500 com "Tentar novamente" | passou |
+| h. 11 fichas com nomes longos: busca; "Nova ficha" não cobre a última | passou (10+ jogos abertos não testado, há 6) |
+| i. Habilidades: só leitura, descrição longa quebra, ajuda abre e fecha | passou |
+
+- **R15 · média (back) · o jogador não vê NPC nenhum em "Minhas fichas".** NPC 21 visível e liberado para o jogador2: `GET /fichas/21` responde 200, mas `GET /jogos/8/fichas` devolve ao jogador só as fichas dele (`FichaService.listar`), e `/jogos/8/npcs` é 403. A tela está preparada para o NPC, mas ele nunca chega.
+- **R16 · baixa · depois de recarregar, o cartão "Aguardando" perde o nome do Mestre** (fica só "0 jogadores").
+- Observações: cancelar pedido já aprovado mostra o texto do back sem acentos ("Não é possível cancelar solicitacao participante com status APROVADO"); a ficha aberta (477 px) e o assistente (413 px) rolam de lado; "Editar" abre uma tela chamada "Criar Personagem"; botões medidos com 39 px com mouse (o toque não é emulado aqui).
+- Claro e 360/1440 ainda não vistos no FE-8.
+- Dados de teste no jogo 8: fichas 10 a 20 do jogador2, NPCs 21 e 22, uma habilidade.

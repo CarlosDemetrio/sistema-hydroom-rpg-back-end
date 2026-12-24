@@ -856,8 +856,10 @@ public class FichaService {
         }
         fichaValidationService.validarPontosAtributo(
                 fichaAtributoRepository.findByFichaIdWithConfig(ficha.getId()), totais);
-        fichaValidationService.validarPontosAptidao(
-                fichaAptidaoRepository.findByFichaIdWithConfig(ficha.getId()), totais);
+        if (partesDoJogoService.ligada(ficha.getJogo().getId(), ParteDoJogo.APTIDOES)) {
+            fichaValidationService.validarPontosAptidao(
+                    fichaAptidaoRepository.findByFichaIdWithConfig(ficha.getId()), totais);
+        }
     }
 
     /** Trocar raça ou classe pode deixar compras acima do saldo: não se conclui assim. NPC não valida. */

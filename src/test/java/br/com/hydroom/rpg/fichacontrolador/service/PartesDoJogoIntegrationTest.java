@@ -330,6 +330,33 @@ class PartesDoJogoIntegrationTest {
     }
 
     @Test
+    @DisplayName("Aptidões desligadas: concluir não cobra os pontos de aptidão")
+    void concluirSemConferirAptidao() {
+        Ficha gravada = entityManager.find(Ficha.class, ficha.getId());
+        gravada.setRaca(primeiro(Raca.class));
+        gravada.setClasse(primeiro(ClassePersonagem.class));
+        gravada.setGenero(primeiro(GeneroConfig.class));
+        gravada.setIndole(primeiro(IndoleConfig.class));
+        gravada.setPresenca(primeiro(PresencaConfig.class));
+        sincronizar();
+        jdbc.update("DELETE FROM raca_classes_permitidas");
+        jdbc.update("UPDATE ficha_aptidoes SET base = 500 WHERE ficha_id = ?", ficha.getId());
+        sincronizar();
+        assertThatThrownBy(() -> fichaService.completar(ficha.getId()))
+                .hasMessageStartingWith("Pontos de aptidão excedidos");
+        sincronizar();
+
+        desligar(ParteDoJogo.APTIDOES);
+
+        assertThat(fichaService.completar(ficha.getId()).getStatus()).isEqualTo(FichaStatus.ATIVA);
+    }
+
+    private <T> T primeiro(Class<T> tipo) {
+        return entityManager.createQuery("from " + tipo.getSimpleName() + " c where c.jogo.id = :jogo order by c.id", tipo)
+                .setParameter("jogo", jogo.getId()).setMaxResults(1).getSingleResult();
+    }
+
+    @Test
     @DisplayName("Aptidões desligadas: pré-requisito de aptidão conta como atendido")
     void preRequisitoDeAptidao() {
         VantagemConfig vantagem = VantagemConfig.builder().jogo(jogo).nome("Só para peritos")

@@ -281,7 +281,7 @@ AO RENOVAR A COTA (~18:25 de 24/12): 1) Vigia: 3b da ficha nova no 4211 (tema cl
 | FE-48 instalar no celular (entrega) | Rastelo (encerrado) | fix/fe-instalar (fafcf0f) | entregue ([entrega](pacotes/FE-48-ENTREGA.md)), prints vistos e aceitos; junta sem conflito; falta 3a com revisor novo e prova em aparelho real |
 | FE-52 versão nova com o site aberto, dois "Voltar" e M6 | builder novo | - | na fila ([pacote](pacotes/FE-52.md)) |
 Em 24/12 18:15: Revisor - Bitola (3a do tema, FE-50, FE-48), Revisor - Garoa (fim da 3a do BE-24A), Builder FE - Verniz (resto do tema), QA - Vigia (3b da ficha nova). Aldrava encerrada.
-| OPS-4 nativa, rodada 5 | Ops - Fagulha (dona do ciclo até 7 de 7) | fix/ops-partida-4 (8544c48) | rodando, execução 51668422833 ([entrega](pacotes/OPS-4-RODADA-5.md)); depois 3a e integrar |
+| OPS-4 nativa | Ops - Fagulha; 3a Revisor - Rosca | fix/ops-partida-4 (0400790) | rodada 5: NATIVA 7 DE 7 (1,13 s x 10,96 s; 133 x 375 MiB) ([resultado](pacotes/OPS-4-RODADA-5-RESULTADO.md)); falta prova de TLS (banco, Google), 3a e integrar |
 | OPS-7 publicar com a imagem nativa | Ops - Turbina | fix/ops-nativa | em construção ([pacote](pacotes/OPS-7.md)) |
 | FE-4A parte 2 da ficha (entrega) | Arremate (encerrado); 3a Revisor - Cisma | fix/fe-ficha-casca (f5d53a3, b664eec, 8684700, bf9fea4) | em 3a ([entrega](pacotes/FE-4A-PARTE-2-ENTREGA.md)) |
 | OPS-6 robô não gasta o servidor, código | Ops - Muralha | fix/ops-passe | em construção |

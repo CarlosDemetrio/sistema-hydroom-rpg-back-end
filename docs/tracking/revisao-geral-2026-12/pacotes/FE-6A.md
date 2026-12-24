@@ -20,3 +20,7 @@ Pronto quando: aceites 2.5, specs verdes, build limpo, gate COMPLETE ≥ 0,90.
 ## Ajuda (FE-19)
 Colocar `<app-ajuda>` com estas chaves, conforme [achados/AJUDA.md](../achados/AJUDA.md); regras de encaixe em [FE-19](FE-19.md). Não editar `ajuda.textos.ts`. Se o FE-19 ainda não estiver integrado, pular esta seção e avisar.
 - `sessao.vida`, `sessao.essencia`, `sessao.membros`, `sessao.combate`. Valor: `atributoVida`. Só nos títulos.
+
+## Tempo real e cálculo (achados/TEMPO-REAL.md)
+- Fila em `sessao:<usuarioId>:<fichaId>` (a saída apaga). Totais por `core/calculo` (FE-21).
+- Depois do FE-20: o sinal `ficha/estado` ou 'tudo' relê o estado; o polling de 30 s (MB-40 a 42) só roda com `conectado()` falso.

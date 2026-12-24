@@ -15,3 +15,6 @@ Pronto quando: sem tabela nem rolagem lateral em 390, specs verdes, gate COMPLET
 ## Ajuda (FE-19)
 Colocar `<app-ajuda>` com estas chaves, conforme [achados/AJUDA.md](../achados/AJUDA.md); regras de encaixe em [FE-19](FE-19.md). Não editar `ajuda.textos.ts`. Se o FE-19 ainda não estiver integrado, pular esta seção e avisar.
 - Um "?" por título: `ficha.nivel`, `ficha.atributos`, `ficha.impeto`, `ficha.bonus`, `ficha.aptidoes`, `ficha.sorte` (⚠: não colocar até conferir), `ficha.gloria` (idem), `ficha.vida`, `ficha.essencia`, `ficha.ameaca`. Valores: `atributoVida`, `atributoEssencia`, `xp`, `xpProximo`.
+
+## Tempo real e cálculo (achados/TEMPO-REAL.md)
+- Totais pelo snapshot; reler no sinal que o FE-4A repassa. Ímpeto e bônus nunca calculados à mão: `core/calculo` (FE-21).

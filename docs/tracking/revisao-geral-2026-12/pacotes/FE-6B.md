@@ -15,3 +15,6 @@ Colocar `<app-ajuda>` com estas chaves, conforme [achados/AJUDA.md](../achados/A
 - `sessao.prospeccao` no título.
 
 Do FE-1: trocar o isMestre() antigo por ContextService.ehMestreAtivo() em prospeccao.component.ts.
+
+## Tempo real e cálculo (achados/TEMPO-REAL.md)
+- Depois do FE-20: `recarregar` também no sinal `ficha/prospeccao` ou 'tudo'. Botão "Usar" travado durante a chamada.

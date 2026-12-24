@@ -46,3 +46,7 @@ Colocar `<app-ajuda>` com estas chaves, conforme [achados/AJUDA.md](../achados/A
 - A casca não tem "?" próprio: conferir que os passos 5A a 5C mostram os seus e que nada entra no stepper nem no rodapé.
 
 Do FE-1: trocar o isMestre() antigo por ContextService.ehMestreAtivo() em ficha-wizard.component.ts.
+
+## Tempo real e cálculo (achados/TEMPO-REAL.md)
+- No lugar de `previewFicha` com debounce: um snapshot ao entrar no passo (e após salvar) e `aplicarDistribuicao` (FE-21) a cada toque, sem chamada. Depende de FE-21.
+- Regras mudaram durante a criação (FE-20): recarregar listas e snapshot, mantendo o que foi distribuído.

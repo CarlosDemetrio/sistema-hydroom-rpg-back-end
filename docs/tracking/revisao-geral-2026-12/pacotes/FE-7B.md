@@ -13,3 +13,6 @@ Pronto quando: aceites 2.4 (TELAS) e 3.4 (TELAS-2), specs verdes, gate COMPLETE 
 ## Ajuda (FE-19)
 Colocar `<app-ajuda>` com estas chaves, conforme [achados/AJUDA.md](../achados/AJUDA.md); regras de encaixe em [FE-19](FE-19.md). Não editar `ajuda.textos.ts`. Se o FE-19 ainda não estiver integrado, pular esta seção e avisar.
 - `diario.visibilidade`: marcado ⚠; não colocar até conferir as opções da tela.
+
+## Tempo real e cálculo (achados/TEMPO-REAL.md)
+- Depois do FE-20: reler em `ficha/anotacoes` e `ficha/imagens`; editor aberto não é sobrescrito (`app-aviso-mudou-fora`).

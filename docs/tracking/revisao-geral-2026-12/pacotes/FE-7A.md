@@ -13,3 +13,6 @@ Pronto quando: aceite de 3.2, specs verdes, gate COMPLETE ≥ 0,90.
 ## Ajuda (FE-19)
 Colocar `<app-ajuda>` com estas chaves, conforme [achados/AJUDA.md](../achados/AJUDA.md); regras de encaixe em [FE-19](FE-19.md). Não editar `ajuda.textos.ts`. Se o FE-19 ainda não estiver integrado, pular esta seção e avisar.
 - `mochila.carga`, `mochila.equipado`, `mochila.durabilidade` (detalhe do item), `mochila.raridade` (adicionar). Valores: `atributoCarga`, `multiplicador` (3 até o BE-6).
+
+## Tempo real e cálculo (achados/TEMPO-REAL.md)
+- Depois do FE-20: reler no sinal `ficha/itens` ou 'tudo', sem fechar diálogo aberto.

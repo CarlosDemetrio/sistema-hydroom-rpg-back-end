@@ -56,7 +56,7 @@ SSE padrão (sem `event:`), um JSON por `data:`:
 
 Nenhum nome, valor ou texto vai no evento. A tela busca pela API, que já aplica as permissões.
 
-**Só depois do commit:** o service chama `Eventos.xxx(...)`, que publica um evento interno; `@TransactionalEventListener(phase = AFTER_COMMIT)` resolve os destinatários e envia. Transação desfeita não envia nada. Falha de envio nunca derruba a gravação.
+**Só depois do commit:** o service chama `Eventos.xxx(...)`, que resolve os destinatários ainda dentro da transação (mesma conexão: o pool tem 3, abrir outra depois do commit pode travar) e registra o envio para depois do commit, em um fio separado. Transação desfeita não envia nada. Falha de envio nunca derruba a gravação.
 
 **Quem recebe** (só participação `APROVADO`, salvo indicação):
 
@@ -90,9 +90,79 @@ Ação em lote (XP para vários, recálculo geral): um evento por ficha; o front
 | Diálogo de compra ou distribuição | recalcula saldo e disponibilidade, mantém o que foi escolhido; o que deixou de valer fica marcado |
 | Registro excluído | fecha o diálogo com aviso |
 
----
+## c) Regras do jogo guardadas no aparelho
 
-As partes c (regras no aparelho), d (cálculos) e os pacotes vêm na próxima entrega.
+**Endereço novo:** `GET /api/v1/jogos/{jogoId}/pacote-regras?conhecida={versao}` (participante aprovado). Responde `204` se a versão é a mesma; senão `200 {versao, ...}`. Uma chamada no lugar de uma por tela de configuração.
+
+| Entra | Não entra |
+|---|---|
+| atributos, tipos de aptidão, aptidões, bônus, membros do corpo | catálogo de itens, raridades e tipos (grande; carrega ao abrir "Adicionar item") |
+| classes (bônus, bônus de aptidão, pontos, vantagens predefinidas), raças (bônus de atributo, classes permitidas, pontos, predefinidas) | dificuldades de NPC (só Mestre, carrega na tela) |
+| níveis, pontos de vantagem, categorias, vantagens (custo, nível máximo, custo base, efeitos, pré-requisitos) | fichas e qualquer dado de personagem |
+| gêneros, índoles, presenças, dados de prospecção, habilidades, regras do jogo (BE-6) | vantagens Insólitus no pacote do jogador |
+
+- **Versão:** coluna `versao_regras` em `jogos` (`bigint not null default 0`), somada na mesma transação de toda gravação de configuração. É o `v` do evento `regras`.
+- **Onde:** `localStorage`, chave `regras:<usuarioId>:<jogoId>` = `{esquema, versao, papel, dados}`. São dezenas de KB (estimativa, medir), não pede IndexedDB. Gravação que estoure a cota só deixa as regras em memória.
+- **Leitura:** a tela usa o guardado na hora e confere em segundo plano. Sem guardado, espera a primeira carga.
+- **Invalidação:** (1) evento `regras` com `v` diferente; (2) abrir o jogo, reabrir o canal ou voltar à tela: chamada com `conhecida`; (3) `esquema` diferente (o front mudou o formato): descarta; (4) papel no jogo mudou: descarta; (5) 403/404 no jogo (saiu, banido, excluído): apaga.
+- **Saída:** apaga `regras:*`, a fila da sessão (`sessao:*`) e o jogo atual, e fecha o canal. Havendo mudanças na fila, avisa antes: "3 mudanças ainda não foram enviadas".
+- **Troca de usuário:** o `usuarioId` fica gravado; `/usuarios/me` com outro id apaga tudo antes de qualquer leitura. Sessão expirada (401) **não** apaga: é a mesma pessoa voltando.
+
+## d) Cálculos da ficha
+
+**Método: o servidor dá a base, o front aplica só a diferença.** O front não refaz efeitos de vantagem, item, raça ou classe: eles já vêm somados. `POST /fichas/{id}/preview` com `{}` (já existe e usa o mesmo `FichaCalculationService`) traz atributos, bônus, vida, membros e essência; aptidões vêm de `GET /fichas/{id}/aptidoes`.
+
+| Cálculo | Front, na hora | Conta no front |
+|---|---|---|
+| Total do atributo | sim | total do servidor + variação de `base` e `nivel` |
+| Ímpeto | sim | `formulaImpeto` com `total`, 2 casas |
+| Bônus (BBA, BBM etc.) | sim | resto = total − arred(fórmula atual); novo = resto + arred(fórmula nova) |
+| Total da aptidão | sim | total do servidor + variação de `base` |
+| Vida total | sim | total + variação do atributo com papel de vida (VIG sem BE-6) |
+| Vida do membro | sim | bônus = vida − piso(total × %); nova = bônus + piso(novoTotal × %). Conta com % inteiro: `Math.floor(total * Math.round(pct * 100) / 100)` (100 × 0,29 em ponto flutuante dá 28) |
+| Essência total | sim | total + variação de piso((atributo de vida + atributo de essência) / 2) |
+| Vida e essência atuais, membro perdido | sim | soma da variação, entre 0 e o total; `perdido` = vida > 0 e dano ≥ vida |
+| Saldo de pontos e teto | sim | saldo do servidor − o que mudou; `base + nivel ≤ limitador` |
+| Custo de vantagem (tabela e saldo) | sim | fórmula com `custo_base`, `nivel_vantagem`, `nivel`; 2 casas e para cima; modo TOTAL ou POR_NIVEL |
+| Ameaça, XP que falta | exibe | ameaça só muda pelo servidor; faltam = XP do próximo nível − XP |
+| Pode comprar e motivos (pré-requisito, raça, classe) | **só servidor** | `vantagens/disponiveis`; o front só cruza o custo com o saldo novo |
+| Comprar, subir de nível por XP, auto-concessão, pontos concedidos | **só servidor** | |
+| Efeitos de vantagem e item (inclusive fórmula customizada e dado), carga e peso, concluir ficha, permissão | **só servidor** | |
+
+- **Fórmulas:** `shared/components/formula-editor/formula-parser.ts` (`compilarFormula`/`executar`), sem `eval` nem `Function`. Erro de fórmula vale 0, como no back; custo com erro aparece como "indisponível".
+- **Limite conhecido:** efeito customizado que depende de atributo só se atualiza depois de salvar.
+- **Sai** `core/services/business/ficha-calculation.service.ts`: fórmulas fixas no código, contrárias ao "tudo configurável".
+
+### Back e front sem divergir
+
+**Um arquivo:** `src/test/resources/calculos/casos-calculo.json` (back), lido por `CasosCalculoTest` (JUnit, chama `FichaCalculationService` e `FormulaEvaluatorService` reais) e por `calculo-ficha.casos.spec.ts` (Vitest, por caminho relativo ou `CASOS_CALCULO`). Sem cópia no front.
+Ressalva: o CI do front não baixa o back; lá o spec é pulado quando o arquivo falta **e** `CI=true`, com aviso. Localmente a falta é erro. Fazer o workflow do front baixar o back depende do dono.
+
+```json
+{"casos":[
+ {"nome":"membro 29% de 100","tipo":"membro","entrada":{"vidaTotal":100,"porcentagem":0.29,"bonus":0},"esperado":29},
+ {"nome":"essencia impar","tipo":"essencia","entrada":{"vig":5,"sab":4,"nivel":3,"renascimentos":0,"vantagens":0,"itens":0,"outros":0},"esperado":7},
+ {"nome":"bonus meio para cima","tipo":"bonus","entrada":{"formula":"(FOR+AGI)/2","valores":{"FOR":5,"AGI":4}},"esperado":5},
+ {"nome":"divisao por zero vale zero","tipo":"bonus","entrada":{"formula":"FOR/(AGI-AGI)","valores":{"FOR":5,"AGI":4}},"esperado":0},
+ {"nome":"custo para cima","tipo":"custo","entrada":{"formula":"nivel_vantagem*1.5","custoBase":0,"nivel":3},"esperado":5}
+]}
+```
+
+### Na hora, recusa, toque repetido e dois aparelhos
+
+| Situação | Regra |
+|---|---|
+| Vida e essência | na tela na hora, fila do FE-6A (variações, lê antes de gravar) |
+| Distribuir pontos | recalcula na hora; grava como hoje |
+| Comprar, subir, usar dado, dar XP | resposta visual no toque (botão carregando, saldo já descontado); o registro só muda com a resposta |
+| Recusa (4xx) | volta ao valor do servidor, relê a ficha e mostra a mensagem do back, uma vez |
+| Sem rede | só vida e essência entram em fila; o resto fica desabilitado com o motivo |
+| Toque repetido | botão travado enquanto a chamada está no ar (por item). Vida soma na fila |
+| Dois aparelhos | vida e essência: cada um soma sua variação sobre o valor lido (sobra uma janela curta entre ler e gravar, aceita nesta escala). Pontos e texto: vale a última gravação; o outro recebe o evento e a faixa "Isto mudou em outro lugar". XP somado dos dois lados soma duas vezes: o histórico não existe (fora do escopo) |
+
+## Pacotes
+
+[BE-9](../pacotes/BE-9.md) (canal, sessão, pacote de regras, casos de cálculo), [FE-20](../pacotes/FE-20.md) (canal e regras guardadas), [FE-21](../pacotes/FE-21.md) (cálculos). Ordem: BE-9 parte A → FE-21; BE-9 parte B (depois de BE-3) → FE-20 (depois de FE-1 e FE-3); BE-9 parte C (depois de BE-8) liga os eventos.
 
 ## Decisões do Orquestrador (24/12)
 1. SSE e contrato dos eventos: aprovados como propostos.

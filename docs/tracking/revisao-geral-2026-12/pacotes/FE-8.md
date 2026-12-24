@@ -29,3 +29,6 @@ Leia [achados/TELAS-2.md](../achados/TELAS-2.md). Onde divergir das seções aci
 ## Ajuda (FE-19)
 Colocar `<app-ajuda>` com estas chaves, conforme [achados/AJUDA.md](../achados/AJUDA.md); regras de encaixe em [FE-19](FE-19.md). Não editar `ajuda.textos.ts`. Se o FE-19 ainda não estiver integrado, pular esta seção e avisar.
 - `jogador.jogos` (título de Jogos), `habilidades.tela` (título de Habilidades do jogador). Lista de fichas sem "?".
+
+## Tempo real e cálculo (achados/TEMPO-REAL.md)
+- Depois do FE-20: listas releem em `fichas`, `participantes` e `jogo` (pedido aprovado aparece sozinho).

@@ -46,3 +46,6 @@ Custo de vantagem: passar [arredondarParaCima]="true" ao editor de fórmulas (o 
 ## Ajuda (FE-19)
 Colocar `<app-ajuda>` com estas chaves, conforme [achados/AJUDA.md](../achados/AJUDA.md); regras de encaixe em [FE-19](FE-19.md). Não editar `ajuda.textos.ts`. Se o FE-19 ainda não estiver integrado, pular esta seção e avisar.
 - Tela: `config.vantagem.tela` (entrada `ajuda` do base-config-table). Campos: `config.sigla`, `config.ordemExibicao`, `config.vantagem.nivelMaximo`, `.formulaCusto`, `.custoBase` (só com o campo, FE-15), `.efeitos`, `.tipoEfeito`, `.dadoUp`, `.formulaCustomizada` (FE-15), `.preRequisitos`, `.quemPode`, `.insolitus`.
+
+## Tempo real e cálculo (achados/TEMPO-REAL.md)
+- Depois do FE-20 (dono do `base-config`): evento `regras` relê a lista; com formulário aberto, `app-aviso-mudou-fora`. Vale para todas as telas de configuração. Tabela de custo por nível usa `custoVantagem` (FE-21).

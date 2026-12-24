@@ -19,3 +19,6 @@ Colocar `<app-ajuda>` com estas chaves, conforme [achados/AJUDA.md](../achados/A
 - `ficha.pontos` (aviso de pontos a distribuir), `ficha.status` (só Rascunho). Nada na barra de abas nem no cabeçalho preso.
 
 Do FE-1: trocar o isMestre() antigo por ContextService.ehMestreAtivo() em ficha-detail.component.ts.
+
+## Tempo real e cálculo (achados/TEMPO-REAL.md)
+- Depois do FE-20: assinar `ficha(id)` e reler só a aba aberta (cabeçalho: `ficha`, `estado`, 'tudo'), sem spinner; 403/404 volta à lista com aviso. Depende de FE-20.

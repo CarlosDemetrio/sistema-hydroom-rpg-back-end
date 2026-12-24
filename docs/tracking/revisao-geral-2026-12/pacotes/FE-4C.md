@@ -19,3 +19,7 @@ Contrato das vantagens: achados/CONTRATO-BE2.md.
 ## Ajuda (FE-19)
 Colocar `<app-ajuda>` com estas chaves, conforme [achados/AJUDA.md](../achados/AJUDA.md); regras de encaixe em [FE-19](FE-19.md). Não editar `ajuda.textos.ts`. Se o FE-19 ainda não estiver integrado, pular esta seção e avisar.
 - `vantagens.saldo`, `vantagens.custo` (modo por nível: `vantagens.custoPorNivel`), `vantagens.origem`, `vantagens.insolitus`, `subirNivel.tela`.
+
+## Tempo real e cálculo (achados/TEMPO-REAL.md)
+- Saldo e custo na hora por `core/calculo` (FE-21); "pode comprar" e motivos só do servidor. Botão travado por item; recusa volta o saldo. Level-up usa `aplicarDistribuicao`.
+- Evento `ficha/vantagens` com diálogo aberto: recalcular saldo sem perder a escolha.

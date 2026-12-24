@@ -40,3 +40,6 @@ Contrato das vantagens: achados/CONTRATO-BE2.md.
 ## Ajuda (FE-19)
 Colocar `<app-ajuda>` com estas chaves, conforme [achados/AJUDA.md](../achados/AJUDA.md); regras de encaixe em [FE-19](FE-19.md). Não editar `ajuda.textos.ts`. Se o FE-19 ainda não estiver integrado, pular esta seção e avisar.
 - `criacao.vantagens`, `vantagens.saldo`, `vantagens.custo` (no detalhe).
+
+## Tempo real e cálculo (achados/TEMPO-REAL.md)
+- Comprar: botão travado por item, saldo descontado no toque, volta na recusa. Custo: o do servidor.

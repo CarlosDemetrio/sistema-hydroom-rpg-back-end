@@ -33,3 +33,7 @@ Colocar `<app-ajuda>` com estas chaves, conforme [achados/AJUDA.md](../achados/A
 - `ficha.visibilidade` no título do painel `npc-visibilidade`.
 
 Do FE-1: trocar o isMestre() antigo por ContextService.ehMestreAtivo() em ficha-business.service.ts e features/jogador/services/ficha-management-facade.service.ts (entra neste pacote).
+
+## Tempo real e cálculo (achados/TEMPO-REAL.md)
+- `config-loader.service` é o único ponto que carrega as regras do jogo (`carregar(jogoId)`): o FE-20 troca a fonte sem tocar nas telas.
+- `previewFicha` aceita `{}` (snapshot do FE-21).

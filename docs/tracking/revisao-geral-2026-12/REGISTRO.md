@@ -208,3 +208,6 @@ PERGUNTA AO DONO, não trava: "reinicia no D3 após D10". Adotado: nível 9 rola
 
 
 DECISÕES DE REGRA PARA O DONO CONFERIR, não travam: desvantagem devolve 0 pontos por padrão, configurável; condições padrão com números a ajustar; descansar encerra condição de rodadas; primeiro título recebido já aparece junto do nome.
+
+FE-28 EM DUAS ENTREGAS (24/12, dono cobrou ver o visual): 1) tema Escama, fontes e raiz de 16 px; 2) limpeza e peças comuns.
+PERGUNTA AO DONO, em aberto: Habilidades. Dono: "não entendi essa habilidades perdida aqui". Recomendado: sair do menu do jogador e entrar na ficha e na Sessão, com dano e custo de essência; o jogador cria as próprias. Nada muda até a resposta.

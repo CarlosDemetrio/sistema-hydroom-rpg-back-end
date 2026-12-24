@@ -94,6 +94,7 @@ public class FichaService {
     private final FichaCalculationService fichaCalculationService;
     private final PartesDoJogoService partesDoJogoService;
     private final EfeitosTemporariosService efeitosTemporariosService;
+    private final CargaService cargaService;
     private final FichaAjusteRepository fichaAjusteRepository;
     private final FichaValidationService fichaValidationService;
     private final FichaResumoService fichaResumoService;
@@ -540,8 +541,10 @@ public class FichaService {
      */
     private void manterGravadoSobPenalidade(Long origemId, Long copiaId) {
         List<FichaAtributo> atributos = fichaAtributoRepository.findByFichaIdWithConfig(origemId);
-        PenalidadesTemporarias penalidades = PenalidadesTemporarias.de(atributos,
-                efeitosTemporariosService.daFicha(origemId));
+        List<EfeitoTemporario> efeitos = new ArrayList<>(efeitosTemporariosService.daFicha(origemId));
+        fichaRepository.findById(origemId)
+                .ifPresent(original -> efeitos.addAll(cargaService.efeitos(original, atributos)));
+        PenalidadesTemporarias penalidades = PenalidadesTemporarias.de(atributos, efeitos);
 
         fichaVidaRepository.findByFichaId(origemId)
                 .filter(v -> penalidades.vidaSemElas(v) > v.getVidaTotal())
@@ -1394,7 +1397,8 @@ public class FichaService {
                 racaBonusAtributos, classeBonus, classeAptidaoBonus, vantagens,
                 dadosOrdenados, prospeccoes, itensEquipados,
                 partesDoJogoService.doJogo(ficha.getJogo().getId()),
-                efeitosTemporariosService.daFicha(fichaId));
+                efeitosTemporariosService.daFicha(fichaId),
+                calculados -> cargaService.efeitos(ficha, calculados));
 
         // Persistir sub-registros recalculados
         fichaAtributoRepository.saveAll(atributos);

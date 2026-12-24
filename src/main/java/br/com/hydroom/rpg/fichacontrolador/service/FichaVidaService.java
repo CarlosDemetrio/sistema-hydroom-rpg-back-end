@@ -62,6 +62,7 @@ public class FichaVidaService {
 
     private final FichaAtributoRepository fichaAtributoRepository;
     private final EfeitosTemporariosService efeitosTemporariosService;
+    private final CargaService cargaService;
     private final FichaRepository fichaRepository;
     private final FichaVidaRepository fichaVidaRepository;
     private final FichaVidaMembroRepository fichaVidaMembroRepository;
@@ -209,7 +210,8 @@ public class FichaVidaService {
                 membrosResponse,
                 podeEscrever(ficha) && !estaEncerrada(ficha),
                 vida.getRestauracoes(),
-                dadosVantagemService.daFicha(fichaId)
+                dadosVantagemService.daFicha(fichaId),
+                cargaService.situacao(ficha)
         );
     }
 
@@ -319,7 +321,7 @@ public class FichaVidaService {
             }
             case RESTAURAR -> {
                 marcarAcoesComoRestauradas(fichaId);
-                encher(fichaId, combate.vida(), combate.temEssencia() ? combate.essencia() : null, combate.membros());
+                encher(combate.ficha(), combate.vida(), combate.temEssencia() ? combate.essencia() : null, combate.membros());
                 efeito.setRestauracao(true);
             }
         }
@@ -421,10 +423,11 @@ public class FichaVidaService {
     }
 
     /** Grava o total sem as penalidades temporárias: nada falta quando elas saem. */
-    private void encher(Long fichaId, FichaVida vida, FichaEssencia essencia, List<FichaVidaMembro> membros) {
-        List<FichaAtributo> atributos = fichaAtributoRepository.findByFichaIdWithConfig(fichaId);
-        PenalidadesTemporarias penalidades = PenalidadesTemporarias.de(atributos,
-                efeitosTemporariosService.daFicha(fichaId));
+    private void encher(Ficha ficha, FichaVida vida, FichaEssencia essencia, List<FichaVidaMembro> membros) {
+        List<FichaAtributo> atributos = fichaAtributoRepository.findByFichaIdWithConfig(ficha.getId());
+        List<EfeitoTemporario> efeitos = new ArrayList<>(efeitosTemporariosService.daFicha(ficha.getId()));
+        efeitos.addAll(cargaService.efeitos(ficha, atributos));
+        PenalidadesTemporarias penalidades = PenalidadesTemporarias.de(atributos, efeitos);
         vida.setRestauracoes(vida.getRestauracoes() == null ? 1 : vida.getRestauracoes() + 1);
         vida.setVidaAtual(penalidades.vidaSemElas(vida));
         if (essencia != null) {
@@ -522,7 +525,7 @@ public class FichaVidaService {
 
         marcarAcoesComoRestauradas(fichaId);
         boolean temEssencia = partesDoJogoService.ligada(ficha.getJogo().getId(), ParteDoJogo.ESSENCIA);
-        encher(fichaId, fichaVida, temEssencia ? fichaEssencia : null, membros);
+        encher(ficha, fichaVida, temEssencia ? fichaEssencia : null, membros);
         fichaVidaRepository.save(fichaVida);
         fichaEssenciaRepository.save(fichaEssencia);
         fichaVidaMembroRepository.saveAll(membros);

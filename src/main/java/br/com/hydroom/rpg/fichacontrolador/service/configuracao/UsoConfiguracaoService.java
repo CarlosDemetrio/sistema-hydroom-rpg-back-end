@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.service.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.model.RegrasJogo;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito;
 import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
 import jakarta.persistence.EntityManager;
@@ -136,10 +138,28 @@ public class UsoConfiguracaoService {
                 ondeEstaEmUso.add("fórmula dos bônus " + citar(bonus));
             }
         }
+        if (usadoEmFaixaDeCarga(config)) {
+            ondeEstaEmUso.add("faixas de peso (Regras do jogo)");
+        }
         if (!ondeEstaEmUso.isEmpty()) {
             throw new ConflictException("Não é possível excluir: está em uso em " + String.join("; ", ondeEstaEmUso)
                     + ". Troque ou remova nesses lugares e exclua de novo.");
         }
+    }
+
+    private boolean usadoEmFaixaDeCarga(ConfiguracaoEntity config) {
+        AlvoEfeito alvo = config instanceof AtributoConfig ? AlvoEfeito.ATRIBUTO
+                : config instanceof AptidaoConfig ? AlvoEfeito.APTIDAO
+                : config instanceof BonusConfig ? AlvoEfeito.BONUS : null;
+        if (alvo == null) {
+            return false;
+        }
+        return entityManager.createQuery("select r from RegrasJogo r where r.jogo.id = :jogo", RegrasJogo.class)
+                .setParameter("jogo", config.getJogo().getId())
+                .getResultList().stream()
+                .flatMap(r -> r.getFaixasCarga().stream())
+                .flatMap(f -> f.penalidades().stream())
+                .anyMatch(p -> p.alvo() == alvo && config.getId().equals(p.alvoConfigId()));
     }
 
     /** "A", "A e B", "A, B e C" ou "A, B, C e mais 2". */

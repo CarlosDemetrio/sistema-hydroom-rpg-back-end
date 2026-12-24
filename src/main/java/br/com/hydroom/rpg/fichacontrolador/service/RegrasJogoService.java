@@ -1,5 +1,11 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.dto.request.FaixasCargaRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.FaixaCargaResponse;
+import br.com.hydroom.rpg.fichacontrolador.model.FaixaCarga;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito;
+import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
+import java.util.ArrayList;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarRegrasJogoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.EfeitoParteResponse;
@@ -38,6 +44,7 @@ public class RegrasJogoService {
     private final RecalculoFichasService recalculoFichasService;
     private final EntityManager entityManager;
     private final Eventos eventos;
+    private final CargaService cargaService;
 
     public RegrasJogoResponse buscar(Long jogoId) {
         PartesDoJogo partes = partesDoJogoService.doJogo(jogoId);
@@ -80,6 +87,47 @@ public class RegrasJogoService {
             eventos.regras(jogoId);
         }
         return buscar(jogoId);
+    }
+
+    public List<FaixaCargaResponse> faixasDeCarga(Long jogoId) {
+        return cargaService.faixasComNome(jogoId);
+    }
+
+    @Transactional
+    public List<FaixaCargaResponse> salvarFaixasDeCarga(Long jogoId, FaixasCargaRequest request) {
+        Map<AlvoEfeito, Map<Long, String>> nomes = cargaService.nomesDosAlvos(jogoId);
+        Set<Integer> cortes = new LinkedHashSet<>();
+        List<FaixaCarga> faixas = new ArrayList<>();
+        for (FaixasCargaRequest.Faixa faixa : request.faixas()) {
+            // O arquivo de importação não passa pela validação do pedido
+            if (faixa.aPartirDe() == null || faixa.aPartirDe() < 100 || faixa.aPartirDe() > 1000
+                    || faixa.penalidades().stream().anyMatch(p -> p.valor() == null || p.valor() < 1 || p.valor() > 999)) {
+                throw new BusinessException("Cada faixa começa entre 100% e 1000% e cada queda vai de 1 a 999.");
+            }
+            if (!cortes.add(faixa.aPartirDe())) {
+                throw new BusinessException("Há duas faixas a partir de " + faixa.aPartirDe() + "%.");
+            }
+            Set<String> alvos = new LinkedHashSet<>();
+            faixas.add(new FaixaCarga(faixa.aPartirDe(), faixa.penalidades().stream().map(p -> {
+                Long configId = p.alvo().temConfig() ? p.alvoConfigId() : null;
+                if (p.alvo().temConfig() && (configId == null || !nomes.get(p.alvo()).containsKey(configId))) {
+                    throw new BusinessException("Escolha um alvo que exista neste jogo.");
+                }
+                if (!alvos.add(p.alvo() + ":" + configId)) {
+                    throw new BusinessException("O mesmo alvo aparece duas vezes numa faixa.");
+                }
+                return new FaixaCarga.Penalidade(p.alvo(), configId, p.valor());
+            }).toList()));
+        }
+        RegrasJogo regras = regrasJogoRepository.findByJogoId(jogoId)
+                .orElseGet(() -> RegrasJogo.builder().jogo(buscarJogo(jogoId)).build());
+        if (!faixas.equals(regras.getFaixasCarga())) {
+            regras.setFaixasCarga(faixas);
+            regrasJogoRepository.saveAndFlush(regras);
+            recalculoFichasService.recalcular(jogoId);
+            eventos.regras(jogoId);
+        }
+        return faixasDeCarga(jogoId);
     }
 
     /** Quantos personagens em jogo usam a parte. Mortos e abandonados não contam. */

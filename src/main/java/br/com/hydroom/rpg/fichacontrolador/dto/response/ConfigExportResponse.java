@@ -43,8 +43,15 @@ public record ConfigExportResponse(
     /** Partes desligadas por nome de ParteDoJogo; nome desconhecido é ignorado. */
     public record RegrasExport(
             List<String> partesDesligadas,
-            Boolean danoMembroAfetaVidaTotal
+            Boolean danoMembroAfetaVidaTotal,
+            /* Nulo em arquivo antigo: as faixas do jogo ficam como estão */
+            List<FaixaCargaExport> faixasCarga
     ) {}
+
+    public record FaixaCargaExport(Integer aPartirDe, List<PenalidadeCargaExport> penalidades) {}
+
+    public record PenalidadeCargaExport(
+            br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito alvo, String alvoNome, Integer valor) {}
 
     public record AtributoExport(
             String nome,

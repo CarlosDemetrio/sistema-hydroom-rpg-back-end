@@ -1,0 +1,289 @@
+package br.com.hydroom.rpg.fichacontrolador.service;
+
+import br.com.hydroom.rpg.fichacontrolador.dto.request.*;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ConfigImportRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.CargaResponse;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.FaixaCargaResponse;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.OrigemValorResponse;
+import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
+import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
+import br.com.hydroom.rpg.fichacontrolador.model.*;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.*;
+import br.com.hydroom.rpg.fichacontrolador.repository.*;
+import br.com.hydroom.rpg.fichacontrolador.service.configuracao.ItemConfigService;
+import br.com.hydroom.rpg.fichacontrolador.service.configuracao.UsoConfiguracaoService;
+import jakarta.persistence.EntityManager;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.tuple;
+
+@SpringBootTest
+@Transactional
+@ActiveProfiles("test")
+@DisplayName("Penalidade por excesso de peso")
+class ExcessoDePesoIntegrationTest {
+
+    @Autowired private FichaService fichaService;
+    @Autowired private FichaResumoService resumoService;
+    @Autowired private FichaItemService itemService;
+    @Autowired private FichaVidaService vidaService;
+    @Autowired private FichaAjusteService ajusteService;
+    @Autowired private RegrasJogoService regrasService;
+    @Autowired private JogoService jogoService;
+    @Autowired private JogoDuplicacaoService duplicacaoService;
+    @Autowired private ConfigExportImportService exportService;
+    @Autowired private UsoConfiguracaoService usoService;
+    @Autowired private UsuarioRepository usuarioRepository;
+    @Autowired private ConfiguracaoAtributoRepository atributoRepository;
+    @Autowired private RaridadeItemConfigRepository raridadeRepository;
+    @Autowired private ItemConfigRepository itemConfigRepository;
+    @Autowired private ItemConfigService itemConfigService;
+    @Autowired private EntityManager entityManager;
+    @Autowired private JdbcTemplate jdbc;
+
+    private Usuario mestre;
+    private Jogo jogo;
+    private Long fichaId;
+    private AtributoConfig forca;
+    private AtributoConfig agilidade;
+    private BigDecimal limite;
+
+    @BeforeEach
+    void montar() {
+        String id = UUID.randomUUID().toString();
+        mestre = usuarioRepository.save(Usuario.builder()
+                .nome("Mestre").email(id + "@test.com").provider("google").providerId(id).role("MESTRE").build());
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(mestre.getEmail(), "n/a"));
+        jogo = jogoService.criarJogo(CriarJogoRequest.builder().nome("Peso " + id).build());
+        fichaId = fichaService.criar(new CreateFichaRequest(
+                jogo.getId(), "Carregador", null, null, null, null, null, null, false)).getId();
+        forca = atributo("FOR");
+        agilidade = atributo("AGI");
+        sincronizar();
+        jdbc.update("UPDATE ficha_atributos SET base = 10 WHERE ficha_id = ?", fichaId);
+        fichaService.recalcularFicha(fichaId);
+        sincronizar();
+        limite = itemService.calcularCapacidadeCarga(fichaId);
+        assertThat(limite).isPositive();
+    }
+
+    @Test
+    @DisplayName("Jogo novo nasce com as duas faixas de Agilidade")
+    void faixasPadrao() {
+        assertThat(regrasService.faixasDeCarga(jogo.getId()))
+                .extracting(FaixaCargaResponse::aPartirDe, f -> f.penalidades().getFirst().alvoNome(),
+                        f -> f.penalidades().getFirst().valor())
+                .containsExactly(tuple(100, agilidade.getNome(), 2), tuple(150, agilidade.getNome(), 5));
+    }
+
+    @Test
+    @DisplayName("Exatamente o limite não penaliza; acima vale só a faixa mais alta e sai sozinha")
+    void faixas() {
+        int cheia = total(agilidade);
+
+        Long noLimite = carregar(limite);
+        assertThat(total(agilidade)).isEqualTo(cheia);
+        assertThat(carga().faixa()).isNull();
+
+        Long pouco = carregar(BigDecimal.ONE);
+        assertThat(total(agilidade)).isEqualTo(cheia - 2);
+        assertThat(carga().faixa().aPartirDe()).isEqualTo(100);
+        assertThat(carga().aliviar()).isEqualByComparingTo(BigDecimal.ONE);
+
+        Long muito = carregar(limite);
+        assertThat(total(agilidade)).isEqualTo(cheia - 5);
+        assertThat(carga().faixa().penalidades()).singleElement()
+                .satisfies(p -> assertThat(p.valor()).isEqualTo(5));
+        assertThat(vidaService.getEstadoCombate(fichaId).carga()).isEqualTo(carga());
+        assertThat(origens(agilidade)).contains(tuple(TipoOrigem.CONDICAO, "Excesso de peso", -5));
+
+        for (Long item : List.of(muito, pouco)) {
+            itemService.removerItem(fichaId, item, mestre.getId());
+            sincronizar();
+        }
+        assertThat(total(agilidade)).isEqualTo(cheia);
+        itemService.removerItem(fichaId, noLimite, mestre.getId());
+    }
+
+    @Test
+    @DisplayName("Penalidade em Força não baixa o limite, e o ajuste do Mestre em Força entra nele")
+    void semLaco() {
+        salvar(faixa(100, penalidade(AlvoEfeito.ATRIBUTO, forca.getId(), 8)));
+        int cheia = total(forca);
+
+        carregar(limite.add(BigDecimal.ONE));
+
+        for (int i = 0; i < 3; i++) {
+            fichaService.recalcularFicha(fichaId);
+            sincronizar();
+            assertThat(total(forca)).isEqualTo(cheia - 8);
+            assertThat(carga().limite()).isEqualByComparingTo(limite);
+            assertThat(itemService.calcularCapacidadeCarga(fichaId)).isEqualByComparingTo(limite);
+        }
+        ajusteService.criar(fichaId, new FichaAjusteRequest(AlvoEfeito.ATRIBUTO, forca.getId(), 50, "Touro", null));
+        sincronizar();
+        assertThat(carga().limite()).isGreaterThan(limite);
+        assertThat(carga().faixa()).isNull();
+        assertThat(total(forca)).isEqualTo(cheia + 50);
+    }
+
+    @Test
+    @DisplayName("Penalidade de vida não tira a vida atual nem ao restaurar")
+    void penalidadeDeVida() {
+        salvar(faixa(100, penalidade(AlvoEfeito.VIDA, null, 4)));
+        jdbc.update("UPDATE fichas SET status = 'COMPLETA' WHERE id = ?", fichaId);
+        sincronizar();
+        int cheia = vidaService.getEstadoCombate(fichaId).vidaTotal();
+        jdbc.update("UPDATE ficha_vida SET vida_atual = ? WHERE ficha_id = ?", cheia, fichaId);
+
+        Long peso = carregar(limite.add(BigDecimal.ONE));
+        assertThat(vidaService.getEstadoCombate(fichaId).vidaAtual()).isEqualTo(cheia - 4);
+        vidaService.resetarEstado(fichaId);
+        sincronizar();
+        itemService.removerItem(fichaId, peso, mestre.getId());
+        sincronizar();
+
+        assertThat(vidaService.getEstadoCombate(fichaId).vidaAtual()).isEqualTo(cheia);
+    }
+
+    @Test
+    @DisplayName("Sem faixa não há penalidade; com Peso e carga desligada nada é calculado nem mostrado")
+    void semFaixaEDesligada() {
+        int cheia = total(agilidade);
+        carregar(limite.multiply(BigDecimal.TEN));
+
+        salvar();
+        assertThat(total(agilidade)).isEqualTo(cheia);
+        assertThat(carga().temFaixas()).isFalse();
+
+        salvar(faixa(100, penalidade(AlvoEfeito.ATRIBUTO, agilidade.getId(), 2)));
+        assertThat(total(agilidade)).isEqualTo(cheia - 2);
+        regrasService.atualizar(jogo.getId(), new AtualizarRegrasJogoRequest(
+                java.util.Map.of(ParteDoJogo.PESO_CARGA, false), null));
+        sincronizar();
+        assertThat(total(agilidade)).isEqualTo(cheia);
+        assertThat(carga()).isNull();
+        assertThat(vidaService.getEstadoCombate(fichaId).carga()).isNull();
+    }
+
+    @Test
+    @DisplayName("Duas faixas no mesmo corte, alvo repetido e alvo de outro jogo são recusados")
+    void recusas() {
+        var penalidade = penalidade(AlvoEfeito.ATRIBUTO, agilidade.getId(), 1);
+        assertThatThrownBy(() -> salvar(faixa(100, penalidade), faixa(100, penalidade)))
+                .isInstanceOf(BusinessException.class);
+        assertThatThrownBy(() -> salvar(faixa(100, penalidade, penalidade)))
+                .isInstanceOf(BusinessException.class);
+        assertThatThrownBy(() -> salvar(faixa(100, penalidade(AlvoEfeito.ATRIBUTO, -1L, 1))))
+                .isInstanceOf(BusinessException.class);
+    }
+
+    @Test
+    @DisplayName("Atributo de faixa está em uso; duplicar e exportar levam as faixas")
+    void usoDuplicarExportar() {
+        salvar(faixa(120, penalidade(AlvoEfeito.ATRIBUTO, agilidade.getId(), 3)));
+
+        assertThatThrownBy(() -> usoService.exigirSemUso(atributoRepository.findById(agilidade.getId()).orElseThrow()))
+                .isInstanceOf(ConflictException.class).hasMessageContaining("faixas de peso");
+
+        Long copia = duplicacaoService.duplicar(jogo.getId(), "Cópia " + UUID.randomUUID()).getId();
+        sincronizar();
+        assertThat(regrasService.faixasDeCarga(copia)).singleElement().satisfies(f -> {
+            assertThat(f.aPartirDe()).isEqualTo(120);
+            assertThat(f.penalidades().getFirst().alvoConfigId()).isNotEqualTo(agilidade.getId());
+            assertThat(f.penalidades().getFirst().alvoNome()).isEqualTo(agilidade.getNome());
+        });
+
+        var arquivo = exportService.exportar(jogo.getId());
+        salvar();
+        exportService.importar(jogo.getId(), new ConfigImportRequest(
+                List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(),
+                List.of(), List.of(), List.of(), List.of(), null, null, null, null, null, null, null, arquivo.regras()));
+        sincronizar();
+        assertThat(regrasService.faixasDeCarga(jogo.getId())).singleElement()
+                .satisfies(f -> assertThat(f.penalidades().getFirst().alvoConfigId()).isEqualTo(agilidade.getId()));
+    }
+
+    @Test
+    @DisplayName("Mudar o peso de um item do catálogo recalcula quem o carrega")
+    void pesoDoCatalogo() {
+        int cheia = total(agilidade);
+        ItemConfig item = itemConfigRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).getFirst();
+        itemService.adicionarItem(fichaId, new FichaItemAdicionarRequest(item.getId(), 1, null, true), mestre.getId());
+        sincronizar();
+        assertThat(total(agilidade)).isEqualTo(cheia);
+
+        ItemConfig pesado = itemConfigRepository.findById(item.getId()).orElseThrow();
+        pesado.getRaridade().getNome();
+        entityManager.detach(pesado);
+        pesado.setPeso(limite.add(BigDecimal.ONE));
+        itemConfigService.atualizar(item.getId(), pesado);
+        sincronizar();
+
+        assertThat(total(agilidade)).isEqualTo(cheia - 2);
+    }
+
+    private static FaixasCargaRequest.Faixa faixa(int corte, FaixasCargaRequest.Penalidade... penalidades) {
+        return new FaixasCargaRequest.Faixa(corte, List.of(penalidades));
+    }
+
+    private static FaixasCargaRequest.Penalidade penalidade(AlvoEfeito alvo, Long id, int valor) {
+        return new FaixasCargaRequest.Penalidade(alvo, id, valor);
+    }
+
+    private void salvar(FaixasCargaRequest.Faixa... faixas) {
+        regrasService.salvarFaixasDeCarga(jogo.getId(), new FaixasCargaRequest(List.of(faixas)));
+        sincronizar();
+    }
+
+    private Long carregar(BigDecimal peso) {
+        Long raridade = raridadeRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).getFirst().getId();
+        Long id = itemService.adicionarItemCustomizado(fichaId,
+                new FichaItemCustomizadoRequest("Pedra", raridade, peso, 1, null), mestre.getId()).getId();
+        sincronizar();
+        return id;
+    }
+
+    private CargaResponse carga() {
+        return itemService.carga(fichaId);
+    }
+
+    private AtributoConfig atributo(String sigla) {
+        return atributoRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).stream()
+                .filter(a -> sigla.equals(a.getAbreviacao())).findFirst().orElseThrow();
+    }
+
+    private int total(AtributoConfig atributo) {
+        return jdbc.queryForObject("SELECT total FROM ficha_atributos WHERE ficha_id = ? AND atributo_config_id = ?",
+                Integer.class, fichaId, atributo.getId());
+    }
+
+    private List<org.assertj.core.groups.Tuple> origens(AtributoConfig atributo) {
+        return resumoService.getResumoComOrigens(fichaId).origens().atributos().stream()
+                .filter(n -> n.nome().equals(atributo.getNome()))
+                .flatMap(n -> n.origens().stream())
+                .map(o -> tuple(o.origem(), o.nome(), o.valor()))
+                .toList();
+    }
+
+    private void sincronizar() {
+        entityManager.flush();
+        entityManager.clear();
+    }
+}

@@ -76,7 +76,8 @@ public class FichaItemController {
         }
 
         return ResponseEntity.ok(new FichaInventarioResponse(
-                equipadosResp, inventarioResp, pesoTotal, capacidadeCarga, sobrecarregado));
+                equipadosResp, inventarioResp, pesoTotal, capacidadeCarga, sobrecarregado,
+                fichaItemService.carga(fichaId)));
     }
 
     @PostMapping

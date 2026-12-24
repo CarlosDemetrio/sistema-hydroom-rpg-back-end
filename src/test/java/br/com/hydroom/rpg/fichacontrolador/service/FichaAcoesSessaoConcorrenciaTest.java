@@ -213,7 +213,7 @@ class FichaAcoesSessaoConcorrenciaTest {
             aguardar(solta);
             return chamada.callRealMethod();
         }).when(calculo).recalcular(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(),
-                any(), any(), any(), any(), any(), any());
+                any(), any(), any(), any(), any(), any(), any());
 
         CompletableFuture<Void> recalculo = emOutraThread(gravacao);
         aguardar(leu);

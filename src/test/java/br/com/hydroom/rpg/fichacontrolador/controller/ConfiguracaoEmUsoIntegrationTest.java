@@ -331,9 +331,12 @@ class ConfiguracaoEmUsoIntegrationTest extends ContratoMvcTestBase {
         Long vinculo = sub("classes/{c}/aptidao-bonus", "{\"aptidaoId\":%d,\"bonus\":3}".formatted(apt), classe);
         Long daClasse = novaFicha(",\"classeId\":" + classe);
         Long semClasse = novaFicha("");
-        como(mestre, put("/api/v1/fichas/{id}/aptidoes", semClasse)
-                .content("[{\"aptidaoConfigId\":%d,\"classe\":2}]".formatted(apt)))
-                .andExpect(status().isOk());
+        // Valor que um jogo antigo tem gravado à mão: a API não aceita mais "classe"
+        sincronizar();
+        entityManager.createQuery("update FichaAptidao a set a.classe = 2 "
+                        + "where a.ficha.id = :ficha and a.aptidaoConfig.id = :aptidao")
+                .setParameter("ficha", semClasse).setParameter("aptidao", apt)
+                .executeUpdate();
         String filtro = "$[?(@.aptidaoConfigId == %d)].classe".formatted(apt);
         como(mestre, get("/api/v1/fichas/{id}/aptidoes", daClasse)).andExpect(jsonPath(filtro, contains(3)));
 

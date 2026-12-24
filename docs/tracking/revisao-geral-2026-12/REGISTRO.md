@@ -50,8 +50,8 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | BE-4 fórmulas, dados padrão, imagem, visibilidade | Builder BE - Fole | fix/be-formulas | 3a aprovado, integrado (498160a); falta 3b na tela |
 | FE-19 ajuda e primeiros passos (parte central) | Cinzel; 3a Malha, ajustes conferidos | fix/fe-ajuda | integrado (7ead971), com R1 e R2 do QA; FE-19 B espera o FE-1 |
 | FE-3 contratos e serviços da ficha | Builder FE - Rebite | fix/fe-contratos (sobre fix/fe-sessao-integra) | em andamento |
-| FE-8 listas do jogador: fichas, jogos e habilidades | Builder FE - Vereda | fix/fe-listas (sobre fix/fe-sessao-integra) | em revisão (Revisor - Cerne) |
-| FE-13 telas do Mestre e criação de NPC | Builder FE - Mirante | fix/fe-mestre (sobre fix/fe-sessao-integra) | bloco 1 (NPC) ajustado até 239c51a, falta o Cerne conferir (depois do FE-8), só integra com o BE-2; bloco 2 em andamento |
+| FE-8 listas do jogador: fichas, jogos e habilidades | Builder FE - Vereda | fix/fe-listas (sobre fix/fe-sessao-integra) | em ajuste (3a Cerne) |
+| FE-13 telas do Mestre e criação de NPC | Builder FE - Mirante | fix/fe-mestre (sobre fix/fe-sessao-integra) | bloco 1 (NPC) ajustado até 239c51a, em conferência (Revisor - Cerne), só integra com o BE-2; bloco 2 em andamento |
 | FE-18 base do celular, login e perfil | Batente; 3a Cerne, ajustes conferidos pelo Orquestrador | fix/fe-mobile-base | integrado (236cb04); 3b na fila do QA |
 | FE-9 vantagens, com "Quem pode ter" | Builder FE - Sinete | fix/fe-vantagens | em ajuste (3a Verso) |
 | FE-12A atributos, bônus, aptidões, membros e níveis | Builder FE - Prelo | fix/fe-configs-a | 3a Bruma: ajustes no FE-12C |

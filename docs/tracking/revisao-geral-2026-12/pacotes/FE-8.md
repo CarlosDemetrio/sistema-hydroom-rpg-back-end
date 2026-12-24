@@ -32,3 +32,14 @@ Colocar `<app-ajuda>` com estas chaves, conforme [achados/AJUDA.md](../achados/A
 
 ## Tempo real e cálculo (achados/TEMPO-REAL.md)
 - Depois do FE-20: listas releem em `fichas`, `participantes` e `jogo` (pedido aprovado aparece sozinho).
+
+## Roteiro do QA (revisão 3a do Cerne; 390x844, 360x800, 1440; claro e escuro; sem rolagem lateral; toque de 44 px)
+a) Usuário sem jogo: Jogos explica os dois blocos; Pedir para entrar vira Aguardando na hora; recarregar mantém.
+b) Tocar duas vezes rápido; cancelar (Voltar e Sim); pedir de novo.
+c) Mestre recusa: "Pedido recusado" e Pedir de novo. Aprova com a aba aberta e volta o foco: Entrar. Bane: sem botão. Aprovar e então tocar Cancelar no cartão velho.
+d) Aprovado sem ficha, com e sem NPC visível: há convite para criar; voltar do navegador de fichas para jogos.
+e) Rascunho: Continuar; ficha pronta: tocar a linha, menu Editar; morta e abandonada no fim, sem menu.
+f) NPC com e sem acesso: tocar os dois.
+g) Trocar de jogo no topo em fichas e habilidades com rede lenta; sem conexão e API com 500: erro com Tentar novamente, não vazio.
+h) 10+ jogos abertos e 10+ fichas com nomes de 60 caracteres: busca; o rodapé "Nova ficha" não cobre a última linha.
+i) Habilidades: jogador só lê; descrição longa quebra; botão de ajuda abre.

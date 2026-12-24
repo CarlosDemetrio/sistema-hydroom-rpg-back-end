@@ -19,50 +19,52 @@ import java.util.regex.Pattern;
 @RequiredArgsConstructor
 public class UsoConfiguracaoService {
 
-    /** Consulta que conta quantos donos distintos (ficha, classe etc.) usam o id. */
+    /** Quem usa o id: o nome de cada dono distinto (ficha, classe etc.). */
     private record Uso(String singular, String plural, String jpql) {}
 
+    private static final int NOMES_CITADOS = 3;
+
+    private static Uso uso(String singular, String plural, String dono, String ids) {
+        return new Uso(singular, plural, "select d.nome from " + dono + " d where d.deletedAt is null "
+                + "and d.id in (" + ids + ") order by d.nome");
+    }
+
     private static Uso ficha(String entidade, String filtro) {
-        return new Uso("ficha", "fichas", "select count(distinct e.ficha.id) from " + entidade
-                + " e where e.ficha.deletedAt is null and e.deletedAt is null and " + filtro);
+        return uso("ficha", "fichas", "Ficha",
+                "select e.ficha.id from " + entidade + " e where e.deletedAt is null and " + filtro);
     }
 
     private static Uso escolhaDaFicha(String campo) {
-        return new Uso("ficha", "fichas",
-                "select count(e) from Ficha e where e.deletedAt is null and e." + campo + ".id = :id");
+        return uso("ficha", "fichas", "Ficha", "select e.id from Ficha e where e." + campo + ".id = :id");
     }
 
     private static Uso classe(String entidade, String dono, String campo) {
-        return new Uso("classe", "classes", "select count(distinct e." + dono + ".id) from " + entidade
-                + " e where e." + dono + ".deletedAt is null and e.deletedAt is null and e." + campo + ".id = :id");
+        return uso("classe", "classes", "ClassePersonagem",
+                "select e." + dono + ".id from " + entidade + " e where e.deletedAt is null and e." + campo + ".id = :id");
     }
 
     private static Uso raca(String entidade, String campo) {
-        return new Uso("raça", "raças", "select count(distinct e.raca.id) from " + entidade
-                + " e where e.raca.deletedAt is null and e.deletedAt is null and e." + campo + ".id = :id");
+        return uso("raça", "raças", "Raca",
+                "select e.raca.id from " + entidade + " e where e.deletedAt is null and e." + campo + ".id = :id");
     }
 
     private static Uso preRequisito(String campo) {
-        return new Uso("vantagem (como pré-requisito)", "vantagens (como pré-requisito)",
-                "select count(distinct e.vantagem.id) from VantagemPreRequisito e where e.vantagem.deletedAt is null "
-                        + "and e.deletedAt is null and e." + campo + ".id = :id");
+        return uso("vantagem (como pré-requisito)", "vantagens (como pré-requisito)", "VantagemConfig",
+                "select e.vantagem.id from VantagemPreRequisito e where e.deletedAt is null and e." + campo + ".id = :id");
     }
 
     private static Uso efeitoDeVantagem(String campo) {
-        return new Uso("vantagem (como efeito)", "vantagens (como efeito)",
-                "select count(distinct e.vantagemConfig.id) from VantagemEfeito e where e.vantagemConfig.deletedAt is null "
-                        + "and e.deletedAt is null and e." + campo + ".id = :id");
+        return uso("vantagem (como efeito)", "vantagens (como efeito)", "VantagemConfig",
+                "select e.vantagemConfig.id from VantagemEfeito e where e.deletedAt is null and e." + campo + ".id = :id");
     }
 
     private static Uso efeitoDeItem(String campo) {
-        return new Uso("item (como efeito)", "itens (como efeito)",
-                "select count(distinct e.itemConfig.id) from ItemEfeito e where e.itemConfig.deletedAt is null "
-                        + "and e." + campo + ".id = :id");
+        return uso("item (como efeito)", "itens (como efeito)", "ItemConfig",
+                "select e.itemConfig.id from ItemEfeito e where e." + campo + ".id = :id");
     }
 
     private static Uso doJogo(String singular, String plural, String entidade, String campo) {
-        return new Uso(singular, plural,
-                "select count(e) from " + entidade + " e where e.deletedAt is null and e." + campo + ".id = :id");
+        return uso(singular, plural, entidade, "select e.id from " + entidade + " e where e." + campo + ".id = :id");
     }
 
     private static final Map<Class<?>, List<Uso>> USOS = Map.ofEntries(
@@ -71,9 +73,8 @@ public class UsoConfiguracaoService {
                     efeitoDeVantagem("atributoAlvo"),
                     efeitoDeItem("atributoAlvo"),
                     preRequisito("atributo"),
-                    new Uso("dificuldade de NPC", "dificuldades de NPC",
-                            "select count(distinct e.npcDificuldadeConfig.id) from NpcDificuldadeAtributo e "
-                                    + "where e.npcDificuldadeConfig.deletedAt is null and e.atributoConfig.id = :id"),
+                    uso("dificuldade de NPC", "dificuldades de NPC", "NpcDificuldadeConfig",
+                            "select e.npcDificuldadeConfig.id from NpcDificuldadeAtributo e where e.atributoConfig.id = :id"),
                     ficha("FichaAtributo", "e.atributoConfig.id = :id and (coalesce(e.base, 0) <> 0 "
                             + "or coalesce(e.nivel, 0) <> 0 or coalesce(e.outros, 0) <> 0)"))),
             Map.entry(AptidaoConfig.class, List.of(
@@ -119,23 +120,33 @@ public class UsoConfiguracaoService {
     public void exigirSemUso(ConfiguracaoEntity config) {
         List<String> ondeEstaEmUso = new ArrayList<>();
         for (Uso uso : USOS.getOrDefault(org.hibernate.Hibernate.getClass(config), List.of())) {
-            long total = entityManager.createQuery(uso.jpql(), Long.class)
+            List<String> nomes = entityManager.createQuery(uso.jpql(), String.class)
                     .setParameter("id", config.getId())
-                    .getSingleResult();
-            if (total > 0) {
-                ondeEstaEmUso.add(total + " " + (total == 1 ? uso.singular() : uso.plural()));
+                    .getResultList();
+            if (!nomes.isEmpty()) {
+                ondeEstaEmUso.add(nomes.size() + " " + (nomes.size() == 1 ? uso.singular() : uso.plural())
+                        + " (" + citar(nomes) + ")");
             }
         }
         if (config instanceof AtributoConfig atributo) {
             List<String> bonus = bonusQueCitam(atributo.getJogo().getId(), atributo.getAbreviacao());
             if (!bonus.isEmpty()) {
-                ondeEstaEmUso.add("fórmula dos bônus " + String.join(", ", bonus));
+                ondeEstaEmUso.add("fórmula dos bônus " + citar(bonus));
             }
         }
         if (!ondeEstaEmUso.isEmpty()) {
             throw new ConflictException("Não é possível excluir: está em uso em " + String.join("; ", ondeEstaEmUso)
                     + ". Troque ou remova nesses lugares e exclua de novo.");
         }
+    }
+
+    /** "A", "A e B", "A, B e C" ou "A, B, C e mais 2". */
+    private static String citar(List<String> nomes) {
+        if (nomes.size() > NOMES_CITADOS) {
+            return String.join(", ", nomes.subList(0, NOMES_CITADOS)) + " e mais " + (nomes.size() - NOMES_CITADOS);
+        }
+        int ultimo = nomes.size() - 1;
+        return ultimo == 0 ? nomes.get(0) : String.join(", ", nomes.subList(0, ultimo)) + " e " + nomes.get(ultimo);
     }
 
     /** Nomes dos bônus do jogo cuja fórmula cita a sigla. */

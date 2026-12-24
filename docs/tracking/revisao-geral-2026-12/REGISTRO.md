@@ -236,3 +236,5 @@ BE-9B/9C e FE-20, ao ligar o tempo real: incluir o evento jogo/mural (BE-21A).
 | FE-7B Diário | Pena (encerrada); 3a Lanterna APROVADO | fix/fe-diario | integrado (f6e56a4), falta 3b; teclado aberto só em aparelho real |
 | FE-28 entrega 1, tema Escama | Builder FE - Encaixe; 3a Revisor - Lanterna, depois de integrar | fix/fe-fundo | integrado (7bfb9eb), 3a Lanterna APROVADO; falta 3b |
 | FE-28 entrega 2 | Builder FE - Encaixe | fix/fe-fundo | faixa verde e topo primeiro, depois peças comuns, dez estados e créditos |
+| FE-6B prospecção na Sessão | Builder FE - Cadência | fix/fe-prospeccao (wt-fe6b) | em construção; leva junto a sobra de buscar() da fila da Sessão |
+| FE-4A ficha nova: cinco abas, barra embaixo, cabeçalho compacto | Builder FE - Cumeeira | fix/fe-ficha-casca (wt-fe4a) | em construção; peças da Escama com o Encaixe; liga a prospecção quando o FE-6B entrar |

@@ -31,3 +31,22 @@ JD = features/jogador/pages/ficha-detail; WZ = features/jogador/pages/ficha-form
 
 ## Celular
 Aceite em 390x844, depois 360x800 e 1440, claro e escuro, sem rolagem horizontal; toque de 44 px; nenhum motivo escondido em tooltip.
+
+Regra do dono (24/12): vantagem pode ser exclusiva de uma classe, de uma raça, ou de raça + classe. Já é representada por pré-requisitos RACA e CLASSE (OU dentro do tipo, E entre tipos: Elfo + Mago exige os dois).
+Vantagem com `foraDoPerfil` não aparece em "Posso comprar" nem em "Ainda não"; fica atrás de "Ver as de outras raças e classes". As exclusivas do personagem vêm primeiro, com a etiqueta ("Exclusiva: Elfo + Mago"). `irregular` mostra aviso com o que fazer.
+
+Contrato das vantagens: achados/CONTRATO-BE2.md.
+
+## Ajuda (FE-19)
+Colocar `<app-ajuda>` com estas chaves, conforme [achados/AJUDA.md](../achados/AJUDA.md); regras de encaixe em [FE-19](FE-19.md). Não editar `ajuda.textos.ts`. Se o FE-19 ainda não estiver integrado, pular esta seção e avisar.
+- `criacao.vantagens`, `vantagens.saldo`, `vantagens.custo` (no detalhe).
+
+## Tempo real e cálculo (achados/TEMPO-REAL.md)
+- Comprar: botão travado por item, saldo descontado no toque, volta na recusa. Custo: o do servidor.
+
+Do FE-9: step-vantagens lê preRequisitoNome, que o back nunca envia; usar requisitoNome e motivos de vantagens/disponiveis, e então apagar os 2 campos deprecated de vantagem-config.model.ts.
+
+Do FE-18: setas do p-inputnumber empilhado têm uns 22 px no toque; nas telas novas, usar buttonLayout horizontal ou deixar sem setas.
+
+## Ações fixas no celular (FE-22)
+Nenhuma barra própria; "Comprar" fica em cada cartão, visível, com texto. Componente e regras em [FE-22](FE-22.md), sem editá-lo; se ainda não estiver integrado, pular e avisar.

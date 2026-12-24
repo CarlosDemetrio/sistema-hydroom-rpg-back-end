@@ -24,3 +24,25 @@ Teste primeiro: jogo com atributo de vida trocado de VIG para outro: a vida segu
 Detalhe de cada ID em ../achados/QA.md. Teste primeiro para cada um.
 - **QA-27 (P1), e a variável `total` do QA-29:** `FOR +` e `FOR / 0` são aceitas em bônus, e `total +` no ímpeto. Depois do BE-4, validar avaliando com valores de teste (não zero), em bônus, ímpeto e efeito: fórmula incompleta ou divisão fixa por zero dá 422. Em bônus, `total` segue a mesma regra de `base` (item 5): recusar em fórmula nova ou alterada, pois o cálculo não a fornece. Conferir antes que nenhuma fórmula padrão de bônus usa `total`; se usar, PARE. No ímpeto, `total` continua válida. `for + 1` é do BE-4 (BE-13).
 - **QA-55 (P1, parte do back):** a compra com fórmula quebrada responde texto em inglês ("Invalid number of operands"). Responder 422 em português, com o nome da vantagem e "fórmula de custo inválida".
+
+Acréscimo (D-N1): RegrasJogo ganha danoMembroAfetaVidaTotal, padrão TRUE para jogos novos e existentes (regra do dono, 24/12; o comportamento entra no BE-2, aqui só a opção de desligar).
+
+Acréscimo do dono (24/12): "até essa parte de membro pode ser configurável e desativada". RegrasJogo ganha usaDanoPorMembro (padrão true). Desligado: a API ignora e não devolve membros na sessão, só existe vida total, nada é apagado (religar traz de volta), e o diagnóstico não cobra membros do corpo.
+
+Contrato do PUT /vida (TELAS-2 2.2): o desconto entra no BE-2. Aqui, só respeitar `danoMembroAfetaVidaTotal` desligado quando `vidaAtual` vier ausente.
+
+Regra do dono (24/12): vantagem pode ser exclusiva de uma classe, de uma raça, ou de raça + classe. Já é representada por pré-requisitos RACA e CLASSE (OU dentro do tipo, E entre tipos: Elfo + Mago exige os dois).
+Diagnóstico: avisar vantagem exclusiva de raça ou classe excluída, e raça + classe impossível porque a raça não permite aquela classe.
+
+Da revisão do FE-12B: sigla com acento ("FÉ") é aceita no cadastro, mas validarFormula a recusa (regex só ASCII) e a minúscula falha no cálculo. Aceitar letras acentuadas nas fórmulas, na validação e no cálculo, com teste.
+
+Do FE-9: o efeito FORMULA_CUSTOMIZADA ignora o alvo escolhido (resolverAlvo): gravar e aplicar o alvo. Lido no código, confirmar com teste.
+
+Do FE-8 (MB-11): GET /jogos devolve também nomeMestre e o status de quem pede, numa consulta só, sem N+1. Campos novos, nada sai. Hoje a tela do jogador faz uma consulta de status por jogo.
+
+Do QA (R9 do QA-3B.md): conta banida com sessão aberta continua recebendo 200. Banir encerra na hora: toda chamada autenticada confere o status e responde como o login já responde a um banido, sem consulta extra pesada por chamada; o canal de eventos (BE-9) também fecha. Teste pela API: sessão aberta, banir, próxima chamada recusada; desbanir volta a funcionar.
+(R10) Banido que tenta entrar volta ao login sem mensagem: a falha do OAuth redireciona para o login com o motivo no endereço.
+
+Do BE-2 (Fole): requisito de ATRIBUTO confere só a base; o jogador vê base + pontos de nível na ficha. Conferir base + pontos distribuídos, sem bônus de vantagem ou item. Teste pela API.
+
+Do FE-4B: bônus do resumo da ficha na ordem do Mestre (ordemExibicao) e com as parcelas da conta (base da fórmula, vantagens, classe, raça, itens), para o "?" explicar de onde veio cada número. Campo novo, nada sai.

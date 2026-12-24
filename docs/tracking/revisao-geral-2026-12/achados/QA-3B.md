@@ -1,0 +1,233 @@
+# Teste funcional 3b (QA - Vigia)
+
+## FE-2 · base das telas de configuração e tema (24/12)
+
+Ambiente: http://localhost:4211, Mestre QA, jogo "QA 3B FE2" (criado para o teste), "Jogo Vazio" e "Klayrah QA". Back trocado às 10:41 (BE-1, BE-4, BE-5, BE-7). Prints em `prints/3b/`.
+
+**Veredito: não passou.** Dois ajustes são do FE-2 (R1, R2). O resto do pacote passou.
+
+| Item | Resultado | Print | O que corrigir |
+|---|---|---|---|
+| Lista em cartões sem rolagem lateral, Editar e Excluir visíveis (390, 360; claro e escuro), 16 telas que usam a base | passou | `390esc-*`, `390cla-*`, `360esc-*`, `360cla-*` | - |
+| Subir e descer; reordenar > buscar > limpar > reordenar > F5 (Atributos) | passou; ordem conferida na API | - | F5 ainda volta para `/dashboard` (QA-01, conhecido) |
+| Arrastar em 1440 (Atributos) | passou; ordem conferida na API. No celular o arraste não existe, de propósito | - | - |
+| Ida ao item criado (Aptidões, 390) | **não passou (R1)** | `390esc-criado-ida-ao-item` | A lista vai para a página 2 e marca a linha, mas não rola: a linha fica em y=2577 numa tela de 844. Falta `scrollIntoView` na linha `.linha-nova` (`base-config-table.component.ts`, só há troca de página em `:542-544`) |
+| Rótulo do cartão | **não passou (R2)** | `390cla-atributos`, `390cla-generos` | "Descrição" quebra no meio ("Descri/ção", "Des/cri/ção"). `td[data-label]::before { flex-shrink: 0 }` |
+| Diálogo em tela cheia no celular, botões alcançáveis | passou (390x844, botões de 44 px) | `390esc-dialog-novo-aptidao`, `390esc-editar` | - |
+| Confirmação de exclusão pequena | passou (226 px de altura) | `390esc-confirmar-excluir` | - |
+| Editar com valores preenchidos | passou | `390esc-editar` | - |
+| Tentar novamente quando a API falha | passou: não parece lista vazia, um aviso só, recupera (falha provocada em Gêneros) | `390esc-erro-carga` | - |
+| Estado vazio | passou: diz o que falta, para que serve e tem o botão | `390cla-vazio-aptidoes`, `390cla-troca-jogo-vazio` | - |
+| Trocar de jogo com a tela aberta | passou (lista recarrega) | `390cla-troca-jogo-vazio` | Fechar o diálogo na troca não dá para provocar pela tela: o diálogo cheio cobre o seletor |
+| Excluir mostra a mensagem 409 | **não verificado na tela**: o back não devolveu 409 (ver B1) | `390esc-excluir-409` | - |
+| Contraste | passou no olho nos dois temas. Medido: etiquetas coloridas de categoria 2,9 a 4,3 (cor escolhida pelo jogo); erro de carga no claro 4,0 | `390cla-categorias-vantagem` | Cosmético |
+| 5 telas fora da configuração (Home, Painel, Meus Jogos, Detalhe do jogo, NPCs), claro e escuro | sem regressão visível de cor; há cortes em 390 que não são deste pacote | `*-fora-*` | Detalhe do jogo: botão Excluir cortado. NPCs e Meus Jogos: tabela cortada. Lupa fora do campo (QA-06) |
+
+### UI e UX (sugestões, não reprovam)
+- No celular o primeiro item só aparece depois de ~540 px: cabeçalho, seletor do jogo, título repetido ("Atributos" duas vezes) e faixa "Configurando: <jogo>" (o nome do jogo também duas vezes).
+- Com busca ativa as setas somem sem explicação (o aviso "Limpe a busca para reordenar" fica no arraste, que não existe no celular).
+- O toast translúcido cobre o título e o texto se mistura (QA-05).
+- Diálogo de nova aptidão abre já com "Campo obrigatório" em Tipo, antes de tocar (diálogo da tela, FE-10).
+
+### Fora do FE-2, visto no caminho
+- B1 (**grave, back**): excluir a classe "Guerreiro", usada pela ficha "Aria QA" (id 6), deu "Classe excluída com sucesso" e a ficha ficou sem classe (`classeId: null`). A decisão registrada é bloquear com a contagem de fichas. A confirmação também não avisa.
+- B2 (back, QA-74 conhecido): excluir um tipo de aptidão com aptidões ligadas faz `GET /configuracoes/aptidoes` responder 500 para sempre nesse jogo. Em Vantagens aparecem dois toasts "Erro interno do servidor".
+- Coluna "Tipo" de Aptidões mostra "—" em todas, embora a API mande `tipoAptidaoNome`.
+- Raridades, Tipos de Item e Itens ainda não usavam cartões na hora deste teste (FE-11, testado à parte).
+
+## Fila do QA: BE-1, BE-4 e BE-7 (24/12, back novo, PostgreSQL)
+
+Feito pela API com a sessão de cada usuário, num jogo descartável ("QA Fila BE", id 7, excluído no fim), salvo onde diz "tela".
+
+| Item | Resultado | Observação |
+|---|---|---|
+| BE-4 visibilidade de NPC: manter, tirar e devolver jogador | passou | POST `/fichas/9/visibilidade` com `[2,3]`, `[2]`, `[2,3]`; o GET bateu nas três |
+| BE-4 editar Intuição | passou | PUT 200 com `min(total / 20, 3)` |
+| BE-4 jogo novo com vantagens iniciais de classe | passou | NPC Guerreiro nasce com vantagens de origem `SISTEMA` |
+| BE-4 imagem até 10 MB | passou no limite | 9 MB passa do limite e para no envio externo (502 "Não foi possível enviar a imagem agora"), que o ambiente de teste não tem |
+| BE-7 foto acima de 10 MB | passou na API (413 "A imagem é grande demais. O limite é 10 MB."); **aviso na tela não verificado** | A galeria não permite o envio em 390 px (ver abaixo) |
+| BE-7 item sem quantidade | passou | entra com 1 |
+| BE-1 usuários do admin sem busca | passou | 200 com os 4 usuários; a tela lista 4 (tabela de 861 px cortada em 390) |
+| BE-1 jogador pede entrada e é aprovado | passou | dois jogadores, PENDENTE para APROVADO |
+| BE-1 excluir jogo e entrar de novo | passou (QA-91 resolvido) | Mestre, dois jogadores e admin: `/usuarios/me` 200 |
+
+Visto na fila:
+- Galeria da ficha em 390 px (`390-galeria-vazia`): botão, texto e "Adicionar primeira imagem" lado a lado, o último cortado; o formulário de envio abre espremido ao lado. O template usa `flex flex-col` do Tailwind, sem efeito aqui.
+- NPC ainda volta com `isNpc: false` na criação e na lista de NPCs (QA-40).
+
+## FE-11 · itens, tipos e raridades (24/12)
+
+Jogos "QA FE11" (novo, id 8) e "Jogo Vazio". Prints `prints/3b/fe11-*`.
+
+**Veredito: passou.** Sobram duas observações de UX.
+
+| Item do roteiro | Resultado |
+|---|---|
+| Cartões sem rolagem lateral em 390, 360 e 1440 (tabela em 1440), claro e escuro | passou |
+| Raridades mostram cor, Sim/Não e faixas | passou |
+| Item com peso 1,5, um efeito e um requisito: fechar, recarregar e reabrir | passou, nada se perde |
+| Remover pede confirmação (efeito, requisito, item) | passou |
+| 3 abas e rodapé cabem em 360 | passou |
+| Jogo sem raridade nem tipo leva à tela certa; a máscara não fica presa | passou |
+| Excluir raridade ou tipo em uso mostra o motivo | passou |
+| Busca em raridades, ordem já preenchida, "Novo Tipo" sem "+", texto da durabilidade | passou |
+
+Limpar Durabilidade não foi testado (é do BE-3).
+
+Observações:
+- Em item novo, as abas Efeitos e Requisitos ficam desabilitadas sem explicar por quê, e "Criar Item" fecha o diálogo. Para dar um efeito é preciso achar o item e reabrir. Sugestão: avisar "salve para adicionar efeitos" ou continuar no diálogo em modo de edição.
+- Contraste baixo no texto dos filtros "Filtrar por raridade/categoria" no escuro (2,4).
+- No jogo "QA 3B FE2" o catálogo responde 500 depois de excluído um tipo de aptidão: é o QA-74 (back), não a tela.
+
+## FE-12B · editor de fórmulas em Atributos, 390 px (24/12)
+
+Prints `prints/3b/formula-390-*`.
+
+**Veredito: o editor passou.** A tela ainda salva fórmula que o editor recusa (R3).
+
+| Item | Resultado |
+|---|---|
+| Claro e escuro, sem corte | passou |
+| Botões "Total" e "min( , )" inserem; botões de 44 px ou mais | passou |
+| Válidas: `total / 10`, `min(total / 20, 3)`, `TOTAL / 10` | "Fórmula válida" e exemplo em frase com o resultado certo |
+| Inválidas: `total +`, `nivel * 2`, `total / 0`, `abc + 1`, `max(total, 5` | cada uma com a sua mensagem em português |
+| Ajuda "Como escrever fórmulas" | abre e explica |
+| Salvar com fórmula inválida | **não passou (R3)**: com `total +` na tela, "Criar Atributo" segue ativo, dá "criado com sucesso" e o back grava `total +`. É o QA-28, que está no pacote FE-12; o back (400) só recusou a sigla desconhecida (`abc + 1`), não a sintaxe |
+
+Observações: ao abrir, `min( , )` num campo vazio já mostra "Falta um número antes do ,"; "Como escrever fórmulas" tem alvo de toque baixo; Cancelar e Criar ainda ficam no fim da rolagem (QA-14, pacote da tela).
+
+## FE-10 · classes e raças (24/12)
+
+Jogos "QA FE11" (id 8) e "Jogo Vazio". Prints `prints/3b/fe10-*`. Encerrado aqui por causa da prioridade do FE-1.
+
+**Veredito: não passou por 1 item (R4).**
+
+| Item do roteiro | Resultado |
+|---|---|
+| Classe com bônus, aptidão, pontos, vantagem e equipamento: criar, recarregar e reabrir (390) | passou, nada se perde |
+| Raça com bônus −2, classe permitida, pontos e vantagem: criar, recarregar e reabrir (360) | passou |
+| Botões de menos e mais com 44 px | **não passou (R4)**: setas empilhadas de 35x21 em "Valor por nível", "Bônus fixo", Nível e pontos (classe e raça). No bônus de atributo da raça, 39x44 |
+| 6 abas sem corte a 1440 e roláveis a 360 | passou |
+| "Adicionar Equipamento" por cima do diálogo da classe no celular | passou |
+| Grupo de escolha a 360 | passou; o grupo é um número, não há campo de nome para testar "nome longo" |
+| Jogo vazio leva à tela certa (bônus, aptidões, vantagens), sem máscara presa | passou |
+| Remover pede confirmação (bônus) | passou |
+| Trocar de jogo com diálogo aberto | não dá para provocar pela tela: o diálogo cobre o seletor |
+| Excluir classe em uso | não testado aqui (BE-3); ver B1 |
+| Claro e escuro | passou nas abas vistas; 1440 visto só no diálogo da classe, num tema |
+
+Observações: a aba Equipamentos num jogo sem itens não tem o atalho para cadastrar; o toast cobre os campos (QA-05); no celular "Salvar" e "Cancelar" ficam empilhados à esquerda.
+
+## FE-1 · sessão, papéis, menu e troca de jogo (24/12)
+
+### R5 · P0 · no celular e no tablet, o menu trava o app inteiro
+- Passos: em 390 ou 360, abrir o menu e tocar em qualquer item (Painel, NPCs, inclusive o da tela atual).
+- O que se vê: a tela nova aparece normal, mas **nenhum toque funciona**, nem o cabeçalho, nem o menu. Só recarregando.
+- Medido: fica `div.p-drawer-mask.p-overlay-mask-leave-active` por cima de tudo, fundo transparente, `pointer-events: auto`, com a animação de saída já terminada.
+- "Fechar menu" e tocar fora fecham direito. O defeito é só quando o app fecha a gaveta: `main-layout.component.ts`, `this.menuAberto.set(false)` no fim da navegação (`p-drawer` do PrimeNG 21.1.1 com `[visible]` trocado de fora).
+- Com Esc a gaveta continuou na tela depois de 3 s: conferir junto.
+- Print: `prints/3b/fe1-360-mascara-presa.png` (a tela parece normal).
+- Aceite: depois de tocar num item, `document.querySelector('.p-drawer-mask')` é nulo e a tela responde.
+
+### R5 repetido depois do a46dcf5 (390 e 360)
+
+**Passou:** o travamento acabou.
+
+| Caso | Resultado |
+|---|---|
+| Menu principal: item, item da tela atual, "Fechar menu", tocar fora | passou, sem máscara |
+| Menu das configurações: item, item atual, tocar fora | passou |
+| Detalhe do item (ficha 6): X e "Fechar" | passou |
+| Diálogo de criar/editar, confirmação de exclusão, listas, menu do usuário, toast de sucesso | abrem e fecham |
+| Ajuda ("?") | não testado: nenhuma tela mostra o "?" ainda |
+
+**R6 · média · Esc nas gavetas** (menu principal, menu das configurações, detalhe do item), tecla enviada pelo portal (`key Escape`, keyCode 27; não é teclado físico):
+- Logo depois de abrir, o foco fica no `body` e o Esc não faz nada.
+- Com o foco dentro da gaveta, o Esc tira a máscara mas a gaveta continua aberta e cobrindo a tela (menu principal e detalhe do item). Sai tocando no X. Print `fe1-360-r5-esc.png`.
+- Afeta teclado, leitor de tela e tablet com teclado; no toque não aparece.
+
+### Roteiro a-k (390 px, tema escuro salvo indicação)
+
+| Item | Resultado | O que se viu |
+|---|---|---|
+| a. Mestre em A, jogador em B | **passou**, com R8 | Trocar pelos dois lados muda tela, papel e menu; "Gerenciar" e "Entrar" levam certo. Em `/jogador/jogos` a 390 os botões "Gerenciar" e "Entrar" ficam cortados à direita (R8) |
+| b. Trocar de jogo em cada tela, rede lenta | passou | Painel, Habilidades e Atributos (config): com a resposta de A atrasada 4 s e troca para B, nada de A aparece. Em NPCs e Prospecções a troca leva ao Painel do jogo novo, sem resto do anterior |
+| c. Ver A com B atual e "Jogo e participantes" | passou | Abrir `/mestre/jogos/1` já torna o jogo 1 o atual; cabeçalho e tela batem |
+| d. F5 e link direto | passou | 15 rotas com jogo atual; sem jogo e com jogo excluído vai para "Meus jogos" com "Escolha o jogo"; `/mestre/jogos/999` dá 403; rota inexistente dá 404 |
+| e. Sessão expirada | **não passou (R7)** | Aviso e tela de login certos; depois de entrar, cai no painel em vez de voltar. "Back fora do ar" não testado (não derrubo o ambiente dos outros) |
+
+- **R7 · média · o destino não é retomado depois do login.** `/mestre/config/racas` ou `/mestre/npcs` ficam em `sessionStorage.REDIRECT_URL`, mas o back redireciona para a raiz (`app.frontend.url`) e só `/oauth2/callback` lê essa chave. A chave ainda fica guardada depois de entrar. Aceite: depois do login, abre a tela pedida.
+- **R8 · média · `/jogador/jogos` a 390:** botões "Gerenciar" e "Entrar" cortados na borda do cartão. Print `fe1-390-a-jogos.png`.
+- Observação: `/mestre/fichas/6` (ficha do jogo 1) abre com o cabeçalho de outro jogo ("QA FE11"); o link direto para ficha não troca o jogo atual.
+- Observação: a ficha a 390 rola de lado e as abas Equipado/Inventário ficam fora da tela (deve ser do FE-4).
+| f. ADMIN no celular e banido | **passou na tela, com R9 e R10** | "Voltar ao jogo" volta; há "Painel Admin" no menu do usuário e "Administração" no menu. Banido com sessão aberta: ao recarregar vê "Conta banida" com "Sair" (44 px), e sai |
+
+- **R9 · alta (back, segurança) · conta banida continua usando a API.** Com a sessão do jogador2 aberta, depois do banimento `GET /api/v1/jogos`, `/jogos/meus` e `/usuarios/me` respondem 200. No app, sem F5, as telas seguem carregando. Aceite: 401/403 na próxima chamada. (Só testei leitura. jogador2 foi reativado.)
+- **R10 · média · banido que tenta entrar não recebe explicação.** Volta para `/login?error=true` com a tela normal de entrar, sem mensagem. Print `fe1-360-f-banido.png`.
+
+| g. Primeiro acesso | **passou** (jogador) | Sem jogo: convite "Encontrar jogo"; pendente: "Aguardando aprovação"; aprovado: "Atualizar", "Entrar" sem F5 leva a "Minhas Fichas". "Mestre sem jogo" não testado (não há usuário assim no ambiente) |
+| h. Menu | **não passou (R6, R11)** | Fecha ao navegar. Ao fechar, o foco vai para o `body`, não volta ao botão |
+| i. Seletor | passou no que deu | Enter abre com o foco em "Encontrar jogo"; "Criar jogo" alcançável por Tab; nome longo cortado com reticências a 360, sem rolagem. Leitor de tela não testado |
+| j. Configurações | passou | Contagens e "Falta para criar fichas" certas no jogo vazio; 5 entradas e saídas em menos de um minuto: 50 chamadas, nenhum 429; "Voltar ao jogo" funciona |
+| k. Avisos | **não passou (R12)** | Opacos e no topo; o de sucesso some sozinho |
+
+- **R11 · média · girar o tablet com a gaveta aberta prende a camada escura.** Abrir o menu a 820x1180 e girar para 1180x820: a gaveta some (`lg:hidden`), a máscara fica e nada responde até recarregar. Print `fe1-1180-h-girado.png`.
+- **R12 · média · aviso de erro a 360/390 cobre o seletor e o menu** e fica até tocar no X.
+- **R13 · baixa · detalhe do jogo a 390 rola de lado** (416 px) e "Excluir" fica cortado.
+- Claro: cabeçalho, menu, painel, detalhe do jogo (360/390) e seletor (1440) legíveis. O resto do roteiro foi visto no escuro.
+
+## FE-18 · base do celular, login e perfil (24/12)
+
+| Item | Resultado | O que se viu |
+|---|---|---|
+| a. Login e perfil no celular | **passou** | Botão do Google visível sem rolar a 360x640 e 390x844; e-mail de 60 caracteres (trocado só na tela) quebra sem rolagem lateral; salvar o nome sem rede mantém o texto e avisa |
+| Telas curtas sem rolagem nova | passou | Login, perfil a 390x844 e lista vazia (360x800, 390x844). Perfil a 360x640 rola, pelo tamanho do conteúdo |
+| b. iPhone deitado (844x390) | parcial | Sem área segura (não há simulador). Diálogo: botões alcançáveis rolando. No login o botão fica a 412 px, abaixo da dobra |
+| c. Rodapé acima do indicador | não testado | Precisa de aparelho ou simulador |
+| d. Teclado aberto | não testado | Precisa de aparelho |
+| e. Sessão da ficha a 360 | **não passou** | A página tem 653 px de largura; o botão "+" de vida e essência fica cortado. Print `fe1-360-18-sessao.png` (a ficha toda é assim; deve ser do FE-4) |
+| f. Tablet 1024x768 | parcial | Tabela, paginador e diálogo cabem. O portal não emula toque (`pointer: coarse` falso): não dá para validar os 44 px; com mouse os botões têm 35x35 |
+| g. Computador | passou | Painel, menu lateral e seletor a 1440 normais |
+| h. Cabeçalhos de cache | não testado | Só depois de publicar |
+
+## FE-19 · R1, R2 e o guia (B e D) (24/12)
+
+| Item | Resultado |
+|---|---|
+| R1: item criado que cai na página 2 (390) | **passou**, vai à página e rola até ele |
+| R2: rótulo "Descrição" no cartão | **passou** |
+| Buscar no celular: "Limpe a busca para reordenar" | passou |
+| Guia 1: abre na home; tocar fora não fecha; X, Esc e Fechar levam ao painel; recarregar não reabre | passou (360) |
+| Guia 2: botões "Ir" e voltar do navegador | passou para o Mestre com jogo; não testados sem jogo aprovado |
+| Guia 3: outro usuário vê o próprio guia | passou; navegação privada não testada |
+| Guia 4: avatar > Primeiros passos, de outra tela e da home | passou; como administrador não testado |
+| Guia 5: 44 px | **não passou (R14)**: os "Ir" têm 33x44 |
+| 7: troca de papel, voltar, link direto, 403 | passou |
+| 8: sem rede, navegar | passou: fica na tela pedida e avisa |
+| 6: gavetas fechando e navegando em 0,1 s; ajuda em diálogo | não testado (o "?" ainda não aparece) |
+
+- **R14 · baixa · botões "Ir" do guia com 33 px de largura** (pedido: 44).
+- Criei a aptidão "Zzz QA R1" no jogo 1 (dado de teste).
+
+## FE-8 · fichas, jogos e habilidades do jogador (24/12)
+
+390 px, tema escuro, jogador2. Sem rolagem lateral em Jogos, Fichas e Habilidades.
+
+| Item | Resultado |
+|---|---|
+| Pedir para entrar: a tela sobe até o cartão em "Meus jogos" com "Aguardando" | **passou** |
+| a. Sem jogo aprovado: dois blocos; recarregar mantém | passou |
+| b. Toque duplo (um pedido só), cancelar (Voltar e Sim), pedir de novo | passou |
+| c. Recusado, aprovado com a aba aberta, banido sem botão, cancelar em cartão velho | passou |
+| d. Aprovado sem ficha: convite; voltar do navegador | passou |
+| e. Rascunho "Continuar", tocar a ficha, menu Editar; morta e abandonada no fim sem menu | passou |
+| f. NPC com e sem acesso | **não passou (R15)** |
+| g. Trocar de jogo com rede lenta; sem conexão e 500 com "Tentar novamente" | passou |
+| h. 11 fichas com nomes longos: busca; "Nova ficha" não cobre a última | passou (10+ jogos abertos não testado, há 6) |
+| i. Habilidades: só leitura, descrição longa quebra, ajuda abre e fecha | passou |
+
+- **R15 · média (back) · o jogador não vê NPC nenhum em "Minhas fichas".** NPC 21 visível e liberado para o jogador2: `GET /fichas/21` responde 200, mas `GET /jogos/8/fichas` devolve ao jogador só as fichas dele (`FichaService.listar`), e `/jogos/8/npcs` é 403. A tela está preparada para o NPC, mas ele nunca chega.
+- **R16 · baixa · depois de recarregar, o cartão "Aguardando" perde o nome do Mestre** (fica só "0 jogadores").
+- Observações: cancelar pedido já aprovado mostra o texto do back sem acentos ("Não é possível cancelar solicitacao participante com status APROVADO"); a ficha aberta (477 px) e o assistente (413 px) rolam de lado; "Editar" abre uma tela chamada "Criar Personagem"; botões medidos com 39 px com mouse (o toque não é emulado aqui).
+- Claro em 360 e 1440: Jogos e Fichas legíveis, sem rolagem lateral (Habilidades vista em 360).
+- Dados de teste no jogo 8: fichas 10 a 20 do jogador2, NPCs 21 e 22, uma habilidade.

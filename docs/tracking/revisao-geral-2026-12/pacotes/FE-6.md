@@ -25,3 +25,7 @@ Leia /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-
 ## Achados do QA
 Detalhe em ../achados/QA.md. Teste primeiro.
 - **QA-63 (P1):** "Resetar (Mestre)" na aba Sessão (`ficha-sessao-tab.component.ts:400`) chama a API direto. Pedir confirmação. Aceite: cancelar não chama `resetarEstado`; confirmar chama uma vez.
+
+## Desenho (Analista - Nanquim)
+Dividido em FE-6A (sessão) e FE-6B (prospecção). Este arquivo não se constrói direto; o botão "Salvar estado" fixo (MB-43) foi substituído por salvar sozinho.
+Tela: [achados/TELAS-2.md](../achados/TELAS-2.md), partes 1 a 3.

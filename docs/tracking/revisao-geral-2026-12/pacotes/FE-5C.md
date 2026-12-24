@@ -37,3 +37,12 @@ JD = features/jogador/pages/ficha-detail; WZ = features/jogador/pages/ficha-form
 
 ## Celular
 Aceite em 390x844, depois 360x800 e 1440, claro e escuro, sem rolagem horizontal; toque de 44 px; nenhum motivo escondido em tooltip.
+
+## Ajuda (FE-19)
+Colocar `<app-ajuda>` com estas chaves, conforme [achados/AJUDA.md](../achados/AJUDA.md); regras de encaixe em [FE-19](FE-19.md). Não editar `ajuda.textos.ts`. Se o FE-19 ainda não estiver integrado, pular esta seção e avisar.
+- `criacao.quemE`, `criacao.npc`, `criacao.revisao`.
+
+Do FE-18: setas do p-inputnumber empilhado têm uns 22 px no toque; nas telas novas, usar buttonLayout horizontal ou deixar sem setas.
+
+## Ações fixas no celular (FE-22)
+Nenhuma barra própria; "Editar" da revisão fica em cada bloco, com texto. Componente e regras em [FE-22](FE-22.md), sem editá-lo; se ainda não estiver integrado, pular e avisar.

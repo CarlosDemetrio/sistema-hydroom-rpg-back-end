@@ -64,3 +64,43 @@ Dono: "o site precisa ser SUPER otimizado para mobile, porque vai ser o que os j
 - Criação de personagem: "ta HORRIVEL". Refazer a tela, não só corrigir (QA-48).
 - Anotação: "ridicula de ruim". Refazer (QA-60).
 - "e lembra do light mode": toda tela é conferida nos dois temas; sem cor fixa que só funcione em um.
+
+## Qualidade de UI/UX é critério de aceite (dono, 24/12)
+"precisa de bom trabalho de UI/UX tanto pro mestre quanto pros jogadores. principalmente com foco no mobile pros jogadores, eles usarão 99.9% das vezes por celular"
+- Jogador: o celular é o produto; o desktop é a adaptação. Uso com uma mão, no meio da sessão, com sinal ruim.
+- Mestre: conduzir a sessão e configurar com poucos passos, no computador e no celular.
+- Tela que funciona mas é confusa, feia ou cansativa não passa. O QA avalia também clareza, número de toques, hierarquia visual, retorno de cada ação e textos, com print em 390 px e 1440 px, claro e escuro.
+- Nenhuma tela é construída sem desenho em achados/TELAS.md ou TELAS-2.md.
+
+## Ajuda em vários pontos (dono, 24/12)
+"como a configuração pode ser meio complexa, quero varios pontos de ajuda em vários pontos, pros players também"
+- Um componente só (FE-19), aberto por TOQUE num botão "?" de 44 px, nunca só ao passar o mouse; no celular abre de baixo para cima.
+- Texto curto: o que é, para que serve na mesa, exemplo com número. Sem termo técnico. Textos num arquivo central, por chave.
+- Onde: todo campo de configuração que não seja óbvio, toda regra do jogo, cada passo da criação de personagem, cada número da ficha (de onde ele vem), sessão, vantagens, dados e XP.
+- A ajuda respeita o que o Mestre configurou: usa os nomes e valores do jogo, não os do padrão.
+- Ajuda complementa, não conserta tela confusa.
+
+## Resposta na hora e tempo real (dono, 24/12)
+"essas regras bobas podem ficar no frontend também para ser mais rápido (...) ao comecar um jogo todas regras estão definidas, daria para salvar elas e ficar mais rápido e instantaneo para o player. e lembre-se do webhook para atualizar todos os estados para o mestre e todos jogadores em tempo real"
+- As regras do jogo ficam guardadas no aparelho, com versão; a tela calcula e responde na hora. O servidor confere e tem a palavra final; se discordar, a tela volta ao valor certo e diz por quê.
+- Mudança feita por qualquer um (ficha, vida, XP, vantagem, regra do jogo, entrada de participante) aparece para o Mestre e para os jogadores que podem vê-la, sem recarregar. "Webhook" aqui = canal do servidor para o navegador.
+- Regra mudada pelo Mestre no meio do jogo atualiza as regras guardadas de todos.
+- Evento nunca revela o que a pessoa não pode ver (NPC oculto, ficha alheia).
+- Queda de sinal no celular: reconecta sozinho e busca o que perdeu.
+
+## Formulário com seções e "Salvar e criar outro" (da revisão do FE-19C)
+- Algo escolhido ou digitado numa seção e não adicionado: avisar ao salvar e ao fechar, sem perder o valor. Nunca dizer "atualizado com sucesso" escondendo o que ficou de fora.
+- Se as seções gravam na hora, o botão é "Fechar", não "Cancelar".
+- Resposta de "Salvar e criar outro" só prepara o próximo se o diálogo ainda está aberto e o jogo é o mesmo do envio.
+- Resposta de gravação sempre amarrada à abertura do diálogo e ao jogo do envio (número que muda ao abrir e fechar): resposta atrasada nunca mexe no registro aberto depois. Vale para salvar, seções, listas de apoio e erros.
+- A fonte raiz é 14 px: 2.75rem dá 38,5 px. Alvo de toque se escreve em px (44px), não em rem.
+
+## Ações fixas no celular (pedido do dono em 24/12)
+"acho que as ações poderiam ser fixas no mobile, para as pessoas entenderem"
+- Abaixo de 768 px, a ação principal da tela fica numa barra fixa embaixo, sempre visível, com ícone E texto que diz o que acontece ("Criar personagem", "Salvar", "Aplicar dano"). Nada de só ícone.
+- No máximo 2 ações na barra: a principal em destaque e uma secundária. O resto vai em "Mais", com texto.
+- Ação desabilitada continua visível e diz o motivo ao lado.
+- Ações de um item da lista ficam visíveis no cartão ou num botão "Ações" com texto; nunca só ao passar o mouse, deslizar ou segurar.
+- A barra não cobre a última linha do conteúdo, nem o aviso (toast), respeita a área segura do iPhone, tem 44 px de toque e some atrás de diálogo e gaveta. Com o teclado aberto, não cobre o campo que está sendo digitado.
+- A mesma barra em todas as telas: um componente só em shared/. Diálogos já têm o rodapé fixo e seguem assim.
+- No computador, as ações continuam onde estão.

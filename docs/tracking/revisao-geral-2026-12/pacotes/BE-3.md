@@ -1,5 +1,5 @@
 # PACOTE BE-3
-Leia /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/FICHA.md inteira (a seção Testes vale sobre tudo). Worktree: a criar pelo Orquestrador depois do BE-2. Trabalhe só nela, por caminho absoluto.
+Leia /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/FICHA.md inteira (a seção Testes vale sobre tudo). Worktree: /private/tmp/claude-501/s/713755736772/scratchpad/wt-be3 (branch fix/be-config-em-uso, criada sobre o BE-2, que ainda está em revisão). Trabalhe só nela, por caminho absoluto.
 Detalhe de cada ID em /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/achados/BE.md. Raiz do código: src/main/java/br/com/hydroom/rpg/fichacontrolador.
 Um commit por item, teste primeiro, português, semântico, git add por caminho, sem Co-Authored-By, sem push. Uma classe de teste por comando, pela fila, só do que tocou. Se algo não bater, PARE e reporte.
 Entrega: hashes, diff --stat, saída dos testes, veredito do jev-decide gate e o que mudou de contrato para o front.
@@ -76,7 +76,7 @@ Teste primeiro (MockMvc): criar a referência, excluir o item direto pelo reposi
 - **Nunca** em nome, abreviação de atributo, sigla de bônus, cor de raridade ou fórmula de custo de vantagem comum: vazio nesses campos responde 400 ou 422 com mensagem clara.
 - `UpdateVantagemRequest.sigla` tem `@Size(min = 2, max = 5)` e recusa `''`: trocar por `@Pattern(regexp = "^$|^.{2,5}$")`, com a mesma mensagem.
 - `HabilidadeConfigService`, `ItemConfigService`, `RaridadeItemConfigService`, `TipoItemConfigService` e `NpcDificuldadeConfiguracaoService` filtram nulo ao copiar campos: deixar o texto apagado chegar à entidade.
-- Número opcional (valor e durabilidade de item, BE-52) fica como está: a decisão vale para texto.
+- Número opcional de item, tipo e raridade: vale a seção "Limpar campo opcional", mais abaixo. Nos demais, fica como está.
 
 Teste primeiro (MockMvc): bônus com fórmula, PUT com `formulaBase: ""`, então GET traz nulo; PUT com `formulaBase: null`, então mantém. Repetir os dois casos para descrição em cada configuração, e nome vazio, que não pode apagar o nome.
 
@@ -93,3 +93,60 @@ Detalhe de cada ID em ../achados/QA.md. Teste primeiro para cada um.
 Sugestão da revisão do BE-7: ReordenarItemRequest.ordemExibicao vira Integer com @NotNull e mensagem.
 
 Confirmado por sonda na entrega do BE-1 (P0): excluir bônus ou aptidão usado por classe, ou atributo usado por raça, faz GET por id e a LISTA de classes e raças darem 500. Além do 409, tratar as linhas que já ficaram órfãs. Também: Content-Type errado e upload sem arquivo ainda dão 500 (devem ser 415 e 400).
+
+Ligado ao BE-35 (BE-2): FichaAptidao.classe também é digitado à mão, então o recálculo não o zera. Ao REMOVER ou trocar a aptidão de um bônus de classe na configuração, zerar esse campo só nas fichas daquela classe e só naquela aptidão, antes de recalcular.
+
+## Limpar campo opcional de item, tipo e raridade (revisão do FE-11)
+Hoje o mapper de update ignora nulo, e a tela diz "atualizado" com o valor antigo no lugar.
+- P1 ItemConfigController:108-118: `valor`, `duracaoPadrao` e nível mínimo (se opcional). Limpar Durabilidade = indestrutível.
+- P2 TipoItemConfigController:82-85: `subcategoria` (Arma/Espada para Consumível mantém ESPADA).
+- P2 RaridadeItemConfigController:82-85: faixas de bônus.
+Nestes três PUT, só nesses campos opcionais, nulo = apagar: os formulários enviam sempre o registro inteiro (confira que nenhum outro ponto do front chama com parte dos campos; se houver, PARE e reporte). O resto do contrato não muda. Teste por campo: preencher, limpar, reler.
+
+Do QA 3b (24/12, provado na tela): excluir a classe "Guerreiro", usada pela ficha "Aria QA", deu sucesso e a ficha ficou com `classeId: null`. Deve ser 409 dizendo quantas fichas usam. Mesmo teste para raça. Excluir tipo de aptidão com aptidões ligadas deixa `GET /configuracoes/aptidoes` em 500 para sempre no jogo: 409, e a leitura tolera os jogos já afetados.
+
+## Saldo negativo (achado do FE-21)
+`FichaResumoService` corta os três saldos com `Math.max(0, ...)`. Se o Mestre reduz os pontos de um nível, a ficha fica devendo e a tela mostra 0; ao devolver 1 ponto, mostraria 1 quando ainda deve. Devolver o valor real, negativo quando for o caso; gastar continua recusado. Conferir quem usa o saldo no back (concluir ficha, subir de nível) e testar.
+
+## Sobras do BE-2 (entrega do Fole)
+- P1: a regra de pré-requisito fica no BE-2 (ver achados/REVISAO-BE-2.md, item 1): só na compra e ao subir de nível. Aqui, só isto: vantagem comprada que ficou sem o requisito aparece `irregular` em disponíveis, com o nome do que falta; não bloqueia salvar. As de origem MESTRE e SISTEMA nunca ficam irregulares.
+- `POST /configuracoes/vantagens` sem `tipoVantagem` responde 409: assumir VANTAGEM.
+
+## Ordem de entrega (Orquestrador)
+Avise com o hash ao fim de cada bloco, sem esperar o resto: 1) excluir e editar em uso (409), leitura com "(excluído)" e recálculo das fichas; 2) texto e campo opcional que apagam; 3) o restante. Mensagem do 409 é lida pelo Mestre: diz onde está em uso, quantas fichas e o que fazer.
+
+Do FE-9: ao editar vantagem, sigla repetida parece passar, porque a entidade é comparada com ela mesma (é o BE-26): incluir o caso da vantagem no teste, e o de limpar a sigla.
+
+BE-23 virou P0: com "Quem pode ter" (FE-9), exigir como requisito uma vantagem exclusiva de raça ou classe dá 500 em verificarCiclo. Primeiro bloco, com teste pela API.
+
+Do FE-12A (24/12): valorMinimo e valorMaximo de atributo entram na mesma regra de nulo = apagar no PUT, com teste por campo.
+
+Da revisão do FE-9: recusar pré-requisito RACA ou CLASSE repetido na mesma vantagem (409), com teste pela API. Hoje o back aceita duplicata.
+
+## Do bloco 1 (Esteio, a49f900), entra no bloco 2
+- Excluir raridade usada direto num item de ficha: 409, como as outras em uso.
+- Mudar NivelConfig (xp necessária, pontos, limitador, criar ou excluir nível): recalcular as fichas do jogo, refazer o nível pelo XP e devolver X-Fichas-Recalculadas. Ficha que ficar devendo pontos não quebra: saldo negativo (bloco 3) e segue salvando. Se mexer no nível de ficha MORTA ou ABANDONADA, deixar como está.
+- Recadastrar item (ou outra configuração) com o nome de um excluído não traz de volta efeitos, bônus e requisitos antigos. Teste.
+- Exportar e duplicar jogo com referência apagada: não dá 500. Teste.
+O merge do BE-2 (186d43c) já está neste ramo: o bloco 3 pode tocar FichaService, FichaValidationService, FichaVantagemService e FichaResumoService.
+
+## Entram primeiro no bloco 2 (24/12)
+- Da conferência do BE-2: requisito nulo ou de vantagem excluída derruba GET vantagens/disponiveis (500 no jogo inteiro) e a compra da dependente. FichaVantagemService, verificarPreRequisito e descrever, caso VANTAGEM: conta como não atendido, com o motivo "requisito excluído pelo Mestre", sem derrubar a lista. Teste excluindo o requisito direto pelo repositório.
+- R15 do QA: o jogador não recebe NPC nenhum em GET /jogos/{id}/fichas. Tem de receber os visíveis para todos E os liberados para ele, uma vez cada, com jogadorTemAcessoStats certo, sem números quando não liberado. NPC nem visível nem liberado não aparece. Achar por que o caso do QA (NPC 21, jogo 8) falhou. Teste pela API com dois jogadores.
+
+## Revisão 3a do bloco 1 (Bruma): ajustes, entram no bloco 2
+1. P1 RegistrosExcluidos.java:81-85 e AbstractConfiguracaoService.java:62-65: recadastrar dificuldade de NPC com o nome de uma excluída responde 201 e descarta os valores de atributo novos. Aplicar copiarValores(restaurado, nova.getValoresAtributo()). Teste pela API: criar, excluir, recriar com outros valores. Conferir as outras coleções com o mesmo padrão.
+2. RegistrosExcluidos.java:52-66: não reaproveitar registro quando só a SIGLA bate; só quando o nome bate.
+3. UsoConfiguracaoService.java:136: o 409 cita até 3 nomes e "e mais N" ("Usada pelas fichas Aria, Brom e mais 2").
+4. Decisão: o recálculo (RecalculoFichasService.java:31) não toca fichas MORTAS nem ABANDONADAS; X-Fichas-Recalculadas conta só as recalculadas.
+Sem ajuste: custo com muitas fichas (60 fichas em 1,7 s; o grupo tem 5 pessoas).
+
+## Roteiro do QA do bloco 1 (Mestre)
+1. Excluir classe e raça usadas por ficha: recusa dizendo onde; a ficha mantém a classe.
+2. Excluir gênero, índole, presença em ficha; atributo e aptidão com ponto distribuído: recusa. Atributo, aptidão e bônus sem uso, com fichas existentes: exclui; a ficha abre e salva.
+3. Excluir categoria com vantagem e tipo de aptidão com aptidão: recusa; as listas continuam abrindo.
+4. Excluir vantagem dada a ficha: recusa; revogar na ficha e excluir: ok.
+5. Trocar sigla usada em fórmula de bônus: recusa com o nome do bônus. Sigla de atributo ou vantagem igual à de um bônus: recusa. Só mudar maiúscula do nome: salva.
+6. Vantagem exclusiva de raça ou classe como requisito de outra: salva.
+7. Mudar fórmula de bônus: a ficha mostra o valor novo sem editar a ficha.
+8. Excluir gênero e recadastrar com o mesmo nome: salva. Dificuldade de NPC recadastrada: ficam os valores novos.

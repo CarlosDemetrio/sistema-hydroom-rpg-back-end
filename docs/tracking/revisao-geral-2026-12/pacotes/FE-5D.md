@@ -40,3 +40,26 @@ Os aceites 1 a 14 do TELAS 1.9 que forem do wizard; no mínimo: concluir navega 
 
 ## Celular
 Aceite em 390x844, depois 360x800 e 1440, claro e escuro, sem rolagem horizontal; toque de 44 px; nenhum motivo escondido em tooltip.
+
+## Ajuda (FE-19)
+Colocar `<app-ajuda>` com estas chaves, conforme [achados/AJUDA.md](../achados/AJUDA.md); regras de encaixe em [FE-19](FE-19.md). Não editar `ajuda.textos.ts`. Se o FE-19 ainda não estiver integrado, pular esta seção e avisar.
+- A casca não tem "?" próprio: conferir que os passos 5A a 5C mostram os seus e que nada entra no stepper nem no rodapé.
+
+Do FE-1: trocar o isMestre() antigo por ContextService.ehMestreAtivo() em ficha-wizard.component.ts.
+
+## Tempo real e cálculo (achados/TEMPO-REAL.md)
+- No lugar de `previewFicha` com debounce: um snapshot ao entrar no passo (e após salvar) e `aplicarDistribuicao` (FE-21) a cada toque, sem chamada. Depende de FE-21.
+- Regras mudaram durante a criação (FE-20): recarregar listas e snapshot, mantendo o que foi distribuído.
+
+Da revisão do FE-1: o wizard termina em /fichas/:id, rota que não existe (ficha-wizard.component.ts:638); usar a rota do jogador ou do Mestre conforme o papel no jogo.
+
+Do FE-21: aplicarDistribuicao recebe {atributos: {fichaAtributoId: {base?, nivel?}}, aptidoes: {fichaAptidaoId: base}}; saldo e teto por saldoDePontos e cabeNoTeto.
+
+Saldo de pontos pode vir negativo (BE-3): mostrar "Você distribuiu 2 pontos a mais" e deixar só diminuir.
+
+Ao usar core/calculo (FE-21): custoBase nulo até o BE-6; preencher snapshot.rascunho (o preview não traz); atributoVidaId e atributoEssenciaId são os ids de VIG e SAB até o BE-6.
+
+Do FE-18: setas do p-inputnumber empilhado têm uns 22 px no toque; nas telas novas, usar buttonLayout horizontal ou deixar sem setas.
+
+## Ações fixas no celular (FE-22)
+O rodapé do assistente usa `app-barra-acoes`: principal "Próximo: …" ou "Criar personagem" (desabilitada com motivo), secundária "Voltar", em "Mais" "Sair e continuar depois", salvamento na linha `[estado]`. Componente e regras em [FE-22](FE-22.md), sem editá-lo; se ainda não estiver integrado, pular e avisar.

@@ -16,6 +16,9 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | Celular (telas do jogador primeiro) | Analista - Bolso (dispensado) | achados/MOBILE.md | entregue |
 | Cobertura: cada achado do QA tem pacote dono | Analista - Trama | achados/COBERTURA.md | em andamento |
 | Desenho das telas a refazer (criação de personagem, anotação, subir de nível, NPC) | Analista - Croqui | achados/TELAS.md | entregue: desenho de 4 telas e do modelo de diálogo; FE-5 dividido; decisões D-T1 a D-T3 |
+| Desenho: ficha e sessão no celular, listas do jogador, painel e configuração do Mestre | Analista - Nanquim | achados/TELAS-2.md | em andamento |
+| Ajuda para Mestre e jogador: desenho, textos e pacote FE-19 | Analista - Guia | achados/AJUDA.md | pronto; dúvidas ao dono: renascimento, glória, sorte, unidade do ímpeto |
+| Regras no aparelho e tempo real: desenho, contrato e pacotes | Analista - Pulso | achados/TEMPO-REAL.md | pronto (f39f728) |
 | Back | Analista - Granito (dispensado) | achados/BE.md | entregue: 10 P0 (9 reproduzidos), 35 P1, 4 P2 |
 | Contrato front x back | Analista - Ponte (dispensado) | achados/CONTRATO.md | entregue: 19 P0, 24 P1, 3 P2 |
 | Passeio nas telas | QA - Vigia | achados/QA.md | em andamento |
@@ -32,21 +35,45 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | Pacote | Agente | Branch | Estado |
 |---|---|---|---|
 | CVE (Angular 21.2.28, Boot 4.0.11, PrimeNG fixo em 21.1.1) | Orquestrador | fix/cves | integrado no back (923 testes, 0 falhas); front verde fora as 26 falhas antigas |
-| FE-1 sessão e navegação | Builder FE - Bilro | fix/fe-sessao | em andamento |
-| FE-2 base de configuração e tema | Builder FE - Urdume | fix/fe-config-base | 3a pediu 1 correção; com Urdume |
-| FE-9 a FE-13 telas do Mestre | a recrutar | ver pacotes | aguardando FE-1, FE-2 e BE-1 |
-| FE-3 contratos da ficha | a recrutar | fix/fe-contratos | aguardando FE-1 |
+| FE-1 sessão, papéis e navegação | Bilro e Fecho; 3a Quilha (Opus) aprovado | fix/fe-sessao-integra | integrado (7fcaaea); 3b feito: passa, com R6, R7, R11 e R12 no FE-19 E, e R9 e R10 no BE-6 |
+| P0 menu trava o app no celular (R5 do QA-3B) | Fecho; causa conferida pelo Orquestrador | fix/fe-menu-trava | integrado (a46dcf5); QA repete o R5 |
+| FE-19 E achados do QA no FE-1 | Fecho; 3a Revisor - Âncora (Opus) | fix/fe-guia | em revisão (42605e0) |
+| FE-19 B e D guia de primeiros passos, sinal ruim, voltar do celular e gavetas | Fecho; 3a Cerne aprovado | fix/fe-guia | integrado (05461a3); 3b passou, com sobras em QA-3B.md (R13 a R16) |
+| FE-2 base de configuração e tema | Builder FE - Urdume (dispensado) | fix/fe-config-base | 3a aprovado, integrado (0bc880f); 3b com o Vigia; 3b: 2 ajustes (R1, R2) com o Cinzel no FE-19 |
 | FE-4 a FE-8 | a recrutar | ver pacotes | aguardando FE-3 e BE-1 (FE-4 também FE-5A e FE-5B) |
-| FE-5A distribuidor de pontos | a recrutar | fix/fe-wizard | aguardando FE-3 e FE-9 |
 | FE-5B vantagens do wizard | a recrutar | fix/fe-wizard-vantagens | aguardando FE-5A e BE-2 |
 | FE-5C quem é e revisão | a recrutar | fix/fe-wizard-identificacao | aguardando FE-5A (paralelo ao 5B) |
 | FE-5D casca do wizard | a recrutar | fix/fe-wizard-casca | aguardando FE-5B e FE-5C |
 | TST testes e lint leves | Builder - Pluma (dispensado) | fix/testes-fe, fix/testes-be | 3a aprovado, integrado nos dois repos; suíte completa só no fim |
-| FE-18 base de celular e peso | a recrutar | ver pacote | aguardando FE-1 e FE-2; antes ou junto das telas |
 | BE-7 campos opcionais e upload grande | Builder BE - Fole | fix/be-campos-opcionais | 3a aprovado, integrado (8c14c56); falta 3b |
 | BE-4 fórmulas, dados padrão, imagem, visibilidade | Builder BE - Fole | fix/be-formulas | 3a aprovado, integrado (498160a); falta 3b na tela |
-| BE-1 contrato | Builder BE - Bigorna | fix/be-contrato | em revisão (Revisor - Calibre) |
-| BE-5 duplicar e exportar jogo | Builder BE - Tenaz | fix/be-duplicar-jogo | 3a pediu 1 ajuste (homônimo excluído no import) |
+| FE-19 ajuda e primeiros passos (parte central) | Cinzel; 3a Malha, ajustes conferidos | fix/fe-ajuda | integrado (7ead971), com R1 e R2 do QA; FE-19 B espera o FE-1 |
+| FE-22 ações fixas no celular (pedido do dono) | análise Leme; Builder FE - Corrimão | fix/fe-barra-acoes | em andamento |
+| FE-3 contratos e serviços da ficha | Builder FE - Rebite | fix/fe-contratos (sobre fix/fe-sessao-integra) | em ajuste (3a Âncora, Opus) |
+| FE-5A base da criação de personagem | Builder FE - Alvorada | fix/fe-wizard (sobre fix/fe-contratos) | em andamento |
+| FE-4B resumo, atributos e aptidões da ficha | Mosaico; 3a Revisor - Cerne | fix/fe-ficha-aba (sobre fix/fe-contratos) | em ajuste (1 médio, 2 baixos); integra depois do FE-3 |
+| FE-8 fichas, jogos e habilidades do jogador | Vereda; 3a Cerne e Bruma, últimos 3 pontos conferidos pelo Orquestrador | fix/fe-listas | integrado (6ef5fc8); 3b passou, com sobras em QA-3B.md (R13 a R16) |
+| FE-13 telas do Mestre: NPC aprovado (Cerne); jogos, prospecções e admin em ajuste (3a Sextante) | Builder FE - Mirante | fix/fe-mestre | 205198f; integra depois do FE-3 e com o BE-2 |
+| FE-18 base do celular, login e perfil | Batente; 3a Cerne, ajustes conferidos pelo Orquestrador | fix/fe-mobile-base | integrado (236cb04); 3b passou, com sobras em QA-3B.md (R13 a R16) |
+| FE-9 vantagens e Quem pode ter | Sinete; 3a Verso aprovado | fix/fe-vantagens | integrado (7d0441f); 3b na fila do QA |
+| FE-12A atributos, bônus, aptidões, membros e níveis | Builder FE - Prelo | fix/fe-configs-a | 3a Bruma: ajustes no FE-12C |
+| FE-12B2 gêneros, índoles, presenças, dados, habilidades e categorias | Builder FE - Trena | fix/fe-configs-b | 3a Bruma: ajustes no FE-12C |
+| FE-12C base única das 13 telas simples e ajustes da revisão | Builder FE - Encaixe | fix/fe-configs (junta FE-12A e FE-12B2) | em andamento |
+| FE-19C ajuda e desenho 7.2/7.3 em classes, raças e itens | Builder FE - Cinzel | fix/fe-ajuda-config | em conferência final (Cerne, 36ffa7d) |
+| BE-9A casos de cálculo | Cadinho; 3a Revisor - Prisco | fix/be-casos-calculo (sobre o BE-2) | 3a aprovado (afde69a), 42 casos; integrar junto com o BE-2; integrar junto com o BE-2 |
+| BE-9B canal, sessão e pacote de regras | a definir | fix/be-tempo-real | na fila; depois do BE-3; libera o FE-20 |
+| BE-9C ligar os eventos | a definir | fix/be-tempo-real | na fila; depois do BE-8 |
+| FE-20 canal e regras no aparelho | a definir | a criar | na fila; depois de FE-1, FE-3 e BE-9B |
+| FE-21 cálculos na hora | Compasso; 3a Nível aprovado | fix/fe-calculos | integrado (69243e5) |
+| Sobras do FE-1: trocar isMestre() por ContextService.ehMestreAtivo() em ficha-management-facade (FE-3), prospeccao (FE-6B), ficha-detail (FE-4A), ficha-wizard (FE-5D) | nos pacotes citados | - | anotado |
+| FE-12B editor de fórmulas | Cinzel; 3a Lente aprovado | fix/fe-formulas | integrado (85d0ecf); 3b pendente com o FE-12 |
+| FE-10 classes e raças | Lume; 3a Prisco aprovado | fix/fe-config-classes | integrado (7341259); 3b na fila do QA |
+| FE-11 itens, tipos e raridades | Vime; 3a Lente aprovado | fix/fe-config-itens | integrado (6705acc); 3b na fila do QA |
+| BE-2 pontos, vantagens e vida | Fole; 3a Quartzo (Opus) aprovado | fix/be-pontos | integrado (89e3c47, com BE-9A afde69a); 3b na fila do QA |
+| BE-3 configuração em uso, bloco 1 | Esteio; 3a Revisor - Bruma | fix/be-config-em-uso | revisado, ajustes no bloco 2 (Alicerce) |
+| BE-3 blocos 2 e 3 | Builder BE - Alicerce | fix/be-config-em-uso | em andamento |
+| BE-1 contrato | Builder BE - Bigorna | fix/be-contrato | integrado (9233f7e), 3a aprovado; 3b com o Vigia |
+| BE-5 duplicar e exportar jogo | Builder BE - Tenaz | fix/be-duplicar-jogo | integrado (f79d261), 3a aprovado; sem tela ainda (FE-17) |
 
 ## Decisões tomadas com a carta branca do dono (reversíveis)
 - D01: jogador novo encontra jogos numa lista pública e pede entrada; o Mestre aprova.
@@ -69,11 +96,19 @@ Testes: um processo por vez, pela fila scripts/qa/um-teste.sh.
 ## Decisões do desenho (24/12)
 - D-T1: NPC criado pelo diálogo com os campos completos nasce Ativo (FE-13).
 - D-T2: para o jogador, raça e classe só vêm escolhidas se houver uma única opção; gênero, índole e presença vêm com o primeiro; NPC vem todo preenchido (FE-5C).
-- D-T3: só o Mestre desfaz compra de vantagem, como hoje.
+- D-T3: só o Mestre desfaz compra de vantagem, como hoje. Confirmado em 24/12; a recusa ao concluir manda pedir ao Mestre ou trocar raça ou classe.
 
 ## Regras de jogo (dono liberou em 24/12: aplicar o que fizer sentido, configurável e avisado)
 - Vida, essência e carga: o Mestre escolhe o atributo; sem escolha, VIG, SAB e FOR como hoje.
 - Custo de vantagem: o jogo escolhe entre total ou por nível; padrão total, como hoje. Custo base passa a existir.
+- Dano em membro também sai da vida total (dono: "tira a vida total também, o dano por membro é mais para a ficha perder aquele membro"). Dano igual ou maior que a vida do membro = membro perdido. Nas regras do jogo (BE-6) o Mestre pode desligar esse desconto ou o dano por membro inteiro.
+- Vantagem pode ser exclusiva de raça, de classe ou de raça + classe (BE-2, FE-9, FE-5B, FE-4C, BE-6).
+- Tempo real por SSE; sessão de 12 h; vários aparelhos ao mesmo tempo; limite geral 600/min (achados/TEMPO-REAL.md). Mudança no deploy-gcp.yml espera o dono.
+- O CI do front não baixa o back: os casos de cálculo são conferidos na máquina, na suíte final.
+- Ajuda: exemplo com número só aparece quando a tela passa o valor do jogo; as telas devem passar (FE-19).
+- Arredondamento: 2 casas e depois inteiro, meio para cima; negativo no meio sobe (-2,5 vira -2), igual nos dois lados.
+- Vida máxima que sobe não cura: só em rascunho a vida atual acompanha o total (BE-2, FE-21).
+- Pergunta ao dono: vantagem ganha de graça (classe, raça ou Mestre) ao subir de nível cobra o custo cheio, porque nada foi pago. Mantido como está até ele responder.
 - Importar jogo aceita custo e efeito customizado como vieram da origem (BE-5).
 - Em fórmula de custo, nivel vale o mesmo que nivel_vantagem (BE-2).
 - Fórmula customizada calcula quando tem fórmula e alvo; sem isso é efeito narrativo, com selo.
@@ -96,3 +131,14 @@ Testes: um processo por vez, pela fila scripts/qa/um-teste.sh.
 - BE-4: em PostgreSQL, salvar visibilidade de NPC mantendo, tirando e devolvendo jogador; editar Intuição; jogo novo com vantagens iniciais de classe; imagem até 10 MB.
 - TST: na suíte final, atenção à ordem entre classes (um H2 só) e aos 77 specs sem deps.inline. Se quebrar, reverter 723e9da (back) ou 25f0506 (front). O deploy do front só passa depois do FE-1 (26 falhas antigas).
 - BE-7: enviar foto acima de 10 MB mostra o aviso, não erro genérico; adicionar item sem informar quantidade entra com 1.
+- BE-1: tela de usuários do admin sem busca (PostgreSQL); jogador pede entrada e é aprovado; excluir jogo e entrar de novo.
+- Publicação: a imagem nativa (GraalVM) não foi testada; a importação lê records por reflexão. Usar o modo JVM até alguém testar.
+- FE-11 (itens, tipos e raridades), em 390, 360 e 1440, claro e escuro: cartões sem rolagem lateral; cor, Sim/Não e faixas em raridades; criar item com peso 1,5, efeito e requisito, fechar e reabrir sem perder nada; remover pede confirmação; as 3 abas e o rodapé cabem a 360; jogo sem raridade ou tipo leva à tela certa e a máscara do diálogo não fica presa; excluir em uso mostra o motivo. Limpar Durabilidade ainda não funciona: é do BE-3.
+- FE-10 (classes e raças), em 390, 360 e 1440, claro e escuro: criar, salvar, fechar e reabrir classe com bônus, aptidão, pontos, vantagem e equipamento, e raça com bônus negativo, classe permitida, pontos e vantagem; toque real nos botões de menos e mais (44 px); 6 abas sem corte a 1440 e roláveis a 360; "Adicionar Equipamento" por cima do diálogo da classe no celular; nome de grupo longo a 360; trocar de jogo com diálogo aberto; jogo vazio leva à tela certa. Excluir classe em uso ainda não bloqueia: é do BE-3.
+- FE-19 e ajustes do FE-2, nas 16 telas de configuração e nos cabeçalhos: criar item que cai na página 2 rola até ele; rótulo "Descrição" inteiro no cartão; buscar no celular mostra "Limpe a busca para reordenar"; títulos sem mudança de layout. O "?" só aparece quando as telas passarem a chave (FE-9, FE-12, FE-19C).
+- FE-1, PRIORIDADE, em 390, 360 e 1440, claro e escuro: lista a até k no fim de achados/REVISAO-FE-1.md, principalmente a, b, c, e, f. Mais: "Voltar ao jogo" e "Ver jogos" na administração a 360; conta banida e o botão Sair; expirar a sessão com formulário aberto e entrar de novo; em Classes e Raças, trocar de jogo com o diálogo aberto e rede lenta. Voltar do celular após trocar de jogo e sinal caindo: esperar o FE-19 B.
+- FE-18, depois do FE-1: roteiro a até g no fim de pacotes/FE-18.md. Conferir também que telas curtas (login, perfil, lista vazia) não ganharam rolagem. A área segura do iPhone só aparece em simulador ou aparelho: se não houver, registrar como não testado.
+- FE-9, depois do FE-1 e do FE-18: roteiro no fim de pacotes/FE-9.md (o passo 5 espera o BE-3).
+- FE-19 B e D, depois do FE-18: roteiro no fim de pacotes/FE-19.md. O guia cita "Pedir para entrar", que só aparece quando o FE-8 entrar.
+- FE-8, depois do FE-18, PRIORIDADE sobre FE-9 e FE-19: roteiro no fim de pacotes/FE-8.md. Olhar bem, a 390: ao pedir para entrar, a tela rola até o cartão em Meus jogos com "Aguardando".
+- BE-2, PRIORIDADE assim que o back novo estiver no ar: roteiro em achados/REVISAO-BE-2.md (com o acréscimo do fim).

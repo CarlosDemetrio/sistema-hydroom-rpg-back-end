@@ -1,5 +1,5 @@
 # PACOTE FE-5A · Distribuidor de pontos, atributos e aptidões
-Worktree: a criar pelo Orquestrador (branch fix/fe-wizard). Depende de: FE-3 e FE-9. Primeiro dos quatro.
+Worktree: /private/tmp/claude-501/s/713755736772/scratchpad/wt-fe5a (branch fix/fe-wizard, com node_modules, já com FE-9 e FE-3; o FE-3 está em revisão). Depende de: FE-3 e FE-9. Primeiro dos quatro.
 Regras comuns: leia /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/FICHA.md. Trabalhe só na sua worktree, por caminho absoluto. PrimeNG 21.1.1: confira toda API em node_modules/primeng/types. Teste primeiro. A máquina está carregada: rode um arquivo de spec por vez com `node node_modules/vitest/vitest.mjs run <arquivo> --maxWorkers=1`; não rode a suíte inteira (o Orquestrador roda). No fim: `node node_modules/@angular/cli/bin/ng.js build` e eslint nos arquivos alterados. Um commit por item, em português, semântico, git add por caminho, sem Co-Authored-By, sem push. Se algo não bater, PARE e reporte. Entrega: hashes, diff --stat, saída dos testes e do build, veredito do jev-decide gate.
 
 JD = features/jogador/pages/ficha-detail; WZ = features/jogador/pages/ficha-form. Detalhe e correção exata de cada J em /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/achados/FE-JOGADOR.md; de cada QA em achados/QA.md; de cada MB em achados/MOBILE.md ("Tradução de classes" e "Regras para todo pacote" valem).
@@ -46,3 +46,12 @@ O FE-4 usa estes dois componentes no subir de nível sem editá-los.
 
 ## Celular
 Aceite em 390x844, depois 360x800 e 1440, claro e escuro, sem rolagem horizontal; toque de 44 px; nenhum motivo escondido em tooltip.
+
+## Ajuda (FE-19)
+Colocar `<app-ajuda>` com estas chaves, conforme [achados/AJUDA.md](../achados/AJUDA.md); regras de encaixe em [FE-19](FE-19.md). Não editar `ajuda.textos.ts`. Se o FE-19 ainda não estiver integrado, pular esta seção e avisar.
+- `criacao.atributos`, `criacao.aptidoes` (título do passo), `criacao.saldo` (barra-saldo). Valor: `teto`. Nenhum "?" por linha do distribuidor.
+
+Da revisão do FE-13: aberto para um NPC, o assistente mostra "Criar Personagem" e volta para /jogador/fichas. Para NPC: título "Concluir NPC" e voltar para a lista de NPCs do Mestre.
+
+## Ações fixas no celular (FE-22)
+Nenhuma barra própria: a do assistente é da casca (FE-5D). Componente e regras em [FE-22](FE-22.md), sem editá-lo; se ainda não estiver integrado, pular e avisar.

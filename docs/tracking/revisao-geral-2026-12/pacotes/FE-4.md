@@ -49,3 +49,7 @@ Leia /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-
 - **Faixa de rascunho** (`JD/ficha-detail.component.ts`, TELAS 4.2): NPC com `status === 'RASCUNHO'` visto pelo Mestre mostra, acima das abas, `p-message severity="warn"` "Rascunho." com o botão "Continuar no assistente", que abre `/mestre/fichas/{id}/edit`. NPC criado completo nasce Ativo (D-T1) e não mostra a faixa.
   Teste primeiro: dado NPC em rascunho e Mestre, então a faixa aparece e o botão navega; dado NPC ativo, então não aparece.
 - `step-vantagens`: entradas `fichaId`, `jogoId`, `pontosDisponiveis`; saída `pontosAtualizados` (ver FE-5B).
+
+## Desenho (Analista - Nanquim)
+FE-4A → casca (por último), FE-4B, FE-4C. Ordem e donos em TELAS-2 parte 8. FE-4 não se constrói direto: este arquivo guarda as regras comuns e o detalhe dos itens.
+Tela: [achados/TELAS-2.md](../achados/TELAS-2.md), partes 1 a 3.

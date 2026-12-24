@@ -1,0 +1,41 @@
+# PACOTE FE-4A · Casca da ficha e navegação
+Worktree: a criar pelo Orquestrador (branch fix/fe-ficha-casca). Depende de: FE-3 e, para ligar as saídas, FE-4B, FE-4C, FE-6A, FE-6B, FE-7A e FE-7B (é o último).
+Regras comuns, verificação e entrega: as do cabeçalho de [FE-4](FE-4.md) e a [FICHA](../FICHA.md) (testes um por vez, pela fila). Se algo não bater, PARE e reporte.
+Desenho: [achados/TELAS-2.md](../achados/TELAS-2.md). Onde divergir do texto antigo de FE-4.md, vale o desenho.
+Arquivos do pacote e seus specs (não toque em outros): JD/ficha-detail.component.ts, JD/components/ficha-header/**.
+Em todos: J07 (Tailwind vira PrimeFlex), J70 (um toast só), J73 (acentos). O detalhe de cada ID está em FE-4.md e achados/.
+
+## Desenho: TELAS-2 parte 1
+Cinco abas (Sessão, Ficha, Vantagens, Mochila, Diário), barra embaixo no celular, `?aba=`, cabeçalho compacto com `p-menu`.
+- A aba Sessão monta `app-ficha-sessao-tab` e, abaixo, `app-prospeccao`; a Ficha monta resumo, atributos e aptidões em sequência; o Diário usa `p-selectbutton` entre anotações e galeria.
+- Ligar `estadoAlterado` (FE-6A) e `inventarioAlterado` (FE-7A), relendo o resumo.
+Itens: J04, J06 (carga ao abrir), J26, J28, J30, J32, J34 a J37, J72, J78; CT-46; MB-30 a MB-34; QA-45, QA-66, QA-55; FX-19, FX-20; faixa de rascunho (TELAS 4.2).
+Teste primeiro: dada ficha Ativa, então abre em Sessão e não pede itens, anotações, imagens nem vantagens; dado `?aba=mochila`, abre a Mochila; dado NPC e jogador, só o resumo.
+Pronto quando: aceites 1.6 de TELAS-2, specs tocados verdes, build limpo, gate COMPLETE ≥ 0,90.
+- `usaDanoPorMembro` desligado: o cabeçalho não mostra "membro perdido".
+
+## Ajuda (FE-19)
+Colocar `<app-ajuda>` com estas chaves, conforme [achados/AJUDA.md](../achados/AJUDA.md); regras de encaixe em [FE-19](FE-19.md). Não editar `ajuda.textos.ts`. Se o FE-19 ainda não estiver integrado, pular esta seção e avisar.
+- `ficha.pontos` (aviso de pontos a distribuir), `ficha.status` (só Rascunho). Nada na barra de abas nem no cabeçalho preso.
+
+Do FE-1: trocar o isMestre() antigo por ContextService.ehMestreAtivo() em ficha-detail.component.ts.
+
+## Tempo real e cálculo (achados/TEMPO-REAL.md)
+- Depois do FE-20: assinar `ficha(id)` e reler só a aba aberta (cabeçalho: `ficha`, `estado`, 'tudo'), sem spinner; 403/404 volta à lista com aviso. Depende de FE-20.
+
+Da revisão do FE-13: ficha de NPC em rascunho precisa da faixa "Continuar no assistente" (desenho 4.2), como a do jogador.
+
+Do FE-3 (23efa91): o painel de visibilidade carrega a própria lista. Remover do ficha-detail a busca repetida da visibilidade e o input jogadoresComAcesso, que ficou sem uso. Chamar ConfigLoaderService.carregar(jogoId) ao abrir a ficha e recalcular quando a regra chegar. Trocar o isMestre antigo por ehMestreAtivo.
+
+Da revisão do FE-3: isMestre do ficha-detail segue a regra de canEdit (papel no jogo DA FICHA, não no jogo atual).
+
+## Ações fixas no celular (FE-22)
+Sem ação própria, salvo "Continuar no assistente" no rascunho. Abas embaixo pelo sinal `TelaCelular`, definir `--barra-abas-altura`, passar `ativa` a cada aba, cabeçalho não preso no celular (FE-22, "A ficha em jogo"). "Visibilidade do NPC" abre em diálogo com "Salvar" no rodapé. Componente e regras em [FE-22](FE-22.md), sem editá-lo; se ainda não estiver integrado, pular e avisar.
+
+Decisão do FE-22: com o celular deitado (TelaCelular.deitado), as abas ficam no topo e rolam com a página; embaixo só a barra de ações.
+
+Do FE-4B: passar [ficha]=ficha() no app-ficha-resumo-tab (sem isso o J31 não se resolve) e tirar [atributos] do resumo.
+
+Da revisão do FE-4B:
+- ficha-detail.component.ts:692-699 só carrega atributos e aptidões se a lista está vazia: ficam velhos depois de XP ou de distribuir pontos. Reler quando a ficha muda.
+- Os inputs de pontos da aba Atributos nunca são passados, e o convite para distribuir pontos não aparece: ligar.

@@ -1,10 +1,12 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarJogoRequest;
 import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
 import br.com.hydroom.rpg.fichacontrolador.repository.*;
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -15,6 +17,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.*;
@@ -31,6 +34,8 @@ class JogoDuplicacaoServiceIntegrationTest {
     @Autowired private UsuarioRepository usuarioRepository;
     @Autowired private ConfiguracaoAtributoRepository atributoRepository;
     @Autowired private BonusConfigRepository bonusRepository;
+    @Autowired private JogoService jogoService;
+    @Autowired private EntityManager entityManager;
 
     private static final AtomicInteger counter = new AtomicInteger();
 
@@ -105,6 +110,23 @@ class JogoDuplicacaoServiceIntegrationTest {
 
         assertThatThrownBy(() -> jogoDuplicacaoService.duplicar(jogoOrigem.getId(), "Tentativa"))
                 .isInstanceOf(ForbiddenException.class);
+    }
+
+    @Test
+    @DisplayName("jogo duplicado deve ter a mesma contagem de cada tipo de configuração da origem")
+    void deveCopiarTodasAsConfiguracoesDoJogoPadrao() {
+        Jogo origem = jogoService.criarJogo(CriarJogoRequest.builder().nome("Padrão completo").build());
+        entityManager.flush();
+        ContagemConfiguracoes.completar(entityManager, origem.getId());
+        Map<String, Long> esperado = ContagemConfiguracoes.contar(entityManager, origem.getId());
+
+        Jogo novo = jogoDuplicacaoService.duplicar(origem.getId(), "Padrão duplicado");
+        entityManager.flush();
+        entityManager.clear();
+
+        assertThat(esperado).allSatisfy((tipo, total) -> assertThat(total).as(tipo).isPositive());
+        assertThat(ContagemConfiguracoes.contar(entityManager, novo.getId())).isEqualTo(esperado);
+        assertThat(ContagemConfiguracoes.contar(entityManager, origem.getId())).isEqualTo(esperado);
     }
 
     private void setAuthentication(String email, String role) {

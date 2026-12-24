@@ -51,13 +51,13 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | BE-7 campos opcionais e upload grande | Builder BE - Fole | fix/be-campos-opcionais | 3a aprovado, integrado (8c14c56); falta 3b |
 | BE-4 fórmulas, dados padrão, imagem, visibilidade | Builder BE - Fole | fix/be-formulas | 3a aprovado, integrado (498160a); falta 3b na tela |
 | FE-19 ajuda e primeiros passos (parte central) | Cinzel; 3a Malha, ajustes conferidos | fix/fe-ajuda | integrado (7ead971), com R1 e R2 do QA; FE-19 B espera o FE-1 |
-| FE-22 ações fixas no celular (pedido do dono) | Corrimão; 3a Revisor - Bruma | fix/fe-barra-acoes | integrado (6a7c12b; 3a aprovada); 3b na fila do QA |
+| FE-22 ações fixas no celular (pedido do dono) | Corrimão; 3a Revisor - Bruma | fix/fe-barra-acoes | integrado (6a7c12b; 3a aprovada); 3b passou (falta aparelho real) |
 | FE-23 identidade visual e hierarquia (pedido do dono) | Analista - Pigmento (Opus) | - | etapa 1: direções para o dono escolher |
 | FE-3 contratos e serviços da ficha | Builder FE - Rebite | fix/fe-contratos (sobre fix/fe-sessao-integra) | integrado (ffc2f3c; 3a Âncora aprovada); 3b na fila do QA |
 | FE-5A base da criação de personagem | Alvorada; 3a Revisor - Cerne | fix/fe-wizard | revisado; ajuste do distribuidor vai no FE-5D; integra junto com 5B, 5C e 5D |
 | FE-4B resumo, atributos e aptidões da ficha | Mosaico; 3a Revisor - Cerne | fix/fe-ficha-aba (sobre fix/fe-contratos) | integrado (95c453d); 3b junto com o FE-4A, que liga [ficha] |
 | FE-8 fichas, jogos e habilidades do jogador | Vereda; 3a Cerne e Bruma, últimos 3 pontos conferidos pelo Orquestrador | fix/fe-listas | integrado (6ef5fc8); 3b passou, com sobras em QA-3B.md (R13 a R16) |
-| FE-13 telas do Mestre: NPC, jogos, prospecções e admin | Mirante; 3a Cerne (NPC) e Sextante aprovadas | fix/fe-mestre | integrado (856a159); 3b: NPC passou, menos R23 (FE-5D) e R24 (FE-4A); bloco 2 em teste |
+| FE-13 telas do Mestre: NPC, jogos, prospecções e admin | Mirante; 3a Cerne (NPC) e Sextante aprovadas | fix/fe-mestre | integrado (856a159); 3b: NPC passou, menos R23 (FE-5D) e R24 (FE-4A); bloco 2 passou, menos R25 (FE-17) |
 | FE-18 base do celular, login e perfil | Batente; 3a Cerne, ajustes conferidos pelo Orquestrador | fix/fe-mobile-base | integrado (236cb04); 3b passou, com sobras em QA-3B.md (R13 a R16) |
 | FE-9 vantagens e Quem pode ter | Sinete; 3a Verso aprovado | fix/fe-vantagens | integrado (7d0441f); 3b na fila do QA |
 | FE-12A atributos, bônus, aptidões, membros e níveis | Builder FE - Prelo | fix/fe-configs-a | 3a Bruma: ajustes no FE-12C |

@@ -131,7 +131,8 @@ public class FichaVidaService {
             fichaVida.setVidaAtual(Math.min(request.vidaAtual(), fichaVida.getVidaTotal()));
         } else if (danoNovo != 0) {
             fichaVida.setVidaAtual(Math.max(0,
-                    Math.min(fichaVida.getVidaTotal(), fichaVida.getVidaAtual() - danoNovo)));
+                    Math.min(fichaVida.getVidaTotal(),
+                            Math.min(fichaVida.getVidaAtual(), fichaVida.getVidaTotal()) - danoNovo)));
         }
         fichaVidaRepository.save(fichaVida);
 
@@ -184,10 +185,14 @@ public class FichaVidaService {
                 })
                 .toList();
 
+        // Com penalidade temporária o gravado pode passar do total: a leitura mostra o corte
         return new FichaEstadoCombateResponse(
-                vida.getVidaAtual() != null ? vida.getVidaAtual() : 0,
+                Math.min(vida.getVidaAtual() != null ? vida.getVidaAtual() : 0,
+                        vida.getVidaTotal() != null ? vida.getVidaTotal() : 0),
                 vida.getVidaTotal() != null ? vida.getVidaTotal() : 0,
-                temEssencia ? Integer.valueOf(essencia.getEssenciaAtual() != null ? essencia.getEssenciaAtual() : 0)
+                temEssencia ? Integer.valueOf(Math.min(
+                        essencia.getEssenciaAtual() != null ? essencia.getEssenciaAtual() : 0,
+                        essencia.getTotal() != null ? essencia.getTotal() : 0))
                         : null,
                 temEssencia ? Integer.valueOf(essencia.getTotal() != null ? essencia.getTotal() : 0) : null,
                 membrosResponse,
@@ -333,7 +338,10 @@ public class FichaVidaService {
         int total = Math.max(0, vida.getVidaTotal());
         int antes = Math.max(0, Math.min(vida.getVidaAtual(), total));
         int depois = Math.max(0, Math.min(total, antes + valor));
-        vida.setVidaAtual(depois);
+        // Sem efeito real não grava: o total reduzido por penalidade sobrescreveria o atual
+        if (depois != antes) {
+            vida.setVidaAtual(depois);
+        }
         return depois - antes;
     }
 
@@ -341,7 +349,9 @@ public class FichaVidaService {
         int total = Math.max(0, essencia.getTotal());
         int antes = Math.max(0, Math.min(essencia.getEssenciaAtual(), total));
         int depois = Math.max(0, Math.min(total, antes + valor));
-        essencia.setEssenciaAtual(depois);
+        if (depois != antes) {
+            essencia.setEssenciaAtual(depois);
+        }
         return depois - antes;
     }
 

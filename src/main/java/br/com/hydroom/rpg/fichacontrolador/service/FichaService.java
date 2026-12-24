@@ -5,6 +5,7 @@ import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarAtributoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.ConcederXpRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CreateFichaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.UpdateFichaRequest;
+import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
@@ -22,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
@@ -349,6 +351,9 @@ public class FichaService {
             ficha.setDescricao(request.descricao());
         }
 
+        Long racaAnterior = ficha.getRaca() != null ? ficha.getRaca().getId() : null;
+        Long classeAnterior = ficha.getClasse() != null ? ficha.getClasse().getId() : null;
+
         // Atualizar FKs com validação de jogo
         if (request.racaId() != null) {
             Raca raca = racaRepository.findById(request.racaId())
@@ -402,6 +407,14 @@ public class FichaService {
         }
 
         Ficha fichaAtualizada = fichaRepository.save(ficha);
+
+        boolean trocouDePerfil = !Objects.equals(racaAnterior,
+                        fichaAtualizada.getRaca() != null ? fichaAtualizada.getRaca().getId() : null)
+                || !Objects.equals(classeAnterior,
+                        fichaAtualizada.getClasse() != null ? fichaAtualizada.getClasse().getId() : null);
+        if (trocouDePerfil && fichaAtualizada.getStatus() == FichaStatus.RASCUNHO) {
+            vantagemAutoConcessaoService.trocarPreDefinidas(fichaAtualizada);
+        }
 
         // Validar e recalcular após salvar campos básicos
         validarERecalcular(fichaAtualizada);
@@ -535,6 +548,7 @@ public class FichaService {
 
         fichaValidationService.validarCompletude(ficha);
         fichaValidationService.validarVantagensDoPerfil(ficha);
+        validarSaldoDeVantagem(ficha);
 
         ficha.setStatus(FichaStatus.ATIVA);
         return fichaRepository.save(ficha);
@@ -750,7 +764,8 @@ public class FichaService {
             if (req.classe() != null) fichaAptidao.setClasse(req.classe());
         }
 
-        List<FichaAptidao> todasAptidoes = fichaAptidaoRepository.findByFichaId(fichaId);
+        // Com a config: aptidão excluída fica de fora e os pontos dela voltam ao saldo
+        List<FichaAptidao> todasAptidoes = fichaAptidaoRepository.findByFichaIdWithConfig(fichaId);
         if (!ficha.isNpc()) {
             fichaValidationService.validarPontosAptidao(todasAptidoes, pontosFichaService.calcularTotais(ficha));
         }
@@ -759,7 +774,7 @@ public class FichaService {
         recalcular(ficha);
 
         log.info("Aptidões da ficha {} atualizadas em lote ({} itens)", fichaId, requests.size());
-        return fichaAptidaoRepository.findByFichaId(fichaId);
+        return fichaAptidaoRepository.findByFichaIdWithConfig(fichaId);
     }
 
     /**
@@ -793,6 +808,20 @@ public class FichaService {
     }
 
     // ==================== PRIVADOS ====================
+
+    /** Trocar raça ou classe pode deixar compras acima do saldo: não se conclui assim. NPC não valida. */
+    private void validarSaldoDeVantagem(Ficha ficha) {
+        if (ficha.isNpc()) {
+            return;
+        }
+        int faltam = PontosFichaService.vantagensGastas(
+                fichaVantagemRepository.findByFichaIdWithConfig(ficha.getId()))
+                - pontosFichaService.calcularTotais(ficha).vantagem();
+        if (faltam > 0) {
+            throw new BusinessException((faltam == 1 ? "Falta 1 ponto" : "Faltam " + faltam + " pontos")
+                    + " de vantagem: remova ou troque alguma");
+        }
+    }
 
     /**
      * Classe ou raça excluída depois de usada na ficha vira vazia: o Hibernate não consegue
@@ -1117,9 +1146,7 @@ public class FichaService {
 
         // Carregar sub-registros (JOIN FETCH para evitar N+1)
         List<FichaAtributo> atributos = fichaAtributoRepository.findByFichaIdWithConfig(fichaId);
-        List<FichaAptidao> aptidoes = fichaAptidaoRepository.findByFichaId(fichaId);
-        List<FichaVantagem> vantagens = fichaVantagemRepository.findByFichaIdWithConfig(fichaId);
-        List<FichaBonus> bonus = fichaBonusRepository.findByFichaIdWithConfig(fichaId);
+        List<FichaAptidao> aptidoes = fichaAptidaoRepository.findByFichaIdWithConfig(fichaId);
 
         // NivelConfig do nível da ficha (null se não configurado)
         NivelConfig nivelConfig = nivelConfigRepository
@@ -1127,7 +1154,7 @@ public class FichaService {
                 .orElse(null);
 
         // Validações de negócio (null-safe)
-        fichaValidationService.validarTudo(ficha, atributos, aptidoes, vantagens, nivelConfig,
+        fichaValidationService.validarTudo(ficha, atributos, aptidoes, nivelConfig,
                 pontosFichaService.calcularTotais(ficha));
 
         // Recalcular valores derivados

@@ -88,7 +88,7 @@ public class FichaResumoService {
         int pontosAtributoDisponiveis = Math.max(0,
                 totais.atributo() - PontosFichaService.atributosGastos(fichaAtributos));
         int pontosAptidaoDisponiveis = Math.max(0, totais.aptidao()
-                - PontosFichaService.aptidoesGastas(fichaAptidaoRepository.findByFichaId(fichaId)));
+                - PontosFichaService.aptidoesGastas(fichaAptidaoRepository.findByFichaIdWithConfig(fichaId)));
         int pontosVantagemDisponiveis = Math.max(0, totais.vantagem()
                 - PontosFichaService.vantagensGastas(fichaVantagemRepository.findByFichaIdWithConfig(fichaId)));
 

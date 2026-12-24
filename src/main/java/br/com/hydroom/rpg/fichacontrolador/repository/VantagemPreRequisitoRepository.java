@@ -2,6 +2,8 @@ package br.com.hydroom.rpg.fichacontrolador.repository;
 
 import br.com.hydroom.rpg.fichacontrolador.model.VantagemPreRequisito;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -14,6 +16,13 @@ public interface VantagemPreRequisitoRepository extends JpaRepository<VantagemPr
 
     /** Lista todos os pré-requisitos de uma vantagem. */
     List<VantagemPreRequisito> findByVantagemId(Long vantagemId);
+
+    /** Todos os pré-requisitos do jogo, já com o que cada um exige: uma consulta para a lista inteira. */
+    @Query("SELECT p FROM VantagemPreRequisito p "
+            + "LEFT JOIN FETCH p.requisito LEFT JOIN FETCH p.raca LEFT JOIN FETCH p.classe "
+            + "LEFT JOIN FETCH p.atributo LEFT JOIN FETCH p.aptidao "
+            + "WHERE p.vantagem.jogo.id = :jogoId")
+    List<VantagemPreRequisito> findByJogoId(@Param("jogoId") Long jogoId);
 
     /** Verifica se o par (vantagem, requisito) já existe (tipo VANTAGEM). */
     boolean existsByVantagemIdAndRequisitoId(Long vantagemId, Long requisitoId);

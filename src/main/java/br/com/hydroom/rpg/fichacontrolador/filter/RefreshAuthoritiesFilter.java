@@ -61,6 +61,12 @@ public class RefreshAuthoritiesFilter extends OncePerRequestFilter {
 
             Usuario encontrado = email == null ? null : usuarioRepository.findByEmail(email).orElse(null);
             if (encontrado != null && UsuarioStatus.BANIDO.equals(encontrado.getStatus())) {
+                // O canal de eventos não lê corpo: se encerrasse aqui, o código se perdia e a
+                // chamada seguinte pareceria sessão vencida. Nada é entregue a ele.
+                if (request.getRequestURI().substring(request.getContextPath().length()).equals("/api/v1/eventos")) {
+                    response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                    return;
+                }
                 encerrarSessao(request);
                 // Com código próprio: a tela diz que a conta foi bloqueada, e não que a sessão venceu
                 recusar(request, response, HttpServletResponse.SC_UNAUTHORIZED,

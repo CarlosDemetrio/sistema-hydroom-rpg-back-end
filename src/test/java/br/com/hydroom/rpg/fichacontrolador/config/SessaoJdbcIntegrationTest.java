@@ -135,6 +135,21 @@ class SessaoJdbcIntegrationTest {
     }
 
     @Test
+    @DisplayName("O canal de eventos recusa o banido sem encerrar a sessão: o código fica para o pedido comum")
+    void canalDeEventosNaoConsomeOCodigoDoBanido() throws Exception {
+        String cookie = par(cookieDeSessao(entrar()));
+        Usuario usuario = usuarioRepository.findByEmail(email).orElseThrow();
+        usuario.setStatus(UsuarioStatus.BANIDO);
+        usuarioRepository.save(usuario);
+
+        // O EventSource não lê o corpo, e reconecta antes de qualquer outra chamada
+        assertThat(chamar("GET", "/api/v1/eventos", cookie).statusCode()).isEqualTo(401);
+        assertThat(chamar("GET", "/api/v1/eventos", cookie).statusCode()).isEqualTo(401);
+
+        assertThat(chamar("GET", "/api/v1/usuarios/me", cookie).body()).contains("CONTA_BANIDA");
+    }
+
+    @Test
     @DisplayName("Sessão que não se consegue ler vira sessão sem login, e dá para entrar de novo")
     void sessaoEstragadaNaoTravaNinguem() throws Exception {
         String cookie = par(cookieDeSessao(entrar()));

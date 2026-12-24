@@ -203,7 +203,7 @@ Dentro: 9978325 listas no body, 491f9cc Meus Jogos.
 NÚMEROS DE PACOTE: FE-31 e FE-32 são do dinheiro; FE-33 é a tela de aparência; FE-39 é imprimir. Próximos livres: FE-34 a FE-38 (Astrolábio: 34 a 36; Heráldica: 37 e 38). Antes de gravar, conferir se o arquivo existe.
 
 
-ORDEM DO CÁLCULO (back): BE-13 > BE-10 > BE-17A > BE-20 C > BE-16A > BE-22A > BE-18A > BE-19A. BE-14A antes do BE-16A.
+ORDEM DO CÁLCULO (back): BE-13 > BE-10 > BE-24A > BE-17A > BE-20 C > BE-16A > BE-22A > BE-18A > BE-19A. BE-14A antes do BE-16A.
 PERGUNTA AO DONO, não trava: "reinicia no D3 após D10". Adotado: nível 9 rola 1D10 + 1D3. Outra leitura: volta a 1D3 sozinho.
 
 
@@ -222,3 +222,4 @@ HABILIDADES: lido como aprovado no "pode terminar tudo"; BE-22 vai para a fila d
 | FE-26 topo único | Builder FE - Alvorada; 3a Revisor - Lanterna | fix/fe-topo-unico | entregue (3d65c0d), em revisão |
 | BE-22 habilidades do personagem (dono) | Analista - Grimório | | BE-22A e FE-43 aprovados, publicar juntos |
 | BE-21 mural do grupo e FE-39 imprimir | Analista - Grimório | | em análise |
+| BE-24 partes do jogo que se ligam e desligam (dono) | Analista - Chaveiro | | em análise; telas FE-45; passa à frente das funções novas |

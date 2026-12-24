@@ -325,8 +325,9 @@ public class VantagemConfiguracaoService extends AbstractConfiguracaoService<Van
      * Remove um pré-requisito (hard delete).
      */
     @Transactional
-    public void removerPreRequisito(Long prId) {
+    public void removerPreRequisito(Long vantagemId, Long prId) {
         VantagemPreRequisito pr = prerequisitoRepository.findById(prId)
+            .filter(p -> p.getVantagem().getId().equals(vantagemId))
             .orElseThrow(() -> new ResourceNotFoundException("VantagemPreRequisito", prId));
         prerequisitoRepository.delete(pr);
     }

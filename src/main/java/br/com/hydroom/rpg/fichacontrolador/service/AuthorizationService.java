@@ -1,12 +1,13 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
 import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
+import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.JogoParticipanteRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.UsuarioRepository;
-import br.com.hydroom.rpg.fichacontrolador.repository.VantagemConfigRepository;
+import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
@@ -24,7 +25,7 @@ public class AuthorizationService {
     private final JogoParticipanteRepository participanteRepository;
     private final UsuarioRepository usuarioRepository;
     private final FichaRepository fichaRepository;
-    private final VantagemConfigRepository vantagemConfigRepository;
+    private final EntityManager entityManager;
 
     public boolean isAdmin() {
         return hasAuthority("ROLE_ADMIN");
@@ -46,13 +47,44 @@ public class AuthorizationService {
             jogoId, userId, StatusParticipante.APROVADO);
     }
 
-    /** Vale o jogo da própria vantagem, não o que veio no endereço. Se ela não existe, segue para o 404. */
-    public boolean podeLerVantagem(Long vantagemId) {
-        Long userId = currentUserId();
-        if (userId == null) return false;
-        return vantagemConfigRepository.findJogoIdById(vantagemId)
-            .map(jogoId -> participaDoJogo(jogoId, userId))
-            .orElse(true);
+    /**
+     * Participa do jogo a que o registro pertence. Vale o jogo do próprio registro, não o que veio no
+     * endereço; em sub-listas, o do registro dono. Registro inexistente dá 404.
+     */
+    public boolean participaDe(TipoConfiguracao tipo, Long id) {
+        return conferir(tipo, id, null, false);
+    }
+
+    /** Como {@link #participaDe(TipoConfiguracao, Long)}, e o jogo do endereço tem de ser o do registro. */
+    public boolean participaDe(TipoConfiguracao tipo, Long id, Long jogoDoEndereco) {
+        return conferir(tipo, id, jogoDoEndereco, false);
+    }
+
+    /** É o Mestre do jogo a que o registro pertence. */
+    public boolean mestreDe(TipoConfiguracao tipo, Long id) {
+        return conferir(tipo, id, null, true);
+    }
+
+    /** Como {@link #mestreDe(TipoConfiguracao, Long)}, e o jogo do endereço tem de ser o do registro. */
+    public boolean mestreDe(TipoConfiguracao tipo, Long id, Long jogoDoEndereco) {
+        return conferir(tipo, id, jogoDoEndereco, true);
+    }
+
+    private boolean conferir(TipoConfiguracao tipo, Long id, Long jogoDoEndereco, boolean soMestre) {
+        if (isAdmin()) return true;
+        String email = currentEmail();
+        if (email == null) return false;
+        Object[] achado = entityManager.createQuery(tipo.consulta(soMestre), Object[].class)
+            .setParameter("id", id)
+            .setParameter("email", email)
+            .getResultStream().findFirst()
+            .orElseThrow(() -> new ResourceNotFoundException(tipo.nome, id));
+        if ((Long) achado[1] == 0) return false;
+        // Só depois da recusa: quem está fora não descobre de que jogo é o registro
+        if (jogoDoEndereco != null && !jogoDoEndereco.equals(achado[0])) {
+            throw new ResourceNotFoundException(tipo.nome, id);
+        }
+        return true;
     }
 
     public boolean isAutenticado() {
@@ -105,18 +137,21 @@ public class AuthorizationService {
     }
 
     private Long currentUserId() {
-        var auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth == null || !auth.isAuthenticated()) return null;
-        Object principal = auth.getPrincipal();
-        String email = null;
-        if (principal instanceof org.springframework.security.oauth2.core.user.OAuth2User oAuth2User) {
-            email = oAuth2User.getAttribute("email");
-        } else if (principal instanceof String s) {
-            email = s; // @WithMockUser usa username como string
-        }
+        String email = currentEmail();
         if (email == null) return null;
         return usuarioRepository.findByEmail(email)
             .map(u -> u.getId())
             .orElse(null);
+    }
+
+    private String currentEmail() {
+        var auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated()) return null;
+        Object principal = auth.getPrincipal();
+        if (principal instanceof org.springframework.security.oauth2.core.user.OAuth2User oAuth2User) {
+            return oAuth2User.getAttribute("email");
+        }
+        // @WithMockUser usa username como string
+        return principal instanceof String s ? s : null;
     }
 }

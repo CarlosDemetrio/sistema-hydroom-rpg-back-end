@@ -54,7 +54,7 @@ public class RacaController {
     private final RacaVantagemPreDefinidaMapper racaVantagemPreDefinidaMapper;
 
     @PutMapping("/reordenar")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('JOGO', #jogoId)")
     @Operation(summary = "Reordenar raças (Apenas MESTRE)", description = "Atualiza a ordem de exibição de múltiplos itens em batch")
     public ResponseEntity<Void> reordenar(
             @RequestParam Long jogoId,
@@ -64,21 +64,21 @@ public class RacaController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('JOGO', #jogoId)")
     @Operation(summary = "Listar raças de um jogo")
     public ResponseEntity<List<RacaResponse>> listar(@RequestParam Long jogoId) {
         return ResponseEntity.ok(configuracaoService.listar(jogoId).stream().map(mapper::toResponse).toList());
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('RACA', #id)")
     @Operation(summary = "Buscar raça por ID")
     public ResponseEntity<RacaResponse> buscar(@PathVariable Long id) {
         return ResponseEntity.ok(mapper.toResponse(configuracaoService.buscarPorId(id)));
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('JOGO', #request.jogoId())")
     @Operation(summary = "Criar raça (Apenas MESTRE)")
     public ResponseEntity<RacaResponse> criar(@Valid @RequestBody CreateRacaRequest request) {
         Raca raca = mapper.toEntity(request);
@@ -87,7 +87,7 @@ public class RacaController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('RACA', #id)")
     @Operation(summary = "Atualizar raça (Apenas MESTRE)")
     public ResponseEntity<RacaResponse> atualizar(@PathVariable Long id, @Valid @RequestBody UpdateRacaRequest request) {
         Raca raca = configuracaoService.buscarPorId(id);
@@ -96,7 +96,7 @@ public class RacaController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('RACA', #id)")
     @Operation(summary = "Deletar raça (Apenas MESTRE)")
     public ResponseEntity<Void> deletar(@PathVariable Long id) {
         configuracaoService.deletar(id);
@@ -106,7 +106,7 @@ public class RacaController {
     // ===== SUB-RECURSO: PONTOS POR NÍVEL =====
 
     @GetMapping("/{id}/pontos-config")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('RACA', #id)")
     @Operation(summary = "Listar configurações de pontos por nível de uma raça")
     public ResponseEntity<List<RacaPontosConfigResponse>> listarPontosConfig(@PathVariable Long id) {
         List<RacaPontosConfig> pontos = racaPontosConfigService.listarPorRaca(id);
@@ -114,7 +114,7 @@ public class RacaController {
     }
 
     @PostMapping("/{id}/pontos-config")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('RACA', #id)")
     @Operation(summary = "Criar configuração de pontos para um nível da raça (Apenas MESTRE)")
     public ResponseEntity<RacaPontosConfigResponse> criarPontosConfig(
             @PathVariable Long id,
@@ -126,7 +126,7 @@ public class RacaController {
     }
 
     @PutMapping("/{id}/pontos-config/{pontosConfigId}")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('RACA', #id)")
     @Operation(summary = "Atualizar configuração de pontos de uma raça (Apenas MESTRE)")
     public ResponseEntity<RacaPontosConfigResponse> atualizarPontosConfig(
             @PathVariable Long id,
@@ -138,7 +138,7 @@ public class RacaController {
     }
 
     @DeleteMapping("/{id}/pontos-config/{pontosConfigId}")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('RACA', #id)")
     @Operation(summary = "Deletar configuração de pontos de uma raça (Apenas MESTRE)")
     public ResponseEntity<Void> deletarPontosConfig(
             @PathVariable Long id,
@@ -150,7 +150,7 @@ public class RacaController {
     // ===== SUB-RECURSO: VANTAGENS PRÉ-DEFINIDAS =====
 
     @GetMapping("/{id}/vantagens-predefinidas")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('RACA', #id)")
     @Operation(summary = "Listar vantagens pré-definidas de uma raça")
     public ResponseEntity<List<RacaVantagemPreDefinidaResponse>> listarVantagensPreDefinidas(
             @PathVariable Long id) {
@@ -159,7 +159,7 @@ public class RacaController {
     }
 
     @PostMapping("/{id}/vantagens-predefinidas")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('RACA', #id)")
     @Operation(summary = "Adicionar vantagem pré-definida a uma raça (Apenas MESTRE)")
     public ResponseEntity<RacaVantagemPreDefinidaResponse> criarVantagemPreDefinida(
             @PathVariable Long id,
@@ -170,7 +170,7 @@ public class RacaController {
     }
 
     @DeleteMapping("/{id}/vantagens-predefinidas/{predefinidaId}")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('RACA', #id)")
     @Operation(summary = "Remover vantagem pré-definida de uma raça (Apenas MESTRE)")
     public ResponseEntity<Void> deletarVantagemPreDefinida(
             @PathVariable Long id,
@@ -182,7 +182,7 @@ public class RacaController {
     // ===== ENDPOINTS DE BÔNUS DE ATRIBUTO =====
 
     @GetMapping("/{id}/bonus-atributos")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('RACA', #id)")
     @Operation(summary = "Listar bônus de atributo de uma raça")
     public ResponseEntity<List<RacaBonusAtributoResponse>> listarBonusAtributo(@PathVariable Long id) {
         return ResponseEntity.ok(
@@ -191,7 +191,7 @@ public class RacaController {
     }
 
     @PostMapping("/{id}/bonus-atributos")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('RACA', #id)")
     @Operation(summary = "Adicionar bônus de atributo a uma raça (Apenas MESTRE)")
     public ResponseEntity<RacaBonusAtributoResponse> adicionarBonusAtributo(
             @PathVariable Long id,
@@ -204,7 +204,7 @@ public class RacaController {
     }
 
     @DeleteMapping("/{id}/bonus-atributos/{bonusAtributoId}")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('RACA', #id)")
     @Operation(summary = "Remover bônus de atributo de uma raça (Apenas MESTRE)")
     public ResponseEntity<Void> removerBonusAtributo(@PathVariable Long id, @PathVariable Long bonusAtributoId) {
         configuracaoService.removerBonusAtributo(id, bonusAtributoId);
@@ -214,7 +214,7 @@ public class RacaController {
     // ===== ENDPOINTS DE CLASSES PERMITIDAS =====
 
     @GetMapping("/{id}/classes-permitidas")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('RACA', #id)")
     @Operation(summary = "Listar classes permitidas para uma raça")
     public ResponseEntity<List<RacaClassePermitidaResponse>> listarClassesPermitidas(@PathVariable Long id) {
         return ResponseEntity.ok(
@@ -223,7 +223,7 @@ public class RacaController {
     }
 
     @PostMapping("/{id}/classes-permitidas")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('RACA', #id)")
     @Operation(summary = "Permitir classe para uma raça (Apenas MESTRE)")
     public ResponseEntity<RacaClassePermitidaResponse> permitirClasse(
             @PathVariable Long id,
@@ -236,7 +236,7 @@ public class RacaController {
     }
 
     @DeleteMapping("/{id}/classes-permitidas/{classePermitidaId}")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('RACA', #id)")
     @Operation(summary = "Remover classe permitida de uma raça (Apenas MESTRE)")
     public ResponseEntity<Void> removerClassePermitida(@PathVariable Long id, @PathVariable Long classePermitidaId) {
         configuracaoService.removerClassePermitida(id, classePermitidaId);

@@ -36,7 +36,7 @@ public class TipoAptidaoController {
     private final ReordenacaoService reordenacaoService;
 
     @PutMapping("/reordenar")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('JOGO', #jogoId)")
     @Operation(summary = "Reordenar tipos de aptidão (Apenas MESTRE)", description = "Atualiza a ordem de exibição de múltiplos itens em batch")
     public ResponseEntity<Void> reordenar(
             @RequestParam Long jogoId,
@@ -46,7 +46,7 @@ public class TipoAptidaoController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('JOGO', #jogoId)")
     @Operation(summary = "Listar tipos de aptidão de um jogo")
     public ResponseEntity<List<TipoAptidaoResponse>> listar(
             @RequestParam Long jogoId,
@@ -55,14 +55,14 @@ public class TipoAptidaoController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('TIPO_APTIDAO', #id)")
     @Operation(summary = "Buscar tipo de aptidão por ID")
     public ResponseEntity<TipoAptidaoResponse> buscar(@PathVariable Long id) {
         return ResponseEntity.ok(mapper.toResponse(configuracaoService.buscarPorId(id)));
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('JOGO', #request.jogoId())")
     @Operation(summary = "Criar tipo de aptidão (Apenas MESTRE)")
     public ResponseEntity<TipoAptidaoResponse> criar(@Valid @RequestBody CreateTipoAptidaoRequest request) {
         TipoAptidao tipo = mapper.toEntity(request);
@@ -71,7 +71,7 @@ public class TipoAptidaoController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('TIPO_APTIDAO', #id)")
     @Operation(summary = "Atualizar tipo de aptidão (Apenas MESTRE)")
     public ResponseEntity<TipoAptidaoResponse> atualizar(@PathVariable Long id, @Valid @RequestBody UpdateTipoAptidaoRequest request) {
         TipoAptidao tipo = configuracaoService.buscarPorId(id);
@@ -80,7 +80,7 @@ public class TipoAptidaoController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('TIPO_APTIDAO', #id)")
     @Operation(summary = "Deletar tipo de aptidão (Apenas MESTRE)")
     public ResponseEntity<Void> deletar(@PathVariable Long id) {
         configuracaoService.deletar(id);

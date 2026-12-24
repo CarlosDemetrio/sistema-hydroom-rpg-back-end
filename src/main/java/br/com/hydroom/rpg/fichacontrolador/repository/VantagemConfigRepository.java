@@ -58,7 +58,4 @@ public interface VantagemConfigRepository extends JpaRepository<VantagemConfig, 
     List<SiglaEmUsoResponse> findSiglasComInfoByJogoId(@Param("jogoId") Long jogoId);
 
     List<VantagemConfig> findByJogoIdAndNomeContainingIgnoreCaseOrderByOrdemExibicao(Long jogoId, String nome);
-
-    @Query("SELECT v.jogo.id FROM VantagemConfig v WHERE v.id = :id")
-    Optional<Long> findJogoIdById(@Param("id") Long id);
 }

@@ -53,7 +53,7 @@ public class AptidaoController {
     private final ReordenacaoService reordenacaoService;
 
     @PutMapping("/reordenar")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('JOGO', #jogoId)")
     @Operation(summary = "Reordenar aptidões (Apenas MESTRE)", description = "Atualiza a ordem de exibição de múltiplos itens em batch")
     public ResponseEntity<Void> reordenar(
             @RequestParam Long jogoId,
@@ -63,7 +63,7 @@ public class AptidaoController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('JOGO', #jogoId)")
     @Operation(
         summary = "Listar aptidões de um jogo",
         description = "Retorna todas as aptidões ativas do jogo. Use tipoAptidaoId para filtrar por tipo."
@@ -97,7 +97,7 @@ public class AptidaoController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('APTIDAO', #id)")
     @Operation(summary = "Buscar aptidão por ID")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "Aptidão encontrada"),
@@ -114,7 +114,7 @@ public class AptidaoController {
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('JOGO', #request.jogoId())")
     @Operation(
         summary = "Criar nova aptidão (Apenas MESTRE)",
         description = "Cria uma nova aptidão para o jogo. O nome deve ser único dentro do jogo."
@@ -152,7 +152,7 @@ public class AptidaoController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('APTIDAO', #id)")
     @Operation(
         summary = "Atualizar aptidão (Apenas MESTRE)",
         description = "Atualiza uma aptidão existente. Campos null não serão alterados."
@@ -193,7 +193,7 @@ public class AptidaoController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('APTIDAO', #id)")
     @Operation(
         summary = "Deletar aptidão (Apenas MESTRE)",
         description = "Soft delete - marca a aptidão como inativa, mantendo dados históricos"

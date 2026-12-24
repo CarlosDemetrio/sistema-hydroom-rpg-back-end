@@ -175,7 +175,7 @@ class VantagemPreRequisitoIntegrationTest {
 
         VantagemPreRequisito pr = vantagemService.adicionarPreRequisito(a.getId(), b.getId(), 1);
 
-        vantagemService.removerPreRequisito(pr.getId());
+        vantagemService.removerPreRequisito(a.getId(), pr.getId());
 
         assertThat(vantagemService.listarPreRequisitos(a.getId())).isEmpty();
     }

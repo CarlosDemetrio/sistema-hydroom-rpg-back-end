@@ -38,7 +38,7 @@ public class RaridadeItemConfigController {
     private final RaridadeItemConfigMapper mapper;
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('JOGO', #jogoId)")
     @Operation(summary = "Listar raridades de item de um jogo")
     public ResponseEntity<List<RaridadeItemConfigResponse>> listar(@RequestParam Long jogoId) {
         log.info("Listando raridades de item do jogo: {}", jogoId);
@@ -47,7 +47,7 @@ public class RaridadeItemConfigController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('RARIDADE_ITEM', #id)")
     @Operation(summary = "Buscar raridade de item por ID")
     public ResponseEntity<RaridadeItemConfigResponse> buscar(@PathVariable Long id) {
         log.info("Buscando raridade de item ID: {}", id);
@@ -56,7 +56,7 @@ public class RaridadeItemConfigController {
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('JOGO', #request.jogoId())")
     @Operation(summary = "Criar nova raridade de item (Apenas MESTRE)")
     public ResponseEntity<RaridadeItemConfigResponse> criar(@Valid @RequestBody RaridadeItemConfigRequest request) {
         log.info("Criando raridade de item para jogo ID: {} - Nome: {}", request.jogoId(), request.nome());
@@ -72,7 +72,7 @@ public class RaridadeItemConfigController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('RARIDADE_ITEM', #id)")
     @Operation(summary = "Atualizar raridade de item (Apenas MESTRE)")
     public ResponseEntity<RaridadeItemConfigResponse> atualizar(
             @PathVariable Long id,
@@ -89,7 +89,7 @@ public class RaridadeItemConfigController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('RARIDADE_ITEM', #id)")
     @Operation(summary = "Deletar raridade de item (Apenas MESTRE)")
     public ResponseEntity<Void> deletar(@PathVariable Long id) {
         log.info("Deletando raridade de item ID: {}", id);

@@ -218,6 +218,10 @@ public class VantagemConfiguracaoService extends AbstractConfiguracaoService<Van
             throw new ValidationException(ValidationMessages.VantagemPreRequisito.JOGOS_DIFERENTES);
         }
 
+        if (prerequisitoRepository.existsByVantagemIdAndRacaId(vantagem.getId(), raca.getId())) {
+            throw new ConflictException(ValidationMessages.VantagemPreRequisito.JA_EXISTE);
+        }
+
         return prerequisitoRepository.save(VantagemPreRequisito.builder()
             .vantagem(vantagem)
             .tipo(TipoPreRequisito.RACA)
@@ -234,6 +238,10 @@ public class VantagemConfiguracaoService extends AbstractConfiguracaoService<Van
             .orElseThrow(() -> new ResourceNotFoundException("Classe", request.classeId()));
         if (!jogoId.equals(classe.getJogo().getId())) {
             throw new ValidationException(ValidationMessages.VantagemPreRequisito.JOGOS_DIFERENTES);
+        }
+
+        if (prerequisitoRepository.existsByVantagemIdAndClasseId(vantagem.getId(), classe.getId())) {
+            throw new ConflictException(ValidationMessages.VantagemPreRequisito.JA_EXISTE);
         }
 
         return prerequisitoRepository.save(VantagemPreRequisito.builder()

@@ -19,3 +19,9 @@ Leia /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-
 - MB-10 (P0): cartões em `grid` + `col-12 md:col-6 lg:col-4`, botões `[fluid]="true"`.
 - MB-12: botão "Continuar" visível no rascunho, sem depender da etiqueta com tooltip.
 - MB-11, 13, 14: status vindo da lista quando houver; busca em `w-full sm:w-auto`; habilidades em cartões.
+
+
+## Desenho (Analista - Nanquim)
+Leia [achados/TELAS-2.md](../achados/TELAS-2.md). Onde divergir das seções acima, vale o desenho.
+- Partes 4.2 (jogos) e 4.3 (lista de fichas), com estados, textos e toques. Habilidades: regras visuais da TELAS parte 0.
+- Teste primeiro: "Pedir para entrar" vira "Aguardando o Mestre" sem recarregar; tocar na linha da ficha abre a ficha; rascunho mostra "Continuar".

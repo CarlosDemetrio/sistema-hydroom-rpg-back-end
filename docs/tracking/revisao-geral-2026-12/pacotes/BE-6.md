@@ -28,3 +28,5 @@ Detalhe de cada ID em ../achados/QA.md. Teste primeiro para cada um.
 Acréscimo (D-N1): RegrasJogo ganha danoMembroAfetaVidaTotal, padrão TRUE para jogos novos e existentes (regra do dono, 24/12; o comportamento entra no BE-2, aqui só a opção de desligar).
 
 Acréscimo do dono (24/12): "até essa parte de membro pode ser configurável e desativada". RegrasJogo ganha usaDanoPorMembro (padrão true). Desligado: a API ignora e não devolve membros na sessão, só existe vida total, nada é apagado (religar traz de volta), e o diagnóstico não cobra membros do corpo.
+
+Contrato do PUT /vida (TELAS-2 2.2): o desconto entra no BE-2. Aqui, só respeitar `danoMembroAfetaVidaTotal` desligado quando `vidaAtual` vier ausente.

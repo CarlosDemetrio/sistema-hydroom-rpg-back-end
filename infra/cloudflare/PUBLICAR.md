@@ -33,7 +33,7 @@ GitHub → Actions → **Publicar na Cloudflare** → Run workflow. Anote os doi
 | 9 | Rodar a esteira **Cópia do banco** | o arquivo aparece em `ficha-copias/neon/` |
 | 10 | Restaurar essa cópia num banco vazio do Neon (ver README) | contagem de jogos, fichas e usuários igual |
 
-O administrador só vale na partida seguinte ao primeiro login (ver README).
+O administrador vale já no primeiro login; as demais contas aguardam a aprovação dele (ver README).
 
 ## Página aberta na versão anterior
 

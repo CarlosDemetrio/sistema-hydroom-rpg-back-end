@@ -52,13 +52,14 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
         String nome = oauth2User.getAttribute("name");
         String imagemUrl = oauth2User.getAttribute("picture");
 
-        Boolean emailVerificado = lerEmailVerificado(oauth2User);
+        // Ausente vale como não confirmado
+        boolean emailVerificado = Boolean.parseBoolean(String.valueOf(oauth2User.<Object>getAttribute("email_verified")));
 
         log.info("Processando login OAuth2 - Provider: {}, Email: {}", provider, email);
 
         // A sessão é ligada à conta pelo e-mail: sem confirmação ele não prova quem é,
         // e uma conta criada assim passaria a valer pela do dono verdadeiro quando ele entrasse
-        if (Boolean.FALSE.equals(emailVerificado)) {
+        if (!emailVerificado) {
             throw new OAuth2AuthenticationException(new OAuth2Error("email_nao_verificado"),
                     "O Google não confirmou este e-mail.");
         }
@@ -88,7 +89,7 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
         }
 
         // Administrador da configuração entra liberado já no primeiro login
-        if (Boolean.TRUE.equals(emailVerificado) && adminSeeds.contem(email)
+        if (adminSeeds.contem(email)
                 && (usuario.getTipoUsuario() != TipoUsuario.ADMIN || usuario.getStatus() != UsuarioStatus.ATIVO)) {
             usuario.tornarAdminAtivo();
             usuarioRepository.save(usuario);
@@ -139,12 +140,6 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
                 .build();
 
         return usuarioRepository.save(usuario);
-    }
-
-    /** Nulo quando o provedor não informa. */
-    private static Boolean lerEmailVerificado(OAuth2User oauth2User) {
-        Object valor = oauth2User.getAttributes().get("email_verified");
-        return valor == null ? null : Boolean.parseBoolean(valor.toString());
     }
 
     private boolean atualizarDadosUsuario(Usuario usuario, String email, String imagemUrl) {

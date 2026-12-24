@@ -58,7 +58,7 @@ class CustomOAuth2UserServiceTest {
     void setUp() {
         oauth2UserFake = new DefaultOAuth2User(
                 List.of(() -> "SCOPE_email"),
-                Map.of("email", EMAIL, "sub", PROVIDER_ID, "name", NOME),
+                Map.of("email", EMAIL, "sub", PROVIDER_ID, "name", NOME, "email_verified", true),
                 "email"
         );
 
@@ -206,6 +206,17 @@ class CustomOAuth2UserServiceTest {
     void naoVerificadoNaoEntra() {
         doReturn(new DefaultOAuth2User(List.of(() -> "SCOPE_email"),
                 Map.of("email", "dono@test.com", "sub", "outro-sub", "email_verified", false), "email"))
+                .when(service).carregarUsuarioDoProvider(userRequest);
+
+        assertThatThrownBy(() -> service.loadUser(userRequest)).isInstanceOf(OAuth2AuthenticationException.class);
+        verifyNoInteractions(usuarioRepository);
+    }
+
+    @Test
+    @DisplayName("sem o campo email_verified também não entra")
+    void semCampoDeVerificacaoNaoEntra() {
+        doReturn(new DefaultOAuth2User(List.of(() -> "SCOPE_email"),
+                Map.of("email", "dono@test.com", "sub", PROVIDER_ID), "email"))
                 .when(service).carregarUsuarioDoProvider(userRequest);
 
         assertThatThrownBy(() -> service.loadUser(userRequest)).isInstanceOf(OAuth2AuthenticationException.class);

@@ -1,5 +1,5 @@
 # PACOTE FE-19C · Pontos de ajuda nas telas que já estavam em construção
-Worktree: a criar pelo Orquestrador (branch fix/fe-ajuda-config). Depende de: FE-19, FE-10 e FE-11 integrados.
+Worktree: /private/tmp/claude-501/s/713755736772/scratchpad/wt-fe19c (branch fix/fe-ajuda-config, node_modules instalado). Depende de: FE-19, FE-10 e FE-11 integrados.
 Leia a [FICHA](../FICHA.md) e [AJUDA](../achados/AJUDA.md). Só encaixar o `app-ajuda` já pronto; não mude fluxo, rótulo nem validação.
 Arquivos: CFG/{classes-config,racas-config,itens-config,tipos-item-config,raridades-item-config}/** e specs.
 Chaves:

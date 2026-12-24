@@ -47,11 +47,11 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | FE-18 base de celular e peso | a recrutar | ver pacote | aguardando FE-1 e FE-2; antes ou junto das telas |
 | BE-7 campos opcionais e upload grande | Builder BE - Fole | fix/be-campos-opcionais | 3a aprovado, integrado (8c14c56); falta 3b |
 | BE-4 fórmulas, dados padrão, imagem, visibilidade | Builder BE - Fole | fix/be-formulas | 3a aprovado, integrado (498160a); falta 3b na tela |
-| FE-19 ajuda e primeiros passos | Cinzel; 3a Revisor - Malha pediu ajustes | fix/fe-ajuda | em ajuste; leva R1 e R2 do QA no FE-2 |
+| FE-19 ajuda e primeiros passos (parte central) | Cinzel; 3a Malha, ajustes conferidos | fix/fe-ajuda | integrado (7ead971), com R1 e R2 do QA; FE-19 B espera o FE-1 |
 | FE-9 vantagens, com "Quem pode ter" | Builder FE - Sinete | fix/fe-vantagens | em andamento |
 | FE-12A atributos, bônus, aptidões, membros e níveis | Builder FE - Prelo | fix/fe-configs-a | em andamento |
 | FE-12B2 gêneros, índoles, presenças, dados, habilidades e categorias | Builder FE - Trena | fix/fe-configs-b | em andamento |
-| FE-19C ajuda em classes, raças e itens; desenho 7.2 e 7.3 em classes e raças | a definir | fix/fe-ajuda-config | na fila; depois de FE-19, FE-10 e FE-11 |
+| FE-19C ajuda e desenho 7.2/7.3 em classes, raças e itens | Builder FE - Cinzel | fix/fe-ajuda-config | em andamento |
 | BE-9A casos de cálculo | Cadinho; 3a Revisor - Prisco | fix/be-casos-calculo (sobre o BE-2) | 3a aprovado (afde69a), 42 casos; integrar junto com o BE-2; integrar junto com o BE-2 |
 | BE-9B canal, sessão e pacote de regras | a definir | fix/be-tempo-real | na fila; depois do BE-3; libera o FE-20 |
 | BE-9C ligar os eventos | a definir | fix/be-tempo-real | na fila; depois do BE-8 |
@@ -125,3 +125,4 @@ Testes: um processo por vez, pela fila scripts/qa/um-teste.sh.
 - Publicação: a imagem nativa (GraalVM) não foi testada; a importação lê records por reflexão. Usar o modo JVM até alguém testar.
 - FE-11 (itens, tipos e raridades), em 390, 360 e 1440, claro e escuro: cartões sem rolagem lateral; cor, Sim/Não e faixas em raridades; criar item com peso 1,5, efeito e requisito, fechar e reabrir sem perder nada; remover pede confirmação; as 3 abas e o rodapé cabem a 360; jogo sem raridade ou tipo leva à tela certa e a máscara do diálogo não fica presa; excluir em uso mostra o motivo. Limpar Durabilidade ainda não funciona: é do BE-3.
 - FE-10 (classes e raças), em 390, 360 e 1440, claro e escuro: criar, salvar, fechar e reabrir classe com bônus, aptidão, pontos, vantagem e equipamento, e raça com bônus negativo, classe permitida, pontos e vantagem; toque real nos botões de menos e mais (44 px); 6 abas sem corte a 1440 e roláveis a 360; "Adicionar Equipamento" por cima do diálogo da classe no celular; nome de grupo longo a 360; trocar de jogo com diálogo aberto; jogo vazio leva à tela certa. Excluir classe em uso ainda não bloqueia: é do BE-3.
+- FE-19 e ajustes do FE-2, nas 16 telas de configuração e nos cabeçalhos: criar item que cai na página 2 rola até ele; rótulo "Descrição" inteiro no cartão; buscar no celular mostra "Limpe a busca para reordenar"; títulos sem mudança de layout. O "?" só aparece quando as telas passarem a chave (FE-9, FE-12, FE-19C).

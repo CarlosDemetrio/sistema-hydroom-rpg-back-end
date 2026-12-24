@@ -26,7 +26,7 @@ import java.util.stream.Collectors;
  * - Variáveis: total, nivel, base, FOR, AGI, VIG, SAB, INT, INTU, AST
  *
  * Exemplos:
- * - "total * 3" (Força: três vezes o valor total)
+ * - "total * 8" (Força: carga em kg; padrão, o Mestre configura)
  * - "total / 3" (Agilidade: um terço)
  * - "min(total / 20, 3)" (Intuição: mínimo entre divisão ou 3)
  * - "(FOR + AGI) / 2" (BBA: média de Força e Agilidade)

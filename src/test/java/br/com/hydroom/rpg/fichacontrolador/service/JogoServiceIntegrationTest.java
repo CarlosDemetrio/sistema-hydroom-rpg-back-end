@@ -527,12 +527,12 @@ class JogoServiceIntegrationTest {
         var vantagem = vantagemRepository.findByJogoIdOrderByOrdemExibicao(result.getId()).stream()
             .filter(v -> v.getSigla().equals("VDM"))
             .findFirst()
-            .orElseThrow(() -> new AssertionError("Vantagem default 'Dominio de Forca' não encontrada"));
+            .orElseThrow(() -> new AssertionError("Vantagem default 'Domínio de Força' não encontrada"));
 
         var preRequisitos = vantagemPreRequisitoRepository.findByVantagemId(vantagem.getId());
 
         assertThat(preRequisitos)
-            .as("Dominio de Forca deve persistir o pré-requisito definido no CSV 17c")
+            .as("Domínio de Força deve persistir o pré-requisito definido no CSV 17c")
             .hasSize(1);
 
         assertThat(preRequisitos.getFirst().getRequisito().getSigla()).isEqualTo("VCFM");

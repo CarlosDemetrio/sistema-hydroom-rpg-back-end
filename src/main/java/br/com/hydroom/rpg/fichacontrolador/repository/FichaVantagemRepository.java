@@ -17,6 +17,15 @@ public interface FichaVantagemRepository extends JpaRepository<FichaVantagem, Lo
     Optional<FichaVantagem> findByFichaIdAndVantagemConfigId(Long fichaId, Long vantagemConfigId);
 
     /**
+     * Linha da vantagem na ficha, inclusive a revogada: a restrição de soft delete a esconde das
+     * outras consultas, mas ela continua ocupando o par único (ficha, vantagem).
+     */
+    @Query(value = "SELECT * FROM ficha_vantagens WHERE ficha_id = :fichaId AND vantagem_config_id = :vantagemConfigId",
+           nativeQuery = true)
+    Optional<FichaVantagem> findIncluindoRevogada(@Param("fichaId") Long fichaId,
+                                                  @Param("vantagemConfigId") Long vantagemConfigId);
+
+    /**
      * Verifica se a ficha já possui uma vantagem específica (independente da origem).
      * Usado para evitar duplicatas na auto-concessão.
      */

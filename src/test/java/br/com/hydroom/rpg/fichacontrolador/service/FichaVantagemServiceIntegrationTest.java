@@ -9,6 +9,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.OrigemVantagem;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoPreRequisito;
 import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
+import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
 import br.com.hydroom.rpg.fichacontrolador.mapper.FichaVantagemMapper;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
@@ -19,6 +20,8 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
 import br.com.hydroom.rpg.fichacontrolador.repository.*;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.VantagemConfiguracaoService;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -133,6 +136,15 @@ class FichaVantagemServiceIntegrationTest {
 
     @Autowired
     private PresencaConfigRepository presencaRepository;
+
+    @Autowired
+    private ClasseVantagemPreDefinidaRepository classeVantagemRepository;
+
+    @Autowired
+    private VantagemAutoConcessaoService vantagemAutoConcessaoService;
+
+    @PersistenceContext
+    private EntityManager entityManager;
 
     @Autowired
     private FormulaEvaluatorService formulaEvaluatorService;
@@ -553,6 +565,73 @@ class FichaVantagemServiceIntegrationTest {
         assertThat(disponivel(vantagem).foraDoPerfil()).isFalse();
         assertThat(disponivel(vantagem).podeComprar()).isTrue();
         fichaVantagemService.comprar(ficha.getId(), vantagem.getId());
+    }
+
+    // ==================== REVOGADAS ====================
+
+    @Test
+    @DisplayName("Vantagem revogada volta a ser comprada, do nível 1")
+    void revogadaPodeSerCompradaDeNovo() {
+        VantagemConfig vantagem = criarVantagem("Vai e Volta", "nivel_vantagem", 5);
+        FichaVantagem comprada = fichaVantagemService.comprar(ficha.getId(), vantagem.getId());
+        fichaVantagemService.aumentarNivel(ficha.getId(), comprada.getId());
+        fichaVantagemService.revogarVantagem(ficha.getId(), comprada.getId());
+
+        FichaVantagem deNovo = fichaVantagemService.comprar(ficha.getId(), vantagem.getId());
+
+        assertThat(deNovo.getNivelAtual()).isEqualTo(1);
+        assertThat(deNovo.getCustoPago()).isEqualTo(1);
+        assertThat(fichaVantagemService.listar(ficha.getId())).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("Insólitus revogado pode ser concedido de novo")
+    void insolitusRevogadoPodeSerConcedidoDeNovo() {
+        VantagemConfig insolitus = criarVantagemInsolitus("Marca", "0", 1);
+        FichaVantagem concedida = fichaVantagemService.concederInsolitus(ficha.getId(), insolitus.getId());
+        fichaVantagemService.revogarVantagem(ficha.getId(), concedida.getId());
+
+        fichaVantagemService.concederInsolitus(ficha.getId(), insolitus.getId());
+
+        assertThat(fichaVantagemService.listar(ficha.getId())).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("Vantagem revogada não conta como pré-requisito, saldo gasto nem sobe de nível")
+    void revogadaNaoContaParaNada() {
+        definirPontosVantagem(1);
+        VantagemConfig base = criarVantagem("Base Revogada", "1", 5);
+        VantagemConfig alvo = criarVantagem("Depende", "1", 5);
+        exigir(alvo, VantagemPreRequisito.builder().requisito(base));
+        FichaVantagem comprada = fichaVantagemService.comprar(ficha.getId(), base.getId());
+        fichaVantagemService.revogarVantagem(ficha.getId(), comprada.getId());
+        // Sem isto a linha revogada vem do cache da sessão, o que não acontece entre requisições
+        entityManager.flush();
+        entityManager.clear();
+
+        assertThat(disponivel(base).podeComprar()).isTrue();
+        assertThat(disponivel(alvo).motivos())
+                .containsExactly("Requer Base Revogada nível 1 (você tem 0)");
+        assertThrows(ResourceNotFoundException.class,
+                () -> fichaVantagemService.aumentarNivel(ficha.getId(), comprada.getId()));
+    }
+
+    @Test
+    @DisplayName("Auto-concessão não devolve a vantagem que o Mestre revogou, nem quebra")
+    void autoConcessaoIgnoraRevogada() {
+        ClassePersonagem classe = criarClasse("Classe Auto");
+        VantagemConfig vantagem = criarVantagem("Dom da Classe", "1", 5);
+        classeVantagemRepository.save(ClasseVantagemPreDefinida.builder()
+                .classePersonagem(classe).vantagemConfig(vantagem).nivel(1).build());
+        vestir(null, classe);
+        FichaVantagem concedida = vantagemAutoConcessaoService.concederVantagensParaNivel(ficha, 1).get(0);
+        fichaVantagemService.revogarVantagem(ficha.getId(), concedida.getId());
+        entityManager.flush();
+        entityManager.clear();
+
+        Ficha recarregada = fichaRepository.findById(ficha.getId()).orElseThrow();
+
+        assertThat(vantagemAutoConcessaoService.concederVantagensParaNivel(recarregada, 1)).isEmpty();
     }
 
     @Test

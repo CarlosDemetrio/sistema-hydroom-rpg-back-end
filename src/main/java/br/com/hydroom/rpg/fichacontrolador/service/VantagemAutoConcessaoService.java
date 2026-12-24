@@ -100,8 +100,9 @@ public class VantagemAutoConcessaoService {
      * @return FichaVantagem criada, ou null se já existia
      */
     private FichaVantagem concederSeNaoExiste(Ficha ficha, VantagemConfig vantagemConfig) {
-        if (fichaVantagemRepository.existsByFichaIdAndVantagemConfigId(
-                ficha.getId(), vantagemConfig.getId())) {
+        // Inclui a revogada: o que o Mestre tirou não volta sozinho, e o par é único na tabela
+        if (fichaVantagemRepository.findIncluindoRevogada(
+                ficha.getId(), vantagemConfig.getId()).isPresent()) {
             log.debug("Vantagem '{}' ja existe na ficha {} — ignorando auto-concessao",
                     vantagemConfig.getNome(), ficha.getId());
             return null;

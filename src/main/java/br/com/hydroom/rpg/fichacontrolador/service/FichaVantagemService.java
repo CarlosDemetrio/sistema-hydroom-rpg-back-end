@@ -36,6 +36,7 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
@@ -79,10 +80,7 @@ public class FichaVantagemService {
     @Transactional
     public FichaVantagem comprar(Long fichaId, Long vantagemConfigId) {
         // 1. Verificar se já existe
-        fichaVantagemRepository.findByFichaIdAndVantagemConfigId(fichaId, vantagemConfigId)
-                .ifPresent(v -> {
-                    throw new ConflictException("A ficha já possui esta vantagem: " + vantagemConfigId);
-                });
+        Optional<FichaVantagem> revogada = linhaRevogada(fichaId, vantagemConfigId);
 
         // 2. Buscar ficha
         Ficha ficha = fichaRepository.findById(fichaId)
@@ -111,13 +109,11 @@ public class FichaVantagemService {
                 vantagemConfig.getFormulaCusto(), 0, 1);
         validarSaldo(ficha, custo);
 
-        // 7. Criar e salvar FichaVantagem
-        FichaVantagem fichaVantagem = FichaVantagem.builder()
-                .ficha(ficha)
-                .vantagemConfig(vantagemConfig)
-                .nivelAtual(1)
-                .custoPago(custo)
-                .build();
+        // 7. Criar (ou restaurar a revogada) e salvar FichaVantagem
+        FichaVantagem fichaVantagem = novaOuRestaurada(revogada, ficha, vantagemConfig);
+        fichaVantagem.setCustoPago(custo);
+        fichaVantagem.setConcedidoPeloMestre(false);
+        fichaVantagem.setOrigem(OrigemVantagem.JOGADOR);
 
         fichaVantagem = fichaVantagemRepository.save(fichaVantagem);
         fichaService.recalcularFicha(fichaId);
@@ -188,10 +184,7 @@ public class FichaVantagemService {
     @Transactional
     public FichaVantagem concederInsolitus(Long fichaId, Long vantagemConfigId) {
         // 1. Verificar se ja existe
-        fichaVantagemRepository.findByFichaIdAndVantagemConfigId(fichaId, vantagemConfigId)
-                .ifPresent(v -> {
-                    throw new ConflictException("A ficha já possui esta vantagem: " + vantagemConfigId);
-                });
+        Optional<FichaVantagem> revogada = linhaRevogada(fichaId, vantagemConfigId);
 
         // 2. Buscar ficha
         Ficha ficha = fichaRepository.findById(fichaId)
@@ -211,15 +204,11 @@ public class FichaVantagemService {
                     + "Use o endpoint de compra para vantagens normais.");
         }
 
-        // 6. Criar FichaVantagem sem custo
-        FichaVantagem fichaVantagem = FichaVantagem.builder()
-                .ficha(ficha)
-                .vantagemConfig(vantagemConfig)
-                .nivelAtual(1)
-                .custoPago(0)
-                .concedidoPeloMestre(true)
-                .origem(OrigemVantagem.MESTRE)
-                .build();
+        // 6. Criar (ou restaurar a revogada) FichaVantagem sem custo
+        FichaVantagem fichaVantagem = novaOuRestaurada(revogada, ficha, vantagemConfig);
+        fichaVantagem.setCustoPago(0);
+        fichaVantagem.setConcedidoPeloMestre(true);
+        fichaVantagem.setOrigem(OrigemVantagem.MESTRE);
 
         fichaVantagem = fichaVantagemRepository.save(fichaVantagem);
         fichaService.recalcularFicha(fichaId);
@@ -351,6 +340,25 @@ public class FichaVantagemService {
     }
 
     // ==================== PRIVADOS ====================
+
+    /** A linha revogada, se houver. Recusa quando a ficha ainda tem a vantagem. */
+    private Optional<FichaVantagem> linhaRevogada(Long fichaId, Long vantagemConfigId) {
+        Optional<FichaVantagem> existente = fichaVantagemRepository.findIncluindoRevogada(fichaId, vantagemConfigId);
+        if (existente.isPresent() && !existente.get().isDeleted()) {
+            throw new ConflictException("A ficha já possui esta vantagem: " + vantagemConfigId);
+        }
+        return existente;
+    }
+
+    private FichaVantagem novaOuRestaurada(Optional<FichaVantagem> revogada, Ficha ficha, VantagemConfig config) {
+        FichaVantagem fichaVantagem = revogada.orElseGet(() -> FichaVantagem.builder()
+                .ficha(ficha)
+                .vantagemConfig(config)
+                .build());
+        fichaVantagem.restore();
+        fichaVantagem.setNivelAtual(1);
+        return fichaVantagem;
+    }
 
     /**
      * Saldo de pontos de vantagem da ficha. Negativo quando já se gastou mais do que se tem.

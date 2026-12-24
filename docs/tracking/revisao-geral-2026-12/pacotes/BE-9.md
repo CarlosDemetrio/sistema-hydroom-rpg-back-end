@@ -1,5 +1,5 @@
 # PACOTE BE-9 · Tempo real, sessão, pacote de regras e casos de cálculo
-Leia a [FICHA](../FICHA.md) (testes um por vez, pela fila) e [achados/TEMPO-REAL.md](../achados/TEMPO-REAL.md): o contrato está lá. Worktree: a criar pelo Orquestrador (branch fix/be-tempo-real). Um commit por item, teste primeiro, português, semântico, git add por caminho, sem Co-Authored-By, sem push. Se algo não bater, PARE e reporte.
+Leia a [FICHA](../FICHA.md) (testes um por vez, pela fila) e [achados/TEMPO-REAL.md](../achados/TEMPO-REAL.md): o contrato está lá. Worktree da parte A: /private/tmp/claude-501/s/713755736772/scratchpad/wt-be9a (branch fix/be-casos-calculo, criada sobre fix/be-pontos do BE-2). Partes B e C: a criar (branch fix/be-tempo-real). Um commit por item, teste primeiro, português, semântico, git add por caminho, sem Co-Authored-By, sem push. Se algo não bater, PARE e reporte.
 Entrega: hashes, diff --stat, saída dos testes, veredito do jev-decide gate, exemplos de JSON.
 Não mudar: respostas atuais, fórmulas, configuração padrão. **Não editar `.github/workflows/`** (aguarda o dono). Raiz: src/main/java/br/com/hydroom/rpg/fichacontrolador.
 

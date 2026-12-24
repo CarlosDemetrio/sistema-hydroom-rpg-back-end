@@ -18,7 +18,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | Desenho das telas a refazer (criação de personagem, anotação, subir de nível, NPC) | Analista - Croqui | achados/TELAS.md | entregue: desenho de 4 telas e do modelo de diálogo; FE-5 dividido; decisões D-T1 a D-T3 |
 | Desenho: ficha e sessão no celular, listas do jogador, painel e configuração do Mestre | Analista - Nanquim | achados/TELAS-2.md | em andamento |
 | Ajuda para Mestre e jogador: desenho, textos e pacote FE-19 | Analista - Guia | achados/AJUDA.md | pronto; dúvidas ao dono: renascimento, glória, sorte, unidade do ímpeto |
-| Regras no aparelho e tempo real: desenho, contrato e pacotes | Analista - Pulso | achados/TEMPO-REAL.md | em andamento; FE-3 e telas do jogador esperam o contrato |
+| Regras no aparelho e tempo real: desenho, contrato e pacotes | Analista - Pulso | achados/TEMPO-REAL.md | pronto (f39f728) |
 | Back | Analista - Granito (dispensado) | achados/BE.md | entregue: 10 P0 (9 reproduzidos), 35 P1, 4 P2 |
 | Contrato front x back | Analista - Ponte (dispensado) | achados/CONTRATO.md | entregue: 19 P0, 24 P1, 3 P2 |
 | Passeio nas telas | QA - Vigia | achados/QA.md | em andamento |
@@ -50,6 +50,11 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | BE-4 fórmulas, dados padrão, imagem, visibilidade | Builder BE - Fole | fix/be-formulas | 3a aprovado, integrado (498160a); falta 3b na tela |
 | FE-19 ajuda e primeiros passos | Builder FE - Cinzel | fix/fe-ajuda | em andamento (parte central); antes de FE-9, FE-12, FE-13 e das telas do jogador |
 | FE-19C ajuda em classes, raças e itens; desenho 7.2 e 7.3 em classes e raças | a definir | fix/fe-ajuda-config | na fila; depois de FE-19, FE-10 e FE-11 |
+| BE-9A casos de cálculo | Builder BE - Cadinho | fix/be-casos-calculo (sobre o BE-2) | em andamento; libera o FE-21 |
+| BE-9B canal, sessão e pacote de regras | a definir | fix/be-tempo-real | na fila; depois do BE-3; libera o FE-20 |
+| BE-9C ligar os eventos | a definir | fix/be-tempo-real | na fila; depois do BE-8 |
+| FE-20 canal e regras no aparelho | a definir | a criar | na fila; depois de FE-1, FE-3 e BE-9B |
+| FE-21 cálculos na hora | a definir | fix/fe-calculos | na fila; depois de BE-9A; antes de FE-4B, FE-4C, FE-5D e FE-6A |
 | Sobras do FE-1: trocar isMestre() por ContextService.ehMestreAtivo() em ficha-management-facade (FE-3), prospeccao (FE-6B), ficha-detail (FE-4A), ficha-wizard (FE-5D) | nos pacotes citados | - | anotado |
 | FE-12B editor de fórmulas | Cinzel; 3a Lente aprovado | fix/fe-formulas | integrado (85d0ecf); 3b pendente com o FE-12 |
 | FE-10 | Builder FE - Lume | fix/fe-config-classes | em revisão (Revisor - Prisco); Jev 0,61 |
@@ -87,6 +92,7 @@ Testes: um processo por vez, pela fila scripts/qa/um-teste.sh.
 - Dano em membro também sai da vida total (dono: "tira a vida total também, o dano por membro é mais para a ficha perder aquele membro"). Dano igual ou maior que a vida do membro = membro perdido. Nas regras do jogo (BE-6) o Mestre pode desligar esse desconto ou o dano por membro inteiro.
 - Vantagem pode ser exclusiva de raça, de classe ou de raça + classe (BE-2, FE-9, FE-5B, FE-4C, BE-6).
 - Tempo real por SSE; sessão de 12 h; vários aparelhos ao mesmo tempo; limite geral 600/min (achados/TEMPO-REAL.md). Mudança no deploy-gcp.yml espera o dono.
+- O CI do front não baixa o back: os casos de cálculo são conferidos na máquina, na suíte final.
 - Importar jogo aceita custo e efeito customizado como vieram da origem (BE-5).
 - Em fórmula de custo, nivel vale o mesmo que nivel_vantagem (BE-2).
 - Fórmula customizada calcula quando tem fórmula e alvo; sem isso é efeito narrativo, com selo.

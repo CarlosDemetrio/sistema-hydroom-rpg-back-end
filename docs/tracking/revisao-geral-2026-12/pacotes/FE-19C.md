@@ -1,0 +1,9 @@
+# PACOTE FE-19C · Pontos de ajuda nas telas que já estavam em construção
+Worktree: a criar pelo Orquestrador (branch fix/fe-ajuda-config). Depende de: FE-19, FE-10 e FE-11 integrados.
+Leia a [FICHA](../FICHA.md) e [AJUDA](../achados/AJUDA.md). Só encaixar o `app-ajuda` já pronto; não mude fluxo, rótulo nem validação.
+Arquivos: CFG/{classes-config,racas-config,itens-config,tipos-item-config,raridades-item-config}/** e specs.
+Chaves:
+- Classes: config.classe.{tela,bonus,aptidoes,pontos,vantagens}. Raças: config.raca.{tela,bonusAtributo,classesPermitidas,pontos,vantagens}. Nas duas: config.sigla e config.ordemExibicao, onde o campo existir.
+- Raridades: config.raridade.{tela,jogadorPode,faixas}. Tipos: config.tipoItem.tela. Itens: config.item.{tela,peso,durabilidade,efeitos}.
+- Sem "?" por enquanto: config.classe.equipamento e os demais marcados no fim do AJUDA.md. Editor de fórmulas já explica o próprio campo: não repetir.
+Teste primeiro: em cada tela, o "?" abre o texto certo pelo toque. Aceite em 390 px, claro e escuro. Um spec por comando, pela fila; build e eslint dos alterados.

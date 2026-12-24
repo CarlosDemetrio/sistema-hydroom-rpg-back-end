@@ -83,3 +83,5 @@ Do BE-13: origens vem null nas respostas de gravação; a tela não troca as ori
 Do BE-3 bloco 3: saldos podem vir negativos (mostrar "Retire N"); em rascunho a troca de raça ou classe é aceita e só Concluir fica bloqueado.
 
 Do FE-6B (3a aprovada com condição): trazer fix/fe-prospeccao por merge e passar [isMestre] com o papel no jogo da ficha (ficha().jogoId); sem isso o Mestre perde Conceder, Confirmar e Reverter. "Cadastrar" deve levar à configuração do jogo da ficha, não do topo. Releitura que falha com saldo na tela: avisar discretamente.
+
+Do QA da Sessão (achados/QA-3B.md), critério de aceite: R37, média, celular deitado (844x390) o cabeçalho fixo cobre quase toda a Sessão: deitado, nada do cabeçalho fica preso; R38, baixa, botão "Outro..." cortado a 360 (ficha-sessao-tab, liberado só para isto).

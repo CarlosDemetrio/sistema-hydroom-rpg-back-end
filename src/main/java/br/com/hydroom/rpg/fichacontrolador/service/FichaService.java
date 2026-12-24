@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarAptidaoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarAtributoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.ConcederXpRequest;
@@ -87,6 +88,7 @@ public class FichaService {
 
     // Services de cálculo e validação
     private final FichaCalculationService fichaCalculationService;
+    private final PartesDoJogoService partesDoJogoService;
     private final FichaValidationService fichaValidationService;
     private final FichaResumoService fichaResumoService;
     private final VantagemAutoConcessaoService vantagemAutoConcessaoService;
@@ -750,6 +752,7 @@ public class FichaService {
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
 
         verificarAcessoEscrita(ficha);
+        partesDoJogoService.exigir(ficha.getJogo().getId(), ParteDoJogo.APTIDOES);
 
         completarSubRegistros(ficha);
 
@@ -806,6 +809,9 @@ public class FichaService {
 
         verificarAcessoLeitura(ficha);
 
+        if (!partesDoJogoService.ligada(ficha.getJogo().getId(), ParteDoJogo.APTIDOES)) {
+            return List.of();
+        }
         return fichaAptidaoRepository.findByFichaIdWithConfigOrdenado(fichaId);
     }
 
@@ -1155,7 +1161,9 @@ public class FichaService {
 
         // Carregar sub-registros (JOIN FETCH para evitar N+1)
         List<FichaAtributo> atributos = fichaAtributoRepository.findByFichaIdWithConfig(fichaId);
-        List<FichaAptidao> aptidoes = fichaAptidaoRepository.findByFichaIdWithConfig(fichaId);
+        List<FichaAptidao> aptidoes = partesDoJogoService.ligada(jogoId, ParteDoJogo.APTIDOES)
+                ? fichaAptidaoRepository.findByFichaIdWithConfig(fichaId)
+                : List.of();
 
         // NivelConfig do nível da ficha (null se não configurado)
         NivelConfig nivelConfig = nivelConfigRepository
@@ -1260,7 +1268,8 @@ public class FichaService {
         fichaCalculationService.recalcular(
                 ficha, atributos, aptidoes, bonus, vida, membros, essencia, ameaca,
                 racaBonusAtributos, classeBonus, classeAptidaoBonus, vantagens,
-                dadosOrdenados, prospeccoes, itensEquipados);
+                dadosOrdenados, prospeccoes, itensEquipados,
+                partesDoJogoService.doJogo(ficha.getJogo().getId()));
 
         // Persistir sub-registros recalculados
         fichaAtributoRepository.saveAll(atributos);

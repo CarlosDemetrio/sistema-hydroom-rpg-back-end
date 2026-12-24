@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaResumoResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.OrigensFichaResponse;
 import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
@@ -39,6 +40,7 @@ public class FichaResumoService {
     private final UsuarioRepository usuarioRepository;
     private final PontosFichaService pontosFichaService;
     private final FichaPreviewService fichaPreviewService;
+    private final PartesDoJogoService partesDoJogoService;
 
     /** Sem origens: é a resposta das gravações, que não precisam do cálculo de novo. */
     public FichaResumoResponse getResumo(Long fichaId) {
@@ -105,6 +107,11 @@ public class FichaResumoService {
         int pontosVantagemDisponiveis = Math.max(0, totais.vantagem()
                 - PontosFichaService.vantagensGastas(fichaVantagemRepository.findByFichaIdWithConfig(fichaId)));
 
+        PartesDoJogo partes = partesDoJogoService.doJogo(ficha.getJogo().getId());
+        if (!partes.ligada(ParteDoJogo.APTIDOES)) {
+            pontosAptidaoDisponiveis = 0;
+        }
+
         OrigensFichaResponse origens = null;
         if (comOrigens && vida != null && essencia != null && ameaca != null) {
             origens = origensPara(ficha, isMestre, new FichaPreviewService.Gravados(
@@ -122,9 +129,9 @@ public class FichaResumoService {
                 bonusTotais,
                 vidaAtual,
                 vidaTotal,
-                essenciaAtual,
-                essenciaTotal,
-                ameacaTotal,
+                partes.ligada(ParteDoJogo.ESSENCIA) ? essenciaAtual : null,
+                partes.ligada(ParteDoJogo.ESSENCIA) ? essenciaTotal : null,
+                partes.ligada(ParteDoJogo.AMEACA) ? ameacaTotal : null,
                 pontosAtributoDisponiveis,
                 pontosAptidaoDisponiveis,
                 pontosVantagemDisponiveis,

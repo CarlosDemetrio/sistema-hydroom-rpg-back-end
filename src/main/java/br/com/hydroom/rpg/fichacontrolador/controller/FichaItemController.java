@@ -1,5 +1,9 @@
 package br.com.hydroom.rpg.fichacontrolador.controller;
 
+import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
+import br.com.hydroom.rpg.fichacontrolador.service.PartesDoJogo;
+import br.com.hydroom.rpg.fichacontrolador.service.PartesDoJogoService;
+import br.com.hydroom.rpg.fichacontrolador.repository.FichaRepository;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.FichaItemAdicionarRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.FichaItemCustomizadoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.FichaItemDuracaoRequest;
@@ -37,6 +41,8 @@ import java.util.List;
 public class FichaItemController {
 
     private final FichaItemService fichaItemService;
+    private final PartesDoJogoService partesDoJogoService;
+    private final FichaRepository fichaRepository;
     private final FichaItemMapper fichaItemMapper;
     private final UsuarioRepository usuarioRepository;
 
@@ -51,17 +57,23 @@ public class FichaItemController {
         List<FichaItem> equipados = itens.stream().filter(FichaItem::isEquipado).toList();
         List<FichaItem> inventario = itens.stream().filter(i -> !i.isEquipado()).toList();
 
+        PartesDoJogo partes = partesDaFicha(fichaId);
         List<FichaItemResponse> equipadosResp = equipados.stream()
-                .map(item -> toResponseComPesoEfetivo(item))
+                .map(item -> toResponseComPesoEfetivo(item, partes))
                 .toList();
         List<FichaItemResponse> inventarioResp = inventario.stream()
-                .map(item -> toResponseComPesoEfetivo(item))
+                .map(item -> toResponseComPesoEfetivo(item, partes))
                 .toList();
 
-        BigDecimal pesoTotal = fichaItemService.calcularPesoTotal(itens);
-        BigDecimal capacidadeCarga = fichaItemService.calcularCapacidadeCarga(fichaId);
-        boolean sobrecarregado = pesoTotal.compareTo(capacidadeCarga) > 0
-                && capacidadeCarga.compareTo(BigDecimal.ZERO) > 0;
+        BigDecimal pesoTotal = null;
+        BigDecimal capacidadeCarga = null;
+        boolean sobrecarregado = false;
+        if (partes.ligada(ParteDoJogo.PESO_CARGA)) {
+            pesoTotal = fichaItemService.calcularPesoTotal(itens);
+            capacidadeCarga = fichaItemService.calcularCapacidadeCarga(fichaId);
+            sobrecarregado = pesoTotal.compareTo(capacidadeCarga) > 0
+                    && capacidadeCarga.compareTo(BigDecimal.ZERO) > 0;
+        }
 
         return ResponseEntity.ok(new FichaInventarioResponse(
                 equipadosResp, inventarioResp, pesoTotal, capacidadeCarga, sobrecarregado));
@@ -144,7 +156,19 @@ public class FichaItemController {
 
     // ==================== PRIVADOS ====================
 
+    private PartesDoJogo partesDaFicha(Long fichaId) {
+        return fichaRepository.findJogoIdById(fichaId)
+                .map(partesDoJogoService::doJogo)
+                .orElse(PartesDoJogo.TUDO);
+    }
+
     private FichaItemResponse toResponseComPesoEfetivo(FichaItem item) {
+        return toResponseComPesoEfetivo(item, partesDaFicha(item.getFicha().getId()));
+    }
+
+    private FichaItemResponse toResponseComPesoEfetivo(FichaItem item, PartesDoJogo partes) {
+        boolean pesa = partes.ligada(ParteDoJogo.PESO_CARGA);
+        boolean desgasta = partes.ligada(ParteDoJogo.DURABILIDADE);
         FichaItemResponse base = fichaItemMapper.toResponse(item);
         BigDecimal pesoEfetivo = fichaItemService.calcularPesoEfetivo(item);
         return new FichaItemResponse(
@@ -153,11 +177,11 @@ public class FichaItemController {
                 base.itemConfigId(),
                 base.nome(),
                 base.equipado(),
-                base.duracaoAtual(),
-                base.duracaoPadrao(),
+                desgasta ? base.duracaoAtual() : null,
+                desgasta ? base.duracaoPadrao() : null,
                 base.quantidade(),
-                base.peso(),
-                pesoEfetivo,
+                pesa ? base.peso() : null,
+                pesa ? pesoEfetivo : null,
                 base.notas(),
                 base.adicionadoPor(),
                 base.raridadeId(),

@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.ConcederProspeccaoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.UsarProspeccaoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaResumoResponse;
@@ -54,6 +55,7 @@ public class ProspeccaoService {
     private final JogoParticipanteRepository jogoParticipanteRepository;
     private final UsuarioRepository usuarioRepository;
     private final FichaResumoService fichaResumoService;
+    private final PartesDoJogoService partesDoJogoService;
 
     /**
      * Registra o uso de um dado de prospecção.
@@ -76,6 +78,8 @@ public class ProspeccaoService {
                 throw new ForbiddenException("Acesso negado: você só pode usar dados de prospecção das suas próprias fichas.");
             }
         }
+
+        partesDoJogoService.exigir(jogoId, ParteDoJogo.PROSPECCAO);
 
         FichaProspeccao fichaProspeccao = fichaProspeccaoRepository
                 .findByFichaIdAndDadoProspeccaoConfigId(fichaId, request.dadoProspeccaoConfigId())
@@ -114,6 +118,7 @@ public class ProspeccaoService {
 
         verificarUsoPertencenteAFicha(uso, fichaId);
         verificarAcessoMestre(ficha);
+        partesDoJogoService.exigir(ficha.getJogo().getId(), ParteDoJogo.PROSPECCAO);
 
         if (uso.getStatus() != ProspeccaoUsoStatus.PENDENTE) {
             throw new ValidationException(
@@ -144,6 +149,7 @@ public class ProspeccaoService {
 
         verificarUsoPertencenteAFicha(uso, fichaId);
         verificarAcessoMestre(ficha);
+        partesDoJogoService.exigir(ficha.getJogo().getId(), ParteDoJogo.PROSPECCAO);
 
         if (uso.getStatus() != ProspeccaoUsoStatus.PENDENTE) {
             throw new ValidationException(
@@ -168,6 +174,7 @@ public class ProspeccaoService {
     public FichaResumoResponse conceder(Long fichaId, ConcederProspeccaoRequest request) {
         Ficha ficha = buscarFicha(fichaId);
         verificarAcessoMestre(ficha);
+        partesDoJogoService.exigir(ficha.getJogo().getId(), ParteDoJogo.PROSPECCAO);
 
         DadoProspeccaoConfig dadoConfig = dadoProspeccaoConfigRepository.findById(request.dadoProspeccaoConfigId())
                 .orElseThrow(() -> new ResourceNotFoundException(
@@ -210,6 +217,10 @@ public class ProspeccaoService {
             throw new ForbiddenException("Acesso negado: você não tem permissão para ver os usos desta ficha.");
         }
 
+        if (!partesDoJogoService.ligada(jogoId, ParteDoJogo.PROSPECCAO)) {
+            return List.of();
+        }
+
         return prospeccaoUsoRepository.findByFichaProspeccaoFichaId(fichaId)
                 .stream()
                 .map(uso -> toResponse(uso, ficha))
@@ -227,6 +238,10 @@ public class ProspeccaoService {
 
         if (!isMestre) {
             throw new ForbiddenException("Apenas o Mestre pode listar usos pendentes do jogo.");
+        }
+
+        if (!partesDoJogoService.ligada(jogoId, ParteDoJogo.PROSPECCAO)) {
+            return List.of();
         }
 
         return prospeccaoUsoRepository

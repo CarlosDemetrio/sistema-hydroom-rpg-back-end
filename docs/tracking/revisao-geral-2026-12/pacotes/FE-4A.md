@@ -22,3 +22,5 @@ Do FE-1: trocar o isMestre() antigo por ContextService.ehMestreAtivo() em ficha-
 
 ## Tempo real e cálculo (achados/TEMPO-REAL.md)
 - Depois do FE-20: assinar `ficha(id)` e reler só a aba aberta (cabeçalho: `ficha`, `estado`, 'tudo'), sem spinner; 403/404 volta à lista com aviso. Depende de FE-20.
+
+Da revisão do FE-13: ficha de NPC em rascunho precisa da faixa "Continuar no assistente" (desenho 4.2), como a do jogador.

@@ -50,3 +50,5 @@ Aceite em 390x844, depois 360x800 e 1440, claro e escuro, sem rolagem horizontal
 ## Ajuda (FE-19)
 Colocar `<app-ajuda>` com estas chaves, conforme [achados/AJUDA.md](../achados/AJUDA.md); regras de encaixe em [FE-19](FE-19.md). Não editar `ajuda.textos.ts`. Se o FE-19 ainda não estiver integrado, pular esta seção e avisar.
 - `criacao.atributos`, `criacao.aptidoes` (título do passo), `criacao.saldo` (barra-saldo). Valor: `teto`. Nenhum "?" por linha do distribuidor.
+
+Da revisão do FE-13: aberto para um NPC, o assistente mostra "Criar Personagem" e volta para /jogador/fichas. Para NPC: título "Concluir NPC" e voltar para a lista de NPCs do Mestre.

@@ -12,6 +12,8 @@ import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarImagemRequest;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaImagemRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.JogoParticipanteRepository;
+import br.com.hydroom.rpg.fichacontrolador.service.imagens.ArmazenamentoImagens;
+import br.com.hydroom.rpg.fichacontrolador.service.imagens.ArquivoDeImagem;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -19,7 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
-import java.util.Map;
+import java.util.UUID;
 
 /**
  * Service para gerenciamento da galeria de imagens de fichas.
@@ -34,7 +36,8 @@ import java.util.Map;
  * <ul>
  *   <li>Máximo 20 imagens ativas por ficha</li>
  *   <li>Somente um AVATAR por ficha — ao adicionar novo, o anterior vira GALERIA</li>
- *   <li>urlCloudinary, publicId e tipoImagem são imutáveis após upload</li>
+ *   <li>Arquivo e tipoImagem são imutáveis após upload</li>
+ *   <li>O arquivo só é entregue a quem vê a ficha</li>
  * </ul>
  */
 @Slf4j
@@ -48,7 +51,7 @@ public class FichaImagemService {
     private final FichaImagemRepository fichaImagemRepository;
     private final FichaRepository fichaRepository;
     private final JogoParticipanteRepository jogoParticipanteRepository;
-    private final CloudinaryUploadService cloudinaryUploadService;
+    private final ArmazenamentoImagens armazenamento;
     private final FichaImagemMapper fichaImagemMapper;
 
     /**
@@ -72,17 +75,18 @@ public class FichaImagemService {
      *
      * @param fichaId        ID da ficha
      * @param arquivo        arquivo de imagem recebido via multipart
+     * @param miniatura      versão pequena feita no aparelho (opcional)
      * @param tipoImagem     tipo da imagem (AVATAR ou GALERIA)
      * @param titulo         título opcional
      * @param usuarioAtualId ID do usuário solicitante
      * @return entidade FichaImagem persistida
      * @throws BusinessException        se o limite de 20 imagens for atingido
      * @throws IllegalArgumentException se o arquivo for inválido (tipo ou tamanho)
-     * @throws RuntimeException         se o upload ao Cloudinary falhar (mapeado para 502)
+     * @throws RuntimeException         se o arquivo não puder ser guardado (mapeado para 502)
      */
     @Transactional
-    public FichaImagem adicionar(Long fichaId, MultipartFile arquivo, TipoImagem tipoImagem,
-                                  String titulo, Long usuarioAtualId) {
+    public FichaImagem adicionar(Long fichaId, MultipartFile arquivo, MultipartFile miniatura,
+                                  TipoImagem tipoImagem, String titulo, Long usuarioAtualId) {
         Ficha ficha = buscarFichaOuLancar(fichaId);
         verificarAcesso(ficha, usuarioAtualId);
 
@@ -92,8 +96,15 @@ public class FichaImagemService {
                     "Limite de " + LIMITE_IMAGENS_POR_FICHA + " imagens por ficha atingido");
         }
 
-        String folder = "rpg-fichas/" + ficha.getJogo().getId() + "/fichas/" + fichaId;
-        Map<String, String> uploadResult = cloudinaryUploadService.upload(arquivo, folder);
+        ArquivoDeImagem original = ArquivoDeImagem.de(arquivo);
+        ArquivoDeImagem pequena = miniatura == null ? null : ArquivoDeImagem.de(miniatura);
+
+        String chave = "rpg-fichas/" + ficha.getJogo().getId() + "/fichas/" + fichaId + "/" + UUID.randomUUID();
+        String chaveMiniatura = pequena == null ? null : chave + "-mini";
+        armazenamento.guardar(chave, original.conteudo());
+        if (pequena != null) {
+            armazenamento.guardar(chaveMiniatura, pequena.conteudo());
+        }
 
         if (TipoImagem.AVATAR.equals(tipoImagem)) {
             fichaImagemRepository.findByFichaIdAndTipoImagem(fichaId, TipoImagem.AVATAR)
@@ -106,8 +117,8 @@ public class FichaImagemService {
 
         FichaImagem imagem = FichaImagem.builder()
                 .ficha(ficha)
-                .urlCloudinary(uploadResult.get("url"))
-                .publicId(uploadResult.get("public_id"))
+                .chave(chave)
+                .chaveMiniatura(chaveMiniatura)
                 .titulo(titulo)
                 .tipoImagem(tipoImagem)
                 .ordemExibicao(0)
@@ -121,7 +132,7 @@ public class FichaImagemService {
 
     /**
      * Atualiza metadados da imagem (título e ordemExibicao). Campos nulos são ignorados.
-     * urlCloudinary, publicId e tipoImagem são imutáveis.
+     * O arquivo e o tipoImagem são imutáveis.
      *
      * @param fichaId        ID da ficha (validação de pertencimento)
      * @param imagemId       ID da imagem
@@ -144,7 +155,7 @@ public class FichaImagemService {
     }
 
     /**
-     * Deleta imagem: remove do Cloudinary (falha é logada, não propagada) e realiza soft delete local.
+     * Deleta imagem: apaga os arquivos (falha é logada, não propagada) e realiza soft delete local.
      *
      * @param fichaId        ID da ficha (validação de pertencimento)
      * @param imagemId       ID da imagem
@@ -156,19 +167,41 @@ public class FichaImagemService {
         verificarPertencimento(imagem, fichaId);
         verificarAcesso(imagem.getFicha(), usuarioAtualId);
 
-        try {
-            cloudinaryUploadService.destroy(imagem.getPublicId());
-        } catch (Exception e) {
-            log.error("Falha ao remover imagem do Cloudinary (publicId={}): {}. Soft delete local prossegue.",
-                    imagem.getPublicId(), e.getMessage());
-        }
+        apagarArquivo(imagem.getChave());
+        apagarArquivo(imagem.getChaveMiniatura());
 
         imagem.delete();
         fichaImagemRepository.save(imagem);
         log.info("Imagem {} deletada da ficha {} pelo usuário {}", imagemId, fichaId, usuarioAtualId);
     }
 
+    /**
+     * Arquivo da imagem (ou a miniatura), só para quem pode ver a ficha.
+     */
+    public ArquivoDeImagem abrirArquivo(Long fichaId, Long imagemId, boolean miniatura, Long usuarioAtualId) {
+        FichaImagem imagem = buscarImagemOuLancar(imagemId);
+        verificarPertencimento(imagem, fichaId);
+        verificarAcesso(imagem.getFicha(), usuarioAtualId);
+
+        String chave = miniatura && imagem.getChaveMiniatura() != null
+                ? imagem.getChaveMiniatura() : imagem.getChave();
+        byte[] conteudo = armazenamento.abrir(chave)
+                .orElseThrow(() -> new ResourceNotFoundException("Imagem não encontrada: " + imagemId));
+        return new ArquivoDeImagem(conteudo, ArquivoDeImagem.tipoDe(conteudo));
+    }
+
     // ==================== PRIVADOS ====================
+
+    private void apagarArquivo(String chave) {
+        if (chave == null) {
+            return;
+        }
+        try {
+            armazenamento.apagar(chave);
+        } catch (Exception e) {
+            log.error("Falha ao apagar o arquivo {}: {}. Soft delete local prossegue.", chave, e.getMessage());
+        }
+    }
 
     private Ficha buscarFichaOuLancar(Long fichaId) {
         return fichaRepository.findById(fichaId)

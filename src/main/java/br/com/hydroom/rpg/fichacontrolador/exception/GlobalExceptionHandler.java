@@ -339,7 +339,7 @@ public class GlobalExceptionHandler {
 
     /**
      * Trata falhas de comunicação com serviços externos (502 Bad Gateway).
-     * Lançada pelo CloudinaryUploadService quando o upload falha.
+     * Lançada pelo armazenamento de imagens quando o upload falha.
      */
     @ExceptionHandler(ExternalServiceException.class)
     public ResponseEntity<ErrorResponse> handleExternalServiceException(

@@ -102,3 +102,69 @@ Medido em 390 e 1440, claro e escuro: telas de jogador, Mestre, configurações,
 Tudo aprovado, das altas às baixas. Quem aplica: **Talha** o tema e tudo o que não está abaixo; **Arremate** A2, A6, M8 e B2 (arquivos da ficha); **Rastelo** M6 (entrada). Quem mexe em confirmação usa M7. Depois de integrar, a Aquarela mede de novo, incluindo o que ficou sem medir.
 
 **Rodinha de carregamento (24/12):** o p-progressSpinner alterna vermelho e azul por padrão (visto na tarja "Acordando"). Trocar pelas cores do tema, no preset, para valer em todas.
+
+## Como reconferir com o script (Aquarela, 24/12)
+Script `scripts/qa/contraste.mjs` do front, commit a440b2d, branch `chore/qa-contraste` (sem push). Worktree: `/private/tmp/claude-501/s/958542846748/scratchpad/wt-contraste`. App, API (8091) e Google falso (8099) no ar.
+
+```bash
+export CHROME=$(ls ~/Library/Caches/ms-playwright/chromium_headless_shell-1243/*/chrome-headless-shell)
+node scripts/qa/contraste.mjs --base http://localhost:4211 --saida /tmp/contraste --prints
+```
+Leva cerca de 40 s sem `--prints`. Só lê. Uma parte: `--grupo ficha` (ou jogador, mestre, config, dialogos, admin, falha, foco). Uma tela: `--login mestre --rota "/mestre/fichas/55>>tab:8"`.
+
+**O que esperar**
+- Antes do tema novo (cfab317): 56 reprovados, 0 problemas de medição, saída 1.
+- Só com o tema e as peças comuns: somem A3, A4, A5, A7, A9, M1, M2, M3, M5 e M10. Continuam, até a Arremate e o Rastelo entregarem, A6, M8 (foco) e M6; A8 some quando a categoria virar quadrado de 12 px.
+- Com tudo integrado: 0 reprovados, saída 0. No bloco ETIQUETAS, só os pares da tabela 1 e nenhum azul.
+- Saída 2: a medição não vale. Ver "PROBLEMAS DA MEDIÇÃO"; se um botão ou tela mudou de nome, ajustar `GRUPOS` no script.
+- "DESLIGADOS" é só informação.
+
+**O script não vê, conferir no olho ou no código:** A2 (cor das barras de Vida e Essência), M4 (toast "info"), M7 (Cancelar em cobre), B1 a B3 e a seção 3.
+
+**Ficou sem medir:** passos 4 a 6 da criação (precisa de rascunho salvo neles, ou de licença para gravar), condições, mural, imagem aberta, subida de nível, foco e toque a 390, ícones em SVG. A reconferência do tema da Talha (`wt-tema`) **não foi feita**: ela ainda não tinha entregado.
+
+## Passagem da Talha (24/12)
+
+**Commits (sem push, nada integrado)**
+- Tema: `3dec33c`, ramo `fix/fe-tema-cores` (worktree `/private/tmp/claude-501/s/914620465503/scratchpad/wt-tema`), sobre `b20fa71`. Pode ser integrado sozinho. `tsc` limpo (rodado antes de incluir a cor da roda), vitest dos arquivos tocados verde.
+- Rascunho da etapa b: `2215539`, ramo `fix/fe-fundo` (worktree `/private/tmp/claude-501/s/713755736772/scratchpad/wt-fe24`). `tsc` limpo, testes NÃO todos conferidos.
+
+**Aplicado em `3dec33c`**
+- A1: etiquetas e selos com quatro cores por sentido; `info` = neutro (inclui "Jogador" no topo).
+- A3: fundo do botão apertado na faixa e no cabeçalho. A4: foco em `--app-traco`. A5: "?" por `--ajuda-cor`.
+- A7: `button.text.danger` #B01E3C / #FF9CAB. A8: categoria de vantagem em quadrado de 12 px (`getContrastColor` removido). A9: `message.info` neutro.
+- `p-progressSpinner` com uma cor só (pedido do Orquestrador).
+- Seção 3 (severidade): tipos de item, requisito, raridade "Não", usuários, Banido (2 telas), escolha de jogo, perfil, ATR/BÔN.
+- Medição da Aquarela na porta 4217: nenhuma etiqueta reprovada e nada de A3, A4, A5, A7, A9. A contagem de reprovados antes do commit era 25 (desligados, bordas, toast "Atenção", arquivos da ficha e do login).
+
+**Falta**
+- Médias: M1, M2 (borda de campo, chave), M3 (toast warn #5E3B00), M4 (toast info em `app.html:9`), M5 (`formField.iconColor` #52675D), M7 (Cancelar das confirmações), M9 (sai com o rascunho da etapa b), M10 (texto do botão secundário no escuro #C5D6CC; a medição acusa 3,62 em "Atualizar", "Ações", "Cancelar").
+- Baixas: B1, B3, B4.
+- Seção 3 restante: `ficha-header.component.ts:67` NPC (arquivo da ficha, combinar com o Arremate), `pontos-vantagem-config.component.ts:93`, `dado-up-preview.component.ts:65`, `base-config-table.component.ts:337`.
+- Seção 4: `--p-red-500`/`--p-blue-400` em anotações e equipamentos da ficha; prévia da raridade.
+- Do Arremate: A2, A6, M8, B2. Do Rastelo: M6.
+- `scripts/qa/contraste.mjs` ainda não está no repositório (está na wt-contraste da Aquarela).
+
+**Etapa b (rascunho `2215539`)**
+- Feito: faixa em Minhas fichas; `app-carregando`, `app-estado-linha`, `app-aviso-conexao` em `shared/components/estados/`; `app-empty-state` com escudo (ganhou `actionIcon`, `discreto`, conteúdo extra); interceptor sem SyntaxError nem texto técnico; traço de título; `object-fit` no avatar; `level-up-toast` e `rpg-table` apagadas; `.rpg-empty-state` removida.
+- Falta: conferir os testes (na última rodada falhavam 1 em `npcs` e 1 em `prospeccao-pendentes`; `fichas-list` foi corrigido e não tenho rodada confirmada); ver na tela os traços de título, usuários, formulário do jogo e tabelas de configuração; "erro ao salvar" não virou peça (NPCs já usa `p-message`); roda de carregando ainda em `pages/dashboard`, ficha e criação.
+- Emblema e medidor existem em `shared/components/tema/`; levá-los às telas é dos pacotes das telas.
+
+**Decisões**
+- Nenhuma cor de etiqueta minha: tudo da tabela 1.
+- Peças novas usam `input()`/`output()`. Em teste (JIT) eles não ligam: chamar `prepararEstados()` de `shared/components/estados/estados.testing.ts` no spec da tela.
+
+**Armadilhas**
+- Ao juntar `2215539` com `3dec33c`: `escama.ts` e o spec são idênticos; as trocas de severidade aparecem nos dois com a mesma linha. Havendo conflito, vale o `3dec33c`.
+- `2215539` fecha a junção com a `fix/revisao-geral` antiga (76d0312); ela já andou, juntar de novo antes de integrar.
+- `definePreset` junta com o Aura: etiqueta e selo têm `primary`/`contrast` diferentes; comparar só as cinco severidades.
+- Testes um por vez por `scripts/qa/um-teste.sh`; a fila é dividida entre agentes e pode demorar muito.
+- Instância minha no ar para a Aquarela: porta 4217 (`ng serve` da wt-tema, pid 41772), com a API da 8091. Derrubar depois da reconferência.
+
+## Reconferência do tema 3dec33c (Aquarela, 24/12): APROVADO
+Medido na porta 4217, script a440b2d, 48 s, 268 leituras.
+- Resolvidos na tela: A1, A3, A4, A5, A7, A8 e A9. As cinco severidades batem com a tabela 1 nos dois modos, a menor 6,49:1. Nenhuma etiqueta azul.
+- 25 reprovados, todos já listados e fora deste commit: M1 (borda de campo), M3, M5, M9, M10 (tema, Talha); A6 e M8 (Arremate); M6 (Rastelo). M7 continua, visto na confirmação de Excluir atributo.
+- Etiquetas com sentido errado que sobraram: NPC em `warn` no topo da ficha e "ADMIN" em `danger` na faixa da administração (B1).
+- A rodada deu saída 2 só porque a wt-tema é anterior ao menu "Ações" de Atributos; o diálogo foi medido à parte, pelo botão Excluir, e passou, fora a borda de campo (M1).
+- Não medido: M2 (nenhuma tela medida tinha chave desligada) e o tema junto com a fix/revisao-geral atual. Medir de novo no 4211 depois de integrar.

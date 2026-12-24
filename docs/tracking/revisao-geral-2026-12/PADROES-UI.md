@@ -136,3 +136,11 @@ Raridade de item: a cor que o Mestre escolheu entra só num quadrado de 12 px ao
 
 ## Regra do dono (24/12), acima das outras deste documento
 Usar o PrimeNG no padrão dele (Aura): sem CSS por cima para aparência. Nosso é só cor principal, neutros, fonte e claro/escuro. Ver pacotes/FE-28.md.
+
+## Muita informação, bem planejada (dono, 24/12)
+"é algo de rpg de mesa, é muito número, muita informação, tudo precisa ser bem planejado".
+Antes de desenhar ou refazer uma tela, listar tudo o que ela mostra e separar:
+1. O que se consulta ou muda toda hora na mesa (vida, essência, dado a rolar, bônus de teste): sempre à vista, número grande.
+2. O que se consulta às vezes: um toque de distância, agrupado pelo uso no jogo.
+3. O que explica a conta (de onde veio cada parte): ao tocar no número.
+Número sempre com nome, sinal e, se for sigla, o nome por extenso ao alcance. Números da mesma lista alinhados, para comparar. Nada some sem dizer onde foi parar.

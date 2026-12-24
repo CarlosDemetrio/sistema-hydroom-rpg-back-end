@@ -123,6 +123,9 @@ class FichaServiceIntegrationTest {
     @Autowired
     private PresencaConfigRepository presencaRepository;
 
+    @Autowired
+    private ClasseAptidaoBonusRepository classeAptidaoBonusRepository;
+
     private static final AtomicInteger counter = new AtomicInteger(1);
 
     private Usuario mestre;
@@ -757,6 +760,47 @@ class FichaServiceIntegrationTest {
 
     private FichaEssencia essencia(Ficha ficha) {
         return fichaEssenciaRepository.findByFichaId(ficha.getId()).orElseThrow();
+    }
+
+    @Test
+    @DisplayName("Trocar de classe tira o bônus de aptidão da antiga e aplica o da nova uma vez só")
+    void trocarDeClasseTrocaOBonusDeAptidao() {
+        autenticarComo(mestre);
+        Ficha ficha = fichaService.criar(new CreateFichaRequest(jogo.getId(), "Aprendiz", null, null, null, null, null, null, false));
+        AptidaoConfig aptidao = aptidaoRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).get(0);
+        ClassePersonagem antiga = criarClasseComBonus("Classe Antiga", aptidao, 2);
+        ClassePersonagem nova = criarClasseComBonus("Classe Nova", aptidao, 3);
+        ClassePersonagem semBonus = classeRepository.save(ClassePersonagem.builder()
+                .jogo(jogo).nome("Classe Sem Bônus").ordemExibicao(92).build());
+
+        trocarClasse(ficha, antiga);
+        assertThat(bonusDeClasse(ficha, aptidao)).isEqualTo(2);
+
+        trocarClasse(ficha, semBonus);
+        assertThat(bonusDeClasse(ficha, aptidao)).isZero();
+
+        trocarClasse(ficha, nova);
+        fichaService.recalcularFicha(ficha.getId());
+        fichaService.recalcularFicha(ficha.getId());
+        assertThat(bonusDeClasse(ficha, aptidao)).isEqualTo(3);
+    }
+
+    private ClassePersonagem criarClasseComBonus(String nome, AptidaoConfig aptidao, int bonus) {
+        ClassePersonagem classe = classeRepository.save(ClassePersonagem.builder()
+                .jogo(jogo).nome(nome).ordemExibicao(91).build());
+        classeAptidaoBonusRepository.save(ClasseAptidaoBonus.builder()
+                .classe(classe).aptidao(aptidao).bonus(bonus).build());
+        return classe;
+    }
+
+    private void trocarClasse(Ficha ficha, ClassePersonagem classe) {
+        fichaService.atualizar(ficha.getId(),
+                new UpdateFichaRequest(null, null, classe.getId(), null, null, null, null, null, null));
+    }
+
+    private int bonusDeClasse(Ficha ficha, AptidaoConfig aptidao) {
+        return fichaAptidaoRepository.findByFichaIdAndAptidaoConfigId(ficha.getId(), aptidao.getId())
+                .orElseThrow().getClasse();
     }
 
     // =========================================================

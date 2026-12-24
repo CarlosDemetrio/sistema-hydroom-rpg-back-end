@@ -360,7 +360,13 @@ public class FichaService {
             if (!classe.getJogo().getId().equals(jogoId)) {
                 throw new ForbiddenException("Classe não pertence a este jogo.");
             }
+            boolean trocouDeClasse = ficha.getClasse() == null || !ficha.getClasse().getId().equals(classe.getId());
             ficha.setClasse(classe);
+            if (trocouDeClasse) {
+                // O bônus de aptidão é da classe: sai o da antiga e o recálculo aplica o da nova.
+                // Fora da troca o campo fica, porque o Mestre também o digita.
+                fichaAptidaoRepository.findByFichaId(id).forEach(a -> a.setClasse(0));
+            }
         }
 
         if (request.generoId() != null) {

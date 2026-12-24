@@ -1,0 +1,65 @@
+package br.com.hydroom.rpg.fichacontrolador.eventos;
+
+import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import java.net.URI;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+@DisplayName("Canal de eventos — endereço")
+class CanalEventosHttpTest extends EventosHttpTestBase {
+
+    @Test
+    @DisplayName("Sem login, 401")
+    void semLogin() throws Exception {
+        assertThat(chamar("/api/v1/eventos", null).statusCode()).isEqualTo(401);
+    }
+
+    @Test
+    @DisplayName("Com login, abre um fluxo SSE sem cache nem buffer, e o mesmo usuário abre quantos quiser")
+    void abreFluxo() throws Exception {
+        Usuario usuario = usuario("Dois aparelhos");
+
+        try (Canal celular = abrirCanal(usuario); Canal computador = abrirCanal(usuario)) {
+            var cabecalhos = celular.resposta.headers();
+            assertThat(celular.resposta.statusCode()).isEqualTo(200);
+            assertThat(cabecalhos.firstValue("Content-Type")).get().asString().startsWith("text/event-stream");
+            assertThat(cabecalhos.firstValue("X-Accel-Buffering")).contains("no");
+            assertThat(cabecalhos.firstValue("Cache-Control")).contains("no-cache");
+            assertThat(computador.resposta.statusCode()).isEqualTo(200);
+        }
+    }
+
+    @Test
+    @DisplayName("Com mais canais abertos que conexões no pool, o resto do sistema responde")
+    void canalNaoSeguraConexao() throws Exception {
+        Usuario usuario = usuario("Mesa cheia");
+        String cookie = entrar(usuario);
+
+        try (Canal um = abrirCanal(usuario); Canal dois = abrirCanal(usuario);
+             Canal tres = abrirCanal(usuario); Canal quatro = abrirCanal(usuario)) {
+            assertThat(chamar("/api/v1/jogos", cookie).statusCode()).isEqualTo(200);
+        }
+    }
+
+    @Test
+    @DisplayName("O navegador pode mandar X-Cliente-Id de outra origem")
+    void corsAceitaClienteId() throws Exception {
+        HttpResponse<String> preflight = http.send(
+                HttpRequest.newBuilder(URI.create("http://localhost:" + porta + "/api/v1/jogos"))
+                        .method("OPTIONS", HttpRequest.BodyPublishers.noBody())
+                        .header("Origin", "http://localhost:4201")
+                        .header("Access-Control-Request-Method", "PUT")
+                        .header("Access-Control-Request-Headers", "x-cliente-id")
+                        .build(),
+                HttpResponse.BodyHandlers.ofString());
+
+        assertThat(preflight.statusCode()).isEqualTo(200);
+        assertThat(preflight.headers().firstValue("Access-Control-Allow-Headers"))
+                .get().asString().containsIgnoringCase("x-cliente-id");
+    }
+}

@@ -9,6 +9,7 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
+import org.springframework.web.context.request.async.AsyncRequestNotUsableException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
@@ -273,6 +274,12 @@ public class GlobalExceptionHandler {
      * Trata exceções genéricas não previstas.
      * IMPORTANTE: Não expõe detalhes da exceção ao cliente (OWASP Security).
      */
+    /** O navegador fechou o canal ou a conexão: não há a quem responder nem o que registrar. */
+    @ExceptionHandler(AsyncRequestNotUsableException.class)
+    public void conexaoFechada() {
+        // de propósito vazio
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleGenericException(
             Exception ex,

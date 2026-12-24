@@ -329,11 +329,16 @@ public class FichaService {
         limparReferenciasExcluidas(ficha);
 
         Long jogoId = ficha.getJogo().getId();
-        // Medida antes da mudança: quem já devia pontos segue salvando. No rascunho a troca de
-        // raça ou classe pode deixar devendo: quem cobra é o concluir
-        boolean rascunho = ficha.getStatus() == FichaStatus.RASCUNHO;
-        int dividaAtributo = rascunho ? Integer.MAX_VALUE : dividaDeAtributo(ficha);
-        int dividaAptidao = rascunho ? Integer.MAX_VALUE : dividaDeAptidao(ficha);
+        Long racaAnterior = ficha.getRaca() != null ? ficha.getRaca().getId() : null;
+        Long classeAnterior = ficha.getClasse() != null ? ficha.getClasse().getId() : null;
+
+        // O saldo só é cobrado na troca de raça ou classe fora do rascunho, medido antes da mudança
+        // para quem já devia pontos. Renomear ou baixar o XP salva; no rascunho quem cobra é o concluir
+        boolean cobraSaldo = ficha.getStatus() != FichaStatus.RASCUNHO
+                && (request.racaId() != null && !request.racaId().equals(racaAnterior)
+                || request.classeId() != null && !request.classeId().equals(classeAnterior));
+        int dividaAtributo = cobraSaldo ? dividaDeAtributo(ficha) : Integer.MAX_VALUE;
+        int dividaAptidao = cobraSaldo ? dividaDeAptidao(ficha) : Integer.MAX_VALUE;
 
         // Atualizar campos simples
         if (request.nome() != null) {
@@ -355,9 +360,6 @@ public class FichaService {
         if (request.descricao() != null) {
             ficha.setDescricao(request.descricao());
         }
-
-        Long racaAnterior = ficha.getRaca() != null ? ficha.getRaca().getId() : null;
-        Long classeAnterior = ficha.getClasse() != null ? ficha.getClasse().getId() : null;
 
         // Atualizar FKs com validação de jogo
         if (request.racaId() != null) {

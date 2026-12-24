@@ -37,12 +37,20 @@ class Revisao3aIntegrationTest extends ContratoMvcTestBase {
         return this.<Number>doNivel(nivel, "id").longValue();
     }
 
+    private Long primeiro(String recurso) throws Exception {
+        return ((Number) ler(como(mestre, get(API + recurso).param("jogoId", jogo.getId().toString())), "$[0].id"))
+                .longValue();
+    }
+
     @Test
     @DisplayName("Ficha que cai de nível com os pontos gastos ainda renomeia, ganha XP e retira pontos")
     void quedaDeNivelNaoTrava() throws Exception {
         participar(jogo, jogador, RoleJogo.JOGADOR, StatusParticipante.APROVADO);
         var criada = como(jogador, post("/api/v1/jogos/{j}/fichas", jogo.getId())
-                .content("{\"jogoId\":%d,\"nome\":\"Heroi\"}".formatted(jogo.getId())))
+                .content(("{\"jogoId\":%d,\"nome\":\"Heroi\",\"racaId\":%d,\"classeId\":%d,\"generoId\":%d,"
+                        + "\"indoleId\":%d,\"presencaId\":%d}").formatted(jogo.getId(), primeiro("racas"),
+                        criar("classes", "\"nome\":\"Neutra\",\"ordemExibicao\":90"), primeiro("generos"),
+                        primeiro("indoles"), primeiro("presencas"))))
                 .andExpect(status().isCreated());
         Long ficha = ((Number) ler(criada, "$.id")).longValue();
         long xpDois = xp(2);
@@ -52,15 +60,22 @@ class Revisao3aIntegrationTest extends ContratoMvcTestBase {
         var resumo = como(jogador, get("/api/v1/fichas/{f}/resumo", ficha));
         int atributos = ler(resumo, "$.pontosAtributoDisponiveis");
         int aptidoes = ler(resumo, "$.pontosAptidaoDisponiveis");
-        Long atributo = ((Number) ler(como(mestre, get(API + "atributos").param("jogoId", jogo.getId().toString())),
-                "$[0].id")).longValue();
-        Long aptidao = ((Number) ler(como(mestre, get(API + "aptidoes").param("jogoId", jogo.getId().toString())),
-                "$[0].id")).longValue();
+        Long atributo = primeiro("atributos");
+        Long aptidao = primeiro("aptidoes");
         String corpoAtributo = "[{\"atributoConfigId\":" + atributo + ",\"base\":%d}]";
         String corpoAptidao = "[{\"aptidaoConfigId\":" + aptidao + ",\"base\":%d}]";
         como(jogador, put("/api/v1/fichas/{f}/atributos", ficha).content(corpoAtributo.formatted(atributos)))
                 .andExpect(status().isOk());
         como(jogador, put("/api/v1/fichas/{f}/aptidoes", ficha).content(corpoAptidao.formatted(aptidoes)))
+                .andExpect(status().isOk());
+
+        como(jogador, put("/api/v1/fichas/{f}/completar", ficha)).andExpect(status().isOk());
+
+        // Ficha concluída: baixar o XP salva mesmo deixando pontos a dever
+        como(mestre, put("/api/v1/fichas/{f}", ficha).content("{\"xp\":%d}".formatted(xp(1))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nivel").value(1));
+        como(mestre, put("/api/v1/fichas/{f}", ficha).content("{\"xp\":%d}".formatted(xpDois)))
                 .andExpect(status().isOk());
 
         como(mestre, put(API + "niveis/{n}", idDoNivel(2)).content("{\"xpNecessaria\":%d}".formatted(xpDois + 1)))

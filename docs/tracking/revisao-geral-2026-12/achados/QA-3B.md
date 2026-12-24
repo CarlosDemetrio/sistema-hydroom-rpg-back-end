@@ -502,3 +502,24 @@ Mochila: a) vazia, um só "Adicionar item", sem erro no console; b) catálogo co
 **Não testado:** jogo sem raridade e sem item; limite de peso.
 
 Observação (fora do FE-7A): no cabeçalho da ficha o Mestre ainda vê "Deletar", e a regra é que ficha não se apaga (INCONS-02). Não cliquei.
+
+## FE-12C · fechamento (390, claro)
+
+| Roteiro | Resultado |
+|---|---|
+| 1. Criar, reabrir e apagar descrição nas 13 | passou (categorias, índoles, presenças, prospecção, tipos, bônus, membros, pontos, níveis, somados a gêneros, atributos, aptidões) |
+| 2. Rede lenta: criar outro + cancelar, abrir outro antes da resposta, salvar/cancelar/reabrir, trocar de jogo | passou |
+| 3. Enter duas vezes; 5 gêneros em série | passou (um só registro, ordem em sequência, foco no nome); ver R33 |
+| 4. Jogo vazio, lista com servidor fora e "Tentar novamente", bônus sem atributos | passou |
+| 5. Fórmulas | passou; o servidor não deixa apagar sigla em uso e diz onde |
+| 6. Mínimo/máximo, -5, limpar mínimo, nível 36, número travado na edição, limite 0 (vira 1) | passou; ver R35 |
+| 7. Reordenar, editar logo depois, ordem recusada | passou (volta à ordem salva); ver R34 |
+| 8. Categoria: cor, excluir, excluir com vantagens | passou |
+| 10. Trocar de jogo com diálogo aberto | passou |
+| 9. Teclado real do celular, "Mais opções"/renascimento e cada "?" | **não testado** por inteiro |
+
+- **R33 · baixa:** Enter duas vezes cria um só registro, mas mostra "Sucesso" e logo "Atenção · Preencha todos os campos obrigatórios" (3 de 3 vezes em Gêneros).
+- **R34 · baixa:** ordem recusada gera dois avisos para um erro ("Sem conexão" e "Erro ao salvar a ordem").
+- **R35 · baixa:** atributo com máximo menor que mínimo: "Salvar" fica ligado e o aviso diz "Preencha todos os campos obrigatórios"; a mensagem certa só está no campo.
+
+Dados: no teste da exclusão meu seletor apagou o atributo **Astúcia** do jogo 12 (QA BE3, de teste).

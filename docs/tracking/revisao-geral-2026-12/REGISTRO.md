@@ -60,8 +60,8 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | FE-25 padrão de tela nas configurações e Minhas fichas | Builder FE - Corrimão | fix/fe-padrao-config | em andamento |
 | FE-26 um topo só no app, tema e perfil na configuração (dono) | Builder FE - Alvorada | fix/fe-topo-unico | em andamento |
 | BE-11 mesma conta em vários aparelhos (dono) | Builder BE - Faísca | fix/be-varios-logins | integrado (d5f450c); falta subir no ambiente quando o dono terminar |
-| FE-27 desenho da criação de personagem (dono) | desenho Analista - Pigmento (Opus); Builder FE - Semente | fix/fe-wizard-casca | Atributos desenhado e mostrado ao dono, aguardando a opinião; outros quatro em andamento |
-| FE-28 PrimeNG no padrão dele (decisão do dono) | Builder FE - Encaixe com Analista - Pigmento | fix/fe-fundo | a iniciar, depois das listas cortadas e antes de Meus Jogos |
+| FE-27 desenho da criação de personagem (dono) | desenho Analista - Pigmento (Opus); Builder FE - Semente | fix/fe-wizard-casca | direção Escama aplicada; Atributos pronto para construir; demais passos em desenho |
+| FE-28 PrimeNG no padrão dele (decisão do dono) | Builder FE - Encaixe com Analista - Pigmento | fix/fe-fundo | direção Escama aprovada; em construção |
 | BE-12 textos das vantagens padrão (dono) | Builder BE - Faísca, depois do BE-11 | fix/be-textos-padrao | na fila |
 | BE-13 origem de cada número da ficha (dono) | Builder BE - Faísca | fix/be-origem-bonus | na frente do BE-12 |
 | BE-14 kit inicial da classe e da raça com escolha (dono) | Analista - Baú | | pacotes BE-14A, FE-29 e FE-30 aprovados; construir depois do BE-3 bloco 3, BE-10 e BE-12; BE-14A e FE-29 entram juntos. Depois: BE-15 e F4, F10, F11, F5 |
@@ -188,3 +188,5 @@ AMBIENTE CONGELADO (24/12): o dono está testando no 4211. Sem merge na fix/revi
 IDENTIDADE (24/12): o dono recusou Cereja e Archivo. Organização da tela de Atributos aceita ("um pouco melhor"). Cor e fonte: esperando a escolha dele entre as opções da Pigmento.
 
 FILA (24/12): o dono autorizou os quatro grupos. A ordem está em FILA.md; substitui a "proposta feita ao dono" da seção O que foi prometido e falta.
+
+IDENTIDADE (24/12): Escama (verde de dragão, cobre, Almendra nos títulos, Source Sans 3 no resto). Alternativas prontas: Runa e Animus.

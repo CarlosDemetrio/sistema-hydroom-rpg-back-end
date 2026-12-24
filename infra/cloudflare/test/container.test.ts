@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { atender, esperarPronto, ligar, marcaDe, variaveisDoContainer } from "../src/container.ts";
+import { atender, esperarPronto, ligar, marcaDe, tamanhoDe, variaveisDoContainer } from "../src/container.ts";
 
 function falso(estado: { running: boolean; image?: string; marca?: string; obedece?: boolean }) {
 	const chamadas: string[] = [];
@@ -130,4 +130,18 @@ test("liga com o prazo de inatividade que receber", async () => {
 	const f = falso({ running: false });
 	await ligar(f.c, {}, { inatividadeMs: 120_000 });
 	assert.deepEqual(f.chamadas.at(-1), "inatividade 120000");
+});
+
+test("a nativa liga menor; sem a marca, ou com marca desconhecida, vale o tamanho da JVM", async () => {
+	const jvm = { vcpu: 1, memoryMib: 2048, diskMb: 4000 };
+	assert.deepEqual(tamanhoDe(undefined), jvm);
+	assert.deepEqual(tamanhoDe("jvm"), jvm);
+	assert.deepEqual(tamanhoDe("outra"), jvm);
+	const f = falso({ running: false });
+	await ligar(f.c, {}, { tamanho: tamanhoDe("nativa") });
+	assert.deepEqual(f.opcoes().instance, { vcpu: 1, memoryMib: 512, diskMb: 2000 });
+});
+
+test("a imagem JVM não sabe do tamanho: a marca de imagem não vai para o servidor", () => {
+	assert.equal(variaveisDoContainer({ IMAGEM: "nativa" }, "https://x.example").IMAGEM, undefined);
 });

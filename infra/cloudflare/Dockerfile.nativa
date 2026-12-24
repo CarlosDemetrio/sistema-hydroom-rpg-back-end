@@ -1,0 +1,4 @@
+# Só na esteira: api:nativa é a imagem que acabou de passar na fumaça, na mesma execução.
+# O Dockerfile.native não liga o perfil de produção; sem isto ela subiria com a configuração padrão.
+FROM api:nativa
+ENV SPRING_PROFILES_ACTIVE=prod PORT=8081

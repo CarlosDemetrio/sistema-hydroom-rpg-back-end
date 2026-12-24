@@ -16,6 +16,38 @@ Não há endereço provisório: o que se provaria nele é conferido logo depois 
 
 GitHub → Actions → **Publicar na Cloudflare** → Run workflow. Anote os dois commits do resumo da execução.
 
+## Servidor: JVM ou nativa
+
+No *Run workflow*, o campo **imagem** escolhe. O padrão é `jvm`. Em `nativa`, a mesma execução compila a imagem (uns 9 min a mais), roda a fumaça nela com 512 MiB e só publica se passar inteira.
+
+Antes da primeira vez com `nativa`: o **Testar imagem nativa** precisa ter passado inteiro nesse commit ou num anterior sem mudança no servidor (é ele que compara schema e respostas com a JVM).
+
+| | JVM | Nativa |
+|---|---|---|
+| tamanho do container | 1 vCPU, 2048 MiB, 4 GB | 1 vCPU, 512 MiB, 2 GB |
+| partida com banco pronto (na Actions) | 14,7 s | 1,5 s |
+| memória depois da fumaça | 375 MiB | 128 MiB |
+| 85 h ligado no mês (uso previsto) | US$ 6,60 | US$ 5,44 |
+| 160 h | US$ 8,70 | US$ 6,46 |
+| 730 h (sempre ligado) | US$ 19,73 | US$ 9,51 |
+
+Conta, já com os US$ 5 do plano; sem impostos:
+
+- memória: (GiB × horas − 25) × US$ 0,009;
+- disco: (GB × horas − 200) × US$ 0,000252;
+- CPU: (vCPU-horas − 6,25) × US$ 0,072, a mesma nos dois (10 vCPU-h em 85 h; suposição, não medida);
+- parcela negativa vale zero.
+
+**O que a fumaça não prova na nativa:** conexões com TLS para fora (Neon, Google, Cloudinary). Na primeira publicação com `nativa`, os passos 2, 4 e 7 abaixo provam as três; se algum falhar, volte para a JVM.
+
+### Voltar para a JVM
+
+1. GitHub → Actions → **Publicar na Cloudflare** → Run workflow, com **imagem** = `jvm` e os mesmos commits.
+2. Abrir o site: o primeiro pedido derruba o servidor nativo e liga o da JVM, já com 2 GiB (a JVM leva mais de 15 s para ligar).
+3. Entrar de novo, se o site pedir, e conferir um jogo e uma ficha.
+
+O banco é o mesmo, não há o que migrar. Que a sessão aberta numa imagem continue valendo na outra não foi testado.
+
 ## Conferir, nesta ordem
 
 | # | O que fazer | Passa se |

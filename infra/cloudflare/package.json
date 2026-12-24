@@ -7,7 +7,8 @@
 		"tipos": "tsc --noEmit",
 		"site": "sh site.sh",
 		"ensaio": "wrangler deploy --dry-run",
-		"publicar": "wrangler deploy"
+		"publicar": "wrangler deploy",
+		"publicar:nativa": "sh config-nativa.sh && wrangler deploy --config wrangler.nativa.jsonc"
 	},
 	"devDependencies": {
 		"@cloudflare/workers-types": "5.20261217.1",

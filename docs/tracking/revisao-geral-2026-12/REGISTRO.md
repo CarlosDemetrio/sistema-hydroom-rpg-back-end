@@ -51,7 +51,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | FE-3 contratos e serviços da ficha | Builder FE - Rebite | fix/fe-contratos (sobre fix/fe-sessao-integra) | em revisão (Revisor - Âncora, Opus) |
 | FE-5A base da criação de personagem | Builder FE - Alvorada | fix/fe-wizard (sobre fix/fe-contratos) | em andamento |
 | FE-4B resumo, atributos e aptidões da ficha | Builder FE - Mosaico | fix/fe-ficha-aba (sobre fix/fe-contratos) | em andamento |
-| FE-8 listas do jogador: fichas, jogos e habilidades | Builder FE - Vereda | fix/fe-listas (sobre fix/fe-sessao-integra) | em ajuste (3a Cerne) |
+| FE-8 listas do jogador: fichas, jogos e habilidades | Builder FE - Vereda | fix/fe-listas (sobre fix/fe-sessao-integra) | em conferência (Revisor - Bruma) |
 | FE-13 telas do Mestre e criação de NPC | Builder FE - Mirante | fix/fe-mestre (sobre fix/fe-sessao-integra) | bloco 1 (NPC) ajustado até 239c51a, aprovado (Cerne; último ponto 53f3639 conferido pelo Orquestrador), só integra com o BE-2; bloco 2 em andamento |
 | FE-18 base do celular, login e perfil | Batente; 3a Cerne, ajustes conferidos pelo Orquestrador | fix/fe-mobile-base | integrado (236cb04); 3b na fila do QA |
 | FE-9 vantagens e Quem pode ter | Sinete; 3a Verso aprovado | fix/fe-vantagens | integrado (7d0441f); 3b na fila do QA |

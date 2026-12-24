@@ -28,6 +28,8 @@ public final class LerEGravarSessao {
                 } catch (Throwable erro) {
                     falhas++;
                     System.out.println(amostra.getFileName() + ": " + erro);
+                    // a pilha com as causas: sem ela, erro de inicialização de classe não diz nada
+                    erro.printStackTrace(System.out);
                 }
             }
         }

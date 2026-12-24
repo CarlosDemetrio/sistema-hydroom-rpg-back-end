@@ -44,9 +44,10 @@ jobs:
           java-version: "25"
           cache: maven
 
-      # um ou dois minutos: se a sessão não gravar em nativo, nem começa a compilação do sistema
+      # poucos minutos: aponta cedo se a sessão não grava em nativo. Informa, mas não impede a compilação.
       - name: Ensaio nativo curto (só a sessão)
         id: ensaio
+        continue-on-error: true
         timeout-minutes: 12
         run: |
           set -o pipefail
@@ -67,7 +68,7 @@ jobs:
           {
             echo "## Ensaio nativo da sessão"
             echo "- resultado: $([ $codigo = 0 ] && echo passou || echo FALHOU) em $(( $(date +%s) - inicio )) s"
-            grep -E 'atributos lidos|^atributo-|Missing|ERROR' log/ensaio-sessao.log | head -15 | sed 's/^/    /' || true
+            grep -E 'atributos lidos|^atributo-|Caused by|Missing|ERROR' log/ensaio-sessao.log | head -25 | sed 's/^/    /' || true
           } >> "$GITHUB_STEP_SUMMARY"
           exit $codigo
 

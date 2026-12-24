@@ -241,6 +241,7 @@ BE-9B/9C e FE-20, ao ligar o tempo real: incluir o evento jogo/mural (BE-21A).
 | BE-24A partes do jogo que se ligam e desligam | Builder BE - Comporta | fix/be-partes (wt-be24a) | em construção |
 | FE-6B prospecção (entrega) | Cadência; 3a Revisor - Lanterna | fix/fe-prospeccao | entregue (c3b7a2c, f414dbc, 1d106ac), em 3a; entra junto com o FE-4A |
 | Suíte do back quebrada (460 de 1202) na main 3133899 | Ops - Estaleiro | | GRAVE para publicar; suspeita: H2 único (723e9da) e testes que gravam sem desfazer |
-| Suíte do front verde | Builder FE - Rastelo | fix/fe-suite (wt-fesuite) | condição para publicar |
+| Suíte do front verde | Builder FE - Rastelo | fix/fe-suite | VERDE em 76a1173: 2675 ok, 0 falha de código, 2 todo (assistente e passo de vantagens, cobertos pelo FE-27), 89 s. A esteira pulava os 42 casos de cálculo em silêncio: CASOS_CALCULO no yml, com o Estaleiro |
+| OPS-E front: aviso de servidor acordando e _headers | Builder FE - Rastelo | fix/ops-cloudflare do front (wt-ops-fe) | depois do commit do endereço da API |
 | FE-5C/FE-27 criação: casca, voltar um passo e saída com aviso | Builder FE - Semente; 3a Revisor - Ampulheta | fix/fe-wizard-casca | entregue (2c35dbc), em 3a |
 | FE-27 passos da criação na Escama, NPC, bônus ao vivo e vantagens por categoria | Builder FE - Vitral | fix/fe-wizard-passos (wt-fe27) | em construção |

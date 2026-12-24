@@ -98,6 +98,7 @@ public class FichaService {
     private final VantagemAutoConcessaoService vantagemAutoConcessaoService;
     private final PontosFichaService pontosFichaService;
     private final Eventos eventos;
+    private final jakarta.persistence.EntityManager entityManager;
 
     /**
      * Cria uma nova ficha e inicializa todos os sub-registros automaticamente.
@@ -337,7 +338,7 @@ public class FichaService {
      */
     @Transactional
     public Ficha atualizar(Long id, UpdateFichaRequest request) {
-        Ficha ficha = fichaRepository.findById(id)
+        Ficha ficha = fichaRepository.findByIdParaAlterar(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + id));
 
         verificarAcessoEscrita(ficha);
@@ -662,7 +663,7 @@ public class FichaService {
      */
     @Transactional
     public FichaResumoResponse concederXp(Long fichaId, ConcederXpRequest request) {
-        Ficha ficha = fichaRepository.findById(fichaId)
+        Ficha ficha = fichaRepository.findByIdParaAlterar(fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
 
         verificarAcessoMestreDoJogo(ficha, "conceder XP");
@@ -943,6 +944,8 @@ public class FichaService {
         Long fichaId = ficha.getId();
         // Mesma trava das ações da sessão, antes de ler: o recálculo não grava por cima de um dano.
         fichaRepository.findByIdParaAlterar(fichaId);
+        // Lida antes da trava, a ficha pode ter XP e nível velhos: relê o que ficou gravado
+        entityManager.refresh(ficha);
         Long jogoId = ficha.getJogo().getId();
 
         fichaAtributoRepository.saveAll(faltantes(
@@ -1281,7 +1284,7 @@ public class FichaService {
      */
     @Transactional
     public void refazerNivelPeloXp(Long fichaId) {
-        Ficha ficha = fichaRepository.findById(fichaId)
+        Ficha ficha = fichaRepository.findByIdParaAlterar(fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
         int anterior = ficha.getNivel() != null ? ficha.getNivel() : 1;
         int novo = nivelConfigRepository

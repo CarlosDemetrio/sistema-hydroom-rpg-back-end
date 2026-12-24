@@ -90,6 +90,9 @@ public class FichaVantagemService {
      */
     @Transactional
     public FichaVantagem comprar(Long fichaId, Long vantagemConfigId) {
+        // Antes de qualquer leitura: o recálculo não grava por cima do que o Mestre acabou de mudar
+        fichaRepository.findByIdParaAlterar(fichaId);
+
         // 1. Buscar ficha (com os relacionamentos: raça ou classe excluída vem vazia)
         Ficha ficha = fichaRepository.findByIdWithRelationships(fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
@@ -142,6 +145,9 @@ public class FichaVantagemService {
      */
     @Transactional
     public FichaVantagem aumentarNivel(Long fichaId, Long fichaVantagemId) {
+        // Antes de qualquer leitura: o recálculo não grava por cima do que o Mestre acabou de mudar
+        fichaRepository.findByIdParaAlterar(fichaId);
+
         // Antes da vantagem, para a ficha dela já vir com raça ou classe excluída vazia
         fichaRepository.findByIdWithRelationships(fichaId);
 

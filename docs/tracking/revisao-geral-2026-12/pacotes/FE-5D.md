@@ -71,3 +71,5 @@ O rodapé do assistente usa `app-barra-acoes`: principal "Próximo: …" ou "Cri
 - FE-5A, 5B, 5C e 5D vão juntos para a principal: a base sozinha mostra saldo errado.
 
 Do QA (R17, R19): nas gravações de atributos e aptidões mandar só o que a pessoa edita (id, base e nivel; id e base), nunca outros, sorte ou classe. Teste com raça que tira atributo.
+
+Da conferência do FE-3: ler o ConfigStore por signal ou computed, nunca montar a tela no subscribe do carregar(): o aviso de fim também sai para carga superada.

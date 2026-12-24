@@ -49,9 +49,9 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | BE-4 fórmulas, dados padrão, imagem, visibilidade | Builder BE - Fole | fix/be-formulas | 3a aprovado, integrado (498160a); falta 3b na tela |
 | FE-19 ajuda e primeiros passos (parte central) | Cinzel; 3a Malha, ajustes conferidos | fix/fe-ajuda | integrado (7ead971), com R1 e R2 do QA; FE-19 B espera o FE-1 |
 | FE-22 ações fixas no celular (pedido do dono) | análise Leme; Builder FE - Corrimão | fix/fe-barra-acoes | em andamento |
-| FE-3 contratos e serviços da ficha | Builder FE - Rebite | fix/fe-contratos (sobre fix/fe-sessao-integra) | em conferência final (Âncora, ffc2f3c) |
+| FE-3 contratos e serviços da ficha | Builder FE - Rebite | fix/fe-contratos (sobre fix/fe-sessao-integra) | integrado (ffc2f3c; 3a Âncora aprovada); 3b na fila do QA |
 | FE-5A base da criação de personagem | Alvorada; 3a Revisor - Cerne | fix/fe-wizard | em revisão (215df36); integra junto com 5B, 5C e 5D |
-| FE-4B resumo, atributos e aptidões da ficha | Mosaico; 3a Revisor - Cerne | fix/fe-ficha-aba (sobre fix/fe-contratos) | 3a aprovada (95c453d); integra logo depois do FE-3 |
+| FE-4B resumo, atributos e aptidões da ficha | Mosaico; 3a Revisor - Cerne | fix/fe-ficha-aba (sobre fix/fe-contratos) | integrado (95c453d); 3b junto com o FE-4A, que liga [ficha] |
 | FE-8 fichas, jogos e habilidades do jogador | Vereda; 3a Cerne e Bruma, últimos 3 pontos conferidos pelo Orquestrador | fix/fe-listas | integrado (6ef5fc8); 3b passou, com sobras em QA-3B.md (R13 a R16) |
 | FE-13 telas do Mestre: NPC aprovado (Cerne); jogos, prospecções e admin em ajuste (3a Sextante) | Builder FE - Mirante | fix/fe-mestre | 205198f; integra depois do FE-3 e com o BE-2 |
 | FE-18 base do celular, login e perfil | Batente; 3a Cerne, ajustes conferidos pelo Orquestrador | fix/fe-mobile-base | integrado (236cb04); 3b passou, com sobras em QA-3B.md (R13 a R16) |
@@ -142,6 +142,7 @@ Testes: um processo por vez, pela fila scripts/qa/um-teste.sh.
 - FE-19 B e D, depois do FE-18: roteiro no fim de pacotes/FE-19.md. O guia cita "Pedir para entrar", que só aparece quando o FE-8 entrar.
 - FE-8, depois do FE-18, PRIORIDADE sobre FE-9 e FE-19: roteiro no fim de pacotes/FE-8.md. Olhar bem, a 390: ao pedir para entrar, a tela rola até o cartão em Meus jogos com "Aguardando".
 - BE-2, PRIORIDADE assim que o back novo estiver no ar: roteiro em achados/REVISAO-BE-2.md (com o acréscimo do fim).
+- FE-3: roteiro no fim de pacotes/FE-3.md, mais: salvar com rede lenta e conferir os campos travados; jogador liberado sem ficha aparece como "sem ficha neste jogo". A tela de NPC nova ainda não entrou.
 
 ## Ideia do dono (24/12): migrar para Cloudflare, aguardando decisão, só depois das correções
 - Recomendação: front em Workers static assets, back em Cloudflare Containers (JVM, linux/amd64), Postgres do PlanetScale pago pela fatura da Cloudflare. Não usar D1: é SQLite, acessado por Worker ou HTTP, sem JDBC documentado, e o back é Hibernate com transações.

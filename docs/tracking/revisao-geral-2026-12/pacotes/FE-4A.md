@@ -39,3 +39,5 @@ Do FE-4B: passar [ficha]=ficha() no app-ficha-resumo-tab (sem isso o J31 não se
 Da revisão do FE-4B:
 - ficha-detail.component.ts:692-699 só carrega atributos e aptidões se a lista está vazia: ficam velhos depois de XP ou de distribuir pontos. Reler quando a ficha muda.
 - Os inputs de pontos da aba Atributos nunca são passados, e o convite para distribuir pontos não aparece: ligar.
+
+Da conferência do FE-3: ler o ConfigStore por signal ou computed, nunca montar a tela no subscribe do carregar(): o aviso de fim também sai para carga superada.

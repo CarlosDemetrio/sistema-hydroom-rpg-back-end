@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarAnotacaoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarAnotacaoRequest;
 import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
@@ -46,6 +47,7 @@ public class FichaAnotacaoService {
     private final UsuarioRepository usuarioRepository;
     private final AnotacaoPastaRepository anotacaoPastaRepository;
     private final FichaAnotacaoMapper fichaAnotacaoMapper;
+    private final Eventos eventos;
 
     /**
      * Lista anotações de uma ficha respeitando o controle de acesso.
@@ -169,6 +171,7 @@ public class FichaAnotacaoService {
 
         anotacao = fichaAnotacaoRepository.save(anotacao);
         log.info("Anotação '{}' criada na ficha {} por autor {}", anotacao.getTitulo(), fichaId, autorId);
+        eventos.anotacao(ficha, visivelAoDono(anotacao), "mexeu nas anotações");
         return anotacao;
     }
 
@@ -214,6 +217,8 @@ public class FichaAnotacaoService {
 
         // Aplica titulo, conteudo, visivelParaTodos (com IGNORE para nulos)
         // pastaPai e visivelParaJogador são gerenciados manualmente abaixo
+        // quem deixa de ver também precisa saber, para tirar da tela
+        boolean viaAntes = visivelAoDono(anotacao);
         fichaAnotacaoMapper.atualizarEntidade(request, anotacao);
 
         // visivelParaJogador: somente MESTRE pode alterar
@@ -237,6 +242,7 @@ public class FichaAnotacaoService {
 
         anotacao = fichaAnotacaoRepository.save(anotacao);
         log.info("Anotação {} atualizada na ficha {} por usuário {}", anotacaoId, fichaId, usuarioAtual.getEmail());
+        eventos.anotacao(anotacao.getFicha(), viaAntes || visivelAoDono(anotacao), "mexeu nas anotações");
         return anotacao;
     }
 
@@ -276,6 +282,7 @@ public class FichaAnotacaoService {
         anotacao.delete();
         fichaAnotacaoRepository.save(anotacao);
         log.info("Anotação {} deletada da ficha {} por {}", anotacaoId, fichaId, usuarioAtual.getEmail());
+        eventos.anotacao(anotacao.getFicha(), visivelAoDono(anotacao), "mexeu nas anotações");
     }
 
     // ==================== PRIVADOS ====================
@@ -303,5 +310,12 @@ public class FichaAnotacaoService {
                     return b.getCreatedAt().compareTo(a.getCreatedAt());
                 })
                 .toList();
+    }
+
+    private static boolean visivelAoDono(FichaAnotacao anotacao) {
+        return Boolean.TRUE.equals(anotacao.getVisivelParaJogador())
+                || Boolean.TRUE.equals(anotacao.getVisivelParaTodos())
+                || (anotacao.getAutor() != null
+                && anotacao.getAutor().getId().equals(anotacao.getFicha().getJogadorId()));
     }
 }

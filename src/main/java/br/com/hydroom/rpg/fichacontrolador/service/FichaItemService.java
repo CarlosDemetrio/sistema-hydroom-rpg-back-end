@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Parte;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.FichaItemAdicionarRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.FichaItemCustomizadoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.FichaItemDuracaoRequest;
@@ -59,6 +61,7 @@ public class FichaItemService {
     private final JogoParticipanteRepository jogoParticipanteRepository;
     private final UsuarioRepository usuarioRepository;
     private final FichaService fichaService;
+    private final Eventos eventos;
 
     /**
      * Lista o inventário completo de uma ficha, separado por equipados e em estoque.
@@ -160,6 +163,7 @@ public class FichaItemService {
 
         fichaItem = fichaItemRepository.save(fichaItem);
         log.info("Item '{}' adicionado ao inventário da ficha {} por {}", fichaItem.getNome(), fichaId, usuarioAtualId);
+        eventos.ficha(fichaItem.getFicha(), Parte.ITENS, "adicionou " + fichaItem.getNome());
         return fichaItem;
     }
 
@@ -202,6 +206,7 @@ public class FichaItemService {
 
         fichaItem = fichaItemRepository.save(fichaItem);
         log.info("Item customizado '{}' adicionado ao inventário da ficha {} pelo Mestre {}", fichaItem.getNome(), fichaId, usuarioAtualId);
+        eventos.ficha(fichaItem.getFicha(), Parte.ITENS, "adicionou " + fichaItem.getNome());
         return fichaItem;
     }
 
@@ -228,6 +233,7 @@ public class FichaItemService {
         fichaService.recalcularFicha(fichaId);
 
         log.info("Item '{}' equipado na ficha {}", fichaItem.getNome(), fichaId);
+        eventos.ficha(fichaItem.getFicha(), Parte.ITENS, "equipou " + fichaItem.getNome());
         return fichaItem;
     }
 
@@ -250,6 +256,7 @@ public class FichaItemService {
         fichaService.recalcularFicha(fichaId);
 
         log.info("Item '{}' desequipado da ficha {}", fichaItem.getNome(), fichaId);
+        eventos.ficha(fichaItem.getFicha(), Parte.ITENS, "desequipou " + fichaItem.getNome());
         return fichaItem;
     }
 
@@ -299,6 +306,7 @@ public class FichaItemService {
             fichaService.recalcularFicha(fichaId);
         }
 
+        eventos.ficha(fichaItem.getFicha(), Parte.ITENS, "mudou a durabilidade de " + fichaItem.getNome());
         return fichaItem;
     }
 
@@ -330,6 +338,7 @@ public class FichaItemService {
         }
 
         log.info("Item '{}' removido do inventário da ficha {} por {}", fichaItem.getNome(), fichaId, usuarioAtualId);
+        eventos.ficha(fichaItem.getFicha(), Parte.ITENS, "removeu " + fichaItem.getNome());
     }
 
     // ==================== PRIVADOS ====================

@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Parte;
 import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
@@ -50,6 +52,7 @@ public class FichaImagemService {
     private final JogoParticipanteRepository jogoParticipanteRepository;
     private final CloudinaryUploadService cloudinaryUploadService;
     private final FichaImagemMapper fichaImagemMapper;
+    private final Eventos eventos;
 
     /**
      * Lista todas as imagens de uma ficha, respeitando controle de acesso.
@@ -116,6 +119,7 @@ public class FichaImagemService {
         imagem = fichaImagemRepository.save(imagem);
         log.info("Imagem {} adicionada à ficha {} pelo usuário {} (tipo={})",
                 imagem.getId(), fichaId, usuarioAtualId, tipoImagem);
+        eventos.ficha(ficha, Parte.IMAGENS, "mudou as imagens");
         return imagem;
     }
 
@@ -140,6 +144,7 @@ public class FichaImagemService {
 
         imagem = fichaImagemRepository.save(imagem);
         log.info("Imagem {} atualizada na ficha {} pelo usuário {}", imagemId, fichaId, usuarioAtualId);
+        eventos.ficha(imagem.getFicha(), Parte.IMAGENS, "mudou as imagens");
         return imagem;
     }
 
@@ -166,6 +171,7 @@ public class FichaImagemService {
         imagem.delete();
         fichaImagemRepository.save(imagem);
         log.info("Imagem {} deletada da ficha {} pelo usuário {}", imagemId, fichaId, usuarioAtualId);
+        eventos.ficha(imagem.getFicha(), Parte.IMAGENS, "mudou as imagens");
     }
 
     // ==================== PRIVADOS ====================

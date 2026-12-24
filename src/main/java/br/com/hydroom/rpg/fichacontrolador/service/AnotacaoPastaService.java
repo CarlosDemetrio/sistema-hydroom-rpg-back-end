@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarPastaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarPastaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.AnotacaoPastaResponse;
@@ -57,6 +58,7 @@ public class AnotacaoPastaService {
     private final UsuarioRepository usuarioRepository;
     private final AnotacaoPastaMapper anotacaoPastaMapper;
     private final FichaAnotacaoRepository fichaAnotacaoRepository;
+    private final Eventos eventos;
 
     /**
      * Lista as pastas de uma ficha como árvore hierárquica.
@@ -116,6 +118,7 @@ public class AnotacaoPastaService {
         pasta = anotacaoPastaRepository.save(pasta);
         log.info("Pasta '{}' criada na ficha {} por usuário {}", pasta.getNome(), fichaId, usuarioAtualId);
 
+        eventos.anotacao(ficha, true, "mexeu nas anotações");
         AnotacaoPastaResponse response = anotacaoPastaMapper.toResponse(pasta);
         return new AnotacaoPastaResponse(
                 response.id(), response.fichaId(), response.nome(), response.pastaPaiId(),
@@ -135,7 +138,7 @@ public class AnotacaoPastaService {
     @Transactional
     public AnotacaoPastaResponse atualizar(Long fichaId, Long pastaId, AtualizarPastaRequest request,
                                            Long usuarioAtualId) {
-        buscarFichaComAcesso(fichaId, usuarioAtualId);
+        Ficha ficha = buscarFichaComAcesso(fichaId, usuarioAtualId);
 
         AnotacaoPasta pasta = buscarPastaVerificandoFicha(pastaId, fichaId);
 
@@ -148,6 +151,7 @@ public class AnotacaoPastaService {
         pasta = anotacaoPastaRepository.save(pasta);
         log.info("Pasta {} atualizada na ficha {} por usuário {}", pastaId, fichaId, usuarioAtualId);
 
+        eventos.anotacao(ficha, true, "mexeu nas anotações");
         AnotacaoPastaResponse response = anotacaoPastaMapper.toResponse(pasta);
         return new AnotacaoPastaResponse(
                 response.id(), response.fichaId(), response.nome(), response.pastaPaiId(),
@@ -167,7 +171,7 @@ public class AnotacaoPastaService {
      */
     @Transactional
     public void deletar(Long fichaId, Long pastaId, Long usuarioAtualId) {
-        buscarFichaComAcesso(fichaId, usuarioAtualId);
+        Ficha ficha = buscarFichaComAcesso(fichaId, usuarioAtualId);
 
         AnotacaoPasta pasta = buscarPastaVerificandoFicha(pastaId, fichaId);
 
@@ -187,6 +191,7 @@ public class AnotacaoPastaService {
         pasta.delete();
         anotacaoPastaRepository.save(pasta);
         log.info("Pasta {} deletada da ficha {} por usuário {}", pastaId, fichaId, usuarioAtualId);
+        eventos.anotacao(ficha, true, "mexeu nas anotações");
     }
 
     // ==================== PRIVADOS ====================

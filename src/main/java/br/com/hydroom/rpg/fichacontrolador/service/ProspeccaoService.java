@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Parte;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.ConcederProspeccaoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.UsarProspeccaoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaResumoResponse;
@@ -54,6 +56,7 @@ public class ProspeccaoService {
     private final JogoParticipanteRepository jogoParticipanteRepository;
     private final UsuarioRepository usuarioRepository;
     private final FichaResumoService fichaResumoService;
+    private final Eventos eventos;
 
     /**
      * Registra o uso de um dado de prospecção.
@@ -99,6 +102,7 @@ public class ProspeccaoService {
         log.info("Dado de prospecção usado: fichaId={}, dadoId={}, usoId={}",
                 fichaId, request.dadoProspeccaoConfigId(), uso.getId());
 
+        eventos.ficha(ficha, Parte.PROSPECCAO, "usou um dado de prospecção");
         return toResponse(uso, ficha);
     }
 
@@ -129,6 +133,7 @@ public class ProspeccaoService {
 
         log.info("Uso de prospecção revertido: usoId={}, fichaId={}", usoId, fichaId);
 
+        eventos.ficha(ficha, Parte.PROSPECCAO, "desfez o uso de um dado de prospecção");
         return toResponse(uso, ficha);
     }
 
@@ -155,6 +160,7 @@ public class ProspeccaoService {
 
         log.info("Uso de prospecção confirmado: usoId={}, fichaId={}", usoId, fichaId);
 
+        eventos.ficha(ficha, Parte.PROSPECCAO, "confirmou o uso de um dado de prospecção");
         return toResponse(uso, ficha);
     }
 
@@ -190,6 +196,7 @@ public class ProspeccaoService {
         log.info("Prospecção concedida: fichaId={}, dadoId={}, quantidade={}",
                 fichaId, request.dadoProspeccaoConfigId(), request.quantidade());
 
+        eventos.ficha(ficha, Parte.PROSPECCAO, "deu " + request.quantidade() + (request.quantidade() == 1 ? " dado" : " dados") + " de prospecção");
         return fichaResumoService.getResumo(fichaId);
     }
 

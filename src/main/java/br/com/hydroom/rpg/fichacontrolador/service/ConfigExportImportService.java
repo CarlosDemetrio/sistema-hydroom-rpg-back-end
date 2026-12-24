@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ConfigImportRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.ConfigExportResponse;
 import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
@@ -94,6 +95,7 @@ public class ConfigExportImportService {
     private final SiglaValidationService siglaValidationService;
     private final FormulaEvaluatorService formulaEvaluatorService;
     private final EntityManager entityManager;
+    private final Eventos eventos;
 
     /**
      * Exporta todas as configurações de um jogo.
@@ -676,6 +678,7 @@ public class ConfigExportImportService {
         }
 
         log.info("Configurações importadas para o jogo ID={}", jogoId);
+        eventos.regras(jogoId);
     }
 
     /** Sub-registros de um registro restaurado, por campo do arquivo: só são trocados os que o arquivo traz. */

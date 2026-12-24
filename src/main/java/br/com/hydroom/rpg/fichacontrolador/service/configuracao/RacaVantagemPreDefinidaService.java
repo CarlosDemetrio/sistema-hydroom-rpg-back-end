@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.RacaVantagemPreDefinidaRequest;
 import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
@@ -30,6 +31,7 @@ public class RacaVantagemPreDefinidaService {
     private final RegistrosExcluidos registrosExcluidos;
     private final ConfiguracaoRacaRepository racaRepository;
     private final VantagemConfigRepository vantagemConfigRepository;
+    private final Eventos eventos;
 
     public List<RacaVantagemPreDefinida> listarPorRaca(Long racaId) {
         return repository.findByRacaIdOrderByNivel(racaId);
@@ -61,6 +63,7 @@ public class RacaVantagemPreDefinidaService {
 
         registrosExcluidos.apagar("raca_vantagem_predefinida", java.util.Map.of(
             "raca_id", racaId, "nivel", request.nivel(), "vantagem_config_id", vantagem.getId()));
+        eventos.regras(raca.getJogo().getId());
         return repository.save(predefinida);
     }
 
@@ -75,5 +78,6 @@ public class RacaVantagemPreDefinidaService {
 
         existente.delete();
         repository.save(existente);
+        eventos.regras(existente.getRaca().getJogo().getId());
     }
 }

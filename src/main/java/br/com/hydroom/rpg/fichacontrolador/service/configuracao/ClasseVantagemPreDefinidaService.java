@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ClasseVantagemPreDefinidaRequest;
 import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
@@ -30,6 +31,7 @@ public class ClasseVantagemPreDefinidaService {
     private final RegistrosExcluidos registrosExcluidos;
     private final ConfiguracaoClasseRepository classeRepository;
     private final VantagemConfigRepository vantagemConfigRepository;
+    private final Eventos eventos;
 
     public List<ClasseVantagemPreDefinida> listarPorClasse(Long classeId) {
         return repository.findByClassePersonagemIdOrderByNivel(classeId);
@@ -61,6 +63,7 @@ public class ClasseVantagemPreDefinidaService {
 
         registrosExcluidos.apagar("classe_vantagem_predefinida", java.util.Map.of(
             "classe_personagem_id", classeId, "nivel", request.nivel(), "vantagem_config_id", vantagem.getId()));
+        eventos.regras(classe.getJogo().getId());
         return repository.save(predefinida);
     }
 
@@ -75,5 +78,6 @@ public class ClasseVantagemPreDefinidaService {
 
         existente.delete();
         repository.save(existente);
+        eventos.regras(existente.getClassePersonagem().getJogo().getId());
     }
 }

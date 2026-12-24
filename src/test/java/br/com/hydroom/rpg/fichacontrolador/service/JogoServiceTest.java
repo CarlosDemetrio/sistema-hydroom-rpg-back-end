@@ -47,6 +47,9 @@ class JogoServiceTest {
     @Mock
     private GameConfigInitializerService configInitializerService;
 
+    @Mock
+    private br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos eventos;
+
     @InjectMocks
     private JogoService jogoService;
 

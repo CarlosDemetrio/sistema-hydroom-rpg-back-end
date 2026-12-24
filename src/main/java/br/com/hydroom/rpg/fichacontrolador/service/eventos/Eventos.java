@@ -113,13 +113,33 @@ public class Eventos {
         publicar(todos(aprovados), evento("jogo", jogoId, null, null, agora(), aprovados, oQue));
     }
 
-    /** Toda gravação de configuração: soma a versão das regras do jogo e avisa. */
+    /**
+     * Toda gravação de configuração: soma a versão das regras do jogo e avisa. Fica para o fim da
+     * transação, uma vez por jogo: criar um jogo ou importar passa por aqui centenas de vezes.
+     */
     public void regras(Long jogoId) {
-        jogoRepository.somarVersaoRegras(jogoId);
-        Long versao = jogoRepository.findVersaoRegras(jogoId).orElse(null);
-        List<Pessoa> aprovados = aprovados(jogoId);
-        publicar(todos(aprovados),
-                evento("regras", jogoId, null, null, versao, aprovados, "mudou as regras do jogo"));
+        boolean marcado = TransactionSynchronizationManager.getSynchronizations().stream()
+                .anyMatch(s -> s instanceof AvisoDeRegras aviso && aviso.jogoId.equals(jogoId));
+        if (!marcado) {
+            TransactionSynchronizationManager.registerSynchronization(new AvisoDeRegras(jogoId));
+        }
+    }
+
+    private final class AvisoDeRegras implements TransactionSynchronization {
+        private final Long jogoId;
+
+        private AvisoDeRegras(Long jogoId) {
+            this.jogoId = jogoId;
+        }
+
+        @Override
+        public void beforeCommit(boolean readOnly) {
+            jogoRepository.somarVersaoRegras(jogoId);
+            Long versao = jogoRepository.findVersaoRegras(jogoId).orElse(null);
+            List<Pessoa> aprovados = aprovados(jogoId);
+            publicar(todos(aprovados),
+                    evento("regras", jogoId, null, null, versao, aprovados, "mudou as regras do jogo"));
+        }
     }
 
     private record Pessoa(Long usuarioId, String email, RoleJogo role) {

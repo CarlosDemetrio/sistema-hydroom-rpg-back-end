@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarVisibilidadeRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaVisibilidadeResponse;
 import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
@@ -41,6 +42,7 @@ public class FichaVisibilidadeService {
     private final FichaVisibilidadeRepository fichaVisibilidadeRepository;
     private final JogoParticipanteRepository jogoParticipanteRepository;
     private final UsuarioRepository usuarioRepository;
+    private final Eventos eventos;
 
     /**
      * Lista jogadores com acesso aos stats do NPC.
@@ -103,6 +105,7 @@ public class FichaVisibilidadeService {
         }
 
         // Retornar estado atualizado
+        eventos.visibilidade(jogoId);
         List<FichaVisibilidade> visibilidades = fichaVisibilidadeRepository.findByFichaId(fichaId);
         List<FichaVisibilidadeResponse.JogadorAcessoResponse> acessos = construirAcessos(ficha, visibilidades);
         return new FichaVisibilidadeResponse(fichaId, ficha.isVisivelGlobalmente(), acessos);
@@ -124,6 +127,7 @@ public class FichaVisibilidadeService {
         visibilidade.delete();
         fichaVisibilidadeRepository.save(visibilidade);
         log.info("Visibilidade revogada: fichaId={}, jogadorId={}", fichaId, jogadorId);
+        eventos.visibilidade(ficha.getJogo().getId());
     }
 
     /**

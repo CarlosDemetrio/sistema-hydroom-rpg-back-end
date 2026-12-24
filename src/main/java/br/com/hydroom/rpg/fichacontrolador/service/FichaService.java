@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Parte;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarAptidaoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarAtributoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.ConcederXpRequest;
@@ -20,6 +22,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Locale;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -91,6 +94,7 @@ public class FichaService {
     private final FichaResumoService fichaResumoService;
     private final VantagemAutoConcessaoService vantagemAutoConcessaoService;
     private final PontosFichaService pontosFichaService;
+    private final Eventos eventos;
 
     /**
      * Cria uma nova ficha e inicializa todos os sub-registros automaticamente.
@@ -213,6 +217,7 @@ public class FichaService {
         }
 
         log.info("Ficha '{}' criada com sucesso (ID: {})", ficha.getNome(), ficha.getId());
+        eventos.fichas(ficha, "criou uma ficha");
         return ficha;
     }
 
@@ -419,6 +424,7 @@ public class FichaService {
         // Validar e recalcular após salvar campos básicos
         validarERecalcular(fichaAtualizada);
 
+        eventos.ficha(fichaAtualizada, Parte.FICHA, "mudou a ficha");
         return fichaAtualizada;
     }
 
@@ -438,6 +444,7 @@ public class FichaService {
             throw new ForbiddenException("Apenas o Mestre pode deletar fichas.");
         }
 
+        eventos.fichas(ficha, "excluiu uma ficha");
         ficha.delete();
         fichaRepository.save(ficha);
         log.info("Ficha '{}' (ID: {}) deletada por {}", ficha.getNome(), ficha.getId(), usuarioAtual.getEmail());
@@ -496,6 +503,7 @@ public class FichaService {
         copiarSubRegistros(fichaId, copia);
         recalcular(copia);
 
+        eventos.fichas(copia, "duplicou uma ficha");
         return copia;
     }
 
@@ -508,6 +516,7 @@ public class FichaService {
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
         verificarAcessoEscrita(ficha);
         ficha.setDescricao(descricao);
+        eventos.ficha(ficha, Parte.FICHA, "mudou a descrição");
         return fichaRepository.save(ficha);
     }
 
@@ -524,6 +533,7 @@ public class FichaService {
         }
         verificarAcessoEscrita(ficha);
         ficha.setVisivelGlobalmente(visivelGlobalmente);
+        eventos.visibilidade(ficha.getJogo().getId());
         return fichaRepository.save(ficha);
     }
 
@@ -551,6 +561,7 @@ public class FichaService {
         validarSaldoDeVantagem(ficha);
 
         ficha.setStatus(FichaStatus.ATIVA);
+        eventos.ficha(ficha, Parte.FICHA, "concluiu a ficha");
         return fichaRepository.save(ficha);
     }
 
@@ -594,6 +605,7 @@ public class FichaService {
         Ficha salva = fichaRepository.save(ficha);
         log.info("Status da ficha '{}' (ID: {}) alterado de {} para {} pelo Mestre",
                 ficha.getNome(), fichaId, statusAtual, novoStatus);
+        eventos.fichas(salva, "marcou uma ficha como " + novoStatus.name().toLowerCase(Locale.ROOT));
         return salva;
     }
 
@@ -615,6 +627,7 @@ public class FichaService {
                     Map.of("ficha", "Apenas NPCs podem ser excluídos. Fichas de jogadores nunca são deletadas."));
         }
 
+        eventos.fichas(ficha, "excluiu uma ficha");
         ficha.delete();
         fichaRepository.save(ficha);
         log.info("NPC '{}' (ID: {}) excluído pelo Mestre", ficha.getNome(), fichaId);
@@ -664,6 +677,7 @@ public class FichaService {
             fichaRepository.save(ficha);
         }
 
+        eventos.ficha(ficha, Parte.FICHA, "deu " + request.xp() + " de XP");
         return fichaResumoService.getResumo(fichaId);
     }
 
@@ -732,6 +746,7 @@ public class FichaService {
         recalcular(ficha);
 
         log.info("Atributos da ficha {} atualizados em lote ({} itens)", fichaId, requests.size());
+        eventos.ficha(ficha, Parte.FICHA, "mudou os atributos");
         return fichaAtributoRepository.findByFichaIdWithConfig(fichaId);
     }
 
@@ -776,6 +791,7 @@ public class FichaService {
         recalcular(ficha);
 
         log.info("Aptidões da ficha {} atualizadas em lote ({} itens)", fichaId, requests.size());
+        eventos.ficha(ficha, Parte.FICHA, "mudou as aptidões");
         return fichaAptidaoRepository.findByFichaIdWithConfig(fichaId);
     }
 

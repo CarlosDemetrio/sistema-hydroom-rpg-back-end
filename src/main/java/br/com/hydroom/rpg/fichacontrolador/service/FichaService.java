@@ -19,6 +19,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -688,28 +689,24 @@ public class FichaService {
 
         completarSubRegistros(ficha);
 
+        List<FichaAtributo> alterados = new ArrayList<>();
         for (AtualizarAtributoRequest req : requests) {
             FichaAtributo fichaAtributo = fichaAtributoRepository
                     .findByFichaIdAndAtributoConfigId(fichaId, req.atributoConfigId())
                     .orElseThrow(() -> new ResourceNotFoundException(
                             "Atributo de ficha não encontrado para atributoConfigId: " + req.atributoConfigId()));
 
-            // Validar limitador de atributo (campo base não pode exceder limitador)
-            if (req.base() != null && nivelConfig != null && nivelConfig.getLimitadorAtributo() != null) {
-                if (req.base() > nivelConfig.getLimitadorAtributo()) {
-                    String nomeAtributo = fichaAtributo.getAtributoConfig() != null
-                            ? fichaAtributo.getAtributoConfig().getNome()
-                            : String.valueOf(req.atributoConfigId());
-                    throw new ValidationException(
-                            "Atributo '" + nomeAtributo + "': valor base " + req.base()
-                            + " excede o limitador do nível " + ficha.getNivel()
-                            + " (" + nivelConfig.getLimitadorAtributo() + ")");
-                }
-            }
-
             if (req.base() != null) fichaAtributo.setBase(req.base());
             if (req.nivel() != null) fichaAtributo.setNivel(req.nivel());
             if (req.outros() != null) fichaAtributo.setOutros(req.outros());
+            alterados.add(fichaAtributo);
+        }
+
+        // Com os pontos já aplicados; a exceção desfaz a transação
+        List<String> excedidos = fichaValidationService.atributosAcimaDoLimitador(alterados, nivelConfig);
+        if (!excedidos.isEmpty()) {
+            throw new ValidationException("Atributos acima do limitador do nível " + ficha.getNivel()
+                    + " (" + nivelConfig.getLimitadorAtributo() + "): " + String.join(", ", excedidos));
         }
 
         List<FichaAtributo> todosAtributos = fichaAtributoRepository.findByFichaIdWithConfig(fichaId);

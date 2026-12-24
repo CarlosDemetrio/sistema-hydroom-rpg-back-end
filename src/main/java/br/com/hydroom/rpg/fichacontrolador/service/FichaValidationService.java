@@ -52,24 +52,30 @@ public class FichaValidationService {
      * Valida se nenhum atributo excede o limitador do nível.
      */
     public void validarLimitadorAtributo(List<FichaAtributo> atributos, NivelConfig nivel) {
-        if (nivel == null || nivel.getLimitadorAtributo() == null) return;
-
-        int limitador = nivel.getLimitadorAtributo();
-
-        List<String> excedidos = atributos.stream()
-                .filter(a -> {
-                    int valor = (a.getBase() != null ? a.getBase() : 0)
-                            + (a.getNivel() != null ? a.getNivel() : 0);
-                    return valor > limitador;
-                })
-                .map(a -> a.getAtributoConfig() != null ? a.getAtributoConfig().getNome() : "Desconhecido")
-                .toList();
+        List<String> excedidos = atributosAcimaDoLimitador(atributos, nivel);
 
         if (!excedidos.isEmpty()) {
             throw new BusinessException(
-                    "Atributos acima do limitador (" + limitador + "): "
+                    "Atributos acima do limitador (" + nivel.getLimitadorAtributo() + "): "
                             + String.join(", ", excedidos));
         }
+    }
+
+    /**
+     * A regra do limitador, a mesma para todo caminho que distribui pontos:
+     * base + nivel do atributo não passa do limitador do nível da ficha.
+     * Quem chama decide o erro; NPC não tem teto e não deve ser validado.
+     *
+     * @return nomes dos atributos acima do teto; vazio sem limitador configurado
+     */
+    public List<String> atributosAcimaDoLimitador(List<FichaAtributo> atributos, NivelConfig nivel) {
+        if (nivel == null || nivel.getLimitadorAtributo() == null) return List.of();
+
+        return atributos.stream()
+                .filter(a -> (a.getBase() != null ? a.getBase() : 0)
+                        + (a.getNivel() != null ? a.getNivel() : 0) > nivel.getLimitadorAtributo())
+                .map(a -> a.getAtributoConfig() != null ? a.getAtributoConfig().getNome() : "Desconhecido")
+                .toList();
     }
 
     /**

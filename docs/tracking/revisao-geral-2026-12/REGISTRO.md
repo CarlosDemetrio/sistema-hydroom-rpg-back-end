@@ -43,7 +43,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | FE-5D casca do wizard | a recrutar | fix/fe-wizard-casca | aguardando FE-5B e FE-5C |
 | TST testes e lint leves | Builder - Pluma (dispensado) | fix/testes-fe, fix/testes-be | 3a aprovado, integrado nos dois repos; suíte completa só no fim |
 | FE-18 base de celular e peso | a recrutar | ver pacote | aguardando FE-1 e FE-2; antes ou junto das telas |
-| BE-7 campos opcionais e upload grande | Builder BE - Fole | fix/be-campos-opcionais | em revisão (Revisor - Prumo) |
+| BE-7 campos opcionais e upload grande | Builder BE - Fole | fix/be-campos-opcionais | 3a aprovado, integrado (8c14c56); falta 3b |
 | BE-4 fórmulas, dados padrão, imagem, visibilidade | Builder BE - Fole | fix/be-formulas | 3a aprovado, integrado (498160a); falta 3b na tela |
 | BE-1 contrato | Builder BE - Bigorna | fix/be-contrato | em andamento |
 | BE-5 duplicar e exportar jogo | Builder BE - Tenaz | fix/be-duplicar-jogo | 3a pediu 1 ajuste (homônimo excluído no import) |
@@ -95,3 +95,4 @@ Testes: um processo por vez, pela fila scripts/qa/um-teste.sh.
 ## Fila do QA (3b), quando o ambiente for atualizado
 - BE-4: em PostgreSQL, salvar visibilidade de NPC mantendo, tirando e devolvendo jogador; editar Intuição; jogo novo com vantagens iniciais de classe; imagem até 10 MB.
 - TST: na suíte final, atenção à ordem entre classes (um H2 só) e aos 77 specs sem deps.inline. Se quebrar, reverter 723e9da (back) ou 25f0506 (front). O deploy do front só passa depois do FE-1 (26 falhas antigas).
+- BE-7: enviar foto acima de 10 MB mostra o aviso, não erro genérico; adicionar item sem informar quantidade entra com 1.

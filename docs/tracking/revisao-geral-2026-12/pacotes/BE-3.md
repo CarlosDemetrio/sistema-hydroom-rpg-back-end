@@ -89,3 +89,5 @@ Teste primeiro (MockMvc): bônus com fórmula, PUT com `formulaBase: ""`, então
 ## Achados do QA
 Detalhe de cada ID em ../achados/QA.md. Teste primeiro para cada um.
 - **QA-30 (P1):** `AtributoConfiguracaoService` aceita `valorMinimo` 50 com `valorMaximo` 5. No criar e no atualizar, mínimo maior que máximo responde 422 com "O valor mínimo não pode ser maior que o máximo". Iguais são aceitos. Atributo já gravado invertido continua carregando.
+
+Sugestão da revisão do BE-7: ReordenarItemRequest.ordemExibicao vira Integer com @NotNull e mensagem.

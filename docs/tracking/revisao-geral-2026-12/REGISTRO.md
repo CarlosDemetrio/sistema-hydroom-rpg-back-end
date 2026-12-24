@@ -59,7 +59,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | FE-9 vantagens e Quem pode ter | Sinete; 3a Verso aprovado | fix/fe-vantagens | integrado (7d0441f); 3b na fila do QA |
 | FE-12A atributos, bônus, aptidões, membros e níveis | Builder FE - Prelo | fix/fe-configs-a | 3a Bruma: ajustes no FE-12C |
 | FE-12B2 gêneros, índoles, presenças, dados, habilidades e categorias | Builder FE - Trena | fix/fe-configs-b | 3a Bruma: ajustes no FE-12C |
-| FE-12C base única das 13 telas simples e ajustes da revisão | Builder FE - Encaixe | fix/fe-configs (junta FE-12A e FE-12B2) | em revisão (57570d3, 3a Bruma) |
+| FE-12C base única das 13 telas simples e ajustes da revisão | Builder FE - Encaixe | fix/fe-configs (junta FE-12A e FE-12B2) | em ajuste (1 alto, 1 médio; 3a Bruma) |
 | FE-19C ajuda e desenho 7.2/7.3 em classes, raças e itens | Builder FE - Cinzel | fix/fe-ajuda-config | integrado (e22e1ba; 3a aprovada); 3b na fila do QA |
 | BE-9A casos de cálculo | Cadinho; 3a Revisor - Prisco | fix/be-casos-calculo (sobre o BE-2) | 3a aprovado (afde69a), 42 casos; integrar junto com o BE-2; integrar junto com o BE-2 |
 | BE-9B canal, sessão e pacote de regras | a definir | fix/be-tempo-real | na fila; depois do BE-3; libera o FE-20 |
@@ -149,6 +149,7 @@ Testes: um processo por vez, pela fila scripts/qa/um-teste.sh.
 - Recomendação: front em Workers static assets, back em Cloudflare Containers (JVM, linux/amd64), Postgres do PlanetScale pago pela fatura da Cloudflare. Não usar D1: é SQLite, acessado por Worker ou HTTP, sem JDBC documentado, e o back é Hibernate com transações.
 - A provar antes: conexão do container ao Postgres na 5432 (a doc diz que outras portas saem direto com enableInternet true), tempo de partida da JVM, SSE pelo Worker, latência container x banco.
 - Sessão do login hoje fica na memória: dormir ou reiniciar o container derruba todo mundo. Precisa ir para o banco.
+- Banco: o dono achou o PlanetScale caro. Recomendado o Neon grátis (1 GB, dorme e acorda sozinho); comparados Supabase (pausa após 1 semana, sem backup), Aiven (desliga por inatividade, religar à mão), Prisma Postgres (200 mil comandos SQL/mês), Render (expira em 30 dias).
 - Fontes: developers.cloudflare.com/containers (pricing, limits, outbound-traffic), /d1, /hyperdrive; planetscale.com/pricing; neon.com/pricing (lidas em 24/12/2026).
 
 - R17 a R19 adiantados na principal (548b538, cópia de 8023885 do BE-3) e no ar no ambiente do QA em 24/12.

@@ -1,0 +1,26 @@
+# FICHA RG · Revisão geral do ficha-controlador
+
+Pedido do dono: "várias telas estão usando de forma incorreta as coisas do primeng e não funcionando, várias funcionalidades erradas, vamos fazer um bom code review no front e no back desse projeto e corrigir as coisas e deixar ele funcional [...] manteremos [a versão do primeng] nessa aí mesmo [...] carta branca para fazer o que for necessário para arrumar".
+
+- Back: /Users/carlosdemetrio/IdeaProjects/ficha-controlador
+- Front (raiz Angular): /Users/carlosdemetrio/IdeaProjects/ficha-controlador-front-end/ficha-controlador-front-end
+- Branch nos dois: fix/revisao-geral. Sem push, sem PR.
+
+## Regras
+- PrimeNG fica em 21.1.1 (última com licença livre). Não atualizar nem trocar de biblioteca.
+- A verdade da API do PrimeNG é o código instalado: node_modules/primeng/types/*.d.ts e node_modules/primeng/fesm2022/*.mjs. Não confie na memória.
+- Regras de negócio: docs/GLOSSARIO.md, docs/glossario/, docs/specs/. "RESOLVIDO" em docs/tracking/BUGS.md é alegação: confira no código.
+- Banco de produção é PostgreSQL, testes usam H2: H2 mascara erro. Schema por ddl-auto, SEM Flyway.
+- Bug é para corrigir. Regra de negócio nova ou ambígua vira "decisão pendente", nunca invenção.
+- Commits em português, semânticos, autoria só do dono (sem Co-Authored-By nem nome de modelo).
+- Nunca ler ou imprimir .env.
+- Não rodar a suíte inteira: rode só os arquivos do seu escopo.
+
+## Linha de base (2026-12-24)
+- Front: `ng build` QUEBRADO (mestre-layout.component.ts:46, severity="warning"); vitest 26 falhas (18 current-game.service por localStorage indefinido no Node 26, 8 header.component); lint 25 erros.
+- Back: 923 testes verdes, só em H2.
+
+## Formato do achado
+`ID | severidade | arquivo:linha | o que o usuário vê | causa | correção exata | confirmado por`
+P0 = tela ou fluxo não funciona; P1 = funciona errado; P2 = cosmético ou dívida.
+Só entra o que foi confirmado lendo o código (ou o fonte do PrimeNG). Dúvida vai para a seção "A confirmar em tela". Agrupe causas repetidas num achado só, com a lista de arquivos. No fim, proponha pacotes (seção 6 do MAESTRI.md) sem dois pacotes tocando o mesmo arquivo.

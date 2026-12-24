@@ -51,7 +51,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | FE-19 ajuda e primeiros passos | Builder FE - Cinzel | fix/fe-ajuda | em andamento (parte central); antes de FE-9, FE-12, FE-13 e das telas do jogador |
 | FE-12B editor de fórmulas | Cinzel; 3a Lente aprovado | fix/fe-formulas | integrado (85d0ecf); 3b pendente com o FE-12 |
 | FE-10 | Builder FE - Lume | fix/fe-config-classes | em andamento |
-| FE-11 | Builder FE - Vime | fix/fe-config-itens | em andamento |
+| FE-11 | Builder FE - Vime | fix/fe-config-itens | em revisão (Revisor - Lente); Jev 0,31 |
 | BE-2 pontos, vida e vantagens | Builder BE - Fole | fix/be-pontos | em andamento |
 | BE-1 contrato | Builder BE - Bigorna | fix/be-contrato | integrado (9233f7e), 3a aprovado; 3b com o Vigia |
 | BE-5 duplicar e exportar jogo | Builder BE - Tenaz | fix/be-duplicar-jogo | integrado (f79d261), 3a aprovado; sem tela ainda (FE-17) |

@@ -238,7 +238,7 @@ class RacaPontosConfigServiceIntegrationTest {
         RacaVantagemPreDefinidaRequest request =
             new RacaVantagemPreDefinidaRequest(1, vantagemOutroJogo.getId());
 
-        assertThrows(ValidationException.class,
+        assertThrows(br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException.class,
             () -> racaVantagemPreDefinidaService.criar(elfo.getId(), request));
     }
 

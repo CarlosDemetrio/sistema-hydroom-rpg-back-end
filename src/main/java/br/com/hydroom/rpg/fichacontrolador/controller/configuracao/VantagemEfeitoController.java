@@ -65,7 +65,7 @@ public class VantagemEfeitoController {
             @PathVariable Long jogoId,
             @PathVariable Long vantagemId,
             @PathVariable Long efeitoId) {
-        efeitoService.deletar(efeitoId, jogoId);
+        efeitoService.deletar(efeitoId, vantagemId, jogoId);
         return ResponseEntity.noContent().build();
     }
 }

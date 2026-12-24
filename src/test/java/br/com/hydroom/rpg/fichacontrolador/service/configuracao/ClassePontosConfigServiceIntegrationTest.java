@@ -274,7 +274,7 @@ class ClassePontosConfigServiceIntegrationTest {
         ClasseVantagemPreDefinidaRequest request =
             new ClasseVantagemPreDefinidaRequest(5, vantagemOutroJogo.getId());
 
-        assertThrows(ValidationException.class,
+        assertThrows(br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException.class,
             () -> classeVantagemPreDefinidaService.criar(guerreiro.getId(), request));
     }
 

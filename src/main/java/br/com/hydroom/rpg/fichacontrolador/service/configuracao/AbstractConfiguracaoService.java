@@ -1,6 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.service.configuracao;
 
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
+import static br.com.hydroom.rpg.fichacontrolador.service.MesmoJogo.doJogo;
 import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.model.BaseEntity;
@@ -54,6 +55,13 @@ public abstract class AbstractConfiguracaoService<T extends BaseEntity & Configu
     public T buscarPorId(Long id) {
         log.debug("Buscando {} ID: {}", entityName, id);
         return repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(entityName, id));
+    }
+
+    /** Para id citado no corpo de um pedido: o de outro jogo é o mesmo 404 do inexistente. */
+    public T buscarDoJogo(Long id, Long jogoId) {
+        return repository.findById(id)
+                .filter(doJogo(jogoId))
                 .orElseThrow(() -> new ResourceNotFoundException(entityName, id));
     }
 

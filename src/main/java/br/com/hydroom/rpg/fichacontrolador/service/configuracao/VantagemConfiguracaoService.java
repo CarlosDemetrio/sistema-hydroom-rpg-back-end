@@ -1,6 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.service.configuracao;
 
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
+import static br.com.hydroom.rpg.fichacontrolador.service.MesmoJogo.doJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.VantagemPreRequisitoRequest;
@@ -201,10 +202,7 @@ public class VantagemConfiguracaoService extends AbstractConfiguracaoService<Van
         if (request.requisitoId() == null) {
             throw new ValidationException("requisitoId é obrigatório para pré-requisito do tipo VANTAGEM.");
         }
-        VantagemConfig requisito = buscarPorId(request.requisitoId());
-        if (!jogoId.equals(requisito.getJogo().getId())) {
-            throw new ValidationException(ValidationMessages.VantagemPreRequisito.JOGOS_DIFERENTES);
-        }
+        VantagemConfig requisito = buscarDoJogo(request.requisitoId(), jogoId);
         if (prerequisitoRepository.existsByVantagemIdAndRequisitoId(vantagem.getId(), request.requisitoId())) {
             throw new ConflictException(ValidationMessages.VantagemPreRequisito.JA_EXISTE);
         }
@@ -224,10 +222,8 @@ public class VantagemConfiguracaoService extends AbstractConfiguracaoService<Van
             throw new ValidationException("racaId é obrigatório para pré-requisito do tipo RACA.");
         }
         Raca raca = racaRepository.findById(request.racaId())
+            .filter(doJogo(jogoId))
             .orElseThrow(() -> new ResourceNotFoundException("Raça", request.racaId()));
-        if (!jogoId.equals(raca.getJogo().getId())) {
-            throw new ValidationException(ValidationMessages.VantagemPreRequisito.JOGOS_DIFERENTES);
-        }
 
         if (prerequisitoRepository.existsByVantagemIdAndRacaId(vantagem.getId(), raca.getId())) {
             throw new ConflictException(ValidationMessages.VantagemPreRequisito.JA_EXISTE);
@@ -246,10 +242,8 @@ public class VantagemConfiguracaoService extends AbstractConfiguracaoService<Van
             throw new ValidationException("classeId é obrigatório para pré-requisito do tipo CLASSE.");
         }
         ClassePersonagem classe = classeRepository.findById(request.classeId())
+            .filter(doJogo(jogoId))
             .orElseThrow(() -> new ResourceNotFoundException("Classe", request.classeId()));
-        if (!jogoId.equals(classe.getJogo().getId())) {
-            throw new ValidationException(ValidationMessages.VantagemPreRequisito.JOGOS_DIFERENTES);
-        }
 
         if (prerequisitoRepository.existsByVantagemIdAndClasseId(vantagem.getId(), classe.getId())) {
             throw new ConflictException(ValidationMessages.VantagemPreRequisito.JA_EXISTE);
@@ -271,10 +265,8 @@ public class VantagemConfiguracaoService extends AbstractConfiguracaoService<Van
             throw new ValidationException("valorMinimo é obrigatório para pré-requisito do tipo ATRIBUTO.");
         }
         AtributoConfig atributo = atributoRepository.findById(request.atributoId())
+            .filter(doJogo(jogoId))
             .orElseThrow(() -> new ResourceNotFoundException("AtributoConfig", request.atributoId()));
-        if (!jogoId.equals(atributo.getJogo().getId())) {
-            throw new ValidationException(ValidationMessages.VantagemPreRequisito.JOGOS_DIFERENTES);
-        }
 
         return prerequisitoRepository.save(VantagemPreRequisito.builder()
             .vantagem(vantagem)
@@ -306,10 +298,8 @@ public class VantagemConfiguracaoService extends AbstractConfiguracaoService<Van
             throw new ValidationException("valorMinimo é obrigatório para pré-requisito do tipo APTIDAO.");
         }
         AptidaoConfig aptidao = aptidaoRepository.findById(request.aptidaoId())
+            .filter(doJogo(jogoId))
             .orElseThrow(() -> new ResourceNotFoundException("AptidaoConfig", request.aptidaoId()));
-        if (!jogoId.equals(aptidao.getJogo().getId())) {
-            throw new ValidationException(ValidationMessages.VantagemPreRequisito.JOGOS_DIFERENTES);
-        }
 
         return prerequisitoRepository.save(VantagemPreRequisito.builder()
             .vantagem(vantagem)

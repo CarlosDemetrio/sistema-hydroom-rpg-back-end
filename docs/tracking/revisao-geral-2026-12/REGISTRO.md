@@ -41,7 +41,8 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | FE-19 B e D guia de primeiros passos, sinal ruim, voltar do celular e gavetas | Fecho; 3a Cerne aprovado | fix/fe-guia | integrado (05461a3); 3b passou, com sobras em QA-3B.md (R13 a R16) |
 | FE-2 base de configuração e tema | Builder FE - Urdume (dispensado) | fix/fe-config-base | 3a aprovado, integrado (0bc880f); 3b com o Vigia; 3b: 2 ajustes (R1, R2) com o Cinzel no FE-19 |
 | FE-4 a FE-8 | a recrutar | ver pacotes | aguardando FE-3 e BE-1 (FE-4 também FE-5A e FE-5B) |
-| FE-5B vantagens da criação de personagem | Builder FE - Alvorada | fix/fe-wizard | em andamento |
+| FE-5B vantagens da criação de personagem | Alvorada; 3a Revisor - Cerne | fix/fe-wizard | em revisão (c0602fe) |
+| FE-6A aba Sessão: salva sozinha, dano por membro, barra fixa | Builder FE - Alvorada | fix/fe-sessao-jogo | em andamento |
 | FE-5C quem é e revisão | Builder FE - Semente | fix/fe-wizard-identificacao | em andamento |
 | FE-5D casca do wizard | a recrutar | fix/fe-wizard-casca | aguardando FE-5B e FE-5C |
 | TST testes e lint leves | Builder - Pluma (dispensado) | fix/testes-fe, fix/testes-be | 3a aprovado, integrado nos dois repos; suíte completa só no fim |

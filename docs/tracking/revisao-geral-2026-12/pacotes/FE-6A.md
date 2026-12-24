@@ -1,5 +1,5 @@
 # PACOTE FE-6A · Modo sessão: salva sozinho e aguenta sem rede
-Worktree: a criar pelo Orquestrador (branch fix/fe-sessao-jogo). Depende de: FE-3 e BE-2 (BE-32: 0 de vida não pode voltar ao máximo; regra de dano em membro e contrato do PUT /vida).
+Worktree: /private/tmp/claude-501/s/713755736772/scratchpad/wt-fe6a (branch fix/fe-sessao-jogo, com node_modules; já tem FE-3, FE-4B, FE-21 e o componente do FE-22). BE-2 integrado no back (fix/revisao-geral).
 Regras comuns, verificação e entrega: as do cabeçalho de [FE-6](FE-6.md) e a [FICHA](../FICHA.md) (testes um por vez, pela fila). Se algo não bater, PARE e reporte.
 Desenho: [achados/TELAS-2.md](../achados/TELAS-2.md). Onde divergir do texto antigo de FE-6.md, vale o desenho.
 Arquivos do pacote e seus specs (não toque em outros): JD/components/ficha-sessao-tab/** (inclui o novo fila-sessao.service.ts e seu spec).

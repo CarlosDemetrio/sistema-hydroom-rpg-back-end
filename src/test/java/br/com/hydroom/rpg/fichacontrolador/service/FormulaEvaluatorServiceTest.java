@@ -90,4 +90,12 @@ class FormulaEvaluatorServiceTest {
     void max_eCalculado() {
         assertThat(service.calcularImpeto("MAX(total, 3)", 1)).isEqualTo(3.0);
     }
+
+    @Test
+    @DisplayName("Sigla em minúsculas é calculada como a validação promete")
+    void siglaMinuscula_eCalculada() {
+        assertThat(service.calcularDerivado("for+Agi", java.util.Map.of("FOR", 10, "AGI", 4))).isEqualTo(14.0);
+        assertThat(service.calcularImpeto("TOTAL * 2", 5)).isEqualTo(10.0);
+        assertThat(service.isValid("for + agi", "FOR", "AGI")).isTrue();
+    }
 }

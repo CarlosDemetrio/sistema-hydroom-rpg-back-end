@@ -6,10 +6,12 @@ import net.objecthunter.exp4j.ExpressionBuilder;
 import net.objecthunter.exp4j.function.Function;
 import org.springframework.stereotype.Service;
 
+import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -64,7 +66,7 @@ public class FormulaEvaluatorService {
 
         try {
             // Normalizar fórmula (lowercase para funções)
-            String normalizedFormula = normalizeFormula(formula);
+            String normalizedFormula = alinharVariaveis(normalizeFormula(formula), variables.keySet());
 
             // Construir expressão com exp4j
             ExpressionBuilder builder = new ExpressionBuilder(normalizedFormula)
@@ -104,7 +106,7 @@ public class FormulaEvaluatorService {
         }
 
         try {
-            String normalizedFormula = normalizeFormula(formula);
+            String normalizedFormula = alinharVariaveis(normalizeFormula(formula), List.of(expectedVariables));
             ExpressionBuilder builder = new ExpressionBuilder(normalizedFormula)
                     .functions(MIN, MAX);
 
@@ -191,6 +193,24 @@ public class FormulaEvaluatorService {
             }
         }
         return variaveis;
+    }
+
+    /**
+     * Reescreve cada variável da fórmula com a grafia declarada, pois o exp4j diferencia
+     * maiúsculas de minúsculas e as siglas do sistema não.
+     */
+    private String alinharVariaveis(String formula, Collection<String> variaveis) {
+        Map<String, String> porNome = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+        variaveis.forEach(v -> porNome.put(v, v));
+
+        return VARIAVEL_PATTERN.matcher(formula).replaceAll(m -> {
+            String token = m.group();
+            boolean isFunctionCall = m.end() < formula.length() && formula.charAt(m.end()) == '(';
+            if (isFunctionCall || variaveis.contains(token)) {
+                return token;
+            }
+            return porNome.getOrDefault(token, token);
+        });
     }
 
     /**

@@ -54,3 +54,27 @@ Feito pela API com a sessão de cada usuário, num jogo descartável ("QA Fila B
 Visto na fila:
 - Galeria da ficha em 390 px (`390-galeria-vazia`): botão, texto e "Adicionar primeira imagem" lado a lado, o último cortado; o formulário de envio abre espremido ao lado. O template usa `flex flex-col` do Tailwind, sem efeito aqui.
 - NPC ainda volta com `isNpc: false` na criação e na lista de NPCs (QA-40).
+
+## FE-11 · itens, tipos e raridades (24/12)
+
+Jogos "QA FE11" (novo, id 8) e "Jogo Vazio". Prints `prints/3b/fe11-*`.
+
+**Veredito: passou.** Sobram duas observações de UX.
+
+| Item do roteiro | Resultado |
+|---|---|
+| Cartões sem rolagem lateral em 390, 360 e 1440 (tabela em 1440), claro e escuro | passou |
+| Raridades mostram cor, Sim/Não e faixas | passou |
+| Item com peso 1,5, um efeito e um requisito: fechar, recarregar e reabrir | passou, nada se perde |
+| Remover pede confirmação (efeito, requisito, item) | passou |
+| 3 abas e rodapé cabem em 360 | passou |
+| Jogo sem raridade nem tipo leva à tela certa; a máscara não fica presa | passou |
+| Excluir raridade ou tipo em uso mostra o motivo | passou |
+| Busca em raridades, ordem já preenchida, "Novo Tipo" sem "+", texto da durabilidade | passou |
+
+Limpar Durabilidade não foi testado (é do BE-3).
+
+Observações:
+- Em item novo, as abas Efeitos e Requisitos ficam desabilitadas sem explicar por quê, e "Criar Item" fecha o diálogo. Para dar um efeito é preciso achar o item e reabrir. Sugestão: avisar "salve para adicionar efeitos" ou continuar no diálogo em modo de edição.
+- Contraste baixo no texto dos filtros "Filtrar por raridade/categoria" no escuro (2,4).
+- No jogo "QA 3B FE2" o catálogo responde 500 depois de excluído um tipo de aptidão: é o QA-74 (back), não a tela.

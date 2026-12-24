@@ -43,7 +43,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | FE-4 a FE-8 | a recrutar | ver pacotes | aguardando FE-3 e BE-1 (FE-4 também FE-5A e FE-5B) |
 | FE-5B vantagens da criação de personagem | Alvorada; ajustes Corrimão; 3a Cerne | fix/fe-wizard | 3a aprovada, com o FE-5A (6cfd044); integra com o FE-5D |
 | FE-4C vantagens e subir de nível na ficha | Builder FE - Corrimão | fix/fe-ficha-vantagens | em andamento |
-| FE-6A aba Sessão: salva sozinha, dano por membro, barra fixa | Alvorada; 3a Revisor - Âncora (Opus) | fix/fe-sessao-jogo | em revisão (83413cc) |
+| FE-6A aba Sessão: salva sozinha, dano por membro, barra fixa | Alvorada; 3a Revisor - Âncora (Opus) | fix/fe-sessao-jogo | revisado: 4 graves; desenho novo com ação aplicada no servidor (BE-10), pacote com o Âncora |
 | FE-7A mochila | Builder FE - Alvorada | fix/fe-mochila | em andamento |
 | FE-5C quem é e revisão | Semente; 3a Revisor - Cerne | fix/fe-wizard-identificacao | revisado; ajustes no FE-5D |
 | FE-5D montagem da criação de personagem, com barra fixa | Builder FE - Semente | fix/fe-wizard-casca | em andamento |
@@ -147,6 +147,9 @@ Testes: um processo por vez, pela fila scripts/qa/um-teste.sh.
 - FE-8, depois do FE-18, PRIORIDADE sobre FE-9 e FE-19: roteiro no fim de pacotes/FE-8.md. Olhar bem, a 390: ao pedir para entrar, a tela rola até o cartão em Meus jogos com "Aguardando".
 - BE-2, PRIORIDADE assim que o back novo estiver no ar: roteiro em achados/REVISAO-BE-2.md (com o acréscimo do fim).
 - FE-3: roteiro no fim de pacotes/FE-3.md, mais: salvar com rede lenta e conferir os campos travados; jogador liberado sem ficha aparece como "sem ficha neste jogo". A tela de NPC nova ainda não entrou.
+
+## Decisão do Orquestrador (24/12): vida e essência por ação, aplicada no servidor
+Dano, cura e gasto vão como ação com id próprio; o servidor soma, corta em 0..total, aplica uma vez só e devolve o que valeu. Desfazer é pelo id da ação. Resolve duas abas, resposta perdida, Mestre e jogador ao mesmo tempo, e acaba com a pergunta de conflito ao jogador. BE-10 e ajuste do FE-6A.
 
 ## Ideia do dono (24/12): migrar para Cloudflare, aguardando decisão, só depois das correções
 - Recomendação: front em Workers static assets, back em Cloudflare Containers (JVM, linux/amd64), Postgres do PlanetScale pago pela fatura da Cloudflare. Não usar D1: é SQLite, acessado por Worker ou HTTP, sem JDBC documentado, e o back é Hibernate com transações.

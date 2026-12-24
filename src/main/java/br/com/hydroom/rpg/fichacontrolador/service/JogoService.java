@@ -119,10 +119,11 @@ public class JogoService {
         }
 
         jogo.setNome(request.getNome());
-        jogo.setDescricao(request.getDescricao());
-        jogo.setImagemUrl(request.getImagemUrl());
-        jogo.setDataInicio(request.getDataInicio());
-        jogo.setDataFim(request.getDataFim());
+        // Campo não enviado mantém o valor atual
+        if (request.getDescricao() != null) jogo.setDescricao(request.getDescricao());
+        if (request.getImagemUrl() != null) jogo.setImagemUrl(request.getImagemUrl());
+        if (request.getDataInicio() != null) jogo.setDataInicio(request.getDataInicio());
+        if (request.getDataFim() != null) jogo.setDataFim(request.getDataFim());
 
         return jogoRepository.save(jogo);
     }

@@ -74,3 +74,5 @@ Confirmado pelo Orquestrador:
 6. "Você tem 0" depois do requisito: só quando o servidor mandar o valor.
 
 Do FE-6A: ligar estadoAlterado da aba Sessão ao cabeçalho da ficha (vida e essência do topo mudam na hora); a 360x640 a vida tem de aparecer sem rolar.
+
+Do Quilate: passar [ativa] à aba Sessão; sem isso a leitura de 30 s roda em qualquer aba.

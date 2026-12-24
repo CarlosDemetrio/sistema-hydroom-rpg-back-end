@@ -37,12 +37,13 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | CVE (Angular 21.2.28, Boot 4.0.11, PrimeNG fixo em 21.1.1) | Orquestrador | fix/cves | integrado no back (923 testes, 0 falhas); front verde fora as 26 falhas antigas |
 | FE-1 sessão, papéis e navegação | Bilro e Fecho; 3a Quilha (Opus) aprovado | fix/fe-sessao-integra | integrado (7fcaaea); 3b feito: passa, com R6, R7, R11 e R12 no FE-19 E, e R9 e R10 no BE-6 |
 | P0 menu trava o app no celular (R5 do QA-3B) | Fecho; causa conferida pelo Orquestrador | fix/fe-menu-trava | integrado (a46dcf5); QA repete o R5 |
-| FE-19 E achados do QA no FE-1 | Fecho; 3a Revisor - Âncora (Opus) | fix/fe-guia | em conferência final (Âncora, 2eac8ae) |
+| FE-19 E achados do QA no FE-1 | Fecho; 3a Revisor - Âncora (Opus) | fix/fe-guia | integrado (2eac8ae; 3a aprovada); 3b na fila do QA |
 | FE-19 B e D guia de primeiros passos, sinal ruim, voltar do celular e gavetas | Fecho; 3a Cerne aprovado | fix/fe-guia | integrado (05461a3); 3b passou, com sobras em QA-3B.md (R13 a R16) |
 | FE-2 base de configuração e tema | Builder FE - Urdume (dispensado) | fix/fe-config-base | 3a aprovado, integrado (0bc880f); 3b com o Vigia; 3b: 2 ajustes (R1, R2) com o Cinzel no FE-19 |
 | FE-4 a FE-8 | a recrutar | ver pacotes | aguardando FE-3 e BE-1 (FE-4 também FE-5A e FE-5B) |
 | FE-5B vantagens da criação de personagem | Alvorada; ajustes Builder FE - Corrimão; 3a Cerne | fix/fe-wizard | em ajuste (FE-5A e FE-5B) |
-| FE-6A aba Sessão: salva sozinha, dano por membro, barra fixa | Builder FE - Alvorada | fix/fe-sessao-jogo | em andamento |
+| FE-6A aba Sessão: salva sozinha, dano por membro, barra fixa | Alvorada; 3a Revisor - Âncora (Opus) | fix/fe-sessao-jogo | em revisão (83413cc) |
+| FE-7A mochila | Builder FE - Alvorada | fix/fe-mochila | em andamento |
 | FE-5C quem é e revisão | Semente; 3a Revisor - Cerne | fix/fe-wizard-identificacao | revisado; ajustes no FE-5D |
 | FE-5D montagem da criação de personagem, com barra fixa | Builder FE - Semente | fix/fe-wizard-casca | em andamento |
 | TST testes e lint leves | Builder - Pluma (dispensado) | fix/testes-fe, fix/testes-be | 3a aprovado, integrado nos dois repos; suíte completa só no fim |

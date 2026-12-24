@@ -1,5 +1,5 @@
 # PACOTE FE-7A · Mochila
-Worktree: a criar pelo Orquestrador (branch fix/fe-mochila). Depende de: FE-3.
+Worktree: /private/tmp/claude-501/s/713755736772/scratchpad/wt-fe7a (branch fix/fe-mochila, com node_modules; já tem FE-3, FE-4B, FE-19 e FE-22).
 Regras comuns, verificação e entrega: as do cabeçalho de [FE-7](FE-7.md) e a [FICHA](../FICHA.md) (testes um por vez, pela fila). Se algo não bater, PARE e reporte.
 Desenho: [achados/TELAS-2.md](../achados/TELAS-2.md). Onde divergir do texto antigo de FE-7.md, vale o desenho.
 Arquivos do pacote e seus specs (não toque em outros): stores/ficha-equipamentos.store.ts, core/services/api/ficha-item.service.ts, JD/components/ficha-equipamentos-tab/**.

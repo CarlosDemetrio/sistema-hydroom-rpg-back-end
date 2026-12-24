@@ -44,3 +44,7 @@ Da conferência do FE-3: ler o ConfigStore por signal ou computed, nunca montar 
 
 Do QA do FE-13 (GRAVE, critério de aceite): diálogo Duplicar Ficha quebrado em 390 px (campo do nome com 78 px ao lado do texto, largura interna 786). Refazer no modelo de diálogo do app: rótulo em cima, campo na largura toda, tela cheia no celular, rodapé fixo. Vale para NPC e ficha de jogador.
 É o R24 do QA-3B.md.
+
+Da entrega do FE-6A:
+- Ligar [ativa] e (estadoAlterado) em app-ficha-sessao-tab: sem isso o cabeçalho fica com o valor antigo e a aba lê o servidor a cada 30 s mesmo escondida.
+- Na Sessão, o cabeçalho e as abas não podem empurrar os 8 botões para fora da primeira tela a 390x844 (aceite 1 da TELAS-2 2.5).

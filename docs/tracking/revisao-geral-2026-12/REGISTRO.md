@@ -56,7 +56,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | BE-9B canal, sessão e pacote de regras | a definir | fix/be-tempo-real | na fila; depois do BE-3; libera o FE-20 |
 | BE-9C ligar os eventos | a definir | fix/be-tempo-real | na fila; depois do BE-8 |
 | FE-20 canal e regras no aparelho | a definir | a criar | na fila; depois de FE-1, FE-3 e BE-9B |
-| FE-21 cálculos na hora | Builder FE - Compasso | fix/fe-calculos | entregue (182e036), completando saldo e teto; antes de FE-4B, FE-4C, FE-5D e FE-6A |
+| FE-21 cálculos na hora | Builder FE - Compasso | fix/fe-calculos | em revisão (69243e5, Revisor - Nível); antes de FE-4B, FE-4C, FE-5D e FE-6A |
 | Sobras do FE-1: trocar isMestre() por ContextService.ehMestreAtivo() em ficha-management-facade (FE-3), prospeccao (FE-6B), ficha-detail (FE-4A), ficha-wizard (FE-5D) | nos pacotes citados | - | anotado |
 | FE-12B editor de fórmulas | Cinzel; 3a Lente aprovado | fix/fe-formulas | integrado (85d0ecf); 3b pendente com o FE-12 |
 | FE-10 classes e raças | Lume; 3a Prisco aprovado | fix/fe-config-classes | integrado (7341259); 3b na fila do QA |

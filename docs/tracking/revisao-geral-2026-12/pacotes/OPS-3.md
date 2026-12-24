@@ -52,3 +52,5 @@ Quem pode ver, enviar e apagar; limite de 20; regra do AVATAR; tipos e 10 MB; te
 2. Miniatura no celular.
 3. Apagar continua apagando o arquivo.
 Pode construir A e B depois da OPS-D; C com a OPS-E.
+
+Correção (24/12, Cicerone): a conta do dono já passa dos 10 GB grátis do R2 com outros projetos; as imagens e cópias do ficha pagam desde o primeiro GB (US$ 0,015 por GB no mês, centavos).

@@ -101,6 +101,23 @@ class XpEVantagemAcessoIntegrationTest extends ContratoMvcTestBase {
         efeitos(estranho, outroJogo, 403);
     }
 
+    @Test
+    @DisplayName("Vantagem excluída não entrega os pré-requisitos a ninguém")
+    void excluidaNaoEntregaPreRequisitos() throws Exception {
+        Long nova = ((Number) ler(como(mestre, post(VANTAGENS).content(
+                ("{\"jogoId\":%d,\"nome\":\"Segredo\",\"nivelMaximo\":1,\"formulaCusto\":\"0\"}")
+                        .formatted(jogo.getId()))).andExpect(status().isCreated()), "$.id")).longValue();
+        como(mestre, post(VANTAGENS + "/{id}/prerequisitos", nova)
+                .content("{\"tipo\":\"VANTAGEM\",\"requisitoId\":%d}".formatted(vantagemId)))
+                .andExpect(status().isCreated());
+        como(mestre, delete(VANTAGENS + "/{id}", nova)).andExpect(status().isNoContent());
+        como(mestre, put("/api/v1/jogos/{j}/participantes/{p}/banir", jogo.getId(), participacao.getId()))
+                .andExpect(status().isOk());
+
+        como(jogador, get(VANTAGENS + "/{id}/prerequisitos", nova)).andExpect(status().isNotFound());
+        como(mestre, get(VANTAGENS + "/{id}/prerequisitos", nova)).andExpect(status().isNotFound());
+    }
+
     private void efeitos(Usuario quem, Long jogoId, int esperado) throws Exception {
         como(quem, get("/api/v1/jogos/{j}/configuracoes/vantagens/{v}/efeitos", jogoId, vantagemId))
                 .andExpect(status().is(esperado));

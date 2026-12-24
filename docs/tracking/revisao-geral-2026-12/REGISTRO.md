@@ -64,7 +64,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | FE-28 PrimeNG no padrão dele (decisão do dono) | Builder FE - Encaixe com Analista - Pigmento | fix/fe-fundo | direção Escama aprovada; em construção |
 | FE-40 temas à escolha: Escama, Runa e Animus (dono) | Builder FE - Encaixe; Analista - Pigmento | fix/fe-fundo | depois do FE-28 |
 | BE-12 textos das vantagens padrão (dono) | Builder BE - Faísca, depois do BE-11 | fix/be-textos-padrao | na fila |
-| BE-13 origem de cada número da ficha (dono) | Builder BE - Faísca | fix/be-origem-bonus | entregue (f6c1a46), em 3a com a Âncora; ajuste: NPC não expõe origens a jogador |
+| BE-13 origem de cada número da ficha (dono) | Builder BE - Faísca | fix/be-origem-bonus | 3a pediu ajustes (achados/REVISAO-BE-13.md), com o Bornal |
 | BE-14 kit inicial da classe e da raça com escolha (dono) | Analista - Baú | | pacotes BE-14A, FE-29 e FE-30 aprovados; construir depois do BE-3 bloco 3, BE-10 e BE-12; BE-14A e FE-29 entram juntos. Depois: BE-15 e F4, F10, F11, F5 |
 | BE-15 dinheiro do personagem, moedas configuráveis (dono) | Analista - Baú (encerrada) | | pacotes BE-15A, FE-31 e FE-32 prontos; construir depois do kit |
 | BE-17 dado de cada vantagem, ajuste do Mestre e Sorte | Analista - Astrolábio | | BE-17A e FE-34 aprovados, a construir depois de BE-13 e BE-10 |
@@ -232,5 +232,5 @@ BE-9B/9C e FE-20, ao ligar o tempo real: incluir o evento jogo/mural (BE-21A).
 | OPS-2 contas, Neon (PG 18) e R2 | Ops - Cicerone, com o dono | | pronto; falta do dono: 60 dias das cópias, segredos, domínio. DONO: publicação e cópia SEMPRE na mão, nunca por push |
 | FE-47 jogo e participantes, dano ou cura e XP no desenho da Escama | a definir | | depois de FE-28, FE-14 e FE-24; ../achados/temas/LEIA.md. "Sobe para o nível N" sai da tabela de níveis do jogo, que a tela já pode ler. Banir não mexe na ficha (JogoParticipanteService.banir) |
 | FE-6A Sessão na tela | Builder FE - Cadência; 3a Revisor - Quilate | fix/fe-sessao-jogo | 3a pediu ajustes (1 alto), em achados/REVISAO-FE-6A.md |
-| BE-10B restauradoEm no estado de combate | Builder BE - Bornal | fix/be-restaurado-em | na frente do BE-12 |
+| BE-10B restauracaoId no estado de combate | Builder BE - Bornal | fix/be-restaurado-em | na frente do BE-12 |
 | FE-7B Diário | Pena (encerrada); 3a Lanterna APROVADO | fix/fe-diario | integrado (f6e56a4), falta 3b; teclado aberto só em aparelho real |

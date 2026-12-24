@@ -56,3 +56,9 @@ Das entregas do FE-4C e do FE-7A (casca da ficha):
 - Passar [ativa] às abas Vantagens e Mochila; ligar (inventarioAlterado) à releitura do resumo.
 - Tirar handlers e a carga antiga de vantagens e Insólitus, o resetarConcedendo vazio e os inputs antigos do level-up.
 - Tirar o cartão branco em volta das abas; cabeçalho "Vida9/18" sem espaço.
+
+Da revisão do FE-7A (arquivos da mochila liberados só para isto, commit próprio):
+- ficha-equipamentos.store.ts, gravar(): no erro, reler também (item que o Mestre removeu continua na tela).
+- Peso do item próprio com máximo 999,99 (a coluna é precision 5,2; acima dá 500).
+- Detalhe do item: o valor de gastar durabilidade volta a 1 ao abrir outro item.
+- Catálogo corta em 200 itens: avisar ou buscar no servidor.

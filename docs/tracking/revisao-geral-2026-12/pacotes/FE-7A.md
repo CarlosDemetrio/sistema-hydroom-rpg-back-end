@@ -19,3 +19,7 @@ Colocar `<app-ajuda>` com estas chaves, conforme [achados/AJUDA.md](../achados/A
 
 ## Ações fixas no celular (FE-22)
 Barra: "Adicionar item". Componente e regras em [FE-22](FE-22.md), sem editá-lo; se ainda não estiver integrado, pular e avisar.
+
+## Roteiro do QA (revisão 3a)
+390 primeiro, depois 360 e 1440; claro e escuro.
+a) Jogador, mochila vazia: sem erro no console, um só "Adicionar item". b) Do catálogo com quantidade 3 e nota; raridade restrita mostra "Só o Mestre"; toque duplo cria um só; peso muda na hora. c) Equipar e tirar, toque duplo; peso e limite (o cabeçalho da ficha só atualiza ao recarregar até o FE-4A). d) Remover: cancelar mantém, confirmar remove, um aviso só. e) Mestre: gastar durabilidade até 0 em item equipado (desequipa, "Quebrado", não equipa), restaurar; item próprio; jogo sem raridade e sem item. f) Erro no meio de adicionar: diálogo fica com o digitado. g) Nas outras abas a barra "Adicionar item" não aparece. h) 20 ou mais itens: última linha não coberta; busca e tipo com mais de 8 no catálogo.

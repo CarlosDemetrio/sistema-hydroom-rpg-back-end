@@ -44,3 +44,5 @@ Aceite em 390x844, depois 360x800 e 1440, claro e escuro, sem rolagem horizontal
 ## Ajuda (FE-19)
 Colocar `<app-ajuda>` com estas chaves, conforme [achados/AJUDA.md](../achados/AJUDA.md); regras de encaixe em [FE-19](FE-19.md). Não editar `ajuda.textos.ts`. Se o FE-19 ainda não estiver integrado, pular esta seção e avisar.
 - A casca não tem "?" próprio: conferir que os passos 5A a 5C mostram os seus e que nada entra no stepper nem no rodapé.
+
+Do FE-1: trocar o isMestre() antigo por ContextService.ehMestreAtivo() em ficha-wizard.component.ts.

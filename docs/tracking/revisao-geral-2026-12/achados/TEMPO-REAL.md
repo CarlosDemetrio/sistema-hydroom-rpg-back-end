@@ -93,3 +93,10 @@ Ação em lote (XP para vários, recálculo geral): um evento por ficha; o front
 ---
 
 As partes c (regras no aparelho), d (cálculos) e os pacotes vêm na próxima entrega.
+
+## Decisões do Orquestrador (24/12)
+1. SSE e contrato dos eventos: aprovados como propostos.
+2. deploy-gcp.yml (--timeout 3600, --max-instances 1): **aguarda autorização do dono**. Não editar. O front precisa funcionar mesmo com o canal caindo a cada 60 s (reabre e recarrega sem piscar a tela).
+3. S-2: tirar o maximumSessions(1). Celular e computador ao mesmo tempo.
+4. S-1: tirar o max-age do cookie e usar sessão de 12 h.
+5. Limite geral de 600 requisições por minuto; o de login fica como está.

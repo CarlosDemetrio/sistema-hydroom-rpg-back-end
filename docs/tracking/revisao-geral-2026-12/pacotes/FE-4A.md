@@ -17,3 +17,5 @@ Pronto quando: aceites 1.6 de TELAS-2, specs tocados verdes, build limpo, gate C
 ## Ajuda (FE-19)
 Colocar `<app-ajuda>` com estas chaves, conforme [achados/AJUDA.md](../achados/AJUDA.md); regras de encaixe em [FE-19](FE-19.md). Não editar `ajuda.textos.ts`. Se o FE-19 ainda não estiver integrado, pular esta seção e avisar.
 - `ficha.pontos` (aviso de pontos a distribuir), `ficha.status` (só Rascunho). Nada na barra de abas nem no cabeçalho preso.
+
+Do FE-1: trocar o isMestre() antigo por ContextService.ehMestreAtivo() em ficha-detail.component.ts.

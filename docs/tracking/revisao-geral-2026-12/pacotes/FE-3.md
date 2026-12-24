@@ -31,3 +31,5 @@ Contrato das vantagens: achados/CONTRATO-BE2.md.
 ## Ajuda (FE-19)
 Colocar `<app-ajuda>` com estas chaves, conforme [achados/AJUDA.md](../achados/AJUDA.md); regras de encaixe em [FE-19](FE-19.md). Não editar `ajuda.textos.ts`. Se o FE-19 ainda não estiver integrado, pular esta seção e avisar.
 - `ficha.visibilidade` no título do painel `npc-visibilidade`.
+
+Do FE-1: trocar o isMestre() antigo por ContextService.ehMestreAtivo() em ficha-business.service.ts e features/jogador/services/ficha-management-facade.service.ts (entra neste pacote).

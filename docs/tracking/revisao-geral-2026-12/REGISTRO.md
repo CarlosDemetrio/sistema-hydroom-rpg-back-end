@@ -35,7 +35,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | Pacote | Agente | Branch | Estado |
 |---|---|---|---|
 | CVE (Angular 21.2.28, Boot 4.0.11, PrimeNG fixo em 21.1.1) | Orquestrador | fix/cves | integrado no back (923 testes, 0 falhas); front verde fora as 26 falhas antigas |
-| FE-1 sessão e navegação | Builder FE - Bilro | fix/fe-sessao | em andamento |
+| FE-1 sessão, papéis e navegação | Bilro; 3a Revisor - Quilha (Opus) | fix/fe-sessao | em revisão (10e966d); tema 1d321b3 aceito |
 | FE-2 base de configuração e tema | Builder FE - Urdume (dispensado) | fix/fe-config-base | 3a aprovado, integrado (0bc880f); 3b com o Vigia |
 | FE-9 a FE-13 telas do Mestre | a recrutar | ver pacotes | aguardando FE-1, FE-2 e BE-1 |
 | FE-3 contratos da ficha | a recrutar | fix/fe-contratos | aguardando FE-1 |
@@ -50,6 +50,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | BE-4 fórmulas, dados padrão, imagem, visibilidade | Builder BE - Fole | fix/be-formulas | 3a aprovado, integrado (498160a); falta 3b na tela |
 | FE-19 ajuda e primeiros passos | Builder FE - Cinzel | fix/fe-ajuda | em andamento (parte central); antes de FE-9, FE-12, FE-13 e das telas do jogador |
 | FE-19C ajuda em classes, raças e itens | a definir | fix/fe-ajuda-config | na fila; depois de FE-19, FE-10 e FE-11 |
+| Sobras do FE-1: trocar isMestre() por ContextService.ehMestreAtivo() em ficha-management-facade (FE-3), prospeccao (FE-6B), ficha-detail (FE-4A), ficha-wizard (FE-5D) | nos pacotes citados | - | anotado |
 | FE-12B editor de fórmulas | Cinzel; 3a Lente aprovado | fix/fe-formulas | integrado (85d0ecf); 3b pendente com o FE-12 |
 | FE-10 | Builder FE - Lume | fix/fe-config-classes | em andamento |
 | FE-11 | Builder FE - Vime | fix/fe-config-itens | em revisão (Revisor - Lente); Jev 0,31 |
@@ -85,6 +86,7 @@ Testes: um processo por vez, pela fila scripts/qa/um-teste.sh.
 - Custo de vantagem: o jogo escolhe entre total ou por nível; padrão total, como hoje. Custo base passa a existir.
 - Dano em membro também sai da vida total (dono: "tira a vida total também, o dano por membro é mais para a ficha perder aquele membro"). Dano igual ou maior que a vida do membro = membro perdido. Nas regras do jogo (BE-6) o Mestre pode desligar esse desconto ou o dano por membro inteiro.
 - Vantagem pode ser exclusiva de raça, de classe ou de raça + classe (BE-2, FE-9, FE-5B, FE-4C, BE-6).
+- Tempo real por SSE; sessão de 12 h; vários aparelhos ao mesmo tempo; limite geral 600/min (achados/TEMPO-REAL.md). Mudança no deploy-gcp.yml espera o dono.
 - Importar jogo aceita custo e efeito customizado como vieram da origem (BE-5).
 - Em fórmula de custo, nivel vale o mesmo que nivel_vantagem (BE-2).
 - Fórmula customizada calcula quando tem fórmula e alvo; sem isso é efeito narrativo, com selo.

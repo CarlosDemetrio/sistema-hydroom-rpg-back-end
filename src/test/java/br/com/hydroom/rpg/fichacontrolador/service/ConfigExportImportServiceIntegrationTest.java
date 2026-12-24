@@ -17,6 +17,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.transaction.TestTransaction;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
 
@@ -211,6 +212,107 @@ class ConfigExportImportServiceIntegrationTest {
 
         assertThatThrownBy(() -> configExportImportService.importar(jogoB.getId(), comVantagem("For")))
                 .isInstanceOf(ConflictException.class);
+    }
+
+    @Test
+    @DisplayName("importação deve restaurar registro excluído de qualquer tipo que esteja no arquivo")
+    void deveRestaurarExcluidosDeQualquerTipo() {
+        Jogo origem = jogoService.criarJogo(CriarJogoRequest.builder().nome("Com excluídos").build());
+        entityManager.flush();
+        ContagemConfiguracoes.completar(entityManager, origem.getId());
+        Map<String, Long> esperado = ContagemConfiguracoes.contar(entityManager, origem.getId());
+        ConfigExportResponse arquivo = configExportImportService.exportar(origem.getId());
+
+        for (Class<? extends BaseEntity> tipo : List.of(AtributoConfig.class, TipoAptidao.class,
+                AptidaoConfig.class, BonusConfig.class, ClassePersonagem.class, DadoProspeccaoConfig.class,
+                GeneroConfig.class, IndoleConfig.class, MembroCorpoConfig.class, NivelConfig.class,
+                PresencaConfig.class, Raca.class, VantagemConfig.class, CategoriaVantagem.class,
+                PontosVantagemConfig.class, RaridadeItemConfig.class, TipoItemConfig.class, ItemConfig.class,
+                HabilidadeConfig.class, NpcDificuldadeConfig.class)) {
+            excluirPrimeiro(tipo, origem.getId());
+        }
+
+        configExportImportService.importar(origem.getId(), comoArquivo(arquivo));
+        entityManager.flush();
+        entityManager.clear();
+
+        assertThat(ContagemConfiguracoes.contar(entityManager, origem.getId())).isEqualTo(esperado);
+    }
+
+    @Test
+    @DisplayName("registro restaurado recebe os dados do arquivo, sem os sub-registros antigos")
+    void deveRestaurarComDadosDoArquivoSemSubRegistrosAntigos() {
+        Jogo jogo = jogoService.criarJogo(CriarJogoRequest.builder().nome("Item excluído").build());
+        entityManager.flush();
+        ContagemConfiguracoes.completar(entityManager, jogo.getId());
+        ItemConfig item = excluirPrimeiro(ItemConfig.class, jogo.getId());
+        CategoriaVantagem categoria = excluirPrimeiro(CategoriaVantagem.class, jogo.getId());
+        String raridade = nomeLigado(item.getId(), "raridade_item_configs", "raridade_id");
+        String tipo = nomeLigado(item.getId(), "tipo_item_configs", "tipo_id");
+
+        configExportImportService.importar(jogo.getId(), objectMapper.readValue("""
+                {"atributos":[],"tiposAptidao":[],"aptidoes":[],"bonus":[],"classes":[],"dadosProspeccao":[],
+                 "generos":[],"indoles":[],"membrosCorpo":[],"niveis":[],"presencas":[],"racas":[],"vantagens":[],
+                 "categoriasVantagem":[{"nome":"%s","cor":"#000000"}],
+                 "itens":[{"nome":"%s","raridadeNome":"%s","tipoNome":"%s","peso":9.5,"nivelMinimo":3}]}
+                """.formatted(categoria.getNome(), item.getNome(), raridade, tipo), ConfigImportRequest.class));
+        entityManager.flush();
+        entityManager.clear();
+
+        assertThat(entityManager.find(CategoriaVantagem.class, categoria.getId()).getCor()).isEqualTo("#000000");
+        ItemConfig restaurado = entityManager.find(ItemConfig.class, item.getId());
+        assertThat(restaurado.getDeletedAt()).isNull();
+        assertThat(restaurado.getPeso()).isEqualByComparingTo("9.5");
+        assertThat(restaurado.getEfeitos()).isEmpty();
+        assertThat(restaurado.getRequisitos()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("importação que falha não grava nada")
+    void naoDeveGravarNadaQuandoAImportacaoFalha() {
+        // encerra a transação do teste para a importação abrir e desfazer a própria
+        TestTransaction.flagForCommit();
+        TestTransaction.end();
+        try {
+            ConfigImportRequest pedido = objectMapper.readValue("""
+                    {"atributos":[{"nome":"Força","abreviacao":"FOR"}],"tiposAptidao":[],"aptidoes":[],
+                     "bonus":[{"nome":"Ataque","sigla":"BBA","formulaBase":"XYZ"}],"classes":[],
+                     "dadosProspeccao":[],"generos":[],"indoles":[],"membrosCorpo":[],"niveis":[],
+                     "presencas":[],"racas":[],"vantagens":[]}
+                    """, ConfigImportRequest.class);
+
+            assertThatThrownBy(() -> configExportImportService.importar(jogoB.getId(), pedido))
+                    .isInstanceOf(ValidationException.class);
+
+            assertThat(atributoRepository.findByJogoIdOrderByOrdemExibicao(jogoB.getId())).isEmpty();
+        } finally {
+            jogoParticipanteRepository.deleteAll();
+            jogoRepository.deleteById(jogoA.getId());
+            jogoRepository.deleteById(jogoB.getId());
+            usuarioRepository.deleteById(mestre.getId());
+        }
+    }
+
+    private ConfigImportRequest comoArquivo(ConfigExportResponse arquivo) {
+        return objectMapper.readValue(objectMapper.writeValueAsString(arquivo), ConfigImportRequest.class);
+    }
+
+    private <T extends BaseEntity> T excluirPrimeiro(Class<T> tipo, Long jogoId) {
+        T registro = entityManager.createQuery("SELECT e FROM " + tipo.getSimpleName()
+                        + " e WHERE e.jogo.id = :jogoId AND e.deletedAt IS NULL ORDER BY e.id", tipo)
+                .setParameter("jogoId", jogoId)
+                .setMaxResults(1)
+                .getSingleResult();
+        registro.delete();
+        entityManager.flush();
+        entityManager.clear();
+        return registro;
+    }
+
+    private String nomeLigado(Long itemId, String tabela, String coluna) {
+        return (String) entityManager.createNativeQuery("select t.nome from item_configs i join " + tabela
+                        + " t on t.id = i." + coluna + " where i.id = " + itemId)
+                .getSingleResult();
     }
 
     private ConfigImportRequest comVantagem(String sigla) {

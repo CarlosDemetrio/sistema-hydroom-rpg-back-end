@@ -13,12 +13,15 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.function.UnaryOperator;
 
 /**
  * Service responsável pela duplicação de jogos com todas as configurações.
- * Copia as 13 configurações do jogo original para um novo jogo.
- * NÃO copia fichas, participantes nem pré-requisitos de vantagens.
+ * NÃO copia fichas nem participantes.
  */
 @Slf4j
 @Service
@@ -42,6 +45,26 @@ public class JogoDuplicacaoService {
     private final ConfiguracaoRacaRepository racaRepository;
     private final TipoAptidaoRepository tipoAptidaoRepository;
     private final VantagemConfigRepository vantagemRepository;
+    private final CategoriaVantagemRepository categoriaRepository;
+    private final VantagemEfeitoRepository efeitoRepository;
+    private final VantagemPreRequisitoRepository preRequisitoRepository;
+    private final PontosVantagemConfigRepository pontosVantagemRepository;
+    private final ClasseBonusRepository classeBonusRepository;
+    private final ClasseAptidaoBonusRepository classeAptidaoBonusRepository;
+    private final ClassePontosConfigRepository classePontosRepository;
+    private final ClasseVantagemPreDefinidaRepository classeVantagemRepository;
+    private final ClasseEquipamentoInicialRepository equipamentoRepository;
+    private final RacaBonusAtributoRepository racaBonusRepository;
+    private final RacaClassePermitidaRepository racaClasseRepository;
+    private final RacaPontosConfigRepository racaPontosRepository;
+    private final RacaVantagemPreDefinidaRepository racaVantagemRepository;
+    private final RaridadeItemConfigRepository raridadeRepository;
+    private final TipoItemConfigRepository tipoItemRepository;
+    private final ItemConfigRepository itemRepository;
+    private final ItemEfeitoRepository itemEfeitoRepository;
+    private final ItemRequisitoRepository itemRequisitoRepository;
+    private final HabilidadeConfigRepository habilidadeRepository;
+    private final NpcDificuldadeConfigRepository npcRepository;
 
     /**
      * Duplica um jogo com todas as suas configurações.
@@ -83,29 +106,53 @@ public class JogoDuplicacaoService {
                 .build();
         jogoParticipanteRepository.save(participacao);
 
-        // 4. Copiar todas as configurações
-        copiarAtributos(jogoOrigemId, novoJogo);
-        copiarTiposAptidao(jogoOrigemId, novoJogo);
-        copiarAptidoes(jogoOrigemId, novoJogo);
-        copiarBonus(jogoOrigemId, novoJogo);
-        copiarClasses(jogoOrigemId, novoJogo);
+        // 4. Copiar todas as configurações (mapas id antigo -> entidade nova para religar as referências)
+        var atributos = copiarAtributos(jogoOrigemId, novoJogo);
+        var tiposAptidao = copiarTiposAptidao(jogoOrigemId, novoJogo);
+        var aptidoes = copiarAptidoes(jogoOrigemId, novoJogo, tiposAptidao);
+        var bonus = copiarBonus(jogoOrigemId, novoJogo);
+        var classes = copiarClasses(jogoOrigemId, novoJogo);
         copiarDadosProspeccao(jogoOrigemId, novoJogo);
         copiarGeneros(jogoOrigemId, novoJogo);
         copiarIndoles(jogoOrigemId, novoJogo);
-        copiarMembrosCorpo(jogoOrigemId, novoJogo);
+        var membros = copiarMembrosCorpo(jogoOrigemId, novoJogo);
         copiarNiveis(jogoOrigemId, novoJogo);
         copiarPresencas(jogoOrigemId, novoJogo);
-        copiarRacas(jogoOrigemId, novoJogo);
-        copiarVantagens(jogoOrigemId, novoJogo);
+        var racas = copiarRacas(jogoOrigemId, novoJogo);
+        var categorias = copiarCategorias(jogoOrigemId, novoJogo);
+        var vantagens = copiarVantagens(jogoOrigemId, novoJogo, categorias);
+        copiarEfeitos(vantagens, atributos, aptidoes, bonus, membros);
+        copiarPreRequisitos(vantagens, racas, classes, atributos, aptidoes);
+        copiarPontosVantagem(jogoOrigemId, novoJogo);
+        copiarSubRecursosDeClasse(classes, bonus, aptidoes, vantagens);
+        copiarSubRecursosDeRaca(racas, atributos, classes, vantagens);
+        var raridades = copiarRaridades(jogoOrigemId, novoJogo);
+        var tiposItem = copiarTiposItem(jogoOrigemId, novoJogo);
+        var itens = copiarItens(jogoOrigemId, novoJogo, raridades, tiposItem);
+        copiarEfeitosERequisitosDeItens(itens, atributos, aptidoes, bonus);
+        copiarEquipamentoInicial(classes, itens);
+        copiarHabilidades(jogoOrigemId, novoJogo);
+        copiarDificuldadesNpc(jogoOrigemId, novoJogo, atributos);
 
         log.info("Jogo duplicado com sucesso: origem={}, novo={}", jogoOrigemId, novoJogo.getId());
         return novoJogo;
     }
 
-    private void copiarAtributos(Long jogoOrigemId, Jogo novoJogo) {
-        List<AtributoConfig> lista = atributoRepository.findByJogoIdOrderByOrdemExibicao(jogoOrigemId);
-        for (AtributoConfig original : lista) {
-            AtributoConfig copia = AtributoConfig.builder()
+    /** Copia os registros não excluídos e devolve o mapa id antigo -> cópia. */
+    private <T extends BaseEntity> Map<Long, T> copiar(List<T> originais, Function<T, Long> id, UnaryOperator<T> copiador) {
+        Map<Long, T> copias = new LinkedHashMap<>();
+        for (T original : ativos(originais)) {
+            copias.put(id.apply(original), copiador.apply(original));
+        }
+        return copias;
+    }
+
+    private <T extends BaseEntity> List<T> ativos(List<T> lista) {
+        return lista.stream().filter(BaseEntity::isActive).toList();
+    }
+
+    private Map<Long, AtributoConfig> copiarAtributos(Long jogoOrigemId, Jogo novoJogo) {
+        return copiar(atributoRepository.findByJogoIdOrderByOrdemExibicao(jogoOrigemId), AtributoConfig::getId, original -> atributoRepository.save(AtributoConfig.builder()
                     .jogo(novoJogo)
                     .nome(original.getNome())
                     .abreviacao(original.getAbreviacao())
@@ -115,187 +162,430 @@ public class JogoDuplicacaoService {
                     .valorMinimo(original.getValorMinimo())
                     .valorMaximo(original.getValorMaximo())
                     .ordemExibicao(original.getOrdemExibicao())
-                    .build();
-            atributoRepository.save(copia);
-        }
+                    .build()));
     }
 
-    private void copiarTiposAptidao(Long jogoOrigemId, Jogo novoJogo) {
-        List<TipoAptidao> lista = tipoAptidaoRepository.findByJogoIdOrderByOrdemExibicao(jogoOrigemId);
-        for (TipoAptidao original : lista) {
-            TipoAptidao copia = TipoAptidao.builder()
+    private Map<Long, TipoAptidao> copiarTiposAptidao(Long jogoOrigemId, Jogo novoJogo) {
+        return copiar(tipoAptidaoRepository.findByJogoIdOrderByOrdemExibicao(jogoOrigemId), TipoAptidao::getId, original -> tipoAptidaoRepository.save(TipoAptidao.builder()
                     .jogo(novoJogo)
                     .nome(original.getNome())
                     .descricao(original.getDescricao())
                     .ordemExibicao(original.getOrdemExibicao())
-                    .build();
-            tipoAptidaoRepository.save(copia);
-        }
+                    .build()));
     }
 
-    private void copiarAptidoes(Long jogoOrigemId, Jogo novoJogo) {
-        List<AptidaoConfig> lista = aptidaoRepository.findByJogoIdOrderByOrdemExibicao(jogoOrigemId);
-        for (AptidaoConfig original : lista) {
-            // Buscar TipoAptidao correspondente no novo jogo pelo nome
-            List<TipoAptidao> tiposNovoJogo = tipoAptidaoRepository.findByJogoIdOrderByOrdemExibicao(novoJogo.getId());
-            TipoAptidao tipoNovoJogo = tiposNovoJogo.stream()
-                    .filter(t -> t.getNome().equalsIgnoreCase(original.getTipoAptidao().getNome()))
-                    .findFirst()
-                    .orElse(null);
-
-            if (tipoNovoJogo == null) {
-                log.warn("TipoAptidao '{}' não encontrado no novo jogo, aptidão '{}' ignorada.",
-                        original.getTipoAptidao().getNome(), original.getNome());
+    private Map<Long, AptidaoConfig> copiarAptidoes(Long jogoOrigemId, Jogo novoJogo, Map<Long, TipoAptidao> tipos) {
+        Map<Long, AptidaoConfig> copias = new LinkedHashMap<>();
+        for (AptidaoConfig original : ativos(aptidaoRepository.findByJogoIdOrderByOrdemExibicao(jogoOrigemId))) {
+            TipoAptidao tipo = tipos.get(original.getTipoAptidao().getId());
+            if (tipo == null) {
+                log.warn("Aptidão '{}' ignorada: tipo de aptidão excluído.", original.getNome());
                 continue;
             }
-
-            AptidaoConfig copia = AptidaoConfig.builder()
+            copias.put(original.getId(), aptidaoRepository.save(AptidaoConfig.builder()
                     .jogo(novoJogo)
-                    .tipoAptidao(tipoNovoJogo)
+                    .tipoAptidao(tipo)
                     .nome(original.getNome())
                     .descricao(original.getDescricao())
                     .ordemExibicao(original.getOrdemExibicao())
-                    .build();
-            aptidaoRepository.save(copia);
+                    .build()));
         }
+        return copias;
     }
 
-    private void copiarBonus(Long jogoOrigemId, Jogo novoJogo) {
-        List<BonusConfig> lista = bonusRepository.findByJogoIdOrderByOrdemExibicao(jogoOrigemId);
-        for (BonusConfig original : lista) {
-            BonusConfig copia = BonusConfig.builder()
+    private Map<Long, BonusConfig> copiarBonus(Long jogoOrigemId, Jogo novoJogo) {
+        return copiar(bonusRepository.findByJogoIdOrderByOrdemExibicao(jogoOrigemId), BonusConfig::getId, original -> bonusRepository.save(BonusConfig.builder()
                     .jogo(novoJogo)
                     .nome(original.getNome())
                     .descricao(original.getDescricao())
                     .sigla(original.getSigla())
                     .formulaBase(original.getFormulaBase())
                     .ordemExibicao(original.getOrdemExibicao())
-                    .build();
-            bonusRepository.save(copia);
-        }
+                    .build()));
     }
 
-    private void copiarClasses(Long jogoOrigemId, Jogo novoJogo) {
-        List<ClassePersonagem> lista = classeRepository.findByJogoIdOrderByOrdemExibicao(jogoOrigemId);
-        for (ClassePersonagem original : lista) {
-            ClassePersonagem copia = ClassePersonagem.builder()
+    private Map<Long, ClassePersonagem> copiarClasses(Long jogoOrigemId, Jogo novoJogo) {
+        return copiar(classeRepository.findByJogoIdOrderByOrdemExibicao(jogoOrigemId), ClassePersonagem::getId, original -> classeRepository.save(ClassePersonagem.builder()
                     .jogo(novoJogo)
                     .nome(original.getNome())
                     .descricao(original.getDescricao())
                     .ordemExibicao(original.getOrdemExibicao())
-                    .build();
-            classeRepository.save(copia);
-        }
+                    .build()));
     }
 
-    private void copiarDadosProspeccao(Long jogoOrigemId, Jogo novoJogo) {
-        List<DadoProspeccaoConfig> lista = dadoProspeccaoRepository.findByJogoIdOrderByOrdemExibicao(jogoOrigemId);
-        for (DadoProspeccaoConfig original : lista) {
-            DadoProspeccaoConfig copia = DadoProspeccaoConfig.builder()
+    private Map<Long, DadoProspeccaoConfig> copiarDadosProspeccao(Long jogoOrigemId, Jogo novoJogo) {
+        return copiar(dadoProspeccaoRepository.findByJogoIdOrderByOrdemExibicao(jogoOrigemId), DadoProspeccaoConfig::getId, original -> dadoProspeccaoRepository.save(DadoProspeccaoConfig.builder()
                     .jogo(novoJogo)
                     .nome(original.getNome())
                     .descricao(original.getDescricao())
                     .numeroFaces(original.getNumeroFaces())
                     .ordemExibicao(original.getOrdemExibicao())
-                    .build();
-            dadoProspeccaoRepository.save(copia);
-        }
+                    .build()));
     }
 
-    private void copiarGeneros(Long jogoOrigemId, Jogo novoJogo) {
-        List<GeneroConfig> lista = generoRepository.findByJogoIdOrderByOrdemExibicao(jogoOrigemId);
-        for (GeneroConfig original : lista) {
-            GeneroConfig copia = GeneroConfig.builder()
+    private Map<Long, GeneroConfig> copiarGeneros(Long jogoOrigemId, Jogo novoJogo) {
+        return copiar(generoRepository.findByJogoIdOrderByOrdemExibicao(jogoOrigemId), GeneroConfig::getId, original -> generoRepository.save(GeneroConfig.builder()
                     .jogo(novoJogo)
                     .nome(original.getNome())
                     .descricao(original.getDescricao())
                     .ordemExibicao(original.getOrdemExibicao())
-                    .build();
-            generoRepository.save(copia);
-        }
+                    .build()));
     }
 
-    private void copiarIndoles(Long jogoOrigemId, Jogo novoJogo) {
-        List<IndoleConfig> lista = indoleRepository.findByJogoIdOrderByOrdemExibicao(jogoOrigemId);
-        for (IndoleConfig original : lista) {
-            IndoleConfig copia = IndoleConfig.builder()
+    private Map<Long, IndoleConfig> copiarIndoles(Long jogoOrigemId, Jogo novoJogo) {
+        return copiar(indoleRepository.findByJogoIdOrderByOrdemExibicao(jogoOrigemId), IndoleConfig::getId, original -> indoleRepository.save(IndoleConfig.builder()
                     .jogo(novoJogo)
                     .nome(original.getNome())
                     .descricao(original.getDescricao())
                     .ordemExibicao(original.getOrdemExibicao())
-                    .build();
-            indoleRepository.save(copia);
-        }
+                    .build()));
     }
 
-    private void copiarMembrosCorpo(Long jogoOrigemId, Jogo novoJogo) {
-        List<MembroCorpoConfig> lista = membroCorpoRepository.findByJogoIdOrderByOrdemExibicao(jogoOrigemId);
-        for (MembroCorpoConfig original : lista) {
-            MembroCorpoConfig copia = MembroCorpoConfig.builder()
+    private Map<Long, MembroCorpoConfig> copiarMembrosCorpo(Long jogoOrigemId, Jogo novoJogo) {
+        return copiar(membroCorpoRepository.findByJogoIdOrderByOrdemExibicao(jogoOrigemId), MembroCorpoConfig::getId, original -> membroCorpoRepository.save(MembroCorpoConfig.builder()
                     .jogo(novoJogo)
                     .nome(original.getNome())
                     .porcentagemVida(original.getPorcentagemVida())
                     .ordemExibicao(original.getOrdemExibicao())
-                    .build();
-            membroCorpoRepository.save(copia);
-        }
+                    .build()));
     }
 
-    private void copiarNiveis(Long jogoOrigemId, Jogo novoJogo) {
-        List<NivelConfig> lista = nivelRepository.findByJogoIdOrderByNivel(jogoOrigemId);
-        for (NivelConfig original : lista) {
-            NivelConfig copia = NivelConfig.builder()
+    private Map<Long, NivelConfig> copiarNiveis(Long jogoOrigemId, Jogo novoJogo) {
+        return copiar(nivelRepository.findByJogoIdOrderByNivel(jogoOrigemId), NivelConfig::getId, original -> nivelRepository.save(NivelConfig.builder()
                     .jogo(novoJogo)
                     .nivel(original.getNivel())
                     .xpNecessaria(original.getXpNecessaria())
                     .pontosAtributo(original.getPontosAtributo())
                     .pontosAptidao(original.getPontosAptidao())
                     .limitadorAtributo(original.getLimitadorAtributo())
-                    .build();
-            nivelRepository.save(copia);
-        }
+                    .permitirRenascimento(original.getPermitirRenascimento())
+                    .build()));
     }
 
-    private void copiarPresencas(Long jogoOrigemId, Jogo novoJogo) {
-        List<PresencaConfig> lista = presencaRepository.findByJogoIdOrderByOrdemExibicao(jogoOrigemId);
-        for (PresencaConfig original : lista) {
-            PresencaConfig copia = PresencaConfig.builder()
+    private Map<Long, PresencaConfig> copiarPresencas(Long jogoOrigemId, Jogo novoJogo) {
+        return copiar(presencaRepository.findByJogoIdOrderByOrdemExibicao(jogoOrigemId), PresencaConfig::getId, original -> presencaRepository.save(PresencaConfig.builder()
                     .jogo(novoJogo)
                     .nome(original.getNome())
                     .descricao(original.getDescricao())
                     .ordemExibicao(original.getOrdemExibicao())
-                    .build();
-            presencaRepository.save(copia);
-        }
+                    .build()));
     }
 
-    private void copiarRacas(Long jogoOrigemId, Jogo novoJogo) {
-        List<Raca> lista = racaRepository.findByJogoIdOrderByOrdemExibicao(jogoOrigemId);
-        for (Raca original : lista) {
-            Raca copia = Raca.builder()
+    private Map<Long, Raca> copiarRacas(Long jogoOrigemId, Jogo novoJogo) {
+        return copiar(racaRepository.findByJogoIdOrderByOrdemExibicao(jogoOrigemId), Raca::getId, original -> racaRepository.save(Raca.builder()
                     .jogo(novoJogo)
                     .nome(original.getNome())
                     .descricao(original.getDescricao())
                     .ordemExibicao(original.getOrdemExibicao())
-                    .build();
-            racaRepository.save(copia);
-        }
+                    .build()));
     }
 
-    private void copiarVantagens(Long jogoOrigemId, Jogo novoJogo) {
-        List<VantagemConfig> lista = vantagemRepository.findByJogoIdOrderByOrdemExibicao(jogoOrigemId);
-        for (VantagemConfig original : lista) {
-            VantagemConfig copia = VantagemConfig.builder()
+    private Map<Long, CategoriaVantagem> copiarCategorias(Long jogoOrigemId, Jogo novoJogo) {
+        return copiar(categoriaRepository.findByJogoIdOrderByOrdemExibicao(jogoOrigemId), CategoriaVantagem::getId, original -> categoriaRepository.save(CategoriaVantagem.builder()
                     .jogo(novoJogo)
                     .nome(original.getNome())
                     .descricao(original.getDescricao())
-                    .sigla(original.getSigla())
-                    .nivelMaximo(original.getNivelMaximo())
-                    .formulaCusto(original.getFormulaCusto())
-                    .descricaoEfeito(original.getDescricaoEfeito())
+                    .cor(original.getCor())
+                    .ordemExibicao(original.getOrdemExibicao())
+                    .build()));
+    }
+
+    private Map<Long, VantagemConfig> copiarVantagens(Long jogoOrigemId, Jogo novoJogo,
+                                                      Map<Long, CategoriaVantagem> categorias) {
+        return copiar(vantagemRepository.findByJogoIdOrderByOrdemExibicao(jogoOrigemId), VantagemConfig::getId,
+                original -> vantagemRepository.save(VantagemConfig.builder()
+                        .jogo(novoJogo)
+                        .nome(original.getNome())
+                        .descricao(original.getDescricao())
+                        .sigla(original.getSigla())
+                        .nivelMaximo(original.getNivelMaximo())
+                        .formulaCusto(original.getFormulaCusto())
+                        .descricaoEfeito(original.getDescricaoEfeito())
+                        .tipoVantagem(original.getTipoVantagem())
+                        .categoriaVantagem(original.getCategoriaVantagem() == null ? null
+                                : categorias.get(original.getCategoriaVantagem().getId()))
+                        .ordemExibicao(original.getOrdemExibicao())
+                        .build()));
+    }
+
+    private void copiarEfeitos(Map<Long, VantagemConfig> vantagens, Map<Long, AtributoConfig> atributos,
+                               Map<Long, AptidaoConfig> aptidoes, Map<Long, BonusConfig> bonus,
+                               Map<Long, MembroCorpoConfig> membros) {
+        vantagens.forEach((antigoId, vantagem) -> {
+            for (VantagemEfeito original : ativos(efeitoRepository.findByVantagemConfigId(antigoId))) {
+                AtributoConfig atributo = original.getAtributoAlvo() == null ? null : atributos.get(original.getAtributoAlvo().getId());
+                AptidaoConfig aptidao = original.getAptidaoAlvo() == null ? null : aptidoes.get(original.getAptidaoAlvo().getId());
+                BonusConfig derivado = original.getBonusAlvo() == null ? null : bonus.get(original.getBonusAlvo().getId());
+                MembroCorpoConfig membro = original.getMembroAlvo() == null ? null : membros.get(original.getMembroAlvo().getId());
+                if (perdeuAlvo(original.getAtributoAlvo(), atributo) || perdeuAlvo(original.getAptidaoAlvo(), aptidao)
+                        || perdeuAlvo(original.getBonusAlvo(), derivado) || perdeuAlvo(original.getMembroAlvo(), membro)) {
+                    continue;
+                }
+                efeitoRepository.save(VantagemEfeito.builder()
+                        .vantagemConfig(vantagem)
+                        .tipoEfeito(original.getTipoEfeito())
+                        .atributoAlvo(atributo)
+                        .aptidaoAlvo(aptidao)
+                        .bonusAlvo(derivado)
+                        .membroAlvo(membro)
+                        .valorFixo(original.getValorFixo())
+                        .valorPorNivel(original.getValorPorNivel())
+                        .formula(original.getFormula())
+                        .descricaoEfeito(original.getDescricaoEfeito())
+                        .build());
+            }
+        });
+    }
+
+    /** A origem apontava para um alvo que não foi copiado (excluído). */
+    private boolean perdeuAlvo(Object alvoOriginal, Object alvoNovo) {
+        return alvoOriginal != null && alvoNovo == null;
+    }
+
+    private void copiarPreRequisitos(Map<Long, VantagemConfig> vantagens, Map<Long, Raca> racas,
+                                     Map<Long, ClassePersonagem> classes, Map<Long, AtributoConfig> atributos,
+                                     Map<Long, AptidaoConfig> aptidoes) {
+        vantagens.forEach((antigoId, vantagem) -> {
+            for (VantagemPreRequisito original : ativos(preRequisitoRepository.findByVantagemId(antigoId))) {
+                VantagemConfig requisito = original.getRequisito() == null ? null : vantagens.get(original.getRequisito().getId());
+                Raca raca = original.getRaca() == null ? null : racas.get(original.getRaca().getId());
+                ClassePersonagem classe = original.getClasse() == null ? null : classes.get(original.getClasse().getId());
+                AtributoConfig atributo = original.getAtributo() == null ? null : atributos.get(original.getAtributo().getId());
+                AptidaoConfig aptidao = original.getAptidao() == null ? null : aptidoes.get(original.getAptidao().getId());
+                if (perdeuAlvo(original.getRequisito(), requisito) || perdeuAlvo(original.getRaca(), raca)
+                        || perdeuAlvo(original.getClasse(), classe) || perdeuAlvo(original.getAtributo(), atributo)
+                        || perdeuAlvo(original.getAptidao(), aptidao)) {
+                    continue;
+                }
+                preRequisitoRepository.save(VantagemPreRequisito.builder()
+                        .vantagem(vantagem)
+                        .tipo(original.getTipo())
+                        .requisito(requisito)
+                        .nivelMinimo(original.getNivelMinimo())
+                        .raca(raca)
+                        .classe(classe)
+                        .atributo(atributo)
+                        .aptidao(aptidao)
+                        .valorMinimo(original.getValorMinimo())
+                        .build());
+            }
+        });
+    }
+
+    private void copiarPontosVantagem(Long jogoOrigemId, Jogo novoJogo) {
+        for (PontosVantagemConfig original : ativos(pontosVantagemRepository.findByJogoIdOrderByNivel(jogoOrigemId))) {
+            pontosVantagemRepository.save(PontosVantagemConfig.builder()
+                    .jogo(novoJogo)
+                    .nivel(original.getNivel())
+                    .pontosGanhos(original.getPontosGanhos())
+                    .build());
+        }
+    }
+
+    private void copiarSubRecursosDeClasse(Map<Long, ClassePersonagem> classes, Map<Long, BonusConfig> bonus,
+                                           Map<Long, AptidaoConfig> aptidoes, Map<Long, VantagemConfig> vantagens) {
+        classes.forEach((antigoId, classe) -> {
+            for (ClasseBonus original : ativos(classeBonusRepository.findByClasseId(antigoId))) {
+                BonusConfig alvo = bonus.get(original.getBonus().getId());
+                if (alvo != null) {
+                    classeBonusRepository.save(ClasseBonus.builder()
+                            .classe(classe).bonus(alvo).valorPorNivel(original.getValorPorNivel()).build());
+                }
+            }
+            for (ClasseAptidaoBonus original : ativos(classeAptidaoBonusRepository.findByClasseId(antigoId))) {
+                AptidaoConfig alvo = aptidoes.get(original.getAptidao().getId());
+                if (alvo != null) {
+                    classeAptidaoBonusRepository.save(ClasseAptidaoBonus.builder()
+                            .classe(classe).aptidao(alvo).bonus(original.getBonus()).build());
+                }
+            }
+            for (ClassePontosConfig original : ativos(classePontosRepository.findByClassePersonagemIdOrderByNivel(antigoId))) {
+                classePontosRepository.save(ClassePontosConfig.builder()
+                        .classePersonagem(classe)
+                        .nivel(original.getNivel())
+                        .pontosAtributo(original.getPontosAtributo())
+                        .pontosVantagem(original.getPontosVantagem())
+                        .build());
+            }
+            for (ClasseVantagemPreDefinida original : ativos(classeVantagemRepository.findByClassePersonagemIdOrderByNivel(antigoId))) {
+                VantagemConfig alvo = vantagens.get(original.getVantagemConfig().getId());
+                if (alvo != null) {
+                    classeVantagemRepository.save(ClasseVantagemPreDefinida.builder()
+                            .classePersonagem(classe).nivel(original.getNivel()).vantagemConfig(alvo).build());
+                }
+            }
+        });
+    }
+
+    private void copiarSubRecursosDeRaca(Map<Long, Raca> racas, Map<Long, AtributoConfig> atributos,
+                                         Map<Long, ClassePersonagem> classes, Map<Long, VantagemConfig> vantagens) {
+        racas.forEach((antigoId, raca) -> {
+            for (RacaBonusAtributo original : ativos(racaBonusRepository.findByRacaId(antigoId))) {
+                AtributoConfig alvo = atributos.get(original.getAtributo().getId());
+                if (alvo != null) {
+                    racaBonusRepository.save(RacaBonusAtributo.builder()
+                            .raca(raca).atributo(alvo).bonus(original.getBonus()).build());
+                }
+            }
+            for (RacaClassePermitida original : ativos(racaClasseRepository.findByRacaId(antigoId))) {
+                ClassePersonagem alvo = classes.get(original.getClasse().getId());
+                if (alvo != null) {
+                    racaClasseRepository.save(RacaClassePermitida.builder().raca(raca).classe(alvo).build());
+                }
+            }
+            for (RacaPontosConfig original : ativos(racaPontosRepository.findByRacaIdOrderByNivel(antigoId))) {
+                racaPontosRepository.save(RacaPontosConfig.builder()
+                        .raca(raca)
+                        .nivel(original.getNivel())
+                        .pontosAtributo(original.getPontosAtributo())
+                        .pontosVantagem(original.getPontosVantagem())
+                        .build());
+            }
+            for (RacaVantagemPreDefinida original : ativos(racaVantagemRepository.findByRacaIdOrderByNivel(antigoId))) {
+                VantagemConfig alvo = vantagens.get(original.getVantagemConfig().getId());
+                if (alvo != null) {
+                    racaVantagemRepository.save(RacaVantagemPreDefinida.builder()
+                            .raca(raca).nivel(original.getNivel()).vantagemConfig(alvo).build());
+                }
+            }
+        });
+    }
+
+    private Map<Long, RaridadeItemConfig> copiarRaridades(Long jogoOrigemId, Jogo novoJogo) {
+        return copiar(raridadeRepository.findByJogoIdOrderByOrdemExibicao(jogoOrigemId), RaridadeItemConfig::getId, original -> raridadeRepository.save(RaridadeItemConfig.builder()
+                    .jogo(novoJogo)
+                    .nome(original.getNome())
+                    .cor(original.getCor())
+                    .ordemExibicao(original.getOrdemExibicao())
+                    .bonusAtributoMin(original.getBonusAtributoMin())
+                    .bonusAtributoMax(original.getBonusAtributoMax())
+                    .bonusDerivadoMin(original.getBonusDerivadoMin())
+                    .bonusDerivadoMax(original.getBonusDerivadoMax())
+                    .descricao(original.getDescricao())
+                    .podeJogadorAdicionar(original.isPodeJogadorAdicionar())
+                    .build()));
+    }
+
+    private Map<Long, TipoItemConfig> copiarTiposItem(Long jogoOrigemId, Jogo novoJogo) {
+        return copiar(tipoItemRepository.findByJogoIdOrderByOrdemExibicao(jogoOrigemId), TipoItemConfig::getId, original -> tipoItemRepository.save(TipoItemConfig.builder()
+                    .jogo(novoJogo)
+                    .nome(original.getNome())
+                    .categoria(original.getCategoria())
+                    .subcategoria(original.getSubcategoria())
+                    .ordemExibicao(original.getOrdemExibicao())
+                    .descricao(original.getDescricao())
+                    .requerDuasMaos(original.isRequerDuasMaos())
+                    .build()));
+    }
+
+    private Map<Long, ItemConfig> copiarItens(Long jogoOrigemId, Jogo novoJogo,
+                                              Map<Long, RaridadeItemConfig> raridades,
+                                              Map<Long, TipoItemConfig> tipos) {
+        Map<Long, ItemConfig> copias = new LinkedHashMap<>();
+        for (ItemConfig original : ativos(itemRepository.findByJogoIdOrderByOrdemExibicao(jogoOrigemId))) {
+            RaridadeItemConfig raridade = raridades.get(original.getRaridade().getId());
+            TipoItemConfig tipo = tipos.get(original.getTipo().getId());
+            if (raridade == null || tipo == null) {
+                log.warn("Item '{}' ignorado: raridade ou tipo excluído.", original.getNome());
+                continue;
+            }
+            copias.put(original.getId(), itemRepository.save(ItemConfig.builder()
+                    .jogo(novoJogo)
+                    .nome(original.getNome())
+                    .raridade(raridade)
+                    .tipo(tipo)
+                    .peso(original.getPeso())
+                    .valor(original.getValor())
+                    .duracaoPadrao(original.getDuracaoPadrao())
+                    .nivelMinimo(original.getNivelMinimo())
+                    .propriedades(original.getPropriedades())
+                    .descricao(original.getDescricao())
+                    .ordemExibicao(original.getOrdemExibicao())
+                    .build()));
+        }
+        return copias;
+    }
+
+    private void copiarEfeitosERequisitosDeItens(Map<Long, ItemConfig> itens, Map<Long, AtributoConfig> atributos,
+                                                 Map<Long, AptidaoConfig> aptidoes, Map<Long, BonusConfig> bonus) {
+        itens.forEach((antigoId, item) -> {
+            for (ItemEfeito original : itemEfeitoRepository.findByItemConfigId(antigoId)) {
+                AtributoConfig atributo = original.getAtributoAlvo() == null ? null : atributos.get(original.getAtributoAlvo().getId());
+                AptidaoConfig aptidao = original.getAptidaoAlvo() == null ? null : aptidoes.get(original.getAptidaoAlvo().getId());
+                BonusConfig derivado = original.getBonusAlvo() == null ? null : bonus.get(original.getBonusAlvo().getId());
+                if (perdeuAlvo(original.getAtributoAlvo(), atributo) || perdeuAlvo(original.getAptidaoAlvo(), aptidao)
+                        || perdeuAlvo(original.getBonusAlvo(), derivado)) {
+                    continue;
+                }
+                itemEfeitoRepository.save(ItemEfeito.builder()
+                        .itemConfig(item)
+                        .tipoEfeito(original.getTipoEfeito())
+                        .atributoAlvo(atributo)
+                        .aptidaoAlvo(aptidao)
+                        .bonusAlvo(derivado)
+                        .valorFixo(original.getValorFixo())
+                        .formula(original.getFormula())
+                        .descricaoEfeito(original.getDescricaoEfeito())
+                        .build());
+            }
+            for (ItemRequisito original : itemRequisitoRepository.findByItemConfigId(antigoId)) {
+                itemRequisitoRepository.save(ItemRequisito.builder()
+                        .itemConfig(item)
+                        .tipo(original.getTipo())
+                        .alvo(original.getAlvo())
+                        .valorMinimo(original.getValorMinimo())
+                        .build());
+            }
+        });
+    }
+
+    private void copiarEquipamentoInicial(Map<Long, ClassePersonagem> classes, Map<Long, ItemConfig> itens) {
+        classes.forEach((antigoId, classe) -> {
+            for (ClasseEquipamentoInicial original : ativos(equipamentoRepository.findByClasseId(antigoId))) {
+                ItemConfig item = itens.get(original.getItemConfig().getId());
+                if (item != null) {
+                    equipamentoRepository.save(ClasseEquipamentoInicial.builder()
+                            .classe(classe)
+                            .itemConfig(item)
+                            .obrigatorio(original.isObrigatorio())
+                            .grupoEscolha(original.getGrupoEscolha())
+                            .quantidade(original.getQuantidade())
+                            .build());
+                }
+            }
+        });
+    }
+
+    private Map<Long, HabilidadeConfig> copiarHabilidades(Long jogoOrigemId, Jogo novoJogo) {
+        return copiar(habilidadeRepository.findByJogoIdOrderByOrdemExibicao(jogoOrigemId), HabilidadeConfig::getId, original -> habilidadeRepository.save(HabilidadeConfig.builder()
+                    .jogo(novoJogo)
+                    .nome(original.getNome())
+                    .descricao(original.getDescricao())
+                    .danoEfeito(original.getDanoEfeito())
+                    .ordemExibicao(original.getOrdemExibicao())
+                    .build()));
+    }
+
+    private void copiarDificuldadesNpc(Long jogoOrigemId, Jogo novoJogo, Map<Long, AtributoConfig> atributos) {
+        for (NpcDificuldadeConfig original : ativos(npcRepository.findByJogoIdOrderByOrdemExibicao(jogoOrigemId))) {
+            NpcDificuldadeConfig copia = NpcDificuldadeConfig.builder()
+                    .jogo(novoJogo)
+                    .nome(original.getNome())
+                    .descricao(original.getDescricao())
+                    .foco(original.getFoco())
                     .ordemExibicao(original.getOrdemExibicao())
                     .build();
-            vantagemRepository.save(copia);
+            for (NpcDificuldadeAtributo valor : ativos(original.getValoresAtributo())) {
+                AtributoConfig atributo = atributos.get(valor.getAtributoConfig().getId());
+                if (atributo != null) {
+                    copia.getValoresAtributo().add(NpcDificuldadeAtributo.builder()
+                            .npcDificuldadeConfig(copia)
+                            .atributoConfig(atributo)
+                            .valorBase(valor.getValorBase())
+                            .build());
+                }
+            }
+            npcRepository.save(copia);
         }
     }
 

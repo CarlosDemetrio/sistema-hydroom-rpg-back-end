@@ -31,3 +31,5 @@ Do BE-10, para a parte C: FichaVidaService.aplicarAcoes também dispara ficha/es
 
 
 O `.maximumSessions(1)` do item 3 saiu antes, no BE-11 (24/12). Não refazer.
+
+Banido com sessão aberta continua acessando (achado do BE-11): RefreshAuthoritiesFilter recarrega o usuário e não olha o status. Recusar BANIDO ali com 401, com teste. Baixa prioridade.

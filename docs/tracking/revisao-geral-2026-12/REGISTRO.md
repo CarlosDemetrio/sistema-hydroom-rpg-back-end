@@ -59,7 +59,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | FE-24 fundo neutro, fonte dos botões e listas (R26 a R28, dono) | A: Builder FE - Encaixe; B: desenho Pigmento (Opus) pronto, Encaixe constrói depois do FE-23 | fix/fe-fundo | em andamento, prioridade |
 | FE-25 padrão de tela nas configurações e Minhas fichas | Builder FE - Corrimão | fix/fe-padrao-config | em andamento |
 | FE-26 um topo só no app, tema e perfil na configuração (dono) | Builder FE - Alvorada | fix/fe-topo-unico | em andamento |
-| BE-11 mesma conta em vários aparelhos (dono) | Builder BE - Faísca | fix/be-varios-logins | em andamento |
+| BE-11 mesma conta em vários aparelhos (dono) | Builder BE - Faísca | fix/be-varios-logins | integrado (d5f450c); falta subir no ambiente quando o dono terminar |
 | FE-27 desenho da criação de personagem (dono) | desenho Analista - Pigmento (Opus); Builder FE - Semente | fix/fe-wizard-casca | Atributos desenhado e mostrado ao dono, aguardando a opinião; outros quatro em andamento |
 | FE-28 PrimeNG no padrão dele (decisão do dono) | Builder FE - Encaixe com Analista - Pigmento | fix/fe-fundo | a iniciar, depois das listas cortadas e antes de Meus Jogos |
 | BE-12 textos das vantagens padrão (dono) | Builder BE - Faísca, depois do BE-11 | fix/be-textos-padrao | na fila |

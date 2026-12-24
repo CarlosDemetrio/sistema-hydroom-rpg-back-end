@@ -231,3 +231,10 @@ Observações: a aba Equipamentos num jogo sem itens não tem o atalho para cada
 - Observações: cancelar pedido já aprovado mostra o texto do back sem acentos ("Não é possível cancelar solicitacao participante com status APROVADO"); a ficha aberta (477 px) e o assistente (413 px) rolam de lado; "Editar" abre uma tela chamada "Criar Personagem"; botões medidos com 39 px com mouse (o toque não é emulado aqui).
 - Claro em 360 e 1440: Jogos e Fichas legíveis, sem rolagem lateral (Habilidades vista em 360).
 - Dados de teste no jogo 8: fichas 10 a 20 do jogador2, NPCs 21 e 22, uma habilidade.
+
+## FE-9 · vantagens (24/12, parcial: interrompido pela prioridade do BE-2)
+
+- Passo 1 **passou** (390): criar para todos, só raça e raça + classe; frase ("Só Humano que também seja Guerreiro."), etiqueta, filtros por raça e classe (mantidos corretos após recarregar) e setas de reordenar somem com busca ou filtro.
+- Observação: ao criar, "Salvar" mantém o diálogo aberto; o desenho não diz. Confirmar se é intencional.
+- Observação: as seções "Efeitos" e "Outros pré-requisitos" têm 28 px de altura com mouse (passo 8 pede 44; toque não emulado).
+- Passos 2 a 4 e 6 a 9: **não testados**. Passo 5 fora (BE-3). Jogo 8: vantagens "QA9 Raca" e "QA9 Ambos".

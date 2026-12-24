@@ -562,6 +562,46 @@ class AnotacaoPastaServiceIntegrationTest {
     }
 
     // =========================================================
+    // NOME DE PASTA EXCLUÍDA
+    // =========================================================
+
+    @Test
+    @DisplayName("Recria subpasta com o mesmo nome de uma excluída")
+    void recriaSubpastaExcluida() {
+        Long pai = criarPasta("Campanha", null);
+        Long antiga = criarPasta("Missões", pai);
+        anotacaoPastaService.deletar(fichaDoJogador.getId(), antiga, jogador.getId());
+
+        criarPasta("Missões", pai);
+        anotacaoPastaRepository.flush();
+
+        assertThat(anotacaoPastaRepository.findByPastaPaiIdOrderByOrdemExibicaoAsc(pai))
+                .extracting(AnotacaoPasta::getNome).containsExactly("Missões");
+    }
+
+    @Test
+    @DisplayName("Renomeia subpasta para o nome de uma excluída")
+    void renomeiaParaNomeDeExcluida() {
+        Long pai = criarPasta("Campanha", null);
+        Long antiga = criarPasta("Missões", pai);
+        anotacaoPastaService.deletar(fichaDoJogador.getId(), antiga, jogador.getId());
+        Long outra = criarPasta("Rascunhos", pai);
+
+        anotacaoPastaService.atualizar(fichaDoJogador.getId(), outra,
+                new AtualizarPastaRequest("Missões", null), jogador.getId());
+        anotacaoPastaRepository.flush();
+
+        assertThat(anotacaoPastaRepository.findByPastaPaiIdOrderByOrdemExibicaoAsc(pai))
+                .extracting(AnotacaoPasta::getNome).containsExactly("Missões");
+    }
+
+    private Long criarPasta(String nome, Long paiId) {
+        autenticarComo(jogador);
+        return anotacaoPastaService.criar(fichaDoJogador.getId(),
+                new CriarPastaRequest(nome, paiId, 0), jogador.getId()).id();
+    }
+
+    // =========================================================
     // HELPERS
     // =========================================================
 

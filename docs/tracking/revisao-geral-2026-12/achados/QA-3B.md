@@ -528,3 +528,74 @@ Dados: no teste da exclusão meu seletor apagou o atributo **Astúcia** do jogo 
 
 Topo com menu (390), jogo e conta fixo ao rolar; tema dentro do menu da conta a 390. Gaveta fecha com Esc e devolve o foco a "Abrir menu". Trocar de jogo de Mestre recarrega a tela; escolher jogo em que sou Jogador vai para "Minhas fichas" sem aviso de erro e sem tela de Mestre no caminho. Sem rolagem lateral.
 Baixa: a 1440 o botão de tema não tem nome acessível e mede 40×40. Escuro: fica na passada do FE-28.
+
+## FE-6A · aba Sessão nova (front d3ccfaf + 8091 com BE-10B) · passou no funcional, com 3 achados
+
+Como foi feito: Jogador na tela do portal; Mestre como segundo cliente pela API (e na tela no extra 1); "segunda aba" num quadro da mesma página; rede cortada, resposta perdida, erro 500 e lentidão simulados no navegador (não derrubei servidor). Fichas 60 (ficou morta) e 61, jogo 12.
+
+| Roteiro | Resultado |
+|---|---|
+| 1, 2 sem rede com duas abas | passou: 13 nas duas e no servidor |
+| 3 Mestre muda enquanto o jogador está sem rede | passou: 13; braço com 5 e vida 13; 16→6→+5 = 11 |
+| 4, 5 Desfazer, inclusive a mesma ação nas duas abas | passou: conta uma vez, braço volta |
+| 6 três toques sem rede e recarregar | passou: entram uma vez (recarga, não fechamento do navegador) |
+| 7 resposta perdida, Mestre muda no meio | passou: conta uma vez, sem pergunta; essência também |
+| 8 erro 500 | passou: tentativas em cerca de 2, 5, 15 e 30 s; "Não salvou · Tentar" |
+| 9 ficha morta | passou: "Não entrou: −5 de vida. Esta ficha está morta…" |
+| 10 sessão expirada e outra conta | passou: entra uma vez; a outra conta não envia a fila |
+| 12 Curar, Mais, Restaurar só do Mestre, cancelar | passou |
+| 13 toques simultâneos (60 → 40), 14 XP durante o toque | passou |
+| Extras 1, 2, 5, 6, 7 | passou (6: valor limitado a 100000, toque pendente não se perde) |
+| Extra 4 jogador tirado do jogo sem rede | **falhou**, ver R36 |
+
+- **R36 · alta (segurança, virou BE-25):** jogador banido ou removido do jogo continua lendo e gravando a própria ficha (`GET` ficha/estado/minhas, `POST sessao/acoes`, `PUT vida` = 200). Na tela, o toque guardado entrou depois do banimento. Retestar com banido, removido, pendente e desbanido.
+- **R37 · média:** celular deitado (844×390): o cabeçalho fixo da ficha ocupa quase a tela toda; sobra uma faixa de uns 40 px para a Sessão. Print `fe1-6a-844-dark.png`.
+- **R38 · baixa:** a 360 o botão "Outro…" da essência sai cortado. Print `fe1-6a-360-light.png`.
+
+Visual 360/390/1440 claro e escuro: sem rolagem lateral, toques com 44 px ou mais, nada abaixo de 14 px.
+**Não testado:** 11 (liga/desliga do dano por membro, BE-6), NPC visto por jogador, extra 3 (desequipar item que dá vida), fonte do aparelho aumentada, iPhone com teclado.
+Observação: abrir ficha sem acesso mostra "Verifique sua conexão" em vez de dizer que não há permissão.
+
+## FE-4C · vantagens e subir de nível (390 e 1440, claro e escuro) · passou no roteiro, com 1 defeito alto
+
+Passou: distribuir atributos e aptidões, "Voltar" e seguir (nada some); Esc durante o salvamento não fecha; toque duplo em "Subir" e em "Comprar" manda um pedido só e sobe um nível; saldo fixo no alto ao rolar; números alinhados; aba do NPC mostra "sem limite".
+
+- **R39 · alta:** em ficha recém-aberta o botão "N atrib. + N apt. para distribuir" **não faz nada**. Só funciona depois de visitar a aba Atributos (o diálogo exige `atributos().length > 0`, `ficha-detail.component.ts:387`). Reproduzir: abrir `/jogador/fichas/61` e tocar no botão.
+- **R40 · média:** no NPC o cabeçalho ainda mostra "4 atrib. + 3 apt. para distribuir" (NPC não deveria ter saldo). Print `fe1-390-4c-npc.png`.
+- **R41 · baixa:** a 390, "Comprar vantagem" quebra em duas linhas na barra do Mestre.
+
+## FE-7B · Diário (390, 360 e 1440, claro e escuro) · passou
+
+Passou: escrever e salvar (toque duplo cria uma), campos vazios explicam, fechar com texto pergunta, erro ao salvar mantém o texto, pasta e subpasta, excluir pasta e anotação com confirmação, anotação só do Mestre invisível ao jogador (tela e API), envio de imagem falha e o reenvio leva o mesmo arquivo e título.
+
+- **R42 · baixa:** quando o envio falha a mensagem diz "A foto continua aqui", mas ao lado do botão está "Nenhum arquivo escolhido".
+- **R43 · média:** para o Mestre o editor oferece "Tipo: Jogador | Mestre", e a anotação que ele cria como "Jogador" **não aparece para o jogador** (o jogador só vê as que ele mesmo escreveu e as de Mestre liberadas). O rótulo dá a entender o contrário.
+
+## FE-14 · painel do Mestre (390, 360 e 1440, claro e escuro) · passou
+
+Passou: aprovar, recusar (com confirmação), pedir de novo; prospecção confirmar (toque duplo manda um só) e devolver (sem rede dá um aviso e o item fica); XP individual com toque duplo soma uma vez; resposta perdida não soma em dobro; com a releitura também perdida, "Tentar de novo" reconhece que chegou e não reenvia; mesmo valor duas vezes soma as duas; grupo com um personagem fora da vista entrega aos dois; 70 s sem rede: faixa "Sem conexão, última leitura às…", nenhum aviso em cascata.
+
+- **R44 · baixa:** com resposta perdida o painel mostra "Erro · Sem conexão" junto de "Sucesso"; e, sem releitura, diz "Não foi para: …" embora o XP tenha chegado (o "Tentar de novo" corrige).
+- **R45 · baixa (configuração):** o cadastro aceita um nível com XP menor que o do nível anterior. No jogo de teste, o nível 38 com 5 XP (criado por mim) fez o personagem saltar do nível 1 ao 38 com 25 XP.
+
+## FE-28 entrega 1 · cores e fontes (passada rápida, 390 e 1440, claro e escuro)
+
+Varredura automática de contraste e de azul, mais conferência dos prints (Mestre: painel, jogos, jogo, NPCs, prospecções, 5 telas de configuração, ficha; Jogador: fichas, jogos, habilidades, criação passo 1, ficha, perfil). **Não** passei por todas as telas de configuração nem pelas de Admin. Fontes e tema aplicados; sem elemento sem estilo.
+
+- **R46 · baixa:** sobra azul nas etiquetas "info" (papel "Jogador" no topo, "Nv.", "NPC", tipo de conta no perfil), nos dois temas.
+- **R47 · média:** contraste baixo no tema claro: "Resetar Estado" 2,8:1 e "Deletar" 3,8:1 no cabeçalho da ficha; "Excluir" do NPC 3,1:1 (mínimo 4,5:1).
+- Anotado, sem número: a 390 os rótulos dos passos da criação ficam colados e cortados, e faltam acentos ("Identificacao", "Raca", "Indole"). A criação está em correção.
+
+## FE-25 · listas de configuração e Minhas fichas (cfab317)
+
+
+Passou: todo dado com nome/valor legível; sem título repetido nem "Configurando:"; sem rolagem lateral; Ações por toque (44 px) e teclado (Enter, setas, Esc devolve o foco); subir/descer por toque e teclado e arrastar a 1440 gravam e ficam depois de recarregar, inclusive atravessando a página 1→2; com busca ligada some subir/descer e avisa "Limpe a busca para reordenar"; busca só com mais de 8; criar, "Criar e abrir outro" (limpa o campo), duplo toque em Salvar cria um só; excluir confirma (Esc cancela); Minhas fichas cabe a 360 e o menu Ações funciona; R33 corrigido (Enter 2x cria um só, sem aviso falso).
+
+Sobras:
+1. R34 (baixa): ordem recusada ainda mostra dois avisos ("Sem conexão" + "Erro ao salvar a ordem"); a tela volta certo.
+2. R35 (baixa): máximo < mínimo mostra a mensagem certa no campo, mas o aviso ainda diz "Preencha todos os campos obrigatórios".
+3. R48 (baixa, novo): depois de subir/descer pelo teclado, o foco pula para o X do aviso de sucesso, não volta ao item movido.
+
+Fora deste commit (é a segunda passada, não contei como defeito): Itens e Tipos de Item ainda com lápis/lixeira soltos. Menor: "Mais opções" no diálogo tem 41 px de altura.
+Não testado: teclado de celular de verdade; uma por uma, as ações de todas as 14 listas (testei a fundo Gêneros; Atributos só o editar).
+Criei e apaguei gêneros "ZV" no jogo 12.

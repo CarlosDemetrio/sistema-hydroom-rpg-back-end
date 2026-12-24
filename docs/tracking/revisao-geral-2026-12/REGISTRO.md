@@ -42,7 +42,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | FE-2 base de configuração e tema | Builder FE - Urdume (dispensado) | fix/fe-config-base | 3a aprovado, integrado (0bc880f); 3b com o Vigia; 3b: 2 ajustes (R1, R2) com o Cinzel no FE-19 |
 | FE-4 a FE-8 | a recrutar | ver pacotes | aguardando FE-3 e BE-1 (FE-4 também FE-5A e FE-5B) |
 | FE-5B vantagens da criação de personagem | Alvorada; ajustes Corrimão; 3a Cerne | fix/fe-wizard | 3a aprovada, com o FE-5A (6cfd044); integra com o FE-5D |
-| FE-4C vantagens e subir de nível na ficha | Timão e Cerne (encerrados); 3a APROVADO | fix/fe-ficha-vantagens | integrado (d3ccfaf), falta 3b: 390 e 1440, saldo fixo, alinhamento, Esc no salvamento |
+| FE-4C vantagens e subir de nível na ficha | Timão e Cerne (encerrados); 3a APROVADO | fix/fe-ficha-vantagens | integrado (d3ccfaf), 3b PASSOU; R39 a R41 no FE-4A |
 | FE-6A aba Sessão: salva sozinha, dano por membro, barra fixa | Alvorada; 3a Revisor - Âncora (Opus) | fix/fe-sessao-jogo | revisado: 4 graves; desenho novo com ação aplicada no servidor (BE-10), pacotes prontos; ajuste espera o BE-10 |
 | BE-10 vida e essência por ação, uma vez só | Builder BE - Faísca; 3a Revisor - Âncora (Opus) | fix/be-acoes-sessao | integrado (091b7b6), 3a Âncora aprovada; 3b com o FE-6A |
 | FE-7A mochila | Builder FE - Alvorada; 3a Revisor - Bruma | fix/fe-mochila | integrado (09b5dba; 3a aprovada); 3b na fila do QA |
@@ -57,13 +57,12 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | FE-22 ações fixas no celular (pedido do dono) | Corrimão; 3a Revisor - Bruma | fix/fe-barra-acoes | integrado (6a7c12b; 3a aprovada); 3b passou (falta aparelho real) |
 | FE-23 identidade visual: Cereja, decidida pelo Orquestrador (dono pode trocar) | desenho Pigmento (Opus); Builder FE - Encaixe | fix/fe-fundo | primeira leva integrada (b53ed32); faltam itens 4 e 5 |
 | FE-24 fundo neutro, fonte dos botões e listas (R26 a R28, dono) | A: Builder FE - Encaixe; B: desenho Pigmento (Opus) pronto, Encaixe constrói depois do FE-23 | fix/fe-fundo | em andamento, prioridade |
-| FE-25 padrão de tela nas configurações e Minhas fichas | Builder FE - Corrimão | fix/fe-padrao-config | em andamento |
 | FE-26 um topo só no app, tema e perfil na configuração (dono) | Builder FE - Alvorada | fix/fe-topo-unico | em andamento |
 | BE-11 mesma conta em vários aparelhos (dono) | Builder BE - Faísca | fix/be-varios-logins | integrado (d5f450c); falta subir no ambiente quando o dono terminar |
 | FE-27 desenho da criação de personagem (dono) | desenho Analista - Pigmento (Opus); Builder FE - Semente | fix/fe-wizard-casca | direção Escama aplicada; os seis passos desenhados e liberados; em construção com a Semente; faltam desenhar "Ainda não", "Minhas" e a ficha |
 | FE-28 PrimeNG no padrão dele (decisão do dono) | Builder FE - Encaixe com Analista - Pigmento | fix/fe-fundo | direção Escama aprovada; em construção |
 | FE-40 temas à escolha: Escama, Runa e Animus (dono) | Builder FE - Encaixe; Analista - Pigmento | fix/fe-fundo | depois do FE-28 |
-| BE-12 textos das vantagens padrão (dono) | Builder BE - Faísca, depois do BE-11 | fix/be-textos-padrao | na fila |
+| BE-12 textos das vantagens, itens e dados padrão; subpasta recriada (dono) | Builder BE - Bornal; 3a Revisor - Candeia | fix/be-textos-padrao (wt-be12) | APROVADO, integrado; suíte geral pendente |
 | BE-13 origem de cada número da ficha (dono) | Bornal; 3a Âncora (encerrada) APROVADO | fix/be-origem-bonus | integrado (74b2c62); sugestão: jsonPath das origens no teste de contrato, vai no BE-24A |
 | BE-14 kit inicial da classe e da raça com escolha (dono) | Analista - Baú | | pacotes BE-14A, FE-29 e FE-30 aprovados; construir depois do BE-3 bloco 3, BE-10 e BE-12; BE-14A e FE-29 entram juntos. Depois: BE-15 e F4, F10, F11, F5 |
 | BE-15 dinheiro do personagem, moedas configuráveis (dono) | Analista - Baú (encerrada) | | pacotes BE-15A, FE-31 e FE-32 prontos; construir depois do kit |
@@ -218,22 +217,22 @@ DONO RESPONDEU (24/12): carga passa a 8 kg por ponto de Força, configurável (B
 DESCONGELADO (24/12): dono disse "pode terminar tudo e depois eu testo". Integração volta à fix/revisao-geral (front em 62cf9a4); wt-integ sai. QA liberado.
 HABILIDADES: lido como aprovado no "pode terminar tudo"; BE-22 vai para a fila depois do BE-16A.
 | OPS-2 Cloudflare, Neon, R2 e pipeline (dono) | Ops - Estaleiro | fix/ops-cloudflare (back e front) | iniciado; conta, cartão, segredos e domínio são do dono |
-| BE-23 carga de 8 kg por ponto, pela fórmula do atributo (dono) | Builder BE - Faísca | fix/be-textos-padrao | junto do BE-12 |
+| BE-23 carga de 8 kg por ponto, pela fórmula do atributo (dono) | Builder BE - Bornal; 3a Revisor - Candeia | fix/be-textos-padrao (wt-be12) | APROVADO, integrado; suíte geral pendente; a ajuda do campo de fórmula vai no FE-17 |
 | FE-26 topo único | Alvorada; 3a Lanterna APROVADO | fix/fe-topo-unico | integrado (c8d482d), 3b passou; botão de tema sem nome vai com o FE-28: Esc e foco da gaveta, flash ao escolher jogo de Jogador |
 | BE-22 habilidades do personagem (dono) | Analista - Grimório | | BE-22A e FE-43 aprovados, publicar juntos |
 | BE-21 mural do grupo e FE-39 imprimir | Analista - Grimório (dispensado) | | aprovados: BE-21A+FE-44 publicam juntos (independe da fila do cálculo); FE-39 por último |
 | BE-24 partes do jogo que se ligam e desligam (dono) | Analista - Chaveiro (dispensado) | | aprovados BE-24A e FE-45, publicar juntos; BE-24A logo depois de BE-10 e BE-13; FE-45 depois de FE-4A, FE-6A e FE-27 |
 
 BE-9B/9C e FE-20, ao ligar o tempo real: incluir o evento jogo/mural (BE-21A).
-| FE-14 painel do Mestre | Atalaia (encerrada); 3a Lanterna APROVADO | fix/fe-painel-mestre | integrado (896dcdd), falta 3b; dano ou cura e aviso de saída no meio do XP no FE-46 |
-| FE-46 painel do Mestre no desenho da Escama | a definir | | depois de FE-28 e FE-14 integrados; ../achados/temas/LEIA.md, "Painel do Mestre" |
+| FE-14 painel do Mestre | Atalaia (encerrada); 3a Lanterna APROVADO | fix/fe-painel-mestre | integrado (896dcdd), 3b PASSOU; R44 no FE-46, R45 na segunda passada do FE-25; dano ou cura e aviso de saída no meio do XP no FE-46 |
+| FE-46 painel do Mestre no desenho da Escama | a definir | | depois de FE-28 e FE-14 integrados; ../achados/temas/LEIA.md, "Painel do Mestre"; R44: com resposta perdida dizer "Não deu para confirmar", reler o XP e só então dizer se foi; nunca Erro junto de Sucesso |
 | OPS-A a OPS-D sessão no banco, Neon, imagem, Worker, esteiras, banido fora na hora | Ops - Estaleiro; 3a Revisor - Aldrava (Opus) | fix/ops-cloudflare | na main dos dois repos (back 3133899, front 76a1173) por ordem do dono em 24/12; esteiras aparecem no GitHub, só na mão; ajustes 66d49aa 293d6a7 81b55a7 fdd3ba9 613abb1 APROVADOS pela Aldrava; front na main 76d0312 com o endereço certo; publicar espera domínio ativo, segredos e suítes verdes |
 | OPS-3 imagens no R2 | Ops - Estaleiro | fix/ops-cloudflare | plano aprovado; depois da OPS-D |
 | OPS-2 contas, Neon (PG 18), R2, domínio | Ops - Cicerone, com o dono | | domínio na Cloudflare, em transição (conferir DS vazio no fim); GitHub com 3 segredos e 1 variável; faltam login Google, segredos do Worker, ok de push e a publicação. DONO: publicação e cópia SEMPRE na mão |
 | FE-47 jogo e participantes, dano ou cura e XP no desenho da Escama | a definir | | depois de FE-28, FE-14 e FE-24; ../achados/temas/LEIA.md. "Sobe para o nível N" sai da tabela de níveis do jogo, que a tela já pode ler. Banir não mexe na ficha (JogoParticipanteService.banir) |
-| FE-6A Sessão na tela | Cadência; 3a Quilate (encerrado) APROVADO | fix/fe-sessao-jogo | integrado (76a1173) com o back 13dc6b5; falta 3b (roteiro em REVISAO-FE-6A.md) e uma sobra baixa em buscar() |
+| FE-6A Sessão na tela | Cadência; 3a Quilate (encerrado) APROVADO | fix/fe-sessao-jogo | integrado (76a1173) com o back 13dc6b5; 3b PASSOU (sem rede, resposta perdida, 500, sessão expirada, duas abas); R36 no BE-25, R37 e R38 no FE-4A; não testado: NPC visto por jogador, item que dá vida, iPhone |
 | BE-10B restauracaoId | Builder BE - Bornal; diff lido pelo Orquestrador | fix/be-restaurado-em | integrado (309179c) |
-| FE-7B Diário | Pena (encerrada); 3a Lanterna APROVADO | fix/fe-diario | integrado (f6e56a4), falta 3b; teclado aberto só em aparelho real |
+| FE-7B Diário | Pena (encerrada); 3a Lanterna APROVADO | fix/fe-diario | integrado (f6e56a4), 3b PASSOU; R42 e R43 no FE-49; teclado aberto só em aparelho real |
 | FE-28 entrega 1, tema Escama | Builder FE - Encaixe; 3a Revisor - Lanterna, depois de integrar | fix/fe-fundo | integrado (7bfb9eb), 3a Lanterna APROVADO; falta 3b |
 | FE-28 entrega 2 | etapa a: Encaixe; b a d: Builder FE - Talha; 3a Revisor - Peneira, depois do FE-25 | fix/fe-fundo | etapa a (9079bd9, b513af1, 1834267) integrada para o dono ver; faltam traço de título, medidor, dez estados, créditos, faixa em Minhas fichas |
 | FE-6B prospecção na Sessão | Builder FE - Cadência | fix/fe-prospeccao (wt-fe6b) | em construção; leva junto a sobra de buscar() da fila da Sessão |
@@ -243,7 +242,31 @@ BE-9B/9C e FE-20, ao ligar o tempo real: incluir o evento jogo/mural (BE-21A).
 | Suíte do back verde | Ops - Estaleiro | fix/testes-banco | 1211 testes, 0 falhas, 2 pulados (d3b728a, aa1bda7); era o teste de concorrência gravando no H2 comum |
 | Suíte do front verde | Builder FE - Rastelo | fix/fe-suite | VERDE em 76a1173: 2675 ok, 0 falha de código, 2 todo (assistente e passo de vantagens, cobertos pelo FE-27), 89 s. A esteira pulava os 42 casos de cálculo em silêncio: CASOS_CALCULO no yml, com o Estaleiro |
 | OPS-E front: aviso de servidor acordando e _headers | Builder FE - Rastelo | fix/ops-cloudflare do front (wt-ops-fe) | depois do commit do endereço da API |
-| FE-5C/FE-27 criação: casca, voltar um passo e saída com aviso | Builder FE - Semente; 3a Revisor - Ampulheta | fix/fe-wizard-casca | entregue (2c35dbc), em 3a |
-| FE-27 passos da criação na Escama, NPC, bônus ao vivo e vantagens por categoria | Builder FE - Vitral | fix/fe-wizard-passos (wt-fe27) | em construção |
+| FE-5C/FE-27 criação: casca, voltar um passo e saída com aviso | Semente (encerrada); ajustes Builder FE - Cadarço; 3a Revisor - Ampulheta | fix/fe-wizard-casca (wt-fe5c) | 3a AJUSTES: 3 bloqueiam, sessão que cai no meio ([parecer](achados/REVISAO-FE-27-CASCA.md)); em correção |
+| FE-27 passos da criação na Escama, NPC, bônus ao vivo e vantagens por categoria | Vitral (encerrada): Atributos entregue (13b8c03), aguarda 3a; Vantagens e demais com Builder FE - Cadarço | fix/fe-wizard-passos (wt-fe27) | em construção |
 | OPS-4 primeiro acesso quase instantâneo (dono) | A: Rastelo com a OPS-E; B a D: Ops - Fagulha | fix/ops-partida (wt-partida) | em andamento; não trava a publicação; [pacote](pacotes/OPS-4.md) |
-| FE-25 listas da configuração e Minhas fichas (entrega) | Corrimão; 3a Revisor - Peneira | fix/fe-padrao-config | entregue (d9e6aaa, 2cf4724, 386eb8a, 4b8fae3), em 3a; junta sem conflito. Segunda passada: Itens, Tipos de Item, rodapés de Classes, Raças, Vantagens, Raridades e Itens, R33 a R35 |
+| FE-25 listas da configuração e Minhas fichas (entrega) | Corrimão; 3a Revisor - Peneira | fix/fe-padrao-config | entregue (d9e6aaa, 2cf4724, 386eb8a, 4b8fae3), ajustes entregues (4d2af1c, 568ab21, f67cfee); Corrimão encerrado; 3a APROVADO, integrado (cfab317), build verde, 3b PASSOU; sobras baixas na segunda passada, depois do tema das cores |
+| BE-25 quem saiu do jogo não mexe mais na ficha (QA, GRAVE) | Builder BE - Cancela | fix/be-acesso-ficha (wt-be25) | em construção; [pacote](pacotes/BE-25.md) |
+| FE-48 instalar no celular (webapp), pedido do dono | Builder FE - Rastelo, depois do OPS-E | a criar | na fila; [pacote](pacotes/FE-48.md); prova final só no site publicado, em Android e iPhone reais |
+| FE-49 diário: quem lê a anotação do Mestre (R42, R43 do QA) | próximo Builder FE livre | a criar | na fila; [pacote](pacotes/FE-49.md) |
+| FE-28 etapa a, faixa verde nas telas | Encaixe e Talha | fix/fe-fundo, fix/fe-menu-sobre | integrado (12cf03d, b20fa71), suíte verde, na main b20fa71; 3a feita: média do topo fixo no FE-4A, baixas na etapa b e na criação; 3b rápida feita (R46 e R47 no FE-51) |
+| BE-3 bloco 3, ajustes da 3a | Builder BE - Estribo; 3a Revisor - Esquadro | a mesma do bloco 3 (wt-be3) | em construção; [pacote](pacotes/BE-3-AJUSTES.md) |
+| BE-26 conta só entra com aprovação do admin (pedido do dono; não segura a publicação) | Builder BE - Porteiro; 3a Revisor - Aldrava | fix/be-aprovacao (wt-be26) | em construção; [pacote](pacotes/BE-26.md) |
+| FE-50 tela de espera e aprovação no admin | Builder FE - Postigo | fix/fe-aprovacao (wt-fe50) | em construção; [pacote](pacotes/BE-26.md) |
+| OPS-E e OPS-4 A, aviso Acordando e _headers (entrega) | Builder FE - Rastelo; 3a Revisor - Peneira | fix/ops-cloudflare 09637bd, 9ef1668 | 3a AJUSTES: ALTA é o 404 do Worker (segura a publicação), 2 baixas com o Rastelo; repetir gravação em 503 fica (o Worker só dá 503 sem ter entregue); junto: 404 para arquivo inexistente no Worker (Estaleiro) e HSTS; aviso e _headers ainda não vistos em navegador |
+| FE-51 cores das etiquetas e contraste (pedido do dono) | Revisor - Aquarela (Opus), aplica Builder FE - Talha | na fix/fe-fundo | revisão pronta e aprovada ([CORES](achados/CORES.md)), aplicação com Talha, Arremate e Rastelo; [pacote](pacotes/FE-51.md); absorve R46 e R47 |
+| OPS-5 servidor não dorme no meio do jogo (pedido do dono, antes de publicar) | Ops - Estaleiro; 3a Revisor - Aldrava | a criar | na fila, depois do build que não encerra; [pacote](pacotes/OPS-5.md) |
+| BE-27 segredo do Google fora da sessão gravada; vantagem sem tipo dá 409 | Ops - Fagulha, depois do teste nativo; 3a Aldrava | a criar | na fila; [pacote](pacotes/BE-27.md) |
+
+**Canal de entrega (24/12):** agentes não usam mais `maestri ask "Claude Code"`; gravam arquivo em `/private/tmp/claude-501/s/713755736772/scratchpad/entregas/`. Motivo: as mensagens cortavam o que o dono digitava.
+| FE-4A parte 1, ficha nova: abas, cabeçalho, barra (entrega) | Cumeeira (encerrada); 3a Revisor - Candeia | fix/fe-ficha-casca 2dd8bf7, ce05309, com FE-6B por merge | em 3a; não conferido: jogador vendo NPC liberado; parte 2 com outro builder depois da 3a |
+| FE-4A ajustes da 3a e parte 2 | Builder FE - Arremate; 3a Revisor - Candeia | fix/fe-ficha-casca (wt-fe4a) | em construção; [parecer](achados/REVISAO-FE-4A.md); item 5: usar "Ajustar pontos" com saldo negativo |
+| OPS-6 robô não gasta o servidor (medo do dono) | novo Ops, depois da entrega do Estaleiro (mesmos arquivos); 3a Aldrava | a criar | parte de conta FEITA (regras em local/), falta o valor do aviso de cobrança; código na fila, logo após a primeira publicação; [pacote](pacotes/OPS-6.md) |
+| Build que encerra (31ac847) e 404 de arquivo inexistente (a23aa38) | Ops - Estaleiro; 3a Revisor - Aldrava | fix/esteira-front | APROVADO e integrado (ef50a1d, 3f6e1af; [parecer](achados/REVISAO-ESTEIRA-FRONT.md)); exige o _headers da fix/ops-cloudflare no front; OPS-5 vem na mesma branch |
+
+**Repositório público:** estado de contas, domínio e regras de bloqueio ficam em `local/`, fora do git.
+| OPS-E front integrado: Acordando o servidor (tarja), _headers, HSTS, ícones da entrada | Builder FE - Rastelo; 3a Peneira, tarja conferida pelo Orquestrador no diff e no print | fix/ops-cloudflare | integrado (ff56170); suíte e build em andamento. Sobra: a rodinha da tarja sai azul (padrão do componente), vai com o tema das cores |
+| BE-27 segredo e pedido sem login fora da sessão; vantagem sem tipo | Ops - Fagulha; 3a Revisor - Aldrava | fix/be-sessao-enxuta (1046347) | em 3a; já vai na rodada 4 da nativa |
+| OPS-5 servidor ligado 3 h depois do uso de jogo | Ops - Estaleiro; 3a Revisor - Aldrava | fix/esteira-front (d129fa0, 7414706) | APROVADO e integrado ([parecer](achados/REVISAO-OPS-5.md)); prova real no ar, itens 1b, 4b e 6 do PUBLICAR.md |
+| BE-9 parte B, canal de tempo real e pacote de regras (entrega) | Builder BE - Sineta | fix/be-tempo-real (3f2a3b4, 2cab7ab, e27fd0c, c5fba8b, e0dfa7c) | entregue ([entrega](pacotes/BE-9B-ENTREGA.md)); 3a em Opus depois da publicação; parte C em construção. O canal é /api/v1/eventos: incluir nos caminhos de jogo do Worker (OPS-5) quando entrar |
+| BE-28 Jogador não muda o próprio XP; Insólitus | | | na fila, depois do BE-3 e do BE-25; [pacote](pacotes/BE-28.md) |

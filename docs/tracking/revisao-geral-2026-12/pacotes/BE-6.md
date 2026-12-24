@@ -39,3 +39,6 @@ Da revisão do FE-12B: sigla com acento ("FÉ") é aceita no cadastro, mas valid
 Do FE-9: o efeito FORMULA_CUSTOMIZADA ignora o alvo escolhido (resolverAlvo): gravar e aplicar o alvo. Lido no código, confirmar com teste.
 
 Do FE-8 (MB-11): GET /jogos devolve também nomeMestre e o status de quem pede, numa consulta só, sem N+1. Campos novos, nada sai. Hoje a tela do jogador faz uma consulta de status por jogo.
+
+Do QA (R9 do QA-3B.md): conta banida com sessão aberta continua recebendo 200. Banir encerra na hora: toda chamada autenticada confere o status e responde como o login já responde a um banido, sem consulta extra pesada por chamada; o canal de eventos (BE-9) também fecha. Teste pela API: sessão aberta, banir, próxima chamada recusada; desbanir volta a funcionar.
+(R10) Banido que tenta entrar volta ao login sem mensagem: a falha do OAuth redireciona para o login com o motivo no endereço.

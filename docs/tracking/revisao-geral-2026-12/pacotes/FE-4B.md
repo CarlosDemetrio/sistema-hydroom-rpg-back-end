@@ -1,5 +1,5 @@
 # PACOTE FE-4B · Aba Ficha: resumo, atributos e aptidões
-Worktree: a criar pelo Orquestrador (branch fix/fe-ficha-aba). Depende de: FE-3.
+Worktree: /private/tmp/claude-501/s/713755736772/scratchpad/wt-fe4b (branch fix/fe-ficha-aba, com node_modules, já com FE-9 e FE-3; o FE-3 está em revisão). Depende de: FE-3.
 Regras comuns, verificação e entrega: as do cabeçalho de [FE-4](FE-4.md) e a [FICHA](../FICHA.md) (testes um por vez, pela fila). Se algo não bater, PARE e reporte.
 Desenho: [achados/TELAS-2.md](../achados/TELAS-2.md). Onde divergir do texto antigo de FE-4.md, vale o desenho.
 Arquivos do pacote e seus specs (não toque em outros): JD/components/{ficha-resumo-tab,ficha-atributos-tab,ficha-aptidoes-tab}/**.

@@ -323,6 +323,7 @@ public class VantagemConfiguracaoService extends AbstractConfiguracaoService<Van
      * Lista pré-requisitos de uma vantagem.
      */
     public List<VantagemPreRequisito> listarPreRequisitos(Long vantagemId) {
+        buscarPorId(vantagemId);
         return prerequisitoRepository.findByVantagemId(vantagemId);
     }
 

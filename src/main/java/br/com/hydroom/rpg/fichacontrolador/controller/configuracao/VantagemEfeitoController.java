@@ -34,7 +34,7 @@ public class VantagemEfeitoController {
     private final VantagemEfeitoMapper mapper;
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.podeLerVantagem(#vantagemId)")
     @Operation(summary = "Listar efeitos de uma vantagem")
     public ResponseEntity<List<VantagemEfeitoResponse>> listar(
             @PathVariable Long jogoId,

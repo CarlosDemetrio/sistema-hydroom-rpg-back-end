@@ -12,7 +12,11 @@ public record TipoItemConfigRequest(
     @NotBlank @Size(max = 100) String nome,
     @NotNull CategoriaItem categoria,
     SubcategoriaItem subcategoria,
-    boolean requerDuasMaos,
+    Boolean requerDuasMaos,
     @NotNull @Min(1) Integer ordemExibicao,
     @Size(max = 300) String descricao
-) {}
+) {
+    public TipoItemConfigRequest {
+        if (requerDuasMaos == null) requerDuasMaos = false;
+    }
+}

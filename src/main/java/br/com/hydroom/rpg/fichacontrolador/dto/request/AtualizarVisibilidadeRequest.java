@@ -12,5 +12,9 @@ public record AtualizarVisibilidadeRequest(
      * Se true, substitui completamente a lista de jogadores com acesso (soft-deleta existentes).
      * Se false (padrão), apenas adiciona novos jogadores à lista existente.
      */
-    boolean substituir
-) {}
+    Boolean substituir
+) {
+    public AtualizarVisibilidadeRequest {
+        if (substituir == null) substituir = false;
+    }
+}

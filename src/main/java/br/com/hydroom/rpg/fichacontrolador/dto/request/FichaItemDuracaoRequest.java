@@ -8,5 +8,9 @@ import jakarta.validation.constraints.NotNull;
  */
 public record FichaItemDuracaoRequest(
         @NotNull @Min(1) Integer decremento,
-        boolean restaurar
-) {}
+        Boolean restaurar
+) {
+    public FichaItemDuracaoRequest {
+        if (restaurar == null) restaurar = false;
+    }
+}

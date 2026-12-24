@@ -6,8 +6,23 @@ JD = features/jogador/pages/ficha-detail; WZ = features/jogador/pages/ficha-form
 
 Arquivos do pacote (não toque em outros): JD/ficha-detail.component.ts, JD/components/{ficha-header,ficha-resumo-tab,ficha-atributos-tab,ficha-aptidoes-tab,ficha-vantagens-tab,level-up-dialog}/*.
 
-Itens: J04, J06 (chamada ao abrir), J26, J28, J30 a J37, J41, J42, J64 (comparar o valor base, como o back), J71 (vantagem), J72, J77, J78. Ligar os outputs estadoAlterado e inventarioAlterado de FE-6 e FE-7.
+Itens: J04, J06 (chamada ao abrir), J26, J28, J30 a J37, J41, J42, J64 (comparar base + nível + adicionados, como o back; ver CT-42 abaixo), J71 (vantagem), J72, J77, J78. Ligar os outputs estadoAlterado e inventarioAlterado de FE-6 e FE-7.
 Em todos os arquivos do pacote: J07 (classes Tailwind viram PrimeFlex), J70 (toast duplicado), J73 (acentos).
 
 ## Acréscimos do relatório de fluxo (/Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/achados/FLUXO-UX.md)
 FX-13 (comprar vantagem na aba, reusando step-vantagens), FX-19, FX-20, seção 4.8. Depende também do FE-5 e do BE-2.
+
+## Acréscimos do contrato (/Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/achados/CONTRATO.md)
+- **CT-42, teto de atributo no level-up** (`level-up-atributos-step.component.ts`, `podeAdicionar`, `todosNoLimite` e a barra). O back valida `base + nivel`, e o level-up grava os pontos em `nivel`. Comparar com o teto do nível a soma abaixo; raça, vantagem e itens (`outros`, `total`) ficam fora:
+  ```ts
+  const valor = a.base + a.nivel + (this.pontosAdicionados()[a.atributoAbreviacao] ?? 0);
+  ```
+  Teste primeiro: teto 10, base 6, nível 3, então aceita 1 ponto e trava o segundo; com `outros` 5, o resultado é o mesmo.
+- **CT-46, jogador vendo NPC liberado: só o Resumo** (DP-2, `ficha-detail.component.ts`). Quando a ficha é NPC e quem vê não é o Mestre do jogo, renderizar só a aba Resumo e pedir só `GET /fichas/{id}` e `GET /fichas/{id}/resumo`. Não pedir atributos, vantagens, itens, anotações, galeria, prospecção nem estado de combate. No Resumo, os atributos vêm de `resumo.atributosTotais` (sigla e total, sem ímpeto).
+  Teste primeiro: dado NPC e jogador, quando abre, então existe uma aba e só essas duas chamadas; dado NPC e Mestre, então todas as abas.
+- **CT-45, quanto falta para o próximo nível** (DP-1, `ficha-resumo-tab.component.ts`, junto do J31). O personagem nasce no nível 1 com 0 XP; o back não muda. O próximo nível é o menor `nivel` maior que o atual, pois a sequência pode ter lacunas. Mostrar "Faltam X XP para o nível N", com `X = proximo.xpNecessaria - resumo.xp`. Na barra, a base é a XP do nível atual; no nível 1, onde todos nascem, é sempre 0, para a barra não recuar ao passar de 1.000 XP:
+  ```ts
+  const base = resumo.nivel > 1 ? (nivelAtual?.xpNecessaria ?? 0) : 0;
+  ```
+  Sem níveis configurados: "Este jogo ainda não tem níveis configurados", nunca barra cheia nem "nível máximo".
+  Teste primeiro: tabela padrão, nível 1 e 0 XP, então "Faltam 3.000 XP para o nível 2" e barra em 0%; com 1.500 XP, 50%.

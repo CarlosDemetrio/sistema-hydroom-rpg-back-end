@@ -11,3 +11,10 @@ Em todos os arquivos do pacote: J07 (classes Tailwind viram PrimeFlex), J70 (toa
 
 ## Acréscimos do relatório de fluxo (/Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/achados/FLUXO-UX.md)
 FX-12, FX-14, FX-15, seção 4.7; step-vantagens utilizável fora do wizard (entradas fichaId, jogoId, saldo; saída comprada).
+
+## Acréscimos do contrato (/Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/achados/CONTRATO.md)
+- **Jogo sem níveis** (`ficha-wizard.component.ts` `carregarDadosPasso3` e `steps/step-atributos`). Hoje, sem níveis, o teto vira 20 fixo e os pontos são só os de classe e raça, sem explicação. Quando `listNiveis` vier vazia, mostrar no topo do passo: "Este jogo ainda não tem níveis configurados, por isso não há pontos de nível para distribuir." Mestre vê também o link "Configurar níveis" (`/mestre/config/niveis`); jogador vê "Fale com o Mestre". Não bloquear o avanço nem mostrar teto: sem nível, o back não valida teto.
+  Continua valendo mesmo depois do FE-15, que avisa antes de entrar no wizard.
+  Teste primeiro: dado `listNiveis` vazia, então o aviso aparece, "Próximo" segue ativo e não há "/ 20" na tela.
+- **DP-3, texto vazio apaga** (`steps/step-descricao/step-descricao.component.ts`). Emitir o texto como está, inclusive `''`. Hoje `valor || null` faz a descrição antiga voltar, porque nulo mantém o valor. Nome do personagem não entra: é obrigatório.
+  Teste primeiro: dada descrição preenchida, quando apaga tudo, então emite `''` e o PUT leva `descricao: ''`.

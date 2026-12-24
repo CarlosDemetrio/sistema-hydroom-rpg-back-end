@@ -14,7 +14,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | Front mestre, shared, PrimeNG | Analista - Prisma (dispensado) | achados/FE-MESTRE.md | entregue: 5 P0, 39 P1, 22 P2 |
 | Front jogador, core | Analista - Bússola (dispensado) | achados/FE-JOGADOR.md | entregue: 7 P0, 51 P1, 13 P2 |
 | Back | Analista - Granito (dispensado) | achados/BE.md | entregue: 10 P0 (9 reproduzidos), 35 P1, 4 P2 |
-| Contrato front x back | Analista - Ponte | achados/CONTRATO.md | em andamento |
+| Contrato front x back | Analista - Ponte | achados/CONTRATO.md | entregue: 19 P0, 24 P1, 3 P2 |
 | Passeio nas telas | QA - Vigia | achados/QA.md | em andamento |
 | Fluxo e UI/UX (prioridade do dono) | Analista - Trilha (dispensado) | achados/FLUXO-UX.md | entregue |
 
@@ -44,7 +44,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 - Campo "Ativo" das configurações sai das telas: o back nunca o gravou.
 - Atributos do NPC preenchidos pela dificuldade passam a ser gravados.
 - Dado de prospecção aceita de 1 a 100 faces, como o back.
-- Teto de atributo do nível vale para o valor base, como o back já valida.
+- Teto de atributo do nível vale para base + nível + pontos adicionados, como o back já valida (raça, vantagem e itens ficam fora).
 - Configuração alterada: fichas recalculam sozinhas e o Mestre vê quantas mudaram.
 - XP para vários personagens de uma vez no painel da sessão.
 - Comprar vantagem depois da criação sempre que houver pontos; quem distribui os pontos é o Jogador (em NPC, o Mestre).
@@ -63,3 +63,13 @@ Testes: um processo por vez, pela fila scripts/qa/um-teste.sh.
 - Diagnóstico do jogo avisa o que falta ou está incoerente e leva à tela que resolve.
 - Habilidades do jogo: só o Mestre edita; o jogador consulta (FE-8).
 - Pacotes: BE-6 (depois de BE-3) e FE-15 (por último).
+
+## Decisões do contrato (24/12)
+- DP-1: personagem nasce no nível 1; a tela mostra quanto XP falta para o 2 (FE-4). A tabela padrão não muda.
+- DP-2: jogador com NPC liberado vê só o Resumo (FE-4).
+- DP-3: em configuração e na descrição da ficha, texto vazio apaga e nulo mantém. Donos: BE-3 (mappers, `Update*Request` e services de configuração), FE-12 (habilidades), FE-5 (descrição da ficha). As demais telas já enviam vazio: FE-9, FE-10 e FE-11 só não podem converter para nulo. Número opcional fica fora.
+- DP-4: referência já excluída aparece como "(excluído)" e não derruba a tela (BE-3). Nada é restaurado.
+- DP-5: tela de dificuldades de NPC (FE-16).
+- DP-6: atributo de vida, essência e carga escolhido pelo Mestre (BE-6).
+- Pacotes novos: BE-7 (campo opcional ausente; independente) e FE-16 (depois de FE-1, FE-2, FE-10, FE-13 e BE-3; antes do FE-15, que mexe na mesma rota e no mesmo menu).
+- Em aberto, para o Orquestrador: o BE-2 passa a recusar (422) atributos acima do saldo, e o FE-13 grava os atributos da dificuldade pelo mesmo endpoint. Um NPC de nível 1 tem poucos pontos, então a dificuldade falharia. Sugestão: NPC não valida saldo nem teto, no BE-2.

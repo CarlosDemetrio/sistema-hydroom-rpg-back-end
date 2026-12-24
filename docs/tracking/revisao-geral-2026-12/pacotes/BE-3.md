@@ -41,3 +41,47 @@ Mudanças:
 Teste primeiro: teste HTTP com MockMvc (o teste só de service não reproduz o BE-26): dado bônus `BBA`, quando edita a sigla de Força para `BBA`, então 409. Dado categoria usada por vantagem, quando exclui, então 409 e `GET /vantagens` responde 200.
 
 CT-25: vantagem Insólitus não exige formulaCusto. A resposta da alteração não muda; informe a quantidade de fichas recalculadas no header X-Fichas-Recalculadas (expor no CORS).
+
+## Acréscimos do contrato (/Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/achados/CONTRATO.md)
+Este pacote é o único dono dos mappers de configuração, dos `Update*Request` e dos services de configuração para os itens abaixo.
+
+### CT-40 / DP-4 · Referência já excluída aparece como "(excluído)"
+O 409 impede casos novos. Jogos que já excluíram algo em uso continuam com 500: a leitura precisa tolerar a referência ausente. Não restaurar o item nem apagar a referência.
+- Novo `mapper/ReferenciaExcluida.java`:
+  ```java
+  public final class ReferenciaExcluida {
+      public static final String TEXTO = "(excluído)";
+      private ReferenciaExcluida() {}
+      public static <T> String ler(T referencia, Function<T, String> campo) {
+          if (referencia == null) return null;
+          try { return campo.apply(referencia); }
+          catch (EntityNotFoundException | ObjectNotFoundException e) { return TEXTO; }
+      }
+  }
+  ```
+- Usar com `expression` nos nomes e abreviações de `AptidaoConfigMapper`, `VantagemEfeitoMapper`, `VantagemConfigMapper` (categoria e pré-requisitos), `ClassePersonagemMapper`, `ClasseVantagemPreDefinidaMapper`, `ClasseEquipamentoInicialMapper`, `RacaMapper`, `RacaVantagemPreDefinidaMapper` e `NpcDificuldadeConfigMapper`. Exemplo, com `imports = {ReferenciaExcluida.class, TipoAptidao.class}` no `@Mapper`:
+  ```java
+  @Mapping(target = "tipoAptidaoNome", expression = "java(ReferenciaExcluida.ler(entity.getTipoAptidao(), TipoAptidao::getNome))")
+  ```
+  O id da referência continua na resposta. Em `ClasseEquipamentoInicialMapper`, raridade, cor e categoria do item excluído saem nulas.
+- **Só o mapper não basta em Classes:** a consulta falha antes dele. `ConfiguracaoClasseRepository.java:39-40,51-52` busca `cb.bonus` e `ab.aptidao` com `LEFT JOIN FETCH` e lança `FetchNotFoundException`. Tirar só esses dois fetches internos (manter `c.bonusConfig` e `c.aptidaoBonus`); o nome passa a ser lido pelo mapper. Mesmo ajuste em `ConfiguracaoRacaRepository.java:39-40` (`ba.atributo`, `cp.classe`) e `NpcDificuldadeConfigRepository.java:40` (`va.atributoConfig`). Conferir quem usa essas consultas fora de transação.
+- `ClasseEquipamentoInicialRepository.java:22-24`: o `JOIN FETCH c.itemConfig` faz a linha sumir da aba. Tirar os três fetches para ela aparecer como "(excluído)" e poder ser removida.
+- **Não mexer** nas consultas do cálculo (`RacaBonusAtributoRepository`, `ClasseBonusRepository`, `ClasseAptidaoBonusRepository`): referência excluída não soma na ficha, como hoje.
+
+Teste primeiro (MockMvc): criar a referência, excluir o item direto pelo repositório (`entity.delete()` e `save`, porque a API passa a recusar), limpar a sessão e pedir a lista. Um caso por linha, todos com 200 e "(excluído)": categoria em vantagem; tipo em aptidão; atributo em efeito, em bônus de raça e em dificuldade de NPC; aptidão e bônus em classe e em efeito; membro em efeito; vantagem pré-definida em classe e em raça; item no equipamento inicial. Em cada sub-registro, conferir também que o DELETE dele funciona. Se ler o id disparar a mesma exceção, PARE e reporte.
+
+### CT-43 / DP-3 · Texto vazio apaga, nulo mantém
+- Novo `mapper/TextoOpcional.java`, com `@Named("vazioApaga") static String vazioApaga(String s) { return s == null || s.isBlank() ? null : s; }`. Em cada `updateEntity`, usar `qualifiedByName = "vazioApaga"` SÓ nos textos opcionais. O `NullValuePropertyMappingStrategy.IGNORE` fica: ele olha o valor recebido, então nulo continua mantendo.
+- Campos: `descricao` em todas as configurações que a têm; `descricaoImpeto` e `formulaImpeto` (atributo); `formulaBase` (bônus); `sigla` e `descricaoEfeito` (vantagem); `cor` (categoria); `danoEfeito` (habilidade); `propriedades` (item). Antes de incluir cada um, conferir que a coluna aceita nulo; se não aceitar, PARE e reporte.
+- **Nunca** em nome, abreviação de atributo, sigla de bônus, cor de raridade ou fórmula de custo de vantagem comum: vazio nesses campos responde 400 ou 422 com mensagem clara.
+- `UpdateVantagemRequest.sigla` tem `@Size(min = 2, max = 5)` e recusa `''`: trocar por `@Pattern(regexp = "^$|^.{2,5}$")`, com a mesma mensagem.
+- `HabilidadeConfigService`, `ItemConfigService`, `RaridadeItemConfigService`, `TipoItemConfigService` e `NpcDificuldadeConfiguracaoService` filtram nulo ao copiar campos: deixar o texto apagado chegar à entidade.
+- Número opcional (valor e durabilidade de item, BE-52) fica como está: a decisão vale para texto.
+
+Teste primeiro (MockMvc): bônus com fórmula, PUT com `formulaBase: ""`, então GET traz nulo; PUT com `formulaBase: null`, então mantém. Repetir os dois casos para descrição em cada configuração, e nome vazio, que não pode apagar o nome.
+
+### Complemento do CT-25
+`VantagemConfig.formula_custo` é `NOT NULL` e o `ddl-auto=update` não remove essa restrição. Insólitus sem fórmula (nula ou vazia) grava `"0"`; não gravar nulo. A concessão pelo Mestre já custa 0, então nada muda no saldo.
+
+### DP-5 · Apoio ao FE-16
+`NpcDificuldadeAtributoResponse` ganha `atributoAbreviacao`, que o front já declara e nunca recebe. É acréscimo: nenhum campo existente muda.

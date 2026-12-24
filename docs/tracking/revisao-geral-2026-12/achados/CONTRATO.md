@@ -48,12 +48,12 @@ Formato: ID | severidade | arquivo:linha | o que o usuário vê | causa | corre�
 | CT-37 | P1 | `core/stores/config.store.ts`; `config-sidebar.component.ts:156-254`; `ficha-detail.component.ts:564`; `level-up-dialog.component.ts:118`; `ficha-sessao-tab.component.ts:296`; `categorias-vantagem-config.component.ts:263`; `ficha-calculation.service.ts:101` | Contadores do menu de configuração sempre 0; dados do nível atual ausentes na ficha; aptidões do level up sem agrupamento; contagem por categoria sempre 0 | O `ConfigStore` é lido em 6 lugares e nenhum código chama os seus `set...` | Carregar o store ao selecionar o jogo (`CurrentGameService`) e atualizá-lo após cada gravação nas telas de configuração | grep em todo `src/app` |
 | CT-38 | P1 | `BE/controller/configuracao/*Controller.java` `atualizar` + `AbstractConfiguracaoService.java:82` | Mestre consegue dar a um atributo a sigla já usada por um bônus: a regra de sigla única não vale na edição. Nome repetido dá mensagem genérica "Este recurso já existe" | O controller altera a própria entidade gerenciada antes de validar; `existente` e `atualizado` são o mesmo objeto e a comparação nunca acusa mudança | Validar contra o request antes de aplicar (passar nome/sigla originais) ou mapear para uma entidade nova não gerenciada | Prova em execução: PUT atributo com sigla `BBA` → 200 |
 | CT-39 | P1 | requests do back com `boolean`/`int` primitivo: `DuplicarFichaRequest`, `FichaItemAdicionarRequest`, `FichaItemDuracaoRequest`, `AtualizarVisibilidadeRequest`, `TipoItemConfigRequest`, `ClasseEquipamentoInicialRequest` | Se a tela não envia o campo, ou envia `null`, a resposta é "Erro interno" (500) | O Jackson 3 recusa `null` em primitivo e a falha cai no handler genérico (CT-15) | Trocar por `Boolean`/`Integer` com valor padrão no construtor compacto | Prova em execução: duplicar sem `manterJogador` → 500 |
-| CT-40 | P0 | `BE/service/configuracao/AbstractConfiguracaoService.java:94-101` e os `deletar` próprios | Mestre exclui um item usado por OUTRA configuração e telas inteiras param de abrir com "Erro interno", sem saída pela tela (quadro em "Exclusão x telas") | Mesma causa do BE-09: o item some por `@SQLRestriction`, a referência fica e o mapper estoura `EntityNotFoundException` | A do BE-3 (409 por uso em outras configurações). **Falta no pacote:** jogo que já excluiu continua quebrado; ver DP-4 | Prova em execução |
-| CT-42 | P1 | `BE/service/FichaValidationService.java` `validarLimitadorAtributo`; `level-up-dialog.component.ts` `salvarAtributos`; `level-up-atributos-step.component.ts` `podeAdicionar` | Risco na correção do J64: o "+" do level-up deixa de travar no teto e o erro aparece só depois, ao salvar outra tela | O registro diz que o teto vale para o valor base "como o back já valida", mas o back valida `base + nivel`. E o level-up grava os pontos em `nivel`, não em `base`: comparar só `base` nunca chega ao teto | No FE-4, comparar `a.base + a.nivel + adicionados` com o teto (sem raça, vantagem e itens). Corrigir a frase da decisão no REGISTRO | Leitura dos três arquivos |
+| CT-40 | P0 | `BE/service/configuracao/AbstractConfiguracaoService.java:94-101` e os `deletar` próprios | Mestre exclui um item usado por OUTRA configuração e telas inteiras param de abrir com "Erro interno", sem saída pela tela (quadro em "Exclusão x telas") | Mesma causa do BE-09: o item some por `@SQLRestriction`, a referência fica e o mapper estoura `EntityNotFoundException` | A do BE-3 (409 por uso em outras configurações). Jogo que já excluiu: referência aparece como "(excluído)" (DP-4, também no BE-3) | Prova em execução |
+| CT-42 | P1 | `BE/service/FichaValidationService.java` `validarLimitadorAtributo`; `level-up-dialog.component.ts` `salvarAtributos`; `level-up-atributos-step.component.ts` `podeAdicionar` | Risco na correção do J64: o "+" do level-up deixa de travar no teto e o erro aparece só depois, ao salvar outra tela | O registro diz que o teto vale para o valor base "como o back já valida", mas o back valida `base + nivel`. E o level-up grava os pontos em `nivel`, não em `base`: comparar só `base` nunca chega ao teto | No FE-4, comparar `a.base + a.nivel + adicionados` com o teto (sem raça, vantagem e itens). Frase corrigida no REGISTRO | Leitura dos três arquivos |
 | CT-43 | P1 | mappers com `NullValuePropertyMappingStrategy.IGNORE` (todos os de `BE/mapper/configuracao`) x formulários de `CFG/` | Mestre apaga um campo opcional (descrição, fórmula do bônus), salva, vê "sucesso" e o valor antigo continua | O front manda `null` (ou omite); o back entende `null` como "não mudar". O BE-52 cita itens, habilidades e NPC, mas vale para todas as configurações | Contrato único: o front manda `""` para limpar texto, e o back converte `""` em nulo nos `atualizarCampos`. Conferir a validação de cada campo com `""` | Prova em execução: PUT bônus com `formulaBase:null` mantém a fórmula |
 | CT-44 | P1 | `CFG/niveis-config/niveis-config.component.ts:274`; `BE/model/NivelConfig.java:77-78`; `CreateNivelRequest.java:39` | Criar um nível sem tocar em "Permitir renascimento" dá "Violação de integridade dos dados" | `form.reset()` deixa o campo `null` (mesma raiz de FM-04 e CT-35); o mapper copia o nulo para coluna obrigatória | FM-04 resolve no front. No back, nulo vira `false` ao criar | Prova em execução: POST nível com `permitirRenascimento:null` → 409 |
-| CT-45 | P1 | `BE/config/defaults/DefaultNiveisProvider.java:14-15`; `BE/service/FichaService.java` (nível inicial 1; `concederXp`) | No jogo padrão, conceder os primeiros 1000 XP não sobe de nível nem abre o level-up: o personagem já nasce no nível 1, que custa 1000 XP | A ficha nasce com nível 1 e XP 0, mas a tabela diz que XP 0 é nível 0 | Pontos e teto por `ficha.nivel` (BE-03) resolvem a edição. O nível inicial é decisão pendente DP-1 | Prova em execução: XP 1000 → nível 1; XP 3000 → nível 2 |
-| CT-46 | P1 | `BE/service/FichaItemService.java`, `FichaVantagemService.java` (`verificarAcessoLeitura`), `FichaAnotacaoService.java` x `FichaVidaService.java` | Jogador com acesso liberado a um NPC vê o resumo, mas ao tocar em Vantagens ou Equipamentos é expulso para "sem permissão" | Vida e resumo aceitam o acesso liberado; vantagens e itens recusam qualquer NPC para jogador. O J28 evita a carga automática das abas, não o clique | No FE-4, para jogador vendo NPC, mostrar só as abas que a API atende. Se ele deve ver o resto, é decisão pendente DP-2 | Leitura dos quatro services |
+| CT-45 | P1 | `BE/config/defaults/DefaultNiveisProvider.java:14-15`; `BE/service/FichaService.java` (nível inicial 1; `concederXp`) | No jogo padrão, conceder os primeiros 1000 XP não sobe de nível nem abre o level-up: o personagem já nasce no nível 1, que custa 1000 XP | A ficha nasce com nível 1 e XP 0, mas a tabela diz que XP 0 é nível 0 | Pontos e teto por `ficha.nivel` (BE-03) resolvem a edição. Nível inicial: DP-1 | Prova em execução: XP 1000 → nível 1; XP 3000 → nível 2 |
+| CT-46 | P1 | `BE/service/FichaItemService.java`, `FichaVantagemService.java` (`verificarAcessoLeitura`), `FichaAnotacaoService.java` x `FichaVidaService.java` | Jogador com acesso liberado a um NPC vê o resumo, mas ao tocar em Vantagens ou Equipamentos é expulso para "sem permissão" | Vida e resumo aceitam o acesso liberado; vantagens e itens recusam qualquer NPC para jogador. O J28 evita a carga automática das abas, não o clique | No FE-4, para jogador vendo NPC, mostrar só as abas que a API atende. DP-2: só o Resumo | Leitura dos quatro services |
 | CT-47 | P2 | `CFG/niveis-config/niveis-config.component.ts:114,269`; `CFG/pontos-vantagem-config/pontos-vantagem-config.component.ts:134,237` | O Mestre não consegue cadastrar nível acima de 35 | Teto fixo no front; os DTOs do back não têm `@Max` | Remover o máximo fixo (tudo é configurável) | Leitura; o back não recusou o nível 36 pelo número |
 
 Cadeia que trava usuário novo: todo cadastro nasce JOGADOR (`CustomOAuth2UserService.criarNovoUsuario`) e só o ADMIN promove a MESTRE, mas o painel do ADMIN está bloqueado (CT-07). Jogador também não acha jogo (CT-06) nem entra nele (CT-05).
@@ -97,53 +97,18 @@ Percurso (de onde vem, passos, onde trava, para onde vai) está em FLUXO-UX.md; 
 ## Situação em cada pacote
 Já cobertos: BE-1 (CT-02, 04, 05, 06, 07, 14, 15, 17, 19, 20, 21), BE-2 (CT-26, 27, 30, 36), BE-3 (CT-25, 28, 31, 38, 40), FE-1 (CT-11, 12, 13, 16, 18, menu do CT-34), FE-4 (exclusão do CT-34, FX-19), FE-2 (CT-35), FE-3 (CT-01, 09, 22, 37), FE-5 (CT-32, 33), FE-9 (CT-10, 25), FE-10 e FE-7 (CT-03, 08).
 
-**Acréscimos pedidos a pacotes existentes** (mesmos arquivos, sem pacote novo):
-- **FE-4:** CT-42, trocar "comparar o valor base" (J64) por "comparar base + nível + adicionados". CT-46, abas do jogador em NPC.
-- **FE-12:** CT-47, tirar o máximo 35 de níveis e pontos de vantagem.
-- **FE-5:** jogo sem níveis: o passo de atributos avisa que o Mestre ainda não configurou níveis.
-- **BE-3:** CT-40, jogos que já têm exclusão feita (depende da DP-4).
+Encaixados depois da revisão: FE-4 (CT-42, 45, 46), FE-5 (jogo sem níveis e CT-43), FE-12 (CT-43, 47), BE-3 (CT-40, 43 e abreviação do CT-23), BE-6 (CT-29), BE-7 (CT-39, 44), FE-16 (CT-23). CT-24 é só alinhamento de tipos, sem efeito para o usuário, e fica sem pacote.
 
-Sem pacote, aguardando decisão: CT-23 (DP-5), CT-29 (DP-6), CT-43 (DP-3), CT-45 (DP-1). CT-24 é só alinhamento de tipos, sem efeito para o usuário.
+## Decisões (24/12)
+- **DP-1:** nasce no nível 1; a tela mostra quanto falta para o 2 (FE-4).
+- **DP-2:** jogador com NPC liberado vê só o Resumo (FE-4).
+- **DP-3:** texto vazio apaga, nulo mantém (BE-3, FE-5, FE-12).
+- **DP-4:** referência já excluída aparece como "(excluído)" e não derruba a tela (BE-3).
+- **DP-5:** criar a tela de dificuldades de NPC (FE-16).
+- **DP-6:** atributo de vida, essência e carga escolhido pelo Mestre (BE-6).
 
-## Decisões pendentes
-- **DP-1 · Nível inicial:** personagem nasce no nível 1 com 0 XP, mas o padrão cobra 1000 XP pelo nível 1. Recomendo manter o nascimento no nível 1 e só avisar na tela quanto falta para o nível 2; mudar a tabela altera a configuração padrão.
-- **DP-2 · NPC liberado ao jogador:** ele vê só o resumo, ou também vantagens e equipamentos? Recomendo só o resumo, que é o que a API permite hoje.
-- **DP-3 · Limpar campo opcional:** adotar "texto vazio apaga, nulo mantém" em todas as configurações? Recomendo sim. Toca os formulários e o back juntos.
-- **DP-4 · Jogos já quebrados por exclusão:** restaurar o item excluído, ou mostrar a referência como "(excluído)"? Recomendo a segunda, que não desfaz o que o Mestre fez. Antes, conferir em produção se existe algum caso.
-- **DP-5 · Dificuldades de NPC:** o cadastro existe no back e não tem tela. Criar a tela agora ou depois?
-- **DP-6 · VIG e SAB fixos no cálculo de vida e essência** (também D-08 em BE.md): deixar o Mestre escolher o atributo?
-
-## Pacote proposto
-```
-PACOTE BE-6 · Campo opcional ausente não derruba a requisição
-Objetivo: omitir (ou mandar nulo em) um campo opcional usa o valor padrão, em vez de 500 ou 409.
-Não mudar: campos obrigatórios, regras de negócio, respostas, nomes de campos. Não tocar em services.
-Repo, branch e worktree: ficha-controlador, branch fix/be-campos-opcionais, worktree a criar pelo Orquestrador. Independe dos demais pacotes.
-Mudanças (CT-39 e CT-44), em src/main/java/br/com/hydroom/rpg/fichacontrolador/dto/request:
-  - DuplicarFichaRequest.manterJogador, FichaItemAdicionarRequest.forcarAdicao, FichaItemDuracaoRequest.restaurar,
-    AtualizarVisibilidadeRequest.substituir, configuracao/TipoItemConfigRequest.requerDuasMaos
-      -> boolean vira Boolean, padrão false no construtor compacto
-  - FichaItemAdicionarRequest.quantidade, FichaItemCustomizadoRequest.quantidade, configuracao/ClasseEquipamentoInicialRequest.quantidade
-      -> int vira Integer, padrão 1 no construtor compacto; manter @Min e @Max
-  - configuracao/CreateNivelRequest.permitirRenascimento -> padrão false no construtor compacto
-Modelo:
-    public record DuplicarFichaRequest(
-        @NotBlank(message = "Novo nome é obrigatório") @Size(max = 100) String novoNome,
-        Boolean manterJogador
-    ) {
-        public DuplicarFichaRequest {
-            if (manterJogador == null) manterJogador = false;
-        }
-    }
-Teste a escrever primeiro: novo RequestsOpcionaisTest, só com ObjectMapper do contexto:
-  dado {"novoNome":"X"}, quando desserializa DuplicarFichaRequest, então manterJogador é false; um caso por record, ausente e nulo.
-Comandos de verificação (um por vez): scripts/qa/um-teste.sh ./mvnw -q test -Dtest=RequestsOpcionaisTest
-  depois, um por comando: FichaItemServiceIntegrationTest, FichaVisibilidadeServiceIntegrationTest, ClasseEquipamentoInicialServiceIntegrationTest,
-  FichaCalculationItemEfeitoIntegrationTest (com "Classe,Classe$*" para incluir as aninhadas).
-Pronto quando: testes verdes + jev gate COMPLETE >= 0,90
-Se algo não bater com o pacote: PARE e reporte. Não improvise.
-Entrega: hash + diff --stat + saída dos comandos + veredito do gate
-```
+## Pacotes novos
+BE-7 (campo opcional ausente, CT-39 e CT-44) e FE-16 (dificuldades de NPC, CT-23), em `pacotes/`.
 
 ## A confirmar em tela
 - CT-46: abrir um NPC liberado como jogador e tocar em Vantagens e Equipamentos.

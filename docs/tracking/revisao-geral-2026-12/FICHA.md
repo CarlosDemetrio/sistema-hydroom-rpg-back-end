@@ -24,3 +24,19 @@ Pedido do dono: "várias telas estão usando de forma incorreta as coisas do pri
 `ID | severidade | arquivo:linha | o que o usuário vê | causa | correção exata | confirmado por`
 P0 = tela ou fluxo não funciona; P1 = funciona errado; P2 = cosmético ou dívida.
 Só entra o que foi confirmado lendo o código (ou o fonte do PrimeNG). Dúvida vai para a seção "A confirmar em tela". Agrupe causas repetidas num achado só, com a lista de arquivos. No fim, proponha pacotes (seção 6 do MAESTRI.md) sem dois pacotes tocando o mesmo arquivo.
+
+## Prioridade definida pelo dono (24/12)
+"a grande questão desse sistema é que tudo é configurável, o que faz ele poder ter vários problemas, mas o principal é realmente de fluxo, UI/UX e funcionalidade do front"
+
+1. Ordem de ataque: fluxo quebrado ou confuso > funcionalidade do front > UI/UX > back (só o que quebra tela, corrompe dado ou abre acesso indevido).
+2. Nada pode supor configuração existente ou com nome fixo. Testar cada tela e fluxo em quatro estados:
+   a. jogo com a configuração padrão;
+   b. jogo sem nenhum item daquela configuração (lista vazia, select vazio): a tela explica o que falta e leva até lá;
+   c. configuração parcial (raça sem classe permitida, classe sem bônus, vantagem sem efeito, nível sem pontos, fórmula com sigla que não existe mais);
+   d. configuração renomeada, alterada ou excluída depois que já existem fichas usando.
+3. Para cada fluxo, registrar: de onde o usuário vem, quantos passos, onde trava, como sabe que deu certo e para onde vai depois.
+
+## Segurança (decisão do dono, 24/12)
+"segurança nem é problema, isso vai ser usado por umas 5 pessoas e casualmente, apenas atualizando e arrumando as CVEs acho que tá ok já"
+- Fora do escopo: endurecimento, IDOR, rate limit, auditoria de autorização. Não gera pacote.
+- Dentro: atualizar dependências com CVE (PrimeNG continua em 21.1.1) e permissão que atrapalhe o uso (tela que oferece ação e a API nega).

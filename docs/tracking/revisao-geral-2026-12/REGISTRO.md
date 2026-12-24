@@ -221,5 +221,7 @@ HABILIDADES: lido como aprovado no "pode terminar tudo"; BE-22 vai para a fila d
 | BE-23 carga de 8 kg por ponto, pela fórmula do atributo (dono) | Builder BE - Faísca | fix/be-textos-padrao | junto do BE-12 |
 | FE-26 topo único | Builder FE - Alvorada; 3a Revisor - Lanterna | fix/fe-topo-unico | entregue (3d65c0d), em revisão |
 | BE-22 habilidades do personagem (dono) | Analista - Grimório | | BE-22A e FE-43 aprovados, publicar juntos |
-| BE-21 mural do grupo e FE-39 imprimir | Analista - Grimório | | em análise |
+| BE-21 mural do grupo e FE-39 imprimir | Analista - Grimório (dispensado) | | aprovados: BE-21A+FE-44 publicam juntos (independe da fila do cálculo); FE-39 por último |
 | BE-24 partes do jogo que se ligam e desligam (dono) | Analista - Chaveiro | | em análise; telas FE-45; passa à frente das funções novas |
+
+BE-9B/9C e FE-20, ao ligar o tempo real: incluir o evento jogo/mural (BE-21A).

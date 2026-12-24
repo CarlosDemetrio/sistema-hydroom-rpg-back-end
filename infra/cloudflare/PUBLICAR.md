@@ -21,6 +21,7 @@ GitHub → Actions → **Publicar na Cloudflare** → Run workflow. Anote os doi
 | # | O que fazer | Passa se |
 |---|---|---|
 | 1 | Abrir `https://hydroon.com.br` | certificado válido e tela de entrada (o certificado pode levar de minutos a 24 h) |
+| 1b | `curl -sI` num `main-*.js` do site | `max-age=31536000, immutable` |
 | 2 | Entrar com o Google, no computador e no celular | entra e volta para `hydroon.com.br` |
 | 3 | Recarregar a página em `/jogos` | a tela volta, sem erro |
 | 4 | Criar um jogo e uma ficha; mudar um valor | grava e continua depois de recarregar |
@@ -32,6 +33,10 @@ GitHub → Actions → **Publicar na Cloudflare** → Run workflow. Anote os doi
 | 10 | Restaurar essa cópia num banco vazio do Neon (ver README) | contagem de jogos, fichas e usuários igual |
 
 O administrador só vale na partida seguinte ao primeiro login (ver README).
+
+## Página aberta na versão anterior
+
+O front **não recarrega sozinho** quando um pedaço da versão antiga some: a troca de tela não acontece. Depois de publicar, quem estava com o site aberto precisa recarregar a página.
 
 ## Voltar atrás
 

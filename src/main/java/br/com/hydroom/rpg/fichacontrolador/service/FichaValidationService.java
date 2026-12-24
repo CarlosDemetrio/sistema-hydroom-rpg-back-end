@@ -37,10 +37,18 @@ public class FichaValidationService {
      * Valida se os pontos de atributo distribuídos não excedem o total acumulado da ficha.
      */
     public void validarPontosAtributo(List<FichaAtributo> atributos, PontosFichaService.PontosFicha totais) {
+        validarPontosAtributo(atributos, totais, 0);
+    }
+
+    /**
+     * @param dividaAnterior pontos que a ficha já devia antes da mudança; não pode aumentar
+     */
+    public void validarPontosAtributo(List<FichaAtributo> atributos, PontosFichaService.PontosFicha totais,
+                                      int dividaAnterior) {
         if (!totais.temNivelConfigurado()) return;
 
         int distribuidos = PontosFichaService.atributosGastos(atributos);
-        if (distribuidos > totais.atributo()) {
+        if (distribuidos - totais.atributo() > dividaAnterior) {
             throw new BusinessException(
                     "Pontos de atributo excedidos: distribuídos " + distribuidos
                             + ", disponíveis " + totais.atributo()
@@ -82,10 +90,15 @@ public class FichaValidationService {
      * Valida se os pontos de aptidão distribuídos não excedem o total acumulado da ficha.
      */
     public void validarPontosAptidao(List<FichaAptidao> aptidoes, PontosFichaService.PontosFicha totais) {
+        validarPontosAptidao(aptidoes, totais, 0);
+    }
+
+    public void validarPontosAptidao(List<FichaAptidao> aptidoes, PontosFichaService.PontosFicha totais,
+                                     int dividaAnterior) {
         if (!totais.temNivelConfigurado()) return;
 
         int distribuidos = PontosFichaService.aptidoesGastas(aptidoes);
-        if (distribuidos > totais.aptidao()) {
+        if (distribuidos - totais.aptidao() > dividaAnterior) {
             throw new BusinessException(
                     "Pontos de aptidão excedidos: distribuídos " + distribuidos
                             + ", disponíveis " + totais.aptidao());
@@ -214,11 +227,22 @@ public class FichaValidationService {
             List<FichaAptidao> aptidoes,
             NivelConfig nivel,
             PontosFichaService.PontosFicha totais) {
+        validarTudo(ficha, atributos, aptidoes, nivel, totais, 0, 0);
+    }
+
+    public void validarTudo(
+            Ficha ficha,
+            List<FichaAtributo> atributos,
+            List<FichaAptidao> aptidoes,
+            NivelConfig nivel,
+            PontosFichaService.PontosFicha totais,
+            int dividaAtributo,
+            int dividaAptidao) {
 
         if (!ficha.isNpc()) {
-            validarPontosAtributo(atributos, totais);
+            validarPontosAtributo(atributos, totais, dividaAtributo);
             validarLimitadorAtributo(atributos, nivel);
-            validarPontosAptidao(aptidoes, totais);
+            validarPontosAptidao(aptidoes, totais, dividaAptidao);
         }
         validarClassePermitidaPorRaca(ficha);
     }

@@ -329,6 +329,9 @@ public class FichaService {
         limparReferenciasExcluidas(ficha);
 
         Long jogoId = ficha.getJogo().getId();
+        // Medida antes da mudança: quem já devia pontos segue salvando
+        int dividaAtributo = dividaDeAtributo(ficha);
+        int dividaAptidao = dividaDeAptidao(ficha);
 
         // Atualizar campos simples
         if (request.nome() != null) {
@@ -417,7 +420,7 @@ public class FichaService {
         }
 
         // Validar e recalcular após salvar campos básicos
-        validarERecalcular(fichaAtualizada);
+        validarERecalcular(fichaAtualizada, dividaAtributo, dividaAptidao);
 
         return fichaAtualizada;
     }
@@ -702,6 +705,7 @@ public class FichaService {
                 .orElse(null);
 
         completarSubRegistros(ficha);
+        int divida = dividaDeAtributo(ficha);
 
         List<FichaAtributo> alterados = new ArrayList<>();
         for (AtualizarAtributoRequest req : requests) {
@@ -725,7 +729,8 @@ public class FichaService {
 
         List<FichaAtributo> todosAtributos = fichaAtributoRepository.findByFichaIdWithConfig(fichaId);
         if (!ficha.isNpc()) {
-            fichaValidationService.validarPontosAtributo(todosAtributos, pontosFichaService.calcularTotais(ficha));
+            fichaValidationService.validarPontosAtributo(
+                    todosAtributos, pontosFichaService.calcularTotais(ficha), divida);
         }
         fichaAtributoRepository.saveAll(todosAtributos);
 
@@ -752,6 +757,7 @@ public class FichaService {
         verificarAcessoEscrita(ficha);
 
         completarSubRegistros(ficha);
+        int divida = dividaDeAptidao(ficha);
 
         boolean mestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
                 ficha.getJogo().getId(), getUsuarioAtual().getId(), RoleJogo.MESTRE);
@@ -769,7 +775,8 @@ public class FichaService {
         // Com a config: aptidão excluída fica de fora e os pontos dela voltam ao saldo
         List<FichaAptidao> todasAptidoes = fichaAptidaoRepository.findByFichaIdWithConfig(fichaId);
         if (!ficha.isNpc()) {
-            fichaValidationService.validarPontosAptidao(todasAptidoes, pontosFichaService.calcularTotais(ficha));
+            fichaValidationService.validarPontosAptidao(
+                    todasAptidoes, pontosFichaService.calcularTotais(ficha), divida);
         }
         fichaAptidaoRepository.saveAll(todasAptidoes);
 
@@ -810,6 +817,18 @@ public class FichaService {
     }
 
     // ==================== PRIVADOS ====================
+
+    private int dividaDeAtributo(Ficha ficha) {
+        return Math.max(0, PontosFichaService.atributosGastos(
+                        fichaAtributoRepository.findByFichaIdWithConfig(ficha.getId()))
+                - pontosFichaService.calcularTotais(ficha).atributo());
+    }
+
+    private int dividaDeAptidao(Ficha ficha) {
+        return Math.max(0, PontosFichaService.aptidoesGastas(
+                        fichaAptidaoRepository.findByFichaIdWithConfig(ficha.getId()))
+                - pontosFichaService.calcularTotais(ficha).aptidao());
+    }
 
     /** Trocar raça ou classe pode deixar compras acima do saldo: não se conclui assim. NPC não valida. */
     private void validarSaldoDeVantagem(Ficha ficha) {
@@ -1147,7 +1166,7 @@ public class FichaService {
      * Tolerante a configurações ausentes (nível, atributos etc.).
      * Usa queries com JOIN FETCH para evitar N+1 ao acessar configs durante validação.
      */
-    private void validarERecalcular(Ficha ficha) {
+    private void validarERecalcular(Ficha ficha, int dividaAtributo, int dividaAptidao) {
         Long fichaId = ficha.getId();
         Long jogoId = ficha.getJogo().getId();
 
@@ -1162,7 +1181,7 @@ public class FichaService {
 
         // Validações de negócio (null-safe)
         fichaValidationService.validarTudo(ficha, atributos, aptidoes, nivelConfig,
-                pontosFichaService.calcularTotais(ficha));
+                pontosFichaService.calcularTotais(ficha), dividaAtributo, dividaAptidao);
 
         // Recalcular valores derivados
         recalcular(ficha);

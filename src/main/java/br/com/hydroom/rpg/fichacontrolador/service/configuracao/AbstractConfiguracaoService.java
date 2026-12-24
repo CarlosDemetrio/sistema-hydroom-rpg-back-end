@@ -61,6 +61,9 @@ public abstract class AbstractConfiguracaoService<T extends BaseEntity & Configu
         validarAntesCriar(configuracao);
         T restaurado = registrosExcluidos.restaurar(configuracao);
         configuracao.restore();
+        if (restaurado != null) {
+            copiarSubRegistros(restaurado, configuracao);
+        }
 
         T saved = repository.save(restaurado != null ? restaurado : configuracao);
         recalcularSeAfeta(saved);
@@ -79,6 +82,11 @@ public abstract class AbstractConfiguracaoService<T extends BaseEntity & Configu
      * @param entitySimpleName  Nome simples da classe JPA (ex: {@code "AtributoConfig"})
      * @return Próxima ordem de exibição disponível (sempre >= 1)
      */
+    /** Para quem recebe sub-registros já no cadastro: passá-los ao registro restaurado. */
+    protected void copiarSubRegistros(T restaurado, T nova) {
+        // Default: a configuração não recebe sub-registros no cadastro
+    }
+
     protected int calcularProximaOrdemExibicao(Long jogoId, String entitySimpleName) {
         Integer max = entityManager.createQuery(
                 "SELECT MAX(e.ordemExibicao) FROM " + entitySimpleName + " e WHERE e.jogo.id = :jogoId",

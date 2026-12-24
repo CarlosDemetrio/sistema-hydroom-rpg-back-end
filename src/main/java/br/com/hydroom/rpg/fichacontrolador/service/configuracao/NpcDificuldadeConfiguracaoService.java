@@ -66,6 +66,11 @@ public class NpcDificuldadeConfiguracaoService
     }
 
     @Override
+    protected void copiarSubRegistros(NpcDificuldadeConfig restaurado, NpcDificuldadeConfig nova) {
+        copiarValores(restaurado, nova.getValoresAtributo());
+    }
+
+    @Override
     protected void validarAntesCriar(NpcDificuldadeConfig configuracao) {
         validateUniqueNome(configuracao.getNome(), configuracao.getJogo().getId());
     }

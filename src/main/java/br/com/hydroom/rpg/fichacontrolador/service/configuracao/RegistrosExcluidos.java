@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.model.*;
 import br.com.hydroom.rpg.fichacontrolador.model.BaseEntity;
 import br.com.hydroom.rpg.fichacontrolador.model.ConfiguracaoEntity;
 import jakarta.persistence.EntityManager;
@@ -26,13 +27,28 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class RegistrosExcluidos {
 
-    /** Na ordem de preferência para escolher qual restaurar. */
-    private static final List<String> CHAVES = List.of("nome", "nivel", "abreviacao", "sigla");
+    /** Só estas fazem o cadastro voltar ao registro excluído. */
+    private static final List<String> IDENTIDADE = List.of("nome", "nivel");
+
+    /** Chaves únicas que um excluído não pode continuar segurando. */
+    private static final List<String> SIGLAS = List.of("abreviacao", "sigla");
+
+    /** Sub-registros que pertencem à configuração, como {@code tabela.coluna_do_dono}. */
+    private static final Map<Class<?>, List<String>> FILHOS = Map.of(
+            ItemConfig.class, List.of("item_efeitos.item_config_id", "item_requisitos.item_config_id"),
+            VantagemConfig.class, List.of("vantagem_efeito.vantagem_config_id", "vantagem_pre_requisitos.vantagem_id"),
+            ClassePersonagem.class, List.of("classe_bonus.classe_id", "classe_aptidao_bonus.classe_id",
+                    "classe_pontos_config.classe_personagem_id", "classe_vantagem_predefinida.classe_personagem_id",
+                    "classe_equipamentos_iniciais.classe_id"),
+            Raca.class, List.of("raca_bonus_atributos.raca_id", "raca_classes_permitidas.raca_id",
+                    "raca_pontos_config.raca_id", "raca_vantagem_predefinida.raca_id"),
+            NpcDificuldadeConfig.class, List.of("npc_dificuldade_atributo.npc_dificuldade_config_id"));
 
     private final EntityManager entityManager;
 
     /**
-     * Se há um excluído com o mesmo nome, nível ou sigla, restaura-o com os dados novos.
+     * Se há um excluído com o mesmo nome ou nível, restaura-o com os dados novos, sem os
+     * sub-registros antigos. Sigla presa em outro excluído é liberada.
      *
      * @return o registro restaurado, ou {@code null} se não havia
      */
@@ -43,22 +59,16 @@ public class RegistrosExcluidos {
         BeanWrapperImpl campos = new BeanWrapperImpl(nova);
         Long restaurado = null;
 
-        for (String chave : CHAVES) {
-            if (!campos.isReadableProperty(chave) || campos.getPropertyValue(chave) == null) {
-                continue;
+        for (String chave : IDENTIDADE) {
+            List<Number> ids = excluidosCom(tabela, nova, campos, chave);
+            if (!ids.isEmpty()) {
+                restaurado = ids.get(0).longValue();
+                break;
             }
-            Object valor = campos.getPropertyValue(chave);
-            String igual = valor instanceof String ? "lower(" + chave + ") = lower(?2)" : chave + " = ?2";
-            List<Number> ids = entityManager.createNativeQuery(
-                            "select id from " + tabela + " where jogo_id = ?1 and deleted_at is not null and " + igual)
-                    .setParameter(1, nova.getJogo().getId())
-                    .setParameter(2, valor)
-                    .getResultList();
-            for (Number id : ids) {
-                if (restaurado == null) {
-                    restaurado = id.longValue();
-                } else if (restaurado != id.longValue() && (chave.equals("sigla") || chave.equals("abreviacao"))) {
-                    // Outro excluído ainda segura a sigla: libera para o registro restaurado.
+        }
+        for (String chave : SIGLAS) {
+            for (Number id : excluidosCom(tabela, nova, campos, chave)) {
+                if (restaurado == null || restaurado != id.longValue()) {
                     entityManager.createNativeQuery(
                                     "update " + tabela + " set " + chave + " = concat('~', mod(id, 10000)) where id = ?1")
                             .setParameter(1, id.longValue())
@@ -70,6 +80,12 @@ public class RegistrosExcluidos {
             return null;
         }
 
+        for (String filho : FILHOS.getOrDefault(tipo, List.of())) {
+            String[] partes = filho.split("\\.");
+            entityManager.createNativeQuery("delete from " + partes[0] + " where " + partes[1] + " = ?1")
+                    .setParameter(1, restaurado)
+                    .executeUpdate();
+        }
         entityManager.createNativeQuery("update " + tabela + " set deleted_at = null where id = ?1")
                 .setParameter(1, restaurado)
                 .executeUpdate();
@@ -84,6 +100,21 @@ public class RegistrosExcluidos {
                 .forEach(preservar::add);
         BeanUtils.copyProperties(nova, existente, preservar.toArray(String[]::new));
         return existente;
+    }
+
+    @SuppressWarnings("unchecked")
+    private <T extends BaseEntity & ConfiguracaoEntity> List<Number> excluidosCom(
+            String tabela, T nova, BeanWrapperImpl campos, String chave) {
+        if (!campos.isReadableProperty(chave) || campos.getPropertyValue(chave) == null) {
+            return List.of();
+        }
+        Object valor = campos.getPropertyValue(chave);
+        String igual = valor instanceof String ? "lower(" + chave + ") = lower(?2)" : chave + " = ?2";
+        return entityManager.createNativeQuery(
+                        "select id from " + tabela + " where jogo_id = ?1 and deleted_at is not null and " + igual)
+                .setParameter(1, nova.getJogo().getId())
+                .setParameter(2, valor)
+                .getResultList();
     }
 
     /** Para sub-registros que ninguém referencia: apaga de vez o excluído que ocuparia a chave. */

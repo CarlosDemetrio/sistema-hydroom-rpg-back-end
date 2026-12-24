@@ -79,3 +79,11 @@ Dono: "o site precisa ser SUPER otimizado para mobile, porque vai ser o que os j
 - Onde: todo campo de configuração que não seja óbvio, toda regra do jogo, cada passo da criação de personagem, cada número da ficha (de onde ele vem), sessão, vantagens, dados e XP.
 - A ajuda respeita o que o Mestre configurou: usa os nomes e valores do jogo, não os do padrão.
 - Ajuda complementa, não conserta tela confusa.
+
+## Resposta na hora e tempo real (dono, 24/12)
+"essas regras bobas podem ficar no frontend também para ser mais rápido (...) ao comecar um jogo todas regras estão definidas, daria para salvar elas e ficar mais rápido e instantaneo para o player. e lembre-se do webhook para atualizar todos os estados para o mestre e todos jogadores em tempo real"
+- As regras do jogo ficam guardadas no aparelho, com versão; a tela calcula e responde na hora. O servidor confere e tem a palavra final; se discordar, a tela volta ao valor certo e diz por quê.
+- Mudança feita por qualquer um (ficha, vida, XP, vantagem, regra do jogo, entrada de participante) aparece para o Mestre e para os jogadores que podem vê-la, sem recarregar. "Webhook" aqui = canal do servidor para o navegador.
+- Regra mudada pelo Mestre no meio do jogo atualiza as regras guardadas de todos.
+- Evento nunca revela o que a pessoa não pode ver (NPC oculto, ficha alheia).
+- Queda de sinal no celular: reconecta sozinho e busca o que perdeu.

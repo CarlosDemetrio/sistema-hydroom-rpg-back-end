@@ -18,6 +18,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | Desenho das telas a refazer (criação de personagem, anotação, subir de nível, NPC) | Analista - Croqui | achados/TELAS.md | entregue: desenho de 4 telas e do modelo de diálogo; FE-5 dividido; decisões D-T1 a D-T3 |
 | Desenho: ficha e sessão no celular, listas do jogador, painel e configuração do Mestre | Analista - Nanquim | achados/TELAS-2.md | em andamento |
 | Ajuda para Mestre e jogador: desenho, textos e pacote FE-19 | Analista - Guia | achados/AJUDA.md | em andamento |
+| Regras no aparelho e tempo real: desenho, contrato e pacotes | Analista - Pulso | achados/TEMPO-REAL.md | em andamento; FE-3 e telas do jogador esperam o contrato |
 | Back | Analista - Granito (dispensado) | achados/BE.md | entregue: 10 P0 (9 reproduzidos), 35 P1, 4 P2 |
 | Contrato front x back | Analista - Ponte (dispensado) | achados/CONTRATO.md | entregue: 19 P0, 24 P1, 3 P2 |
 | Passeio nas telas | QA - Vigia | achados/QA.md | em andamento |
@@ -48,7 +49,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | BE-7 campos opcionais e upload grande | Builder BE - Fole | fix/be-campos-opcionais | 3a aprovado, integrado (8c14c56); falta 3b |
 | BE-4 fórmulas, dados padrão, imagem, visibilidade | Builder BE - Fole | fix/be-formulas | 3a aprovado, integrado (498160a); falta 3b na tela |
 | FE-19 ajuda e primeiros passos | Builder FE - Cinzel | fix/fe-ajuda | em andamento (parte central); antes de FE-9, FE-12, FE-13 e das telas do jogador |
-| FE-12B | Builder FE - Cinzel | fix/fe-formulas | em revisão (Revisor - Lente) |
+| FE-12B editor de fórmulas | Cinzel; 3a Lente aprovado | fix/fe-formulas | integrado (85d0ecf); 3b pendente com o FE-12 |
 | FE-10 | Builder FE - Lume | fix/fe-config-classes | em andamento |
 | FE-11 | Builder FE - Vime | fix/fe-config-itens | em andamento |
 | BE-2 pontos, vida e vantagens | Builder BE - Fole | fix/be-pontos | em andamento |

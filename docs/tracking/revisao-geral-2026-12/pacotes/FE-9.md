@@ -40,3 +40,5 @@ Regra do dono (24/12): vantagem pode ser exclusiva de uma classe, de uma raça, 
 No formulário da vantagem, seção própria "Quem pode ter": Todos (padrão), ou seleção múltipla de raças e de classes, com a frase do resultado ("Só Elfo que também seja Mago"). Grava como pré-requisito RACA e CLASSE; os demais pré-requisitos ficam em outra seção, sem repetir esses dois. Na lista, etiqueta "Elfo + Mago" e filtro por raça e por classe.
 
 Do editor de fórmulas (FE-12B): passar fraseResultado, textoVazio e as variáveis; escrever o motivo do Salvar desabilitado. Ímpeto recebe só `total` (o desenho 7.4 dizia também nível: não vale). Em custo de vantagem, a tabela por nível arredonda para cima como o back, por entrada opcional nova no editor se preciso.
+
+Custo de vantagem: passar [arredondarParaCima]="true" ao editor de fórmulas (o padrão é false).

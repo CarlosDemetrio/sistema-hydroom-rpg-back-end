@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.model;
 
+import org.hibernate.annotations.DynamicUpdate;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.FichaStatus;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
@@ -15,6 +16,8 @@ import org.hibernate.annotations.SQLRestriction;
  * Totalmente normalizada - dados configuráveis armazenados em tabelas relacionadas.
  */
 @Entity
+// Só as colunas mudadas: gravação do jogador não devolve o XP que o Mestre deu nesse meio tempo
+@DynamicUpdate
 @Table(name = "fichas", indexes = {
     @Index(name = "idx_ficha_jogo", columnList = "jogo_id"),
     @Index(name = "idx_ficha_jogador", columnList = "jogador_id"),

@@ -111,6 +111,8 @@ public class UsoConfiguracaoService {
                     ficha("FichaVidaMembro", "e.membroCorpoConfig.id = :id and coalesce(e.danoRecebido, 0) <> 0"))),
             Map.entry(DadoProspeccaoConfig.class, List.of(
                     ficha("FichaProspeccao", "e.dadoProspeccaoConfig.id = :id and coalesce(e.quantidade, 0) <> 0"))),
+            Map.entry(RaridadeItemConfig.class, List.of(
+                    ficha("FichaItem", "e.raridade.id = :id"))),
             Map.entry(ItemConfig.class, List.of(
                     classe("ClasseEquipamentoInicial", "classe", "itemConfig"),
                     ficha("FichaItem", "e.itemConfig.id = :id"))));

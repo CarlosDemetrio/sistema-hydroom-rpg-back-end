@@ -24,3 +24,8 @@ Gancho pronto na base (FE-2) para os dados de apoio; apague o carregamento auxil
 `protected override dadosDeApoio(jogoId: number) { return forkJoin({ tipos: this.configApi.listTiposAptidao(jogoId) }).pipe(tap(r => this.tipos.set(r.tipos))); }`
 `protected override limparDadosDeApoio() { this.tipos.set([]); }`
 A tabela hoje percebe a recusa da reordenação pelo toast de título "Reordenação": não mude esse título enquanto isso não for trocado por um sinal explícito.
+
+Primeiro item deste pacote (é o dono de shared/components/base-config a partir de agora):
+- Trocar a detecção da recusa por título de toast por sinal explícito que saiba o jogo (interceptor de PUT */reordenar avisando um serviço lido pela tabela). Hoje, em dois reordenamentos seguidos, ou com erro atrasado de outro jogo, a tela pode mostrar ordem diferente da gravada.
+- Falha só nos dados de apoio mantém a lista visível, com aviso e "Tentar novamente".
+Regra do gancho: um único Observable (forkJoin + tap), sem subscribe dentro, e limparDadosDeApoio implementado.

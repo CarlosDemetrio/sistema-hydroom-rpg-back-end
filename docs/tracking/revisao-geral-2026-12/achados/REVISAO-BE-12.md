@@ -1,4 +1,5 @@
 # 3a do back · fix/be-textos-padrao (e9d0436, 88af580, 8bb072e)
+(Regravado: o original, candeia-1712.md, foi substituído em lidas/ pelo parecer da tarja, de mesmo nome.)
 
 **APROVADO.** Sem ajuste obrigatório; nada mandado ao Bornal.
 

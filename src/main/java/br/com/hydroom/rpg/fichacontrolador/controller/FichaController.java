@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.controller;
 
+import br.com.hydroom.rpg.fichacontrolador.dto.request.AcoesSessaoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarAptidaoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarAtributoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarProspeccaoRequest;
@@ -16,6 +17,7 @@ import br.com.hydroom.rpg.fichacontrolador.dto.request.FichaPreviewRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.NpcCreateRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.UpdateFichaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.UsarProspeccaoRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.AcoesSessaoResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaProspeccaoResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.DuplicarFichaResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaAptidaoResponse;
@@ -361,6 +363,18 @@ public class FichaController {
     public ResponseEntity<FichaEstadoCombateResponse> getEstadoCombate(@PathVariable Long id) {
         var estado = fichaVidaService.getEstadoCombate(id);
         return ResponseEntity.ok(estado);
+    }
+
+    @PostMapping("/api/v1/fichas/{id}/sessao/acoes")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @Operation(summary = "Aplicar ações da sessão",
+               description = "Cada ação tem id gerado no aparelho e vale uma única vez: repetida, devolve o efeito já gravado. "
+                       + "Valor negativo tira, positivo devolve. Ação recusada vem com 'motivo' e não impede as outras. "
+                       + "RESTAURAR é só do Mestre.")
+    public ResponseEntity<AcoesSessaoResponse> aplicarAcoesSessao(
+            @PathVariable Long id,
+            @Valid @RequestBody AcoesSessaoRequest request) {
+        return ResponseEntity.ok(fichaVidaService.aplicarAcoes(id, request.acoes()));
     }
 
     // ==================== PROSPECÇÃO ====================

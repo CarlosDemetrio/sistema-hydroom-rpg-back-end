@@ -9,12 +9,15 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.DynamicUpdate;
 import org.hibernate.annotations.SQLRestriction;
 
 /**
  * Entidade que armazena os dados de essência de uma ficha.
  */
 @Entity
+// Só a coluna que mudou vai no UPDATE: um recálculo não regrava vida, essência ou dano que leu antes.
+@DynamicUpdate
 @Table(name = "ficha_essencia", uniqueConstraints = {
     @UniqueConstraint(name = "uk_ficha_essencia", columnNames = {"ficha_id"})
 })

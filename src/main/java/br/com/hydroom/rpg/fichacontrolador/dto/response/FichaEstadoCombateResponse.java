@@ -13,7 +13,9 @@ public record FichaEstadoCombateResponse(
         int vidaTotal,
         int essenciaAtual,
         int essenciaTotal,
-        List<MembroEstadoResponse> membros
+        List<MembroEstadoResponse> membros,
+        /** Pode escrever na ficha e ela não está morta nem abandonada. */
+        boolean podeEditar
 ) {
 
     public record MembroEstadoResponse(

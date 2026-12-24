@@ -51,7 +51,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | FE-22 ações fixas no celular (pedido do dono) | análise Leme; Builder FE - Corrimão | fix/fe-barra-acoes | em andamento |
 | FE-3 contratos e serviços da ficha | Builder FE - Rebite | fix/fe-contratos (sobre fix/fe-sessao-integra) | em conferência final (Âncora, ffc2f3c) |
 | FE-5A base da criação de personagem | Builder FE - Alvorada | fix/fe-wizard (sobre fix/fe-contratos) | em andamento |
-| FE-4B resumo, atributos e aptidões da ficha | Mosaico; 3a Revisor - Cerne | fix/fe-ficha-aba (sobre fix/fe-contratos) | em ajuste (1 médio, 2 baixos); integra depois do FE-3 |
+| FE-4B resumo, atributos e aptidões da ficha | Mosaico; 3a Revisor - Cerne | fix/fe-ficha-aba (sobre fix/fe-contratos) | 3a aprovada (95c453d); integra logo depois do FE-3 |
 | FE-8 fichas, jogos e habilidades do jogador | Vereda; 3a Cerne e Bruma, últimos 3 pontos conferidos pelo Orquestrador | fix/fe-listas | integrado (6ef5fc8); 3b passou, com sobras em QA-3B.md (R13 a R16) |
 | FE-13 telas do Mestre: NPC aprovado (Cerne); jogos, prospecções e admin em ajuste (3a Sextante) | Builder FE - Mirante | fix/fe-mestre | 205198f; integra depois do FE-3 e com o BE-2 |
 | FE-18 base do celular, login e perfil | Batente; 3a Cerne, ajustes conferidos pelo Orquestrador | fix/fe-mobile-base | integrado (236cb04); 3b passou, com sobras em QA-3B.md (R13 a R16) |
@@ -59,7 +59,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | FE-12A atributos, bônus, aptidões, membros e níveis | Builder FE - Prelo | fix/fe-configs-a | 3a Bruma: ajustes no FE-12C |
 | FE-12B2 gêneros, índoles, presenças, dados, habilidades e categorias | Builder FE - Trena | fix/fe-configs-b | 3a Bruma: ajustes no FE-12C |
 | FE-12C base única das 13 telas simples e ajustes da revisão | Builder FE - Encaixe | fix/fe-configs (junta FE-12A e FE-12B2) | em andamento |
-| FE-19C ajuda e desenho 7.2/7.3 em classes, raças e itens | Builder FE - Cinzel | fix/fe-ajuda-config | em conferência final (Cerne, 36ffa7d) |
+| FE-19C ajuda e desenho 7.2/7.3 em classes, raças e itens | Builder FE - Cinzel | fix/fe-ajuda-config | em ajuste final (1 médio, 1 baixo; 3a Cerne) |
 | BE-9A casos de cálculo | Cadinho; 3a Revisor - Prisco | fix/be-casos-calculo (sobre o BE-2) | 3a aprovado (afde69a), 42 casos; integrar junto com o BE-2; integrar junto com o BE-2 |
 | BE-9B canal, sessão e pacote de regras | a definir | fix/be-tempo-real | na fila; depois do BE-3; libera o FE-20 |
 | BE-9C ligar os eventos | a definir | fix/be-tempo-real | na fila; depois do BE-8 |

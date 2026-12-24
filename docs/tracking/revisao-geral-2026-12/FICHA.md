@@ -104,3 +104,6 @@ Dono: "o site precisa ser SUPER otimizado para mobile, porque vai ser o que os j
 - A barra não cobre a última linha do conteúdo, nem o aviso (toast), respeita a área segura do iPhone, tem 44 px de toque e some atrás de diálogo e gaveta. Com o teclado aberto, não cobre o campo que está sendo digitado.
 - A mesma barra em todas as telas: um componente só em shared/. Diálogos já têm o rodapé fixo e seguem assim.
 - No computador, as ações continuam onde estão.
+
+## Número que aceita negativo no celular (24/12)
+O teclado numérico do iPhone não tem sinal de menos. Campo de número com mínimo abaixo de zero usa p-inputnumber com showButtons, buttonLayout="horizontal" e ícones pi-plus e pi-minus, com 44 px. Campo com mínimo zero ou maior fica sem as setas.

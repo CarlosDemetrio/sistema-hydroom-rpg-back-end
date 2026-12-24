@@ -280,3 +280,5 @@ AO RENOVAR A COTA (~18:25 de 24/12): 1) Vigia: 3b da ficha nova no 4211 (tema cl
 | FE-48 instalar no celular (entrega) | Rastelo (encerrado) | fix/fe-instalar (fafcf0f) | entregue ([entrega](pacotes/FE-48-ENTREGA.md)), prints vistos e aceitos; junta sem conflito; falta 3a com revisor novo e prova em aparelho real |
 | FE-52 versão nova com o site aberto, dois "Voltar" e M6 | builder novo | - | na fila ([pacote](pacotes/FE-52.md)) |
 Em 24/12 18:15: Revisor - Bitola (3a do tema, FE-50, FE-48), Revisor - Garoa (fim da 3a do BE-24A), Builder FE - Verniz (resto do tema), QA - Vigia (3b da ficha nova). Aldrava encerrada.
+| OPS-4 nativa, rodada 5 | Ops - Fagulha (dona do ciclo até 7 de 7) | fix/ops-partida-4 (8544c48) | rodando, execução 51668422833 ([entrega](pacotes/OPS-4-RODADA-5.md)); depois 3a e integrar |
+| OPS-7 publicar com a imagem nativa | Ops - Turbina | fix/ops-nativa | em construção ([pacote](pacotes/OPS-7.md)) |

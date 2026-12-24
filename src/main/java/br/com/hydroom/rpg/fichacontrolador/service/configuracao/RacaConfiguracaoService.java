@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
 import br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages;
 import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
@@ -45,6 +46,9 @@ public class RacaConfiguracaoService extends AbstractConfiguracaoService<Raca, C
 
     @Autowired
     private RecalculoFichasService recalculoFichas;
+
+    @Autowired
+    private Eventos eventos;
 
     public RacaConfiguracaoService(ConfiguracaoRacaRepository repository) {
         super(repository, "Raça");
@@ -121,6 +125,7 @@ public class RacaConfiguracaoService extends AbstractConfiguracaoService<Raca, C
             RacaBonusAtributo.builder().raca(raca).atributo(atributo).bonus(bonus).build()
         );
         recalculoFichas.recalcular(raca.getJogo().getId());
+        eventos.regras(raca.getJogo().getId());
         return salvo;
     }
 
@@ -138,6 +143,7 @@ public class RacaConfiguracaoService extends AbstractConfiguracaoService<Raca, C
         Long jogoId = rba.getRaca().getJogo().getId();
         bonusAtributoRepository.delete(rba);
         recalculoFichas.recalcular(jogoId);
+        eventos.regras(jogoId);
     }
 
     // ===== CLASSES PERMITIDAS =====
@@ -155,6 +161,7 @@ public class RacaConfiguracaoService extends AbstractConfiguracaoService<Raca, C
             throw new ConflictException(ValidationMessages.RacaClassePermitida.JA_EXISTE);
         }
 
+        eventos.regras(raca.getJogo().getId());
         return classePermitidaRepository.save(
             RacaClassePermitida.builder().raca(raca).classe(classe).build()
         );
@@ -172,6 +179,7 @@ public class RacaConfiguracaoService extends AbstractConfiguracaoService<Raca, C
             throw new ValidationException("Classe permitida não pertence à raça informada.");
         }
         classePermitidaRepository.delete(rcp);
+        eventos.regras(rcp.getRaca().getJogo().getId());
     }
 
     private void validateUniqueNome(String nome, Long jogoId) {

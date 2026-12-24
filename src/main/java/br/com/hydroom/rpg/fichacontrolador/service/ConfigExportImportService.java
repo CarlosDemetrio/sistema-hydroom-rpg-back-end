@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ConfigImportRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.ConfigExportResponse;
 import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
@@ -97,6 +98,7 @@ public class ConfigExportImportService {
     private final SiglaValidationService siglaValidationService;
     private final FormulaEvaluatorService formulaEvaluatorService;
     private final EntityManager entityManager;
+    private final Eventos eventos;
     private final PartesDoJogoService partesDoJogoService;
     private final RegrasJogoService regrasJogoService;
 
@@ -689,6 +691,7 @@ public class ConfigExportImportService {
         importarRegras(jogoId, request.regras());
 
         log.info("Configurações importadas para o jogo ID={}", jogoId);
+        eventos.regras(jogoId);
     }
 
     /** O arquivo manda em todas as partes; sem as regras nele, nada muda. */

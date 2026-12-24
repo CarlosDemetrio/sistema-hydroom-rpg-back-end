@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ReordenarItemRequest;
 import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
@@ -32,6 +33,7 @@ public class ReordenacaoService {
     private final ConfiguracaoRacaRepository racaRepository;
     private final TipoAptidaoRepository tipoAptidaoRepository;
     private final VantagemConfigRepository vantagemRepository;
+    private final Eventos eventos;
 
     @Transactional
     public void reordenarAtributos(Long jogoId, List<ReordenarItemRequest> itens) {
@@ -42,6 +44,7 @@ public class ReordenacaoService {
             entity.setOrdemExibicao(item.ordemExibicao());
             atributoRepository.save(entity);
         }
+        eventos.regras(jogoId);
     }
 
     @Transactional
@@ -53,6 +56,7 @@ public class ReordenacaoService {
             entity.setOrdemExibicao(item.ordemExibicao());
             aptidaoRepository.save(entity);
         }
+        eventos.regras(jogoId);
     }
 
     @Transactional
@@ -64,6 +68,7 @@ public class ReordenacaoService {
             entity.setOrdemExibicao(item.ordemExibicao());
             bonusRepository.save(entity);
         }
+        eventos.regras(jogoId);
     }
 
     @Transactional
@@ -75,6 +80,7 @@ public class ReordenacaoService {
             entity.setOrdemExibicao(item.ordemExibicao());
             classeRepository.save(entity);
         }
+        eventos.regras(jogoId);
     }
 
     @Transactional
@@ -86,6 +92,7 @@ public class ReordenacaoService {
             entity.setOrdemExibicao(item.ordemExibicao());
             dadoProspeccaoRepository.save(entity);
         }
+        eventos.regras(jogoId);
     }
 
     @Transactional
@@ -97,6 +104,7 @@ public class ReordenacaoService {
             entity.setOrdemExibicao(item.ordemExibicao());
             generoRepository.save(entity);
         }
+        eventos.regras(jogoId);
     }
 
     @Transactional
@@ -108,6 +116,7 @@ public class ReordenacaoService {
             entity.setOrdemExibicao(item.ordemExibicao());
             indoleRepository.save(entity);
         }
+        eventos.regras(jogoId);
     }
 
     @Transactional
@@ -119,6 +128,7 @@ public class ReordenacaoService {
             entity.setOrdemExibicao(item.ordemExibicao());
             membroCorpoRepository.save(entity);
         }
+        eventos.regras(jogoId);
     }
 
     @Transactional
@@ -130,6 +140,7 @@ public class ReordenacaoService {
             entity.setOrdemExibicao(item.ordemExibicao());
             presencaRepository.save(entity);
         }
+        eventos.regras(jogoId);
     }
 
     @Transactional
@@ -141,6 +152,7 @@ public class ReordenacaoService {
             entity.setOrdemExibicao(item.ordemExibicao());
             racaRepository.save(entity);
         }
+        eventos.regras(jogoId);
     }
 
     @Transactional
@@ -152,6 +164,7 @@ public class ReordenacaoService {
             entity.setOrdemExibicao(item.ordemExibicao());
             tipoAptidaoRepository.save(entity);
         }
+        eventos.regras(jogoId);
     }
 
     @Transactional
@@ -163,6 +176,7 @@ public class ReordenacaoService {
             entity.setOrdemExibicao(item.ordemExibicao());
             vantagemRepository.save(entity);
         }
+        eventos.regras(jogoId);
     }
 
     private void verificarJogo(Long entityJogoId, Long jogoId, String tipo) {

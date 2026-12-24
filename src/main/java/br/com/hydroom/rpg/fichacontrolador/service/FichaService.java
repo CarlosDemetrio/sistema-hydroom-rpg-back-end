@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Parte;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarAptidaoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarAtributoRequest;
@@ -21,6 +23,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Locale;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -94,6 +97,8 @@ public class FichaService {
     private final FichaResumoService fichaResumoService;
     private final VantagemAutoConcessaoService vantagemAutoConcessaoService;
     private final PontosFichaService pontosFichaService;
+    private final Eventos eventos;
+    private final jakarta.persistence.EntityManager entityManager;
 
     /**
      * Cria uma nova ficha e inicializa todos os sub-registros automaticamente.
@@ -216,6 +221,7 @@ public class FichaService {
         }
 
         log.info("Ficha '{}' criada com sucesso (ID: {})", ficha.getNome(), ficha.getId());
+        eventos.fichas(ficha, "criou uma ficha");
         return ficha;
     }
 
@@ -332,7 +338,7 @@ public class FichaService {
      */
     @Transactional
     public Ficha atualizar(Long id, UpdateFichaRequest request) {
-        Ficha ficha = fichaRepository.findById(id)
+        Ficha ficha = fichaRepository.findByIdParaAlterar(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + id));
 
         verificarAcessoEscrita(ficha);
@@ -437,6 +443,7 @@ public class FichaService {
         // Validar e recalcular após salvar campos básicos
         validarERecalcular(fichaAtualizada, dividaAtributo, dividaAptidao);
 
+        eventos.ficha(fichaAtualizada, Parte.FICHA, "mudou a ficha");
         return fichaAtualizada;
     }
 
@@ -456,6 +463,7 @@ public class FichaService {
             throw new ForbiddenException("Apenas o Mestre pode deletar fichas.");
         }
 
+        eventos.fichas(ficha, "excluiu uma ficha");
         ficha.delete();
         fichaRepository.save(ficha);
         log.info("Ficha '{}' (ID: {}) deletada por {}", ficha.getNome(), ficha.getId(), usuarioAtual.getEmail());
@@ -515,6 +523,7 @@ public class FichaService {
         copiarSubRegistros(fichaId, copia);
         recalcular(copia);
 
+        eventos.fichas(copia, "duplicou uma ficha");
         return copia;
     }
 
@@ -527,6 +536,7 @@ public class FichaService {
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
         verificarAcessoEscrita(ficha);
         ficha.setDescricao(descricao);
+        eventos.ficha(ficha, Parte.FICHA, "mudou a descrição");
         return fichaRepository.save(ficha);
     }
 
@@ -543,6 +553,7 @@ public class FichaService {
         }
         verificarAcessoEscrita(ficha);
         ficha.setVisivelGlobalmente(visivelGlobalmente);
+        eventos.visibilidade(ficha.getJogo().getId());
         return fichaRepository.save(ficha);
     }
 
@@ -572,6 +583,7 @@ public class FichaService {
         validarSaldoDeVantagem(ficha, totais);
 
         ficha.setStatus(FichaStatus.ATIVA);
+        eventos.ficha(ficha, Parte.FICHA, "concluiu a ficha");
         return fichaRepository.save(ficha);
     }
 
@@ -615,6 +627,7 @@ public class FichaService {
         Ficha salva = fichaRepository.save(ficha);
         log.info("Status da ficha '{}' (ID: {}) alterado de {} para {} pelo Mestre",
                 ficha.getNome(), fichaId, statusAtual, novoStatus);
+        eventos.fichas(salva, "marcou uma ficha como " + novoStatus.name().toLowerCase(Locale.ROOT));
         return salva;
     }
 
@@ -636,6 +649,7 @@ public class FichaService {
                     Map.of("ficha", "Apenas NPCs podem ser excluídos. Fichas de jogadores nunca são deletadas."));
         }
 
+        eventos.fichas(ficha, "excluiu uma ficha");
         ficha.delete();
         fichaRepository.save(ficha);
         log.info("NPC '{}' (ID: {}) excluído pelo Mestre", ficha.getNome(), fichaId);
@@ -649,7 +663,7 @@ public class FichaService {
      */
     @Transactional
     public FichaResumoResponse concederXp(Long fichaId, ConcederXpRequest request) {
-        Ficha ficha = fichaRepository.findById(fichaId)
+        Ficha ficha = fichaRepository.findByIdParaAlterar(fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
 
         verificarAcessoMestreDoJogo(ficha, "conceder XP");
@@ -685,6 +699,7 @@ public class FichaService {
             fichaRepository.save(ficha);
         }
 
+        eventos.ficha(ficha, Parte.FICHA, "deu " + request.xp() + " de XP");
         return fichaResumoService.getResumo(fichaId);
     }
 
@@ -772,6 +787,7 @@ public class FichaService {
         recalcular(ficha);
 
         log.info("Atributos da ficha {} atualizados em lote ({} itens)", fichaId, requests.size());
+        eventos.ficha(ficha, Parte.FICHA, "mudou os atributos");
         return fichaAtributoRepository.findByFichaIdWithConfig(fichaId);
     }
 
@@ -819,6 +835,7 @@ public class FichaService {
         recalcular(ficha);
 
         log.info("Aptidões da ficha {} atualizadas em lote ({} itens)", fichaId, requests.size());
+        eventos.ficha(ficha, Parte.FICHA, "mudou as aptidões");
         return fichaAptidaoRepository.findByFichaIdWithConfig(fichaId);
     }
 
@@ -927,6 +944,8 @@ public class FichaService {
         Long fichaId = ficha.getId();
         // Mesma trava das ações da sessão, antes de ler: o recálculo não grava por cima de um dano.
         fichaRepository.findByIdParaAlterar(fichaId);
+        // Lida antes da trava, a ficha pode ter XP e nível velhos: relê o que ficou gravado
+        entityManager.refresh(ficha);
         Long jogoId = ficha.getJogo().getId();
 
         fichaAtributoRepository.saveAll(faltantes(
@@ -1265,7 +1284,7 @@ public class FichaService {
      */
     @Transactional
     public void refazerNivelPeloXp(Long fichaId) {
-        Ficha ficha = fichaRepository.findById(fichaId)
+        Ficha ficha = fichaRepository.findByIdParaAlterar(fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
         int anterior = ficha.getNivel() != null ? ficha.getNivel() : 1;
         int novo = nivelConfigRepository

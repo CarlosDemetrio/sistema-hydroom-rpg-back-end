@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ItemEfeitoRequest;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
@@ -40,6 +41,7 @@ public class ItemEfeitoService {
     private final BonusConfigRepository bonusRepository;
     private final FormulaEvaluatorService formulaEvaluatorService;
     private final RecalculoFichasService recalculoFichas;
+    private final Eventos eventos;
 
     /**
      * Lista todos os efeitos de um item.
@@ -75,6 +77,7 @@ public class ItemEfeitoService {
         log.debug("Adicionando efeito {} ao item ID: {}", request.tipoEfeito(), itemConfigId);
         ItemEfeito salvo = efeitoRepository.save(efeito);
         recalculoFichas.recalcular(jogoId);
+        eventos.regras(jogoId);
         return salvo;
     }
 
@@ -106,6 +109,7 @@ public class ItemEfeitoService {
         log.debug("Atualizando efeito ID: {} do item ID: {}", efeitoId, itemConfigId);
         ItemEfeito salvo = efeitoRepository.save(efeito);
         recalculoFichas.recalcular(jogoId);
+        eventos.regras(jogoId);
         return salvo;
     }
 
@@ -125,6 +129,7 @@ public class ItemEfeitoService {
         efeitoRepository.delete(efeito);
         recalculoFichas.recalcular(jogoId);
         log.debug("Efeito ID: {} removido do item ID: {}", efeitoId, itemConfigId);
+        eventos.regras(jogoId);
     }
 
     // ===== HELPERS PRIVADOS =====

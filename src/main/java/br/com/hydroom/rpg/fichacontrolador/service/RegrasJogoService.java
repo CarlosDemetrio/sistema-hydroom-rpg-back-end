@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarRegrasJogoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.EfeitoParteResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.RegrasJogoResponse;
@@ -36,6 +37,7 @@ public class RegrasJogoService {
     private final JogoRepository jogoRepository;
     private final RecalculoFichasService recalculoFichasService;
     private final EntityManager entityManager;
+    private final Eventos eventos;
 
     public RegrasJogoResponse buscar(Long jogoId) {
         PartesDoJogo partes = partesDoJogoService.doJogo(jogoId);
@@ -75,6 +77,7 @@ public class RegrasJogoService {
             }
             regrasJogoRepository.saveAndFlush(regras);
             recalculoFichasService.recalcular(jogoId);
+            eventos.regras(jogoId);
         }
         return buscar(jogoId);
     }

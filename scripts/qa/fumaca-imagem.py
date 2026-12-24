@@ -93,8 +93,10 @@ def subir(imagem, banco):
         # o Mestre de mentira é administrador: conta nova pode nascer pendente de aprovação
         "APP_ADMIN_SEEDEMAILS": MESTRE["email"],
     }
-    # o tamanho da instância na Cloudflare: 1 vCPU e 2 GiB
-    args = ["docker", "run", "-d", "--name", "api", "--network", "host", "--cpus=1", "--memory=2g", "--memory-swap=2g"]
+    # o tamanho da instância na Cloudflare: 1 vCPU e 2 GiB (FUMACA_MEMORIA muda o limite)
+    memoria = os.environ.get("FUMACA_MEMORIA", "2g")
+    args = ["docker", "run", "-d", "--name", "api", "--network", "host", "--cpus=1",
+            f"--memory={memoria}", f"--memory-swap={memoria}"]
     for k, v in variaveis.items():
         args += ["-e", f"{k}={v}"]
     inicio = time.monotonic()

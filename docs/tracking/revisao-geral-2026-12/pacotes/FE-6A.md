@@ -33,3 +33,5 @@ Do FE-18: setas do p-inputnumber empilhado têm uns 22 px no toque; nas telas no
 Barra: "Aplicar dano" e "Curar"; em "Mais" essência e, para o Mestre, "Restaurar tudo". A linha de salvamento de TELAS-2 2.2 vira o `[estado]` desta barra (com vida, essência e "Desfazer"), não uma segunda barra. Esboço em FE-22. Componente e regras em [FE-22](FE-22.md), sem editá-lo; se ainda não estiver integrado, pular e avisar.
 
 Do QA (FE-18 e): a aba Sessão a 360 px rola de lado (653 px de largura). Aceite: sem rolagem lateral a 360, 390 e com a fonte do aparelho aumentada.
+
+Do QA do BE-2 (R20): desfazer dano manda membros E vidaAtual de antes do dano; só com membros, vida 3 com dano 5 volta como 5. Teste: vida 3, dano 5, desfazer: 3.

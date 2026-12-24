@@ -156,3 +156,7 @@ Sem ajuste: custo com muitas fichas (60 fichas em 1,7 s; o grupo tem 5 pessoas).
 - R19 ALTA: PUT de aptidões grava `sorte` e `classe` vindos do jogador (FichaService.java:763-764). `classe` é calculada: ignorar sempre. `sorte` só o Mestre do jogo muda, inclusive para negativo; de jogador, ignorar e manter o que está. Tirar o @Min dos dois.
 - R18 MÉDIA: HandlerMethodValidationException responde 500; tratar no GlobalExceptionHandler com 400 e o motivo, no formato dos outros erros de validação.
 - Testes pela API: jogador com raça de penalidade manda de volta a lista que recebeu: 200, bônus preservado; jogador manda sorte=99 e classe=99: nada muda; Mestre muda a sorte: muda; base=-1: 400 com motivo.
+
+## Do QA do BE-2, segunda leva (bloco 2, depois do R17 a R19)
+- R21: vidaAtual e essenciaAtual acima do total: gravar o total, sem erro. Teste pela API (999 em 43 grava 43).
+- R22: atributo, aptidão, bônus ou membro criado depois só aparece na ficha existente após uma gravação. Ao criar a configuração, completar e recalcular as fichas do jogo na mesma transação, pelo mesmo caminho do RecalculoFichasService (fora mortas e abandonadas). Teste: criar atributo e abrir a ficha sem gravar nada.

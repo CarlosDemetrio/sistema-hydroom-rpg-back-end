@@ -186,4 +186,51 @@ class ReferenciaExcluidaIntegrationTest extends ContratoMvcTestBase {
         removerVinculo(API + "racas/{r}/classes-permitidas/{v}", raca, vinculoClasse);
         removerVinculo(predefinidas + "/{v}", raca, predefinida);
     }
+
+    @Test
+    @DisplayName("Exportar e duplicar o jogo com referência apagada não derruba")
+    void exportarEDuplicar() throws Exception {
+        String categorias = "/api/jogos/%d/config/categorias-vantagem".formatted(jogo.getId());
+        Long categoria = criarEObterId(categorias, "{\"jogoId\":%d,\"nome\":\"Cat BE3\"}".formatted(jogo.getId()));
+        Long requisito = vantagem("Requisito BE3", "");
+        Long van = vantagem("Van BE3", ",\"categoriaVantagemId\":" + categoria);
+        Long atr = atributo();
+        Long tipo = nomeado("tipos-aptidao", "Tipo BE3");
+        Long apt = aptidao(tipo);
+        Long apt2 = criar("aptidoes", "\"nome\":\"Outra BE3\",\"tipoAptidaoId\":" + nomeado("tipos-aptidao", "Fica BE3"));
+        Long bon = criar("bonus", "\"nome\":\"Bonus BE3\",\"sigla\":\"BZZ\"");
+        Long classe = nomeado("classes", "Classe BE3");
+        Long outraClasse = nomeado("classes", "Outra Classe BE3");
+        Long raca = nomeado("racas", "Raca BE3");
+        Long item = ((Number) ler(como(mestre, get(API + "itens").param("jogoId", jogo.getId().toString())),
+                "$.content[0].id")).longValue();
+        criarEObterId(API + "vantagens/{v}/prerequisitos",
+                "{\"tipo\":\"VANTAGEM\",\"requisitoId\":%d}".formatted(requisito), van);
+        criarEObterId("/api/v1/jogos/{j}/configuracoes/vantagens/{v}/efeitos",
+                "{\"tipoEfeito\":\"BONUS_ATRIBUTO\",\"atributoAlvoId\":%d,\"valorFixo\":1}".formatted(atr),
+                jogo.getId(), van);
+        criarEObterId(API + "classes/{c}/bonus", "{\"bonusId\":%d,\"valorPorNivel\":1}".formatted(bon), classe);
+        criarEObterId(API + "classes/{c}/aptidao-bonus", "{\"aptidaoId\":%d,\"bonus\":1}".formatted(apt2), classe);
+        criarEObterId(API + "classes/{c}/vantagens-predefinidas",
+                "{\"nivel\":1,\"vantagemConfigId\":%d}".formatted(requisito), classe);
+        criarEObterId(API + "classes/{c}/equipamentos-iniciais",
+                "{\"itemConfigId\":%d,\"obrigatorio\":true,\"quantidade\":1}".formatted(item), classe);
+        criarEObterId(API + "racas/{r}/bonus-atributos", "{\"atributoId\":%d,\"bonus\":1}".formatted(atr), raca);
+        criarEObterId(API + "racas/{r}/classes-permitidas", "{\"classeId\":%d}".formatted(outraClasse), raca);
+        criar("npc-dificuldades", ("\"nome\":\"Chefe BE3\",\"foco\":\"FISICO\",\"ordemExibicao\":90,"
+                + "\"valoresAtributo\":[{\"atributoId\":%d,\"valorBase\":5}]").formatted(atr));
+
+        excluirPorFora(CategoriaVantagem.class, categoria);
+        excluirPorFora(VantagemConfig.class, requisito);
+        excluirPorFora(AtributoConfig.class, atr);
+        excluirPorFora(TipoAptidao.class, tipo);
+        excluirPorFora(AptidaoConfig.class, apt2);
+        excluirPorFora(BonusConfig.class, bon);
+        excluirPorFora(ClassePersonagem.class, outraClasse);
+        excluirPorFora(ItemConfig.class, item);
+
+        como(mestre, get("/api/v1/jogos/{j}/config/export", jogo.getId())).andExpect(status().isOk());
+        como(mestre, post("/api/v1/jogos/{j}/duplicar", jogo.getId()).content("{\"novoNome\":\"Copia BE3\"}"))
+                .andExpect(status().isCreated());
+    }
 }

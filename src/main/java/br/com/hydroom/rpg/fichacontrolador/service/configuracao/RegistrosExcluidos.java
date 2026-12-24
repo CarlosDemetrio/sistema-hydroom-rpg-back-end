@@ -1,8 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service.configuracao;
 
 import br.com.hydroom.rpg.fichacontrolador.model.*;
-import br.com.hydroom.rpg.fichacontrolador.model.BaseEntity;
-import br.com.hydroom.rpg.fichacontrolador.model.ConfiguracaoEntity;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.Query;
 import jakarta.persistence.Table;

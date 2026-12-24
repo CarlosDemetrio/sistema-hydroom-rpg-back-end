@@ -71,6 +71,11 @@ public abstract class AbstractConfiguracaoService<T extends BaseEntity & Configu
         return saved;
     }
 
+    /** Para quem recebe sub-registros já no cadastro: passá-los ao registro restaurado. */
+    protected void copiarSubRegistros(T restaurado, T nova) {
+        // Default: a configuração não recebe sub-registros no cadastro
+    }
+
     /**
      * Calcula a próxima ordem de exibição para o jogo informado.
      *
@@ -82,11 +87,6 @@ public abstract class AbstractConfiguracaoService<T extends BaseEntity & Configu
      * @param entitySimpleName  Nome simples da classe JPA (ex: {@code "AtributoConfig"})
      * @return Próxima ordem de exibição disponível (sempre >= 1)
      */
-    /** Para quem recebe sub-registros já no cadastro: passá-los ao registro restaurado. */
-    protected void copiarSubRegistros(T restaurado, T nova) {
-        // Default: a configuração não recebe sub-registros no cadastro
-    }
-
     protected int calcularProximaOrdemExibicao(Long jogoId, String entitySimpleName) {
         Integer max = entityManager.createQuery(
                 "SELECT MAX(e.ordemExibicao) FROM " + entitySimpleName + " e WHERE e.jogo.id = :jogoId",

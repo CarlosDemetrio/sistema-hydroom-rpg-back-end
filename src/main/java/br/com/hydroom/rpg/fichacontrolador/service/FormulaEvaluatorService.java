@@ -128,6 +128,8 @@ public class FormulaEvaluatorService {
     }
 
     private static final Set<String> FUNCOES_CONHECIDAS = Set.of("floor", "ceil", "min", "max", "abs", "sqrt");
+    private static final Pattern FUNCAO_MAIUSCULA_PATTERN =
+            Pattern.compile("\\b(MIN|MAX|ABS|SQRT|CEIL|FLOOR)(?=\\s*\\()");
     private static final Pattern VARIAVEL_PATTERN = Pattern.compile("[A-Za-z_][A-Za-z0-9_.]*");
 
     /**
@@ -221,13 +223,8 @@ public class FormulaEvaluatorService {
      * @return Fórmula normalizada
      */
     private String normalizeFormula(String formula) {
-        return formula
-                .replace("MIN", "min")
-                .replace("MAX", "max")
-                .replace("ABS", "abs")
-                .replace("SQRT", "sqrt")
-                .replace("CEIL", "ceil")
-                .replace("FLOOR", "floor")
+        return FUNCAO_MAIUSCULA_PATTERN.matcher(formula)
+                .replaceAll(m -> m.group().toLowerCase())
                 .trim();
     }
 

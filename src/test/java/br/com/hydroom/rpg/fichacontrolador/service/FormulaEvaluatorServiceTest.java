@@ -98,4 +98,12 @@ class FormulaEvaluatorServiceTest {
         assertThat(service.calcularImpeto("TOTAL * 2", 5)).isEqualTo(10.0);
         assertThat(service.isValid("for + agi", "FOR", "AGI")).isTrue();
     }
+
+    @Test
+    @DisplayName("Sigla que contém nome de função não é alterada")
+    void siglaContendoNomeDeFuncao_eMantida() {
+        assertThat(service.validarFormula("MAXV", Set.of("FOR")).variaveisInvalidas()).containsExactly("MAXV");
+        assertThat(service.calcularDerivado("MAXV + ABSX", java.util.Map.of("MAXV", 2, "ABSX", 3))).isEqualTo(5.0);
+        assertThat(service.calcularDerivado("MAX (MAXV, 1)", java.util.Map.of("MAXV", 2))).isEqualTo(2.0);
+    }
 }

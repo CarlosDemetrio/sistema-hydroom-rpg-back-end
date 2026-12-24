@@ -115,6 +115,16 @@ class FichaTetoSemPenalidadeIntegrationTest {
     }
 
     @Test
+    void fichaSemTetoGravadoContaODanoPeloTotal() {
+        int total = vida(ficha);
+        jdbc.update("UPDATE fichas SET status = 'RASCUNHO' WHERE id = ?", ficha);
+        jdbc.update("UPDATE ficha_vida SET vida_atual = ?, teto = NULL WHERE ficha_id = ?", total - 8, ficha);
+        sinc();
+        recalc(ficha);
+        assertThat(vida(ficha)).isEqualTo(total - 8);
+    }
+
+    @Test
     void restaurarAbaixoDoPisoNaoCuraAMais() {
         int total = vida(ficha);
         Long a = ajustar(AlvoEfeito.VIDA, null, -100);

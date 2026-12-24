@@ -87,4 +87,15 @@ public class FichaVida extends BaseEntity {
     @Builder.Default
     @Column(name = "ajuste")
     private Integer ajuste = 0;
+
+    /**
+     * Total sem as penalidades temporárias, gravado a cada recálculo: é até onde o atual pode ir.
+     * Nulo vale o total.
+     */
+    @Column(name = "teto")
+    private Integer teto;
+
+    public int tetoOuTotal() {
+        return teto != null ? teto : (vidaTotal != null ? vidaTotal : 0);
+    }
 }

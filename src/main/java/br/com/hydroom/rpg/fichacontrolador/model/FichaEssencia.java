@@ -89,6 +89,17 @@ public class FichaEssencia extends BaseEntity {
     private Integer ajuste = 0;
 
     /**
+     * Total sem as penalidades temporárias, gravado a cada recálculo: é até onde o atual pode ir.
+     * Nulo vale o total.
+     */
+    @Column(name = "teto")
+    private Integer teto;
+
+    public int tetoOuTotal() {
+        return teto != null ? teto : (total != null ? total : 0);
+    }
+
+    /**
      * Recalcula e persiste o total.
      */
     public void recalcularTotal() {

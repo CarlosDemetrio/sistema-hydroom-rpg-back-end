@@ -15,7 +15,6 @@ import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.model.Ficha;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaAcaoSessao;
-import br.com.hydroom.rpg.fichacontrolador.model.FichaAtributo;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaEssencia;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaProspeccao;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaVida;
@@ -25,7 +24,6 @@ import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.FichaStatus;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaAcaoSessaoRepository;
-import br.com.hydroom.rpg.fichacontrolador.repository.FichaAtributoRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaEssenciaRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaProspeccaoRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaRepository;
@@ -60,8 +58,6 @@ import java.util.List;
 @RequiredArgsConstructor
 public class FichaVidaService {
 
-    private final FichaAtributoRepository fichaAtributoRepository;
-    private final EfeitosTemporariosService efeitosTemporariosService;
     private final FichaRepository fichaRepository;
     private final FichaVidaRepository fichaVidaRepository;
     private final FichaVidaMembroRepository fichaVidaMembroRepository;
@@ -319,7 +315,7 @@ public class FichaVidaService {
             }
             case RESTAURAR -> {
                 marcarAcoesComoRestauradas(fichaId);
-                encher(fichaId, combate.vida(), combate.temEssencia() ? combate.essencia() : null, combate.membros());
+                encher(combate.vida(), combate.temEssencia() ? combate.essencia() : null, combate.membros());
                 efeito.setRestauracao(true);
             }
         }
@@ -421,14 +417,11 @@ public class FichaVidaService {
     }
 
     /** Grava o total sem as penalidades temporárias: nada falta quando elas saem. */
-    private void encher(Long fichaId, FichaVida vida, FichaEssencia essencia, List<FichaVidaMembro> membros) {
-        List<FichaAtributo> atributos = fichaAtributoRepository.findByFichaIdWithConfig(fichaId);
-        PenalidadesTemporarias penalidades = PenalidadesTemporarias.de(atributos,
-                efeitosTemporariosService.daFicha(fichaId));
+    private void encher(FichaVida vida, FichaEssencia essencia, List<FichaVidaMembro> membros) {
         vida.setRestauracoes(vida.getRestauracoes() == null ? 1 : vida.getRestauracoes() + 1);
-        vida.setVidaAtual(penalidades.vidaSemElas(vida));
+        vida.setVidaAtual(vida.tetoOuTotal());
         if (essencia != null) {
-            essencia.setEssenciaAtual(penalidades.essenciaSemElas(essencia, atributos));
+            essencia.setEssenciaAtual(essencia.tetoOuTotal());
         }
         membros.forEach(m -> m.setDanoRecebido(0));
     }
@@ -522,7 +515,7 @@ public class FichaVidaService {
 
         marcarAcoesComoRestauradas(fichaId);
         boolean temEssencia = partesDoJogoService.ligada(ficha.getJogo().getId(), ParteDoJogo.ESSENCIA);
-        encher(fichaId, fichaVida, temEssencia ? fichaEssencia : null, membros);
+        encher(fichaVida, temEssencia ? fichaEssencia : null, membros);
         fichaVidaRepository.save(fichaVida);
         fichaEssenciaRepository.save(fichaEssencia);
         fichaVidaMembroRepository.saveAll(membros);

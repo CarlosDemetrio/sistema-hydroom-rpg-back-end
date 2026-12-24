@@ -292,6 +292,7 @@ public class FichaPreviewService {
                 .outros(original.getOutros())
                 .vidaTotal(original.getVidaTotal())
                 .vidaAtual(original.getVidaAtual())
+                .teto(original.getTeto())
                 .build();
     }
 
@@ -314,6 +315,7 @@ public class FichaPreviewService {
                 .outros(original.getOutros())
                 .total(original.getTotal())
                 .essenciaAtual(original.getEssenciaAtual())
+                .teto(original.getTeto())
                 .build();
     }
 

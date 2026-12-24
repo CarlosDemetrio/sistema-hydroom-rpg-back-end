@@ -80,6 +80,11 @@ public class DefaultVantagensProvider {
         );
     }
 
+    private VantagemEfeitoDefault dado(String nome, String faces, boolean reinicia, String descricaoEfeito) {
+        return new VantagemEfeitoDefault(TipoEfeito.DADO_UP, null, null, null, null, null, null, null,
+                descricaoEfeito, nome, faces, reinicia);
+    }
+
     private VantagemPreRequisitoDefault prerequisito(String requisitoSigla, Integer nivelMinimo) {
         return new VantagemPreRequisitoDefault(requisitoSigla, nivelMinimo);
     }
@@ -88,18 +93,18 @@ public class DefaultVantagensProvider {
         return switch (sigla) {
             case "VTCO" -> List.of(
                 efeito(TipoEfeito.BONUS_DERIVADO, null, null, "B.B.A", null, null, new BigDecimal("1"), null, "+1 em Bônus Base de Ataque (B.B.A) por nível de vantagem"),
-                efeito(TipoEfeito.DADO_UP, null, null, null, null, null, null, null, "1 dado de dano ofensivo: começa em D3 e sobe um tipo a cada nível, até D10 (D3→D4→D5→D6→D7→D8→D9→D10). Depois do D10, um novo dado começa em D3")
+                dado("Dano ofensivo", "3,4,5,6,7,8,9,10", true, "1 dado de dano ofensivo: começa em D3 e sobe um tipo a cada nível, até D10 (D3→D4→D5→D6→D7→D8→D9→D10). Depois do D10, um novo dado começa em D3")
             );
             case "VTCD" -> List.of(
                 efeito(TipoEfeito.BONUS_DERIVADO, null, null, "Bloqueio", null, null, new BigDecimal("1"), null, "+1 Bloqueio por nível de vantagem"),
-                efeito(TipoEfeito.DADO_UP, null, null, null, null, null, null, null, "1 dado de redução de dano (RD) natural contra contusão: começa em D3 e sobe um tipo a cada nível, até D10 (D3→D4→D5→D6→D7→D8→D9→D10). Depois do D10, um novo dado começa em D3")
+                dado("RD natural (contusão)", "3,4,5,6,7,8,9,10", true, "1 dado de redução de dano (RD) natural contra contusão: começa em D3 e sobe um tipo a cada nível, até D10 (D3→D4→D5→D6→D7→D8→D9→D10). Depois do D10, um novo dado começa em D3")
             );
             case "VTCE" -> List.of(
                 efeito(TipoEfeito.BONUS_DERIVADO, null, null, "Reflexo", null, null, new BigDecimal("2"), null, "+2 Reflexo por nível (bônus dobrado em relação aos outros treinamentos)")
             );
             case "VTM" -> List.of(
                 efeito(TipoEfeito.BONUS_DERIVADO, null, null, "B.B.M", null, null, new BigDecimal("1"), null, "+1 em Bônus Base Mágico (B.B.M) por nível de vantagem"),
-                efeito(TipoEfeito.DADO_UP, null, null, null, null, null, null, null, "1 dado de dano mágico: começa em D3 e sobe um tipo a cada nível, até D10 (D3→D4→D5→D6→D7→D8→D9→D10). Depois do D10, um novo dado começa em D3")
+                dado("Dano mágico", "3,4,5,6,7,8,9,10", true, "1 dado de dano mágico: começa em D3 e sobe um tipo a cada nível, até D10 (D3→D4→D5→D6→D7→D8→D9→D10). Depois do D10, um novo dado começa em D3")
             );
             case "VTPM" -> List.of(
                 efeito(TipoEfeito.BONUS_DERIVADO, null, null, "Percepção", null, null, new BigDecimal("2"), null, "+2 Percepção por nível")
@@ -138,16 +143,18 @@ public class DefaultVantagensProvider {
                 efeito(TipoEfeito.FORMULA_CUSTOMIZADA, null, null, null, null, null, null, "nivel * -1", "-1 por nível na soma de dificuldade ao tentar reduzir dano pela metade")
             );
             case "VCFM" -> List.of(
-                efeito(TipoEfeito.FORMULA_CUSTOMIZADA, null, null, null, null, null, null, null, "Concede 1D3 de dano por contusão ao atacar com Força máxima (base para Domínio de Força)")
+                efeito(TipoEfeito.FORMULA_CUSTOMIZADA, null, null, null, null, null, null, null, "Concede 1D3 de dano por contusão ao atacar com Força máxima (base para Domínio de Força)"),
+                dado("Força máxima", "3", false, "1D3 de dano por contusão com a Força máxima")
             );
             case "VDM" -> List.of(
-                efeito(TipoEfeito.DADO_UP, null, null, null, null, null, null, null, "Sobe o dado da Capacidade de Força Máxima um tipo por nível: D3→D4→D5→D6→D7→D8→D9 (no máximo 6 vezes)")
+                dado("Força máxima", "4,5,6,7,8,9", false, "Sobe o dado da Capacidade de Força Máxima um tipo por nível: D3→D4→D5→D6→D7→D8→D9 (no máximo 6 vezes)")
             );
             case "VTEN" -> List.of(
-                efeito(TipoEfeito.FORMULA_CUSTOMIZADA, null, null, null, null, null, null, null, "Concede 1D3 de redução de dano (RD) por contusão ao usar Vigor máximo (base para Domínio de Vigor)")
+                efeito(TipoEfeito.FORMULA_CUSTOMIZADA, null, null, null, null, null, null, null, "Concede 1D3 de redução de dano (RD) por contusão ao usar Vigor máximo (base para Domínio de Vigor)"),
+                dado("Tenacidade", "3", false, "1D3 de redução de dano (RD) por contusão com o Vigor máximo")
             );
             case "VDV" -> List.of(
-                efeito(TipoEfeito.DADO_UP, null, null, null, null, null, null, null, "Sobe o dado da Tenacidade um tipo por nível: D3→D4→D5 (no máximo 2 vezes)")
+                dado("Tenacidade", "4,5", false, "Sobe o dado da Tenacidade um tipo por nível: D3→D4→D5 (no máximo 2 vezes)")
             );
             case "VDF" -> List.of(
                 efeito(TipoEfeito.FORMULA_CUSTOMIZADA, null, null, null, null, null, null, null, "-1 em penalidade de local ou terreno difícil (por cada 10 em Agilidade)")

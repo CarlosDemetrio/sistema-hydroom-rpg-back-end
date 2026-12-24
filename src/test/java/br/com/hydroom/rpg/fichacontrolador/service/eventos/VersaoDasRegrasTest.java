@@ -168,6 +168,18 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
     }
 
     @Test
+    @DisplayName("ligar e desligar partes avisa; repetir o que já está não avisa")
+    void partesDoJogo() throws Exception {
+        String corpo = "{\"partes\":{\"ESSENCIA\":false}}";
+        grava(put("/api/v1/jogos/{j}/regras", jogo.getId()).content(corpo));
+
+        long antes = versao();
+        pedir(mestre, put("/api/v1/jogos/{j}/regras", jogo.getId()).content(corpo));
+        assertThat(versao()).isEqualTo(antes);
+        assertThat(enviados()).isEmpty();
+    }
+
+    @Test
     @DisplayName("cada reordenar avisa, mesmo sem tela que o chame")
     void todosOsReordenar() throws Exception {
         for (var metodo : ReordenacaoService.class.getDeclaredMethods()) {

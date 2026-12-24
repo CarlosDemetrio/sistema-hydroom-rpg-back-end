@@ -685,6 +685,81 @@ class FichaServiceIntegrationTest {
     }
 
     // =========================================================
+    // VIDA E ESSÊNCIA ATUAIS NO RECÁLCULO
+    // =========================================================
+
+    @Test
+    @DisplayName("Em rascunho a vida e a essência atuais acompanham o total e mantêm o que foi perdido")
+    void rascunhoAcompanhaOTotalEMantemAPerda() {
+        Ficha ficha = fichaParaVida();
+        distribuirVigor(ficha, 3);
+        assertThat(vida(ficha).getVidaAtual()).isEqualTo(vida(ficha).getVidaTotal());
+        assertThat(essencia(ficha).getEssenciaAtual()).isEqualTo(essencia(ficha).getTotal());
+
+        FichaVida ferida = vida(ficha);
+        ferida.setVidaAtual(ferida.getVidaTotal() - 2);
+        fichaVidaRepository.save(ferida);
+        distribuirVigor(ficha, 1);
+
+        assertThat(vida(ficha).getVidaAtual()).isEqualTo(vida(ficha).getVidaTotal() - 2);
+    }
+
+    @Test
+    @DisplayName("Ficha ativa zerada continua zerada e a atual nunca passa do total")
+    void fichaAtivaMantemZeroEAtualNuncaPassaDoTotal() {
+        Ficha ficha = fichaParaVida();
+        distribuirVigor(ficha, 3);
+        ficha.setStatus(FichaStatus.ATIVA);
+        fichaRepository.save(ficha);
+        FichaVida vida = vida(ficha);
+        vida.setVidaAtual(0);
+        fichaVidaRepository.save(vida);
+        FichaEssencia essencia = essencia(ficha);
+        essencia.setEssenciaAtual(essencia.getTotal());
+        fichaEssenciaRepository.save(essencia);
+
+        distribuirVigor(ficha, 1);
+
+        assertThat(vida(ficha).getVidaAtual()).isZero();
+        assertThat(essencia(ficha).getEssenciaAtual()).isLessThanOrEqualTo(essencia(ficha).getTotal());
+
+        distribuirVigor(ficha, 0);
+
+        assertThat(essencia(ficha).getEssenciaAtual()).isEqualTo(essencia(ficha).getTotal());
+    }
+
+    @Test
+    @DisplayName("Ficha duplicada começa com vida e essência cheias")
+    void duplicadaComecaCheia() {
+        Ficha ficha = fichaParaVida();
+        distribuirVigor(ficha, 3);
+
+        Ficha copia = fichaService.duplicar(ficha.getId(), "Cópia", false);
+
+        assertThat(vida(copia).getVidaAtual()).isEqualTo(vida(copia).getVidaTotal()).isPositive();
+        assertThat(essencia(copia).getEssenciaAtual()).isEqualTo(essencia(copia).getTotal()).isPositive();
+    }
+
+    private Ficha fichaParaVida() {
+        autenticarComo(mestre);
+        return fichaService.criar(new CreateFichaRequest(jogo.getId(), "Ferida", null, null, null, null, null, null, false));
+    }
+
+    private void distribuirVigor(Ficha ficha, int base) {
+        Long vigor = atributoRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).stream()
+                .filter(a -> "VIG".equals(a.getAbreviacao())).findFirst().orElseThrow().getId();
+        fichaService.atualizarAtributos(ficha.getId(), List.of(new AtualizarAtributoRequest(vigor, base, null, null)));
+    }
+
+    private FichaVida vida(Ficha ficha) {
+        return fichaVidaRepository.findByFichaId(ficha.getId()).orElseThrow();
+    }
+
+    private FichaEssencia essencia(Ficha ficha) {
+        return fichaEssenciaRepository.findByFichaId(ficha.getId()).orElseThrow();
+    }
+
+    // =========================================================
     // TESTES DE NPC
     // =========================================================
 

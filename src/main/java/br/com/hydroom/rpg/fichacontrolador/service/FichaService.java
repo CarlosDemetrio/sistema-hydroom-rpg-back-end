@@ -926,6 +926,7 @@ public class FichaService {
                     .vt(v.getVt())
                     .outros(v.getOutros())
                     .vidaTotal(v.getVidaTotal())
+                    .vidaAtual(v.getVidaTotal())
                     .build();
             fichaVidaRepository.save(copiaVida);
         });
@@ -950,6 +951,7 @@ public class FichaService {
                     .vantagens(e.getVantagens())
                     .outros(e.getOutros())
                     .total(e.getTotal())
+                    .essenciaAtual(e.getTotal())
                     .build();
             fichaEssenciaRepository.save(copiaEssencia);
         });

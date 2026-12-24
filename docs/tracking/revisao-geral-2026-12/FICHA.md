@@ -111,3 +111,15 @@ O teclado numérico do iPhone não tem sinal de menos. Campo de número com mín
 ## Identidade visual e hierarquia (pedido do dono em 24/12)
 Palavras dele: "esse azul tá pavoroso, ainda mais que existe zero hierarquia visual, tudo bagunçado, cores que não fazem sentido". Pacote FE-23.
 Até o FE-23 fechar, em tela nova: nenhuma cor fixa, só tokens; cor só quando significa algo; uma ação principal por tela; um só elemento dominante por bloco; etiqueta colorida só para estado que muda a decisão.
+
+## Portão de design (pedido do dono, 24/12): vale para toda tela, junto com o teste funcional
+Palavras dele: "deveria ser mais criterioso no quesito ui/ux. tá muito feio, não tem hierarquia visual, mal uso dos cards e dos componentes do PrimeNG".
+Funcionar não basta. A tela só é aprovada se, a 390 e a 1440, no claro e no escuro:
+1. Em 3 segundos dá para dizer o que é mais importante e qual é a ação principal. Uma só de cada.
+2. Tamanho, peso e espaço seguem a importância: título maior que o conteúdo, nome maior que a descrição, dado maior que o rótulo.
+3. Cartão só agrupa coisas que andam juntas. Nunca cartão dentro de cartão, um cartão por campo, nem cartão em volta da tela inteira.
+4. O componente PrimeNG é o certo para o caso e está completo (estado vazio, carregando, erro, foco, desabilitado), sem imitação feita à mão do que ele já faz.
+5. A largura é usada: no computador sem faixa vazia com texto miúdo num canto; no celular sem linha gasta só com botões secundários.
+6. Cor só com significado; ação destrutiva nunca compete com a principal.
+7. Alinhamentos e espaços repetem os mesmos valores.
+Entrega de tela leva prints das quatro combinações. Quem aprova o design é o Pigmento (Opus), separado do teste funcional. O que já estava aprovado só no funcional passa de novo.

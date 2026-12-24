@@ -34,3 +34,4 @@ Regra do gancho: um único Observable (forkJoin + tap), sem subscribe dentro, e 
 ## Desenho (Analista - Nanquim)
 Leia [achados/TELAS-2.md](../achados/TELAS-2.md). Onde divergir das seções acima, vale o desenho.
 - Partes 7.2 e 7.3. Custo da vantagem com `app-formula-editor` (FE-12B, sem editá-lo), com a tabela por nível de 7.4. Depende do FE-12B.
+- Dano por membro desligado no jogo (`usaDanoPorMembro`, BE-6): o efeito de vantagem não oferece "vida de membro"; os já gravados ficam, marcados "sem efeito: dano por membro desligado".

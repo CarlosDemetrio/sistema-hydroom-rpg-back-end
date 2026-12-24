@@ -167,6 +167,29 @@ Dano aqui também sai da vida total.
 | `danoMembroAfetaVidaTotal` desligada | dano no membro muda só o membro; a gaveta não mostra a vida total e diz "Neste jogo, dano no membro não sai da vida total." "Perdido" continua |
 | `usaDanoPorMembro` desligada | somem a seção de membros, o "Onde?" e o "Perdido"; só vida total |
 
+**Sessão sem dano por membro** (`usaDanoPorMembro` desligada), 390 px:
+
+```
+┌ VIDA ────────────────────────────────┐
+│ 9 / 18                      [Outro…] │
+│ ▓▓▓▓▓▓▓▓▓░░░░░░░░░                  │
+│ [ −5 ]  [ −1 ]   [ +1 ]  [ +5 ]      │
+└──────────────────────────────────────┘
+┌ ESSÊNCIA ────────────────────────────┐
+│ 3 / 4                       [Outro…] │
+│ [ −5 ]  [ −1 ]   [ +1 ]  [ +5 ]      │
+└──────────────────────────────────────┘
+ ✓ Salvo às 21:14        [↶ Desfazer −5 vida]
+DADOS DE PROSPECÇÃO
+▸ Números de combate
+```
+
+- Não há seção de membros, gaveta, "Onde?", "Perdido" nem aviso de membros não cadastrados, também para o Mestre. A tela não fala em membros.
+- "Outro…" pede só o valor. "Restaurar tudo" pergunta "Restaurar vida e essência de Aria ao máximo?".
+- O `PUT /vida` vai sem `membros`. O dano já anotado fica guardado; a vida total continua como está.
+- Desligada com a ficha aberta: a próxima leitura tira a seção e fecha a gaveta; o que estava na fila grava a vida (o back ignora os membros) e o desfazer passa a devolver só a vida. Religada, os membros voltam como estavam.
+- Fora da sessão: o painel do Mestre fica sem "Onde?" e sem etiquetas de membro, o cabeçalho sem "membro perdido", o menu de configuração sem "Membros do corpo" (FE-15) e o efeito de vantagem não oferece "vida de membro" (os já gravados ficam, com "sem efeito: dano por membro desligado").
+
 **Contrato do `PUT /vida`** (proposta ao Orquestrador, porque o BE-2 pede): `vidaAtual` e `essenciaAtual` passam a ser opcionais. **Presente**, é o valor final e o back não desconta nada por cima. **Ausente**, o back desconta a diferença do dano dos membros. A sessão sempre manda o valor final, já descontado: um único `PUT`, reenviar não desconta duas vezes e o desfazer volta exato.
 
 - Limites: vida e essência entre 0 e o total; dano de membro a partir de 0. Em 0 de vida aparece `p-tag severity="danger"` "Sem vida"; nada muda de status sozinho.
@@ -221,7 +244,7 @@ Ler o servidor: ao abrir, a cada 30 s com a tela visível, ao voltar para o app 
 7. 5 de dano no braço (9 de vida) com vida 14/18: braço 4/9 e vida 9/18 na mesma hora, com um `PUT`; reenviar não desconta de novo.
 10. Somando 9 no braço, aparece "Perdido" na linha e no cartão de vida; "Desfazer" tira o destaque e devolve a vida e o braço.
 11. Dano geral não muda nenhum membro.
-12. Com o desconto desligado, a vida total não muda; com o dano por membro desligado, não há membros nem "Onde?".
+12. Com o desconto desligado, a vida total não muda; com o dano por membro desligado, a sessão mostra só vida e essência, sem a palavra "membro" na tela, e o `PUT` não leva `membros`.
 8. Cancelar "Restaurar tudo" não chama a API.
 9. Nenhum botão "Salvar estado"; nenhum toast por toque.
 

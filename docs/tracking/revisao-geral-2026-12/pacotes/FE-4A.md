@@ -12,3 +12,4 @@ Cinco abas (Sessão, Ficha, Vantagens, Mochila, Diário), barra embaixo no celul
 Itens: J04, J06 (carga ao abrir), J26, J28, J30, J32, J34 a J37, J72, J78; CT-46; MB-30 a MB-34; QA-45, QA-66, QA-55; FX-19, FX-20; faixa de rascunho (TELAS 4.2).
 Teste primeiro: dada ficha Ativa, então abre em Sessão e não pede itens, anotações, imagens nem vantagens; dado `?aba=mochila`, abre a Mochila; dado NPC e jogador, só o resumo.
 Pronto quando: aceites 1.6 de TELAS-2, specs tocados verdes, build limpo, gate COMPLETE ≥ 0,90.
+- `usaDanoPorMembro` desligado: o cabeçalho não mostra "membro perdido".

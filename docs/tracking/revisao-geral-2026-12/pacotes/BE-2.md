@@ -28,3 +28,5 @@ Mudanças:
 Teste primeiro: `FichaServiceIntegrationTest`: dado nível 1 com 3 pontos distribuídos, quando renomeia, então salva. `FichaCalculationItemEfeitoIntegrationTest`: dado dois anéis de +1, então FOR soma 2.
 
 Insólitus não pode ser comprado (D-07): recusar com 422. Expor custoProximoNivel na resposta de vantagem (J41).
+
+Atenção (Analista - Molde): NPC não valida saldo de pontos em nenhum caminho (atributos, aptidões, salvar ficha); os modelos de dificuldade passam do saldo do nível. Teste: aplicar dificuldade alta a um NPC responde sucesso. Ficha de jogador continua validando.

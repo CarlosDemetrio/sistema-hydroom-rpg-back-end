@@ -229,7 +229,7 @@ BE-9B/9C e FE-20, ao ligar o tempo real: incluir o evento jogo/mural (BE-21A).
 | FE-46 painel do Mestre no desenho da Escama | a definir | | depois de FE-28 e FE-14 integrados; ../achados/temas/LEIA.md, "Painel do Mestre" |
 | OPS-A a OPS-D sessão no banco, Neon, imagem, Worker, esteiras, banido fora na hora | Ops - Estaleiro; 3a Revisor - Aldrava (Opus) | fix/ops-cloudflare | entregues (até f5a9380), em 3a; não provado: publicação real, login Google real, esteiras no GitHub |
 | OPS-3 imagens no R2 | Ops - Estaleiro | fix/ops-cloudflare | plano aprovado; depois da OPS-D |
-| OPS-2 contas, Neon (PG 18) e R2 | Ops - Cicerone, com o dono | | pronto; falta do dono: 60 dias das cópias, segredos, domínio. DONO: publicação e cópia SEMPRE na mão, nunca por push |
+| OPS-2 contas, Neon (PG 18), R2, domínio | Ops - Cicerone, com o dono | | domínio na Cloudflare, em transição (conferir DS vazio no fim); GitHub com 3 segredos e 1 variável; faltam login Google, segredos do Worker, ok de push e a publicação. DONO: publicação e cópia SEMPRE na mão |
 | FE-47 jogo e participantes, dano ou cura e XP no desenho da Escama | a definir | | depois de FE-28, FE-14 e FE-24; ../achados/temas/LEIA.md. "Sobe para o nível N" sai da tabela de níveis do jogo, que a tela já pode ler. Banir não mexe na ficha (JogoParticipanteService.banir) |
 | FE-6A Sessão na tela | Builder FE - Cadência; 3a Revisor - Quilate | fix/fe-sessao-jogo | 3a pediu ajustes (1 alto), em achados/REVISAO-FE-6A.md |
 | BE-10B restauracaoId | Builder BE - Bornal; diff lido pelo Orquestrador | fix/be-restaurado-em | integrado (309179c) |

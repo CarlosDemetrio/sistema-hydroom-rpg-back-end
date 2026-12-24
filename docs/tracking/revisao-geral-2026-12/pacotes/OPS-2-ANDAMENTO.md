@@ -22,3 +22,6 @@
 - Lembrete no Todoist do dono para refazer o token `ficha-esteira`: 10/12/2027 (vence 24/12/2027).
 - Estaleiro tirou o `FRONT_REPO_TOKEN` (front é público). Nada aparece no GitHub até o push (precisa do ok do dono). O token só se prova na primeira publicação.
 - Próximo: login do Google para o endereço provisório https://ficha.demetrio7500.workers.dev
+- 24/12 15:17, domínio (ok do dono): `hydroon.com.br` cadastrado na Cloudflare (Free); no registro.br os servidores viraram carter.ns.cloudflare.com e nelci.ns.cloudflare.com, sem DNSSEC. Em transição, cerca de 2 h segundo o painel. Antes: d/e.sec.dns.br.
+- Registros importados: A do apex para o Firebase (199.36.158.100, com proxy), CNAME `api` para ghs.googlehosted.com, 3 TXT. Nada apagado. Na publicação: trocar o A pelo custom domain do Worker.
+- Registro do domínio vence em 06/04/2027.

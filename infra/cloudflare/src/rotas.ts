@@ -26,6 +26,16 @@ export function pedidoParaOContainer(pedido: Request) {
 	return saida;
 }
 
+/** Mesmo pedido, no endereço do servidor próprio. Lá a porta de entrada refaz os cabeçalhos de origem. */
+export function pedidoParaOServidor(pedido: Request, origem: string): Request {
+	const { pathname, search } = new URL(pedido.url);
+	// por cima da origem: um caminho começando com // não pode trocar o destino
+	const destino = new URL(origem);
+	destino.pathname = pathname;
+	destino.search = search;
+	return new Request(destino, new Request(pedido, { redirect: "manual" }));
+}
+
 const ARQUIVO = /^\/media\/|\.(js|mjs|css|map|json|woff2?|ttf|otf|eot|png|jpe?g|gif|webp|svg|ico|txt|webmanifest)$/i;
 
 /**

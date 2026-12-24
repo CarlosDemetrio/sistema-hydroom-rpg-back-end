@@ -405,3 +405,25 @@ Eu tinha passado essa tela no bloco 2 sem apontar nada disso: erro meu.
 
 - Observação: na vantagem nova os pré-requisitos só aparecem depois de salvar (o aviso explica).
 - Dados criados no jogo 8: "QA9 Req", "QA9 Insolito", "QA9 Metade".
+
+## BE-3 · blocos 1 e 2 (servidor das 13:33): passam, com R30 e R31
+
+API, jogo novo "QA BE3" (12).
+
+| Roteiro | Resultado |
+|---|---|
+| Bloco 1, itens 1 a 4: excluir o que está em uso recusa dizendo onde; sem uso exclui e a ficha abre e salva; revogar e excluir | passou |
+| 5 e 6. Sigla em fórmula não troca; sigla repetida recusada; só maiúscula salva; exclusiva como requisito salva | passou |
+| 7 e 8. Fórmula nova aparece na ficha sem editar; recadastrar gênero e dificuldade | passou |
+| (b) NPC: liberado vê com nível e abre; sem liberação vê sem nível e dá 403 | passou |
+| (c) Limpar valor, durabilidade, subcategoria, faixas, mínimo e máximo | passou |
+| (d) Salvar item, tipo, raridade e atributo pela tela sem mexer; reordenar | passou |
+| (e) Raça com penalidade salva; sorte e classe do jogador ignoradas | passou |
+| (f) Ficha morta não ganha atributo criado depois | passou, **menos R31** |
+| (g) Raridade usada numa ficha: recusa com o nome | passou |
+| R21 (999 grava o total) e R22 (atributo, aptidão e bônus novos na ficha sem gravar) | passou |
+| (a) | só depois do bloco 3 |
+
+- **R30 · média · criar vantagem pela API sem `tipoVantagem` dá 409** (grava nulo). A tela manda o campo e cria normalmente (conferido).
+- **R31 · baixa · ficha morta muda quando se altera o nível:** `pontosAtributo` do nível 1 +5 levou os disponíveis da ficha morta de 4 para 9.
+- Observação: no PUT, campo omitido agora apaga (mandar só o nome limpa valor, subcategoria, faixas, mínimo e máximo). As telas mandam tudo; quem usar a API precisa saber.

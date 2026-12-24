@@ -1,12 +1,14 @@
 import { DurableObject } from "cloudflare:workers";
 import { PORTA, atender, esperarPronto, ligar, variaveisDoContainer } from "./container.ts";
 import { Permanencia } from "./permanencia.ts";
-import { decidirRota, pedidoParaOContainer, responderTela } from "./rotas.ts";
+import { decidirRota, pedidoParaOContainer, pedidoParaOServidor, responderTela } from "./rotas.ts";
 
 interface Env {
 	ASSETS: Fetcher;
 	API: DurableObjectNamespace<Api>;
 	PUBLIC_URL?: string;
+	/** Servidor próprio. Vazio: a API volta a rodar no container daqui. */
+	ORIGEM_API?: string;
 }
 
 /** Um só, de nome fixo: o tempo real e o limite de requisições vivem na memória do servidor. */
@@ -68,6 +70,7 @@ export default {
 			case "sem-sessao":
 				return new Response(null, { status: 401 });
 			case "api":
+				if (env.ORIGEM_API) return fetch(pedidoParaOServidor(pedido, env.ORIGEM_API));
 				// locationHint é melhor esforço: aproxima do banco em São Paulo
 				return env.API.getByName("api", { locationHint: "sam" }).fetch(pedido);
 		}

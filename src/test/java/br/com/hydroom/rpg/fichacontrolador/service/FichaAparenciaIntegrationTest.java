@@ -331,6 +331,23 @@ class FichaAparenciaIntegrationTest {
                 });
     }
 
+    @Test
+    @DisplayName("restaurar raça excluída com arquivo antigo mantém as faixas e cores dela")
+    void arquivoAntigoNaoApagaAparencia() {
+        autenticar(mestre);
+        sincronizar();
+        List<String> antes = aparencias(jogo);
+        String antigo = objectMapper.writeValueAsString(exportService.exportar(jogo.getId()))
+                .replaceAll(",\\s*\"aparencia\":\\{[^}]*}", "");
+        racaRepository.findById(raca.getId()).orElseThrow().delete();
+        sincronizar();
+
+        exportService.importar(jogo.getId(), objectMapper.readValue(antigo, ConfigImportRequest.class));
+        sincronizar();
+
+        assertThat(aparencias(jogo)).isEqualTo(antes);
+    }
+
     // ==================== APOIO ====================
 
     private List<String> aparencias(Jogo doJogo) {

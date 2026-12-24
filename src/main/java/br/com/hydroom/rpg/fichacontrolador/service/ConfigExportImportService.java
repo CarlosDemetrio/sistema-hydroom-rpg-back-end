@@ -245,16 +245,7 @@ public class ConfigExportImportService {
                                         v.getNivel(), nome(nomesVantagens, v.getVantagemConfig(), VantagemConfig::getId)))
                                 .filter(v -> v.vantagemNome() != null)
                                 .toList(),
-                        new ConfigExportResponse.AparenciaRacaExport(
-                                r.getAlturaMin(),
-                                r.getAlturaMax(),
-                                r.getIdadeMin(),
-                                r.getIdadeMax(),
-                                r.getPesoMin(),
-                                r.getPesoMax(),
-                                r.getCoresOlhos(),
-                                r.getCoresCabelo(),
-                                r.getCoresPele())))
+                        aparenciaDe(r)))
                 .toList();
 
         var vantagens = listaVantagens.stream()
@@ -847,6 +838,11 @@ public class ConfigExportImportService {
         });
         T restaurado = reativar(tipo, tabela, id);
         completar(dados, restaurado, item);
+        // A aparência vem num bloco à parte, que arquivo antigo não tem
+        if (restaurado instanceof Raca antiga && item instanceof ConfigExportResponse.RacaExport raca
+                && raca.aparencia() == null) {
+            comAparencia((Raca) dados, aparenciaDe(antiga));
+        }
         validarRestauracao.accept(id);
         BeanUtils.copyProperties(dados, restaurado, CAMPOS_PRESERVADOS);
         return Optional.of(restaurado);
@@ -1029,6 +1025,12 @@ public class ConfigExportImportService {
                         .build());
             }
         }
+    }
+
+    private static ConfigExportResponse.AparenciaRacaExport aparenciaDe(Raca r) {
+        return new ConfigExportResponse.AparenciaRacaExport(r.getAlturaMin(), r.getAlturaMax(), r.getIdadeMin(),
+                r.getIdadeMax(), r.getPesoMin(), r.getPesoMax(), r.getCoresOlhos(), r.getCoresCabelo(),
+                r.getCoresPele());
     }
 
     private static Raca comAparencia(Raca raca, ConfigExportResponse.AparenciaRacaExport aparencia) {

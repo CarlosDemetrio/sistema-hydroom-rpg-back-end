@@ -78,3 +78,6 @@ Do FE-6A: ligar estadoAlterado da aba Sessão ao cabeçalho da ficha (vida e ess
 Do Quilate: passar [ativa] à aba Sessão; sem isso a leitura de 30 s roda em qualquer aba.
 
 Do Diário (Lanterna): 1) voltar do celular ou sair da rota com o editor de anotação aberto perde o texto: perguntar antes (canDeactivate na ficha, consultando a aba). 2) ficha-detail.component.ts:532 usa o papel da conta, não o do jogo: conta Mestre que é jogadora naquele jogo vê "Tipo: Mestre" e o servidor recusa; usar o papel no jogo da ficha.
+
+Do BE-13: origens vem null nas respostas de gravação; a tela não troca as origens já lidas por null.
+Do BE-3 bloco 3: saldos podem vir negativos (mostrar "Retire N"); em rascunho a troca de raça ou classe é aceita e só Concluir fica bloqueado.

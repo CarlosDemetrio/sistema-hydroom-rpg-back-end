@@ -7,10 +7,12 @@ package br.com.hydroom.rpg.fichacontrolador.dto.response.configuracao;
  * @param atributoId  ID do AtributoConfig associado
  * @param atributoNome Nome do atributo
  * @param valorBase   Valor base pré-definido
+ * @param atributoAbreviacao Sigla do atributo
  */
 public record NpcDificuldadeAtributoResponse(
     Long id,
     Long atributoId,
     String atributoNome,
-    Integer valorBase
+    Integer valorBase,
+    String atributoAbreviacao
 ) {}

@@ -46,3 +46,4 @@ Só entra o que foi confirmado lendo o código (ou o fonte do PrimeNG). Dúvida 
 - Um arquivo ou classe por comando, só do que você alterou. Não divida em processos simultâneos, não rode a suíte inteira.
 - A suíte inteira é do Orquestrador, uma vez por integração, também pela fila.
 - Testes só em H2 ou no Postgres descartável `rpg-qa-postgres`. Nunca em outro banco da máquina.
+- Lint entra na mesma fila, só nos arquivos alterados, com cache: `/Users/carlosdemetrio/IdeaProjects/ficha-controlador/scripts/qa/um-teste.sh node node_modules/eslint/bin/eslint.js --cache <arquivos>`. Nunca `ng lint` no projeto todo.

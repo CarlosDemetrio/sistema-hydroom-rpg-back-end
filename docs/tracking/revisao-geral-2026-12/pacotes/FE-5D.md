@@ -118,3 +118,10 @@ Divisão (24/12): `comprando` em step-vantagens e os ajustes do distribuidor vê
 10. Descrição: digitar, apagar, contador, salvar e reabrir.
 
 Da conferência do FE-5B (OBRIGATÓRIO): destruir o passo de vantagens com compra em andamento deixa `comprando` em true e perde o saldo, mas o servidor pode já ter gravado. Enquanto comprar, travar Próximo, Voltar e os passos do topo, com o motivo; se o passo for destruído mesmo assim, zerar a trava e reler o resumo. Teste dos dois.
+
+## Ajustes liberados depois da entrega 0aa89fe
+1. No celular, Dividir, Zerar e Desfazer ficam só no "Mais" da barra; na tela, só no computador (distribuidor-pontos liberado para isso).
+2. Revisão: "Voltar e usar" sem severity warn (PADROES 7).
+3. Trazer a fix/revisao-geral (identidade nova, ad351bc) por merge e refazer os prints; tirar cor ou tamanho fixo que brigue com o tema.
+4. Botões do computador com 33 px: ok, é o padrão com mouse.
+5. Toast junto com a mensagem na tela: fica por ora; o FE-17 cria um jeito de calar o toast sem perder o tratamento do 401.

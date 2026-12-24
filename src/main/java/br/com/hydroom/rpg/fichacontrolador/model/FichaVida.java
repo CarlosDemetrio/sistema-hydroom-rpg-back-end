@@ -82,4 +82,9 @@ public class FichaVida extends BaseEntity {
     /** Quantas vezes "restaurar tudo" foi aplicado; só cresce. Nulo se nunca. */
     @Column(name = "restauracoes")
     private Integer restauracoes;
+
+    /** Soma dos efeitos temporários (ajuste do Mestre, condição). Zerada e refeita a cada recálculo. */
+    @Builder.Default
+    @Column(name = "ajuste")
+    private Integer ajuste = 0;
 }

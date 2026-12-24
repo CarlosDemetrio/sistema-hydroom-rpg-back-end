@@ -74,6 +74,11 @@ public class FichaAptidao extends BaseEntity {
     @Column(name = "total", nullable = false)
     private Integer total = 0;
 
+    /** Soma dos efeitos temporários (ajuste do Mestre, condição). Zerada e refeita a cada recálculo. */
+    @Builder.Default
+    @Column(name = "ajuste")
+    private Integer ajuste = 0;
+
     /**
      * Recalcula e persiste o total.
      */
@@ -81,6 +86,7 @@ public class FichaAptidao extends BaseEntity {
         this.total = (base != null ? base : 0) +
                      (sorte != null ? sorte : 0) +
                      (classe != null ? classe : 0) +
-                     (outros != null ? outros : 0);
+                     (outros != null ? outros : 0) +
+                     (ajuste != null ? ajuste : 0);
     }
 }

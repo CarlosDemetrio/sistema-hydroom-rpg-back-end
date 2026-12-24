@@ -345,7 +345,7 @@ public class VantagemConfiguracaoService extends AbstractConfiguracaoService<Van
     private void validarFormulaCusto(String formula) {
         if (formula == null || formula.isBlank()) return;
         FormulaValidationResult result = formulaEvaluatorService.validarFormula(
-            formula, Set.of("custo_base", "nivel_vantagem")
+            formula, Set.of("custo_base", "nivel_vantagem", "nivel")
         );
         if (!result.valid()) {
             String msg = result.erroSintaxe() != null

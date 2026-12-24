@@ -8,6 +8,6 @@ public enum TipoFormula {
     IMPETO,
     /** Fórmula base de bônus — variáveis: siglas dos atributos do jogo + nivel, base */
     BONUS,
-    /** Fórmula de custo de vantagem — variáveis: custo_base, nivel_vantagem */
+    /** Fórmula de custo de vantagem — variáveis: custo_base, nivel_vantagem (ou nivel) */
     CUSTO_VANTAGEM
 }

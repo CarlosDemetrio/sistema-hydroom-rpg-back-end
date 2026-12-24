@@ -14,6 +14,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoEfeito;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
 import br.com.hydroom.rpg.fichacontrolador.repository.*;
+import br.com.hydroom.rpg.fichacontrolador.service.configuracao.VantagemConfiguracaoService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -113,6 +114,12 @@ class FichaVantagemServiceIntegrationTest {
 
     @Autowired
     private FichaVantagemMapper fichaVantagemMapper;
+
+    @Autowired
+    private FormulaEvaluatorService formulaEvaluatorService;
+
+    @Autowired
+    private VantagemConfiguracaoService vantagemConfiguracaoService;
 
     @Autowired
     private VantagemEfeitoRepository vantagemEfeitoRepository;
@@ -247,6 +254,47 @@ class FichaVantagemServiceIntegrationTest {
 
     private int vidaTotal() {
         return fichaVidaRepository.findByFichaId(ficha.getId()).orElseThrow().getVidaTotal();
+    }
+
+    @Test
+    @DisplayName("Toda vantagem do jogo padrão calcula custo do nível 1 ao máximo, acima de zero")
+    void todaVantagemPadraoCalculaCusto() {
+        List<VantagemConfig> padrao = vantagemConfigRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).stream()
+                .filter(v -> v.getTipoVantagem() != TipoVantagem.INSOLITUS)
+                .toList();
+        assertThat(padrao).isNotEmpty();
+
+        for (VantagemConfig vantagem : padrao) {
+            for (int nivel = 1; nivel <= vantagem.getNivelMaximo(); nivel++) {
+                assertThat(formulaEvaluatorService.calcularCustoVantagem(vantagem.getFormulaCusto(), 0, nivel))
+                        .as("%s nível %d: %s", vantagem.getNome(), nivel, vantagem.getFormulaCusto())
+                        .isPositive();
+            }
+        }
+    }
+
+    @Test
+    @DisplayName("Riqueza, com custo 'nivel * 5', é comprada por 5 no nível 1")
+    void compraVantagemComNivelNaFormula() {
+        VantagemConfig riqueza = vantagemConfigRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).stream()
+                .filter(v -> "Riqueza".equals(v.getNome()))
+                .findFirst().orElseThrow();
+
+        assertThat(fichaVantagemService.comprar(ficha.getId(), riqueza.getId()).getCustoPago()).isEqualTo(5);
+    }
+
+    @Test
+    @DisplayName("Cadastro aceita 'nivel' na fórmula de custo")
+    void cadastroAceitaNivelNaFormulaDeCusto() {
+        VantagemConfig salva = vantagemConfiguracaoService.criar(VantagemConfig.builder()
+                .jogo(jogo)
+                .nome("Custo Por Nivel")
+                .formulaCusto("nivel * 2")
+                .nivelMaximo(3)
+                .ordemExibicao(99)
+                .build());
+
+        assertThat(salva.getId()).isNotNull();
     }
 
     @Test

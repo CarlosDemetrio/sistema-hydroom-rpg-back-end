@@ -64,6 +64,12 @@ public class FormulaPreviewService {
         if (request.valores() != null) {
             valores.putAll(request.valores());
         }
+        if (request.tipo() == TipoFormula.CUSTO_VANTAGEM) {
+            // Sinônimos: o valor informado em um vale para o outro
+            Double nivel = valores.get("nivel") != 0.0 ? valores.get("nivel") : valores.get("nivel_vantagem");
+            valores.put("nivel", nivel);
+            valores.put("nivel_vantagem", nivel);
+        }
 
         try {
             double resultado = formulaEvaluator.evaluate(request.formula(), valores);
@@ -103,7 +109,7 @@ public class FormulaPreviewService {
                 vars.addAll(Set.of("nivel", "base"));
                 yield vars;
             }
-            case CUSTO_VANTAGEM -> Set.of("custo_base", "nivel_vantagem");
+            case CUSTO_VANTAGEM -> Set.of("custo_base", "nivel_vantagem", "nivel");
         };
     }
 }

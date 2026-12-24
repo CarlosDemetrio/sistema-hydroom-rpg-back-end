@@ -294,4 +294,7 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | FE-50 tela da aprovação de contas (3a) | Builder FE - Postigo; Revisor - Bitola | fix/fe-aprovacao (9dbb63f) | 1 AJUSTE: a lista de usuários encolhe com pendentes ([parecer](achados/REVISAO-FE-50.md)); decisão: pendente fica na lista com etiqueta "Aguardando" |
 | FE-4A parte 2 (3a) | Builder FE - Bainha; Revisor - Cisma | fix/fe-ficha-casca (bf9fea4) | AJUSTAR, 4 itens ([parecer](achados/REVISAO-FE-4A-PARTE-2.md)) |
 | FE-53 aviso "ligando o servidor" ao entrar | front Postigo, depois da FE-50; Worker Ops - Muralha | - | em construção ([pacote](pacotes/FE-53.md)); **trava a integração do OPS-6**, que fechava a rota usada pela entrada |
-| BE-25 quem saiu do jogo perde a ficha (3a) | Cancela; Revisor - Tramela (encerrada) | fix/be-acesso-ficha (8f83e66) | APROVADO ([parecer](achados/REVISAO-BE-25.md)) e integrado; suíte geral em andamento |
+| BE-25 quem saiu do jogo perde a ficha (3a) | Cancela; Revisor - Tramela (encerrada) | fix/be-acesso-ficha (8f83e66) | APROVADO ([parecer](achados/REVISAO-BE-25.md)) e integrado; suíte 1286, 0 falhas (cfcc31f) |
+| OPS-6 (3a) | Muralha; Revisor - Rosca | fix/ops-passe (a0fc203) | NÃO INTEGRAR ([parecer](achados/REVISAO-OPS-6.md)): itens 1 a 3 em correção, junto com FE-53; item 4 aceito (teto de cerca de US$ 13 no mês, com aviso de cobrança) |
+| FE-48 instalar no celular (3a) e FE-52 versão nova com o site aberto | Builder FE - Soleira; Revisor - Bitola | fix/fe-instalar (fafcf0f) | AJUSTES ([parecer](achados/REVISAO-FE-48.md)); o item 1 é o FE-52, na mesma branch |
+| OPS-8 site lento: servidor em Newark, banco em São Paulo | Ops - Balsa | - | causa principal confirmada; proposta em preparo |

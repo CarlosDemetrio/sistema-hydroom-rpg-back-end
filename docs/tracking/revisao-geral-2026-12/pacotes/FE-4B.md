@@ -1,0 +1,13 @@
+# PACOTE FE-4B · Aba Ficha: resumo, atributos e aptidões
+Worktree: a criar pelo Orquestrador (branch fix/fe-ficha-aba). Depende de: FE-3.
+Regras comuns, verificação e entrega: as do cabeçalho de [FE-4](FE-4.md) e a [FICHA](../FICHA.md) (testes um por vez, pela fila). Se algo não bater, PARE e reporte.
+Desenho: [achados/TELAS-2.md](../achados/TELAS-2.md). Onde divergir do texto antigo de FE-4.md, vale o desenho.
+Arquivos do pacote e seus specs (não toque em outros): JD/components/{ficha-resumo-tab,ficha-atributos-tab,ficha-aptidoes-tab}/**.
+Em todos: J07 (Tailwind vira PrimeFlex), J70 (um toast só), J73 (acentos). O detalhe de cada ID está em FE-4.md e achados/.
+
+## Desenho: TELAS-2 parte 1.4 (Aba Ficha)
+Resumo mostra identificação, XP, ameaça e bônus (atributos não se repetem); atributos e aptidões em linhas; aptidões em `p-accordion` recolhido com busca.
+Novas entradas que o FE-4A passa: a ficha (identificação) no resumo. Combinar o nome `ficha`.
+Itens: J31, J77 (aptidões), J05 se aberto; CT-45; MB-35, MB-36.
+Teste primeiro: nível 1 e 0 XP na tabela padrão mostra "Faltam 3.000 XP para o nível 2"; sem níveis, o texto de jogo sem níveis.
+Pronto quando: sem tabela nem rolagem lateral em 390, specs verdes, gate COMPLETE ≥ 0,90.

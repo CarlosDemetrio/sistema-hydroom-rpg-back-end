@@ -31,3 +31,7 @@ Leia /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-
 - Parte 2 (anotação) inteira, com os aceites de 2.4; diálogo pelo modelo da parte 5.
 - Criar passa a enviar `visivelParaTodos` e `pastaPaiId`; os campos no DTO são do FE-3 (6.3).
 - O diálogo de adicionar item segue a parte 5 junto com MB-50 e MB-51.
+
+## Desenho (Analista - Nanquim)
+Dividido em FE-7A (mochila) e FE-7B (anotações e galeria). Este arquivo não se constrói direto.
+Tela: [achados/TELAS-2.md](../achados/TELAS-2.md), partes 1 a 3.

@@ -1,0 +1,14 @@
+# PACOTE FE-4A · Casca da ficha e navegação
+Worktree: a criar pelo Orquestrador (branch fix/fe-ficha-casca). Depende de: FE-3 e, para ligar as saídas, FE-4B, FE-4C, FE-6A, FE-6B, FE-7A e FE-7B (é o último).
+Regras comuns, verificação e entrega: as do cabeçalho de [FE-4](FE-4.md) e a [FICHA](../FICHA.md) (testes um por vez, pela fila). Se algo não bater, PARE e reporte.
+Desenho: [achados/TELAS-2.md](../achados/TELAS-2.md). Onde divergir do texto antigo de FE-4.md, vale o desenho.
+Arquivos do pacote e seus specs (não toque em outros): JD/ficha-detail.component.ts, JD/components/ficha-header/**.
+Em todos: J07 (Tailwind vira PrimeFlex), J70 (um toast só), J73 (acentos). O detalhe de cada ID está em FE-4.md e achados/.
+
+## Desenho: TELAS-2 parte 1
+Cinco abas (Sessão, Ficha, Vantagens, Mochila, Diário), barra embaixo no celular, `?aba=`, cabeçalho compacto com `p-menu`.
+- A aba Sessão monta `app-ficha-sessao-tab` e, abaixo, `app-prospeccao`; a Ficha monta resumo, atributos e aptidões em sequência; o Diário usa `p-selectbutton` entre anotações e galeria.
+- Ligar `estadoAlterado` (FE-6A) e `inventarioAlterado` (FE-7A), relendo o resumo.
+Itens: J04, J06 (carga ao abrir), J26, J28, J30, J32, J34 a J37, J72, J78; CT-46; MB-30 a MB-34; QA-45, QA-66, QA-55; FX-19, FX-20; faixa de rascunho (TELAS 4.2).
+Teste primeiro: dada ficha Ativa, então abre em Sessão e não pede itens, anotações, imagens nem vantagens; dado `?aba=mochila`, abre a Mochila; dado NPC e jogador, só o resumo.
+Pronto quando: aceites 1.6 de TELAS-2, specs tocados verdes, build limpo, gate COMPLETE ≥ 0,90.

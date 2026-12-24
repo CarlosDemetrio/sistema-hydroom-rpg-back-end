@@ -1,0 +1,11 @@
+# PACOTE FE-7B · Diário: anotações e imagens
+Worktree: a criar pelo Orquestrador (branch fix/fe-diario). Depende de: FE-3.
+Regras comuns, verificação e entrega: as do cabeçalho de [FE-7](FE-7.md) e a [FICHA](../FICHA.md) (testes um por vez, pela fila). Se algo não bater, PARE e reporte.
+Desenho: [achados/TELAS-2.md](../achados/TELAS-2.md). Onde divergir do texto antigo de FE-7.md, vale o desenho.
+Arquivos do pacote e seus specs (não toque em outros): JD/components/{ficha-anotacoes-tab,anotacao-card,ficha-galeria-tab,imagem-card}/**, shared/pipes/markdown.pipe.ts.
+Em todos: J07 (Tailwind vira PrimeFlex), J70 (um toast só), J73 (acentos). O detalhe de cada ID está em FE-7.md e achados/.
+
+## Desenho: TELAS parte 2 (anotação) e TELAS-2 parte 3.4 (imagens)
+Itens: J43, J46, J47, J71 (anotação e imagem), J79, J82; MB-53 a MB-56; QA-60, QA-100, QA-105.
+Teste primeiro: os aceites 2.4 da TELAS; na galeria, excluir pede confirmação e arquivo acima de 10 MB mostra o aviso.
+Pronto quando: aceites 2.4 (TELAS) e 3.4 (TELAS-2), specs verdes, gate COMPLETE ≥ 0,90.

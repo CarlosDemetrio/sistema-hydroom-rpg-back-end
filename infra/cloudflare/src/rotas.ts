@@ -34,6 +34,18 @@ const ARQUIVO = /^\/media\/|\.(js|mjs|css|map|json|woff2?|ttf|otf|eot|png|jpe?g|
  */
 export function arquivoSumido(pedido: Request, resposta: Response): Response {
 	if (!ARQUIVO.test(new URL(pedido.url).pathname)) return resposta;
-	if (!(resposta.headers.get("content-type") ?? "").includes("text/html")) return resposta;
+	// 304 sem tipo: o aparelho mandou a etiqueta do index.html
+	if (resposta.status !== 304 && !(resposta.headers.get("content-type") ?? "").includes("text/html")) return resposta;
 	return new Response("Arquivo não encontrado", { status: 404, headers: { "cache-control": "no-store" } });
+}
+
+/**
+ * Só chega aqui o que não é arquivo do site (os que existem a Cloudflare entrega direto): tela aberta
+ * pelo endereço, que recebe o index.html da raiz, ou arquivo que sumiu.
+ */
+export async function responderTela(
+	pedido: Request,
+	assets: { fetch(pedido: Request): Promise<Response> },
+): Promise<Response> {
+	return arquivoSumido(pedido, await assets.fetch(new Request(new URL("/", pedido.url), pedido)));
 }

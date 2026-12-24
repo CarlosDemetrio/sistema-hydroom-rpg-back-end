@@ -1,6 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
 import { PORTA, atender, esperarPronto, ligar, variaveisDoContainer } from "./container.ts";
-import { arquivoSumido, decidirRota, pedidoParaOContainer } from "./rotas.ts";
+import { decidirRota, pedidoParaOContainer, responderTela } from "./rotas.ts";
 
 interface Env {
 	ASSETS: Fetcher;
@@ -53,7 +53,7 @@ export default {
 	async fetch(pedido: Request, env: Env): Promise<Response> {
 		switch (decidirRota(pedido)) {
 			case "tela":
-				return arquivoSumido(pedido, await env.ASSETS.fetch(pedido));
+				return responderTela(pedido, env.ASSETS);
 			case "sem-sessao":
 				return new Response(null, { status: 401 });
 			case "api":

@@ -2,6 +2,7 @@ package br.com.hydroom.rpg.fichacontrolador.repository;
 
 import br.com.hydroom.rpg.fichacontrolador.model.Jogo;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -72,4 +73,12 @@ public interface JogoRepository extends JpaRepository<Jogo, Long> {
         AND p.deletedAt IS NULL
     """)
     Optional<Jogo> findByMestreIdAndJogoAtivoTrue(@Param("mestreId") Long mestreId);
+
+    /** Soma na linha do banco: duas gravações de regra ao mesmo tempo contam as duas. */
+    @Modifying(flushAutomatically = true)
+    @Query("UPDATE Jogo j SET j.versaoRegras = j.versaoRegras + 1 WHERE j.id = :jogoId")
+    void somarVersaoRegras(@Param("jogoId") Long jogoId);
+
+    @Query("SELECT j.versaoRegras FROM Jogo j WHERE j.id = :jogoId AND j.deletedAt IS NULL")
+    Optional<Long> findVersaoRegras(@Param("jogoId") Long jogoId);
 }

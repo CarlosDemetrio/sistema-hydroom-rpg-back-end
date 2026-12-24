@@ -65,6 +65,14 @@ public class Jogo extends BaseEntity {
     private Boolean jogoAtivo = false;
 
     /**
+     * Versão das regras do jogo: o aparelho só baixa o pacote de novo quando ela muda. Só soma
+     * pelo {@code JogoRepository.somarVersaoRegras}; gravar o jogo não a altera.
+     */
+    @Column(name = "versao_regras", updatable = false, columnDefinition = "bigint default 0 not null")
+    @Builder.Default
+    private Long versaoRegras = 0L;
+
+    /**
      * Participantes do jogo (Mestre + Jogadores).
      */
     @OneToMany(mappedBy = "jogo", cascade = CascadeType.ALL, orphanRemoval = true,fetch = FetchType.LAZY)

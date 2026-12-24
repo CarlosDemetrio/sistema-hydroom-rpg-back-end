@@ -307,6 +307,7 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | BE-28 XP só do Mestre; vantagens só para quem participa | Cancela; Revisor - Ferrolho (Opus) | fix/be-xp-jogador (3b38e76) | APROVADO e integrado; suíte geral junto com o BE-9 ([parecer](achados/REVISAO-BE-28.md)) |
 | BE-17A ajuste do Mestre em qualquer número e dado por vantagem (início) | Builder BE - Moenda | fix/be-ajuste-dado | em construção |
 | FE-4A defeitos do 3b e ajustes da parte 2 (entrega) | Builder FE - Bainha; Revisor - Cisma | fix/fe-ficha-casca (1873c80) | APROVADO ([parecer](achados/REVISAO-FE-4A-PARTE-2B.md)); integrar com a FE-50 quando o Vigia terminar a criação; ([entrega](pacotes/FE-4A-BAINHA-ENTREGA.md)); depois integrar e 3b |
-| BE-9 parte C, tempo real (entrega) | Builder BE - Sineta; 3a Revisor - Candelabro (Opus) | fix/be-tempo-real (1b13417) | em 3a; suíte geral em andamento ([entrega](pacotes/BE-9C-ENTREGA.md)) |
+| BE-9 parte C, tempo real | Builder BE - Sineta; Revisor - Candelabro (Opus) | fix/be-tempo-real (1b13417) | suíte 1340 ok; 3a 2 AJUSTES ([parecer](achados/REVISAO-BE-9C.md)): reler depois da trava, anotação que o dono não vê; teto de 10 canais por conta aceito |
 | BE-31 configuração só para quem é do jogo (achado do Ferrolho) | Builder BE - Cadeado; 3a Revisor - Ferrolho | fix/be-config-acesso | em construção ([pacote](pacotes/BE-31.md)); entra antes da próxima publicação |
 | BE-32 penalidade por excesso de peso, configurável (dono) | - | - | ficha escrita ([ficha](pacotes/BE-32.md)); depois do BE-17A; padrão aguarda o dono |
+| FE-20 tempo real na tela (início) | Builder FE - Eco | fix/fe-tempo-real, sobre d8a55a2 | em construção ([pacote](pacotes/FE-20.md)) |

@@ -238,3 +238,16 @@ Observações: a aba Equipamentos num jogo sem itens não tem o atalho para cada
 - Observação: ao criar, "Salvar" mantém o diálogo aberto; o desenho não diz. Confirmar se é intencional.
 - Observação: as seções "Efeitos" e "Outros pré-requisitos" têm 28 px de altura com mouse (passo 8 pede 44; toque não emulado).
 - Passos 2 a 4 e 6 a 9: **não testados**. Passo 5 fora (BE-3). Jogo 8: vantagens "QA9 Raca" e "QA9 Ambos".
+
+## BE-2 · regras da ficha (24/12, pela API, jogo "QA BE2" id 10)
+
+| Roteiro | Resultado |
+|---|---|
+| 1. Criar, distribuir, XP até o nível 2, saldo exato, +1, renomear | **passou**: +1 dá 422 com "Retire 1" (atributo) e o motivo (aptidão); renomear sempre salva |
+| 2. Vantagem que exige A ou B: só B, comprar, renomear, trocar raça | passou |
+| 3. Mestre revoga o requisito; comprar de novo no nível 1; insólitus (jogador não compra nem concede; Mestre concede, revoga, concede) | passou |
+
+- **R17 · ALTA · raça com penalidade trava o salvar de atributos.** A API devolve `outros` = bônus de raça (Atlas: Inteligência −3) e o `PUT /fichas/{id}/atributos` com esse valor responde **500**. A tela antiga devolve o que recebeu (`ficha-wizard.component.ts:721`). Fichas 24, 26 e 27 falham; a mesma chamada sem `outros` dá 200 e preserva o bônus.
+- **R18 · média · valor negativo dá 500 em vez de 400** (`AtualizarAtributoRequest` tem `@Min(0)`; `GlobalExceptionHandler` não trata `HandlerMethodValidationException`). É a causa do R17 (o arquivo é antigo: não sei se o R17 já ocorria antes do BE-2).
+- **R19 · alta · jogador grava "sorte" e "classe" de aptidão:** `sorte=99, classe=99` aceito, total 198. Não sei se é de antes do BE-2.
+- Observação: ao subir para o nível 2 com a ficha cheia, a vida fica 2/3 e a essência 1/2.

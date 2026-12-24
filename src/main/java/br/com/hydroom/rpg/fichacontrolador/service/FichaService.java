@@ -1182,6 +1182,29 @@ public class FichaService {
     }
 
     /**
+     * Refaz o nível pelo XP (a tabela de níveis mudou) e recalcula. Quem sobe recebe as vantagens
+     * pré-definidas dos níveis alcançados; sem nível configurado para o XP, mantém o atual.
+     */
+    @Transactional
+    public void refazerNivelPeloXp(Long fichaId) {
+        Ficha ficha = fichaRepository.findById(fichaId)
+                .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
+        int anterior = ficha.getNivel() != null ? ficha.getNivel() : 1;
+        int novo = nivelConfigRepository
+                .findNivelPorExperiencia(ficha.getJogo().getId(), ficha.getXp() != null ? ficha.getXp() : 0L)
+                .map(nivel -> Math.max(1, nivel.getNivel()))
+                .orElse(anterior);
+        if (novo != anterior) {
+            ficha.setNivel(novo);
+            fichaRepository.save(ficha);
+            for (int n = anterior + 1; n <= novo; n++) {
+                vantagemAutoConcessaoService.concederVantagensParaNivel(ficha, n);
+            }
+        }
+        recalcular(ficha);
+    }
+
+    /**
      * Carrega todos os sub-registros da ficha, recalcula e persiste.
      * Usa queries com JOIN FETCH para evitar N+1 ao acessar configs durante recálculo.
      *

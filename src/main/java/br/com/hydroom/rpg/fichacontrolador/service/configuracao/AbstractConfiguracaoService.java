@@ -134,8 +134,12 @@ public abstract class AbstractConfiguracaoService<T extends BaseEntity & Configu
 
     private void recalcularSeAfeta(T configuracao) {
         if (afetaCalculo()) {
-            recalculoFichas.recalcular(configuracao.getJogo().getId());
+            recalcularFichas(recalculoFichas, configuracao.getJogo().getId());
         }
+    }
+
+    protected void recalcularFichas(RecalculoFichasService recalculo, Long jogoId) {
+        recalculo.recalcular(jogoId);
     }
 
     /**

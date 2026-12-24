@@ -49,6 +49,16 @@ public class NivelConfiguracaoService extends AbstractConfiguracaoService<NivelC
     }
 
     @Override
+    protected boolean afetaCalculo() {
+        return true;
+    }
+
+    @Override
+    protected void recalcularFichas(RecalculoFichasService recalculo, Long jogoId) {
+        recalculo.recalcularRefazendoNivel(jogoId);
+    }
+
+    @Override
     protected void atualizarCampos(NivelConfig existente, NivelConfig atualizado) {
         existente.setNivel(atualizado.getNivel());
         existente.setXpNecessaria(atualizado.getXpNecessaria());

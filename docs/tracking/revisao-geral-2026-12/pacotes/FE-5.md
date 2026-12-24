@@ -36,3 +36,9 @@ Detalhe de cada ID em ../achados/QA.md. Teste primeiro para cada um.
 - **QA-75 (P0):** ficha cuja raça, classe, gênero, índole ou presença foi excluída abre o passo 1 dizendo qual foi excluído e deixa escolher outro.
 - **QA-77 (P0):** com alguma dessas listas vazia, o passo 1 diz qual falta; Mestre ganha link para a configuração, jogador lê "Fale com o Mestre".
 - **QA-97 (P2):** cartões de atributo com a cor de borda do tema, nos dois temas.
+
+## Desenho (Analista - Croqui)
+Leia /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/achados/TELAS.md. Onde ele divergir das seções acima, vale o desenho.
+- Parte 1 inteira: o wizard passa a 5 passos (a Descrição entra no passo 1), com preview ao vivo por `POST /fichas/{id}/preview`. Aceites em 1.9. Isto substitui "6 passos" e a seção 4.7 da FLUXO-UX.
+- **Dividir este pacote em FE-5A a FE-5D** (6.1: um dono por arquivo, ordem 5A, 5B e 5C em paralelo, 5D).
+- O passo de vantagens depende de `GET /fichas/{id}/vantagens/disponiveis`, que ainda não está em nenhum pacote de back (6.2).

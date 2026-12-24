@@ -25,3 +25,9 @@ Leia /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-
 Detalhe de cada ID em ../achados/QA.md. Teste primeiro para cada um.
 - **QA-60 (P0, pedido do dono: redesenhar):** vale ../achados/TELAS.md, se houver. Aceite em 1440 e 390: título em largura total e legível; editor largo, barra em uma linha no desktop; tipo e compartilhamento abaixo, sem corte; rodapé sempre visível; textos acentuados.
 - **QA-64 (P2):** cada item mostra uma etiqueta só ("Do catálogo" ou "Customizado"), a quantidade e o nome de quem adicionou (vem do BE-2); capacidade reflete o FOR da ficha e atualiza sem reabrir.
+
+## Desenho (Analista - Croqui)
+Leia /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/achados/TELAS.md. Onde ele divergir das seções acima, vale o desenho.
+- Parte 2 (anotação) inteira, com os aceites de 2.4; diálogo pelo modelo da parte 5.
+- Criar passa a enviar `visivelParaTodos` e `pastaPaiId`; os campos no DTO são do FE-3 (6.3).
+- O diálogo de adicionar item segue a parte 5 junto com MB-50 e MB-51.

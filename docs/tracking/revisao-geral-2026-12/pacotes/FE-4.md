@@ -41,3 +41,9 @@ Detalhe de cada ID em ../achados/QA.md. Teste primeiro para cada um.
 - **QA-66 (P2):** ao duplicar, o aviso diz que a cópia nasce como rascunho. O status não muda.
 - **QA-86 (P0):** no diálogo de subir de nível, um atributo por linha (todos alcançáveis), pontos disponíveis visíveis em cada passo, passos numerados 1, 2, 3, limite igual ao `limitadorAtributo` do nível (nunca "/999"), Cancelar e Próximo sempre à vista em 1440 e 390.
 - **QA-55 (P1):** um único toast por erro.
+
+## Desenho (Analista - Croqui)
+Leia /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/achados/TELAS.md. Onde ele divergir das seções acima, vale o desenho.
+- Parte 3 (subir de nível) inteira, com os aceites de 3.3; diálogo pelo modelo da parte 5.
+- Usar `app-distribuidor-pontos`, `app-barra-saldo` (FE-5A) e `step-vantagens` (FE-5B) sem editá-los.
+- Faixa "Rascunho · Continuar no assistente" na ficha de NPC (4.2 e 6.3).

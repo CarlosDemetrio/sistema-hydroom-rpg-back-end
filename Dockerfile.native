@@ -18,6 +18,9 @@ RUN chmod +x mvnw && ./mvnw dependency:go-offline -B -q
 
 # Copiar codigo fonte e compilar native image
 COPY src ./src
+# x86-64-v2 em vez do v3 padrão: a imagem testada é a publicada, e a emulação da máquina de teste
+# não tem AVX2. Vale só para amd64.
+ENV NATIVE_IMAGE_OPTIONS="-march=x86-64-v2"
 RUN ./mvnw clean package -Pnative -DskipTests -q
 
 # ----- Stage 2: Runtime Debian Slim -----

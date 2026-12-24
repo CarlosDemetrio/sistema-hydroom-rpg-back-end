@@ -28,10 +28,10 @@ No *Run workflow*, o campo **imagem** escolhe. O padrão é `jvm`. A `nativa` n�
        docker load < <pasta>/api-nativa.tar.gz
        FUMACA_MEMORIA=512m python3 scripts/qa/fumaca-imagem.py
 
-   O roteiro precisa de um PostgreSQL descartável em `127.0.0.1:5432` (usuário e banco `ficha`, senha `descartavel`), do `psql`, de `PGPASSWORD` e `GITHUB_STEP_SUMMARY`, e da pasta `log/`. Com a imagem `api:jvm` também presente, ele compara as duas. Só siga se passar **inteira**.
+   O roteiro precisa de um PostgreSQL descartável em `127.0.0.1:5432` (usuário e banco `ficha`, senha `descartavel`), do `psql`, de `PGPASSWORD` e `GITHUB_STEP_SUMMARY`, e da pasta `log/`. Ele exige também a imagem `api:jvm`, para comparar schema e respostas. O limite de `FUMACA_MEMORIA` vale só para a nativa. Só siga se passar **inteira**.
 3. **Publicar na Cloudflare** → imagem = `nativa`, `nativa_execucao` = o número, `nativa_sha256` = o hash do passo 2.
 
-Passados os 7 dias o artefato some: compile e teste de novo.
+Passados os 7 dias o artefato some: compile e teste de novo. A publicação também recusa a imagem se `src/`, `pom.xml` ou `Dockerfile.native` mudaram desde a compilação.
 
 | | JVM | Nativa |
 |---|---|---|

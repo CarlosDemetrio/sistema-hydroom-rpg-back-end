@@ -58,9 +58,14 @@ jobs:
             { echo "::error::informe nativa_execucao e nativa_sha256 (64 caracteres)"; exit 1; }
           gh run download "$EXECUCAO" --repo "$GITHUB_REPOSITORY" --name api-nativa --dir nativa
           echo "$ESPERADO  nativa/api-nativa.tar.gz" | sha256sum --check
+          # a imagem tem de ter saído do mesmo código que vai ao ar. A main recebe um commit único por
+          # publicação, então vale o conteúdo dos caminhos que entram na imagem, não o hash do commit.
+          commit=$(gh run view "$EXECUCAO" --repo "$GITHUB_REPOSITORY" --json headSha --jq .headSha)
+          git -C back fetch --quiet --depth 1 origin "$commit"
+          git -C back diff --quiet "$commit" HEAD -- src pom.xml Dockerfile.native ||
+            { echo "::error::a imagem da execução $EXECUCAO saiu de outro código (src, pom.xml ou Dockerfile.native): compile e teste de novo"; exit 1; }
           docker load < nativa/api-nativa.tar.gz
           docker image inspect api:nativa > /dev/null
-          commit=$(gh run view "$EXECUCAO" --repo "$GITHUB_REPOSITORY" --json headSha --jq .headSha)
           echo "imagem nativa: execução $EXECUCAO, commit $commit, sha256 $ESPERADO" >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/setup-node@v7

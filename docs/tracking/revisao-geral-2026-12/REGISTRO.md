@@ -318,3 +318,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | FE-55 textos de ajuda não citam parte desligada; efeito gravado de aptidão ou essência desligada avisa; criação sem o passo de aptidões | Cadarço faz a criação; resto na fila | - | na fila |
 | FE-56 ficha com o celular deitado: o topo ocupa a tela inteira antes da vida (Vigia, baixa) | - | - | na fila |
 | FE-57 quem perdeu o acesso entende o que aconteceu; selo de contas aguardando | - | - | na fila, espera o relato do Vigia ([pacote](pacotes/FE-57.md)) |
+| FE-27 passos, parte 2: Vantagens por categoria, menu, Próximo, voltar | Builder FE - Cadarço; 3a Revisor - Ampulheta | fix/fe-wizard-passos (b3a8e2d) | entregue, em 3a ([entrega](pacotes/FE-27-ENTREGA-2.md)); conferir o Diário depois de integrar |

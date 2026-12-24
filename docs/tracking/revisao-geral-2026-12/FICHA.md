@@ -64,3 +64,10 @@ Dono: "o site precisa ser SUPER otimizado para mobile, porque vai ser o que os j
 - Criação de personagem: "ta HORRIVEL". Refazer a tela, não só corrigir (QA-48).
 - Anotação: "ridicula de ruim". Refazer (QA-60).
 - "e lembra do light mode": toda tela é conferida nos dois temas; sem cor fixa que só funcione em um.
+
+## Qualidade de UI/UX é critério de aceite (dono, 24/12)
+"precisa de bom trabalho de UI/UX tanto pro mestre quanto pros jogadores. principalmente com foco no mobile pros jogadores, eles usarão 99.9% das vezes por celular"
+- Jogador: o celular é o produto; o desktop é a adaptação. Uso com uma mão, no meio da sessão, com sinal ruim.
+- Mestre: conduzir a sessão e configurar com poucos passos, no computador e no celular.
+- Tela que funciona mas é confusa, feia ou cansativa não passa. O QA avalia também clareza, número de toques, hierarquia visual, retorno de cada ação e textos, com print em 390 px e 1440 px, claro e escuro.
+- Nenhuma tela é construída sem desenho em achados/TELAS.md ou TELAS-2.md.

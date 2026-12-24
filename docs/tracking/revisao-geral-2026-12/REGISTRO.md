@@ -256,3 +256,4 @@ BE-9B/9C e FE-20, ao ligar o tempo real: incluir o evento jogo/mural (BE-21A).
 | FE-50 tela de espera e aprovação no admin | Builder FE - Postigo | fix/fe-aprovacao (wt-fe50) | em construção; [pacote](pacotes/BE-26.md) |
 | OPS-E e OPS-4 A, aviso Acordando e _headers (entrega) | Builder FE - Rastelo; 3a Revisor - Peneira | fix/ops-cloudflare 09637bd, 9ef1668 | em 3a; junto: 404 para arquivo inexistente no Worker (Estaleiro) e HSTS; aviso e _headers ainda não vistos em navegador |
 | FE-51 cores das etiquetas e contraste (pedido do dono) | Revisor - Aquarela (Opus), aplica Builder FE - Talha | na fix/fe-fundo | revisão em andamento; [pacote](pacotes/FE-51.md); absorve R46 e R47 |
+| OPS-5 servidor não dorme no meio do jogo (pedido do dono, antes de publicar) | Ops - Estaleiro; 3a Revisor - Aldrava | a criar | na fila, depois do build que não encerra; [pacote](pacotes/OPS-5.md) |

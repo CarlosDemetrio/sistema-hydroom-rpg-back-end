@@ -1,0 +1,9 @@
+# PACOTE OPS-5 · Servidor não dorme no meio do jogo
+**Pedido do dono (24/12):** "se uma sessão de jogo for iniciada, o servidor não pode morrer tão cedo, pra não perder as coisas".
+**Hoje:** `infra/cloudflare/src/container.ts`, INATIVIDADE_MS = 15 min para tudo. Numa mesa é comum todos ficarem com a tela apagada mais que isso (conversa, comida), e o próximo toque espera a partida.
+**Objetivo:** depois de qualquer uso de jogo, o servidor fica ligado por mais **3 horas** contadas do último uso de jogo; fora disso, os 15 min de hoje.
+**Uso de jogo** (lista num lugar só, em rotas.ts): ações e estado da Sessão, vida, essência, XP, prospecção, painel do Mestre e canal de eventos. Abrir o site, listas e configuração não contam. Conta só resposta 2xx, para visitante sem login ou conta pendente não segurar o servidor.
+**Como:** o Durable Object guarda até quando segurar (`jogoAte`, também no storage, para sobreviver ao reinício do próprio objeto) e chama `setInactivityTimeout` com o maior entre 15 min e o que falta. Um pedido comum depois nunca encurta o prazo. Gravar no storage no máximo uma vez a cada 5 min. Antes, conferir na documentação atual o limite aceito por setInactivityTimeout e se o tempo do container segue valendo com o objeto fora da memória; se não valer, usar alarme do objeto. PARE se nenhum dos dois servir.
+**Nada se perde se cair mesmo assim** (manutenção da Cloudflare, falha): provar no container que toda ação respondida está no banco, que SIGTERM espera o que está gravando (server.shutdown=graceful dentro dos 8 s) e que o toque na fila do celular chega depois da volta, uma vez só.
+**Publicar no meio do jogo derruba o servidor:** a esteira avisa no início se há jogo em andamento (`jogoAte` no futuro) e para, com opção explícita de publicar assim mesmo. Escrever no PUBLICAR.md.
+**Teste primeiro:** relógio falso: ação de jogo segura 3 h; pedido comum não encurta; 401 e 403 não contam; sem jogo, 15 min.

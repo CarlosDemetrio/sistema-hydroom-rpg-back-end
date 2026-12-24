@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.mapper.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.mapper.TextoOpcional;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.CreateDadoProspeccaoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.UpdateDadoProspeccaoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.configuracao.DadoProspeccaoResponse;
@@ -9,7 +10,7 @@ import org.mapstruct.*;
 /**
  * Mapper para conversão entre DadoProspeccaoConfig e seus DTOs.
  */
-@Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
+@Mapper(uses = TextoOpcional.class, componentModel = MappingConstants.ComponentModel.SPRING)
 public interface DadoProspeccaoConfigMapper {
 
     @Mapping(target = "jogoId", source = "jogo.id")
@@ -26,5 +27,6 @@ public interface DadoProspeccaoConfigMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "jogo", ignore = true)
 
+    @Mapping(target = "descricao", qualifiedByName = "vazioApaga")
     void updateEntity(UpdateDadoProspeccaoRequest request, @MappingTarget DadoProspeccaoConfig entity);
 }

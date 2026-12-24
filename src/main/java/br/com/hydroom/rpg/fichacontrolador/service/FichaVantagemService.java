@@ -1,5 +1,10 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.model.ClassePersonagem;
+import br.com.hydroom.rpg.fichacontrolador.model.Raca;
+import br.com.hydroom.rpg.fichacontrolador.model.AptidaoConfig;
+import br.com.hydroom.rpg.fichacontrolador.model.AtributoConfig;
+import br.com.hydroom.rpg.fichacontrolador.mapper.ReferenciaExcluida;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.VantagemDisponivelResponse;
 import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
@@ -425,12 +430,15 @@ public class FichaVantagemService {
             if (grupo.stream().anyMatch(prereq -> verificarPreRequisito(ficha, situacao, prereq))) {
                 return;
             }
-            if (tipo == TipoPreRequisito.RACA) {
+            List<VantagemPreRequisito> existentes = grupo.stream().filter(prereq -> !excluido(prereq)).toList();
+            if (existentes.isEmpty()) {
+                motivos.add("Tem um requisito excluído pelo Mestre");
+            } else if (tipo == TipoPreRequisito.RACA) {
                 motivos.add(motivoDeRaca(ficha, grupo));
             } else if (tipo == TipoPreRequisito.CLASSE) {
                 motivos.add(motivoDeClasse(ficha, grupo));
             } else {
-                motivos.add("Requer " + grupo.stream()
+                motivos.add("Requer " + existentes.stream()
                         .map(prereq -> descrever(ficha, situacao, prereq))
                         .collect(Collectors.joining(" ou ")));
             }
@@ -452,14 +460,14 @@ public class FichaVantagemService {
 
     private List<String> nomesDeRaca(List<VantagemPreRequisito> preRequisitos) {
         return preRequisitos.stream()
-                .filter(p -> p.getTipo() == TipoPreRequisito.RACA)
+                .filter(p -> p.getTipo() == TipoPreRequisito.RACA && !excluido(p))
                 .map(p -> p.getRaca().getNome())
                 .toList();
     }
 
     private List<String> nomesDeClasse(List<VantagemPreRequisito> preRequisitos) {
         return preRequisitos.stream()
-                .filter(p -> p.getTipo() == TipoPreRequisito.CLASSE)
+                .filter(p -> p.getTipo() == TipoPreRequisito.CLASSE && !excluido(p))
                 .map(p -> p.getClasse().getNome())
                 .toList();
     }
@@ -494,6 +502,9 @@ public class FichaVantagemService {
     }
 
     private boolean verificarPreRequisito(Ficha ficha, Situacao situacao, VantagemPreRequisito prereq) {
+        if (excluido(prereq)) {
+            return false;
+        }
         return switch (prereq.getTipo()) {
             case VANTAGEM -> atende(situacao.vantagens().get(prereq.getRequisito().getId()), prereq.getNivelMinimo());
             case ATRIBUTO -> atende(situacao.atributos().get(prereq.getAtributo().getId()), prereq.getValorMinimo());
@@ -502,6 +513,22 @@ public class FichaVantagemService {
             case CLASSE -> ficha.getClasse() != null && ficha.getClasse().getId().equals(prereq.getClasse().getId());
             case NIVEL -> ficha.getNivel() >= prereq.getValorMinimo();
         };
+    }
+
+    /**
+     * O Mestre apagou o que o pré-requisito pede (ou a referência ficou nula): conta como não
+     * atendido. Ler o nome de um excluído lança exceção, por isso passa por {@link ReferenciaExcluida}.
+     */
+    private boolean excluido(VantagemPreRequisito prereq) {
+        String nome = switch (prereq.getTipo()) {
+            case VANTAGEM -> ReferenciaExcluida.ler(prereq.getRequisito(), VantagemConfig::getNome);
+            case ATRIBUTO -> ReferenciaExcluida.ler(prereq.getAtributo(), AtributoConfig::getNome);
+            case APTIDAO -> ReferenciaExcluida.ler(prereq.getAptidao(), AptidaoConfig::getNome);
+            case RACA -> ReferenciaExcluida.ler(prereq.getRaca(), Raca::getNome);
+            case CLASSE -> ReferenciaExcluida.ler(prereq.getClasse(), ClassePersonagem::getNome);
+            case NIVEL -> "nível";
+        };
+        return nome == null || nome.equals(ReferenciaExcluida.TEXTO);
     }
 
     /** Falso quando a ficha não tem o que se exige. */

@@ -22,7 +22,7 @@ import lombok.NoArgsConstructor;
     )
 })
 @Data
-@EqualsAndHashCode(callSuper = true, exclude = "npcDificuldadeConfig")
+@EqualsAndHashCode(callSuper = true)
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
@@ -32,11 +32,13 @@ public class NpcDificuldadeAtributo extends BaseEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @EqualsAndHashCode.Exclude
     @NotNull
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "npc_dificuldade_config_id", nullable = false)
     private NpcDificuldadeConfig npcDificuldadeConfig;
 
+    @EqualsAndHashCode.Exclude
     @NotNull
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "atributo_config_id", nullable = false)
@@ -45,4 +47,10 @@ public class NpcDificuldadeAtributo extends BaseEntity {
     @NotNull
     @Column(name = "valor_base", nullable = false)
     private Integer valorBase;
+
+    /** Igualdade pelo id: carregar a referência quebraria quando ela já foi excluída. */
+    @EqualsAndHashCode.Include
+    private Long idDaReferencia() {
+        return getAtributoConfig() != null ? getAtributoConfig().getId() : null;
+    }
 }

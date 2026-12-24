@@ -40,7 +40,7 @@ public interface VantagemConfigRepository extends JpaRepository<VantagemConfig, 
      * Busca vantagem por ID com pré-requisitos e efeitos carregados (evita N+1 no mapper).
      * Usa duas queries separadas para evitar MultipleBagFetchException com duas coleções.
      */
-    @Query("SELECT v FROM VantagemConfig v LEFT JOIN FETCH v.preRequisitos pr LEFT JOIN FETCH pr.requisito WHERE v.id = :id AND v.deletedAt IS NULL")
+    @Query("SELECT v FROM VantagemConfig v LEFT JOIN FETCH v.preRequisitos pr WHERE v.id = :id AND v.deletedAt IS NULL")
     Optional<VantagemConfig> findByIdWithPreRequisitos(@Param("id") Long id);
 
     /**

@@ -25,6 +25,7 @@ import java.util.List;
 public class ClassePontosConfigService {
 
     private final ClassePontosConfigRepository repository;
+    private final RegistrosExcluidos registrosExcluidos;
     private final ConfiguracaoClasseRepository classeRepository;
 
     public List<ClassePontosConfig> listarPorClasse(Long classeId) {
@@ -43,6 +44,8 @@ public class ClassePontosConfigService {
         }
 
         pontosConfig.setClassePersonagem(classe);
+        registrosExcluidos.apagar("classe_pontos_config",
+            java.util.Map.of("classe_personagem_id", classeId, "nivel", pontosConfig.getNivel()));
         return repository.save(pontosConfig);
     }
 

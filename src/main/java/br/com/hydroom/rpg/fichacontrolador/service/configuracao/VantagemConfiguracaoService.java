@@ -133,6 +133,9 @@ public class VantagemConfiguracaoService extends AbstractConfiguracaoService<Van
                 TipoSigla.VANTAGEM
             );
         }
+        if (configuracaoAtualizada.getFormulaCusto().isBlank()) {
+            throw new ValidationException("A fórmula de custo é obrigatória");
+        }
         validarFormulaCusto(configuracaoAtualizada.getFormulaCusto());
     }
 
@@ -215,6 +218,10 @@ public class VantagemConfiguracaoService extends AbstractConfiguracaoService<Van
             throw new ValidationException(ValidationMessages.VantagemPreRequisito.JOGOS_DIFERENTES);
         }
 
+        if (prerequisitoRepository.existsByVantagemIdAndRacaId(vantagem.getId(), raca.getId())) {
+            throw new ConflictException(ValidationMessages.VantagemPreRequisito.JA_EXISTE);
+        }
+
         return prerequisitoRepository.save(VantagemPreRequisito.builder()
             .vantagem(vantagem)
             .tipo(TipoPreRequisito.RACA)
@@ -231,6 +238,10 @@ public class VantagemConfiguracaoService extends AbstractConfiguracaoService<Van
             .orElseThrow(() -> new ResourceNotFoundException("Classe", request.classeId()));
         if (!jogoId.equals(classe.getJogo().getId())) {
             throw new ValidationException(ValidationMessages.VantagemPreRequisito.JOGOS_DIFERENTES);
+        }
+
+        if (prerequisitoRepository.existsByVantagemIdAndClasseId(vantagem.getId(), classe.getId())) {
+            throw new ConflictException(ValidationMessages.VantagemPreRequisito.JA_EXISTE);
         }
 
         return prerequisitoRepository.save(VantagemPreRequisito.builder()
@@ -330,6 +341,7 @@ public class VantagemConfiguracaoService extends AbstractConfiguracaoService<Van
 
             List<Long> requisitosDoAtual = prerequisitoRepository.findByVantagemId(atual)
                 .stream()
+                .filter(p -> p.getTipo() == TipoPreRequisito.VANTAGEM && p.getRequisito() != null)
                 .map(p -> p.getRequisito().getId())
                 .toList();
 

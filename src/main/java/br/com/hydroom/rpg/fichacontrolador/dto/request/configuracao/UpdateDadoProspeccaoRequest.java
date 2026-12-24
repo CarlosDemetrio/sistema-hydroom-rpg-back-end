@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao;
 
+import jakarta.validation.constraints.Pattern;
+import br.com.hydroom.rpg.fichacontrolador.mapper.TextoOpcional;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Size;
@@ -14,7 +16,7 @@ import jakarta.validation.constraints.Size;
  */
 public record UpdateDadoProspeccaoRequest(
     @Size(max = 20, message = "Nome deve ter no máximo 20 caracteres")
-    String nome,
+    @Pattern(regexp = TextoOpcional.PREENCHIDO, message = "O nome não pode ficar vazio") String nome,
 
     @Size(max = 200, message = "Descrição deve ter no máximo 200 caracteres")
     String descricao,

@@ -62,7 +62,7 @@ public class PresencaConfiguracaoService extends AbstractConfiguracaoService<Pre
 
     @Override
     protected void validarAntesAtualizar(PresencaConfig configuracaoExistente, PresencaConfig configuracaoAtualizada) {
-        if (!configuracaoExistente.getNome().equals(configuracaoAtualizada.getNome())) {
+        if (!configuracaoExistente.getNome().equalsIgnoreCase(configuracaoAtualizada.getNome())) {
             if (repository.existsByJogoIdAndNomeIgnoreCase(configuracaoExistente.getJogo().getId(), configuracaoAtualizada.getNome())) {
                 throw new ConflictException("Já existe uma presença com o nome '" + configuracaoAtualizada.getNome() + "' neste jogo");
             }

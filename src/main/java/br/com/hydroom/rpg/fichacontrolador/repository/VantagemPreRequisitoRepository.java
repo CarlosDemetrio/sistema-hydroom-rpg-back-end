@@ -37,6 +37,10 @@ public interface VantagemPreRequisitoRepository extends JpaRepository<VantagemPr
     List<VantagemPreRequisito> findByVantagemIdOrRequisitoId(Long vantagemId, Long requisitoId);
 
     /** Verifica se algum pré-req usa esta Raça — bloqueia deleção com 409. */
+    boolean existsByVantagemIdAndRacaId(Long vantagemId, Long racaId);
+
+    boolean existsByVantagemIdAndClasseId(Long vantagemId, Long classeId);
+
     boolean existsByRacaId(Long racaId);
 
     /** Verifica se algum pré-req usa esta Classe — bloqueia deleção com 409. */

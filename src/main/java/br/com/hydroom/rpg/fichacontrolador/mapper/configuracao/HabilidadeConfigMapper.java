@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.mapper.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.mapper.TextoOpcional;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.HabilidadeConfigRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.HabilidadeConfigUpdateRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.configuracao.HabilidadeConfigResponse;
@@ -9,7 +10,7 @@ import org.mapstruct.*;
 /**
  * Mapper para conversão entre HabilidadeConfig e seus DTOs.
  */
-@Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
+@Mapper(uses = TextoOpcional.class, componentModel = MappingConstants.ComponentModel.SPRING)
 public interface HabilidadeConfigMapper {
 
     @Mapping(target = "jogoId", source = "jogo.id")
@@ -24,5 +25,7 @@ public interface HabilidadeConfigMapper {
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "jogo", ignore = true)
+    @Mapping(target = "descricao", qualifiedByName = "vazioApaga")
+    @Mapping(target = "danoEfeito", qualifiedByName = "vazioApaga")
     void updateEntity(HabilidadeConfigUpdateRequest request, @MappingTarget HabilidadeConfig entity);
 }

@@ -61,7 +61,7 @@ public class TipoAptidaoConfiguracaoService extends AbstractConfiguracaoService<
     @Override
     protected void validarAntesAtualizar(TipoAptidao configuracaoExistente, TipoAptidao configuracaoAtualizada) {
         // Validar nome único apenas se mudou
-        if (!configuracaoExistente.getNome().equals(configuracaoAtualizada.getNome())) {
+        if (!configuracaoExistente.getNome().equalsIgnoreCase(configuracaoAtualizada.getNome())) {
             validateUniqueNome(configuracaoAtualizada.getNome(), configuracaoExistente.getJogo().getId());
         }
     }

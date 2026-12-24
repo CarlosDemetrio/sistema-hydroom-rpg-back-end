@@ -87,8 +87,6 @@ public class TipoItemConfigService extends AbstractConfiguracaoService<TipoItemC
         if (atualizado.getOrdemExibicao() > 0) {
             existente.setOrdemExibicao(atualizado.getOrdemExibicao());
         }
-        if (atualizado.getDescricao() != null) {
-            existente.setDescricao(atualizado.getDescricao());
-        }
+        existente.setDescricao(atualizado.getDescricao());
     }
 }

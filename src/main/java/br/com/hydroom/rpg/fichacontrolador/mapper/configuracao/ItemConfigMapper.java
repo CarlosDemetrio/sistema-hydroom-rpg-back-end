@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.mapper.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.mapper.TextoOpcional;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ItemConfigRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ItemConfigUpdateRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.configuracao.ItemConfigResponse;
@@ -12,7 +13,7 @@ import org.mapstruct.*;
  */
 @Mapper(
     componentModel = MappingConstants.ComponentModel.SPRING,
-    uses = {ItemEfeitoMapper.class, ItemRequisitoMapper.class}
+    uses = {TextoOpcional.class, ItemEfeitoMapper.class, ItemRequisitoMapper.class}
 )
 public interface ItemConfigMapper {
 
@@ -51,5 +52,9 @@ public interface ItemConfigMapper {
     @Mapping(target = "tipo", ignore = true)
     @Mapping(target = "efeitos", ignore = true)
     @Mapping(target = "requisitos", ignore = true)
+    @Mapping(target = "descricao", qualifiedByName = "vazioApaga")
+    @Mapping(target = "propriedades", qualifiedByName = "vazioApaga")
+    @Mapping(target = "valor", nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.SET_TO_NULL)
+    @Mapping(target = "duracaoPadrao", nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.SET_TO_NULL)
     void updateEntity(ItemConfigUpdateRequest request, @MappingTarget ItemConfig entity);
 }

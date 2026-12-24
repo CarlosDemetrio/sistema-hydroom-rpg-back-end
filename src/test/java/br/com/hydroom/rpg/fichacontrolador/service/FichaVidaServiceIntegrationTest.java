@@ -193,6 +193,9 @@ class FichaVidaServiceIntegrationTest {
         // Mestre cria ficha para o jogador
         fichaJogador = fichaService.criar(new CreateFichaRequest(
                 jogo.getId(), "Personagem do Jogador", jogador.getId(), null, null, null, null, null, false));
+        // Totais folgados: o servidor não grava vida ou essência acima do total
+        folgar(fichaMestre);
+        folgar(fichaJogador);
     }
 
     // =========================================================
@@ -619,6 +622,15 @@ class FichaVidaServiceIntegrationTest {
         danificar(fichaMestre, membro, 6);
         assertThat(perdido(fichaMestre, membro)).isTrue();
         assertThat(vidaAtual(fichaMestre)).isEqualTo(24);
+    }
+
+    private void folgar(Ficha ficha) {
+        FichaVida vida = fichaVidaRepository.findByFichaId(ficha.getId()).orElseThrow();
+        vida.setVidaTotal(100);
+        fichaVidaRepository.save(vida);
+        FichaEssencia essencia = fichaEssenciaRepository.findByFichaId(ficha.getId()).orElseThrow();
+        essencia.setTotal(100);
+        fichaEssenciaRepository.save(essencia);
     }
 
     private Long prepararVida(Ficha ficha, int total) {

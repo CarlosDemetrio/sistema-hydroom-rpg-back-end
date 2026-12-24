@@ -279,8 +279,8 @@ public interface FichaRepository extends JpaRepository<Ficha, Long> {
     boolean existsByIdAndJogadorId(Long id, Long jogadorId);
 
     /**
-     * Busca NPCs com visivelGlobalmente=true de um jogo com JOIN FETCH nos relacionamentos.
-     * Usado para Jogadores verem NPCs revelados globalmente pelo Mestre.
+     * NPCs que o jogador enxerga: os visíveis para todos e os que o Mestre liberou para ele,
+     * cada um uma vez (o EXISTS não multiplica linhas).
      */
     @Query("SELECT f FROM Ficha f " +
            "LEFT JOIN FETCH f.jogo " +
@@ -289,6 +289,9 @@ public interface FichaRepository extends JpaRepository<Ficha, Long> {
            "LEFT JOIN FETCH f.genero " +
            "LEFT JOIN FETCH f.indole " +
            "LEFT JOIN FETCH f.presenca " +
-           "WHERE f.jogo.id = :jogoId AND f.isNpc = true AND f.visivelGlobalmente = true AND f.deletedAt IS NULL")
-    List<Ficha> findNpcsVisivelGlobalmenteByJogoId(@Param("jogoId") Long jogoId);
+           "WHERE f.jogo.id = :jogoId AND f.isNpc = true AND f.deletedAt IS NULL " +
+           "AND (f.visivelGlobalmente = true OR EXISTS (SELECT v.id FROM FichaVisibilidade v " +
+           "WHERE v.ficha = f AND v.jogadorId = :jogadorId AND v.deletedAt IS NULL)) " +
+           "ORDER BY f.nome")
+    List<Ficha> findNpcsDoJogador(@Param("jogoId") Long jogoId, @Param("jogadorId") Long jogadorId);
 }

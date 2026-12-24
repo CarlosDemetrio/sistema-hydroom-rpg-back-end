@@ -19,11 +19,8 @@ public interface ClasseEquipamentoInicialRepository extends JpaRepository<Classe
      */
     @Query("""
         SELECT c FROM ClasseEquipamentoInicial c
-        JOIN FETCH c.itemConfig i
-        JOIN FETCH i.raridade
-        JOIN FETCH i.tipo
         WHERE c.classe.id = :classeId
-        ORDER BY c.obrigatorio DESC, c.grupoEscolha NULLS FIRST, i.nome
+        ORDER BY c.obrigatorio DESC, c.grupoEscolha NULLS FIRST, c.id
         """)
     List<ClasseEquipamentoInicial> findByClasseIdWithItems(@Param("classeId") Long classeId);
 

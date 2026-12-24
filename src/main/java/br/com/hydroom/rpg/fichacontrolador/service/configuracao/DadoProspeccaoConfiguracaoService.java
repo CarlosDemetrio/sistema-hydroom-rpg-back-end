@@ -63,7 +63,7 @@ public class DadoProspeccaoConfiguracaoService extends AbstractConfiguracaoServi
 
     @Override
     protected void validarAntesAtualizar(DadoProspeccaoConfig configuracaoExistente, DadoProspeccaoConfig configuracaoAtualizada) {
-        if (!configuracaoExistente.getNome().equals(configuracaoAtualizada.getNome())) {
+        if (!configuracaoExistente.getNome().equalsIgnoreCase(configuracaoAtualizada.getNome())) {
             if (repository.existsByJogoIdAndNomeIgnoreCase(configuracaoExistente.getJogo().getId(), configuracaoAtualizada.getNome())) {
                 throw new ConflictException("Já existe um dado de prospecção com o nome '" + configuracaoAtualizada.getNome() + "' neste jogo");
             }
@@ -76,5 +76,10 @@ public class DadoProspeccaoConfiguracaoService extends AbstractConfiguracaoServi
         existente.setDescricao(atualizado.getDescricao());
         existente.setNumeroFaces(atualizado.getNumeroFaces());
         existente.setOrdemExibicao(atualizado.getOrdemExibicao());
+    }
+
+    @Override
+    protected boolean afetaCalculo() {
+        return true;
     }
 }

@@ -399,12 +399,12 @@ class ItemConfigServiceIntegrationTest extends
     }
 
     // =========================================================
-    // ITEM-11: Soft delete com FichaItem existente preserva FichaItem
+    // ITEM-11: item que está em uma ficha não pode ser excluído
     // =========================================================
 
     @Test
-    @DisplayName("ITEM-11: Soft delete de ItemConfig com FichaItem existente deve preservar FichaItem")
-    void deveSoftDeletarItemConfigPreservandoFichaItemExistente() {
+    @DisplayName("ITEM-11: ItemConfig usado por uma ficha não é excluído e o FichaItem fica")
+    void deveRecusarExclusaoDeItemConfigEmUsoPorFicha() {
         // Arrange
         ItemConfig item = repository.save(criarConfiguracaoValida(jogo));
 
@@ -420,15 +420,13 @@ class ItemConfigServiceIntegrationTest extends
             .quantidade(1)
             .build());
 
-        // Act — soft delete do ItemConfig
-        itemConfigService.deletar(item.getId());
+        assertThrows(br.com.hydroom.rpg.fichacontrolador.exception.ConflictException.class,
+            () -> itemConfigService.deletar(item.getId()));
 
-        // Assert — FichaItem preservado (soft delete não cascadeou)
         assertThat(fichaItemRepository.findById(fichaItem.getId())).isPresent();
 
-        // ItemConfig não aparece mais na listagem ativa
         List<ItemConfig> ativos = itemConfigService.listar(jogo.getId());
-        assertThat(ativos).extracting("id").doesNotContain(item.getId());
+        assertThat(ativos).extracting("id").contains(item.getId());
     }
 
     // =========================================================

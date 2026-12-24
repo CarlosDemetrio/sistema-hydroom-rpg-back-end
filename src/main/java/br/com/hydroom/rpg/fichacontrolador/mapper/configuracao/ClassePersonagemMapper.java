@@ -1,5 +1,9 @@
 package br.com.hydroom.rpg.fichacontrolador.mapper.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.mapper.TextoOpcional;
+import br.com.hydroom.rpg.fichacontrolador.model.AptidaoConfig;
+import br.com.hydroom.rpg.fichacontrolador.model.BonusConfig;
+import br.com.hydroom.rpg.fichacontrolador.mapper.ReferenciaExcluida;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.CreateClasseRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.UpdateClasseRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.configuracao.ClasseAptidaoBonusResponse;
@@ -13,7 +17,8 @@ import org.mapstruct.*;
 /**
  * Mapper para conversão entre ClassePersonagem e seus DTOs.
  */
-@Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
+@Mapper(uses = TextoOpcional.class, imports = {AptidaoConfig.class, BonusConfig.class, ReferenciaExcluida.class},
+        componentModel = MappingConstants.ComponentModel.SPRING)
 public interface ClassePersonagemMapper {
 
     @Mapping(target = "jogoId", source = "jogo.id")
@@ -22,11 +27,11 @@ public interface ClassePersonagemMapper {
     ClasseResponse toResponse(ClassePersonagem entity);
 
     @Mapping(target = "bonusId", source = "bonus.id")
-    @Mapping(target = "bonusNome", source = "bonus.nome")
+    @Mapping(target = "bonusNome", expression = "java(ReferenciaExcluida.ler(cb.getBonus(), BonusConfig::getNome))")
     ClasseBonusResponse toBonusResponse(ClasseBonus cb);
 
     @Mapping(target = "aptidaoId", source = "aptidao.id")
-    @Mapping(target = "aptidaoNome", source = "aptidao.nome")
+    @Mapping(target = "aptidaoNome", expression = "java(ReferenciaExcluida.ler(cab.getAptidao(), AptidaoConfig::getNome))")
     ClasseAptidaoBonusResponse toAptidaoResponse(ClasseAptidaoBonus cab);
 
     @Mapping(target = "id", ignore = true)
@@ -38,5 +43,6 @@ public interface ClassePersonagemMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "jogo", ignore = true)
 
+    @Mapping(target = "descricao", qualifiedByName = "vazioApaga")
     void updateEntity(UpdateClasseRequest request, @MappingTarget ClassePersonagem entity);
 }

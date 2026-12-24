@@ -62,7 +62,7 @@ public class IndoleConfiguracaoService extends AbstractConfiguracaoService<Indol
 
     @Override
     protected void validarAntesAtualizar(IndoleConfig configuracaoExistente, IndoleConfig configuracaoAtualizada) {
-        if (!configuracaoExistente.getNome().equals(configuracaoAtualizada.getNome())) {
+        if (!configuracaoExistente.getNome().equalsIgnoreCase(configuracaoAtualizada.getNome())) {
             if (repository.existsByJogoIdAndNomeIgnoreCase(configuracaoExistente.getJogo().getId(), configuracaoAtualizada.getNome())) {
                 throw new ConflictException("Já existe uma índole com o nome '" + configuracaoAtualizada.getNome() + "' neste jogo");
             }

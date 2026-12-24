@@ -14,7 +14,6 @@ import br.com.hydroom.rpg.fichacontrolador.repository.ClasseBonusRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoAptidaoRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoClasseRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.BonusConfigRepository;
-import br.com.hydroom.rpg.fichacontrolador.repository.VantagemPreRequisitoRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -46,7 +45,10 @@ public class ClasseConfiguracaoService extends AbstractConfiguracaoService<Class
     private ConfiguracaoAptidaoRepository aptidaoRepository;
 
     @Autowired
-    private VantagemPreRequisitoRepository vantagemPreRequisitoRepository;
+    private RecalculoFichasService recalculoFichas;
+
+    @Autowired
+    private jakarta.persistence.EntityManager entityManager;
 
     public ClasseConfiguracaoService(ConfiguracaoClasseRepository repository) {
         super(repository, "Classe");
@@ -94,7 +96,7 @@ public class ClasseConfiguracaoService extends AbstractConfiguracaoService<Class
 
     @Override
     protected void validarAntesAtualizar(ClassePersonagem configuracaoExistente, ClassePersonagem configuracaoAtualizada) {
-        if (!configuracaoExistente.getNome().equals(configuracaoAtualizada.getNome())) {
+        if (!configuracaoExistente.getNome().equalsIgnoreCase(configuracaoAtualizada.getNome())) {
             validateUniqueNome(configuracaoAtualizada.getNome(), configuracaoExistente.getJogo().getId());
         }
     }
@@ -121,9 +123,11 @@ public class ClasseConfiguracaoService extends AbstractConfiguracaoService<Class
             throw new ConflictException(ValidationMessages.ClasseBonus.JA_EXISTE);
         }
 
-        return classeBonusRepository.save(
+        ClasseBonus salvo = classeBonusRepository.save(
             ClasseBonus.builder().classe(classe).bonus(bonus).valorPorNivel(valorPorNivel).build()
         );
+        recalculoFichas.recalcular(classe.getJogo().getId());
+        return salvo;
     }
 
     public List<ClasseBonus> listarBonus(Long classeId) {
@@ -137,7 +141,9 @@ public class ClasseConfiguracaoService extends AbstractConfiguracaoService<Class
         if (!cb.getClasse().getId().equals(classeId)) {
             throw new ValidationException("Bônus não pertence à classe informada.");
         }
+        Long jogoId = cb.getClasse().getJogo().getId();
         classeBonusRepository.delete(cb);
+        recalculoFichas.recalcular(jogoId);
     }
 
     // ===== CLASSE APTIDAO BONUS =====
@@ -155,9 +161,11 @@ public class ClasseConfiguracaoService extends AbstractConfiguracaoService<Class
             throw new ConflictException(ValidationMessages.ClasseAptidaoBonus.JA_EXISTE);
         }
 
-        return classeAptidaoBonusRepository.save(
+        ClasseAptidaoBonus salvo = classeAptidaoBonusRepository.save(
             ClasseAptidaoBonus.builder().classe(classe).aptidao(aptidao).bonus(bonus).build()
         );
+        recalculoFichas.recalcular(classe.getJogo().getId());
+        return salvo;
     }
 
     public List<ClasseAptidaoBonus> listarAptidaoBonus(Long classeId) {
@@ -171,19 +179,18 @@ public class ClasseConfiguracaoService extends AbstractConfiguracaoService<Class
         if (!cab.getClasse().getId().equals(classeId)) {
             throw new ValidationException("Bônus de aptidão não pertence à classe informada.");
         }
+        Long jogoId = cab.getClasse().getJogo().getId();
+        // O recálculo não zera FichaAptidao.classe (o Mestre também o digita): zera aqui,
+        // só nas fichas desta classe e só nesta aptidão.
+        entityManager.createQuery(
+                "select a from FichaAptidao a where a.ficha.classe.id = :classe and a.aptidaoConfig.id = :aptidao",
+                br.com.hydroom.rpg.fichacontrolador.model.FichaAptidao.class)
+            .setParameter("classe", classeId)
+            .setParameter("aptidao", cab.getAptidao().getId())
+            .getResultList()
+            .forEach(a -> a.setClasse(0));
         classeAptidaoBonusRepository.delete(cab);
-    }
-
-    @Override
-    @Transactional
-    public void deletar(Long id) {
-        long count = vantagemPreRequisitoRepository.countByClasseId(id);
-        if (count > 0) {
-            throw new ConflictException(
-                "Não é possível excluir: Classe usada como pré-requisito em " + count + " vantagem(ns)."
-            );
-        }
-        super.deletar(id);
+        recalculoFichas.recalcular(jogoId);
     }
 
     private void validateUniqueNome(String nome, Long jogoId) {

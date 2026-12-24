@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.mapper.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.mapper.TextoOpcional;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.CreateAtributoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.UpdateAtributoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.configuracao.AtributoResponse;
@@ -9,7 +10,7 @@ import org.mapstruct.*;
 /**
  * Mapper para conversão entre AtributoConfig e seus DTOs.
  */
-@Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
+@Mapper(uses = TextoOpcional.class, componentModel = MappingConstants.ComponentModel.SPRING)
 public interface AtributoConfigMapper {
 
     /**
@@ -36,5 +37,10 @@ public interface AtributoConfigMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "jogo", ignore = true)
 
+    @Mapping(target = "descricao", qualifiedByName = "vazioApaga")
+    @Mapping(target = "descricaoImpeto", qualifiedByName = "vazioApaga")
+    @Mapping(target = "formulaImpeto", qualifiedByName = "vazioApaga")
+    @Mapping(target = "valorMinimo", nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.SET_TO_NULL)
+    @Mapping(target = "valorMaximo", nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.SET_TO_NULL)
     void updateEntity(UpdateAtributoRequest request, @MappingTarget AtributoConfig entity);
 }

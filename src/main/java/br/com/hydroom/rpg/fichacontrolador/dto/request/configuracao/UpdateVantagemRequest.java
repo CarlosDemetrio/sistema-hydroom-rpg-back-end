@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao;
 
+import jakarta.validation.constraints.Pattern;
+import br.com.hydroom.rpg.fichacontrolador.mapper.TextoOpcional;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoVantagem;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Size;
@@ -16,9 +18,9 @@ import jakarta.validation.constraints.Size;
  */
 public record UpdateVantagemRequest(
     @Size(max = 100, message = "Nome deve ter no máximo 100 caracteres")
-    String nome,
+    @Pattern(regexp = TextoOpcional.PREENCHIDO, message = "O nome não pode ficar vazio") String nome,
 
-    @Size(min = 2, max = 5, message = "Sigla deve ter entre 2 e 5 caracteres")
+    @Pattern(regexp = "^$|^.{2,5}$", message = "Sigla deve ter entre 2 e 5 caracteres")
     String sigla,
 
     @Size(max = 1000, message = "Descrição deve ter no máximo 1000 caracteres")

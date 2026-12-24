@@ -127,4 +127,9 @@ public class BonusConfiguracaoService extends AbstractConfiguracaoService<BonusC
         existente.setFormulaBase(atualizado.getFormulaBase());
         existente.setOrdemExibicao(atualizado.getOrdemExibicao());
     }
+
+    @Override
+    protected boolean afetaCalculo() {
+        return true;
+    }
 }

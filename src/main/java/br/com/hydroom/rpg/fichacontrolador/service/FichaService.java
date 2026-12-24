@@ -249,7 +249,7 @@ public class FichaService {
 
     /**
      * Lista fichas de um jogo com filtros opcionais.
-     * Mestre vê todas (isNpc=false); Jogador vê as suas e NPCs com visivelGlobalmente=true.
+     * Mestre vê todas (isNpc=false); Jogador vê as suas, os NPCs visíveis para todos e os liberados para ele.
      * Usa JOIN FETCH para carregar relacionamentos ManyToOne e evitar N+1 no mapper.
      */
     public List<Ficha> listarComFiltros(Long jogoId, String nome, Long classeId, Long racaId, Integer nivel) {
@@ -277,8 +277,8 @@ public class FichaService {
                 fichasJogador = fichaRepository.findByJogoIdAndJogadorIdWithNomeFilterAndRelationships(
                         jogoId, usuarioAtual.getId(), nomeNormalizado, classeId, racaId, nivel);
             }
-            // NPCs revelados globalmente pelo Mestre
-            List<Ficha> npcsVisiveis = fichaRepository.findNpcsVisivelGlobalmenteByJogoId(jogoId);
+            // NPCs revelados a todos ou liberados para este jogador
+            List<Ficha> npcsVisiveis = fichaRepository.findNpcsDoJogador(jogoId, usuarioAtual.getId());
 
             List<Ficha> resultado = new java.util.ArrayList<>(fichasJogador);
             resultado.addAll(npcsVisiveis);
@@ -1178,6 +1178,29 @@ public class FichaService {
     public void recalcularFicha(Long fichaId) {
         Ficha ficha = fichaRepository.findById(fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
+        recalcular(ficha);
+    }
+
+    /**
+     * Refaz o nível pelo XP (a tabela de níveis mudou) e recalcula. Quem sobe recebe as vantagens
+     * pré-definidas dos níveis alcançados; sem nível configurado para o XP, mantém o atual.
+     */
+    @Transactional
+    public void refazerNivelPeloXp(Long fichaId) {
+        Ficha ficha = fichaRepository.findById(fichaId)
+                .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
+        int anterior = ficha.getNivel() != null ? ficha.getNivel() : 1;
+        int novo = nivelConfigRepository
+                .findNivelPorExperiencia(ficha.getJogo().getId(), ficha.getXp() != null ? ficha.getXp() : 0L)
+                .map(nivel -> Math.max(1, nivel.getNivel()))
+                .orElse(anterior);
+        if (novo != anterior) {
+            ficha.setNivel(novo);
+            fichaRepository.save(ficha);
+            for (int n = anterior + 1; n <= novo; n++) {
+                vantagemAutoConcessaoService.concederVantagensParaNivel(ficha, n);
+            }
+        }
         recalcular(ficha);
     }
 

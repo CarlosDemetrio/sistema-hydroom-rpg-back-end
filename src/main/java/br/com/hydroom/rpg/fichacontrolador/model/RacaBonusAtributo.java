@@ -27,7 +27,7 @@ import lombok.NoArgsConstructor;
     }
 )
 @Data
-@EqualsAndHashCode(callSuper = true, exclude = "raca")
+@EqualsAndHashCode(callSuper = true)
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
@@ -37,11 +37,13 @@ public class RacaBonusAtributo extends BaseEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @EqualsAndHashCode.Exclude
     @NotNull
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "raca_id", nullable = false)
     private Raca raca;
 
+    @EqualsAndHashCode.Exclude
     @NotNull
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "atributo_id", nullable = false)
@@ -54,4 +56,10 @@ public class RacaBonusAtributo extends BaseEntity {
     @NotNull
     @Column(nullable = false)
     private Integer bonus;
+
+    /** Igualdade pelo id: carregar a referência quebraria quando ela já foi excluída. */
+    @EqualsAndHashCode.Include
+    private Long idDaReferencia() {
+        return getAtributo() != null ? getAtributo().getId() : null;
+    }
 }

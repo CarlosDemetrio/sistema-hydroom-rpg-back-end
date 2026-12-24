@@ -56,15 +56,19 @@ public class RaridadeItemConfigService extends AbstractConfiguracaoService<Rarid
         if (repository.existsByJogoIdAndNomeIgnoreCase(configuracao.getJogo().getId(), configuracao.getNome())) {
             throw new ConflictException("Já existe uma raridade com o nome '" + configuracao.getNome() + "' neste jogo");
         }
-        // RAR-01: validar formato hexadecimal da cor
-        if (configuracao.getCor() != null && !configuracao.getCor().matches(COR_REGEX)) {
-            throw new ValidationException("Cor deve ser hexadecimal no formato #RRGGBB (ex: #9d9d9d). Valor inválido: '"
-                    + configuracao.getCor() + "'");
-        }
         // RAR-02: validar ordemExibicao único por jogo
         if (repository.existsByJogoIdAndOrdemExibicao(configuracao.getJogo().getId(), configuracao.getOrdemExibicao())) {
             throw new ConflictException("Já existe uma raridade com ordemExibicao "
                     + configuracao.getOrdemExibicao() + " neste jogo");
+        }
+        validarCorEFaixas(configuracao);
+    }
+
+    private void validarCorEFaixas(RaridadeItemConfig configuracao) {
+        // RAR-01: validar formato hexadecimal da cor
+        if (configuracao.getCor() != null && !configuracao.getCor().matches(COR_REGEX)) {
+            throw new ValidationException("Cor deve ser hexadecimal no formato #RRGGBB (ex: #9d9d9d). Valor inválido: '"
+                    + configuracao.getCor() + "'");
         }
         // RAR-05: validar ranges de bônus
         if (configuracao.getBonusAtributoMin() != null && configuracao.getBonusAtributoMax() != null
@@ -79,6 +83,7 @@ public class RaridadeItemConfigService extends AbstractConfiguracaoService<Rarid
 
     @Override
     protected void validarAntesAtualizar(RaridadeItemConfig existente, RaridadeItemConfig atualizado) {
+        validarCorEFaixas(atualizado);
         if (atualizado.getNome() != null && !existente.getNome().equalsIgnoreCase(atualizado.getNome())) {
             if (repository.existsByJogoIdAndNomeIgnoreCase(existente.getJogo().getId(), atualizado.getNome())) {
                 throw new ConflictException("Já existe uma raridade com o nome '" + atualizado.getNome() + "' neste jogo");
@@ -112,8 +117,6 @@ public class RaridadeItemConfigService extends AbstractConfiguracaoService<Rarid
         existente.setBonusAtributoMax(atualizado.getBonusAtributoMax());
         existente.setBonusDerivadoMin(atualizado.getBonusDerivadoMin());
         existente.setBonusDerivadoMax(atualizado.getBonusDerivadoMax());
-        if (atualizado.getDescricao() != null) {
-            existente.setDescricao(atualizado.getDescricao());
-        }
+        existente.setDescricao(atualizado.getDescricao());
     }
 }

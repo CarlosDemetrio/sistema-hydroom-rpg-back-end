@@ -54,9 +54,35 @@ public class MembroCorpoConfiguracaoService extends AbstractConfiguracaoService<
     }
 
     @Override
+    protected void validarAntesCriar(MembroCorpoConfig configuracao) {
+        validarNomeLivre(configuracao.getJogo().getId(), configuracao.getNome());
+    }
+
+    @Override
+    protected void validarAntesAtualizar(MembroCorpoConfig existente, MembroCorpoConfig atualizado) {
+        if (!existente.getNome().equalsIgnoreCase(atualizado.getNome())) {
+            validarNomeLivre(existente.getJogo().getId(), atualizado.getNome());
+        }
+    }
+
+    private void validarNomeLivre(Long jogoId, String nome) {
+        boolean repetido = repository.findByJogoIdAndNomeContainingIgnoreCaseOrderByOrdemExibicao(jogoId, nome)
+            .stream().anyMatch(m -> m.getNome().equalsIgnoreCase(nome));
+        if (repetido) {
+            throw new br.com.hydroom.rpg.fichacontrolador.exception.ConflictException(
+                "Já existe um membro do corpo com o nome '" + nome + "' neste jogo");
+        }
+    }
+
+    @Override
     protected void atualizarCampos(MembroCorpoConfig existente, MembroCorpoConfig atualizado) {
         existente.setNome(atualizado.getNome());
         existente.setPorcentagemVida(atualizado.getPorcentagemVida());
         existente.setOrdemExibicao(atualizado.getOrdemExibicao());
+    }
+
+    @Override
+    protected boolean afetaCalculo() {
+        return true;
     }
 }

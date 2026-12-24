@@ -25,6 +25,7 @@ import java.util.List;
 public class RacaPontosConfigService {
 
     private final RacaPontosConfigRepository repository;
+    private final RegistrosExcluidos registrosExcluidos;
     private final ConfiguracaoRacaRepository racaRepository;
 
     public List<RacaPontosConfig> listarPorRaca(Long racaId) {
@@ -43,6 +44,8 @@ public class RacaPontosConfigService {
         }
 
         pontosConfig.setRaca(raca);
+        registrosExcluidos.apagar("raca_pontos_config",
+            java.util.Map.of("raca_id", racaId, "nivel", pontosConfig.getNivel()));
         return repository.save(pontosConfig);
     }
 

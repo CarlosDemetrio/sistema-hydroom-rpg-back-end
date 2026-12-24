@@ -239,3 +239,6 @@ BE-9B/9C e FE-20, ao ligar o tempo real: incluir o evento jogo/mural (BE-21A).
 | FE-6B prospecção na Sessão | Builder FE - Cadência | fix/fe-prospeccao (wt-fe6b) | em construção; leva junto a sobra de buscar() da fila da Sessão |
 | FE-4A ficha nova: cinco abas, barra embaixo, cabeçalho compacto | Builder FE - Cumeeira | fix/fe-ficha-casca (wt-fe4a) | em construção; peças da Escama com o Encaixe; liga a prospecção quando o FE-6B entrar |
 | BE-24A partes do jogo que se ligam e desligam | Builder BE - Comporta | fix/be-partes (wt-be24a) | em construção |
+| FE-6B prospecção (entrega) | Cadência; 3a Revisor - Lanterna | fix/fe-prospeccao | entregue (c3b7a2c, f414dbc, 1d106ac), em 3a; entra junto com o FE-4A |
+| Suíte do back quebrada (460 de 1202) na main 3133899 | Ops - Estaleiro | | GRAVE para publicar; suspeita: H2 único (723e9da) e testes que gravam sem desfazer |
+| Suíte do front verde | Builder FE - Rastelo | fix/fe-suite (wt-fesuite) | condição para publicar |

@@ -231,7 +231,7 @@ BE-9B/9C e FE-20, ao ligar o tempo real: incluir o evento jogo/mural (BE-21A).
 | OPS-3 imagens no R2 | Ops - Estaleiro | fix/ops-cloudflare | plano aprovado; depois da OPS-D |
 | OPS-2 contas, Neon (PG 18), R2, domínio | Ops - Cicerone, com o dono | | domínio na Cloudflare, em transição (conferir DS vazio no fim); GitHub com 3 segredos e 1 variável; faltam login Google, segredos do Worker, ok de push e a publicação. DONO: publicação e cópia SEMPRE na mão |
 | FE-47 jogo e participantes, dano ou cura e XP no desenho da Escama | a definir | | depois de FE-28, FE-14 e FE-24; ../achados/temas/LEIA.md. "Sobe para o nível N" sai da tabela de níveis do jogo, que a tela já pode ler. Banir não mexe na ficha (JogoParticipanteService.banir) |
-| FE-6A Sessão na tela | Builder FE - Cadência; 3a Revisor - Quilate | fix/fe-sessao-jogo | 3a pediu ajustes (1 alto), em achados/REVISAO-FE-6A.md |
+| FE-6A Sessão na tela | Builder FE - Cadência; 3a Revisor - Quilate | fix/fe-sessao-jogo | ajustes entregues (773084b, 0fdb64c, a25e618), Quilate reconfere; integra sem conflito; no ar só com o servidor do BE-10B; depois QA com o roteiro de REVISAO-FE-6A.md |
 | BE-10B restauracaoId | Builder BE - Bornal; diff lido pelo Orquestrador | fix/be-restaurado-em | integrado (309179c) |
 | FE-7B Diário | Pena (encerrada); 3a Lanterna APROVADO | fix/fe-diario | integrado (f6e56a4), falta 3b; teclado aberto só em aparelho real |
 | FE-28 entrega 1, tema Escama | Builder FE - Encaixe; 3a Revisor - Lanterna, depois de integrar | fix/fe-fundo | integrado (7bfb9eb), 3a Lanterna APROVADO; falta 3b |

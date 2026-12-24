@@ -64,8 +64,9 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | FE-28 PrimeNG no padrão dele (decisão do dono) | Builder FE - Encaixe com Analista - Pigmento | fix/fe-fundo | a iniciar, depois das listas cortadas e antes de Meus Jogos |
 | BE-12 textos das vantagens padrão (dono) | Builder BE - Faísca, depois do BE-11 | fix/be-textos-padrao | na fila |
 | BE-13 origem de cada número da ficha (dono) | Builder BE - Faísca | fix/be-origem-bonus | na frente do BE-12 |
-| BE-14 itens e equipamentos (dono): kit inicial da classe e da raça com escolha; depois F4, F10, F11 e F5 | Analista - Baú; construção a definir | | em análise |
+| BE-14 kit inicial da classe e da raça com escolha (dono) | Analista - Baú | | pacotes BE-14A, FE-29 e FE-30 aprovados; construir depois do BE-3 bloco 3, BE-10 e BE-12; BE-14A e FE-29 entram juntos. Depois: BE-15 e F4, F10, F11, F5 |
 | BE-15 dinheiro do personagem, moedas configuráveis (dono) | Analista - Baú, depois do kit | | ficha escrita |
+| BE-20 quem é o personagem: aparência com limites da raça, origem, títulos e desvantagens (dono) | Analista - Heráldica | | em análise, prioridade alta |
 | FE-3 contratos e serviços da ficha | Builder FE - Rebite | fix/fe-contratos (sobre fix/fe-sessao-integra) | integrado (ffc2f3c; 3a Âncora aprovada); 3b na fila do QA; 3b passou, menos R29 (vai no FE-4A) |
 | FE-5A base da criação de personagem | Alvorada; 3a Revisor - Cerne | fix/fe-wizard | revisado; ajuste do distribuidor vai no FE-5D; integra junto com 5B, 5C e 5D |
 | FE-4B resumo, atributos e aptidões da ficha | Mosaico; 3a Revisor - Cerne | fix/fe-ficha-aba (sobre fix/fe-contratos) | integrado (95c453d); 3b junto com o FE-4A, que liga [ficha] |

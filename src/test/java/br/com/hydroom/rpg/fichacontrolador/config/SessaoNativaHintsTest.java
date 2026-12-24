@@ -139,6 +139,10 @@ class SessaoNativaHintsTest {
         assertThat(gravadas).contains(
                 "java.util.Collections$UnmodifiableRandomAccessList",
                 "org.springframework.security.core.context.SecurityContextImpl",
+                "org.springframework.security.oauth2.core.endpoint.OAuth2AuthorizationRequest");
+
+        // o pedido sem login e o login recusado não vão mais para a sessão
+        assertThat(gravadas).doesNotContain(
                 "org.springframework.security.web.savedrequest.DefaultSavedRequest",
                 "org.springframework.security.oauth2.core.OAuth2AuthenticationException");
 

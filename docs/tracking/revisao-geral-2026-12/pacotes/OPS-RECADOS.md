@@ -1,6 +1,7 @@
 # Recados do Orquestrador para o Ops - Cicerone
 Leia aqui em vez de receber mensagem: os recados estavam caindo no meio do que o dono digitava. O mais novo fica em cima.
 
+- 24/12 17:21 · **Domínio virou** (17:21, o .br já publica os servidores da Cloudflare). Confirme a zona Active e o DS vazio. **Ainda não publicar:** faltam OPS-5 e as duas suítes verdes (um teste de cada lado em conserto, nenhum defeito do sistema). Já integrados: build que encerra, 404 sem cache, aviso Acordando, _headers. Não apague o registro A antigo antes do sinal com os hashes.
 - 24/12 16:54 · **Nativa, 2ª rodada:** liga em 1,5 s; o login ainda falha por uma classe não declarada. Conserto com a Fagulha. A primeira publicação segue na JVM.
 - 24/12 16:50 · **Pedido do dono para você, agora:** no painel da Cloudflare, bloquear acesso de fora do Brasil e de redes de servidores. Passo a passo e cuidados no fim de OPS-6.md. Dá para fazer enquanto o domínio transfere, se o painel deixar com a zona pendente.
 - 24/12 16:46 · **O login do Google é assunto do dono:** fica em modo de teste até ele achar tudo pronto; não cobrar nem lembrar. Por isso a aprovação de contas (BE-26, FE-50) NÃO segura mais a primeira publicação. Seguram: domínio Active, segredos, build que encerra, 404 de arquivo inexistente e servidor 3 h ligado. Se publicar antes do BE-26, recriar o banco (ainda vazio) quando ele entrar, porque o CHECK do status não aceita o valor novo. Espere as versões finais aqui.

@@ -1,17 +1,54 @@
 package br.com.hydroom.rpg.fichacontrolador.eventos;
 
+import br.com.hydroom.rpg.fichacontrolador.model.Jogo;
 import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.net.URI;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.ArrayList;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 @DisplayName("Canal de eventos — endereço")
 class CanalEventosHttpTest extends EventosHttpTestBase {
+
+    @Autowired private Eventos eventos;
+    @Autowired private PlatformTransactionManager transactionManager;
+
+    @Test
+    @DisplayName("Dez canais por conta: o décimo primeiro fecha o mais antigo")
+    void tetoPorConta() throws Exception {
+        Usuario usuario = usuario("Aba em laço");
+        Jogo jogo = jogo();
+        participa(jogo, usuario, RoleJogo.JOGADOR, StatusParticipante.APROVADO);
+        List<Canal> canais = new ArrayList<>();
+        try {
+            for (int i = 0; i < 11; i++) {
+                canais.add(abrirCanal(usuario));
+            }
+
+            assertThat(canais.getFirst().encerrou()).as("o mais antigo fecha").isTrue();
+            new TransactionTemplate(transactionManager)
+                    .executeWithoutResult(t -> eventos.jogo(jogo.getId(), "mudou o jogo"));
+            for (Canal canal : canais.subList(1, canais.size())) {
+                assertThat(canal.proximo()).contains("\"tipo\":\"jogo\"");
+            }
+        } finally {
+            for (Canal canal : canais) {
+                canal.close();
+            }
+        }
+    }
 
     @Test
     @DisplayName("Sem login, 401")
@@ -20,7 +57,7 @@ class CanalEventosHttpTest extends EventosHttpTestBase {
     }
 
     @Test
-    @DisplayName("Com login, abre um fluxo SSE sem cache nem buffer, e o mesmo usuário abre quantos quiser")
+    @DisplayName("Com login, abre um fluxo SSE sem cache nem buffer, e o mesmo usuário abre mais de um")
     void abreFluxo() throws Exception {
         Usuario usuario = usuario("Dois aparelhos");
 

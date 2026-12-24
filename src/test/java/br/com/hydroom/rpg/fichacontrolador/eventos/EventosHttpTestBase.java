@@ -32,6 +32,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 
@@ -130,6 +131,7 @@ abstract class EventosHttpTestBase {
 
     protected static final class Canal implements AutoCloseable {
         final HttpResponse<InputStream> resposta;
+        private final CountDownLatch fim = new CountDownLatch(1);
         private final BlockingQueue<String> eventos = new LinkedBlockingQueue<>();
 
         private Canal(HttpResponse<InputStream> resposta) {
@@ -140,6 +142,8 @@ abstract class EventosHttpTestBase {
                     leitor.lines().filter(l -> l.startsWith("data:")).forEach(l -> eventos.add(l.substring(5)));
                 } catch (IOException | java.io.UncheckedIOException fechado) {
                     // canal fechado pelo teste
+                } finally {
+                    fim.countDown();
                 }
             });
         }
@@ -152,6 +156,11 @@ abstract class EventosHttpTestBase {
         /** Espera curta, para afirmar que nada veio. */
         String proximoSeChegar() throws InterruptedException {
             return eventos.poll(500, TimeUnit.MILLISECONDS);
+        }
+
+        /** O servidor encerrou o fluxo? */
+        boolean encerrou() throws InterruptedException {
+            return fim.await(5, TimeUnit.SECONDS);
         }
 
         @Override

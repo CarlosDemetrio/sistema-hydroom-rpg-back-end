@@ -11,10 +11,12 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.io.IOException;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledThreadPoolExecutor;
@@ -33,8 +35,10 @@ public class CanalEventos {
     /** Menor que o limite de uma requisição no provedor; o navegador reabre sozinho. */
     private static final Duration DURACAO = Duration.ofMinutes(55);
     private static final int SEGUNDOS_ENTRE_PULSOS = 25;
+    /** Um front reabrindo em laço não acumula canais: passando disto, sai o mais antigo. */
+    private static final int CANAIS_POR_CONTA = 10;
 
-    private final Map<String, Set<SseEmitter>> abertos = new ConcurrentHashMap<>();
+    private final Map<String, List<SseEmitter>> abertos = new ConcurrentHashMap<>();
     private final ScheduledExecutorService fio = new ScheduledThreadPoolExecutor(1, tarefa -> {
         Thread thread = new Thread(tarefa, "eventos-sse");
         thread.setDaemon(true);
@@ -53,17 +57,23 @@ public class CanalEventos {
         // Antes de entrar no mapa: o primeiro pulso sai na thread da requisição, que entrega os
         // cabeçalhos e grava a sessão sem ocupar o fio de envio à espera de conexão do pool.
         mandarPulso(email, canal);
+        List<SseEmitter> sobrando = new ArrayList<>();
         abertos.compute(email, (chave, canais) -> {
-            Set<SseEmitter> atuais = canais != null ? canais : ConcurrentHashMap.newKeySet();
+            List<SseEmitter> atuais = canais != null ? canais : new CopyOnWriteArrayList<>();
             atuais.add(canal);
+            while (atuais.size() > CANAIS_POR_CONTA) {
+                sobrando.add(atuais.removeFirst());
+            }
             return atuais;
         });
+        // Fora do compute: encerrar chama de volta o remover, que mexe no mesmo mapa
+        sobrando.forEach(SseEmitter::complete);
         return canal;
     }
 
     void enviar(Collection<String> emails, Evento evento) {
         try {
-            fio.execute(() -> emails.forEach(email -> abertos.getOrDefault(email, Set.of())
+            fio.execute(() -> emails.forEach(email -> abertos.getOrDefault(email, List.of())
                     .forEach(canal -> mandar(email, canal, SseEmitter.event().data(evento, MediaType.APPLICATION_JSON)))));
         } catch (RejectedExecutionException encerrando) {
             log.debug("Servidor encerrando: evento {} descartado", evento.tipo());

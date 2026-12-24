@@ -351,3 +351,24 @@ Eu tinha passado essa tela no bloco 2 sem apontar nada disso: erro meu.
 - **R27 · alta · espaço jogado fora:** em 390 cada jogo ocupa 134px, com "Editar/Excluir" numa linha própria; em 1440 é uma faixa larga quase vazia, texto miúdo num canto e ações no outro. Dono: "ridículo, é bug".
 - **R28 · alta · fundo azul em degradê:** `--app-bg-gradient` (`styles.css:55`, `theme-colors.ts:73`), no app inteiro. Dono: "muito feio". Precisa de decisão de UI/UX (paleta e fundo), não de remendo.
 - Print: `fe1-1440-jogos-fonte.png`.
+
+## FE-19 E · volta após login, gavetas, avisos e guia
+
+| Roteiro | Resultado |
+|---|---|
+| a. Sessão expira em Raças: volta à tela, recarregar fica, raiz leva ao painel; outra conta cai no painel dela | passou |
+| b. Link direto para ficha com `?aba` sem sessão volta a ela | passou; cancelar no login e tentar de novo **não testado** |
+| c. Menu aberto a 820 px, girar e voltar: fecha sem máscara | passou |
+| d. Menu: Tab, Esc, foco volta ao botão | passou; no formulário "Novo" o Esc fecha mas o foco cai no conteúdo, não no botão (baixa) |
+| e. Recusas seguidas a 360x640 e 640x360: avisos dentro da tela | passou (2 avisos, não 4 diferentes) |
+| f. Primeiros passos aberto pelo menu em NPCs: fechar fica em NPCs | passou |
+| Guia aberto numa ficha e em Jogos | não testado |
+
+## Portão de design (critérios da FICHA) · reprovações vistas até aqui
+
+- **Listas de configuração (Atributos e iguais), 390:** título "Atributos" repetido (barra e cartão) e duas setas/voltar no alto (critério 1); cartão em volta da tela inteira, com faixa "Configurando" dentro (3); cada registro vira lista rótulo/valor com o mesmo peso, o nome não se destaca (2). Print `fe1-360-avisos4.png`.
+- **Meus Jogos, 390 e 1440:** 1, 2 e 5 (R26, R27).
+- **Ficha (cabeçalho), 390:** Editar, Duplicar, Resetar, Deletar e Visibilidade com o mesmo peso, "Deletar" junto da ação principal (1, 6); vida e essência menores que os rótulos das abas (2). Print `fe1-390-3-visib.png`.
+- **Novo NPC, 1440:** atributos recolhidos numa coluna e o resto vazio (5). Print `fe1-1440-light-npc-form.png`.
+- **Duplicar Ficha, 390:** 4 e 5 (R24).
+- **Primeiros passos, 390:** "Fechar" é o botão mais forte, acima das ações dos passos (1); texto miúdo (2). Print `fe1-390-guia.png`.

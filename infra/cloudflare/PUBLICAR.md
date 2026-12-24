@@ -36,8 +36,8 @@ Passados os 7 dias o artefato some: compile e teste de novo.
 | | JVM | Nativa |
 |---|---|---|
 | tamanho do container | 1 vCPU, 2048 MiB, 4 GB | 1 vCPU, 512 MiB, 2 GB |
-| partida com banco pronto (na Actions) | 14,7 s | 1,5 s |
-| memória depois da fumaça | 375 MiB | 128 MiB |
+| partida com banco pronto (na Actions) | 11,0 s | 1,1 s |
+| memória depois da fumaça | 375 MiB | 133 MiB |
 | 85 h ligado no mês (uso previsto) | US$ 6,60 | US$ 5,44 |
 | 160 h | US$ 8,70 | US$ 6,46 |
 | 730 h (sempre ligado) | US$ 19,73 | US$ 9,51 |
@@ -54,7 +54,7 @@ Conta, já com os US$ 5 do plano; sem impostos:
 ### Voltar para a JVM
 
 1. GitHub → Actions → **Publicar na Cloudflare** → Run workflow, com **imagem** = `jvm` e os mesmos commits (os dois campos da nativa ficam vazios).
-2. Abrir o site: o primeiro pedido derruba o servidor nativo e liga o da JVM, já com 2 GiB (a JVM leva mais de 15 s para ligar).
+2. Abrir o site: o primeiro pedido derruba o servidor nativo e liga o da JVM, já com 2 GiB (a JVM leva mais de 10 s para ligar).
 3. Entrar de novo, se o site pedir, e conferir um jogo e uma ficha.
 
 O banco é o mesmo, não há o que migrar. Que a sessão aberta numa imagem continue valendo na outra não foi testado.

@@ -330,6 +330,7 @@ public class VantagemConfiguracaoService extends AbstractConfiguracaoService<Van
 
             List<Long> requisitosDoAtual = prerequisitoRepository.findByVantagemId(atual)
                 .stream()
+                .filter(p -> p.getTipo() == TipoPreRequisito.VANTAGEM && p.getRequisito() != null)
                 .map(p -> p.getRequisito().getId())
                 .toList();
 

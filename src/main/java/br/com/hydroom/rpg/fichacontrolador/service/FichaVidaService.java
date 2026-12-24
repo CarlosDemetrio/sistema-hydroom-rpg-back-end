@@ -81,7 +81,7 @@ public class FichaVidaService {
                 .orElseThrow(() -> new ResourceNotFoundException("Dados de essência não encontrados para ficha: " + fichaId));
 
         if (request.essenciaAtual() != null) {
-            fichaEssencia.setEssenciaAtual(request.essenciaAtual());
+            fichaEssencia.setEssenciaAtual(Math.min(request.essenciaAtual(), fichaEssencia.getTotal()));
             fichaEssenciaRepository.save(fichaEssencia);
         }
 
@@ -103,7 +103,7 @@ public class FichaVidaService {
         }
 
         if (request.vidaAtual() != null) {
-            fichaVida.setVidaAtual(request.vidaAtual());
+            fichaVida.setVidaAtual(Math.min(request.vidaAtual(), fichaVida.getVidaTotal()));
         } else if (danoNovo != 0) {
             fichaVida.setVidaAtual(Math.max(0,
                     Math.min(fichaVida.getVidaTotal(), fichaVida.getVidaAtual() - danoNovo)));

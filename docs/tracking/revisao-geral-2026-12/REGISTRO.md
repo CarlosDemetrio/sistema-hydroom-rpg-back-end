@@ -251,3 +251,4 @@ BE-9B/9C e FE-20, ao ligar o tempo real: incluir o evento jogo/mural (BE-21A).
 | FE-48 instalar no celular (webapp), pedido do dono | Builder FE - Rastelo, depois do OPS-E | a criar | na fila; [pacote](pacotes/FE-48.md); prova final só no site publicado, em Android e iPhone reais |
 | FE-49 diário: quem lê a anotação do Mestre (R42, R43 do QA) | próximo Builder FE livre | a criar | na fila; [pacote](pacotes/FE-49.md) |
 | FE-28 etapa a, faixa verde nas telas | Encaixe e Talha | fix/fe-fundo, fix/fe-menu-sobre | integrado (12cf03d, b20fa71), suíte verde, na main b20fa71; faltam 3a (Peneira) e 3b (Vigia, em andamento) |
+| BE-3 bloco 3, ajustes da 3a | Builder BE - Estribo; 3a Revisor - Esquadro | a mesma do bloco 3 (wt-be3) | em construção; [pacote](pacotes/BE-3-AJUSTES.md) |

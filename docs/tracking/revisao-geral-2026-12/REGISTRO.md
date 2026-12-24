@@ -334,3 +334,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | OPS-3 A imagens no R2 (entrega) | Builder BE - Moldura; Revisor - Alicate (Opus) | fix/be-imagens-r2 (95241a8) | em 3a ([entrega](pacotes/OPS-3-ENTREGA.md)); parte C (tela) em construção com a Moldura, fix/fe-imagens-r2; publicam juntas |
 | FE-45 segunda rodada: configuração não sai da tela e troca de papel sequestrada | Builder FE - Trinco | fix/fe-partes | em construção ([parecer](achados/REVISAO-FE-45-2.md)) |
 | Lentidão depois da virada: sobra a travessia até a Europa (~200 ms) e conexão nova (~250 ms) | Ops - Cais | - | medido ([achado](achados/LENTIDAO-POS-VIRADA.md)); falta com login |
+| FE-27 passos, parte 3: rascunho não se perde, Vantagens no celular (entrega) | Builder FE - Cadarço; Revisor - Bisel | fix/fe-wizard-passos (797568a) | em 3a ([entrega](pacotes/FE-27-ENTREGA-3.md)) |

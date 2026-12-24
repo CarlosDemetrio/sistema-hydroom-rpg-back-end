@@ -108,7 +108,7 @@ public class RegistrosExcluidos {
         String tabela = atualizada.getClass().getAnnotation(Table.class).name();
         BeanWrapperImpl campos = new BeanWrapperImpl(atualizada);
         liberar(tabela, atualizada, campos, "nome", "concat('~', id)");
-        liberar(tabela, atualizada, campos, "nivel", "-id");
+        liberar(tabela, atualizada, campos, "nivel", "1000000 + id");
         SIGLAS.forEach(chave -> liberar(tabela, atualizada, campos, chave, "concat('~', mod(id, 10000))"));
     }
 

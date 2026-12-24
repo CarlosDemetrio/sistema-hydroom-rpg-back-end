@@ -95,17 +95,16 @@ class Revisao3aIntegrationTest extends ContratoMvcTestBase {
                 criar("atributos", atributo.formatted("Novo", "NOV")),
                 "{\"nome\":\"Velho\",\"abreviacao\":\"VEL\"}");
 
-        List<Integer> numeros = ler(como(mestre, get(API + "niveis").param("jogoId", jogo.getId().toString())),
-                "$[*].nivel");
-        int nivel = numeros.stream().mapToInt(Integer::intValue).max().orElseThrow();
-        Long ultimo = idDoNivel(nivel);
-        long xpFinal = xp(nivel);
-        String campos = "\"nivel\":%d,\"xpNecessaria\":%d,\"pontosAtributo\":1,\"pontosAptidao\":1,"
-                + "\"limitadorAtributo\":50";
-        como(mestre, delete(API + "niveis/{n}", ultimo)).andExpect(status().isNoContent());
-        Long outro = criar("niveis", campos.formatted(99, xpFinal + 1000));
-        como(mestre, put(API + "niveis/{n}", outro).content("{\"nivel\":%d}".formatted(nivel)))
-                .andExpect(status().isOk());
+        String pontos = "/api/jogos/" + jogo.getId() + "/config/pontos-vantagem";
+        String corpo = "{\"nivel\":%d,\"pontosGanhos\":1}";
+        Long excluido = ((Number) ler(como(mestre, post(pontos).content(corpo.formatted(97)))
+                .andExpect(status().isCreated()), "$.id")).longValue();
+        Long outro = ((Number) ler(como(mestre, post(pontos).content(corpo.formatted(98)))
+                .andExpect(status().isCreated()), "$.id")).longValue();
+        como(mestre, delete(pontos + "/{id}", excluido)).andExpect(status().isNoContent());
+        como(mestre, put(pontos + "/{id}", outro).content("{\"nivel\":97}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nivel").value(97));
         sincronizar();
     }
 

@@ -37,7 +37,7 @@ public interface NpcDificuldadeConfigRepository extends JpaRepository<NpcDificul
      * Busca configuração por ID com valores de atributo carregados (evita N+1 no mapper).
      */
     @Query("SELECT n FROM NpcDificuldadeConfig n " +
-           "LEFT JOIN FETCH n.valoresAtributo va LEFT JOIN FETCH va.atributoConfig " +
+           "LEFT JOIN FETCH n.valoresAtributo " +
            "WHERE n.id = :id AND n.deletedAt IS NULL")
     Optional<NpcDificuldadeConfig> findByIdWithValores(@Param("id") Long id);
 }

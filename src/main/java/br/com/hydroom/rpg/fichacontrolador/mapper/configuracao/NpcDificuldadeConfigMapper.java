@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.mapper.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.model.AtributoConfig;
+import br.com.hydroom.rpg.fichacontrolador.mapper.ReferenciaExcluida;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.CreateNpcDificuldadeConfigRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.UpdateNpcDificuldadeConfigRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.configuracao.NpcDificuldadeAtributoResponse;
@@ -11,7 +13,8 @@ import org.mapstruct.*;
 /**
  * Mapper para conversão entre NpcDificuldadeConfig e seus DTOs.
  */
-@Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
+@Mapper(imports = {AtributoConfig.class, ReferenciaExcluida.class},
+        componentModel = MappingConstants.ComponentModel.SPRING)
 public interface NpcDificuldadeConfigMapper {
 
     @Mapping(target = "jogoId", source = "jogo.id")
@@ -20,7 +23,7 @@ public interface NpcDificuldadeConfigMapper {
     NpcDificuldadeConfigResponse toResponse(NpcDificuldadeConfig entity);
 
     @Mapping(target = "atributoId", source = "atributoConfig.id")
-    @Mapping(target = "atributoNome", source = "atributoConfig.nome")
+    @Mapping(target = "atributoNome", expression = "java(ReferenciaExcluida.ler(atributo.getAtributoConfig(), AtributoConfig::getNome))")
     NpcDificuldadeAtributoResponse toAtributoResponse(NpcDificuldadeAtributo atributo);
 
     @Mapping(target = "id", ignore = true)

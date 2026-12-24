@@ -1,5 +1,8 @@
 package br.com.hydroom.rpg.fichacontrolador.mapper.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.model.AtributoConfig;
+import br.com.hydroom.rpg.fichacontrolador.model.ClassePersonagem;
+import br.com.hydroom.rpg.fichacontrolador.mapper.ReferenciaExcluida;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.CreateRacaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.UpdateRacaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.configuracao.RacaBonusAtributoResponse;
@@ -13,7 +16,8 @@ import org.mapstruct.*;
 /**
  * Mapper para conversão entre Raca e seus DTOs.
  */
-@Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
+@Mapper(imports = {AtributoConfig.class, ClassePersonagem.class, ReferenciaExcluida.class},
+        componentModel = MappingConstants.ComponentModel.SPRING)
 public interface RacaMapper {
 
     @Mapping(target = "jogoId", source = "jogo.id")
@@ -22,11 +26,11 @@ public interface RacaMapper {
     RacaResponse toResponse(Raca entity);
 
     @Mapping(target = "atributoId", source = "atributo.id")
-    @Mapping(target = "atributoNome", source = "atributo.nome")
+    @Mapping(target = "atributoNome", expression = "java(ReferenciaExcluida.ler(rba.getAtributo(), AtributoConfig::getNome))")
     RacaBonusAtributoResponse toBonusAtributoResponse(RacaBonusAtributo rba);
 
     @Mapping(target = "classeId", source = "classe.id")
-    @Mapping(target = "classeNome", source = "classe.nome")
+    @Mapping(target = "classeNome", expression = "java(ReferenciaExcluida.ler(rcp.getClasse(), ClassePersonagem::getNome))")
     RacaClassePermitidaResponse toClassePermitidaResponse(RacaClassePermitida rcp);
 
     @Mapping(target = "id", ignore = true)

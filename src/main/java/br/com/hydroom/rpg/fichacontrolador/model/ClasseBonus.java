@@ -21,7 +21,7 @@ import java.math.BigDecimal;
 })
 @SQLRestriction("deleted_at IS NULL")
 @Data
-@EqualsAndHashCode(callSuper = true, exclude = "classe")
+@EqualsAndHashCode(callSuper = true)
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
@@ -31,11 +31,13 @@ public class ClasseBonus extends BaseEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @EqualsAndHashCode.Exclude
     @NotNull
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "classe_id", nullable = false)
     private ClassePersonagem classe;
 
+    @EqualsAndHashCode.Exclude
     @NotNull
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "bonus_id", nullable = false)
@@ -45,4 +47,10 @@ public class ClasseBonus extends BaseEntity {
     @NotNull
     @Column(name = "valor_por_nivel", nullable = false, precision = 10, scale = 2)
     private BigDecimal valorPorNivel;
+
+    /** Igualdade pelo id: carregar a referência quebraria quando ela já foi excluída. */
+    @EqualsAndHashCode.Include
+    private Long idDaReferencia() {
+        return getBonus() != null ? getBonus().getId() : null;
+    }
 }

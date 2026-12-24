@@ -20,7 +20,7 @@ import org.hibernate.annotations.SQLRestriction;
 })
 @SQLRestriction("deleted_at IS NULL")
 @Data
-@EqualsAndHashCode(callSuper = true, exclude = "classe")
+@EqualsAndHashCode(callSuper = true)
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
@@ -30,11 +30,13 @@ public class ClasseAptidaoBonus extends BaseEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @EqualsAndHashCode.Exclude
     @NotNull
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "classe_id", nullable = false)
     private ClassePersonagem classe;
 
+    @EqualsAndHashCode.Exclude
     @NotNull
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "aptidao_id", nullable = false)
@@ -45,4 +47,10 @@ public class ClasseAptidaoBonus extends BaseEntity {
     @Min(0)
     @Column(name = "bonus", nullable = false)
     private Integer bonus;
+
+    /** Igualdade pelo id: carregar a referência quebraria quando ela já foi excluída. */
+    @EqualsAndHashCode.Include
+    private Long idDaReferencia() {
+        return getAptidao() != null ? getAptidao().getId() : null;
+    }
 }

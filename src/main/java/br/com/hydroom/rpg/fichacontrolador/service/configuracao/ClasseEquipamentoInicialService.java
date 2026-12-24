@@ -41,7 +41,15 @@ public class ClasseEquipamentoInicialService {
         if (!classeRepository.existsById(classeId)) {
             throw new ResourceNotFoundException("ClassePersonagem", classeId);
         }
-        return equipamentoRepository.findByClasseIdWithItems(classeId);
+        // A ordem por nome é feita aqui: ordenar na consulta esconderia a linha de item excluído.
+        return equipamentoRepository.findByClasseIdWithItems(classeId).stream()
+                .sorted(java.util.Comparator
+                        .comparing((ClasseEquipamentoInicial e) -> !e.isObrigatorio())
+                        .thenComparing(ClasseEquipamentoInicial::getGrupoEscolha,
+                                java.util.Comparator.nullsFirst(java.util.Comparator.<Integer>naturalOrder()))
+                        .thenComparing(e -> br.com.hydroom.rpg.fichacontrolador.mapper.ReferenciaExcluida
+                                .ler(e.getItemConfig(), ItemConfig::getNome)))
+                .toList();
     }
 
     /**

@@ -36,8 +36,8 @@ public interface ConfiguracaoRacaRepository extends JpaRepository<Raca, Long> {
      * Busca raça por ID com bônus de atributo e classes permitidas via JOIN FETCH.
      */
     @Query("SELECT r FROM Raca r " +
-           "LEFT JOIN FETCH r.bonusAtributos ba LEFT JOIN FETCH ba.atributo " +
-           "LEFT JOIN FETCH r.classesPermitidas cp LEFT JOIN FETCH cp.classe " +
+           "LEFT JOIN FETCH r.bonusAtributos " +
+           "LEFT JOIN FETCH r.classesPermitidas " +
            "WHERE r.id = :id AND r.deletedAt IS NULL")
     Optional<Raca> findByIdWithRelationships(@Param("id") Long id);
 

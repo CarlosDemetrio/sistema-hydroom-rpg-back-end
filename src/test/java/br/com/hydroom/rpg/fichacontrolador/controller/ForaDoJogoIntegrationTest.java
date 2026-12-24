@@ -123,6 +123,9 @@ class ForaDoJogoIntegrationTest extends ContratoMvcTestBase {
         corpos.put("PUT /api/v1/fichas/{fichaId}/anotacoes/{id}", "{\"titulo\":\"Outro\"}");
         corpos.put("POST /api/v1/fichas/{fichaId}/anotacao-pastas", "{\"nome\":\"Nova pasta\"}");
         corpos.put("PUT /api/v1/fichas/{fichaId}/anotacao-pastas/{id}", "{\"nome\":\"Outra pasta\"}");
+        String ajuste = "{\"alvo\":\"VIDA\",\"valor\":1,\"nome\":\"Bênção\"}";
+        corpos.put("POST /api/v1/fichas/{fichaId}/ajustes", ajuste);
+        corpos.put("PUT /api/v1/fichas/{fichaId}/ajustes/{ajusteId}", ajuste);
         sincronizar();
     }
 
@@ -368,11 +371,13 @@ class ForaDoJogoIntegrationTest extends ContratoMvcTestBase {
                 .setParameter("ficha", idDaFicha).setParameter("dado", dadoId).getSingleResult();
         dado.setQuantidade(2);
         ProspeccaoUso uso = ProspeccaoUso.builder().fichaProspeccao(dado).build();
-        for (Object filho : List.of(vantagem, item, imagem, pasta, anotacao, uso)) {
+        FichaAjuste ajusteDaFicha = FichaAjuste.builder().ficha(ficha).alvo(AlvoEfeito.VIDA).valor(1)
+                .nome("Bênção").categoria(CategoriaAjuste.OUTROS).build();
+        for (Object filho : List.of(vantagem, item, imagem, pasta, anotacao, uso, ajusteDaFicha)) {
             entityManager.persist(filho);
         }
         sincronizar();
-        return Map.of("vantagens", vantagem.getId(), "insolitus", vantagemConfigId, "itens", item.getId(),
+        return Map.of("ajustes", ajusteDaFicha.getId(), "vantagens", vantagem.getId(), "insolitus", vantagemConfigId, "itens", item.getId(),
                 "imagens", imagem.getId(), "anotacao-pastas", pasta.getId(), "anotacoes", anotacao.getId(),
                 "usos", uso.getId(), "visibilidade", jogador.getId());
     }

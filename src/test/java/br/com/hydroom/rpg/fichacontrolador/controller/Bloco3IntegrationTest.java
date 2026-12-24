@@ -151,6 +151,7 @@ class Bloco3IntegrationTest extends ContratoMvcTestBase {
         como(jogador, put("/api/v1/fichas/{f}/aptidoes", ficha).content(corpoAptidao.formatted(aptidoes)))
                 .andExpect(status().isOk());
 
+        preencherAparencia(ficha);
         como(jogador, put("/api/v1/fichas/{f}/completar", ficha)).andExpect(status().isOk());
 
         var niveis = como(mestre, get(API + "niveis").param("jogoId", jogo.getId().toString()));

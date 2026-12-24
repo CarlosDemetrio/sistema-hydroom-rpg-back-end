@@ -54,6 +54,11 @@ class LigacaoEventosTest extends LigacaoTestBase {
         jdbc.update("update fichas set raca_id=?, classe_id=?, genero_id=?, indole_id=?, presenca_id=? where id=?",
                 umId("racas"), umId("classes_personagem"), umId("generos_config"), umId("indoles_config"),
                 umId("presencas_config"), ficha);
+        pedir(dono, put("/api/v1/fichas/{f}/aparencia", ficha).content(
+                "{\"altura\":170,\"idade\":25,\"olhos\":\"castanhos\",\"cabelo\":\"preto\"}"));
+        assertThat(enviados()).containsExactly("ficha/ficha" + SO_OS_DOIS + "O jogador mudou a aparência");
+
+        jdbc.update("update ficha_descricao_fisica set fora_da_raca_liberado=true where ficha_id=?", ficha);
         pedir(dono, put("/api/v1/fichas/{f}/completar", ficha));
         assertThat(enviados()).containsExactly("ficha/ficha" + SO_OS_DOIS + "O jogador concluiu a ficha");
         // repetir não muda nada, então não avisa ninguém

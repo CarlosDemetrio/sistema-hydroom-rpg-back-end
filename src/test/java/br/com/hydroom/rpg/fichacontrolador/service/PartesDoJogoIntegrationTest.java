@@ -340,6 +340,8 @@ class PartesDoJogoIntegrationTest {
         gravada.setPresenca(primeiro(PresencaConfig.class));
         sincronizar();
         jdbc.update("DELETE FROM raca_classes_permitidas");
+        jdbc.update("UPDATE ficha_descricao_fisica SET altura = 170, idade = 25, descricao_olhos = 'castanhos', "
+                + "descricao_cabelos = 'preto', fora_da_raca_liberado = TRUE WHERE ficha_id = ?", ficha.getId());
         jdbc.update("UPDATE ficha_aptidoes SET base = 500 WHERE ficha_id = ?", ficha.getId());
         sincronizar();
         assertThatThrownBy(() -> fichaService.completar(ficha.getId()))

@@ -549,6 +549,7 @@ class FichaVantagemServiceIntegrationTest {
         ficha.setIndole(indoleRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).get(0));
         ficha.setPresenca(presencaRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).get(0));
         ficha = fichaRepository.save(ficha);
+        preencherAparencia(ficha);
     }
 
     private void assertForaDoPerfil(VantagemConfig vantagem, String motivo) {
@@ -993,5 +994,14 @@ class FichaVantagemServiceIntegrationTest {
     private void autenticarComo(Usuario usuario) {
         var auth = new UsernamePasswordAuthenticationToken(usuario.getEmail(), "n/a");
         SecurityContextHolder.getContext().setAuthentication(auth);
+    }
+
+    private void preencherAparencia(Ficha ficha) {
+        fichaDescricaoFisicaRepository.findByFichaId(ficha.getId()).ifPresent(d -> {
+            d.setAltura(170);
+            d.setIdade(25);
+            d.setDescricaoOlhos("castanhos");
+            d.setDescricaoCabelos("preto");
+        });
     }
 }

@@ -31,6 +31,8 @@ import java.util.UUID;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
  * Base dos testes de contrato HTTP: um jogo com configuração padrão, um Mestre e um Jogador.
@@ -80,6 +82,13 @@ abstract class ContratoMvcTestBase {
                 .jogo(alvo).usuario(usuario).role(role).status(status).build());
         sincronizar();
         return participante;
+    }
+
+    /** O mínimo de aparência para concluir um personagem; cabe no Humano. */
+    protected void preencherAparencia(Long fichaId) throws Exception {
+        como(mestre, put("/api/v1/fichas/{f}/aparencia", fichaId)
+                .content("{\"altura\":170,\"idade\":25,\"olhos\":\"castanhos\",\"cabelo\":\"preto\"}"))
+                .andExpect(status().isOk());
     }
 
     /** Força a próxima leitura a vir do banco, como em uma requisição real. */

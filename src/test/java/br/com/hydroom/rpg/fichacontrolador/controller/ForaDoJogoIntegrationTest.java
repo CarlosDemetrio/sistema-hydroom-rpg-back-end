@@ -96,6 +96,7 @@ class ForaDoJogoIntegrationTest extends ContratoMvcTestBase {
 
         corpos = new HashMap<>();
         corpos.put("PUT /api/v1/fichas/{id}", "{\"nome\":\"Outro nome\"}");
+        corpos.put("PUT /api/v1/fichas/{id}/aparencia", "{\"altura\":170,\"origem\":\"Fora\"}");
         corpos.put("POST /api/v1/fichas/{id}/duplicar", "{\"novoNome\":\"Cópia\"}");
         corpos.put("POST /api/v1/fichas/{id}/preview", "{\"xp\":10}");
         corpos.put("POST /api/v1/fichas/{id}/vantagens", "{\"vantagemConfigId\":%d}".formatted(vantagens.get(0)));

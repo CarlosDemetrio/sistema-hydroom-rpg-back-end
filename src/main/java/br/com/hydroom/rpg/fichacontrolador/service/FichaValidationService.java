@@ -171,11 +171,12 @@ public class FichaValidationService {
     /**
      * Valida se a ficha possui todos os campos obrigatórios para ser marcada como COMPLETA.
      *
-     * <p>Campos verificados: raça, classe, gênero, índole, presença.</p>
+     * <p>Campos verificados: raça, classe, gênero, índole, presença e, fora NPC, altura, idade,
+     * olhos e cabelo dentro do que a raça permite (ou com a exceção do Mestre).</p>
      *
      * @throws ValidationException se algum campo obrigatório estiver ausente
      */
-    public void validarCompletude(Ficha ficha) {
+    public void validarCompletude(Ficha ficha, FichaDescricaoFisica descricao) {
         Map<String, String> erros = new LinkedHashMap<>();
 
         if (ficha.getRaca() == null) {
@@ -194,8 +195,32 @@ public class FichaValidationService {
             erros.put("presenca", "Presença é obrigatória para completar a ficha");
         }
 
+        if (!ficha.isNpc()) {
+            validarAparencia(ficha, descricao, erros);
+        }
+
         if (!erros.isEmpty()) {
             throw new ValidationException("Ficha incompleta: campos obrigatórios ausentes", erros);
+        }
+    }
+
+    private void validarAparencia(Ficha ficha, FichaDescricaoFisica descricao, Map<String, String> erros) {
+        FichaDescricaoFisica d = descricao != null ? descricao : new FichaDescricaoFisica();
+        if (d.getAltura() == null) {
+            erros.put("aparencia.altura", "Altura é obrigatória para completar a ficha");
+        }
+        if (d.getIdade() == null) {
+            erros.put("aparencia.idade", "Idade é obrigatória para completar a ficha");
+        }
+        if (d.getDescricaoOlhos() == null || d.getDescricaoOlhos().isBlank()) {
+            erros.put("aparencia.olhos", "Cor dos olhos é obrigatória para completar a ficha");
+        }
+        if (d.getDescricaoCabelos() == null || d.getDescricaoCabelos().isBlank()) {
+            erros.put("aparencia.cabelo", "Cabelo é obrigatório para completar a ficha");
+        }
+        if (!Boolean.TRUE.equals(d.getForaDaRacaLiberado())) {
+            AvaliadorAparencia.violacoes(ficha.getRaca(), d)
+                    .forEach(v -> erros.put("aparencia." + v.campo(), v.mensagem()));
         }
     }
 

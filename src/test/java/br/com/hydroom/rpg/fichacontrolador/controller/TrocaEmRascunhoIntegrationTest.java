@@ -51,6 +51,7 @@ class TrocaEmRascunhoIntegrationTest extends ContratoMvcTestBase {
                 .andExpect(status().isOk());
         como(jogador, get("/api/v1/fichas/{f}/resumo", ficha))
                 .andExpect(jsonPath("$.pontosAtributoDisponiveis").value(-4));
+        preencherAparencia(ficha);
         como(jogador, put("/api/v1/fichas/{f}/completar", ficha))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.message", containsString("Retire 4")));
@@ -88,6 +89,7 @@ class TrocaEmRascunhoIntegrationTest extends ContratoMvcTestBase {
             como(mestre, put(API + "niveis/{n}", nivel).content("{\"pontosAptidao\":0}")).andExpect(status().isOk());
         }
 
+        preencherAparencia(ficha);
         como(jogador, put("/api/v1/fichas/{f}/completar", ficha))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.message", containsString("Retire " + pontos)));

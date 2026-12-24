@@ -128,3 +128,20 @@ Observações: a aba Equipamentos num jogo sem itens não tem o atalho para cada
 - Com Esc a gaveta continuou na tela depois de 3 s: conferir junto.
 - Print: `prints/3b/fe1-360-mascara-presa.png` (a tela parece normal).
 - Aceite: depois de tocar num item, `document.querySelector('.p-drawer-mask')` é nulo e a tela responde.
+
+### R5 repetido depois do a46dcf5 (390 e 360)
+
+**Passou:** o travamento acabou.
+
+| Caso | Resultado |
+|---|---|
+| Menu principal: item, item da tela atual, "Fechar menu", tocar fora | passou, sem máscara |
+| Menu das configurações: item, item atual, tocar fora | passou |
+| Detalhe do item (ficha 6): X e "Fechar" | passou |
+| Diálogo de criar/editar, confirmação de exclusão, listas, menu do usuário, toast de sucesso | abrem e fecham |
+| Ajuda ("?") | não testado: nenhuma tela mostra o "?" ainda |
+
+**R6 · média · Esc nas gavetas** (menu principal, menu das configurações, detalhe do item), tecla enviada pelo portal (`key Escape`, keyCode 27; não é teclado físico):
+- Logo depois de abrir, o foco fica no `body` e o Esc não faz nada.
+- Com o foco dentro da gaveta, o Esc tira a máscara mas a gaveta continua aberta e cobrindo a tela (menu principal e detalhe do item). Sai tocando no X. Print `fe1-360-r5-esc.png`.
+- Afeta teclado, leitor de tela e tablet com teclado; no toque não aparece.

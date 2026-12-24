@@ -285,3 +285,5 @@ Em 24/12 18:15: Revisor - Bitola (3a do tema, FE-50, FE-48), Revisor - Garoa (fi
 | OPS-7 publicar com a imagem nativa | Ops - Turbina | fix/ops-nativa | em construção ([pacote](pacotes/OPS-7.md)) |
 | FE-4A parte 2 da ficha (entrega) | Arremate (encerrado); 3a Revisor - Cisma | fix/fe-ficha-casca (f5d53a3, b664eec, 8684700, bf9fea4) | em 3a ([entrega](pacotes/FE-4A-PARTE-2-ENTREGA.md)) |
 | OPS-6 robô não gasta o servidor, código | Ops - Muralha | fix/ops-passe | em construção |
+REGRA DO DONO (24/12 18:26): nada de teste nem lint na GitHub Actions, minutos contados. deploy-cloudflare.yml só monta e publica (main 791efbe); suíte completa na máquina antes de publicar. 51668769815 falhou num teste de tempo fixo e a 2a tentativa foi cancelada; publicação em curso: 51669981347.
+| BE-25 quem saiu do jogo não lê nem grava (entrega) | Cancela | fix/be-acesso-ficha (fd64ee5, 8f83e66) | entregue; 3a em Opus a fazer |

@@ -30,11 +30,12 @@ public class FichaImagem extends BaseEntity {
     @JoinColumn(name = "ficha_id", nullable = false)
     private Ficha ficha;
 
-    @Column(name = "url_cloudinary", nullable = false, length = 2048)
-    private String urlCloudinary;
+    /** Chave do arquivo no armazenamento; não sai nas respostas */
+    @Column(nullable = false, length = 512)
+    private String chave;
 
-    @Column(name = "public_id", nullable = false, length = 512)
-    private String publicId;
+    @Column(name = "chave_miniatura", length = 512)
+    private String chaveMiniatura;
 
     @Column(length = 200)
     private String titulo;

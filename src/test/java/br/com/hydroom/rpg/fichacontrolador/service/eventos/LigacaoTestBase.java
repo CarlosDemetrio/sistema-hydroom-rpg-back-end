@@ -8,7 +8,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
 import br.com.hydroom.rpg.fichacontrolador.repository.JogoParticipanteRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.UsuarioRepository;
-import br.com.hydroom.rpg.fichacontrolador.service.CloudinaryUploadService;
+import br.com.hydroom.rpg.fichacontrolador.service.imagens.ArmazenamentoImagens;
 import br.com.hydroom.rpg.fichacontrolador.service.JogoService;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.BeforeEach;
@@ -57,7 +57,7 @@ abstract class LigacaoTestBase {
     @Autowired protected JdbcTemplate jdbc;
 
     @MockitoBean private CanalEventos canal;
-    @MockitoBean protected CloudinaryUploadService cloudinary;
+    @MockitoBean protected ArmazenamentoImagens armazenamento;
 
     private final List<Envio> envios = new ArrayList<>();
     private final Map<String, String> apelidos = new ConcurrentHashMap<>();
@@ -79,7 +79,6 @@ abstract class LigacaoTestBase {
             envios.add(new Envio(List.copyOf(chamada.getArgument(0)), chamada.getArgument(1)));
             return null;
         }).when(canal).enviar(anyCollection(), any(Evento.class));
-        when(cloudinary.upload(any(), any())).thenReturn(Map.of("url", "https://img/1", "public_id", "p1"));
 
         mestre = usuario("mestre", "MESTRE");
         dono = usuario("dono", "JOGADOR");

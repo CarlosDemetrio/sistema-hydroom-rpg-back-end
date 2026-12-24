@@ -13,6 +13,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 |---|---|---|---|
 | Front mestre, shared, PrimeNG | Analista - Prisma (dispensado) | achados/FE-MESTRE.md | entregue: 5 P0, 39 P1, 22 P2 |
 | Front jogador, core | Analista - Bússola (dispensado) | achados/FE-JOGADOR.md | entregue: 7 P0, 51 P1, 13 P2 |
+| Celular (telas do jogador primeiro) | Analista - Bolso | achados/MOBILE.md | em andamento |
 | Back | Analista - Granito (dispensado) | achados/BE.md | entregue: 10 P0 (9 reproduzidos), 35 P1, 4 P2 |
 | Contrato front x back | Analista - Ponte (dispensado) | achados/CONTRATO.md | entregue: 19 P0, 24 P1, 3 P2 |
 | Passeio nas telas | QA - Vigia | achados/QA.md | em andamento |

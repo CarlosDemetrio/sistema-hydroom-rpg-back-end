@@ -300,7 +300,7 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | OPS-8 site lento: servidor em Newark, banco em São Paulo | - | - | [análise](pacotes/OPS-8.md); substituído pelo OPS-9 |
 | BE-29 limite por IP | Cancela; Revisor - Rosca | fix/be-limite-ip (29d4424) | APROVADO e integrado; suíte geral na próxima rodada |
 | BE-30 menos idas ao banco por pedido | Analista - Cronômetro | - | em análise |
-| OPS-9 servidor e banco no servidor do dono, via Coolify (decisão de 24/12, 18:50) | Ops - Cais, direto com o dono | - | em conversa ([requisitos](pacotes/OPS-9-REQUISITOS.md)); Cloudflare + Neon seguem no ar até a virada |
+| OPS-9 servidor e banco no servidor do dono, via Coolify (decisão de 24/12, 18:50) | Ops - Cais, direto com o dono | - | banco PostgreSQL 18 criado, vazio e sem porta pública; entrada por Cloudflare Tunnel (decisão do dono); faltam túnel, API, cópia do banco e virada ([requisitos](pacotes/OPS-9-REQUISITOS.md)); Cloudflare + Neon seguem no ar até a virada |
 | Parados pela mudança: OPS-4 e OPS-7 nativa, OPS-6 passe, FE-53 | encerrados Fagulha, Muralha e Balsa | fix/ops-nativa-final (8870317), fix/ops-passe (6f7c38b), wip | não integrar ([passagem](pacotes/OPS-4-PASSAGEM.md)) |
 | FE-27 passos, parte 1: rodapé e menu de passos | Cadarço; Revisor - Ampulheta | fix/fe-wizard-passos (d8edb4b, 51cfd2e) | 3a 1 AJUSTE no menu ([parecer](achados/REVISAO-FE-27-PASSOS.md)) |
 | FE-51 cores do tema, segunda parte (entrega) | Verniz; 3a Revisor - Bitola | fix/fe-tema-cores (b2d0dcc) | em 3a ([entrega](pacotes/FE-51-ENTREGA-2.md)); sobras da ficha com a Bainha |

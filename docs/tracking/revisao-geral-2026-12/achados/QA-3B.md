@@ -34,3 +34,23 @@ Ambiente: http://localhost:4211, Mestre QA, jogo "QA 3B FE2" (criado para o test
 - B2 (back, QA-74 conhecido): excluir um tipo de aptidão com aptidões ligadas faz `GET /configuracoes/aptidoes` responder 500 para sempre nesse jogo. Em Vantagens aparecem dois toasts "Erro interno do servidor".
 - Coluna "Tipo" de Aptidões mostra "—" em todas, embora a API mande `tipoAptidaoNome`.
 - Raridades, Tipos de Item e Itens ainda não usavam cartões na hora deste teste (FE-11, testado à parte).
+
+## Fila do QA: BE-1, BE-4 e BE-7 (24/12, back novo, PostgreSQL)
+
+Feito pela API com a sessão de cada usuário, num jogo descartável ("QA Fila BE", id 7, excluído no fim), salvo onde diz "tela".
+
+| Item | Resultado | Observação |
+|---|---|---|
+| BE-4 visibilidade de NPC: manter, tirar e devolver jogador | passou | POST `/fichas/9/visibilidade` com `[2,3]`, `[2]`, `[2,3]`; o GET bateu nas três |
+| BE-4 editar Intuição | passou | PUT 200 com `min(total / 20, 3)` |
+| BE-4 jogo novo com vantagens iniciais de classe | passou | NPC Guerreiro nasce com vantagens de origem `SISTEMA` |
+| BE-4 imagem até 10 MB | passou no limite | 9 MB passa do limite e para no envio externo (502 "Não foi possível enviar a imagem agora"), que o ambiente de teste não tem |
+| BE-7 foto acima de 10 MB | passou na API (413 "A imagem é grande demais. O limite é 10 MB."); **aviso na tela não verificado** | A galeria não permite o envio em 390 px (ver abaixo) |
+| BE-7 item sem quantidade | passou | entra com 1 |
+| BE-1 usuários do admin sem busca | passou | 200 com os 4 usuários; a tela lista 4 (tabela de 861 px cortada em 390) |
+| BE-1 jogador pede entrada e é aprovado | passou | dois jogadores, PENDENTE para APROVADO |
+| BE-1 excluir jogo e entrar de novo | passou (QA-91 resolvido) | Mestre, dois jogadores e admin: `/usuarios/me` 200 |
+
+Visto na fila:
+- Galeria da ficha em 390 px (`390-galeria-vazia`): botão, texto e "Adicionar primeira imagem" lado a lado, o último cortado; o formulário de envio abre espremido ao lado. O template usa `flex flex-col` do Tailwind, sem efeito aqui.
+- NPC ainda volta com `isNpc: false` na criação e na lista de NPCs (QA-40).

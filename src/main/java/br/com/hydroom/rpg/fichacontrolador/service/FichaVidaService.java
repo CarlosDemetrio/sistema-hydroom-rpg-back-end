@@ -12,6 +12,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.FichaVida;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaVidaMembro;
 import br.com.hydroom.rpg.fichacontrolador.model.MembroCorpoConfig;
 import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.FichaStatus;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaEssenciaRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaProspeccaoRepository;
@@ -154,7 +155,8 @@ public class FichaVidaService {
                 vida.getVidaTotal() != null ? vida.getVidaTotal() : 0,
                 essencia.getEssenciaAtual() != null ? essencia.getEssenciaAtual() : 0,
                 essencia.getTotal() != null ? essencia.getTotal() : 0,
-                membrosResponse
+                membrosResponse,
+                podeEscrever(ficha) && !estaEncerrada(ficha)
         );
     }
 
@@ -250,13 +252,7 @@ public class FichaVidaService {
     }
 
     private void verificarAcessoEscrita(Ficha ficha) {
-        Usuario usuarioAtual = getUsuarioAtual();
-        Long jogoId = ficha.getJogo().getId();
-
-        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE);
-
-        if (isMestre) {
+        if (podeEscrever(ficha)) {
             return;
         }
 
@@ -265,9 +261,19 @@ public class FichaVidaService {
             throw new ForbiddenException("Acesso negado: NPCs só podem ser editados pelo Mestre.");
         }
 
-        if (!usuarioAtual.getId().equals(ficha.getJogadorId())) {
-            throw new ForbiddenException("Acesso negado: você só pode editar suas próprias fichas.");
-        }
+        throw new ForbiddenException("Acesso negado: você só pode editar suas próprias fichas.");
+    }
+
+    private boolean podeEscrever(Ficha ficha) {
+        Usuario usuarioAtual = getUsuarioAtual();
+        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
+                ficha.getJogo().getId(), usuarioAtual.getId(), RoleJogo.MESTRE);
+
+        return isMestre || (!ficha.isNpc() && usuarioAtual.getId().equals(ficha.getJogadorId()));
+    }
+
+    private static boolean estaEncerrada(Ficha ficha) {
+        return ficha.getStatus() == FichaStatus.MORTA || ficha.getStatus() == FichaStatus.ABANDONADA;
     }
 
     private void verificarAcessoLeitura(Ficha ficha) {

@@ -35,7 +35,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | Pacote | Agente | Branch | Estado |
 |---|---|---|---|
 | CVE (Angular 21.2.28, Boot 4.0.11, PrimeNG fixo em 21.1.1) | Orquestrador | fix/cves | integrado no back (923 testes, 0 falhas); front verde fora as 26 falhas antigas |
-| FE-1 sessão, papéis e navegação | Bilro e Fecho; 3a Quilha (Opus) aprovado | fix/fe-sessao-integra | integrado (7fcaaea); 3b na fila do QA |
+| FE-1 sessão, papéis e navegação | Bilro e Fecho; 3a Quilha (Opus) aprovado | fix/fe-sessao-integra | integrado (7fcaaea); 3b feito: passa, com R6, R7, R11 e R12 no FE-19 E, e R9 e R10 no BE-6 |
 | P0 menu trava o app no celular (R5 do QA-3B) | Fecho; causa conferida pelo Orquestrador | fix/fe-menu-trava | integrado (a46dcf5); QA repete o R5 |
 | FE-19 D gaveta destruída enquanto fecha; E achados do QA | Builder FE - Fecho | fix/fe-guia | D em revisão (Cerne), E em andamento |
 | FE-19 B guia de primeiros passos, sinal ruim e voltar do celular | Builder FE - Fecho | fix/fe-guia | em revisão (Revisor - Cerne) |

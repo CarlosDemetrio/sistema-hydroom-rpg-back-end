@@ -45,3 +45,5 @@ Colocar `<app-ajuda>` com estas chaves, conforme [achados/AJUDA.md](../achados/A
 - Comprar: botão travado por item, saldo descontado no toque, volta na recusa. Custo: o do servidor.
 
 Do FE-9: step-vantagens lê preRequisitoNome, que o back nunca envia; usar requisitoNome e motivos de vantagens/disponiveis, e então apagar os 2 campos deprecated de vantagem-config.model.ts.
+
+Do FE-18: setas do p-inputnumber empilhado têm uns 22 px no toque; nas telas novas, usar buttonLayout horizontal ou deixar sem setas.

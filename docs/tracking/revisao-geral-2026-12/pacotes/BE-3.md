@@ -93,3 +93,5 @@ Detalhe de cada ID em ../achados/QA.md. Teste primeiro para cada um.
 Sugestão da revisão do BE-7: ReordenarItemRequest.ordemExibicao vira Integer com @NotNull e mensagem.
 
 Confirmado por sonda na entrega do BE-1 (P0): excluir bônus ou aptidão usado por classe, ou atributo usado por raça, faz GET por id e a LISTA de classes e raças darem 500. Além do 409, tratar as linhas que já ficaram órfãs. Também: Content-Type errado e upload sem arquivo ainda dão 500 (devem ser 415 e 400).
+
+Ligado ao BE-35 (BE-2): FichaAptidao.classe também é digitado à mão, então o recálculo não o zera. Ao REMOVER ou trocar a aptidão de um bônus de classe na configuração, zerar esse campo só nas fichas daquela classe e só naquela aptidão, antes de recalcular.

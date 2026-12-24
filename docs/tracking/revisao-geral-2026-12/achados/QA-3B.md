@@ -312,3 +312,18 @@ API e tela: ficha Atlas (Inteligência −3) salva atributos no assistente e no 
 - Baixa: o X do formulário de NPC fica no meio do cabeçalho; o "Criar NPC" desabilitado quebra em 79x50; o formulário não mostra o bônus ou a penalidade da raça (Atlas +8/−3 só aparece na ficha).
 - A cópia de um NPC nasce em Rascunho e invisível (o original era Ativo e visível).
 - Ainda não há tela para cadastrar dificuldade (FE-16); cadastrei "Alta QA" pela API no jogo 10.
+
+## FE-13 bloco 2 · telas do Mestre e admin (390 claro; admin em 360 escuro)
+
+| Roteiro | Resultado |
+|---|---|
+| 1. Criar jogo > detalhe com Próximos passos; nome longo sem espaços quebra sem rolar | passou (vazio sem nenhum jogo e rede lenta não testados) |
+| 2. Editar e limpar a descrição (conferido na API) | passou; o formulário não tem datas e salvar volta à lista, não ao detalhe |
+| 3. Aprovar com toque duplo (um envio), recusar cancelando e confirmando, contagem sem o Mestre | passou |
+| 4. Banir, desbanir, remover, filtro vazio | passou |
+| 5. `?aba=fichas`; excluir o jogo atual (texto diz o que se perde; fica sem jogo atual) | passou |
+| 6. Mestre que é jogador em outro jogo | lista passou; **link direto `/mestre/jogos/9` dá 403 sem atalho para a visão de jogador** (R25, baixa) |
+| 7. Prospecções (5): confirmar, reverter, falha com "Tentar novamente", troca de jogo | passou (não testado com 50); confirmar e reverter agem sem confirmação |
+| 8. Admin: busca, própria linha, promover, rebaixar, banir, desbanir, diálogo cheio no escuro | passou (4 usuários, sem página 2) |
+
+- Observação: promover a Administrador troca o papel padrão para Mestre, e rebaixar não devolve "Jogador" (voltei pelo diálogo).

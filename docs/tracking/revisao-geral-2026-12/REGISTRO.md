@@ -61,7 +61,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | FE-8 fichas, jogos e habilidades do jogador | Vereda; 3a Cerne e Bruma, últimos 3 pontos conferidos pelo Orquestrador | fix/fe-listas | integrado (6ef5fc8); 3b passou, com sobras em QA-3B.md (R13 a R16) |
 | FE-13 telas do Mestre: NPC, jogos, prospecções e admin | Mirante; 3a Cerne (NPC) e Sextante aprovadas | fix/fe-mestre | integrado (856a159); 3b: NPC passou, menos R23 (FE-5D) e R24 (FE-4A); bloco 2 passou, menos R25 (FE-17) |
 | FE-18 base do celular, login e perfil | Batente; 3a Cerne, ajustes conferidos pelo Orquestrador | fix/fe-mobile-base | integrado (236cb04); 3b passou, com sobras em QA-3B.md (R13 a R16) |
-| FE-9 vantagens e Quem pode ter | Sinete; 3a Verso aprovado | fix/fe-vantagens | integrado (7d0441f); 3b na fila do QA |
+| FE-9 vantagens e Quem pode ter | Sinete; 3a Verso aprovado | fix/fe-vantagens | integrado (7d0441f); 3b na fila do QA; 3b passou, menos 44 px nos cabeçalhos (FE-17) |
 | FE-12A atributos, bônus, aptidões, membros e níveis | Builder FE - Prelo | fix/fe-configs-a | 3a Bruma: ajustes no FE-12C |
 | FE-12B2 gêneros, índoles, presenças, dados, habilidades e categorias | Builder FE - Trena | fix/fe-configs-b | 3a Bruma: ajustes no FE-12C |
 | FE-12C base única das 13 telas simples e ajustes da revisão | Builder FE - Encaixe | fix/fe-configs (junta FE-12A e FE-12B2) | em conferência final (cba4a79, 3a Cerne) |

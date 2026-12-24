@@ -40,7 +40,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | TST testes e lint leves | Builder - Pluma | fix/testes-fe, fix/testes-be | em revisão (Revisor - Lupa) |
 | FE-18 base de celular e peso | a recrutar | ver pacote | aguardando FE-1 e FE-2; antes ou junto das telas |
 | BE-7 campos opcionais e upload grande | Builder BE - Fole | fix/be-campos-opcionais | em andamento |
-| BE-4 fórmulas, dados padrão, imagem, visibilidade | Builder BE - Fole | fix/be-formulas | em revisão (Revisor - Crivo) |
+| BE-4 fórmulas, dados padrão, imagem, visibilidade | Builder BE - Fole | fix/be-formulas | 3a aprovado, integrado (498160a); falta 3b na tela |
 | BE-1 contrato | Builder BE - Bigorna | fix/be-contrato | em andamento |
 | BE-5 duplicar e exportar jogo | Builder BE - Tenaz | fix/be-duplicar-jogo | em andamento |
 
@@ -80,3 +80,6 @@ Testes: um processo por vez, pela fila scripts/qa/um-teste.sh.
 - DP-6: atributo de vida, essência e carga escolhido pelo Mestre (BE-6).
 - Pacotes novos: BE-7 (campo opcional ausente; independente) e FE-16 (depois de FE-1, FE-2, FE-10, FE-13 e BE-3; antes do FE-15, que mexe na mesma rota e no mesmo menu).
 - NPC não valida saldo de pontos nem teto de atributo (BE-2). Assim o FE-13 consegue gravar os atributos da dificuldade em NPC de qualquer nível.
+
+## Fila do QA (3b), quando o ambiente for atualizado
+- BE-4: em PostgreSQL, salvar visibilidade de NPC mantendo, tirando e devolvendo jogador; editar Intuição; jogo novo com vantagens iniciais de classe; imagem até 10 MB.

@@ -120,3 +120,5 @@ Do FE-9: ao editar vantagem, sigla repetida parece passar, porque a entidade é 
 BE-23 virou P0: com "Quem pode ter" (FE-9), exigir como requisito uma vantagem exclusiva de raça ou classe dá 500 em verificarCiclo. Primeiro bloco, com teste pela API.
 
 Do FE-12A (24/12): valorMinimo e valorMaximo de atributo entram na mesma regra de nulo = apagar no PUT, com teste por campo.
+
+Da revisão do FE-9: recusar pré-requisito RACA ou CLASSE repetido na mesma vantagem (409), com teste pela API. Hoje o back aceita duplicata.

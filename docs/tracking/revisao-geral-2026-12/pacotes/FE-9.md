@@ -51,3 +51,14 @@ Colocar `<app-ajuda>` com estas chaves, conforme [achados/AJUDA.md](../achados/A
 - Depois do FE-20 (dono do `base-config`): evento `regras` relê a lista; com formulário aberto, `app-aviso-mudou-fora`. Vale para todas as telas de configuração. Tabela de custo por nível usa `custoVantagem` (FE-21).
 
 Enquanto o BE-6 não entra: não ler `usaDanoPorMembro` nem mostrar custo base; quem liga é o FE-15. Tempo real: nada agora (FE-20).
+
+## Roteiro do QA (revisão 3a do Verso; 390x844, 360x800, 1440; claro e escuro)
+1. Criar vantagem: Todos; só raça; só classe; raça + classe. Conferir frase, etiqueta, filtros por raça e classe, e arraste desligado com filtro.
+2. Editar, trocar raça, voltar para Todos, reabrir e recarregar.
+3. Rede lenta: Salvar, Fechar e abrir outra: a segunda não perde nada. "Salvar e criar outro" + Cancelar ou trocar de jogo.
+4. Efeito e pré-requisito preenchidos sem adicionar: Salvar, Fechar, X e Esc avisam e mantêm.
+5. Exigir como requisito uma vantagem com "Quem pode ter": dá 500 até o BE-3 (BE-23, conhecido); testar só depois dele.
+6. Bloquear o segundo POST de pré-requisitos e salvar de novo; bloquear GET raças e usar Tentar novamente.
+7. Insólitus sem fórmula; custo com divisão arredonda para cima na tabela e na lista.
+8. No celular: abrir e fechar as seções (44 px), "x" das etiquetas, rodapé alcançável com teclado, sem rolagem lateral.
+9. Reordenação recusada em outra tela (ex.: Classes): a lista volta ao que o servidor tem.

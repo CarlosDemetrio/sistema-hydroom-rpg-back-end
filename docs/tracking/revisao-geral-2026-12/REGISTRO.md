@@ -53,7 +53,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | FE-8 listas do jogador: fichas, jogos e habilidades | Builder FE - Vereda | fix/fe-listas (sobre fix/fe-sessao-integra) | em ajuste (3a Cerne) |
 | FE-13 telas do Mestre e criação de NPC | Builder FE - Mirante | fix/fe-mestre (sobre fix/fe-sessao-integra) | bloco 1 (NPC) ajustado até 239c51a, aprovado menos 1 ponto (dificuldade ao tentar novamente), só integra com o BE-2; bloco 2 em andamento |
 | FE-18 base do celular, login e perfil | Batente; 3a Cerne, ajustes conferidos pelo Orquestrador | fix/fe-mobile-base | integrado (236cb04); 3b na fila do QA |
-| FE-9 vantagens, com "Quem pode ter" | Builder FE - Sinete | fix/fe-vantagens | em conferência final (Revisor - Verso, 7d0441f) |
+| FE-9 vantagens e Quem pode ter | Sinete; 3a Verso aprovado | fix/fe-vantagens | integrado (7d0441f); 3b na fila do QA |
 | FE-12A atributos, bônus, aptidões, membros e níveis | Builder FE - Prelo | fix/fe-configs-a | 3a Bruma: ajustes no FE-12C |
 | FE-12B2 gêneros, índoles, presenças, dados, habilidades e categorias | Builder FE - Trena | fix/fe-configs-b | 3a Bruma: ajustes no FE-12C |
 | FE-12C base única das 13 telas simples e ajustes da revisão | Builder FE - Encaixe | fix/fe-configs (junta FE-12A e FE-12B2) | em andamento |
@@ -135,3 +135,4 @@ Testes: um processo por vez, pela fila scripts/qa/um-teste.sh.
 - FE-19 e ajustes do FE-2, nas 16 telas de configuração e nos cabeçalhos: criar item que cai na página 2 rola até ele; rótulo "Descrição" inteiro no cartão; buscar no celular mostra "Limpe a busca para reordenar"; títulos sem mudança de layout. O "?" só aparece quando as telas passarem a chave (FE-9, FE-12, FE-19C).
 - FE-1, PRIORIDADE, em 390, 360 e 1440, claro e escuro: lista a até k no fim de achados/REVISAO-FE-1.md, principalmente a, b, c, e, f. Mais: "Voltar ao jogo" e "Ver jogos" na administração a 360; conta banida e o botão Sair; expirar a sessão com formulário aberto e entrar de novo; em Classes e Raças, trocar de jogo com o diálogo aberto e rede lenta. Voltar do celular após trocar de jogo e sinal caindo: esperar o FE-19 B.
 - FE-18, depois do FE-1: roteiro a até g no fim de pacotes/FE-18.md. Conferir também que telas curtas (login, perfil, lista vazia) não ganharam rolagem. A área segura do iPhone só aparece em simulador ou aparelho: se não houver, registrar como não testado.
+- FE-9, depois do FE-1 e do FE-18: roteiro no fim de pacotes/FE-9.md (o passo 5 espera o BE-3).

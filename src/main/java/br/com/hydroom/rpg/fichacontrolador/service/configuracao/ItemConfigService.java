@@ -116,12 +116,8 @@ public class ItemConfigService extends AbstractConfiguracaoService<ItemConfig, I
         if (atualizado.getPeso() != null) {
             existente.setPeso(atualizado.getPeso());
         }
-        if (atualizado.getValor() != null) {
-            existente.setValor(atualizado.getValor());
-        }
-        if (atualizado.getDuracaoPadrao() != null) {
-            existente.setDuracaoPadrao(atualizado.getDuracaoPadrao());
-        }
+        existente.setValor(atualizado.getValor());
+        existente.setDuracaoPadrao(atualizado.getDuracaoPadrao());
         if (atualizado.getNivelMinimo() > 0) {
             existente.setNivelMinimo(atualizado.getNivelMinimo());
         }

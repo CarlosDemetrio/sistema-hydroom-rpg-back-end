@@ -26,5 +26,9 @@ public interface RaridadeItemConfigMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "jogo", ignore = true)
     @Mapping(target = "descricao", qualifiedByName = "vazioApaga")
+    @Mapping(target = "bonusAtributoMin", nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.SET_TO_NULL)
+    @Mapping(target = "bonusAtributoMax", nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.SET_TO_NULL)
+    @Mapping(target = "bonusDerivadoMin", nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.SET_TO_NULL)
+    @Mapping(target = "bonusDerivadoMax", nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.SET_TO_NULL)
     void updateEntity(RaridadeItemConfigUpdateRequest request, @MappingTarget RaridadeItemConfig entity);
 }

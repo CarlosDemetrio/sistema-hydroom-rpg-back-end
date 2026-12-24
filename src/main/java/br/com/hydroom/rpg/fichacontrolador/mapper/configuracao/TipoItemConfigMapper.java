@@ -26,5 +26,6 @@ public interface TipoItemConfigMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "jogo", ignore = true)
     @Mapping(target = "descricao", qualifiedByName = "vazioApaga")
+    @Mapping(target = "subcategoria", nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.SET_TO_NULL)
     void updateEntity(TipoItemConfigUpdateRequest request, @MappingTarget TipoItemConfig entity);
 }

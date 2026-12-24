@@ -40,5 +40,7 @@ public interface AtributoConfigMapper {
     @Mapping(target = "descricao", qualifiedByName = "vazioApaga")
     @Mapping(target = "descricaoImpeto", qualifiedByName = "vazioApaga")
     @Mapping(target = "formulaImpeto", qualifiedByName = "vazioApaga")
+    @Mapping(target = "valorMinimo", nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.SET_TO_NULL)
+    @Mapping(target = "valorMaximo", nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.SET_TO_NULL)
     void updateEntity(UpdateAtributoRequest request, @MappingTarget AtributoConfig entity);
 }

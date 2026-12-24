@@ -14,7 +14,6 @@ import jakarta.validation.constraints.Size;
  * @param ordemExibicao Ordem de exibição
  */
 public record CreateCategoriaVantagemRequest(
-    @NotNull(message = "Jogo é obrigatório")
     Long jogoId,
 
     @NotBlank(message = "Nome da categoria é obrigatório")

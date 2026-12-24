@@ -108,4 +108,14 @@ public interface JogoParticipanteRepository extends JpaRepository<JogoParticipan
         @Param("jogoId") Long jogoId,
         @Param("usuarioId") Long usuarioId
     );
+
+    /** Linha de JOGADOR do usuário, inclusive excluída (a unique (jogo, usuario, role) a mantém ocupada). */
+    @Query(value = """
+        SELECT * FROM jogo_participantes
+        WHERE jogo_id = :jogoId AND usuario_id = :usuarioId AND role = 'JOGADOR'
+    """, nativeQuery = true)
+    Optional<JogoParticipante> findJogadorIncluindoRemovidos(
+        @Param("jogoId") Long jogoId,
+        @Param("usuarioId") Long usuarioId
+    );
 }

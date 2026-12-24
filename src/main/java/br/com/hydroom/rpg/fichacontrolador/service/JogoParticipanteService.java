@@ -213,12 +213,15 @@ public class JogoParticipanteService {
         Jogo jogo = jogoRepository.findById(jogoId)
             .orElseThrow(() -> new ResourceNotFoundException("Jogo", jogoId));
 
-        JogoParticipante jp = JogoParticipante.builder()
-            .jogo(jogo)
-            .usuario(usuario)
-            .role(RoleJogo.JOGADOR)
-            .status(StatusParticipante.APROVADO)
-            .build();
+        // Quem saiu e volta reaproveita a linha excluída
+        JogoParticipante jp = participanteRepository.findJogadorIncluindoRemovidos(jogoId, usuario.getId())
+            .orElseGet(() -> JogoParticipante.builder()
+                .jogo(jogo)
+                .usuario(usuario)
+                .role(RoleJogo.JOGADOR)
+                .build());
+        jp.restore();
+        jp.setStatus(StatusParticipante.APROVADO);
 
         log.info("Mestre {} entrou como Jogador no jogo {}", usuario.getId(), jogoId);
         return participanteRepository.save(jp);

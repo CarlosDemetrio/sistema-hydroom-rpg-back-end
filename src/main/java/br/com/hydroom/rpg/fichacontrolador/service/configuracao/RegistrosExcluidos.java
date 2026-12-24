@@ -100,6 +100,27 @@ public class RegistrosExcluidos {
         return existente;
     }
 
+    /**
+     * Na edição: tira o nome, o nível e a sigla dos excluídos que os segurariam. O registro
+     * editado continua sendo ele mesmo, então aqui nada é restaurado.
+     */
+    public <T extends BaseEntity & ConfiguracaoEntity> void liberar(T atualizada) {
+        String tabela = atualizada.getClass().getAnnotation(Table.class).name();
+        BeanWrapperImpl campos = new BeanWrapperImpl(atualizada);
+        liberar(tabela, atualizada, campos, "nome", "concat('~', id)");
+        liberar(tabela, atualizada, campos, "nivel", "-id");
+        SIGLAS.forEach(chave -> liberar(tabela, atualizada, campos, chave, "concat('~', mod(id, 10000))"));
+    }
+
+    private <T extends BaseEntity & ConfiguracaoEntity> void liberar(
+            String tabela, T atualizada, BeanWrapperImpl campos, String chave, String novoValor) {
+        for (Number id : excluidosCom(tabela, atualizada, campos, chave)) {
+            entityManager.createNativeQuery("update " + tabela + " set " + chave + " = " + novoValor + " where id = ?1")
+                    .setParameter(1, id.longValue())
+                    .executeUpdate();
+        }
+    }
+
     @SuppressWarnings("unchecked")
     private <T extends BaseEntity & ConfiguracaoEntity> List<Number> excluidosCom(
             String tabela, T nova, BeanWrapperImpl campos, String chave) {

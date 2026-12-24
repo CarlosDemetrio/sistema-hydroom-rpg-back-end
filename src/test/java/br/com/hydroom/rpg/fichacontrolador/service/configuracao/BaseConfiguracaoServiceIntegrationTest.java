@@ -37,7 +37,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
  * @author Ficha Controlador Team
  * @since 1.0
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
+@SpringBootTest
 @Transactional
 @ActiveProfiles("test")
 public abstract class BaseConfiguracaoServiceIntegrationTest<

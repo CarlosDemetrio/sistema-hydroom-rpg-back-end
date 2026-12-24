@@ -40,7 +40,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  *
  * <p>FORMULA_CUSTOMIZADA omitida — bloqueada por PA-004 (semântica indefinida).</p>
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
+@SpringBootTest
 @Transactional
 @ActiveProfiles("test")
 @DisplayName("Efeitos de Vantagem - Testes de Integração (Spec 007 T8)")

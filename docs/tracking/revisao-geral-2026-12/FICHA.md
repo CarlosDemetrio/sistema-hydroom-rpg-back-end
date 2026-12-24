@@ -56,3 +56,11 @@ Dono: "o site precisa ser SUPER otimizado para mobile, porque vai ser o que os j
 - O que se usa durante a sessão (vida, essência, dados, vantagens) fica a no máximo um toque da ficha aberta.
 - Leve em rede móvel: rota sob demanda, imagem no tamanho certo, sem carregar aba que não foi aberta.
 - Aceite do QA: 390x844 primeiro, depois 360x800 e 1440. Tela do jogador reprovada no celular está reprovada.
+
+## Pedidos do dono feitos direto ao QA (24/12)
+- "olha principalmente as modais, porque várias estão cagadas, vários forms bem ruins, configuracao também tá meio ruim"
+- "o maior erro era na criação de npc que tava uma porcaria"
+- "testa principalmente usar essas regras novas e criar fichas (...) principalmente a parte de fórmulas e usar pra criar ficha de npc"
+- Criação de personagem: "ta HORRIVEL". Refazer a tela, não só corrigir (QA-48).
+- Anotação: "ridicula de ruim". Refazer (QA-60).
+- "e lembra do light mode": toda tela é conferida nos dois temas; sem cor fixa que só funcione em um.

@@ -22,3 +22,7 @@ Raiz: src/main/java/br/com/hydroom/rpg/fichacontrolador.
 
 Teste primeiro (`ConfiguracaoPadraoIntegrationTest`): jogo novo tem 10 dificuldades e prévia vazia; jogo com as raças todas excluídas completa e volta a ter 6; jogo com 1 classe criada pelo Mestre não ganha classes; chamar duas vezes não duplica; excluir o atributo AST num jogo com modelos funciona.
 Conferir também em PostgreSQL (rpg-qa-postgres, database próprio).
+
+## Achados do QA
+Detalhe de cada ID em ../achados/QA.md. Teste primeiro para cada um.
+- **QA-71 (P2), parte do back:** criar `PUT /reordenar?jogoId=` (MESTRE), pelo `ReordenacaoService`, para habilidades, categorias de vantagem, tipos de item, raridades e itens, no padrão de `VantagemController`. Só esses cinco controllers e o que o `ReordenacaoService` exigir. Aceite: inverter a ordem de dois registros e listar de novo traz a ordem nova; registro de outro jogo é recusado. A tela é do FE-17.

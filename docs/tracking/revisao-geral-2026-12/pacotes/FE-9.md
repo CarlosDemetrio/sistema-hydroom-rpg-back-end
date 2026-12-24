@@ -13,3 +13,7 @@ Em todos os arquivos do pacote: classes Tailwind viram PrimeFlex; sem toast dupl
 CT-25 (Insólitus sem fórmula de custo), QA-23.
 
 Aviso com link quando faltar a configuração anterior; botões do dialog no #footer; tirar app-page-header onde houver (FX-06).
+
+## Celular (achados/MOBILE.md, Analista - Bolso)
+Leia /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/achados/MOBILE.md: "Tradução de classes", "Regras para todo pacote" e os IDs abaixo (linha, efeito e correção). Aceite em 390x844, depois 360x800 e 1440, sem rolagem horizontal.
+- MB-62 e MB-66: botões no `#footer`; formulário e linhas de efeito em `col-12 md:col-6`; largura do diálogo definida (a tela cheia vem do FE-18).

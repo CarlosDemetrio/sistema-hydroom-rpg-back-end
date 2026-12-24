@@ -1,5 +1,5 @@
 # PACOTE FE-4 · Detalhe da ficha e level-up
-Worktree: a criar pelo Orquestrador (branch fix/fe-ficha). Depende de: FE-3.
+Worktree: a criar pelo Orquestrador (branch fix/fe-ficha). Depende de: FE-3, FE-5A e FE-5B.
 Regras comuns: leia /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/FICHA.md. Trabalhe só na sua worktree, por caminho absoluto. PrimeNG 21.1.1: confira toda API em node_modules/primeng/types. Teste primeiro. A máquina está carregada: rode um arquivo de spec por vez com `node node_modules/vitest/vitest.mjs run <arquivo> --maxWorkers=1`; não rode a suíte inteira (o Orquestrador roda). No fim: `node node_modules/@angular/cli/bin/ng.js build` e eslint nos arquivos alterados. Um commit por item, em português, semântico, git add por caminho, sem Co-Authored-By, sem push. Se algo não bater, PARE e reporte. Entrega: hashes, diff --stat, saída dos testes e do build, veredito do jev-decide gate.
 
 JD = features/jogador/pages/ficha-detail; WZ = features/jogador/pages/ficha-form. Detalhe e correção exata de cada ID em /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/achados/FE-JOGADOR.md.
@@ -26,3 +26,26 @@ FX-13 (comprar vantagem na aba, reusando step-vantagens), FX-19, FX-20, seção 
   ```
   Sem níveis configurados: "Este jogo ainda não tem níveis configurados", nunca barra cheia nem "nível máximo".
   Teste primeiro: tabela padrão, nível 1 e 0 XP, então "Faltam 3.000 XP para o nível 2" e barra em 0%; com 1.500 XP, 50%.
+
+## Celular (achados/MOBILE.md, Analista - Bolso)
+Leia /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/achados/MOBILE.md: "Tradução de classes", "Regras para todo pacote" e os IDs abaixo (linha, efeito e correção). Aceite em 390x844, depois 360x800 e 1440, sem rolagem horizontal.
+- MB-31 (P0): `<p-tabs [lazy]="true">` e conteúdo de cada `p-tabpanel` em `<ng-template #content>`. Sem o `ng-template`, o filho é criado mesmo com `lazy`.
+  Teste primeiro: dada a ficha recém-aberta, então anotações, inventário, galeria, prospecção e sessão não existem no DOM nem pedem dados; ao tocar na aba, passam a existir.
+- MB-30 (P0): Sessão primeiro (ficha ativa), com a prospecção dentro dela; Vantagens em 3º.
+- MB-32: `@defer` por aba (menos `FichaVantagensTabComponent`, usado em `viewChild`).
+- MB-33 a MB-38: tradução de classes (P0), cabeçalho compacto com `p-menu [popup]="true"`, atributos e aptidões em cartões, motivo de botão desabilitado em texto, botões do level-up no `#footer`.
+
+## Achados do QA
+Detalhe de cada ID em ../achados/QA.md. Teste primeiro para cada um.
+- **QA-45 (P1):** cabeçalho da ficha com botão de voltar, etiquetas de nível e status no tamanho do texto, rótulo "NPC" visível (depende do `isNpc` do BE-2), Vida e Essência separadas do número e com barra. "Nenhum atributo distribuído" só quando todos forem zero de fato.
+- **QA-66 (P2):** ao duplicar, o aviso diz que a cópia nasce como rascunho. O status não muda.
+- **QA-86 (P0):** no diálogo de subir de nível, um atributo por linha (todos alcançáveis), pontos disponíveis visíveis em cada passo, passos numerados 1, 2, 3, limite igual ao `limitadorAtributo` do nível (nunca "/999"), Cancelar e Próximo sempre à vista em 1440 e 390.
+- **QA-55 (P1):** um único toast por erro.
+
+## Desenho (Analista - Croqui)
+Leia /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/achados/TELAS.md. Onde ele divergir das seções acima, vale o desenho.
+- Parte 3 (subir de nível) inteira, com os aceites de 3.3; diálogo pelo modelo da parte 5.
+- Usar `app-distribuidor-pontos`, `app-barra-saldo` (FE-5A) e `step-vantagens` (FE-5B) sem editá-los.
+- **Faixa de rascunho** (`JD/ficha-detail.component.ts`, TELAS 4.2): NPC com `status === 'RASCUNHO'` visto pelo Mestre mostra, acima das abas, `p-message severity="warn"` "Rascunho." com o botão "Continuar no assistente", que abre `/mestre/fichas/{id}/edit`. NPC criado completo nasce Ativo (D-T1) e não mostra a faixa.
+  Teste primeiro: dado NPC em rascunho e Mestre, então a faixa aparece e o botão navega; dado NPC ativo, então não aparece.
+- `step-vantagens`: entradas `fichaId`, `jogoId`, `pontosDisponiveis`; saída `pontosAtualizados` (ver FE-5B).

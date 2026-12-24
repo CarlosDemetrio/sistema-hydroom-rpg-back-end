@@ -11,3 +11,23 @@ Em todos os arquivos do pacote: J07 (classes Tailwind viram PrimeFlex), J70 (toa
 
 ## Acréscimos do relatório de fluxo (/Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/achados/FLUXO-UX.md)
 core/services/api/ficha-item.service.ts entra no pacote: CT-08 (URL que falha publicada).
+
+## Celular (achados/MOBILE.md, Analista - Bolso)
+Leia /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/achados/MOBILE.md: "Tradução de classes", "Regras para todo pacote" e os IDs abaixo (linha, efeito e correção). Aceite em 390x844, depois 360x800 e 1440, sem rolagem horizontal.
+- MB-50 (P0): ao escolher um item, mostrar só o painel de confirmação, com o botão no `#footer`.
+  Teste primeiro: dado item escolhido, então a lista não aparece e "Confirmar Adição" está no rodapé.
+- MB-53 (P0): anotações em coluna; pastas em `p-select` no celular.
+- MB-55: imagem pela transformação da URL do Cloudinary (miniatura `f_auto,q_auto,c_fill,w_400,h_400`; ampliada `f_auto,q_auto,w_1200`), `loading="lazy"`, `width` e `height`. URL que não é do Cloudinary fica como está. Sem dependência.
+  Teste primeiro: a miniatura usa a URL transformada; URL de outro host não muda.
+- MB-51, 52, 54 e 56: catálogo em lista, motivos em texto, editor com `40dvh`, imagem ampliada em `80dvh`.
+
+## Achados do QA
+Detalhe de cada ID em ../achados/QA.md. Teste primeiro para cada um.
+- **QA-60 (P0, pedido do dono: redesenhar):** vale ../achados/TELAS.md, se houver. Aceite em 1440 e 390: título em largura total e legível; editor largo, barra em uma linha no desktop; tipo e compartilhamento abaixo, sem corte; rodapé sempre visível; textos acentuados.
+- **QA-64 (P2):** cada item mostra uma etiqueta só ("Do catálogo" ou "Customizado"), a quantidade e o nome de quem adicionou (vem do BE-2); capacidade reflete o FOR da ficha e atualiza sem reabrir.
+
+## Desenho (Analista - Croqui)
+Leia /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/achados/TELAS.md. Onde ele divergir das seções acima, vale o desenho.
+- Parte 2 (anotação) inteira, com os aceites de 2.4; diálogo pelo modelo da parte 5.
+- Criar passa a enviar `visivelParaTodos` e `pastaPaiId`; os campos no DTO são do FE-3 (6.3).
+- O diálogo de adicionar item segue a parte 5 junto com MB-50 e MB-51.

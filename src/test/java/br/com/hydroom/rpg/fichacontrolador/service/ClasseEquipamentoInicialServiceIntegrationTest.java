@@ -45,7 +45,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  *   <li>CEI-05: deletar remove item da listagem (soft delete)</li>
  * </ul>
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
+@SpringBootTest
 @Transactional
 @ActiveProfiles("test")
 @DisplayName("ClasseEquipamentoInicialService - Testes de Integração")

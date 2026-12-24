@@ -34,7 +34,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  *   <li>Com restricoes e classe NAO permitida: criacao falha com BusinessException</li>
  * </ul>
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
+@SpringBootTest
 @Transactional
 @ActiveProfiles("test")
 @DisplayName("Ficha - Validacao RacaClassePermitida")

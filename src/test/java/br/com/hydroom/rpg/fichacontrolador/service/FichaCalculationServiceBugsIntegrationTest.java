@@ -37,7 +37,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  *   <li>T0-07: Nível não regride com XP insuficiente para próximo nível</li>
  * </ul>
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
+@SpringBootTest
 @Transactional
 @ActiveProfiles("test")
 @DisplayName("Motor de Cálculos - Correções de Bugs (Spec-007 T0)")

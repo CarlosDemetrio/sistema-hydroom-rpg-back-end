@@ -129,7 +129,7 @@ public class DefaultItensProvider {
             )),
             new ItemConfigDefault("Manto de Elvenkind",  "Muito Raro","Amuleto", new BigDecimal("0.45"),  5000, null, 7, "magico",        30, List.of(
                 new ItemEfeitoDefault(TipoItemEfeito.BONUS_DERIVADO, "Esquiva",   null, 3),
-                new ItemEfeitoDefault(TipoItemEfeito.BONUS_DERIVADO, "Percepcao", null, 2)
+                new ItemEfeitoDefault(TipoItemEfeito.BONUS_DERIVADO, "Percepção", null, 2)
             )),
 
             // === CONSUMIVEIS (5 itens) ===

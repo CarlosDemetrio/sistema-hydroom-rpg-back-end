@@ -47,7 +47,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  * podia simular o preview de qualquer ficha do sistema, incluindo fichas de
  * outros jogadores e NPCs, pois o service não verificava o acesso.</p>
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
+@SpringBootTest
 @Transactional
 @ActiveProfiles("test")
 @DisplayName("FichaPreviewService - Testes de Segurança (SP1-T18)")

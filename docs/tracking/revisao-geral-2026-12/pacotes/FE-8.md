@@ -13,3 +13,9 @@ Em todos os arquivos do pacote: J07 (classes Tailwind viram PrimeFlex), J70 (toa
 Seção 4.6 e FX-11.
 
 Habilidades: o jogador só consulta; criar, editar e excluir somem para ele (D-F4).
+
+## Celular (achados/MOBILE.md, Analista - Bolso)
+Leia /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/achados/MOBILE.md: "Tradução de classes", "Regras para todo pacote" e os IDs abaixo (linha, efeito e correção). Aceite em 390x844, depois 360x800 e 1440, sem rolagem horizontal.
+- MB-10 (P0): cartões em `grid` + `col-12 md:col-6 lg:col-4`, botões `[fluid]="true"`.
+- MB-12: botão "Continuar" visível no rascunho, sem depender da etiqueta com tooltip.
+- MB-11, 13, 14: status vindo da lista quando houver; busca em `w-full sm:w-auto`; habilidades em cartões.

@@ -11,3 +11,17 @@ Em todos os arquivos do pacote: J07 (classes Tailwind viram PrimeFlex), J70 (toa
 
 ## Acréscimos do relatório de fluxo (/Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/achados/FLUXO-UX.md)
 Botões de vida e essência com toque de 44px; membro sem configuração explicado.
+
+## Celular (achados/MOBILE.md, Analista - Bolso)
+Leia /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/achados/MOBILE.md: "Tradução de classes", "Regras para todo pacote" e os IDs abaixo (linha, efeito e correção). Aceite em 390x844, depois 360x800 e 1440, sem rolagem horizontal.
+- MB-40 (P0): `catchError(() => EMPTY)` dentro do `switchMap`; hoje um erro de rede mata o polling.
+  Teste primeiro: dado um erro na 1ª leitura, quando passam mais 30 s, então há nova leitura.
+- MB-41: parar com `document.visibilityState === 'hidden'` e ler na hora ao voltar (`visibilitychange`, sem dependência).
+  Teste primeiro: aba oculta por 90 s não faz chamada; ao voltar, faz uma imediata.
+- MB-42: o mesmo ciclo relê `getEstadoCombate` quando não há edição pendente.
+- MB-43 (P0): vida e essência em coluna, `p-inputnumber` em largura total, "Salvar estado" fixo no rodapé quando houver alteração.
+- MB-44 (P0) e MB-45: histórico em cartões no celular; nunca `hidden sm:table-cell` (a classe não existe e a coluna some sempre).
+
+## Achados do QA
+Detalhe em ../achados/QA.md. Teste primeiro.
+- **QA-63 (P1):** "Resetar (Mestre)" na aba Sessão (`ficha-sessao-tab.component.ts:400`) chama a API direto. Pedir confirmação. Aceite: cancelar não chama `resetarEstado`; confirmar chama uma vez.

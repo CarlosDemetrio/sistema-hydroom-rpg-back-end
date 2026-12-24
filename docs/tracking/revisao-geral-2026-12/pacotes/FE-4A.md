@@ -87,3 +87,5 @@ Do FE-6B (3a aprovada com condição): trazer fix/fe-prospeccao por merge e pass
 Do QA da Sessão (achados/QA-3B.md), critério de aceite: R37, média, celular deitado (844x390) o cabeçalho fixo cobre quase toda a Sessão: deitado, nada do cabeçalho fica preso; R38, baixa, botão "Outro..." cortado a 360 (ficha-sessao-tab, liberado só para isto).
 
 Do QA do FE-4C, critério de aceite: R39, ALTA, "N para distribuir" não faz nada na ficha recém-aberta (ficha-detail.component.ts:387 exige atributos carregados): abrir já no toque, buscando o que faltar; R40, média, cabeçalho do NPC não mostra pontos para distribuir; R41, baixa, "Comprar vantagem" quebra linha a 390 (ficha-vantagens-tab, liberado só para isto).
+
+**Passagem (24/12):** a Cumeeira entrega a parte 1 (abas, cabeçalho, barra; R37, R38, R39) e encerra. A parte 2 (R40, R41 e o resto do pacote) vai para outro builder, na mesma worktree, a partir da nota que ela deixar aqui.

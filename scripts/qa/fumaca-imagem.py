@@ -100,6 +100,8 @@ def subir(imagem, banco):
     inicio = time.monotonic()
     sh(*args, imagem,
        "--server.servlet.session.cookie.secure=false",
+       # só nesta fumaça: o corpo do health diz qual parte falhou
+       "--management.endpoint.health.show-details=always",
        # o roteiro faz muito mais de 100 pedidos por minuto
        "--app.rate-limit.general.capacity=10000",
        "--app.rate-limit.auth.capacity=1000",
@@ -148,9 +150,19 @@ def fumaca(nome, banco):
     eu, sem = Navegador(), Navegador()
 
     def saude():
+        notas = []
         for caminho in ("/actuator/health", "/api/public/health"):
-            status = sem.pedir(caminho)[0]
-            confere(status == 200, f"{caminho}: {status}")
+            inicio, primeiro = time.monotonic(), None
+            while True:
+                status, _, corpo = sem.pedir(caminho)
+                if status == 200:
+                    break
+                primeiro = primeiro or f"{status} {corpo[:700]}"
+                confere(time.monotonic() - inicio < 30, f"{caminho}: {primeiro}")
+                time.sleep(0.5)
+            if primeiro:
+                notas.append(f"{caminho} ficou 200 depois de {time.monotonic() - inicio:.1f} s; antes: {primeiro}")
+        return "; ".join(notas)
     def tabelas():
         n = int(sql(banco, "select count(*) from information_schema.tables where table_schema='public'"))
         confere(n > 40 and sql(banco, "select to_regclass('spring_session')") == "spring_session", f"{n} tabelas")
@@ -469,6 +481,19 @@ def schema(banco):
     indices = sql(banco, "select 'indice '||indexdef from pg_indexes where schemaname='public'")
     return {l.rstrip() for l in (colunas + "\n" + regras + "\n" + indices).splitlines()}
 
+def comparavel(resposta):
+    # os bônus de raça padrão nascem de um Map sem ordem: o id e a posição deles mudam a cada partida
+    if isinstance(resposta, list):
+        return [comparavel(v) for v in resposta]
+    if isinstance(resposta, dict):
+        limpo = {k: comparavel(v) for k, v in resposta.items()}
+        if "bonusAtributos" in limpo:
+            limpo["bonusAtributos"] = sorted(
+                ({k: v for k, v in b.items() if k != "id"} for b in limpo["bonusAtributos"] or []),
+                key=lambda b: json.dumps(b, sort_keys=True))
+        return limpo
+    return resposta
+
 RESPOSTAS = {}
 existe = {n: bool(sh("docker", "images", "-q", f"api:{n}").strip()) for n in ("jvm", "nativa")}
 passou = {n: testar(n, f"banco_{n}") for n in ("jvm", "nativa") if existe[n]}
@@ -480,7 +505,7 @@ if len(passou) == 2:
     passou["schema"] = jvm == nativa
 if len(RESPOSTAS) == 2:
     a, b = RESPOSTAS["jvm"], RESPOSTAS["nativa"]
-    diferentes = [r for r in sorted(a.keys() | b.keys()) if a.get(r) != b.get(r)]
+    diferentes = [r for r in sorted(a.keys() | b.keys()) if comparavel(a.get(r)) != comparavel(b.get(r))]
     anotar("\n## Respostas das duas imagens")
     anotar("- iguais" if not diferentes else "- **diferentes em**: " + ", ".join(diferentes)[:3000])
     passou["respostas"] = not diferentes

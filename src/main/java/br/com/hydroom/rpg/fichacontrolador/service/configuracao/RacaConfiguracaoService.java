@@ -43,9 +43,6 @@ public class RacaConfiguracaoService extends AbstractConfiguracaoService<Raca, C
     @Autowired
     private ConfiguracaoClasseRepository classeRepository;
 
-    @Autowired
-    private RecalculoFichasService recalculoFichas;
-
     public RacaConfiguracaoService(ConfiguracaoRacaRepository repository) {
         super(repository, "Raça");
     }

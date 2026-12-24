@@ -44,12 +44,6 @@ public class ClasseConfiguracaoService extends AbstractConfiguracaoService<Class
     @Autowired
     private ConfiguracaoAptidaoRepository aptidaoRepository;
 
-    @Autowired
-    private RecalculoFichasService recalculoFichas;
-
-    @Autowired
-    private jakarta.persistence.EntityManager entityManager;
-
     public ClasseConfiguracaoService(ConfiguracaoClasseRepository repository) {
         super(repository, "Classe");
     }

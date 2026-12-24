@@ -30,7 +30,7 @@ public abstract class AbstractConfiguracaoService<T extends BaseEntity & Configu
     protected final String entityName;
 
     @Autowired
-    private EntityManager entityManager;
+    protected EntityManager entityManager;
 
     @Autowired
     protected UsoConfiguracaoService usoConfiguracao;
@@ -39,7 +39,7 @@ public abstract class AbstractConfiguracaoService<T extends BaseEntity & Configu
     private RegistrosExcluidos registrosExcluidos;
 
     @Autowired
-    private RecalculoFichasService recalculoFichas;
+    protected RecalculoFichasService recalculoFichas;
 
     protected AbstractConfiguracaoService(R repository, String entityName) {
         this.repository = repository;

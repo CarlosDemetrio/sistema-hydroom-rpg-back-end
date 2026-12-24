@@ -125,6 +125,7 @@ public class NativeHintsRegistrar implements RuntimeHintsRegistrar {
         registrarSerializacao(hints, classLoader, NA_SESSAO_SE_O_GOOGLE_FALHAR);
         registrarSerializacao(hints, classLoader, familiasDeColecoes());
         registrarUsoPorReflexao(hints, classLoader);
+        registrarDtos(hints, classLoader);
 
         // Hibernate 7 strategy classes: AOT-generated reflect-config references
         // MetadataBuildingOptionsImpl$1 and $2 which no longer exist in Hibernate 7.x,
@@ -290,6 +291,41 @@ public class NativeHintsRegistrar implements RuntimeHintsRegistrar {
         }
     }
 
+    /**
+     * Todo DTO e o vetor dele: listas viram vetor na conversão, e a exportação lê os componentes dos
+     * registros por reflexão. Por varredura, para um DTO novo não depender de alguém lembrar.
+     */
+    private void registrarDtos(RuntimeHints hints, ClassLoader classLoader) {
+        for (Class<?> dto : classesDe("br.com.hydroom.rpg.fichacontrolador.dto", classLoader)) {
+            hints.reflection().registerType(dto,
+                    MemberCategory.INVOKE_PUBLIC_METHODS,
+                    MemberCategory.INVOKE_DECLARED_CONSTRUCTORS,
+                    MemberCategory.ACCESS_DECLARED_FIELDS);
+            hints.reflection().registerType(dto.arrayType());
+        }
+    }
+
+    /** As classes do pacote, inclusive as internas, abstratas e interfaces. */
+    private List<Class<?>> classesDe(String pacote, ClassLoader classLoader) {
+        ClassPathScanningCandidateComponentProvider busca =
+                new ClassPathScanningCandidateComponentProvider(false) {
+                    @Override
+                    protected boolean isCandidateComponent(AnnotatedBeanDefinition beanDefinition) {
+                        return true;
+                    }
+                };
+        busca.addIncludeFilter((metadataReader, factory) -> true);
+        List<Class<?>> classes = new ArrayList<>();
+        for (BeanDefinition bd : busca.findCandidateComponents(pacote)) {
+            try {
+                classes.add(Class.forName(bd.getBeanClassName(), false, classLoader));
+            } catch (ClassNotFoundException e) {
+                throw new IllegalStateException(e);
+            }
+        }
+        return classes;
+    }
+
     /** O que o código chama por reflexão e a análise da compilação nativa não vê. */
     private void registrarUsoPorReflexao(RuntimeHints hints, ClassLoader classLoader) {
         // @PreAuthorize("@authz...") é SpEL: o método é achado pelo nome em tempo de execução
@@ -298,23 +334,12 @@ public class NativeHintsRegistrar implements RuntimeHintsRegistrar {
         hints.reflection().registerType(SiglaEmUsoResponse.class, MemberCategory.INVOKE_PUBLIC_CONSTRUCTORS);
 
         // BeanUtils copia propriedades das entidades (recadastro de nome excluído, importação)
-        ClassPathScanningCandidateComponentProvider entidades =
-                new ClassPathScanningCandidateComponentProvider(false) {
-                    @Override
-                    protected boolean isCandidateComponent(AnnotatedBeanDefinition beanDefinition) {
-                        return true;
-                    }
-                };
-        entidades.addIncludeFilter((metadataReader, factory) -> true);
-        for (BeanDefinition bd : entidades.findCandidateComponents("br.com.hydroom.rpg.fichacontrolador.model")) {
-            try {
-                hints.reflection().registerType(Class.forName(bd.getBeanClassName(), false, classLoader),
-                        MemberCategory.INVOKE_PUBLIC_METHODS,
-                        MemberCategory.INVOKE_DECLARED_CONSTRUCTORS,
-                        MemberCategory.ACCESS_DECLARED_FIELDS);
-            } catch (ClassNotFoundException e) {
-                throw new IllegalStateException(e);
-            }
+        for (Class<?> entidade : classesDe("br.com.hydroom.rpg.fichacontrolador.model", classLoader)) {
+            hints.reflection().registerType(entidade,
+                    MemberCategory.INVOKE_PUBLIC_METHODS,
+                    MemberCategory.INVOKE_DECLARED_CONSTRUCTORS,
+                    MemberCategory.ACCESS_DECLARED_FIELDS);
+            hints.reflection().registerType(entidade.arrayType());
         }
     }
 }

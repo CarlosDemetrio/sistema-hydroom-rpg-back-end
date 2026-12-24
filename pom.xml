@@ -279,6 +279,26 @@
             </dependencies>
             <build>
                 <plugins>
+                    <!-- Na imagem nativa o Hibernate não gera proxy em tempo de execução: as entidades precisam
+                         sair aprimoradas da compilação. Só neste perfil; o jar publicado na JVM não muda.
+                         O rastreio de mudanças fica desligado, para alterações serem detectadas como na JVM. -->
+                    <plugin>
+                        <groupId>org.hibernate.orm</groupId>
+                        <artifactId>hibernate-maven-plugin</artifactId>
+                        <version>${hibernate.version}</version>
+                        <executions>
+                            <execution>
+                                <id>aprimorar-entidades</id>
+                                <goals>
+                                    <goal>enhance</goal>
+                                </goals>
+                                <configuration>
+                                    <enableLazyInitialization>true</enableLazyInitialization>
+                                    <enableDirtyTracking>false</enableDirtyTracking>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
                     <plugin>
                         <groupId>org.graalvm.buildtools</groupId>
                         <artifactId>native-maven-plugin</artifactId>
@@ -312,7 +332,7 @@
                                 <configuration>
                                     <!-- Use H2 in-memory DB for AOT since no PostgreSQL is available during Docker build.
                                          jvmArguments must be a flat string (not child elements) for process-aot goal. -->
-                                    <jvmArguments>-Dspring.datasource.url=jdbc:h2:mem:aotdb;DB_CLOSE_ON_EXIT=FALSE;MODE=PostgreSQL -Dspring.datasource.username=sa "-Dspring.datasource.password=" -Dspring.jpa.hibernate.ddl-auto=create-drop -Dspring.jpa.open-in-view=false -Dspring.security.oauth2.client.registration.google.client-id=dummy -Dspring.security.oauth2.client.registration.google.client-secret=dummy -Dspringdoc.api-docs.enabled=false</jvmArguments>
+                                    <jvmArguments>-Dspring.datasource.url=jdbc:h2:mem:aotdb;DB_CLOSE_ON_EXIT=FALSE;MODE=PostgreSQL -Dspring.datasource.username=sa "-Dspring.datasource.password=" -Dspring.jpa.hibernate.ddl-auto=create-drop -Dspring.security.oauth2.client.registration.google.client-id=dummy -Dspring.security.oauth2.client.registration.google.client-secret=dummy -Dspringdoc.api-docs.enabled=false</jvmArguments>
                                 </configuration>
                             </execution>
                         </executions>

@@ -111,15 +111,35 @@ class SessaoJdbcIntegrationTest {
                 "select count(*) from spring_session where principal_name = ?", Integer.class, email)).isZero();
     }
 
+    @Test
+    @DisplayName("Sessão que não se consegue ler vira sessão sem login, e dá para entrar de novo")
+    void sessaoEstragadaNaoTravaNinguem() throws Exception {
+        String cookie = par(cookieDeSessao(entrar()));
+        jdbc.update("""
+                update spring_session_attributes set attribute_bytes = ?
+                where session_primary_id in (select primary_id from spring_session where principal_name = ?)""",
+                new byte[]{1, 2, 3}, email);
+
+        assertThat(chamar("GET", "/api/v1/usuarios/me", cookie).statusCode()).isEqualTo(401);
+        assertThat(chamar("GET", "/oauth2/authorization/google", cookie).statusCode()).isEqualTo(302);
+
+        String novo = par(cookieDeSessao(entrar(cookie)));
+        assertThat(chamar("GET", "/api/v1/usuarios/me", novo).statusCode()).isEqualTo(200);
+    }
+
     private HttpResponse<String> entrar() throws IOException, InterruptedException {
-        HttpResponse<String> inicio = chamar("GET", "/oauth2/authorization/google", null);
+        return entrar(null);
+    }
+
+    private HttpResponse<String> entrar(String cookieAtual) throws IOException, InterruptedException {
+        HttpResponse<String> inicio = chamar("GET", "/oauth2/authorization/google", cookieAtual);
         String destino = inicio.headers().firstValue("Location").orElseThrow();
         String state = URLDecoder.decode(
                 UriComponentsBuilder.fromUriString(destino).build().getQueryParams().getFirst("state"),
                 StandardCharsets.UTF_8);
         HttpResponse<String> volta = chamar("GET",
                 "/login/oauth2/code/google?code=codigo&state=" + java.net.URLEncoder.encode(state, StandardCharsets.UTF_8),
-                par(cookieDeSessao(inicio)));
+                cookieAtual != null ? cookieAtual : par(cookieDeSessao(inicio)));
         assertThat(volta.statusCode()).isEqualTo(302);
         return volta;
     }

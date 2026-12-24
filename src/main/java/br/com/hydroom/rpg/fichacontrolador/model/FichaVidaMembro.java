@@ -9,12 +9,15 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.DynamicUpdate;
 import org.hibernate.annotations.SQLRestriction;
 
 /**
  * Entidade que armazena os danos nos membros do corpo de uma ficha.
  */
 @Entity
+// Só a coluna que mudou vai no UPDATE: um recálculo não regrava vida, essência ou dano que leu antes.
+@DynamicUpdate
 @Table(name = "ficha_vida_membros", indexes = {
     @Index(name = "idx_ficha_vida_membro_ficha", columnList = "ficha_id"),
     @Index(name = "idx_ficha_vida_membro_config", columnList = "membro_corpo_config_id")

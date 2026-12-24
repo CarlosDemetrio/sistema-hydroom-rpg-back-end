@@ -123,3 +123,6 @@ O detalhe de cada padrão fica em [PADROES-UI.md](PADROES-UI.md). Quem constrói
 5. A largura é usada: no computador sem faixa vazia com texto miúdo num canto; no celular sem linha gasta só com botões secundários.
 6. Cor só com significado; ação destrutiva nunca compete com a principal.
 7. Alinhamentos e espaços repetem os mesmos valores.
+
+## Partes que o Mestre liga e desliga (dono, 24/12)
+Antes de construir função nova, leia a linha do seu pacote na tabela do fim de pacotes/BE-24A.md. No back só PartesDoJogoService decide se algo está ligado; na tela, só o PartesJogoService. Se eles ainda não existirem na sua base, siga sem a chave e diga na entrega.

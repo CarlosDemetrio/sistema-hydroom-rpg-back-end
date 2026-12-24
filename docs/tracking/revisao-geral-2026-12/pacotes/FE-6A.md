@@ -138,3 +138,5 @@ Entrega: hashes, diff --stat, saída dos comandos, veredito do gate.
 12. Curar, Aplicar dano, "Mais" (essência; "Restaurar tudo" só para o Mestre, cancelar e confirmar, também durante uma leitura), NPC visto por jogador, fonte do aparelho aumentada, iPhone com o teclado aberto.
 13. Mestre e jogador tocando −1 ao mesmo tempo, 10 vezes cada, vida 100: 80 nos dois aparelhos.
 14. Jogador −5 enquanto o Mestre dá XP ou equipa item na mesma ficha: o dano não some.
+
+Da revisão do BE-10: `motivo` com efeito diferente de zero é "entrou em parte": mostrar só o motivo, sem "Não entrou". Com efeito zero: "Não entrou: <motivo>". Pendência no aparelho com mais de 25 dias é descartada com aviso, sem enviar (o servidor limpa os ids aos 30). RESTAURAR vindo de outro aparelho limpa a pilha de desfazer deste.

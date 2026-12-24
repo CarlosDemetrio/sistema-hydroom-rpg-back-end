@@ -71,7 +71,6 @@ public class SecurityConfig {
                 )
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
-                        .maximumSessions(1)
                 )
                 .exceptionHandling(ex -> ex
                         .defaultAuthenticationEntryPointFor(

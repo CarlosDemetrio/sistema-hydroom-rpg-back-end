@@ -488,3 +488,17 @@ Preparado sem abrir o app. 390 primeiro, depois 360 e 1440; claro e escuro. Cont
 | C12 | Erro numa compra (rede cortada) | um aviso só, não dois |
 
 Na passagem de layout (identidade nova, letra maior): texto cortado, botão com quebra de linha e rolagem lateral a 390 e 360 em todos os passos.
+
+## Rodada de 24/12 após liberação (front c8d482d para a Mochila; 62cf9a4 nos itens 1 a 3 · BE-11)
+
+| # | Item | Resultado |
+|---|---|---|
+| 1 | Mesma conta em dois clientes (portal + um segundo pela API, não um segundo navegador) | **passou**: os dois seguem logados, a saída do segundo não derruba o portal, sem SyntaxError no console |
+| 2 | Listas da criação (Gênero, Raça, Classe, Índole, Presença) a 390 e 1440, claro e escuro | **passou**: lista inteira na tela, por cima do cartão, Esc fecha só a lista (criação não testada além disso) |
+| 3 | Meus Jogos novo, 390 e 1440, claro e escuro | **passou**: destaque do jogo atual, busca (com e sem resultado), menu Ações, confirmação de excluir (cancelada), última linha não coberta, sem rolagem lateral |
+| 4 | Mochila (FE-7A), a a h | **passou**, ver abaixo |
+
+Mochila: a) vazia, um só "Adicionar item", sem erro no console; b) catálogo com quantidade 3 e nota, raridade restrita com "Só o Mestre", toque duplo cria um, peso muda na hora; c) equipar e tirar com toque duplo; d) cancelar mantém, confirmar remove com um aviso; e) Mestre gasta até 0 no item equipado (desequipa, "Quebrado", não equipa), restaura, cria item próprio; f) rede cortada ao adicionar mantém o digitado; g) barra não aparece no Resumo; h) 23 itens, última linha livre a 390, 360 e 1440.
+**Não testado:** jogo sem raridade e sem item; limite de peso.
+
+Observação (fora do FE-7A): no cabeçalho da ficha o Mestre ainda vê "Deletar", e a regra é que ficha não se apaga (INCONS-02). Não cliquei.

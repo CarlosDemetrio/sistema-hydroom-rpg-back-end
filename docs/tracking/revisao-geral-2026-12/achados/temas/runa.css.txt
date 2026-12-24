@@ -1,0 +1,12 @@
+/* Direção Runa */
+:root {
+  --app-fonte-titulo: 'Grenze', Georgia, serif; --app-peso-titulo: 700; --app-fonte: 'Fira Sans', system-ui, sans-serif;
+  --app-faixa: #23261F; --app-faixa-texto: #F4F5F0; --app-faixa-apoio: #B7BCAB; --app-traco: #CBD546;
+  --app-ja-veio: #33372E; --app-pontos: #848F1B; --app-perda: #A8321F; --app-vida: #A8321F; --app-essencia: #6A4BA8;
+  --app-emblema: #23261F; --app-ornamento: #B3B7A9; --app-fundo: #E9EBE4;
+}
+html.app-dark {
+  --app-faixa: #23261F; --app-faixa-texto: #F4F5F0; --app-faixa-apoio: #B7BCAB; --app-traco: #CBD546;
+  --app-ja-veio: #7E8472; --app-pontos: #E6EC8B; --app-perda: #FF9A86; --app-vida: #FF9A86; --app-essencia: #C6B0F7;
+  --app-emblema: #43473B; --app-ornamento: #7E8472; --app-fundo: #151712;
+}

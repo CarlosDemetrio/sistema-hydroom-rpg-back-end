@@ -23,3 +23,5 @@ Barra: "Nova anotação" nas anotações, "Adicionar imagem" nas imagens (no lim
 Worktree pronta: /private/tmp/claude-501/s/713755736772/scratchpad/wt-fe7b (branch fix/fe-diario, com node_modules). Aparência: ../PADROES-UI.md vale sobre o desenho antigo.
 
 Decisão (24/12): o interruptor "Todos os participantes podem ler" e a etiqueta "Compartilhada" SAEM da tela. O back grava visivelParaTodos, mas nunca lê, e jogador só abre a própria ficha. Volta quando houver compartilhamento de verdade (item para a análise do que falta).
+
+Desenho pronto (24/12), em ../achados/temas/LEIA.md: Diário (anotações e imagens). A etiqueta Todos leem não entra: hoje a marca não tem efeito, e para o grupo existe o mural. Aplicar com o FE-28 integrado.

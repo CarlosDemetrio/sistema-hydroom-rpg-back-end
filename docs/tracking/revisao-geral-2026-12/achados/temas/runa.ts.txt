@@ -1,0 +1,20 @@
+import { definePreset } from '@primeng/themes';
+import Aura from '@primeng/themes/aura';
+
+/** Direção Runa: Aura padrão com cor, neutros e canto próprios. Títulos em Grenze, texto e números em Fira Sans. */
+export const Preset = definePreset(Aura, {
+  primitive: { borderRadius: {none: '0', xs: '2px', sm: '2px', md: '3px', lg: '4px', xl: '6px'} },
+  semantic: {
+    primary: {50: '#FAFBE3', 100: '#F2F5BF', 200: '#E6EC8B', 300: '#D9E15F', 400: '#CBD546', 500: '#BBC634', 600: '#A1AB22', 700: '#5B6312', 800: '#474D10', 900: '#33380D', 950: '#171A06'},
+    colorScheme: {
+      light: { surface: {0: '#FFFFFF', 50: '#F5F6F2', 100: '#E9EBE4', 200: '#D3D6CB', 300: '#B3B7A9', 400: '#868B7C', 500: '#5C6153', 600: '#464A3F', 700: '#33372E', 800: '#25281F', 900: '#1A1C16', 950: '#11130F'}, primary: { color: '{primary.400}', contrastColor: '{primary.950}', hoverColor: '{primary.500}', activeColor: '{primary.500}' } },
+      dark: { surface: {0: '#FFFFFF', 50: '#F4F5F0', 100: '#E4E7DD', 200: '#CED2C4', 300: '#B7BCAB', 400: '#A0A693', 500: '#7E8472', 600: '#5E6354', 700: '#43473B', 800: '#33372D', 900: '#22251D', 950: '#151712'}, primary: { color: '{primary.400}', contrastColor: '{primary.950}', hoverColor: '{primary.300}', activeColor: '{primary.300}' } },
+    },
+  },
+  components: {
+    badge: { root: { fontSize: '.875rem' } }, message: { colorScheme: { light: { warn: { color: '{yellow.800}' }, error: { color: '{red.700}' } }, dark: { error: { color: '{red.300}' } } } },
+    button: { colorScheme: { light: { root: { danger: { background: '#A8321F', borderColor: '#A8321F', hoverBackground: '#A8321F', hoverBorderColor: '#A8321F' } }, text: { primary: { color: '{primary.700}' } }, outlined: { primary: { color: '{primary.700}' }, danger: { color: '#A8321F', borderColor: '#A8321F' } }, link: { color: '{primary.700}' } }, dark: { root: { danger: { background: '#FF9A86', borderColor: '#FF9A86', hoverBackground: '#FF9A86', hoverBorderColor: '#FF9A86' } }, outlined: { danger: { color: '#FF9A86', borderColor: '#FF9A86' } } } } },
+    tabs: { colorScheme: { light: { tab: { activeColor: '{primary.700}' } }, dark: { tab: { activeColor: '{primary.400}' } } } },
+    stepper: { colorScheme: { light: { stepTitle: { activeColor: '{text.color}' }, stepNumber: { activeBackground: '{primary.color}', activeBorderColor: '{primary.color}', activeColor: '{primary.contrast.color}' } }, dark: { stepTitle: { activeColor: '{text.color}' }, stepNumber: { activeBackground: '{primary.color}', activeBorderColor: '{primary.color}', activeColor: '{primary.contrast.color}' } } } },
+  },
+});

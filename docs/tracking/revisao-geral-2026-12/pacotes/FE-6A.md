@@ -24,3 +24,5 @@ Colocar `<app-ajuda>` com estas chaves, conforme [achados/AJUDA.md](../achados/A
 ## Tempo real e cálculo (achados/TEMPO-REAL.md)
 - Fila em `sessao:<usuarioId>:<fichaId>` (a saída apaga). Totais por `core/calculo` (FE-21).
 - Depois do FE-20: o sinal `ficha/estado` ou 'tudo' relê o estado; o polling de 30 s (MB-40 a 42) só roda com `conectado()` falso.
+
+Ao usar core/calculo (FE-21): custoBase nulo até o BE-6; preencher snapshot.rascunho (o preview não traz); atributoVidaId e atributoEssenciaId são os ids de VIG e SAB até o BE-6.

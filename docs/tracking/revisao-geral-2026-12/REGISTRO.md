@@ -265,3 +265,4 @@ BE-9B/9C e FE-20, ao ligar o tempo real: incluir o evento jogo/mural (BE-21A).
 | Build que encerra (31ac847) e 404 de arquivo inexistente (a23aa38) | Ops - Estaleiro; 3a Revisor - Aldrava | fix/esteira-front | APROVADO e integrado (ef50a1d, 3f6e1af; [parecer](achados/REVISAO-ESTEIRA-FRONT.md)); exige o _headers da fix/ops-cloudflare no front; OPS-5 vem na mesma branch |
 
 **Repositório público:** estado de contas, domínio e regras de bloqueio ficam em `local/`, fora do git.
+| OPS-E front integrado: Acordando o servidor (tarja), _headers, HSTS, ícones da entrada | Builder FE - Rastelo; 3a Peneira, tarja conferida pelo Orquestrador no diff e no print | fix/ops-cloudflare | integrado (ff56170); suíte e build em andamento. Sobra: a rodinha da tarja sai azul (padrão do componente), vai com o tema das cores |

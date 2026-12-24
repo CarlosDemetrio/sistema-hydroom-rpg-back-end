@@ -100,3 +100,5 @@ Medido em 390 e 1440, claro e escuro: telas de jogador, Mestre, configurações,
 
 ## Decisão do Orquestrador (24/12)
 Tudo aprovado, das altas às baixas. Quem aplica: **Talha** o tema e tudo o que não está abaixo; **Arremate** A2, A6, M8 e B2 (arquivos da ficha); **Rastelo** M6 (entrada). Quem mexe em confirmação usa M7. Depois de integrar, a Aquarela mede de novo, incluindo o que ficou sem medir.
+
+**Rodinha de carregamento (24/12):** o p-progressSpinner alterna vermelho e azul por padrão (visto na tarja "Acordando"). Trocar pelas cores do tema, no preset, para valer em todas.

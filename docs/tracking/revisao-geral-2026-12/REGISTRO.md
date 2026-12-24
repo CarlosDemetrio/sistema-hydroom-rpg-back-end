@@ -37,7 +37,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | CVE (Angular 21.2.28, Boot 4.0.11, PrimeNG fixo em 21.1.1) | Orquestrador | fix/cves | integrado no back (923 testes, 0 falhas); front verde fora as 26 falhas antigas |
 | FE-1 sessão, papéis e navegação | Bilro e Fecho; 3a Quilha (Opus) aprovado | fix/fe-sessao-integra | integrado (7fcaaea); 3b feito: passa, com R6, R7, R11 e R12 no FE-19 E, e R9 e R10 no BE-6 |
 | P0 menu trava o app no celular (R5 do QA-3B) | Fecho; causa conferida pelo Orquestrador | fix/fe-menu-trava | integrado (a46dcf5); QA repete o R5 |
-| FE-19 E achados do QA no FE-1 | Fecho; 3a Revisor - Âncora (Opus) | fix/fe-guia | integrado (2eac8ae; 3a aprovada); 3b na fila do QA |
+| FE-19 E achados do QA no FE-1 | Fecho; 3a Revisor - Âncora (Opus) | fix/fe-guia | integrado (2eac8ae; 3a aprovada); 3b na fila do QA; 3b passou |
 | FE-19 B e D guia de primeiros passos, sinal ruim, voltar do celular e gavetas | Fecho; 3a Cerne aprovado | fix/fe-guia | integrado (05461a3); 3b passou, com sobras em QA-3B.md (R13 a R16) |
 | FE-2 base de configuração e tema | Builder FE - Urdume (dispensado) | fix/fe-config-base | 3a aprovado, integrado (0bc880f); 3b com o Vigia; 3b: 2 ajustes (R1, R2) com o Cinzel no FE-19 |
 | FE-4 a FE-8 | a recrutar | ver pacotes | aguardando FE-3 e BE-1 (FE-4 também FE-5A e FE-5B) |
@@ -55,7 +55,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | FE-22 ações fixas no celular (pedido do dono) | Corrimão; 3a Revisor - Bruma | fix/fe-barra-acoes | integrado (6a7c12b; 3a aprovada); 3b passou (falta aparelho real) |
 | FE-23 identidade visual e hierarquia (pedido do dono) | Analista - Pigmento (Opus) | - | três direções prontas; esperando a escolha do dono (recomendada: Cereja) |
 | FE-24 fundo neutro, fonte dos botões e listas (R26 a R28, dono) | A: Builder FE - Encaixe; B: desenho Pigmento (Opus) | fix/fe-fundo | em andamento, prioridade |
-| FE-3 contratos e serviços da ficha | Builder FE - Rebite | fix/fe-contratos (sobre fix/fe-sessao-integra) | integrado (ffc2f3c; 3a Âncora aprovada); 3b na fila do QA |
+| FE-3 contratos e serviços da ficha | Builder FE - Rebite | fix/fe-contratos (sobre fix/fe-sessao-integra) | integrado (ffc2f3c; 3a Âncora aprovada); 3b na fila do QA; 3b passou, menos R29 (vai no FE-4A) |
 | FE-5A base da criação de personagem | Alvorada; 3a Revisor - Cerne | fix/fe-wizard | revisado; ajuste do distribuidor vai no FE-5D; integra junto com 5B, 5C e 5D |
 | FE-4B resumo, atributos e aptidões da ficha | Mosaico; 3a Revisor - Cerne | fix/fe-ficha-aba (sobre fix/fe-contratos) | integrado (95c453d); 3b junto com o FE-4A, que liga [ficha] |
 | FE-8 fichas, jogos e habilidades do jogador | Vereda; 3a Cerne e Bruma, últimos 3 pontos conferidos pelo Orquestrador | fix/fe-listas | integrado (6ef5fc8); 3b passou, com sobras em QA-3B.md (R13 a R16) |
@@ -65,7 +65,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | FE-12A atributos, bônus, aptidões, membros e níveis | Builder FE - Prelo | fix/fe-configs-a | 3a Bruma: ajustes no FE-12C |
 | FE-12B2 gêneros, índoles, presenças, dados, habilidades e categorias | Builder FE - Trena | fix/fe-configs-b | 3a Bruma: ajustes no FE-12C |
 | FE-12C base única das 13 telas simples e ajustes da revisão | Builder FE - Encaixe | fix/fe-configs (junta FE-12A e FE-12B2) | em conferência final (cba4a79, 3a Cerne) |
-| FE-19C ajuda e desenho 7.2/7.3 em classes, raças e itens | Builder FE - Cinzel | fix/fe-ajuda-config | integrado (e22e1ba; 3a aprovada); 3b na fila do QA |
+| FE-19C ajuda e desenho 7.2/7.3 em classes, raças e itens | Builder FE - Cinzel | fix/fe-ajuda-config | integrado (e22e1ba; 3a aprovada); 3b na fila do QA; 3b passou |
 | BE-9A casos de cálculo | Cadinho; 3a Revisor - Prisco | fix/be-casos-calculo (sobre o BE-2) | 3a aprovado (afde69a), 42 casos; integrar junto com o BE-2; integrar junto com o BE-2 |
 | BE-9B canal, sessão e pacote de regras | a definir | fix/be-tempo-real | na fila; depois do BE-3; libera o FE-20 |
 | BE-9C ligar os eventos | a definir | fix/be-tempo-real | na fila; depois do BE-8 |

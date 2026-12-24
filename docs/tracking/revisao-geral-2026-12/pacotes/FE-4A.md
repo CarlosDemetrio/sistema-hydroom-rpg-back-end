@@ -48,3 +48,5 @@ Do QA do FE-13 (GRAVE, critério de aceite): diálogo Duplicar Ficha quebrado em
 Da entrega do FE-6A:
 - Ligar [ativa] e (estadoAlterado) em app-ficha-sessao-tab: sem isso o cabeçalho fica com o valor antigo e a aba lê o servidor a cada 30 s mesmo escondida.
 - Na Sessão, o cabeçalho e as abas não podem empurrar os 8 botões para fora da primeira tela a 390x844 (aceite 1 da TELAS-2 2.5).
+
+Do QA (R29, média): na página da ficha, os botões de Mestre (Deletar, Conceder XP e os demais) seguem o jogo ativo no topo, e não o jogo da ficha. Aparecem em ficha de um jogo onde a pessoa é só jogador. O papel vem do jogo da ficha (ficha.jogoId), nunca do contexto. Teste: Mestre no jogo 1, jogador no jogo 2, ficha do jogo 2 aberta com o jogo 1 ativo, e o inverso.

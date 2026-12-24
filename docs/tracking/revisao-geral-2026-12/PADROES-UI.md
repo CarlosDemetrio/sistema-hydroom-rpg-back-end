@@ -144,3 +144,12 @@ Antes de desenhar ou refazer uma tela, listar tudo o que ela mostra e separar:
 2. O que se consulta às vezes: um toque de distância, agrupado pelo uso no jogo.
 3. O que explica a conta (de onde veio cada parte): ao tocar no número.
 Número sempre com nome, sinal e, se for sigla, o nome por extenso ao alcance. Números da mesma lista alinhados, para comparar. Nada some sem dizer onde foi parar.
+
+## Decidido com o desenho da Escama (24/12)
+Material e notas: achados/temas/LEIA.md. Vale sobre o texto antigo quando divergir.
+- Tela que não é de um personagem: faixa verde com título e resumo, no lugar do título solto.
+- Vazio, carregando, erro, sem acesso e sem conexão: os dez estados do LEIA.md, "Vazio, carregando e erro". Não inventar outros.
+- Formulário no celular: ação principal na largura toda; embaixo, Cancelar e "Criar e fazer outro".
+- Configuração do Mestre: molde do LEIA.md, "Configuração do Mestre, molde", para lista e formulário.
+- Condição: quadrado de 12 px na cor escolhida e o nome em texto normal; nunca faixa nem fundo colorido.
+- Painel do Mestre: "+ XP" de um personagem fica em "Mais"; XP do grupo ou dos escolhidos fica na barra.

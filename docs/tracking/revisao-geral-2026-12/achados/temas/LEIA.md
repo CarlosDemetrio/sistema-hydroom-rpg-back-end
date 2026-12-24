@@ -156,6 +156,46 @@ Abas de TELAS-2: Sessão, Ficha (o Resumo), Vantagens, Mochila (Equipamentos), D
 3. Só aparecem aptidões com valor. Editar em `[text]` secundário leva ao passo.
 4. `p-message warn` no claro usa `{yellow.800}`: o tom do Aura dá 2,8:1 no texto. Já está em `temas/`.
 
+## Vazio, carregando e erro, para todas as telas (`../png/geral-1-estados-*.png`)
+1. A faixa com o título aparece sempre, na hora. O estado ocupa só o conteúdo.
+2. Carregando: `p-skeleton` com a forma do que vem; nunca roda girando sozinha. Se já há dado na tela, atualizar em silêncio.
+3. Vazio: escudo de 64 px com o ícone da tela, título em Almendra 24, uma frase, um botão. Se a pessoa não pode agir, sem botão, dizendo quem resolve. É o `app-empty-state` com esta aparência.
+4. No celular, tela com `app-barra-acoes`: o botão do vazio fica só na barra (PADROES 9).
+5. Erro da tela inteira: "Tentar novamente", com `role="alert"`. Erro de um pedaço: uma linha dentro do cartão dele; o resto continua.
+6. Sem conexão: aviso em cima, o que estava na tela fica, com a hora da última leitura. Nunca mostrar 0 no lugar do que não carregou.
+7. Erro ao salvar: mensagem no topo do formulário, motivo embaixo do campo, nada digitado se perde.
+8. Texto de apoio embaixo do título, nos quadros 2, 7 e 9, é explicação minha: não vai para a tela.
+9. `p-message error` do Aura tinha 4,4:1 no claro e 4,2:1 no escuro; corrigido em `temas/`.
+
+## Painel do Mestre (`../png/mestre-1-painel-*.png`, `mestre-2-gavetas-*.png`)
+1. Faixa sem personagem: título em Almendra 30 (36 no computador), resumo embaixo, sem emblema nem escamas no fundo. Vale para toda tela que não é de um personagem.
+2. "Esperando você" some quando não há nada e quando há seleção no celular.
+3. Personagem: nome, jogador e nível; vida e essência com medidor; condições e membro perdido; ações. Vida abaixo de 30% em `--app-perda`.
+4. "Mais": Dar XP, Aplicar condição, Abrir ficha. "Dano ou cura" fica fora por ser o mais usado.
+5. Sem seleção, a barra tem "Dar XP ao grupo" e "Avançar rodada"; com seleção, "Dar XP a 2" e "Aplicar condição", com os nomes e "Limpar". No computador as mesmas ações ficam acima da lista.
+6. Condição: quadrado de 12 px na cor do Mestre com contorno, nome e quanto falta. A cor nunca entra no texto nem no fundo. **O FE-36 pedia faixa na cor.**
+7. Aplicar condição: efeitos à vista na escolha. "Rodadas" só quando a condição dura rodadas; já vem com o padrão dela. O resultado diz quem não recebeu e por quê.
+8. Rodada avançada: primeiro o dano a aplicar, que o Mestre confirma, depois o que continua e o que acabou. Grupo vazio pode sumir.
+9. Quatro dígitos: separar milhar (1.234). Testado com nome de 45 letras a 360.
+
+## Condições na ficha, Sessão do jogador (`../png/ficha-6-condicoes-*.png`)
+Cartão acima da vida, só quando há condição. Com uma condição, vida, essência e os oito botões ainda cabem a 390x844; Meus dados desce. A imagem não recalcula os números da ficha com a condição.
+
+## Configuração do Mestre, molde (`../png/mestre-3-config-lista-*.png`, `mestre-4-config-formulario-*.png`)
+**Lista**
+1. Título na faixa, contagem embaixo, uma frase do que é e a ação principal. Nada de repetir o nome do jogo.
+2. Celular: linha com nome 20, sigla ao lado, resumo de 14 px, "Ações". Emblema só em Atributos, Raças e Classes, onde o desenho ou a inicial ajuda a achar; nas outras, sem emblema.
+3. Computador: `p-table` com até três colunas além do nome, largura máxima de 992 px. Arrastar para ordenar; "Subir" e "Descer" em Ações.
+4. Menu de configurações: coluna de 272 px no computador; no celular, "Outras" abre a mesma lista em gaveta. Aviso com ícone e texto acessível.
+**Formulário**
+5. Ordem: identificação, o que a coisa faz, limites, "Mais opções" recolhido dizendo o que há dentro.
+6. Nome e sigla na mesma linha (sigla 112 px), também a 360.
+7. Seções com `sec` (título e escamas), sem cartão dentro do diálogo.
+8. Fórmula: campo, botões de inserir de 44 px, e o resultado do exemplo em destaque. É a aparência do `app-formula-editor`; não muda o que ele faz.
+9. **Lista dentro do formulário** (efeitos, bônus de raça, itens do kit): no computador uma linha por item; no celular a opção ocupa a linha inteira e o número vem embaixo. "Adicionar" no fim, e uma frase dizendo o que acontece vazio.
+10. Rodapé no celular: principal na largura toda; Cancelar e "Criar e fazer outro" na linha de baixo. Economiza 52 px sobre os três em coluna do TELAS-2 7.3. Ao editar, só Cancelar e Salvar.
+11. Diálogo em tela cheia sem canto arredondado. O título do diálogo fica na fonte de texto, padrão do PrimeNG.
+
 ## Depende de dado
 - Parcelas: `base`, `classe`, `vantagens` e `itens` do preview. Nome de cada origem só com o BE-13; até lá, "Outros".
 - "Raça +24" em atributo: só quando a origem vier no dado; senão "Outros +24".

@@ -109,7 +109,7 @@ Do QA 3b (24/12, provado na tela): excluir a classe "Guerreiro", usada pela fich
 `FichaResumoService` corta os três saldos com `Math.max(0, ...)`. Se o Mestre reduz os pontos de um nível, a ficha fica devendo e a tela mostra 0; ao devolver 1 ponto, mostraria 1 quando ainda deve. Devolver o valor real, negativo quando for o caso; gastar continua recusado. Conferir quem usa o saldo no back (concluir ficha, subir de nível) e testar.
 
 ## Sobras do BE-2 (entrega do Fole)
-- P1: pré-requisito de vantagem tem uma regra só. Na compra é OU dentro do tipo e E entre tipos; ao salvar a ficha, VANTAGEM virou E. Vale a da compra nos dois. Revogar uma vantagem exigida por outra não pode travar o salvar para sempre: a que ficou sem requisito aparece como irregular, com o nome e o que fazer.
+- P1: a regra de pré-requisito fica no BE-2 (ver achados/REVISAO-BE-2.md, item 1): só na compra e ao subir de nível. Aqui, só isto: vantagem comprada que ficou sem o requisito aparece `irregular` em disponíveis, com o nome do que falta; não bloqueia salvar. As de origem MESTRE e SISTEMA nunca ficam irregulares.
 - `POST /configuracoes/vantagens` sem `tipoVantagem` responde 409: assumir VANTAGEM.
 
 ## Ordem de entrega (Orquestrador)

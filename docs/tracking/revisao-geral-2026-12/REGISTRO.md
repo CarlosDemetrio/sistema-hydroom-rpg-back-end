@@ -64,7 +64,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | FE-12B editor de fórmulas | Cinzel; 3a Lente aprovado | fix/fe-formulas | integrado (85d0ecf); 3b pendente com o FE-12 |
 | FE-10 classes e raças | Lume; 3a Prisco aprovado | fix/fe-config-classes | integrado (7341259); 3b na fila do QA |
 | FE-11 itens, tipos e raridades | Vime; 3a Lente aprovado | fix/fe-config-itens | integrado (6705acc); 3b na fila do QA |
-| BE-2 pontos, vantagens e vida | Builder BE - Fole; 3a Revisor - Quartzo (Opus) | fix/be-pontos | em revisão (5ed1d2b) |
+| BE-2 pontos, vantagens e vida | Builder BE - Fole; 3a Revisor - Quartzo (Opus) pediu ajustes | fix/be-pontos | em ajuste (achados/REVISAO-BE-2.md) |
 | BE-3 configuração em uso, textos que apagam e saldo real | Builder BE - Esteio | fix/be-config-em-uso (sobre o BE-2) | em andamento, em 3 blocos |
 | BE-1 contrato | Builder BE - Bigorna | fix/be-contrato | integrado (9233f7e), 3a aprovado; 3b com o Vigia |
 | BE-5 duplicar e exportar jogo | Builder BE - Tenaz | fix/be-duplicar-jogo | integrado (f79d261), 3a aprovado; sem tela ainda (FE-17) |

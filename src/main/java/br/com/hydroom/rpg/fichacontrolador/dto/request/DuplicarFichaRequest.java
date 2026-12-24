@@ -7,5 +7,9 @@ public record DuplicarFichaRequest(
     @NotBlank(message = "Novo nome é obrigatório")
     @Size(max = 100)
     String novoNome,
-    boolean manterJogador
-) {}
+    Boolean manterJogador
+) {
+    public DuplicarFichaRequest {
+        if (manterJogador == null) manterJogador = false;
+    }
+}

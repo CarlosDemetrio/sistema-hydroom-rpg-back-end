@@ -11,5 +11,9 @@ public record ClasseEquipamentoInicialRequest(
         @NotNull Long itemConfigId,
         @NotNull Boolean obrigatorio,
         Integer grupoEscolha,
-        @Min(1) @Max(99) int quantidade
-) {}
+        @Min(1) @Max(99) Integer quantidade
+) {
+    public ClasseEquipamentoInicialRequest {
+        if (quantidade == null) quantidade = 1;
+    }
+}

@@ -37,4 +37,8 @@ public record CreateNivelRequest(
     Integer limitadorAtributo,
 
     Boolean permitirRenascimento
-) {}
+) {
+    public CreateNivelRequest {
+        if (permitirRenascimento == null) permitirRenascimento = false;
+    }
+}

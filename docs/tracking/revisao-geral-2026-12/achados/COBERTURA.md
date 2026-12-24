@@ -30,7 +30,7 @@ Cada achado tem um pacote dono. Já cobertos: 72. Faltavam (inteiros ou em parte
 | QA-22 | P0 | BE-1 | — | já coberto | CT-04 |
 | QA-23 | P1 | FE-9 | FE-1 | já coberto | QA-23; item 10 |
 | QA-24 | P0 | FE-9 | FE-2 | já coberto | FM-61, FM-04 |
-| QA-25 | P0 | BE-6 | — | faltava | QA-25 |
+| QA-25 | P0 | BE-2 | — | faltava | QA-25 |
 | QA-26 | P0 | BE-4 | FE-12 | faltava | BE-38 (back); editor do front faltava |
 | QA-27 | P1 | BE-6 | BE-4 | faltava | BE-13 cobria só minúsculas |
 | QA-28 | P1 | FE-12 | — | faltava | QA-28 |
@@ -126,5 +126,5 @@ QA-95 (P1). Dono: `app/theme/custom-preset.ts` (não é de nenhum pacote). Aceit
 ## Para conferir
 
 - QA-40 afeta toda ficha: `FichaMapperImpl` gera `isNpc = false`, logo a API nunca diz que é NPC. Entrou no BE-2.
-- QA-25 é maior que o relato: a vantagem padrão "Riqueza" usa `nivel * 5` e não pode ser comprada. Entrou no BE-6.
+- QA-25 é maior que o relato: a vantagem padrão "Riqueza" usa `nivel * 5` e não pode ser comprada. Entrou no BE-2.
 - QA-71 cria endpoints de reordenar (BE-8) antes da alça (FE-17). Se o dono não quiser a alça nessas cinco telas, os dois itens saem.

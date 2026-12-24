@@ -46,7 +46,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | BE-7 campos opcionais e upload grande | Builder BE - Fole | fix/be-campos-opcionais | em andamento |
 | BE-4 fórmulas, dados padrão, imagem, visibilidade | Builder BE - Fole | fix/be-formulas | 3a aprovado, integrado (498160a); falta 3b na tela |
 | BE-1 contrato | Builder BE - Bigorna | fix/be-contrato | em andamento |
-| BE-5 duplicar e exportar jogo | Builder BE - Tenaz | fix/be-duplicar-jogo | em andamento |
+| BE-5 duplicar e exportar jogo | Builder BE - Tenaz | fix/be-duplicar-jogo | 3a pediu 1 ajuste (homônimo excluído no import) |
 
 ## Decisões tomadas com a carta branca do dono (reversíveis)
 - D01: jogador novo encontra jogos numa lista pública e pede entrada; o Mestre aprova.

@@ -47,7 +47,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | FE-18 base de celular e peso | a recrutar | ver pacote | aguardando FE-1 e FE-2; antes ou junto das telas |
 | BE-7 campos opcionais e upload grande | Builder BE - Fole | fix/be-campos-opcionais | 3a aprovado, integrado (8c14c56); falta 3b |
 | BE-4 fórmulas, dados padrão, imagem, visibilidade | Builder BE - Fole | fix/be-formulas | 3a aprovado, integrado (498160a); falta 3b na tela |
-| FE-19 ajuda e primeiros passos | Builder FE - Cinzel, depois do FE-12B | fix/fe-ajuda | na fila; antes de FE-9, FE-12, FE-13 e das telas do jogador |
+| FE-19 ajuda e primeiros passos | Builder FE - Cinzel | fix/fe-ajuda | em andamento (parte central); antes de FE-9, FE-12, FE-13 e das telas do jogador |
 | FE-12B | Builder FE - Cinzel | fix/fe-formulas | em revisão (Revisor - Lente) |
 | FE-10 | Builder FE - Lume | fix/fe-config-classes | em andamento |
 | FE-11 | Builder FE - Vime | fix/fe-config-itens | em andamento |

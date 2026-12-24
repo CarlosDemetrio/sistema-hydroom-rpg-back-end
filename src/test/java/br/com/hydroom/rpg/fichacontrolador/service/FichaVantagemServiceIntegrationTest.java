@@ -10,6 +10,7 @@ import br.com.hydroom.rpg.fichacontrolador.mapper.FichaVantagemMapper;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoEfeito;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
 import br.com.hydroom.rpg.fichacontrolador.repository.*;
@@ -23,6 +24,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -111,6 +113,9 @@ class FichaVantagemServiceIntegrationTest {
 
     @Autowired
     private FichaVantagemMapper fichaVantagemMapper;
+
+    @Autowired
+    private VantagemEfeitoRepository vantagemEfeitoRepository;
 
     @Autowired
     private PontosVantagemConfigRepository pontosVantagemConfigRepository;
@@ -217,6 +222,31 @@ class FichaVantagemServiceIntegrationTest {
         assertThrows(BusinessException.class,
                 () -> fichaVantagemService.aumentarNivel(ficha.getId(), comprada.getId()));
         assertThat(fichaVantagemRepository.findById(comprada.getId()).orElseThrow().getCustoPago()).isEqualTo(2);
+    }
+
+    @Test
+    @DisplayName("Comprar, subir e revogar vantagem atualizam os números da ficha")
+    void comprarSubirERevogarRecalculamAFicha() {
+        VantagemConfig vantagem = criarVantagem("Saúde de Ferro", "1", 5);
+        vantagem.getEfeitos().add(vantagemEfeitoRepository.save(VantagemEfeito.builder()
+                .vantagemConfig(vantagem)
+                .tipoEfeito(TipoEfeito.BONUS_VIDA)
+                .valorPorNivel(new BigDecimal("5"))
+                .build()));
+        int semVantagem = vidaTotal();
+
+        FichaVantagem comprada = fichaVantagemService.comprar(ficha.getId(), vantagem.getId());
+        assertThat(vidaTotal()).isEqualTo(semVantagem + 5);
+
+        fichaVantagemService.aumentarNivel(ficha.getId(), comprada.getId());
+        assertThat(vidaTotal()).isEqualTo(semVantagem + 10);
+
+        fichaVantagemService.revogarVantagem(ficha.getId(), comprada.getId());
+        assertThat(vidaTotal()).isEqualTo(semVantagem);
+    }
+
+    private int vidaTotal() {
+        return fichaVidaRepository.findByFichaId(ficha.getId()).orElseThrow().getVidaTotal();
     }
 
     @Test

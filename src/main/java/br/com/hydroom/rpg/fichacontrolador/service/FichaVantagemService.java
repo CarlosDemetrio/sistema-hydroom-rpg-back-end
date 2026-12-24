@@ -61,6 +61,7 @@ public class FichaVantagemService {
     private final UsuarioRepository usuarioRepository;
     private final FormulaEvaluatorService formulaEvaluatorService;
     private final PontosFichaService pontosFichaService;
+    private final FichaService fichaService;
 
     /**
      * Compra uma vantagem para uma ficha.
@@ -108,6 +109,7 @@ public class FichaVantagemService {
                 .build();
 
         fichaVantagem = fichaVantagemRepository.save(fichaVantagem);
+        fichaService.recalcularFicha(fichaId);
         log.info("Vantagem '{}' comprada para ficha {} (custo: {})", vantagemConfig.getNome(), fichaId, custo);
         return fichaVantagem;
     }
@@ -153,6 +155,7 @@ public class FichaVantagemService {
         fichaVantagem.setCustoPago(novoCusto);
 
         fichaVantagem = fichaVantagemRepository.save(fichaVantagem);
+        fichaService.recalcularFicha(fichaId);
         log.info("Vantagem '{}' da ficha {} subiu para nível {} (custo: {})",
                 fichaVantagem.getVantagemConfig().getNome(), fichaId, novoNivel, novoCusto);
         return fichaVantagem;
@@ -203,6 +206,7 @@ public class FichaVantagemService {
                 .build();
 
         fichaVantagem = fichaVantagemRepository.save(fichaVantagem);
+        fichaService.recalcularFicha(fichaId);
         log.info("Insólitus '{}' concedido pelo Mestre para ficha {} (custo: 0)",
                 vantagemConfig.getNome(), fichaId);
         return fichaVantagem;
@@ -232,6 +236,7 @@ public class FichaVantagemService {
         // 4. Soft delete
         fichaVantagem.delete();
         fichaVantagemRepository.save(fichaVantagem);
+        fichaService.recalcularFicha(fichaId);
         log.info("Vantagem '{}' revogada da ficha {} pelo Mestre",
                 fichaVantagem.getVantagemConfig().getNome(), fichaId);
     }

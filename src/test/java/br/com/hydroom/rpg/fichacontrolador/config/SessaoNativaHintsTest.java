@@ -7,6 +7,9 @@ import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.aot.nativex.FileNativeConfigurationWriter;
+import org.springframework.core.convert.ConversionService;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.aot.hint.RuntimeHints;
 import org.springframework.aot.hint.TypeHint;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,6 +23,12 @@ import org.springframework.util.ClassUtils;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.ObjectOutputStream;
+import java.io.Serializable;
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.io.ObjectInputStream;
 import java.io.ObjectStreamClass;
 import java.io.UncheckedIOException;
@@ -31,12 +40,23 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayDeque;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Deque;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mockingDetails;
 
 /**
  * Na imagem nativa, classe que não foi registrada não vai para a sessão, e ninguém entra. Aqui o login
@@ -56,6 +76,7 @@ class SessaoNativaHintsTest {
     @LocalServerPort private int porta;
     @Autowired private UsuarioRepository usuarioRepository;
     @Autowired private JdbcTemplate jdbc;
+    @MockitoSpyBean(name = "springSessionConversionService") private ConversionService conversao;
 
     private final HttpClient http = HttpClient.newHttpClient();
     private final Set<String> gravadas = new TreeSet<>();
@@ -104,7 +125,19 @@ class SessaoNativaHintsTest {
         usuarioRepository.save(usuario);
         entrar("code=codigo");
 
+        // os objetos como estavam na memória, antes de qualquer troca feita pela gravação
+        List<Object> vivos = mockingDetails(conversao).getInvocations().stream()
+                .filter(chamada -> chamada.getMethod().getName().equals("convert"))
+                .map(chamada -> chamada.getArgument(0))
+                .filter(objeto -> !(objeto instanceof byte[]))
+                .map(Object.class::cast)
+                .toList();
+        assertThat(vivos).isNotEmpty();
+        percorrer(vivos);
+        gravarAmostra(vivos);
+
         assertThat(gravadas).contains(
+                "java.util.Collections$UnmodifiableRandomAccessList",
                 "org.springframework.security.core.context.SecurityContextImpl",
                 "org.springframework.security.web.savedrequest.DefaultSavedRequest",
                 "org.springframework.security.oauth2.core.OAuth2AuthenticationException");
@@ -169,6 +202,86 @@ class SessaoNativaHintsTest {
         }) {
             leitura.readObject();
         }
+    }
+
+    /**
+     * Anota a classe de cada objeto alcançável. Os bytes não bastam: quem tem {@code writeReplace} some
+     * deles, mas a imagem nativa precisa do registro para chegar a chamar o método.
+     */
+    private void percorrer(List<Object> raizes) throws ReflectiveOperationException {
+        Set<Object> vistos = Collections.newSetFromMap(new IdentityHashMap<>());
+        Deque<Object> fila = new ArrayDeque<>(raizes);
+        while (!fila.isEmpty()) {
+            Object objeto = fila.pop();
+            Class<?> classe = objeto.getClass();
+            if (!vistos.add(objeto) || !(objeto instanceof Serializable)) {
+                continue;
+            }
+            for (Class<?> c = classe; c != null && Serializable.class.isAssignableFrom(c); c = c.getSuperclass()) {
+                gravadas.add(c.getName());
+            }
+            if (objeto instanceof String || objeto instanceof Number || objeto instanceof Boolean
+                    || objeto instanceof Enum<?> || objeto instanceof Class<?> || classe.isArray()
+                    && classe.getComponentType().isPrimitive()) {
+                continue;
+            }
+            if (objeto instanceof Object[] vetor) {
+                Arrays.stream(vetor).filter(Objects::nonNull).forEach(fila::add);
+                continue;
+            }
+            if (objeto instanceof Map<?, ?> mapa) {
+                mapa.forEach((chave, valor) -> Stream.of(chave, valor).filter(Objects::nonNull).forEach(fila::add));
+            }
+            if (objeto instanceof Collection<?> itens) {
+                itens.stream().filter(Objects::nonNull).forEach(fila::add);
+            }
+            for (Class<?> c = classe; c != null && c != Object.class; c = c.getSuperclass()) {
+                for (Field campo : c.getDeclaredFields()) {
+                    if ((campo.getModifiers() & (Modifier.STATIC | Modifier.TRANSIENT)) != 0
+                            || campo.getType().isPrimitive()) {
+                        continue;
+                    }
+                    Object valor = ler(objeto, campo);
+                    if (valor != null) {
+                        fila.add(valor);
+                    }
+                }
+            }
+        }
+    }
+
+    /** Campo de classe do Java não abre por reflexão; no teste, lê pela memória. */
+    @SuppressWarnings({"deprecation", "removal"})
+    private static Object ler(Object objeto, Field campo) throws ReflectiveOperationException {
+        if (campo.trySetAccessible()) {
+            return campo.get(objeto);
+        }
+        Field f = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
+        f.setAccessible(true);
+        sun.misc.Unsafe memoria = (sun.misc.Unsafe) f.get(null);
+        return memoria.getObject(objeto, memoria.objectFieldOffset(campo));
+    }
+
+    /**
+     * Com {@code -Dsessao.amostra=pasta}, grava o que foi para a sessão e o registro de
+     * {@link NativeHintsRegistrar}, para o ensaio nativo curto ({@link LerEGravarSessao}).
+     */
+    private static void gravarAmostra(List<Object> vivos) throws IOException {
+        String pasta = System.getProperty("sessao.amostra");
+        if (pasta == null) {
+            return;
+        }
+        Files.createDirectories(Path.of(pasta));
+        int n = 0;
+        for (Object objeto : vivos) {
+            try (ObjectOutputStream saida = new ObjectOutputStream(
+                    Files.newOutputStream(Path.of(pasta, "atributo-" + n++ + ".ser")))) {
+                saida.writeObject(objeto);
+            }
+        }
+        RuntimeHints hints = new RuntimeHints();
+        new NativeHintsRegistrar().registerHints(hints, SessaoNativaHintsTest.class.getClassLoader());
+        new FileNativeConfigurationWriter(Path.of(pasta)).write(hints);
     }
 
     private static String cookie(HttpResponse<?> resposta) {

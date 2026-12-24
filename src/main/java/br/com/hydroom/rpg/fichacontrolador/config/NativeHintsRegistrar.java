@@ -11,6 +11,12 @@ import org.springframework.beans.factory.config.BeanDefinition;
 import org.springframework.context.annotation.ClassPathScanningCandidateComponentProvider;
 import org.springframework.util.ClassUtils;
 
+import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+
 
 public class NativeHintsRegistrar implements RuntimeHintsRegistrar {
 
@@ -117,6 +123,7 @@ public class NativeHintsRegistrar implements RuntimeHintsRegistrar {
     public void registerHints(RuntimeHints hints, ClassLoader classLoader) {
         registrarSerializacao(hints, classLoader, NA_SESSAO);
         registrarSerializacao(hints, classLoader, NA_SESSAO_SE_O_GOOGLE_FALHAR);
+        registrarSerializacao(hints, classLoader, familiasDeColecoes());
         registrarUsoPorReflexao(hints, classLoader);
 
         // Hibernate 7 strategy classes: AOT-generated reflect-config references
@@ -254,6 +261,32 @@ public class NativeHintsRegistrar implements RuntimeHintsRegistrar {
                     ? TypeReference.of(ClassUtils.resolveClassName(nome, classLoader))
                     : TypeReference.of(nome);
             hints.reflection().registerType(referencia, tipo -> tipo.withJavaSerialization(true));
+        }
+    }
+
+    /**
+     * Todas as coleções prontas do Java: a classe usada muda com o tamanho e o tipo da lista
+     * ({@code List.of} de um ou de três elementos, lista vazia, lista só de leitura), e as que trocam
+     * a si mesmas na gravação ({@code writeReplace}) não aparecem nos bytes.
+     */
+    private String[] familiasDeColecoes() {
+        List<String> nomes = new ArrayList<>(List.of("java.util.CollSer"));
+        acrescentarInternas(nomes, Collections.class, "Unmodifiable", "Synchronized", "Empty", "Singleton",
+                "Checked", "SetFromMap", "ReverseComparator");
+        try {
+            acrescentarInternas(nomes, Class.forName("java.util.ImmutableCollections"), "");
+        } catch (ClassNotFoundException e) {
+            throw new IllegalStateException(e);
+        }
+        return nomes.toArray(String[]::new);
+    }
+
+    private void acrescentarInternas(List<String> nomes, Class<?> dona, String... prefixos) {
+        for (Class<?> interna : dona.getDeclaredClasses()) {
+            if (Serializable.class.isAssignableFrom(interna) && !interna.isInterface()
+                    && Arrays.stream(prefixos).anyMatch(interna.getSimpleName()::startsWith)) {
+                nomes.add(interna.getName());
+            }
         }
     }
 

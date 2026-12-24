@@ -38,6 +38,39 @@ jobs:
             echo "- memória: $(free -m | awk '/^Mem:/ {print $2}') MiB"
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+
+      # um ou dois minutos: se a sessão não gravar em nativo, nem começa a compilação do sistema
+      - name: Ensaio nativo curto (só a sessão)
+        id: ensaio
+        timeout-minutes: 12
+        run: |
+          set -o pipefail
+          inicio=$(date +%s)
+          codigo=0
+          {
+            ./mvnw -B -q test -Dtest=SessaoNativaHintsTest -Djacoco.skip=true -Dsessao.amostra="$PWD/target/amostra-sessao" &&
+            ./mvnw -B -q dependency:build-classpath -Dmdep.outputFile="$PWD/target/caminho.txt" &&
+            # só o que a sessão usa: o resto traria configuração nativa que não interessa aqui
+            tr ':' '\n' < target/caminho.txt | grep -E '/(spring-core|spring-web|spring-security-[a-z0-9-]+|tomcat-embed-core|commons-logging|jspecify)-[0-9]' | paste -sd: - > target/caminho-sessao.txt &&
+            docker run --rm -v "$PWD:$PWD" -v "$HOME/.m2:$HOME/.m2:ro" -w "$PWD" --entrypoint bash \
+              ghcr.io/graalvm/native-image-community:25 -c '
+                native-image --no-fallback -o target/ler-sessao \
+                  -cp "target/test-classes:target/amostra-sessao:$(cat target/caminho-sessao.txt)" \
+                  br.com.hydroom.rpg.fichacontrolador.config.LerEGravarSessao &&
+                target/ler-sessao target/amostra-sessao'
+          } 2>&1 | tee log/ensaio-sessao.log || codigo=$?
+          {
+            echo "## Ensaio nativo da sessão"
+            echo "- resultado: $([ $codigo = 0 ] && echo passou || echo FALHOU) em $(( $(date +%s) - inicio )) s"
+            grep -E 'atributos lidos|^atributo-|Missing|ERROR' log/ensaio-sessao.log | head -15 | sed 's/^/    /' || true
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit $codigo
+
       - name: Compilar a imagem nativa
         id: nativa
         continue-on-error: true
@@ -74,6 +107,7 @@ jobs:
 
       - name: Compilar a imagem JVM (a que seria publicada)
         id: jvm
+        if: ${{ !cancelled() }}
         continue-on-error: true
         timeout-minutes: 10
         run: |

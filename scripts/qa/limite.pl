@@ -1,11 +1,11 @@
 #!/usr/bin/perl
-# Roda um comando com limite de tempo. O "ng build" as vezes termina e nao encerra:
+# Roda um comando com limite de tempo. O "ng build" (tambem por "npm run build") as vezes termina e nao encerra:
 # quando ele anuncia "Output location:", espera 5 s e encerra o que sobrou, com codigo 0;
 # quando anuncia "bundle generation failed", faz o mesmo com codigo 1.
 # Uso: limite.pl <segundos> <comando...>
 use strict; use warnings;
 my $max = shift @ARGV;
-my $ng = "@ARGV" =~ /\bng(?:\.js)?["']?\s+build\b/ && "@ARGV" !~ /--watch/;
+my $ng = "@ARGV" =~ /\bng(?:\.js)?["']?\s+build\b|\bnpm run build\b/ && "@ARGV" !~ /--watch/;
 pipe(my $r, my $w) or die $! if $ng;
 my $pid = fork() // die "nao executou: $!\n";
 if (!$pid) {

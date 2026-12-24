@@ -378,3 +378,15 @@ Eu tinha passado essa tela no bloco 2 sem apontar nada disso: erro meu.
 - "?" 44x44 em Classes, Raças, Itens, Raridades e Tipos de item; texto e exemplo abrem sem rolagem lateral (Raridades: só o botão conferido).
 - Efeito do item, "Valor Fixo": menos e mais 44x44; −2 pelo botão grava ("Efeito adicionado"); efeito de teste removido depois.
 - Observação: o cartão do efeito mostra "Bônus em Atributo +1 / −2" sem dizer qual atributo.
+
+## FE-3 · restante (e, f, g, abas)
+
+| Item | Resultado |
+|---|---|
+| e. Jogo sem jogador aprovado: explica, "Ver participantes", Salvar travado | passou |
+| f. Conceder XP: soma (600+600+1800=3000), sobe ao nível 2, sem erro 400 | passou; na subida saem 2 avisos ("XP concedido" e "Nível 2!"), o roteiro pede um (baixa) |
+| g. Ficha de outro jogo por link, com o outro ativo | **falhou (R29)** |
+| Abas novas (resumo, atributos) abrem sem erro | passou |
+| h | depende do FE-4A |
+
+- **R29 · média · botões de Mestre em jogo onde sou só jogador:** jogo 10 ativo (sou Mestre), abrir `/mestre/fichas/52` (jogo 9, sou jogador): aparecem Deletar, Conceder XP, Conceder Insólitus, Conceder Dado e Resetar (Mestre). Os botões seguem o jogo ativo, não o da ficha. O caso inverso mostra os botões de Mestre corretamente. `/jogador/fichas/52` com o 10 ativo cai em `/mestre/dashboard`.

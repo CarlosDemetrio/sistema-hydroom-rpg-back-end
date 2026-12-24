@@ -156,6 +156,9 @@ Testes: um processo por vez, pela fila scripts/qa/um-teste.sh.
 ## Decisão do Orquestrador (24/12): vida e essência por ação, aplicada no servidor
 Dano, cura e gasto vão como ação com id próprio; o servidor soma, corta em 0..total, aplica uma vez só e devolve o que valeu. Desfazer é pelo id da ação. Resolve duas abas, resposta perdida, Mestre e jogador ao mesmo tempo, e acaba com a pergunta de conflito ao jogador. BE-10 e ajuste do FE-6A.
 
+## DECIDIDO pelo dono (24/12): Cloudflare + Neon grátis
+"Realmente irei migrar tudo pra cloudflare + neon. Acredito que o limite grátis do neon já atenda esse sistema. Serão poucos usuários." Plano em pacotes/OPS-1.md (Analista - Nimbo). A troca é depois das correções. A pergunta sobre mudar o deploy do Google (--timeout, --max-instances) perde o sentido.
+
 ## Ideia do dono (24/12): migrar para Cloudflare, aguardando decisão, só depois das correções
 - Recomendação: front em Workers static assets, back em Cloudflare Containers (JVM, linux/amd64), Postgres do PlanetScale pago pela fatura da Cloudflare. Não usar D1: é SQLite, acessado por Worker ou HTTP, sem JDBC documentado, e o back é Hibernate com transações.
 - A provar antes: conexão do container ao Postgres na 5432 (a doc diz que outras portas saem direto com enableInternet true), tempo de partida da JVM, SSE pelo Worker, latência container x banco.

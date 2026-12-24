@@ -33,7 +33,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 |---|---|---|---|
 | CVE (Angular 21.2.28, Boot 4.0.11, PrimeNG fixo em 21.1.1) | Orquestrador | fix/cves | integrado no back (923 testes, 0 falhas); front verde fora as 26 falhas antigas |
 | FE-1 sessão e navegação | Builder FE - Bilro | fix/fe-sessao | em andamento |
-| FE-2 base de configuração e tema | Builder FE - Urdume | fix/fe-config-base | em revisão (Revisor - Lente) |
+| FE-2 base de configuração e tema | Builder FE - Urdume | fix/fe-config-base | 3a pediu 1 correção; com Urdume |
 | FE-9 a FE-13 telas do Mestre | a recrutar | ver pacotes | aguardando FE-1, FE-2 e BE-1 |
 | FE-3 contratos da ficha | a recrutar | fix/fe-contratos | aguardando FE-1 |
 | FE-4 a FE-8 | a recrutar | ver pacotes | aguardando FE-3 e BE-1 (FE-4 também FE-5A e FE-5B) |
@@ -45,7 +45,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | FE-18 base de celular e peso | a recrutar | ver pacote | aguardando FE-1 e FE-2; antes ou junto das telas |
 | BE-7 campos opcionais e upload grande | Builder BE - Fole | fix/be-campos-opcionais | 3a aprovado, integrado (8c14c56); falta 3b |
 | BE-4 fórmulas, dados padrão, imagem, visibilidade | Builder BE - Fole | fix/be-formulas | 3a aprovado, integrado (498160a); falta 3b na tela |
-| BE-1 contrato | Builder BE - Bigorna | fix/be-contrato | em andamento |
+| BE-1 contrato | Builder BE - Bigorna | fix/be-contrato | em revisão (Revisor - Calibre) |
 | BE-5 duplicar e exportar jogo | Builder BE - Tenaz | fix/be-duplicar-jogo | 3a pediu 1 ajuste (homônimo excluído no import) |
 
 ## Decisões tomadas com a carta branca do dono (reversíveis)

@@ -1,0 +1,104 @@
+package br.com.hydroom.rpg.fichacontrolador.controller;
+
+import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarJogoRequest;
+import br.com.hydroom.rpg.fichacontrolador.model.Jogo;
+import br.com.hydroom.rpg.fichacontrolador.model.JogoParticipante;
+import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
+import br.com.hydroom.rpg.fichacontrolador.repository.JogoParticipanteRepository;
+import br.com.hydroom.rpg.fichacontrolador.repository.UsuarioRepository;
+import br.com.hydroom.rpg.fichacontrolador.service.JogoService;
+import com.jayway.jsonpath.JsonPath;
+import jakarta.persistence.EntityManager;
+import org.junit.jupiter.api.BeforeEach;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.context.WebApplicationContext;
+
+import java.util.List;
+import java.util.UUID;
+
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+
+/**
+ * Base dos testes de contrato HTTP: um jogo com configuração padrão, um Mestre e um Jogador.
+ * Tudo roda na transação do teste e é desfeito ao final.
+ */
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)
+@ActiveProfiles("test")
+@Transactional
+abstract class ContratoMvcTestBase {
+
+    @Autowired private WebApplicationContext context;
+    @Autowired protected UsuarioRepository usuarioRepository;
+    @Autowired protected JogoParticipanteRepository participanteRepository;
+    @Autowired protected JogoService jogoService;
+    @Autowired protected EntityManager entityManager;
+
+    protected MockMvc mockMvc;
+    protected Usuario mestre;
+    protected Usuario jogador;
+    protected Jogo jogo;
+
+    @BeforeEach
+    void montarCenarioBase() {
+        mockMvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
+        mestre = criarUsuario("Mestre Contrato", "MESTRE");
+        jogador = criarUsuario("Jogador Contrato", "JOGADOR");
+        jogo = criarJogo(mestre, "Jogo Contrato " + UUID.randomUUID());
+    }
+
+    protected Usuario criarUsuario(String nome, String role) {
+        String id = UUID.randomUUID().toString();
+        return usuarioRepository.save(Usuario.builder()
+                .nome(nome).email(id + "@test.com").provider("google").providerId(id).role(role).build());
+    }
+
+    protected Jogo criarJogo(Usuario dono, String nome) {
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(dono.getEmail(), null, List.of()));
+        Jogo criado = jogoService.criarJogo(CriarJogoRequest.builder().nome(nome).build());
+        SecurityContextHolder.clearContext();
+        sincronizar();
+        return criado;
+    }
+
+    protected JogoParticipante participar(Jogo alvo, Usuario usuario, RoleJogo role, StatusParticipante status) {
+        JogoParticipante participante = participanteRepository.save(JogoParticipante.builder()
+                .jogo(alvo).usuario(usuario).role(role).status(status).build());
+        sincronizar();
+        return participante;
+    }
+
+    /** Força a próxima leitura a vir do banco, como em uma requisição real. */
+    protected void sincronizar() {
+        entityManager.flush();
+        entityManager.clear();
+    }
+
+    protected ResultActions como(Usuario usuario, MockHttpServletRequestBuilder request) throws Exception {
+        sincronizar();
+        return mockMvc.perform(request.with(user(usuario.getEmail()).roles(usuario.getRole()))
+                .contentType("application/json"));
+    }
+
+    protected Long criarEObterId(String url, String json, Object... uriVars) throws Exception {
+        String body = como(mestre, post(url, uriVars).content(json)).andReturn().getResponse().getContentAsString();
+        return ((Number) JsonPath.read(body, "$.id")).longValue();
+    }
+
+    protected <T> T ler(ResultActions resultado, String caminho) throws Exception {
+        return JsonPath.read(resultado.andReturn().getResponse().getContentAsString(), caminho);
+    }
+}

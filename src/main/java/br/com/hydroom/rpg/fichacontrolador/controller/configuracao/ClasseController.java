@@ -18,6 +18,14 @@ import br.com.hydroom.rpg.fichacontrolador.service.JogoService;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.ClasseConfiguracaoService;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.ClassePontosConfigService;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.ClasseVantagemPreDefinidaService;
+import br.com.hydroom.rpg.fichacontrolador.service.ReordenacaoService;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ReordenarRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ClasseBonusRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.configuracao.ClasseBonusResponse;
+import br.com.hydroom.rpg.fichacontrolador.model.ClasseBonus;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ClasseAptidaoBonusRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.configuracao.ClasseAptidaoBonusResponse;
+import br.com.hydroom.rpg.fichacontrolador.model.ClasseAptidaoBonus;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -55,11 +63,22 @@ public class ClasseController {
 
     private final ClasseConfiguracaoService configuracaoService;
     private final JogoService jogoService;
+    private final ReordenacaoService reordenacaoService;
     private final ClassePersonagemMapper mapper;
     private final ClassePontosConfigService classePontosConfigService;
     private final ClasseVantagemPreDefinidaService classeVantagemPreDefinidaService;
     private final ClassePontosConfigMapper classePontosConfigMapper;
     private final ClasseVantagemPreDefinidaMapper classeVantagemPreDefinidaMapper;
+
+    @PutMapping("/reordenar")
+    @PreAuthorize("hasRole('MESTRE')")
+    @Operation(summary = "Reordenar classes (Apenas MESTRE)", description = "Atualiza a ordem de exibição de múltiplos itens em batch")
+    public ResponseEntity<Void> reordenar(
+            @RequestParam Long jogoId,
+            @Valid @RequestBody ReordenarRequest request) {
+        reordenacaoService.reordenarClasses(jogoId, request.itens());
+        return ResponseEntity.noContent().build();
+    }
 
     @GetMapping
     @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
@@ -268,6 +287,64 @@ public class ClasseController {
             @PathVariable Long id,
             @PathVariable Long predefinidaId) {
         classeVantagemPreDefinidaService.deletar(id, predefinidaId);
+        return ResponseEntity.noContent().build();
+    }
+
+    // ===== ENDPOINTS DE BÔNUS =====
+
+    @GetMapping("/{id}/bonus")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @Operation(summary = "Listar bônus de uma classe")
+    public ResponseEntity<List<ClasseBonusResponse>> listarBonus(@PathVariable Long id) {
+        return ResponseEntity.ok(
+            configuracaoService.listarBonus(id).stream().map(mapper::toBonusResponse).toList()
+        );
+    }
+
+    @PostMapping("/{id}/bonus")
+    @PreAuthorize("hasRole('MESTRE')")
+    @Operation(summary = "Adicionar bônus a uma classe (Apenas MESTRE)")
+    public ResponseEntity<ClasseBonusResponse> adicionarBonus(
+            @PathVariable Long id,
+            @Valid @RequestBody ClasseBonusRequest request) {
+        ClasseBonus cb = configuracaoService.adicionarBonus(id, request.bonusId(), request.valorPorNivel());
+        return ResponseEntity.status(HttpStatus.CREATED).body(mapper.toBonusResponse(cb));
+    }
+
+    @DeleteMapping("/{id}/bonus/{bonusId}")
+    @PreAuthorize("hasRole('MESTRE')")
+    @Operation(summary = "Remover bônus de uma classe (Apenas MESTRE)")
+    public ResponseEntity<Void> removerBonus(@PathVariable Long id, @PathVariable Long bonusId) {
+        configuracaoService.removerBonus(id, bonusId);
+        return ResponseEntity.noContent().build();
+    }
+
+    // ===== ENDPOINTS DE BÔNUS DE APTIDÃO =====
+
+    @GetMapping("/{id}/aptidao-bonus")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @Operation(summary = "Listar bônus de aptidão de uma classe")
+    public ResponseEntity<List<ClasseAptidaoBonusResponse>> listarAptidaoBonus(@PathVariable Long id) {
+        return ResponseEntity.ok(
+            configuracaoService.listarAptidaoBonus(id).stream().map(mapper::toAptidaoResponse).toList()
+        );
+    }
+
+    @PostMapping("/{id}/aptidao-bonus")
+    @PreAuthorize("hasRole('MESTRE')")
+    @Operation(summary = "Adicionar bônus de aptidão a uma classe (Apenas MESTRE)")
+    public ResponseEntity<ClasseAptidaoBonusResponse> adicionarAptidaoBonus(
+            @PathVariable Long id,
+            @Valid @RequestBody ClasseAptidaoBonusRequest request) {
+        ClasseAptidaoBonus cab = configuracaoService.adicionarAptidaoBonus(id, request.aptidaoId(), request.bonus());
+        return ResponseEntity.status(HttpStatus.CREATED).body(mapper.toAptidaoResponse(cab));
+    }
+
+    @DeleteMapping("/{id}/aptidao-bonus/{aptidaoBonusId}")
+    @PreAuthorize("hasRole('MESTRE')")
+    @Operation(summary = "Remover bônus de aptidão de uma classe (Apenas MESTRE)")
+    public ResponseEntity<Void> removerAptidaoBonus(@PathVariable Long id, @PathVariable Long aptidaoBonusId) {
+        configuracaoService.removerAptidaoBonus(id, aptidaoBonusId);
         return ResponseEntity.noContent().build();
     }
 }

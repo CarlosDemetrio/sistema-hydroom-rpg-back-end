@@ -15,6 +15,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
@@ -27,7 +28,7 @@ import org.springframework.web.context.WebApplicationContext;
 import java.util.List;
 import java.util.UUID;
 
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
@@ -89,7 +90,8 @@ abstract class ContratoMvcTestBase {
 
     protected ResultActions como(Usuario usuario, MockHttpServletRequestBuilder request) throws Exception {
         sincronizar();
-        return mockMvc.perform(request.with(user(usuario.getEmail()).roles(usuario.getRole()))
+        return mockMvc.perform(request.with(authentication(new UsernamePasswordAuthenticationToken(
+                        usuario.getEmail(), null, List.of(new SimpleGrantedAuthority("ROLE_" + usuario.getRole())))))
                 .contentType("application/json"));
     }
 

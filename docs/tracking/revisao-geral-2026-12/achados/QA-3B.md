@@ -432,3 +432,11 @@ API, jogo novo "QA BE3" (12).
 
 - **R32 · média · a ajuda do "?" abre com uma moldura colada no texto:** o foco vai para o bloco inteiro (`.ajuda-conteudo`, contorno de 2px na cor de destaque) sem respiro interno; parece caixa selecionada. No computador e na gaveta do celular. Prints `fe1-1440-tt-ajuda2.png` e `fe1-390-tt-ajuda2.png`. Esperado: respiro interno e contorno só na navegação por teclado.
 - Tooltips de "Editar" e "Excluir" (1440): com o mouse entrando e saindo aparecem um por vez e somem. Vi os dois juntos, um cortando o outro, só com o ponteiro simulado do portal; se acontece com mouse de verdade, **não confirmado**.
+
+## FE-12C · 13 telas simples (parcial, parado em 14:01 a pedido)
+
+| Roteiro | Resultado |
+|---|---|
+| 1. Criar, reabrir com todos os campos, apagar a descrição (390): Gêneros, Atributos, Aptidões | passou |
+| 9 (parte). Tipos de aptidão a 360 com a identidade nova: lista e formulário sem corte, quebra ou rolagem | passou |
+| Demais telas e itens 2 a 8, 10 e o roteiro extra | **não testados** (o dono está usando o 4211) |

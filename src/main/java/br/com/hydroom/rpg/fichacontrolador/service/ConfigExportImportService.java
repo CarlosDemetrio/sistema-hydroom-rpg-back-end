@@ -244,7 +244,17 @@ public class ConfigExportImportService {
                                 .map(v -> new ConfigExportResponse.VantagemPreDefinidaExport(
                                         v.getNivel(), nome(nomesVantagens, v.getVantagemConfig(), VantagemConfig::getId)))
                                 .filter(v -> v.vantagemNome() != null)
-                                .toList()))
+                                .toList(),
+                        new ConfigExportResponse.AparenciaRacaExport(
+                                r.getAlturaMin(),
+                                r.getAlturaMax(),
+                                r.getIdadeMin(),
+                                r.getIdadeMax(),
+                                r.getPesoMin(),
+                                r.getPesoMax(),
+                                r.getCoresOlhos(),
+                                r.getCoresCabelo(),
+                                r.getCoresPele())))
                 .toList();
 
         var vantagens = listaVantagens.stream()
@@ -528,12 +538,12 @@ public class ConfigExportImportService {
 
         Map<Raca, ConfigExportResponse.RacaExport> racasNovas = new LinkedHashMap<>();
         for (var item : request.racas()) {
-            gravar(Raca.class, jogoId, "nome", item.nome(), item, Raca.builder()
+            gravar(Raca.class, jogoId, "nome", item.nome(), item, comAparencia(Raca.builder()
                     .jogo(jogo)
                     .nome(item.nome())
                     .descricao(item.descricao())
                     .ordemExibicao(ou(item.ordemExibicao(), 0))
-                    .build(), racaRepository::save)
+                    .build(), item.aparencia()), racaRepository::save)
                     .ifPresent(gravada -> racasNovas.put(gravada, item));
         }
 
@@ -1019,6 +1029,22 @@ public class ConfigExportImportService {
                         .build());
             }
         }
+    }
+
+    private static Raca comAparencia(Raca raca, ConfigExportResponse.AparenciaRacaExport aparencia) {
+        if (aparencia == null) {
+            return raca;
+        }
+        raca.setAlturaMin(aparencia.alturaMin());
+        raca.setAlturaMax(aparencia.alturaMax());
+        raca.setIdadeMin(aparencia.idadeMin());
+        raca.setIdadeMax(aparencia.idadeMax());
+        raca.setPesoMin(aparencia.pesoMin());
+        raca.setPesoMax(aparencia.pesoMax());
+        raca.setCoresOlhos(aparencia.coresOlhos());
+        raca.setCoresCabelo(aparencia.coresCabelo());
+        raca.setCoresPele(aparencia.coresPele());
+        return raca;
     }
 
     private void importarSubRecursosDeRaca(Raca raca, ConfigExportResponse.RacaExport item,

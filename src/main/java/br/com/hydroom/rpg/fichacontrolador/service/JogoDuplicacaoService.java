@@ -13,6 +13,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -289,6 +290,15 @@ public class JogoDuplicacaoService {
                     .nome(original.getNome())
                     .descricao(original.getDescricao())
                     .ordemExibicao(original.getOrdemExibicao())
+                    .alturaMin(original.getAlturaMin())
+                    .alturaMax(original.getAlturaMax())
+                    .idadeMin(original.getIdadeMin())
+                    .idadeMax(original.getIdadeMax())
+                    .pesoMin(original.getPesoMin())
+                    .pesoMax(original.getPesoMax())
+                    .coresOlhos(new ArrayList<>(original.getCoresOlhos()))
+                    .coresCabelo(new ArrayList<>(original.getCoresCabelo()))
+                    .coresPele(new ArrayList<>(original.getCoresPele()))
                     .build()));
     }
 

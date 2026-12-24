@@ -136,7 +136,21 @@ public record ConfigExportResponse(
             List<RacaBonusExport> bonusAtributos,
             List<String> classesPermitidas,
             List<PontosNivelExport> pontos,
-            List<VantagemPreDefinidaExport> vantagensPreDefinidas
+            List<VantagemPreDefinidaExport> vantagensPreDefinidas,
+            AparenciaRacaExport aparencia
+    ) {}
+
+    /** Nulo em arquivo exportado antes de a raça ter aparência. */
+    public record AparenciaRacaExport(
+            Integer alturaMin,
+            Integer alturaMax,
+            Integer idadeMin,
+            Integer idadeMax,
+            BigDecimal pesoMin,
+            BigDecimal pesoMax,
+            List<String> coresOlhos,
+            List<String> coresCabelo,
+            List<String> coresPele
     ) {}
 
     public record VantagemExport(

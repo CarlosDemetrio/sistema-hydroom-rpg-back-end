@@ -94,3 +94,13 @@ Dono: "o site precisa ser SUPER otimizado para mobile, porque vai ser o que os j
 - Resposta de "Salvar e criar outro" só prepara o próximo se o diálogo ainda está aberto e o jogo é o mesmo do envio.
 - Resposta de gravação sempre amarrada à abertura do diálogo e ao jogo do envio (número que muda ao abrir e fechar): resposta atrasada nunca mexe no registro aberto depois. Vale para salvar, seções, listas de apoio e erros.
 - A fonte raiz é 14 px: 2.75rem dá 38,5 px. Alvo de toque se escreve em px (44px), não em rem.
+
+## Ações fixas no celular (pedido do dono em 24/12)
+"acho que as ações poderiam ser fixas no mobile, para as pessoas entenderem"
+- Abaixo de 768 px, a ação principal da tela fica numa barra fixa embaixo, sempre visível, com ícone E texto que diz o que acontece ("Criar personagem", "Salvar", "Aplicar dano"). Nada de só ícone.
+- No máximo 2 ações na barra: a principal em destaque e uma secundária. O resto vai em "Mais", com texto.
+- Ação desabilitada continua visível e diz o motivo ao lado.
+- Ações de um item da lista ficam visíveis no cartão ou num botão "Ações" com texto; nunca só ao passar o mouse, deslizar ou segurar.
+- A barra não cobre a última linha do conteúdo, nem o aviso (toast), respeita a área segura do iPhone, tem 44 px de toque e some atrás de diálogo e gaveta. Com o teclado aberto, não cobre o campo que está sendo digitado.
+- A mesma barra em todas as telas: um componente só em shared/. Diálogos já têm o rodapé fixo e seguem assim.
+- No computador, as ações continuam onde estão.

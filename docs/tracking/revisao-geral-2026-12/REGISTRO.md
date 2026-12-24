@@ -50,11 +50,11 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | BE-4 fórmulas, dados padrão, imagem, visibilidade | Builder BE - Fole | fix/be-formulas | 3a aprovado, integrado (498160a); falta 3b na tela |
 | FE-19 ajuda e primeiros passos | Builder FE - Cinzel | fix/fe-ajuda | em andamento (parte central); antes de FE-9, FE-12, FE-13 e das telas do jogador |
 | FE-19C ajuda em classes, raças e itens; desenho 7.2 e 7.3 em classes e raças | a definir | fix/fe-ajuda-config | na fila; depois de FE-19, FE-10 e FE-11 |
-| BE-9A casos de cálculo | Builder BE - Cadinho | fix/be-casos-calculo (sobre o BE-2) | em andamento; libera o FE-21 |
+| BE-9A casos de cálculo | Cadinho; 3a Revisor - Prisco | fix/be-casos-calculo (sobre o BE-2) | em revisão (f17489a); integrar junto com o BE-2 |
 | BE-9B canal, sessão e pacote de regras | a definir | fix/be-tempo-real | na fila; depois do BE-3; libera o FE-20 |
 | BE-9C ligar os eventos | a definir | fix/be-tempo-real | na fila; depois do BE-8 |
 | FE-20 canal e regras no aparelho | a definir | a criar | na fila; depois de FE-1, FE-3 e BE-9B |
-| FE-21 cálculos na hora | a definir | fix/fe-calculos | na fila; depois de BE-9A; antes de FE-4B, FE-4C, FE-5D e FE-6A |
+| FE-21 cálculos na hora | Builder FE - Compasso | fix/fe-calculos | em andamento; antes de FE-4B, FE-4C, FE-5D e FE-6A |
 | Sobras do FE-1: trocar isMestre() por ContextService.ehMestreAtivo() em ficha-management-facade (FE-3), prospeccao (FE-6B), ficha-detail (FE-4A), ficha-wizard (FE-5D) | nos pacotes citados | - | anotado |
 | FE-12B editor de fórmulas | Cinzel; 3a Lente aprovado | fix/fe-formulas | integrado (85d0ecf); 3b pendente com o FE-12 |
 | FE-10 classes e raças | Lume; 3a Prisco pediu 2 ajustes | fix/fe-config-classes | em ajuste |

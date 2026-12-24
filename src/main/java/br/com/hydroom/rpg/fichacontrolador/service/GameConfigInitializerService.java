@@ -490,6 +490,15 @@ public class GameConfigInitializerService {
                         .nome(dto.getNome())
                         .descricao(dto.getDescricao())
                         .ordemExibicao(dto.getOrdemExibicao())
+                        .alturaMin(dto.getAlturaMin())
+                        .alturaMax(dto.getAlturaMax())
+                        .idadeMin(dto.getIdadeMin())
+                        .idadeMax(dto.getIdadeMax())
+                        .pesoMin(dto.getPesoMin())
+                        .pesoMax(dto.getPesoMax())
+                        .coresOlhos(new ArrayList<>(dto.getCoresOlhos()))
+                        .coresCabelo(new ArrayList<>(dto.getCoresCabelo()))
+                        .coresPele(new ArrayList<>(dto.getCoresPele()))
                         .build())
                 .toList();
 

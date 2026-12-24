@@ -5,6 +5,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 /**
@@ -20,6 +21,28 @@ public class RacaConfigDTO {
     private String nome;
     private String descricao;
     private Integer ordemExibicao;
+
+    // Aparência: faixas e cores possíveis (altura em cm, peso em kg).
+    private Integer alturaMin;
+
+    private Integer alturaMax;
+
+    private Integer idadeMin;
+
+    private Integer idadeMax;
+
+    private BigDecimal pesoMin;
+
+    private BigDecimal pesoMax;
+
+    @Builder.Default
+    private List<String> coresOlhos = List.of();
+
+    @Builder.Default
+    private List<String> coresCabelo = List.of();
+
+    @Builder.Default
+    private List<String> coresPele = List.of();
 
     /** Pontos extras de atributo/vantagem concedidos por esta raça em marcos de nível. */
     @Builder.Default

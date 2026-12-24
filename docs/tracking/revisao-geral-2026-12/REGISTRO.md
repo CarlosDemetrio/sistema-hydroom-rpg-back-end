@@ -13,7 +13,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 |---|---|---|---|
 | Front mestre, shared, PrimeNG | Analista - Prisma (dispensado) | achados/FE-MESTRE.md | entregue: 5 P0, 39 P1, 22 P2 |
 | Front jogador, core | Analista - Bússola (dispensado) | achados/FE-JOGADOR.md | entregue: 7 P0, 51 P1, 13 P2 |
-| Back | Analista - Granito | achados/BE.md | em andamento |
+| Back | Analista - Granito (dispensado) | achados/BE.md | entregue: 10 P0 (9 reproduzidos), 35 P1, 4 P2 |
 | Contrato front x back | Analista - Ponte | achados/CONTRATO.md | em andamento |
 | Passeio nas telas | QA - Vigia | achados/QA.md | em andamento |
 | Fluxo e UI/UX (prioridade do dono) | Analista - Trilha (dispensado) | achados/FLUXO-UX.md | entregue |
@@ -34,6 +34,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | FE-3 contratos da ficha | a recrutar | fix/fe-contratos | aguardando FE-1 |
 | FE-4 a FE-8 | a recrutar | ver pacotes | aguardando FE-3 e BE-1 |
 | TST testes e lint leves | Builder - Pluma | fix/testes-fe, fix/testes-be | em andamento |
+| BE-4 fórmulas, dados padrão, imagem, visibilidade | Builder BE - Fole | fix/be-formulas | em andamento |
 | BE-1 contrato | Builder BE - Bigorna | fix/be-contrato | em andamento |
 
 ## Decisões tomadas com a carta branca do dono (reversíveis)
@@ -49,5 +50,13 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 - Comprar vantagem depois da criação sempre que houver pontos; quem distribui os pontos é o Jogador (em NPC, o Mestre).
 
 ## Ordem
-BE-1 > BE-2 > BE-3. FE-1 e FE-2 > FE-3, FE-9 a FE-13 > FE-5 > FE-4, FE-6 a FE-8, FE-14.
+BE-1 > BE-2 > BE-3; BE-4 e BE-5 independentes. FE-1 e FE-2 > FE-3, FE-9 a FE-13 > FE-5 > FE-4, FE-6 a FE-8, FE-14.
 Testes: um processo por vez, pela fila scripts/qa/um-teste.sh.
+- D-09: "em uso" conta só ficha com valor distribuído, não o registro zerado que toda ficha tem.
+- D-10: vida atual acompanha a total enquanto a ficha é rascunho; depois, não.
+
+## Perguntas para o dono (juntar no fim)
+- D-08 atributos que alimentam vida, essência e carga sem VIG, SAB e FOR.
+- D-02 custo base de vantagem; D-01 variável base; D-05 custo total ou por nível.
+- D-11 52 dos 70 efeitos padrão de vantagem são fórmula customizada, que o cálculo ignora.
+- D-F4 jogador edita Habilidades? D-F6 quem cria jogo vira Mestre?

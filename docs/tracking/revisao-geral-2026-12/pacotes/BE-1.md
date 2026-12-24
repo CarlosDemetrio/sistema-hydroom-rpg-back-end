@@ -24,3 +24,19 @@ Entrega: hashes, diff --stat, totais dos testes, veredito do jev-decide gate e e
 
 ## Atenção à suíte dividida
 -Dtest=Classe NÃO roda as classes @Nested (a divisão perde uns 395 testes sem avisar). Use "Classe,Classe$*" para cada classe e confira a soma: a base tem 923 testes; a entrega precisa ter 923 mais os seus.
+
+## Acréscimos (relatório final do backend, detalhe em achados/BE.md)
+### BE-1 · acréscimos ao pacote existente
+Objetivo: telas de administrador, entrada no jogo e criação de jogo param de falhar.
+Não mudar: cálculo da ficha, configuração padrão.
+Mudanças:
+- `repository/UsuarioRepository.java:25-30` e `service/UsuarioAdminService.java:28-30` (BE-06) → montar `padrao` no service e trocar a condição por `LOWER(u.nome) LIKE :padrao OR LOWER(u.email) LIKE :padrao`:
+  ```java
+  String padrao = (search == null || search.isBlank()) ? "%" : "%" + search.toLowerCase() + "%";
+  ```
+- `service/JogoService.java:178-181` (BE-42) → `ResourceNotFoundException`; ajustar o `catch` de `controller/AuthController.java:70-75`.
+- `dto/request/CriarJogoRequest.java:23-25` e `DuplicarJogoRequest.java:8-10` (BE-45) → `@Size(min = 3, max = 200)`.
+- `service/JogoParticipanteService.java:205-240` (BE-21) → restaurar a linha JOGADOR excluída antes de inserir. O filtro de excluídos a esconde: buscar por query nativa.
+- `exception/GlobalExceptionHandler.java:38` (BE-41) → tratar `ObjectError` que não é `FieldError`.
+
+Teste primeiro: `UsuarioAdminControllerIntegrationTest`: dado um ADMIN com `RefreshAuthoritiesFilter` ativo, quando lista sem busca, então 200. **O erro do BE-06 só aparece em PostgreSQL**: rodar também contra `rpg-qa-postgres`.

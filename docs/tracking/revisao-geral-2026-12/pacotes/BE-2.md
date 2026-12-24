@@ -1,14 +1,30 @@
-# BE-2
-Leia /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/FICHA.md antes. Detalhes em /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/achados. Worktree a criar pelo Orquestrador.
+# PACOTE BE-2
+Leia /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/FICHA.md inteira (a seção Testes vale sobre tudo). Worktree: a criar pelo Orquestrador depois do BE-1. Trabalhe só nela, por caminho absoluto.
+Detalhe de cada ID em /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/achados/BE.md. Raiz do código: src/main/java/br/com/hydroom/rpg/fichacontrolador.
+Um commit por item, teste primeiro, português, semântico, git add por caminho, sem Co-Authored-By, sem push. Uma classe de teste por comando, pela fila, só do que tocou. Se algo não bater, PARE e reporte.
+Entrega: hashes, diff --stat, saída dos testes, veredito do jev-decide gate e o que mudou de contrato para o front.
 
-#### PACOTE N3 · Pontos e vantagens coerentes (back)
-- **Objetivo:** pontos acumulam por nível, a compra respeita o saldo e a vantagem muda os números na hora.
-- **Vem primeiro:** sem ele, o level-up do FE-4 abre, mas mostra e grava saldo errado.
-- **Não mudar:** fórmulas e configuração padrão.
-- **Mudanças** (detalhe em BE.md): `FichaResumoService` (BE-33), `FichaValidationService` (BE-03), `FichaVantagemService` (BE-20, BE-30, BE-31, `custoProximoNivel` do J41, recusar Insólitus na compra do J22), `FichaCalculationService` (BE-32, BE-35), `FichaService` (BE-34).
-- **Teste primeiro** (integração): dado nível 3 na configuração padrão, então o total de pontos de atributo é 9; dado saldo 0, quando compra vantagem, então 422.
-- **Verificação:** `./mvnw -q test -Dtest=<classes tocadas>`.
-- **Depende de:** BE-1, que também altera `FichaService`.
+### BE-2 · Pontos, vida e vantagens (complementa o existente)
+Objetivo: o saldo de pontos é um só em toda a aplicação e a ficha sempre salva.
+Não mudar: fórmulas dos totais, configuração padrão, formato das respostas.
+Mudanças:
+- `repository/NivelConfigRepository.java` → `findByJogoIdAndNivelLessThanEqual(Long jogoId, Integer nivel)`.
+- Novo `service/PontosFichaService.java` → totais de atributo, aptidão e vantagem: soma de `NivelConfig` até `ficha.nivel`, mais classe e raça (aptidão: só `NivelConfig`). Mover para cá o cálculo de `FichaResumoService.java:88-139`.
+- `service/FichaResumoService.java:92-139` (BE-33) → usar `PontosFichaService`. Hoje: `nivelConfigRepository.findByJogoIdAndNivel(jogoId, nivelAtual)`, só o nível atual.
+- `service/FichaValidationService.java:38-54,81-98` (BE-03) → receber o total calculado, não o `NivelConfig`. O limitador por atributo continua vindo do `NivelConfig` de `ficha.nivel`.
+- `service/FichaService.java:1076-1096` (BE-03) → buscar o nível por `ficha.getNivel()`, não por XP. `atualizarAtributos` e `atualizarAptidoes` (BE-34) → validar saldo, 422.
+- `service/FichaService.java` `recalcular` (BE-17) → antes de carregar as listas, criar os sub-registros que faltam, reusando a lógica de `inicializarSubRegistros:776-857`.
+- `service/FichaService.java:317-392` (BE-05) → classe ou raça inexistente vira nula antes de salvar.
+- `service/FichaService.java:423-471` (BE-36) → copiar itens, descrição, descrição física e `outros` das aptidões.
+- `service/FichaCalculationService.java:167,208` (BE-32) → só `null` significa não inicializado; limitar atual ao total; em ficha `RASCUNHO`, atual acompanha o total (D-10):
+  ```java
+  if (vida.getVidaAtual() == null || vida.getVidaAtual() == 0) { vida.setVidaAtual(vidaTotal); } // hoje
+  ```
+  `:500-520` (BE-35) → zerar `classe` das aptidões antes de aplicar. `buildVariaveisAtributos` (BE-12) → incluir `nivel`.
+- `service/FichaVantagemService.java` → BE-20 (restaurar linha excluída), BE-31 (saldo, 422), BE-30 (chamar `FichaService.recalcularFicha(fichaId)` após comprar, subir, conceder e revogar). Conferir dependência circular entre os dois services; se houver, PARE.
+- `service/FichaItemService.java:281` (BE-37) → 422 com durabilidade nula.
+- `repository/FichaItemRepository.java:34-42` (BE-39) → remover `JOIN FETCH ic.efeitos`; conferir que todos os chamadores estão em transação.
 
+Teste primeiro: `FichaServiceIntegrationTest`: dado nível 1 com 3 pontos distribuídos, quando renomeia, então salva. `FichaCalculationItemEfeitoIntegrationTest`: dado dois anéis de +1, então FOR soma 2.
 
-Também BE-23, BE-36, BE-37. Rode cada classe de teste pela fila.
+Insólitus não pode ser comprado (D-07): recusar com 422. Expor custoProximoNivel na resposta de vantagem (J41).

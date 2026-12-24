@@ -17,6 +17,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | Contrato front x back | Analista - Ponte | achados/CONTRATO.md | entregue: 19 P0, 24 P1, 3 P2 |
 | Passeio nas telas | QA - Vigia | achados/QA.md | em andamento |
 | Fluxo e UI/UX (prioridade do dono) | Analista - Trilha (dispensado) | achados/FLUXO-UX.md | entregue |
+| Padrões de fábrica | Analista - Molde (dispensado) | achados/PADROES.md | entregue |
 
 ## Já feito
 - Trabalho da Spec 027 que estava sem commit preservado nos dois repositórios.
@@ -36,6 +37,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | TST testes e lint leves | Builder - Pluma | fix/testes-fe, fix/testes-be | em andamento |
 | BE-4 fórmulas, dados padrão, imagem, visibilidade | Builder BE - Fole | fix/be-formulas | em andamento |
 | BE-1 contrato | Builder BE - Bigorna | fix/be-contrato | em andamento |
+| BE-5 duplicar e exportar jogo | Builder BE - Tenaz | fix/be-duplicar-jogo | em andamento |
 
 ## Decisões tomadas com a carta branca do dono (reversíveis)
 - D01: jogador novo encontra jogos numa lista pública e pede entrada; o Mestre aprova.
@@ -50,7 +52,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 - Comprar vantagem depois da criação sempre que houver pontos; quem distribui os pontos é o Jogador (em NPC, o Mestre).
 
 ## Ordem
-BE-1 > BE-2 > BE-3; BE-4 e BE-5 independentes. FE-1 e FE-2 > FE-3, FE-9 a FE-13 > FE-5 > FE-4, FE-6 a FE-8, FE-14.
+BE-1 > BE-2 > BE-3 > BE-6 > BE-8; BE-5 antes do BE-6; BE-4 antes do BE-8. FE-1 e FE-2 > FE-3, FE-9 a FE-13 > FE-5 > FE-4, FE-6 a FE-8, FE-14; FE-15 > FE-17 por último.
 Testes: um processo por vez, pela fila scripts/qa/um-teste.sh.
 - D-09: "em uso" conta só ficha com valor distribuído, não o registro zerado que toda ficha tem.
 - D-10: vida atual acompanha a total enquanto a ficha é rascunho; depois, não.
@@ -62,7 +64,7 @@ Testes: um processo por vez, pela fila scripts/qa/um-teste.sh.
 - Quem cria um jogo é o Mestre dele.
 - Diagnóstico do jogo avisa o que falta ou está incoerente e leva à tela que resolve.
 - Habilidades do jogo: só o Mestre edita; o jogador consulta (FE-8).
-- Pacotes: BE-6 (depois de BE-3) e FE-15 (por último).
+- Pacotes: BE-6 (depois de BE-3) e FE-15 (por último, seguido só do FE-17).
 
 ## Decisões do contrato (24/12)
 - DP-1: personagem nasce no nível 1; a tela mostra quanto XP falta para o 2 (FE-4). A tabela padrão não muda.

@@ -95,3 +95,5 @@ Do QA do FE-13 (GRAVE, critério de aceite): Editar de um NPC mostra "Pontos 273
 3. Ligar aplicarPadroes, carregando, erroCarga com recarregar, npcTravado, nivelFicha, vitais e numeracao. ConfigStore por computed; carregando só com as listas vazias, senão a recarga ao vivo pisca o esqueleto.
 4. Erro embaixo do campo ao avançar, e lista de erros do 400 ao concluir.
 O componente do FE-22 está em ajuste (não edite): a API principal, secundaria, mais e estado não muda. Os ajustes do FE-5A e FE-5B chegam pelo ramo fix/fe-wizard: trazer por merge antes da entrega.
+
+Divisão (24/12): `comprando` em step-vantagens e os ajustes do distribuidor vêm do Corrimão, em fix/fe-wizard. `mostrarErros = input(false)` em step-identificacao é da Semente, em commit próprio.

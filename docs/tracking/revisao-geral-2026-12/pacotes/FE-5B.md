@@ -64,3 +64,4 @@ Teste primeiro em A1 e em B1 a B4.
 
 ## Roteiro do QA (390x844, 360x800, 1440; claro e escuro)
 a. 65 vantagens: abas com contagem, buscar com e sem acento, categoria, Mostrar mais, saldo fixo. b. Exclusiva de raça, de classe e das duas, com ficha que atende e que não atende. c. Pré-definida e Insólitus concedido em Minhas. d. Comprar e subir com rede lenta, tocar duas vezes. e. Recusa: um aviso, o item fica, saldo certo. f. Derrubar a rede depois de confirmar: saldo e Minhas batem. g. NPC com 0 ponto, acima do saldo e sem vantagens; jogador com resumo falhando. h. Trocar de raça depois de comprar. i. Detalhes em tela cheia; botões a 360 sem cortar "Subir (12 pts)".
+B6. (pedido do FE-5D) saída `comprando = output<boolean>()`: true ao enviar compra ou subida, false ao terminar, inclusive no erro. Teste.

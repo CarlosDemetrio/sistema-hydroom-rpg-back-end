@@ -25,6 +25,7 @@ public interface NpcDificuldadeConfigMapper {
 
     @Mapping(target = "atributoId", source = "atributoConfig.id")
     @Mapping(target = "atributoNome", expression = "java(ReferenciaExcluida.ler(atributo.getAtributoConfig(), AtributoConfig::getNome))")
+    @Mapping(target = "atributoAbreviacao", expression = "java(ReferenciaExcluida.ler(atributo.getAtributoConfig(), AtributoConfig::getAbreviacao))")
     NpcDificuldadeAtributoResponse toAtributoResponse(NpcDificuldadeAtributo atributo);
 
     @Mapping(target = "id", ignore = true)

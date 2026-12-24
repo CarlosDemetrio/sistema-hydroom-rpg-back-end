@@ -43,3 +43,5 @@ Colocar `<app-ajuda>` com estas chaves, conforme [achados/AJUDA.md](../achados/A
 
 ## Tempo real e cálculo (achados/TEMPO-REAL.md)
 - Comprar: botão travado por item, saldo descontado no toque, volta na recusa. Custo: o do servidor.
+
+Do FE-9: step-vantagens lê preRequisitoNome, que o back nunca envia; usar requisitoNome e motivos de vantagens/disponiveis, e então apagar os 2 campos deprecated de vantagem-config.model.ts.

@@ -35,3 +35,5 @@ Regra do dono (24/12): vantagem pode ser exclusiva de uma classe, de uma raça, 
 Diagnóstico: avisar vantagem exclusiva de raça ou classe excluída, e raça + classe impossível porque a raça não permite aquela classe.
 
 Da revisão do FE-12B: sigla com acento ("FÉ") é aceita no cadastro, mas validarFormula a recusa (regex só ASCII) e a minúscula falha no cálculo. Aceitar letras acentuadas nas fórmulas, na validação e no cálculo, com teste.
+
+Do FE-9: o efeito FORMULA_CUSTOMIZADA ignora o alvo escolhido (resolverAlvo): gravar e aplicar o alvo. Lido no código, confirmar com teste.

@@ -35,7 +35,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | Pacote | Agente | Branch | Estado |
 |---|---|---|---|
 | CVE (Angular 21.2.28, Boot 4.0.11, PrimeNG fixo em 21.1.1) | Orquestrador | fix/cves | integrado no back (923 testes, 0 falhas); front verde fora as 26 falhas antigas |
-| FE-1 sessão, papéis e navegação | Bilro (dispensado); 3a Quilha pediu ajustes (achados/REVISAO-FE-1.md); ajuste: Builder FE - Fecho (Opus) | fix/fe-sessao | em ajuste |
+| FE-1 sessão, papéis e navegação | Bilro (dispensado); 3a Quilha pediu ajustes (achados/REVISAO-FE-1.md); ajuste: Builder FE - Fecho (Opus) | fix/fe-sessao | ajustes entregues (f27326d), revisão final com o Quilha |
 | FE-2 base de configuração e tema | Builder FE - Urdume (dispensado) | fix/fe-config-base | 3a aprovado, integrado (0bc880f); 3b com o Vigia; 3b: 2 ajustes (R1, R2) com o Cinzel no FE-19 |
 | FE-3 contratos da ficha | a recrutar | fix/fe-contratos | aguardando FE-1 |
 | FE-4 a FE-8 | a recrutar | ver pacotes | aguardando FE-3 e BE-1 (FE-4 também FE-5A e FE-5B) |

@@ -5,6 +5,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.JogoParticipanteRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.UsuarioRepository;
+import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
 import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -22,6 +23,8 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
@@ -192,8 +195,46 @@ class AuthorizationServiceTest {
         autenticarComo(EMAIL_USUARIO, "ROLE_JOGADOR");
         configurarUsuarioNoRepo(USUARIO_ID);
         when(fichaRepository.existsByIdAndJogadorId(FICHA_ID, USUARIO_ID)).thenReturn(true);
+        when(fichaRepository.findJogoIdById(FICHA_ID)).thenReturn(Optional.of(JOGO_ID));
+        when(participanteRepository.existsByJogoIdAndUsuarioIdAndStatus(
+            JOGO_ID, USUARIO_ID, StatusParticipante.APROVADO)).thenReturn(true);
 
         assertThat(authorizationService.isDonoDaFicha(FICHA_ID)).isTrue();
+    }
+
+    @Test
+    @DisplayName("Dono que não participa mais do jogo retorna false em isDonoDaFicha")
+    void isDonoDaFichaRetornaFalseParaQuemSaiuDoJogo() {
+        autenticarComo(EMAIL_USUARIO, "ROLE_JOGADOR");
+        configurarUsuarioNoRepo(USUARIO_ID);
+        when(fichaRepository.existsByIdAndJogadorId(FICHA_ID, USUARIO_ID)).thenReturn(true);
+        when(fichaRepository.findJogoIdById(FICHA_ID)).thenReturn(Optional.of(JOGO_ID));
+
+        assertThat(authorizationService.isDonoDaFicha(FICHA_ID)).isFalse();
+    }
+
+    // --- exigirParticipacao ---
+
+    @Test
+    @DisplayName("Administrador e Mestre do jogo passam em exigirParticipacao sem participação de jogador")
+    void exigirParticipacaoNaoMudaAdminNemMestre() {
+        autenticarComo(EMAIL_USUARIO, "ROLE_ADMIN");
+        assertThatCode(() -> authorizationService.exigirParticipacao(JOGO_ID, USUARIO_ID)).doesNotThrowAnyException();
+
+        autenticarComo(EMAIL_USUARIO, "ROLE_MESTRE");
+        when(participanteRepository.existsByJogoIdAndUsuarioIdAndRole(JOGO_ID, USUARIO_ID, RoleJogo.MESTRE))
+            .thenReturn(true);
+        assertThatCode(() -> authorizationService.exigirParticipacao(JOGO_ID, USUARIO_ID)).doesNotThrowAnyException();
+    }
+
+    @Test
+    @DisplayName("Quem não participa é recusado em exigirParticipacao")
+    void exigirParticipacaoRecusaQuemSaiu() {
+        autenticarComo(EMAIL_USUARIO, "ROLE_JOGADOR");
+
+        assertThatThrownBy(() -> authorizationService.exigirParticipacao(JOGO_ID, USUARIO_ID))
+            .isInstanceOf(ForbiddenException.class)
+            .hasMessage("Você não participa mais deste jogo.");
     }
 
     @Test

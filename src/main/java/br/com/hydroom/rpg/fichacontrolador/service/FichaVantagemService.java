@@ -71,6 +71,7 @@ public class FichaVantagemService {
     private final FichaAptidaoRepository fichaAptidaoRepository;
     private final JogoParticipanteRepository jogoParticipanteRepository;
     private final UsuarioRepository usuarioRepository;
+    private final AuthorizationService authorizationService;
     private final FormulaEvaluatorService formulaEvaluatorService;
     private final PontosFichaService pontosFichaService;
     private final PartesDoJogoService partesDoJogoService;
@@ -86,15 +87,15 @@ public class FichaVantagemService {
      */
     @Transactional
     public FichaVantagem comprar(Long fichaId, Long vantagemConfigId) {
-        // 1. Verificar se já existe
-        Optional<FichaVantagem> revogada = linhaRevogada(fichaId, vantagemConfigId);
-
-        // 2. Buscar ficha (com os relacionamentos: raça ou classe excluída vem vazia)
+        // 1. Buscar ficha (com os relacionamentos: raça ou classe excluída vem vazia)
         Ficha ficha = fichaRepository.findByIdWithRelationships(fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
 
-        // 3. Verificar acesso de escrita
+        // 2. Verificar acesso de escrita
         verificarAcessoEscrita(ficha);
+
+        // 3. Verificar se já existe
+        Optional<FichaVantagem> revogada = linhaRevogada(fichaId, vantagemConfigId);
 
         // 4. Buscar VantagemConfig
         VantagemConfig vantagemConfig = vantagemConfigRepository.findById(vantagemConfigId)
@@ -195,15 +196,15 @@ public class FichaVantagemService {
      */
     @Transactional
     public FichaVantagem concederInsolitus(Long fichaId, Long vantagemConfigId) {
-        // 1. Verificar se ja existe
-        Optional<FichaVantagem> revogada = linhaRevogada(fichaId, vantagemConfigId);
-
-        // 2. Buscar ficha
+        // 1. Buscar ficha
         Ficha ficha = fichaRepository.findById(fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
 
-        // 3. Verificar que usuario e Mestre
+        // 2. Verificar que usuario e Mestre
         verificarAcessoMestre(ficha);
+
+        // 3. Verificar se ja existe
+        Optional<FichaVantagem> revogada = linhaRevogada(fichaId, vantagemConfigId);
 
         // 4. Buscar VantagemConfig
         VantagemConfig vantagemConfig = vantagemConfigRepository.findById(vantagemConfigId)
@@ -564,6 +565,7 @@ public class FichaVantagemService {
         if (!usuarioAtual.getId().equals(ficha.getJogadorId())) {
             throw new ForbiddenException("Acesso negado: você não tem permissão para acessar esta ficha.");
         }
+        authorizationService.exigirParticipacao(jogoId, usuarioAtual.getId());
     }
 
     private void verificarAcessoMestre(Ficha ficha) {
@@ -597,6 +599,7 @@ public class FichaVantagemService {
         if (!usuarioAtual.getId().equals(ficha.getJogadorId())) {
             throw new ForbiddenException("Acesso negado: você só pode modificar suas próprias fichas.");
         }
+        authorizationService.exigirParticipacao(jogoId, usuarioAtual.getId());
     }
 
     private Usuario getUsuarioAtual() {

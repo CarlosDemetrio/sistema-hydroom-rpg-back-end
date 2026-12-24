@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
 import br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.configuracao.FormulaValidationResult;
 import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
@@ -76,10 +77,12 @@ public class AtributoConfiguracaoService extends AbstractConfiguracaoService<Atr
             TipoSigla.ATRIBUTO
         );
         validarFormulaImpeto(configuracao.getFormulaImpeto());
+        validarFaixa(configuracao);
     }
 
     @Override
     protected void validarAntesAtualizar(AtributoConfig configuracaoExistente, AtributoConfig configuracaoAtualizada) {
+        validarFaixa(configuracaoAtualizada);
         if (!configuracaoExistente.getNome().equalsIgnoreCase(configuracaoAtualizada.getNome())) {
             validateUniqueNome(configuracaoAtualizada.getNome(), configuracaoExistente.getJogo().getId());
         }
@@ -112,6 +115,14 @@ public class AtributoConfiguracaoService extends AbstractConfiguracaoService<Atr
         existente.setDescricaoImpeto(atualizado.getDescricaoImpeto());
         existente.setValorMinimo(atualizado.getValorMinimo());
         existente.setValorMaximo(atualizado.getValorMaximo());
+    }
+
+    private void validarFaixa(AtributoConfig atributo) {
+        Integer minimo = atributo.getValorMinimo();
+        Integer maximo = atributo.getValorMaximo();
+        if (minimo != null && maximo != null && minimo > maximo) {
+            throw new BusinessException("O valor mínimo não pode ser maior que o máximo");
+        }
     }
 
     private void validarFormulaImpeto(String formula) {

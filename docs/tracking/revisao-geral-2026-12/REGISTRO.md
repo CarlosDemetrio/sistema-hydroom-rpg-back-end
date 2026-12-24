@@ -225,7 +225,7 @@ HABILIDADES: lido como aprovado no "pode terminar tudo"; BE-22 vai para a fila d
 | BE-24 partes do jogo que se ligam e desligam (dono) | Analista - Chaveiro (dispensado) | | aprovados BE-24A e FE-45, publicar juntos; BE-24A logo depois de BE-10 e BE-13; FE-45 depois de FE-4A, FE-6A e FE-27 |
 
 BE-9B/9C e FE-20, ao ligar o tempo real: incluir o evento jogo/mural (BE-21A).
-| FE-14 painel do Mestre | Builder FE - Atalaia; 3a Revisor - Lanterna | fix/fe-painel-mestre | 3a pediu ajustes (achados/REVISAO-FE-14.md); dano ou cura no painel fica para o FE-46 |
+| FE-14 painel do Mestre | Atalaia (encerrada); 3a Lanterna APROVADO | fix/fe-painel-mestre | integrado (896dcdd), falta 3b; dano ou cura e aviso de saída no meio do XP no FE-46 |
 | FE-46 painel do Mestre no desenho da Escama | a definir | | depois de FE-28 e FE-14 integrados; ../achados/temas/LEIA.md, "Painel do Mestre" |
 | OPS-A a OPS-D sessão no banco, Neon, imagem, Worker, esteiras, banido fora na hora | Ops - Estaleiro; 3a Revisor - Aldrava (Opus) | fix/ops-cloudflare | entregues (até f5a9380), em 3a; não provado: publicação real, login Google real, esteiras no GitHub |
 | OPS-3 imagens no R2 | Ops - Estaleiro | fix/ops-cloudflare | plano aprovado; depois da OPS-D |

@@ -327,3 +327,18 @@ API e tela: ficha Atlas (Inteligência −3) salva atributos no assistente e no 
 | 8. Admin: busca, própria linha, promover, rebaixar, banir, desbanir, diálogo cheio no escuro | passou (4 usuários, sem página 2) |
 
 - Observação: promover a Administrador troca o papel padrão para Mestre, e rebaixar não devolve "Jogador" (voltei pelo diálogo).
+
+## FE-22 · barra de ações fixa no celular: passou
+
+| Roteiro | Resultado |
+|---|---|
+| 1. Minhas fichas com 0, 2 e 11: um só botão de criar; com 2 não rola; a última linha fica acima da barra (390, 360x640, 844x390) | passou |
+| 2. Atributos, Classes, Itens, Tipos de item cheios: um só "Novo", paginação visível acima da barra | passou (listas vazias não testadas) |
+| 3. Sair para Jogos: sem barra nem espaço sobrando | passou |
+| 5 e 6. Filtro sem resultado: "Limpar filtros" no vazio e em "Mais"; Esc fecha e o foco volta | passou |
+| 7. Diálogo e gaveta de configurações cobrem a barra; 2 avisos ficam no alto | passou |
+| 8. Girar com "Mais" aberta: fecha, sem máscara, texto mantido | passou |
+| 10. 1280 px sem barra | passou |
+| 4 (teclado) e 9 (área segura) | o portal não simula; falta aparelho real |
+
+- A 844 px as telas de configuração voltam ao botão no cabeçalho; Minhas fichas mantém a barra.

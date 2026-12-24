@@ -71,7 +71,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | BE-18 histórico de XP com correção | Analista - Astrolábio | | BE-18A e FE-35 aprovados, a construir depois do BE-17A |
 | BE-19 condições temporárias | Analista - Astrolábio | | BE-19A e FE-36 aprovados, a construir por último da fila do cálculo |
 | BE-20 aparência (A), desvantagens (C) e títulos (B) (dono) | Analista - Heráldica (dispensada) | | aprovados: BE-20A+FE-33, BE-20C+FE-37, BE-20B+FE-38; cada par publica junto; A antes do BE-14A, C depois do BE-17A, B depois do C |
-| BE-16 gastar item, fórmula e dado em item, item próprio com efeito | Analista - Astrolábio | | em análise (telas FE-41 e FE-42) |
+| BE-16 gastar item, fórmula e dado em item, item próprio com efeito, requisitos ao equipar | Analista - Astrolábio | | BE-16A, FE-41 e FE-42 aprovados, publicar juntos; depois de BE-14A e BE-20 C, antes do BE-18A |
 | FE-3 contratos e serviços da ficha | Builder FE - Rebite | fix/fe-contratos (sobre fix/fe-sessao-integra) | integrado (ffc2f3c; 3a Âncora aprovada); 3b na fila do QA; 3b passou, menos R29 (vai no FE-4A) |
 | FE-5A base da criação de personagem | Alvorada; 3a Revisor - Cerne | fix/fe-wizard | revisado; ajuste do distribuidor vai no FE-5D; integra junto com 5B, 5C e 5D |
 | FE-4B resumo, atributos e aptidões da ficha | Mosaico; 3a Revisor - Cerne | fix/fe-ficha-aba (sobre fix/fe-contratos) | integrado (95c453d); 3b junto com o FE-4A, que liga [ficha] |
@@ -203,7 +203,7 @@ Dentro: 9978325 listas no body, 491f9cc Meus Jogos.
 NÚMEROS DE PACOTE: FE-31 e FE-32 são do dinheiro; FE-33 é a tela de aparência; FE-39 é imprimir. Próximos livres: FE-34 a FE-38 (Astrolábio: 34 a 36; Heráldica: 37 e 38). Antes de gravar, conferir se o arquivo existe.
 
 
-ORDEM DO CÁLCULO (back): BE-13 > BE-10 > BE-17A > BE-20 C > BE-18A > BE-19A.
+ORDEM DO CÁLCULO (back): BE-13 > BE-10 > BE-17A > BE-20 C > BE-16A > BE-18A > BE-19A. BE-14A antes do BE-16A.
 PERGUNTA AO DONO, não trava: "reinicia no D3 após D10". Adotado: nível 9 rola 1D10 + 1D3. Outra leitura: volta a 1D3 sozinho.
 
 

@@ -73,3 +73,12 @@ O rodapé do assistente usa `app-barra-acoes`: principal "Próximo: …" ou "Cri
 Do QA (R17, R19): nas gravações de atributos e aptidões mandar só o que a pessoa edita (id, base e nivel; id e base), nunca outros, sorte ou classe. Teste com raça que tira atributo.
 
 Da conferência do FE-3: ler o ConfigStore por signal ou computed, nunca montar a tela no subscribe do carregar(): o aviso de fim também sai para carga superada.
+
+## Da revisão 3a do FE-5A (Cerne): PRIMEIRO commit deste pacote (arquivos liberados: shared/components/distribuidor-pontos/*)
+1. P1 distribuidor-pontos.component.ts:205, [allowEmpty]=false: apagar o número e digitar outro multiplica por 10 (3, apaga, digita 5: vira 40, o máximo). Usar [allowEmpty]=true, manter o ignorar de null enquanto digita (linha 297) e tratar sair do campo vazio (devolver item.valor ao campo). O teste usa Backspace + tecla (keyDown/keyPress), não input.value.
+2. distribuidor :149-152: aria-label em p-badge sem role é ignorado; usar texto sr-only.
+3. Zerar apaga tudo num toque: oferecer "Desfazer". No celular, Dividir e Zerar ficam em "Mais" na barra do FE-22.
+Casca: o assistente usa o limitador do nível 1 com `?? 20` (ficha-wizard.component.ts:723-724); usar o nível da ficha, e sem limitador não há teto. Saldo negativo chega depois do BE-3 (FichaResumoService corta em 0).
+
+## Roteiro do QA da base (390x844, 360x800, 1440; claro e escuro)
+a. Atributo com 3: tocar, apagar, digitar 5: fica 5. b. Digitar acima do limite: ajusta e diz "Máximo aqui". c. Colar 90 e -5. d. Zerar o saldo: + desabilitado e o motivo na barra. e. Rolar até o fim: saldo no topo sem cobrir o cabeçalho. f. Dividir com teto baixo, depois Zerar e Desfazer. g. 65 aptidões: buscar sem acento, abrir e fechar grupos, "Só com pontos". h. Jogo sem níveis, sem atributos, sem aptidões, como Mestre e como jogador. i. NPC: título e voltar para NPCs. j. Leitor de tela no - e no +. k. Nome longo sem rolagem lateral.

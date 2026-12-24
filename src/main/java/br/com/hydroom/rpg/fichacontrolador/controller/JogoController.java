@@ -4,6 +4,7 @@ import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarJogoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.DuplicarJogoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.EditarJogoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ConfigImportRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.JogoPublicoResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.ConfigExportResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.DuplicarJogoResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.JogoResponse;
@@ -54,6 +55,13 @@ public class JogoController {
             return resumo;
         }).toList();
         return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/publicos")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @Operation(summary = "Listar jogos em que o usuário ainda não participa")
+    public ResponseEntity<List<JogoPublicoResponse>> listarPublicos() {
+        return ResponseEntity.ok(jogoService.listarPublicos());
     }
 
     @GetMapping("/meus")

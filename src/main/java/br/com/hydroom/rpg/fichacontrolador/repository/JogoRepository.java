@@ -31,6 +31,20 @@ public interface JogoRepository extends JpaRepository<Jogo, Long> {
     List<Jogo> findByParticipantesUsuarioId(@Param("usuarioId") Long usuarioId);
 
     /**
+     * Busca jogos não deletados em que o usuário não tem participação.
+     */
+    @Query("""
+        SELECT j FROM Jogo j
+        WHERE j.deletedAt IS NULL
+        AND NOT EXISTS (
+            SELECT p.id FROM JogoParticipante p
+            WHERE p.jogo = j AND p.usuario.id = :usuarioId AND p.deletedAt IS NULL
+        )
+        ORDER BY j.nome ASC
+    """)
+    List<Jogo> findSemParticipacaoDoUsuario(@Param("usuarioId") Long usuarioId);
+
+    /**
      * Busca jogos não deletados onde o usuário é mestre.
      */
     @Query("""

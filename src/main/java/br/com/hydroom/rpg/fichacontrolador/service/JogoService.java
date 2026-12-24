@@ -2,6 +2,7 @@ package br.com.hydroom.rpg.fichacontrolador.service;
 
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarJogoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.EditarJogoRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.JogoPublicoResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.MeuJogoResponse;
 import br.com.hydroom.rpg.fichacontrolador.model.Jogo;
 import br.com.hydroom.rpg.fichacontrolador.model.JogoParticipante;
@@ -38,6 +39,24 @@ public class JogoService {
     public List<Jogo> listarJogosDoUsuario() {
         Usuario usuarioAtual = getUsuarioAtual();
         return jogoRepository.findByParticipantesUsuarioId(usuarioAtual.getId());
+    }
+
+    /**
+     * Lista os jogos que o usuário atual ainda pode solicitar para entrar.
+     */
+    public List<JogoPublicoResponse> listarPublicos() {
+        return jogoRepository.findSemParticipacaoDoUsuario(getUsuarioAtual().getId()).stream()
+                .map(jogo -> new JogoPublicoResponse(
+                        jogo.getId(),
+                        jogo.getNome(),
+                        jogo.getDescricao(),
+                        jogo.getParticipantes().stream()
+                                .filter(p -> p.isActive() && p.getRole() == RoleJogo.MESTRE)
+                                .map(p -> p.getUsuario().getNome())
+                                .findFirst()
+                                .orElse(null),
+                        jogo.contarJogadoresAprovados()))
+                .toList();
     }
 
     /**

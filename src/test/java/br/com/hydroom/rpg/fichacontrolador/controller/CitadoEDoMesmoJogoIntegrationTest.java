@@ -1,18 +1,24 @@
 package br.com.hydroom.rpg.fichacontrolador.controller;
 
 import br.com.hydroom.rpg.fichacontrolador.model.*;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpMethod;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 
 /** BE-33: id citado no corpo do pedido tem de ser de um registro do mesmo jogo. Dois jogos, dois Mestres. */
 @DisplayName("Registro citado no corpo do pedido é do mesmo jogo")
@@ -160,6 +166,39 @@ class CitadoEDoMesmoJogoIntegrationTest extends ContratoMvcTestBase {
         como(mestre, delete(efeitos.formatted(vizinha) + "/" + efeito)).andExpect(status().isNotFound());
         assertThat(contar("VantagemEfeito r WHERE r.id", efeito)).isEqualTo(1);
         como(mestre, delete(efeitos.formatted(dona) + "/" + efeito)).andExpect(status().isNoContent());
+    }
+
+    @Test
+    @DisplayName("Ficha para um jogador: só participante aprovado; NPC e ficha própria como antes")
+    void donoDaFicha() throws Exception {
+        String url = "/api/v1/jogos/{j}/fichas";
+        String corpo = "{\"jogoId\":%d,\"nome\":\"%s\",\"jogadorId\":%d,\"isNpc\":%b}";
+        Long j = jogo.getId();
+
+        for (StatusParticipante situacao : Arrays.asList(null, StatusParticipante.PENDENTE,
+                StatusParticipante.BANIDO, StatusParticipante.REJEITADO)) {
+            Usuario quem = criarUsuario("De fora", "JOGADOR");
+            if (situacao != null) participar(jogo, quem, RoleJogo.JOGADOR, situacao);
+            como(mestre, post(url, j).content(corpo.formatted(j, "Recusada", quem.getId(), false)))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(content().string(containsString(
+                            "Jogador " + quem.getId() + " não é participante aprovado do jogo.")));
+        }
+        assertThat(contar("Ficha r WHERE r.jogo.id", j)).isZero();
+
+        participar(jogo, jogador, RoleJogo.JOGADOR, StatusParticipante.APROVADO);
+        for (Usuario quem : List.of(jogador, mestre)) {
+            como(mestre, post(url, j).content(corpo.formatted(j, "De " + quem.getNome(), quem.getId(), false)))
+                    .andExpect(status().isCreated()).andExpect(jsonPath("$.jogadorId").value(quem.getId()));
+        }
+        como(mestre, post(url, j).content("{\"jogoId\":%d,\"nome\":\"Sem jogador\"}".formatted(j)))
+                .andExpect(status().isCreated());
+
+        Long alheio = criarUsuario("Alheio", "JOGADOR").getId();
+        como(mestre, post(url, j).content(corpo.formatted(j, "Npc", alheio, true))).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.jogadorId").doesNotExist());
+        como(jogador, post(url, j).content(corpo.formatted(j, "Minha", alheio, false))).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.jogadorId").value(jogador.getId()));
     }
 
     // ==================== APOIO ====================

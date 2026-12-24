@@ -585,3 +585,17 @@ Varredura automática de contraste e de azul, mais conferência dos prints (Mest
 - **R46 · baixa:** sobra azul nas etiquetas "info" (papel "Jogador" no topo, "Nv.", "NPC", tipo de conta no perfil), nos dois temas.
 - **R47 · média:** contraste baixo no tema claro: "Resetar Estado" 2,8:1 e "Deletar" 3,8:1 no cabeçalho da ficha; "Excluir" do NPC 3,1:1 (mínimo 4,5:1).
 - Anotado, sem número: a 390 os rótulos dos passos da criação ficam colados e cortados, e faltam acentos ("Identificacao", "Raca", "Indole"). A criação está em correção.
+
+## FE-25 · listas de configuração e Minhas fichas (cfab317)
+
+
+Passou: todo dado com nome/valor legível; sem título repetido nem "Configurando:"; sem rolagem lateral; Ações por toque (44 px) e teclado (Enter, setas, Esc devolve o foco); subir/descer por toque e teclado e arrastar a 1440 gravam e ficam depois de recarregar, inclusive atravessando a página 1→2; com busca ligada some subir/descer e avisa "Limpe a busca para reordenar"; busca só com mais de 8; criar, "Criar e abrir outro" (limpa o campo), duplo toque em Salvar cria um só; excluir confirma (Esc cancela); Minhas fichas cabe a 360 e o menu Ações funciona; R33 corrigido (Enter 2x cria um só, sem aviso falso).
+
+Sobras:
+1. R34 (baixa): ordem recusada ainda mostra dois avisos ("Sem conexão" + "Erro ao salvar a ordem"); a tela volta certo.
+2. R35 (baixa): máximo < mínimo mostra a mensagem certa no campo, mas o aviso ainda diz "Preencha todos os campos obrigatórios".
+3. R48 (baixa, novo): depois de subir/descer pelo teclado, o foco pula para o X do aviso de sucesso, não volta ao item movido.
+
+Fora deste commit (é a segunda passada, não contei como defeito): Itens e Tipos de Item ainda com lápis/lixeira soltos. Menor: "Mais opções" no diálogo tem 41 px de altura.
+Não testado: teclado de celular de verdade; uma por uma, as ações de todas as 14 listas (testei a fundo Gêneros; Atributos só o editar).
+Criei e apaguei gêneros "ZV" no jogo 12.

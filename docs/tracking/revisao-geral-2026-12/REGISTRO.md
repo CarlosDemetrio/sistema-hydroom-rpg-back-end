@@ -160,6 +160,9 @@ Testes: um processo por vez, pela fila scripts/qa/um-teste.sh.
 ## Decisão do Orquestrador (24/12): vida e essência por ação, aplicada no servidor
 Dano, cura e gasto vão como ação com id próprio; o servidor soma, corta em 0..total, aplica uma vez só e devolve o que valeu. Desfazer é pelo id da ação. Resolve duas abas, resposta perdida, Mestre e jogador ao mesmo tempo, e acaba com a pergunta de conflito ao jogador. BE-10 e ajuste do FE-6A.
 
+## O que foi prometido e falta (24/12)
+achados/FALTANTES.md (F1 a F17, Analista - Memória). Proposta feita ao dono: Grupo 1 agora (F1, F2, F3, F4, F6, F8, F10, F11); Grupo 2 depois (F5, F7, F9, F12, F15, F16); fora (F13, F14, F17). Esperando a resposta; nada iniciado.
+
 ## DECIDIDO pelo dono (24/12): Cloudflare + Neon grátis
 "Realmente irei migrar tudo pra cloudflare + neon. Acredito que o limite grátis do neon já atenda esse sistema. Serão poucos usuários." Plano pronto em pacotes/OPS-1.md, com decisões no fim: cerca de US$ 6,60 por mês, estimado, não medido. A troca é depois das correções. Começa do zero: "o sistema vai reiniciar do zero. não tinha nada do gcloud, foi apenas um teste meu". Sem migração de dados nem compatibilidade com banco antigo. No Google só resta a tela no Firebase Hosting (segundo ele); o resto já foi desligado. O domínio que ele já usa terá o DNS apontado para a Cloudflare; o Firebase só sai do ar depois disso. A pergunta sobre mudar o deploy do Google (--timeout, --max-instances) perde o sentido.
 

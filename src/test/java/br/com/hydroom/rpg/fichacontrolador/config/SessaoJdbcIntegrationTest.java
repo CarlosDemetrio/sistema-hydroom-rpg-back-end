@@ -1,6 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.config;
 
 import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.UsuarioStatus;
 import br.com.hydroom.rpg.fichacontrolador.repository.UsuarioRepository;
 import br.com.hydroom.rpg.fichacontrolador.service.CustomOAuth2UserService;
 import org.junit.jupiter.api.BeforeEach;
@@ -95,6 +96,19 @@ class SessaoJdbcIntegrationTest {
         assertThat(jdbc.queryForObject(
                 "select count(*) from spring_session where principal_name = ?", Integer.class, email)).isZero();
         assertThat(chamar("GET", "/api/v1/usuarios/me", cookie).statusCode()).isEqualTo(401);
+    }
+
+    @Test
+    @DisplayName("Quem é banido com a sessão aberta recebe 401 e perde a sessão")
+    void banidoPerdeASessaoAberta() throws Exception {
+        String cookie = par(cookieDeSessao(entrar()));
+        Usuario usuario = usuarioRepository.findByEmail(email).orElseThrow();
+        usuario.setStatus(UsuarioStatus.BANIDO);
+        usuarioRepository.save(usuario);
+
+        assertThat(chamar("GET", "/api/v1/usuarios/me", cookie).statusCode()).isEqualTo(401);
+        assertThat(jdbc.queryForObject(
+                "select count(*) from spring_session where principal_name = ?", Integer.class, email)).isZero();
     }
 
     private HttpResponse<String> entrar() throws IOException, InterruptedException {

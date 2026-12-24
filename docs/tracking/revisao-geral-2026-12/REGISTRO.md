@@ -325,3 +325,5 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | FE-40 temas à escolha: Escama, Runa e Animus (entrega) | Verniz (encerrada); 3a Revisor - Caleidoscópio | fix/fe-temas (47aeb70) | prints vistos e aceitos pelo Orquestrador; em 3a ([entrega](pacotes/FE-40-ENTREGA.md)); Animus com ação dourada e essência roxa, como no material |
 | BE-20A aparência e origem no servidor | Builder BE - Espelho | fix/be-aparencia (wt-be20a) | em construção ([pacote](pacotes/BE-20A.md)); integra junto com o FE-33 |
 | FE-59 miúdos do voltar: menu lateral fecha no "Continuar aqui"; Diário trata o segundo voltar; versão nova não empilha histórico | - | - | na fila, baixa ([parecer](achados/REVISAO-JUNCAO-FE.md)) |
+| BE-35 + FE-60 aprovar a conta já como Jogador ou Mestre (dono) | Builder FE - Guarida | fix/be-aprovar-papel e fix/fe-sem-acesso | em construção ([pacote](pacotes/FE-60.md)) |
+| BE-32 penalidade por excesso de peso: decidido pelo dono (-2 e -5, configurável) | Builder BE - Roldana | sobre o BE-17A | pacote pronto ([pacote](pacotes/BE-32.md)); começa quando o BE-17A for aprovado |

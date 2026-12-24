@@ -9,7 +9,7 @@ Dono, 24/12: "e pode pôr isso tudo na fila de desenvolvimento" (os quatro grupo
 5. Visual: FE-28 (PrimeNG no padrão) e a direção de RPG
 ## 2. Itens e dinheiro
 6. BE-14A, FE-29, FE-30: kit inicial com escolha, requisitos de item
-7. BE-15: dinheiro
+7. BE-15A, FE-31, FE-32: dinheiro
 8. BE-16: gastar consumível (F11), fórmula e dado em item (F10), item próprio que muda a ficha (F5)
 ## 3. Números da mesa
 9. BE-20 C e B: desvantagens e títulos
@@ -18,6 +18,6 @@ Dono, 24/12: "e pode pôr isso tudo na fila de desenvolvimento" (os quatro grupo
 12. BE-19: condições temporárias
 ## 4. Depois
 13. BE-21: mural do grupo (F9)
-14. FE-31: imprimir a ficha (F15)
+14. FE-39: imprimir a ficha (F15)
 Fora: finalizar sessão (F13), ficha afiliada (F14), temas à escolha (F17).
 O resto do plano antigo (BE-6, BE-8, BE-9, FE-15, FE-16, FE-17, FE-20, Cloudflare) segue no REGISTRO.md.

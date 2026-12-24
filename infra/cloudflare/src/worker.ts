@@ -1,5 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
 import { PORTA, atender, esperarPronto, ligar, variaveisDoContainer } from "./container.ts";
+import { Permanencia } from "./permanencia.ts";
 import { decidirRota, pedidoParaOContainer, responderTela } from "./rotas.ts";
 
 interface Env {
@@ -12,18 +13,24 @@ interface Env {
 export class Api extends DurableObject<Env> {
 	private partida: Promise<void> | undefined;
 	private pronto = false;
+	private permanencia: Permanencia;
 
 	constructor(ctx: DurableObjectState, env: Env) {
 		super(ctx, env);
-		if (ctx.container?.running) {
+		this.permanencia = new Permanencia({
+			get: (chave) => ctx.storage.get<number>(chave),
+			put: (chave, valor) => ctx.storage.put(chave, valor),
+		});
+		void ctx.blockConcurrencyWhile(async () => {
+			await this.permanencia.carregar();
 			// Depois de uma publicação o tempo de inatividade precisa ser definido de novo
-			void ctx.blockConcurrencyWhile(() => ctx.container!.setInactivityTimeout(15 * 60 * 1000));
-		}
+			if (ctx.container?.running) await ctx.container.setInactivityTimeout(this.permanencia.ms());
+		});
 	}
 
 	async fetch(pedido: Request): Promise<Response> {
 		const container = this.ctx.container!;
-		return atender(
+		const resposta = await atender(
 			async () => {
 				if (this.pronto && container.running) return;
 				this.pronto = false;
@@ -39,11 +46,15 @@ export class Api extends DurableObject<Env> {
 				}
 			},
 		);
+		await this.permanencia
+			.registrar(container, new URL(pedido.url).pathname, resposta.status)
+			.catch((erro) => console.error("Prazo de inatividade não definido", erro));
+		return resposta;
 	}
 
 	private async subir(origem: string): Promise<void> {
 		const container = this.ctx.container!;
-		await ligar(container, variaveisDoContainer(this.env, origem));
+		await ligar(container, variaveisDoContainer(this.env, origem), { inatividadeMs: this.permanencia.ms() });
 		await esperarPronto(container, container.getTcpPort(PORTA));
 		this.pronto = true;
 	}

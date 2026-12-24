@@ -25,8 +25,9 @@ GitHub → Actions → **Publicar na Cloudflare** → Run workflow. Anote os doi
 | 2 | Entrar com o Google, no computador e no celular | entra e volta para `hydroon.com.br` |
 | 3 | Recarregar a página em `/jogos` | a tela volta, sem erro |
 | 4 | Criar um jogo e uma ficha; mudar um valor | grava e continua depois de recarregar |
-| 5 | Parar tudo por 20 minutos e abrir no celular | responde em menos de 60 s |
-| 6 | No painel da Cloudflare e do Neon, 1 h sem uso | container e banco parados |
+| 4b | Numa ficha em Sessão, mexer na vida; esperar 1 h sem tocar e mexer de novo | responde na hora (o servidor fica 3 h depois do último uso de jogo) |
+| 5 | Sem ter usado a Sessão há 3 h, parar tudo por 20 minutos e abrir no celular | responde em menos de 60 s |
+| 6 | No painel da Cloudflare e do Neon, 1 h sem uso | container e banco parados (3 h depois, se houve uso de Sessão) |
 | 7 | Imagem: enviar e abrir na ficha; abrir o mesmo link sem login | aparece logado; sem login dá erro (**depois da OPS-3**) |
 | 8 | Tempo real: dois aparelhos por mais de 15 min | a mudança aparece no outro (**depois do canal de tempo real**, BE-9) |
 | 9 | Rodar a esteira **Cópia do banco** | o arquivo aparece em `ficha-copias/neon/` |

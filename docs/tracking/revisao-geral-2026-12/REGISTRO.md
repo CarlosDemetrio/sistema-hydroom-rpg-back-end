@@ -76,7 +76,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | FE-10 classes e raças | Lume; 3a Prisco aprovado | fix/fe-config-classes | integrado (7341259); 3b na fila do QA |
 | FE-11 itens, tipos e raridades | Vime; 3a Lente aprovado | fix/fe-config-itens | integrado (6705acc); 3b na fila do QA |
 | BE-2 pontos, vantagens e vida | Fole; 3a Quartzo (Opus) aprovado | fix/be-pontos | integrado (89e3c47, com BE-9A afde69a); 3b na fila do QA |
-| BE-3 blocos 1 e 2, configuração em uso | Esteio e Alicerce; 3a Revisor - Bruma | fix/be-config-em-uso | integrado (c065ab1; 3a aprovada); 3b na fila do QA |
+| BE-3 blocos 1 e 2, configuração em uso | Esteio e Alicerce; 3a Revisor - Bruma | fix/be-config-em-uso | integrado (c065ab1; 3a aprovada); 3b passou; R31 (ficha morta mostra pontos disponíveis recalculados) aceito como está |
 | BE-3 bloco 3 | Builder BE - Alicerce | fix/be-config-em-uso | em andamento, com condição da Bruma |
 | BE-1 contrato | Builder BE - Bigorna | fix/be-contrato | integrado (9233f7e), 3a aprovado; 3b com o Vigia |
 | BE-5 duplicar e exportar jogo | Builder BE - Tenaz | fix/be-duplicar-jogo | integrado (f79d261), 3a aprovado; sem tela ainda (FE-17) |

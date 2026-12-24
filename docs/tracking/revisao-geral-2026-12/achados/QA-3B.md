@@ -189,3 +189,22 @@ Observações: a aba Equipamentos num jogo sem itens não tem o atalho para cada
 | f. Tablet 1024x768 | parcial | Tabela, paginador e diálogo cabem. O portal não emula toque (`pointer: coarse` falso): não dá para validar os 44 px; com mouse os botões têm 35x35 |
 | g. Computador | passou | Painel, menu lateral e seletor a 1440 normais |
 | h. Cabeçalhos de cache | não testado | Só depois de publicar |
+
+## FE-19 · R1, R2 e o guia (B e D) (24/12)
+
+| Item | Resultado |
+|---|---|
+| R1: item criado que cai na página 2 (390) | **passou**, vai à página e rola até ele |
+| R2: rótulo "Descrição" no cartão | **passou** |
+| Buscar no celular: "Limpe a busca para reordenar" | passou |
+| Guia 1: abre na home; tocar fora não fecha; X, Esc e Fechar levam ao painel; recarregar não reabre | passou (360) |
+| Guia 2: botões "Ir" e voltar do navegador | passou para o Mestre com jogo; não testados sem jogo aprovado |
+| Guia 3: outro usuário vê o próprio guia | passou; navegação privada não testada |
+| Guia 4: avatar > Primeiros passos, de outra tela e da home | passou; como administrador não testado |
+| Guia 5: 44 px | **não passou (R14)**: os "Ir" têm 33x44 |
+| 7: troca de papel, voltar, link direto, 403 | passou |
+| 8: sem rede, navegar | passou: fica na tela pedida e avisa |
+| 6: gavetas fechando e navegando em 0,1 s; ajuda em diálogo | não testado (o "?" ainda não aparece) |
+
+- **R14 · baixa · botões "Ir" do guia com 33 px de largura** (pedido: 44).
+- Criei a aptidão "Zzz QA R1" no jogo 1 (dado de teste).

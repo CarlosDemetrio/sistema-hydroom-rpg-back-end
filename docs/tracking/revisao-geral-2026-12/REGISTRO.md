@@ -242,7 +242,7 @@ BE-9B/9C e FE-20, ao ligar o tempo real: incluir o evento jogo/mural (BE-21A).
 | Suíte do back verde | Ops - Estaleiro | fix/testes-banco | 1211 testes, 0 falhas, 2 pulados (d3b728a, aa1bda7); era o teste de concorrência gravando no H2 comum |
 | Suíte do front verde | Builder FE - Rastelo | fix/fe-suite | VERDE em 76a1173: 2675 ok, 0 falha de código, 2 todo (assistente e passo de vantagens, cobertos pelo FE-27), 89 s. A esteira pulava os 42 casos de cálculo em silêncio: CASOS_CALCULO no yml, com o Estaleiro |
 | OPS-E front: aviso de servidor acordando e _headers | Builder FE - Rastelo | fix/ops-cloudflare do front (wt-ops-fe) | depois do commit do endereço da API |
-| FE-5C/FE-27 criação: casca, voltar um passo e saída com aviso | Semente (encerrada); ajustes Builder FE - Cadarço; 3a Revisor - Ampulheta | fix/fe-wizard-casca (wt-fe5c) | 3a AJUSTES: 3 bloqueiam, sessão que cai no meio ([parecer](achados/REVISAO-FE-27-CASCA.md)); em correção |
+| FE-5C/FE-27 criação: casca, voltar um passo e saída com aviso | Builder FE - Cadarço; Revisor - Ampulheta | 08f915f | APROVADO ([parecer](achados/REVISAO-FE-27-CASCA-2.md)) e integrado; falta 3b |
 | FE-27 passos da criação na Escama, NPC, bônus ao vivo e vantagens por categoria | Vitral (encerrada): Atributos entregue (13b8c03), aguarda 3a; Vantagens e demais com Builder FE - Cadarço | fix/fe-wizard-passos (wt-fe27) | em construção |
 | OPS-4 primeiro acesso quase instantâneo (dono) | A: Rastelo com a OPS-E; B a D: Ops - Fagulha | fix/ops-partida (wt-partida) | em andamento; não trava a publicação; [pacote](pacotes/OPS-4.md) |
 | FE-25 listas da configuração e Minhas fichas (entrega) | Corrimão; 3a Revisor - Peneira | fix/fe-padrao-config | entregue (d9e6aaa, 2cf4724, 386eb8a, 4b8fae3), ajustes entregues (4d2af1c, 568ab21, f67cfee); Corrimão encerrado; 3a APROVADO, integrado (cfab317), build verde, 3b PASSOU; sobras baixas na segunda passada, depois do tema das cores |
@@ -302,3 +302,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | BE-30 menos idas ao banco por pedido | Analista - Cronômetro | - | em análise |
 | OPS-9 servidor e banco no servidor do dono, via Coolify (decisão de 24/12, 18:50) | Ops - Cais, direto com o dono | - | em conversa ([requisitos](pacotes/OPS-9-REQUISITOS.md)); Cloudflare + Neon seguem no ar até a virada |
 | Parados pela mudança: OPS-4 e OPS-7 nativa, OPS-6 passe, FE-53 | encerrados Fagulha, Muralha e Balsa | fix/ops-nativa-final (8870317), fix/ops-passe (6f7c38b), wip | não integrar ([passagem](pacotes/OPS-4-PASSAGEM.md)) |
+| FE-27 passos, parte 1: rodapé e menu de passos | Cadarço; Revisor - Ampulheta | fix/fe-wizard-passos (d8edb4b, 51cfd2e) | em 3a |

@@ -275,8 +275,7 @@ public class FichaVidaService {
                 alvo.setDesfeita(true);
             }
             case RESTAURAR -> {
-                fichaAcaoSessaoRepository.findByFichaIdAndRestauradaIsNull(fichaId)
-                        .forEach(anterior -> anterior.setRestaurada(true));
+                marcarAcoesComoRestauradas(fichaId);
                 encher(combate.vida(), combate.essencia(), combate.membros());
                 efeito.setRestauracao(true);
             }
@@ -365,6 +364,12 @@ public class FichaVidaService {
         return ficha.getStatus() == FichaStatus.MORTA || ficha.getStatus() == FichaStatus.ABANDONADA;
     }
 
+    /** Depois de restaurar tudo, o que veio antes não se desfaz. */
+    private void marcarAcoesComoRestauradas(Long fichaId) {
+        fichaAcaoSessaoRepository.findByFichaIdAndRestauradaIsNull(fichaId)
+                .forEach(anterior -> anterior.setRestaurada(true));
+    }
+
     private static void encher(FichaVida vida, FichaEssencia essencia, List<FichaVidaMembro> membros) {
         vida.setVidaAtual(vida.getVidaTotal());
         essencia.setEssenciaAtual(essencia.getTotal());
@@ -440,7 +445,8 @@ public class FichaVidaService {
      */
     @Transactional
     public Ficha resetarEstado(Long fichaId) {
-        Ficha ficha = fichaRepository.findById(fichaId)
+        // Mesma trava das ações da sessão, antes de qualquer outra leitura.
+        Ficha ficha = fichaRepository.findByIdParaAlterar(fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
 
         verificarAcessoMestre(ficha);
@@ -451,6 +457,7 @@ public class FichaVidaService {
                 .orElseThrow(() -> new ResourceNotFoundException("Dados de essência não encontrados para ficha: " + fichaId));
         List<FichaVidaMembro> membros = fichaVidaMembroRepository.findByFichaId(fichaId);
 
+        marcarAcoesComoRestauradas(fichaId);
         encher(fichaVida, fichaEssencia, membros);
         fichaVidaRepository.save(fichaVida);
         fichaEssenciaRepository.save(fichaEssencia);

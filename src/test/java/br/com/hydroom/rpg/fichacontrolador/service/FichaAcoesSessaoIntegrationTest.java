@@ -426,6 +426,24 @@ class FichaAcoesSessaoIntegrationTest {
     }
 
     @Test
+    @DisplayName("O resetar estado antigo também fecha o que veio antes")
+    void desfazerDeAntesDoResetarEstado() {
+        AcaoSessaoRequest primeiro = vida(-5);
+        unico(primeiro);
+        assertThat(vidaAtual()).isEqualTo(13);
+        sincronizar();
+        fichaVidaService.resetarEstado(ficha.getId());
+        assertThat(vidaAtual()).isEqualTo(18);
+        unico(vida(-5));
+
+        var resultado = unico(desfazer(primeiro.id()));
+
+        assertThat(resultado.vida()).isZero();
+        assertThat(resultado.motivo()).isEqualTo("A ficha foi restaurada depois disso");
+        assertThat(vidaAtual()).isEqualTo(13);
+    }
+
+    @Test
     @DisplayName("Desfazer e restaurar no mesmo lote vale a ordem")
     void restauracaoNoMesmoLote() {
         AcaoSessaoRequest dano = vida(-5);

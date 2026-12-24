@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.FichaItemAdicionarRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.FichaItemCustomizadoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.FichaItemDuracaoRequest;
@@ -60,6 +61,7 @@ public class FichaItemService {
     private final JogoParticipanteRepository jogoParticipanteRepository;
     private final UsuarioRepository usuarioRepository;
     private final FichaService fichaService;
+    private final PartesDoJogoService partesDoJogoService;
     private final FormulaEvaluatorService formulaEvaluatorService;
 
     /**
@@ -231,7 +233,9 @@ public class FichaItemService {
         FichaItem fichaItem = buscarFichaItem(fichaId, itemId);
         verificarAcessoEscritaItem(fichaItem, usuarioAtualId);
 
-        if (fichaItem.getDuracaoAtual() != null && fichaItem.getDuracaoAtual() == 0) {
+        // Com o desgaste desligado, item não quebra: o gravado como quebrado pode ser equipado
+        if (fichaItem.getDuracaoAtual() != null && fichaItem.getDuracaoAtual() == 0
+                && partesDoJogoService.ligada(fichaItem.getFicha().getJogo().getId(), ParteDoJogo.DURABILIDADE)) {
             throw new BusinessException("Item quebrado não pode ser equipado.");
         }
 
@@ -281,6 +285,7 @@ public class FichaItemService {
                                               Long usuarioAtualId) {
         FichaItem fichaItem = buscarFichaItem(fichaId, itemId);
         verificarAcessoMestre(fichaItem.getFicha(), usuarioAtualId);
+        partesDoJogoService.exigir(fichaItem.getFicha().getJogo().getId(), ParteDoJogo.DURABILIDADE);
 
         boolean estaEquipadoAntes = fichaItem.isEquipado();
 

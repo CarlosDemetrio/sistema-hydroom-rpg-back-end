@@ -37,8 +37,15 @@ public record ConfigExportResponse(
         List<TipoItemExport> tiposItem,
         List<ItemExport> itens,
         List<HabilidadeExport> habilidades,
-        List<DificuldadeNpcExport> dificuldadesNpc
+        List<DificuldadeNpcExport> dificuldadesNpc,
+        RegrasExport regras
 ) {
+    /** Partes desligadas por nome de ParteDoJogo; nome desconhecido é ignorado. */
+    public record RegrasExport(
+            List<String> partesDesligadas,
+            Boolean danoMembroAfetaVidaTotal
+    ) {}
+
     public record AtributoExport(
             String nome,
             String abreviacao,

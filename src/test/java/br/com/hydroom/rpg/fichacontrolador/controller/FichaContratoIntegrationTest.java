@@ -80,6 +80,9 @@ class FichaContratoIntegrationTest extends ContratoMvcTestBase {
                 .andExpect(status().isOk());
         assertThat(((Number) ler(previa, "$.resultado")).intValue()).isEqualTo(10);
 
+        como(jogador, get("/api/v1/fichas/{id}/resumo", id)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.origens.vida.origens").isArray());
+
         var estado = como(jogador, get("/api/v1/fichas/{id}/estado-combate", id)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.membros[0].perdido").value(false));
         Long membro = ((Number) ler(estado, "$.membros[0].membroCorpoConfigId")).longValue();

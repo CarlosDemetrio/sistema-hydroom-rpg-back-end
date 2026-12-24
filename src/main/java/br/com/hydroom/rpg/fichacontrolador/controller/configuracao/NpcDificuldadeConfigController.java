@@ -148,7 +148,7 @@ public class NpcDificuldadeConfigController {
         if (request.valoresAtributo() != null && !request.valoresAtributo().isEmpty()) {
             List<NpcDificuldadeAtributo> valores = new ArrayList<>();
             for (var atributoReq : request.valoresAtributo()) {
-                AtributoConfig atributo = configuracaoService.buscarAtributo(atributoReq.atributoId());
+                AtributoConfig atributo = configuracaoService.buscarAtributo(atributoReq.atributoId(), jogo.getId());
                 valores.add(NpcDificuldadeAtributo.builder()
                         .npcDificuldadeConfig(config)
                         .atributoConfig(atributo)
@@ -202,7 +202,8 @@ public class NpcDificuldadeConfigController {
         if (request.valoresAtributo() != null) {
             List<NpcDificuldadeAtributo> novosValores = new ArrayList<>();
             for (var atributoReq : request.valoresAtributo()) {
-                AtributoConfig atributo = configuracaoService.buscarAtributo(atributoReq.atributoId());
+                AtributoConfig atributo = configuracaoService.buscarAtributo(atributoReq.atributoId(),
+                        existente.getJogo().getId());
                 novosValores.add(NpcDificuldadeAtributo.builder()
                         .npcDificuldadeConfig(existente)
                         .atributoConfig(atributo)

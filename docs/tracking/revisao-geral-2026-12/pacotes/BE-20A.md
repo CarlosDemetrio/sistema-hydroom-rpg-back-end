@@ -89,3 +89,11 @@ Entrega: hashes, `diff --stat`, saída dos testes, veredito, um JSON do GET de a
 | BE-20C, BE-20B | `ConfigExportImportService`, `GameConfigInitializerService` | Depois deste |
 
 Publicar **junto** com o [FE-33](FE-33.md): sem a tela nova, personagem não conclui.
+
+## Acréscimos do Orquestrador (24/12, 20:00; valem sobre o texto acima)
+1. Base: `fix/revisao-geral` de hoje, com BE-25, BE-28, BE-31 e tempo real. As linhas citadas mudaram; ache pelo nome.
+2. Acesso: a rota nova da ficha e a da raça entram nas varreduras de teste do BE-25 (quem saiu do jogo) e do BE-31 (configuração só do jogo).
+3. Gravar aparência trava e relê a ficha antes de decidir, e avisa o tempo real como as outras partes da ficha.
+4. Testes: juntar as classes mexidas numa execução só da fila (não mais uma por comando).
+5. A tela é o FE-33 e publica junto: até lá, exigir aparência para concluir quebraria a criação. Entregar e esperar; não integro sem a tela.
+6. O BE-17A (fix/be-ajuste-dado) mexe em FichaService e na resposta da ficha ao mesmo tempo: mexa o mínimo nesses arquivos.

@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.service.configuracao;
 
+import static br.com.hydroom.rpg.fichacontrolador.service.MesmoJogo.doJogo;
+
 import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.model.AtributoConfig;
@@ -109,7 +111,7 @@ public class NpcDificuldadeConfiguracaoService
         existente.getValoresAtributo().forEach(v -> v.setValorBase(porAtributo.remove(v.getAtributoConfig().getId())));
         porAtributo.forEach((atributoId, valor) -> existente.getValoresAtributo().add(NpcDificuldadeAtributo.builder()
             .npcDificuldadeConfig(existente)
-            .atributoConfig(buscarAtributo(atributoId))
+            .atributoConfig(buscarAtributo(atributoId, existente.getJogo().getId()))
             .valorBase(valor)
             .build()));
     }
@@ -131,8 +133,9 @@ public class NpcDificuldadeConfiguracaoService
     /**
      * Carrega AtributoConfig por ID, validando existência.
      */
-    public AtributoConfig buscarAtributo(Long atributoId) {
+    public AtributoConfig buscarAtributo(Long atributoId, Long jogoId) {
         return atributoRepository.findById(atributoId)
+                .filter(doJogo(jogoId))
                 .orElseThrow(() -> new ResourceNotFoundException("AtributoConfig", atributoId));
     }
 

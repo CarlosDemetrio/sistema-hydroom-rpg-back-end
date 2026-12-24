@@ -163,6 +163,12 @@ class FichaPreviewServiceSecurityTest {
                 .build());
     }
 
+    /** O Mestre só cria ficha para participante aprovado. */
+    private void aprovarNoJogo(Usuario usuario) {
+        jogoParticipanteRepository.save(JogoParticipante.builder()
+                .jogo(jogo).usuario(usuario).role(RoleJogo.JOGADOR).status(StatusParticipante.APROVADO).build());
+    }
+
     @Test
     @DisplayName("Mestre pode simular preview de qualquer ficha")
     void mestrePodeSimularPreviewDeQualquerFicha() {
@@ -200,6 +206,7 @@ class FichaPreviewServiceSecurityTest {
     @DisplayName("Jogador não pode simular preview de ficha de outro jogador (SP1-T18)")
     void jogadorNaoPodeSimularPreviewDeFichaDeOutroJogador() {
         // Arrange — Mestre cria ficha atribuída ao outroJogador
+        aprovarNoJogo(outroJogador);
         autenticarComo(mestre);
         Ficha fichaDeOutro = fichaService.criar(
                 new CreateFichaRequest(jogo.getId(), "Ficha do Outro", outroJogador.getId(), null, null, null, null, null, false));

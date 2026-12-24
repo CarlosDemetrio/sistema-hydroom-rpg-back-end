@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { decidirRota, pedidoParaOContainer, arquivoSumido, responderTela } from "../src/rotas.ts";
+import { decidirRota, pedidoParaOContainer, pedidoParaOServidor, arquivoSumido, responderTela } from "../src/rotas.ts";
 
 const pedido = (caminho: string, headers: Record<string, string> = {}) =>
 	new Request(`https://ficha.example${caminho}`, { headers });
@@ -89,4 +89,12 @@ test("o que existe é entregue direto pela Cloudflare, sem passar pelo Worker", 
 	const texto = readFileSync(join(import.meta.dirname, "../wrangler.jsonc"), "utf8");
 	assert.match(texto, /"not_found_handling": "none"/);
 	assert.match(texto, /"run_worker_first": \["\/api\/\*", "\/oauth2\/authorization\/\*", "\/login\/oauth2\/\*"\]/);
+});
+
+test("repasse ao servidor próprio mantém caminho, busca e cookie, sem seguir redirecionamento nem trocar de destino", () => {
+	const saida = pedidoParaOServidor(pedido("/login/oauth2/code/google?code=x&state=y", { cookie: "SESSIONID=abc" }), "https://api.example");
+	assert.equal(saida.url, "https://api.example/login/oauth2/code/google?code=x&state=y");
+	assert.equal(saida.headers.get("cookie"), "SESSIONID=abc");
+	assert.equal(saida.redirect, "manual");
+	assert.equal(new URL(pedidoParaOServidor(pedido("//invasor.example/api"), "https://api.example").url).host, "api.example");
 });

@@ -1,11 +1,15 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarJogoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ConfigImportRequest;
+import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
+import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.ConfigExportResponse;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
 import br.com.hydroom.rpg.fichacontrolador.repository.*;
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -14,8 +18,10 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.ObjectMapper;
 
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.*;
@@ -32,6 +38,9 @@ class ConfigExportImportServiceIntegrationTest {
     @Autowired private UsuarioRepository usuarioRepository;
     @Autowired private ConfiguracaoAtributoRepository atributoRepository;
     @Autowired private GeneroConfigRepository generoRepository;
+    @Autowired private JogoService jogoService;
+    @Autowired private EntityManager entityManager;
+    @Autowired private ObjectMapper objectMapper;
 
     private static final AtomicInteger counter = new AtomicInteger();
 
@@ -91,7 +100,8 @@ class ConfigExportImportServiceIntegrationTest {
 
         ConfigImportRequest importRequest = new ConfigImportRequest(
                 export.atributos(), List.of(), List.of(), List.of(), List.of(),
-                List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
+                List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(),
+                null, null, null, null, null, null, null);
 
         configExportImportService.importar(jogoB.getId(), importRequest);
 
@@ -109,7 +119,8 @@ class ConfigExportImportServiceIntegrationTest {
         ConfigExportResponse export = configExportImportService.exportar(jogoA.getId());
         ConfigImportRequest importRequest = new ConfigImportRequest(
                 export.atributos(), List.of(), List.of(), List.of(), List.of(),
-                List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
+                List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(),
+                null, null, null, null, null, null, null);
 
         // Importar duas vezes
         configExportImportService.importar(jogoB.getId(), importRequest);
@@ -117,6 +128,108 @@ class ConfigExportImportServiceIntegrationTest {
 
         List<AtributoConfig> atributosB = atributoRepository.findByJogoIdOrderByOrdemExibicao(jogoB.getId());
         assertThat(atributosB).hasSize(1); // Não deve duplicar
+    }
+
+    @Test
+    @DisplayName("exportar e importar em jogo vazio deve manter a contagem de cada tipo de configuração")
+    void deveImportarTodasAsConfiguracoesDoJogoPadrao() {
+        Jogo origem = jogoService.criarJogo(CriarJogoRequest.builder().nome("Padrão completo").build());
+        entityManager.flush();
+        ContagemConfiguracoes.completar(entityManager, origem.getId());
+        Map<String, Long> esperado = ContagemConfiguracoes.contar(entityManager, origem.getId());
+
+        // Passa por JSON, como o arquivo que o Mestre baixa e envia de volta
+        String arquivo = objectMapper.writeValueAsString(configExportImportService.exportar(origem.getId()));
+        configExportImportService.importar(jogoB.getId(), objectMapper.readValue(arquivo, ConfigImportRequest.class));
+        entityManager.flush();
+        entityManager.clear();
+
+        assertThat(ContagemConfiguracoes.contar(entityManager, jogoB.getId())).isEqualTo(esperado);
+    }
+
+    @Test
+    @DisplayName("arquivo exportado no formato antigo continua importável")
+    void deveImportarArquivoNoFormatoAntigo() {
+        String antigo = """
+                {"jogoNome":"Antigo","atributos":[],"tiposAptidao":[],"aptidoes":[],"bonus":[],
+                 "classes":[{"nome":"Guerreiro","descricao":null,"ordemExibicao":1}],
+                 "dadosProspeccao":[],"generos":[],"indoles":[],"membrosCorpo":[],
+                 "niveis":[{"nivel":1,"xpNecessaria":0,"pontosAtributo":3,"pontosAptidao":3,"limitadorAtributo":10}],
+                 "presencas":[],"racas":[{"nome":"Humano","descricao":null,"ordemExibicao":1}],
+                 "vantagens":[{"nome":"Sorte","descricao":null,"sigla":null,"nivelMaximo":1,
+                               "formulaCusto":"custo_base","descricaoEfeito":null,"ordemExibicao":1}]}
+                """;
+
+        configExportImportService.importar(jogoB.getId(), objectMapper.readValue(antigo, ConfigImportRequest.class));
+        entityManager.flush();
+        entityManager.clear();
+
+        assertThat(ContagemConfiguracoes.contar(entityManager, jogoB.getId()))
+                .containsEntry("ClassePersonagem", 1L)
+                .containsEntry("Raca", 1L)
+                .containsEntry("VantagemConfig", 1L)
+                .containsEntry("NivelConfig", 1L);
+    }
+
+    @Test
+    @DisplayName("importação deve recusar sigla já usada no jogo, como no cadastro")
+    void deveRecusarSiglaRepetidaNaImportacao() {
+        atributoRepository.save(AtributoConfig.builder()
+                .jogo(jogoB).nome("Força").abreviacao("FOR").ordemExibicao(1).build());
+
+        assertThatThrownBy(() -> configExportImportService.importar(jogoB.getId(), comBonus("For", "nivel")))
+                .isInstanceOf(ConflictException.class);
+    }
+
+    @Test
+    @DisplayName("importação deve recusar fórmula com variável desconhecida, como no cadastro")
+    void deveRecusarFormulaInvalidaNaImportacao() {
+        assertThatThrownBy(() -> configExportImportService.importar(jogoB.getId(), comBonus("BBA", "XYZ + 1")))
+                .isInstanceOf(ValidationException.class);
+    }
+
+    @Test
+    @DisplayName("importação deve copiar custo e efeito customizado como estão na origem")
+    void deveCopiarCustoEEfeitoCustomizadoComoEstaoNaOrigem() {
+        configExportImportService.importar(jogoB.getId(), comVantagem(null));
+        entityManager.flush();
+        entityManager.clear();
+
+        var vantagem = entityManager.createQuery(
+                        "SELECT v FROM VantagemConfig v WHERE v.jogo.id = :id", VantagemConfig.class)
+                .setParameter("id", jogoB.getId()).getSingleResult();
+        assertThat(vantagem.getFormulaCusto()).isEqualTo("nivel * 2");
+        assertThat(vantagem.getEfeitos()).singleElement()
+                .satisfies(e -> assertThat(e.getFormula()).isNull());
+    }
+
+    @Test
+    @DisplayName("importação deve recusar sigla de vantagem já usada no jogo")
+    void deveRecusarSiglaDeVantagemRepetidaNaImportacao() {
+        atributoRepository.save(AtributoConfig.builder()
+                .jogo(jogoB).nome("Força").abreviacao("FOR").ordemExibicao(1).build());
+
+        assertThatThrownBy(() -> configExportImportService.importar(jogoB.getId(), comVantagem("For")))
+                .isInstanceOf(ConflictException.class);
+    }
+
+    private ConfigImportRequest comVantagem(String sigla) {
+        return objectMapper.readValue("""
+                {"atributos":[],"tiposAptidao":[],"aptidoes":[],"bonus":[],
+                 "classes":[],"dadosProspeccao":[],"generos":[],"indoles":[],"membrosCorpo":[],
+                 "niveis":[],"presencas":[],"racas":[],
+                 "vantagens":[{"nome":"Sorte","sigla":%s,"formulaCusto":"nivel * 2",
+                               "efeitos":[{"tipoEfeito":"FORMULA_CUSTOMIZADA"}]}]}
+                """.formatted(sigla == null ? "null" : "\"" + sigla + "\""), ConfigImportRequest.class);
+    }
+
+    private ConfigImportRequest comBonus(String sigla, String formula) {
+        return objectMapper.readValue("""
+                {"atributos":[],"tiposAptidao":[],"aptidoes":[],
+                 "bonus":[{"nome":"Ataque","sigla":"%s","formulaBase":"%s"}],
+                 "classes":[],"dadosProspeccao":[],"generos":[],"indoles":[],"membrosCorpo":[],
+                 "niveis":[],"presencas":[],"racas":[],"vantagens":[]}
+                """.formatted(sigla, formula), ConfigImportRequest.class);
     }
 
     private void setAuthentication(String email, String role) {

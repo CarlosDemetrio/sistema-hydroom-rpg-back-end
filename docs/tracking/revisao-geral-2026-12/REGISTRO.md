@@ -180,3 +180,5 @@ achados/FALTANTES.md (F1 a F17, Analista - Memória). Proposta feita ao dono: Gr
 - R17 a R19 adiantados na principal (548b538, cópia de 8023885 do BE-3) e no ar no ambiente do QA em 24/12.
 
 AMBIENTE CONGELADO (24/12): o dono está testando no 4211. Sem merge na fix/revisao-geral do front, sem reiniciar o 8091 e sem login do QA até ele avisar que terminou.
+
+IDENTIDADE (24/12): o dono recusou Cereja e Archivo. Organização da tela de Atributos aceita ("um pouco melhor"). Cor e fonte: esperando a escolha dele entre as opções da Pigmento.

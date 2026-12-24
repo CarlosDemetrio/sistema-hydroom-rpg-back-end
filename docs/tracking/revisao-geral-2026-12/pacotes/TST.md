@@ -16,6 +16,7 @@ Back (pom.xml, src/test/resources/application-test.properties, classes de teste)
 5. Tirar log DEBUG/TRACE de SQL e format_sql dos testes.
 6. Surefire: um fork só, memória limitada (preservar o argLine do JaCoCo) e @Nested sempre incluídas. Documentar o comando de uma classe com aninhadas ("Classe,Classe\$*").
 7. Contar quantos contextos Spring sobem e unificar configurações que quebram o cache de contexto, sem mudar o que o teste prova.
-Pronto quando: suíte completa de cada lado roda UMA vez no fim, pela fila (neste pacote é permitido), com os mesmos totais e falhas da base; tabela antes/depois com tempo e pico de memória (`/usr/bin/time -l`).
+Não rode a suíte completa: o Orquestrador roda uma vez, no fim de tudo. Meça numa amostra fixa (uns 8 specs no front, umas 6 classes no back, com pelo menos uma com @Nested), a mesma antes e depois.
+Pronto quando: a amostra dá os mesmos totais e resultados; a listagem de testes (sem executar) mostra que nenhum arquivo ficou de fora; tabela antes/depois da amostra com tempo e pico de memória (`/usr/bin/time -l`).
 Um commit por item, português, semântico, sem Co-Authored-By, sem push. Se algo não bater, PARE e reporte.
 Entrega: hashes, diff --stat, tabela, veredito do jev-decide gate.

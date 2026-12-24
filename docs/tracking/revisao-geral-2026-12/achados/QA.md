@@ -45,3 +45,11 @@ Quando a causa não foi lida no código, está marcada como "a apurar".
 - **QA-30 | P1** | `atributos-config` | Aceita valor mínimo 50 com máximo 5. | Sem validação cruzada. | Exigir mínimo menor ou igual ao máximo. | Atributo QAZ criado.
 - **QA-31 | P1** | `FichaCalculationService.recalcular` passo 10 | Vida e essência dependem de atributos com siglas fixas `VIG` e `SAB`; renomear ou excluir uma delas zera essa parte sem aviso, num sistema em que tudo é configurável. | Sigla fixa no código. | Decisão pendente: campo de papel no atributo (Q16 já previa) ou aviso na tela. | Código; teste em tela na seção 5.
 
+### Regras dentro de classe, raça e vantagem
+
+- **QA-32 | P0** | `classes-config`, `POST /configuracoes/classes/{id}/bonus` e `/aptidao-bonus` | Adicionar bônus ou aptidão com bônus a uma classe: "Erro interno do servidor" (500). | Front manda `bonusConfigId`/`aptidaoConfigId`; o DTO espera `bonusId`/`aptidaoId`. | Alinhar os nomes; campo ausente deve dar 400, não 500. | Passos: Classes > editar > aba > Adicionar.
+- **QA-33 | P0** | `racas-config`, `POST /configuracoes/racas/{id}/bonus-atributos` | Adicionar bônus de atributo à raça: 500. | Front manda `atributoConfigId`; o DTO espera `atributoId`. | Igual ao QA-32. | Raças > editar > Bônus em Atributos.
+- **QA-34 | P0** | `racas-config`, `POST /configuracoes/racas/{id}/classes-permitidas` | Definir classe permitida para a raça: 500. O corpo `{"classeId":25}` parece bater com o DTO; causa a apurar (log do back). | A apurar. | - | Raças > editar > Classes Permitidas. Print `modal-raca-classes.png`.
+- **QA-35 | P0** | `efeito-form.component.ts` (`podeSubmeter`) | "Salvar efeito" continua desabilitado com tudo preenchido (testado em Bônus em Atributo e Fórmula Customizada): não dá para dar efeito a uma vantagem. A prévia por nível também não aparece. | `computed()` lê `this.form`, que é objeto comum e não signal: não recalcula quando os campos mudam. | Transformar o estado do formulário em signal. | Prints `modal-efeito.png`, `modal-efeito-formula.png`.
+- **QA-36 | P2** | aba Pontos por Nível: classe x raça | Mesmo recurso com dois formulários diferentes: na classe os campos já estão na aba; na raça é preciso clicar "Adicionar" para abri-los. | Implementações separadas. | Componente único. | Tela.
+

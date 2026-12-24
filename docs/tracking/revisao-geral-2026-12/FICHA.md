@@ -44,6 +44,6 @@ Só entra o que foi confirmado lendo o código (ou o fonte do PrimeNG). Dúvida 
 ## Testes: um por vez (pedido do dono, 24/12). Vale sobre qualquer pacote
 - Um único processo de teste ou build por vez na máquina. Sempre pela fila: `/Users/carlosdemetrio/IdeaProjects/ficha-controlador/scripts/qa/um-teste.sh <comando>`.
 - Um arquivo ou classe por comando, só do que você alterou. Não divida em processos simultâneos, não rode a suíte inteira.
-- A suíte inteira é do Orquestrador, uma vez por integração, também pela fila.
+- A suíte inteira é só do Orquestrador, uma vez, no fim de tudo. Nas integrações roda apenas o que foi tocado.
 - Testes só em H2 ou no Postgres descartável `rpg-qa-postgres`. Nunca em outro banco da máquina.
 - Lint entra na mesma fila, só nos arquivos alterados, com cache: `/Users/carlosdemetrio/IdeaProjects/ficha-controlador/scripts/qa/um-teste.sh node node_modules/eslint/bin/eslint.js --cache <arquivos>`. Nunca `ng lint` no projeto todo.

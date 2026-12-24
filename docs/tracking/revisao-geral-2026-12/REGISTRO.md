@@ -53,7 +53,8 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | BE-4 fórmulas, dados padrão, imagem, visibilidade | Builder BE - Fole | fix/be-formulas | 3a aprovado, integrado (498160a); falta 3b na tela |
 | FE-19 ajuda e primeiros passos (parte central) | Cinzel; 3a Malha, ajustes conferidos | fix/fe-ajuda | integrado (7ead971), com R1 e R2 do QA; FE-19 B espera o FE-1 |
 | FE-22 ações fixas no celular (pedido do dono) | Corrimão; 3a Revisor - Bruma | fix/fe-barra-acoes | integrado (6a7c12b; 3a aprovada); 3b passou (falta aparelho real) |
-| FE-23 identidade visual e hierarquia (pedido do dono) | Analista - Pigmento (Opus) | - | etapa 1: direções para o dono escolher |
+| FE-23 identidade visual e hierarquia (pedido do dono) | Analista - Pigmento (Opus) | - | três direções prontas; esperando a escolha do dono (recomendada: Cereja) |
+| FE-24 fundo neutro, fonte dos botões e listas (R26 a R28, dono) | A: Builder FE - Encaixe; B: desenho Pigmento (Opus) | fix/fe-listas | em andamento, prioridade |
 | FE-3 contratos e serviços da ficha | Builder FE - Rebite | fix/fe-contratos (sobre fix/fe-sessao-integra) | integrado (ffc2f3c; 3a Âncora aprovada); 3b na fila do QA |
 | FE-5A base da criação de personagem | Alvorada; 3a Revisor - Cerne | fix/fe-wizard | revisado; ajuste do distribuidor vai no FE-5D; integra junto com 5B, 5C e 5D |
 | FE-4B resumo, atributos e aptidões da ficha | Mosaico; 3a Revisor - Cerne | fix/fe-ficha-aba (sobre fix/fe-contratos) | integrado (95c453d); 3b junto com o FE-4A, que liga [ficha] |

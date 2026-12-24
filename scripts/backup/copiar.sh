@@ -12,7 +12,7 @@ trap 'rm -rf "$tmp"' EXIT
 docker run --rm -e PGURL --network "${REDE_DOCKER:-bridge}" "$imagem" \
   sh -c 'pg_dump -Fc --no-owner --no-acl "$PGURL"' > "$tmp/copia.dump"
 [ -s "$tmp/copia.dump" ] || { echo "cópia vazia" >&2; exit 1; }
-tabelas="$(docker run --rm -i "$imagem" pg_restore --list < "$tmp/copia.dump" | grep -c ' TABLE DATA ')"
+tabelas="$(docker run --rm -i "$imagem" pg_restore --list < "$tmp/copia.dump" | grep -c ' TABLE DATA ' || true)"
 [ "$tabelas" -gt 0 ] || { echo "cópia sem tabelas" >&2; exit 1; }
 age -r "$AGE_RECIPIENT" -o "$saida" "$tmp/copia.dump"
 echo "cópia pronta: $tabelas tabelas, $(wc -c < "$saida") bytes cifrados"

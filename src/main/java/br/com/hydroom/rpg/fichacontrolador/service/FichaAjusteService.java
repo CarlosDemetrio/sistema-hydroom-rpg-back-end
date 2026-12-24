@@ -12,6 +12,8 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.FichaStatus;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
 import br.com.hydroom.rpg.fichacontrolador.repository.*;
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Parte;
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -40,6 +42,7 @@ public class FichaAjusteService {
     private final AuthorizationService authorizationService;
     private final PartesDoJogoService partesDoJogoService;
     private final FichaService fichaService;
+    private final Eventos eventos;
     private final EntityManager entityManager;
 
     public List<FichaAjusteResponse> listar(Long fichaId) {
@@ -77,17 +80,24 @@ public class FichaAjusteService {
 
     @Transactional
     public void retirar(Long fichaId, Long ajusteId) {
-        travarParaGravar(fichaId);
+        Ficha ficha = travarParaGravar(fichaId);
         FichaAjuste ajuste = buscar(fichaId, ajusteId);
         ajuste.delete();
         ajusteRepository.saveAndFlush(ajuste);
         fichaService.recalcularFicha(fichaId);
+        avisar(ficha);
     }
 
     private FichaAjusteResponse gravar(Ficha ficha, FichaAjuste ajuste) {
         FichaAjuste salvo = ajusteRepository.saveAndFlush(ajuste);
         fichaService.recalcularFicha(ficha.getId());
+        avisar(ficha);
         return responder(salvo, nomesDosAlvos(ficha.getJogo().getId()));
+    }
+
+    /** Sem o nome do ajuste: o aviso de NPC chega a quem não pode saber o que mudou. */
+    private void avisar(Ficha ficha) {
+        eventos.ficha(ficha, Parte.FICHA, "mudou um ajuste");
     }
 
     /** A trava vem antes de qualquer outra leitura, como nas ações da sessão. */

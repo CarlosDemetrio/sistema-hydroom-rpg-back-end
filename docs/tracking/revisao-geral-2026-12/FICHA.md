@@ -71,3 +71,11 @@ Dono: "o site precisa ser SUPER otimizado para mobile, porque vai ser o que os j
 - Mestre: conduzir a sessão e configurar com poucos passos, no computador e no celular.
 - Tela que funciona mas é confusa, feia ou cansativa não passa. O QA avalia também clareza, número de toques, hierarquia visual, retorno de cada ação e textos, com print em 390 px e 1440 px, claro e escuro.
 - Nenhuma tela é construída sem desenho em achados/TELAS.md ou TELAS-2.md.
+
+## Ajuda em vários pontos (dono, 24/12)
+"como a configuração pode ser meio complexa, quero varios pontos de ajuda em vários pontos, pros players também"
+- Um componente só (FE-19), aberto por TOQUE num botão "?" de 44 px, nunca só ao passar o mouse; no celular abre de baixo para cima.
+- Texto curto: o que é, para que serve na mesa, exemplo com número. Sem termo técnico. Textos num arquivo central, por chave.
+- Onde: todo campo de configuração que não seja óbvio, toda regra do jogo, cada passo da criação de personagem, cada número da ficha (de onde ele vem), sessão, vantagens, dados e XP.
+- A ajuda respeita o que o Mestre configurou: usa os nomes e valores do jogo, não os do padrão.
+- Ajuda complementa, não conserta tela confusa.

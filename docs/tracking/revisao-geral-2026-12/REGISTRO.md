@@ -17,6 +17,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | Cobertura: cada achado do QA tem pacote dono | Analista - Trama | achados/COBERTURA.md | em andamento |
 | Desenho das telas a refazer (criação de personagem, anotação, subir de nível, NPC) | Analista - Croqui | achados/TELAS.md | entregue: desenho de 4 telas e do modelo de diálogo; FE-5 dividido; decisões D-T1 a D-T3 |
 | Desenho: ficha e sessão no celular, listas do jogador, painel e configuração do Mestre | Analista - Nanquim | achados/TELAS-2.md | em andamento |
+| Ajuda para Mestre e jogador: desenho, textos e pacote FE-19 | Analista - Guia | achados/AJUDA.md | em andamento |
 | Back | Analista - Granito (dispensado) | achados/BE.md | entregue: 10 P0 (9 reproduzidos), 35 P1, 4 P2 |
 | Contrato front x back | Analista - Ponte (dispensado) | achados/CONTRATO.md | entregue: 19 P0, 24 P1, 3 P2 |
 | Passeio nas telas | QA - Vigia | achados/QA.md | em andamento |

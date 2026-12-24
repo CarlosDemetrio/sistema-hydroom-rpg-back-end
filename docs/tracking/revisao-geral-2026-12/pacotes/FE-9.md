@@ -19,3 +19,8 @@ Leia /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-
 - MB-62 e MB-66: botões no `#footer`; formulário e linhas de efeito em `col-12 md:col-6`; largura do diálogo definida (a tela cheia vem do FE-18).
 
 Da entrega do FE-2, nas telas deste pacote: remover o override de loadData onde houver (habilidades, raridades, tipos de item, itens), para herdar "Tentar novamente" e o cancelamento da resposta do jogo anterior; listas auxiliares carregadas só no ngOnInit (classes, raças, vantagens, aptidões) precisam recarregar ao trocar de jogo.
+
+Gancho pronto na base (FE-2) para os dados de apoio; apague o carregamento auxiliar do ngOnInit e não trate erro na tela:
+`protected override dadosDeApoio(jogoId: number) { return forkJoin({ tipos: this.configApi.listTiposAptidao(jogoId) }).pipe(tap(r => this.tipos.set(r.tipos))); }`
+`protected override limparDadosDeApoio() { this.tipos.set([]); }`
+A tabela hoje percebe a recusa da reordenação pelo toast de título "Reordenação": não mude esse título enquanto isso não for trocado por um sinal explícito.

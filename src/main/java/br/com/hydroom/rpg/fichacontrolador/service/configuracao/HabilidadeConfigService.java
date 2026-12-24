@@ -69,12 +69,8 @@ public class HabilidadeConfigService
         if (atualizado.getNome() != null) {
             existente.setNome(atualizado.getNome());
         }
-        if (atualizado.getDescricao() != null) {
-            existente.setDescricao(atualizado.getDescricao());
-        }
-        if (atualizado.getDanoEfeito() != null) {
-            existente.setDanoEfeito(atualizado.getDanoEfeito());
-        }
+        existente.setDescricao(atualizado.getDescricao());
+        existente.setDanoEfeito(atualizado.getDanoEfeito());
         if (atualizado.getOrdemExibicao() != null) {
             existente.setOrdemExibicao(atualizado.getOrdemExibicao());
         }

@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.mapper.TextoOpcional;
 import jakarta.validation.constraints.*;
 
 import java.math.BigDecimal;
@@ -9,7 +10,7 @@ import java.math.BigDecimal;
  * Todos os campos são opcionais — apenas os não-nulos serão atualizados.
  */
 public record ItemConfigUpdateRequest(
-    @Size(max = 100) String nome,
+    @Size(max = 100) @Pattern(regexp = TextoOpcional.PREENCHIDO, message = "O nome não pode ficar vazio") String nome,
     Long raridadeId,
     Long tipoId,
     @DecimalMin("0.00") BigDecimal peso,

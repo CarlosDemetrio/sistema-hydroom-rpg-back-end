@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.mapper.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.mapper.TextoOpcional;
 import br.com.hydroom.rpg.fichacontrolador.model.AtributoConfig;
 import br.com.hydroom.rpg.fichacontrolador.model.ClassePersonagem;
 import br.com.hydroom.rpg.fichacontrolador.mapper.ReferenciaExcluida;
@@ -16,7 +17,7 @@ import org.mapstruct.*;
 /**
  * Mapper para conversão entre Raca e seus DTOs.
  */
-@Mapper(imports = {AtributoConfig.class, ClassePersonagem.class, ReferenciaExcluida.class},
+@Mapper(uses = TextoOpcional.class, imports = {AtributoConfig.class, ClassePersonagem.class, ReferenciaExcluida.class},
         componentModel = MappingConstants.ComponentModel.SPRING)
 public interface RacaMapper {
 
@@ -40,5 +41,6 @@ public interface RacaMapper {
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "jogo", ignore = true)
+    @Mapping(target = "descricao", qualifiedByName = "vazioApaga")
     void updateEntity(UpdateRacaRequest request, @MappingTarget Raca entity);
 }

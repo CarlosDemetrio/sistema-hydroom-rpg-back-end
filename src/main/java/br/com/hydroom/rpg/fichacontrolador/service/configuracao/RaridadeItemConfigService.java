@@ -117,8 +117,6 @@ public class RaridadeItemConfigService extends AbstractConfiguracaoService<Rarid
         existente.setBonusAtributoMax(atualizado.getBonusAtributoMax());
         existente.setBonusDerivadoMin(atualizado.getBonusDerivadoMin());
         existente.setBonusDerivadoMax(atualizado.getBonusDerivadoMax());
-        if (atualizado.getDescricao() != null) {
-            existente.setDescricao(atualizado.getDescricao());
-        }
+        existente.setDescricao(atualizado.getDescricao());
     }
 }

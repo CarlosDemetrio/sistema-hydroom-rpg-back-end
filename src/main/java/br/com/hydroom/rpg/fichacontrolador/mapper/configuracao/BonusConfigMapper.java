@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.mapper.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.mapper.TextoOpcional;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.CreateBonusRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.UpdateBonusRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.configuracao.BonusResponse;
@@ -9,7 +10,7 @@ import org.mapstruct.*;
 /**
  * Mapper para conversão entre BonusConfig e seus DTOs.
  */
-@Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
+@Mapper(uses = TextoOpcional.class, componentModel = MappingConstants.ComponentModel.SPRING)
 public interface BonusConfigMapper {
 
     @Mapping(target = "jogoId", source = "jogo.id")
@@ -26,5 +27,7 @@ public interface BonusConfigMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "jogo", ignore = true)
 
+    @Mapping(target = "descricao", qualifiedByName = "vazioApaga")
+    @Mapping(target = "formulaBase", qualifiedByName = "vazioApaga")
     void updateEntity(UpdateBonusRequest request, @MappingTarget BonusConfig entity);
 }

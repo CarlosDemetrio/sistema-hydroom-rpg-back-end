@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.mapper.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.mapper.TextoOpcional;
 import br.com.hydroom.rpg.fichacontrolador.model.AptidaoConfig;
 import br.com.hydroom.rpg.fichacontrolador.model.AtributoConfig;
 import br.com.hydroom.rpg.fichacontrolador.model.CategoriaVantagem;
@@ -19,7 +20,7 @@ import org.mapstruct.*;
  * Mapper para conversão entre VantagemConfig e seus DTOs.
  */
 @Mapper(imports = {AptidaoConfig.class, AtributoConfig.class, CategoriaVantagem.class, ClassePersonagem.class, Raca.class, ReferenciaExcluida.class, VantagemConfig.class},
-        componentModel = MappingConstants.ComponentModel.SPRING, uses = {VantagemEfeitoMapper.class})
+        componentModel = MappingConstants.ComponentModel.SPRING, uses = {TextoOpcional.class, VantagemEfeitoMapper.class})
 public interface VantagemConfigMapper {
 
     @Mapping(target = "jogoId", source = "jogo.id")
@@ -52,5 +53,8 @@ public interface VantagemConfigMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "jogo", ignore = true)
     @Mapping(target = "categoriaVantagem", ignore = true)
+    @Mapping(target = "descricao", qualifiedByName = "vazioApaga")
+    @Mapping(target = "sigla", qualifiedByName = "vazioApaga")
+    @Mapping(target = "descricaoEfeito", qualifiedByName = "vazioApaga")
     void updateEntity(UpdateVantagemRequest request, @MappingTarget VantagemConfig entity);
 }

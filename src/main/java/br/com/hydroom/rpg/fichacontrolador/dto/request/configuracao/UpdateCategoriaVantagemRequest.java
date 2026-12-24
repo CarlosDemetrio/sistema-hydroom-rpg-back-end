@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao;
 
+import jakarta.validation.constraints.Pattern;
+import br.com.hydroom.rpg.fichacontrolador.mapper.TextoOpcional;
 import jakarta.validation.constraints.Size;
 
 /**
@@ -12,7 +14,7 @@ import jakarta.validation.constraints.Size;
  */
 public record UpdateCategoriaVantagemRequest(
     @Size(max = 100, message = "Nome da categoria não pode ter mais de 100 caracteres")
-    String nome,
+    @Pattern(regexp = TextoOpcional.PREENCHIDO, message = "O nome não pode ficar vazio") String nome,
 
     String descricao,
 

@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.mapper.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.mapper.TextoOpcional;
 import br.com.hydroom.rpg.fichacontrolador.mapper.ReferenciaExcluida;
 import br.com.hydroom.rpg.fichacontrolador.model.TipoAptidao;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.CreateAptidaoRequest;
@@ -11,7 +12,7 @@ import org.mapstruct.*;
 /**
  * Mapper para conversão entre AptidaoConfig e seus DTOs.
  */
-@Mapper(imports = {ReferenciaExcluida.class, TipoAptidao.class},
+@Mapper(uses = TextoOpcional.class, imports = {ReferenciaExcluida.class, TipoAptidao.class},
         componentModel = MappingConstants.ComponentModel.SPRING)
 public interface AptidaoConfigMapper {
 
@@ -33,5 +34,6 @@ public interface AptidaoConfigMapper {
     @Mapping(target = "jogo", ignore = true)
     @Mapping(target = "tipoAptidao", ignore = true)
 
+    @Mapping(target = "descricao", qualifiedByName = "vazioApaga")
     void updateEntity(UpdateAptidaoRequest request, @MappingTarget AptidaoConfig entity);
 }

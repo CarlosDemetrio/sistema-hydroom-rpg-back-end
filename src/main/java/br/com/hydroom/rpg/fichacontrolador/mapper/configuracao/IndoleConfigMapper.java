@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.mapper.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.mapper.TextoOpcional;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.CreateIndoleRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.UpdateIndoleRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.configuracao.IndoleResponse;
@@ -9,7 +10,7 @@ import org.mapstruct.*;
 /**
  * Mapper para conversão entre IndoleConfig e seus DTOs.
  */
-@Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
+@Mapper(uses = TextoOpcional.class, componentModel = MappingConstants.ComponentModel.SPRING)
 public interface IndoleConfigMapper {
 
     @Mapping(target = "jogoId", source = "jogo.id")
@@ -26,5 +27,6 @@ public interface IndoleConfigMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "jogo", ignore = true)
 
+    @Mapping(target = "descricao", qualifiedByName = "vazioApaga")
     void updateEntity(UpdateIndoleRequest request, @MappingTarget IndoleConfig entity);
 }

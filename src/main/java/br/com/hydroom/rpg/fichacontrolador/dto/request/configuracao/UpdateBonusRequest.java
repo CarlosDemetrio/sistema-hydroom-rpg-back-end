@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao;
 
+import jakarta.validation.constraints.Pattern;
+import br.com.hydroom.rpg.fichacontrolador.mapper.TextoOpcional;
 import jakarta.validation.constraints.Size;
 
 /**
@@ -12,10 +14,10 @@ import jakarta.validation.constraints.Size;
  */
 public record UpdateBonusRequest(
     @Size(max = 50, message = "Nome deve ter no máximo 50 caracteres")
-    String nome,
+    @Pattern(regexp = TextoOpcional.PREENCHIDO, message = "O nome não pode ficar vazio") String nome,
 
     @Size(min = 2, max = 5, message = "Sigla deve ter entre 2 e 5 caracteres")
-    String sigla,
+    @Pattern(regexp = TextoOpcional.PREENCHIDO, message = "A sigla não pode ficar vazia") String sigla,
 
     @Size(max = 500, message = "Descrição deve ter no máximo 500 caracteres")
     String descricao,

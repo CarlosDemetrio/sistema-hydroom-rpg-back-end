@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.mapper.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.mapper.TextoOpcional;
 import br.com.hydroom.rpg.fichacontrolador.model.AptidaoConfig;
 import br.com.hydroom.rpg.fichacontrolador.model.BonusConfig;
 import br.com.hydroom.rpg.fichacontrolador.mapper.ReferenciaExcluida;
@@ -16,7 +17,7 @@ import org.mapstruct.*;
 /**
  * Mapper para conversão entre ClassePersonagem e seus DTOs.
  */
-@Mapper(imports = {AptidaoConfig.class, BonusConfig.class, ReferenciaExcluida.class},
+@Mapper(uses = TextoOpcional.class, imports = {AptidaoConfig.class, BonusConfig.class, ReferenciaExcluida.class},
         componentModel = MappingConstants.ComponentModel.SPRING)
 public interface ClassePersonagemMapper {
 
@@ -42,5 +43,6 @@ public interface ClassePersonagemMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "jogo", ignore = true)
 
+    @Mapping(target = "descricao", qualifiedByName = "vazioApaga")
     void updateEntity(UpdateClasseRequest request, @MappingTarget ClassePersonagem entity);
 }

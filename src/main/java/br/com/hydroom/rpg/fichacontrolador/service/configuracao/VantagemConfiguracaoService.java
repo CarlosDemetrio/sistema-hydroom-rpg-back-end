@@ -133,6 +133,9 @@ public class VantagemConfiguracaoService extends AbstractConfiguracaoService<Van
                 TipoSigla.VANTAGEM
             );
         }
+        if (configuracaoAtualizada.getFormulaCusto().isBlank()) {
+            throw new ValidationException("A fórmula de custo é obrigatória");
+        }
         validarFormulaCusto(configuracaoAtualizada.getFormulaCusto());
     }
 

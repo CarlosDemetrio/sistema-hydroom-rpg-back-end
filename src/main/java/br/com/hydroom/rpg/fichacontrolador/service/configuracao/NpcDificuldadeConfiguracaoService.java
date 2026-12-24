@@ -82,9 +82,7 @@ public class NpcDificuldadeConfiguracaoService
         if (atualizado.getNome() != null) {
             existente.setNome(atualizado.getNome());
         }
-        if (atualizado.getDescricao() != null) {
-            existente.setDescricao(atualizado.getDescricao());
-        }
+        existente.setDescricao(atualizado.getDescricao());
         if (atualizado.getFoco() != null) {
             existente.setFoco(atualizado.getFoco());
         }

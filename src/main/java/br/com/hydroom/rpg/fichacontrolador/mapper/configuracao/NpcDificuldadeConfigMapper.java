@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.mapper.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.mapper.TextoOpcional;
 import br.com.hydroom.rpg.fichacontrolador.model.AtributoConfig;
 import br.com.hydroom.rpg.fichacontrolador.mapper.ReferenciaExcluida;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.CreateNpcDificuldadeConfigRequest;
@@ -13,7 +14,7 @@ import org.mapstruct.*;
 /**
  * Mapper para conversão entre NpcDificuldadeConfig e seus DTOs.
  */
-@Mapper(imports = {AtributoConfig.class, ReferenciaExcluida.class},
+@Mapper(uses = TextoOpcional.class, imports = {AtributoConfig.class, ReferenciaExcluida.class},
         componentModel = MappingConstants.ComponentModel.SPRING)
 public interface NpcDificuldadeConfigMapper {
 
@@ -35,5 +36,6 @@ public interface NpcDificuldadeConfigMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "jogo", ignore = true)
     @Mapping(target = "valoresAtributo", ignore = true)
+    @Mapping(target = "descricao", qualifiedByName = "vazioApaga")
     void updateEntity(UpdateNpcDificuldadeConfigRequest request, @MappingTarget NpcDificuldadeConfig entity);
 }

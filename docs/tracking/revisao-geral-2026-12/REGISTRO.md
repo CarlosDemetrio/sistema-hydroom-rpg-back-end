@@ -54,7 +54,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | FE-5A base da criação de personagem | Alvorada; 3a Revisor - Cerne | fix/fe-wizard | revisado; ajuste do distribuidor vai no FE-5D; integra junto com 5B, 5C e 5D |
 | FE-4B resumo, atributos e aptidões da ficha | Mosaico; 3a Revisor - Cerne | fix/fe-ficha-aba (sobre fix/fe-contratos) | integrado (95c453d); 3b junto com o FE-4A, que liga [ficha] |
 | FE-8 fichas, jogos e habilidades do jogador | Vereda; 3a Cerne e Bruma, últimos 3 pontos conferidos pelo Orquestrador | fix/fe-listas | integrado (6ef5fc8); 3b passou, com sobras em QA-3B.md (R13 a R16) |
-| FE-13 telas do Mestre: NPC, jogos, prospecções e admin | Mirante; 3a Cerne (NPC) e Sextante aprovadas | fix/fe-mestre | integrado (856a159); 3b na fila do QA, PRIORIDADE |
+| FE-13 telas do Mestre: NPC, jogos, prospecções e admin | Mirante; 3a Cerne (NPC) e Sextante aprovadas | fix/fe-mestre | integrado (856a159); 3b: NPC passou, menos R23 (FE-5D) e R24 (FE-4A); bloco 2 em teste |
 | FE-18 base do celular, login e perfil | Batente; 3a Cerne, ajustes conferidos pelo Orquestrador | fix/fe-mobile-base | integrado (236cb04); 3b passou, com sobras em QA-3B.md (R13 a R16) |
 | FE-9 vantagens e Quem pode ter | Sinete; 3a Verso aprovado | fix/fe-vantagens | integrado (7d0441f); 3b na fila do QA |
 | FE-12A atributos, bônus, aptidões, membros e níveis | Builder FE - Prelo | fix/fe-configs-a | 3a Bruma: ajustes no FE-12C |

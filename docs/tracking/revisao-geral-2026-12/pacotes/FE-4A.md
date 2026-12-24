@@ -43,3 +43,4 @@ Da revisão do FE-4B:
 Da conferência do FE-3: ler o ConfigStore por signal ou computed, nunca montar a tela no subscribe do carregar(): o aviso de fim também sai para carga superada.
 
 Do QA do FE-13 (GRAVE, critério de aceite): diálogo Duplicar Ficha quebrado em 390 px (campo do nome com 78 px ao lado do texto, largura interna 786). Refazer no modelo de diálogo do app: rótulo em cima, campo na largura toda, tela cheia no celular, rodapé fixo. Vale para NPC e ficha de jogador.
+É o R24 do QA-3B.md.

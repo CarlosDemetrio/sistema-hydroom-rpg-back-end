@@ -3,6 +3,7 @@ package br.com.hydroom.rpg.fichacontrolador.service;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CreateFichaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarJogoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaVantagemResponse;
+import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
 import br.com.hydroom.rpg.fichacontrolador.mapper.FichaVantagemMapper;
@@ -111,6 +112,9 @@ class FichaVantagemServiceIntegrationTest {
     @Autowired
     private FichaVantagemMapper fichaVantagemMapper;
 
+    @Autowired
+    private PontosVantagemConfigRepository pontosVantagemConfigRepository;
+
     private static final AtomicInteger counter = new AtomicInteger(1);
 
     private Usuario mestre;
@@ -176,6 +180,54 @@ class FichaVantagemServiceIntegrationTest {
         ficha = fichaService.criar(new CreateFichaRequest(
                 jogo.getId(), "Personagem Teste", jogador.getId(),
                 null, null, null, null, null, false));
+
+        definirPontosVantagem(100);
+    }
+
+    /** Define o saldo total de pontos de vantagem de uma ficha de nível 1. */
+    private void definirPontosVantagem(int pontos) {
+        List<PontosVantagemConfig> configs = pontosVantagemConfigRepository.findByJogoIdOrderByNivel(jogo.getId());
+        configs.stream().filter(p -> p.getNivel() <= 1).forEach(p -> p.setPontosGanhos(0));
+        PontosVantagemConfig nivelUm = configs.stream().filter(p -> p.getNivel() == 1).findFirst()
+                .orElseGet(() -> PontosVantagemConfig.builder().jogo(jogo).nivel(1).build());
+        nivelUm.setPontosGanhos(pontos);
+        pontosVantagemConfigRepository.save(nivelUm);
+    }
+
+    @Test
+    @DisplayName("Recusa a compra quando o custo passa do saldo de pontos")
+    void recusaCompraSemSaldo() {
+        definirPontosVantagem(2);
+        VantagemConfig vantagem = criarVantagem("Cara Demais", "3", 5);
+
+        BusinessException erro = assertThrows(BusinessException.class,
+                () -> fichaVantagemService.comprar(ficha.getId(), vantagem.getId()));
+
+        assertThat(erro.getMessage()).contains("saldo 2", "custo 3");
+    }
+
+    @Test
+    @DisplayName("Subir de nível cobra só a diferença, e recusa quando ela passa do saldo")
+    void subirNivelValidaADiferencaContraOSaldo() {
+        definirPontosVantagem(2);
+        VantagemConfig vantagem = criarVantagem("Crescente", "nivel_vantagem", 5);
+        FichaVantagem comprada = fichaVantagemService.comprar(ficha.getId(), vantagem.getId());
+        fichaVantagemService.aumentarNivel(ficha.getId(), comprada.getId()); // custo 2, paga mais 1
+
+        assertThrows(BusinessException.class,
+                () -> fichaVantagemService.aumentarNivel(ficha.getId(), comprada.getId()));
+        assertThat(fichaVantagemRepository.findById(comprada.getId()).orElseThrow().getCustoPago()).isEqualTo(2);
+    }
+
+    @Test
+    @DisplayName("NPC compra vantagem sem saldo de pontos")
+    void npcCompraSemSaldo() {
+        definirPontosVantagem(0);
+        Ficha npc = fichaService.criar(new CreateFichaRequest(
+                jogo.getId(), "Ogro", null, null, null, null, null, null, true));
+        VantagemConfig vantagem = criarVantagem("Couro Grosso", "9", 5);
+
+        assertThat(fichaVantagemService.comprar(npc.getId(), vantagem.getId()).getCustoPago()).isEqualTo(9);
     }
 
     // =========================================================

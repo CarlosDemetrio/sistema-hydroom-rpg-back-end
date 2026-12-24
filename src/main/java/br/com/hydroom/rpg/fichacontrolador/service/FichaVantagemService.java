@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
@@ -59,6 +60,7 @@ public class FichaVantagemService {
     private final JogoParticipanteRepository jogoParticipanteRepository;
     private final UsuarioRepository usuarioRepository;
     private final FormulaEvaluatorService formulaEvaluatorService;
+    private final PontosFichaService pontosFichaService;
 
     /**
      * Compra uma vantagem para uma ficha.
@@ -95,6 +97,7 @@ public class FichaVantagemService {
         // 6. Calcular custo para nível 1
         int custo = formulaEvaluatorService.calcularCustoVantagem(
                 vantagemConfig.getFormulaCusto(), 0, 1);
+        validarSaldo(ficha, custo);
 
         // 7. Criar e salvar FichaVantagem
         FichaVantagem fichaVantagem = FichaVantagem.builder()
@@ -140,11 +143,13 @@ public class FichaVantagemService {
 
         // 5. Incrementar nível
         int novoNivel = fichaVantagem.getNivelAtual() + 1;
-        fichaVantagem.setNivelAtual(novoNivel);
 
         // 6. Recalcular custo para o novo nível
         int novoCusto = formulaEvaluatorService.calcularCustoVantagem(
                 fichaVantagem.getVantagemConfig().getFormulaCusto(), 0, novoNivel);
+        // O custo pago é o do nível atual, então subir cobra só a diferença
+        validarSaldo(fichaVantagem.getFicha(), novoCusto - fichaVantagem.getCustoPago());
+        fichaVantagem.setNivelAtual(novoNivel);
         fichaVantagem.setCustoPago(novoCusto);
 
         fichaVantagem = fichaVantagemRepository.save(fichaVantagem);
@@ -247,6 +252,26 @@ public class FichaVantagemService {
     }
 
     // ==================== PRIVADOS ====================
+
+    /**
+     * Saldo de pontos de vantagem da ficha. Negativo quando já se gastou mais do que se tem.
+     */
+    private int saldoDeVantagem(Ficha ficha) {
+        return pontosFichaService.calcularTotais(ficha).vantagem()
+                - PontosFichaService.vantagensGastas(fichaVantagemRepository.findByFichaIdWithConfig(ficha.getId()));
+    }
+
+    /** NPC não valida saldo: os modelos de dificuldade passam dos pontos do nível. */
+    private void validarSaldo(Ficha ficha, int custo) {
+        if (ficha.isNpc() || custo <= 0) {
+            return;
+        }
+        int saldo = saldoDeVantagem(ficha);
+        if (custo > saldo) {
+            throw new BusinessException(
+                    "Pontos de vantagem insuficientes: saldo " + Math.max(0, saldo) + ", custo " + custo);
+        }
+    }
 
     /**
      * Verifica os pré-requisitos polimórficos.

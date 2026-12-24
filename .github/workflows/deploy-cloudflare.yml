@@ -31,36 +31,21 @@ jobs:
           repository: CarlosDemetrio/sistema-hydroom-rpg-front-end
           ref: ${{ inputs.front_ref }}
           path: front
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: "25"
-          cache: maven
-          cache-dependency-path: back/pom.xml
       - uses: actions/setup-node@v7
         with:
           node-version: "24"
 
-      - name: Testes do back
-        working-directory: back
-        run: ./mvnw -B -q test
-      - name: Testes e build do front
-        timeout-minutes: 20
+      # Sem teste nem lint aqui, por decisão do dono: a suíte roda na máquina antes de publicar.
+      - name: Build do front
+        timeout-minutes: 15
         working-directory: front
-        env:
-          # sem isto, os casos que comparam a conta da tela com a do servidor são pulados em silêncio
-          CASOS_CALCULO: ${{ github.workspace }}/back/src/test/resources/calculos/casos-calculo.json
         run: |
           npm ci
-          npm test
           # o build às vezes gera tudo e não encerra: prazo de 3 min e conferência do que saiu
           node ../back/infra/cloudflare/construir-front.mjs 180
-      - name: Testes do Worker
+      - name: Ferramentas do Worker
         working-directory: back/infra/cloudflare
-        run: |
-          npm ci
-          npm test
-          npm run tipos
+        run: npm ci
 
       - name: Publicar
         working-directory: back/infra/cloudflare

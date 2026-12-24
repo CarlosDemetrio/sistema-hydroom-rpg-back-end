@@ -33,17 +33,12 @@ No repositório do back, em *Settings → Secrets and variables → Actions*:
 | Variável | `BACKUP_AGE_RECIPIENT` | chave **pública** do age (a privada fica só com o dono) |
 | Variável | `COPIA_DIARIA` | `true` para a cópia diária, junto com o agendamento em `backup-neon.yml` |
 
-## Na virada para hydroon.com.br
+## Endereço
 
-Em `wrangler.jsonc`, acrescentar e publicar:
+A publicação vai direto para `https://hydroon.com.br` (não há endereço provisório). Antes da primeira:
 
-```jsonc
-"routes": [{ "pattern": "hydroon.com.br", "custom_domain": true }],
-"workers_dev": false,
-"vars": { "PUBLIC_URL": "https://hydroon.com.br" }
-```
-
-Sem `PUBLIC_URL` (ensaio), vale o endereço por onde o pedido chegou.
+1. No Cloudflare, o registro `A` antigo de `hydroon.com.br` (Firebase) precisa ser apagado; o *Custom Domain* cria o dele.
+2. No Google, a URI de redirecionamento `https://hydroon.com.br/login/oauth2/code/google` precisa existir.
 
 ## Restaurar uma cópia
 

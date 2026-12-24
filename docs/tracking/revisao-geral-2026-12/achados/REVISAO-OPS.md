@@ -8,3 +8,6 @@
 A tela (FE-6A, OPS-E) só repete sozinha: leitura, 503 de partida, ou ação da Sessão, que tem id e vale uma vez.
 
 7. **Decisão do dono (24/12, via Cicerone):** publicar direto em hydroon.com.br, sem ensaio no workers.dev. O que seria provado no provisório vira roteiro logo após publicar: login Google real, criar jogo e ficha, imagem no R2, tempo real aberto por mais de 15 min (SSE segura o container?), cópia e restauração Neon/R2. Antes: domínio ativo na Cloudflare, DS vazio, registros antigos anotados e passo de volta ao Firebase escrito.
+
+## Reconferência (24/12): os cinco ajustes APROVADOS, back e Worker podem publicar
+Impede: (1) front da main chama api.<endereço>: apiUrl /api/v1 e backendUrl vazio em environment.prod.ts, com a Cadência; (2) domínio ainda não ativo (DS já saiu do .br; faltam os servidores novos). Conferir antes: token da esteira alcança a zona hydroon.com.br e Containers; segredos do Worker; retorno do Google; suítes verdes. Logo após publicar e antes de o grupo criar fichas: restaurar uma cópia (PUBLICAR.md, itens 9 e 10). Depois: aviso "Acordando o servidor", _headers, OPS-3, memória com carga.

@@ -570,3 +570,10 @@ Passou: escrever e salvar (toque duplo cria uma), campos vazios explicam, fechar
 
 - **R42 · baixa:** quando o envio falha a mensagem diz "A foto continua aqui", mas ao lado do botão está "Nenhum arquivo escolhido".
 - **R43 · média:** para o Mestre o editor oferece "Tipo: Jogador | Mestre", e a anotação que ele cria como "Jogador" **não aparece para o jogador** (o jogador só vê as que ele mesmo escreveu e as de Mestre liberadas). O rótulo dá a entender o contrário.
+
+## FE-14 · painel do Mestre (390, 360 e 1440, claro e escuro) · passou
+
+Passou: aprovar, recusar (com confirmação), pedir de novo; prospecção confirmar (toque duplo manda um só) e devolver (sem rede dá um aviso e o item fica); XP individual com toque duplo soma uma vez; resposta perdida não soma em dobro; com a releitura também perdida, "Tentar de novo" reconhece que chegou e não reenvia; mesmo valor duas vezes soma as duas; grupo com um personagem fora da vista entrega aos dois; 70 s sem rede: faixa "Sem conexão, última leitura às…", nenhum aviso em cascata.
+
+- **R44 · baixa:** com resposta perdida o painel mostra "Erro · Sem conexão" junto de "Sucesso"; e, sem releitura, diz "Não foi para: …" embora o XP tenha chegado (o "Tentar de novo" corrige).
+- **R45 · baixa (configuração):** o cadastro aceita um nível com XP menor que o do nível anterior. No jogo de teste, o nível 38 com 5 XP (criado por mim) fez o personagem saltar do nível 1 ao 38 com 25 XP.

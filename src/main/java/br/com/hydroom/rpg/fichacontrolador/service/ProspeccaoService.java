@@ -54,6 +54,7 @@ public class ProspeccaoService {
     private final DadoProspeccaoConfigRepository dadoProspeccaoConfigRepository;
     private final JogoParticipanteRepository jogoParticipanteRepository;
     private final UsuarioRepository usuarioRepository;
+    private final AuthorizationService authorizationService;
     private final FichaResumoService fichaResumoService;
     private final PartesDoJogoService partesDoJogoService;
 
@@ -77,6 +78,7 @@ public class ProspeccaoService {
             if (!usuarioAtual.getId().equals(ficha.getJogadorId())) {
                 throw new ForbiddenException("Acesso negado: você só pode usar dados de prospecção das suas próprias fichas.");
             }
+            authorizationService.exigirParticipacao(jogoId, usuarioAtual.getId());
         }
 
         partesDoJogoService.exigir(jogoId, ParteDoJogo.PROSPECCAO);
@@ -215,6 +217,9 @@ public class ProspeccaoService {
 
         if (!isMestre && !usuarioAtual.getId().equals(ficha.getJogadorId())) {
             throw new ForbiddenException("Acesso negado: você não tem permissão para ver os usos desta ficha.");
+        }
+        if (!isMestre) {
+            authorizationService.exigirParticipacao(jogoId, usuarioAtual.getId());
         }
 
         if (!partesDoJogoService.ligada(jogoId, ParteDoJogo.PROSPECCAO)) {

@@ -44,6 +44,7 @@ public class FichaAnotacaoService {
     private final FichaRepository fichaRepository;
     private final JogoParticipanteRepository jogoParticipanteRepository;
     private final UsuarioRepository usuarioRepository;
+    private final AuthorizationService authorizationService;
     private final AnotacaoPastaRepository anotacaoPastaRepository;
     private final FichaAnotacaoMapper fichaAnotacaoMapper;
 
@@ -82,6 +83,7 @@ public class FichaAnotacaoService {
         if (!usuarioAtual.getId().equals(ficha.getJogadorId())) {
             throw new ForbiddenException("Acesso negado: você não tem permissão para acessar esta ficha.");
         }
+        authorizationService.exigirParticipacao(jogoId, usuarioAtual.getId());
 
         // Jogador vê as próprias anotações (tipo JOGADOR do autor atual)
         List<FichaAnotacao> todasJogador = fichaAnotacaoRepository
@@ -137,6 +139,7 @@ public class FichaAnotacaoService {
             if (!autor.getId().equals(ficha.getJogadorId())) {
                 throw new ForbiddenException("Acesso negado: você só pode criar anotações nas suas próprias fichas.");
             }
+            authorizationService.exigirParticipacao(jogoId, autor.getId());
             // Jogador só pode criar anotações do tipo JOGADOR
             if (TipoAnotacao.MESTRE.equals(request.tipoAnotacao())) {
                 throw new ForbiddenException("Jogadores não podem criar anotações do tipo MESTRE.");
@@ -210,6 +213,7 @@ public class FichaAnotacaoService {
             if (anotacao.getAutor() == null || !usuarioAtual.getId().equals(anotacao.getAutor().getId())) {
                 throw new ForbiddenException("Jogador só pode editar as próprias anotações.");
             }
+            authorizationService.exigirParticipacao(jogoId, usuarioAtual.getId());
         }
 
         // Aplica titulo, conteudo, visivelParaTodos (com IGNORE para nulos)
@@ -271,6 +275,7 @@ public class FichaAnotacaoService {
             if (anotacao.getAutor() == null || !usuarioAtual.getId().equals(anotacao.getAutor().getId())) {
                 throw new ForbiddenException("Acesso negado: você só pode deletar suas próprias anotações.");
             }
+            authorizationService.exigirParticipacao(jogoId, usuarioAtual.getId());
         }
 
         anotacao.delete();

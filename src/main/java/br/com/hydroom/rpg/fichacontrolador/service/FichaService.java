@@ -85,6 +85,7 @@ public class FichaService {
     private final JogoRepository jogoRepository;
     private final JogoParticipanteRepository jogoParticipanteRepository;
     private final UsuarioRepository usuarioRepository;
+    private final AuthorizationService authorizationService;
 
     // Services de cálculo e validação
     private final FichaCalculationService fichaCalculationService;
@@ -244,6 +245,8 @@ public class FichaService {
 
         if (isMestre) {
             return fichaRepository.findByJogoId(jogoId);
+        } else if (!authorizationService.participaDoJogo(jogoId, usuarioAtual.getId())) {
+            return List.of();
         } else {
             return fichaRepository.findByJogoIdAndJogadorId(jogoId, usuarioAtual.getId());
         }
@@ -269,6 +272,8 @@ public class FichaService {
             }
             return fichaRepository.findByJogoIdWithNomeFilterAndRelationships(
                     jogoId, nomeNormalizado, classeId, racaId, nivel);
+        } else if (!authorizationService.participaDoJogo(jogoId, usuarioAtual.getId())) {
+            return List.of();
         } else {
             // Fichas próprias do jogador
             List<Ficha> fichasJogador;
@@ -297,6 +302,9 @@ public class FichaService {
                 .orElseThrow(() -> new ResourceNotFoundException("Jogo não encontrado: " + jogoId));
 
         Usuario usuarioAtual = getUsuarioAtual();
+        if (!authorizationService.participaDoJogo(jogoId, usuarioAtual.getId())) {
+            return List.of();
+        }
         return fichaRepository.findByJogoIdAndJogadorIdAndIsNpcFalseWithRelationships(jogoId, usuarioAtual.getId());
     }
 
@@ -479,6 +487,7 @@ public class FichaService {
 
         Long jogadorId = manterJogador ? original.getJogadorId() : null;
         if (!isMestre) {
+            authorizationService.exigirParticipacao(jogoId, usuarioAtual.getId());
             // Jogador duplica para si mesmo
             jogadorId = usuarioAtual.getId();
         }
@@ -1141,6 +1150,7 @@ public class FichaService {
                     ficha.getId(), usuarioAtual.getId())) {
                 throw new ForbiddenException("Acesso negado: você não tem acesso às estatísticas deste NPC.");
             }
+            authorizationService.exigirParticipacao(jogoId, usuarioAtual.getId());
             return;
         }
 
@@ -1148,6 +1158,7 @@ public class FichaService {
         if (!usuarioAtual.getId().equals(ficha.getJogadorId())) {
             throw new ForbiddenException("Acesso negado: você não tem permissão para acessar esta ficha.");
         }
+        authorizationService.exigirParticipacao(jogoId, usuarioAtual.getId());
     }
 
     /**
@@ -1174,6 +1185,7 @@ public class FichaService {
         if (!usuarioAtual.getId().equals(ficha.getJogadorId())) {
             throw new ForbiddenException("Acesso negado: você só pode editar suas próprias fichas.");
         }
+        authorizationService.exigirParticipacao(jogoId, usuarioAtual.getId());
     }
 
     private String normalizarFiltroNome(String nome) {

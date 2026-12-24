@@ -23,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
@@ -350,6 +351,9 @@ public class FichaService {
             ficha.setDescricao(request.descricao());
         }
 
+        Long racaAnterior = ficha.getRaca() != null ? ficha.getRaca().getId() : null;
+        Long classeAnterior = ficha.getClasse() != null ? ficha.getClasse().getId() : null;
+
         // Atualizar FKs com validação de jogo
         if (request.racaId() != null) {
             Raca raca = racaRepository.findById(request.racaId())
@@ -403,6 +407,14 @@ public class FichaService {
         }
 
         Ficha fichaAtualizada = fichaRepository.save(ficha);
+
+        boolean trocouDePerfil = !Objects.equals(racaAnterior,
+                        fichaAtualizada.getRaca() != null ? fichaAtualizada.getRaca().getId() : null)
+                || !Objects.equals(classeAnterior,
+                        fichaAtualizada.getClasse() != null ? fichaAtualizada.getClasse().getId() : null);
+        if (trocouDePerfil && fichaAtualizada.getStatus() == FichaStatus.RASCUNHO) {
+            vantagemAutoConcessaoService.trocarPreDefinidas(fichaAtualizada);
+        }
 
         // Validar e recalcular após salvar campos básicos
         validarERecalcular(fichaAtualizada);

@@ -7,6 +7,10 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import java.util.Arrays;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -15,6 +19,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class FichaRevisaoContratoIntegrationTest extends ContratoMvcTestBase {
 
     @Autowired private ConfiguracaoNivelRepository nivelRepository;
+    @Autowired private FichaRepository fichaRepository;
+    @Autowired private RacaVantagemPreDefinidaRepository racaVantagemRepository;
     @Autowired private ClassePontosConfigRepository classePontosRepository;
     @Autowired private FichaVantagemRepository fichaVantagemRepository;
     @Autowired private ConfiguracaoRacaRepository racaRepository;
@@ -169,6 +175,77 @@ class FichaRevisaoContratoIntegrationTest extends ContratoMvcTestBase {
                         "Pontos de atributo excedidos: distribuídos 5, disponíveis 3. Retire 2."));
     }
 
+    // ==================== TROCA DE RAÇA OU CLASSE EM RASCUNHO ====================
+
+    @Test
+    @DisplayName("Em rascunho, trocar de classe leva as pré-definidas da nova e tira as da antiga, ida e volta")
+    void trocarDeClasseTrocaAsPreDefinidas() throws Exception {
+        VantagemConfig daA = vantagem("Só da A");
+        VantagemConfig daB = vantagem("Só da B");
+        VantagemConfig daBNoNivel2 = vantagem("Da B no nível 2");
+        VantagemConfig comprada = vantagem("Comprada");
+        ClassePersonagem a = classe("Classe A");
+        ClassePersonagem b = classe("Classe B");
+        ClassePersonagem semNada = classe("Classe Sem Predefinidas");
+        preDefinir(a, daA, 1);
+        preDefinir(b, daB, 1);
+        preDefinir(b, daBNoNivel2, 2);
+        Long ficha = criarFicha("");
+        comprar(ficha, comprada).andExpect(status().isCreated());
+        Ficha registro = fichaRepository.findById(ficha).orElseThrow();
+        registro.setNivel(2);
+        fichaRepository.save(registro);
+
+        trocarClasse(ficha, a);
+        conferirVantagens(ficha, comprada, daA);
+        trocarClasse(ficha, b);
+        conferirVantagens(ficha, comprada, daB, daBNoNivel2);
+        trocarClasse(ficha, a);
+        conferirVantagens(ficha, comprada, daA);
+        trocarClasse(ficha, semNada);
+        conferirVantagens(ficha, comprada);
+    }
+
+    @Test
+    @DisplayName("Vantagem dada pela raça e pela classe fica enquanto uma das duas a der")
+    void mesmaVantagemDaRacaEDaClasse() throws Exception {
+        VantagemConfig comum = vantagem("Da raça e da classe");
+        ClassePersonagem a = classe("Classe A");
+        ClassePersonagem semNada = classe("Classe Sem Predefinidas");
+        preDefinir(a, comum, 1);
+        Raca comDom = raca("Raça Com Dom");
+        Raca semDom = raca("Raça Sem Dom");
+        racaVantagemRepository.save(RacaVantagemPreDefinida.builder()
+                .raca(comDom).vantagemConfig(comum).nivel(1).build());
+        Long ficha = criarFicha(",\"classeId\":%d,\"racaId\":%d".formatted(a.getId(), comDom.getId()));
+        conferirVantagens(ficha, comum);
+
+        trocarClasse(ficha, semNada);
+        conferirVantagens(ficha, comum);
+        como(jogador, put("/api/v1/fichas/{f}", ficha).content("{\"racaId\":%d}".formatted(semDom.getId())))
+                .andExpect(status().isOk());
+        conferirVantagens(ficha);
+    }
+
+    @Test
+    @DisplayName("Fora do rascunho, trocar de classe não mexe nas vantagens")
+    void foraDoRascunhoNaoTrocaVantagens() throws Exception {
+        VantagemConfig daA = vantagem("Só da A");
+        VantagemConfig daB = vantagem("Só da B");
+        ClassePersonagem a = classe("Classe A");
+        ClassePersonagem b = classe("Classe B");
+        preDefinir(a, daA, 1);
+        preDefinir(b, daB, 1);
+        Long ficha = criarFicha(",\"classeId\":" + a.getId());
+        Ficha registro = fichaRepository.findById(ficha).orElseThrow();
+        registro.setStatus(FichaStatus.ATIVA);
+        fichaRepository.save(registro);
+
+        trocarClasse(ficha, b);
+
+        conferirVantagens(ficha, daA);
+    }
+
     // ==================== APOIO ====================
 
     private VantagemConfig vantagem(String nome) {
@@ -212,6 +289,30 @@ class FichaRevisaoContratoIntegrationTest extends ContratoMvcTestBase {
                 "$.pontosVantagemDisponiveis")).intValue()
                 + fichaVantagemRepository.findByFichaIdWithConfig(ficha).stream()
                         .mapToInt(FichaVantagem::getCustoPago).sum();
+    }
+
+    private ClassePersonagem classe(String nome) {
+        return classeRepository.save(ClassePersonagem.builder().jogo(jogo).nome(nome).ordemExibicao(95).build());
+    }
+
+    private Raca raca(String nome) {
+        return racaRepository.save(Raca.builder().jogo(jogo).nome(nome).ordemExibicao(95).build());
+    }
+
+    private void preDefinir(ClassePersonagem classe, VantagemConfig vantagem, int nivel) {
+        classeVantagemRepository.save(ClasseVantagemPreDefinida.builder()
+                .classePersonagem(classe).vantagemConfig(vantagem).nivel(nivel).build());
+    }
+
+    private void trocarClasse(Long ficha, ClassePersonagem classe) throws Exception {
+        como(jogador, put("/api/v1/fichas/{f}", ficha).content("{\"classeId\":%d}".formatted(classe.getId())))
+                .andExpect(status().isOk());
+    }
+
+    private void conferirVantagens(Long ficha, VantagemConfig... esperadas) throws Exception {
+        List<Number> ids = ler(como(jogador, get("/api/v1/fichas/{f}/vantagens", ficha)), "$[*].vantagemConfigId");
+        assertThat(ids.stream().map(Number::longValue))
+                .containsExactlyInAnyOrder(Arrays.stream(esperadas).map(VantagemConfig::getId).toArray(Long[]::new));
     }
 
     private Long idDe(org.springframework.test.web.servlet.ResultActions resultado) throws Exception {

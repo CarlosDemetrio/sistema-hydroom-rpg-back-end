@@ -80,7 +80,8 @@ public interface JogoParticipanteRepository extends JpaRepository<JogoParticipan
         @Param("status") StatusParticipante status
     );
 
-    @Query("SELECT p FROM JogoParticipante p WHERE p.usuario.id = :usuarioId AND p.deletedAt IS NULL")
+    // Participação em jogo excluído não conta: ler o jogo dela falharia
+    @Query("SELECT p FROM JogoParticipante p WHERE p.usuario.id = :usuarioId AND p.deletedAt IS NULL AND p.jogo.deletedAt IS NULL")
     List<JogoParticipante> findByUsuarioIdNotDeleted(@Param("usuarioId") Long usuarioId);
 
     /**

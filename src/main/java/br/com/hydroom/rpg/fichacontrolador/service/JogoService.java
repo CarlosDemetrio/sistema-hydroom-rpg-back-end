@@ -158,6 +158,9 @@ public class JogoService {
             throw new AccessDeniedException("Apenas o Mestre do jogo pode deletá-lo");
         }
 
+        // As participações são encerradas junto com o jogo
+        jogoParticipanteRepository.findByJogoId(id).forEach(JogoParticipante::delete);
+
         // Soft delete (seta deleted_at)
         jogo.delete();
         jogoRepository.save(jogo);

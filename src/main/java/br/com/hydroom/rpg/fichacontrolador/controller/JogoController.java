@@ -47,7 +47,12 @@ public class JogoController {
     @Operation(summary = "Listar jogos do usuário", description = "Retorna todos os jogos onde o usuário é Mestre ou Jogador")
     public ResponseEntity<List<JogoResumoResponse>> listar() {
         var jogos = jogoService.listarJogosDoUsuario();
-        var response = jogos.stream().map(mapper::toResumoResponse).toList();
+        var usuarioId = jogoService.getUsuarioAtualId();
+        var response = jogos.stream().map(jogo -> {
+            var resumo = mapper.toResumoResponse(jogo);
+            resumo.setMeuRole(jogoService.getMeuRole(usuarioId, jogo.getId()));
+            return resumo;
+        }).toList();
         return ResponseEntity.ok(response);
     }
 
@@ -64,7 +69,7 @@ public class JogoController {
     @Operation(summary = "Buscar jogo por ID", description = "Retorna os detalhes de um jogo específico se o usuário tiver acesso")
     public ResponseEntity<JogoResponse> buscarPorId(@PathVariable Long id) {
         var jogo = jogoService.buscarJogo(id);
-        var response = mapper.toResponse(jogo);
+        var response = responder(jogo);
         return ResponseEntity.ok(response);
     }
 
@@ -73,7 +78,7 @@ public class JogoController {
     @Operation(summary = "Buscar jogo ativo", description = "Retorna o jogo atualmente ativo onde o usuário é mestre (404 se não houver)")
     public ResponseEntity<JogoResponse> buscarAtivo() {
         var jogo = jogoService.buscarJogoAtivo();
-        var response = mapper.toResponse(jogo);
+        var response = responder(jogo);
         return ResponseEntity.ok(response);
     }
 
@@ -82,7 +87,7 @@ public class JogoController {
     @Operation(summary = "Criar novo jogo (Apenas MESTRE)", description = "Cria um novo jogo/campanha com o usuário como Mestre")
     public ResponseEntity<JogoResponse> criar(@Valid @RequestBody CriarJogoRequest request) {
         var jogo = jogoService.criarJogo(request);
-        var response = mapper.toResponse(jogo);
+        var response = responder(jogo);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
@@ -91,7 +96,7 @@ public class JogoController {
     @Operation(summary = "Atualizar jogo (Apenas MESTRE)", description = "Atualiza informações do jogo - apenas o Mestre do jogo pode fazer isso")
     public ResponseEntity<JogoResponse> atualizar(@PathVariable Long id, @Valid @RequestBody EditarJogoRequest request) {
         var jogo = jogoService.atualizarJogo(id, request);
-        var response = mapper.toResponse(jogo);
+        var response = responder(jogo);
         return ResponseEntity.ok(response);
     }
 
@@ -108,7 +113,7 @@ public class JogoController {
     @Operation(summary = "Reativar jogo (Apenas MESTRE)", description = "Reativa um jogo marcado como inativo")
     public ResponseEntity<JogoResponse> ativar(@PathVariable Long id) {
         var jogo = jogoService.ativarJogo(id);
-        var response = mapper.toResponse(jogo);
+        var response = responder(jogo);
         return ResponseEntity.ok(response);
     }
 
@@ -138,5 +143,11 @@ public class JogoController {
             @Valid @RequestBody ConfigImportRequest request) {
         configExportImportService.importar(id, request);
         return ResponseEntity.noContent().build();
+    }
+
+    private JogoResponse responder(Jogo jogo) {
+        var response = mapper.toResponse(jogo);
+        response.setMeuRole(jogoService.getMeuRole(jogoService.getUsuarioAtualId(), jogo.getId()));
+        return response;
     }
 }

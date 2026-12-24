@@ -46,7 +46,7 @@ public interface JogoParticipanteRepository extends JpaRepository<JogoParticipan
         AND p.usuario.id = :usuarioId
         AND p.deletedAt IS NULL
     """)
-    Optional<RoleJogo> findRoleByJogoIdAndUsuarioId(@Param("jogoId") Long jogoId, @Param("usuarioId") Long usuarioId);
+    List<RoleJogo> findRolesByJogoIdAndUsuarioId(@Param("jogoId") Long jogoId, @Param("usuarioId") Long usuarioId);
 
     @Query("""
         SELECT p FROM JogoParticipante p

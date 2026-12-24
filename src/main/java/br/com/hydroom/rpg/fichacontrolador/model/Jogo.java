@@ -1,6 +1,8 @@
 package br.com.hydroom.rpg.fichacontrolador.model;
 
 import br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -68,6 +70,13 @@ public class Jogo extends BaseEntity {
     @OneToMany(mappedBy = "jogo", cascade = CascadeType.ALL, orphanRemoval = true,fetch = FetchType.LAZY)
     @Builder.Default
     private Set<JogoParticipante> participantes = new HashSet<>();
+
+    /** Jogadores com participação aprovada (Mestre, pendentes, rejeitados e banidos não contam). */
+    public int contarJogadoresAprovados() {
+        return participantes == null ? 0 : (int) participantes.stream()
+                .filter(p -> p.isActive() && p.getRole() == RoleJogo.JOGADOR && p.getStatus() == StatusParticipante.APROVADO)
+                .count();
+    }
 
 
 }

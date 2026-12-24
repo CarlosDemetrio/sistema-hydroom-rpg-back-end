@@ -195,7 +195,11 @@ public class JogoService {
     }
 
     public RoleJogo getMeuRole(Long usuarioId, Long jogoId) {
-        return jogoParticipanteRepository.findRoleByJogoIdAndUsuarioId(jogoId, usuarioId).orElse(null);
+        List<RoleJogo> roles = jogoParticipanteRepository.findRolesByJogoIdAndUsuarioId(jogoId, usuarioId);
+        if (roles.contains(RoleJogo.MESTRE)) {
+            return RoleJogo.MESTRE;
+        }
+        return roles.isEmpty() ? null : roles.get(0);
     }
 
     private Usuario getUsuarioAtual() {

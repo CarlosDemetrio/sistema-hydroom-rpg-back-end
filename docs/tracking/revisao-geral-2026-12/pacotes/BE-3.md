@@ -104,3 +104,6 @@ Hoje o mapper de update ignora nulo, e a tela diz "atualizado" com o valor antig
 Nestes três PUT, só nesses campos opcionais, nulo = apagar: os formulários enviam sempre o registro inteiro (confira que nenhum outro ponto do front chama com parte dos campos; se houver, PARE e reporte). O resto do contrato não muda. Teste por campo: preencher, limpar, reler.
 
 Do QA 3b (24/12, provado na tela): excluir a classe "Guerreiro", usada pela ficha "Aria QA", deu sucesso e a ficha ficou com `classeId: null`. Deve ser 409 dizendo quantas fichas usam. Mesmo teste para raça. Excluir tipo de aptidão com aptidões ligadas deixa `GET /configuracoes/aptidoes` em 500 para sempre no jogo: 409, e a leitura tolera os jogos já afetados.
+
+## Saldo negativo (achado do FE-21)
+`FichaResumoService` corta os três saldos com `Math.max(0, ...)`. Se o Mestre reduz os pontos de um nível, a ficha fica devendo e a tela mostra 0; ao devolver 1 ponto, mostraria 1 quando ainda deve. Devolver o valor real, negativo quando for o caso; gastar continua recusado. Conferir quem usa o saldo no back (concluir ficha, subir de nível) e testar.

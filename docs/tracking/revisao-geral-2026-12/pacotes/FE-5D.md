@@ -54,3 +54,5 @@ Do FE-1: trocar o isMestre() antigo por ContextService.ehMestreAtivo() em ficha-
 Da revisão do FE-1: o wizard termina em /fichas/:id, rota que não existe (ficha-wizard.component.ts:638); usar a rota do jogador ou do Mestre conforme o papel no jogo.
 
 Do FE-21: aplicarDistribuicao recebe {atributos: {fichaAtributoId: {base?, nivel?}}, aptidoes: {fichaAptidaoId: base}}; saldo e teto por saldoDePontos e cabeNoTeto.
+
+Saldo de pontos pode vir negativo (BE-3): mostrar "Você distribuiu 2 pontos a mais" e deixar só diminuir.

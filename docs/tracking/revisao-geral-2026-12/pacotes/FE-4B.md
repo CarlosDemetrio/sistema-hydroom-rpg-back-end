@@ -20,3 +20,5 @@ Colocar `<app-ajuda>` com estas chaves, conforme [achados/AJUDA.md](../achados/A
 - Totais pelo snapshot; reler no sinal que o FE-4A repassa. Ímpeto e bônus nunca calculados à mão: `core/calculo` (FE-21).
 
 Do FE-21: aplicarDistribuicao recebe {atributos: {fichaAtributoId: {base?, nivel?}}, aptidoes: {fichaAptidaoId: base}}; saldo e teto por saldoDePontos e cabeNoTeto.
+
+Saldo de pontos pode vir negativo (BE-3): mostrar "Você distribuiu 2 pontos a mais" e deixar só diminuir.

@@ -98,6 +98,7 @@ Testes: um processo por vez, pela fila scripts/qa/um-teste.sh.
 - Ajuda: exemplo com número só aparece quando a tela passa o valor do jogo; as telas devem passar (FE-19).
 - Arredondamento: 2 casas e depois inteiro, meio para cima; negativo no meio sobe (-2,5 vira -2), igual nos dois lados.
 - Vida máxima que sobe não cura: só em rascunho a vida atual acompanha o total (BE-2, FE-21).
+- Pergunta ao dono: vantagem ganha de graça (classe, raça ou Mestre) ao subir de nível cobra o custo cheio, porque nada foi pago. Mantido como está até ele responder.
 - Importar jogo aceita custo e efeito customizado como vieram da origem (BE-5).
 - Em fórmula de custo, nivel vale o mesmo que nivel_vantagem (BE-2).
 - Fórmula customizada calcula quando tem fórmula e alvo; sem isso é efeito narrativo, com selo.

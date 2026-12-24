@@ -23,3 +23,5 @@ Colocar `<app-ajuda>` com estas chaves, conforme [achados/AJUDA.md](../achados/A
 ## Tempo real e cálculo (achados/TEMPO-REAL.md)
 - Saldo e custo na hora por `core/calculo` (FE-21); "pode comprar" e motivos só do servidor. Botão travado por item; recusa volta o saldo. Level-up usa `aplicarDistribuicao`.
 - Evento `ficha/vantagens` com diálogo aberto: recalcular saldo sem perder a escolha.
+
+Saldo de pontos pode vir negativo (BE-3): mostrar "Você distribuiu 2 pontos a mais" e deixar só diminuir.

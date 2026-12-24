@@ -150,8 +150,8 @@ Testes: um processo por vez, pela fila scripts/qa/um-teste.sh.
 - BE-2, PRIORIDADE assim que o back novo estiver no ar: roteiro em achados/REVISAO-BE-2.md (com o acréscimo do fim).
 - FE-3: roteiro no fim de pacotes/FE-3.md, mais: salvar com rede lenta e conferir os campos travados; jogador liberado sem ficha aparece como "sem ficha neste jogo". A tela de NPC nova ainda não entrou.
 
-## Portão de design (dono, 24/12)
-Toda tela passa pelo design (Pigmento, Opus), além da 3a e da 3b: critérios no fim da FICHA. As telas já integradas foram aprovadas só no funcional e precisam da passada de design: levantamento com o Pigmento, correções em pacotes FE-24 em diante.
+## Padrões de tela (dono, 24/12)
+"Não precisa disso tudo. Precisa de regras claras e padrões definidos." Um documento só: PADROES-UI.md (Pigmento). Sem portão extra e sem nota por tela: builders seguem, 3a e 3b conferem no passo normal. Telas já integradas são ajustadas ao padrão no acabamento (FE-17).
 
 ## Decisão do Orquestrador (24/12): vida e essência por ação, aplicada no servidor
 Dano, cura e gasto vão como ação com id próprio; o servidor soma, corta em 0..total, aplica uma vez só e devolve o que valeu. Desfazer é pelo id da ação. Resolve duas abas, resposta perdida, Mestre e jogador ao mesmo tempo, e acaba com a pergunta de conflito ao jogador. BE-10 e ajuste do FE-6A.

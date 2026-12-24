@@ -329,3 +329,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | BE-32 penalidade por excesso de peso: decidido pelo dono (-2 e -5, configurável) | Builder BE - Roldana | sobre o BE-17A | pacote pronto ([pacote](pacotes/BE-32.md)); começa quando o BE-17A for aprovado |
 | **Tela integrada em 0453a4e** (24/12, 20:12): cores e contraste, instalar no celular, versão nova, passos da criação até Vantagens | Orquestrador | fix/revisao-geral | build ok, 2943 testes ok em 79a5786 (mesma árvore); 3b com o Vigia |
 | **Virada para o servidor próprio** (24/12, 20:13, pedida pelo dono) | Ops - Cais | main 8a6fd70, Worker 020535d2 | no ar: / 200, me 401, login 302. Main já tem o repasse. Voltar: versão ed31ca44 no Worker. Falta: login do dono, imagem, IP por aparelho, cópia do banco |
+| FE-45 ajustes da 3a (entrega) | Builder FE - Alavanca; Revisor - Bitola | fix/fe-partes (f512b46) | reconferência ([entrega](pacotes/FE-45-ENTREGA-2.md)) |

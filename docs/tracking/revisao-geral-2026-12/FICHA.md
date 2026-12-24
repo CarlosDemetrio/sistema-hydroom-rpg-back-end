@@ -92,3 +92,4 @@ Dono: "o site precisa ser SUPER otimizado para mobile, porque vai ser o que os j
 - Algo escolhido ou digitado numa seção e não adicionado: avisar ao salvar e ao fechar, sem perder o valor. Nunca dizer "atualizado com sucesso" escondendo o que ficou de fora.
 - Se as seções gravam na hora, o botão é "Fechar", não "Cancelar".
 - Resposta de "Salvar e criar outro" só prepara o próximo se o diálogo ainda está aberto e o jogo é o mesmo do envio.
+- Resposta de gravação sempre amarrada à abertura do diálogo e ao jogo do envio (número que muda ao abrir e fechar): resposta atrasada nunca mexe no registro aberto depois. Vale para salvar, seções, listas de apoio e erros.

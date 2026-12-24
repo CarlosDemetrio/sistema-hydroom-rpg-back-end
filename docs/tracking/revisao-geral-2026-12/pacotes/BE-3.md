@@ -116,3 +116,5 @@ Do QA 3b (24/12, provado na tela): excluir a classe "Guerreiro", usada pela fich
 Avise com o hash ao fim de cada bloco, sem esperar o resto: 1) excluir e editar em uso (409), leitura com "(excluído)" e recálculo das fichas; 2) texto e campo opcional que apagam; 3) o restante. Mensagem do 409 é lida pelo Mestre: diz onde está em uso, quantas fichas e o que fazer.
 
 Do FE-9: ao editar vantagem, sigla repetida parece passar, porque a entidade é comparada com ela mesma (é o BE-26): incluir o caso da vantagem no teste, e o de limpar a sigla.
+
+BE-23 virou P0: com "Quem pode ter" (FE-9), exigir como requisito uma vantagem exclusiva de raça ou classe dá 500 em verificarCiclo. Primeiro bloco, com teste pela API.

@@ -74,4 +74,4 @@ Testes: um processo por vez, pela fila scripts/qa/um-teste.sh.
 - DP-5: tela de dificuldades de NPC (FE-16).
 - DP-6: atributo de vida, essência e carga escolhido pelo Mestre (BE-6).
 - Pacotes novos: BE-7 (campo opcional ausente; independente) e FE-16 (depois de FE-1, FE-2, FE-10, FE-13 e BE-3; antes do FE-15, que mexe na mesma rota e no mesmo menu).
-- Em aberto, para o Orquestrador: o BE-2 passa a recusar (422) atributos acima do saldo, e o FE-13 grava os atributos da dificuldade pelo mesmo endpoint. Um NPC de nível 1 tem poucos pontos, então a dificuldade falharia. Sugestão: NPC não valida saldo nem teto, no BE-2.
+- NPC não valida saldo de pontos nem teto de atributo (BE-2). Assim o FE-13 consegue gravar os atributos da dificuldade em NPC de qualquer nível.

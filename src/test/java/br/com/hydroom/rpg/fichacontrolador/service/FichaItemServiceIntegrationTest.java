@@ -47,7 +47,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  *   <li>Controle de acesso: jogador só acessa suas fichas</li>
  * </ul>
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
+@SpringBootTest
 @Transactional
 @ActiveProfiles("test")
 @DisplayName("FichaItemService - Testes de Integração")

@@ -49,7 +49,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  *
  * <p>Este endpoint é a fonte autoritativa para vida e essência atuais.</p>
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
+@SpringBootTest
 @Transactional
 @ActiveProfiles("test")
 @DisplayName("FichaResumoResponse — Campos essenciaAtual e essenciaTotal")

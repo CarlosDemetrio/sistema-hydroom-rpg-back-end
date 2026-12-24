@@ -36,7 +36,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  *   <li>Usuário não autenticado recebe ForbiddenException</li>
  * </ul>
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
+@SpringBootTest
 @Transactional
 @ActiveProfiles("test")
 @DisplayName("UsuarioService - Testes de Integração")

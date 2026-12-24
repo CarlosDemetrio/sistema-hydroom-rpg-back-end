@@ -33,7 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 /**
  * Testes de integração para os sub-recursos de Raça: bônus de atributo e classes permitidas.
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
+@SpringBootTest
 @Transactional
 @ActiveProfiles("test")
 @DisplayName("RacaSubResources - Bônus Atributo e Classes Permitidas")

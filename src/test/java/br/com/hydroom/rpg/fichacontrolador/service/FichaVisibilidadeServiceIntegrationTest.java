@@ -56,7 +56,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  *   <li>NPCs com visivelGlobalmente=true aparecem na listagem para Jogadores</li>
  * </ul>
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
+@SpringBootTest
 @Transactional
 @ActiveProfiles("test")
 @DisplayName("FichaVisibilidadeService — Testes de Integração")

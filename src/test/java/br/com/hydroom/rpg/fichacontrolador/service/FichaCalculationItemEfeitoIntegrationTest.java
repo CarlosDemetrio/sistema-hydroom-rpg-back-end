@@ -44,7 +44,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  *   <li>CALC-ITEM-10: Durabilidade 0 auto-desequipa e recalcula</li>
  * </ul>
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
+@SpringBootTest
 @Transactional
 @ActiveProfiles("test")
 @DisplayName("FichaCalculationService + ItemEfeito - Testes de Integração (Spec 016 T5)")

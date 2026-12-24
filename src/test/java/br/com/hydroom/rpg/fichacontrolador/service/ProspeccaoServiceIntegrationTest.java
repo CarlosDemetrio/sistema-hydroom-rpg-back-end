@@ -65,7 +65,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  *   <li>Listar pendentes do jogo — todos os PENDENTES do jogo</li>
  * </ul>
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
+@SpringBootTest
 @Transactional
 @ActiveProfiles("test")
 @DisplayName("ProspeccaoService — Testes de Integração")

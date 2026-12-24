@@ -25,7 +25,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Testes de integracao para FichaResumoService.
  * Verifica que pontosDisponiveis sao calculados corretamente.
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
+@SpringBootTest
 @Transactional
 @ActiveProfiles("test")
 @DisplayName("FichaResumoService - Pontos Disponiveis")

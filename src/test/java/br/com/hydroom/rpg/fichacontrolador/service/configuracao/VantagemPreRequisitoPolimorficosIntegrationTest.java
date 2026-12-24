@@ -58,7 +58,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  *   <li>Validação: entidade de outro jogo lança ValidationException</li>
  * </ul>
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
+@SpringBootTest
 @Transactional
 @ActiveProfiles("test")
 @DisplayName("VantagemPreRequisito Polimórficos - Spec 023")

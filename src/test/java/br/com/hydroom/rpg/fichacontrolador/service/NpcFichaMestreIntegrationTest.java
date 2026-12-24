@@ -35,7 +35,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  *   <li>Separação correta entre fichas de jogador e NPCs</li>
  * </ul>
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
+@SpringBootTest
 @Transactional
 @ActiveProfiles("test")
 @DisplayName("NPC - Testes de Integração (via FichaService)")

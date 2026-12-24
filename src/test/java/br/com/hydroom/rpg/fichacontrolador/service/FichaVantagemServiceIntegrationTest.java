@@ -42,7 +42,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  *   <li>Verificação de inexistência de endpoint de remoção</li>
  * </ul>
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
+@SpringBootTest
 @Transactional
 @ActiveProfiles("test")
 @DisplayName("FichaVantagemService - Testes de Integração")

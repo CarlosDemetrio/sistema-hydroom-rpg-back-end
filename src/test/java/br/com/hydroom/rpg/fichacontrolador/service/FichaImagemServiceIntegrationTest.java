@@ -47,7 +47,7 @@ import static org.mockito.Mockito.*;
  *   <li>Tolerância a falha do Cloudinary no destroy</li>
  * </ul>
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
+@SpringBootTest
 @Transactional
 @ActiveProfiles("test")
 @DisplayName("FichaImagemService - Testes de Integração")

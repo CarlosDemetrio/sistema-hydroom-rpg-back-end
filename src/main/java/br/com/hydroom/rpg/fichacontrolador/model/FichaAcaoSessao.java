@@ -56,6 +56,18 @@ public class FichaAcaoSessao {
     @Column(name = "desfeita", nullable = false)
     private boolean desfeita;
 
+    /** Esta ação foi um "restaurar tudo". */
+    @Column(name = "restauracao")
+    private Boolean restauracao;
+
+    /** A ficha foi restaurada depois desta ação, então ela não se desfaz mais. */
+    @Column(name = "restaurada")
+    private Boolean restaurada;
+
+    /** Explicação quando a ação entrou só em parte; volta igual na repetição do id. */
+    @Column(name = "motivo", length = 200)
+    private String motivo;
+
     @Builder.Default
     @Column(name = "criado_em", nullable = false)
     private LocalDateTime criadoEm = LocalDateTime.now();

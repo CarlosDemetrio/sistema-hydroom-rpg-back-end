@@ -20,6 +20,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -31,6 +32,8 @@ import java.util.concurrent.TimeUnit;
 import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doAnswer;
 
 /**
  * Concorrência das ações da sessão. Sem {@code @Transactional}: cada thread tem a sua transação
@@ -48,6 +51,7 @@ class FichaAcoesSessaoConcorrenciaTest {
     @Autowired private FichaVidaRepository fichaVidaRepository;
     @Autowired private PlatformTransactionManager transactionManager;
     @Autowired private JdbcTemplate jdbc;
+    @MockitoSpyBean private FichaCalculationService calculo;
 
     private Usuario mestre;
     private Jogo jogo;
@@ -111,6 +115,74 @@ class FichaAcoesSessaoConcorrenciaTest {
         recalculo.get(30, TimeUnit.SECONDS);
 
         assertThat(vidaAtual()).isEqualTo(95);
+    }
+
+    @Test
+    @DisplayName("Total que cai no recálculo não engole o dano dado no meio")
+    void totalCaiComDano() throws Exception {
+        int total = prepararTotal();
+        definirVida(total + 3, total + 3);
+
+        duranteORecalculo(-5);
+
+        // O dano espera o recálculo: a vida cai para o total novo e o dano sai inteiro dela.
+        assertThat(vidaAtual()).isEqualTo(total - 5);
+    }
+
+    @Test
+    @DisplayName("Rascunho: total que sobe no recálculo não engole o dano dado no meio")
+    void totalSobeEmRascunhoComDano() throws Exception {
+        int total = prepararTotal();
+        jdbc.update("UPDATE fichas SET status = 'RASCUNHO' WHERE id = ?", ficha.getId());
+        definirVida(total - 3, total - 3);
+
+        duranteORecalculo(-5);
+
+        assertThat(vidaAtual()).isEqualTo(total - 5);
+    }
+
+    @Test
+    @DisplayName("Total que cai no recálculo não engole a cura dada no meio")
+    void totalCaiComCura() throws Exception {
+        int total = prepararTotal();
+        definirVida(5, total + 3);
+
+        duranteORecalculo(100);
+
+        assertThat(vidaAtual()).isEqualTo(total);
+    }
+
+    /** O total que o recálculo dá a esta ficha. */
+    private int prepararTotal() {
+        jdbc.update("UPDATE ficha_atributos SET base = 20 WHERE ficha_id = ?", ficha.getId());
+        jdbc.update("UPDATE fichas SET status = 'ATIVA' WHERE id = ?", ficha.getId());
+        fichaService.recalcularFicha(ficha.getId());
+        return jdbc.queryForObject("SELECT vida_total FROM ficha_vida WHERE ficha_id = ?", Integer.class, ficha.getId());
+    }
+
+    private void definirVida(int atual, int total) {
+        jdbc.update("UPDATE ficha_vida SET vida_atual = ?, vida_total = ? WHERE ficha_id = ?", atual, total, ficha.getId());
+    }
+
+    /** Para o recálculo depois de ele ter lido tudo, manda a ação e solta. */
+    private void duranteORecalculo(int valor) throws Exception {
+        CountDownLatch leu = new CountDownLatch(1);
+        CountDownLatch solta = new CountDownLatch(1);
+        doAnswer(chamada -> {
+            leu.countDown();
+            aguardar(solta);
+            return chamada.callRealMethod();
+        }).when(calculo).recalcular(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(),
+                any(), any(), any(), any());
+
+        CompletableFuture<Void> recalculo = emOutraThread(() -> fichaService.recalcularFicha(ficha.getId()));
+        aguardar(leu);
+        CompletableFuture<Void> acao = emOutraThread(() -> fichaVidaService.aplicarAcoes(
+                ficha.getId(), List.of(dano(UUID.randomUUID().toString(), valor))));
+        Thread.sleep(500);
+        solta.countDown();
+        recalculo.get(30, TimeUnit.SECONDS);
+        acao.get(30, TimeUnit.SECONDS);
     }
 
     private static AcaoSessaoRequest dano(String id, int valor) {

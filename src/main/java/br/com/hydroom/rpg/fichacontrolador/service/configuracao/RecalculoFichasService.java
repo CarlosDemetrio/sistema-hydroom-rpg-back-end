@@ -42,7 +42,7 @@ public class RecalculoFichasService {
     private void recalcular(Long jogoId, BiConsumer<FichaService, Long> porFicha) {
         List<Long> fichas = entityManager.createQuery(
                         "select f.id from Ficha f where f.jogo.id = :jogo and f.deletedAt is null "
-                                + "and f.status not in (:paradas)", Long.class)
+                                + "and f.status not in (:paradas) order by f.id", Long.class)
                 .setParameter("jogo", jogoId)
                 .setParameter("paradas", List.of(FichaStatus.MORTA, FichaStatus.ABANDONADA))
                 .getResultList();

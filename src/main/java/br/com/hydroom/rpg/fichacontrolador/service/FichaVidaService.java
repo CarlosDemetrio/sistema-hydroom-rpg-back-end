@@ -199,8 +199,10 @@ public class FichaVidaService {
         }
         acoes.forEach(this::validarAcao);
 
-        fichaAcaoSessaoRepository.deleteByFichaIdAndCriadoEmBefore(
-                fichaId, LocalDateTime.now().minusDays(DIAS_DE_MEMORIA_DAS_ACOES));
+        // Quem veio no lote fica: apagar aqui faria a repetição contar de novo.
+        fichaAcaoSessaoRepository.apagarAntigas(fichaId,
+                LocalDateTime.now().minusDays(DIAS_DE_MEMORIA_DAS_ACOES),
+                acoes.stream().map(AcaoSessaoRequest::id).toList());
 
         FichaVida vida = fichaVidaRepository.findByFichaId(fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Dados de vida não encontrados para ficha: " + fichaId));
@@ -260,13 +262,24 @@ public class FichaVidaService {
                 if (alvo == null || !alvo.getFichaId().equals(fichaId)) {
                     return recusada(acao, "Não dá mais para desfazer essa mudança.");
                 }
+                if (Boolean.TRUE.equals(alvo.getRestauracao())) {
+                    return recusada(acao, "Restaurar não se desfaz");
+                }
+                if (Boolean.TRUE.equals(alvo.getRestaurada())) {
+                    return recusada(acao, "A ficha foi restaurada depois disso");
+                }
                 if (alvo.isDesfeita()) {
                     return recusada(acao, "Essa mudança já foi desfeita.");
                 }
                 desfazer(alvo, efeito, combate);
                 alvo.setDesfeita(true);
             }
-            case RESTAURAR -> encher(combate.vida(), combate.essencia(), combate.membros());
+            case RESTAURAR -> {
+                fichaAcaoSessaoRepository.findByFichaIdAndRestauradaIsNull(fichaId)
+                        .forEach(anterior -> anterior.setRestaurada(true));
+                encher(combate.vida(), combate.essencia(), combate.membros());
+                efeito.setRestauracao(true);
+            }
         }
 
         entityManager.persist(efeito);
@@ -285,23 +298,27 @@ public class FichaVidaService {
             return;
         }
         FichaVidaMembro membro = combate.membro(alvo.getMembroId());
-        if (membro != null) {
-            efeito.setMembroId(alvo.getMembroId());
-            efeito.setMembroValor(somarNoMembro(membro, -alvo.getMembroValor()));
+        if (membro == null) {
+            efeito.setMotivo("O membro não existe mais; só a vida voltou.");
+            return;
         }
+        efeito.setMembroId(alvo.getMembroId());
+        efeito.setMembroValor(somarNoMembro(membro, -alvo.getMembroValor()));
     }
 
-    /** Devolve o quanto a vida realmente mudou, entre zero e o total. */
+    /** Devolve o quanto a vida realmente mudou, entre zero e o total (total negativo vale zero). */
     private int somarVida(FichaVida vida, int valor) {
-        int antes = Math.min(vida.getVidaAtual(), vida.getVidaTotal());
-        int depois = Math.max(0, Math.min(vida.getVidaTotal(), antes + valor));
+        int total = Math.max(0, vida.getVidaTotal());
+        int antes = Math.max(0, Math.min(vida.getVidaAtual(), total));
+        int depois = Math.max(0, Math.min(total, antes + valor));
         vida.setVidaAtual(depois);
         return depois - antes;
     }
 
     private int somarEssencia(FichaEssencia essencia, int valor) {
-        int antes = Math.min(essencia.getEssenciaAtual(), essencia.getTotal());
-        int depois = Math.max(0, Math.min(essencia.getTotal(), antes + valor));
+        int total = Math.max(0, essencia.getTotal());
+        int antes = Math.max(0, Math.min(essencia.getEssenciaAtual(), total));
+        int depois = Math.max(0, Math.min(total, antes + valor));
         essencia.setEssenciaAtual(depois);
         return depois - antes;
     }
@@ -309,7 +326,7 @@ public class FichaVidaService {
     /** Valor negativo soma dano; positivo cura só o que havia. */
     private int somarNoMembro(FichaVidaMembro membro, int valor) {
         int dano = membro.getDanoRecebido();
-        int danoNovo = Math.max(0, dano - valor);
+        int danoNovo = (int) Math.max(0L, Math.min(Integer.MAX_VALUE, (long) dano - valor));
         membro.setDanoRecebido(danoNovo);
         return dano - danoNovo;
     }
@@ -337,7 +354,7 @@ public class FichaVidaService {
 
     private static ResultadoAcaoResponse resultado(FichaAcaoSessao efeito) {
         return new ResultadoAcaoResponse(efeito.getId(), efeito.getVida(), efeito.getEssencia(),
-                efeito.getMembroId(), efeito.getMembroValor(), null);
+                efeito.getMembroId(), efeito.getMembroValor(), efeito.getMotivo());
     }
 
     private static ResultadoAcaoResponse recusada(AcaoSessaoRequest acao, String motivo) {

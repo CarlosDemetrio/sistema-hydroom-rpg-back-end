@@ -397,6 +397,102 @@ class FichaAcoesSessaoIntegrationTest {
         assertThat(acaoRepository.findById(recente.id())).map(FichaAcaoSessao::getVida).contains(-1);
     }
 
+    // ==================== Ajustes da revisão ====================
+
+    @Test
+    @DisplayName("Ação repetida depois de 31 dias ainda conta uma vez só")
+    void repeticaoDepoisDe31Dias() {
+        AcaoSessaoRequest dano = vida(-5);
+        unico(dano);
+        envelhecer(dano.id(), 31);
+
+        assertThat(unico(dano).vida()).isEqualTo(-5);
+        assertThat(vidaAtual()).isEqualTo(13);
+    }
+
+    @Test
+    @DisplayName("Depois de restaurar, o que veio antes não se desfaz")
+    void desfazerDeAntesDaRestauracao() {
+        AcaoSessaoRequest primeiro = vida(-5);
+        unico(primeiro);
+        unico(acao(TipoAcaoSessao.RESTAURAR, null, null, null));
+        unico(vida(-5));
+
+        var resultado = unico(desfazer(primeiro.id()));
+
+        assertThat(resultado.vida()).isZero();
+        assertThat(resultado.motivo()).isEqualTo("A ficha foi restaurada depois disso");
+        assertThat(vidaAtual()).isEqualTo(13);
+    }
+
+    @Test
+    @DisplayName("Desfazer e restaurar no mesmo lote vale a ordem")
+    void restauracaoNoMesmoLote() {
+        AcaoSessaoRequest dano = vida(-5);
+
+        var resposta = aplicar(dano, acao(TipoAcaoSessao.RESTAURAR, null, null, null), desfazer(dano.id()));
+
+        assertThat(resposta.resultados().get(2).motivo()).isEqualTo("A ficha foi restaurada depois disso");
+        assertThat(vidaAtual()).isEqualTo(18);
+    }
+
+    @Test
+    @DisplayName("Restaurar não se desfaz")
+    void restaurarNaoSeDesfaz() {
+        AcaoSessaoRequest restaurar = acao(TipoAcaoSessao.RESTAURAR, null, null, null);
+        unico(restaurar);
+
+        var resultado = unico(desfazer(restaurar.id()));
+
+        assertThat(resultado.vida()).isZero();
+        assertThat(resultado.motivo()).isEqualTo("Restaurar não se desfaz");
+    }
+
+    @Test
+    @DisplayName("Membro que saiu da ficha: só a vida volta, com o motivo, também na repetição")
+    void desfazerMembroQueSaiu() {
+        AcaoSessaoRequest golpe = membro(braco, -5);
+        unico(golpe);
+        sincronizar();
+        jdbc.update("UPDATE membro_corpo_config SET deleted_at = CURRENT_TIMESTAMP WHERE id = ?", braco);
+        AcaoSessaoRequest volta = desfazer(golpe.id());
+
+        for (int envio = 0; envio < 2; envio++) {
+            var resultado = unico(volta);
+            sincronizar();
+            assertThat(resultado.vida()).isEqualTo(5);
+            assertThat(resultado.membro()).isZero();
+            assertThat(resultado.motivo()).isEqualTo("O membro não existe mais; só a vida voltou.");
+        }
+        assertThat(vidaAtual()).isEqualTo(18);
+    }
+
+    @Test
+    @DisplayName("Total negativo vale zero: dano não vira cura")
+    void totalNegativo() {
+        sincronizar();
+        jdbc.update("UPDATE ficha_vida SET vida_atual = 0, vida_total = -2 WHERE ficha_id = ?", ficha.getId());
+        jdbc.update("UPDATE ficha_essencia SET essencia_atual = 0, total = -2 WHERE ficha_id = ?", ficha.getId());
+
+        var resposta = aplicar(vida(-5), essenciaDe(-1));
+
+        assertThat(resposta.resultados()).extracting(ResultadoAcaoResponse::vida).containsExactly(0, 0);
+        assertThat(resposta.resultados()).extracting(ResultadoAcaoResponse::essencia).containsExactly(0, 0);
+    }
+
+    @Test
+    @DisplayName("Dano no membro que já está no máximo do número não zera o dano")
+    void danoEnormeNoMembro() {
+        sincronizar();
+        jdbc.update("UPDATE ficha_vida_membros SET dano_recebido = ? WHERE ficha_id = ? AND membro_corpo_config_id = ?",
+                Integer.MAX_VALUE, ficha.getId(), braco);
+
+        var resultado = unico(membro(braco, -5));
+
+        assertThat(resultado.membro()).isZero();
+        assertThat(dano(braco)).isEqualTo(Integer.MAX_VALUE);
+    }
+
     @Test
     @DisplayName("Id usado em outra ficha é recusado")
     void idDeOutraFicha() {

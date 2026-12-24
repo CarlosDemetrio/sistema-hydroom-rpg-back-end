@@ -142,3 +142,9 @@ Testes: um processo por vez, pela fila scripts/qa/um-teste.sh.
 - FE-19 B e D, depois do FE-18: roteiro no fim de pacotes/FE-19.md. O guia cita "Pedir para entrar", que só aparece quando o FE-8 entrar.
 - FE-8, depois do FE-18, PRIORIDADE sobre FE-9 e FE-19: roteiro no fim de pacotes/FE-8.md. Olhar bem, a 390: ao pedir para entrar, a tela rola até o cartão em Meus jogos com "Aguardando".
 - BE-2, PRIORIDADE assim que o back novo estiver no ar: roteiro em achados/REVISAO-BE-2.md (com o acréscimo do fim).
+
+## Ideia do dono (24/12): migrar para Cloudflare, aguardando decisão, só depois das correções
+- Recomendação: front em Workers static assets, back em Cloudflare Containers (JVM, linux/amd64), Postgres do PlanetScale pago pela fatura da Cloudflare. Não usar D1: é SQLite, acessado por Worker ou HTTP, sem JDBC documentado, e o back é Hibernate com transações.
+- A provar antes: conexão do container ao Postgres na 5432 (a doc diz que outras portas saem direto com enableInternet true), tempo de partida da JVM, SSE pelo Worker, latência container x banco.
+- Sessão do login hoje fica na memória: dormir ou reiniciar o container derruba todo mundo. Precisa ir para o banco.
+- Fontes: developers.cloudflare.com/containers (pricing, limits, outbound-traffic), /d1, /hyperdrive; planetscale.com/pricing; neon.com/pricing (lidas em 24/12/2026).

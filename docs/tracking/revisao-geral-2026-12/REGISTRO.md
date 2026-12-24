@@ -329,3 +329,8 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | BE-32 penalidade por excesso de peso: decidido pelo dono (-2 e -5, configurável) | Builder BE - Roldana | sobre o BE-17A | pacote pronto ([pacote](pacotes/BE-32.md)); começa quando o BE-17A for aprovado |
 | **Tela integrada em 0453a4e** (24/12, 20:12): cores e contraste, instalar no celular, versão nova, passos da criação até Vantagens | Orquestrador | fix/revisao-geral | build ok, 2943 testes ok em 79a5786 (mesma árvore); 3b com o Vigia |
 | **Virada para o servidor próprio** (24/12, 20:13, pedida pelo dono) | Ops - Cais | main 8a6fd70, Worker 020535d2 | no ar: / 200, me 401, login 302. Main já tem o repasse. Voltar: versão ed31ca44 no Worker. Falta: login do dono, imagem, IP por aparelho, cópia do banco |
+| FE-45 ajustes da 3a (entrega) | Builder FE - Alavanca; Revisor - Bitola | fix/fe-partes (f512b46) | reconferência ([entrega](pacotes/FE-45-ENTREGA-2.md)) |
+| FE-20 tempo real na tela (entrega) | Builder FE - Eco; Revisor - Zênite | fix/fe-tempo-real (09e87ce) | em 3a ([entrega](pacotes/FE-20-ENTREGA.md)) |
+| OPS-3 A imagens no R2 (entrega) | Builder BE - Moldura; Revisor - Alicate (Opus) | fix/be-imagens-r2 (95241a8) | em 3a ([entrega](pacotes/OPS-3-ENTREGA.md)); parte C (tela) em construção com a Moldura, fix/fe-imagens-r2; publicam juntas |
+| FE-45 segunda rodada: configuração não sai da tela e troca de papel sequestrada | Builder FE - Trinco | fix/fe-partes | em construção ([parecer](achados/REVISAO-FE-45-2.md)) |
+| Lentidão depois da virada: sobra a travessia até a Europa (~200 ms) e conexão nova (~250 ms) | Ops - Cais | - | medido ([achado](achados/LENTIDAO-POS-VIRADA.md)); falta com login |

@@ -68,8 +68,9 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | FE-12B editor de fórmulas | Cinzel; 3a Lente aprovado | fix/fe-formulas | integrado (85d0ecf); 3b pendente com o FE-12 |
 | FE-10 classes e raças | Lume; 3a Prisco aprovado | fix/fe-config-classes | integrado (7341259); 3b na fila do QA |
 | FE-11 itens, tipos e raridades | Vime; 3a Lente aprovado | fix/fe-config-itens | integrado (6705acc); 3b na fila do QA |
-| BE-2 pontos, vantagens e vida | Builder BE - Fole; 3a Revisor - Quartzo (Opus) pediu ajustes | fix/be-pontos | em ajuste (achados/REVISAO-BE-2.md) |
-| BE-3 configuração em uso, textos que apagam e saldo real | Builder BE - Esteio | fix/be-config-em-uso (sobre o BE-2) | em andamento, em 3 blocos |
+| BE-2 pontos, vantagens e vida | Builder BE - Fole; 3a Revisor - Quartzo (Opus) | fix/be-pontos | ajustes entregues (186d43c), em conferência |
+| BE-3 configuração em uso, bloco 1 | Esteio; 3a Revisor - Bruma | fix/be-config-em-uso | em revisão (a49f900) |
+| BE-3 blocos 2 e 3 | Builder BE - Alicerce | fix/be-config-em-uso | em andamento |
 | BE-1 contrato | Builder BE - Bigorna | fix/be-contrato | integrado (9233f7e), 3a aprovado; 3b com o Vigia |
 | BE-5 duplicar e exportar jogo | Builder BE - Tenaz | fix/be-duplicar-jogo | integrado (f79d261), 3a aprovado; sem tela ainda (FE-17) |
 
@@ -94,7 +95,7 @@ Testes: um processo por vez, pela fila scripts/qa/um-teste.sh.
 ## Decisões do desenho (24/12)
 - D-T1: NPC criado pelo diálogo com os campos completos nasce Ativo (FE-13).
 - D-T2: para o jogador, raça e classe só vêm escolhidas se houver uma única opção; gênero, índole e presença vêm com o primeiro; NPC vem todo preenchido (FE-5C).
-- D-T3: só o Mestre desfaz compra de vantagem, como hoje.
+- D-T3: só o Mestre desfaz compra de vantagem, como hoje. Confirmado em 24/12; a recusa ao concluir manda pedir ao Mestre ou trocar raça ou classe.
 
 ## Regras de jogo (dono liberou em 24/12: aplicar o que fizer sentido, configurável e avisado)
 - Vida, essência e carga: o Mestre escolhe o atributo; sem escolha, VIG, SAB e FOR como hoje.

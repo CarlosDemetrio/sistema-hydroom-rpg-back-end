@@ -42,3 +42,5 @@ Do FE-8 (MB-11): GET /jogos devolve também nomeMestre e o status de quem pede, 
 
 Do QA (R9 do QA-3B.md): conta banida com sessão aberta continua recebendo 200. Banir encerra na hora: toda chamada autenticada confere o status e responde como o login já responde a um banido, sem consulta extra pesada por chamada; o canal de eventos (BE-9) também fecha. Teste pela API: sessão aberta, banir, próxima chamada recusada; desbanir volta a funcionar.
 (R10) Banido que tenta entrar volta ao login sem mensagem: a falha do OAuth redireciona para o login com o motivo no endereço.
+
+Do BE-2 (Fole): requisito de ATRIBUTO confere só a base; o jogador vê base + pontos de nível na ficha. Conferir base + pontos distribuídos, sem bônus de vantagem ou item. Teste pela API.

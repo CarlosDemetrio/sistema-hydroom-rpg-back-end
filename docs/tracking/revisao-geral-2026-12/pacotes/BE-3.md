@@ -122,3 +122,10 @@ BE-23 virou P0: com "Quem pode ter" (FE-9), exigir como requisito uma vantagem e
 Do FE-12A (24/12): valorMinimo e valorMaximo de atributo entram na mesma regra de nulo = apagar no PUT, com teste por campo.
 
 Da revisão do FE-9: recusar pré-requisito RACA ou CLASSE repetido na mesma vantagem (409), com teste pela API. Hoje o back aceita duplicata.
+
+## Do bloco 1 (Esteio, a49f900), entra no bloco 2
+- Excluir raridade usada direto num item de ficha: 409, como as outras em uso.
+- Mudar NivelConfig (xp necessária, pontos, limitador, criar ou excluir nível): recalcular as fichas do jogo, refazer o nível pelo XP e devolver X-Fichas-Recalculadas. Ficha que ficar devendo pontos não quebra: saldo negativo (bloco 3) e segue salvando. Se mexer no nível de ficha MORTA ou ABANDONADA, deixar como está.
+- Recadastrar item (ou outra configuração) com o nome de um excluído não traz de volta efeitos, bônus e requisitos antigos. Teste.
+- Exportar e duplicar jogo com referência apagada: não dá 500. Teste.
+O merge do BE-2 (186d43c) já está neste ramo: o bloco 3 pode tocar FichaService, FichaValidationService, FichaVantagemService e FichaResumoService.

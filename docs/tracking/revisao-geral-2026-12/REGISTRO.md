@@ -213,8 +213,10 @@ FE-28 EM DUAS ENTREGAS (24/12, dono cobrou ver o visual): 1) tema Escama, fontes
 PERGUNTA AO DONO, em aberto: Habilidades. Dono: "não entendi essa habilidades perdida aqui". Recomendado: sair do menu do jogador e entrar na ficha e na Sessão, com dano e custo de essência; o jogador cria as próprias. Nada muda até a resposta.
 
 DESENHO DA FICHA NA ESCAMA (24/12): pronto e confirmado; notas no fim do FE-4A. BE-22 habilidades do personagem: em planejamento, construção espera o "pode" do dono.
-PERGUNTA AO DONO, não trava: carga é Força x 3 kg (glossário); Guerreiro com Força 1 aguenta 3 kg e o kit sugerido pesa 8,58 kg.
+DONO RESPONDEU (24/12): carga passa a 8 kg por ponto de Força, configurável (BE-23); habilidades aprovadas (BE-22).
 
 DESCONGELADO (24/12): dono disse "pode terminar tudo e depois eu testo". Integração volta à fix/revisao-geral (front em 62cf9a4); wt-integ sai. QA liberado.
 HABILIDADES: lido como aprovado no "pode terminar tudo"; BE-22 vai para a fila depois do BE-16A.
 | OPS-2 Cloudflare, Neon, R2 e pipeline (dono) | Ops - Estaleiro | fix/ops-cloudflare (back e front) | iniciado; conta, cartão, segredos e domínio são do dono |
+| BE-23 carga de 8 kg por ponto, pela fórmula do atributo (dono) | Builder BE - Faísca | fix/be-textos-padrao | junto do BE-12 |
+| FE-26 topo único | Builder FE - Alvorada; 3a Revisor - Lanterna | fix/fe-topo-unico | entregue (3d65c0d), em revisão |

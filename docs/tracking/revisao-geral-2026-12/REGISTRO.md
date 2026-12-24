@@ -63,6 +63,8 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | FE-27 desenho da criação de personagem (dono) | desenho Analista - Pigmento (Opus); Builder FE - Semente | fix/fe-wizard-casca | Atributos desenhado e mostrado ao dono, aguardando a opinião; outros quatro em andamento |
 | FE-28 PrimeNG no padrão dele (decisão do dono) | Builder FE - Encaixe com Analista - Pigmento | fix/fe-fundo | a iniciar, depois das listas cortadas e antes de Meus Jogos |
 | BE-12 textos das vantagens padrão (dono) | Builder BE - Faísca, depois do BE-11 | fix/be-textos-padrao | na fila |
+| BE-13 origem de cada número da ficha (dono) | Builder BE - Faísca | fix/be-origem-bonus | na frente do BE-12 |
+| BE-14 kit inicial da classe entregue ao personagem (F1), necessário para a Revisão pedida pelo dono | a definir | | falta análise, depois do BE-13 |
 | FE-3 contratos e serviços da ficha | Builder FE - Rebite | fix/fe-contratos (sobre fix/fe-sessao-integra) | integrado (ffc2f3c; 3a Âncora aprovada); 3b na fila do QA; 3b passou, menos R29 (vai no FE-4A) |
 | FE-5A base da criação de personagem | Alvorada; 3a Revisor - Cerne | fix/fe-wizard | revisado; ajuste do distribuidor vai no FE-5D; integra junto com 5B, 5C e 5D |
 | FE-4B resumo, atributos e aptidões da ficha | Mosaico; 3a Revisor - Cerne | fix/fe-ficha-aba (sobre fix/fe-contratos) | integrado (95c453d); 3b junto com o FE-4A, que liga [ficha] |

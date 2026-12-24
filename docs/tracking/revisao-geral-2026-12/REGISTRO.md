@@ -43,8 +43,8 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | FE-4 a FE-8 | a recrutar | ver pacotes | aguardando FE-3 e BE-1 (FE-4 também FE-5A e FE-5B) |
 | FE-5B vantagens da criação de personagem | Alvorada; ajustes Builder FE - Corrimão; 3a Cerne | fix/fe-wizard | em ajuste (FE-5A e FE-5B) |
 | FE-6A aba Sessão: salva sozinha, dano por membro, barra fixa | Builder FE - Alvorada | fix/fe-sessao-jogo | em andamento |
-| FE-5C quem é e revisão | Builder FE - Semente | fix/fe-wizard-identificacao | em andamento |
-| FE-5D casca do wizard | a recrutar | fix/fe-wizard-casca | aguardando FE-5B e FE-5C |
+| FE-5C quem é e revisão | Semente; 3a Revisor - Cerne | fix/fe-wizard-identificacao | em revisão (1d1f9a1) |
+| FE-5D montagem da criação de personagem, com barra fixa | Builder FE - Semente | fix/fe-wizard-casca | em andamento |
 | TST testes e lint leves | Builder - Pluma (dispensado) | fix/testes-fe, fix/testes-be | 3a aprovado, integrado nos dois repos; suíte completa só no fim |
 | BE-7 campos opcionais e upload grande | Builder BE - Fole | fix/be-campos-opcionais | 3a aprovado, integrado (8c14c56); falta 3b |
 | BE-4 fórmulas, dados padrão, imagem, visibilidade | Builder BE - Fole | fix/be-formulas | 3a aprovado, integrado (498160a); falta 3b na tela |

@@ -1,5 +1,5 @@
 # PACOTE FE-5D · Casca do wizard
-Worktree: a criar pelo Orquestrador (branch fix/fe-wizard-casca). Depende de: FE-5B e FE-5C integrados (logo FE-3, FE-5A e FE-9). Último dos quatro.
+Worktree: /private/tmp/claude-501/s/713755736772/scratchpad/wt-fe5c (branch fix/fe-wizard-casca, com node_modules; já tem FE-3, FE-4B, FE-5A, FE-5B, FE-5C, FE-9 e o componente do FE-22). Último dos quatro.
 Regras comuns: leia /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/FICHA.md. Trabalhe só na sua worktree, por caminho absoluto. PrimeNG 21.1.1: confira toda API em node_modules/primeng/types. Teste primeiro. A máquina está carregada: rode um arquivo de spec por vez com `node node_modules/vitest/vitest.mjs run <arquivo> --maxWorkers=1`; não rode a suíte inteira (o Orquestrador roda). No fim: `node node_modules/@angular/cli/bin/ng.js build` e eslint nos arquivos alterados. Um commit por item, em português, semântico, git add por caminho, sem Co-Authored-By, sem push. Se algo não bater, PARE e reporte. Entrega: hashes, diff --stat, saída dos testes e do build, veredito do jev-decide gate.
 
 JD = features/jogador/pages/ficha-detail; WZ = features/jogador/pages/ficha-form. Detalhe e correção exata de cada J em /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revisao-geral-2026-12/achados/FE-JOGADOR.md; de cada QA em achados/QA.md; de cada MB em achados/MOBILE.md ("Tradução de classes" e "Regras para todo pacote" valem).
@@ -88,3 +88,10 @@ Do FE-5B: "Próximo" espera a compra em andamento terminar; sair do passo não p
 
 Do QA do FE-13 (GRAVE, critério de aceite): Editar de um NPC mostra "Pontos 273/0, limite por atributo 10" e o Mestre só consegue baixar atributo. Com NPC não há saldo nem teto: o Mestre sobe e desce qualquer valor, salva e reabre igual. Teste com NPC de dificuldade alta (atributos em 40), em 390 px.
 É o R23 do QA-3B.md; vale também para "Continuar" de um NPC em rascunho.
+
+## Da entrega do FE-5C (obrigatório)
+1. A descrição do passo 1 ainda não é gravada: mandar no criar e no atualizar, e remover o passo 2.
+2. A revisão mostra as sobras como recebe: passar a sobra real.
+3. Ligar aplicarPadroes, carregando, erroCarga com recarregar, npcTravado, nivelFicha, vitais e numeracao. ConfigStore por computed; carregando só com as listas vazias, senão a recarga ao vivo pisca o esqueleto.
+4. Erro embaixo do campo ao avançar, e lista de erros do 400 ao concluir.
+O componente do FE-22 está em ajuste (não edite): a API principal, secundaria, mais e estado não muda. Os ajustes do FE-5A e FE-5B chegam pelo ramo fix/fe-wizard: trazer por merge antes da entrega.

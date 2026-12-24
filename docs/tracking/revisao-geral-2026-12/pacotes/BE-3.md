@@ -118,3 +118,5 @@ Avise com o hash ao fim de cada bloco, sem esperar o resto: 1) excluir e editar 
 Do FE-9: ao editar vantagem, sigla repetida parece passar, porque a entidade é comparada com ela mesma (é o BE-26): incluir o caso da vantagem no teste, e o de limpar a sigla.
 
 BE-23 virou P0: com "Quem pode ter" (FE-9), exigir como requisito uma vantagem exclusiva de raça ou classe dá 500 em verificarCiclo. Primeiro bloco, com teste pela API.
+
+Do FE-12A (24/12): valorMinimo e valorMaximo de atributo entram na mesma regra de nulo = apagar no PUT, com teste por campo.

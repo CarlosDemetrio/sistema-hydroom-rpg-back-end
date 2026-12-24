@@ -67,6 +67,8 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | BE-13 origem de cada número da ficha (dono) | Builder BE - Faísca | fix/be-origem-bonus | na frente do BE-12 |
 | BE-14 kit inicial da classe e da raça com escolha (dono) | Analista - Baú | | pacotes BE-14A, FE-29 e FE-30 aprovados; construir depois do BE-3 bloco 3, BE-10 e BE-12; BE-14A e FE-29 entram juntos. Depois: BE-15 e F4, F10, F11, F5 |
 | BE-15 dinheiro do personagem, moedas configuráveis (dono) | Analista - Baú (encerrada) | | pacotes BE-15A, FE-31 e FE-32 prontos; construir depois do kit |
+| BE-17 dado de cada vantagem, ajuste do Mestre e Sorte | Analista - Astrolábio | | BE-17A e FE-34 aprovados, a construir depois de BE-13 e BE-10 |
+| BE-18 histórico de XP; BE-19 condições temporárias | Analista - Astrolábio | | em análise (telas FE-35 e FE-36) |
 | BE-20 quem é o personagem: aparência com limites da raça, origem, títulos e desvantagens (dono) | Analista - Heráldica | | BE-20A e FE-33 prontos, publicar juntos, depois do BE-3 bloco 3 e do BE-10 e antes do BE-14A; C e B em análise |
 | FE-3 contratos e serviços da ficha | Builder FE - Rebite | fix/fe-contratos (sobre fix/fe-sessao-integra) | integrado (ffc2f3c; 3a Âncora aprovada); 3b na fila do QA; 3b passou, menos R29 (vai no FE-4A) |
 | FE-5A base da criação de personagem | Alvorada; 3a Revisor - Cerne | fix/fe-wizard | revisado; ajuste do distribuidor vai no FE-5D; integra junto com 5B, 5C e 5D |
@@ -197,3 +199,7 @@ Dentro: 9978325 listas no body, 491f9cc Meus Jogos.
 
 
 NÚMEROS DE PACOTE: FE-31 e FE-32 são do dinheiro; FE-33 é a tela de aparência; FE-39 é imprimir. Próximos livres: FE-34 a FE-38 (Astrolábio: 34 a 36; Heráldica: 37 e 38). Antes de gravar, conferir se o arquivo existe.
+
+
+ORDEM DO CÁLCULO (back): BE-13 > BE-10 > BE-17A > BE-20 C > BE-18A > BE-19A.
+PERGUNTA AO DONO, não trava: "reinicia no D3 após D10". Adotado: nível 9 rola 1D10 + 1D3. Outra leitura: volta a 1D3 sozinho.

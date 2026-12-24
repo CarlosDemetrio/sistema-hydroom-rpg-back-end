@@ -20,7 +20,7 @@ public interface RacaVantagemPreDefinidaMapper {
     RacaVantagemPreDefinida toEntity(RacaVantagemPreDefinidaRequest request);
 
     @Mapping(target = "racaId", source = "raca.id")
-    @Mapping(target = "vantagemConfigId", source = "vantagemConfig.id")
+    @Mapping(target = "vantagemConfigId", expression = "java(ReferenciaExcluida.id(entity.getVantagemConfig(), VantagemConfig::getId))")
     @Mapping(target = "vantagemConfigNome", expression = "java(ReferenciaExcluida.ler(entity.getVantagemConfig(), VantagemConfig::getNome))")
     @Mapping(target = "dataCriacao", source = "createdAt")
     @Mapping(target = "dataUltimaAtualizacao", source = "updatedAt")

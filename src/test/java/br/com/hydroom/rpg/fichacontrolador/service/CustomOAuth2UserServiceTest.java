@@ -202,23 +202,13 @@ class CustomOAuth2UserServiceTest {
     }
 
     @Test
-    @DisplayName("e-mail seed não verificado não vira admin")
-    void seedNaoVerificadoFicaPendente() {
-        Usuario usuario = primeiroLogin("dono@test.com", false);
-        assertThat(usuario.getStatus()).isEqualTo(UsuarioStatus.PENDENTE);
-        assertThat(usuario.getTipoUsuario()).isEqualTo(TipoUsuario.USUARIO);
-    }
-
-    @Test
-    @DisplayName("e-mail não verificado não assume conta que já existe")
-    void naoVerificadoNaoAssumeContaExistente() {
+    @DisplayName("e-mail não verificado não entra, não cria conta e não assume a que existe")
+    void naoVerificadoNaoEntra() {
         doReturn(new DefaultOAuth2User(List.of(() -> "SCOPE_email"),
-                Map.of("email", EMAIL, "sub", "outro-sub", "email_verified", false), "email"))
+                Map.of("email", "dono@test.com", "sub", "outro-sub", "email_verified", false), "email"))
                 .when(service).carregarUsuarioDoProvider(userRequest);
-        when(usuarioRepository.findByEmail(EMAIL))
-                .thenReturn(Optional.of(criarUsuario(TipoUsuario.ADMIN, UsuarioStatus.ATIVO, "MESTRE")));
 
         assertThatThrownBy(() -> service.loadUser(userRequest)).isInstanceOf(OAuth2AuthenticationException.class);
-        verify(usuarioRepository, never()).save(any());
+        verifyNoInteractions(usuarioRepository);
     }
 }

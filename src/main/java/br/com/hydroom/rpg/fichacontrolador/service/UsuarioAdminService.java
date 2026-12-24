@@ -55,6 +55,9 @@ public class UsuarioAdminService {
                     throw new ConflictException("Não é possível rebaixar o único administrador do sistema");
                 }
             }
+            if (usuario.getTipoUsuario() == TipoUsuario.ADMIN && usuario.getEmail().equalsIgnoreCase(emailAdmin)) {
+                throw new ConflictException("Administrador não pode remover o próprio acesso");
+            }
             usuario.setTipoUsuario(TipoUsuario.USUARIO);
             String novaRole = req.novaRole() != null ? req.novaRole() : "JOGADOR";
             usuario.setRole(novaRole);

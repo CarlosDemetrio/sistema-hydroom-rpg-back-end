@@ -44,10 +44,6 @@ public class AdminSeedRunner implements ApplicationRunner {
     }
 
     private void promover(Usuario usuario) {
-        if (Boolean.FALSE.equals(usuario.getEmailVerificado())) {
-            log.warn("AdminSeedRunner: usuario ID {} com e-mail nao verificado; nao promovido", usuario.getId());
-            return;
-        }
         if (usuario.getTipoUsuario() == TipoUsuario.ADMIN && usuario.getStatus() == UsuarioStatus.ATIVO) {
             return;
         }

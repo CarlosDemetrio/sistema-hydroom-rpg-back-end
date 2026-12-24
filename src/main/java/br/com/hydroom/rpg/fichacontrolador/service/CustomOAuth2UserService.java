@@ -56,16 +56,16 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
 
         log.info("Processando login OAuth2 - Provider: {}, Email: {}", provider, email);
 
+        // A sessão é ligada à conta pelo e-mail: sem confirmação ele não prova quem é,
+        // e uma conta criada assim passaria a valer pela do dono verdadeiro quando ele entrasse
+        if (Boolean.FALSE.equals(emailVerificado)) {
+            throw new OAuth2AuthenticationException(new OAuth2Error("email_nao_verificado"),
+                    "O Google não confirmou este e-mail.");
+        }
+
         // Busca usuário por providerId OU por email (para casos de seed data)
         Usuario usuario = usuarioRepository.findByProviderId(providerId)
-                .or(() -> usuarioRepository.findByEmail(email).map(existente -> {
-                    // sem verificação, o e-mail não prova que a conta existente é desta pessoa
-                    if (Boolean.FALSE.equals(emailVerificado)) {
-                        throw new OAuth2AuthenticationException(new OAuth2Error("email_nao_verificado"),
-                                "O Google não confirmou este e-mail.");
-                    }
-                    return existente;
-                }))
+                .or(() -> usuarioRepository.findByEmail(email))
                 .orElseGet(() -> {
                     log.info("Criando novo usuário - Email: {}, Provider: {}", email, provider);
                     return criarNovoUsuario(provider, providerId, email, nome, imagemUrl);
@@ -85,11 +85,6 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
             usuario.setProvider(provider);
             usuarioRepository.save(usuario);
             log.info("ProviderId atualizado para usuário existente - ID: {}, Email: {}", usuario.getId(), email);
-        }
-
-        if (emailVerificado != null && !emailVerificado.equals(usuario.getEmailVerificado())) {
-            usuario.setEmailVerificado(emailVerificado);
-            usuarioRepository.save(usuario);
         }
 
         // Administrador da configuração entra liberado já no primeiro login

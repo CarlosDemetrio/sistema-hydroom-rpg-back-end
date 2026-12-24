@@ -73,10 +73,6 @@ public class Usuario extends BaseEntity {
     @Column(nullable = false, length = 20)
     private UsuarioStatus status = UsuarioStatus.ATIVO;
 
-    /** O que o Google disse no último login; nulo = não informado. */
-    @Column(name = "email_verificado")
-    private Boolean emailVerificado;
-
     /** Administrador da configuração: entra liberado. */
     public void tornarAdminAtivo() {
         tipoUsuario = TipoUsuario.ADMIN;

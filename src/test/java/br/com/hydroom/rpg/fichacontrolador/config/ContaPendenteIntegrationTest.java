@@ -171,6 +171,13 @@ class ContaPendenteIntegrationTest {
                         .with(como(admin.getEmail()))
                         .contentType(MediaType.APPLICATION_JSON).content("{\"novoTipo\":\"USUARIO\"}"))
                 .andExpect(status().isConflict());
+
+        criar(UsuarioStatus.ATIVO, TipoUsuario.ADMIN, "MESTRE"); // nem havendo outro admin ativo
+        mockMvc.perform(put("/api/v1/admin/usuarios/{id}/tipo-usuario", admin.getId())
+                        .with(como(admin.getEmail()))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"novoTipo\":\"USUARIO\"}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("Administrador não pode remover o próprio acesso"));
     }
 
     private org.springframework.test.web.servlet.ResultActions alterarStatus(Long id, String novo) throws Exception {

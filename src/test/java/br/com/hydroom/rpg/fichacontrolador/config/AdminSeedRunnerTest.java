@@ -103,21 +103,16 @@ class AdminSeedRunnerTest {
     }
 
     @Test
-    @DisplayName("Seed pendente passa para ATIVO; e-mail nao verificado nao e promovido")
-    void seedAtivaPendenteMasNaoNaoVerificado() throws Exception {
-        runner = new AdminSeedRunner(usuarioRepository, new AdminSeeds("a@test.com, b@test.com"));
+    @DisplayName("Seed pendente passa para ATIVO")
+    void seedAtivaPendente() throws Exception {
+        runner = new AdminSeedRunner(usuarioRepository, new AdminSeeds("a@test.com"));
         Usuario pendente = Usuario.builder().email("a@test.com").status(UsuarioStatus.PENDENTE).build();
-        Usuario naoVerificado = Usuario.builder().email("b@test.com").status(UsuarioStatus.PENDENTE)
-            .emailVerificado(false).build();
         when(usuarioRepository.findAllByEmailIgnoreCase("a@test.com")).thenReturn(List.of(pendente));
-        when(usuarioRepository.findAllByEmailIgnoreCase("b@test.com")).thenReturn(List.of(naoVerificado));
 
         runner.run(new DefaultApplicationArguments());
 
         assertThat(pendente.getStatus()).isEqualTo(UsuarioStatus.ATIVO);
         assertThat(pendente.getTipoUsuario()).isEqualTo(TipoUsuario.ADMIN);
-        assertThat(naoVerificado.getStatus()).isEqualTo(UsuarioStatus.PENDENTE);
-        verify(usuarioRepository, never()).save(naoVerificado);
     }
 
     @Test

@@ -47,11 +47,32 @@ test("sem jogo, 15 min", async () => {
 	assert.equal(m.permanencia.ms(), 15 * MIN);
 });
 
-test("401, 403 e erro do servidor não mexem no prazo", async () => {
+test("401, 403 e erro do servidor não estendem, mas repõem o tempo que falta", async () => {
+	// cada pedido recomeça a contagem com o último valor definido
 	const m = mesa();
+	await m.pedir(ACAO);
+	m.passar(60);
 	for (const status of [401, 403, 502, 503]) await m.pedir(ACAO, status);
-	assert.deepEqual(m.prazos, []);
-	assert.equal(m.permanencia.ms(), 2 * MIN, "quem só foi acordado por isso volta a dormir em 2 min");
+	assert.deepEqual(m.prazos.slice(1), [120 * MIN, 120 * MIN, 120 * MIN, 120 * MIN]);
+});
+
+test("quem só foi acordado por 401 volta a dormir em 2 min", async () => {
+	const m = mesa();
+	await m.pedir(ACAO, 401);
+	assert.equal(m.ultimo(), 2 * MIN);
+});
+
+test("sem login não estende: saúde pública, entrada com o Google e quem sou eu", async () => {
+	const m = mesa();
+	await m.pedir("/api/public/health");
+	await m.pedir("/oauth2/authorization/google", 302);
+	await m.pedir("/login/oauth2/code/google", 302);
+	await m.pedir("/api/v1/usuarios/me");
+	assert.deepEqual(m.prazos, [2 * MIN, 2 * MIN, 2 * MIN, 2 * MIN]);
+	await m.pedir(ACAO);
+	m.passar(60);
+	await m.pedir("/api/public/health");
+	assert.equal(m.ultimo(), 120 * MIN);
 });
 
 test("jogo só conta com 2xx", async () => {
@@ -85,3 +106,19 @@ test("o que é uso de jogo", () => {
 		assert.ok(!ehUsoDeJogo(caminho), caminho);
 	}
 });
+
+// Simulações da revisão: o container para "último pedido + último prazo definido"
+for (const [nome, primeiro, minutos, deveParar] of [
+	["depois de um jogo", ACAO, 170, 180],
+	["depois de uso comum", LISTA, 14, 16],
+] as const) {
+	test(`403 a cada minuto ${nome} não estica o prazo`, async () => {
+		const m = mesa();
+		await m.pedir(primeiro);
+		for (let i = 0; i < minutos; i++) {
+			m.passar(1);
+			await m.pedir(ACAO, 403);
+		}
+		assert.equal(minutos + m.ultimo()! / MIN, deveParar);
+	});
+}

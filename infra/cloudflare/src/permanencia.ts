@@ -14,6 +14,12 @@ interface Guarda {
 	put(chave: string, valor: number): Promise<unknown>;
 }
 
+/** Só estende o uso de quem entrou: saúde pública, login e "quem sou eu" não contam */
+function estende(caminho: string, status: number): boolean {
+	if (status === 401 || status === 403 || status >= 500) return false;
+	return caminho.startsWith("/api/v1/") && caminho !== "/api/v1/usuarios/me";
+}
+
 export class Permanencia {
 	private guarda: Guarda;
 	private relogio: () => number;
@@ -41,14 +47,16 @@ export class Permanencia {
 		caminho: string,
 		status: number,
 	): Promise<void> {
-		if (status === 401 || status === 403 || status >= 500) return;
-		const jogo = status >= 200 && status < 300 && ehUsoDeJogo(caminho);
-		this.ate = Math.max(this.ate, this.relogio() + (jogo ? JOGO_MS : USO_MS));
-		// uma escrita por minuto basta
-		if (this.ate - this.gravado > MINUTO) {
-			this.gravado = this.ate;
-			await this.guarda.put(CHAVE, this.ate);
+		if (estende(caminho, status)) {
+			const jogo = status >= 200 && status < 300 && ehUsoDeJogo(caminho);
+			this.ate = Math.max(this.ate, this.relogio() + (jogo ? JOGO_MS : USO_MS));
+			// uma escrita por minuto basta
+			if (this.ate - this.gravado > MINUTO) {
+				this.gravado = this.ate;
+				await this.guarda.put(CHAVE, this.ate);
+			}
 		}
+		// Sempre: cada pedido recomeça a contagem com o último valor definido
 		await container.setInactivityTimeout(this.ms());
 	}
 }

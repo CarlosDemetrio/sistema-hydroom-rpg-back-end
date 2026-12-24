@@ -102,3 +102,5 @@ Hoje o mapper de update ignora nulo, e a tela diz "atualizado" com o valor antig
 - P2 TipoItemConfigController:82-85: `subcategoria` (Arma/Espada para Consumível mantém ESPADA).
 - P2 RaridadeItemConfigController:82-85: faixas de bônus.
 Nestes três PUT, só nesses campos opcionais, nulo = apagar: os formulários enviam sempre o registro inteiro (confira que nenhum outro ponto do front chama com parte dos campos; se houver, PARE e reporte). O resto do contrato não muda. Teste por campo: preencher, limpar, reler.
+
+Do QA 3b (24/12, provado na tela): excluir a classe "Guerreiro", usada pela ficha "Aria QA", deu sucesso e a ficha ficou com `classeId: null`. Deve ser 409 dizendo quantas fichas usam. Mesmo teste para raça. Excluir tipo de aptidão com aptidões ligadas deixa `GET /configuracoes/aptidoes` em 500 para sempre no jogo: 409, e a leitura tolera os jogos já afetados.

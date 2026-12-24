@@ -36,7 +36,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 |---|---|---|---|
 | CVE (Angular 21.2.28, Boot 4.0.11, PrimeNG fixo em 21.1.1) | Orquestrador | fix/cves | integrado no back (923 testes, 0 falhas); front verde fora as 26 falhas antigas |
 | FE-1 sessão, papéis e navegação | Bilro; 3a Revisor - Quilha (Opus) | fix/fe-sessao | em revisão (10e966d); tema 1d321b3 aceito |
-| FE-2 base de configuração e tema | Builder FE - Urdume (dispensado) | fix/fe-config-base | 3a aprovado, integrado (0bc880f); 3b com o Vigia |
+| FE-2 base de configuração e tema | Builder FE - Urdume (dispensado) | fix/fe-config-base | 3a aprovado, integrado (0bc880f); 3b com o Vigia; 3b: 2 ajustes (R1, R2) com o Cinzel no FE-19 |
 | FE-9 a FE-13 telas do Mestre | a recrutar | ver pacotes | aguardando FE-1, FE-2 e BE-1 |
 | FE-3 contratos da ficha | a recrutar | fix/fe-contratos | aguardando FE-1 |
 | FE-4 a FE-8 | a recrutar | ver pacotes | aguardando FE-3 e BE-1 (FE-4 também FE-5A e FE-5B) |
@@ -57,7 +57,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | FE-21 cálculos na hora | a definir | fix/fe-calculos | na fila; depois de BE-9A; antes de FE-4B, FE-4C, FE-5D e FE-6A |
 | Sobras do FE-1: trocar isMestre() por ContextService.ehMestreAtivo() em ficha-management-facade (FE-3), prospeccao (FE-6B), ficha-detail (FE-4A), ficha-wizard (FE-5D) | nos pacotes citados | - | anotado |
 | FE-12B editor de fórmulas | Cinzel; 3a Lente aprovado | fix/fe-formulas | integrado (85d0ecf); 3b pendente com o FE-12 |
-| FE-10 | Builder FE - Lume | fix/fe-config-classes | em revisão (Revisor - Prisco); Jev 0,61 |
+| FE-10 classes e raças | Lume; 3a Prisco pediu 2 ajustes | fix/fe-config-classes | em ajuste |
 | FE-11 itens, tipos e raridades | Vime; 3a Lente aprovado | fix/fe-config-itens | integrado (6705acc); 3b na fila do QA |
 | BE-2 pontos, vida e vantagens | Builder BE - Fole | fix/be-pontos | em andamento |
 | BE-1 contrato | Builder BE - Bigorna | fix/be-contrato | integrado (9233f7e), 3a aprovado; 3b com o Vigia |

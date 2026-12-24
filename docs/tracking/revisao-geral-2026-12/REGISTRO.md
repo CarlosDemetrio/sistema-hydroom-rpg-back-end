@@ -317,7 +317,7 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | FE-45 ligar e desligar partes do jogo (entrega) | Builder FE - Alavanca; Revisor - Bitola | fix/fe-partes (a2d4d5d) | entregue ([entrega](pacotes/FE-45-ENTREGA.md)); atualizada com a versão de trabalho e as cores; em 3a |
 | FE-55 textos de ajuda não citam parte desligada; efeito gravado de aptidão ou essência desligada avisa; criação sem o passo de aptidões | Cadarço faz a criação; resto na fila | - | na fila |
 | FE-56 ficha com o celular deitado: o topo ocupa a tela inteira antes da vida (Vigia, baixa) | - | - | na fila |
-| FE-57 quem perdeu o acesso entende o que aconteceu; selo de contas aguardando | - | - | na fila, espera o relato do Vigia ([pacote](pacotes/FE-57.md)) |
+| FE-57 quem perdeu o acesso entende o que aconteceu; selo de contas aguardando | Builder FE - Guarida | fix/fe-sem-acesso | em construção ([pacote](pacotes/FE-57.md)) |
 | FE-27 passos, parte 2: Vantagens por categoria, menu, Próximo, voltar | Builder FE - Cadarço; 3a Revisor - Ampulheta | fix/fe-wizard-passos (b3a8e2d) | APROVADO ([parecer](achados/REVISAO-FE-27-VANTAGENS.md)); dado por nível entra quando o BE-17A chegar à tela; ajustes de celular em andamento ([entrega](pacotes/FE-27-ENTREGA-2.md)); conferir o Diário depois de integrar |
 | BE-34 Mestre só cria ou passa ficha para quem participa do jogo | Builder BE - Cadeado | fix/be-config-ids | em construção (sugestão da entrega do BE-33) |
 | FE-58 junção na tela (cores, instalar, criação) verde na suíte: contas de vida atual e membro perdido iguais às do servidor; teste do aviso | Builder FE - Alavanca | fix/fe-integracao, sobre ece2264 | em construção; suíte 2930 ok, 11 a acertar |

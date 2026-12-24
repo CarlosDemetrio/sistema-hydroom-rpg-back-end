@@ -104,7 +104,7 @@ Tudo aprovado, das altas às baixas. Quem aplica: **Talha** o tema e tudo o que 
 **Rodinha de carregamento (24/12):** o p-progressSpinner alterna vermelho e azul por padrão (visto na tarja "Acordando"). Trocar pelas cores do tema, no preset, para valer em todas.
 
 ## Como reconferir com o script (Aquarela, 24/12)
-Script `scripts/qa/contraste.mjs` do front, commit d6c6a26, branch `chore/qa-contraste` (sem push). Worktree: `/private/tmp/claude-501/s/958542846748/scratchpad/wt-contraste`. App, API (8091) e Google falso (8099) no ar.
+Script `scripts/qa/contraste.mjs` do front, commit a440b2d, branch `chore/qa-contraste` (sem push). Worktree: `/private/tmp/claude-501/s/958542846748/scratchpad/wt-contraste`. App, API (8091) e Google falso (8099) no ar.
 
 ```bash
 export CHROME=$(ls ~/Library/Caches/ms-playwright/chromium_headless_shell-1243/*/chrome-headless-shell)
@@ -160,3 +160,11 @@ Leva cerca de 40 s sem `--prints`. Só lê. Uma parte: `--grupo ficha` (ou jogad
 - `definePreset` junta com o Aura: etiqueta e selo têm `primary`/`contrast` diferentes; comparar só as cinco severidades.
 - Testes um por vez por `scripts/qa/um-teste.sh`; a fila é dividida entre agentes e pode demorar muito.
 - Instância minha no ar para a Aquarela: porta 4217 (`ng serve` da wt-tema, pid 41772), com a API da 8091. Derrubar depois da reconferência.
+
+## Reconferência do tema 3dec33c (Aquarela, 24/12): APROVADO
+Medido na porta 4217, script a440b2d, 48 s, 268 leituras.
+- Resolvidos na tela: A1, A3, A4, A5, A7, A8 e A9. As cinco severidades batem com a tabela 1 nos dois modos, a menor 6,49:1. Nenhuma etiqueta azul.
+- 25 reprovados, todos já listados e fora deste commit: M1 (borda de campo), M3, M5, M9, M10 (tema, Talha); A6 e M8 (Arremate); M6 (Rastelo). M7 continua, visto na confirmação de Excluir atributo.
+- Etiquetas com sentido errado que sobraram: NPC em `warn` no topo da ficha e "ADMIN" em `danger` na faixa da administração (B1).
+- A rodada deu saída 2 só porque a wt-tema é anterior ao menu "Ações" de Atributos; o diálogo foi medido à parte, pelo botão Excluir, e passou, fora a borda de campo (M1).
+- Não medido: M2 (nenhuma tela medida tinha chave desligada) e o tema junto com a fix/revisao-geral atual. Medir de novo no 4211 depois de integrar.

@@ -160,3 +160,7 @@ Observações: a aba Equipamentos num jogo sem itens não tem o atalho para cada
 - **R8 · média · `/jogador/jogos` a 390:** botões "Gerenciar" e "Entrar" cortados na borda do cartão. Print `fe1-390-a-jogos.png`.
 - Observação: `/mestre/fichas/6` (ficha do jogo 1) abre com o cabeçalho de outro jogo ("QA FE11"); o link direto para ficha não troca o jogo atual.
 - Observação: a ficha a 390 rola de lado e as abas Equipado/Inventário ficam fora da tela (deve ser do FE-4).
+| f. ADMIN no celular e banido | **passou na tela, com R9 e R10** | "Voltar ao jogo" volta; há "Painel Admin" no menu do usuário e "Administração" no menu. Banido com sessão aberta: ao recarregar vê "Conta banida" com "Sair" (44 px), e sai |
+
+- **R9 · alta (back, segurança) · conta banida continua usando a API.** Com a sessão do jogador2 aberta, depois do banimento `GET /api/v1/jogos`, `/jogos/meus` e `/usuarios/me` respondem 200. No app, sem F5, as telas seguem carregando. Aceite: 401/403 na próxima chamada. (Só testei leitura. jogador2 foi reativado.)
+- **R10 · média · banido que tenta entrar não recebe explicação.** Volta para `/login?error=true` com a tela normal de entrar, sem mensagem. Print `fe1-360-f-banido.png`.

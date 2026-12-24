@@ -3,6 +3,7 @@ package br.com.hydroom.rpg.fichacontrolador.service;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarJogoRequest;
 import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
 import br.com.hydroom.rpg.fichacontrolador.repository.*;
@@ -18,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.*;
@@ -36,6 +38,8 @@ class JogoDuplicacaoServiceIntegrationTest {
     @Autowired private BonusConfigRepository bonusRepository;
     @Autowired private JogoService jogoService;
     @Autowired private EntityManager entityManager;
+    @Autowired private RegrasJogoRepository regrasJogoRepository;
+    @Autowired private PartesDoJogoService partesDoJogoService;
 
     private static final AtomicInteger counter = new AtomicInteger();
 
@@ -127,6 +131,21 @@ class JogoDuplicacaoServiceIntegrationTest {
         assertThat(esperado).allSatisfy((tipo, total) -> assertThat(total).as(tipo).isPositive());
         assertThat(ContagemConfiguracoes.contar(entityManager, novo.getId())).isEqualTo(esperado);
         assertThat(ContagemConfiguracoes.contar(entityManager, origem.getId())).isEqualTo(esperado);
+    }
+
+    @Test
+    @DisplayName("jogo duplicado nasce com as mesmas partes desligadas")
+    void deveCopiarAsPartesDesligadas() {
+        regrasJogoRepository.save(RegrasJogo.builder().jogo(jogoOrigem)
+                .partesDesligadas(Set.of("PROSPECCAO")).danoMembroAfetaVidaTotal(false).build());
+
+        Jogo novo = jogoDuplicacaoService.duplicar(jogoOrigem.getId(), "Cópia Com Regras");
+        entityManager.flush();
+        entityManager.clear();
+
+        PartesDoJogo partes = partesDoJogoService.doJogo(novo.getId());
+        assertThat(partes.desligadas()).containsExactly(ParteDoJogo.PROSPECCAO);
+        assertThat(partes.danoMembroAfetaVidaTotal()).isFalse();
     }
 
     private void setAuthentication(String email, String role) {

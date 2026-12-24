@@ -1,0 +1,153 @@
+package br.com.hydroom.rpg.fichacontrolador.service;
+
+import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarRegrasJogoRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.EfeitoParteResponse;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.RegrasJogoResponse;
+import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
+import br.com.hydroom.rpg.fichacontrolador.model.Jogo;
+import br.com.hydroom.rpg.fichacontrolador.model.RegrasJogo;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.FichaStatus;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.ProspeccaoUsoStatus;
+import br.com.hydroom.rpg.fichacontrolador.repository.JogoRepository;
+import br.com.hydroom.rpg.fichacontrolador.repository.RegrasJogoRepository;
+import br.com.hydroom.rpg.fichacontrolador.service.configuracao.RecalculoFichasService;
+import jakarta.persistence.EntityManager;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.EnumMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/** Leitura e troca das regras do jogo pela API. */
+@Service
+@Transactional(readOnly = true)
+@RequiredArgsConstructor
+public class RegrasJogoService {
+
+    private static final String NINGUEM = "Ninguém usa ainda.";
+
+    private final PartesDoJogoService partesDoJogoService;
+    private final RegrasJogoRepository regrasJogoRepository;
+    private final JogoRepository jogoRepository;
+    private final RecalculoFichasService recalculoFichasService;
+    private final EntityManager entityManager;
+
+    public RegrasJogoResponse buscar(Long jogoId) {
+        PartesDoJogo partes = partesDoJogoService.doJogo(jogoId);
+        Map<ParteDoJogo, Boolean> ligadas = new EnumMap<>(ParteDoJogo.class);
+        for (ParteDoJogo parte : ParteDoJogo.values()) {
+            ligadas.put(parte, partes.ligada(parte));
+        }
+        return new RegrasJogoResponse(partes.ligada(ParteDoJogo.DANO_MEMBRO),
+                partes.danoMembroAfetaVidaTotal(), ligadas);
+    }
+
+    /** Recalcula as fichas só quando algo mudou de fato. */
+    @Transactional
+    public RegrasJogoResponse atualizar(Long jogoId, AtualizarRegrasJogoRequest request) {
+        PartesDoJogo antes = partesDoJogoService.doJogo(jogoId);
+        Set<ParteDoJogo> ligar = new LinkedHashSet<>();
+        Set<ParteDoJogo> desligar = new LinkedHashSet<>();
+        if (request.partes() != null) {
+            request.partes().forEach((parte, ligada) -> {
+                if (ligada != null && ligada != antes.ligada(parte)) {
+                    (ligada ? ligar : desligar).add(parte);
+                }
+            });
+        }
+        Boolean afetaVida = request.danoMembroAfetaVidaTotal();
+        boolean mudaVida = afetaVida != null && afetaVida != antes.danoMembroAfetaVidaTotal();
+
+        if (!ligar.isEmpty() || !desligar.isEmpty() || mudaVida) {
+            RegrasJogo regras = regrasJogoRepository.findByJogoId(jogoId)
+                    .orElseGet(() -> RegrasJogo.builder().jogo(buscarJogo(jogoId)).build());
+            Set<String> desligadas = new LinkedHashSet<>(regras.getPartesDesligadas());
+            ligar.forEach(parte -> desligadas.remove(parte.name()));
+            desligar.forEach(parte -> desligadas.add(parte.name()));
+            regras.setPartesDesligadas(desligadas);
+            if (mudaVida) {
+                regras.setDanoMembroAfetaVidaTotal(afetaVida);
+            }
+            regrasJogoRepository.saveAndFlush(regras);
+            recalculoFichasService.recalcular(jogoId);
+        }
+        return buscar(jogoId);
+    }
+
+    /** Quantos personagens em jogo usam a parte. Mortos e abandonados não contam. */
+    public EfeitoParteResponse efeito(Long jogoId, ParteDoJogo parte) {
+        if (parte == ParteDoJogo.HABILIDADES) {
+            return efeitoDasHabilidades(jogoId);
+        }
+        long personagens = contarFichas(jogoId, condicaoDeUso(parte), parte);
+        if (personagens == 0) {
+            return new EfeitoParteResponse(parte, 0, NINGUEM);
+        }
+        String quantos = personagens == 1 ? "1 personagem usa. " : personagens + " personagens usam. ";
+        return new EfeitoParteResponse(parte, personagens, quantos + consequencia(parte));
+    }
+
+    private EfeitoParteResponse efeitoDasHabilidades(Long jogoId) {
+        long total = entityManager.createQuery(
+                        "select count(h) from HabilidadeConfig h where h.jogo.id = :jogo", Long.class)
+                .setParameter("jogo", jogoId)
+                .getSingleResult();
+        String mensagem = total == 0 ? NINGUEM
+                : total == 1 ? "1 habilidade cadastrada. Ela some do menu."
+                : total + " habilidades cadastradas. Elas somem do menu.";
+        return new EfeitoParteResponse(ParteDoJogo.HABILIDADES, total, mensagem);
+    }
+
+    private long contarFichas(Long jogoId, String condicao, ParteDoJogo parte) {
+        var consulta = entityManager.createQuery(
+                        "select count(f) from Ficha f where f.jogo.id = :jogo and f.status not in (:paradas) "
+                                + "and (" + condicao + ")", Long.class)
+                .setParameter("jogo", jogoId)
+                .setParameter("paradas", List.of(FichaStatus.MORTA, FichaStatus.ABANDONADA));
+        if (parte == ParteDoJogo.PROSPECCAO) {
+            consulta.setParameter("pendente", ProspeccaoUsoStatus.PENDENTE);
+        }
+        return consulta.getSingleResult();
+    }
+
+    private static String condicaoDeUso(ParteDoJogo parte) {
+        return switch (parte) {
+            case PESO_CARGA -> "exists (select 1 from FichaItem i left join i.itemConfig c "
+                    + "where i.ficha = f and coalesce(i.peso, c.peso) > 0)";
+            case DURABILIDADE -> "exists (select 1 from FichaItem i left join i.itemConfig c "
+                    + "where i.ficha = f and (i.duracaoAtual is not null or c.duracaoPadrao is not null))";
+            case DANO_MEMBRO -> "exists (select 1 from FichaVidaMembro m "
+                    + "where m.ficha = f and m.danoRecebido > 0)";
+            case ESSENCIA -> "exists (select 1 from FichaEssencia e where e.ficha = f and e.total > 0)";
+            case AMEACA -> "exists (select 1 from FichaAmeaca a where a.ficha = f and a.total > 0)";
+            case PROSPECCAO -> "exists (select 1 from FichaProspeccao p where p.ficha = f and p.quantidade > 0) "
+                    + "or exists (select 1 from ProspeccaoUso u "
+                    + "where u.fichaProspeccao.ficha = f and u.status = :pendente)";
+            case APTIDOES -> "exists (select 1 from FichaAptidao a where a.ficha = f and a.base > 0)";
+            case HABILIDADES -> throw new IllegalStateException("Habilidades contam o cadastro");
+        };
+    }
+
+    private static String consequencia(ParteDoJogo parte) {
+        return switch (parte) {
+            case PESO_CARGA -> "Ninguém mais fica sobrecarregado.";
+            case DURABILIDADE -> "Itens quebrados voltam a valer enquanto equipados.";
+            case DANO_MEMBRO -> "O dano por membro some; a vida total fica como está.";
+            case ESSENCIA -> "A essência some da ficha e da Sessão.";
+            case AMEACA -> "O número de ameaça some.";
+            case PROSPECCAO -> "Dados e pedidos pendentes ficam guardados.";
+            case APTIDOES -> "Os testes de aptidão somem.";
+            case HABILIDADES -> throw new IllegalStateException("Habilidades contam o cadastro");
+        };
+    }
+
+    private Jogo buscarJogo(Long jogoId) {
+        return jogoRepository.findById(jogoId)
+                .orElseThrow(() -> new ResourceNotFoundException("Jogo não encontrado: " + jogoId));
+    }
+}

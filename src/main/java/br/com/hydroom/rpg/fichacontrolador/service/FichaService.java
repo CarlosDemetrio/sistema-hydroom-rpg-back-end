@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarAptidaoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarAtributoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.ConcederXpRequest;
@@ -87,6 +88,7 @@ public class FichaService {
 
     // Services de cálculo e validação
     private final FichaCalculationService fichaCalculationService;
+    private final PartesDoJogoService partesDoJogoService;
     private final FichaValidationService fichaValidationService;
     private final FichaResumoService fichaResumoService;
     private final VantagemAutoConcessaoService vantagemAutoConcessaoService;
@@ -763,6 +765,7 @@ public class FichaService {
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
 
         verificarAcessoEscrita(ficha);
+        partesDoJogoService.exigir(ficha.getJogo().getId(), ParteDoJogo.APTIDOES);
 
         completarSubRegistros(ficha);
         int divida = dividaDeAptidao(ficha);
@@ -821,6 +824,9 @@ public class FichaService {
 
         verificarAcessoLeitura(ficha);
 
+        if (!partesDoJogoService.ligada(ficha.getJogo().getId(), ParteDoJogo.APTIDOES)) {
+            return List.of();
+        }
         return fichaAptidaoRepository.findByFichaIdWithConfigOrdenado(fichaId);
     }
 
@@ -850,8 +856,10 @@ public class FichaService {
         }
         fichaValidationService.validarPontosAtributo(
                 fichaAtributoRepository.findByFichaIdWithConfig(ficha.getId()), totais);
-        fichaValidationService.validarPontosAptidao(
-                fichaAptidaoRepository.findByFichaIdWithConfig(ficha.getId()), totais);
+        if (partesDoJogoService.ligada(ficha.getJogo().getId(), ParteDoJogo.APTIDOES)) {
+            fichaValidationService.validarPontosAptidao(
+                    fichaAptidaoRepository.findByFichaIdWithConfig(ficha.getId()), totais);
+        }
     }
 
     /** Trocar raça ou classe pode deixar compras acima do saldo: não se conclui assim. NPC não valida. */
@@ -1194,10 +1202,13 @@ public class FichaService {
      */
     private void validarERecalcular(Ficha ficha, int dividaAtributo, int dividaAptidao) {
         Long fichaId = ficha.getId();
+        Long jogoId = ficha.getJogo().getId();
 
         // Carregar sub-registros (JOIN FETCH para evitar N+1)
         List<FichaAtributo> atributos = fichaAtributoRepository.findByFichaIdWithConfig(fichaId);
-        List<FichaAptidao> aptidoes = fichaAptidaoRepository.findByFichaIdWithConfig(fichaId);
+        List<FichaAptidao> aptidoes = partesDoJogoService.ligada(jogoId, ParteDoJogo.APTIDOES)
+                ? fichaAptidaoRepository.findByFichaIdWithConfig(fichaId)
+                : List.of();
 
         // Validações de negócio (null-safe)
         fichaValidationService.validarTudo(ficha, atributos, aptidoes,
@@ -1297,7 +1308,8 @@ public class FichaService {
         fichaCalculationService.recalcular(
                 ficha, atributos, aptidoes, bonus, vida, membros, essencia, ameaca,
                 racaBonusAtributos, classeBonus, classeAptidaoBonus, vantagens,
-                dadosOrdenados, prospeccoes, itensEquipados);
+                dadosOrdenados, prospeccoes, itensEquipados,
+                partesDoJogoService.doJogo(ficha.getJogo().getId()));
 
         // Persistir sub-registros recalculados
         fichaAtributoRepository.saveAll(atributos);

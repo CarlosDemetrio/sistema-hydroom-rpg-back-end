@@ -44,3 +44,6 @@ O administrador só vale na partida seguinte ao primeiro login (ver README).
 3. Conferir o site.
 
 Não desligue o Firebase Hosting nem apague o `TXT hosting-site` antes de os itens 1 a 6 passarem.
+
+## Jogador barrado (viagem ou VPN)
+Cloudflare > hydroon.com.br > Security > Security rules. Em Security > Events veja qual regra barrou. No menu da regra, Disable; para voltar, Enable. "bloquear fora do Brasil" barra quem viaja; "bloquear redes de servidor" barra quem usa VPN nessas redes. Lista completa em docs/tracking/revisao-geral-2026-12/achados/OPS-6-REGRAS.md.

@@ -1,0 +1,112 @@
+package br.com.hydroom.rpg.fichacontrolador.controller;
+
+import br.com.hydroom.rpg.fichacontrolador.model.*;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.*;
+import br.com.hydroom.rpg.fichacontrolador.repository.*;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@DisplayName("Revisão do BE-2: a ficha não pode parar de salvar")
+class FichaRevisaoContratoIntegrationTest extends ContratoMvcTestBase {
+
+    @Autowired private VantagemConfigRepository vantagemRepository;
+    @Autowired private VantagemPreRequisitoRepository preRequisitoRepository;
+    @Autowired private ConfiguracaoClasseRepository classeRepository;
+    @Autowired private ClasseVantagemPreDefinidaRepository classeVantagemRepository;
+
+    // ==================== PRÉ-REQUISITO ====================
+
+    @Test
+    @DisplayName("Quem comprou só um dos requisitos alternativos continua salvando a ficha")
+    void requisitoAlternativoNaoTravaOSalvar() throws Exception {
+        VantagemConfig a = vantagem("Requisito A");
+        VantagemConfig b = vantagem("Requisito B");
+        VantagemConfig alvo = vantagem("Alvo");
+        exigir(alvo, a);
+        exigir(alvo, b);
+        Long ficha = criarFicha("");
+
+        comprar(ficha, b).andExpect(status().isCreated());
+        comprar(ficha, alvo).andExpect(status().isCreated());
+
+        renomear(ficha).andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("Depois de o Mestre revogar o requisito a ficha salva, mas não sobe de nível sem ele")
+    void revogarRequisitoNaoTravaOSalvar() throws Exception {
+        VantagemConfig requisito = vantagem("Requisito");
+        VantagemConfig alvo = vantagem("Alvo");
+        exigir(alvo, requisito);
+        Long ficha = criarFicha("");
+        Long comprada = idDe(comprar(ficha, requisito));
+        Long dependente = idDe(comprar(ficha, alvo));
+
+        como(mestre, delete("/api/v1/fichas/{f}/vantagens/{v}", ficha, comprada)).andExpect(status().isNoContent());
+
+        renomear(ficha).andExpect(status().isOk());
+        como(jogador, put("/api/v1/fichas/{f}/vantagens/{v}", ficha, dependente))
+                .andExpect(status().isBadRequest());
+        como(jogador, get("/api/v1/fichas/{f}/vantagens/disponiveis", ficha))
+                .andExpect(jsonPath("$[?(@.vantagemConfigId == %d)].podeComprar".formatted(alvo.getId()))
+                        .value(false));
+
+        comprar(ficha, requisito).andExpect(status().isCreated()).andExpect(jsonPath("$.nivelAtual").value(1));
+        como(jogador, put("/api/v1/fichas/{f}/vantagens/{v}", ficha, dependente)).andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("Vantagem pré-definida da classe com requisito não trava o salvar")
+    void preDefinidaComRequisitoNaoTravaOSalvar() throws Exception {
+        VantagemConfig alvo = vantagem("Alvo da Classe");
+        exigir(alvo, vantagem("Requisito não concedido"));
+        ClassePersonagem classe = classeRepository.save(ClassePersonagem.builder()
+                .jogo(jogo).nome("Classe Predefinida").ordemExibicao(90).build());
+        classeVantagemRepository.save(ClasseVantagemPreDefinida.builder()
+                .classePersonagem(classe).vantagemConfig(alvo).nivel(1).build());
+        Long ficha = criarFicha(",\"classeId\":" + classe.getId());
+
+        renomear(ficha).andExpect(status().isOk());
+    }
+
+    // ==================== APOIO ====================
+
+    private VantagemConfig vantagem(String nome) {
+        return vantagemRepository.save(VantagemConfig.builder()
+                .jogo(jogo).nome(nome).sigla(null).formulaCusto("0").nivelMaximo(3)
+                .tipoVantagem(TipoVantagem.VANTAGEM).ordemExibicao(90).build());
+    }
+
+    private void exigir(VantagemConfig alvo, VantagemConfig requisito) {
+        preRequisitoRepository.save(VantagemPreRequisito.builder()
+                .vantagem(alvo).tipo(TipoPreRequisito.VANTAGEM).requisito(requisito).nivelMinimo(1).build());
+    }
+
+    private Long criarFicha(String extra) throws Exception {
+        if (participanteRepository.findByJogoIdAndUsuarioId(jogo.getId(), jogador.getId()).isEmpty()) {
+            participar(jogo, jogador, RoleJogo.JOGADOR, StatusParticipante.APROVADO);
+        }
+        return idDe(como(jogador, post("/api/v1/jogos/{j}/fichas", jogo.getId())
+                .content("{\"jogoId\":%d,\"nome\":\"Heroi\"%s}".formatted(jogo.getId(), extra)))
+                .andExpect(status().isCreated()));
+    }
+
+    private org.springframework.test.web.servlet.ResultActions comprar(Long ficha, VantagemConfig config)
+            throws Exception {
+        return como(jogador, post("/api/v1/fichas/{f}/vantagens", ficha)
+                .content("{\"vantagemConfigId\":%d}".formatted(config.getId())));
+    }
+
+    private org.springframework.test.web.servlet.ResultActions renomear(Long ficha) throws Exception {
+        return como(jogador, put("/api/v1/fichas/{f}", ficha).content("{\"nome\":\"Renomeado\"}"));
+    }
+
+    private Long idDe(org.springframework.test.web.servlet.ResultActions resultado) throws Exception {
+        return ((Number) ler(resultado, "$.id")).longValue();
+    }
+}

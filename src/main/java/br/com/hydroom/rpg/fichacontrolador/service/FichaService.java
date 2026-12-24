@@ -1118,8 +1118,6 @@ public class FichaService {
         // Carregar sub-registros (JOIN FETCH para evitar N+1)
         List<FichaAtributo> atributos = fichaAtributoRepository.findByFichaIdWithConfig(fichaId);
         List<FichaAptidao> aptidoes = fichaAptidaoRepository.findByFichaId(fichaId);
-        List<FichaVantagem> vantagens = fichaVantagemRepository.findByFichaIdWithConfig(fichaId);
-        List<FichaBonus> bonus = fichaBonusRepository.findByFichaIdWithConfig(fichaId);
 
         // NivelConfig do nível da ficha (null se não configurado)
         NivelConfig nivelConfig = nivelConfigRepository
@@ -1127,7 +1125,7 @@ public class FichaService {
                 .orElse(null);
 
         // Validações de negócio (null-safe)
-        fichaValidationService.validarTudo(ficha, atributos, aptidoes, vantagens, nivelConfig,
+        fichaValidationService.validarTudo(ficha, atributos, aptidoes, nivelConfig,
                 pontosFichaService.calcularTotais(ficha));
 
         // Recalcular valores derivados

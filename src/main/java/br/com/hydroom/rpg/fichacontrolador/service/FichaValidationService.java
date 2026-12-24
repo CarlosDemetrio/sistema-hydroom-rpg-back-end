@@ -16,7 +16,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 /**
  * Service responsável pelas validações de regras de negócio da Ficha.
@@ -116,44 +115,6 @@ public class FichaValidationService {
         }
     }
 
-    /**
-     * Valida se os pré-requisitos de todas as vantagens da ficha estão satisfeitos.
-     */
-    public void validarPreRequisitosVantagens(Ficha ficha, List<FichaVantagem> vantagens) {
-        if (vantagens.isEmpty()) return;
-
-        // Mapear vantagens da ficha: vantagemConfigId -> nivelAtual
-        Map<Long, Integer> vantagensDaFicha = vantagens.stream()
-                .filter(v -> v.getVantagemConfig() != null)
-                .collect(Collectors.toMap(
-                        v -> v.getVantagemConfig().getId(),
-                        v -> v.getNivelAtual() != null ? v.getNivelAtual() : 1
-                ));
-
-        for (FichaVantagem fichaVantagem : vantagens) {
-            if (fichaVantagem.getVantagemConfig() == null) continue;
-
-            Long vantagemId = fichaVantagem.getVantagemConfig().getId();
-            List<VantagemPreRequisito> preRequisitos = vantagemPreRequisitoRepository.findByVantagemId(vantagemId);
-
-            for (VantagemPreRequisito preRequisito : preRequisitos) {
-                if (preRequisito.getRequisito() == null) continue;
-
-                Long requisitoId = preRequisito.getRequisito().getId();
-                int nivelMinimo = preRequisito.getNivelMinimo() != null ? preRequisito.getNivelMinimo() : 1;
-
-                Integer nivelFicha = vantagensDaFicha.get(requisitoId);
-                if (nivelFicha == null || nivelFicha < nivelMinimo) {
-                    String nomeVantagem = fichaVantagem.getVantagemConfig().getNome();
-                    String nomeRequisito = preRequisito.getRequisito().getNome();
-                    throw new BusinessException(
-                            "Vantagem '" + nomeVantagem + "' requer '"
-                                    + nomeRequisito + "' no nível mínimo " + nivelMinimo);
-                }
-            }
-        }
-    }
-
     /** Falso quando a vantagem é restrita a raças ou classes e a ficha não é uma delas. */
     public static boolean foraDoPerfil(Ficha ficha, List<VantagemPreRequisito> preRequisitos) {
         return foraDaRaca(ficha, preRequisitos) || foraDaClasse(ficha, preRequisitos);
@@ -234,6 +195,8 @@ public class FichaValidationService {
     /**
      * Executa todas as validações de negócio da ficha.
      * Tolerante a dados faltando (null-safe).
+     * Pré-requisito de vantagem não entra: confere-se na compra e ao subir de nível, para que
+     * revogar um requisito não impeça a ficha de salvar.
      * NPC não valida saldo de pontos nem limitador: os modelos de dificuldade passam do nível.
      *
      * @param nivel  configuração do nível da ficha, usada para o limitador por atributo
@@ -243,7 +206,6 @@ public class FichaValidationService {
             Ficha ficha,
             List<FichaAtributo> atributos,
             List<FichaAptidao> aptidoes,
-            List<FichaVantagem> vantagens,
             NivelConfig nivel,
             PontosFichaService.PontosFicha totais) {
 
@@ -253,6 +215,5 @@ public class FichaValidationService {
             validarPontosAptidao(aptidoes, totais);
         }
         validarClassePermitidaPorRaca(ficha);
-        validarPreRequisitosVantagens(ficha, vantagens);
     }
 }

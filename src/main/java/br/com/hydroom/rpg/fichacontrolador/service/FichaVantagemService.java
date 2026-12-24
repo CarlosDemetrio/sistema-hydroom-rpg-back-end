@@ -101,7 +101,7 @@ public class FichaVantagemService {
         // 5. Verificar pré-requisitos (lógica polimórfica OR-por-tipo AND-entre-tipos)
         List<VantagemPreRequisito> preRequisitos = vantagemPreRequisitoRepository.findByVantagemId(vantagemConfigId);
         if (!preRequisitos.isEmpty()) {
-            verificarPreRequisitosPolimorficos(ficha, vantagemConfig.getNome(), preRequisitos);
+            verificarPreRequisitosPolimorficos(ficha, "comprar '" + vantagemConfig.getNome() + "'", preRequisitos);
         }
 
         // 6. Calcular custo para nível 1
@@ -142,9 +142,11 @@ public class FichaVantagemService {
         // 3. Verificar acesso de escrita
         verificarAcessoEscrita(fichaVantagem.getFicha());
 
-        if (fichaValidationService.irregular(fichaVantagem.getFicha(), fichaVantagem)) {
-            throw new ValidationException(String.join("; ", motivosDeExclusividade(fichaVantagem.getFicha(),
-                    vantagemPreRequisitoRepository.findByVantagemId(fichaVantagem.getVantagemConfig().getId()))));
+        // Quem comprou só sobe mantendo os requisitos; o que o Mestre ou a classe deu, não
+        if (comprada(fichaVantagem)) {
+            verificarPreRequisitosPolimorficos(fichaVantagem.getFicha(),
+                    "subir '" + fichaVantagem.getVantagemConfig().getNome() + "'",
+                    vantagemPreRequisitoRepository.findByVantagemId(fichaVantagem.getVantagemConfig().getId()));
         }
 
         // 4. Verificar se pode subir nível
@@ -293,11 +295,8 @@ public class FichaVantagemService {
         if (noMaximo) {
             motivos.add("Já está no nível máximo");
         } else {
-            // Subir de nível só volta a olhar raça e classe; os demais requisitos valem na compra
-            if (possuida == null) {
+            if (possuida == null || comprada(possuida)) {
                 motivos.addAll(motivosDePreRequisitos(ficha, preRequisitos));
-            } else if (irregular) {
-                motivos.addAll(motivosDeExclusividade(ficha, preRequisitos));
             }
 
             custo = custoDoProximoNivel(config, possuida);
@@ -341,6 +340,12 @@ public class FichaVantagemService {
     }
 
     // ==================== PRIVADOS ====================
+
+    /** Comprada pelo jogador, e não concedida pelo Mestre nem pela classe ou raça. */
+    private boolean comprada(FichaVantagem fichaVantagem) {
+        return fichaVantagem.getOrigem() == OrigemVantagem.JOGADOR
+                && !Boolean.TRUE.equals(fichaVantagem.getConcedidoPeloMestre());
+    }
 
     /** A linha revogada, se houver. Recusa quando a ficha ainda tem a vantagem. */
     private Optional<FichaVantagem> linhaRevogada(Long fichaId, Long vantagemConfigId) {
@@ -390,11 +395,11 @@ public class FichaVantagemService {
      *   <li>Pré-requisitos de <b>tipos diferentes</b> = AND (todos os grupos devem ser atendidos)</li>
      * </ul>
      */
-    private void verificarPreRequisitosPolimorficos(Ficha ficha, String nomeVantagem,
+    private void verificarPreRequisitosPolimorficos(Ficha ficha, String acao,
                                                     List<VantagemPreRequisito> preRequisitos) {
         List<String> motivos = motivosDePreRequisitos(ficha, preRequisitos);
         if (!motivos.isEmpty()) {
-            throw new ValidationException("Pré-requisito não atendido para comprar '" + nomeVantagem + "': "
+            throw new ValidationException("Pré-requisito não atendido para " + acao + ": "
                     + String.join("; ", motivos));
         }
     }
@@ -421,12 +426,6 @@ public class FichaVantagemService {
             }
         });
         return motivos;
-    }
-
-    private List<String> motivosDeExclusividade(Ficha ficha, List<VantagemPreRequisito> preRequisitos) {
-        return motivosDePreRequisitos(ficha, preRequisitos.stream()
-                .filter(p -> p.getTipo() == TipoPreRequisito.RACA || p.getTipo() == TipoPreRequisito.CLASSE)
-                .toList());
     }
 
     private String motivoDeRaca(Ficha ficha, List<VantagemPreRequisito> grupo) {

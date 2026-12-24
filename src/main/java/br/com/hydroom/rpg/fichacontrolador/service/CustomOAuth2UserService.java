@@ -77,7 +77,7 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
         }
 
         // Atualiza dados do usuário se mudaram
-        if (atualizarDadosUsuario(usuario, email, nome, imagemUrl)) {
+        if (atualizarDadosUsuario(usuario, email, imagemUrl)) {
             usuarioRepository.save(usuario);
             log.info("Dados do usuário atualizados - ID: {}, Email: {}", usuario.getId(), email);
         }
@@ -122,16 +122,11 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
         return usuarioRepository.save(usuario);
     }
 
-    private boolean atualizarDadosUsuario(Usuario usuario, String email, String nome, String imagemUrl) {
+    private boolean atualizarDadosUsuario(Usuario usuario, String email, String imagemUrl) {
         boolean atualizado = false;
 
         if (!usuario.getEmail().equals(email)) {
             usuario.setEmail(email);
-            atualizado = true;
-        }
-
-        if (!usuario.getNome().equals(nome)) {
-            usuario.setNome(nome);
             atualizado = true;
         }
 

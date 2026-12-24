@@ -313,3 +313,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | FE-20 tempo real na tela (início) | Builder FE - Eco | fix/fe-tempo-real, sobre d8a55a2 | em construção ([pacote](pacotes/FE-20.md)) |
 | FE-54 voltar do celular fecha o diálogo aberto em vez de sair da tela (achado do Vigia, "Novo NPC"; vale para todo diálogo) | - | - | na fila, depois da criação |
 | BE-33 registro citado no corpo é do mesmo jogo | Builder BE - Cadeado | fix/be-config-ids, sobre fix/be-config-acesso | em construção ([pacote](pacotes/BE-33.md)) |
+| FE-51 cores, parte 2 (3a) | Builder FE - Verniz; Revisor - Bitola | fix/fe-tema-cores (b2d0dcc) | APROVADO ([parecer](achados/REVISAO-FE-51-2.md)); integrar quando o Vigia e o Periscópio terminarem |

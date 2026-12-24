@@ -72,3 +72,5 @@ Confirmado pelo Orquestrador:
 4. Tocar num número abre a gaveta "De onde vem" e "Onde conta". Depende do BE-13; sem o dado, o número não é tocável.
 5. O que depende de pacote futuro (títulos, desvantagens, ajustes, dados, histórico de XP) fica fora até ele chegar; nada de espaço vazio.
 6. "Você tem 0" depois do requisito: só quando o servidor mandar o valor.
+
+Do FE-6A: ligar estadoAlterado da aba Sessão ao cabeçalho da ficha (vida e essência do topo mudam na hora); a 360x640 a vida tem de aparecer sem rolar.

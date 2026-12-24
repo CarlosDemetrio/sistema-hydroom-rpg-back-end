@@ -231,3 +231,5 @@ BE-9B/9C e FE-20, ao ligar o tempo real: incluir o evento jogo/mural (BE-21A).
 | OPS-3 imagens no R2 | Ops - Estaleiro | fix/ops-cloudflare | plano aprovado; depois da OPS-D |
 | OPS-2 contas, Neon (PG 18) e R2 | Ops - Cicerone, com o dono | | pronto; falta do dono: 60 dias das cópias, segredos, domínio. DONO: publicação e cópia SEMPRE na mão, nunca por push |
 | FE-47 jogo e participantes, dano ou cura e XP no desenho da Escama | a definir | | depois de FE-28, FE-14 e FE-24; ../achados/temas/LEIA.md. "Sobe para o nível N" sai da tabela de níveis do jogo, que a tela já pode ler. Banir não mexe na ficha (JogoParticipanteService.banir) |
+| FE-6A Sessão na tela | Alvorada (encerrada); 3a Revisor - Quilate | fix/fe-sessao-jogo | entregue (57ec449), publicar junto com BE-10; notas em achados/ENTREGA-FE-6A.md |
+| FE-7B Diário | Builder FE - Pena; 3a Revisor - Lanterna | fix/fe-diario | entregue (bed5a02), 3a depois do FE-14 |

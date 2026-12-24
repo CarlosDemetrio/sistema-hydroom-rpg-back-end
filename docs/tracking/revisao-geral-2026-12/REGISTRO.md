@@ -38,7 +38,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | FE-1 sessão, papéis e navegação | Bilro e Fecho; 3a Quilha (Opus) aprovado | fix/fe-sessao-integra | integrado (7fcaaea); 3b feito: passa, com R6, R7, R11 e R12 no FE-19 E, e R9 e R10 no BE-6 |
 | P0 menu trava o app no celular (R5 do QA-3B) | Fecho; causa conferida pelo Orquestrador | fix/fe-menu-trava | integrado (a46dcf5); QA repete o R5 |
 | FE-19 E achados do QA no FE-1 | Fecho; 3a Revisor - Âncora (Opus) | fix/fe-guia | em revisão (42605e0) |
-| FE-19 B e D guia de primeiros passos, sinal ruim, voltar do celular e gavetas | Fecho; 3a Cerne aprovado | fix/fe-guia | integrado (05461a3); 3b na fila do QA |
+| FE-19 B e D guia de primeiros passos, sinal ruim, voltar do celular e gavetas | Fecho; 3a Cerne aprovado | fix/fe-guia | integrado (05461a3); 3b passou, com sobras em QA-3B.md (R13 a R16) |
 | FE-2 base de configuração e tema | Builder FE - Urdume (dispensado) | fix/fe-config-base | 3a aprovado, integrado (0bc880f); 3b com o Vigia; 3b: 2 ajustes (R1, R2) com o Cinzel no FE-19 |
 | FE-4 a FE-8 | a recrutar | ver pacotes | aguardando FE-3 e BE-1 (FE-4 também FE-5A e FE-5B) |
 | FE-5B vantagens do wizard | a recrutar | fix/fe-wizard-vantagens | aguardando FE-5A e BE-2 |
@@ -52,9 +52,9 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | FE-3 contratos e serviços da ficha | Builder FE - Rebite | fix/fe-contratos (sobre fix/fe-sessao-integra) | em ajuste (3a Âncora, Opus) |
 | FE-5A base da criação de personagem | Builder FE - Alvorada | fix/fe-wizard (sobre fix/fe-contratos) | em andamento |
 | FE-4B resumo, atributos e aptidões da ficha | Mosaico; 3a Revisor - Cerne | fix/fe-ficha-aba (sobre fix/fe-contratos) | em revisão (01cd51d); integra depois do FE-3 |
-| FE-8 fichas, jogos e habilidades do jogador | Vereda; 3a Cerne e Bruma, últimos 3 pontos conferidos pelo Orquestrador | fix/fe-listas | integrado (6ef5fc8); 3b na fila do QA |
+| FE-8 fichas, jogos e habilidades do jogador | Vereda; 3a Cerne e Bruma, últimos 3 pontos conferidos pelo Orquestrador | fix/fe-listas | integrado (6ef5fc8); 3b passou, com sobras em QA-3B.md (R13 a R16) |
 | FE-13 telas do Mestre: NPC aprovado (Cerne); jogos, prospecções e admin em revisão (Revisor - Sextante) | Builder FE - Mirante | fix/fe-mestre | 205198f; integra depois do FE-3 e com o BE-2 |
-| FE-18 base do celular, login e perfil | Batente; 3a Cerne, ajustes conferidos pelo Orquestrador | fix/fe-mobile-base | integrado (236cb04); 3b na fila do QA |
+| FE-18 base do celular, login e perfil | Batente; 3a Cerne, ajustes conferidos pelo Orquestrador | fix/fe-mobile-base | integrado (236cb04); 3b passou, com sobras em QA-3B.md (R13 a R16) |
 | FE-9 vantagens e Quem pode ter | Sinete; 3a Verso aprovado | fix/fe-vantagens | integrado (7d0441f); 3b na fila do QA |
 | FE-12A atributos, bônus, aptidões, membros e níveis | Builder FE - Prelo | fix/fe-configs-a | 3a Bruma: ajustes no FE-12C |
 | FE-12B2 gêneros, índoles, presenças, dados, habilidades e categorias | Builder FE - Trena | fix/fe-configs-b | 3a Bruma: ajustes no FE-12C |
@@ -69,7 +69,7 @@ Orquestrador: Claude Code (Maestro). Branch nos dois repositórios: `fix/revisao
 | FE-12B editor de fórmulas | Cinzel; 3a Lente aprovado | fix/fe-formulas | integrado (85d0ecf); 3b pendente com o FE-12 |
 | FE-10 classes e raças | Lume; 3a Prisco aprovado | fix/fe-config-classes | integrado (7341259); 3b na fila do QA |
 | FE-11 itens, tipos e raridades | Vime; 3a Lente aprovado | fix/fe-config-itens | integrado (6705acc); 3b na fila do QA |
-| BE-2 pontos, vantagens e vida | Builder BE - Fole; 3a Revisor - Quartzo (Opus) | fix/be-pontos | ajustes entregues (186d43c), em conferência |
+| BE-2 pontos, vantagens e vida | Fole; 3a Quartzo (Opus) aprovado | fix/be-pontos | integrado (89e3c47, com BE-9A afde69a); 3b na fila do QA |
 | BE-3 configuração em uso, bloco 1 | Esteio; 3a Revisor - Bruma | fix/be-config-em-uso | em revisão (a49f900) |
 | BE-3 blocos 2 e 3 | Builder BE - Alicerce | fix/be-config-em-uso | em andamento |
 | BE-1 contrato | Builder BE - Bigorna | fix/be-contrato | integrado (9233f7e), 3a aprovado; 3b com o Vigia |
@@ -141,3 +141,4 @@ Testes: um processo por vez, pela fila scripts/qa/um-teste.sh.
 - FE-9, depois do FE-1 e do FE-18: roteiro no fim de pacotes/FE-9.md (o passo 5 espera o BE-3).
 - FE-19 B e D, depois do FE-18: roteiro no fim de pacotes/FE-19.md. O guia cita "Pedir para entrar", que só aparece quando o FE-8 entrar.
 - FE-8, depois do FE-18, PRIORIDADE sobre FE-9 e FE-19: roteiro no fim de pacotes/FE-8.md. Olhar bem, a 390: ao pedir para entrar, a tela rola até o cartão em Meus jogos com "Aguardando".
+- BE-2, PRIORIDADE assim que o back novo estiver no ar: roteiro em achados/REVISAO-BE-2.md (com o acréscimo do fim).

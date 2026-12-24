@@ -20,3 +20,6 @@ Fica como está: 4 (rascunho antigo com vida 1; o Mestre usa "resetar estado").
 8. Com ficha já criada: criar atributo, aptidão e bônus novos e distribuir neles; excluir uma aptidão sem uso e salvar outra.
 9. NPC: aplicar dificuldade alta e salvar. Duplicar ficha com itens e descrição: tudo vem, vida e essência cheias.
 10. Comprar Riqueza no nível 1 custa 5; editar uma fórmula com nivel salva.
+
+## Conferência final (Quartzo): aprovado
+Acrescentar ao roteiro: em rascunho, classe A > B > A conferindo a lista e o saldo; trocar com atributo a mais (recusa) e ver que as vantagens não mudaram; comprar algo que a outra classe dá de graça e trocar. Até o BE-3, não excluir vantagem que é requisito de outra.

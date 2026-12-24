@@ -129,3 +129,7 @@ Da revisão do FE-9: recusar pré-requisito RACA ou CLASSE repetido na mesma van
 - Recadastrar item (ou outra configuração) com o nome de um excluído não traz de volta efeitos, bônus e requisitos antigos. Teste.
 - Exportar e duplicar jogo com referência apagada: não dá 500. Teste.
 O merge do BE-2 (186d43c) já está neste ramo: o bloco 3 pode tocar FichaService, FichaValidationService, FichaVantagemService e FichaResumoService.
+
+## Entram primeiro no bloco 2 (24/12)
+- Da conferência do BE-2: requisito nulo ou de vantagem excluída derruba GET vantagens/disponiveis (500 no jogo inteiro) e a compra da dependente. FichaVantagemService, verificarPreRequisito e descrever, caso VANTAGEM: conta como não atendido, com o motivo "requisito excluído pelo Mestre", sem derrubar a lista. Teste excluindo o requisito direto pelo repositório.
+- R15 do QA: o jogador não recebe NPC nenhum em GET /jogos/{id}/fichas. Tem de receber os visíveis para todos E os liberados para ele, uma vez cada, com jogadorTemAcessoStats certo, sem números quando não liberado. NPC nem visível nem liberado não aparece. Achar por que o caso do QA (NPC 21, jogo 8) falhou. Teste pela API com dois jogadores.

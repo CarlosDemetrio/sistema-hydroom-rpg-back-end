@@ -7,6 +7,7 @@ import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarAtributoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.UpdateFichaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaPreviewResponse;
 import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
+import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
@@ -316,8 +317,8 @@ class FichaCalculationIntegrationTest {
     // =========================================================
 
     @Test
-    @DisplayName("Atualizar com atributo acima do limitador deve lançar BusinessException")
-    void atualizarComAtributoAcimaDoLimitador_deveLancarBusinessException() {
+    @DisplayName("Atributo já acima do limitador não trava salvar nem baixar; só subir é recusado")
+    void atributoAcimaDoLimitador_soRecusaQuandoSobe() {
         // Arrange - atualizar NivelConfig do nível 1 para ter limitador baixo
         // O NivelConfig de nivel=1 tem xpNecessaria=1000 (padrão), precisamos que a ficha esteja nesse nível
         NivelConfig nivelConfig1 = nivelConfigRepository.findByJogoIdAndNivel(jogo.getId(), 1).orElseThrow();
@@ -341,8 +342,11 @@ class FichaCalculationIntegrationTest {
 
         // Act & Assert
         var updateRequest = new UpdateFichaRequest(null, null, null, null, null, null, null, null, null);
-        assertThrows(BusinessException.class,
-                () -> fichaService.atualizar(fichaId, updateRequest));
+        fichaService.atualizar(fichaId, updateRequest);
+        Long configId = atributo.getAtributoConfig().getId();
+        fichaService.atualizarAtributos(fichaId, List.of(new AtualizarAtributoRequest(configId, 7, null, null)));
+        assertThrows(ValidationException.class, () -> fichaService.atualizarAtributos(fichaId,
+                List.of(new AtualizarAtributoRequest(configId, 8, null, null))));
     }
 
     // =========================================================

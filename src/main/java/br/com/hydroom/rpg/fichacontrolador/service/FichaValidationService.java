@@ -57,19 +57,6 @@ public class FichaValidationService {
     }
 
     /**
-     * Valida se nenhum atributo excede o limitador do nível.
-     */
-    public void validarLimitadorAtributo(List<FichaAtributo> atributos, NivelConfig nivel) {
-        List<String> excedidos = atributosAcimaDoLimitador(atributos, nivel);
-
-        if (!excedidos.isEmpty()) {
-            throw new BusinessException(
-                    "Atributos acima do limitador (" + nivel.getLimitadorAtributo() + "): "
-                            + String.join(", ", excedidos));
-        }
-    }
-
-    /**
      * A regra do limitador, a mesma para todo caminho que distribui pontos:
      * base + nivel do atributo não passa do limitador do nível da ficha.
      * Quem chama decide o erro; NPC não tem teto e não deve ser validado.
@@ -217,32 +204,29 @@ public class FichaValidationService {
      * Tolerante a dados faltando (null-safe).
      * Pré-requisito de vantagem não entra: confere-se na compra e ao subir de nível, para que
      * revogar um requisito não impeça a ficha de salvar.
-     * NPC não valida saldo de pontos nem limitador: os modelos de dificuldade passam do nível.
+     * NPC não valida saldo de pontos: os modelos de dificuldade passam do nível.
+     * O limitador não entra: só barra quem sobe o atributo, na distribuição de pontos.
      *
-     * @param nivel  configuração do nível da ficha, usada para o limitador por atributo
      * @param totais pontos acumulados da ficha
      */
     public void validarTudo(
             Ficha ficha,
             List<FichaAtributo> atributos,
             List<FichaAptidao> aptidoes,
-            NivelConfig nivel,
             PontosFichaService.PontosFicha totais) {
-        validarTudo(ficha, atributos, aptidoes, nivel, totais, 0, 0);
+        validarTudo(ficha, atributos, aptidoes, totais, 0, 0);
     }
 
     public void validarTudo(
             Ficha ficha,
             List<FichaAtributo> atributos,
             List<FichaAptidao> aptidoes,
-            NivelConfig nivel,
             PontosFichaService.PontosFicha totais,
             int dividaAtributo,
             int dividaAptidao) {
 
         if (!ficha.isNpc()) {
             validarPontosAtributo(atributos, totais, dividaAtributo);
-            validarLimitadorAtributo(atributos, nivel);
             validarPontosAptidao(aptidoes, totais, dividaAptidao);
         }
         validarClassePermitidaPorRaca(ficha);

@@ -717,10 +717,12 @@ public class FichaService {
                     .orElseThrow(() -> new ResourceNotFoundException(
                             "Atributo de ficha não encontrado para atributoConfigId: " + req.atributoConfigId()));
 
+            int somaAnterior = baseMaisNivel(fichaAtributo);
             if (req.base() != null) fichaAtributo.setBase(req.base());
             if (req.nivel() != null) fichaAtributo.setNivel(req.nivel());
             // "outros" é calculado (raça, vantagens, itens): o valor recebido é ignorado
-            alterados.add(fichaAtributo);
+            // O limitador só barra quem sobe: quem já passou do teto segue salvando e baixando
+            if (baseMaisNivel(fichaAtributo) > somaAnterior) alterados.add(fichaAtributo);
         }
 
         // Com os pontos já aplicados; a exceção desfaz a transação
@@ -820,6 +822,11 @@ public class FichaService {
     }
 
     // ==================== PRIVADOS ====================
+
+    private static int baseMaisNivel(FichaAtributo atributo) {
+        return Objects.requireNonNullElse(atributo.getBase(), 0)
+                + Objects.requireNonNullElse(atributo.getNivel(), 0);
+    }
 
     private int dividaDeAtributo(Ficha ficha) {
         return Math.max(0, PontosFichaService.atributosGastos(
@@ -1183,19 +1190,13 @@ public class FichaService {
      */
     private void validarERecalcular(Ficha ficha, int dividaAtributo, int dividaAptidao) {
         Long fichaId = ficha.getId();
-        Long jogoId = ficha.getJogo().getId();
 
         // Carregar sub-registros (JOIN FETCH para evitar N+1)
         List<FichaAtributo> atributos = fichaAtributoRepository.findByFichaIdWithConfig(fichaId);
         List<FichaAptidao> aptidoes = fichaAptidaoRepository.findByFichaIdWithConfig(fichaId);
 
-        // NivelConfig do nível da ficha (null se não configurado)
-        NivelConfig nivelConfig = nivelConfigRepository
-                .findByJogoIdAndNivel(jogoId, ficha.getNivel())
-                .orElse(null);
-
         // Validações de negócio (null-safe)
-        fichaValidationService.validarTudo(ficha, atributos, aptidoes, nivelConfig,
+        fichaValidationService.validarTudo(ficha, atributos, aptidoes,
                 pontosFichaService.calcularTotais(ficha), dividaAtributo, dividaAptidao);
 
         // Recalcular valores derivados

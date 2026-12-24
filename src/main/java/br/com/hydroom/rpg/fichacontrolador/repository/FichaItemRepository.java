@@ -29,13 +29,14 @@ public interface FichaItemRepository extends JpaRepository<FichaItem, Long> {
     List<FichaItem> findByFichaId(Long fichaId);
 
     /**
-     * Busca itens equipados da ficha com JOIN FETCH nos efeitos do ItemConfig.
+     * Busca os itens equipados da ficha com o ItemConfig.
+     * Os efeitos ficam para carga sob demanda, dentro da transação: com JOIN FETCH, dois itens
+     * do mesmo ItemConfig duplicam a lista compartilhada e o bônus dobra.
      * Usado pelo FichaService ao recalcular para aplicar efeitos de equipamentos.
      */
     @Query("""
         SELECT fi FROM FichaItem fi
-        JOIN FETCH fi.itemConfig ic
-        JOIN FETCH ic.efeitos
+        JOIN FETCH fi.itemConfig
         WHERE fi.ficha.id = :fichaId
           AND fi.equipado = true
         """)

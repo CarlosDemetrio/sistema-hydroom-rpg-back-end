@@ -13,5 +13,6 @@ public record FichaVantagemResponse(
     Integer nivelMaximo,
     Integer custoPago,
     Boolean concedidoPeloMestre,
-    String origem
+    String origem,
+    Integer custoProximoNivel
 ) {}

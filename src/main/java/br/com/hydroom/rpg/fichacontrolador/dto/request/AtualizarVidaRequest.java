@@ -7,11 +7,9 @@ import jakarta.validation.constraints.NotNull;
 import java.util.List;
 
 public record AtualizarVidaRequest(
-        @NotNull(message = "Vida atual é obrigatória")
         @Min(value = 0, message = "Vida atual não pode ser negativa")
         Integer vidaAtual,
 
-        @NotNull(message = "Essência atual é obrigatória")
         @Min(value = 0, message = "Essência atual não pode ser negativa")
         Integer essenciaAtual,
 

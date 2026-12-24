@@ -3,6 +3,8 @@ package br.com.hydroom.rpg.fichacontrolador.service;
 import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.OrigemVantagem;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoPreRequisito;
 import br.com.hydroom.rpg.fichacontrolador.repository.RacaClassePermitidaRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.VantagemPreRequisitoRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaVantagemRepository;
@@ -14,7 +16,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 /**
  * Service responsável pelas validações de regras de negócio da Ficha.
@@ -33,21 +34,17 @@ public class FichaValidationService {
     private final RacaClassePermitidaRepository racaClassePermitidaRepository;
 
     /**
-     * Valida se os pontos de atributo distribuídos não excedem o limite do nível.
+     * Valida se os pontos de atributo distribuídos não excedem o total acumulado da ficha.
      */
-    public void validarPontosAtributo(Ficha ficha, List<FichaAtributo> atributos, NivelConfig nivel) {
-        if (nivel == null) return;
+    public void validarPontosAtributo(List<FichaAtributo> atributos, PontosFichaService.PontosFicha totais) {
+        if (!totais.temNivelConfigurado()) return;
 
-        int distribuidos = atributos.stream()
-                .mapToInt(a -> (a.getBase() != null ? a.getBase() : 0)
-                        + (a.getNivel() != null ? a.getNivel() : 0))
-                .sum();
-
-        Integer disponíveis = nivel.getPontosAtributo();
-        if (disponíveis != null && distribuidos > disponíveis) {
+        int distribuidos = PontosFichaService.atributosGastos(atributos);
+        if (distribuidos > totais.atributo()) {
             throw new BusinessException(
                     "Pontos de atributo excedidos: distribuídos " + distribuidos
-                            + ", disponíveis " + disponíveis);
+                            + ", disponíveis " + totais.atributo()
+                            + ". Retire " + (distribuidos - totais.atributo()) + ".");
         }
     }
 
@@ -55,41 +52,43 @@ public class FichaValidationService {
      * Valida se nenhum atributo excede o limitador do nível.
      */
     public void validarLimitadorAtributo(List<FichaAtributo> atributos, NivelConfig nivel) {
-        if (nivel == null || nivel.getLimitadorAtributo() == null) return;
-
-        int limitador = nivel.getLimitadorAtributo();
-
-        List<String> excedidos = atributos.stream()
-                .filter(a -> {
-                    int valor = (a.getBase() != null ? a.getBase() : 0)
-                            + (a.getNivel() != null ? a.getNivel() : 0);
-                    return valor > limitador;
-                })
-                .map(a -> a.getAtributoConfig() != null ? a.getAtributoConfig().getNome() : "Desconhecido")
-                .toList();
+        List<String> excedidos = atributosAcimaDoLimitador(atributos, nivel);
 
         if (!excedidos.isEmpty()) {
             throw new BusinessException(
-                    "Atributos acima do limitador (" + limitador + "): "
+                    "Atributos acima do limitador (" + nivel.getLimitadorAtributo() + "): "
                             + String.join(", ", excedidos));
         }
     }
 
     /**
-     * Valida se os pontos de aptidão distribuídos não excedem o limite do nível.
+     * A regra do limitador, a mesma para todo caminho que distribui pontos:
+     * base + nivel do atributo não passa do limitador do nível da ficha.
+     * Quem chama decide o erro; NPC não tem teto e não deve ser validado.
+     *
+     * @return nomes dos atributos acima do teto; vazio sem limitador configurado
      */
-    public void validarPontosAptidao(Ficha ficha, List<FichaAptidao> aptidoes, NivelConfig nivel) {
-        if (nivel == null) return;
+    public List<String> atributosAcimaDoLimitador(List<FichaAtributo> atributos, NivelConfig nivel) {
+        if (nivel == null || nivel.getLimitadorAtributo() == null) return List.of();
 
-        int distribuidos = aptidoes.stream()
-                .mapToInt(a -> a.getBase() != null ? a.getBase() : 0)
-                .sum();
+        return atributos.stream()
+                .filter(a -> (a.getBase() != null ? a.getBase() : 0)
+                        + (a.getNivel() != null ? a.getNivel() : 0) > nivel.getLimitadorAtributo())
+                .map(a -> a.getAtributoConfig() != null ? a.getAtributoConfig().getNome() : "Desconhecido")
+                .toList();
+    }
 
-        Integer disponíveis = nivel.getPontosAptidao();
-        if (disponíveis != null && distribuidos > disponíveis) {
+    /**
+     * Valida se os pontos de aptidão distribuídos não excedem o total acumulado da ficha.
+     */
+    public void validarPontosAptidao(List<FichaAptidao> aptidoes, PontosFichaService.PontosFicha totais) {
+        if (!totais.temNivelConfigurado()) return;
+
+        int distribuidos = PontosFichaService.aptidoesGastas(aptidoes);
+        if (distribuidos > totais.aptidao()) {
             throw new BusinessException(
                     "Pontos de aptidão excedidos: distribuídos " + distribuidos
-                            + ", disponíveis " + disponíveis);
+                            + ", disponíveis " + totais.aptidao());
         }
     }
 
@@ -117,41 +116,54 @@ public class FichaValidationService {
         }
     }
 
+    /** Falso quando a vantagem é restrita a raças ou classes e a ficha não é uma delas. */
+    public static boolean foraDoPerfil(Ficha ficha, List<VantagemPreRequisito> preRequisitos) {
+        return foraDaRaca(ficha, preRequisitos) || foraDaClasse(ficha, preRequisitos);
+    }
+
+    public static boolean foraDaRaca(Ficha ficha, List<VantagemPreRequisito> preRequisitos) {
+        List<Long> racas = preRequisitos.stream()
+                .filter(p -> p.getTipo() == TipoPreRequisito.RACA && p.getRaca() != null)
+                .map(p -> p.getRaca().getId())
+                .toList();
+        return !racas.isEmpty() && (ficha.getRaca() == null || !racas.contains(ficha.getRaca().getId()));
+    }
+
+    public static boolean foraDaClasse(Ficha ficha, List<VantagemPreRequisito> preRequisitos) {
+        List<Long> classes = preRequisitos.stream()
+                .filter(p -> p.getTipo() == TipoPreRequisito.CLASSE && p.getClasse() != null)
+                .map(p -> p.getClasse().getId())
+                .toList();
+        return !classes.isEmpty() && (ficha.getClasse() == null || !classes.contains(ficha.getClasse().getId()));
+    }
+
     /**
-     * Valida se os pré-requisitos de todas as vantagens da ficha estão satisfeitos.
+     * Vantagem que o jogador comprou e que a raça ou a classe atual não permite mais.
+     * Concedida pelo Mestre ou pré-definida da classe ou raça não conta.
      */
-    public void validarPreRequisitosVantagens(Ficha ficha, List<FichaVantagem> vantagens) {
-        if (vantagens.isEmpty()) return;
+    public boolean irregular(Ficha ficha, FichaVantagem vantagem) {
+        return irregular(ficha, vantagem, vantagemPreRequisitoRepository.findByVantagemId(
+                vantagem.getVantagemConfig().getId()));
+    }
 
-        // Mapear vantagens da ficha: vantagemConfigId -> nivelAtual
-        Map<Long, Integer> vantagensDaFicha = vantagens.stream()
-                .filter(v -> v.getVantagemConfig() != null)
-                .collect(Collectors.toMap(
-                        v -> v.getVantagemConfig().getId(),
-                        v -> v.getNivelAtual() != null ? v.getNivelAtual() : 1
-                ));
+    /** Para quem já carregou os pré-requisitos da vantagem. */
+    public static boolean irregular(Ficha ficha, FichaVantagem vantagem, List<VantagemPreRequisito> preRequisitos) {
+        return vantagem.getOrigem() == OrigemVantagem.JOGADOR
+                && !Boolean.TRUE.equals(vantagem.getConcedidoPeloMestre())
+                && foraDoPerfil(ficha, preRequisitos);
+    }
 
-        for (FichaVantagem fichaVantagem : vantagens) {
-            if (fichaVantagem.getVantagemConfig() == null) continue;
+    /** Impede concluir a ficha com vantagem fora do perfil. */
+    public void validarVantagensDoPerfil(Ficha ficha) {
+        List<String> nomes = fichaVantagemRepository.findByFichaIdWithConfig(ficha.getId()).stream()
+                .filter(v -> irregular(ficha, v))
+                .map(v -> v.getVantagemConfig().getNome())
+                .toList();
 
-            Long vantagemId = fichaVantagem.getVantagemConfig().getId();
-            List<VantagemPreRequisito> preRequisitos = vantagemPreRequisitoRepository.findByVantagemId(vantagemId);
-
-            for (VantagemPreRequisito preRequisito : preRequisitos) {
-                if (preRequisito.getRequisito() == null) continue;
-
-                Long requisitoId = preRequisito.getRequisito().getId();
-                int nivelMinimo = preRequisito.getNivelMinimo() != null ? preRequisito.getNivelMinimo() : 1;
-
-                Integer nivelFicha = vantagensDaFicha.get(requisitoId);
-                if (nivelFicha == null || nivelFicha < nivelMinimo) {
-                    String nomeVantagem = fichaVantagem.getVantagemConfig().getNome();
-                    String nomeRequisito = preRequisito.getRequisito().getNome();
-                    throw new BusinessException(
-                            "Vantagem '" + nomeVantagem + "' requer '"
-                                    + nomeRequisito + "' no nível mínimo " + nivelMinimo);
-                }
-            }
+        if (!nomes.isEmpty()) {
+            String lista = String.join(", ", nomes);
+            throw new ValidationException("Vantagens que a raça ou a classe da ficha não permite: " + lista,
+                    Map.of("vantagens", lista));
         }
     }
 
@@ -189,18 +201,25 @@ public class FichaValidationService {
     /**
      * Executa todas as validações de negócio da ficha.
      * Tolerante a dados faltando (null-safe).
+     * Pré-requisito de vantagem não entra: confere-se na compra e ao subir de nível, para que
+     * revogar um requisito não impeça a ficha de salvar.
+     * NPC não valida saldo de pontos nem limitador: os modelos de dificuldade passam do nível.
+     *
+     * @param nivel  configuração do nível da ficha, usada para o limitador por atributo
+     * @param totais pontos acumulados da ficha
      */
     public void validarTudo(
             Ficha ficha,
             List<FichaAtributo> atributos,
             List<FichaAptidao> aptidoes,
-            List<FichaVantagem> vantagens,
-            NivelConfig nivel) {
+            NivelConfig nivel,
+            PontosFichaService.PontosFicha totais) {
 
-        validarPontosAtributo(ficha, atributos, nivel);
-        validarLimitadorAtributo(atributos, nivel);
-        validarPontosAptidao(ficha, aptidoes, nivel);
+        if (!ficha.isNpc()) {
+            validarPontosAtributo(atributos, totais);
+            validarLimitadorAtributo(atributos, nivel);
+            validarPontosAptidao(aptidoes, totais);
+        }
         validarClassePermitidaPorRaca(ficha);
-        validarPreRequisitosVantagens(ficha, vantagens);
     }
 }

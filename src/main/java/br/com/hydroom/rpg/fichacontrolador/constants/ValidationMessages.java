@@ -244,7 +244,7 @@ public final class ValidationMessages {
     public static final class VantagemConfig {
         public static final String FORMULA_CUSTO_SINTAXE_INVALIDA = "Fórmula de custo com sintaxe inválida";
         public static final String FORMULA_CUSTO_VARIAVEIS_INVALIDAS =
-            "Fórmula de custo usa variáveis inválidas: %s. Permitidas: custo_base, nivel_vantagem";
+            "Fórmula de custo usa variáveis inválidas: %s. Permitidas: custo_base, nivel_vantagem, nivel";
 
         private VantagemConfig() {}
     }

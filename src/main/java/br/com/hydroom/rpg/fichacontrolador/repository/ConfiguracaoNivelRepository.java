@@ -25,6 +25,11 @@ public interface ConfiguracaoNivelRepository extends JpaRepository<NivelConfig, 
     Optional<NivelConfig> findByJogoIdAndNivel(Long jogoId, Integer nivel);
 
     /**
+     * Busca os níveis até o informado (inclusive), para somar os pontos acumulados.
+     */
+    List<NivelConfig> findByJogoIdAndNivelLessThanEqual(Long jogoId, Integer nivel);
+
+    /**
      * Calcula o nível baseado na experiência para um jogo específico.
      */
     @Query("SELECT n FROM NivelConfig n WHERE n.jogo.id = :jogoId AND n.xpNecessaria <= :experiencia AND n.deletedAt IS NULL ORDER BY n.xpNecessaria DESC LIMIT 1")

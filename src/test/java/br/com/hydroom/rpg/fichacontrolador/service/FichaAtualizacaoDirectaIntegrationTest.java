@@ -5,6 +5,7 @@ import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarAtributoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarJogoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CreateFichaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.UpdateFichaRequest;
+import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
@@ -149,6 +150,12 @@ class FichaAtualizacaoDirectaIntegrationTest {
                 .status(StatusParticipante.APROVADO)
                 .build());
 
+        // Saldo folgado: estes testes cobrem a atualização, não o limite de pontos
+        NivelConfig nivelUm = nivelConfigRepository.findByJogoIdAndNivel(jogo.getId(), 1).orElseThrow();
+        nivelUm.setPontosAtributo(100);
+        nivelUm.setPontosAptidao(100);
+        nivelConfigRepository.save(nivelUm);
+
         // Criar ficha com o jogador como dono
         ficha = fichaService.criar(
                 new CreateFichaRequest(jogo.getId(), "Herói de Teste",
@@ -214,6 +221,48 @@ class FichaAtualizacaoDirectaIntegrationTest {
                 () -> fichaService.atualizarAtributos(ficha.getId(),
                         List.of(new AtualizarAtributoRequest(
                                 atributo.getAtributoConfig().getId(), baseAcimaDoLimitador, null, null))));
+    }
+
+    @Test
+    @DisplayName("Limitador soma base e nivel: o teto exato passa e um acima é recusado nos dois caminhos")
+    void limitadorSomaBaseENivel() {
+        Long configId = limitarNivelUmEm(5);
+        autenticarComo(jogador);
+
+        fichaService.atualizarAtributos(ficha.getId(), List.of(new AtualizarAtributoRequest(configId, 3, 2, null)));
+        fichaService.atualizar(ficha.getId(), new UpdateFichaRequest(
+                "No teto", null, null, null, null, null, null, null, null));
+
+        // Um ponto a mais em nivel, sem reenviar base
+        assertThrows(ValidationException.class, () -> fichaService.atualizarAtributos(ficha.getId(),
+                List.of(new AtualizarAtributoRequest(configId, null, 3, null))));
+
+        FichaAtributo atributo = fichaAtributoRepository
+                .findByFichaIdAndAtributoConfigId(ficha.getId(), configId).orElseThrow();
+        atributo.setNivel(3);
+        fichaAtributoRepository.save(atributo);
+        assertThrows(BusinessException.class, () -> fichaService.atualizar(ficha.getId(), new UpdateFichaRequest(
+                "Acima", null, null, null, null, null, null, null, null)));
+    }
+
+    @Test
+    @DisplayName("NPC não tem teto de atributo")
+    void npcSemTeto() {
+        Long configId = limitarNivelUmEm(5);
+        autenticarComo(mestre);
+        Ficha npc = fichaService.criar(new CreateFichaRequest(
+                jogo.getId(), "Chefe", null, null, null, null, null, null, true));
+
+        fichaService.atualizarAtributos(npc.getId(), List.of(new AtualizarAtributoRequest(configId, 9, 9, null)));
+        fichaService.atualizar(npc.getId(), new UpdateFichaRequest(
+                "Chefe Maior", null, null, null, null, null, null, null, null));
+    }
+
+    private Long limitarNivelUmEm(int teto) {
+        NivelConfig nivelUm = nivelConfigRepository.findByJogoIdAndNivel(jogo.getId(), 1).orElseThrow();
+        nivelUm.setLimitadorAtributo(teto);
+        nivelConfigRepository.save(nivelUm);
+        return fichaAtributoRepository.findByFichaId(ficha.getId()).get(0).getAtributoConfig().getId();
     }
 
     @Test

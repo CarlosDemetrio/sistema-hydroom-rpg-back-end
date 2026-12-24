@@ -1,6 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
 import br.com.hydroom.rpg.fichacontrolador.model.*;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.FichaStatus;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoEfeito;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoItemEfeito;
 import lombok.RequiredArgsConstructor;
@@ -134,8 +135,9 @@ public class FichaCalculationService {
     /**
      * Recalcula todos os bônus usando os atributos como variáveis para fórmulas.
      */
-    public void recalcularBonus(List<FichaAtributo> atributos, List<FichaBonus> bonus) {
+    public void recalcularBonus(Ficha ficha, List<FichaAtributo> atributos, List<FichaBonus> bonus) {
         Map<String, Integer> variaveis = buildVariaveisAtributos(atributos);
+        variaveis.put("nivel", ficha.getNivel() != null ? ficha.getNivel() : 1);
         for (FichaBonus fichaBonus : bonus) {
             if (fichaBonus.getBonusConfig() != null) {
                 calcularBaseBonus(fichaBonus, fichaBonus.getBonusConfig(), variaveis);
@@ -161,12 +163,8 @@ public class FichaCalculationService {
         int outros = vida.getOutros() != null ? vida.getOutros() : 0;
 
         int vidaTotal = vigorTotal + nivelFicha + vt + itens + renascimentos + outros;
+        vida.setVidaAtual(ajustarAtual(ficha, vida.getVidaAtual(), vida.getVidaTotal(), vidaTotal));
         vida.setVidaTotal(vidaTotal);
-
-        // Inicializa vidaAtual com vidaTotal se ainda estiver zerada (nova ficha)
-        if (vida.getVidaAtual() == null || vida.getVidaAtual() == 0) {
-            vida.setVidaAtual(vidaTotal);
-        }
 
         return vidaTotal;
     }
@@ -202,14 +200,27 @@ public class FichaCalculationService {
 
         int baseEssencia = (int) Math.floor((vigorTotal + sabedoriaTotal) / 2.0);
         int total = baseEssencia + nivelFicha + renascimentos + vantagens + itens + outros;
+        essencia.setEssenciaAtual(ajustarAtual(ficha, essencia.getEssenciaAtual(), essencia.getTotal(), total));
         essencia.setTotal(total);
 
-        // Inicializa essenciaAtual com total se ainda estiver zerada (nova ficha)
-        if (essencia.getEssenciaAtual() == null || essencia.getEssenciaAtual() == 0) {
-            essencia.setEssenciaAtual(total);
-        }
-
         return total;
+    }
+
+    /**
+     * Valor atual de vida ou essência depois que o total é recalculado.
+     * Só {@code null} é "não inicializado": zero é um personagem sem nada sobrando.
+     * Em rascunho o atual acompanha o total, mantendo o que já foi perdido;
+     * fora do rascunho o atual fica como está. Nunca passa do total.
+     */
+    private int ajustarAtual(Ficha ficha, Integer atual, Integer totalAnterior, int totalNovo) {
+        if (atual == null) {
+            return totalNovo;
+        }
+        if (ficha.getStatus() == FichaStatus.RASCUNHO) {
+            int perdido = Math.max(0, (totalAnterior != null ? totalAnterior : 0) - atual);
+            return Math.max(0, totalNovo - perdido);
+        }
+        return Math.min(atual, totalNovo);
     }
 
     /**
@@ -338,7 +349,7 @@ public class FichaCalculationService {
         aptidoes.forEach(FichaAptidao::recalcularTotal);
 
         // PASSO 8: recalcular bônus derivados (base via fórmula + demais parcelas)
-        recalcularBonus(atributos, bonus);
+        recalcularBonus(ficha, atributos, bonus);
 
         // PASSO 10: encontrar VIG e SAB pelo atributoConfig.abreviacao
         int vigorTotal = atributos.stream()

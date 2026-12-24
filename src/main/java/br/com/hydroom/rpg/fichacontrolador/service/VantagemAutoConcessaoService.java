@@ -15,7 +15,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Serviço responsável por conceder automaticamente vantagens pré-definidas de classe e raça.
@@ -94,14 +96,49 @@ public class VantagemAutoConcessaoService {
     }
 
     /**
+     * Ajusta as pré-definidas quando a raça ou a classe muda no rascunho: saem as de origem
+     * SISTEMA que a raça e a classe atuais não dão, entram as delas até o nível da ficha.
+     * Compradas, concedidas pelo Mestre e revogadas não são tocadas.
+     *
+     * <p>A retirada apaga a linha, em vez de marcar como revogada: voltar à escolha anterior
+     * concede de novo.</p>
+     */
+    @Transactional
+    public void trocarPreDefinidas(Ficha ficha) {
+        int nivelAtual = ficha.getNivel() != null ? ficha.getNivel() : 1;
+        Set<Long> doPerfil = new HashSet<>();
+        for (int nivel = 1; nivel <= nivelAtual; nivel++) {
+            if (ficha.getClasse() != null) {
+                classeVantagemRepo.findByClasseIdAndNivelWithVantagem(ficha.getClasse().getId(), nivel)
+                        .forEach(p -> doPerfil.add(p.getVantagemConfig().getId()));
+            }
+            if (ficha.getRaca() != null) {
+                racaVantagemRepo.findByRacaIdAndNivelWithVantagem(ficha.getRaca().getId(), nivel)
+                        .forEach(p -> doPerfil.add(p.getVantagemConfig().getId()));
+            }
+        }
+
+        fichaVantagemRepository.deleteAll(fichaVantagemRepository.findByFichaIdWithConfig(ficha.getId()).stream()
+                .filter(v -> v.getOrigem() == OrigemVantagem.SISTEMA
+                        && !Boolean.TRUE.equals(v.getConcedidoPeloMestre())
+                        && !doPerfil.contains(v.getVantagemConfig().getId()))
+                .toList());
+
+        for (int nivel = 1; nivel <= nivelAtual; nivel++) {
+            concederVantagensParaNivel(ficha, nivel);
+        }
+    }
+
+    /**
      * Concede a vantagem se a ficha ainda não a possui.
      * Cria FichaVantagem com custoPago=0 e origem=SISTEMA.
      *
      * @return FichaVantagem criada, ou null se já existia
      */
     private FichaVantagem concederSeNaoExiste(Ficha ficha, VantagemConfig vantagemConfig) {
-        if (fichaVantagemRepository.existsByFichaIdAndVantagemConfigId(
-                ficha.getId(), vantagemConfig.getId())) {
+        // Inclui a revogada: o que o Mestre tirou não volta sozinho, e o par é único na tabela
+        if (fichaVantagemRepository.findIncluindoRevogada(
+                ficha.getId(), vantagemConfig.getId()).isPresent()) {
             log.debug("Vantagem '{}' ja existe na ficha {} — ignorando auto-concessao",
                     vantagemConfig.getNome(), ficha.getId());
             return null;

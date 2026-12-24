@@ -1,7 +1,10 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarAptidaoRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarAtributoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CreateFichaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.UpdateFichaRequest;
+import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
@@ -10,6 +13,8 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.FichaStatus;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
 import br.com.hydroom.rpg.fichacontrolador.repository.*;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -119,6 +124,18 @@ class FichaServiceIntegrationTest {
 
     @Autowired
     private PresencaConfigRepository presencaRepository;
+
+    @Autowired
+    private FichaItemRepository fichaItemRepository;
+
+    @Autowired
+    private br.com.hydroom.rpg.fichacontrolador.mapper.FichaMapper fichaMapper;
+
+    @PersistenceContext
+    private EntityManager entityManager;
+
+    @Autowired
+    private ClasseAptidaoBonusRepository classeAptidaoBonusRepository;
 
     private static final AtomicInteger counter = new AtomicInteger(1);
 
@@ -628,6 +645,269 @@ class FichaServiceIntegrationTest {
         // Act & Assert
         assertThrows(ForbiddenException.class,
                 () -> fichaService.atualizar(ficha.getId(), new UpdateFichaRequest(null, null, classeOutroJogo.getId(), null, null, null, null, null, null)));
+    }
+
+    // =========================================================
+    // PONTOS E LIMITADOR AO SALVAR
+    // =========================================================
+
+    @Test
+    @DisplayName("Renomeia a ficha depois de distribuir todos os pontos do nível 1")
+    void renomeiaDepoisDeDistribuirPontos() {
+        autenticarComo(mestre);
+        Ficha ficha = fichaService.criar(new CreateFichaRequest(jogo.getId(), "Distribuida", jogador.getId(), null, null, null, null, null, false));
+        Long atributoId = atributoRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).get(0).getId();
+        autenticarComo(jogador);
+        fichaService.atualizarAtributos(ficha.getId(), List.of(new AtualizarAtributoRequest(atributoId, 3, null, null)));
+
+        Ficha atualizada = fichaService.atualizar(ficha.getId(),
+                new UpdateFichaRequest("Renomeada", null, null, null, null, null, null, null, null));
+
+        assertThat(atualizada.getNome()).isEqualTo("Renomeada");
+    }
+
+    @Test
+    @DisplayName("Recusa distribuir mais pontos de atributo ou aptidão do que a ficha tem")
+    void recusaDistribuirAcimaDoSaldo() {
+        autenticarComo(mestre);
+        Ficha ficha = fichaService.criar(new CreateFichaRequest(jogo.getId(), "Gastadora", jogador.getId(), null, null, null, null, null, false));
+        var atributos = atributoRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId());
+        Long aptidaoId = aptidaoRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).get(0).getId();
+        autenticarComo(jogador);
+
+        assertThrows(BusinessException.class, () -> fichaService.atualizarAtributos(ficha.getId(), List.of(
+                new AtualizarAtributoRequest(atributos.get(0).getId(), 2, null, null),
+                new AtualizarAtributoRequest(atributos.get(1).getId(), 2, null, null))));
+        assertThrows(BusinessException.class, () -> fichaService.atualizarAptidoes(ficha.getId(),
+                List.of(new AtualizarAptidaoRequest(aptidaoId, 4, null, null))));
+    }
+
+    @Test
+    @DisplayName("NPC aceita atributos e aptidões acima do saldo e do limitador, e continua salvando")
+    void npcNaoValidaPontosNemLimitador() {
+        autenticarComo(mestre);
+        Ficha npc = fichaService.criar(new CreateFichaRequest(jogo.getId(), "Dragão", null, null, null, null, null, null, true));
+        Long atributoId = atributoRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).get(0).getId();
+        Long aptidaoId = aptidaoRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).get(0).getId();
+
+        fichaService.atualizarAtributos(npc.getId(), List.of(new AtualizarAtributoRequest(atributoId, 80, null, null)));
+        fichaService.atualizarAptidoes(npc.getId(), List.of(new AtualizarAptidaoRequest(aptidaoId, 80, null, null)));
+        Ficha atualizada = fichaService.atualizar(npc.getId(),
+                new UpdateFichaRequest("Dragão Ancião", null, null, null, null, null, null, null, null));
+
+        assertThat(atualizada.getNome()).isEqualTo("Dragão Ancião");
+    }
+
+    // =========================================================
+    // VIDA E ESSÊNCIA ATUAIS NO RECÁLCULO
+    // =========================================================
+
+    @Test
+    @DisplayName("Em rascunho a vida e a essência atuais acompanham o total e mantêm o que foi perdido")
+    void rascunhoAcompanhaOTotalEMantemAPerda() {
+        Ficha ficha = fichaParaVida();
+        distribuirVigor(ficha, 3);
+        assertThat(vida(ficha).getVidaAtual()).isEqualTo(vida(ficha).getVidaTotal());
+        assertThat(essencia(ficha).getEssenciaAtual()).isEqualTo(essencia(ficha).getTotal());
+
+        FichaVida ferida = vida(ficha);
+        ferida.setVidaAtual(ferida.getVidaTotal() - 2);
+        fichaVidaRepository.save(ferida);
+        distribuirVigor(ficha, 1);
+
+        assertThat(vida(ficha).getVidaAtual()).isEqualTo(vida(ficha).getVidaTotal() - 2);
+    }
+
+    @Test
+    @DisplayName("Ficha ativa zerada continua zerada e a atual nunca passa do total")
+    void fichaAtivaMantemZeroEAtualNuncaPassaDoTotal() {
+        Ficha ficha = fichaParaVida();
+        distribuirVigor(ficha, 3);
+        ficha.setStatus(FichaStatus.ATIVA);
+        fichaRepository.save(ficha);
+        FichaVida vida = vida(ficha);
+        vida.setVidaAtual(0);
+        fichaVidaRepository.save(vida);
+        FichaEssencia essencia = essencia(ficha);
+        essencia.setEssenciaAtual(essencia.getTotal());
+        fichaEssenciaRepository.save(essencia);
+
+        distribuirVigor(ficha, 1);
+
+        assertThat(vida(ficha).getVidaAtual()).isZero();
+        assertThat(essencia(ficha).getEssenciaAtual()).isLessThanOrEqualTo(essencia(ficha).getTotal());
+
+        distribuirVigor(ficha, 0);
+
+        assertThat(essencia(ficha).getEssenciaAtual()).isEqualTo(essencia(ficha).getTotal());
+    }
+
+    @Test
+    @DisplayName("Ficha duplicada começa com vida e essência cheias")
+    void duplicadaComecaCheia() {
+        Ficha ficha = fichaParaVida();
+        distribuirVigor(ficha, 3);
+
+        Ficha copia = fichaService.duplicar(ficha.getId(), "Cópia", false);
+
+        assertThat(vida(copia).getVidaAtual()).isEqualTo(vida(copia).getVidaTotal()).isPositive();
+        assertThat(essencia(copia).getEssenciaAtual()).isEqualTo(essencia(copia).getTotal()).isPositive();
+    }
+
+    private Ficha fichaParaVida() {
+        autenticarComo(mestre);
+        return fichaService.criar(new CreateFichaRequest(jogo.getId(), "Ferida", null, null, null, null, null, null, false));
+    }
+
+    private void distribuirVigor(Ficha ficha, int base) {
+        Long vigor = atributoRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).stream()
+                .filter(a -> "VIG".equals(a.getAbreviacao())).findFirst().orElseThrow().getId();
+        fichaService.atualizarAtributos(ficha.getId(), List.of(new AtualizarAtributoRequest(vigor, base, null, null)));
+    }
+
+    private FichaVida vida(Ficha ficha) {
+        return fichaVidaRepository.findByFichaId(ficha.getId()).orElseThrow();
+    }
+
+    private FichaEssencia essencia(Ficha ficha) {
+        return fichaEssenciaRepository.findByFichaId(ficha.getId()).orElseThrow();
+    }
+
+    @Test
+    @DisplayName("Trocar de classe tira o bônus de aptidão da antiga e aplica o da nova uma vez só")
+    void trocarDeClasseTrocaOBonusDeAptidao() {
+        autenticarComo(mestre);
+        Ficha ficha = fichaService.criar(new CreateFichaRequest(jogo.getId(), "Aprendiz", null, null, null, null, null, null, false));
+        AptidaoConfig aptidao = aptidaoRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).get(0);
+        ClassePersonagem antiga = criarClasseComBonus("Classe Antiga", aptidao, 2);
+        ClassePersonagem nova = criarClasseComBonus("Classe Nova", aptidao, 3);
+        ClassePersonagem semBonus = classeRepository.save(ClassePersonagem.builder()
+                .jogo(jogo).nome("Classe Sem Bônus").ordemExibicao(92).build());
+
+        trocarClasse(ficha, antiga);
+        assertThat(bonusDeClasse(ficha, aptidao)).isEqualTo(2);
+
+        trocarClasse(ficha, semBonus);
+        assertThat(bonusDeClasse(ficha, aptidao)).isZero();
+
+        trocarClasse(ficha, nova);
+        fichaService.recalcularFicha(ficha.getId());
+        fichaService.recalcularFicha(ficha.getId());
+        assertThat(bonusDeClasse(ficha, aptidao)).isEqualTo(3);
+    }
+
+    private ClassePersonagem criarClasseComBonus(String nome, AptidaoConfig aptidao, int bonus) {
+        ClassePersonagem classe = classeRepository.save(ClassePersonagem.builder()
+                .jogo(jogo).nome(nome).ordemExibicao(91).build());
+        classeAptidaoBonusRepository.save(ClasseAptidaoBonus.builder()
+                .classe(classe).aptidao(aptidao).bonus(bonus).build());
+        return classe;
+    }
+
+    private void trocarClasse(Ficha ficha, ClassePersonagem classe) {
+        fichaService.atualizar(ficha.getId(),
+                new UpdateFichaRequest(null, null, classe.getId(), null, null, null, null, null, null));
+    }
+
+    private int bonusDeClasse(Ficha ficha, AptidaoConfig aptidao) {
+        return fichaAptidaoRepository.findByFichaIdAndAptidaoConfigId(ficha.getId(), aptidao.getId())
+                .orElseThrow().getClasse();
+    }
+
+    @Test
+    @DisplayName("Fórmula de bônus com nivel é calculada na ficha")
+    void bonusComNivelNaFormula() {
+        BonusConfig bonus = bonusRepository.save(BonusConfig.builder()
+                .jogo(jogo).nome("Experiência de Vida").sigla("EXV").formulaBase("nivel * 2").ordemExibicao(90).build());
+        autenticarComo(mestre);
+
+        Ficha ficha = fichaService.criar(new CreateFichaRequest(jogo.getId(), "Veterana", null, null, null, null, null, null, false));
+
+        assertThat(fichaBonusRepository.findByFichaIdWithConfig(ficha.getId()))
+                .filteredOn(b -> b.getBonusConfig().getId().equals(bonus.getId()))
+                .singleElement()
+                .satisfies(b -> assertThat(b.getBase()).isEqualTo(2));
+    }
+
+    @Test
+    @DisplayName("Atributo e aptidão criados depois da ficha passam a existir nela")
+    void configuracaoNovaChegaNasFichasAntigas() {
+        autenticarComo(mestre);
+        Ficha ficha = fichaService.criar(new CreateFichaRequest(jogo.getId(), "Antiga", null, null, null, null, null, null, false));
+        AtributoConfig sorte = atributoRepository.save(AtributoConfig.builder()
+                .jogo(jogo).nome("Fortuna").abreviacao("FTN").ordemExibicao(90).build());
+
+        fichaService.atualizarAtributos(ficha.getId(),
+                List.of(new AtualizarAtributoRequest(sorte.getId(), 1, null, null)));
+        BonusConfig bonus = bonusRepository.save(BonusConfig.builder()
+                .jogo(jogo).nome("Bônus Novo").sigla("BNV").formulaBase("FTN").ordemExibicao(91).build());
+        fichaService.recalcularFicha(ficha.getId());
+
+        assertThat(fichaBonusRepository.findByFichaIdWithConfig(ficha.getId()))
+                .filteredOn(b -> b.getBonusConfig().getId().equals(bonus.getId()))
+                .singleElement()
+                .satisfies(b -> assertThat(b.getBase()).isEqualTo(1));
+    }
+
+    @Test
+    @DisplayName("Ficha com classe e raça excluídas volta a salvar, com os campos vazios")
+    void salvaDepoisDeExcluirClasseERaca() {
+        autenticarComo(mestre);
+        ClassePersonagem classe = classeRepository.save(ClassePersonagem.builder()
+                .jogo(jogo).nome("Classe Passageira").ordemExibicao(90).build());
+        Raca raca = racaRepository.save(Raca.builder().jogo(jogo).nome("Raça Passageira").ordemExibicao(90).build());
+        Ficha ficha = fichaService.criar(new CreateFichaRequest(jogo.getId(), "Órfã", null,
+                raca.getId(), classe.getId(), null, null, null, false));
+        classe.delete();
+        classeRepository.save(classe);
+        raca.delete();
+        racaRepository.save(raca);
+        // Cada requisição carrega a ficha do zero
+        entityManager.flush();
+        entityManager.clear();
+
+        Ficha atualizada = fichaService.atualizar(ficha.getId(),
+                new UpdateFichaRequest("Órfã Renomeada", null, null, null, null, null, null, null, null));
+        entityManager.flush();
+
+        assertThat(atualizada.getClasse()).isNull();
+        assertThat(atualizada.getRaca()).isNull();
+    }
+
+    @Test
+    @DisplayName("Ficha duplicada leva descrição, descrição física e itens")
+    void duplicarCopiaDescricaoEItens() {
+        autenticarComo(mestre);
+        Ficha ficha = fichaService.criar(new CreateFichaRequest(jogo.getId(), "Original", null, null, null, null, null, null, false));
+        fichaService.atualizarDescricao(ficha.getId(), "Cicatriz no rosto");
+        FichaDescricaoFisica fisica = fichaDescricaoFisicaRepository.findByFichaId(ficha.getId()).orElseThrow();
+        fisica.setAltura(182);
+        fisica.setDescricaoOlhos("castanhos");
+        fichaDescricaoFisicaRepository.save(fisica);
+        fichaItemRepository.save(FichaItem.builder()
+                .ficha(ficha).nome("Corda").quantidade(2).notas("15 m").adicionadoPor("Mestre").build());
+
+        Ficha copia = fichaService.duplicar(ficha.getId(), "Cópia", false);
+
+        assertThat(copia.getDescricao()).isEqualTo("Cicatriz no rosto");
+        assertThat(fichaDescricaoFisicaRepository.findByFichaId(copia.getId()).orElseThrow())
+                .extracting(FichaDescricaoFisica::getAltura, FichaDescricaoFisica::getDescricaoOlhos)
+                .containsExactly(182, "castanhos");
+        assertThat(fichaItemRepository.findByFichaId(copia.getId()))
+                .singleElement()
+                .extracting(FichaItem::getNome, FichaItem::getQuantidade, FichaItem::getNotas)
+                .containsExactly("Corda", 2, "15 m");
+    }
+
+    @Test
+    @DisplayName("A resposta da ficha diz quando ela é um NPC")
+    void respostaDizQueENpc() {
+        autenticarComo(mestre);
+        Ficha npc = fichaService.criar(new CreateFichaRequest(jogo.getId(), "Guarda", null, null, null, null, null, null, true));
+        Ficha comum = fichaService.criar(new CreateFichaRequest(jogo.getId(), "Heroína", null, null, null, null, null, null, false));
+
+        assertThat(fichaMapper.toResponse(npc).isNpc()).isTrue();
+        assertThat(fichaMapper.toResponse(comum).isNpc()).isFalse();
     }
 
     // =========================================================

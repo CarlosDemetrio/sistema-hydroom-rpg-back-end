@@ -66,6 +66,12 @@ public class FichaVidaMembro extends BaseEntity {
     @Column(name = "bonus_vantagens", nullable = false)
     private Integer bonusVantagens = 0;
 
+    /** Membro perdido: o dano alcançou a vida dele. Calculado, sem coluna. */
+    @Transient
+    public boolean isPerdido() {
+        return vida != null && vida > 0 && danoRecebido != null && danoRecebido >= vida;
+    }
+
     /**
      * Calcula a vida restante do membro.
      */

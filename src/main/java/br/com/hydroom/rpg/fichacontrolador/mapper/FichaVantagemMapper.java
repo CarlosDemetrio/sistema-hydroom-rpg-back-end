@@ -12,11 +12,16 @@ import org.mapstruct.MappingConstants;
 @Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
 public interface FichaVantagemMapper {
 
-    @Mapping(target = "vantagemConfigId", source = "vantagemConfig.id")
-    @Mapping(target = "nomeVantagem", source = "vantagemConfig.nome")
-    @Mapping(target = "nivelMaximo", source = "vantagemConfig.nivelMaximo")
-    @Mapping(target = "categoriaNome", source = "vantagemConfig.categoriaVantagem.nome")
-    @Mapping(target = "tipoVantagem", source = "vantagemConfig.tipoVantagem")
+    @Mapping(target = "id", source = "fichaVantagem.id")
+    @Mapping(target = "nivelAtual", source = "fichaVantagem.nivelAtual")
+    @Mapping(target = "custoPago", source = "fichaVantagem.custoPago")
+    @Mapping(target = "concedidoPeloMestre", source = "fichaVantagem.concedidoPeloMestre")
+    @Mapping(target = "vantagemConfigId", source = "fichaVantagem.vantagemConfig.id")
+    @Mapping(target = "nomeVantagem", source = "fichaVantagem.vantagemConfig.nome")
+    @Mapping(target = "nivelMaximo", source = "fichaVantagem.vantagemConfig.nivelMaximo")
+    @Mapping(target = "categoriaNome", source = "fichaVantagem.vantagemConfig.categoriaVantagem.nome")
+    @Mapping(target = "tipoVantagem", source = "fichaVantagem.vantagemConfig.tipoVantagem")
     @Mapping(target = "origem", expression = "java(fichaVantagem.getOrigem() != null ? fichaVantagem.getOrigem().name() : null)")
-    FichaVantagemResponse toResponse(FichaVantagem fichaVantagem);
+    @Mapping(target = "custoProximoNivel", source = "custoProximoNivel")
+    FichaVantagemResponse toResponse(FichaVantagem fichaVantagem, Integer custoProximoNivel);
 }

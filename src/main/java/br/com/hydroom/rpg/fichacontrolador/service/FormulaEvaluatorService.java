@@ -268,7 +268,9 @@ public class FormulaEvaluatorService {
     public int calcularCustoVantagem(String formula, int custoBase, int nivelVantagem) {
         Map<String, Double> vars = Map.of(
                 "custo_base", (double) custoBase,
-                "nivel_vantagem", (double) nivelVantagem
+                "nivel_vantagem", (double) nivelVantagem,
+                // "nivel" é sinônimo em fórmula de custo: as vantagens padrão e a tela usam assim
+                "nivel", (double) nivelVantagem
         );
         return (int) Math.ceil(evaluate(formula, vars));
     }

@@ -524,9 +524,29 @@ public class FichaService {
 
         copiarSubRegistros(fichaId, copia);
         recalcular(copia);
+        manterGravadoSobPenalidade(fichaId, copia.getId());
 
         eventos.fichas(copia, "duplicou uma ficha");
         return copia;
+    }
+
+    /**
+     * A cópia nasce cheia. Com penalidade temporária, "cheia" seria o total reduzido e o resto não
+     * voltaria: nesse caso vale o atual gravado na original.
+     */
+    private void manterGravadoSobPenalidade(Long origemId, Long copiaId) {
+        List<FichaAtributo> atributos = fichaAtributoRepository.findByFichaIdWithConfig(origemId);
+        PenalidadesTemporarias penalidades = PenalidadesTemporarias.de(atributos,
+                efeitosTemporariosService.daFicha(origemId));
+
+        fichaVidaRepository.findByFichaId(origemId)
+                .filter(v -> penalidades.vidaSemElas(v) > v.getVidaTotal())
+                .ifPresent(v -> fichaVidaRepository.findByFichaId(copiaId)
+                        .ifPresent(copia -> copia.setVidaAtual(v.getVidaAtual())));
+        fichaEssenciaRepository.findByFichaId(origemId)
+                .filter(e -> penalidades.essenciaSemElas(e, atributos) > e.getTotal())
+                .ifPresent(e -> fichaEssenciaRepository.findByFichaId(copiaId)
+                        .ifPresent(copia -> copia.setEssenciaAtual(e.getEssenciaAtual())));
     }
 
     /**

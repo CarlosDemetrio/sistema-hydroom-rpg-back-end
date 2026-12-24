@@ -18,6 +18,12 @@ import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.*;
 import br.com.hydroom.rpg.fichacontrolador.repository.*;
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Parte;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -60,6 +66,7 @@ class FichaAjusteIntegrationTest {
     @Autowired private BonusConfigRepository bonusRepository;
     @Autowired private EntityManager entityManager;
     @Autowired private JdbcTemplate jdbc;
+    @MockitoSpyBean private Eventos eventos;
 
     private Usuario mestre;
     private Jogo jogo;
@@ -352,6 +359,125 @@ class FichaAjusteIntegrationTest {
                 .containsExactly(tuple("Bênção", 2, CategoriaAjuste.GLORIA));
         assertThat(jdbc.queryForObject("SELECT vida_total FROM ficha_vida WHERE ficha_id = ?", Integer.class, copia))
                 .isEqualTo(vida);
+    }
+
+    @Test
+    @DisplayName("Criar, editar e retirar avisam a mesa sem o nome do ajuste")
+    void avisaAMesa() {
+        FichaAjusteResponse ajuste = ajustar(AlvoEfeito.VIDA, null, 1, "Segredo", null);
+        ajusteService.atualizar(fichaId, ajuste.id(),
+                new FichaAjusteRequest(AlvoEfeito.VIDA, null, 2, "Segredo", null));
+        ajusteService.retirar(fichaId, ajuste.id());
+
+        verify(eventos, times(3)).ficha(any(), org.mockito.ArgumentMatchers.eq(Parte.FICHA),
+                org.mockito.ArgumentMatchers.eq("mudou um ajuste"));
+    }
+
+    @Test
+    @DisplayName("Duplicar com penalidade ativa leva o valor gravado, e retirar devolve")
+    void duplicarComPenalidade() {
+        int vida = vidaTotal();
+        int essencia = essenciaTotal();
+        ajustar(AlvoEfeito.VIDA, null, -5, "Veneno", null);
+        ajustar(AlvoEfeito.ESSENCIA, null, -3, "Dreno", null);
+
+        Long copia = fichaService.duplicar(fichaId, "Cópia", false).getId();
+        sincronizar();
+
+        assertThat(gravada("vida_atual", "ficha_vida", copia)).isEqualTo(vida);
+        assertThat(gravada("essencia_atual", "ficha_essencia", copia)).isEqualTo(essencia);
+        assertThat(vidaService.getEstadoCombate(copia).vidaAtual()).isEqualTo(vida - 5);
+
+        // Uma gravação ainda em rascunho não pode baixar o gravado para o total reduzido
+        fichaService.recalcularFicha(copia);
+        sincronizar();
+        jdbc.update("UPDATE fichas SET status = 'COMPLETA' WHERE id = ?", copia);
+        for (FichaAjusteResponse ajuste : ajusteService.listar(copia)) {
+            ajusteService.retirar(copia, ajuste.id());
+            sincronizar();
+        }
+        assertThat(vidaService.getEstadoCombate(copia).vidaAtual()).isEqualTo(vida);
+        assertThat(vidaService.getEstadoCombate(copia).essenciaAtual()).isEqualTo(essencia);
+    }
+
+    @Test
+    @DisplayName("Duplicar ferido com penalidade leva o gravado, não o mostrado")
+    void duplicarFeridoComPenalidade() {
+        int vida = vidaTotal();
+        jdbc.update("UPDATE ficha_vida SET vida_atual = ? WHERE ficha_id = ?", vida - 2, fichaId);
+        ajustar(AlvoEfeito.VIDA, null, -5, "Veneno", null);
+
+        Long copia = fichaService.duplicar(fichaId, "Cópia", false).getId();
+        sincronizar();
+
+        assertThat(gravada("vida_atual", "ficha_vida", copia)).isEqualTo(vida - 2);
+    }
+
+    @Test
+    @DisplayName("Restaurar tudo com penalidade grava o total sem ela e a tela mostra o reduzido")
+    void restaurarComPenalidade() {
+        int vida = vidaTotal();
+        int essencia = essenciaTotal();
+        for (boolean porAcao : List.of(false, true)) {
+            FichaAjusteResponse veneno = ajustar(AlvoEfeito.VIDA, null, -3, "Veneno", null);
+            FichaAjusteResponse doenca = ajustar(AlvoEfeito.ATRIBUTO, vigor.getId(), -4, "Doença", null);
+            vidaService.aplicarAcoes(fichaId, List.of(acao(-2)));
+            sincronizar();
+
+            if (porAcao) {
+                vidaService.aplicarAcoes(fichaId, List.of(new AcaoSessaoRequest(
+                        UUID.randomUUID().toString(), TipoAcaoSessao.RESTAURAR, null, null, null)));
+            } else {
+                vidaService.resetarEstado(fichaId);
+            }
+            sincronizar();
+
+            assertThat(vidaAtualGravada()).isEqualTo(vida);
+            assertThat(gravada("essencia_atual", "ficha_essencia", fichaId)).isEqualTo(essencia);
+            assertThat(vidaService.getEstadoCombate(fichaId).vidaAtual()).isEqualTo(vida - 7);
+
+            ajusteService.retirar(fichaId, veneno.id());
+            ajusteService.retirar(fichaId, doenca.id());
+            sincronizar();
+            assertThat(vidaService.getEstadoCombate(fichaId).vidaAtual()).isEqualTo(vida);
+            assertThat(vidaService.getEstadoCombate(fichaId).essenciaAtual()).isEqualTo(essencia);
+        }
+    }
+
+    @Test
+    @DisplayName("Restaurar com bônus e penalidade juntos: nada falta quando a penalidade sai")
+    void restaurarComBonusEPenalidade() {
+        int vida = vidaTotal();
+        ajustar(AlvoEfeito.VIDA, null, 5, "Banquete", null);
+        FichaAjusteResponse veneno = ajustar(AlvoEfeito.VIDA, null, -3, "Veneno", null);
+        vidaService.resetarEstado(fichaId);
+        sincronizar();
+
+        recalcular();
+        ajusteService.retirar(fichaId, veneno.id());
+        sincronizar();
+
+        assertThat(vidaService.getEstadoCombate(fichaId).vidaAtual()).isEqualTo(vida + 5);
+    }
+
+    @Test
+    @DisplayName("A Glória gravada no bônus aparece como Glória nas origens")
+    void gloriaDoBonus() {
+        jdbc.update("UPDATE ficha_bonus SET gloria = 2 WHERE ficha_id = ?", fichaId);
+        recalcular();
+
+        assertThat(origens().bonus()).allSatisfy(numero -> assertThat(numero.origens())
+                .extracting(OrigemValorResponse::origem, OrigemValorResponse::nome, OrigemValorResponse::valor)
+                .contains(tuple(TipoOrigem.GLORIA, "Glória", 2)));
+    }
+
+    private int essenciaTotal() {
+        return gravada("total", "ficha_essencia", fichaId);
+    }
+
+    private int gravada(String coluna, String tabela, Long ficha) {
+        return jdbc.queryForObject("SELECT " + coluna + " FROM " + tabela + " WHERE ficha_id = ?",
+                Integer.class, ficha);
     }
 
     private FichaAjusteResponse ajustar(AlvoEfeito alvo, Long configId, int valor, String nome,

@@ -7,9 +7,19 @@ import { join } from "node:path";
 
 const roteiro = join(import.meta.dirname, "../construir-front.mjs");
 const PRONTO = "console.log('Application bundle generation complete. [1s]'); console.log('Output location: dist/x')";
-const GRAVAR =
-	"const fs=require('node:fs'); fs.mkdirSync('dist/ficha-controlador-front-end/browser',{recursive:true});" +
-	"fs.writeFileSync('dist/ficha-controlador-front-end/browser/index.html','<html>');";
+const DIST = "dist/ficha-controlador-front-end/browser";
+const gravar = (arquivos: Record<string, string>) =>
+	`const fs=require('node:fs'); fs.mkdirSync('${DIST}',{recursive:true});` +
+	Object.entries(arquivos).map(([nome, texto]) => `fs.writeFileSync('${DIST}/${nome}',${JSON.stringify(texto)});`).join("");
+const INDEX = '<link href="styles-AAAAAAAA.css"><script src="main-BBBBBBBB.js"></script>';
+const PACOTE = {
+	"index.html": INDEX,
+	"styles-AAAAAAAA.css": "",
+	"main-BBBBBBBB.js": 'import("./chunk-CCCCCCCC.js")',
+	"chunk-CCCCCCCC.js": "",
+	_headers: "/*",
+};
+const GRAVAR = gravar(PACOTE);
 const PRESO = "setInterval(()=>{}, 1000)";
 
 /** Roda o roteiro numa pasta vazia, trocando o `npm run build:prod` por um programa de mentira */
@@ -35,9 +45,33 @@ test("compila e encerra: passa", () => {
 });
 
 test("compila e não encerra: passa depois do limite, avisando", () => {
-	const r = construir(`${GRAVAR}${PRONTO};${PRESO}`);
-	assert.equal(r.status, 0);
+	const r = construir(`${GRAVAR}${PRONTO};${PRESO}`, { limite: 12 });
+	assert.equal(r.status, 0, r.stderr);
 	assert.match(r.stdout, /não encerrou/);
+});
+
+test("preso e pela metade: falta um arquivo citado ou o _headers, falha", () => {
+	for (const falta of ["main-BBBBBBBB.js", "chunk-CCCCCCCC.js", "_headers"] as const) {
+		const incompleto: Record<string, string> = { ...PACOTE };
+		delete incompleto[falta];
+		const r = construir(`${gravar(incompleto)}${PRONTO};${PRESO}`, { limite: 12 });
+		assert.equal(r.status, 1, falta);
+		assert.match(r.stderr, new RegExp(falta));
+	}
+});
+
+test("preso e ainda gravando (último arquivo com menos de 10 s): falha", () => {
+	const r = construir(`${GRAVAR}${PRONTO};${PRESO}`, { limite: 2 });
+	assert.equal(r.status, 1);
+	assert.match(r.stderr, /gravando/);
+});
+
+test("comando que sai com erro e deixa um filho preso: falha", () => {
+	const filhoPreso =
+		"require('node:child_process').spawn(process.execPath,['-e','setInterval(()=>{},1000)'],{stdio:'inherit'}).unref();";
+	const r = construir(`${GRAVAR}${PRONTO};${filhoPreso}process.exitCode=1`, { limite: 12 });
+	assert.equal(r.status, 1);
+	assert.match(r.stderr, /saiu com 1/);
 });
 
 test("preso sem terminar de compilar: falha", () => {

@@ -117,7 +117,7 @@ Palavras dele: "deveria ser mais criterioso no quesito ui/ux. tá muito feio, n�
 Depois: "não precisa disso tudo. precisa de regras claras e padrões definidos".
 O detalhe de cada padrão fica em [PADROES-UI.md](PADROES-UI.md). Quem constrói segue; a revisão 3a e o QA conferem no mesmo passo de sempre, sem etapa extra. Toda tela, a 390 e a 1440, no claro e no escuro:
 1. Em 3 segundos dá para dizer o que é mais importante e qual é a ação principal. Uma só de cada.
-2. Tamanho, peso e espaço seguem a importância: título maior que o conteúdo, nome maior que a descrição, dado maior que o rótulo.
+2. Tamanho, peso e espaço seguem a importância: título maior que o conteúdo, nome maior que a descrição, dado maior que o rótulo. Exceção: o dado que domina a tela. Tamanhos exatos: PADROES-UI.md.
 3. Cartão só agrupa coisas que andam juntas. Nunca cartão dentro de cartão, um cartão por campo, nem cartão em volta da tela inteira.
 4. O componente PrimeNG é o certo para o caso e está completo (estado vazio, carregando, erro, foco, desabilitado), sem imitação feita à mão do que ele já faz.
 5. A largura é usada: no computador sem faixa vazia com texto miúdo num canto; no celular sem linha gasta só com botões secundários.

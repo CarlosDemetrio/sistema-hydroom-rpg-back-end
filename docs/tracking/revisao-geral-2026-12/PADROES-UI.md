@@ -11,7 +11,7 @@ Vale para toda tela. PrimeNG 21.1.1 + PrimeFlex. Copie o trecho e troque o conte
 | Leitura, campo, botão | `text-base` | 16 px |
 | Apoio (descrição, rótulo do dado, data) | `text-sm text-color-secondary` | 14 px |
 
-Os 16 e 14 px dependem da regra global do FE-23 (etapa 2, item 3).
+Os 16 e 14 px dependem da regra global do FE-23 ("valores que faltavam", item 5).
 **Não faça:** `text-xs`; texto de apoio em negrito; texto em maiúsculas; dois tamanhos vizinhos para coisas de importância diferente.
 
 ## 2. Espaço
@@ -35,7 +35,7 @@ Tela dentro de outra: `<app-page-header title="…" backRoute="…">` no lugar d
 ## 4. Cartão
 Use `p-card` para **um item que se escolhe** (jogo, ficha) ou **um grupo de dados que se lê junto** (Vida). Fora disso, título de seção e conteúdo direto na página.
 ```html
-<ul class="grade list-none p-0 m-0"> <!-- .grade { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); } -->
+<ul class="grade list-none p-0 m-0"> <!-- .grade { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); } .grade > li { display: grid; } -->
   <li><p-card>…</p-card></li>
 </ul>
 ```

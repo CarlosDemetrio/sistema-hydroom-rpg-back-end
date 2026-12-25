@@ -11,5 +11,9 @@ public interface DinheiroInicialRepository extends JpaRepository<DinheiroInicial
 
     List<DinheiroInicial> findByRacaId(Long racaId);
 
+    List<DinheiroInicial> findByClasseIdIn(List<Long> classeIds);
+
+    List<DinheiroInicial> findByRacaIdIn(List<Long> racaIds);
+
     boolean existsByMoedaId(Long moedaId);
 }

@@ -26,6 +26,11 @@ public interface ClasseEquipamentoInicialRepository extends JpaRepository<Classe
 
     List<ClasseEquipamentoInicial> findByClasseId(Long classeId);
 
+    /** As de vários donos numa consulta, na ordem de {@code findByClasseIdWithItems}. */
+    @Query("SELECT c FROM ClasseEquipamentoInicial c WHERE c.classe.id IN :ids "
+            + "ORDER BY c.obrigatorio DESC, c.grupoEscolha NULLS FIRST, c.id")
+    List<ClasseEquipamentoInicial> findDeVarios(@Param("ids") List<Long> ids);
+
     /** Só as linhas com item que ainda existe: o JOIN esconde a de item excluído. */
     @Query("""
         SELECT c FROM ClasseEquipamentoInicial c

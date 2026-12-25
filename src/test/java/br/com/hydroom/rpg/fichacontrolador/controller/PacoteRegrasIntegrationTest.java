@@ -41,6 +41,7 @@ class PacoteRegrasIntegrationTest extends ContratoMvcTestBase {
     @Autowired private RacaPontosConfigRepository racaPontosRepository;
     @Autowired private RacaVantagemPreDefinidaRepository racaVantagemRepository;
     @Autowired private br.com.hydroom.rpg.fichacontrolador.service.PacotesProntos prontos;
+    @Autowired private ItemConfigRepository itemRepository;
 
     @BeforeEach
     void setUp() {
@@ -180,6 +181,9 @@ class PacoteRegrasIntegrationTest extends ContratoMvcTestBase {
             racaVantagemRepository.save(RacaVantagemPreDefinida.builder()
                     .raca(raca).vantagemConfig(vantagem).nivel(nivel).build());
         }
+        ItemConfig item = itemRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).get(ordem % 5);
+        entityManager.persist(ClasseEquipamentoInicial.builder().classe(classe).itemConfig(item).build());
+        entityManager.persist(RacaEquipamentoInicial.builder().raca(raca).itemConfig(item).build());
         return new Extra(classe.getId(), raca.getId());
     }
 

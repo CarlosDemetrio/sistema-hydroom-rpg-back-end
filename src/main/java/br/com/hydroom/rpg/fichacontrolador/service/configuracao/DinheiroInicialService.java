@@ -18,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /** Dinheiro inicial de classes e raças. */
@@ -38,6 +39,24 @@ public class DinheiroInicialService {
 
     public List<DinheiroInicialResponse> daRaca(Long racaId) {
         return responder(raca(racaId).getJogo().getId(), repository.findByRacaId(racaId));
+    }
+
+    /** O de várias classes do jogo numa consulta só: uma lista por classe, vazia se não tem. */
+    public Map<Long, List<DinheiroInicialResponse>> dasClasses(Long jogoId, List<Long> ids) {
+        return porDono(jogoId, ids, repository.findByClasseIdIn(ids), DinheiroInicial::getClasseId);
+    }
+
+    public Map<Long, List<DinheiroInicialResponse>> dasRacas(Long jogoId, List<Long> ids) {
+        return porDono(jogoId, ids, repository.findByRacaIdIn(ids), DinheiroInicial::getRacaId);
+    }
+
+    private Map<Long, List<DinheiroInicialResponse>> porDono(Long jogoId, List<Long> ids,
+            List<DinheiroInicial> linhas, Function<DinheiroInicial, Long> dono) {
+        Map<Long, MoedaConfig> moedas = moedas(jogoId);
+        Map<Long, List<DinheiroInicial>> doDono = linhas.stream().collect(Collectors.groupingBy(dono));
+        Map<Long, List<DinheiroInicialResponse>> resposta = new LinkedHashMap<>();
+        ids.forEach(id -> resposta.put(id, responder(moedas, doDono.getOrDefault(id, List.of()))));
+        return resposta;
     }
 
     @Transactional
@@ -93,11 +112,15 @@ public class DinheiroInicialService {
                 .collect(Collectors.toMap(MoedaConfig::getId, m -> m, (a, b) -> a, LinkedHashMap::new));
     }
 
-    /** Na ordem das moedas. */
     private List<DinheiroInicialResponse> responder(Long jogoId, List<DinheiroInicial> linhas) {
+        return responder(moedas(jogoId), linhas);
+    }
+
+    /** Na ordem das moedas. */
+    private List<DinheiroInicialResponse> responder(Map<Long, MoedaConfig> moedas, List<DinheiroInicial> linhas) {
         Map<Long, Long> quantidades = linhas.stream()
                 .collect(Collectors.toMap(DinheiroInicial::getMoedaId, DinheiroInicial::getQuantidade));
-        return moedas(jogoId).values().stream()
+        return moedas.values().stream()
                 .filter(m -> quantidades.containsKey(m.getId()))
                 .map(m -> new DinheiroInicialResponse(m.getId(), m.getNome(), m.getCor(), quantidades.get(m.getId())))
                 .toList();

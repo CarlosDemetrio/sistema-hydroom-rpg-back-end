@@ -398,7 +398,10 @@ public class ConfigExportImportService {
                                         x.alvo(), x.alvoConfigId() == null ? null : x.alvoNome(), x.valor()))
                                 .toList()))
                         .toList(),
-                partes.modoCustoVantagem());
+                partes.modoCustoVantagem(),
+                abreviacao(jogoId, partes.papeis().vida()),
+                abreviacao(jogoId, partes.papeis().essencia()),
+                abreviacao(jogoId, partes.papeis().carga()));
 
         log.info("Configurações exportadas do jogo ID={}", jogoId);
         return new ConfigExportResponse(
@@ -840,10 +843,31 @@ public class ConfigExportImportService {
         }
         regrasJogoService.atualizar(jogoId,
                 new AtualizarRegrasJogoRequest(partes, regras.danoMembroAfetaVidaTotal(),
-                        regras.modoCustoVantagem()));
+                        regras.modoCustoVantagem(),
+                        atributoId(jogoId, regras.atributoVida()),
+                        atributoId(jogoId, regras.atributoEssencia()),
+                        atributoId(jogoId, regras.atributoCarga())));
         if (regras.faixasCarga() != null) {
             importarFaixas(jogoId, regras.faixasCarga());
         }
+    }
+
+    private String abreviacao(Long jogoId, Long atributoId) {
+        return atributoRepository.findByJogoIdOrderByOrdemExibicao(jogoId).stream()
+                .filter(a -> a.getId().equals(atributoId))
+                .map(AtributoConfig::getAbreviacao)
+                .findFirst().orElse(null);
+    }
+
+    /** Abreviação que o jogo não tem fica de fora. */
+    private Long atributoId(Long jogoId, String abreviacao) {
+        if (abreviacao == null) {
+            return null;
+        }
+        return atributoRepository.findByJogoIdOrderByOrdemExibicao(jogoId).stream()
+                .filter(a -> abreviacao.equalsIgnoreCase(a.getAbreviacao()))
+                .map(AtributoConfig::getId)
+                .findFirst().orElse(null);
     }
 
     /** Alvo que o jogo não tem fica de fora, e faixa sem penalidade também. */

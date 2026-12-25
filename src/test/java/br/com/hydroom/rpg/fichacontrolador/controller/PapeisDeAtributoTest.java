@@ -224,6 +224,7 @@ class PapeisDeAtributoTest extends ContratoMvcTestBase {
         sincronizar();
         conferirPapeis(copia, "AGI", "SAB", "INTU");
 
+        autenticarMestre();
         var arquivo = exportService.exportar(jogo.getId());
         Jogo destino = criarJogo(mestre, "Destino " + UUID.randomUUID());
         SecurityContextHolder.getContext().setAuthentication(
@@ -315,7 +316,13 @@ class PapeisDeAtributoTest extends ContratoMvcTestBase {
                 + " | " + origens();
     }
 
+    private void autenticarMestre() {
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(mestre.getEmail(), "n/a"));
+    }
+
     private String origens() {
+        autenticarMestre();
         var origens = resumoService.getResumoComOrigens(fichaId).origens();
         sincronizar();
         return "vida[" + texto(origens.vida().origens()) + "] essencia[" + texto(origens.essencia().origens()) + "]";

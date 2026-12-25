@@ -6,6 +6,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.FichaVantagem;
 import br.com.hydroom.rpg.fichacontrolador.model.RacaVantagemPreDefinida;
 import br.com.hydroom.rpg.fichacontrolador.model.VantagemConfig;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.OrigemVantagem;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.repository.ClasseVantagemPreDefinidaRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaVantagemRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.RacaVantagemPreDefinidaRepository;
@@ -117,6 +118,17 @@ public class VantagemAutoConcessaoService {
                         .forEach(p -> doPerfil.add(p.getVantagemConfig().getId()));
             }
         }
+
+        // A desvantagem escolhida que o novo perfil também dá passa a ser dele: não devolve ponto
+        fichaVantagemRepository.findByFichaIdWithConfig(ficha.getId()).stream()
+                .filter(v -> v.getOrigem() == OrigemVantagem.JOGADOR
+                        && !Boolean.TRUE.equals(v.getConcedidoPeloMestre())
+                        && v.getVantagemConfig().getTipoVantagem() == TipoVantagem.DESVANTAGEM
+                        && doPerfil.contains(v.getVantagemConfig().getId()))
+                .forEach(v -> {
+                    v.setOrigem(OrigemVantagem.SISTEMA);
+                    v.setPontosDevolvidos(0);
+                });
 
         fichaVantagemRepository.deleteAll(fichaVantagemRepository.findByFichaIdWithConfig(ficha.getId()).stream()
                 .filter(v -> v.getOrigem() == OrigemVantagem.SISTEMA

@@ -388,6 +388,29 @@ class FichaDesvantagemIntegrationTest {
         assertThat(daFicha("DDES")).isEmpty();
     }
 
+    @Test
+    @DisplayName("A escolhida que a raça também dá vira da raça, sem pontos, e sai com ela")
+    void escolhidaViraDaRaca() {
+        Raca fraca = raca("Fraca", "DCFR");
+        Raca outra = raca("Outra");
+        devolvendo("DCFR", 5);
+        sincronizar();
+        pegar("DCFR");
+
+        trocarRaca(fraca);
+
+        FichaVantagem daRaca = daFicha("DCFR").orElseThrow();
+        assertThat(daRaca.getOrigem()).isEqualTo(OrigemVantagem.SISTEMA);
+        assertThat(daRaca.getPontosDevolvidos()).isZero();
+        assertThat(saldo()).isEqualTo(10);
+        assertThatThrownBy(() -> vantagens.revogarVantagem(ficha.getId(), daRaca.getId()))
+                .isInstanceOf(ForbiddenException.class);
+
+        trocarRaca(outra);
+
+        assertThat(daFicha("DCFR")).isEmpty();
+    }
+
     // ==================== apoio ====================
 
     private void sincronizar() {

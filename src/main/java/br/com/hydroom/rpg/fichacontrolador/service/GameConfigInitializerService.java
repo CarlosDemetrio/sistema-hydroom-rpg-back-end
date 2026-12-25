@@ -1,5 +1,9 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.model.RegrasJogo;
+import br.com.hydroom.rpg.fichacontrolador.model.FaixaCarga;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito;
+import br.com.hydroom.rpg.fichacontrolador.repository.RegrasJogoRepository;
 import br.com.hydroom.rpg.fichacontrolador.config.GameDefaultConfigProvider;
 import br.com.hydroom.rpg.fichacontrolador.dto.defaults.*;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
@@ -38,6 +42,7 @@ import java.util.stream.Collectors;
 public class GameConfigInitializerService {
 
     // Repositories
+    private final RegrasJogoRepository regrasJogoRepository;
     private final JogoRepository jogoRepository;
     private final ConfiguracaoAtributoRepository atributoRepository;
     private final ConfiguracaoAptidaoRepository aptidaoRepository;
@@ -120,6 +125,7 @@ public class GameConfigInitializerService {
         // 3. Criar atributos
         log.debug("Criando atributos...");
         List<AtributoConfig> atributos = createAtributos(jogo, defaultProvider.getDefaultAtributos());
+        criarFaixasDeCarga(jogo, atributos);
 
         // 4. Criar tipos de aptidão (FISICA e MENTAL)
         log.debug("Criando tipos de aptidão...");
@@ -222,6 +228,23 @@ public class GameConfigInitializerService {
     /**
      * Cria atributos padrão para o jogo.
      */
+    /** Padrão do dono: Agilidade −2 acima do limite e −5 acima de uma vez e meia. */
+    private void criarFaixasDeCarga(Jogo jogo, List<AtributoConfig> atributos) {
+        atributos.stream()
+                .filter(a -> "AGI".equalsIgnoreCase(a.getAbreviacao()))
+                .findFirst()
+                .ifPresent(agilidade -> regrasJogoRepository.save(RegrasJogo.builder()
+                        .jogo(jogo)
+                        .faixasCarga(new ArrayList<>(List.of(
+                                faixa(100, agilidade.getId(), 2), faixa(150, agilidade.getId(), 5))))
+                        .build()));
+    }
+
+    private static FaixaCarga faixa(int aPartirDe, Long atributoId, int valor) {
+        return new FaixaCarga(aPartirDe,
+                List.of(new FaixaCarga.Penalidade(AlvoEfeito.ATRIBUTO, atributoId, valor)));
+    }
+
     private List<AtributoConfig> createAtributos(Jogo jogo, List<AtributoConfigDTO> dtos) {
         List<AtributoConfig> entities = dtos.stream()
                 .map(dto -> AtributoConfig.builder()

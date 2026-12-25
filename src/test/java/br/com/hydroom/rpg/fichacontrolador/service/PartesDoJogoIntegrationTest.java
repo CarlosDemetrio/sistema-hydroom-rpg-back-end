@@ -94,13 +94,14 @@ class PartesDoJogoIntegrationTest {
     }
 
     @Test
-    @DisplayName("Jogo novo: tudo ligado e sem linha no banco")
+    @DisplayName("Jogo novo: tudo ligado, a linha das regras só traz as faixas de peso")
     void jogoNovoTudoLigado() {
         for (ParteDoJogo parte : ParteDoJogo.values()) {
             assertThat(partes.ligada(jogo.getId(), parte)).as(parte.name()).isTrue();
         }
         assertThat(partes.doJogo(jogo.getId()).danoMembroAfetaVidaTotal()).isTrue();
-        assertThat(regrasRepository.findByJogoId(jogo.getId())).isEmpty();
+        assertThat(regrasRepository.findByJogoId(jogo.getId()))
+                .hasValueSatisfying(regras -> assertThat(regras.getPartesDesligadas()).isEmpty());
         assertThat(regrasSessaoService.doJogo(jogo.getId()))
                 .isEqualTo(new RegrasSessaoService.RegrasSessao(true, true));
     }

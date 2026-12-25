@@ -20,7 +20,9 @@ public record FichaEstadoCombateResponse(
         /** Contador de restaurações da ficha: só cresce; nulo se nunca foi restaurada. */
         Integer restauracaoId,
         /** Um por nome de dado. */
-        List<DadoVantagemResponse> dados
+        List<DadoVantagemResponse> dados,
+        /** Nulo com Peso e carga desligada. */
+        CargaResponse carga
 ) {
 
     public record MembroEstadoResponse(

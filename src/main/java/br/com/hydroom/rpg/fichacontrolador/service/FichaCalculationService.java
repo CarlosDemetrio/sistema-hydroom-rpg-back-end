@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import java.util.function.Function;
+import java.util.stream.Stream;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.OrigemValorResponse;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
@@ -391,7 +393,7 @@ public class FichaCalculationService {
 
         return recalcular(ficha, atributos, aptidoes, bonus, vida, membros, essencia, ameaca,
                 racaBonusAtributos, classeBonus, classeAptidaoBonus, vantagens,
-                dadosOrdenados, prospeccoes, itensEquipados, partes, List.of());
+                dadosOrdenados, prospeccoes, itensEquipados, partes, List.of(), semPenalidade -> List.of());
     }
 
     /** O mesmo cálculo, somando os efeitos temporários (ajuste do Mestre, condição). */
@@ -412,7 +414,9 @@ public class FichaCalculationService {
             List<FichaProspeccao> prospeccoes,
             List<FichaItem> itensEquipados,
             PartesDoJogo partes,
-            List<EfeitoTemporario> efeitos) {
+            List<EfeitoTemporario> efeitos,
+            /* Efeitos que dependem dos atributos já totalizados (excesso de peso) */
+            Function<List<FichaAtributo>, List<EfeitoTemporario>> peloTotal) {
 
         OrigensCalculo origens = new OrigensCalculo();
 
@@ -445,7 +449,12 @@ public class FichaCalculationService {
                 partes.ligada(ParteDoJogo.DURABILIDADE));
 
         // Efeitos temporários: depois de tudo o que é permanente, antes dos totais
+        zerarAjustes(atributos, aptidoes, bonus, vida, essencia, ameaca);
         aplicarEfeitosTemporarios(efeitos, atributos, aptidoes, bonus, vida, essencia, ameaca, origens);
+        recalcularAtributos(atributos);
+        List<EfeitoTemporario> porExcesso = peloTotal.apply(atributos);
+        aplicarEfeitosTemporarios(porExcesso, atributos, aptidoes, bonus, vida, essencia, ameaca, origens);
+        List<EfeitoTemporario> todos = Stream.concat(efeitos.stream(), porExcesso.stream()).toList();
 
         // PASSO 6: recalcular totais de atributos (total = base + nivel + outros)
         recalcularAtributos(atributos);
@@ -473,7 +482,7 @@ public class FichaCalculationService {
 
         // PASSO 11: recalcular estado (vida, membros, essência, ameaça)
         recalcularEstado(ficha, vida, membros, essencia, ameaca, vigorTotal, sabedoriaTotal,
-                PenalidadesTemporarias.de(atributos, efeitos));
+                PenalidadesTemporarias.de(atributos, todos));
 
         registrarParcelasDaFicha(origens, ficha, atributos, aptidoes, bonus, vida, essencia,
                 vigorTotal, sabedoriaTotal);
@@ -565,6 +574,20 @@ public class FichaCalculationService {
         return valor != null ? valor : 0;
     }
 
+    private static void zerarAjustes(List<FichaAtributo> atributos,
+                                     List<FichaAptidao> aptidoes,
+                                     List<FichaBonus> bonus,
+                                     FichaVida vida,
+                                     FichaEssencia essencia,
+                                     FichaAmeaca ameaca) {
+        atributos.forEach(a -> a.setAjuste(0));
+        aptidoes.forEach(a -> a.setAjuste(0));
+        bonus.forEach(b -> b.setAjuste(0));
+        vida.setAjuste(0);
+        essencia.setAjuste(0);
+        ameaca.setAjuste(0);
+    }
+
     private void aplicarEfeitosTemporarios(List<EfeitoTemporario> efeitos,
                                            List<FichaAtributo> atributos,
                                            List<FichaAptidao> aptidoes,
@@ -573,13 +596,6 @@ public class FichaCalculationService {
                                            FichaEssencia essencia,
                                            FichaAmeaca ameaca,
                                            OrigensCalculo origens) {
-        atributos.forEach(a -> a.setAjuste(0));
-        aptidoes.forEach(a -> a.setAjuste(0));
-        bonus.forEach(b -> b.setAjuste(0));
-        vida.setAjuste(0);
-        essencia.setAjuste(0);
-        ameaca.setAjuste(0);
-
         for (EfeitoTemporario efeito : efeitos) {
             Object alvo = switch (efeito.alvo()) {
                 case ATRIBUTO -> atributos.stream()

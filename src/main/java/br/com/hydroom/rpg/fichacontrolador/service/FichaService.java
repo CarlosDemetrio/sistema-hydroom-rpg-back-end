@@ -94,6 +94,7 @@ public class FichaService {
     private final FichaCalculationService fichaCalculationService;
     private final PartesDoJogoService partesDoJogoService;
     private final EfeitosTemporariosService efeitosTemporariosService;
+    private final CargaService cargaService;
     private final FichaAjusteRepository fichaAjusteRepository;
     private final FichaValidationService fichaValidationService;
     private final FichaResumoService fichaResumoService;
@@ -1375,7 +1376,8 @@ public class FichaService {
                 racaBonusAtributos, classeBonus, classeAptidaoBonus, vantagens,
                 dadosOrdenados, prospeccoes, itensEquipados,
                 partesDoJogoService.doJogo(ficha.getJogo().getId()),
-                efeitosTemporariosService.daFicha(fichaId));
+                efeitosTemporariosService.daFicha(fichaId),
+                calculados -> cargaService.efeitos(ficha, calculados));
 
         // Persistir sub-registros recalculados
         fichaAtributoRepository.saveAll(atributos);

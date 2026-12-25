@@ -57,6 +57,9 @@ class FichaItemServiceIntegrationTest {
     private FichaItemService fichaItemService;
 
     @Autowired
+    private CargaService cargaService;
+
+    @Autowired
     private FichaService fichaService;
 
     @Autowired
@@ -607,7 +610,7 @@ class FichaItemServiceIntegrationTest {
 
         // Act
         List<FichaItem> itens = fichaItemService.listarItens(fichaDoJogador.getId(), mestre.getId());
-        BigDecimal pesoTotal = fichaItemService.calcularPesoTotal(itens);
+        BigDecimal pesoTotal = cargaService.pesoTotal(itens);
 
         // Assert: 3.00 + 0.30 = 3.30
         assertThat(pesoTotal).isEqualByComparingTo("3.30");

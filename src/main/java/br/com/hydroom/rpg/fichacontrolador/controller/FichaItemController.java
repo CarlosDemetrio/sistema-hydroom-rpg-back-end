@@ -14,6 +14,7 @@ import br.com.hydroom.rpg.fichacontrolador.mapper.FichaItemMapper;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaItem;
 import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
 import br.com.hydroom.rpg.fichacontrolador.repository.UsuarioRepository;
+import br.com.hydroom.rpg.fichacontrolador.service.CargaService;
 import br.com.hydroom.rpg.fichacontrolador.service.FichaItemService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -41,6 +42,7 @@ import java.util.List;
 public class FichaItemController {
 
     private final FichaItemService fichaItemService;
+    private final CargaService cargaService;
     private final PartesDoJogoService partesDoJogoService;
     private final FichaRepository fichaRepository;
     private final FichaItemMapper fichaItemMapper;
@@ -69,14 +71,15 @@ public class FichaItemController {
         BigDecimal capacidadeCarga = null;
         boolean sobrecarregado = false;
         if (partes.ligada(ParteDoJogo.PESO_CARGA)) {
-            pesoTotal = fichaItemService.calcularPesoTotal(itens);
-            capacidadeCarga = fichaItemService.calcularCapacidadeCarga(fichaId);
+            pesoTotal = cargaService.pesoTotal(itens);
+            capacidadeCarga = cargaService.limite(fichaId);
             sobrecarregado = pesoTotal.compareTo(capacidadeCarga) > 0
                     && capacidadeCarga.compareTo(BigDecimal.ZERO) > 0;
         }
 
         return ResponseEntity.ok(new FichaInventarioResponse(
-                equipadosResp, inventarioResp, pesoTotal, capacidadeCarga, sobrecarregado));
+                equipadosResp, inventarioResp, pesoTotal, capacidadeCarga, sobrecarregado,
+                fichaItemService.carga(fichaId)));
     }
 
     @PostMapping
@@ -170,7 +173,7 @@ public class FichaItemController {
         boolean pesa = partes.ligada(ParteDoJogo.PESO_CARGA);
         boolean desgasta = partes.ligada(ParteDoJogo.DURABILIDADE);
         FichaItemResponse base = fichaItemMapper.toResponse(item);
-        BigDecimal pesoEfetivo = fichaItemService.calcularPesoEfetivo(item);
+        BigDecimal pesoEfetivo = cargaService.pesoDe(item);
         return new FichaItemResponse(
                 base.id(),
                 base.fichaId(),

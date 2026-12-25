@@ -9,6 +9,10 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.FaixasCargaRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.FaixaCargaResponse;
+import jakarta.validation.Valid;
+import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -36,6 +40,21 @@ public class RegrasJogoController {
     public ResponseEntity<RegrasJogoResponse> atualizar(
             @PathVariable Long id, @RequestBody AtualizarRegrasJogoRequest request) {
         return ResponseEntity.ok(regrasJogoService.atualizar(id, request));
+    }
+
+    @GetMapping("/faixas-carga")
+    @PreAuthorize("@authz.isParticipanteNoJogo(#id)")
+    @Operation(summary = "Penalidades por excesso de peso")
+    public ResponseEntity<List<FaixaCargaResponse>> faixasDeCarga(@PathVariable Long id) {
+        return ResponseEntity.ok(regrasJogoService.faixasDeCarga(id));
+    }
+
+    @PutMapping("/faixas-carga")
+    @PreAuthorize("@authz.isMestreNoJogo(#id)")
+    @Operation(summary = "Trocar as faixas de peso (Mestre)", description = "Manda a lista inteira.")
+    public ResponseEntity<List<FaixaCargaResponse>> salvarFaixasDeCarga(
+            @PathVariable Long id, @Valid @RequestBody FaixasCargaRequest request) {
+        return ResponseEntity.ok(regrasJogoService.salvarFaixasDeCarga(id, request));
     }
 
     @GetMapping("/efeito")

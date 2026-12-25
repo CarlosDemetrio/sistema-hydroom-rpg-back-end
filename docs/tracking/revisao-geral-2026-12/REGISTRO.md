@@ -416,3 +416,5 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | **Terceira publicação, servidor** | Orquestrador; Ops - Cais | 688ba658 → main 6c233349 | enviada 25/12 01:16; suíte 1547 ok; prova da troca com conta nova ok; subida com o Cais |
 | **Terceira publicação, telas** | QA - Vigia | 4bfd3c0 | 3b APROVADO ([parecer](achados/QA-P3.md)), suíte 3302 ok; espera o Redeploy do servidor, que depende do ok do dono |
 | FE-70 altura digitada em centímetros vira metros ("172" = 1,72) | | | na fila, com o FE-69 |
+| FE-30 kit da raça (entrega) | Lamparina (encerrada); Revisor - Safira | fix/fe-kit-raca a14b060 | entregue ([entrega](pacotes/FE-30-ENTREGA.md)); em revisão, 4ª publicação |
+| FE-31 moedas no lado do Mestre | Builder FE - Erário | fix/fe-moedas-config (wt-fe-moedas) | em construção ([pacote](pacotes/FE-31.md)) |

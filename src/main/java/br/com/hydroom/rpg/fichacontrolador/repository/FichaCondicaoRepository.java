@@ -16,7 +16,7 @@ public interface FichaCondicaoRepository extends JpaRepository<FichaCondicao, Lo
     List<FichaCondicao> daFicha(@Param("fichaId") Long fichaId);
 
     @Query("""
-            select fc from FichaCondicao fc join fetch fc.condicao c join fetch fc.ficha f
+            select fc from FichaCondicao fc join fetch fc.condicao c join fc.ficha f
              where f.jogo.id = :jogoId and f.status in (:status) order by f.id, fc.id""")
     List<FichaCondicao> doJogo(@Param("jogoId") Long jogoId, @Param("status") Collection<FichaStatus> status);
 }

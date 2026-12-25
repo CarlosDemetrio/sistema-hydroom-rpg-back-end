@@ -208,7 +208,7 @@ public class FichaItemService {
      */
     @Transactional
     public FichaItem equiparItem(Long fichaId, Long itemId, Long usuarioAtualId) {
-        FichaItem fichaItem = buscarFichaItem(fichaId, itemId);
+        FichaItem fichaItem = buscarItemComFichaTravada(fichaId, itemId);
         verificarAcessoEscritaItem(fichaItem, usuarioAtualId);
 
         // Com o desgaste desligado, item não quebra: o gravado como quebrado pode ser equipado
@@ -237,7 +237,7 @@ public class FichaItemService {
      */
     @Transactional
     public FichaItem desequiparItem(Long fichaId, Long itemId, Long usuarioAtualId) {
-        FichaItem fichaItem = buscarFichaItem(fichaId, itemId);
+        FichaItem fichaItem = buscarItemComFichaTravada(fichaId, itemId);
         verificarAcessoEscritaItem(fichaItem, usuarioAtualId);
 
         fichaItem.setEquipado(false);
@@ -263,7 +263,7 @@ public class FichaItemService {
     public FichaItem decrementarDurabilidade(Long fichaId, Long itemId,
                                               FichaItemDuracaoRequest request,
                                               Long usuarioAtualId) {
-        FichaItem fichaItem = buscarFichaItem(fichaId, itemId);
+        FichaItem fichaItem = buscarItemComFichaTravada(fichaId, itemId);
         verificarAcessoMestre(fichaItem.getFicha(), usuarioAtualId);
         partesDoJogoService.exigir(fichaItem.getFicha().getJogo().getId(), ParteDoJogo.DURABILIDADE);
 
@@ -310,7 +310,7 @@ public class FichaItemService {
      */
     @Transactional
     public void removerItem(Long fichaId, Long itemId, Long usuarioAtualId) {
-        FichaItem fichaItem = buscarFichaItem(fichaId, itemId);
+        FichaItem fichaItem = buscarItemComFichaTravada(fichaId, itemId);
         verificarAcessoEscritaItem(fichaItem, usuarioAtualId);
 
         boolean isMestre = isMestreDoJogo(fichaItem.getFicha().getJogo().getId(), usuarioAtualId);
@@ -335,6 +335,15 @@ public class FichaItemService {
     }
 
     // ==================== PRIVADOS ====================
+
+    /**
+     * Trava a ficha antes de ler o item: quem mexe no item espera o kit terminar de trocar, e não
+     * grava por cima de um que acabou de sair.
+     */
+    private FichaItem buscarItemComFichaTravada(Long fichaId, Long itemId) {
+        fichaRepository.findByIdParaAlterar(fichaId);
+        return buscarFichaItem(fichaId, itemId);
+    }
 
     private Ficha buscarFicha(Long fichaId) {
         return fichaRepository.findById(fichaId)

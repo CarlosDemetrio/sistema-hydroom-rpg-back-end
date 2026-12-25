@@ -1,7 +1,9 @@
 package br.com.hydroom.rpg.fichacontrolador.repository;
 
 import br.com.hydroom.rpg.fichacontrolador.model.Jogo;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -73,6 +75,11 @@ public interface JogoRepository extends JpaRepository<Jogo, Long> {
         AND p.deletedAt IS NULL
     """)
     Optional<Jogo> findByMestreIdAndJogoAtivoTrue(@Param("mestreId") Long mestreId);
+
+    /** Segura o jogo até o fim da transação: uma proposta de IA aplicada por vez. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT j FROM Jogo j WHERE j.id = :jogoId")
+    Optional<Jogo> findByIdParaAlterar(@Param("jogoId") Long jogoId);
 
     /** Soma na linha do banco: duas gravações de regra ao mesmo tempo contam as duas. */
     @Modifying(flushAutomatically = true)

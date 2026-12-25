@@ -28,4 +28,9 @@ public record Evento(
     Evento semTexto() {
         return new Evento(tipo, jogoId, fichaId, parte, v, origem, autor, null);
     }
+
+    /** Troca a frase; quem não tinha nenhuma continua sem. */
+    Evento comResumo(String outro) {
+        return new Evento(tipo, jogoId, fichaId, parte, v, origem, autor, resumo == null ? null : outro);
+    }
 }

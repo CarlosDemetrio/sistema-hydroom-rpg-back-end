@@ -97,6 +97,11 @@ public class CanalEventos {
         }
     }
 
+    /** Quantas destas pessoas, fora {@code menos}, têm ao menos um canal aberto. */
+    int quantosConectados(Collection<String> emails, String menos) {
+        return (int) emails.stream().filter(email -> !email.equals(menos) && abertos.containsKey(email)).count();
+    }
+
     /** Encerra os canais da pessoa. No fio de envio: o que já estava na fila sai antes. */
     void desconectar(String email) {
         encerrar(email, canal -> true);

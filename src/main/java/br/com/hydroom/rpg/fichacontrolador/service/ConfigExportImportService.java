@@ -815,7 +815,8 @@ public class ConfigExportImportService {
                     .build();
             condicaoService.conferir(dados);
             gravar(CondicaoConfig.class, jogo.getId(), "nome", item.nome(), item, dados, condicaoRepository::save)
-                    .filter(salva -> salva != dados)
+                    // Restaurada: só troca os efeitos se o arquivo os traz
+                    .filter(salva -> salva != dados && item.efeitos() != null)
                     .ifPresent(restaurada -> {
                         restaurada.getEfeitos().clear();
                         restaurada.getEfeitos().addAll(dados.getEfeitos());

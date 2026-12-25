@@ -106,6 +106,21 @@ class CondicaoCopiaIntegrationTest {
                 .isInstanceOf(BusinessException.class);
     }
 
+    @Test
+    @DisplayName("Restaurada por arquivo sem o campo de efeitos fica com os que tinha")
+    void restaurarSemEfeitosNoArquivo() {
+        ConfigExportResponse exportado = exportService.exportar(origem.getId());
+        var semEfeitos = new ConfigExportResponse.CondicaoExport(NOME, "Azar", "#112233", DuracaoCondicao.RODADAS, 4,
+                true, true, 3, 1, null);
+        condicaoService.deletar(maldito(origem).getId());
+        sincronizar();
+
+        exportService.importar(origem.getId(), comCondicoes(exportado, List.of(semEfeitos)));
+        sincronizar();
+
+        conferir(origem);
+    }
+
     private void conferir(Jogo jogo) {
         CondicaoConfig copia = maldito(jogo);
         assertThat(copia.getDescricao()).isEqualTo("Azar");

@@ -517,3 +517,5 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - BE-68 revisado (Ferrete): acesso sem furo; 2 ajustes com o Tabelião (desfazer não apaga trabalho posterior do Mestre; ADMIN aplica e desfaz como nos cadastros).
 - BE-70 pronto em fix/be-chaves-ia (8ebc3856), revisão de segurança com o Ferrete. BE-71 (endereço /mcp) com o Tabelião depois dos ajustes do BE-68, sobre be-chaves-ia + be-spring.
 - FE-94 aprovado no código (05c40e4, conferido pelo Orquestrador). Entra na próxima junção de telas; falta o teste de uso.
+- BE-77 pronto em fix/be-companheiros (ae9f4513), revisão Opus com a Vedeta. Não publicar sem o BE-79.
+- **Banco de testes, regra para todo pacote:** usar o usuário de QA que está em `scripts/qa/subir-backend.sh` (é de teste, fixo no script) e só criar e apagar um banco próprio. Não ler variável do container nem criar papel de acesso. Dois builders criaram papel temporário por falta desta linha; apagados.

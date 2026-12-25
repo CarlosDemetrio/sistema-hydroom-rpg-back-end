@@ -362,3 +362,5 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | FE-53B penalidade por peso na tela | Builder FE - Balança | fix/fe-peso (wt-peso) | em construção ([ficha](pacotes/BE-32.md)) |
 | Segunda publicação (24/12, 22h) | Orquestrador; Ops - Cais | main do back 033ab2f2 (árvore de ca7273bf), main do front 5072a92 | enviado; deploy do servidor com o Cais, telas em seguida. Fora: penalidade por peso, aparência, desvantagens, voltar do celular, miúdos |
 | Entregas aguardando 3a | FE-54 1edba2d (Dobradiça), FE-53B 51b28a9 (Balança), FE-33 941e555 (Pátina), FE-61 selects 93a8098 (Azulejo), BE-20C f8b1014b (Estanho) | ver pacotes *-ENTREGA* | FE-61 até 208ce7e APROVADO ([parecer](achados/REVISAO-FE-61.md)) |
+| BE-20C integrado (d2f81bb5), BE-20A integrado (fc49db6e) | Orquestrador | fix/revisao-geral | aprovados em 3a; publicar BE-20C só com FE-37 |
+| FE-34 ajuste do Mestre, Sorte e dado | Builder FE - Cravo | fix/fe-ajuste-dado (wt-ajuste) | em construção ([pacote](pacotes/FE-34.md)) |

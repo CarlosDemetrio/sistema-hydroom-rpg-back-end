@@ -55,8 +55,8 @@ public class ChaveMcpFilter extends OncePerRequestFilter {
         Optional<ConexaoIa> conexao = conexoes.autenticar(chave(request));
         if (conexao.isEmpty()) {
             // Só a falha conta por IP: os usuários de uma mesma IA chegam todos pelos mesmos endereços.
-            // É o da conexão, que o Spring acerta atrás do repasse; o do cabeçalho qualquer um inventa
-            if (!limites.resolveFalhaMcpBucket(request.getRemoteAddr()).tryConsume(1)) {
+            // A mesma regra do login: endereço da conexão, e a faixa /64 em IPv6
+            if (!limites.resolveFalhaMcpBucket(RateLimitFilter.getClientIP(request)).tryConsume(1)) {
                 recusar(response, HttpStatus.TOO_MANY_REQUESTS, "Muitas tentativas sem uma chave válida. Espere um minuto.");
                 return;
             }

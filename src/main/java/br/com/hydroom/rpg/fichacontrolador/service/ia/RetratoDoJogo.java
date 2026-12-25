@@ -12,6 +12,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /** Todos os cadastros do jogo num momento, tirados da exportação, por tipo e nome. */
 final class RetratoDoJogo {
@@ -56,6 +57,10 @@ final class RetratoDoJogo {
         listas.put("membrosCorpo", "MEMBRO_CORPO");
         listas.put("dadosProspeccao", "DADO_PROSPECCAO");
         return listas;
+    }
+
+    static List<String> tipos() {
+        return Stream.concat(LISTAS.values().stream(), Stream.of(REGRAS)).toList();
     }
 
     static RetratoDoJogo de(ConfigExportResponse exportacao) {

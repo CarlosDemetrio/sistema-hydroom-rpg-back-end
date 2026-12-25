@@ -18,7 +18,8 @@ import java.net.http.HttpResponse;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /** Porta de verdade: o cookie e o filtro de sessão só existem no servidor. */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+// Num endereço só: em todos, a porta sorteada pode já ser de outro programa em 127.0.0.1, e ele é quem responde
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = "server.address=127.0.0.1")
 @DisplayName("O /mcp não cria sessão")
 class McpSemSessaoIntegrationTest extends PropostaTestBase {
 
@@ -56,7 +57,7 @@ class McpSemSessaoIntegrationTest extends PropostaTestBase {
     }
 
     private HttpResponse<String> listarFerramentas(String chave) throws Exception {
-        return http.send(HttpRequest.newBuilder(URI.create("http://localhost:" + porta + "/mcp"))
+        return http.send(HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + porta + "/mcp"))
                 .header("Authorization", "Bearer " + chave)
                 .header("Content-Type", "application/json")
                 .header("Accept", "application/json, text/event-stream")

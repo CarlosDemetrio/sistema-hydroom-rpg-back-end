@@ -56,6 +56,27 @@ public class RateLimitConfig {
         return bucketCache.computeIfAbsent(key + ":public", k -> createPublicBucket());
     }
 
+    /** Por conexão de IA, e não por IP: os usuários de uma mesma IA chegam pelos mesmos endereços. */
+    public Bucket resolveMcpBucket(Long conexaoId) {
+        return bucketCache.computeIfAbsent("mcp:" + conexaoId, k -> balde(rateLimitProperties.getMcp()));
+    }
+
+    public Bucket resolvePropostaMcpBucket(Long conexaoId) {
+        return bucketCache.computeIfAbsent("mcp:" + conexaoId + ":propostas", k -> balde(rateLimitProperties.getMcpPropostas()));
+    }
+
+    /** Pedidos ao /mcp sem chave válida, por IP. Mesmo limite do login, contado à parte. */
+    public Bucket resolveFalhaMcpBucket(String ip) {
+        return bucketCache.computeIfAbsent(ip + ":mcp-falha", k -> balde(rateLimitProperties.getAuth()));
+    }
+
+    private static Bucket balde(RateLimitProperties.EndpointConfig limite) {
+        return Bucket.builder().addLimit(Bandwidth.builder()
+                .capacity(limite.getCapacity())
+                .refillGreedy(limite.getCapacity(), limite.getRefillDuration())
+                .build()).build();
+    }
+
     private Bucket createNewBucket() {
         RateLimitProperties.EndpointConfig config = rateLimitProperties.getGeneral();
         Bandwidth limit = Bandwidth.builder()

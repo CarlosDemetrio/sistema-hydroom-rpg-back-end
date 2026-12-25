@@ -28,6 +28,7 @@ public class AutenticacaoDaConexao extends AbstractAuthenticationToken {
     private final OAuth2User principal;
     private final Long conexaoId;
     private final Long jogoId;
+    private final String nome;
     private final NivelConexaoIa nivel;
 
     /** Só para conexão que o {@link ConexaoIaService} acabou de validar. */
@@ -38,6 +39,7 @@ public class AutenticacaoDaConexao extends AbstractAuthenticationToken {
                 Map.of("sub", usuario.getProviderId(), "email", usuario.getEmail()), "email");
         this.conexaoId = conexao.getId();
         this.jogoId = conexao.getJogo().getId();
+        this.nome = conexao.getNome();
         this.nivel = conexao.getNivel();
         setAuthenticated(true);
     }

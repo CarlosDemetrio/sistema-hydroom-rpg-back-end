@@ -80,5 +80,9 @@ class RateLimitFilterTest {
                 .isEqualTo(String.valueOf(padrao.getGeneral().getCapacity()));
         assertThat(arquivo.getProperty("app.rate-limit.auth.capacity"))
                 .isEqualTo(String.valueOf(padrao.getAuth().getCapacity()));
+        assertThat(arquivo.getProperty("app.rate-limit.mcp.capacity"))
+                .isEqualTo(String.valueOf(padrao.getMcp().getCapacity()));
+        assertThat(arquivo.getProperty("app.rate-limit.mcp-propostas.capacity"))
+                .isEqualTo(String.valueOf(padrao.getMcpPropostas().getCapacity()));
     }
 }

@@ -29,6 +29,8 @@ public interface VantagemConfigMapper {
     @Mapping(target = "dataCriacao", source = "createdAt")
     @Mapping(target = "dataUltimaAtualizacao", source = "updatedAt")
     @Mapping(target = "efeitos", source = "efeitos")
+    @Mapping(target = "permiteEscolhaJogador", expression = "java(Boolean.TRUE.equals(entity.getPermiteEscolhaJogador()))")
+    @Mapping(target = "pontosDevolvidos", expression = "java(entity.getPontosDevolvidos() == null ? 0 : entity.getPontosDevolvidos())")
     VantagemResponse toResponse(VantagemConfig entity);
 
     @Mapping(target = "requisitoId", expression = "java(ReferenciaExcluida.id(pr.getRequisito(), VantagemConfig::getId))")

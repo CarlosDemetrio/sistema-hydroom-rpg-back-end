@@ -294,9 +294,9 @@ public class FichaController {
     }
 
     @DeleteMapping("/api/v1/fichas/{id}/vantagens/{vid}")
-    @PreAuthorize("hasRole('MESTRE')")
-    @Operation(summary = "Revogar vantagem da ficha (Apenas MESTRE)",
-               description = "Revoga qualquer vantagem (incluindo Insolitus) da ficha. Soft delete.")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @Operation(summary = "Revogar vantagem da ficha",
+               description = "Mestre revoga qualquer vantagem. O dono só retira, em rascunho, a desvantagem que escolheu.")
     public ResponseEntity<Void> revogarVantagem(
             @PathVariable Long id,
             @PathVariable Long vid) {

@@ -289,7 +289,8 @@ public class ConfigExportImportService {
                                         nome(nomesAtributos, p.getAtributo(), AtributoConfig::getId),
                                         nome(nomesAptidoes, p.getAptidao(), AptidaoConfig::getId),
                                         p.getNivelMinimo(), p.getValorMinimo()))
-                                .toList()))
+                                .toList(),
+                        v.getPermiteEscolhaJogador(), v.getPontosDevolvidos()))
                 .toList();
 
         var categorias = listaCategorias.stream()
@@ -566,15 +567,23 @@ public class ConfigExportImportService {
         // Vantagens
         Map<VantagemConfig, ConfigExportResponse.VantagemExport> vantagensNovas = new LinkedHashMap<>();
         for (var item : request.vantagens()) {
+            Integer devolvidos = item.pontosDevolvidos();
+            if (devolvidos != null && (devolvidos < 0 || devolvidos > 100)) {
+                throw new ValidationException(
+                        "Pontos devolvidos de '" + item.nome() + "': use um valor de 0 a 100");
+            }
             VantagemConfig dados = VantagemConfig.builder()
                     .jogo(jogo)
                     .nome(item.nome())
                     .descricao(item.descricao())
                     .sigla(item.sigla())
                     .nivelMaximo(ou(item.nivelMaximo(), 10))
-                    .formulaCusto(item.formulaCusto())
+                    // Desvantagem não tem custo, diga o arquivo o que disser
+                    .formulaCusto(item.tipoVantagem() == TipoVantagem.DESVANTAGEM ? "0" : item.formulaCusto())
                     .descricaoEfeito(item.descricaoEfeito())
                     .tipoVantagem(ou(item.tipoVantagem(), TipoVantagem.VANTAGEM))
+                    .permiteEscolhaJogador(item.permiteEscolhaJogador())
+                    .pontosDevolvidos(item.pontosDevolvidos())
                     .categoriaVantagem(buscar(categorias, item.categoriaNome()))
                     .ordemExibicao(ou(item.ordemExibicao(), 0))
                     .build();

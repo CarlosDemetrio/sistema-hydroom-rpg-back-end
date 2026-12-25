@@ -31,6 +31,13 @@ public interface FichaVantagemRepository extends JpaRepository<FichaVantagem, Lo
      */
     boolean existsByFichaIdAndVantagemConfigId(Long fichaId, Long vantagemConfigId);
 
+    boolean existsByVantagemConfigId(Long vantagemConfigId);
+
+    /** Pontos que as desvantagens ativas devolvem à ficha. O join deixa de fora a configuração excluída. */
+    @Query("SELECT COALESCE(SUM(fv.pontosDevolvidos), 0) FROM FichaVantagem fv JOIN fv.vantagemConfig vc "
+            + "WHERE fv.ficha.id = :fichaId AND fv.deletedAt IS NULL")
+    int somarPontosDevolvidos(@Param("fichaId") Long fichaId);
+
     /**
      * Busca vantagens da ficha com JOIN FETCH no VantagemConfig e LEFT JOIN FETCH na CategoriaVantagem para evitar N+1.
      * LEFT JOIN porque categoriaVantagem é nullable.

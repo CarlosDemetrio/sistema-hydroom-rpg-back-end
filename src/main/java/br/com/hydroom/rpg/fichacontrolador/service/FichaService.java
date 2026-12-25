@@ -1152,6 +1152,7 @@ public class FichaService {
                         .vantagemConfig(fv.getVantagemConfig())
                         .nivelAtual(fv.getNivelAtual())
                         .custoPago(fv.getCustoPago())
+                        .pontosDevolvidos(fv.getPontosDevolvidos())
                         .concedidoPeloMestre(fv.getConcedidoPeloMestre())
                         .origem(fv.getOrigem())
                         .build())

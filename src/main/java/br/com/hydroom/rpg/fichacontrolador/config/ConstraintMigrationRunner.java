@@ -52,5 +52,19 @@ public class ConstraintMigrationRunner implements ApplicationRunner {
         } catch (Exception e) {
             log.warn("ConstraintMigrationRunner: falha ao migrar constraint — {}", e.getMessage());
         }
+
+        // CHECKs que o banco já criado mantém e que barram a desvantagem e os valores negativos
+        removerCheck("vantagem_config", "vantagem_config_tipo_vantagem_check");
+        removerCheck("ficha_essencia", "ficha_essencia_vantagens_check");
+        removerCheck("classe_aptidao_bonus", "classe_aptidao_bonus_bonus_check");
+    }
+
+    private void removerCheck(String tabela, String constraint) {
+        try (var conn = dataSource.getConnection();
+             var stmt = conn.createStatement()) {
+            stmt.execute("ALTER TABLE " + tabela + " DROP CONSTRAINT IF EXISTS " + constraint);
+        } catch (Exception e) {
+            log.warn("ConstraintMigrationRunner: falha ao remover {} — {}", constraint, e.getMessage());
+        }
     }
 }

@@ -1,6 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao;
 
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoVantagem;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -47,12 +48,18 @@ public record CreateVantagemRequest(
 
     Long categoriaVantagemId,
 
-    TipoVantagem tipoVantagem
+    TipoVantagem tipoVantagem,
+
+    Boolean permiteEscolhaJogador,
+
+    @Min(value = 0, message = "Pontos devolvidos não podem ser negativos")
+    @Max(value = 100, message = "Pontos devolvidos: no máximo 100")
+    Integer pontosDevolvidos
 ) {
     public CreateVantagemRequest {
         if (tipoVantagem == null) tipoVantagem = TipoVantagem.VANTAGEM;
-        // Insólitus não tem custo; a coluna é obrigatória
-        if (tipoVantagem == TipoVantagem.INSOLITUS && (formulaCusto == null || formulaCusto.isBlank())) {
+        // Insólitus e desvantagem não têm custo; a coluna é obrigatória
+        if (tipoVantagem != TipoVantagem.VANTAGEM && (formulaCusto == null || formulaCusto.isBlank())) {
             formulaCusto = "0";
         }
     }

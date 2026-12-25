@@ -3,6 +3,7 @@ package br.com.hydroom.rpg.fichacontrolador.service.configuracao;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
 import static br.com.hydroom.rpg.fichacontrolador.service.MesmoJogo.doJogo;
 import br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages;
+import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
@@ -117,6 +118,9 @@ public class ClasseConfiguracaoService extends AbstractConfiguracaoService<Class
 
     @Transactional
     public ClasseBonus adicionarBonus(Long classeId, Long bonusId, BigDecimal valorPorNivel) {
+        if (valorPorNivel.signum() == 0) {
+            throw new BusinessException("Informe um valor diferente de zero");
+        }
         ClassePersonagem classe = buscarPorId(classeId);
         BonusConfig bonus = bonusConfigRepository.findById(bonusId)
             .filter(doJogo(classe.getJogo().getId()))

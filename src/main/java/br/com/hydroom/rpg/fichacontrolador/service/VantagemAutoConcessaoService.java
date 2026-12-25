@@ -6,6 +6,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.FichaVantagem;
 import br.com.hydroom.rpg.fichacontrolador.model.RacaVantagemPreDefinida;
 import br.com.hydroom.rpg.fichacontrolador.model.VantagemConfig;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.OrigemVantagem;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.repository.ClasseVantagemPreDefinidaRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaVantagemRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.RacaVantagemPreDefinidaRepository;
@@ -106,6 +107,41 @@ public class VantagemAutoConcessaoService {
     @Transactional
     public void trocarPreDefinidas(Ficha ficha) {
         int nivelAtual = ficha.getNivel() != null ? ficha.getNivel() : 1;
+        Set<Long> doPerfil = idsDoPerfil(ficha);
+
+        // A desvantagem escolhida que o novo perfil também dá passa a ser dele: não devolve ponto
+        fichaVantagemRepository.findByFichaIdWithConfig(ficha.getId()).stream()
+                .filter(v -> v.getOrigem() == OrigemVantagem.JOGADOR
+                        && !Boolean.TRUE.equals(v.getConcedidoPeloMestre())
+                        && v.getVantagemConfig().getTipoVantagem() == TipoVantagem.DESVANTAGEM
+                        && doPerfil.contains(v.getVantagemConfig().getId()))
+                .forEach(v -> {
+                    v.setOrigem(OrigemVantagem.SISTEMA);
+                    v.setPontosDevolvidos(0);
+                    v.setNivelAtual(1);
+                });
+
+        fichaVantagemRepository.deleteAll(fichaVantagemRepository.findByFichaIdWithConfig(ficha.getId()).stream()
+                .filter(v -> v.getOrigem() == OrigemVantagem.SISTEMA
+                        && !Boolean.TRUE.equals(v.getConcedidoPeloMestre())
+                        && !doPerfil.contains(v.getVantagemConfig().getId()))
+                .toList());
+
+        concederDoPerfil(ficha);
+    }
+
+    /** Concede o que a raça e a classe atuais dão até o nível da ficha e ela ainda não tem. */
+    @Transactional
+    public void concederDoPerfil(Ficha ficha) {
+        int nivelAtual = ficha.getNivel() != null ? ficha.getNivel() : 1;
+        for (int nivel = 1; nivel <= nivelAtual; nivel++) {
+            concederVantagensParaNivel(ficha, nivel);
+        }
+    }
+
+    /** O que a raça e a classe atuais dão até o nível da ficha. */
+    public Set<Long> idsDoPerfil(Ficha ficha) {
+        int nivelAtual = ficha.getNivel() != null ? ficha.getNivel() : 1;
         Set<Long> doPerfil = new HashSet<>();
         for (int nivel = 1; nivel <= nivelAtual; nivel++) {
             if (ficha.getClasse() != null) {
@@ -117,16 +153,7 @@ public class VantagemAutoConcessaoService {
                         .forEach(p -> doPerfil.add(p.getVantagemConfig().getId()));
             }
         }
-
-        fichaVantagemRepository.deleteAll(fichaVantagemRepository.findByFichaIdWithConfig(ficha.getId()).stream()
-                .filter(v -> v.getOrigem() == OrigemVantagem.SISTEMA
-                        && !Boolean.TRUE.equals(v.getConcedidoPeloMestre())
-                        && !doPerfil.contains(v.getVantagemConfig().getId()))
-                .toList());
-
-        for (int nivel = 1; nivel <= nivelAtual; nivel++) {
-            concederVantagensParaNivel(ficha, nivel);
-        }
+        return doPerfil;
     }
 
     /**

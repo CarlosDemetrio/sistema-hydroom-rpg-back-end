@@ -843,6 +843,8 @@ public class GameConfigInitializerService {
                             .formulaCusto(dto.getFormulaCusto() != null ? dto.getFormulaCusto() : "0")
                             .descricaoEfeito(dto.getValorBonusFormula())
                             .tipoVantagem(tipo)
+                            .permiteEscolhaJogador(Boolean.TRUE.equals(dto.getPermiteEscolhaJogador()))
+                            .pontosDevolvidos(dto.getPontosDevolvidos() != null ? dto.getPontosDevolvidos() : 0)
                             .categoriaVantagem(categoria)
                             .ordemExibicao(dto.getOrdemExibicao() != null ? dto.getOrdemExibicao() : 0)
                              .build();

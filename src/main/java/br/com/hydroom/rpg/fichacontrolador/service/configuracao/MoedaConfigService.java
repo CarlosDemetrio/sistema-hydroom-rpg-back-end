@@ -75,6 +75,8 @@ public class MoedaConfigService extends AbstractConfiguracaoService<MoedaConfig,
     @Override
     @Transactional
     public void deletar(Long id) {
+        // Antes de conferir o uso: quem está lançando nesta moeda termina primeiro
+        repository.travarParaExcluir(id);
         Long jogoId = buscarPorId(id).getJogo().getId();
         super.deletar(id);
         recalcular(jogoId);

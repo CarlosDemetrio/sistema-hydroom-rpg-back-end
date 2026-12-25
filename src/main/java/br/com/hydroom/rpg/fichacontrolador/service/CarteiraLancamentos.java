@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
+import br.com.hydroom.rpg.fichacontrolador.repository.MoedaConfigRepository;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaMoeda;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaMoedaMovimento;
 import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
@@ -33,6 +35,7 @@ public class CarteiraLancamentos {
     private final FichaMoedaRepository saldoRepository;
     private final FichaMoedaMovimentoRepository movimentoRepository;
     private final UsuarioRepository usuarioRepository;
+    private final MoedaConfigRepository moedaRepository;
 
     /** Saldo por moeda; moeda que a ficha nunca teve não aparece. */
     public Map<Long, Long> saldos(Long fichaId) {
@@ -42,6 +45,9 @@ public class CarteiraLancamentos {
 
     public void lancar(Long fichaId, Long moedaId, long delta, TipoMovimentoMoeda tipo, String movimentoId,
                        String motivo, String autor) {
+        // Moeda excluída enquanto o pedido esperava não recebe nada
+        moedaRepository.travarParaLancar(moedaId)
+                .orElseThrow(() -> new ResourceNotFoundException("Moeda", moedaId));
         FichaMoeda saldo = saldoRepository.findByFichaIdAndMoedaId(fichaId, moedaId)
                 .orElseGet(() -> FichaMoeda.builder().fichaId(fichaId).moedaId(moedaId).build());
         saldo.setQuantidade(saldo.getQuantidade() + delta);

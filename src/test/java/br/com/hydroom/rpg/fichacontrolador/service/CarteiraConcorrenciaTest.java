@@ -22,6 +22,13 @@ import org.springframework.test.context.TestPropertySource;
 
 import java.util.ArrayList;
 import java.util.List;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
+import java.util.concurrent.TimeoutException;
+import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
+import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
+import br.com.hydroom.rpg.fichacontrolador.repository.FichaRepository;
+import br.com.hydroom.rpg.fichacontrolador.service.configuracao.MoedaConfigService;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutionException;
@@ -32,6 +39,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.IntFunction;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * Transações de verdade: sem {@code @Transactional} no teste. Para rodar no PostgreSQL, informar
@@ -52,6 +60,9 @@ class CarteiraConcorrenciaTest {
     @Autowired private ConfiguracaoClasseRepository classeRepository;
     @Autowired private MoedaConfigRepository moedaRepository;
     @Autowired private JdbcTemplate jdbc;
+    @Autowired private FichaRepository fichaRepository;
+    @Autowired private MoedaConfigService moedaService;
+    @Autowired private PlatformTransactionManager transacoes;
 
     private Usuario mestre;
     private Long ficha;
@@ -100,6 +111,66 @@ class CarteiraConcorrenciaTest {
         assertThat(linhas()).isEqualTo(8);
     }
 
+    @Test
+    @DisplayName("Duplicar espera quem está mudando a ficha")
+    void duplicarEsperaATravaDaFicha() throws Exception {
+        aoLadoDe(() -> fichaRepository.findByIdParaAlterar(ficha).orElseThrow(),
+                () -> fichaService.duplicar(ficha, "Cópia", false));
+    }
+
+    @Test
+    @DisplayName("Excluir a moeda espera quem a está lançando e depois recusa")
+    void excluirEsperaOLancamento() throws Exception {
+        Long joia = moedaQueSai();
+
+        Throwable recusa = aoLadoDe(() -> movimentar(joia, UUID.randomUUID().toString(), 3),
+                () -> moedaService.deletar(joia));
+
+        assertThat(recusa).isInstanceOf(ConflictException.class);
+    }
+
+    @Test
+    @DisplayName("Lançar numa moeda que está sendo excluída espera e não grava nela")
+    void lancamentoEsperaAExclusao() throws Exception {
+        Long joia = moedaQueSai();
+
+        Throwable recusa = aoLadoDe(() -> moedaService.deletar(joia),
+                () -> movimentar(joia, UUID.randomUUID().toString(), 3));
+
+        assertThat(recusa).isInstanceOf(ResourceNotFoundException.class);
+    }
+
+    private Long moedaQueSai() {
+        return jdbc.queryForObject("SELECT m.id FROM moedas_config m JOIN fichas f ON f.jogo_id = m.jogo_id "
+                + "WHERE f.id = ? AND m.nome = 'Joia'", Long.class, ficha);
+    }
+
+    /**
+     * Segura {@code primeiro} sem confirmar e dispara {@code segundo}, que tem de ficar esperando.
+     * Devolve a recusa do segundo, ou nulo se ele passou depois da espera.
+     */
+    private Throwable aoLadoDe(Runnable primeiro, Runnable segundo) throws Exception {
+        try (ExecutorService fila = Executors.newSingleThreadExecutor()) {
+            Future<?> outro = new TransactionTemplate(transacoes).execute(status -> {
+                primeiro.run();
+                Future<?> disparado = fila.submit(() -> {
+                    autenticar();
+                    segundo.run();
+                });
+                assertThatThrownBy(() -> disparado.get(1500, TimeUnit.MILLISECONDS))
+                        .as("o segundo pedido não esperou o primeiro")
+                        .isInstanceOf(TimeoutException.class);
+                return disparado;
+            });
+            try {
+                outro.get(60, TimeUnit.SECONDS);
+                return null;
+            } catch (ExecutionException e) {
+                return e.getCause();
+            }
+        }
+    }
+
     private List<Throwable> aoMesmoTempo(int quantos, IntFunction<Runnable> pedido) throws Exception {
         CountDownLatch largada = new CountDownLatch(1);
         List<Throwable> falhas = new ArrayList<>();
@@ -127,6 +198,10 @@ class CarteiraConcorrenciaTest {
     }
 
     private void movimentar(String id, long valor) {
+        movimentar(moeda, id, valor);
+    }
+
+    private void movimentar(Long moeda, String id, long valor) {
         carteiraService.movimentar(ficha, new MovimentoCarteiraRequest(id, null,
                 List.of(new MovimentoCarteiraRequest.Item(moeda, valor))), mestre.getId());
     }

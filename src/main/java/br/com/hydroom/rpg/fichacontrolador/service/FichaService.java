@@ -521,7 +521,8 @@ public class FichaService {
      */
     @Transactional
     public Ficha duplicar(Long fichaId, String novoNome, boolean manterJogador) {
-        Ficha original = fichaRepository.findById(fichaId)
+        // Com trava: a cópia não pega a ficha no meio de uma troca de classe ou de um gasto
+        Ficha original = fichaRepository.findByIdParaAlterar(fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
 
         Usuario usuarioAtual = getUsuarioAtual();

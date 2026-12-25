@@ -12,6 +12,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 
 import java.util.Arrays;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -28,7 +29,9 @@ class ListasDoBancoIntegrationTest {
     @Test
     @DisplayName("Todo enum gravado como texto nas entidades é acompanhado, inclusive a situação da conta")
     void todasAsColunasDoSistema() {
-        long anotadas = entityManagerFactory.getMetamodel().getEntities().stream()
+        var metamodelo = entityManagerFactory.getMetamodel();
+        // Entidades e embutidos: o enum de uma lista de embutidos também vira coluna
+        long anotadas = Stream.concat(metamodelo.getEntities().stream(), metamodelo.getEmbeddables().stream())
                 .flatMap(e -> Arrays.stream(e.getJavaType().getDeclaredFields()))
                 .filter(f -> f.isAnnotationPresent(Enumerated.class)
                         && f.getAnnotation(Enumerated.class).value() == EnumType.STRING)

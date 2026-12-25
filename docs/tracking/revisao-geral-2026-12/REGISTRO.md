@@ -656,3 +656,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - BE-86 parte 3 APROVADO e integrado (20cbf7c0, varreduras 24 verdes). Nome do Mestre na lista pública com um banido: junto do BE-95.
 - BE-69 ajuste aceito (b785cf68, PRONTO). O Corisco junta com fix/revisao-geral e cobre companheiros antes de integrar; investiga o teste herdarNome, que falhou uma vez em PostgreSQL.
 - FE-125 APROVADO com o ajuste (56b79190), em junção. FE-160 entregue (4c68edcb): revisão com a Cotovia; publica com o BE-95. Voltar no Painel, jogo e mural corrigido (7fd8be4e). Escudeiro e Cabrestante dispensados.
+- BE-72 Etapa 0 passou (H2 e PostgreSQL). Decisão do Orquestrador: opção A (renovação de 30 dias para cliente público pelos pontos de extensão do Spring) e renovação antiga reapresentada derruba a conexão. Exige revisão de segurança em Opus.

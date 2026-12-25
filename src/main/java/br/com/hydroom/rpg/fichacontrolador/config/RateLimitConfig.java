@@ -71,6 +71,20 @@ public class RateLimitConfig {
         return resolver(key + ":public", rateLimitProperties.getPublicEndpoint());
     }
 
+    /** Por conexão de IA, e não por IP: os usuários de uma mesma IA chegam pelos mesmos endereços. */
+    public Bucket resolveMcpBucket(Long conexaoId) {
+        return resolver("mcp:" + conexaoId, rateLimitProperties.getMcp());
+    }
+
+    public Bucket resolvePropostaMcpBucket(Long conexaoId) {
+        return resolver("mcp:" + conexaoId + ":propostas", rateLimitProperties.getMcpPropostas());
+    }
+
+    /** Pedidos ao /mcp sem chave válida, por IP. Mesmo limite do login, contado à parte. */
+    public Bucket resolveFalhaMcpBucket(String ip) {
+        return resolver(ip + ":mcp-falha", rateLimitProperties.getAuth());
+    }
+
     private synchronized Bucket resolver(String chave, EndpointConfig config) {
         Contador atual = contadores.get(chave);
         if (atual != null) {

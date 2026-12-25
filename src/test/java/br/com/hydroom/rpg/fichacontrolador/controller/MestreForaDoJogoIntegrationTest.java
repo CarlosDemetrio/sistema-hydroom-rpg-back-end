@@ -130,6 +130,7 @@ class MestreForaDoJogoIntegrationTest extends ContratoMvcTestBase {
         corpos.put("PUT /api/v1/jogos/{jogoId}/mural/{id}", "{\"titulo\":\"Trocado\",\"conteudo\":\"Texto\"}");
         corpos.put("PUT /api/v1/jogos/{jogoId}/mural/{id}/fixado", "{\"fixado\":true}");
         corpos.put("POST /api/v1/jogos/{jogoId}/mural/lido", "{\"ate\":\"2026-01-01T00:00:00\"}");
+        corpos.put("POST /api/v1/jogos/{jogoId}/ia/conexoes/chave", "{\"nome\":\"Do banido\",\"nivel\":\"PROPOR\",\"dias\":30}");
         return corpos;
     }
 

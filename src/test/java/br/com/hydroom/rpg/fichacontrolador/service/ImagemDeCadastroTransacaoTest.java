@@ -27,6 +27,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.util.List;
@@ -100,6 +101,77 @@ class ImagemDeCadastroTransacaoTest {
 
     private ImagemDoCadastro daRaca(Long id) {
         return racas.findById(id).orElseThrow().getImagem();
+    }
+
+    /** A edição abre a transação e carrega o registro; a outra confirma no meio; a edição confirma depois. */
+    private void comEdicaoAberta(Runnable edicao, Runnable outra) {
+        var novaTransacao = new TransactionTemplate(transacoes);
+        novaTransacao.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+        new TransactionTemplate(transacoes).executeWithoutResult(estado -> {
+            edicao.run();
+            novaTransacao.executeWithoutResult(e -> outra.run());
+        });
+    }
+
+    private Raca edicaoDaRaca() {
+        return Raca.builder().jogo(jogo).nome("Editada").ordemExibicao(raca.getOrdemExibicao()).build();
+    }
+
+    private ItemConfig edicaoDoItem() {
+        return ItemConfig.builder().jogo(jogo).nome("Editado").raridade(item.getRaridade()).tipo(item.getTipo())
+                .peso(item.getPeso()).nivelMinimo(1).ordemExibicao(item.getOrdemExibicao()).build();
+    }
+
+    @Test
+    @DisplayName("Editar a raça não devolve a chave que a troca apagou")
+    void edicaoDaRacaDuranteTroca() {
+        por(Raca.class, raca.getId());
+        ImagemDoCadastro[] nova = new ImagemDoCadastro[1];
+
+        comEdicaoAberta(() -> racaService.atualizar(raca.getId(), edicaoDaRaca()),
+                () -> nova[0] = por(Raca.class, raca.getId()));
+
+        assertThat(daRaca(raca.getId())).isEqualTo(nova[0]);
+        assertThat(racas.findById(raca.getId()).orElseThrow().getNome()).isEqualTo("Editada");
+    }
+
+    @Test
+    @DisplayName("Editar a raça não devolve a chave que foi tirada")
+    void edicaoDaRacaDuranteTirar() {
+        por(Raca.class, raca.getId());
+
+        comEdicaoAberta(() -> racaService.atualizar(raca.getId(), edicaoDaRaca()),
+                () -> service.tirar(Raca.class, raca.getId()));
+
+        assertThat(daRaca(raca.getId())).isNull();
+        assertThat(racas.findById(raca.getId()).orElseThrow().getNome()).isEqualTo("Editada");
+    }
+
+    @Test
+    @DisplayName("Editar o item não devolve a chave que a troca apagou")
+    void edicaoDoItemDuranteTroca() {
+        por(ItemConfig.class, item.getId());
+        ImagemDoCadastro[] nova = new ImagemDoCadastro[1];
+
+        comEdicaoAberta(() -> itemService.atualizar(item.getId(), edicaoDoItem()),
+                () -> nova[0] = por(ItemConfig.class, item.getId()));
+
+        ItemConfig salvo = itens.findById(item.getId()).orElseThrow();
+        assertThat(salvo.getImagem()).isEqualTo(nova[0]);
+        assertThat(salvo.getNome()).isEqualTo("Editado");
+    }
+
+    @Test
+    @DisplayName("Editar o item não devolve a chave que foi tirada")
+    void edicaoDoItemDuranteTirar() {
+        por(ItemConfig.class, item.getId());
+
+        comEdicaoAberta(() -> itemService.atualizar(item.getId(), edicaoDoItem()),
+                () -> service.tirar(ItemConfig.class, item.getId()));
+
+        ItemConfig salvo = itens.findById(item.getId()).orElseThrow();
+        assertThat(salvo.getImagem()).isNull();
+        assertThat(salvo.getNome()).isEqualTo("Editado");
     }
 
     @Test

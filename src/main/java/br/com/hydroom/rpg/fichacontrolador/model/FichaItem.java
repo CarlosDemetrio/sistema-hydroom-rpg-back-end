@@ -3,6 +3,7 @@ package br.com.hydroom.rpg.fichacontrolador.model;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.OrigemKit;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.DynamicUpdate;
 import org.hibernate.annotations.SQLRestriction;
 
 import java.math.BigDecimal;
@@ -19,6 +20,8 @@ import java.math.BigDecimal;
     @Index(name = "idx_ficha_item_config", columnList = "item_config_id"),
     @Index(name = "idx_ficha_item_equipado", columnList = "equipado")
 })
+// Grava só o que mudou: quem mexe no equipado não desfaz a quantidade usada
+@DynamicUpdate
 @Data
 @EqualsAndHashCode(callSuper = true)
 @Builder

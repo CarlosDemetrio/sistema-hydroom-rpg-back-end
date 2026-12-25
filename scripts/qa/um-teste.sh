@@ -27,4 +27,6 @@ done
 case "$*" in
   *ng.js\ build*|*"npm run build"*|*"ng build"*) : "${MAX_SEG:=300}" ;;
 esac
+source "$(cd "$(dirname "$0")" && pwd)/maven-leve.sh"
+case "$1" in mvn|*mvnw) maven_leve "$@"; set -- "$@" ${LEVE[@]+"${LEVE[@]}"} ;; esac
 exec /usr/bin/perl "$(cd "$(dirname "$0")" && pwd)/fila.pl" "$TRAVA" "${MAX_SEG:-900}" "$@"

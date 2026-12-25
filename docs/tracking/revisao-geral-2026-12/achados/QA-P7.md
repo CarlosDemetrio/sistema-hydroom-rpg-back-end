@@ -35,3 +35,35 @@ Portal "QA Vigia"/"Vigia Mestre"/"Vigia Admin" e Playwright próprio (WebKit e C
 ## Banco (ficha_p3)
 Restaurado: atributos e modo de custo do VIGIA P3, essência do P7, XP da Ayla (0, com 2 lançamentos no histórico), condições do Bran, Envenenado −5, item Anel da Força (nível mínimo 5), efeitos e vantagens de teste, segundo jogador de volta a BANIDO (estava assim; reativei para o item 11).
 Ficou: jogos "VIGIA P7", "VIGIA P3 (cópia)", "VIGIA P7 (cópia)"; ficha "Fumaca P7" (nível 2) e o jogador2 participante do P3; NPCs no P7; "P7 Duplo" (tipo, raridade, item) no P7; dificuldade Chefe (Físico) excluída no P7; 1 dado d3 de prospecção na Ayla; VIGIA P3 B sem mudança.
+
+
+---
+
+# QA - Vigia · item 1 (Números) repetido · telas 5953b25 (:4211), :8091, ficha_p3
+
+**PASSOU.** A falha do Safari não se repete (Corrigir XP com o campo já focado: WebKit troca; portal −13 → 7, gravado 7).
+
+| Campo | WebKit iPhone 13 (toque) | Chromium (toque) | Portal (clique) | Gravado e desfeito |
+|---|---|---|---|---|
+| Corrigir XP | ok | ok | ok | 7 → XP 0 |
+| Dar XP | ok | ok | ok | 13 → 0 |
+| Carteira (Ganhar) | ok, também após − e + | ok | ok | +14 (223→237→223) |
+| Dinheiro no painel do Mestre | ok | ok | ok | +14 nas 4 fichas, devolvido |
+| Ajuste | ok | ok | ok | Força +2, retirado |
+| Custo de vantagem: "Exemplo" da fórmula | ok | ok | não medido* | não se grava |
+| Vantagem: Nível máximo | ok | ok | ok | 12 → 10 |
+| Quantidade de item (e Repor) | ok | ok | ok | 3 e +4 = 7; item removido |
+| Atributos na criação, com − e + | ok | ok | ok | Força 3 (rascunho) |
+
+Em cada campo (Playwright): já focado troca; sem foco troca; 1º toque seleciona tudo; 2º só põe o cursor e o dígito é inserido; colar substitui; Tab sai; voltar com Shift+Tab e digitar troca. No Exemplo e nos atributos a bateria foi menor (sem a volta por Shift+Tab).
+
+**Dois pontos que são do navegador, não do app** (conferidos com campo de controle sem o código):
+- WebKit: o 2º toque põe o cursor no começo ou no fim, não no meio. No Chromium vai ao meio.
+- Chromium, só no Exemplo (type=number): o 2º toque mantém a seleção.
+\* No portal, campo type=number junta o que a ferramenta digita ("1" + "12" = "112"), inclusive numa página de controle que seleciona tudo. No WebKit com toque esse campo troca.
+
+**Limites:** sem iPhone físico. No portal só testei a troca ao digitar (o Tab dele não move o foco); gravação pelo portal só no Corrigir XP, desfeito pela API. Não há campo de preço na compra de vantagem, por isso "custo" foi medido no formulário da vantagem.
+
+**Sobrou no banco:** rascunho "QA Safari webkit" (ficha 12) em VIGIA P7 (cópia); lançamentos no histórico de XP da Ayla (saldo 0) e no extrato das carteiras (saldos de antes).
+
+**Sugestão, fora do item:** com a Ayla no nível 1 e 7 pontos sobrando, "Distribuir pontos" abre com o título "Ayla P3 chegou ao nível 1".

@@ -2,7 +2,7 @@ package br.com.hydroom.rpg.fichacontrolador.controller;
 
 import br.com.hydroom.rpg.fichacontrolador.model.*;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.*;
-import br.com.hydroom.rpg.fichacontrolador.service.CloudinaryUploadService;
+import br.com.hydroom.rpg.fichacontrolador.service.imagens.ArmazenamentoImagens;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -22,11 +22,15 @@ import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 
 import java.nio.charset.StandardCharsets;
+import java.io.ByteArrayInputStream;
+import java.util.Optional;
 import java.util.*;
 import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.when;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -50,7 +54,7 @@ class ForaDoJogoIntegrationTest extends ContratoMvcTestBase {
             "GET /api/v1/fichas/{id}/prospeccao");
 
     /** Se a regra falhar, o teste acusa sem tentar enviar imagem para fora. */
-    @MockitoBean private CloudinaryUploadService cloudinary;
+    @MockitoBean private ArmazenamentoImagens armazenamento;
     @Autowired private JdbcTemplate jdbc;
     @Autowired @Qualifier("requestMappingHandlerMapping") private RequestMappingHandlerMapping rotas;
 
@@ -71,6 +75,8 @@ class ForaDoJogoIntegrationTest extends ContratoMvcTestBase {
 
     @BeforeEach
     void montarFichas() throws Exception {
+        when(armazenamento.abrir(anyString())).thenAnswer(chamada -> Optional.of(
+                new ArmazenamentoImagens.Aberto(new ByteArrayInputStream(new byte[]{1}), 1)));
         participacao = participar(jogo, jogador, RoleJogo.JOGADOR, StatusParticipante.APROVADO);
         fichaId = ((Number) ler(como(jogador, post("/api/v1/jogos/{j}/fichas", jogo.getId())
                 .content("{\"jogoId\":%d,\"nome\":\"Herói\"}".formatted(jogo.getId())))
@@ -361,8 +367,8 @@ class ForaDoJogoIntegrationTest extends ContratoMvcTestBase {
         FichaVantagem vantagem = FichaVantagem.builder().ficha(ficha).vantagemConfig(config)
                 .nivelAtual(1).custoPago(0).concedidoPeloMestre(false).origem(OrigemVantagem.JOGADOR).build();
         FichaItem item = FichaItem.builder().ficha(ficha).nome("Espada").duracaoAtual(5).build();
-        FichaImagem imagem = FichaImagem.builder().ficha(ficha).urlCloudinary("http://exemplo/i.png")
-                .publicId("i").tipoImagem(TipoImagem.GALERIA).build();
+        FichaImagem imagem = FichaImagem.builder().ficha(ficha).chave("i")
+               .tipoImagem(TipoImagem.GALERIA).build();
         AnotacaoPasta pasta = AnotacaoPasta.builder().ficha(ficha).nome("Pasta").build();
         FichaAnotacao anotacao = FichaAnotacao.builder().ficha(ficha).autor(autor).titulo("Minha")
                 .conteudo("Texto").tipoAnotacao(TipoAnotacao.JOGADOR).build();

@@ -13,6 +13,7 @@ import br.com.hydroom.rpg.fichacontrolador.repository.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -22,7 +23,16 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import br.com.hydroom.rpg.fichacontrolador.service.imagens.ArmazenamentoImagens;
+import java.io.ByteArrayInputStream;
+import br.com.hydroom.rpg.fichacontrolador.exception.ExternalServiceException;
+import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
+import br.com.hydroom.rpg.fichacontrolador.service.imagens.ImagemAberta;
+import jakarta.persistence.EntityManager;
+import java.io.InputStream;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.Optional;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -36,15 +46,15 @@ import static org.mockito.Mockito.*;
 /**
  * Testes de integração para FichaImagemService.
  *
- * <p>CloudinaryUploadService é substituído por @MockBean — nenhum teste chama o Cloudinary real.</p>
+ * <p>O armazenamento de imagens é um mock: nenhum teste grava arquivo.</p>
  *
  * <p>Cobre:</p>
  * <ul>
  *   <li>Listagem com controle de acesso (Mestre/Jogador/NPC)</li>
  *   <li>Upload com validação de limite e substituição de avatar</li>
  *   <li>Atualização de metadados (título, ordemExibicao)</li>
- *   <li>Soft delete com chamada ao Cloudinary destroy</li>
- *   <li>Tolerância a falha do Cloudinary no destroy</li>
+ *   <li>Soft delete com remoção dos arquivos</li>
+ *   <li>Tolerância a falha ao apagar o arquivo</li>
  * </ul>
  */
 @SpringBootTest
@@ -63,7 +73,10 @@ class FichaImagemServiceIntegrationTest {
     private JogoService jogoService;
 
     @MockitoBean
-    private CloudinaryUploadService cloudinaryUploadService;
+    private ArmazenamentoImagens armazenamento;
+
+    @Autowired
+    private EntityManager entityManager;
 
     @Autowired
     private FichaImagemRepository fichaImagemRepository;
@@ -109,8 +122,7 @@ class FichaImagemServiceIntegrationTest {
 
     private static final AtomicInteger counter = new AtomicInteger(1);
 
-    private static final String URL_MOCK = "https://res.cloudinary.com/test/image/upload/test.jpg";
-    private static final String PUBLIC_ID_MOCK = "rpg-fichas/1/fichas/42/test-uuid";
+    private static final byte[] PNG = {(byte) 0x89, 'P', 'N', 'G', 13, 10, 26, 10, 1};
 
     private Usuario mestre;
     private Usuario jogador;
@@ -194,13 +206,6 @@ class FichaImagemServiceIntegrationTest {
                 new CreateFichaRequest(jogo.getId(), "Goblin Arqueiro",
                         null, null, null, null, null, null, true));
 
-        configurarMockCloudinary();
-    }
-
-    private void configurarMockCloudinary() {
-        when(cloudinaryUploadService.upload(any(), anyString()))
-                .thenReturn(Map.of("url", URL_MOCK, "public_id", PUBLIC_ID_MOCK));
-        doNothing().when(cloudinaryUploadService).destroy(anyString());
     }
 
     // =========================================================
@@ -274,13 +279,13 @@ class FichaImagemServiceIntegrationTest {
     // =========================================================
 
     @Test
-    @DisplayName("Jogador deve adicionar avatar na própria ficha com urlCloudinary e publicId persistidos")
+    @DisplayName("Jogador deve adicionar avatar na própria ficha com as chaves do arquivo e da miniatura")
     void deveAdicionarAvatarComoJogador() {
         FichaImagem imagem = criarImagemMock(fichaDoJogador, TipoImagem.AVATAR, "Retrato");
 
         assertThat(imagem.getId()).isNotNull();
-        assertThat(imagem.getUrlCloudinary()).isEqualTo(URL_MOCK);
-        assertThat(imagem.getPublicId()).isEqualTo(PUBLIC_ID_MOCK);
+        assertThat(imagem.getChave()).startsWith(pasta(fichaDoJogador));
+        assertThat(imagem.getChaveMiniatura()).isEqualTo(imagem.getChave() + "-mini");
         assertThat(imagem.getTipoImagem()).isEqualTo(TipoImagem.AVATAR);
         assertThat(imagem.getTitulo()).isEqualTo("Retrato");
     }
@@ -319,13 +324,67 @@ class FichaImagemServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("Upload deve chamar cloudinaryUploadService.upload com o folder correto")
-    void deveVerificarChamadaAoCloudinaryNoUpload() {
-        autenticarComo(mestre);
-        criarImagemMock(fichaDoJogador, TipoImagem.GALERIA, "Verificação");
+    @DisplayName("Envio guarda o arquivo e a miniatura na pasta da ficha")
+    void deveGuardarArquivoEMiniatura() {
+        FichaImagem imagem = criarImagemMock(fichaDoJogador, TipoImagem.GALERIA, "Verificação");
 
-        String folderEsperado = "rpg-fichas/" + jogo.getId() + "/fichas/" + fichaDoJogador.getId();
-        verify(cloudinaryUploadService).upload(any(), eq(folderEsperado));
+        verify(armazenamento).guardar(imagem.getChave(), PNG);
+        verify(armazenamento).guardar(imagem.getChaveMiniatura(), PNG);
+    }
+
+    @Test
+    @DisplayName("Sem miniatura, a miniatura é o próprio arquivo")
+    void semMiniaturaUsaOArquivo() {
+        FichaImagem imagem = fichaImagemService.adicionar(fichaDoJogador.getId(),
+                criarArquivoMock(), null, TipoImagem.GALERIA, "Sem miniatura", mestre.getId());
+        when(armazenamento.abrir(imagem.getChave())).thenReturn(Optional.of(aberto(PNG)));
+
+        assertThat(imagem.getChaveMiniatura()).isNull();
+        assertThat(abrir(fichaDoJogador.getId(), imagem.getId(), true, jogador.getId())
+                .fluxo()).hasBinaryContent(PNG);
+    }
+
+    @Test
+    @DisplayName("Arquivo que não é imagem é recusado, mesmo dizendo que é")
+    void recusaConteudoQueNaoEImagem() {
+        MultipartFile falso = new MockMultipartFile("arquivo", "x.png", "image/png", "<html>".getBytes());
+
+        assertThatThrownBy(() -> fichaImagemService.adicionar(fichaDoJogador.getId(),
+                falso, null, TipoImagem.GALERIA, "Falso", mestre.getId()))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Tipos aceitos");
+        verify(armazenamento, never()).guardar(anyString(), any());
+    }
+
+    @Test
+    @DisplayName("Dono abre o arquivo e a miniatura, com o tipo lido do conteúdo")
+    void donoAbreOArquivo() {
+        FichaImagem imagem = criarImagemMock(fichaDoJogador, TipoImagem.GALERIA, "Abrir");
+        when(armazenamento.abrir(imagem.getChaveMiniatura())).thenReturn(Optional.of(aberto(PNG)));
+
+        var arquivo = abrir(fichaDoJogador.getId(), imagem.getId(), true, jogador.getId());
+
+        assertThat(arquivo.tipo()).isEqualTo("image/png");
+        assertThat(arquivo.tamanho()).isEqualTo(PNG.length);
+        assertThat(arquivo.fluxo()).hasBinaryContent(PNG);
+    }
+
+    @Test
+    @DisplayName("Quem não vê a ficha não abre o arquivo: outro jogador, NPC ou ficha trocada")
+    void quemNaoVeAFichaNaoAbre() {
+        FichaImagem alheia = criarImagemMock(fichaDoOutroJogador, TipoImagem.GALERIA, "Alheia");
+        FichaImagem npc = criarImagemMock(fichaDeNpc, TipoImagem.AVATAR, "Npc");
+
+        assertThatThrownBy(() -> abrir(
+                fichaDoOutroJogador.getId(), alheia.getId(), false, jogador.getId()))
+                .isInstanceOf(ForbiddenException.class);
+        assertThatThrownBy(() -> abrir(
+                fichaDeNpc.getId(), npc.getId(), false, jogador.getId()))
+                .isInstanceOf(ForbiddenException.class);
+        assertThatThrownBy(() -> abrir(
+                fichaDoJogador.getId(), alheia.getId(), false, jogador.getId()))
+                .isInstanceOf(ForbiddenException.class);
+        verify(armazenamento, never()).abrir(anyString());
     }
 
     @Test
@@ -333,7 +392,7 @@ class FichaImagemServiceIntegrationTest {
     void deveImpedirUploadPorJogadorEmFichaAlheia() {
         assertThatThrownBy(() ->
                 fichaImagemService.adicionar(fichaDoOutroJogador.getId(),
-                        criarArquivoMock(), TipoImagem.GALERIA, "Invasão", jogador.getId())
+                        criarArquivoMock(), null, TipoImagem.GALERIA, "Invasão", jogador.getId())
         ).isInstanceOf(ForbiddenException.class);
     }
 
@@ -342,7 +401,7 @@ class FichaImagemServiceIntegrationTest {
     void deveImpedirUploadPorJogadorEmNpc() {
         assertThatThrownBy(() ->
                 fichaImagemService.adicionar(fichaDeNpc.getId(),
-                        criarArquivoMock(), TipoImagem.GALERIA, "Invasão NPC", jogador.getId())
+                        criarArquivoMock(), null, TipoImagem.GALERIA, "Invasão NPC", jogador.getId())
         ).isInstanceOf(ForbiddenException.class);
     }
 
@@ -356,7 +415,7 @@ class FichaImagemServiceIntegrationTest {
 
         assertThatThrownBy(() ->
                 fichaImagemService.adicionar(fichaDoJogador.getId(),
-                        criarArquivoMock(), TipoImagem.GALERIA, "Imagem 21", mestre.getId())
+                        criarArquivoMock(), null, TipoImagem.GALERIA, "Imagem 21", mestre.getId())
         ).isInstanceOf(BusinessException.class)
                 .hasMessageContaining("Limite de 20 imagens");
     }
@@ -422,16 +481,12 @@ class FichaImagemServiceIntegrationTest {
     // =========================================================
 
     @Test
-    @DisplayName("Mestre deve deletar imagem com soft delete local e chamada ao Cloudinary destroy")
+    @DisplayName("Mestre deve deletar imagem com soft delete local e remoção dos arquivos")
     void deveDeletarImagemComoMestre() {
         autenticarComo(mestre);
         FichaImagem imagem = criarImagemMock(fichaDoJogador, TipoImagem.GALERIA, "Para Deletar");
         Long imagemId = imagem.getId();
-        String publicId = imagem.getPublicId();
-
         fichaImagemService.deletar(fichaDoJogador.getId(), imagemId, mestre.getId());
-
-        verify(cloudinaryUploadService).destroy(publicId);
 
         FichaImagem deletada = fichaImagemRepository.findById(imagemId).orElse(null);
         if (deletada != null) {
@@ -464,23 +519,50 @@ class FichaImagemServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("Falha no Cloudinary destroy deve ser logada mas não impedir soft delete local")
-    void deveLograrFalhaCloudinaryMasCompletarSoftDelete() {
-        autenticarComo(mestre);
-        FichaImagem imagem = criarImagemMock(fichaDoJogador, TipoImagem.GALERIA, "Teste Falha Cloudinary");
-        Long imagemId = imagem.getId();
+    @DisplayName("Título longo demais é recusado antes de subir o arquivo")
+    void tituloLongoNaoSobeNada() {
+        assertThatThrownBy(() -> fichaImagemService.adicionar(fichaDoJogador.getId(), criarArquivoMock(), null,
+                TipoImagem.GALERIA, "x".repeat(201), mestre.getId()))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Título deve ter no máximo 200 caracteres");
+        verify(armazenamento, never()).guardar(anyString(), any());
+    }
 
-        doThrow(new RuntimeException("Cloudinary indisponível"))
-                .when(cloudinaryUploadService).destroy(anyString());
+    @Test
+    @DisplayName("Imagem de ficha excluída responde como a lista: ficha não encontrada")
+    void imagemDeFichaExcluida() {
+        FichaImagem imagem = criarImagemMock(fichaDoJogador, TipoImagem.GALERIA, "Excluída");
+        fichaDoJogador.delete();
+        fichaRepository.saveAndFlush(fichaDoJogador);
+        entityManager.clear();
 
-        assertThatCode(() ->
-                fichaImagemService.deletar(fichaDoJogador.getId(), imagemId, mestre.getId())
-        ).doesNotThrowAnyException();
+        assertThatThrownBy(() -> abrir(fichaDoJogador.getId(), imagem.getId(), false, mestre.getId()))
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessageContaining("Ficha não encontrada");
+    }
 
-        FichaImagem deletada = fichaImagemRepository.findById(imagemId).orElse(null);
-        if (deletada != null) {
-            assertThat(deletada.getDeletedAt()).isNotNull();
-        }
+    @Test
+    @DisplayName("Erro qualquer ao espiar o começo do arquivo fecha o fluxo")
+    void erroAoEspiarFechaOFluxo() {
+        FichaImagem imagem = criarImagemMock(fichaDoJogador, TipoImagem.GALERIA, "Fluxo");
+        AtomicBoolean fechado = new AtomicBoolean();
+        var quebrado = new InputStream() {
+            @Override
+            public int read() {
+                throw new IllegalStateException("caiu");
+            }
+
+            @Override
+            public void close() {
+                fechado.set(true);
+            }
+        };
+        when(armazenamento.abrir(imagem.getChave()))
+                .thenReturn(Optional.of(new ArmazenamentoImagens.Aberto(quebrado, 3)));
+
+        assertThatThrownBy(() -> abrir(fichaDoJogador.getId(), imagem.getId(), false, mestre.getId()))
+                .isInstanceOf(ExternalServiceException.class);
+        assertThat(fechado).isTrue();
     }
 
     // =========================================================
@@ -488,24 +570,26 @@ class FichaImagemServiceIntegrationTest {
     // =========================================================
 
     private FichaImagem criarImagemMock(Ficha ficha, TipoImagem tipo, String titulo) {
-        MultipartFile arquivoMock = criarArquivoMock();
-        Long usuarioId = tipo == TipoImagem.GALERIA && ficha.getJogadorId() != null
-                ? mestre.getId()
-                : mestre.getId();
-        return fichaImagemService.adicionar(ficha.getId(), arquivoMock, tipo, titulo, mestre.getId());
+        return fichaImagemService.adicionar(
+                ficha.getId(), criarArquivoMock(), criarArquivoMock(), tipo, titulo, mestre.getId());
+    }
+
+    private static ArmazenamentoImagens.Aberto aberto(byte[] conteudo) {
+        return new ArmazenamentoImagens.Aberto(new ByteArrayInputStream(conteudo), conteudo.length);
+    }
+
+    /** Como o controller: primeiro confere o acesso, depois abre o arquivo fora da transação. */
+    private ImagemAberta abrir(Long fichaId, Long imagemId, boolean miniatura, Long usuarioId) {
+        return fichaImagemService.abrirArquivo(
+                fichaImagemService.localizarArquivo(fichaId, imagemId, miniatura, usuarioId), imagemId);
     }
 
     private MultipartFile criarArquivoMock() {
-        MultipartFile arquivoMock = mock(MultipartFile.class);
-        when(arquivoMock.getContentType()).thenReturn("image/jpeg");
-        when(arquivoMock.getSize()).thenReturn(1024L);
-        when(arquivoMock.isEmpty()).thenReturn(false);
-        try {
-            when(arquivoMock.getBytes()).thenReturn(new byte[]{1, 2, 3});
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-        return arquivoMock;
+        return new MockMultipartFile("arquivo", "foto.png", "image/png", PNG);
+    }
+
+    private String pasta(Ficha ficha) {
+        return "rpg-fichas/" + jogo.getId() + "/fichas/" + ficha.getId() + "/";
     }
 
     private void autenticarComo(Usuario usuario) {

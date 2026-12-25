@@ -7,6 +7,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.security.access.hierarchicalroles.RoleHierarchy;
 import org.springframework.security.access.hierarchicalroles.RoleHierarchyImpl;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -73,8 +75,9 @@ public class SecurityConfig {
                         .successHandler(oauth2SuccessHandler())
                         // Só redireciona. O tratamento padrão guardaria a exceção na sessão, e ela
                         // carrega o registro do cliente Google, com o segredo, para o banco.
+                        // No endereço vai só um valor fixo, nunca o texto da exceção
                         .failureHandler((request, response, exception) ->
-                                response.sendRedirect(frontendUrl + "/login?error=true"))
+                                response.sendRedirect(frontendUrl + "/login?error=" + motivoDaFalha(exception)))
                 )
                 // Ninguém volta ao pedido recusado depois do login, e guardá-lo criava uma sessão no banco a
                 // cada 401. Desligar o configurador não basta: o filtro de erros voltaria ao cache de sessão.
@@ -152,5 +155,10 @@ public class SecurityConfig {
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);
         return source;
+    }
+
+    private static String motivoDaFalha(AuthenticationException falha) {
+        return falha instanceof OAuth2AuthenticationException oauth
+                && "user_banned".equals(oauth.getError().getErrorCode()) ? "conta_banida" : "true";
     }
 }

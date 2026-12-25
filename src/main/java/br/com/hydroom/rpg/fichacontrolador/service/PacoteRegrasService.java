@@ -10,8 +10,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /** Reúne as regras de um jogo numa leitura só, com as mesmas listas das telas de configuração. */
@@ -91,6 +93,9 @@ public class PacoteRegrasService {
                 .map(VantagemConfig::getId)
                 .collect(Collectors.toSet());
 
+        List<Long> idsClasses = doJogoClasses.stream().map(ClassePersonagem::getId).toList();
+        List<Long> idsRacas = doJogoRacas.stream().map(Raca::getId).toList();
+
         return Optional.of(new Pacote(
                 versao,
                 mestre,
@@ -101,15 +106,13 @@ public class PacoteRegrasService {
                 bonus.listar(jogoId),
                 membrosCorpo.listar(jogoId),
                 doJogoClasses,
-                doJogoClasses.stream().flatMap(c -> classePontos.listarPorClasse(c.getId()).stream()).toList(),
-                doJogoClasses.stream()
-                        .flatMap(c -> classeVantagens.listarPorClasse(c.getId()).stream())
-                        .toList(),
+                naOrdemDosDonos(idsClasses, classePontos.listarPorClasses(idsClasses),
+                        p -> p.getClassePersonagem().getId()),
+                naOrdemDosDonos(idsClasses, classeVantagens.listarPorClasses(idsClasses),
+                        v -> v.getClassePersonagem().getId()),
                 doJogoRacas,
-                doJogoRacas.stream().flatMap(r -> racaPontos.listarPorRaca(r.getId()).stream()).toList(),
-                doJogoRacas.stream()
-                        .flatMap(r -> racaVantagens.listarPorRaca(r.getId()).stream())
-                        .toList(),
+                naOrdemDosDonos(idsRacas, racaPontos.listarPorRacas(idsRacas), p -> p.getRaca().getId()),
+                naOrdemDosDonos(idsRacas, racaVantagens.listarPorRacas(idsRacas), v -> v.getRaca().getId()),
                 niveis.listar(jogoId),
                 pontosVantagem.listar(jogoId),
                 categorias.listar(jogoId),
@@ -119,5 +122,11 @@ public class PacoteRegrasService {
                 presencas.listar(jogoId),
                 dados.listar(jogoId),
                 habilidades.listar(jogoId)));
+    }
+
+    /** Mesma saída de buscar dono por dono: na ordem dos donos e, em cada um, na ordem recebida. */
+    private static <T> List<T> naOrdemDosDonos(List<Long> donos, List<T> itens, Function<T, Long> dono) {
+        Map<Long, List<T>> porDono = itens.stream().collect(Collectors.groupingBy(dono));
+        return donos.stream().flatMap(id -> porDono.getOrDefault(id, List.of()).stream()).toList();
     }
 }

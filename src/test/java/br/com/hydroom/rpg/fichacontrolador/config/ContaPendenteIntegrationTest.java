@@ -180,6 +180,66 @@ class ContaPendenteIntegrationTest {
                 .andExpect(jsonPath("$.message").value("Administrador não pode remover o próprio acesso"));
     }
 
+    @Test
+    @DisplayName("Aprovada como Mestre, cria jogo na mesma sessão")
+    void aprovarComoMestre() throws Exception {
+        MockHttpSession sessao = new MockHttpSession();
+        mockMvc.perform(get("/api/v1/jogos").session(sessao).with(como(pendente.getEmail())))
+                .andExpect(status().isForbidden());
+
+        alterarStatus(pendente.getId(), "ATIVO", "MESTRE").andExpect(status().isOk())
+                .andExpect(jsonPath("$.role").value("MESTRE"))
+                .andExpect(jsonPath("$.tipoUsuario").value("USUARIO"));
+
+        criarJogo(sessao).andExpect(status().isCreated());
+    }
+
+    @Test
+    @DisplayName("Aprovada sem o papel continua Jogador")
+    void aprovarSemPapel() throws Exception {
+        alterarStatus(pendente.getId(), "ATIVO").andExpect(status().isOk())
+                .andExpect(jsonPath("$.role").value("JOGADOR"));
+
+        criarJogo(new MockHttpSession()).andExpect(status().isForbidden());
+    }
+
+    @Test
+    @DisplayName("Papel só vale na aprovação: recusar, banir e desbanir com ele dão 409 e nada muda")
+    void papelForaDaAprovacao() throws Exception {
+        alterarStatus(pendente.getId(), "BANIDO", "MESTRE").andExpect(status().isConflict());
+        for (var origem : List.of(UsuarioStatus.BANIDO, UsuarioStatus.ATIVO)) {
+            Usuario conta = criar(origem, TipoUsuario.USUARIO, "JOGADOR");
+            alterarStatus(conta.getId(), "ATIVO", "MESTRE").andExpect(status().isConflict());
+            Usuario depois = usuarioRepository.findById(conta.getId()).orElseThrow();
+            assertThat(depois.getStatus()).isEqualTo(origem);
+            assertThat(depois.getRole()).isEqualTo("JOGADOR");
+        }
+    }
+
+    @Test
+    @DisplayName("Papel ADMIN é recusado e quem não é administrador não aprova")
+    void papelNaoCriaAdminNemAbreAcesso() throws Exception {
+        alterarStatus(pendente.getId(), "ATIVO", "ADMIN").andExpect(status().isBadRequest());
+
+        Usuario mestre = criar(UsuarioStatus.ATIVO, TipoUsuario.USUARIO, "MESTRE");
+        mockMvc.perform(put("/api/v1/admin/usuarios/{id}/status", pendente.getId())
+                        .with(como(mestre.getEmail())).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"status\":\"ATIVO\",\"novaRole\":\"MESTRE\"}"))
+                .andExpect(status().isForbidden());
+    }
+
+    private org.springframework.test.web.servlet.ResultActions criarJogo(MockHttpSession sessao) throws Exception {
+        return mockMvc.perform(post("/api/v1/jogos").session(sessao).with(como(pendente.getEmail()))
+                .contentType(MediaType.APPLICATION_JSON).content("{\"nome\":\"Mesa nova\"}"));
+    }
+
+    private org.springframework.test.web.servlet.ResultActions alterarStatus(Long id, String novo, String papel)
+            throws Exception {
+        return mockMvc.perform(put("/api/v1/admin/usuarios/{id}/status", id)
+                .with(como(admin.getEmail())).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"status\":\"" + novo + "\",\"novaRole\":\"" + papel + "\"}"));
+    }
+
     private org.springframework.test.web.servlet.ResultActions alterarStatus(Long id, String novo) throws Exception {
         return mockMvc.perform(put("/api/v1/admin/usuarios/{id}/status", id)
                 .with(como(admin.getEmail()))

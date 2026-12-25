@@ -48,10 +48,10 @@ public class JogoController {
     @Operation(summary = "Listar jogos do usuário", description = "Retorna todos os jogos onde o usuário é Mestre ou Jogador")
     public ResponseEntity<List<JogoResumoResponse>> listar() {
         var jogos = jogoService.listarJogosDoUsuario();
-        var usuarioId = jogoService.getUsuarioAtualId();
+        var meusRoles = jogoService.getMeusRoles(jogoService.getUsuarioAtualId());
         var response = jogos.stream().map(jogo -> {
             var resumo = mapper.toResumoResponse(jogo);
-            resumo.setMeuRole(jogoService.getMeuRole(usuarioId, jogo.getId()));
+            resumo.setMeuRole(meusRoles.get(jogo.getId()));
             return resumo;
         }).toList();
         return ResponseEntity.ok(response);

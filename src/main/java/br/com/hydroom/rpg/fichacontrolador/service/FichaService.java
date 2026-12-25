@@ -17,6 +17,7 @@ import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.FichaStatus;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.OrigemKit;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoLancamentoXp;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
 import br.com.hydroom.rpg.fichacontrolador.repository.*;
@@ -110,6 +111,7 @@ public class FichaService {
     private final PontosFichaService pontosFichaService;
     private final KitInicialService kitInicialService;
     private final CarteiraLancamentos carteiraLancamentos;
+    private final XpLancamentos xpLancamentos;
     private final Eventos eventos;
     private final jakarta.persistence.EntityManager entityManager;
 
@@ -400,6 +402,8 @@ public class FichaService {
         if (request.nome() != null) {
             ficha.setNome(request.nome());
         }
+        long xpAnterior = Objects.requireNonNullElse(ficha.getXp(), 0L);
+        int nivelAnterior = Objects.requireNonNullElse(ficha.getNivel(), 1);
         if (request.xp() != null) {
             ficha.setXp(request.xp());
             // Auto-nível: encontrar nível baseado na XP (mínimo nível 1)
@@ -487,6 +491,11 @@ public class FichaService {
         }
 
         kitInicialService.reconciliar(fichaAtualizada);
+
+        if (request.xp() != null && request.xp() != xpAnterior) {
+            xpLancamentos.registrar(fichaAtualizada, TipoLancamentoXp.EDICAO, request.xp() - xpAnterior,
+                    nivelAnterior, null, null);
+        }
 
         // Validar e recalcular após salvar campos básicos
         validarERecalcular(fichaAtualizada, dividaAtributo, dividaAptidao);
@@ -774,10 +783,6 @@ public class FichaService {
 
         verificarAcessoMestreDoJogo(ficha, "conceder XP");
 
-        if (request.motivo() != null && !request.motivo().isBlank()) {
-            log.info("XP concedido com motivo: {}", request.motivo());
-        }
-
         int nivelAnterior = ficha.getNivel() != null ? ficha.getNivel() : 1;
         long xpAnterior = ficha.getXp() != null ? ficha.getXp() : 0L;
         LimiteDaFicha.XP.conferirSoma(xpAnterior, request.xp());
@@ -807,6 +812,7 @@ public class FichaService {
             fichaRepository.save(ficha);
         }
 
+        xpLancamentos.registrar(ficha, TipoLancamentoXp.CONCESSAO, request.xp(), nivelAnterior, request.motivo(), null);
         eventos.ficha(ficha, Parte.FICHA, "deu " + request.xp() + " de XP");
         return fichaResumoService.getResumo(fichaId);
     }

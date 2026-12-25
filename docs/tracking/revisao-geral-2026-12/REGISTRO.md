@@ -497,3 +497,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-94 pronto (fe23e54, 90cad8d, branch fix/fe-npc-painel), em revisão com a Cotovia. Fila menor: no Painel, marcar só NPC deixa "Dinheiro (1)" desligado com "Nenhum personagem em jogo", e NPC + personagem diz (2) e envia 1.
 - Pedido novo: companheiros (águia do caçador), ANALISE-COMPANHEIROS, com o Falcoeiro. FE-100: ajustes com o Sarilho (lista em janela, selo ADM). FE-94: ajuste do dinheiro com o Sarilho.
 - Dados: proposta em ux/PROPOSTA-DADOS.md. FE-116 (aba Dados) em construção com o Pião; FE-117 depois do FE-112; BE-76 (Alento) depois do BE-73.
+- BE-67: o Hibernate 7.4 muda comportamento (2 testes); decidido Boot 4.2.1 com Hibernate 7.2.26 e BE-78 para o 7.4. Dados: dono reprovou o desenho próprio; Joalheiro compara bibliotecas 3D prontas; Pião faz só o que não é visual.

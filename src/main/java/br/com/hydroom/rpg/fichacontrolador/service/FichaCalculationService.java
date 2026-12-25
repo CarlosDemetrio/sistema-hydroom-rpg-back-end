@@ -457,6 +457,11 @@ public class FichaCalculationService {
         zerarAjustes(atributos, aptidoes, bonus, vida, essencia, ameaca);
         aplicarEfeitosTemporarios(efeitos, atributos, aptidoes, bonus, vida, essencia, ameaca, origens);
         recalcularAtributos(atributos);
+
+        // Fórmulas de item que somam em atributo: antes do excesso de peso, que mede a Força com elas
+        aplicarFormulasDeAtributo(ficha, formulas, atributos, origens);
+        recalcularAtributos(atributos);
+
         List<EfeitoTemporario> porExcesso = peloTotal.apply(atributos);
         aplicarEfeitosTemporarios(porExcesso, atributos, aptidoes, bonus, vida, essencia, ameaca, origens);
         List<EfeitoTemporario> todos = Stream.concat(efeitos.stream(), porExcesso.stream()).toList();
@@ -464,7 +469,7 @@ public class FichaCalculationService {
         // PASSO 6: recalcular totais de atributos (total = base + nivel + outros)
         recalcularAtributos(atributos);
 
-        aplicarFormulasDeItens(ficha, formulas, atributos, aptidoes, bonus, vida, essencia, origens);
+        aplicarDemaisFormulas(ficha, formulas, atributos, aptidoes, bonus, vida, essencia, origens);
 
         // PASSO 7: recalcular totais de aptidões (total = base + sorte + classe + outros + ajuste)
         aptidoes.forEach(FichaAptidao::recalcularTotal);
@@ -1164,21 +1169,12 @@ public class FichaCalculationService {
 
     private record FormulaDeItem(String item, ItemEfeito efeito) {}
 
-    /**
-     * Fórmulas de item, depois dos totais dos atributos. As que somam em atributo enxergam todas os
-     * totais de antes delas, para a ordem não mudar o resultado; as demais usam os totais finais.
-     */
-    private void aplicarFormulasDeItens(
+    /** Fórmulas de item em atributo: todas enxergam os totais de antes delas, para a ordem não mudar o resultado. */
+    private void aplicarFormulasDeAtributo(
             Ficha ficha,
             List<FormulaDeItem> formulas,
             List<FichaAtributo> atributos,
-            List<FichaAptidao> aptidoes,
-            List<FichaBonus> bonus,
-            FichaVida vida,
-            FichaEssencia essencia,
             OrigensCalculo origens) {
-
-        if (formulas.isEmpty()) return;
 
         Map<String, Integer> antes = variaveisDeItem(ficha, atributos);
         List<Runnable> somas = new ArrayList<>();
@@ -1195,7 +1191,20 @@ public class FichaCalculationService {
                     }));
         }
         somas.forEach(Runnable::run);
-        recalcularAtributos(atributos);
+    }
+
+    /** As outras fórmulas de item usam os totais finais dos atributos. */
+    private void aplicarDemaisFormulas(
+            Ficha ficha,
+            List<FormulaDeItem> formulas,
+            List<FichaAtributo> atributos,
+            List<FichaAptidao> aptidoes,
+            List<FichaBonus> bonus,
+            FichaVida vida,
+            FichaEssencia essencia,
+            OrigensCalculo origens) {
+
+        if (formulas.isEmpty()) return;
 
         Map<String, Integer> finais = variaveisDeItem(ficha, atributos);
         for (FormulaDeItem formula : formulas) {

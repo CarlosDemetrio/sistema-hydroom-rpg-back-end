@@ -428,4 +428,5 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | FE-73 ajustes do teste da 4ª: servidor mudo, prazo de 15 s, dois toques em Próximo, altura com Tab, título longo ([pacote](pacotes/FE-73.md)) | Builder FE - Molhe | fix/fe-ajustes-p4 (wt-fe-p4, sobre 30db3aa) | 29e0fef APROVADO, suíte 3707 ok ([entrega](pacotes/FE-73-ENTREGA.md)) |
 | BE-21A mural do grupo, servidor ([pacote](pacotes/BE-21A.md)) | Builder BE - Almenara | fix/be-mural (wt-be-mural) | 735d1d96 APROVADO ([entrega](pacotes/BE-21A-ENTREGA.md)), suíte 1759 ok, integrado; publica junto com o FE-44 |
 | FE-44 mural do grupo, tela ([pacote](pacotes/FE-44.md)) | Builder BE - Almenara | fix/fe-mural (wt-fe-mural, sobre 29e0fef) | em construção |
-| BE-22A habilidades do personagem e "Usar" na Sessão, servidor ([pacote](pacotes/BE-22A.md)) | Builder BE - Clarim | fix/be-habilidades (wt-be-habil) | em construção; publica junto com o FE-43 |
+| BE-22A habilidades do personagem e "Usar" na Sessão, servidor ([pacote](pacotes/BE-22A.md)) | Builder BE - Clarim | fix/be-habilidades (wt-be-habil) | 186ab399 APROVADO ([entrega](pacotes/BE-22A-ENTREGA.md)), na suíte; publica junto com o FE-43 |
+| FE-43 habilidades do personagem e "Usar" na Sessão, tela ([pacote](pacotes/FE-43.md)) | Builder FE - Alaúde | fix/fe-habilidades (wt-fe-habil, sobre 4914a11) | em construção |

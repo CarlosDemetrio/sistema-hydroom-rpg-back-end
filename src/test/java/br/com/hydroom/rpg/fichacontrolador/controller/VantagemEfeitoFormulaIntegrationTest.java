@@ -36,6 +36,74 @@ class VantagemEfeitoFormulaIntegrationTest extends ContratoMvcTestBase {
     @Autowired private FichaAmeacaRepository fichaAmeacaRepository;
 
     @Test
+    @DisplayName("'nivel_vantagem * 2' em Força, vantagem nível 3: Força +6, com o nome da vantagem na origem")
+    void somaNoAtributo() throws Exception {
+        VantagemConfig vantagem = vantagem("Braço de Ferro");
+        Long forca = atributo("FOR").getId();
+        efeito(vantagem, "nivel_vantagem * 2", "\"atributoAlvoId\":" + forca)
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.atributoAlvoId").value(forca.intValue()));
+        Long ficha = ficha();
+        Map<String, Integer> antes = numeros(ficha);
+
+        nivelTres(ficha, vantagem);
+
+        Map<String, Integer> depois = numeros(ficha);
+        assertThat(depois.get("atributo FOR outros") - antes.get("atributo FOR outros")).isEqualTo(6);
+        assertThat(depois.get("atributo FOR total") - antes.get("atributo FOR total")).isEqualTo(6);
+        String parcela = ("$.origens.atributos[?(@.configId == %d)].origens[?(@.nome == 'Braço de Ferro')]")
+                .formatted(forca);
+        como(mestre, get("/api/v1/fichas/{f}/resumo", ficha))
+                .andExpect(jsonPath(parcela + ".valor").value(contains(6)))
+                .andExpect(jsonPath(parcela + ".origem").value(contains("VANTAGEM")))
+                .andExpect(jsonPath(parcela + ".formula").value(contains("nivel_vantagem * 2")));
+    }
+
+    @Test
+    @DisplayName("Bônus usa os totais finais e o nível do personagem; atributos enxergam os valores de antes")
+    void ordemDaConta() throws Exception {
+        VantagemConfig vantagem = vantagem("Cruzada");
+        AtributoConfig forca = atributo("FOR");
+        AtributoConfig agilidade = atributo("AGI");
+        BonusConfig bonus = bonusRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).get(0);
+        Long ficha = ficha();
+        como(mestre, put("/api/v1/fichas/{f}/atributos", ficha).content(
+                "[{\"atributoConfigId\":%d,\"base\":2},{\"atributoConfigId\":%d,\"base\":3}]"
+                        .formatted(forca.getId(), agilidade.getId()))).andExpect(status().isOk());
+        Map<String, Integer> antes = numeros(ficha);
+        int forcaAntes = antes.get("atributo FOR total");
+        int agilidadeAntes = antes.get("atributo AGI total");
+
+        efeito(vantagem, "AGI + 1", "\"atributoAlvoId\":" + forca.getId()).andExpect(status().isCreated());
+        efeito(vantagem, "for + 1", "\"atributoAlvoId\":" + agilidade.getId()).andExpect(status().isCreated());
+        efeito(vantagem, "FOR * 100 + nivel_vantagem * 10 + nivel", "\"bonusAlvoId\":" + bonus.getId())
+                .andExpect(status().isCreated());
+        nivelTres(ficha, vantagem);
+
+        Map<String, Integer> depois = numeros(ficha);
+        int forcaFinal = forcaAntes + agilidadeAntes + 1;
+        assertThat(depois.get("atributo FOR total")).isEqualTo(forcaFinal);
+        assertThat(depois.get("atributo AGI total")).isEqualTo(agilidadeAntes + forcaAntes + 1);
+        String chave = "bonus " + bonus.getNome() + " vantagens";
+        assertThat(depois.get(chave) - antes.get(chave))
+                .isEqualTo(forcaFinal * 100 + 30 + depois.get("nivel"));
+    }
+
+    @Test
+    @DisplayName("Conta que falha vale zero e não derruba a ficha")
+    void falhaValeZero() throws Exception {
+        VantagemConfig vantagem = vantagem("Zerada");
+        efeito(vantagem, "10 / (FOR - FOR)", "\"atributoAlvoId\":" + atributo("FOR").getId())
+                .andExpect(status().isCreated());
+        Long ficha = ficha();
+        Map<String, Integer> antes = numeros(ficha);
+
+        nivelTres(ficha, vantagem);
+
+        assertThat(numeros(ficha)).isEqualTo(antes);
+    }
+
+    @Test
     @DisplayName("Ficha com todos os tipos de efeito e fórmula sem alvo muda exatamente o que já mudava")
     void semAlvoNadaMuda() throws Exception {
         VantagemConfig vantagem = vantagem("Tudo");

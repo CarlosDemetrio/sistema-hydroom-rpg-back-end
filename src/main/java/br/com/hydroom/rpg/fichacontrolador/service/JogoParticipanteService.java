@@ -50,7 +50,8 @@ public class JogoParticipanteService {
         Jogo jogo = jogoRepository.findById(jogoId)
             .orElseThrow(() -> new ResourceNotFoundException("Jogo", jogoId));
 
-        if (participanteRepository.existsByJogoIdAndUsuarioIdAndRole(jogoId, usuario.getId(), RoleJogo.MESTRE)) {
+        // Vale em qualquer situação: a linha de Mestre não pode virar pedido de entrada
+        if (participanteRepository.findByJogoIdAndUsuarioIdAndRole(jogoId, usuario.getId(), RoleJogo.MESTRE).isPresent()) {
             throw new BusinessException("O Mestre não pode solicitar entrada no seu próprio jogo.");
         }
 
@@ -262,8 +263,8 @@ public class JogoParticipanteService {
      */
     public List<JogoParticipante> listar(Long jogoId, StatusParticipante filtroStatus) {
         Usuario usuario = getUsuarioAtual();
-        boolean ehMestre = participanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-            jogoId, usuario.getId(), RoleJogo.MESTRE);
+        boolean ehMestre = participanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+            jogoId, usuario.getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO);
 
         if (ehMestre) {
             return participanteRepository.findByJogoIdAndStatusOpcional(jogoId, filtroStatus);
@@ -281,7 +282,7 @@ public class JogoParticipanteService {
     }
 
     private void assertMestre(Long jogoId, Long usuarioId) {
-        if (!participanteRepository.existsByJogoIdAndUsuarioIdAndRole(jogoId, usuarioId, RoleJogo.MESTRE)) {
+        if (!participanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(jogoId, usuarioId, RoleJogo.MESTRE, StatusParticipante.APROVADO)) {
             throw new ForbiddenException("Apenas o Mestre do jogo pode realizar esta ação.");
         }
     }

@@ -333,7 +333,8 @@ class FichaVantagemServiceIntegrationTest {
     void recusaCompraDeInsolitus() {
         VantagemConfig insolitus = criarVantagemInsolitus("Sangue Antigo", "0", 1);
 
-        assertThrows(BusinessException.class,
+        // Para quem não o tem, o Insólitus responde como o que não existe
+        assertThrows(ResourceNotFoundException.class,
                 () -> fichaVantagemService.comprar(ficha.getId(), insolitus.getId()));
     }
 

@@ -99,6 +99,66 @@ class ConfiguracaoEmUsoIntegrationTest extends ContratoMvcTestBase {
         excluirEmUso("atributos", id, "Ataque Zeloso");
     }
 
+    private void efeitoDeVantagemComFormula(Long vantagem, Long alvo, String formula) throws Exception {
+        como(mestre, post("/api/v1/jogos/{j}/configuracoes/vantagens/{v}/efeitos", jogo.getId(), vantagem)
+                .content("{\"tipoEfeito\":\"FORMULA_CUSTOMIZADA\",\"atributoAlvoId\":%d,\"formula\":\"%s\"}"
+                        .formatted(alvo, formula)))
+                .andExpect(status().isCreated());
+    }
+
+    private void naoTrocaNemSai(Long atributo, String... trechos) throws Exception {
+        for (String trecho : trechos) {
+            como(mestre, put(API + "atributos/{id}", atributo).content("{\"abreviacao\":\"ZZL\"}"))
+                    .andExpect(status().isConflict())
+                    .andExpect(jsonPath("$.message", containsString(trecho)));
+            excluirEmUso("atributos", atributo, trecho);
+        }
+        como(mestre, get(API + "atributos/{id}", atributo)).andExpect(jsonPath("$.abreviacao").value("ZEL"));
+    }
+
+    @Test
+    @DisplayName("BE-86: sigla citada em fórmula de efeito de vantagem não muda nem sai")
+    void siglaUsadaEmEfeitoDeVantagem() throws Exception {
+        Long zelo = atributo("Zelo", "ZEL");
+        Long outro = atributo("Brio", "BRI");
+        efeitoDeVantagemComFormula(vantagem("Van Zelosa"), outro, "zel + 1");
+
+        naoTrocaNemSai(zelo, "fórmula de efeito das vantagens Van Zelosa");
+    }
+
+    @Test
+    @DisplayName("BE-86: sigla citada em fórmula de efeito de item não muda nem sai")
+    void siglaUsadaEmEfeitoDeItem() throws Exception {
+        Long zelo = atributo("Zelo", "ZEL");
+        Long item = primeiroId("itens");
+        sub("itens/{i}/efeitos",
+                "{\"tipoEfeito\":\"FORMULA_CUSTOMIZADA\",\"alvoFormula\":\"VIDA\",\"formula\":\"ZEL * 2\"}", item);
+
+        naoTrocaNemSai(zelo, "fórmula de efeito dos itens ");
+    }
+
+    @Test
+    @DisplayName("BE-86: a sigla vale inteira, e fórmula de outra sigla não segura")
+    void siglaEmParteDeOutraNaoSegura() throws Exception {
+        Long curta = atributo("Zê", "ZE");
+        Long zelo = atributo("Zelo", "ZEL");
+        efeitoDeVantagemComFormula(vantagem("Van Zelosa"), zelo, "ZEL + 1");
+
+        excluir("atributos", curta).andExpect(status().isNoContent());
+    }
+
+    @Test
+    @DisplayName("BE-86: ajuste manual do Mestre na ficha segura o atributo")
+    void ajusteNaFichaImpedeExclusao() throws Exception {
+        Long zelo = atributo("Zelo", "ZEL");
+        Long ficha = novaFicha("");
+        como(mestre, post("/api/v1/fichas/{id}/ajustes", ficha)
+                .content("{\"alvo\":\"ATRIBUTO\",\"alvoConfigId\":%d,\"valor\":2,\"nome\":\"Bênção\"}".formatted(zelo)))
+                .andExpect(status().isCreated());
+
+        excluirEmUso("atributos", zelo, "1 ficha (Aria)");
+    }
+
     @Test
     void categoriaETipoDeAptidaoEmUso() throws Exception {
         Long categoria = nomeado("categorias-vantagem", "Cat BE3");

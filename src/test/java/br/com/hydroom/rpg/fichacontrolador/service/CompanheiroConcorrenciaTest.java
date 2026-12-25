@@ -1,0 +1,145 @@
+package br.com.hydroom.rpg.fichacontrolador.service;
+
+import br.com.hydroom.rpg.fichacontrolador.dto.request.CreateFichaRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarCompanheiroRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarJogoRequest;
+import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
+import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
+import br.com.hydroom.rpg.fichacontrolador.model.Jogo;
+import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
+import br.com.hydroom.rpg.fichacontrolador.repository.UsuarioRepository;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.TestPropertySource;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
+
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+/**
+ * Transações de verdade: sem {@code @Transactional} no teste. Para rodar no PostgreSQL, informar
+ * {@code COMPANHEIROS_DB_URL} e, pelas variáveis padrão do Spring, o driver, o dialeto e o acesso.
+ */
+@SpringBootTest
+@ActiveProfiles("test")
+@TestPropertySource(properties = "spring.datasource.url=${COMPANHEIROS_DB_URL:jdbc:h2:mem:companheirocorrida;"
+        + "DB_CLOSE_DELAY=-1;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;LOCK_TIMEOUT=10000}")
+@DisplayName("Companheiros com pedidos ao mesmo tempo")
+class CompanheiroConcorrenciaTest {
+
+    @Autowired private FichaService fichaService;
+    @Autowired private JogoService jogoService;
+    @Autowired private UsuarioRepository usuarioRepository;
+    @Autowired private JdbcTemplate jdbc;
+    @Autowired private PlatformTransactionManager transacoes;
+
+    private Usuario mestre;
+    private Jogo jogo;
+    private Long dono;
+    private Long companheiro;
+
+    @BeforeEach
+    void montar() {
+        String id = UUID.randomUUID().toString();
+        mestre = usuarioRepository.save(Usuario.builder()
+                .nome("Mestre").email(id + "@test.com").provider("google").providerId(id).role("MESTRE").build());
+        autenticar();
+        jogo = jogoService.criarJogo(CriarJogoRequest.builder().nome("Corrida " + id).build());
+        dono = fichaService.criar(new CreateFichaRequest(
+                jogo.getId(), "Lobo alfa", null, null, null, null, null, null, true)).getId();
+        jdbc.update("UPDATE fichas SET status = 'ATIVA' WHERE id = ?", dono);
+        companheiro = fichaService.criarCompanheiro(dono,
+                new CriarCompanheiroRequest("Cria", "Lobo", null, null)).getId();
+    }
+
+    @AfterEach
+    void limpar() {
+        SecurityContextHolder.clearContext();
+    }
+
+    @Test
+    @DisplayName("Excluir o dono enquanto duplicam o companheiro espera e leva a cópia junto")
+    void excluirEsperaQuemDuplica() throws Exception {
+        assertThat(aoLadoDe(this::duplicar, () -> fichaService.excluirNpc(dono))).isNull();
+
+        assertThat(companheirosVivos()).isZero();
+    }
+
+    @Test
+    @DisplayName("Duplicar enquanto excluem o dono espera e é recusado")
+    void duplicarEsperaAExclusao() throws Exception {
+        assertThat(aoLadoDe(() -> fichaService.excluirNpc(dono), this::duplicar))
+                .isInstanceOf(ResourceNotFoundException.class);
+
+        assertThat(companheirosVivos()).isZero();
+    }
+
+    @Test
+    @DisplayName("Companheiro de dono já excluído não se duplica")
+    void donoExcluidoRecusa() {
+        jdbc.update("UPDATE fichas SET deleted_at = CURRENT_TIMESTAMP WHERE id = ?", dono);
+
+        assertThatThrownBy(this::duplicar).isInstanceOf(BusinessException.class)
+                .hasMessage("O dono deste companheiro foi excluído.");
+
+        assertThat(companheirosVivos()).isEqualTo(1);
+    }
+
+    private void duplicar() {
+        fichaService.duplicar(companheiro, "Cópia", true);
+    }
+
+    private long companheirosVivos() {
+        return jdbc.queryForObject("SELECT COUNT(*) FROM fichas WHERE dono_ficha_id = ? AND deleted_at IS NULL",
+                Long.class, dono);
+    }
+
+    /**
+     * Faz {@code primeiro} sem confirmar e dispara {@code segundo}, que tem de ficar esperando.
+     * Devolve a recusa do segundo, ou nulo se ele passou depois da espera.
+     */
+    private Throwable aoLadoDe(Runnable primeiro, Runnable segundo) throws Exception {
+        try (ExecutorService fila = Executors.newSingleThreadExecutor()) {
+            Future<?> outro = new TransactionTemplate(transacoes).execute(status -> {
+                primeiro.run();
+                Future<?> disparado = fila.submit(() -> {
+                    autenticar();
+                    segundo.run();
+                });
+                assertThatThrownBy(() -> disparado.get(1500, TimeUnit.MILLISECONDS))
+                        .as("o segundo pedido não esperou o primeiro")
+                        .isInstanceOf(TimeoutException.class);
+                return disparado;
+            });
+            try {
+                outro.get(60, TimeUnit.SECONDS);
+                return null;
+            } catch (ExecutionException e) {
+                return e.getCause();
+            }
+        }
+    }
+
+    private void autenticar() {
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(mestre.getEmail(), null, List.of()));
+    }
+}

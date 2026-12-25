@@ -12,6 +12,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.CategoriaAjuste;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.FichaStatus;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
 import br.com.hydroom.rpg.fichacontrolador.repository.*;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Parte;
@@ -230,7 +231,7 @@ public class FichaAjusteService {
     }
 
     private boolean ehMestre(Long jogoId, Long usuarioId) {
-        return participanteRepository.existsByJogoIdAndUsuarioIdAndRole(jogoId, usuarioId, RoleJogo.MESTRE);
+        return participanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(jogoId, usuarioId, RoleJogo.MESTRE, StatusParticipante.APROVADO);
     }
 
     private Long usuarioAtual() {

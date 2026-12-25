@@ -216,13 +216,13 @@ class AuthorizationServiceTest {
     // --- exigirParticipacao ---
 
     @Test
-    @DisplayName("Administrador e Mestre do jogo passam em exigirParticipacao sem participação de jogador")
+    @DisplayName("Administrador e Mestre aprovado passam em exigirParticipacao")
     void exigirParticipacaoNaoMudaAdminNemMestre() {
         autenticarComo(EMAIL_USUARIO, "ROLE_ADMIN");
         assertThatCode(() -> authorizationService.exigirParticipacao(JOGO_ID, USUARIO_ID)).doesNotThrowAnyException();
 
         autenticarComo(EMAIL_USUARIO, "ROLE_MESTRE");
-        when(participanteRepository.existsByJogoIdAndUsuarioIdAndRole(JOGO_ID, USUARIO_ID, RoleJogo.MESTRE))
+        when(participanteRepository.existsByJogoIdAndUsuarioIdAndStatus(JOGO_ID, USUARIO_ID, StatusParticipante.APROVADO))
             .thenReturn(true);
         assertThatCode(() -> authorizationService.exigirParticipacao(JOGO_ID, USUARIO_ID)).doesNotThrowAnyException();
     }

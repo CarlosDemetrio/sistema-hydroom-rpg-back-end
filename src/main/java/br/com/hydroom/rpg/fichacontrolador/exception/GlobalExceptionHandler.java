@@ -247,6 +247,12 @@ public class GlobalExceptionHandler {
                 ex.getErrors()));
     }
 
+    @ExceptionHandler(ExcessoDePreviasException.class)
+    public ResponseEntity<ErrorResponse> handleExcessoDePrevias(
+            ExcessoDePreviasException ex, HttpServletRequest request) {
+        return erroCliente(HttpStatus.TOO_MANY_REQUESTS, ex.getMessage(), ex, request);
+    }
+
     /**
      * Trata violações de integridade do banco de dados (constraints, unique, etc).
      */

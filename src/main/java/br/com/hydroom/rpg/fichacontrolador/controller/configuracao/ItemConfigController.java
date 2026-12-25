@@ -1,5 +1,8 @@
 package br.com.hydroom.rpg.fichacontrolador.controller.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.service.VisibilidadeDeVantagens;
+import br.com.hydroom.rpg.fichacontrolador.service.VisibilidadeDeVantagens.Visao;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoRequisito;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ItemConfigRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ItemConfigUpdateRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ItemEfeitoRequest;
@@ -53,6 +56,7 @@ public class ItemConfigController {
     private final ItemConfigMapper mapper;
     private final ItemEfeitoMapper efeitoMapper;
     private final ItemRequisitoMapper requisitoMapper;
+    private final VisibilidadeDeVantagens visibilidade;
 
     // ===== ItemConfig CRUD =====
 
@@ -77,7 +81,12 @@ public class ItemConfigController {
     public ResponseEntity<ItemConfigResponse> buscar(@PathVariable Long id) {
         log.info("Buscando item ID: {}", id);
         ItemConfig item = itemConfigService.buscarPorId(id);
-        return ResponseEntity.ok(mapper.toResponse(item));
+        ItemConfigResponse r = mapper.toResponse(item);
+        return ResponseEntity.ok(new ItemConfigResponse(r.id(), r.jogoId(), r.nome(), r.raridadeId(),
+                r.raridadeNome(), r.raridadeCor(), r.tipoId(), r.tipoNome(), r.categoria(), r.peso(), r.valor(),
+                r.duracaoPadrao(), r.nivelMinimo(), r.propriedades(), r.descricao(), r.ordemExibicao(), r.efeitos(),
+                requisitosVisiveis(r.jogoId(), r.requisitos()), r.dataCriacao(), r.dataUltimaAtualizacao(),
+                r.imagem(), r.tags()));
     }
 
     @PostMapping
@@ -178,9 +187,19 @@ public class ItemConfigController {
     @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('ITEM', #id)")
     @Operation(summary = "Listar requisitos de um item")
     public ResponseEntity<List<ItemRequisitoResponse>> listarRequisitos(@PathVariable Long id) {
-        return ResponseEntity.ok(
-            requisitoService.listarRequisitos(id).stream().map(requisitoMapper::toResponse).toList()
-        );
+        return ResponseEntity.ok(requisitosVisiveis(itemConfigService.buscarPorId(id).getJogo().getId(),
+            requisitoService.listarRequisitos(id).stream().map(requisitoMapper::toResponse).toList()));
+    }
+
+    /** O requisito cita a vantagem só por texto: ao Jogador, sai o que não nomeia uma que ele vê. */
+    private List<ItemRequisitoResponse> requisitosVisiveis(Long jogoId, List<ItemRequisitoResponse> todos) {
+        if (todos.stream().noneMatch(q -> q.tipo() == TipoRequisito.VANTAGEM)) {
+            return todos;
+        }
+        Visao visao = visibilidade.noJogo(jogoId);
+        return todos.stream()
+                .filter(q -> q.tipo() != TipoRequisito.VANTAGEM || visao.veNomeada(q.alvo()))
+                .toList();
     }
 
     @PostMapping("/{id}/requisitos")

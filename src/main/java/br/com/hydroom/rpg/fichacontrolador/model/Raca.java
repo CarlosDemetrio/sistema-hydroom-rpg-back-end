@@ -11,6 +11,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
+import org.hibernate.annotations.DynamicUpdate;
 import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -21,6 +22,8 @@ import lombok.NoArgsConstructor;
  * Exemplos: Humano, Elfo, Anão, etc.
  */
 @Entity
+// Só as colunas mudadas: a edição não devolve a chave de uma imagem trocada nesse meio tempo
+@DynamicUpdate
 @Table(name = "racas", uniqueConstraints = {
     @UniqueConstraint(name = "uk_raca_jogo_nome", columnNames = {"jogo_id", "nome"})
 })
@@ -34,7 +37,7 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class Raca extends BaseEntity implements ConfiguracaoEntity {
+public class Raca extends BaseEntity implements ConfiguracaoEntity, ComImagem {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -111,4 +114,7 @@ public class Raca extends BaseEntity implements ConfiguracaoEntity {
     @Convert(converter = ListaTextoConverter.class)
     @Column(name = "cores_pele", columnDefinition = "TEXT")
     private List<String> coresPele = new ArrayList<>();
+
+    @Embedded
+    private ImagemDoCadastro imagem;
 }

@@ -1,0 +1,56 @@
+import {createDiceBox,createDiceRegistries} from '@diegesis/dice';
+import * as P from 'pollyroll/render';
+import {FisicaGravada} from './fisica.js';
+import {sortear,rolar} from '../../../wt-dados/src/app/core/calculo/sorteio.ts';
+const A=window.ARQUIVOS,$=s=>document.querySelector(s);
+// Só na demonstração, para abrir sem servidor: os arquivos estão dentro da página
+const buscar=window.fetch.bind(window);window.fetch=(u,o)=>{const n=String(u.url||u).replace(/^.*?(roughness-map\/|textures\/)/,'$1');return buscar(A[n]||u,o)};
+const FONTES={escama:'almendra',runa:'grenze',animus:'macondo'};
+await Promise.all(Object.values(FONTES).map(async f=>document.fonts.add(await new FontFace('Dado-'+f,`url(${A[f]})`).load())));
+const N=(a,b)=>Array.from({length:b-a+1},(_,i)=>String(a+i)),pt=l=>l.map(x=>/^[69]$/.test(x)?x+'.':x);
+const labels={d6:pt(N(1,6)),d8:pt(N(1,8)),d10:pt([...N(1,9),'0']),d12:pt(N(1,12)),d20:pt(N(1,20))};
+const GRAO=`vec3 pattern(vec3 p,vec3 n,vec3 a,vec3 b){vec3 q=p*2.;vec3 w=q+.6*vec3(sin(q.y*2.3),sin(q.z*2.1),sin(q.x*1.9));float m=.5+.5*sin(w.x+w.y*1.4+w.z*.8);float g=.5+.5*sin(p.x*46.+6.*sin(p.y*3.)+p.z*9.);return mix(b,a,smoothstep(.2,1.,m)*.7+.12*g);}`;
+const est={tema:'escama',modo:'escuro',estilo:'pedra',tela:'mesa',lento:false};
+const PEDRA_A={escama:['#d8a94e','#0a1512','#10231e'],runa:['#d9dd7a','#0b0c0a','#2a2f22'],animus:['#e8c07a','#120720','#3a1a58']};
+const corA=()=>{const [f,b,e]=PEDRA_A[est.tema],font='Dado-'+FONTES[est.tema];return{outline:'none',font,labels,...{pedra:{foreground:f,background:b,edge:e,texture:'pedra-'+est.tema,material:'stone'},osso:{foreground:'#1c0f06',background:'#a88652',edge:'#b8965e',texture:'osso',material:'wood'},metal:{foreground:'#0c0704',background:'#a8702e',edge:'#d49a4c',texture:'metal',material:'metal'}}[est.estilo]}};
+const LUZ={pedra:1.5,osso:1,metal:2};
+const PEDRA_B={escama:[['#17463a','#7fb59c'],'#ffdf9a'],runa:[['#2a2e24','#8f9a52'],'#eef0b0'],animus:[['#3f1d63','#b48fd6'],'#ffdf9a']};
+const corB=()=>{const font='Dado-'+FONTES[est.tema],[c,l]=PEDRA_B[est.tema];return{font,labelStyle:'engraved',...{pedra:{material:{metalness:0,roughness:.2,clearcoat:1},color:c,labelColor:l,pattern:'marble'},osso:{material:{metalness:0,roughness:.42,clearcoat:.35},color:['#a97f45','#e2c998'],labelColor:'#2b190c',pattern:{glsl:GRAO}},metal:{material:{metalness:1,roughness:.34,clearcoat:.2},color:['#f3c376','#c98b3e'],labelColor:'#22130a',pattern:'gradient'}}[est.estilo]}};
+const semMov=matchMedia('(prefers-reduced-motion: reduce)');
+const TEM_3D=(()=>{const g=document.createElement('canvas').getContext('webgl2');g?.getExtension('WEBGL_lose_context')?.loseContext();return !!g})();
+class MesaA{constructor(el,dur,gaveta){this.el=el;this.dur=dur;this.gaveta=gaveta}
+ async abre(esc){const R=createDiceRegistries();for(const k of ['pedra-escama','pedra-runa','pedra-animus','osso','metal'])R.registerTexture(k,{name:k,composite:'source-over',source:`textures/${k}.webp`,source_bump:'',material:'stone'});
+  this.fis=new FisicaGravada();this.fis.duracao=this.dur;this.esc=esc;this.chave=JSON.stringify([est.tema,est.estilo]);
+  this.box=createDiceBox(this.el,{assetPath:'./',worker:false,sounds:false,shadows:'medium',antialias:'msaa',baseScale:esc,timestep:1/120,environment:{source:A['estudio.hdr']},environmentIntensity:LUZ[est.estilo],queueMode:'replace',customColorset:corA(),deps:{registries:R,physics:this.fis}});await this.box.ready}
+ async rolar(dados,direto){if(!TEM_3D)return true;const n=dados.reduce((s,d)=>s+(d.faces===100?2:1),0),w=this.el.clientWidth,h=this.el.clientHeight;const esc=this.gaveta?58:Math.round(Math.min(h*.62,150,Math.sqrt(w*h/n)*.52));const chave=JSON.stringify([est.tema,est.estilo]);
+  if(!this.box||esc!==this.esc||chave!==this.chave){this.fecha();await this.abre(esc)}
+  this.fis.pulado=!!direto;this.fis.alvo=this.gaveta?{x:(34-w/2)*2,y:(h/2-36)*2}:null;this.fis.duracao=this.dur*(est.lento?4:1)*(n>5?1.2:1);
+  const t=dados.flatMap(d=>d.faces===100?[{faces:{kind:'percentile'},results:[Math.floor(d.valor%100/10)*10||100]},{faces:10,results:[d.valor%10||10]}]:[{faces:d.faces,results:[d.valor]}]);
+  try{await this.box.roll(t)}catch(e){if(e.code!=='ROLL_CANCELLED')throw e;return false}return true}
+ pular(){if(this.fis)this.fis.pulado=true}
+ fecha(){this.box?.destroy();this.box=null;this.el.replaceChildren()}}
+class MesaB{constructor(el){this.el=el}
+ #novo(modo){this.t?.dispose();this.modo=modo;this.t=P.createDiceTray(this.el,{skin:corB(),dieScale:3,reducedMotion:modo});this.chave=JSON.stringify([est.tema,est.estilo])}
+ async rolar(dados,direto){if(!TEM_3D)return true;this.ev={v:1,id:crypto.randomUUID(),notation:'1d20',dice:dados.map(d=>({type:'d'+d.faces,value:d.valor,group:0,wave:0})),modifier:0,seed:[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('')};
+  const m=direto?'always':'never';if(!this.t||this.modo!==m||this.chave!==JSON.stringify([est.tema,est.estilo]))this.#novo(m);this.rodando=true;const ev=this.ev;await this.t.playRoll(ev);if(this.ev===ev)this.rodando=false;return this.ev===ev}
+ pular(){if(this.rodando){this.#novo('always');this.t.playRoll(this.ev);this.rodando=false}}
+ fecha(){this.t?.dispose();this.t=null}}
+const mesas=[new MesaA($('#a'),1.5),new MesaB($('#b'))],gav=[new MesaA($('#ga'),1.05,true),new MesaB($('#gb'))];
+const mao=[{faces:20,quantos:1},{faces:12,quantos:1},{faces:8,quantos:1},{faces:6,quantos:2}];let ultimo=null,vez=0;
+const texto=()=>mao.map(g=>g.quantos+'d'+g.faces).join(' + ')||'nenhum dado';
+function mostraMao(){$('#mao').textContent=texto();$('#rolar').textContent=mao.length?'Rolar '+texto():'Escolha um dado';$('#rolar').disabled=!mao.length}
+async function rolaMesa(repete){const r=repete&&ultimo?ultimo:rolar({grupos:mao,soma:0,vale:'todos'});ultimo=r;const v=++vez;window.rodando=true;$('#total').textContent='…';$('#conta').textContent='';
+ await Promise.all(mesas.map(m=>m.rolar(r.dados,repete||semMov.matches)));if(v!==vez)return;window.rodando=false;$('#total').textContent=r.total;$('#conta').textContent=r.dados.map(d=>`d${d.faces}: ${d.valor}`).join('  ·  ')}
+let gv=null,gvez=0;
+function tabela(){for(const u of document.querySelectorAll('.faces'))u.innerHTML=N(1,20).map(n=>`<li${gv&&gv.fim&&+n===gv.v?' class=saiu':''}><span class=d>${n}</span><span class=t>${+n+6}</span></li>`).join('');for(const f of document.querySelectorAll('.frase'))f.parentElement.classList.toggle('com-dado',!!gv),f.innerHTML=gv?(gv.fim?`<b>${gv.v} + 6 = ${gv.v+6}</b>`:''):'Ache o número do d20. O total está embaixo.'}
+async function rolaGaveta(repete){const v=repete&&gv?gv.v:sortear(20),k=++gvez;gv={v,fim:false};tabela();window.rodando=true;await Promise.all(gav.map(m=>m.rolar([{faces:20,valor:v}],repete||semMov.matches)));if(k!==gvez)return;window.rodando=false;gv.fim=true;tabela()}
+const agora=()=>est.tela==='mesa'?rolaMesa:rolaGaveta,atuais=()=>est.tela==='mesa'?mesas:gav;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-campo],[data-faces],#rolar,.g-rolar,#limpar,.palco');if(!b)return;
+ if(b.dataset.campo){est[b.dataset.campo]=b.dataset.valor==='sim'?!est.lento:b.dataset.valor;aplica();if(b.dataset.campo!=='lento')agora()(b.dataset.campo!=='tela'||(est.tela==='mesa'?!!ultimo:!!gv));return}
+ if(b.dataset.faces){const f=+b.dataset.faces,g=mao.find(x=>x.faces===f);if(mao.reduce((s,x)=>s+x.quantos*(x.faces===100?2:1),0)>=12)return;g?g.quantos++:mao.push({faces:f,quantos:1});mostraMao();return}
+ if(b.id==='limpar'){mao.length=0;mostraMao();return}
+ if(window.rodando){atuais().forEach(m=>m.pular());return}
+ if(b.id==='rolar'||(b.classList.contains('palco')&&est.tela==='mesa'&&mao.length))rolaMesa();else if(b.classList.contains('g-rolar'))rolaGaveta()});
+function aplica(){const h=document.documentElement;h.dataset.tema=est.tema;h.dataset.modo=est.modo;$('#mesa').hidden=est.tela!=='mesa';$('#gaveta').hidden=est.tela!=='gaveta';for(const b of document.querySelectorAll('[data-campo]'))b.setAttribute('aria-pressed',b.dataset.campo==='lento'?est.lento:est[b.dataset.campo]===b.dataset.valor)}
+window.demo={est,mesas,gav,mao,aplica,rolaMesa,rolaGaveta,mostraMao};
+aplica();mostraMao();tabela();window.pronto=true;await rolaMesa();

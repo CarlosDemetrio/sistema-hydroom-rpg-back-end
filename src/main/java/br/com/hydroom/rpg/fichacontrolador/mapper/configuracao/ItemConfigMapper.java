@@ -6,6 +6,7 @@ import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ItemConfigUp
 import br.com.hydroom.rpg.fichacontrolador.dto.response.configuracao.ItemConfigResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.configuracao.ItemConfigResumoResponse;
 import br.com.hydroom.rpg.fichacontrolador.model.ItemConfig;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.configuracao.ImagemCadastroResponse;
 import org.mapstruct.*;
 
 /**
@@ -13,6 +14,7 @@ import org.mapstruct.*;
  */
 @Mapper(
     componentModel = MappingConstants.ComponentModel.SPRING,
+    imports = ImagemCadastroResponse.class,
     uses = {TextoOpcional.class, ItemEfeitoMapper.class, ItemRequisitoMapper.class}
 )
 public interface ItemConfigMapper {
@@ -26,6 +28,7 @@ public interface ItemConfigMapper {
     @Mapping(target = "categoria", source = "tipo.categoria")
     @Mapping(target = "dataCriacao", source = "createdAt")
     @Mapping(target = "dataUltimaAtualizacao", source = "updatedAt")
+    @Mapping(target = "imagem", expression = "java(ImagemCadastroResponse.de(\"itens\", entity.getId(), entity.getImagem()))")
     ItemConfigResponse toResponse(ItemConfig entity);
 
     @Mapping(target = "jogoId", source = "jogo.id")
@@ -35,6 +38,7 @@ public interface ItemConfigMapper {
     @Mapping(target = "tipoId", source = "tipo.id")
     @Mapping(target = "tipoNome", source = "tipo.nome")
     @Mapping(target = "categoria", source = "tipo.categoria")
+    @Mapping(target = "imagem", expression = "java(ImagemCadastroResponse.de(\"itens\", entity.getId(), entity.getImagem()))")
     ItemConfigResumoResponse toResumoResponse(ItemConfig entity);
 
     @Mapping(target = "id", ignore = true)
@@ -43,6 +47,7 @@ public interface ItemConfigMapper {
     @Mapping(target = "tipo", ignore = true)
     @Mapping(target = "efeitos", ignore = true)
     @Mapping(target = "requisitos", ignore = true)
+    @Mapping(target = "imagem", ignore = true)
     ItemConfig toEntity(ItemConfigRequest request);
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
@@ -52,6 +57,7 @@ public interface ItemConfigMapper {
     @Mapping(target = "tipo", ignore = true)
     @Mapping(target = "efeitos", ignore = true)
     @Mapping(target = "requisitos", ignore = true)
+    @Mapping(target = "imagem", ignore = true)
     @Mapping(target = "descricao", qualifiedByName = "vazioApaga")
     @Mapping(target = "propriedades", qualifiedByName = "vazioApaga")
     @Mapping(target = "valor", nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.SET_TO_NULL)

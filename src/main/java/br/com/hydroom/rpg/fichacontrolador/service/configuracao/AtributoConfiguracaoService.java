@@ -106,11 +106,11 @@ public class AtributoConfiguracaoService extends AbstractConfiguracaoService<Atr
                 configuracaoExistente.getId(),
                 TipoSigla.ATRIBUTO
             );
-            List<String> bonus = usoConfiguracao.bonusQueCitam(
+            List<String> formulas = usoConfiguracao.formulasQueCitam(
                 configuracaoExistente.getJogo().getId(), configuracaoExistente.getAbreviacao());
-            if (!bonus.isEmpty()) {
+            if (!formulas.isEmpty()) {
                 throw new ConflictException("Não é possível trocar a sigla " + configuracaoExistente.getAbreviacao()
-                    + ": ela é usada na fórmula dos bônus " + String.join(", ", bonus)
+                    + ": ela é usada na " + String.join("; ", formulas)
                     + ". Ajuste essas fórmulas primeiro.");
             }
         }

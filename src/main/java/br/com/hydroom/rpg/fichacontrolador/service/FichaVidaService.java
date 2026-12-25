@@ -27,6 +27,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.CategoriaItem;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.FichaStatus;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.SubcategoriaItem;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaAcaoSessaoRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaEssenciaRepository;
@@ -111,7 +112,7 @@ public class FichaVidaService {
      */
     @Transactional
     public Ficha atualizarVida(Long fichaId, AtualizarVidaRequest request) {
-        Ficha ficha = fichaRepository.findById(fichaId)
+        Ficha ficha = fichaRepository.findByIdParaAlterar(fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
 
         verificarAcessoEscrita(ficha);
@@ -214,8 +215,8 @@ public class FichaVidaService {
                 .toList();
 
         Usuario usuario = getUsuarioAtual();
-        boolean mestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                ficha.getJogo().getId(), usuario.getId(), RoleJogo.MESTRE);
+        boolean mestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                ficha.getJogo().getId(), usuario.getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO);
         boolean dono = !ficha.isNpc() && usuario.getId().equals(ficha.getJogadorId());
 
         // Com penalidade temporária o gravado pode passar do total: a leitura mostra o corte
@@ -646,8 +647,10 @@ public class FichaVidaService {
     static void encher(FichaVida vida, FichaEssencia essencia, List<FichaVidaMembro> membros) {
         vida.setRestauracoes(vida.getRestauracoes() == null ? 1 : vida.getRestauracoes() + 1);
         vida.setVidaAtual(vida.tetoOuTotal());
+        vida.setDevidoNivel(vida.getDevidoNivel() == null ? null : 0);
         if (essencia != null) {
             essencia.setEssenciaAtual(essencia.tetoOuTotal());
+            essencia.setDevidoNivel(essencia.getDevidoNivel() == null ? null : 0);
         }
         membros.forEach(m -> m.setDanoRecebido(0));
     }
@@ -799,8 +802,8 @@ public class FichaVidaService {
 
     private void verificarAcessoMestre(Ficha ficha) {
         Usuario usuarioAtual = getUsuarioAtual();
-        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                ficha.getJogo().getId(), usuarioAtual.getId(), RoleJogo.MESTRE);
+        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                ficha.getJogo().getId(), usuarioAtual.getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO);
         if (!isMestre) {
             throw new ForbiddenException("Apenas o Mestre pode resetar o estado de uma ficha.");
         }
@@ -822,8 +825,8 @@ public class FichaVidaService {
 
     private boolean podeEscrever(Ficha ficha) {
         Usuario usuarioAtual = getUsuarioAtual();
-        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                ficha.getJogo().getId(), usuarioAtual.getId(), RoleJogo.MESTRE);
+        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                ficha.getJogo().getId(), usuarioAtual.getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO);
 
         return isMestre || (!ficha.isNpc() && usuarioAtual.getId().equals(ficha.getJogadorId()));
     }
@@ -832,8 +835,8 @@ public class FichaVidaService {
         Usuario usuarioAtual = getUsuarioAtual();
         Long jogoId = ficha.getJogo().getId();
 
-        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE);
+        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO);
 
         if (isMestre) {
             return;

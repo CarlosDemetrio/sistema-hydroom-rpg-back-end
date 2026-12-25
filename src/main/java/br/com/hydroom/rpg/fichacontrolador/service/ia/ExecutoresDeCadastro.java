@@ -1,0 +1,119 @@
+package br.com.hydroom.rpg.fichacontrolador.service.ia;
+
+import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.*;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.ConfigExportResponse.*;
+import br.com.hydroom.rpg.fichacontrolador.mapper.configuracao.*;
+import br.com.hydroom.rpg.fichacontrolador.model.*;
+import br.com.hydroom.rpg.fichacontrolador.model.ia.TipoCadastroIa;
+import br.com.hydroom.rpg.fichacontrolador.service.configuracao.*;
+import br.com.hydroom.rpg.fichacontrolador.service.ia.ExecutorSimples.Molde;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+import java.util.Map;
+import java.util.Set;
+
+/** Um executor por tipo de cadastro. A vantagem, que tem efeitos e pré-requisitos, fica em {@link VantagemExecutor}. */
+@Configuration
+class ExecutoresDeCadastro {
+
+    private static final Set<String> SO_DESCRICAO = Set.of("descricao");
+
+    @Bean
+    ExecutorDeCadastro atributoExecutor(ApoioDosExecutores apoio, AtributoConfiguracaoService servico,
+                                        AtributoConfigMapper mapper) {
+        return new ExecutorSimples<>(apoio, servico, new Molde<>(TipoCadastroIa.ATRIBUTO, AtributoExport.class,
+                CreateAtributoRequest.class, mapper::toEntity, UpdateAtributoRequest.class, mapper::updateEntity,
+                Set.of("descricao", "formulaImpeto", "descricaoImpeto"))) {
+
+            // O PUT apaga os dois quando não vêm
+            @Override
+            protected void manterAusentes(AtributoConfig registro, Map<String, Object> dados) {
+                if (!dados.containsKey("valorMinimo")) {
+                    dados.put("valorMinimo", registro.getValorMinimo());
+                }
+                if (!dados.containsKey("valorMaximo")) {
+                    dados.put("valorMaximo", registro.getValorMaximo());
+                }
+            }
+
+            @Override
+            protected void limpar(String campo, Map<String, Object> dados) {
+                if (!campo.equals("valorMinimo") && !campo.equals("valorMaximo")) {
+                    super.limpar(campo, dados);
+                }
+            }
+        };
+    }
+
+    @Bean
+    ExecutorDeCadastro tipoAptidaoExecutor(ApoioDosExecutores apoio, TipoAptidaoConfiguracaoService servico,
+                                           TipoAptidaoMapper mapper) {
+        return new ExecutorSimples<>(apoio, servico, new Molde<>(TipoCadastroIa.TIPO_APTIDAO, TipoAptidaoExport.class,
+                CreateTipoAptidaoRequest.class, mapper::toEntity,
+                UpdateTipoAptidaoRequest.class, mapper::updateEntity, SO_DESCRICAO));
+    }
+
+    @Bean
+    ExecutorDeCadastro aptidaoExecutor(ApoioDosExecutores apoio, AptidaoConfiguracaoService servico,
+                                       AptidaoConfigMapper mapper, TipoAptidaoConfiguracaoService tipos) {
+        return new ExecutorSimples<>(apoio, servico, new Molde<>(TipoCadastroIa.APTIDAO, AptidaoExport.class,
+                CreateAptidaoRequest.class, mapper::toEntity,
+                UpdateAptidaoRequest.class, mapper::updateEntity, SO_DESCRICAO)) {
+
+            @Override
+            protected Map<String, String> trocarReferencias(Long jogoId, Map<String, Object> dados) {
+                Object nome = dados.remove("tipoAptidaoNome");
+                if (nome != null) {
+                    dados.put("tipoAptidaoId",
+                            apoio.id(TipoCadastroIa.TIPO_APTIDAO, jogoId, nome.toString(), "tipoAptidaoNome"));
+                }
+                return Map.of("tipoAptidaoId", "tipoAptidaoNome");
+            }
+
+            @Override
+            protected void ligar(AptidaoConfig registro, Long jogoId, Map<String, Object> dados) {
+                if (dados.get("tipoAptidaoId") instanceof Long tipo) {
+                    registro.setTipoAptidao(tipos.buscarDoJogo(tipo, jogoId));
+                }
+            }
+        };
+    }
+
+    @Bean
+    ExecutorDeCadastro bonusExecutor(ApoioDosExecutores apoio, BonusConfiguracaoService servico, BonusConfigMapper mapper) {
+        return new ExecutorSimples<>(apoio, servico, new Molde<>(TipoCadastroIa.BONUS, BonusExport.class,
+                CreateBonusRequest.class, mapper::toEntity, UpdateBonusRequest.class, mapper::updateEntity,
+                Set.of("descricao", "formulaBase")));
+    }
+
+    @Bean
+    ExecutorDeCadastro generoExecutor(ApoioDosExecutores apoio, GeneroConfiguracaoService servico, GeneroConfigMapper mapper) {
+        return new ExecutorSimples<>(apoio, servico, new Molde<>(TipoCadastroIa.GENERO, GeneroExport.class,
+                CreateGeneroRequest.class, mapper::toEntity,
+                UpdateGeneroRequest.class, mapper::updateEntity, SO_DESCRICAO));
+    }
+
+    @Bean
+    ExecutorDeCadastro indoleExecutor(ApoioDosExecutores apoio, IndoleConfiguracaoService servico, IndoleConfigMapper mapper) {
+        return new ExecutorSimples<>(apoio, servico, new Molde<>(TipoCadastroIa.INDOLE, IndoleExport.class,
+                CreateIndoleRequest.class, mapper::toEntity,
+                UpdateIndoleRequest.class, mapper::updateEntity, SO_DESCRICAO));
+    }
+
+    @Bean
+    ExecutorDeCadastro presencaExecutor(ApoioDosExecutores apoio, PresencaConfiguracaoService servico,
+                                        PresencaConfigMapper mapper) {
+        return new ExecutorSimples<>(apoio, servico, new Molde<>(TipoCadastroIa.PRESENCA, PresencaExport.class,
+                CreatePresencaRequest.class, mapper::toEntity,
+                UpdatePresencaRequest.class, mapper::updateEntity, SO_DESCRICAO));
+    }
+
+    @Bean
+    ExecutorDeCadastro categoriaVantagemExecutor(ApoioDosExecutores apoio, CategoriaVantagemService servico,
+                                                 CategoriaVantagemMapper mapper) {
+        return new ExecutorSimples<>(apoio, servico, new Molde<>(TipoCadastroIa.CATEGORIA_VANTAGEM,
+                CategoriaVantagemExport.class, CreateCategoriaVantagemRequest.class, mapper::toEntity,
+                UpdateCategoriaVantagemRequest.class, mapper::updateEntity, Set.of("descricao", "cor")));
+    }
+}

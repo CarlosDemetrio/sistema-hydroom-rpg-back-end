@@ -6,8 +6,16 @@
 echo "🚀 Iniciando Ficha Controlador - Modo Local (Sem OAuth2)"
 echo ""
 
+# Banco do compose (5453) ou um PostgreSQL instalado na máquina (5432)
+if [ -z "$PORTA_BANCO" ]; then
+    PORTA_BANCO=5453
+    if ! pg_isready -h localhost -p 5453 > /dev/null 2>&1 && pg_isready -h localhost -p 5432 > /dev/null 2>&1; then
+        PORTA_BANCO=5432
+    fi
+fi
+
 # Verificar se PostgreSQL está rodando
-if ! pg_isready -h localhost -p 5432 > /dev/null 2>&1; then
+if ! pg_isready -h localhost -p "$PORTA_BANCO" > /dev/null 2>&1; then
     echo "⚠️  PostgreSQL não está rodando!"
     echo ""
     echo "Opções:"
@@ -57,12 +65,12 @@ if [ $? -eq 0 ]; then
     echo "🚀 Iniciando aplicação..."
     echo ""
     echo "📍 URLs disponíveis:"
-    echo "   API: http://localhost:8080/api/public/health"
-    echo "   Swagger: http://localhost:8080/swagger-ui.html"
-    echo "   Actuator: http://localhost:8080/actuator/health"
+    echo "   API: http://localhost:8081/api/public/health"
+    echo "   Swagger: http://localhost:8081/swagger-ui.html"
+    echo "   Actuator: http://localhost:8081/actuator/health"
     echo ""
 
-    ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev-local
+    SPRING_DATASOURCE_URL="jdbc:postgresql://localhost:$PORTA_BANCO/rpg_fichas" ./mvnw spring-boot:run
 else
     echo ""
     echo "❌ Erro na compilação. Verifique os erros acima."

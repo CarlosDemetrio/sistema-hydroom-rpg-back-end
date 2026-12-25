@@ -113,6 +113,12 @@ public class Eventos {
         publicar(destinos, evento("participantes", jogoId, null, null, agora(), aprovados, oQue));
     }
 
+    /** Alguém da mesa mudou de aparência: todos os aprovados releem os participantes. */
+    public void aparencia(Long jogoId) {
+        List<Pessoa> aprovados = aprovados(jogoId);
+        publicar(todos(aprovados), evento("participantes", jogoId, null, null, agora(), aprovados, null));
+    }
+
     /** O jogo mudou. Em exclusão, chamar antes de remover as participações. */
     public void jogo(Long jogoId, String oQue) {
         List<Pessoa> aprovados = aprovados(jogoId);
@@ -147,8 +153,22 @@ public class Eventos {
         }
     }
 
+    /** Proposta da IA que o Mestre aplicou. Chamar antes das gravações, que também chamam {@link #regras}. */
+    public void regrasPelaIa(Long jogoId) {
+        regras(jogoId);
+        TransactionSynchronizationManager.getSynchronizations().stream()
+                .filter(s -> s instanceof AvisoDeRegras aviso && aviso.jogoId.equals(jogoId))
+                .forEach(s -> ((AvisoDeRegras) s).pelaIa = true);
+    }
+
+    /** Quantas pessoas do jogo, fora quem pergunta, estão com o site aberto agora. */
+    public int pessoasConectadas(Long jogoId, String emailDeQuemPergunta) {
+        return canal.quantosConectados(todos(aprovados(jogoId)), emailDeQuemPergunta);
+    }
+
     private final class AvisoDeRegras implements TransactionSynchronization {
         private final Long jogoId;
+        private boolean pelaIa;
 
         private AvisoDeRegras(Long jogoId) {
             this.jogoId = jogoId;
@@ -159,8 +179,8 @@ public class Eventos {
             jogoRepository.somarVersaoRegras(jogoId);
             Long versao = jogoRepository.findVersaoRegras(jogoId).orElse(null);
             List<Pessoa> aprovados = aprovados(jogoId);
-            publicar(todos(aprovados),
-                    evento("regras", jogoId, null, null, versao, aprovados, "mudou as regras do jogo"));
+            Evento evento = evento("regras", jogoId, null, null, versao, aprovados, "mudou as regras do jogo");
+            publicar(todos(aprovados), pelaIa ? evento.comResumo("O Mestre, pela IA, mudou as regras do jogo") : evento);
         }
     }
 

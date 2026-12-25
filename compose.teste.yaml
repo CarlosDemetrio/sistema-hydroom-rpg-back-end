@@ -1,0 +1,46 @@
+# Para experimentar sem conta de desenvolvedor no Google. Só desenvolvimento, só nesta máquina.
+#   docker-compose -f compose.yaml -f compose.teste.yaml up -d --build
+# Banco próprio (projeto "ficha-teste"): as contas de teste não entram no seu banco de desenvolvimento.
+name: ficha-teste
+
+services:
+  google-falso:
+    image: node:22-alpine
+    command: node /app/google-falso.mjs
+    environment:
+      - PORTA=8399
+      - HOST=0.0.0.0
+    volumes:
+      - ./scripts/qa/google-falso.mjs:/app/google-falso.mjs:ro
+    ports:
+      - '127.0.0.1:8399:8399'
+    networks:
+      - rpg-network
+
+  postgres:
+    container_name: !reset null
+    ports: !override
+      - '127.0.0.1:5453:5432'
+
+  backend:
+    container_name: !reset null
+    ports: !override
+      - '127.0.0.1:8081:8081'
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+      - GOOGLE_CLIENT_ID=qa
+      - GOOGLE_CLIENT_SECRET=qa
+      - APP_ADMIN_SEEDEMAILS=admin@qa.local.test
+      # O navegador abre a tela de escolha; o servidor fala com o container pela rede interna
+      - SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_GOOGLE_AUTHORIZATIONURI=http://localhost:8399/auth
+      - SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_GOOGLE_TOKENURI=http://google-falso:8399/token
+      - SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_GOOGLE_USERINFOURI=http://google-falso:8399/userinfo
+      - SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_GOOGLE_USERNAMEATTRIBUTE=sub
+    depends_on:
+      google-falso:
+        condition: service_started
+
+  frontend:
+    container_name: !reset null
+    ports: !override
+      - '127.0.0.1:4201:4201'

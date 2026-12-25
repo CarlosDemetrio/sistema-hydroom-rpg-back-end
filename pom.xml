@@ -5,7 +5,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.0.11</version>
+        <version>4.2.1</version>
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
     <groupId>br.com.hydroom.rpg</groupId>
@@ -15,7 +15,10 @@
     <description>ficha-controlador</description>
     <url/>
     <licenses>
-        <license/>
+        <license>
+            <name>MIT License</name>
+            <url>https://opensource.org/license/mit</url>
+        </license>
     </licenses>
     <developers>
         <developer/>
@@ -28,10 +31,11 @@
     </scm>
     <properties>
         <java.version>25</java.version>
-        <mapstruct.version>1.5.5.Final</mapstruct.version>
-        <native.maven.plugin.version>0.10.6</native.maven.plugin.version>
+        <mapstruct.version>1.7.0</mapstruct.version>
         <!-- Vazio por padrao; o JaCoCo (prepare-agent) preenche antes do surefire. -->
         <argLine/>
+        <!-- Opcoes a mais da JVM dos testes. A fila usa -XX:TieredStopAtLevel=1 quando sao poucas classes. -->
+        <testes.jvm/>
         <aws-sdk.version>2.61.7</aws-sdk.version>
     </properties>
     <dependencies>
@@ -90,15 +94,15 @@
         <!-- Rate Limiting - Bucket4j -->
         <dependency>
             <groupId>com.bucket4j</groupId>
-            <artifactId>bucket4j-core</artifactId>
-            <version>8.10.1</version>
+            <artifactId>bucket4j_jdk17-core</artifactId>
+            <version>8.23.0</version>
         </dependency>
 
         <!-- OpenAPI/Swagger Documentation -->
         <dependency>
             <groupId>org.springdoc</groupId>
             <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
-            <version>3.0.2</version>
+            <version>3.3.1</version>
         </dependency>
 
         <!-- Expression Parser for Formula Evaluation -->
@@ -233,7 +237,7 @@
                     <!-- Um unico processo, reaproveitado, para manter o cache de contexto do Spring. -->
                     <forkCount>1</forkCount>
                     <reuseForks>true</reuseForks>
-                    <argLine>@{argLine} -Xmx1g</argLine>
+                    <argLine>@{argLine} -Xmx1536m ${testes.jvm}</argLine>
                     <!-- Substitui a exclusao padrao de classes internas: @Nested sempre roda. -->
                     <excludes>
                         <exclude>**/nenhum-excluido</exclude>
@@ -243,7 +247,7 @@
             <plugin>
                 <groupId>org.jacoco</groupId>
                 <artifactId>jacoco-maven-plugin</artifactId>
-                <version>0.8.14</version>
+                <version>0.8.16</version>
                 <executions>
                     <execution>
                         <id>prepare-agent</id>
@@ -303,7 +307,6 @@
                     <plugin>
                         <groupId>org.graalvm.buildtools</groupId>
                         <artifactId>native-maven-plugin</artifactId>
-                        <version>${native.maven.plugin.version}</version>
                         <executions>
                             <execution>
                                 <id>build-native</id>

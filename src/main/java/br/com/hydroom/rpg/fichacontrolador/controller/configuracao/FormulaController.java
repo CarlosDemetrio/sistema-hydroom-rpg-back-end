@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.controller.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.service.VisibilidadeDeVantagens;
+import br.com.hydroom.rpg.fichacontrolador.service.VisibilidadeDeVantagens.Visao;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.FormulaPreviewRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.configuracao.FormulaPreviewResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.configuracao.VariaveisDisponiveisResponse;
@@ -29,6 +31,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class FormulaController {
 
     private final FormulaPreviewService formulaPreviewService;
+    private final VisibilidadeDeVantagens visibilidade;
 
     @PostMapping("/preview")
     @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('JOGO', #jogoId)")
@@ -49,6 +52,9 @@ public class FormulaController {
         description = "Retorna siglas agrupadas por tipo (atributos, bônus, vantagens) e variáveis fixas do sistema."
     )
     public ResponseEntity<VariaveisDisponiveisResponse> variaveis(@PathVariable Long jogoId) {
-        return ResponseEntity.ok(formulaPreviewService.listarVariaveis(jogoId));
+        VariaveisDisponiveisResponse variaveis = formulaPreviewService.listarVariaveis(jogoId);
+        Visao visao = visibilidade.noJogo(jogoId);
+        return ResponseEntity.ok(new VariaveisDisponiveisResponse(variaveis.atributos(), variaveis.bonus(),
+                variaveis.vantagens().stream().filter(v -> visao.veNomeada(v.sigla())).toList(), variaveis.fixas()));
     }
 }

@@ -9,6 +9,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.Ficha;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.FichaStatus;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.JogoParticipanteRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.UsuarioRepository;
@@ -94,11 +95,14 @@ public class RenascimentoService {
                 .findByEmail(SecurityContextHolder.getContext().getAuthentication().getName())
                 .orElseThrow(() -> new ForbiddenException("Usuário não encontrado."))
                 .getId();
-        if (!participanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                ficha.getJogo().getId(), usuarioId, RoleJogo.MESTRE)) {
+        if (!participanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                ficha.getJogo().getId(), usuarioId, RoleJogo.MESTRE, StatusParticipante.APROVADO)) {
             throw new ForbiddenException("Apenas o Mestre anota renascimentos.");
         }
         partesDoJogoService.exigir(ficha.getJogo().getId(), ParteDoJogo.RENASCIMENTO);
+        if (ficha.ehCompanheiro()) {
+            throw new BusinessException("Um companheiro acompanha o dono e não renasce.");
+        }
         if (ficha.getStatus() == FichaStatus.MORTA || ficha.getStatus() == FichaStatus.ABANDONADA) {
             throw new BusinessException("Esta ficha está encerrada.");
         }

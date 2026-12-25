@@ -22,6 +22,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaXpLancamento;
 import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
 import br.com.hydroom.rpg.fichacontrolador.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -136,7 +137,7 @@ public class FichaXpService {
     }
 
     /**
-     * O que passou a sobrar com o nível que desceu. Nada é retirado sozinho. NPC não valida saldo
+     * O que passou a sobrar com o nível que desceu. Nada é retirado sozinho. NPC e companheiro não validam saldo
      * nem limite, então só ouve das vantagens.
      */
     private List<String> avisos(Ficha ficha, int nivel) {
@@ -145,7 +146,7 @@ public class FichaXpService {
         Long jogoId = ficha.getJogo().getId();
         List<FichaVantagem> vantagens = fichaVantagemRepository.findByFichaIdWithConfig(fichaId);
 
-        if (!ficha.isNpc()) {
+        if (!ficha.semSaldoDePontos()) {
             PontosFichaService.PontosFicha totais = pontosFichaService.calcularTotais(ficha);
             List<FichaAtributo> atributos = fichaAtributoRepository.findByFichaIdWithConfig(fichaId);
             if (totais.temNivelConfigurado()) {
@@ -214,7 +215,7 @@ public class FichaXpService {
     }
 
     private boolean ehMestre(Long jogoId, Usuario usuario) {
-        return participanteRepository.existsByJogoIdAndUsuarioIdAndRole(jogoId, usuario.getId(), RoleJogo.MESTRE);
+        return participanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(jogoId, usuario.getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO);
     }
 
     private Usuario usuarioAtual() {

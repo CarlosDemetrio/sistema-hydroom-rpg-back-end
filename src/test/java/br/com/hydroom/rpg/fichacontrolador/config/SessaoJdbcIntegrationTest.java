@@ -39,6 +39,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -209,6 +210,56 @@ class SessaoJdbcIntegrationTest {
         assertThat(resposta.statusCode()).isEqualTo(401);
         assertThat(resposta.headers().allValues("Set-Cookie")).noneMatch(c -> c.startsWith("SESSIONID="));
         assertThat(sessoes()).isEqualTo(antes);
+    }
+
+    /*
+     * Os arquivos em sessao-boot-4.0 são bytes gravados no banco por um servidor com Spring Boot 4.0.11.
+     * Se uma versão nova não os ler, publicar desloga todo mundo. Não os gere de novo com a versão nova.
+     */
+
+    @Test
+    @DisplayName("Quem entrou no Spring Boot 4.0 continua logado depois da troca de versão")
+    void sessaoGravadaPelaVersaoAnteriorContinuaValendo() throws Exception {
+        String antigo = "jogador@qa.local.test";
+        usuarioRepository.save(Usuario.builder()
+                .nome("Sessao Antiga").email(antigo).provider("google").providerId(antigo).role("JOGADOR").build());
+        String cookie = gravarSessaoAntiga("contexto-logado", "SPRING_SECURITY_CONTEXT", antigo);
+
+        HttpResponse<String> eu = chamar("GET", "/api/v1/usuarios/me", cookie);
+
+        assertThat(eu.statusCode()).isEqualTo(200);
+        assertThat(eu.body()).contains(antigo);
+    }
+
+    @Test
+    @DisplayName("Login começado no Spring Boot 4.0 termina na versão nova")
+    void loginComecadoNaVersaoAnteriorTermina() throws Exception {
+        String cookie = gravarSessaoAntiga("login-em-andamento",
+                "org.springframework.security.oauth2.client.web.HttpSessionOAuth2AuthorizationRequestRepository"
+                        + ".AUTHORIZATION_REQUEST", null);
+
+        HttpResponse<String> volta = chamar("GET", "/login/oauth2/code/google?code=codigo&state="
+                + java.net.URLEncoder.encode("ReUKDTg82r-fMYwdhAfUB58-RGWlB95U03ptIFPyx7o=", StandardCharsets.UTF_8), cookie);
+
+        assertThat(volta.headers().firstValue("Location")).hasValue(telas);
+        assertThat(chamar("GET", "/api/v1/usuarios/me", par(cookieDeSessao(volta))).statusCode()).isEqualTo(200);
+    }
+
+    /** Grava a sessão como o servidor antigo a deixou e devolve o cookie do navegador. */
+    private String gravarSessaoAntiga(String arquivo, String atributo, String principal) throws IOException {
+        byte[] bytes;
+        try (var entrada = getClass().getResourceAsStream("/sessao-boot-4.0/" + arquivo + ".b64")) {
+            bytes = Base64.getMimeDecoder().decode(entrada.readAllBytes());
+        }
+        String primaria = UUID.randomUUID().toString();
+        String id = UUID.randomUUID().toString();
+        long agora = System.currentTimeMillis();
+        jdbc.update("insert into spring_session (primary_id, session_id, creation_time, last_access_time, "
+                        + "max_inactive_interval, expiry_time, principal_name) values (?, ?, ?, ?, ?, ?, ?)",
+                primaria, id, agora, agora, TRINTA_DIAS, agora + TRINTA_DIAS * 1000, principal);
+        jdbc.update("insert into spring_session_attributes (session_primary_id, attribute_name, attribute_bytes) "
+                + "values (?, ?, ?)", primaria, atributo, bytes);
+        return "SESSIONID=" + Base64.getEncoder().encodeToString(id.getBytes(StandardCharsets.UTF_8));
     }
 
     private int sessoes() {

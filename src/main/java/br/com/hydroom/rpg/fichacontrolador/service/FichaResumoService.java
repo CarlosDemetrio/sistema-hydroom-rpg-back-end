@@ -8,6 +8,7 @@ import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
 import br.com.hydroom.rpg.fichacontrolador.repository.*;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaVisibilidadeRepository;
 import lombok.RequiredArgsConstructor;
@@ -119,6 +120,13 @@ public class FichaResumoService {
             pontosAptidaoDisponiveis = 0;
         }
 
+        // Companheiro não distribui pontos: sem isto a tela pediria para retirar o que o Mestre deu
+        if (ficha.ehCompanheiro()) {
+            pontosAtributoDisponiveis = 0;
+            pontosAptidaoDisponiveis = 0;
+            pontosVantagemDisponiveis = 0;
+        }
+
         OrigensFichaResponse origens = null;
         if (comOrigens && vida != null && essencia != null && ameaca != null) {
             origens = origensPara(ficha, isMestre, new FichaPreviewService.Gravados(
@@ -204,8 +212,8 @@ public class FichaResumoService {
         Usuario usuarioAtual = getUsuarioAtual();
         Long jogoId = ficha.getJogo().getId();
 
-        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE);
+        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO);
 
         if (isMestre) {
             return true;

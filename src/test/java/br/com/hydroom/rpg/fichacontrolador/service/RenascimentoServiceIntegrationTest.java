@@ -192,6 +192,18 @@ class RenascimentoServiceIntegrationTest {
         assertThat(gloria(20).valor()).isEqualTo(20);
     }
 
+    @Test
+    @DisplayName("Companheiro não renasce")
+    void companheiro() {
+        Long dono = fichaId;
+        fichaId = fichaService.criar(new CreateFichaRequest(
+                jogo.getId(), "Águia", jogador.getId(), null, null, null, null, null, false)).getId();
+        fichaRepository.findById(fichaId).orElseThrow().setDonoFichaId(dono);
+        sincronizar();
+
+        assertThatThrownBy(() -> anotar(1, 0)).hasMessage("Um companheiro acompanha o dono e não renasce.");
+    }
+
     private FichaResumoResponse resumo() {
         return resumoService.getResumo(fichaId);
     }

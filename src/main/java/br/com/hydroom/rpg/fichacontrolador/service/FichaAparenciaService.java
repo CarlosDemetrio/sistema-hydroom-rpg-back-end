@@ -13,6 +13,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.Raca;
 import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.FichaStatus;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
 import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoRacaRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaDescricaoFisicaRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaRepository;
@@ -201,7 +202,7 @@ public class FichaAparenciaService {
     private boolean conferirAcesso(Ficha ficha) {
         Usuario usuario = getUsuarioAtual();
         Long jogoId = ficha.getJogo().getId();
-        if (participanteRepository.existsByJogoIdAndUsuarioIdAndRole(jogoId, usuario.getId(), RoleJogo.MESTRE)) {
+        if (participanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(jogoId, usuario.getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO)) {
             return true;
         }
         if (ficha.isNpc()) {

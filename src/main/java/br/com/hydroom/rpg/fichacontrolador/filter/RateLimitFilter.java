@@ -15,6 +15,9 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.net.Inet4Address;
+import java.net.InetAddress;
+import java.nio.ByteBuffer;
 
 /**
  * Filtro de Rate Limiting aplicado a todas as requisições.
@@ -25,7 +28,15 @@ import java.io.IOException;
 @Slf4j
 public class RateLimitFilter extends OncePerRequestFilter {
 
+    /** Marca o pedido que o {@link LimiteDoLoginFilter} já contou. */
+    static final String JA_CONTADO = RateLimitFilter.class.getName() + ".contado";
+
     private final RateLimitConfig rateLimitConfig;
+
+    @Override
+    protected boolean shouldNotFilter(@NonNull HttpServletRequest request) {
+        return request.getAttribute(JA_CONTADO) != null;
+    }
 
     @Override
     protected void doFilterInternal(@NonNull HttpServletRequest request,
@@ -80,21 +91,25 @@ public class RateLimitFilter extends OncePerRequestFilter {
     }
 
     /**
-     * Obtém o IP real do cliente, considerando proxies.
+     * Só o endereço da conexão. Atrás do repasse o Spring já o acerta; ler X-Forwarded-For ou
+     * X-Real-IP à mão deixaria qualquer um inventar um endereço e recomeçar o limite.
+     * Em IPv6 vale a faixa /64, que costuma ser a casa inteira: trocar de endereço dentro dela
+     * também recomeçaria o limite.
      */
-    private String getClientIP(HttpServletRequest request) {
-        String xForwardedFor = request.getHeader("X-Forwarded-For");
-
-        if (xForwardedFor != null && !xForwardedFor.isEmpty()) {
-            // X-Forwarded-For pode conter múltiplos IPs, pegar o primeiro
-            return xForwardedFor.split(",")[0].trim();
+    static String getClientIP(HttpServletRequest request) {
+        String endereco = request.getRemoteAddr();
+        try {
+            // ofLiteral só interpreta o texto, sem consultar nome; o IPv4 escrito como IPv6 volta IPv4.
+            InetAddress ip = InetAddress.ofLiteral(endereco.split("%", 2)[0]);
+            if (ip instanceof Inet4Address) {
+                return ip.getHostAddress();
+            }
+            ByteBuffer faixa = ByteBuffer.wrap(ip.getAddress());
+            return String.format("%x:%x:%x:%x::/64",
+                    faixa.getShort() & 0xffff, faixa.getShort() & 0xffff,
+                    faixa.getShort() & 0xffff, faixa.getShort() & 0xffff);
+        } catch (IllegalArgumentException naoEEndereco) {
+            return endereco;
         }
-
-        String xRealIP = request.getHeader("X-Real-IP");
-        if (xRealIP != null && !xRealIP.isEmpty()) {
-            return xRealIP;
-        }
-
-        return request.getRemoteAddr();
     }
 }

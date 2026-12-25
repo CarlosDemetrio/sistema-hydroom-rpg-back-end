@@ -38,6 +38,7 @@ public class ReordenacaoService {
     private final VantagemConfigRepository vantagemRepository;
     private final Eventos eventos;
     private final CondicaoConfigRepository condicaoRepository;
+    private final ImagemDeCadastroService imagemService;
 
     @Transactional
     public void reordenarAtributos(Long jogoId, List<ReordenarItemRequest> itens) {
@@ -161,6 +162,8 @@ public class ReordenacaoService {
 
     @Transactional
     public void reordenarRacas(Long jogoId, List<ReordenarItemRequest> itens) {
+        // Mesma ordem de trava da duplicação do jogo (por id), para não dar impasse
+        imagemService.travarDoJogo(Raca.class, jogoId);
         for (ReordenarItemRequest item : itens) {
             Raca entity = racaRepository.findById(item.id())
                     .orElseThrow(() -> new ResourceNotFoundException("Raça não encontrada: " + item.id()));

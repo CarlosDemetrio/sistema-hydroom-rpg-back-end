@@ -1,0 +1,50 @@
+// Controlador de física entregue à biblioteca pela opção oficial `deps.physics`.
+// Grava a jogada inteira antes de animar, recusa a que para torta, empilhada ou fora do quadro,
+// e depois só toca a gravação. "Pular" vai para o último quadro.
+import {LocalPhysicsHost} from '@diegesis/physics';
+const rodar=(q,[x,y,z])=>{const tx=2*(q.y*z-q.z*y),ty=2*(q.z*x-q.x*z),tz=2*(q.x*y-q.y*x);return[x+q.w*tx+q.y*tz-q.z*ty,y+q.w*ty+q.z*tx-q.x*tz,z+q.w*tz+q.x*ty-q.y*tx]};
+const mul=(a,b)=>({w:a.w*b.w-a.x*b.x-a.y*b.y-a.z*b.z,x:a.w*b.x+a.x*b.w+a.y*b.z-a.z*b.y,y:a.w*b.y-a.x*b.z+a.y*b.w+a.z*b.x,z:a.w*b.z+a.x*b.y-a.y*b.x+a.z*b.w});
+const nlerp=(a,b,t)=>{const s=a.x*b.x+a.y*b.y+a.z*b.z+a.w*b.w<0?-1:1,q={x:a.x+(b.x*s-a.x)*t,y:a.y+(b.y*s-a.y)*t,z:a.z+(b.z*s-a.z)*t,w:a.w+(b.w*s-a.w)*t},m=Math.hypot(q.x,q.y,q.z,q.w);return{x:q.x/m,y:q.y/m,z:q.z/m,w:q.w/m}};
+const guardadas=new WeakMap();
+function forma(s){let f=guardadas.get(s);if(f)return f;
+ if(s.kind==='cylinder')f={raio:s.radiusTop,altura:s.height/2,normais:[[0,1,0],[0,-1,0]]};
+ else{const v=s.vertices;const n=s.faces.map(([a,b,c])=>{const A=v[a],u=v[b].map((k,i)=>k-A[i]),w=v[c].map((k,i)=>k-A[i]);const n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]],m=Math.hypot(...n);const sinal=n[0]*A[0]+n[1]*A[1]+n[2]*A[2]<0?-1:1;return n.map(k=>k/m*sinal)});const A=v[s.faces[0][0]];f={raio:Math.hypot(...A),altura:Math.abs(n[0][0]*A[0]+n[0][1]*A[1]+n[0][2]*A[2]),normais:n}}
+ guardadas.set(s,f);return f}
+const assentar=(estado,f)=>{let n=null,z=2;for(const k of f.normais){const r=rodar(estado.quaternion,k);if(r[2]<z){z=r[2];n=r}}// menor giro que deita a face
+ const q={x:-n[1],y:n[0],z:0,w:1-n[2]},m=Math.hypot(q.x,q.y,q.w)||1;return{inclinacao:Math.acos(Math.min(1,-z)),ajuste:{x:q.x/m,y:q.y/m,z:0,w:q.w/m}}};
+export class FisicaGravada{
+ active=false;#h=new LocalPhysicsHost();#w=1;#a=1;#lancados=[];#filme=[];#pos=0;#passo=1;
+ duracao=1.6;pulado=false;medida={tentativas:0,ms:0,quadros:0,ok:true};
+ async initialize(o,w,h){this.#h.setTimestep(1/120);this.#h.init({gravity:-9.8*o.gravityMultiplier,friction:.32,deskRestitution:.42,barrierRestitution:.55,solverIterations:14,sleepSpeedLimit:4,sleepTimeLimit:.5,linearDamping:.1,angularDamping:.22});this.active=true;this.updateBarriers(w,h)}
+ updateBarriers(w,h){this.#w=w;this.#a=h;this.#h.updateBarriers(w,h,.93)}
+ async spawnBatch(l){if(l!==this.#lancados){this.#lancados=l;this.#arrumar()}this.#h.spawnBatch(l)}
+ // As paredes ficam um raio para dentro do quadro e os dados saem em fila de um lado, sem nascer um dentro do outro.
+ #arrumar(){const l=this.#lancados,r=Math.max(...l.map(p=>forma(p.shape).raio)),W=this.#w-r*1.02,H=this.#a-r*1.02;this.#h.updateBarriers(this.#w,this.#a,.96);const lado=this.alvo?1:Math.random()<.5?-1:1,linhas=Math.max(1,Math.floor((2*H)/(r*2.1)+1)),ordem=l.map((_,i)=>i).sort(()=>Math.random()-.5);
+  l.forEach((p,i)=>{const o=ordem[i],col=Math.floor(o/linhas),lin=o%linhas,nesta=Math.min(linhas,l.length-col*linhas),vao=nesta>1?Math.min(2.3*r,2*H/(nesta-1)):0;p.pos.x=lado*Math.max(-W,W-r*.2-col*r*2.15);p.pos.y=(lin-(nesta-1)/2)*vao+(nesta===1?(Math.random()-.5)*H:0);p.pos.z=r*(1.6+Math.random()*1.6);
+   const f=W*(5.2+Math.random()*3.4),a=(Math.random()-.5)*1.1;p.velocity.x=-lado*f*Math.cos(a);p.velocity.y=f*Math.sin(a);p.velocity.z=-80-Math.random()*250;const g=10+Math.random()*12;if(p.shape.kind==='cylinder'){p.velocity.z=r*22;p.velocity.x*=.35;p.velocity.y*=.35;p.angle.x=16+Math.random()*9;p.angle.y=(Math.random()-.5)*6;p.angle.z=(Math.random()-.5)*6}else{p.angle.x=(Math.random()-.5)*g;p.angle.y=-lado*g;p.angle.z=(Math.random()-.5)*g}const x=Math.random()-.5,y=Math.random()-.5,z=Math.random()-.5,m=Math.hypot(x,y,z)||1;p.axis.x=x/m;p.axis.y=y/m;p.axis.z=z/m;p.axis.a=Math.random()})}
+ // Onde cada dado deve repousar: deitado, na mesa, dentro do quadro e sem invadir o vizinho.
+ #repouso(q){const R=q.map(e=>{const f=forma(this.#lancados[e.index].shape),s=assentar(e,f);return{f,...s,x:e.position.x,y:e.position.y}});
+  for(let v=0;v<40;v++){let mexeu=false;for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){const a=R[i],b=R[j];let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);const m=(a.f.raio+b.f.raio)*.93;if(d<m){if(d<1){dx=1;dy=.3;d=1.05}const k=(m-d)/2/d+.002;a.x-=dx*k;a.y-=dy*k;b.x+=dx*k;b.y+=dy*k;mexeu=true}}
+   for(const a of R){const W=this.#w-a.f.raio*1.2,H=this.#a-a.f.raio*1.2;a.x=Math.max(-W,Math.min(W,a.x));a.y=Math.max(-H,Math.min(H,a.y))}if(!mexeu)break}
+  let nota=0;R.forEach((a,i)=>{const p=q[i].position,d=Math.hypot(a.x-p.x,a.y-p.y)/a.f.raio;nota+=Math.max(0,d-.35)*4+Math.max(0,a.inclinacao-.45)*6+Math.max(0,p.z/a.f.altura-1.6)*(a.f.altura<10?.3:4)});return{R,nota}}
+ #gravar(){const F=[];let quieto=0;for(let i=0;i<340;i++){const{states}=this.#h.step(1);const a=F[F.length-1];F.push(states);if(a){let mexe=0;for(let k=0;k<states.length;k++){const A=a[k],B=states[k];mexe=Math.max(mexe,Math.hypot(A.position.x-B.position.x,A.position.y-B.position.y,A.position.z-B.position.z)*.4,Math.hypot(A.quaternion.x-B.quaternion.x,A.quaternion.y-B.quaternion.y,A.quaternion.z-B.quaternion.z,A.quaternion.w-B.quaternion.w)*40)}quieto=mexe<.12?quieto+1:0;if(quieto>5)break}}return F}
+ async simulate(){const t0=performance.now();let melhor=null,n=0;
+  do{if(n)this.#sacudir();const F=this.#gravar(),{R,nota}=this.#repouso(F[F.length-1]);n++;if(!melhor||nota<melhor.nota)melhor={nota,F,R}}while(melhor.nota>.8&&n<60&&performance.now()-t0<(this.orcamento??40));
+  const F=melhor.F,R=melhor.R,fim=F[F.length-1],N=Math.min(F.length,44);while(F.length<60)F.push(fim);
+  for(let i=F.length-N;i<F.length;i++){let t=(i-(F.length-N)+1)/N;t=t*t*(3-2*t);F[i]=F[i].map((e,k)=>{const r=R[k],p=fim[k].position;return{...e,position:{x:e.position.x+(r.x-p.x)*t,y:e.position.y+(r.y-p.y)*t,z:Math.max(r.f.altura,e.position.z+(r.f.altura-p.z)*t)},quaternion:mul(nlerp({x:0,y:0,z:0,w:1},r.ajuste,t),e.quaternion)}})}
+  // Desloca a jogada inteira, sem mudar o movimento: para o ponto pedido ou para perto do centro.
+  {const X=R.map(r=>r.x),Y=R.map(r=>r.y),cx=(Math.min(...X)+Math.max(...X))/2,cy=(Math.min(...Y)+Math.max(...Y))/2;let dx=-cx*.8,dy=-cy*.8;if(this.alvo){dx=this.alvo.x-cx;dy=this.alvo.y-cy}
+  for(let i=0;i<F.length;i++)F[i]=F[i].map(e=>({...e,position:{x:e.position.x+dx,y:e.position.y+dy,z:e.position.z}}))}
+  F[F.length-1].forEach(e=>e.sleepState=2);this.#filme=F;this.#pos=0;this.#passo=Math.min(2.2,Math.max(.75,F.length/120/this.duracao));this.medida={tentativas:n,ms:performance.now()-t0,quadros:F.length,ok:melhor.nota<=.01,nota:melhor.nota};
+  return{states:F[F.length-1],allAsleep:true,collideEvents:[]}}
+ #sacudir(){this.#arrumar();this.#h.clear();this.#h.spawnBatch(this.#lancados)}
+ async step(n){const F=this.#filme,u=F.length-1;this.#pos=this.pulado?u:Math.min(u,this.#pos+n*this.#passo);const i=Math.floor(this.#pos),t=this.#pos-i;if(i>=u)return{states:F[u],allAsleep:true,collideEvents:[]};
+  const A=F[i],B=F[i+1];return{states:A.map((a,k)=>{const b=B[k],p=a.position,q=b.position;return{index:a.index,sleepState:0,position:{x:p.x+(q.x-p.x)*t,y:p.y+(q.y-p.y)*t,z:p.z+(q.z-p.z)*t},quaternion:nlerp(a.quaternion,b.quaternion,t)}}),allAsleep:false,collideEvents:[]}}
+ detalhe(i){const f=forma(this.#lancados[i].shape);return[f.raio.toFixed(1),f.altura.toFixed(1)]}
+ async remove(i){this.#h.remove(i)} async tossReroll(){} clear(){this.#h.clear()} destroy(){this.#h.destroy();this.active=false}
+ buildSpawnPayloads(d,f){return d.map((m,index)=>({index,shape:f.getShapeDescriptor(m.throw.type),mass:m.mass,shapeTag:m.shape,pos:m.throw.pos,velocity:m.throw.velocity,angle:m.throw.angle,axis:m.throw.axis}))}
+ buildSettledPayloads(){return[]}
+ applyStates(l,d){for(const s of l){const m=d[s.index];if(!m)continue;m.position.copy(s.position);m.quaternion.copy(s.quaternion);m.body?.quaternion.copy(s.quaternion);if(m.body)m.body.sleepState=s.sleepState}}
+ markAllKinematic(d){for(const m of d)if(m?.body)m.body.type=3}
+ resetMeshesToInitial(l,d){this.applyStates(this.#filme[0],d);for(const m of d)if(m.body){m.body.sleepState=0;m.body.type=1}}
+}

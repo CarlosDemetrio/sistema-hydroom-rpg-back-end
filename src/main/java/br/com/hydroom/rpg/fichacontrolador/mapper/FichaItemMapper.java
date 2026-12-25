@@ -3,6 +3,7 @@ package br.com.hydroom.rpg.fichacontrolador.mapper;
 import br.com.hydroom.rpg.fichacontrolador.model.RaridadeItemConfig;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaItemResponse;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaItem;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.configuracao.ImagemCadastroResponse;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingConstants;
@@ -12,7 +13,7 @@ import org.mapstruct.MappingConstants;
  *
  * <p>pesoEfetivo é ignorado aqui — calculado no service e injetado no controller.</p>
  */
-@Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
+@Mapper(componentModel = MappingConstants.ComponentModel.SPRING, imports = ImagemCadastroResponse.class)
 public interface FichaItemMapper {
 
     @Mapping(target = "fichaId", source = "ficha.id")
@@ -33,6 +34,9 @@ public interface FichaItemMapper {
     @Mapping(target = "dados", ignore = true)
     @Mapping(target = "podeEquipar", ignore = true)
     @Mapping(target = "motivos", ignore = true)
+    @Mapping(target = "descricao", source = "itemConfig.descricao")
+    @Mapping(target = "imagem", expression = "java(fichaItem.getItemConfig() == null ? null : ImagemCadastroResponse.de("
+            + "\"itens\", fichaItem.getItemConfig().getId(), fichaItem.getItemConfig().getImagem()))")
     FichaItemResponse toResponse(FichaItem fichaItem);
 
     /** Item do catálogo não grava a raridade: vale a do catálogo. */

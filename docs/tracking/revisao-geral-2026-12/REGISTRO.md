@@ -576,3 +576,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - Renascimento e ascensão analisados (Fênix, dispensada): BE-88 a 91, FE-149 a 151; BE-92 só se o Mestre mudar as dúvidas 1 ou 2. Ordem no resultado da análise. Dúvidas 1 e 2 têm de ser respondidas antes de publicar.
 - FE-130 fase 1 aceita (Rotor, dispensado; prova/optimus fdaa277e, provas em entregas/rotor-provas): ir até Optimus 2 com Angular 22, sem nenhuma branch de tela aberta. Fase 2 com revisão Opus e teste do Vigia. Esteira precisa de Node 22.22.3 ou mais novo.
 - FE-116 parte 1 revisada (Cotovia): sorteio justo aprovado; 1 ajuste de toque (44 px na regra comum, `.p-togglebutton`) com o Pião.
+- FE-95 pronto (3c49f27a): revisão com a Cotovia.

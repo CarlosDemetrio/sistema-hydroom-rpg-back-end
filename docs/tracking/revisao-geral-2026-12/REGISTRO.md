@@ -563,3 +563,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - QA-20 parte 1 integrada (13c2648f): curto na frente, sem cobertura no dia a dia, metade da memória em até 3 classes, `testar.sh`. Telas em medição.
 - Dono: aptidões e vantagens também visíveis e fáceis em todo personagem e NPC (menos usadas que os bônus). Acrescentado ao FE-147, com a Miçanga.
 - DOC-1 etapas 1 e 2 aceitas e integradas (docs/wiki f56abc69, docs/readme 13a8abd2). Etapa 3 (arquitetura) com o Cronista. Fila menor: `calculo-ficha.casos.spec.ts` procurar também a pasta com o nome público do repositório; `app-form-field-error` com cor escrita contra o PADROES-UI; `NgTemplateOutlet` sem uso em StepAtributos.
+- BE-76 pronto (ca76a4e9): revisão 3a de BE-73 + BE-76 com a Vedeta, junto do ajuste do BE-75. FE-110 guard pronto (c60969d8): revisão com o Ferrete, depois do limite.

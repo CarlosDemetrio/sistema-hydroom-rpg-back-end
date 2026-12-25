@@ -650,3 +650,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - BE-71 junção e ajustes (01afdabe): revisão final com o Ferrete. BE-72 com o Tabelião.
 - Integrados no servidor: cache (d20107b7, e7f67512) e BE-79 (b5147f70), em 02cc8c4c. FE-110 APROVADO e integrado (4cc4e6e8). FE-90 na junção de tags APROVADO, em junção. FE-157 e ajuste do FE-154 APROVADOS (0eba08c5): publicar com o BE-94; sugestão 1 (caixa já marcada) com a Láurea no FE-155. BE-72 com o Caduceu (fix/be-oauth-ia), Tabelião dispensado.
 - FE-90 (detalhar) e FE-116 parte 2 integrados nas telas junto do cache; 470 testes da junção verdes. Aviso de contas no cabeçalho conferido pelo Vigia em WebKit. A conferir no QA do lote: painel do detalhe relê depois de editar, com o cache ligado.
+- FE-145: 1 ajuste (aviso de pontos da troca não some depois de gravar), com o Esmeril dentro da fix/fe-criacao-curta. O voltar-fecha já está certo na ponta das telas.

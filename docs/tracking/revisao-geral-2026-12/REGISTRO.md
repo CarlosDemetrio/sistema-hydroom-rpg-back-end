@@ -384,7 +384,7 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | BE-42 XP e renascimentos editados sem mínimo nem máximo; nível de atributo, dano por membro e XP concedido sem máximo | | | na fila, só o Mestre altera (lista na [entrega do BE-41](pacotes/BE-41-ENTREGA.md)) |
 | 3b peso, voltar do celular e temas (38469c0) | QA - Vigia | | NÃO PASSOU: A–D ([relatório](achados/QA-PESO-VOLTAR.md)); peso e temas certos no resto; terceira publicação espera o FE-65 |
 | FE-65 voltar nos menus e aviso de peso ao vivo | Builder FE - Portaló | fix/fe-voltar-menus (wt-menus) | em construção ([ficha](pacotes/FE-65.md)) |
-| FE-64 NPC visível só com nome e imagem na tela | Builder FE - Retrós | fix/fe-npc-visivel (wt-npc-fe) | em construção ([ficha](pacotes/BE-39.md)) |
+| FE-64 NPC visível só com nome e imagem na tela | Builder FE - Retrós | fix/fe-npc-visivel (wt-npc-fe) | entregue em 6fb9f47 ([entrega](pacotes/FE-64-ENTREGA.md)); 3a com a Tessela depois do FE-29 |
 | BE-43 validador de fórmula aceita "nivel +" (incompleta) nas vantagens | | | na fila, pequeno |
 | BE-44 total cortado em zero: conta vazia e bruto no resumo | Builder BE - Boia | fix/be-total-cortado (wt-canal), sobre a fix/be-itens-uso | entregue em 1c44aedb ([entrega](pacotes/BE-44-ENTREGA.md)); APROVADO ([parecer](achados/REVISAO-BE-44.md)); entra com o BE-16A ([ficha](pacotes/BE-44.md)) |
 | FE-41 usar item, efeito próprio e dado na ficha; FE-42 fórmula e dado no cadastro | Builder FE - Escabelo | fix/fe-itens-uso (wt-fe-itens), sobre a fix/fe-ajuste-dado | em construção ([FE-41](pacotes/FE-41.md), [FE-42](pacotes/FE-42.md)); publica com BE-16A |

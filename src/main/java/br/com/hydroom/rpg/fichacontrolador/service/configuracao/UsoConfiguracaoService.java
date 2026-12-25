@@ -209,7 +209,8 @@ public class UsoConfiguracaoService {
             return List.of();
         }
         Pattern citacao = Pattern.compile(
-                "(?<![A-Za-z0-9_])" + Pattern.quote(sigla) + "(?![A-Za-z0-9_])", Pattern.CASE_INSENSITIVE);
+                "(?<![\\p{L}0-9_])" + Pattern.quote(sigla) + "(?![\\p{L}0-9_])",
+                Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
         return entityManager.createQuery(
                         "select b from BonusConfig b where b.jogo.id = :jogo and b.deletedAt is null "
                                 + "order by b.ordemExibicao", BonusConfig.class)

@@ -692,8 +692,8 @@ public class FichaCalculationService {
         if (formula != null) {
             variaveis.forEach((sigla, total) -> {
                 // Aceita minúscula e número colado ("2vig"), que também calculam
-                if (Pattern.compile("(?<![A-Za-z_])" + Pattern.quote(sigla) + "(?![A-Za-z0-9_])",
-                        Pattern.CASE_INSENSITIVE).matcher(formula).find()) {
+                if (Pattern.compile("(?<![\\p{L}_])" + Pattern.quote(sigla) + "(?![\\p{L}0-9_])",
+                        Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE).matcher(formula).find()) {
                     usadas.put(sigla, total);
                 }
             });

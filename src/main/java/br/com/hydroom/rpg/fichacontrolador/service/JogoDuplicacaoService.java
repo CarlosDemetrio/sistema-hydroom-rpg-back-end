@@ -314,6 +314,8 @@ public class JogoDuplicacaoService {
                         .formulaCusto(original.getFormulaCusto())
                         .descricaoEfeito(original.getDescricaoEfeito())
                         .tipoVantagem(original.getTipoVantagem())
+                        .permiteEscolhaJogador(original.getPermiteEscolhaJogador())
+                        .pontosDevolvidos(original.getPontosDevolvidos())
                         .categoriaVantagem(original.getCategoriaVantagem() == null ? null
                                 : categorias.get(original.getCategoriaVantagem().getId()))
                         .ordemExibicao(original.getOrdemExibicao())

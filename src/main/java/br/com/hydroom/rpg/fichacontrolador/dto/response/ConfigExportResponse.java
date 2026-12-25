@@ -150,7 +150,9 @@ public record ConfigExportResponse(
             TipoVantagem tipoVantagem,
             String categoriaNome,
             List<VantagemEfeitoExport> efeitos,
-            List<PreRequisitoExport> preRequisitos
+            List<PreRequisitoExport> preRequisitos,
+            Boolean permiteEscolhaJogador,
+            Integer pontosDevolvidos
     ) {}
 
     public record ClasseBonusExport(String bonusNome, BigDecimal valorPorNivel) {}

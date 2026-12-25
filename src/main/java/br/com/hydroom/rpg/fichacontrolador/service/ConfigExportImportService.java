@@ -282,7 +282,8 @@ public class ConfigExportImportService {
                                         nome(nomesAtributos, p.getAtributo(), AtributoConfig::getId),
                                         nome(nomesAptidoes, p.getAptidao(), AptidaoConfig::getId),
                                         p.getNivelMinimo(), p.getValorMinimo()))
-                                .toList()))
+                                .toList(),
+                        v.getPermiteEscolhaJogador(), v.getPontosDevolvidos()))
                 .toList();
 
         var categorias = listaCategorias.stream()
@@ -562,6 +563,8 @@ public class ConfigExportImportService {
                     .formulaCusto(item.formulaCusto())
                     .descricaoEfeito(item.descricaoEfeito())
                     .tipoVantagem(ou(item.tipoVantagem(), TipoVantagem.VANTAGEM))
+                    .permiteEscolhaJogador(item.permiteEscolhaJogador())
+                    .pontosDevolvidos(item.pontosDevolvidos())
                     .categoriaVantagem(buscar(categorias, item.categoriaNome()))
                     .ordemExibicao(ou(item.ordemExibicao(), 0))
                     .build();

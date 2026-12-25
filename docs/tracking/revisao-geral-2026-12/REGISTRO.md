@@ -446,3 +446,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | FE-82 número digitado substitui sempre; XP do painel vazio ([pacote](pacotes/FE-82.md)) | Builder FE - Sopro | fix/fe-numero (wt-fe-num, sobre e853d62) | em construção; **segura a 6ª leva**; o defeito já existe na 5ª (4b76911) e no ar (5072a92): "Dar XP" abre preenchido, sem seleção |
 | BE-58 jogo nasce com dificuldades de NPC ([pacote](pacotes/BE-58.md)) | Builder BE - Alambique | fix/be-dificuldades (wt-be-form, sobre a42e458e) | em construção; publica com o FE-78; números sugeridos, o dono revê |
 | BE-59 Mestre escolhe os atributos de vida, essência e carga ([pacote](pacotes/BE-59.md)) | Builder BE - Lampião | fix/be-papeis (wt-be-papel, sobre a42e458e) | em construção; publica com o FE-79 |
+| FE-77 tela do efeito por fórmula ([pacote](pacotes/FE-77.md)) | Builder FE - Ampola | fix/fe-efeito-formula (wt-fe-form, sobre 0df42f9) | em construção; publica com o BE-57 |

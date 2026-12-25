@@ -31,3 +31,10 @@ Proposta curta em docs/tracking/revisao-geral-2026-12/mcp/PROPOSTA.md, primeira 
 - Prever as diferenças de OAuth entre clientes (registro automático, metadados, PKCE, endereço de retorno) e, para quem não faz OAuth, uma chave gerada na tela "IAs conectadas", por jogo, com validade, mostrada uma vez e revogável.
 - Cliente que só tem ferramentas (sem recursos nem prompts do MCP) tem de conseguir tudo.
 - Teste de aceite: o inspetor oficial do MCP e ao menos dois clientes de empresas diferentes. Tabela do que cada cliente conhecido aceita hoje e o plano que exige.
+
+## Prioridade do dono (14:50)
+"mas foca nas principais claude, chatgpt, gemini e muse". Continua genérico pela especificação; o desenho, a tabela e o teste de aceite cobrem estas quatro.
+- Muse: entendido como a IA da Meta (Meta AI). Confirmar na documentação atual se o aplicativo dela aceita MCP de terceiros, e como.
+- Para cada uma: aceita MCP remoto hoje? No site, no celular ou só em ferramenta de programador? Que login exige, que plano, em que país e com qual limite? Data e fonte oficial.
+- Se alguma não aceitar pelo aplicativo comum, dizer isso claramente e qual é o caminho que existe. Não prometer.
+- O passo a passo da tela "IAs conectadas" tem um guia curto para cada uma.

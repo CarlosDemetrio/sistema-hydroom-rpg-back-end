@@ -1,0 +1,161 @@
+package br.com.hydroom.rpg.fichacontrolador.controller;
+
+import br.com.hydroom.rpg.fichacontrolador.model.*;
+import br.com.hydroom.rpg.fichacontrolador.repository.*;
+import com.jayway.jsonpath.JsonPath;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.test.web.servlet.ResultActions;
+
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@DisplayName("BE-57 - Efeito por fórmula de vantagem")
+class VantagemEfeitoFormulaIntegrationTest extends ContratoMvcTestBase {
+
+    private static final String EFEITOS = "/api/v1/jogos/{j}/configuracoes/vantagens/{v}/efeitos";
+
+    @Autowired private VantagemConfigRepository vantagemRepository;
+    @Autowired private ConfiguracaoAtributoRepository atributoRepository;
+    @Autowired private ConfiguracaoAptidaoRepository aptidaoRepository;
+    @Autowired private BonusConfigRepository bonusRepository;
+    @Autowired private MembroCorpoConfigRepository membroRepository;
+    @Autowired private FichaAtributoRepository fichaAtributoRepository;
+    @Autowired private FichaAptidaoRepository fichaAptidaoRepository;
+    @Autowired private FichaBonusRepository fichaBonusRepository;
+    @Autowired private FichaVidaRepository fichaVidaRepository;
+    @Autowired private FichaVidaMembroRepository fichaVidaMembroRepository;
+    @Autowired private FichaEssenciaRepository fichaEssenciaRepository;
+    @Autowired private FichaAmeacaRepository fichaAmeacaRepository;
+
+    @Test
+    @DisplayName("Ficha com todos os tipos de efeito e fórmula sem alvo muda exatamente o que já mudava")
+    void semAlvoNadaMuda() throws Exception {
+        VantagemConfig vantagem = vantagem("Tudo");
+        AtributoConfig forca = atributo("FOR");
+        AptidaoConfig aptidao = aptidaoRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).get(0);
+        BonusConfig bonus = bonusRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).get(0);
+        MembroCorpoConfig membro = membroRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).get(0);
+        for (String corpo : new String[]{
+                "\"tipoEfeito\":\"BONUS_ATRIBUTO\",\"valorPorNivel\":2,\"atributoAlvoId\":" + forca.getId(),
+                "\"tipoEfeito\":\"BONUS_APTIDAO\",\"valorFixo\":4,\"aptidaoAlvoId\":" + aptidao.getId(),
+                "\"tipoEfeito\":\"BONUS_DERIVADO\",\"valorFixo\":5,\"bonusAlvoId\":" + bonus.getId(),
+                "\"tipoEfeito\":\"BONUS_VIDA\",\"valorPorNivel\":10",
+                "\"tipoEfeito\":\"BONUS_ESSENCIA\",\"valorFixo\":7",
+                "\"tipoEfeito\":\"BONUS_VIDA_MEMBRO\",\"valorFixo\":3,\"membroAlvoId\":" + membro.getId(),
+                "\"tipoEfeito\":\"DADO_UP\"",
+                "\"tipoEfeito\":\"FORMULA_CUSTOMIZADA\",\"formula\":\"nivel * 2\""}) {
+            como(mestre, post(EFEITOS, jogo.getId(), vantagem.getId()).content("{" + corpo + "}"))
+                    .andExpect(status().isCreated());
+        }
+        Long ficha = ficha();
+        Map<String, Integer> antes = numeros(ficha);
+
+        nivelTres(ficha, vantagem);
+
+        Map<String, Integer> mudou = new TreeMap<>();
+        numeros(ficha).forEach((chave, valor) -> {
+            int diferenca = valor - antes.get(chave);
+            if (diferenca != 0 && !chave.contains("impeto") && !chave.startsWith("bonus ")
+                    && !chave.startsWith("membro ")) {
+                mudou.put(chave, diferenca);
+            }
+        });
+        Map<String, Integer> depois = numeros(ficha);
+        assertThat(mudou).containsExactlyInAnyOrderEntriesOf(Map.of(
+                "atributo FOR outros", 6, "atributo FOR total", 6,
+                "aptidao " + aptidao.getNome() + " outros", 4, "aptidao " + aptidao.getNome() + " total", 4,
+                "vida vt", 30, "vida total", 30,
+                "essencia vantagens", 7, "essencia total", 7));
+        String derivado = "bonus " + bonus.getNome() + " vantagens";
+        assertThat(depois.get(derivado) - antes.get(derivado)).isEqualTo(5);
+        depois.keySet().stream().filter(c -> c.startsWith("bonus ") && c.endsWith(" vantagens") && !c.equals(derivado))
+                .forEach(c -> assertThat(depois.get(c)).isEqualTo(antes.get(c)));
+        como(mestre, get("/api/v1/fichas/{f}/resumo", ficha))
+                .andExpect(jsonPath("$.origens..origens[?(@.formula == 'nivel * 2')]").value(empty()));
+    }
+
+    private void conferirCopia(Long jogoId) throws Exception {
+        sincronizar();
+        VantagemConfig copia = vantagemRepository.findByJogoIdOrderByOrdemExibicao(jogoId).stream()
+                .filter(v -> v.getNome().equals("Levada")).findFirst().orElseThrow();
+        AtributoConfig forca = atributoRepository.findByJogoIdOrderByOrdemExibicao(jogoId).stream()
+                .filter(a -> a.getAbreviacao().equals("FOR")).findFirst().orElseThrow();
+        como(mestre, get(EFEITOS, jogoId, copia.getId()))
+                .andExpect(jsonPath("$[0].atributoAlvoId").value(forca.getId().intValue()));
+    }
+
+    private ResultActions efeito(VantagemConfig vantagem, String formula, String resto) throws Exception {
+        return como(mestre, post(EFEITOS, jogo.getId(), vantagem.getId())
+                .content("{\"tipoEfeito\":\"FORMULA_CUSTOMIZADA\",\"formula\":\"%s\",%s}".formatted(formula, resto)));
+    }
+
+    private VantagemConfig vantagem(String nome) {
+        VantagemConfig salva = vantagemRepository.save(VantagemConfig.builder()
+                .jogo(jogo).nome(nome).nivelMaximo(5).formulaCusto("0").ordemExibicao(900).build());
+        sincronizar();
+        return salva;
+    }
+
+    private AtributoConfig atributo(String sigla) {
+        return atributoRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).stream()
+                .filter(a -> a.getAbreviacao().equals(sigla)).findFirst().orElseThrow();
+    }
+
+    private Long ficha() throws Exception {
+        return criarEObterId("/api/v1/jogos/{j}/npcs",
+                "{\"jogoId\":%d,\"nome\":\"Aria\"}".formatted(jogo.getId()), jogo.getId());
+    }
+
+    private void nivelTres(Long ficha, VantagemConfig vantagem) throws Exception {
+        Long linha = criarEObterId("/api/v1/fichas/{f}/vantagens",
+                "{\"vantagemConfigId\":%d}".formatted(vantagem.getId()), ficha);
+        for (int i = 0; i < 2; i++) {
+            como(mestre, put("/api/v1/fichas/{f}/vantagens/{v}", ficha, linha)).andExpect(status().isOk());
+        }
+    }
+
+    /** Todos os números calculados gravados na ficha. */
+    private Map<String, Integer> numeros(Long ficha) {
+        sincronizar();
+        Map<String, Integer> n = new TreeMap<>();
+        fichaAtributoRepository.findByFichaId(ficha).forEach(a -> {
+            String chave = "atributo " + a.getAtributoConfig().getAbreviacao();
+            n.put(chave + " outros", a.getOutros());
+            n.put(chave + " total", a.getTotal());
+            n.put(chave + " impeto", (int) Math.round(a.getImpeto() * 100));
+        });
+        fichaAptidaoRepository.findByFichaId(ficha).forEach(a -> {
+            String chave = "aptidao " + a.getAptidaoConfig().getNome();
+            n.put(chave + " outros", a.getOutros());
+            n.put(chave + " total", a.getTotal());
+        });
+        fichaBonusRepository.findByFichaId(ficha).forEach(b -> {
+            String chave = "bonus " + b.getBonusConfig().getNome();
+            n.put(chave + " vantagens", b.getVantagens());
+            n.put(chave + " total", b.getTotal());
+        });
+        fichaVidaMembroRepository.findByFichaId(ficha)
+                .forEach(m -> n.put("membro " + m.getMembroCorpoConfig().getNome(), m.getVida()));
+        FichaVida vida = fichaVidaRepository.findByFichaId(ficha).orElseThrow();
+        n.put("vida vt", vida.getVt());
+        n.put("vida total", vida.getVidaTotal());
+        FichaEssencia essencia = fichaEssenciaRepository.findByFichaId(ficha).orElseThrow();
+        n.put("essencia vantagens", essencia.getVantagens());
+        n.put("essencia total", essencia.getTotal());
+        n.put("ameaca total", fichaAmeacaRepository.findByFichaId(ficha).orElseThrow().getTotal());
+        n.put("nivel", jogoNivel(ficha));
+        return n;
+    }
+
+    private int jogoNivel(Long ficha) {
+        return entityManager.find(Ficha.class, ficha).getNivel();
+    }
+}

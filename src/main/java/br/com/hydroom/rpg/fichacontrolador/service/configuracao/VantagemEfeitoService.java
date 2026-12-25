@@ -179,7 +179,20 @@ public class VantagemEfeitoService {
                     .orElseThrow(() -> new ResourceNotFoundException("MembroCorpoConfig", request.membroAlvoId()));
                 efeito.setMembroAlvo(membro);
             }
-            case BONUS_VIDA, BONUS_ESSENCIA, DADO_UP, FORMULA_CUSTOMIZADA -> {
+            case FORMULA_CUSTOMIZADA -> {
+                // Alvo opcional: sem ele o efeito é só descrição
+                if (request.atributoAlvoId() != null) {
+                    efeito.setAtributoAlvo(atributoRepository.findById(request.atributoAlvoId())
+                        .filter(doJogo(jogoId))
+                        .orElseThrow(() -> new ResourceNotFoundException("AtributoConfig", request.atributoAlvoId())));
+                }
+                if (request.bonusAlvoId() != null) {
+                    efeito.setBonusAlvo(bonusRepository.findById(request.bonusAlvoId())
+                        .filter(doJogo(jogoId))
+                        .orElseThrow(() -> new ResourceNotFoundException("BonusConfig", request.bonusAlvoId())));
+                }
+            }
+            case BONUS_VIDA, BONUS_ESSENCIA, DADO_UP -> {
                 // Sem FK de alvo necessária — a validação de campos numéricos é feita em validarCamposObrigatorios
             }
         }

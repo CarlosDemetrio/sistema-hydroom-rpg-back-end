@@ -578,3 +578,5 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-116 parte 1 revisada (Cotovia): sorteio justo aprovado; 1 ajuste de toque (44 px na regra comum, `.p-togglebutton`) com o Pião.
 - FE-95 pronto (3c49f27a): revisão com a Cotovia.
 - FE-95 aprovado (Cotovia) e, com o FE-110, junto em fix/fe-juncao-7. Vigia deve conferir a troca com personagens e Prospecções em jogo sem a parte. Fila menor: aviso ao trocar de jogo com a edição do jogo não salva.
+- 25/12: páginas de privacidade, termos e apresentação publicadas (telas f4da0adc, a partir de b59f28e9), depois de o dono cobrar o que já devia estar no ar.
+- Cache passou para a frente: BE-63 (Builder BE - Corisco), OPS-10 (Cais) e FE-89 parte 1 (Builder FE - Centelha) em paralelo. O BE-64 passa a vir depois do BE-63.

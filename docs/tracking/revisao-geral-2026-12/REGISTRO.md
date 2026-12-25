@@ -560,3 +560,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - BE-85 integrado (9b68e176 no servidor, d01373c4 na junção das telas). Fila menor: estágio de produção do Dockerfile das telas não termina (não é usado pelo site).
 - Pedido do dono: bônus em todo personagem e NPC, recolhido por padrão, com o d20 = FE-147 (substitui o FE-114). Parte 1 com Builder FE - Ourives, parte 2 com Escudeiro depois do FE-146.
 - Dono pediu UI/UX nos bônus do Painel e dos NPCs: Analista - Miçanga (Opus) desenha; a parte 2 do FE-147 espera.
+- QA-20 parte 1 integrada (13c2648f): curto na frente, sem cobertura no dia a dia, metade da memória em até 3 classes, `testar.sh`. Telas em medição.

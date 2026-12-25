@@ -63,6 +63,13 @@ public class FichaAcaoSessao {
     @Column(name = "membro_id")
     private Long membroId;
 
+    @Column(name = "item_id")
+    private Long itemId;
+
+    /** Efeito real na quantidade do item. */
+    @Column(name = "item_valor")
+    private Integer itemValor;
+
     @Column(name = "desfeita", nullable = false)
     private boolean desfeita;
 

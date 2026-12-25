@@ -309,11 +309,12 @@ class ItemConfigServiceIntegrationTest extends
             null, null, null,
             null,
             "((invalido &&& formula",
-            "Efeito com fórmula inválida"
+            "Efeito com fórmula inválida",
+            br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito.VIDA, null, null, null
         );
 
         // Act & Assert
-        assertThrows(ValidationException.class,
+        assertThrows(br.com.hydroom.rpg.fichacontrolador.exception.BusinessException.class,
             () -> itemEfeitoService.adicionarEfeito(item.getId(), request));
     }
 
@@ -331,8 +332,9 @@ class ItemConfigServiceIntegrationTest extends
             TipoItemEfeito.FORMULA_CUSTOMIZADA,
             null, null, null,
             null,
-            "nivel * 2 + base",
-            "Bônus escalonado por nível"
+            "nivel * 2",
+            "Bônus escalonado por nível",
+            br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito.VIDA, null, null, null
         );
 
         // Act
@@ -341,7 +343,7 @@ class ItemConfigServiceIntegrationTest extends
         // Assert
         assertThat(efeito.getId()).isNotNull();
         assertThat(efeito.getTipoEfeito()).isEqualTo(TipoItemEfeito.FORMULA_CUSTOMIZADA);
-        assertThat(efeito.getFormula()).isEqualTo("nivel * 2 + base");
+        assertThat(efeito.getFormula()).isEqualTo("nivel * 2");
     }
 
     // =========================================================

@@ -1,5 +1,10 @@
 package br.com.hydroom.rpg.fichacontrolador.service.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.dto.response.configuracao.FormulaValidationResult;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoItemEfeito;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito;
+import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
+import br.com.hydroom.rpg.fichacontrolador.service.RegraEfeitoItem;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
 import static br.com.hydroom.rpg.fichacontrolador.service.MesmoJogo.doJogo;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ItemEfeitoRequest;
@@ -15,7 +20,6 @@ import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoAptidaoReposit
 import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoAtributoRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.ItemConfigRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.ItemEfeitoRepository;
-import br.com.hydroom.rpg.fichacontrolador.service.FormulaEvaluatorService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -40,7 +44,7 @@ public class ItemEfeitoService {
     private final ConfiguracaoAtributoRepository atributoRepository;
     private final ConfiguracaoAptidaoRepository aptidaoRepository;
     private final BonusConfigRepository bonusRepository;
-    private final FormulaEvaluatorService formulaEvaluatorService;
+    private final RegraEfeitoItem regraEfeitoItem;
     private final RecalculoFichasService recalculoFichas;
     private final Eventos eventos;
 
@@ -70,10 +74,14 @@ public class ItemEfeitoService {
             .valorFixo(request.valorFixo())
             .formula(request.formula())
             .descricaoEfeito(request.descricaoEfeito())
+            .alvoFormula(request.alvoFormula())
+            .dadoNome(request.dadoNome())
+            .dadoFaces(request.dadoFaces())
+            .dadoQuantidade(request.dadoQuantidade())
             .build();
 
         resolverAlvo(efeito, request, jogoId);
-        validarCamposObrigatorios(efeito);
+        validarCamposObrigatorios(efeito, jogoId);
 
         log.debug("Adicionando efeito {} ao item ID: {}", request.tipoEfeito(), itemConfigId);
         ItemEfeito salvo = efeitoRepository.save(efeito);
@@ -100,12 +108,16 @@ public class ItemEfeitoService {
         efeito.setValorFixo(request.valorFixo());
         efeito.setFormula(request.formula());
         efeito.setDescricaoEfeito(request.descricaoEfeito());
+        efeito.setAlvoFormula(request.alvoFormula());
+        efeito.setDadoNome(request.dadoNome());
+        efeito.setDadoFaces(request.dadoFaces());
+        efeito.setDadoQuantidade(request.dadoQuantidade());
         efeito.setAtributoAlvo(null);
         efeito.setAptidaoAlvo(null);
         efeito.setBonusAlvo(null);
 
         resolverAlvo(efeito, request, jogoId);
-        validarCamposObrigatorios(efeito);
+        validarCamposObrigatorios(efeito, jogoId);
 
         log.debug("Atualizando efeito ID: {} do item ID: {}", efeitoId, itemConfigId);
         ItemEfeito salvo = efeitoRepository.save(efeito);
@@ -164,28 +176,44 @@ public class ItemEfeitoService {
                     .orElseThrow(() -> new ResourceNotFoundException("BonusConfig", request.bonusAlvoId()));
                 efeito.setBonusAlvo(bonus);
             }
-            case BONUS_VIDA, BONUS_ESSENCIA, EFEITO_DADO, FORMULA_CUSTOMIZADA -> {
-                // Sem FK de alvo — campos obrigatórios validados em validarCamposObrigatorios
+            case FORMULA_CUSTOMIZADA -> {
+                // Os três alvos são opcionais aqui: validarFormula confere que há exatamente um
+                if (request.atributoAlvoId() != null) {
+                    efeito.setAtributoAlvo(atributoRepository.findById(request.atributoAlvoId())
+                        .filter(doJogo(jogoId))
+                        .orElseThrow(() -> new ResourceNotFoundException("AtributoConfig", request.atributoAlvoId())));
+                }
+                if (request.aptidaoAlvoId() != null) {
+                    efeito.setAptidaoAlvo(aptidaoRepository.findById(request.aptidaoAlvoId())
+                        .filter(doJogo(jogoId))
+                        .orElseThrow(() -> new ResourceNotFoundException("AptidaoConfig", request.aptidaoAlvoId())));
+                }
+                if (request.bonusAlvoId() != null) {
+                    efeito.setBonusAlvo(bonusRepository.findById(request.bonusAlvoId())
+                        .filter(doJogo(jogoId))
+                        .orElseThrow(() -> new ResourceNotFoundException("BonusConfig", request.bonusAlvoId())));
+                }
+            }
+            case BONUS_VIDA, BONUS_ESSENCIA, EFEITO_DADO -> {
+                // Sem alvo
             }
         }
     }
 
-    private void validarCamposObrigatorios(ItemEfeito efeito) {
+    private void validarCamposObrigatorios(ItemEfeito efeito, Long jogoId) {
+        // Campos de um tipo ficam em branco nos outros
+        if (efeito.getTipoEfeito() != TipoItemEfeito.FORMULA_CUSTOMIZADA) {
+            efeito.setFormula(null);
+            efeito.setAlvoFormula(null);
+        }
+        if (efeito.getTipoEfeito() != TipoItemEfeito.EFEITO_DADO) {
+            efeito.setDadoNome(null);
+            efeito.setDadoFaces(null);
+            efeito.setDadoQuantidade(null);
+        }
         switch (efeito.getTipoEfeito()) {
-            case FORMULA_CUSTOMIZADA -> {
-                if (efeito.getFormula() == null || efeito.getFormula().isBlank()) {
-                    throw new ValidationException("formula é obrigatória para FORMULA_CUSTOMIZADA");
-                }
-                if (!formulaEvaluatorService.isValid(efeito.getFormula(), "total", "nivel", "base")) {
-                    throw new ValidationException("Fórmula inválida: '" + efeito.getFormula() + "'");
-                }
-            }
-            case EFEITO_DADO -> {
-                // valorFixo representa número de posições para avançar no dado
-                if (efeito.getValorFixo() == null) {
-                    throw new ValidationException("valorFixo é obrigatório para EFEITO_DADO");
-                }
-            }
+            case FORMULA_CUSTOMIZADA -> validarFormula(efeito, jogoId);
+            case EFEITO_DADO -> validarDado(efeito);
             default -> {
                 if (efeito.getValorFixo() == null) {
                     throw new ValidationException(
@@ -193,6 +221,33 @@ public class ItemEfeitoService {
                     );
                 }
             }
+        }
+    }
+
+    private void validarFormula(ItemEfeito efeito, Long jogoId) {
+        efeito.setValorFixo(null);
+        AlvoEfeito alvo = efeito.getAlvoFormula();
+        if (!RegraEfeitoItem.temUmAlvo(efeito)
+                || alvo != null && alvo != AlvoEfeito.VIDA && alvo != AlvoEfeito.ESSENCIA) {
+            throw new BusinessException("Escolha onde a fórmula soma.");
+        }
+        FormulaValidationResult resultado = regraEfeitoItem.validar(efeito.getFormula(), jogoId);
+        if (!resultado.valid()) {
+            throw new BusinessException(resultado.erroSintaxe() != null ? resultado.erroSintaxe()
+                    : "Fórmula usa siglas que não existem: " + String.join(", ", resultado.variaveisInvalidas()));
+        }
+    }
+
+    private void validarDado(ItemEfeito efeito) {
+        efeito.setValorFixo(null);
+        if (efeito.getDadoFaces() == null || efeito.getDadoFaces() < 2 || efeito.getDadoFaces() > 100) {
+            throw new BusinessException("Informe as faces do dado, de 2 a 100.");
+        }
+        if (efeito.getDadoQuantidade() == null) {
+            efeito.setDadoQuantidade(1);
+        }
+        if (efeito.getDadoQuantidade() < 1 || efeito.getDadoQuantidade() > 20) {
+            throw new BusinessException("A quantidade de dados vai de 1 a 20.");
         }
     }
 }

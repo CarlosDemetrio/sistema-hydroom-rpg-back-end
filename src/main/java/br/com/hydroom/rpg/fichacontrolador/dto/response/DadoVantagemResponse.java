@@ -6,5 +6,12 @@ public record DadoVantagemResponse(
         String dado,
         String proximoDado,
         Integer proximoNivel,
-        String proximaVantagem
-) {}
+        String proximaVantagem,
+        /** Nome do item que dá o dado; nulo no dado de vantagem. */
+        String origem
+) {
+    public DadoVantagemResponse(String nome, String dado, String proximoDado, Integer proximoNivel,
+                                String proximaVantagem) {
+        this(nome, dado, proximoDado, proximoNivel, proximaVantagem, null);
+    }
+}

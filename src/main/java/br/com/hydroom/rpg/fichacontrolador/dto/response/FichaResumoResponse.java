@@ -22,9 +22,13 @@ public record FichaResumoResponse(
         Map<String, Integer> bonusTotais,
         int vidaAtual,
         int vidaTotal,
+        /** Soma das parcelas antes do corte em zero; igual ao total quando não há corte. */
+        int vidaBruta,
         /** Nulos quando a parte está desligada no jogo. */
         Integer essenciaAtual,
         Integer essenciaTotal,
+        /** Como {@code vidaBruta}. */
+        Integer essenciaBruta,
         Integer ameacaTotal,
         int pontosAtributoDisponiveis,
         int pontosAptidaoDisponiveis,

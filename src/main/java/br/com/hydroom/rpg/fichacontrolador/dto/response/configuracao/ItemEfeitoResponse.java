@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.dto.response.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoItemEfeito;
 
 /**
@@ -13,5 +14,11 @@ public record ItemEfeitoResponse(
     Long bonusAlvoId,
     Integer valorFixo,
     String formula,
-    String descricaoEfeito
+    String descricaoEfeito,
+    AlvoEfeito alvoFormula,
+    String dadoNome,
+    Integer dadoFaces,
+    Integer dadoQuantidade,
+    /** Preenchido em registro antigo incompleto, que não entra na conta. */
+    String problema
 ) {}

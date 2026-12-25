@@ -15,11 +15,9 @@ import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
 import br.com.hydroom.rpg.fichacontrolador.model.Ficha;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaItem;
 import br.com.hydroom.rpg.fichacontrolador.model.ItemConfig;
-import br.com.hydroom.rpg.fichacontrolador.model.ItemRequisito;
 import br.com.hydroom.rpg.fichacontrolador.model.RaridadeItemConfig;
 import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
-import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoRequisito;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaAtributoRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaItemRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaRepository;
@@ -35,7 +33,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -45,7 +42,7 @@ import java.util.List;
  * <ul>
  *   <li>Jogador pode adicionar itens cuja raridade permita (podeJogadorAdicionar=true)</li>
  *   <li>Mestre pode adicionar/forçar qualquer item e criar itens customizados</li>
- *   <li>Requisitos de nível são validados ao adicionar (exceto se Mestre forçar)</li>
+ *   <li>Receber um item é sempre permitido; os requisitos só impedem equipar</li>
  *   <li>Item com duracaoAtual == 0 (quebrado) não pode ser equipado</li>
  *   <li>Durabilidade decrementada a 0 causa auto-desequipe</li>
  * </ul>
@@ -68,6 +65,7 @@ public class FichaItemService {
     private final Eventos eventos;
     private final PartesDoJogoService partesDoJogoService;
     private final CargaService cargaService;
+    private final AvaliadorRequisitosItem avaliadorRequisitosItem;
 
     /**
      * Lista o inventário completo de uma ficha, separado por equipados e em estoque.
@@ -128,11 +126,6 @@ public class FichaItemService {
             throw new ForbiddenException(
                     "Jogadores não podem adicionar itens de raridade '"
                     + itemConfig.getRaridade().getNome() + "' ao inventário.");
-        }
-
-        // Validar requisitos (Mestre com forcarAdicao pode pular)
-        if (!isMestre || !request.forcarAdicao()) {
-            validarRequisitos(itemConfig, ficha);
         }
 
         Usuario usuarioAtual = buscarUsuario(usuarioAtualId);
@@ -211,10 +204,24 @@ public class FichaItemService {
         FichaItem fichaItem = buscarItemComFichaTravada(fichaId, itemId);
         verificarAcessoEscritaItem(fichaItem, usuarioAtualId);
 
+        // Já equipado não é avaliado de novo: deixar de atender não tira o item
+        if (fichaItem.isEquipado()) {
+            return fichaItem;
+        }
+
         // Com o desgaste desligado, item não quebra: o gravado como quebrado pode ser equipado
         if (fichaItem.getDuracaoAtual() != null && fichaItem.getDuracaoAtual() == 0
                 && partesDoJogoService.ligada(fichaItem.getFicha().getJogo().getId(), ParteDoJogo.DURABILIDADE)) {
             throw new BusinessException("Item quebrado não pode ser equipado.");
+        }
+
+        // Antes de marcar: o item não se habilita com o próprio bônus
+        if (fichaItem.getItemConfig() != null) {
+            List<String> motivos = avaliadorRequisitosItem.motivos(fichaItem.getItemConfig(), fichaItem.getFicha());
+            if (!motivos.isEmpty()) {
+                throw new BusinessException("Não dá para equipar " + fichaItem.getNome() + ": "
+                        + String.join("; ", motivos));
+            }
         }
 
         fichaItem.setEquipado(true);
@@ -362,26 +369,6 @@ public class FichaItemService {
             throw new ForbiddenException("Este item não pertence à ficha informada.");
         }
         return fichaItem;
-    }
-
-    private void validarRequisitos(ItemConfig itemConfig, Ficha ficha) {
-        List<String> requisitosNaoAtendidos = new ArrayList<>();
-        for (ItemRequisito requisito : itemConfig.getRequisitos()) {
-            if (requisito.getTipo() == TipoRequisito.NIVEL) {
-                int nivelMinimo = requisito.getValorMinimo() != null ? requisito.getValorMinimo() : 1;
-                if (ficha.getNivel() < nivelMinimo) {
-                    requisitosNaoAtendidos.add("Nível mínimo: " + nivelMinimo
-                            + " (ficha possui nível " + ficha.getNivel() + ")");
-                }
-            } else {
-                // TODO [Spec 016 T5]: validar outros tipos de requisito (ATRIBUTO, CLASSE, RACA, etc.)
-                log.debug("Requisito do tipo {} ignorado na validação (não implementado)", requisito.getTipo());
-            }
-        }
-        if (!requisitosNaoAtendidos.isEmpty()) {
-            throw new ValidationException("Requisitos não atendidos para adicionar '"
-                    + itemConfig.getNome() + "': " + String.join(", ", requisitosNaoAtendidos));
-        }
     }
 
     private boolean isMestreDoJogo(Long jogoId, Long usuarioId) {

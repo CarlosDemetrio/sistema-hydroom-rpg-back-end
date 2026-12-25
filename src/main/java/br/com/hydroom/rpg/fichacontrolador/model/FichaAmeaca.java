@@ -41,6 +41,10 @@ public class FichaAmeaca extends BaseEntity {
     @Column(name = "itens", nullable = false)
     private Integer itens = 0;
 
+    /** Quanto os itens tiram, só durante o cálculo: {@code itens} não aceita negativo. */
+    @Transient
+    private int itensNegativos;
+
     @NotNull
     @Min(value = 0, message = ValidationMessages.FichaAmeaca.TITULOS_MINIMO)
     @Builder.Default

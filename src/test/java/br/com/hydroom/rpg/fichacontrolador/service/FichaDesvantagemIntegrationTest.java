@@ -486,6 +486,21 @@ class FichaDesvantagemIntegrationTest {
         assertThat(pegar("DCFR").getOrigem()).isEqualTo(OrigemVantagem.MESTRE);
     }
 
+    @Test
+    @DisplayName("A escolhida que vira da raça volta ao nível 1")
+    void escolhidaDaRacaVoltaAoNivelUm() {
+        Raca fraca = raca("Fraca", "DSFR");
+        FichaVantagem escolhida = pegar("DSFR");
+        vantagens.aumentarNivel(ficha.getId(), escolhida.getId());
+        sincronizar();
+        vantagens.aumentarNivel(ficha.getId(), escolhida.getId());
+        sincronizar();
+
+        trocarRaca(fraca);
+
+        assertThat(daFicha("DSFR").orElseThrow().getNivelAtual()).isEqualTo(1);
+    }
+
     // ==================== apoio ====================
 
     private void sincronizar() {

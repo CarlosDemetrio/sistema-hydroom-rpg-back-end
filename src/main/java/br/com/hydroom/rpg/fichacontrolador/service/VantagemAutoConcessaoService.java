@@ -118,6 +118,7 @@ public class VantagemAutoConcessaoService {
                 .forEach(v -> {
                     v.setOrigem(OrigemVantagem.SISTEMA);
                     v.setPontosDevolvidos(0);
+                    v.setNivelAtual(1);
                 });
 
         fichaVantagemRepository.deleteAll(fichaVantagemRepository.findByFichaIdWithConfig(ficha.getId()).stream()

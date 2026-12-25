@@ -619,3 +619,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-147 parte 2 entregue (588e34ac, 230/230): prints vistos, 3 retoques com o Escudeiro; revisão com a Cotovia. Essa branch entra por squash (commits antigos com linha de coautoria).
 - BE-93 entregue (2b135252, 207 verdes, PostgreSQL sobre esquema antigo ok): revisão com a Vedeta, prioridade. Obelisco no BE-94.
 - BE-73, 75 e 76 aprovados e integrados (32841c00), compilando. Junção de 19:36 (BE-86 + companheiros) não compilava: corrigida em 65a5b764. Regra: compilar com testes antes de gravar toda junção.
+- BE-71: 2 ajustes pequenos (Ferrete), com o Tabelião. OPS-11 (endereços da IA no Worker) com o Cais, branch fix/ops-ia sobre a borda. Wiki: 12 páginas prontas em docs/wiki, espera o dono salvar a primeira página no GitHub e dar o ok.

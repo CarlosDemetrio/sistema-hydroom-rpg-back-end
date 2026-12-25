@@ -22,4 +22,11 @@ class PropriedadesDeProducaoTest {
     void semEnderecoDeExemplo() throws IOException {
         assertThat(ler("application-prod.properties").values().toString()).doesNotContain("seu-dominio");
     }
+
+    @Test
+    @DisplayName("Do actuator, só a saúde fica exposta")
+    void soSaude() throws IOException {
+        assertThat(ler("application-prod.properties").getProperty("management.endpoints.web.exposure.include"))
+                .isEqualTo("health");
+    }
 }

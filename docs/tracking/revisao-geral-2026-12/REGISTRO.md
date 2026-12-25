@@ -447,3 +447,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | BE-58 jogo nasce com dificuldades de NPC ([pacote](pacotes/BE-58.md)) | Builder BE - Alambique | fix/be-dificuldades (wt-be-form, sobre a42e458e) | 4859ef46, APROVADO ([entrega](pacotes/BE-58-ENTREGA.md)), suíte 1866 ok, integrado; publica com o FE-78; números sugeridos, o dono revê |
 | BE-59 Mestre escolhe os atributos de vida, essência e carga ([pacote](pacotes/BE-59.md)) | Builder BE - Lampião | fix/be-papeis (wt-be-papel, sobre a42e458e) | em construção; publica com o FE-79 |
 | FE-77 tela do efeito por fórmula ([pacote](pacotes/FE-77.md)) | Builder FE - Ampola | fix/fe-efeito-formula (wt-fe-form, sobre 0df42f9) | em construção; publica com o BE-57 |
+| FE-78 tela das dificuldades de NPC ([pacote](pacotes/FE-78.md)) | Builder FE - Gralha | fix/fe-dificuldades (wt-fe-dif, sobre 0df42f9) | em construção; publica com o BE-58 |

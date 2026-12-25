@@ -16,6 +16,7 @@ $| = 1;
 
 sub curto {
   my $c = "@_";
+  return 1 if $c =~ /ng(\.js)? build|npm run build/ && $c !~ /\b(vitest|test)\b/;   # montar as telas leva segundos
   return 0 if $c =~ /\b(package|verify|install|build)\b|--changed|--coverage/;
   if ($c =~ /-Dtest=(\S+)/) { my %n = map { s/\$.*//r => 1 } split /,/, $1; return keys(%n) <= 10 && !grep /\*/, keys %n; }
   my $n = () = $c =~ /\.spec\.ts\b/g;

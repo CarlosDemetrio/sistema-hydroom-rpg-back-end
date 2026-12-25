@@ -53,10 +53,7 @@ public class RecuperacaoDoNivel {
             return false;
         }
         if (nivel < nivelAnterior) {
-            vida.setGanhoNivel(null);
-            vida.setDevidoNivel(null);
-            essencia.setGanhoNivel(null);
-            essencia.setDevidoNivel(null);
+            fechar(vida, essencia);
             return false;
         }
         PartesDoJogo partes = partesDoJogoService.doJogo(ficha.getJogo().getId());
@@ -89,10 +86,14 @@ public class RecuperacaoDoNivel {
     public void acompanhar(Ficha ficha, Runnable recalculo) {
         FichaVida vida = vidaRepository.findByFichaId(ficha.getId()).orElse(null);
         FichaEssencia essencia = essenciaRepository.findByFichaId(ficha.getId()).orElse(null);
+        // Com a regra desligada, mexer nos pontos fecha a janela: religar não devolve o que saiu
+        if (vida != null && essencia != null
+                && !partesDoJogoService.doJogo(ficha.getJogo().getId()).subirNivelRecupera()) {
+            fechar(vida, essencia);
+        }
         // Rascunho o recálculo já acompanha
         if (vida == null || essencia == null || vida.getGanhoNivel() == null
-                || ficha.getStatus() == FichaStatus.RASCUNHO || encerrada(ficha)
-                || !partesDoJogoService.doJogo(ficha.getJogo().getId()).subirNivelRecupera()) {
+                || ficha.getStatus() == FichaStatus.RASCUNHO || encerrada(ficha)) {
             recalculo.run();
             return;
         }
@@ -116,6 +117,18 @@ public class RecuperacaoDoNivel {
         essenciaRepository.save(essencia);
     }
 
+    /** Os pontos distribuídos deixam de somar no atual. */
+    private static void fechar(FichaVida vida, FichaEssencia essencia) {
+        vida.setGanhoNivel(null);
+        vida.setDevidoNivel(null);
+        essencia.setGanhoNivel(null);
+        essencia.setDevidoNivel(null);
+    }
+
+    /**
+     * {@code ganho} é o que os pontos puseram no atual e sai se forem desfeitos; {@code devido} é o que
+     * o máximo perdeu sem sair do atual, e é pago antes de voltar a somar.
+     */
     private record Saldo(int atual, int teto, int ganho, int devido) {
 
         /** Lê as colunas, que podem vir nulas. */
@@ -133,13 +146,13 @@ public class RecuperacaoDoNivel {
                 int paga = Math.min(falta, mudou);
                 falta -= paga;
                 valor += mudou - paga;
-                somado += mudou;
+                somado += mudou - paga;
             } else if (mudou < 0) {
                 int desfaz = Math.min(-mudou, somado);
                 int sai = Math.min(desfaz, Math.max(0, valor));
                 valor -= sai;
                 somado -= desfaz;
-                falta += desfaz - sai;
+                falta += -mudou - (atual - Math.min(valor, novo));
             }
             return new Saldo(Math.min(valor, novo), novo, somado, falta);
         }

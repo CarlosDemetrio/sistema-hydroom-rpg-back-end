@@ -721,7 +721,8 @@ public class FichaService {
      */
     @Transactional
     public Ficha atualizarStatus(Long fichaId, FichaStatus novoStatus) {
-        Ficha ficha = fichaRepository.findById(fichaId)
+        // Trava antes de ler: senão uma concessão de XP ao mesmo tempo enche a ficha que está morrendo
+        Ficha ficha = fichaRepository.findByIdParaAlterar(fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
 
         verificarAcessoMestreDoJogo(ficha, "mudar a situação da ficha");

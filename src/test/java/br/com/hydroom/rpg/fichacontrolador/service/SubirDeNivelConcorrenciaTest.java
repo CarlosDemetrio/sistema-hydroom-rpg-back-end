@@ -2,7 +2,13 @@ package br.com.hydroom.rpg.fichacontrolador.service;
 
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AcoesSessaoRequest.AcaoSessaoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AcoesSessaoRequest.TipoAcaoSessao;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarAtributoRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarVidaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.ConcederXpRequest;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.FichaStatus;
+import jakarta.persistence.EntityManager;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CreateFichaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarJogoRequest;
 import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
@@ -45,9 +51,12 @@ class SubirDeNivelConcorrenciaTest {
     @Autowired private JogoService jogoService;
     @Autowired private UsuarioRepository usuarioRepository;
     @Autowired private JdbcTemplate jdbc;
+    @Autowired private PlatformTransactionManager transacoes;
+    @Autowired private EntityManager entityManager;
 
     private Usuario mestre;
     private Long fichaId;
+    private Long jogoId;
 
     @BeforeEach
     void montar() {
@@ -55,7 +64,7 @@ class SubirDeNivelConcorrenciaTest {
         mestre = usuarioRepository.save(Usuario.builder()
                 .nome("Mestre").email(id + "@teste.local").provider("google").providerId(id).role("MESTRE").build());
         autenticar();
-        Long jogoId = jogoService.criarJogo(CriarJogoRequest.builder().nome("Subida " + id).build()).getId();
+        jogoId = jogoService.criarJogo(CriarJogoRequest.builder().nome("Subida " + id).build()).getId();
         fichaId = fichaService.criar(new CreateFichaRequest(
                 jogoId, "Alvo", mestre.getId(), null, null, null, null, null, false)).getId();
         jdbc.update("UPDATE fichas SET status = 'ATIVA' WHERE id = ?", fichaId);
@@ -85,6 +94,102 @@ class SubirDeNivelConcorrenciaTest {
         Map<String, Object> vida = vida();
         int total = (Integer) vida.get("vida_total");
         assertThat((Integer) vida.get("vida_atual")).isIn(total, total - 1);
+    }
+
+    @Test
+    @DisplayName("Pontos e dano nas duas ordens, pontos em dobro, desfazer e refazer, XP e pontos")
+    void pontosEDano() throws Exception {
+        subida();
+        sobrepostos(true, () -> base(11), () -> dano(-5));
+        assertThat(atualETotal()).containsExactly(8, 13);
+        subida();
+        sobrepostos(true, () -> dano(-5), () -> base(11));
+        assertThat(atualETotal()).containsExactly(8, 13);
+        subida();
+        sobrepostos(true, () -> base(11), () -> base(11));
+        assertThat(atualETotal()).containsExactly(13, 13);
+        subida();
+        base(11);
+        dano(-5);
+        sobrepostos(true, () -> base(7), () -> base(11));
+        assertThat(atualETotal()).containsExactly(8, 13);
+        subida();
+        base(11);
+        dano(-5);
+        sobrepostos(true, () -> fichaService.concederXp(fichaId, new ConcederXpRequest(20000L, null)), () -> base(12));
+        assertThat(atualETotal().get(0)).isEqualTo(atualETotal().get(1));
+    }
+
+    @Test
+    @DisplayName("Vida gravada pela ficha junto com distribuir pontos não se perde")
+    void vidaGravadaEPontos() throws Exception {
+        subida();
+        sobrepostos(true, () -> vidaService.atualizarVida(fichaId, new AtualizarVidaRequest(3, null, null)),
+                () -> base(11));
+        assertThat(atualETotal()).containsExactly(7, 13);
+    }
+
+    @Test
+    @DisplayName("Marcar como morta junto com dar XP não deixa a morta com vida cheia")
+    void mortaEXp() throws Exception {
+        // Sem gravar antes de soltar o outro: quem tem de segurá-lo é a trava da leitura
+        sobrepostos(false, () -> fichaService.atualizarStatus(fichaId, FichaStatus.MORTA),
+                () -> fichaService.concederXp(fichaId, new ConcederXpRequest(3000L, null)));
+
+        assertThat(jdbc.queryForObject("SELECT status FROM fichas WHERE id = ?", String.class, fichaId))
+                .isEqualTo("MORTA");
+        assertThat(jdbc.queryForObject("SELECT xp FROM fichas WHERE id = ?", Long.class, fichaId)).isEqualTo(3000L);
+        assertThat(vida().get("vida_atual")).isEqualTo(0);
+    }
+
+    /** Ficha cheia, com 9 de vida, que acabou de subir e tem pontos para distribuir. */
+    private void subida() {
+        montar();
+        jdbc.update("UPDATE niveis_config SET pontos_atributo = 20, limitador_atributo = 100 WHERE jogo_id = ?", jogoId);
+        jdbc.update("UPDATE ficha_atributos SET base = 7 WHERE ficha_id = ? AND atributo_config_id = ?", fichaId, vigor());
+        fichaService.recalcularFicha(fichaId);
+        jdbc.update("UPDATE ficha_vida SET vida_atual = vida_total WHERE ficha_id = ?", fichaId);
+        fichaService.concederXp(fichaId, new ConcederXpRequest(3000L, null));
+    }
+
+    private Long vigor() {
+        return jdbc.queryForObject("SELECT id FROM atributo_config WHERE jogo_id = ? AND abreviacao = 'VIG'",
+                Long.class, jogoId);
+    }
+
+    private void base(int pontos) {
+        fichaService.atualizarAtributos(fichaId, List.of(new AtualizarAtributoRequest(vigor(), pontos, null, null)));
+    }
+
+    private void dano(int valor) {
+        vidaService.aplicarAcoes(fichaId, List.of(new AcaoSessaoRequest(
+                UUID.randomUUID().toString(), TipoAcaoSessao.VIDA, valor, null, null, null, null)));
+    }
+
+    private List<Integer> atualETotal() {
+        Map<String, Object> vida = vida();
+        return List.of((Integer) vida.get("vida_atual"), (Integer) vida.get("vida_total"));
+    }
+
+    /** O primeiro faz e segura a transação; o segundo começa; só então o primeiro confirma. */
+    private void sobrepostos(boolean gravarAntes, Runnable um, Runnable outro) throws Exception {
+        CompletableFuture<Void> segundo = new TransactionTemplate(transacoes).execute(status -> {
+            um.run();
+            if (gravarAntes) {
+                entityManager.flush();
+            }
+            CompletableFuture<Void> tarefa = CompletableFuture.runAsync(() -> {
+                autenticar();
+                outro.run();
+            });
+            try {
+                Thread.sleep(1200);
+            } catch (InterruptedException e) {
+                throw new IllegalStateException(e);
+            }
+            return tarefa;
+        });
+        segundo.get(60, TimeUnit.SECONDS);
     }
 
     private Map<String, Object> vida() {

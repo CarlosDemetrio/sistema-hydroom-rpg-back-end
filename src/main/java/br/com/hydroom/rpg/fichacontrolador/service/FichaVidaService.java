@@ -111,7 +111,7 @@ public class FichaVidaService {
      */
     @Transactional
     public Ficha atualizarVida(Long fichaId, AtualizarVidaRequest request) {
-        Ficha ficha = fichaRepository.findById(fichaId)
+        Ficha ficha = fichaRepository.findByIdParaAlterar(fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
 
         verificarAcessoEscrita(ficha);
@@ -646,8 +646,10 @@ public class FichaVidaService {
     static void encher(FichaVida vida, FichaEssencia essencia, List<FichaVidaMembro> membros) {
         vida.setRestauracoes(vida.getRestauracoes() == null ? 1 : vida.getRestauracoes() + 1);
         vida.setVidaAtual(vida.tetoOuTotal());
+        vida.setDevidoNivel(vida.getDevidoNivel() == null ? null : 0);
         if (essencia != null) {
             essencia.setEssenciaAtual(essencia.tetoOuTotal());
+            essencia.setDevidoNivel(essencia.getDevidoNivel() == null ? null : 0);
         }
         membros.forEach(m -> m.setDanoRecebido(0));
     }

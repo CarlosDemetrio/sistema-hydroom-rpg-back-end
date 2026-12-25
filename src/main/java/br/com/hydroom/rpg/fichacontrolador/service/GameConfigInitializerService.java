@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.dto.defaults.NpcDificuldadeConfigDTO;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.CondicaoConfiguracaoService;
 import br.com.hydroom.rpg.fichacontrolador.repository.CondicaoConfigRepository;
 import br.com.hydroom.rpg.fichacontrolador.model.CondicaoConfig;
@@ -83,6 +84,7 @@ public class GameConfigInitializerService {
     private final ClasseEquipamentoInicialRepository classeEquipamentoRepository;
     private final DefaultKitsProvider kitsProvider;
     private final MoedaConfigRepository moedaRepository;
+    private final NpcDificuldadeConfigRepository npcDificuldadeRepository;
 
     // Provider de dados default
     private final GameDefaultConfigProvider defaultProvider;
@@ -137,6 +139,7 @@ public class GameConfigInitializerService {
         log.debug("Criando atributos...");
         List<AtributoConfig> atributos = createAtributos(jogo, defaultProvider.getDefaultAtributos());
         criarFaixasDeCarga(jogo, atributos);
+        createNpcDificuldades(jogo, atributos, defaultProvider.getDefaultNpcDificuldades());
         moedaRepository.saveAll(MoedaConfigService.padrao(jogo));
 
         // 4. Criar tipos de aptidão (FISICA e MENTAL)
@@ -247,6 +250,31 @@ public class GameConfigInitializerService {
     /**
      * Cria atributos padrão para o jogo.
      */
+    /** Sigla que o jogo não tem é pulada. */
+    private void createNpcDificuldades(Jogo jogo, List<AtributoConfig> atributos, List<NpcDificuldadeConfigDTO> dtos) {
+        Map<String, AtributoConfig> porSigla = atributos.stream()
+                .collect(Collectors.toMap(AtributoConfig::getAbreviacao, a -> a));
+        npcDificuldadeRepository.saveAll(dtos.stream().map(dto -> {
+            NpcDificuldadeConfig modelo = NpcDificuldadeConfig.builder()
+                    .jogo(jogo)
+                    .nome(dto.nome())
+                    .foco(dto.foco())
+                    .ordemExibicao(dto.ordemExibicao())
+                    .build();
+            dto.valores().forEach((sigla, valor) -> {
+                AtributoConfig atributo = porSigla.get(sigla);
+                if (atributo != null) {
+                    modelo.getValoresAtributo().add(NpcDificuldadeAtributo.builder()
+                            .npcDificuldadeConfig(modelo)
+                            .atributoConfig(atributo)
+                            .valorBase(valor)
+                            .build());
+                }
+            });
+            return modelo;
+        }).toList());
+    }
+
     /** Padrão do dono: Agilidade −2 acima do limite e −5 acima de uma vez e meia. */
     private void createCondicoes(Jogo jogo) {
         List<CondicaoConfig> condicoes = condicaoService.padraoQueFalta(jogo);

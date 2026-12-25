@@ -107,17 +107,7 @@ public class VantagemAutoConcessaoService {
     @Transactional
     public void trocarPreDefinidas(Ficha ficha) {
         int nivelAtual = ficha.getNivel() != null ? ficha.getNivel() : 1;
-        Set<Long> doPerfil = new HashSet<>();
-        for (int nivel = 1; nivel <= nivelAtual; nivel++) {
-            if (ficha.getClasse() != null) {
-                classeVantagemRepo.findByClasseIdAndNivelWithVantagem(ficha.getClasse().getId(), nivel)
-                        .forEach(p -> doPerfil.add(p.getVantagemConfig().getId()));
-            }
-            if (ficha.getRaca() != null) {
-                racaVantagemRepo.findByRacaIdAndNivelWithVantagem(ficha.getRaca().getId(), nivel)
-                        .forEach(p -> doPerfil.add(p.getVantagemConfig().getId()));
-            }
-        }
+        Set<Long> doPerfil = idsDoPerfil(ficha);
 
         // A desvantagem escolhida que o novo perfil também dá passa a ser dele: não devolve ponto
         fichaVantagemRepository.findByFichaIdWithConfig(ficha.getId()).stream()
@@ -146,6 +136,23 @@ public class VantagemAutoConcessaoService {
         for (int nivel = 1; nivel <= nivelAtual; nivel++) {
             concederVantagensParaNivel(ficha, nivel);
         }
+    }
+
+    /** O que a raça e a classe atuais dão até o nível da ficha. */
+    public Set<Long> idsDoPerfil(Ficha ficha) {
+        int nivelAtual = ficha.getNivel() != null ? ficha.getNivel() : 1;
+        Set<Long> doPerfil = new HashSet<>();
+        for (int nivel = 1; nivel <= nivelAtual; nivel++) {
+            if (ficha.getClasse() != null) {
+                classeVantagemRepo.findByClasseIdAndNivelWithVantagem(ficha.getClasse().getId(), nivel)
+                        .forEach(p -> doPerfil.add(p.getVantagemConfig().getId()));
+            }
+            if (ficha.getRaca() != null) {
+                racaVantagemRepo.findByRacaIdAndNivelWithVantagem(ficha.getRaca().getId(), nivel)
+                        .forEach(p -> doPerfil.add(p.getVantagemConfig().getId()));
+            }
+        }
+        return doPerfil;
     }
 
     /**

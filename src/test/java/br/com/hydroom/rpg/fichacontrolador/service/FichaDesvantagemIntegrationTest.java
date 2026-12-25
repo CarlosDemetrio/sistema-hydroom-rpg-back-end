@@ -464,6 +464,28 @@ class FichaDesvantagemIntegrationTest {
                 .isEqualTo("0");
     }
 
+    @Test
+    @DisplayName("A que a raça já dá não é escolhida pelo jogador, nem quando o Mestre a retirou")
+    void jogadorNaoEscolheADaRaca() {
+        devolvendo("DCFR", 5);
+        sincronizar();
+        trocarRaca(raca("Fraca", "DCFR"));
+        como(mestre);
+        vantagens.revogarVantagem(ficha.getId(), daFicha("DCFR").orElseThrow().getId());
+        sincronizar();
+        como(jogador);
+
+        VantagemDisponivelResponse linha = linha(vantagens.listarDisponiveis(ficha.getId()), "DCFR");
+        assertThat(linha.podeComprar()).isFalse();
+        assertThat(linha.motivos()).containsExactly("Sua raça ou classe já dá esta desvantagem");
+        assertThatThrownBy(() -> vantagens.comprar(ficha.getId(), config("DCFR").getId()))
+                .isInstanceOf(BusinessException.class).hasMessage("Sua raça ou classe já dá esta desvantagem");
+        assertThat(saldo()).isEqualTo(10);
+
+        como(mestre);
+        assertThat(pegar("DCFR").getOrigem()).isEqualTo(OrigemVantagem.MESTRE);
+    }
+
     // ==================== apoio ====================
 
     private void sincronizar() {

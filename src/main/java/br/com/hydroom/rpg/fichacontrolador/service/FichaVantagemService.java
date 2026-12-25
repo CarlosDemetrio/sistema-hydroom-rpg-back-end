@@ -48,6 +48,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -69,6 +70,7 @@ import java.util.stream.Collectors;
 public class FichaVantagemService {
 
     private static final String SO_O_MESTRE_DA = "Só o Mestre pode dar esta desvantagem";
+    private static final String O_PERFIL_JA_DA = "Sua raça ou classe já dá esta desvantagem";
 
     private final FichaRepository fichaRepository;
     private final FichaVantagemRepository fichaVantagemRepository;
@@ -126,6 +128,10 @@ public class FichaVantagemService {
                 throw new BusinessException(SO_O_MESTRE_DA);
             }
             exigirRascunho(ficha);
+            // Escolher de novo a que o Mestre tirou da raça ou da classe renderia pontos
+            if (vantagemAutoConcessaoService.idsDoPerfil(ficha).contains(vantagemConfigId)) {
+                throw new BusinessException(O_PERFIL_JA_DA);
+            }
         }
 
         // 5. Verificar pré-requisitos (lógica polimórfica OR-por-tipo AND-entre-tipos)
@@ -375,6 +381,7 @@ public class FichaVantagemService {
                 .collect(Collectors.groupingBy(p -> p.getVantagem().getId()));
         Situacao situacao = situacaoDe(ficha);
         boolean mestre = ehMestre(ficha);
+        Set<Long> doPerfil = mestre ? Set.of() : vantagemAutoConcessaoService.idsDoPerfil(ficha);
 
         return vantagemConfigRepository.findByJogoIdOrderByOrdemExibicao(ficha.getJogo().getId()).stream()
                 .filter(config -> config.getTipoVantagem() != TipoVantagem.INSOLITUS)
@@ -383,14 +390,15 @@ public class FichaVantagemService {
                         || Boolean.TRUE.equals(config.getPermiteEscolhaJogador())
                         || possuidas.containsKey(config.getId()))
                 .map(config -> avaliar(ficha, config, possuidas.get(config.getId()), saldo,
-                        preRequisitos.getOrDefault(config.getId(), List.of()), situacao, mestre))
+                        preRequisitos.getOrDefault(config.getId(), List.of()), situacao, mestre,
+                        doPerfil.contains(config.getId())))
                 .toList();
     }
 
     private VantagemDisponivelResponse avaliar(Ficha ficha, VantagemConfig config,
                                                FichaVantagem possuida, int saldo,
                                                List<VantagemPreRequisito> preRequisitos, Situacao situacao,
-                                               boolean mestre) {
+                                               boolean mestre, boolean doPerfil) {
         boolean comprada = possuida != null && comprada(possuida);
         boolean desvantagem = config.getTipoVantagem() == TipoVantagem.DESVANTAGEM;
         // O Mestre não precisa de pré-requisito para dar uma desvantagem
@@ -415,6 +423,8 @@ public class FichaVantagemService {
                     motivos.add(SO_O_MESTRE_DA);
                 } else if (ficha.getStatus() != FichaStatus.RASCUNHO) {
                     motivos.add("Só na criação");
+                } else if (possuida == null && doPerfil) {
+                    motivos.add(O_PERFIL_JA_DA);
                 }
             }
 

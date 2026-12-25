@@ -620,6 +620,7 @@ public class JogoDuplicacaoService {
                     .descricao(original.getDescricao())
                     .ordemExibicao(original.getOrdemExibicao())
                     .imagem(mesmaImagem(original.getImagem()))
+                    .tags(new ArrayList<>(original.getTags()))
                     .build()));
         }
         return copias;
@@ -704,6 +705,7 @@ public class JogoDuplicacaoService {
                     .danoEfeito(original.getDanoEfeito())
                     .custoEssencia(original.getCustoEssencia())
                     .ordemExibicao(original.getOrdemExibicao())
+                    .tags(new ArrayList<>(original.getTags()))
                     .build()));
     }
 

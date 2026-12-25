@@ -41,7 +41,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)
 @ActiveProfiles("test")
 @Transactional
-abstract class ContratoMvcTestBase {
+public abstract class ContratoMvcTestBase {
 
     @Autowired private WebApplicationContext context;
     @Autowired protected UsuarioRepository usuarioRepository;

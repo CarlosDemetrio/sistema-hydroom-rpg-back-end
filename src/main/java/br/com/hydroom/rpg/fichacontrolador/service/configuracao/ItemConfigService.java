@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.service.Tags;
 import static br.com.hydroom.rpg.fichacontrolador.service.MesmoJogo.doJogo;
 
 import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
@@ -80,6 +81,7 @@ public class ItemConfigService extends AbstractConfiguracaoService<ItemConfig, I
             configuracao.setOrdemExibicao(
                 calcularProximaOrdemExibicao(configuracao.getJogo().getId(), "ItemConfig"));
         }
+        configuracao.setTags(Tags.limpar(configuracao.getTags()));
         return super.criar(configuracao);
     }
 
@@ -153,9 +155,16 @@ public class ItemConfigService extends AbstractConfiguracaoService<ItemConfig, I
         }
         existente.setPropriedades(atualizado.getPropriedades());
         existente.setDescricao(atualizado.getDescricao());
+        existente.setTags(Tags.limpar(atualizado.getTags()));
         if (atualizado.getOrdemExibicao() > 0) {
             existente.setOrdemExibicao(atualizado.getOrdemExibicao());
         }
+    }
+
+    /** O restaurado preserva as coleções: sem isto as tags antigas voltariam. */
+    @Override
+    protected void copiarSubRegistros(ItemConfig restaurado, ItemConfig nova) {
+        restaurado.setTags(nova.getTags());
     }
 
     /**

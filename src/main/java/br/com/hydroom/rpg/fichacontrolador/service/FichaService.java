@@ -565,6 +565,7 @@ public class FichaService {
         Ficha copia = Ficha.builder()
                 .jogo(original.getJogo())
                 .nome(novoNome)
+                .tags(new ArrayList<>(original.getTags()))
                 .jogadorId(original.isNpc() ? null : jogadorId)
                 .raca(original.getRaca())
                 .classe(original.getClasse())
@@ -602,6 +603,22 @@ public class FichaService {
         verificarAcessoEscrita(ficha);
         ficha.setDescricao(descricao);
         eventos.ficha(ficha, Parte.FICHA, "mudou a descrição");
+        return fichaRepository.save(ficha);
+    }
+
+    /**
+     * Troca as tags de um NPC. Só o Mestre do jogo, e sem evento: o aviso da ficha chegaria
+     * também ao jogador que vê o NPC.
+     */
+    @Transactional
+    public Ficha atualizarTags(Long fichaId, List<String> tags) {
+        Ficha ficha = fichaRepository.findById(fichaId)
+                .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
+        verificarAcessoMestreDoJogo(ficha, "mudar as tags");
+        if (!ficha.isNpc()) {
+            throw new ValidationException("Só NPCs têm tags.");
+        }
+        ficha.setTags(Tags.limpar(tags));
         return fichaRepository.save(ficha);
     }
 

@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.dto.response.configuracao;
 
+import java.util.List;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.CategoriaItem;
 
 import java.math.BigDecimal;
@@ -24,5 +25,6 @@ public record ItemConfigResumoResponse(
     String propriedades,
     int ordemExibicao,
     String descricao,
-    ImagemCadastroResponse imagem
+    ImagemCadastroResponse imagem,
+    List<String> tags
 ) {}

@@ -76,4 +76,9 @@ public class ItemConfig extends BaseEntity implements ConfiguracaoEntity, ComIma
     @OneToMany(mappedBy = "itemConfig", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @Builder.Default
     private List<ItemRequisito> requisitos = new ArrayList<>();
+
+    @Builder.Default
+    @Convert(converter = ListaTextoConverter.class)
+    @Column(name = "tags", columnDefinition = "TEXT")
+    private List<String> tags = new ArrayList<>();
 }

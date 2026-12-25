@@ -32,3 +32,8 @@ Corrige BE-93, BE-94, FE-153, FE-154, FE-155 e FE-156. O BE-93 está sendo const
 
 Decidir: guardar em que etapa cada Glória foi ganha (hoje o ajuste não guarda) e mostrar "4 de 10 neste ciclo". Glória já anotada antes conta no total, sem etapa. O FE-152 (em construção, só tela) continua válido; o que faltar vira pacote novo depois dele.
 Entrar na primeira ascensão também exige 10 de Glória do último renascimento? O dono só falou de passar de uma ascensão para a próxima: padrão é não exigir na entrada; marcar para confirmar.
+
+## Equilíbrio, nas palavras do Mestre da mesa (25/12)
+> A ascensão amplia a sua janela de controle da sorte: ali você já é um personagem extremamente lendário, então consegue evitar erros quase sempre, no sentido de erros críticos. O renascimento aumenta o bônus final, uns sete pontos no máximo [trecho ditado, confuso]. As aptidões continuam contando, porque têm testes isolados: mesmo muito poderoso, às vezes é a aptidão que determina. Minha observação nem sempre vai ser boa, a depender de como distribuí meus pontos.
+
+Consequência: a ascensão é controle do erro crítico, não força bruta; aptidão continua independente de renascimento e ascensão. Não mudar vantagem nem aptidão por causa da etapa.

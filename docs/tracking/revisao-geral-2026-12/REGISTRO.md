@@ -360,7 +360,16 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | FE-61 miúdos do celular: "Mais" na Revisão, foco sob a faixa, troca de foto na redução | Builder FE - Azulejo | fix/fe-miudos-celular | entregue em 208ce7e ([entrega](pacotes/FE-61-ENTREGA.md)), em 3a com o Bisel |
 | BE-20A reconferência | Lançadeira | fix/be-aparencia | APROVADO em fc49db6e, diff conferido; integra JUNTO com o FE-33 (concluir passa a exigir aparência) ([parecer](achados/REVISAO-BE-20A-2.md)) |
 | FE-53B penalidade por peso na tela | Builder FE - Balança | fix/fe-peso (wt-peso) | em construção ([ficha](pacotes/BE-32.md)) |
-| Segunda publicação (24/12, 22h) | Orquestrador; Ops - Cais | main do back 033ab2f2 (árvore de ca7273bf), main do front 5072a92 | enviado; deploy do servidor com o Cais, telas em seguida. Fora: penalidade por peso, aparência, desvantagens, voltar do celular, miúdos |
+| Segunda publicação (24/12, 22h) | Orquestrador; Ops - Cais | main do back 033ab2f2 (árvore de ca7273bf), main do front 5072a92 | NO AR: servidor 22:05, telas 22:09. Fora: penalidade por peso, aparência, desvantagens, voltar do celular, miúdos |
 | Entregas aguardando 3a | FE-54 1edba2d (Dobradiça), FE-53B 51b28a9 (Balança), FE-33 941e555 (Pátina), FE-61 selects 93a8098 (Azulejo), BE-20C f8b1014b (Estanho) | ver pacotes *-ENTREGA* | FE-61 até 208ce7e APROVADO ([parecer](achados/REVISAO-FE-61.md)) |
 | BE-20C integrado (d2f81bb5), BE-20A integrado (fc49db6e) | Orquestrador | fix/revisao-geral | aprovados em 3a; publicar BE-20C só com FE-37 |
 | FE-34 ajuste do Mestre, Sorte e dado | Builder FE - Cravo | fix/fe-ajuste-dado (wt-ajuste) | em construção ([pacote](pacotes/FE-34.md)) |
+| BE-14A kit inicial da classe e da raça | Builder BE - Alforje | fix/be-kit-inicial (wt-kit) | entregue em 38ebb68c ([entrega](pacotes/BE-14A-ENTREGA.md)), 3a com o Ábaco ([pacote](pacotes/BE-14A.md)); entra junto com FE-29 |
+| Suítes da próxima leva | Orquestrador | front fix/fe-juncao-4 163b577: 3196 ok, build ok; back eee2e411: 1537 ok, 2 pulados | telas entram em fix/revisao-geral quando o Vigia terminar |
+| 3b tempo real, acesso e temas (5072a92, já no ar) | QA - Vigia | | dados certos; 3 falhas médias e 3 baixas ([relatório](achados/QA-TEMPO-REAL.md)) |
+| FE-62 a tela reage sozinha | Builder FE - Vigília | fix/fe-reage-sozinha (wt-reage) | em construção ([ficha](pacotes/FE-62.md)) |
+| 3b aparência, origem, desvantagens (163b577 + qa-r4) | QA - Vigia | | testando |
+| FE-29 kit inicial na criação | Builder FE - Fivela | fix/fe-kit-inicial (wt-fekit) | em construção ([pacote](pacotes/FE-29.md)); entra junto com BE-14A |
+| Junção 5 das telas | Orquestrador | fix/fe-juncao-5 = 38469c0 (voltar do celular e penalidade por peso) | suíte rodando; falta parecer dos selects |
+| FE-62 a tela reage sozinha (A, B, D, E, F) | Builder FE - Vigília | bc672cd ([entrega](pacotes/FE-62-ENTREGA.md)) | 3a com o Nônio |
+| BE-38 canal ao vivo: conta bloqueada e espera longa | Builder BE - Boia | fix/be-canal (wt-canal) | em construção ([ficha](pacotes/BE-38.md)) |

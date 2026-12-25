@@ -591,3 +591,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - Vigia: lote 1 das telas (70bad734) sem nada que impeça publicar. Menor: personagem novo nasce acima do peso só com o kit; duas mensagens no link de ficha sem acesso.
 - DOC-1 etapa 4 completa (98c2f20b), Cronista dispensado. DECISÃO DO DONO: (1) dano com vida máxima reduzida por condição custa mais do que parece (5 de 6, envenenado mostra 1 de 1, toma 1, curado fica 0 de 6; hoje é de propósito); (2) Envenenado (Vigor −5) quase mata personagem de nível baixo; (3) 40 itens padrão sem requisito de atributo; sem limite de peças equipadas.
 - Suíte do servidor: 28 ambientes de teste não cabem mais em 1 GB (parou de andar); -Xmx1536m em pub/lote-1.
+- FE-152 (Glória com botão e lista próprios) em construção: Builder FE - Láurea, fix/fe-gloria. Correção: a Glória já se anota por Ajustes do Mestre > Tipo, só estava escondida.

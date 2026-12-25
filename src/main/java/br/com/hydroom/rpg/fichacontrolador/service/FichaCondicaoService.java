@@ -284,8 +284,9 @@ public class FichaCondicaoService {
         return ficha;
     }
 
+    /** Trava a condição: chamar só com as fichas já travadas. */
     private CondicaoConfig condicaoDoJogo(Long condicaoId, Long jogoId) {
-        return condicaoRepository.findById(condicaoId)
+        return condicaoRepository.travarParaAplicar(condicaoId)
                 .filter(c -> !c.isDeleted() && c.getJogo().getId().equals(jogoId))
                 .orElseThrow(() -> new ResourceNotFoundException("Condição não encontrada: " + condicaoId));
     }

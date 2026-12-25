@@ -262,6 +262,8 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
                 "ClasseVantagemPreDefinidaService.deletar",
                 "CondicaoConfiguracaoService.criar",
                 "CondicaoConfiguracaoService.criarPadrao",
+                "CondicaoConfiguracaoService.atualizar",
+                "CondicaoConfiguracaoService.deletar",
                 "DadoProspeccaoConfiguracaoService.criar",
                 "DinheiroInicialService.trocarDaClasse",
                 "DinheiroInicialService.trocarDaRaca",

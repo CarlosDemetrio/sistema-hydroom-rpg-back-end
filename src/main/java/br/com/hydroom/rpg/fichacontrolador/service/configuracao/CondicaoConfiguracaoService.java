@@ -9,8 +9,11 @@ import br.com.hydroom.rpg.fichacontrolador.model.CondicaoConfig;
 import br.com.hydroom.rpg.fichacontrolador.model.EfeitoAlvo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.DuracaoCondicao;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.FichaStatus;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 import br.com.hydroom.rpg.fichacontrolador.repository.CondicaoConfigRepository;
+import br.com.hydroom.rpg.fichacontrolador.repository.FichaRepository;
+import jakarta.persistence.EntityManager;
 import br.com.hydroom.rpg.fichacontrolador.service.NomesDosAlvos;
 import br.com.hydroom.rpg.fichacontrolador.service.PartesDoJogoService;
 import org.springframework.stereotype.Service;
@@ -37,12 +40,17 @@ public class CondicaoConfiguracaoService
 
     private final NomesDosAlvos nomesDosAlvos;
     private final PartesDoJogoService partesDoJogoService;
+    private final FichaRepository fichaRepository;
+    private final EntityManager entityManager;
 
     public CondicaoConfiguracaoService(CondicaoConfigRepository repository, NomesDosAlvos nomesDosAlvos,
-                                       PartesDoJogoService partesDoJogoService) {
+                                       PartesDoJogoService partesDoJogoService,
+                                       FichaRepository fichaRepository, EntityManager entityManager) {
         super(repository, "Condição");
         this.nomesDosAlvos = nomesDosAlvos;
         this.partesDoJogoService = partesDoJogoService;
+        this.fichaRepository = fichaRepository;
+        this.entityManager = entityManager;
     }
 
     @Override
@@ -58,6 +66,28 @@ public class CondicaoConfiguracaoService
                     calcularProximaOrdemExibicao(configuracao.getJogo().getId(), "CondicaoConfig"));
         }
         return super.criar(configuracao);
+    }
+
+    @Override
+    @Transactional
+    public CondicaoConfig atualizar(Long id, CondicaoConfig atualizada) {
+        // Solta antes das consultas: a instância do controller, já alterada, seria gravada antes das travas
+        if (entityManager.contains(atualizada)) {
+            entityManager.detach(atualizada);
+        }
+        // Mesma ordem de quem aplica: as fichas primeiro, a condição depois
+        repository.jogoDaCondicao(id).ifPresent(jogoId -> fichaRepository.travarDoJogo(jogoId,
+                List.of(FichaStatus.MORTA, FichaStatus.ABANDONADA)));
+        repository.travarParaMudar(id);
+        return super.atualizar(id, atualizada);
+    }
+
+    @Override
+    @Transactional
+    public void deletar(Long id) {
+        // Antes de conferir o uso: quem está aplicando termina primeiro
+        repository.travarParaMudar(id);
+        super.deletar(id);
     }
 
     /**

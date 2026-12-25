@@ -1,10 +1,13 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AplicarCondicaoEmLoteRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.AplicarCondicaoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarRegrasJogoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AvancarRodadaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CreateFichaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarJogoRequest;
+import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
+import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.model.CondicaoConfig;
 import br.com.hydroom.rpg.fichacontrolador.model.EfeitoAlvo;
 import br.com.hydroom.rpg.fichacontrolador.model.Jogo;
@@ -123,6 +126,54 @@ class FichaCondicaoConcorrenciaTest {
         assertThat(vigorDe(ficha)).isEqualTo(antes);
     }
 
+    @Test
+    @DisplayName("Excluir a condição espera quem a está aplicando e depois recusa")
+    void excluirEsperaQuemAplica() throws Exception {
+        Throwable recusa = aoLadoDe(() -> aplicar(ficha), () -> configService.deletar(veneno.getId()));
+
+        assertThat(recusa).isInstanceOf(ConflictException.class);
+    }
+
+    @Test
+    @DisplayName("Aplicar e aplicar em lote esperam a exclusão e não gravam a condição excluída")
+    void aplicarEsperaAExclusao() throws Exception {
+        CondicaoConfig outra = condicao("Outra", 3, new EfeitoAlvo(AlvoEfeito.ATRIBUTO, vigor, -1));
+        int antes = vigorDe(ficha);
+
+        assertThat(aoLadoDe(() -> configService.deletar(veneno.getId()), () -> aplicar(ficha)))
+                .isInstanceOf(ResourceNotFoundException.class);
+        assertThat(aoLadoDe(() -> configService.deletar(outra.getId()), () -> emLote(outra)))
+                .isInstanceOf(ResourceNotFoundException.class);
+
+        assertThat(vigorDe(ficha)).isEqualTo(antes);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM ficha_condicoes WHERE ficha_id = ?",
+                Long.class, ficha)).isZero();
+    }
+
+    @Test
+    @DisplayName("Editar a condição enquanto a aplicam não gera impasse e vale o valor novo")
+    void editarJuntoDeQuemAplica() throws Exception {
+        Long segunda = novaFicha("Segundo");
+        int antes = vigorDe(segunda);
+
+        // Quem aplica já tem a segunda ficha quando a edição chega, e só então pede a condição
+        try (ExecutorService fila = Executors.newSingleThreadExecutor()) {
+            Future<?> edicao = new TransactionTemplate(transacoes).execute(status -> {
+                jdbc.queryForObject("SELECT id FROM fichas WHERE id = ? FOR UPDATE", Long.class, segunda);
+                Future<?> disparada = disparar(fila, () -> editar(veneno, -2));
+                aplicar(segunda);
+                return disparada;
+            });
+            assertThat(recusaDe(edicao)).isNull();
+        }
+
+        assertThat(vigorDe(segunda)).isEqualTo(antes - 2);
+    }
+
+    private void aplicar(Long fichaId) {
+        condicoes.aplicar(fichaId, new AplicarCondicaoRequest(veneno.getId(), null, null));
+    }
+
     private Long novaFicha(String nome) {
         Long id = fichaService.criar(new CreateFichaRequest(
                 jogo.getId(), nome, mestre.getId(), null, null, null, null, null, false)).getId();
@@ -139,7 +190,8 @@ class FichaCondicaoConcorrenciaTest {
     }
 
     private void editar(CondicaoConfig c, int valor) {
-        configService.atualizar(c.getId(), CondicaoConfig.builder().id(c.getId()).jogo(jogo).nome(c.getNome())
+        // Com o nome junto, a edição grava também a linha da condição, não só os efeitos
+        configService.atualizar(c.getId(), CondicaoConfig.builder().id(c.getId()).jogo(jogo).nome(c.getNome() + " II")
                 .cor(c.getCor()).duracaoTipo(c.getDuracaoTipo()).duracaoRodadas(c.getDuracaoRodadas())
                 .ordemExibicao(c.getOrdemExibicao())
                 .efeitos(new ArrayList<>(List.of(new EfeitoAlvo(AlvoEfeito.ATRIBUTO, vigor, valor)))).build());

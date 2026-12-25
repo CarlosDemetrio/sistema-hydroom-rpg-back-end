@@ -3,6 +3,7 @@ package br.com.hydroom.rpg.fichacontrolador.service;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ConfigImportRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CreateFichaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarJogoRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.UpdateFichaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.VantagemDisponivelResponse;
 import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
@@ -35,6 +36,7 @@ import tools.jackson.databind.ObjectMapper;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -350,7 +352,84 @@ class FichaDesvantagemIntegrationTest {
         assertThat(desvantagensDe(destino.getId())).isEqualTo(esperado);
     }
 
+    @Test
+    @DisplayName("Retirar antes de escolher a raça não livra da desvantagem dela")
+    void retirarAntesNaoLivraDaRaca() {
+        Raca fraca = raca("Fraca", "DCFR");
+        FichaVantagem escolhida = pegar("DCFR");
+        vantagens.revogarVantagem(ficha.getId(), escolhida.getId());
+        sincronizar();
+
+        trocarRaca(fraca);
+
+        assertThat(daFicha("DCFR")).isPresent();
+        assertThat(atributo("VIG")).isEqualTo(-2);
+    }
+
+    @Test
+    @DisplayName("Jogador que retira a própria recebe de volta a que a raça dá; a do Mestre não volta")
+    void retirarDevolveADaRaca() {
+        Raca fraca = raca("Fraca", "DCFR", "DDES");
+        como(mestre);
+        trocarRaca(fraca);
+        vantagens.revogarVantagem(ficha.getId(), daFicha("DDES").orElseThrow().getId());
+        sincronizar();
+        como(jogador);
+        // Escolhida antes de a raça passar a dar: a linha é do jogador
+        FichaVantagem escolhida = pegar("DSFR");
+        entityManager.persist(RacaVantagemPreDefinida.builder()
+                .raca(entityManager.find(Raca.class, fraca.getId())).nivel(1).vantagemConfig(config("DSFR")).build());
+        sincronizar();
+
+        vantagens.revogarVantagem(ficha.getId(), escolhida.getId());
+
+        assertThat(daFicha("DSFR").orElseThrow().getOrigem()).isEqualTo(OrigemVantagem.SISTEMA);
+        assertThat(daFicha("DCFR")).isPresent();
+        assertThat(daFicha("DDES")).isEmpty();
+    }
+
     // ==================== apoio ====================
+
+    private void sincronizar() {
+        entityManager.flush();
+        entityManager.clear();
+    }
+
+    private Raca raca(String nome, String... siglas) {
+        Raca raca = Raca.builder().jogo(jogoRepository.findById(jogo.getId()).orElseThrow())
+                .nome(nome + UUID.randomUUID()).build();
+        entityManager.persist(raca);
+        for (String sigla : siglas) {
+            entityManager.persist(RacaVantagemPreDefinida.builder().raca(raca).nivel(1).vantagemConfig(config(sigla)).build());
+        }
+        sincronizar();
+        return raca;
+    }
+
+    private void trocarRaca(Raca raca) {
+        fichaService.atualizar(ficha.getId(),
+                new UpdateFichaRequest(null, raca.getId(), null, null, null, null, null, null, null));
+        sincronizar();
+    }
+
+    private Optional<FichaVantagem> daFicha(String sigla) {
+        sincronizar();
+        return vantagens.listar(ficha.getId()).stream()
+                .filter(v -> sigla.equals(v.getVantagemConfig().getSigla())).findFirst();
+    }
+
+    private FichaVantagem pegar(String sigla) {
+        FichaVantagem pega = vantagens.comprar(ficha.getId(), config(sigla).getId());
+        sincronizar();
+        return pega;
+    }
+
+    private VantagemConfig comum(int custo) {
+        VantagemConfig comum = vantagemRepository.save(VantagemConfig.builder().jogo(jogo)
+                .nome("Comum " + UUID.randomUUID()).formulaCusto(String.valueOf(custo)).nivelMaximo(1).build());
+        sincronizar();
+        return comum;
+    }
 
     private List<String> desvantagensDe(Long jogoId) {
         return vantagemRepository.findByJogoIdOrderByOrdemExibicao(jogoId).stream()

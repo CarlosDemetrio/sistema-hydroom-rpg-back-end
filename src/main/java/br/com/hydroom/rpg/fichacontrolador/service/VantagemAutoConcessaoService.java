@@ -124,6 +124,13 @@ public class VantagemAutoConcessaoService {
                         && !doPerfil.contains(v.getVantagemConfig().getId()))
                 .toList());
 
+        concederDoPerfil(ficha);
+    }
+
+    /** Concede o que a raça e a classe atuais dão até o nível da ficha e ela ainda não tem. */
+    @Transactional
+    public void concederDoPerfil(Ficha ficha) {
+        int nivelAtual = ficha.getNivel() != null ? ficha.getNivel() : 1;
         for (int nivel = 1; nivel <= nivelAtual; nivel++) {
             concederVantagensParaNivel(ficha, nivel);
         }

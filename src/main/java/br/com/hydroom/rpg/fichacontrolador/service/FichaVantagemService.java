@@ -85,6 +85,7 @@ public class FichaVantagemService {
     private final FichaService fichaService;
     private final FichaValidationService fichaValidationService;
     private final Eventos eventos;
+    private final VantagemAutoConcessaoService vantagemAutoConcessaoService;
 
     /**
      * Compra uma vantagem para uma ficha.
@@ -314,9 +315,16 @@ public class FichaVantagemService {
             }
         }
 
-        // 4. Soft delete
-        fichaVantagem.delete();
-        fichaVantagemRepository.save(fichaVantagem);
+        // 4. A do Mestre fica marcada e não volta sozinha. A do jogador sai de vez, para a raça
+        // ou a classe poderem dar a mesma desvantagem
+        if (mestre) {
+            fichaVantagem.delete();
+            fichaVantagemRepository.save(fichaVantagem);
+        } else {
+            fichaVantagemRepository.delete(fichaVantagem);
+            fichaVantagemRepository.flush();
+            vantagemAutoConcessaoService.concederDoPerfil(ficha);
+        }
         fichaService.recalcularFicha(fichaId);
         log.info("Vantagem '{}' revogada da ficha {}",
                 fichaVantagem.getVantagemConfig().getNome(), fichaId);

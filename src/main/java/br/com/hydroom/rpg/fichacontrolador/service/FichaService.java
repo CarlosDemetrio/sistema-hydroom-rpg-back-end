@@ -107,6 +107,7 @@ public class FichaService {
     private final VantagemAutoConcessaoService vantagemAutoConcessaoService;
     private final PontosFichaService pontosFichaService;
     private final KitInicialService kitInicialService;
+    private final CarteiraLancamentos carteiraLancamentos;
     private final Eventos eventos;
     private final jakarta.persistence.EntityManager entityManager;
 
@@ -551,6 +552,7 @@ public class FichaService {
         log.info("Duplicando ficha '{}' (ID: {}) como '{}' (ID: {})", original.getNome(), fichaId, novoNome, copia.getId());
 
         copiarSubRegistros(fichaId, copia);
+        carteiraLancamentos.copiar(fichaId, copia.getId());
         recalcular(copia);
 
         eventos.fichas(copia, "duplicou uma ficha");

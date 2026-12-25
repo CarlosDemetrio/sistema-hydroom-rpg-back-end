@@ -36,6 +36,7 @@ public class KitInicialService {
     private final FichaItemRepository fichaItemRepository;
     private final AvaliadorRequisitosItem avaliador;
     private final PartesDoJogoService partesDoJogoService;
+    private final DinheiroDoKit dinheiroDoKit;
 
     public record Chave(OrigemKit origem, Long equipamentoId) {}
 
@@ -171,6 +172,7 @@ public class KitInicialService {
                 mudou = true;
             }
         }
+        dinheiroDoKit.reconciliar(ficha);
         // O recálculo relê a ficha do banco: o que mudou aqui tem de estar gravado
         fichaItemRepository.flush();
         return mudou;

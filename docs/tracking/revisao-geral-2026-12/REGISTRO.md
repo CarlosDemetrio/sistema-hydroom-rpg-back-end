@@ -438,4 +438,5 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | FE-39 imprimir ou salvar a ficha em PDF ([pacote](pacotes/FE-39.md)) | Builder FE - Papiro | fix/fe-imprimir (wt-fe-print, sobre b781a89) | em construção |
 | Sobras do plano antigo: o que falta, em ordem ([análise](achados/SOBRAS-DO-PLANO.md)) | Analista - Rosácea (dispensada) | | 12 pacotes: BE-55 a 59, FE-75 a 81 |
 | FE-75 dano, cura e essência pelo painel ([pacote](pacotes/FE-75.md)) | Builder FE - Clava | fix/fe-painel-vida (wt-fe-vida, sobre b781a89) | em construção |
-| BE-55 requisito com pontos de nível, `base` em bônus, sigla acentuada ([pacote](pacotes/BE-55.md)) | Builder BE - Sílaba | fix/be-requisito (wt-be-req) | em construção |
+| BE-55 requisito com pontos de nível, `base` em bônus, sigla acentuada ([pacote](pacotes/BE-55.md)) | Builder BE - Sílaba | fix/be-requisito (wt-be-req) | 7a8b604c, APROVADO ([entrega](pacotes/BE-55-ENTREGA.md)), na suíte |
+| BE-56 custo de vantagem total ou por nível ([pacote](pacotes/BE-56.md)) | Builder BE - Sílaba | fix/be-custo (wt-be-req, sobre 7a8b604c) | em construção; publica com o FE-76 |

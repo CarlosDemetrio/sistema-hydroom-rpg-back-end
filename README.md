@@ -107,6 +107,19 @@ docker-compose up -d
 
 ## ▶️ Execução
 
+### Experimentar em máquina limpa (só Docker, sem conta no Google)
+```bash
+git clone https://github.com/CarlosDemetrio/sistema-hydroom-rpg-back-end.git
+git clone https://github.com/CarlosDemetrio/sistema-hydroom-rpg-front-end.git
+cd sistema-hydroom-rpg-back-end
+docker compose -f compose.yaml -f compose.teste.yaml up -d --build
+```
+Abra http://localhost:4201, clique em entrar e escolha **Admin QA**. As outras contas de teste nascem
+pendentes e o admin libera. A primeira subida baixa imagens e dependências e leva alguns minutos.
+
+A entrada de teste só existe neste arquivo, para desenvolvimento; o perfil `prod` não parte com ela.
+Se as telas estiverem em outra pasta, informe `FRONTEND_DIR=caminho` antes do comando.
+
 ### Desenvolvimento Local
 ```bash
 ./mvnw spring-boot:run

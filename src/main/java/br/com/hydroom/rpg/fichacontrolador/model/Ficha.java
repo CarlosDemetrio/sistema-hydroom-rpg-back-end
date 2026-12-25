@@ -24,7 +24,8 @@ import org.hibernate.annotations.SQLRestriction;
     @Index(name = "idx_ficha_jogo", columnList = "jogo_id"),
     @Index(name = "idx_ficha_jogador", columnList = "jogador_id"),
     @Index(name = "idx_ficha_nome", columnList = "nome"),
-    @Index(name = "idx_ficha_is_npc", columnList = "is_npc")
+    @Index(name = "idx_ficha_is_npc", columnList = "is_npc"),
+    @Index(name = "idx_ficha_dono", columnList = "dono_ficha_id")
 })
 @SQLRestriction("deleted_at IS NULL")
 @Data
@@ -138,4 +139,21 @@ public class Ficha extends BaseEntity {
     @Convert(converter = ListaTextoConverter.class)
     @Column(name = "tags", columnDefinition = "TEXT")
     private List<String> tags = new ArrayList<>();
+
+    /** Id da ficha a que este companheiro pertence. Nulo: personagem ou NPC comum. */
+    @Column(name = "dono_ficha_id")
+    private Long donoFichaId;
+
+    /** O que ele é ("Águia"). Só em companheiro. */
+    @Column(name = "tipo_companheiro", length = 40)
+    private String tipoCompanheiro;
+
+    public boolean ehCompanheiro() {
+        return donoFichaId != null;
+    }
+
+    /** NPC e companheiro não distribuem pontos: não se cobra saldo nem limitador. */
+    public boolean semSaldoDePontos() {
+        return isNpc || ehCompanheiro();
+    }
 }

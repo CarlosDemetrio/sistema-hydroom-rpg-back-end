@@ -29,12 +29,12 @@ public interface FichaRepository extends JpaRepository<Ficha, Long> {
     /**
      * Conta fichas de jogadores (não NPCs) de um jogo.
      */
-    long countByJogoIdAndIsNpcFalse(Long jogoId);
+    long countByJogoIdAndIsNpcFalseAndDonoFichaIdIsNull(Long jogoId);
 
     /**
      * Conta fichas de um usuário específico em um jogo (não NPCs).
      */
-    long countByJogoIdAndJogadorIdAndIsNpcFalse(Long jogoId, Long jogadorId);
+    long countByJogoIdAndJogadorIdAndIsNpcFalseAndDonoFichaIdIsNull(Long jogoId, Long jogadorId);
 
     /**
      * Busca fichas com filtros opcionais de classe, raça e nível.
@@ -45,6 +45,7 @@ public interface FichaRepository extends JpaRepository<Ficha, Long> {
            "AND (:racaId IS NULL OR f.raca.id = :racaId) " +
            "AND (:nivel IS NULL OR f.nivel = :nivel) " +
            "AND f.isNpc = false " +
+           "AND f.donoFichaId IS NULL " +
            "AND f.deletedAt IS NULL " +
            "ORDER BY f.nome")
     List<Ficha> findByJogoIdWithFilters(
@@ -62,6 +63,7 @@ public interface FichaRepository extends JpaRepository<Ficha, Long> {
            "AND (:racaId IS NULL OR f.raca.id = :racaId) " +
            "AND (:nivel IS NULL OR f.nivel = :nivel) " +
            "AND f.isNpc = false " +
+           "AND f.donoFichaId IS NULL " +
            "AND f.deletedAt IS NULL " +
            "ORDER BY f.nome")
     List<Ficha> findByJogoIdWithNomeFilter(
@@ -80,6 +82,7 @@ public interface FichaRepository extends JpaRepository<Ficha, Long> {
             "AND (:racaId IS NULL OR f.raca.id = :racaId) " +
             "AND (:nivel IS NULL OR f.nivel = :nivel) " +
             "AND f.isNpc = false " +
+            "AND f.donoFichaId IS NULL " +
             "AND f.deletedAt IS NULL " +
             "ORDER BY f.nome")
     List<Ficha> findByJogoIdAndJogadorIdWithFilters(
@@ -99,6 +102,7 @@ public interface FichaRepository extends JpaRepository<Ficha, Long> {
             "AND (:racaId IS NULL OR f.raca.id = :racaId) " +
             "AND (:nivel IS NULL OR f.nivel = :nivel) " +
             "AND f.isNpc = false " +
+            "AND f.donoFichaId IS NULL " +
             "AND f.deletedAt IS NULL " +
             "ORDER BY f.nome")
     List<Ficha> findByJogoIdAndJogadorIdWithNomeFilter(
@@ -112,19 +116,19 @@ public interface FichaRepository extends JpaRepository<Ficha, Long> {
     /**
      * Busca top 5 fichas recentemente alteradas de um jogo (não NPCs).
      */
-    @Query("SELECT f FROM Ficha f WHERE f.jogo.id = :jogoId AND f.isNpc = false AND f.deletedAt IS NULL ORDER BY f.updatedAt DESC LIMIT 5")
+    @Query("SELECT f FROM Ficha f WHERE f.jogo.id = :jogoId AND f.isNpc = false AND f.donoFichaId IS NULL AND f.deletedAt IS NULL ORDER BY f.updatedAt DESC LIMIT 5")
     List<Ficha> findTop5ByJogoIdRecentlyUpdated(@Param("jogoId") Long jogoId);
 
     /**
      * Conta fichas agrupadas por nível para um jogo (não NPCs).
      */
-    @Query("SELECT f.nivel, COUNT(f) FROM Ficha f WHERE f.jogo.id = :jogoId AND f.isNpc = false AND f.deletedAt IS NULL GROUP BY f.nivel")
+    @Query("SELECT f.nivel, COUNT(f) FROM Ficha f WHERE f.jogo.id = :jogoId AND f.isNpc = false AND f.donoFichaId IS NULL AND f.deletedAt IS NULL GROUP BY f.nivel")
     List<Object[]> countByJogoIdGroupByNivel(@Param("jogoId") Long jogoId);
 
     /**
      * Busca fichas de um jogador em um jogo (não NPCs, isNpc=false).
      */
-    List<Ficha> findByJogoIdAndJogadorIdAndIsNpcFalse(Long jogoId, Long jogadorId);
+    List<Ficha> findByJogoIdAndJogadorIdAndIsNpcFalseAndDonoFichaIdIsNull(Long jogoId, Long jogadorId);
 
     /**
      * Busca ficha por ID com JOIN FETCH nos relacionamentos ManyToOne para evitar N+1.
@@ -156,6 +160,7 @@ public interface FichaRepository extends JpaRepository<Ficha, Long> {
            "AND (:racaId IS NULL OR f.raca.id = :racaId) " +
            "AND (:nivel IS NULL OR f.nivel = :nivel) " +
            "AND f.isNpc = false " +
+           "AND f.donoFichaId IS NULL " +
            "AND f.deletedAt IS NULL " +
            "ORDER BY f.nome")
     List<Ficha> findByJogoIdWithFiltersAndRelationships(
@@ -180,6 +185,7 @@ public interface FichaRepository extends JpaRepository<Ficha, Long> {
            "AND (:racaId IS NULL OR f.raca.id = :racaId) " +
            "AND (:nivel IS NULL OR f.nivel = :nivel) " +
            "AND f.isNpc = false " +
+           "AND f.donoFichaId IS NULL " +
            "AND f.deletedAt IS NULL " +
            "ORDER BY f.nome")
     List<Ficha> findByJogoIdWithNomeFilterAndRelationships(
@@ -205,6 +211,7 @@ public interface FichaRepository extends JpaRepository<Ficha, Long> {
            "AND (:racaId IS NULL OR f.raca.id = :racaId) " +
            "AND (:nivel IS NULL OR f.nivel = :nivel) " +
            "AND f.isNpc = false " +
+           "AND f.donoFichaId IS NULL " +
            "AND f.deletedAt IS NULL " +
            "ORDER BY f.nome")
     List<Ficha> findByJogoIdAndJogadorIdWithFiltersAndRelationships(
@@ -231,6 +238,7 @@ public interface FichaRepository extends JpaRepository<Ficha, Long> {
             "AND (:racaId IS NULL OR f.raca.id = :racaId) " +
             "AND (:nivel IS NULL OR f.nivel = :nivel) " +
             "AND f.isNpc = false " +
+            "AND f.donoFichaId IS NULL " +
             "AND f.deletedAt IS NULL " +
             "ORDER BY f.nome")
     List<Ficha> findByJogoIdAndJogadorIdWithNomeFilterAndRelationships(
@@ -251,7 +259,7 @@ public interface FichaRepository extends JpaRepository<Ficha, Long> {
            "LEFT JOIN FETCH f.genero " +
            "LEFT JOIN FETCH f.indole " +
            "LEFT JOIN FETCH f.presenca " +
-           "WHERE f.jogo.id = :jogoId AND f.isNpc = true AND f.deletedAt IS NULL")
+           "WHERE f.jogo.id = :jogoId AND f.isNpc = true AND f.donoFichaId IS NULL AND f.deletedAt IS NULL")
     List<Ficha> findByJogoIdAndIsNpcTrueWithRelationships(@Param("jogoId") Long jogoId);
 
     /**
@@ -264,7 +272,7 @@ public interface FichaRepository extends JpaRepository<Ficha, Long> {
            "LEFT JOIN FETCH f.genero " +
            "LEFT JOIN FETCH f.indole " +
            "LEFT JOIN FETCH f.presenca " +
-           "WHERE f.jogo.id = :jogoId AND f.jogadorId = :jogadorId AND f.isNpc = false AND f.deletedAt IS NULL")
+           "WHERE f.jogo.id = :jogoId AND f.jogadorId = :jogadorId AND f.isNpc = false AND f.donoFichaId IS NULL AND f.deletedAt IS NULL")
     List<Ficha> findByJogoIdAndJogadorIdAndIsNpcFalseWithRelationships(
             @Param("jogoId") Long jogoId,
             @Param("jogadorId") Long jogadorId);
@@ -317,4 +325,30 @@ public interface FichaRepository extends JpaRepository<Ficha, Long> {
      */
     @Query("SELECT f.isNpc, f.visivelGlobalmente, f.jogo.id FROM Ficha f WHERE f.id = :id")
     List<Object[]> findExposicao(@Param("id") Long id);
+
+    /**
+     * Companheiros de um jogo. Sem {@code jogadorId}, todos (Mestre); com ele, só os dos
+     * personagens desse jogador. Traz mortos e abandonados: a tela filtra.
+     */
+    @Query("SELECT f FROM Ficha f " +
+           "LEFT JOIN FETCH f.jogo " +
+           "LEFT JOIN FETCH f.raca " +
+           "LEFT JOIN FETCH f.classe " +
+           "LEFT JOIN FETCH f.genero " +
+           "LEFT JOIN FETCH f.indole " +
+           "LEFT JOIN FETCH f.presenca " +
+           "WHERE f.jogo.id = :jogoId AND f.donoFichaId IS NOT NULL AND f.deletedAt IS NULL " +
+           "AND (:donoId IS NULL OR f.donoFichaId = :donoId) " +
+           "AND (:jogadorId IS NULL OR (f.jogadorId = :jogadorId AND f.isNpc = false)) " +
+           "ORDER BY f.donoFichaId, f.nome")
+    List<Ficha> findCompanheiros(
+            @Param("jogoId") Long jogoId,
+            @Param("donoId") Long donoId,
+            @Param("jogadorId") Long jogadorId);
+
+    /** Companheiros de uma ficha, travados em ordem de id. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT f FROM Ficha f WHERE f.donoFichaId = :donoId ORDER BY f.id")
+    List<Ficha> travarCompanheiros(@Param("donoId") Long donoId);
+
 }

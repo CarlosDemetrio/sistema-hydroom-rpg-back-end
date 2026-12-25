@@ -133,6 +133,7 @@ public class PropostaService {
                 try {
                     Resultado resultado = previa(jogoId, operacoes);
                     exigirVoltaCompleta(mudancas, resultado.depois());
+                    exigirSoOQueElaMudou(mudancas, resultado.mudancas());
                     return guardar(jogoId, origemNome, "Desfaz a proposta " + original.getId(), operacoes,
                             resultado, versao, original.getId());
                 } catch (OperacaoInvalidaException | ConflictException recusa) {
@@ -161,7 +162,7 @@ public class PropostaService {
         }
         if (operacoes.size() > MAXIMO_DE_OPERACOES) {
             throw new ValidationException("Uma proposta tem no máximo " + MAXIMO_DE_OPERACOES
-                    + " operações. Divida em mais de uma.");
+                    + " operações. Divida em mais de uma e aplique cada uma antes de propor a próxima.");
         }
         for (int i = 0; i < operacoes.size(); i++) {
             OperacaoIa operacao = operacoes.get(i);
@@ -248,6 +249,17 @@ public class PropostaService {
         if (!diferentes.isEmpty()) {
             throw new ConflictException("Estes registros não voltariam a ser como eram: "
                     + String.join(", ", diferentes) + ".");
+        }
+    }
+
+    /** O que muda além disso é trabalho posterior do Mestre, como o valor que ele deu ao atributo criado. */
+    private void exigirSoOQueElaMudou(List<Mudanca> originais, List<Mudanca> desfazendo) {
+        List<String> alheios = desfazendo.stream()
+                .filter(d -> originais.stream()
+                        .noneMatch(o -> o.tipo().equals(d.tipo()) && o.nomeDepois().equals(d.nomeAntes())))
+                .map(Mudanca::nomeAntes).distinct().toList();
+        if (!alheios.isEmpty()) {
+            throw new ConflictException("Isso mudaria também o que ela não mudou: " + String.join(", ", alheios) + ".");
         }
     }
 

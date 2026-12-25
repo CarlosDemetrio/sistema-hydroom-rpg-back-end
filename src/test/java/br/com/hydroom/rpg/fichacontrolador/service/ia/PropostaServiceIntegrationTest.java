@@ -144,7 +144,8 @@ class PropostaServiceIntegrationTest extends PropostaTestBase {
         assertThatThrownBy(this::propor).isInstanceOf(ValidationException.class);
         assertThatThrownBy(() -> service.propor(jogoId, "Claude", null, IntStream.range(0, 51)
                 .mapToObj(i -> op(CRIAR, GENERO, "G" + i)).toList()))
-                .isInstanceOf(ValidationException.class).hasMessageContaining("50");
+                .isInstanceOf(ValidationException.class).hasMessageContaining("50")
+                .hasMessageContaining("aplique cada uma antes de propor a próxima");
         var genero = exportar().generos().getFirst();
         assertThatThrownBy(() -> propor(op(ALTERAR, GENERO, genero.nome(), "ordemExibicao", genero.ordemExibicao())))
                 .isInstanceOf(ValidationException.class).hasMessageContaining("Nada mudaria");

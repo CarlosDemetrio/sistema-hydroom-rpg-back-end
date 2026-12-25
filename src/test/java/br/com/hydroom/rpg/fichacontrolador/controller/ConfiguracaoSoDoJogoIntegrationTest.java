@@ -46,6 +46,7 @@ class ConfiguracaoSoDoJogoIntegrationTest extends ContratoMvcTestBase {
             Map.entry("bonus", BonusConfig.class), Map.entry("classes", ClassePersonagem.class),
             Map.entry("dados-prospeccao", DadoProspeccaoConfig.class), Map.entry("generos", GeneroConfig.class),
             Map.entry("indoles", IndoleConfig.class), Map.entry("membros-corpo", MembroCorpoConfig.class),
+            Map.entry("moedas", MoedaConfig.class),
             Map.entry("niveis", NivelConfig.class), Map.entry("presencas", PresencaConfig.class),
             Map.entry("racas", Raca.class), Map.entry("tipos-aptidao", TipoAptidao.class),
             Map.entry("vantagens", VantagemConfig.class), Map.entry("npc-dificuldades", NpcDificuldadeConfig.class),

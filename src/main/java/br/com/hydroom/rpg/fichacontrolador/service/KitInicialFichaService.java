@@ -32,6 +32,7 @@ public class KitInicialFichaService {
     private final FichaItemService fichaItemService;
     private final FichaService fichaService;
     private final Eventos eventos;
+    private final DinheiroDoKit dinheiroDoKit;
 
     public KitInicialResponse obter(Long fichaId, Long usuarioId) {
         Ficha ficha = fichaRepository.findById(fichaId)
@@ -121,10 +122,15 @@ public class KitInicialFichaService {
                 .map(g -> new KitInicialResponse.Pendencia(g.origem(), g.origemNome(), g.grupo()))
                 .toList();
 
-        return new KitInicialResponse(!kit.vazio(), editavel, pulado,
+        List<KitInicialResponse.Dinheiro> dinheiro = dinheiroDoKit.previsto(ficha).stream()
+                .map(l -> new KitInicialResponse.Dinheiro(l.moeda().getId(), l.moeda().getNome(), l.moeda().getCor(),
+                        l.quantidade(), l.origem(), l.origemNome()))
+                .toList();
+
+        return new KitInicialResponse(!kit.vazio() || !dinheiro.isEmpty(), editavel, pulado,
                 editavel && ficha.isNpc() && mestre(ficha, usuarioId), pendencias,
                 kit.fixos().stream().map(l -> item(ficha, l, entregues.get(l.chave()), situacao)).toList(),
-                grupos);
+                grupos, dinheiro);
     }
 
     private KitInicialResponse.Item item(Ficha ficha, KitInicialService.Linha linha, FichaItem entregue,

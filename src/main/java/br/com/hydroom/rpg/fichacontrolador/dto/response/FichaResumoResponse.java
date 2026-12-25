@@ -37,5 +37,7 @@ public record FichaResumoResponse(
          * De onde vem cada número. Só no GET /resumo: nulo nas respostas de gravação e na ficha
          * que ainda não tem vida, essência e ameaça.
          */
-        OrigensFichaResponse origens
+        OrigensFichaResponse origens,
+        /** O título que aparece junto do nome; nulo sem título exibido. */
+        String titulo
 ) {}

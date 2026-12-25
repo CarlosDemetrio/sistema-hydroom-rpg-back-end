@@ -159,14 +159,24 @@ public class FichaCalculationService {
     // ==================== VIDA / ESSÊNCIA / AMEAÇA ====================
 
     /**
-     * Vida atual depois de um PUT /vida: presente é o valor final (até o total); ausente, a
-     * diferença do dano dos membros sai da gravada (ou volta), entre zero e o total.
+     * Vida atual depois de um PUT /vida: presente é o valor final; ausente, a diferença do dano
+     * dos membros sai da mostrada, ou volta para a gravada.
      */
-    public static int vidaAtualAposGravar(int total, int atual, Integer informada, int danoNovo) {
+    public static int vidaAtualAposGravar(int total, int teto, int gravada, Integer informada, int danoNovo) {
         if (informada != null) {
-            return Math.min(informada, total);
+            return atualAposGravar(total, teto, gravada, informada);
         }
-        return Math.max(0, Math.min(total, atual - danoNovo));
+        int de = danoNovo > 0 ? Math.min(gravada, total) : gravada;
+        return atualAposGravar(total, teto, gravada, de - danoNovo);
+    }
+
+    /**
+     * Vida ou essência a guardar quando se pede um valor. Com penalidade temporária o teto passa do
+     * total, e a tela só mostra até o total: pedir o total ou mais nunca diminui o que está guardado.
+     * Abaixo do total o pedido é o valor final.
+     */
+    public static int atualAposGravar(int total, int teto, int gravado, int pedido) {
+        return pedido < total ? Math.max(0, pedido) : Math.max(gravado, Math.min(pedido, Math.max(total, teto)));
     }
 
     /**

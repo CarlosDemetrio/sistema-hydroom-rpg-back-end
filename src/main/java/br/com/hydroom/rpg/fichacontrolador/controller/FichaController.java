@@ -41,6 +41,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.Ficha;
 import br.com.hydroom.rpg.fichacontrolador.service.FichaPreviewService;
 import br.com.hydroom.rpg.fichacontrolador.service.FichaResumoService;
 import br.com.hydroom.rpg.fichacontrolador.service.FichaService;
+import br.com.hydroom.rpg.fichacontrolador.service.FichaTituloService;
 import br.com.hydroom.rpg.fichacontrolador.service.FichaVantagemService;
 import br.com.hydroom.rpg.fichacontrolador.service.FichaImagemService;
 import br.com.hydroom.rpg.fichacontrolador.service.FichaVidaService;
@@ -59,6 +60,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
 
 /**
  * Controller para gerenciamento de Fichas de personagem.
@@ -71,6 +73,7 @@ public class FichaController {
 
     private final FichaService fichaService;
     private final FichaMapper fichaMapper;
+    private final FichaTituloService fichaTituloService;
     private final FichaVantagemService fichaVantagemService;
     private final FichaVantagemMapper fichaVantagemMapper;
     private final DadosVantagemService dadosVantagemService;
@@ -93,12 +96,9 @@ public class FichaController {
             @RequestParam(required = false) Long racaId,
             @RequestParam(required = false) Integer nivel) {
         var fichas = fichaService.listarComFiltros(jogoId, nome, classeId, racaId, nivel);
-        var avatares = avatares(fichas);
         var liberadas = fichaVisibilidadeService.liberadasAoUsuarioAtual(
                 fichas.stream().filter(Ficha::isNpc).map(Ficha::getId).toList());
-        var response = fichas.stream()
-                .map(ficha -> enriquecerComVisibilidade(ficha, avatares.get(ficha.getId()), liberadas))
-                .toList();
+        var response = responder(fichas, ficha -> enriquecerComVisibilidade(ficha, liberadas));
         return ResponseEntity.ok(response);
     }
 
@@ -586,12 +586,31 @@ public class FichaController {
         return ResponseEntity.ok(resumo);
     }
 
+    /** Toda FichaResponse sai daqui: avatar e título vêm de outras tabelas, buscados em lote. */
+    private FichaResponse responder(Ficha ficha) {
+        return responder(List.of(ficha)).getFirst();
+    }
+
+    private List<FichaResponse> responder(List<Ficha> fichas) {
+        return responder(fichas, fichaMapper::toResponse);
+    }
+
+    private List<FichaResponse> responder(List<Ficha> fichas, Function<Ficha, FichaResponse> montar) {
+        Map<Long, Long> avatares = fichaImagemService.avatares(fichas.stream().map(Ficha::getId).toList());
+        var titulos = fichaTituloService.nomesExibidos(fichas);
+        return fichas.stream()
+                .map(ficha -> montar.apply(ficha)
+                        .comAvatar(avatares.get(ficha.getId()))
+                        .comTitulo(titulos.get(ficha.getId())))
+                .toList();
+    }
+
     /**
      * Enriquece o FichaResponse com o campo jogadorTemAcessoStats para NPCs.
      * Para fichas de jogadores, jogadorTemAcessoStats fica null.
      */
-    private FichaResponse enriquecerComVisibilidade(Ficha ficha, Long avatarImagemId, Set<Long> liberadas) {
-        FichaResponse base = fichaMapper.toResponse(ficha).comAvatar(avatarImagemId);
+    private FichaResponse enriquecerComVisibilidade(Ficha ficha, Set<Long> liberadas) {
+        FichaResponse base = fichaMapper.toResponse(ficha);
         if (!ficha.isNpc()) {
             return base;
         }
@@ -600,20 +619,5 @@ public class FichaController {
             return base.soNomeEImagem();
         }
         return base.comAcessoAosNumeros();
-    }
-
-    private FichaResponse responder(Ficha ficha) {
-        return responder(List.of(ficha)).getFirst();
-    }
-
-    private List<FichaResponse> responder(List<Ficha> fichas) {
-        var avatares = avatares(fichas);
-        return fichas.stream()
-                .map(ficha -> fichaMapper.toResponse(ficha).comAvatar(avatares.get(ficha.getId())))
-                .toList();
-    }
-
-    private Map<Long, Long> avatares(List<Ficha> fichas) {
-        return fichaImagemService.avatares(fichas.stream().map(Ficha::getId).toList());
     }
 }

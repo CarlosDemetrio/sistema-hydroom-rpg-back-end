@@ -245,7 +245,7 @@ public class FichaAnotacaoService {
         // TODO: Para mover para raiz (sem pasta), implementar endpoint dedicado ou campo sentinel.
 
         anotacao = fichaAnotacaoRepository.save(anotacao);
-        log.info("Anotação {} atualizada na ficha {} por usuário {}", anotacaoId, fichaId, usuarioAtual.getEmail());
+        log.info("Anotação {} atualizada na ficha {} por usuário {}", anotacaoId, fichaId, usuarioAtual.getId());
         eventos.anotacao(anotacao.getFicha(), viaAntes || visivelAoDono(anotacao), "mexeu nas anotações");
         return anotacao;
     }
@@ -286,7 +286,7 @@ public class FichaAnotacaoService {
 
         anotacao.delete();
         fichaAnotacaoRepository.save(anotacao);
-        log.info("Anotação {} deletada da ficha {} por {}", anotacaoId, fichaId, usuarioAtual.getEmail());
+        log.info("Anotação {} deletada da ficha {} por {}", anotacaoId, fichaId, usuarioAtual.getId());
         eventos.anotacao(anotacao.getFicha(), visivelAoDono(anotacao), "mexeu nas anotações");
     }
 
@@ -299,7 +299,7 @@ public class FichaAnotacaoService {
         }
         String email = authentication.getName();
         return usuarioRepository.findByEmail(email)
-                .orElseThrow(() -> new IllegalStateException("Usuário não encontrado: " + email));
+                .orElseThrow(() -> new IllegalStateException("Usuário não encontrado"));
     }
 
     /**

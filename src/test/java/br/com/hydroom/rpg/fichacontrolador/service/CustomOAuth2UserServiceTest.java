@@ -231,9 +231,9 @@ class CustomOAuth2UserServiceTest {
     @ParameterizedTest
     @NullSource
     @ValueSource(strings = {"", "  ", "A"})
-    @DisplayName("Conta do Google sem nome ou com nome curto entra com o e-mail no lugar do nome")
-    void semNomeUsaOEmail(String nome) {
-        assertThat(contaCriada(nome, null).getNome()).isEqualTo(EMAIL);
+    @DisplayName("Conta do Google sem nome ou com nome curto usa só o que vem antes do @")
+    void semNomeUsaOComecoDoEmail(String nome) {
+        assertThat(contaCriada(nome, null).getNome()).isEqualTo("usuario");
     }
 
     @Test

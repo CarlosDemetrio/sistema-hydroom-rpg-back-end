@@ -134,4 +134,23 @@ class CanalEventosHttpTest extends EventosHttpTestBase {
         assertThat(preflight.headers().firstValue("Access-Control-Allow-Headers"))
                 .get().asString().containsIgnoringCase("x-cliente-id");
     }
+
+    @Test
+    @DisplayName("Sair da conta fecha o canal daquele aparelho; o outro aparelho continua")
+    void sairFechaSoOCanalDaSessao() throws Exception {
+        Usuario pessoa = usuario("Dois aparelhos");
+        Jogo jogo = jogo();
+        participa(jogo, pessoa, RoleJogo.JOGADOR, StatusParticipante.APROVADO);
+        String celular = entrar(pessoa);
+
+        try (Canal doCelular = abrirCanal(celular); Canal doComputador = abrirCanal(pessoa)) {
+            assertThat(sair(celular)).isEqualTo(200);
+
+            assertThat(doCelular.encerrou()).as("quem saiu").isTrue();
+            assertThat(doComputador.encerrou(1)).as("o outro aparelho").isFalse();
+            new TransactionTemplate(transactionManager)
+                    .executeWithoutResult(t -> eventos.jogo(jogo.getId(), "mudou o jogo"));
+            assertThat(doComputador.proximo()).contains("\"tipo\":\"jogo\"");
+        }
+    }
 }

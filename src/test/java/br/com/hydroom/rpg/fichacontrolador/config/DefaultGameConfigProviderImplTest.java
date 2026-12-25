@@ -167,11 +167,11 @@ class DefaultGameConfigProviderImplTest {
     }
 
     @Test
-    @DisplayName("T5-09: Provider retorna 10 CategoriaVantagem defaults com nomes e cores")
+    @DisplayName("T5-09: Provider retorna 11 CategoriaVantagem defaults com nomes e cores")
     void deveRetornarOitoCategoriasVantagemDefaults() {
         List<CategoriaVantagemDTO> categorias = provider.getDefaultCategoriasVantagem();
 
-        assertThat(categorias).hasSize(10);
+        assertThat(categorias).hasSize(11);
 
         assertThat(categorias)
             .extracting(CategoriaVantagemDTO::nome)
@@ -184,6 +184,7 @@ class DefaultGameConfigProviderImplTest {
                 "Vantagem Geral",
                 "Vantagem Histórica",
                 "Desvantagem",
+                "Título",
                 "Vantagem de Renascimento",
                 "Vantagem Racial"
             );
@@ -214,21 +215,22 @@ class DefaultGameConfigProviderImplTest {
     }
 
     @Test
-    @DisplayName("T5-11: getDefaultVantagens() retorna exatamente 70 vantagens")
+    @DisplayName("T5-11: getDefaultVantagens() retorna exatamente 73 vantagens")
     void deveRetornarSetentaVantagens() {
         var vantagens = provider.getDefaultVantagens();
-        assertThat(vantagens).hasSize(70);
+        assertThat(vantagens).hasSize(73);
     }
 
     @Test
-    @DisplayName("T5-12: siglas das vantagens são únicas, têm 2-5 caracteres e começam com V, ou D na desvantagem")
+    @DisplayName("T5-12: siglas das vantagens são únicas, têm 2-5 caracteres e começam com V, D na desvantagem ou T no título")
     void siglasVantagensDevemSerUnicasE2a5CharsComPrefixoV() {
         var vantagens = provider.getDefaultVantagens();
         var siglas = vantagens.stream().map(VantagemConfigDTO::getSigla).toList();
         assertThat(siglas).doesNotContainNull();
         siglas.forEach(s -> assertThat(s.length()).isBetween(2, 5));
         vantagens.forEach(v -> assertThat(v.getSigla())
-                .startsWith("DESVANTAGEM".equals(v.getTipoVantagem()) ? "D" : "V"));
+                .startsWith("DESVANTAGEM".equals(v.getTipoVantagem()) ? "D"
+                        : "TITULO".equals(v.getTipoVantagem()) ? "T" : "V"));
         assertThat(siglas).doesNotHaveDuplicates();
     }
 

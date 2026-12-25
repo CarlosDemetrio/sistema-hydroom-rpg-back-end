@@ -49,6 +49,14 @@ public class ListasDoBancoMigration implements SmartInitializingSingleton {
              ORDER BY c.conname
             """;
 
+    /** Número qualquer, só nosso, da trava consultiva. */
+    private static final long TRAVA = 470_050L;
+    private static final int TENTATIVAS = 5;
+    private static final String TRAVA_OCUPADA = "55P03";
+
+    /** Quanto cada tentativa espera por uma trava. */
+    private int esperaMs = 5_000;
+
     private final DataSource dataSource;
     private final EntityManagerFactory entityManagerFactory;
 
@@ -66,34 +74,57 @@ public class ListasDoBancoMigration implements SmartInitializingSingleton {
             }
             conexao.setAutoCommit(false);
             int alargadas = 0;
+            int falhas = 0;
             for (var coluna : colunas()) {
-                alargadas += acompanhar(conexao, coluna);
+                try {
+                    alargadas += acompanhar(conexao, coluna);
+                } catch (SQLException e) {
+                    falhas++;
+                    log.error("Lista de {}.{} NÃO alargada: o banco pode recusar algum destes valores {}",
+                            coluna.tabela(), coluna.coluna(), coluna.valores(), e);
+                }
             }
-            log.info("Listas do banco conferidas: {} alterada(s)", alargadas);
+            log.info("Listas do banco conferidas: {} alterada(s), {} com falha", alargadas, falhas);
         } catch (Exception e) {
             log.error("Listas do banco NÃO conferidas: valor novo de enum pode ser recusado ao gravar", e);
         }
     }
 
-    /** Uma transação por coluna: a falha de uma não impede as outras. */
+    /**
+     * Uma transação por coluna: a falha de uma não impede as outras. Espera pouco e tenta de novo, porque
+     * quem fica na fila por uma tabela também segura a versão que está no ar.
+     */
     private int acompanhar(Connection conexao, ColunaDeLista coluna) throws SQLException {
-        try {
-            int alargadas = 0;
-            for (var restricao : restricoes(conexao, coluna)) {
-                var noBanco = valoresDaLista(restricao.definicao(), restricao.coluna());
-                if (noBanco.isPresent() && !noBanco.get().containsAll(coluna.valores())) {
-                    alargar(conexao, restricao, noBanco.get(), coluna.valores());
-                    alargadas++;
+        for (int tentativa = 1; ; tentativa++) {
+            try {
+                return conferir(conexao, coluna);
+            } catch (SQLException e) {
+                conexao.rollback();
+                if (tentativa == TENTATIVAS || !TRAVA_OCUPADA.equals(e.getSQLState())) {
+                    throw e;
                 }
+                log.warn("Lista de {}.{}: banco ocupado, tentativa {} de {}",
+                        coluna.tabela(), coluna.coluna(), tentativa, TENTATIVAS);
             }
-            conexao.commit();
-            return alargadas;
-        } catch (SQLException e) {
-            conexao.rollback();
-            log.error("Lista de {}.{} NÃO alargada: o banco pode recusar algum destes valores {}",
-                    coluna.tabela(), coluna.coluna(), coluna.valores(), e);
-            return 0;
         }
+    }
+
+    private int conferir(Connection conexao, ColunaDeLista coluna) throws SQLException {
+        try (var comando = conexao.createStatement()) {
+            comando.execute("SET LOCAL lock_timeout = " + esperaMs);
+            // Antes de ler: duas partidas juntas não decidem pela mesma lista velha
+            comando.execute("SELECT pg_advisory_xact_lock(" + TRAVA + ")");
+        }
+        int alargadas = 0;
+        for (var restricao : restricoes(conexao, coluna)) {
+            var noBanco = valoresDaLista(restricao.definicao(), restricao.coluna());
+            if (noBanco.isPresent() && !noBanco.get().containsAll(coluna.valores())) {
+                alargar(conexao, restricao, noBanco.get(), coluna.valores());
+                alargadas++;
+            }
+        }
+        conexao.commit();
+        return alargadas;
     }
 
     private List<Restricao> restricoes(Connection conexao, ColunaDeLista coluna) throws SQLException {
@@ -117,8 +148,6 @@ public class ListasDoBancoMigration implements SmartInitializingSingleton {
         valores.addAll(noCodigo);
         var lista = valores.stream().map(v -> "'" + v.replace("'", "''") + "'").collect(Collectors.joining(", "));
         try (var comando = conexao.createStatement()) {
-            // A versão anterior pode estar no ar usando a tabela: não ficar preso esperando por ela
-            comando.execute("SET LOCAL lock_timeout = '30s'");
             comando.execute("ALTER TABLE %s DROP CONSTRAINT %s, ADD CONSTRAINT %s CHECK (%s IN (%s))%s".formatted(
                     restricao.tabela(), restricao.nome(), restricao.nome(), restricao.coluna(), lista,
                     restricao.definicao().endsWith(NAO_VALIDADA) ? NAO_VALIDADA : ""));

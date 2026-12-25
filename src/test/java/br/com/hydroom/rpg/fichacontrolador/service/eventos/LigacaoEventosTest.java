@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service.eventos;
 
+import java.util.List;
 import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -154,6 +155,50 @@ class LigacaoEventosTest extends LigacaoTestBase {
         pedir(mestre, delete("/api/v1/fichas/{f}/vantagens/{v}", ficha, comprada));
         assertThat(enviados())
                 .containsExactly("ficha/vantagens" + SO_OS_DOIS + "O Mestre retirou Passo Leve");
+    }
+
+    @Test
+    @DisplayName("título cadastrado em NPC visível: dar e retirar avisa também quem o vê")
+    void tituloDoNpc() throws Exception {
+        Long npc = novoNpc();
+        pedir(mestre, patch("/api/v1/fichas/{f}/visibilidade/global", npc)
+                .content("{\"visivelGlobalmente\":true}"));
+        Long titulo = vantagem("Guardião", "TITULO");
+
+        Long dado = id(mestre, post("/api/v1/fichas/{f}/vantagens", npc)
+                .content("{\"vantagemConfigId\":%d}".formatted(titulo)));
+        assertThat(enviados()).contains("ficha/ficha [dono, outro]");
+
+        pedir(mestre, delete("/api/v1/fichas/{f}/vantagens/{v}", npc, dado));
+        assertThat(enviados()).contains("ficha/ficha [dono, outro]");
+    }
+
+    @Test
+    @DisplayName("vantagem da classe que o Mestre retirou não volta pela cópia da ficha")
+    void retiradaNaoVoltaNaCopia() throws Exception {
+        Long daClasse = vantagem("Faro", "VANTAGEM");
+        Long classe = id(mestre, post("/api/v1/configuracoes/classes")
+                .content("{\"jogoId\":%d,\"nome\":\"Batedor\"}".formatted(jogo.getId())));
+        Long outraClasse = id(mestre, post("/api/v1/configuracoes/classes")
+                .content("{\"jogoId\":%d,\"nome\":\"Escriba\"}".formatted(jogo.getId())));
+        pedir(mestre, post("/api/v1/configuracoes/classes/{c}/vantagens-predefinidas", classe)
+                .content("{\"nivel\":1,\"vantagemConfigId\":%d}".formatted(daClasse)));
+        Long ficha = id(mestre, post("/api/v1/jogos/{j}/fichas", jogo.getId()).content(
+                "{\"jogoId\":%d,\"nome\":\"Aria\",\"jogadorId\":%d,\"classeId\":%d}"
+                        .formatted(jogo.getId(), dono.getId(), classe)));
+        Number dada = com.jayway.jsonpath.JsonPath.read(
+                pedir(mestre, get("/api/v1/fichas/{f}/vantagens", ficha)), "$[0].id");
+        pedir(mestre, delete("/api/v1/fichas/{f}/vantagens/{v}", ficha, dada.longValue()));
+
+        Number copia = com.jayway.jsonpath.JsonPath.read(pedir(dono, post("/api/v1/fichas/{f}/duplicar", ficha)
+                .content("{\"novoNome\":\"Cópia\",\"manterJogador\":true}")), "$.fichaId");
+        for (Long nova : new Long[]{outraClasse, classe}) {
+            pedir(mestre, put("/api/v1/fichas/{f}", copia.longValue()).content("{\"classeId\":%d}".formatted(nova)));
+        }
+
+        List<Object> naCopia = com.jayway.jsonpath.JsonPath.read(
+                pedir(mestre, get("/api/v1/fichas/{f}/vantagens", copia.longValue())), "$");
+        assertThat(naCopia).isEmpty();
     }
 
     @Test

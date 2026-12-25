@@ -53,8 +53,7 @@ public class ConstraintMigrationRunner implements ApplicationRunner {
             log.warn("ConstraintMigrationRunner: falha ao migrar constraint — {}", e.getMessage());
         }
 
-        // CHECKs que o banco já criado mantém e que barram a desvantagem e os valores negativos
-        removerCheck("vantagem_config", "vantagem_config_tipo_vantagem_check");
+        // CHECKs que o banco já criado mantém e que barram os valores negativos
         removerCheck("ficha_essencia", "ficha_essencia_vantagens_check");
         removerCheck("classe_aptidao_bonus", "classe_aptidao_bonus_bonus_check");
     }

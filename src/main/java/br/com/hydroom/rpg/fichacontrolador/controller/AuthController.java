@@ -9,6 +9,7 @@ import br.com.hydroom.rpg.fichacontrolador.mapper.UsuarioMapper;
 import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
 import br.com.hydroom.rpg.fichacontrolador.repository.UsuarioRepository;
 import br.com.hydroom.rpg.fichacontrolador.service.JogoService;
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.CanalEventos;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
@@ -19,6 +20,7 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
@@ -42,6 +44,7 @@ public class AuthController {
     private final UsuarioMapper usuarioMapper;
     private final JogoService jogoService;
     private final JogoMapper jogoMapper;
+    private final CanalEventos canalEventos;
 
     @Operation(summary = "Obter dados completos do usuário autenticado")
     @ApiResponses(value = {
@@ -79,7 +82,7 @@ public class AuthController {
             }
         }
 
-        log.debug("Usuário autenticado retornado - ID: {}, Email: {}", usuario.getId(), usuario.getEmail());
+        log.debug("Usuário autenticado retornado - ID: {}", usuario.getId());
 
         return ResponseEntity.ok(response);
     }
@@ -97,11 +100,16 @@ public class AuthController {
             return ResponseEntity.status(401).build();
         }
 
-        String email = principal.getAttribute("email");
-        log.info("Realizando logout - Email: {}", email);
+        log.info("Realizando logout - ID: {}", idDaConta(principal));
+
+        HttpSession sessao = request.getSession(false);
+        String idDaSessao = sessao != null ? sessao.getId() : null;
 
         SecurityContextLogoutHandler logoutHandler = new SecurityContextLogoutHandler();
         logoutHandler.logout(request, response, null);
+
+        // Depois de a sessão acabar: o navegador que tentar reabrir o canal já recebe 401
+        canalEventos.desconectarSessao(principal.getName(), idDaSessao);
 
         return ResponseEntity.ok().build();
     }
@@ -147,12 +155,15 @@ public class AuthController {
         userInfo.put("email", principal.getAttribute("email"));
         userInfo.put("picture", principal.getAttribute("picture"));
 
-        log.info("Usuário {} (email: {}) acessou informações de perfil de IP: {}",
-                principal.getAttribute("name"),
-                principal.getAttribute("email"),
-                request.getRemoteAddr());
+        log.info("Usuário ID {} acessou informações de perfil de IP: {}",
+                idDaConta(principal), request.getRemoteAddr());
 
         return userInfo;
+    }
+
+    /** Para o log, no lugar do e-mail. */
+    private Long idDaConta(OAuth2User principal) {
+        return usuarioRepository.findByEmail(principal.getAttribute("email")).map(Usuario::getId).orElse(null);
     }
 
     @Operation(

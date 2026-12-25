@@ -32,6 +32,8 @@ public interface FichaMapper {
     @Mapping(target = "dataUltimaAtualizacao", source = "updatedAt")
     // A entidade expõe "npc" e o record "isNpc": sem isto a resposta saía sempre falsa
     @Mapping(target = "isNpc", source = "npc")
+    // Vem de outra tabela: a controller preenche
+    @Mapping(target = "titulo", ignore = true)
     FichaResponse toResponse(Ficha ficha);
 
     @Mapping(target = "id", ignore = true)
@@ -47,6 +49,8 @@ public interface FichaMapper {
     @Mapping(target = "descricao", ignore = true)
     @Mapping(target = "status", ignore = true)
     @Mapping(target = "visivelGlobalmente", ignore = true)
+    @Mapping(target = "tituloExibidoVantagemId", ignore = true)
+    @Mapping(target = "tituloExibidoAvulsoId", ignore = true)
     Ficha toEntity(CreateFichaRequest request);
 
     @Mapping(target = "id", ignore = true)
@@ -62,5 +66,7 @@ public interface FichaMapper {
     @Mapping(target = "descricao", ignore = true)
     @Mapping(target = "status", ignore = true)
     @Mapping(target = "visivelGlobalmente", ignore = true)
+    @Mapping(target = "tituloExibidoVantagemId", ignore = true)
+    @Mapping(target = "tituloExibidoAvulsoId", ignore = true)
     void updateEntity(UpdateFichaRequest request, @MappingTarget Ficha ficha);
 }

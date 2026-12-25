@@ -124,4 +124,11 @@ public class Ficha extends BaseEntity {
     /** Cópia de ficha que já tinha saído do rascunho: é igual à original, sem receber nem cobrar kit. */
     @Column(name = "kit_fechado")
     private Boolean kitFechado;
+
+    /** O título que aparece junto do nome: no máximo um dos dois. Sem FK; o que sumiu não aparece. */
+    @Column(name = "titulo_exibido_vantagem_id")
+    private Long tituloExibidoVantagemId;
+
+    @Column(name = "titulo_exibido_avulso_id")
+    private Long tituloExibidoAvulsoId;
 }

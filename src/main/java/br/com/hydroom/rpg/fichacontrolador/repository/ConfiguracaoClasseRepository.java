@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.repository;
 
+import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.Lock;
 import br.com.hydroom.rpg.fichacontrolador.model.ClassePersonagem;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -55,4 +57,9 @@ public interface ConfiguracaoClasseRepository extends JpaRepository<ClassePerson
     List<ClassePersonagem> findByJogoIdWithBonusesOrderByOrdemExibicao(@Param("jogoId") Long jogoId);
 
     List<ClassePersonagem> findByJogoIdAndNomeContainingIgnoreCaseOrderByOrdemExibicao(Long jogoId, String nome);
+
+    /** Trava a linha até o fim da transação. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT c FROM ClassePersonagem c WHERE c.id = :id")
+    Optional<ClassePersonagem> travar(@Param("id") Long id);
 }

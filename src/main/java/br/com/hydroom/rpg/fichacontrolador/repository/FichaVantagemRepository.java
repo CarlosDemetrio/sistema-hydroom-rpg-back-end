@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -25,6 +26,11 @@ public interface FichaVantagemRepository extends JpaRepository<FichaVantagem, Lo
     Optional<FichaVantagem> findIncluindoRevogada(@Param("fichaId") Long fichaId,
                                                   @Param("vantagemConfigId") Long vantagemConfigId);
 
+    /** As que o Mestre retirou (a do jogador sai de vez). */
+    @Query(value = "SELECT * FROM ficha_vantagens WHERE ficha_id = :fichaId AND deleted_at IS NOT NULL",
+           nativeQuery = true)
+    List<FichaVantagem> findRevogadas(@Param("fichaId") Long fichaId);
+
     /**
      * Verifica se a ficha já possui uma vantagem específica (independente da origem).
      * Usado para evitar duplicatas na auto-concessão.
@@ -32,6 +38,12 @@ public interface FichaVantagemRepository extends JpaRepository<FichaVantagem, Lo
     boolean existsByFichaIdAndVantagemConfigId(Long fichaId, Long vantagemConfigId);
 
     boolean existsByVantagemConfigId(Long vantagemConfigId);
+
+    /** Os títulos cadastrados entre estes ids. O join deixa de fora a configuração excluída. */
+    @Query("SELECT fv FROM FichaVantagem fv JOIN FETCH fv.vantagemConfig vc WHERE fv.id IN :ids "
+            + "AND fv.deletedAt IS NULL AND vc.tipoVantagem = "
+            + "br.com.hydroom.rpg.fichacontrolador.model.enums.TipoVantagem.TITULO")
+    List<FichaVantagem> findTitulosByIdIn(@Param("ids") Collection<Long> ids);
 
     /** Pontos que as desvantagens ativas devolvem à ficha. O join deixa de fora a configuração excluída. */
     @Query("SELECT COALESCE(SUM(fv.pontosDevolvidos), 0) FROM FichaVantagem fv JOIN fv.vantagemConfig vc "

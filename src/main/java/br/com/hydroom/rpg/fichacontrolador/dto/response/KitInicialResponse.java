@@ -13,8 +13,12 @@ public record KitInicialResponse(
         boolean podePular,
         List<Pendencia> pendencias,
         List<Item> fixos,
-        List<Grupo> grupos
+        List<Grupo> grupos,
+        List<Dinheiro> dinheiro
 ) {
+    public record Dinheiro(Long moedaId, String nome, String cor, long quantidade, OrigemKit origem,
+                           String origemNome) {}
+
     public record Pendencia(OrigemKit origem, String origemNome, Integer grupo) {}
 
     public record Grupo(OrigemKit origem, String origemNome, Integer grupo, Long escolhidoId, List<Item> opcoes) {}

@@ -7,12 +7,17 @@ import org.hibernate.SessionFactory;
 import org.hibernate.cfg.Configuration;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
+import org.springframework.test.util.ReflectionTestUtils;
 
+import java.time.Duration;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -130,6 +135,38 @@ class ListasDoBancoMigrationTest {
             var depois = jdbc.queryForList(todas, String.class);
             migracao.afterSingletonsInstantiated();
             assertThat(jdbc.queryForList(todas, String.class)).isEqualTo(depois);
+        }
+    }
+
+    @Test
+    @EnabledIfEnvironmentVariable(named = "LISTAS_PG_URL", matches = ".+")
+    @ExtendWith(OutputCaptureExtension.class)
+    @DisplayName("PostgreSQL: espera a trava consultiva de outra partida e tabela ocupada, e conta as falhas")
+    void postgresOcupado(CapturedOutput log) throws Exception {
+        var banco = new DriverManagerDataSource(System.getenv("LISTAS_PG_URL"));
+        var jdbc = new JdbcTemplate(banco);
+        try (var fabrica = fabrica(banco.getUrl(), "", ""); var outra = banco.getConnection();
+             var comando = outra.createStatement()) {
+            jdbc.execute("ALTER TABLE peca_teste DROP CONSTRAINT IF EXISTS peca_teste_cor_check");
+            jdbc.execute("ALTER TABLE peca_teste ADD CONSTRAINT cor_velha CHECK (cor IN ('AZUL'))");
+            var migracao = new ListasDoBancoMigration(banco, fabrica);
+            ReflectionTestUtils.setField(migracao, "esperaMs", 200);
+            outra.setAutoCommit(false);
+
+            // Tabela presa o tempo todo: desiste depois de cinco tentativas e diz quantas falharam
+            comando.execute("LOCK TABLE peca_teste IN ACCESS SHARE MODE");
+            migracao.afterSingletonsInstantiated();
+            assertThat(log).contains("0 alterada(s), 1 com falha");
+            outra.rollback();
+
+            // Outra partida com a trava: espera ela terminar, em vez de ler antes da hora
+            comando.execute("SELECT pg_advisory_xact_lock(" + ReflectionTestUtils.getField(migracao, "TRAVA") + ")");
+            var partida = Thread.ofVirtual().start(migracao::afterSingletonsInstantiated);
+            assertThat(partida.join(Duration.ofMillis(500))).as("ainda esperando").isFalse();
+            outra.rollback();
+            partida.join();
+            assertThat(log).contains("1 alterada(s), 0 com falha");
+            jdbc.update("INSERT INTO peca_teste (id, cor) VALUES (9, 'ROXO')");
         }
     }
 }

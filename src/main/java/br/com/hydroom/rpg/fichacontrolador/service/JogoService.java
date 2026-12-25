@@ -10,6 +10,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.Jogo;
 import br.com.hydroom.rpg.fichacontrolador.model.JogoParticipante;
 import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.JogoParticipanteRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.JogoRepository;
@@ -24,6 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Service para gerenciar Jogos/Campanhas.
@@ -71,11 +73,18 @@ public class JogoService {
         Usuario usuarioAtual = getUsuarioAtual();
         List<JogoParticipante> participacoes = jogoParticipanteRepository.findByUsuarioIdNotDeleted(usuarioAtual.getId());
 
+        // A linha de Mestre sem valor não repete o jogo de quem tem outro papel nele
+        Set<Long> comOutroPapel = participacoes.stream()
+                .filter(p -> !p.isMestreSemValor())
+                .map(p -> p.getJogo().getId())
+                .collect(Collectors.toSet());
+
         return participacoes.stream()
+                .filter(p -> !p.isMestreSemValor() || !comOutroPapel.contains(p.getJogo().getId()))
                 .map(p -> {
                     Jogo jogo = p.getJogo();
-                    boolean isMestre = RoleJogo.MESTRE.equals(p.getRole());
-                    int meusPersonagens = (int) fichaRepository.countByJogoIdAndJogadorIdAndIsNpcFalse(
+                    boolean isMestre = p.isMestre() && p.isAprovado();
+                    int meusPersonagens = (int) fichaRepository.countByJogoIdAndJogadorIdAndIsNpcFalseAndDonoFichaIdIsNull(
                             jogo.getId(), usuarioAtual.getId());
                     return new MeuJogoResponse(jogo.getId(), jogo.getNome(), isMestre, meusPersonagens);
                 })
@@ -215,8 +224,8 @@ public class JogoService {
     }
 
     public boolean usuarioEhMestreDoJogo(Long usuarioId, Long jogoId) {
-        return jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                jogoId, usuarioId, RoleJogo.MESTRE);
+        return jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                jogoId, usuarioId, RoleJogo.MESTRE, StatusParticipante.APROVADO);
     }
 
     public boolean usuarioPertenceAoJogo(Long usuarioId, Long jogoId) {

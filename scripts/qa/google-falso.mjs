@@ -51,4 +51,4 @@ createServer(async (req, res) => {
     return usuario ? json(res, { ...usuario, email_verified: true }) : json(res, { error: 'invalid_token' }, 401);
   }
   return json(res, { error: 'not_found' }, 404);
-}).listen(PORTA, '127.0.0.1', () => console.log(`google falso em http://localhost:${PORTA}`));
+}).listen(PORTA, process.env.HOST ?? '127.0.0.1', () => console.log(`google falso em http://localhost:${PORTA}`));

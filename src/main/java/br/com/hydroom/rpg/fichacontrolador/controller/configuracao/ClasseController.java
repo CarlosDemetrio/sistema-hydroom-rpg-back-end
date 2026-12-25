@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.controller.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.service.VisibilidadeDeVantagens;
+import br.com.hydroom.rpg.fichacontrolador.service.VisibilidadeDeVantagens.Visao;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ClassePontosConfigRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ClasseVantagemPreDefinidaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.CreateClasseRequest;
@@ -64,6 +66,7 @@ public class ClasseController {
     private final ClasseConfiguracaoService configuracaoService;
     private final JogoService jogoService;
     private final ReordenacaoService reordenacaoService;
+    private final VisibilidadeDeVantagens visibilidade;
     private final ClassePersonagemMapper mapper;
     private final ClassePontosConfigService classePontosConfigService;
     private final ClasseVantagemPreDefinidaService classeVantagemPreDefinidaService;
@@ -266,7 +269,9 @@ public class ClasseController {
     public ResponseEntity<List<ClasseVantagemPreDefinidaResponse>> listarVantagensPreDefinidas(
             @PathVariable Long id) {
         List<ClasseVantagemPreDefinida> vantagens = classeVantagemPreDefinidaService.listarPorClasse(id);
-        return ResponseEntity.ok(classeVantagemPreDefinidaMapper.toResponseList(vantagens));
+        Visao visao = visibilidade.noJogo(configuracaoService.buscarPorId(id).getJogo().getId());
+        return ResponseEntity.ok(classeVantagemPreDefinidaMapper.toResponseList(vantagens).stream()
+                .filter(v -> visao.ve(v.vantagemConfigId())).toList());
     }
 
     @PostMapping("/{id}/vantagens-predefinidas")

@@ -28,7 +28,13 @@ import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import br.com.hydroom.rpg.fichacontrolador.service.imagens.ArmazenamentoImagens;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import java.io.ByteArrayInputStream;
+
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -55,13 +61,15 @@ class ConfiguracaoSoDoJogoIntegrationTest extends ContratoMvcTestBase {
             Map.entry("itens", ItemConfig.class), Map.entry("categorias-vantagem", CategoriaVantagem.class),
             Map.entry("pontos-vantagem", PontosVantagemConfig.class), Map.entry("habilidades", HabilidadeConfig.class));
 
+    @MockitoBean private ArmazenamentoImagens armazenamento;
     @Autowired @Qualifier("requestMappingHandlerMapping") private RequestMappingHandlerMapping rotas;
 
     private Usuario outroMestre;
     private Jogo outroJogo;
     private Map<String, Long> ids;
 
-    enum Situacao { MESTRE_DE_OUTRO_JOGO, BANIDO, PENDENTE, REJEITADO, REMOVIDO, NUNCA_ENTROU }
+    enum Situacao { MESTRE_DE_OUTRO_JOGO, BANIDO, PENDENTE, REJEITADO, REMOVIDO, NUNCA_ENTROU,
+        MESTRE_BANIDO, MESTRE_PENDENTE, MESTRE_REMOVIDO }
 
     private record Rota(String metodo, String caminho, HandlerMethod handler) {
         boolean leitura() {
@@ -84,6 +92,13 @@ class ConfiguracaoSoDoJogoIntegrationTest extends ContratoMvcTestBase {
                 .andExpect(status().isCreated());
         ids = new HashMap<>();
         DONOS.forEach((parte, tipo) -> ids.put(parte, primeiro(tipo, jogo)));
+        // A leitura do arquivo da imagem só responde 200 se houver imagem
+        for (String parte : List.of("racas", "itens")) {
+            ((ComImagem) entityManager.find(DONOS.get(parte), ids.get(parte)))
+                    .setImagem(new ImagemDoCadastro("chave-" + parte, null));
+        }
+        when(armazenamento.abrir(anyString())).thenAnswer(chamada -> Optional.of(
+                new ArmazenamentoImagens.Aberto(new ByteArrayInputStream(new byte[]{1}), 1)));
     }
 
     // ==================== ESCRITA ====================
@@ -314,6 +329,10 @@ class ConfiguracaoSoDoJogoIntegrationTest extends ContratoMvcTestBase {
                     StatusParticipante.valueOf(situacao.name()));
             case REMOVIDO -> entityManager.merge(
                     participar(jogo, usuario, RoleJogo.JOGADOR, StatusParticipante.APROVADO)).delete();
+            case MESTRE_BANIDO -> participar(jogo, usuario, RoleJogo.MESTRE, StatusParticipante.BANIDO);
+            case MESTRE_PENDENTE -> participar(jogo, usuario, RoleJogo.MESTRE, StatusParticipante.PENDENTE);
+            case MESTRE_REMOVIDO -> entityManager.merge(
+                    participar(jogo, usuario, RoleJogo.MESTRE, StatusParticipante.APROVADO)).delete();
             default -> { }
         }
         return usuario;

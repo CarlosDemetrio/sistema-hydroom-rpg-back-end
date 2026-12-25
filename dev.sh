@@ -71,9 +71,9 @@ case "$1" in
         echo -e "${GREEN}✅ Serviços iniciados!${NC}"
         echo ""
         echo "📍 URLs disponíveis:"
-        echo "   Frontend: http://localhost:4200"
-        echo "   Backend:  http://localhost:8080"
-        echo "   Swagger:  http://localhost:8080/swagger-ui.html"
+        echo "   Frontend: http://localhost:4201"
+        echo "   Backend:  http://localhost:8081"
+        echo "   Swagger:  http://localhost:8081/swagger-ui.html"
         echo ""
         echo "📝 Para ver logs: ./dev.sh logs"
         ;;

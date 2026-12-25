@@ -1,3 +1,5 @@
+> **Prioridade do dono (25/12).** Começa já, em paralelo com o BE-63, na branch `fix/ops-borda`: o contrato (`X-Selo`, `X-Copias`, `X-Copia`) está fixado no BE-63. Construir e testar com servidor de mentira; a prova com o servidor de verdade vem quando o BE-63 entregar. Nada é publicado sem o ok do dono.
+
 # PACOTE OPS-10 · Cópia na borda da Cloudflare, com a permissão antes
 
 Objetivo: o Worker entrega o pacote de regras e as imagens de raça e item de uma cópia próxima, só depois de o servidor confirmar que a pessoa pode ver aquilo.

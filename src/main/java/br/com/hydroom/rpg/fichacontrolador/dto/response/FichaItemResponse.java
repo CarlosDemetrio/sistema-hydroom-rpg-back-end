@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.dto.response;
 
+import br.com.hydroom.rpg.fichacontrolador.dto.response.configuracao.ImagemCadastroResponse;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.CategoriaItem;
 import java.math.BigDecimal;
@@ -36,7 +37,10 @@ public record FichaItemResponse(
         List<DadoItem> dados,
         boolean podeEquipar,
         /** Por que a ficha não atende aos requisitos hoje; vazio quando atende. */
-        List<String> motivos
+        List<String> motivos,
+        /** A do item do catálogo; nula em item próprio da ficha. */
+        String descricao,
+        ImagemCadastroResponse imagem
 ) {
     public record DadoItem(String nome, String dado) {}
 

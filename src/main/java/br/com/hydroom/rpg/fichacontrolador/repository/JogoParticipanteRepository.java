@@ -11,6 +11,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -34,9 +35,6 @@ public interface JogoParticipanteRepository extends JpaRepository<JogoParticipan
     @Query("SELECT COUNT(p) > 0 FROM JogoParticipante p WHERE p.jogo.id = :jogoId AND p.usuario.id = :usuarioId AND p.deletedAt IS NULL")
     boolean existsByJogoIdAndUsuarioId(@Param("jogoId") Long jogoId, @Param("usuarioId") Long usuarioId);
 
-    @Query("SELECT COUNT(p) > 0 FROM JogoParticipante p WHERE p.jogo.id = :jogoId AND p.usuario.id = :usuarioId AND p.role = :role AND p.deletedAt IS NULL")
-    boolean existsByJogoIdAndUsuarioIdAndRole(@Param("jogoId") Long jogoId, @Param("usuarioId") Long usuarioId, @Param("role") RoleJogo role);
-
     @Query("SELECT p FROM JogoParticipante p WHERE p.jogo.id = :jogoId AND p.role = :role AND p.deletedAt IS NULL")
     List<JogoParticipante> findByJogoIdAndRole(@Param("jogoId") Long jogoId, @Param("role") RoleJogo role);
 
@@ -48,11 +46,12 @@ public interface JogoParticipanteRepository extends JpaRepository<JogoParticipan
         WHERE p.jogo.id = :jogoId
         AND p.usuario.id = :usuarioId
         AND p.deletedAt IS NULL
+        AND (p.role <> 'MESTRE' OR p.status = 'APROVADO')
     """)
     List<RoleJogo> findRolesByJogoIdAndUsuarioId(@Param("jogoId") Long jogoId, @Param("usuarioId") Long usuarioId);
 
     /** Todos os papéis do usuário, de todos os jogos: [jogoId, role]. */
-    @Query("SELECT p.jogo.id, p.role FROM JogoParticipante p WHERE p.usuario.id = :usuarioId AND p.deletedAt IS NULL")
+    @Query("SELECT p.jogo.id, p.role FROM JogoParticipante p WHERE p.usuario.id = :usuarioId AND p.deletedAt IS NULL AND (p.role <> 'MESTRE' OR p.status = 'APROVADO')")
     List<Object[]> findJogoIdERoleByUsuarioId(@Param("usuarioId") Long usuarioId);
 
     @Query("""
@@ -62,6 +61,11 @@ public interface JogoParticipanteRepository extends JpaRepository<JogoParticipan
         AND p.deletedAt IS NULL
     """)
     Optional<JogoParticipante> findMestreByJogoId(@Param("jogoId") Long jogoId);
+
+    /** Quantos jogos essas pessoas alcançam. Só a contagem, para as métricas. */
+    @Query("SELECT COUNT(DISTINCT p.jogo.id) FROM JogoParticipante p WHERE p.usuario.email IN :emails "
+            + "AND p.status = :status AND p.deletedAt IS NULL AND p.jogo.deletedAt IS NULL")
+    long contarJogosDe(@Param("emails") Collection<String> emails, @Param("status") StatusParticipante status);
 
     @Query("SELECT COUNT(p) FROM JogoParticipante p WHERE p.jogo.id = :jogoId AND p.deletedAt IS NULL")
     long countByJogoId(@Param("jogoId") Long jogoId);
@@ -150,4 +154,13 @@ public interface JogoParticipanteRepository extends JpaRepository<JogoParticipan
         AND (p.usuario.status IS NULL OR p.usuario.status <> :banido)
     """)
     List<Object[]> findAprovadosParaEventos(@Param("jogoId") Long jogoId, @Param("banido") UsuarioStatus banido);
+
+    /** Os dois aprovados em algum jogo que ainda existe. */
+    @Query("SELECT COUNT(a) > 0 FROM JogoParticipante a, JogoParticipante b "
+            + "WHERE a.jogo = b.jogo AND a.jogo.deletedAt IS NULL "
+            + "AND a.usuario.id = :umId AND b.usuario.id = :outroId "
+            + "AND a.status = br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante.APROVADO "
+            + "AND b.status = br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante.APROVADO "
+            + "AND a.deletedAt IS NULL AND b.deletedAt IS NULL")
+    boolean temJogoEmComum(@Param("umId") Long umId, @Param("outroId") Long outroId);
 }

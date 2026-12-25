@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.service.Tags;
 import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
 import br.com.hydroom.rpg.fichacontrolador.model.HabilidadeConfig;
 import br.com.hydroom.rpg.fichacontrolador.repository.HabilidadeConfigRepository;
@@ -42,6 +43,7 @@ public class HabilidadeConfigService
             configuracao.setOrdemExibicao(
                 calcularProximaOrdemExibicao(configuracao.getJogo().getId(), "HabilidadeConfig"));
         }
+        configuracao.setTags(Tags.limpar(configuracao.getTags()));
         return super.criar(configuracao);
     }
 
@@ -71,11 +73,18 @@ public class HabilidadeConfigService
             existente.setNome(atualizado.getNome());
         }
         existente.setDescricao(atualizado.getDescricao());
+        existente.setTags(Tags.limpar(atualizado.getTags()));
         existente.setDanoEfeito(atualizado.getDanoEfeito());
         existente.setCustoEssencia(semZero(atualizado.getCustoEssencia()));
         if (atualizado.getOrdemExibicao() != null) {
             existente.setOrdemExibicao(atualizado.getOrdemExibicao());
         }
+    }
+
+    /** O restaurado preserva as coleções: sem isto as tags antigas voltariam. */
+    @Override
+    protected void copiarSubRegistros(HabilidadeConfig restaurado, HabilidadeConfig nova) {
+        restaurado.setTags(nova.getTags());
     }
 
     /** Custo zero é o mesmo que não gastar. */

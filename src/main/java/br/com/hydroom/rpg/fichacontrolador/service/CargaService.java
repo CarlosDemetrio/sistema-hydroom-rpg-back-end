@@ -7,6 +7,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoOrigem;
 import br.com.hydroom.rpg.fichacontrolador.repository.*;
+import br.com.hydroom.rpg.fichacontrolador.service.metricas.Medidas;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -163,6 +164,7 @@ public class CargaService {
             double carga = formulaEvaluatorService.calcularImpeto(formula, forca);
             return BigDecimal.valueOf(Math.max(0, carga)).setScale(2, RoundingMode.HALF_UP);
         } catch (RuntimeException e) {
+            Medidas.falhaDeCalculo(Medidas.Calculo.CARGA);
             log.warn("Fórmula de carga inválida '{}': {}", formula, e.getMessage());
             return BigDecimal.ZERO;
         }

@@ -8,6 +8,7 @@ import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
 import br.com.hydroom.rpg.fichacontrolador.repository.*;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaVisibilidadeRepository;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * Service responsável por gerar o resumo completo de uma ficha.
@@ -44,6 +46,7 @@ public class FichaResumoService {
     private final PontosFichaService pontosFichaService;
     private final FichaPreviewService fichaPreviewService;
     private final PartesDoJogoService partesDoJogoService;
+    private final RenascimentoRegra renascimentoRegra;
 
     /** Sem origens: é a resposta das gravações, que não precisam do cálculo de novo. */
     public FichaResumoResponse getResumo(Long fichaId) {
@@ -116,6 +119,13 @@ public class FichaResumoService {
             pontosAptidaoDisponiveis = 0;
         }
 
+        // Companheiro não distribui pontos: sem isto a tela pediria para retirar o que o Mestre deu
+        if (ficha.ehCompanheiro()) {
+            pontosAtributoDisponiveis = 0;
+            pontosAptidaoDisponiveis = 0;
+            pontosVantagemDisponiveis = 0;
+        }
+
         OrigensFichaResponse origens = null;
         if (comOrigens && vida != null && essencia != null && ameaca != null) {
             origens = origensPara(ficha, isMestre, new FichaPreviewService.Gravados(
@@ -152,8 +162,32 @@ public class FichaResumoService {
                 pontosAptidaoDisponiveis,
                 pontosVantagemDisponiveis,
                 origens,
-                fichaTituloService.nomesExibidos(List.of(ficha)).get(ficha.getId())
+                fichaTituloService.nomesExibidos(List.of(ficha)).get(ficha.getId()),
+                null,
+                null,
+                veCorte && partes.ligada(ParteDoJogo.RENASCIMENTO) ? renascimento(ficha) : null,
+                veCorte && partes.ligada(ParteDoJogo.DADO_TESTE) ? numeroSorte(ficha, partes.dadoTeste()) : null
         );
+    }
+
+    private FichaResumoResponse.Renascimento renascimento(Ficha ficha) {
+        RenascimentoRegra.Escada escada = renascimentoRegra.doJogo(ficha.getJogo().getId());
+        int renascimentos = Objects.requireNonNullElse(ficha.getRenascimentos(), 0);
+        int ascensoes = Objects.requireNonNullElse(ficha.getAscensoes(), 0);
+        return new FichaResumoResponse.Renascimento(renascimentos, ascensoes,
+                escada.renascimento().size(), escada.ascensao().size(),
+                dadoDaEtapa(escada.renascimento(), renascimentos), dadoDaEtapa(escada.ascensao(), ascensoes));
+    }
+
+    private static RenascimentoRegra.Dado dadoDaEtapa(List<RenascimentoRegra.Etapa> etapas, int n) {
+        RenascimentoRegra.Etapa etapa = RenascimentoRegra.etapa(etapas, n);
+        return etapa == null ? null : etapa.dado();
+    }
+
+    /** O número que o dado trocado deixou de ter fica guardado e não aparece. */
+    private static Integer numeroSorte(Ficha ficha, int faces) {
+        Integer numero = ficha.getNumeroSorte();
+        return numero != null && numero <= faces ? numero : null;
     }
 
     /** Origens de NPC são só do Mestre: o jogador vê os totais, com as listas vazias. */
@@ -168,8 +202,8 @@ public class FichaResumoService {
         Usuario usuarioAtual = getUsuarioAtual();
         Long jogoId = ficha.getJogo().getId();
 
-        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE);
+        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO);
 
         if (isMestre) {
             return true;

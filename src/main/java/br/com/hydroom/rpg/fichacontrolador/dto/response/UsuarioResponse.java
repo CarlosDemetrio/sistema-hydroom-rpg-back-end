@@ -24,6 +24,7 @@ public class UsuarioResponse {
     private String nome;
     private String imagemUrl;
     private String fotoPerfil; // Alias para imagemUrl (compatibilidade frontend)
+    private Boolean fotoPropria;
     private String provider;
     private Boolean ativo;
     private String role; // MESTRE ou JOGADOR

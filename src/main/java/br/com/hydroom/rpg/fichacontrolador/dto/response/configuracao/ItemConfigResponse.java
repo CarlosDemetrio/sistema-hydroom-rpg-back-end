@@ -30,5 +30,7 @@ public record ItemConfigResponse(
     List<ItemEfeitoResponse> efeitos,
     List<ItemRequisitoResponse> requisitos,
     LocalDateTime dataCriacao,
-    LocalDateTime dataUltimaAtualizacao
+    LocalDateTime dataUltimaAtualizacao,
+    ImagemCadastroResponse imagem,
+    List<String> tags
 ) {}

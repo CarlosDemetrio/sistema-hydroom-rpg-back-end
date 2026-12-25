@@ -10,5 +10,6 @@ public record RegrasJogoResponse(boolean usaDanoPorMembro, boolean danoMembroAfe
                                  Map<ParteDoJogo, Boolean> partes,
                                  ModoCustoVantagem modoCustoVantagem,
                                  /* Os ids que valem; nulo se o jogo não tem escolha nem a sigla */
-                                 Long atributoVidaId, Long atributoEssenciaId, Long atributoCargaId) {
+                                 Long atributoVidaId, Long atributoEssenciaId, Long atributoCargaId,
+                                 boolean subirNivelRecupera, int dadoTeste) {
 }

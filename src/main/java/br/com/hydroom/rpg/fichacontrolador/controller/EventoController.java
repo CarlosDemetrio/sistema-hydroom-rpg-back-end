@@ -27,7 +27,7 @@ public class EventoController {
     @Operation(summary = "Abre o canal de eventos de todos os jogos da pessoa")
     public SseEmitter abrir(Authentication authentication, HttpServletRequest request, HttpServletResponse response) {
         response.setHeader("X-Accel-Buffering", "no");
-        response.setHeader("Cache-Control", "no-cache");
+        response.setHeader("Cache-Control", "no-store");
         return canal.abrir(authentication.getName(), request.getSession().getId());
     }
 }

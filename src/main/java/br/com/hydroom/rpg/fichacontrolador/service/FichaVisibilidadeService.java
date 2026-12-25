@@ -164,8 +164,8 @@ public class FichaVisibilidadeService {
 
     private void verificarAcessoMestre(Ficha ficha) {
         Usuario usuarioAtual = getUsuarioAtual();
-        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                ficha.getJogo().getId(), usuarioAtual.getId(), RoleJogo.MESTRE);
+        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                ficha.getJogo().getId(), usuarioAtual.getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO);
         if (!isMestre) {
             throw new ForbiddenException("Apenas o Mestre pode gerenciar visibilidade de NPCs.");
         }
@@ -183,7 +183,7 @@ public class FichaVisibilidadeService {
 
             // nomePersonagem: ficha do jogador neste jogo (primeira encontrada)
             String nomePersonagem = fichaRepository
-                    .findByJogoIdAndJogadorIdAndIsNpcFalse(ficha.getJogo().getId(), jogadorId)
+                    .findByJogoIdAndJogadorIdAndIsNpcFalseAndDonoFichaIdIsNull(ficha.getJogo().getId(), jogadorId)
                     .stream()
                     .findFirst()
                     .map(Ficha::getNome)

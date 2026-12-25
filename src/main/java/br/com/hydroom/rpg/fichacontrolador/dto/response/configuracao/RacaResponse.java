@@ -25,5 +25,6 @@ public record RacaResponse(
     BigDecimal pesoMax,
     List<String> coresOlhos,
     List<String> coresCabelo,
-    List<String> coresPele
+    List<String> coresPele,
+    ImagemCadastroResponse imagem
 ) {}

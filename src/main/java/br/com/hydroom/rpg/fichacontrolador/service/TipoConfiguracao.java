@@ -39,7 +39,7 @@ public enum TipoConfiguracao {
     /** Uma consulta só: o jogo do registro e quantas participações válidas o usuário tem nele. */
     String consulta(boolean soMestre) {
         String jogo = this == JOGO ? "r.id" : "r.jogo.id";
-        String papel = soMestre ? "p.role = 'MESTRE' AND p.status = 'APROVADO'" : "(p.role = 'MESTRE' OR p.status = 'APROVADO')";
+        String papel = soMestre ? "p.role = 'MESTRE' AND p.status = 'APROVADO'" : "p.status = 'APROVADO'";
         return "SELECT " + jogo + ", (SELECT COUNT(p.id) FROM JogoParticipante p WHERE p.jogo.id = " + jogo
             + " AND p.usuario.email = :email AND p.deletedAt IS NULL AND " + papel + ") FROM "
             + entidade.getSimpleName() + " r WHERE r.id = :id AND r.deletedAt IS NULL";

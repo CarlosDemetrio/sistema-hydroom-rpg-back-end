@@ -58,7 +58,8 @@ public class UsuarioService {
                 .map(entry -> {
                     List<JogoParticipante> grupo = entry.getValue();
                     JogoParticipante primeiro = grupo.get(0);
-                    List<RoleJogo> roles = grupo.stream()
+                    List<JogoParticipante> valem = grupo.stream().filter(p -> !p.isMestreSemValor()).toList();
+                    List<RoleJogo> roles = valem.stream()
                             .map(JogoParticipante::getRole)
                             .sorted(Comparator.comparing(RoleJogo::name))
                             .toList();
@@ -66,7 +67,10 @@ public class UsuarioService {
                             entry.getKey(),
                             primeiro.getJogo().getNome(),
                             roles,
-                            primeiro.getStatus()
+                            valem.stream().filter(JogoParticipante::isAprovado).findFirst()
+                                    .or(() -> valem.stream().findFirst())
+                                    .orElse(primeiro)
+                                    .getStatus()
                     );
                 })
                 .toList();
@@ -75,8 +79,9 @@ public class UsuarioService {
                 .id(usuario.getId())
                 .email(usuario.getEmail())
                 .nome(usuario.getNome())
-                .imagemUrl(usuario.getImagemUrl())
-                .fotoPerfil(usuario.getImagemUrl())
+                .imagemUrl(usuario.urlDaFoto())
+                .fotoPerfil(usuario.urlDaFoto())
+                .fotoPropria(usuario.temFotoPropria())
                 .provider(usuario.getProvider())
                 .ativo(!UsuarioStatus.BANIDO.equals(usuario.getStatus()))
                 .role(usuario.getRole())

@@ -112,11 +112,8 @@ public class KitInicialFichaService {
 
         List<KitInicialResponse.Grupo> grupos = kit.grupos().stream()
                 .map(g -> new KitInicialResponse.Grupo(g.origem(), g.origemNome(), g.numero(),
-                        g.opcoes().stream()
-                                .map(KitInicialService.Linha::chave)
-                                .filter(entregues::containsKey)
-                                .map(KitInicialService.Chave::equipamentoId)
-                                .findFirst().orElse(null),
+                        KitInicialService.escolhida(g, entregues.keySet(), entregues)
+                                .map(l -> l.chave().equipamentoId()).orElse(null),
                         g.opcoes().stream().map(l -> item(ficha, l, entregues.get(l.chave()), situacao)).toList()))
                 .toList();
         List<KitInicialResponse.Pendencia> pendencias = pulado ? List.of() : grupos.stream()

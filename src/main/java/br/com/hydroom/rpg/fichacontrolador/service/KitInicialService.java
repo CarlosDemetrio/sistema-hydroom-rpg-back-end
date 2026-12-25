@@ -89,6 +89,22 @@ public class KitInicialService {
                 });
     }
 
+    /**
+     * A opção marcada do grupo. Com mais de uma entregue (o Mestre juntou um fixo ao grupo), vale a
+     * que entrou por último na ficha, que é a que o jogador escolheu.
+     */
+    public static Optional<Linha> escolhida(Grupo grupo, Set<Chave> marcadas, Map<Chave, FichaItem> entregues) {
+        return grupo.opcoes().stream()
+                .filter(o -> marcadas.contains(o.chave()))
+                .max(Comparator.comparingLong(o -> entregues.containsKey(o.chave())
+                        ? entregues.get(o.chave()).getId() : 0L));
+    }
+
+    private static Map<Chave, FichaItem> maisRecentes(List<FichaItem> itens) {
+        return itens.stream().collect(Collectors.toMap(KitInicialService::chave, Function.identity(),
+                (antigo, novo) -> novo, LinkedHashMap::new));
+    }
+
     /** Os itens que o kit entregou e continuam na ficha, um por linha do kit. */
     public Map<Chave, FichaItem> entregues(Long fichaId) {
         return doKit(fichaId).stream()
@@ -129,9 +145,8 @@ public class KitInicialService {
             kit.fixos().forEach(l -> certos.put(l.chave(), l));
             Set<Chave> marcadas = escolhas != null ? escolhas
                     : atuais.stream().map(KitInicialService::chave).collect(Collectors.toSet());
-            kit.grupos().forEach(g -> g.opcoes().stream()
-                    .filter(o -> marcadas.contains(o.chave()))
-                    .findFirst()
+            Map<Chave, FichaItem> porChave = maisRecentes(atuais);
+            kit.grupos().forEach(g -> escolhida(g, marcadas, porChave)
                     .ifPresent(o -> certos.put(o.chave(), o)));
         }
 

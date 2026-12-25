@@ -3,6 +3,7 @@ package br.com.hydroom.rpg.fichacontrolador.service;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.*;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.KitInicialRequest.ItemDoKit;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ClasseEquipamentoInicialRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ClasseEquipamentoInicialUpdateRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.RacaEquipamentoInicialRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.KitInicialResponse;
 import br.com.hydroom.rpg.fichacontrolador.exception.CampoForaDaRegraException;
@@ -474,6 +475,22 @@ class KitInicialIntegrationTest {
             assertThat(i.equipado()).isTrue();
             assertThat(i.motivos()).isEmpty();
         });
+    }
+
+    @Test
+    @DisplayName("Fixo que o Mestre vira opção não toma o lugar da escolha do jogador")
+    void fixoViraOpcao() {
+        Long ficha = criar(cavaleiro, null, false);
+        salvar(ficha, escolhas(chave(CLASSE, linhaLanca)));
+
+        autenticar(mestre);
+        classeKitService.atualizar(cavaleiro.getId(), linhaEspada,
+                new ClasseEquipamentoInicialUpdateRequest(false, 1, null));
+        sincronizar();
+
+        assertThat(obter(ficha).grupos().getFirst().escolhidoId()).isEqualTo(linhaLanca);
+        salvar(ficha, new KitInicialRequest(null, null, null));
+        assertThat(nomes(ficha)).containsExactly("Lança do kit");
     }
 
     // ==================== apoio ====================

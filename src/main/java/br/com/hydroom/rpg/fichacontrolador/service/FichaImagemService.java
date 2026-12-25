@@ -158,7 +158,7 @@ public class FichaImagemService {
         imagem = fichaImagemRepository.save(imagem);
         log.info("Imagem {} adicionada à ficha {} pelo usuário {} (tipo={})",
                 imagem.getId(), fichaId, usuarioAtualId, tipoImagem);
-        eventos.ficha(ficha, Parte.IMAGENS, "mudou as imagens");
+        avisarImagens(ficha, tipoImagem);
         return imagem;
     }
 
@@ -213,7 +213,7 @@ public class FichaImagemService {
         imagem.delete();
         fichaImagemRepository.save(imagem);
         log.info("Imagem {} deletada da ficha {} pelo usuário {}", imagemId, fichaId, usuarioAtualId);
-        eventos.ficha(imagem.getFicha(), Parte.IMAGENS, "mudou as imagens");
+        avisarImagens(imagem.getFicha(), imagem.getTipoImagem());
     }
 
     /**
@@ -292,6 +292,15 @@ public class FichaImagemService {
             armazenamento.apagar(chave);
         } catch (Exception e) {
             log.error("Falha ao apagar o arquivo {}: {}. Soft delete local prossegue.", chave, e.getMessage());
+        }
+    }
+
+    /** Só o avatar avisa quem vê o NPC: a galeria é do Mestre, e o Jogador não deve saber que mudou. */
+    private void avisarImagens(Ficha ficha, TipoImagem tipo) {
+        if (tipo == TipoImagem.AVATAR) {
+            eventos.avatar(ficha, "mudou as imagens");
+        } else {
+            eventos.ficha(ficha, Parte.IMAGENS, "mudou as imagens");
         }
     }
 

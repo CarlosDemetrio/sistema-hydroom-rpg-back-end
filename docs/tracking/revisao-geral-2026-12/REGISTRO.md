@@ -491,3 +491,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - **Tudo atualizado, como rotina** (dono, 25/12): FE-130 (Optimus UI, continuação MIT do PrimeNG, e Angular 22), BE-67 e BE-74. Conferir todas as dependências em junho e dezembro.
 - 15:10 Proposta do jogador pronta (ux/PROPOSTA-JOGADOR.md), pacotes FE-120 a 125; começam depois de FE-110 e FE-111. Bitácula dispensada.
 - Regra do dono: subir de nível enche vida, essência e membros (BE-75, FE-124), ligada por padrão e desligável.
+- Rolagem: proposta em ux/PROPOSTA-ROLAGEM.md; BE-73 (Alento, depois do BE-75); FE-112, 113, 114, 115 depois de FE-120/121. Sem sorteio no aplicativo e sem crítico até o dono dizer.

@@ -484,3 +484,5 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - Defeitos do jogador achados na rodada, ainda sem pacote: seletor mostra um jogo e a ficha é de outro; vida e membros "0 / 0"; bônus sem origem; trocar de raça só avisa o que saiu na Revisão; Voltar/Próximo somem com a busca em foco; contador "de 5" vira "de 6"; sem rede, a Mochila mostra vida antiga.
 - Perguntado ao dono, sem resposta: começar já por jogo certo nas configurações, "Voltar ao jogo" e partes desligadas.
 - Pacotes FE-102 (agrupar por tag) e análise do MCP (Autômato) abertos.
+- 15:00 Dono: o que estiver maduro vai direto para construção. Em construção: FE-110 (Cabrestante), FE-111 (Esmeril), FE-90 (Claraboia), FE-102 (Iluminura), BE-65/66 (Sarrafo), BE-67 (Fornalha). Em revisão: FE-100 (Cotovia, bcfc491 e 6504d7b) e FE-87/88 (Andorinha, até 7166a65).
+- MCP: proposta em mcp/PROPOSTA.md, pacotes BE-67 a 72, FE-103 a 105, OPS-11. Ordem: 67, 68, 70, 71 com FE-103/104 e OPS-11; depois 69; depois 72 e FE-105.

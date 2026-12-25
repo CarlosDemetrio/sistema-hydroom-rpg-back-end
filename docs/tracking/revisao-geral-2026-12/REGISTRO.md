@@ -453,3 +453,6 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | Ensaio da troca 033ab2f2 → e9d7b669 em PostgreSQL 16 | Orquestrador | — | OK (25/12 07:27): 1 lista alargada, 0 falhas; ficha antiga abre; XP, condições, rodada repetida, papéis (vida e essência mudam e voltam iguais) e dificuldades conferidos; 0 erro de servidor fora os da base alterada direto no banco pelo ensaio |
 | Sétima leva das telas integrada (FE-35, 36, 39, 74 a 82) | Orquestrador | fix/revisao-geral | 980434a: 3953 testes (1 falhou por teste desatualizado, corrigido e repetido), tsc, build e lint ok; no 3b final ([roteiro](achados/ROTEIRO-P7.md)) |
 | FE-83 número no Safari/iPhone ainda se junta em campo já focado (3b: −50 virou −5050) | Builder FE - Cinamomo | fix/fe-numero-safari (wt-fe-saf, sobre 980434a) | 80c7951, APROVADO ([entrega](pacotes/FE-83-ENTREGA.md)): 100/100 em 4 motores e 12/12 no simulador de iPhone; juntado, falta o Vigia repetir |
+| 3b final da leva completa ([resultado](achados/QA-P7.md)) | QA - Vigia | — | itens 2 a 12 passaram; item 1 (Safari) corrigido no FE-83, a repetir; 4 ajustes em FE-84 e BE-60 |
+| FE-84 ajustes 1 a 3 do 3b final | Builder FE - Marchetaria | fix/fe-ajustes-p7 (wt-fe-p7, sobre 5953b25) | em construção |
+| BE-60 mensagens com nome interno de campo | Builder BE - Bambu | fix/be-mensagens (wt-be-msg) | em construção |

@@ -94,8 +94,9 @@ public class MoedaConfigService extends AbstractConfiguracaoService<MoedaConfig,
 
     /**
      * A primeira moeda com relação vale 1; cada seguinte vale a relação vezes a anterior com valor.
+     * A relação da primeira fica guardada: desfeita a mudança de ordem, o valor volta.
+     * Sem {@code @Transactional} próprio: só roda dentro de uma gravação, que é quem avisa as telas.
      */
-    @Transactional
     public void recalcular(Long jogoId) {
         Long abaixo = null;
         for (MoedaConfig moeda : listar(jogoId)) {
@@ -104,7 +105,6 @@ public class MoedaConfigService extends AbstractConfiguracaoService<MoedaConfig,
                 continue;
             }
             if (abaixo == null) {
-                moeda.setRelacao(1L);
                 abaixo = 1L;
             } else {
                 // Comparado antes de multiplicar: o produto pode passar até do Long

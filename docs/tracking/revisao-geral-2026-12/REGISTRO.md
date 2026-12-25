@@ -476,3 +476,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - 14:25 revisão do BE-61: imagem quebrava quando a edição e a troca aconteciam juntas (150 de 150 no PostgreSQL); correção com o Sarrafo. BE-65 (Insólitus secreto na lista de vantagens) logo depois.
 - FE-87 (6acc42e) construído, em revisão; FE-88 em construção. Pacotes prontos: FE-90, FE-91, BE-64, FE-92.
 - Ordem do servidor: BE-61, BE-62, BE-65, BE-64, BE-63. Ordem das telas: FE-87, FE-88, FE-90, FE-91, FE-92, FE-89.
+- 14:28 BE-62 aprovado (316 rotas varridas, sem vazamento; banco antigo sem a coluna conferido no PostgreSQL). Retoque: caractere de controle e invisível na tag. FE-87: dois ajustes com a Iluminura.

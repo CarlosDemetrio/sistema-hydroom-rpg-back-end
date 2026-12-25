@@ -573,3 +573,5 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - QA-20 integrado (a84e1d13 e f798e56b na junção das telas). Relojoeiro dispensado; a medição final da suíte faço eu ao rodar as completas. Segunda vaga: não, por memória. Fila menor: Hibernate conferindo objetos antes de cada consulta toma metade da suíte do servidor.
 - FE-88 e FE-102 com os ajustes (40a1d89, a31f7c4): reconferência com a Cotovia. Iluminura faz a junção tags + detalhar (FE-90) com o ajuste pendente.
 - FE-116 parte 1 pronta (c6666054), aba Dados: revisão com a Cotovia; Pião segue para a parte 2 (dados 3D, opção A). FE-88/FE-102 aprovados.
+- Renascimento e ascensão analisados (Fênix, dispensada): BE-88 a 91, FE-149 a 151; BE-92 só se o Mestre mudar as dúvidas 1 ou 2. Ordem no resultado da análise. Dúvidas 1 e 2 têm de ser respondidas antes de publicar.
+- FE-130 fase 1 aceita (Rotor, dispensado; prova/optimus fdaa277e, provas em entregas/rotor-provas): ir até Optimus 2 com Angular 22, sem nenhuma branch de tela aberta. Fase 2 com revisão Opus e teste do Vigia. Esteira precisa de Node 22.22.3 ou mais novo.

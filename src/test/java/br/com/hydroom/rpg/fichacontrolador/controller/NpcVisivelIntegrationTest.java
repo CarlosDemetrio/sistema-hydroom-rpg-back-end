@@ -85,6 +85,39 @@ class NpcVisivelIntegrationTest extends ContratoMvcTestBase {
     }
 
     @Test
+    @DisplayName("Escondido não aparece na lista nem por id, e o avatar não abre")
+    void escondido() throws Exception {
+        Long outro = criarNpc("Sombra", false);
+        Long rosto = imagem(outro, TipoImagem.AVATAR);
+
+        assertThat(lista(jogador)).extracting(f -> f.get("nome")).containsExactly("Vilão");
+        como(jogador, get("/api/v1/fichas/{id}", outro)).andExpect(status().isForbidden());
+        arquivo(outro, rosto).andExpect(status().isForbidden());
+
+        // Liberado só para este jogador, sem estar visível a todos: ele vê
+        liberar(outro);
+        arquivo(outro, rosto).andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("Do NPC visível o Jogador baixa só o avatar e a miniatura")
+    void soOAvatar() throws Exception {
+        for (int vez = 0; vez < 2; vez++) {
+            arquivo(npc, avatar).andExpect(status().isOk());
+            como(jogador, get("/api/v1/fichas/{f}/imagens/{i}/arquivo?tamanho=miniatura", npc, avatar))
+                    .andExpect(status().isOk());
+            arquivo(npc, galeria).andExpect(status().isForbidden());
+            como(jogador, get("/api/v1/fichas/{f}/imagens", npc)).andExpect(status().isForbidden());
+            como(jogador, delete("/api/v1/fichas/{f}/imagens/{i}", npc, avatar)).andExpect(status().isForbidden());
+            liberar(npc);
+        }
+
+        Usuario estranho = criarUsuario("Estranho", "JOGADOR");
+        como(estranho, get("/api/v1/fichas/{f}/imagens/{i}/arquivo", npc, avatar))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     @DisplayName("A lista inteira busca os avatares numa consulta só; sem avatar sai nulo")
     void avataresNumaConsulta() throws Exception {
         Long semAvatar = criarNpc("Anônimo", true);

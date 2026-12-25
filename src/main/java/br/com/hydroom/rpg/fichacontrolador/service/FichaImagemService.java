@@ -14,6 +14,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoImagem;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarImagemRequest;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaImagemRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaRepository;
+import br.com.hydroom.rpg.fichacontrolador.repository.FichaVisibilidadeRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.JogoParticipanteRepository;
 import br.com.hydroom.rpg.fichacontrolador.service.imagens.ArmazenamentoImagens;
 import br.com.hydroom.rpg.fichacontrolador.service.imagens.ArquivoDeImagem;
@@ -64,6 +65,7 @@ public class FichaImagemService {
 
     private final FichaImagemRepository fichaImagemRepository;
     private final FichaRepository fichaRepository;
+    private final FichaVisibilidadeRepository fichaVisibilidadeRepository;
     private final JogoParticipanteRepository jogoParticipanteRepository;
     private final AuthorizationService authorizationService;
     private final ArmazenamentoImagens armazenamento;
@@ -221,7 +223,9 @@ public class FichaImagemService {
         buscarFichaOuLancar(fichaId);
         FichaImagem imagem = buscarImagemOuLancar(imagemId);
         verificarPertencimento(imagem, fichaId);
-        verificarAcesso(imagem.getFicha(), usuarioAtualId);
+        if (!avatarDeNpcVisivel(imagem, usuarioAtualId)) {
+            verificarAcesso(imagem.getFicha(), usuarioAtualId);
+        }
 
         return miniatura && imagem.getChaveMiniatura() != null
                 ? imagem.getChaveMiniatura() : imagem.getChave();
@@ -305,6 +309,15 @@ public class FichaImagemService {
         if (!imagem.getFicha().getId().equals(fichaId)) {
             throw new ForbiddenException("Imagem não pertence à ficha informada.");
         }
+    }
+
+    /** O rosto do NPC que o Jogador enxerga na lista; o resto das imagens segue só do Mestre. */
+    private boolean avatarDeNpcVisivel(FichaImagem imagem, Long usuarioId) {
+        Ficha ficha = imagem.getFicha();
+        return imagem.getTipoImagem() == TipoImagem.AVATAR && ficha.isNpc()
+                && (ficha.isVisivelGlobalmente()
+                        || fichaVisibilidadeRepository.existsByFichaIdAndJogadorId(ficha.getId(), usuarioId))
+                && authorizationService.participaDoJogo(ficha.getJogo().getId(), usuarioId);
     }
 
     private void verificarAcesso(Ficha ficha, Long usuarioAtualId) {

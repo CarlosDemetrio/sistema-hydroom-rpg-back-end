@@ -456,6 +456,6 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | 3b final da leva completa ([resultado](achados/QA-P7.md)) | QA - Vigia | — | itens 2 a 12 passaram; item 1 (Safari) corrigido no FE-83, repetido e PASSOU; 4 ajustes em FE-84 e BE-60 |
 | FE-84 ajustes 1 a 3 do 3b final | Builder FE - Marchetaria | fix/fe-ajustes-p7 (wt-fe-p7, sobre 5953b25) | bad57fe, APROVADO ([entrega](pacotes/FE-84-ENTREGA.md)), juntado |
 | BE-60 mensagens com nome interno de campo | Builder BE - Bambu | fix/be-mensagens (wt-be-msg) | 6da9a77f, APROVADO ([entrega](pacotes/BE-60-ENTREGA.md)): só textos, suíte 1958 ok, integrado |
-| FE-85 lista do diálogo fecha sozinha no WebKit (popstate do voltar-fecha) | Builder FE - Sabugueiro | fix/fe-voltar-safari (wt-fe-volta, sobre 5953b25) | REAL no Safari 27 (iOS 27); corrigido em 68b0a67, APROVADO ([entrega](pacotes/FE-85-ENTREGA.md)), suíte 3988 ok (a2e1742), no Vigia |
+| FE-85 lista do diálogo fecha sozinha no WebKit (popstate do voltar-fecha) | Builder FE - Sabugueiro | fix/fe-voltar-safari (wt-fe-volta, sobre 5953b25) | REAL no Safari 27 (iOS 27); corrigido em 68b0a67, APROVADO ([entrega](pacotes/FE-85-ENTREGA.md)), suíte 3988 ok (a2e1742), Vigia LIBEROU |
 | Telas com os ajustes do teste final | Orquestrador | fix/revisao-geral | bb71301: 3982 testes, build e lint ok |
-| Candidata a publicar: servidor 6da9a77f (1958 testes) e telas a2e1742 (3988 testes) | Orquestrador | fix/revisao-geral | aguarda o Vigia e o ok do dono para push, Redeploy e telas |
+| Candidata a publicar: servidor 6da9a77f (1958 testes) e telas a2e1742 (3988 testes) | Orquestrador | fix/revisao-geral | Vigia LIBEROU (10:16); aguarda o ok do dono para push, Redeploy e telas |

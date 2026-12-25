@@ -67,3 +67,33 @@ Em cada campo (Playwright): já focado troca; sem foco troca; 1º toque selecion
 **Sobrou no banco:** rascunho "QA Safari webkit" (ficha 12) em VIGIA P7 (cópia); lançamentos no histórico de XP da Ayla (saldo 0) e no extrato das carteiras (saldos de antes).
 
 **Sugestão, fora do item:** com a Ayla no nível 1 e 7 pontos sobrando, "Distribuir pontos" abre com o título "Ayla P3 chegou ao nível 1".
+
+
+---
+
+LIBERADO
+
+# QA - Vigia · conferência final · telas em :4211, servidor :8091, ficha_p3
+
+WebKit 26.6 do Playwright (revisão 2359) com iPhone 13, e Chromium 153 com toque. Sem iPhone físico. Sem suíte, build ou correção.
+
+## 1. Listas (FE-85): passou nos dois
+Aberta após 3 s, o voltar fecha só ela (janela e endereço ficam), rolar a janela fecha, a escolha fica no campo.
+- Testadas nos dois: seletor do topo, menu Ações, Editar Vantagem (tipo de efeito, campo alvo), balão de ajuda, item (raridade), Novo NPC (raça, dificuldade), dano no painel e na ficha (onde acertou), condição, criação (raça, classe).
+- Só WebKit: item (tipo), criação (presença).
+- Gravado no WebKit e desfeito: efeito +7 em Força, item Comum / Espada Curta, NPC com raça e dificuldade, condição Envenenado, dano 1 no Braço Direito do Bran e cura, criação completa.
+- Dano: a janela não tem o que rolar, então "rolar fecha" não se aplica ali.
+- Condição é uma gaveta de botões, sem lista; abre, fica, e o voltar fecha só ela.
+- Fora de janela (criação, menu Ações), rolar a página não fecha: a lista acompanha o campo. Não bloqueia; não comparei com a versão anterior.
+
+## 2. FE-84: passou (WebKit)
+- Efeito por fórmula a 390, fórmula de 191 caracteres: janela 388/388, página 390, nada fora.
+- Deitado 844x390, Bran com vida 0: − e + terminam em 279, a barra começa em 286; "Sem vida" presente.
+- Histórico de XP: "−200 XP" com sinal de menos; nenhum hífen antes de número; sem rolagem lateral.
+
+## 3. Fumaça: passou
+Entrar (Mestre e Jogador), criar e abrir ficha, dano 2 para 1, cura 1 para 2, comprar Treinamento em Percepção Mágica (pontos 7 para 5, Percepção 2).
+
+## Banco
+- Desfeito: efeito, item (Raro / Anel), NPC de teste (excluído), vida do Bran (1/3).
+- **Ficou:** ficha "QA final Vigia" (id 14, VIGIA P3), marcada como abandonada porque ficha de jogador não se apaga; leva a vantagem comprada e +200 / −200 XP no histórico. Condição e dano do NPC saíram com ele.

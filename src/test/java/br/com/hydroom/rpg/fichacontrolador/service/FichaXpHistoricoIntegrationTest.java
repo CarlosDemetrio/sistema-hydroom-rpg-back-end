@@ -13,13 +13,24 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.context.WebApplicationContext;
 
 import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
+import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 // Grava de verdade (a simulação desfaz a própria transação): por isso tem um banco só dela.
 @SpringBootTest(properties =
@@ -39,9 +50,14 @@ class FichaXpHistoricoIntegrationTest {
     private Usuario jogador;
     private Jogo jogo;
     private Long fichaId;
+    private MockMvc mockMvc;
+
+    @Autowired private WebApplicationContext context;
+    @Autowired private JdbcTemplate jdbc;
 
     @BeforeEach
     void montar() {
+        mockMvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
         mestre = usuario("Mestre XP", "MESTRE");
         jogador = usuario("Jogador XP", "JOGADOR");
         autenticar(mestre);
@@ -90,6 +106,49 @@ class FichaXpHistoricoIntegrationTest {
         assertThat(todos).extracting(FichaXpLancamento::getTipo).containsOnly(TipoLancamentoXp.EDICAO);
         assertThat(todos).extracting(FichaXpLancamento::getXp).containsExactly(-500L, 800L);
         assertThat(ficha().getXp()).isEqualTo(300L);
+    }
+
+    @Test
+    @DisplayName("o jogador lê o da própria; não o de outro nem o de NPC; XP antigo aparece sem registro")
+    void leitura() throws Exception {
+        fichaService.concederXp(fichaId, new ConcederXpRequest(500L, "Sessão 1"));
+        jdbc.update("UPDATE fichas SET xp = 700 WHERE id = ?", fichaId);
+        Long npc = criarNpc(false);
+        Long outra = fichaService.criar(new CreateFichaRequest(jogo.getId(), "Outro", null,
+                null, null, null, null, null, false)).getId();
+
+        ler(jogador, fichaId).andExpect(status().isOk())
+                .andExpect(jsonPath("$.xp").value(700))
+                .andExpect(jsonPath("$.nivel").value(ficha().getNivel()))
+                .andExpect(jsonPath("$.xpSemRegistro").value(200))
+                .andExpect(jsonPath("$.lancamentos[0].tipo").value("CONCESSAO"))
+                .andExpect(jsonPath("$.lancamentos[0].motivo").value("Sessão 1"))
+                .andExpect(jsonPath("$.lancamentos[0].autorNome").value("Mestre XP"))
+                .andExpect(jsonPath("$.lancamentos[0].criadoEm").isNotEmpty())
+                .andExpect(jsonPath("$.lancamentos[0].corrigido").value(false));
+        ler(jogador, outra).andExpect(status().isForbidden());
+        ler(jogador, npc).andExpect(status().isNotFound());
+        ler(mestre, npc).andExpect(status().isOk());
+
+        autenticar(mestre);
+        fichaService.atualizarVisivelGlobalmente(npc, true);
+        ler(jogador, npc).andExpect(status().isForbidden());
+    }
+
+    private Long criarNpc(boolean visivel) {
+        autenticar(mestre);
+        return fichaService.criar(new CreateFichaRequest(jogo.getId(), "Vilão", null,
+                null, null, null, null, null, true)).getId();
+    }
+
+    private ResultActions ler(Usuario quem, Long id) throws Exception {
+        return como(quem, get("/api/v1/fichas/{id}/xp", id));
+    }
+
+    private ResultActions como(Usuario quem, MockHttpServletRequestBuilder pedido) throws Exception {
+        var token = new UsernamePasswordAuthenticationToken(quem.getEmail(), null,
+                List.of(new SimpleGrantedAuthority("ROLE_" + quem.getRole())));
+        return mockMvc.perform(pedido.with(authentication(token)).contentType("application/json"));
     }
 
     private Ficha ficha() {

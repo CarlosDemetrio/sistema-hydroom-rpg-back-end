@@ -26,6 +26,8 @@ import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaEstadoCombateRespon
 import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaPreviewResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaResumoResponse;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.XpHistoricoResponse;
+import br.com.hydroom.rpg.fichacontrolador.service.FichaXpService;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaVantagemResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.VantagemDisponivelResponse;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaVantagem;
@@ -72,6 +74,7 @@ import java.util.function.Function;
 public class FichaController {
 
     private final FichaService fichaService;
+    private final FichaXpService fichaXpService;
     private final FichaMapper fichaMapper;
     private final FichaTituloService fichaTituloService;
     private final FichaVantagemService fichaVantagemService;
@@ -528,6 +531,13 @@ public class FichaController {
             @Valid @RequestBody ConcederXpRequest request) {
         var resumo = fichaService.concederXp(id, request);
         return ResponseEntity.ok(resumo);
+    }
+
+    @GetMapping("/api/v1/fichas/{id}/xp")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @Operation(summary = "Histórico de XP da ficha", description = "Do mais novo ao mais velho. Mestre ou dono; de NPC, só o Mestre.")
+    public ResponseEntity<XpHistoricoResponse> historicoXp(@PathVariable Long id) {
+        return ResponseEntity.ok(fichaXpService.historico(id));
     }
 
     // ==================== VISIBILIDADE NPC ====================

@@ -413,3 +413,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | BE-51 aviso ao vivo do título em NPC; vantagem de classe retirada não volta pela cópia | | | na fila ([origem](achados/REVISAO-BE-20B.md)) |
 | FE-41 melhorias do uso de itens (entrega) | Cravelha (encerrada); Revisor - Safira | fix/fe-itens-uso 5fa7a27 | entregue ([entrega](pacotes/FE-41-ENTREGA-2.md)); em revisão, 4ª publicação |
 | FE-69 código do erro no login; toque duplo no passo não deixa o endereço errado | Builder FE - Linguete | fix/fe-login-codigo (wt-fe-login, sobre 4bfd3c0) | em construção |
+| **Terceira publicação, servidor** | Orquestrador; Ops - Cais | 688ba658 → main 6c233349 | enviada 25/12 01:16; suíte 1547 ok; prova da troca com conta nova ok; subida com o Cais |

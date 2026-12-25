@@ -450,3 +450,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | FE-78 tela das dificuldades de NPC ([pacote](pacotes/FE-78.md)) | Builder FE - Gralha | fix/fe-dificuldades (wt-fe-dif, sobre 0df42f9) | em construção; publica com o BE-58 |
 | FE-79 papéis dos atributos na tela ([pacote](pacotes/FE-79.md)) | Builder FE - Tarrafa | fix/fe-papeis (wt-fe-papel, sobre 0df42f9) | em construção; publica com o BE-59 |
 | FE-81 duplicar jogo ([pacote](pacotes/FE-81.md)) | Builder FE - Ampola | fix/fe-duplicar (wt-fe-form, sobre 2cb8142) | em construção |
+| Ensaio da troca 033ab2f2 → e9d7b669 em PostgreSQL 16 | Orquestrador | — | OK (25/12 07:27): 1 lista alargada, 0 falhas; ficha antiga abre; XP, condições, rodada repetida, papéis (vida e essência mudam e voltam iguais) e dificuldades conferidos; 0 erro de servidor fora os da base alterada direto no banco pelo ensaio |

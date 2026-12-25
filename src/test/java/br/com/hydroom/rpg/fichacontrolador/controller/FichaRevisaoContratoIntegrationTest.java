@@ -161,8 +161,8 @@ class FichaRevisaoContratoIntegrationTest extends ContratoMvcTestBase {
     }
 
     @Test
-    @DisplayName("Trocar de classe com pontos de atributo a mais diz quantos tirar")
-    void trocarDeClasseDizQuantosPontosTirar() throws Exception {
+    @DisplayName("Trocar de classe no rascunho com pontos a mais é aceito e deixa o saldo negativo")
+    void trocarDeClasseNoRascunhoDeixaSaldoNegativo() throws Exception {
         NivelConfig nivelUm = nivelRepository.findByJogoIdAndNivel(jogo.getId(), 1).orElseThrow();
         nivelUm.setPontosAtributo(3);
         nivelRepository.save(nivelUm);
@@ -178,10 +178,11 @@ class FichaRevisaoContratoIntegrationTest extends ContratoMvcTestBase {
                 .content("[{\"atributoConfigId\":%s,\"base\":5}]".formatted(ler(atributos, "$[0].atributoConfigId").toString())))
                 .andExpect(status().isOk());
 
+        // No rascunho a troca é aceita; quem diz quantos tirar é o concluir (A2b)
         como(jogador, put("/api/v1/fichas/{f}", ficha).content("{\"classeId\":%d}".formatted(semPontos.getId())))
-                .andExpect(status().isUnprocessableEntity())
-                .andExpect(jsonPath("$.message").value(
-                        "Pontos de atributo excedidos: distribuídos 5, disponíveis 3. Retire 2."));
+                .andExpect(status().isOk());
+        como(jogador, get("/api/v1/fichas/{f}/resumo", ficha))
+                .andExpect(jsonPath("$.pontosAtributoDisponiveis").value(-2));
     }
 
     // ==================== TROCA DE RAÇA OU CLASSE EM RASCUNHO ====================

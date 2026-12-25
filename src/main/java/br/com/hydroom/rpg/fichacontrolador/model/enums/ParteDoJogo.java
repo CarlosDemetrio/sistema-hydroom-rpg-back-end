@@ -1,0 +1,20 @@
+package br.com.hydroom.rpg.fichacontrolador.model.enums;
+
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+
+/** Partes que o Mestre liga e desliga. Chave nova nasce ligada e não muda o schema. */
+@Getter
+@RequiredArgsConstructor
+public enum ParteDoJogo {
+    PESO_CARGA("Peso e carga estão desligados neste jogo."),
+    DURABILIDADE("O desgaste dos itens está desligado neste jogo."),
+    DANO_MEMBRO("O dano por membro está desligado neste jogo."),
+    ESSENCIA("A essência está desligada neste jogo."),
+    AMEACA("A ameaça está desligada neste jogo."),
+    PROSPECCAO("A prospecção está desligada neste jogo."),
+    APTIDOES("As aptidões estão desligadas neste jogo."),
+    HABILIDADES("As habilidades estão desligadas neste jogo.");
+
+    private final String recusa;
+}

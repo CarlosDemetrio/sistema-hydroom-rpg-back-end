@@ -34,7 +34,7 @@ public class VantagemEfeitoController {
     private final VantagemEfeitoMapper mapper;
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('VANTAGEM', #vantagemId)")
     @Operation(summary = "Listar efeitos de uma vantagem")
     public ResponseEntity<List<VantagemEfeitoResponse>> listar(
             @PathVariable Long jogoId,
@@ -47,7 +47,7 @@ public class VantagemEfeitoController {
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('VANTAGEM', #vantagemId, #jogoId)")
     @Operation(summary = "Adicionar efeito a uma vantagem (Apenas MESTRE)")
     public ResponseEntity<VantagemEfeitoResponse> criar(
             @PathVariable Long jogoId,
@@ -59,13 +59,13 @@ public class VantagemEfeitoController {
     }
 
     @DeleteMapping("/{efeitoId}")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('VANTAGEM', #vantagemId, #jogoId)")
     @Operation(summary = "Remover efeito de uma vantagem (Apenas MESTRE)")
     public ResponseEntity<Void> deletar(
             @PathVariable Long jogoId,
             @PathVariable Long vantagemId,
             @PathVariable Long efeitoId) {
-        efeitoService.deletar(efeitoId, jogoId);
+        efeitoService.deletar(efeitoId, vantagemId, jogoId);
         return ResponseEntity.noContent().build();
     }
 }

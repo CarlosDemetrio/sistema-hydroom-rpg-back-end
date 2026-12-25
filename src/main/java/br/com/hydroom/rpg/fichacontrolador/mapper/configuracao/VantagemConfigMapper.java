@@ -31,7 +31,7 @@ public interface VantagemConfigMapper {
     @Mapping(target = "efeitos", source = "efeitos")
     VantagemResponse toResponse(VantagemConfig entity);
 
-    @Mapping(target = "requisitoId", source = "requisito.id")
+    @Mapping(target = "requisitoId", expression = "java(ReferenciaExcluida.id(pr.getRequisito(), VantagemConfig::getId))")
     @Mapping(target = "requisitoNome", expression = "java(ReferenciaExcluida.ler(pr.getRequisito(), VantagemConfig::getNome))")
     @Mapping(target = "racaId", source = "raca.id")
     @Mapping(target = "racaNome", expression = "java(ReferenciaExcluida.ler(pr.getRaca(), Raca::getNome))")
@@ -47,6 +47,7 @@ public interface VantagemConfigMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "jogo", ignore = true)
     @Mapping(target = "categoriaVantagem", ignore = true)
+    @Mapping(target = "tipoVantagem", defaultValue = "VANTAGEM")
     VantagemConfig toEntity(CreateVantagemRequest request);
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)

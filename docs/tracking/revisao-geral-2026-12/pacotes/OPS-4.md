@@ -28,3 +28,10 @@ JVM 7 de 7, com 174 chamadas. Nativa: 1,49 s contra 14,66 s, 128 MiB contra 375 
 
 ## Resultado 3 do teste nativo (24/12, execução 51658691957, d8571e7)
 Ensaio curto (2min28s de compilação): 12 de 13 atributos da sessão gravados e lidos; `atributo-0.ser` falhou com ExceptionInInitializerError, sem a causa no log. A nativa do app não compilou, por regra do ensaio. JVM passou. Próxima rodada: imprimir a causa completa e compilar o app mesmo com o ensaio falhando, para saber se o defeito é do app ou só do ensaio.
+
+## Resultado 4 do teste nativo (24/12, execução 51660844667, ac71f8a = 961c298 sem os documentos)
+Ensaio da sessão 7 de 7. JVM 7 de 7. Nativa 3 de 7, mas adiante das anteriores: login completa e a sessão grava. Falham `/usuarios/me` (500), 31 blocos da fumaça e o login após reiniciar. Causas no log:
+1. 26 vezes: "Generation of HibernateProxy instances at runtime is not allowed when the configured BytecodeProvider is 'none'". Falta o aprimoramento das entidades na compilação.
+2. `JogoContextoResponse[]` sem registro (vetor de DTO); procurar os outros vetores de DTO.
+3. `Jogo.participantes` sem sessão em `GET /jogos/1`: provável consequência da 1, conferir.
+4. `/actuator/health` 503 na nativa, 200 na JVM: causa não vista.

@@ -45,24 +45,6 @@ public class NativeHintsRegistrar implements RuntimeHintsRegistrar {
             MemberCategory.values()
         );
 
-        // Cloudinary: loads HTTP strategies via Class.forName() at runtime
-        hints.reflection().registerType(
-            com.cloudinary.http5.UploaderStrategy.class,
-            MemberCategory.values()
-        );
-        hints.reflection().registerType(
-            com.cloudinary.http5.ApiStrategy.class,
-            MemberCategory.values()
-        );
-        hints.reflection().registerType(
-            com.cloudinary.Cloudinary.class,
-            MemberCategory.values()
-        );
-        hints.reflection().registerType(
-            com.cloudinary.Configuration.class,
-            MemberCategory.values()
-        );
-
         // Hibernate 7 annotation model: all *Annotation classes in this package are
         // instantiated via reflection using constructor(ModelsContext) at startup.
         // There are ~277 classes — scan dynamically to avoid listing them all manually.

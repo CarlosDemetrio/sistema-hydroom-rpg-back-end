@@ -82,4 +82,21 @@ public class FichaVida extends BaseEntity {
     /** Quantas vezes "restaurar tudo" foi aplicado; só cresce. Nulo se nunca. */
     @Column(name = "restauracoes")
     private Integer restauracoes;
+
+    /** Soma dos efeitos temporários (ajuste do Mestre, condição). Zerada e refeita a cada recálculo. */
+    @Builder.Default
+    @Column(name = "ajuste")
+    private Integer ajuste = 0;
+
+    /**
+     * Total sem as penalidades temporárias, gravado a cada recálculo: é até onde o atual pode ir.
+     * Nulo vale o total.
+     */
+    @Column(name = "teto")
+    private Integer teto;
+
+    public int tetoOuTotal() {
+        // Nunca abaixo do total: sem penalidade os dois são o mesmo número
+        return Math.max(teto != null ? teto : 0, vidaTotal != null ? vidaTotal : 0);
+    }
 }

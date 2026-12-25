@@ -45,6 +45,16 @@ public class FichaAcaoSessao {
     @Column(name = "essencia", nullable = false)
     private int essencia;
 
+    /**
+     * Quanto o mostrado mudou a mais que o gravado. Com penalidade temporária o gravado pode
+     * passar do total, e mexer nele corta a diferença; é o que o desfazer devolve. Nulo vale zero.
+     */
+    @Column(name = "vida_corte")
+    private Integer vidaCorte;
+
+    @Column(name = "essencia_corte")
+    private Integer essenciaCorte;
+
     /** Efeito real no membro: negativo é dano, positivo é cura. */
     @Column(name = "membro_valor", nullable = false)
     private int membroValor;
@@ -75,4 +85,13 @@ public class FichaAcaoSessao {
     @Builder.Default
     @Column(name = "criado_em", nullable = false)
     private LocalDateTime criadoEm = LocalDateTime.now();
+
+    /** O que a ação mudou de fato na vida gravada. */
+    public int vidaGravada() {
+        return vida - (vidaCorte != null ? vidaCorte : 0);
+    }
+
+    public int essenciaGravada() {
+        return essencia - (essenciaCorte != null ? essenciaCorte : 0);
+    }
 }

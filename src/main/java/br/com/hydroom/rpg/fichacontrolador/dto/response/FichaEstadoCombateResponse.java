@@ -11,13 +11,16 @@ import java.util.List;
 public record FichaEstadoCombateResponse(
         int vidaAtual,
         int vidaTotal,
-        int essenciaAtual,
-        int essenciaTotal,
+        /** Nulos quando a essência está desligada no jogo. */
+        Integer essenciaAtual,
+        Integer essenciaTotal,
         List<MembroEstadoResponse> membros,
         /** Pode escrever na ficha e ela não está morta nem abandonada. */
         boolean podeEditar,
         /** Contador de restaurações da ficha: só cresce; nulo se nunca foi restaurada. */
-        Integer restauracaoId
+        Integer restauracaoId,
+        /** Um por nome de dado. */
+        List<DadoVantagemResponse> dados
 ) {
 
     public record MembroEstadoResponse(

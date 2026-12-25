@@ -1,6 +1,9 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Parte;
 import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
+import br.com.hydroom.rpg.fichacontrolador.exception.ExternalServiceException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.mapper.FichaImagemMapper;
@@ -12,14 +15,23 @@ import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarImagemRequest;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaImagemRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.JogoParticipanteRepository;
+import br.com.hydroom.rpg.fichacontrolador.service.imagens.ArmazenamentoImagens;
+import br.com.hydroom.rpg.fichacontrolador.service.imagens.ArquivoDeImagem;
+import br.com.hydroom.rpg.fichacontrolador.service.imagens.ImagemAberta;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.BufferedInputStream;
+import java.io.IOException;
 import java.util.List;
-import java.util.Map;
+import java.util.UUID;
+import java.util.function.Consumer;
 
 /**
  * Service para gerenciamento da galeria de imagens de fichas.
@@ -34,7 +46,8 @@ import java.util.Map;
  * <ul>
  *   <li>Máximo 20 imagens ativas por ficha</li>
  *   <li>Somente um AVATAR por ficha — ao adicionar novo, o anterior vira GALERIA</li>
- *   <li>urlCloudinary, publicId e tipoImagem são imutáveis após upload</li>
+ *   <li>Arquivo e tipoImagem são imutáveis após upload</li>
+ *   <li>O arquivo só é entregue a quem vê a ficha</li>
  * </ul>
  */
 @Slf4j
@@ -44,12 +57,15 @@ import java.util.Map;
 public class FichaImagemService {
 
     private static final int LIMITE_IMAGENS_POR_FICHA = 20;
+    private static final int TAMANHO_DO_TITULO = 200;
 
     private final FichaImagemRepository fichaImagemRepository;
     private final FichaRepository fichaRepository;
     private final JogoParticipanteRepository jogoParticipanteRepository;
-    private final CloudinaryUploadService cloudinaryUploadService;
+    private final AuthorizationService authorizationService;
+    private final ArmazenamentoImagens armazenamento;
     private final FichaImagemMapper fichaImagemMapper;
+    private final Eventos eventos;
 
     /**
      * Lista todas as imagens de uma ficha, respeitando controle de acesso.
@@ -72,17 +88,18 @@ public class FichaImagemService {
      *
      * @param fichaId        ID da ficha
      * @param arquivo        arquivo de imagem recebido via multipart
+     * @param miniatura      versão pequena feita no aparelho (opcional)
      * @param tipoImagem     tipo da imagem (AVATAR ou GALERIA)
      * @param titulo         título opcional
      * @param usuarioAtualId ID do usuário solicitante
      * @return entidade FichaImagem persistida
      * @throws BusinessException        se o limite de 20 imagens for atingido
      * @throws IllegalArgumentException se o arquivo for inválido (tipo ou tamanho)
-     * @throws RuntimeException         se o upload ao Cloudinary falhar (mapeado para 502)
+     * @throws RuntimeException         se o arquivo não puder ser guardado (502; 503 sem configuração)
      */
     @Transactional
-    public FichaImagem adicionar(Long fichaId, MultipartFile arquivo, TipoImagem tipoImagem,
-                                  String titulo, Long usuarioAtualId) {
+    public FichaImagem adicionar(Long fichaId, MultipartFile arquivo, MultipartFile miniatura,
+                                  TipoImagem tipoImagem, String titulo, Long usuarioAtualId) {
         Ficha ficha = buscarFichaOuLancar(fichaId);
         verificarAcesso(ficha, usuarioAtualId);
 
@@ -92,8 +109,19 @@ public class FichaImagemService {
                     "Limite de " + LIMITE_IMAGENS_POR_FICHA + " imagens por ficha atingido");
         }
 
-        String folder = "rpg-fichas/" + ficha.getJogo().getId() + "/fichas/" + fichaId;
-        Map<String, String> uploadResult = cloudinaryUploadService.upload(arquivo, folder);
+        if (titulo != null && titulo.length() > TAMANHO_DO_TITULO) {
+            throw new IllegalArgumentException(
+                    "Título deve ter no máximo " + TAMANHO_DO_TITULO + " caracteres");
+        }
+        ArquivoDeImagem original = ArquivoDeImagem.de(arquivo);
+        ArquivoDeImagem pequena = miniatura == null ? null : ArquivoDeImagem.de(miniatura);
+
+        String chave = "rpg-fichas/" + ficha.getJogo().getId() + "/fichas/" + fichaId + "/" + UUID.randomUUID();
+        String chaveMiniatura = pequena == null ? null : chave + "-mini";
+        guardarAteConfirmar(chave, original);
+        if (pequena != null) {
+            guardarAteConfirmar(chaveMiniatura, pequena);
+        }
 
         if (TipoImagem.AVATAR.equals(tipoImagem)) {
             fichaImagemRepository.findByFichaIdAndTipoImagem(fichaId, TipoImagem.AVATAR)
@@ -106,8 +134,8 @@ public class FichaImagemService {
 
         FichaImagem imagem = FichaImagem.builder()
                 .ficha(ficha)
-                .urlCloudinary(uploadResult.get("url"))
-                .publicId(uploadResult.get("public_id"))
+                .chave(chave)
+                .chaveMiniatura(chaveMiniatura)
                 .titulo(titulo)
                 .tipoImagem(tipoImagem)
                 .ordemExibicao(0)
@@ -116,12 +144,13 @@ public class FichaImagemService {
         imagem = fichaImagemRepository.save(imagem);
         log.info("Imagem {} adicionada à ficha {} pelo usuário {} (tipo={})",
                 imagem.getId(), fichaId, usuarioAtualId, tipoImagem);
+        eventos.ficha(ficha, Parte.IMAGENS, "mudou as imagens");
         return imagem;
     }
 
     /**
      * Atualiza metadados da imagem (título e ordemExibicao). Campos nulos são ignorados.
-     * urlCloudinary, publicId e tipoImagem são imutáveis.
+     * O arquivo e o tipoImagem são imutáveis.
      *
      * @param fichaId        ID da ficha (validação de pertencimento)
      * @param imagemId       ID da imagem
@@ -140,11 +169,12 @@ public class FichaImagemService {
 
         imagem = fichaImagemRepository.save(imagem);
         log.info("Imagem {} atualizada na ficha {} pelo usuário {}", imagemId, fichaId, usuarioAtualId);
+        eventos.ficha(imagem.getFicha(), Parte.IMAGENS, "mudou as imagens");
         return imagem;
     }
 
     /**
-     * Deleta imagem: remove do Cloudinary (falha é logada, não propagada) e realiza soft delete local.
+     * Deleta imagem: soft delete local e, confirmado o commit, apaga os arquivos (falha é logada).
      *
      * @param fichaId        ID da ficha (validação de pertencimento)
      * @param imagemId       ID da imagem
@@ -156,19 +186,98 @@ public class FichaImagemService {
         verificarPertencimento(imagem, fichaId);
         verificarAcesso(imagem.getFicha(), usuarioAtualId);
 
-        try {
-            cloudinaryUploadService.destroy(imagem.getPublicId());
-        } catch (Exception e) {
-            log.error("Falha ao remover imagem do Cloudinary (publicId={}): {}. Soft delete local prossegue.",
-                    imagem.getPublicId(), e.getMessage());
-        }
+        // Só depois do commit: se a transação voltar atrás, o registro continua e o arquivo também
+        String chave = imagem.getChave();
+        String chaveMiniatura = imagem.getChaveMiniatura();
+        aoEncerrarATransacao(confirmada -> {
+            if (confirmada) {
+                apagarArquivo(chave);
+                apagarArquivo(chaveMiniatura);
+            }
+        });
 
         imagem.delete();
         fichaImagemRepository.save(imagem);
         log.info("Imagem {} deletada da ficha {} pelo usuário {}", imagemId, fichaId, usuarioAtualId);
+        eventos.ficha(imagem.getFicha(), Parte.IMAGENS, "mudou as imagens");
+    }
+
+    /**
+     * Confere o acesso e devolve a chave do arquivo (ou da miniatura). Transação curta.
+     */
+    public String localizarArquivo(Long fichaId, Long imagemId, boolean miniatura, Long usuarioAtualId) {
+        buscarFichaOuLancar(fichaId);
+        FichaImagem imagem = buscarImagemOuLancar(imagemId);
+        verificarPertencimento(imagem, fichaId);
+        verificarAcesso(imagem.getFicha(), usuarioAtualId);
+
+        return miniatura && imagem.getChaveMiniatura() != null
+                ? imagem.getChaveMiniatura() : imagem.getChave();
+    }
+
+    /**
+     * Abre em fluxo a chave devolvida por {@link #localizarArquivo}. Fora de transação, para não
+     * segurar conexão do banco durante a rede.
+     */
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    public ImagemAberta abrirArquivo(String chave, Long imagemId) {
+        var aberto = armazenamento.abrir(chave)
+                .orElseThrow(() -> new ResourceNotFoundException("Imagem não encontrada: " + imagemId));
+
+        // Espia o começo para saber o tipo e volta, sem carregar a imagem inteira
+        var fluxo = new BufferedInputStream(aberto.fluxo());
+        try {
+            fluxo.mark(16);
+            String tipo = ArquivoDeImagem.tipoDe(fluxo.readNBytes(16));
+            fluxo.reset();
+            return new ImagemAberta(fluxo, aberto.tamanho(),
+                    tipo != null ? tipo : "application/octet-stream");
+        } catch (IOException | RuntimeException e) {
+            try {
+                fluxo.close();
+            } catch (IOException aoFechar) {
+                e.addSuppressed(aoFechar);
+            }
+            log.error("Falha ao ler o arquivo {}", chave, e);
+            throw new ExternalServiceException(ArmazenamentoImagens.FALHA_AO_ABRIR);
+        }
     }
 
     // ==================== PRIVADOS ====================
+
+    /** Guarda o arquivo e o apaga se o registro não chegar a ser gravado. */
+    private void guardarAteConfirmar(String chave, ArquivoDeImagem arquivo) {
+        // Antes de guardar: se a resposta se perder, o R2 pode ter gravado. Apagar o que não existe não faz mal
+        aoEncerrarATransacao(confirmada -> {
+            if (!confirmada) {
+                apagarArquivo(chave);
+            }
+        });
+        armazenamento.guardar(chave, arquivo.conteudo());
+    }
+
+    private void aoEncerrarATransacao(Consumer<Boolean> acao) {
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCompletion(int situacao) {
+                // Resultado desconhecido não apaga: um arquivo a mais custa menos que um a menos
+                if (situacao != STATUS_UNKNOWN) {
+                    acao.accept(situacao == STATUS_COMMITTED);
+                }
+            }
+        });
+    }
+
+    private void apagarArquivo(String chave) {
+        if (chave == null) {
+            return;
+        }
+        try {
+            armazenamento.apagar(chave);
+        } catch (Exception e) {
+            log.error("Falha ao apagar o arquivo {}: {}. Soft delete local prossegue.", chave, e.getMessage());
+        }
+    }
 
     private Ficha buscarFichaOuLancar(Long fichaId) {
         return fichaRepository.findById(fichaId)
@@ -202,5 +311,6 @@ public class FichaImagemService {
         if (!usuarioAtualId.equals(ficha.getJogadorId())) {
             throw new ForbiddenException("Acesso negado: você não tem permissão para acessar esta ficha.");
         }
+        authorizationService.exigirParticipacao(jogoId, usuarioAtualId);
     }
 }

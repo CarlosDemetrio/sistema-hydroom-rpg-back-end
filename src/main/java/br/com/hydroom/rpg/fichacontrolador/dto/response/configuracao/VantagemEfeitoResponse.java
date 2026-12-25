@@ -24,5 +24,8 @@ public record VantagemEfeitoResponse(
     BigDecimal valorPorNivel,
     String formula,
     String descricaoEfeito,
-    LocalDateTime dataCriacao
+    LocalDateTime dataCriacao,
+    String dadoNome,
+    String dadoFaces,
+    Boolean dadoReinicia
 ) {}

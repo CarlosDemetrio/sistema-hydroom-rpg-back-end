@@ -1,5 +1,8 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Parte;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.FichaItemAdicionarRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.FichaItemCustomizadoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.FichaItemDuracaoRequest;
@@ -59,7 +62,10 @@ public class FichaItemService {
     private final FichaAtributoRepository fichaAtributoRepository;
     private final JogoParticipanteRepository jogoParticipanteRepository;
     private final UsuarioRepository usuarioRepository;
+    private final AuthorizationService authorizationService;
     private final FichaService fichaService;
+    private final Eventos eventos;
+    private final PartesDoJogoService partesDoJogoService;
     private final FormulaEvaluatorService formulaEvaluatorService;
 
     /**
@@ -173,6 +179,7 @@ public class FichaItemService {
 
         fichaItem = fichaItemRepository.save(fichaItem);
         log.info("Item '{}' adicionado ao inventário da ficha {} por {}", fichaItem.getNome(), fichaId, usuarioAtualId);
+        eventos.ficha(fichaItem.getFicha(), Parte.ITENS, "adicionou " + fichaItem.getNome());
         return fichaItem;
     }
 
@@ -215,6 +222,7 @@ public class FichaItemService {
 
         fichaItem = fichaItemRepository.save(fichaItem);
         log.info("Item customizado '{}' adicionado ao inventário da ficha {} pelo Mestre {}", fichaItem.getNome(), fichaId, usuarioAtualId);
+        eventos.ficha(fichaItem.getFicha(), Parte.ITENS, "adicionou " + fichaItem.getNome());
         return fichaItem;
     }
 
@@ -231,7 +239,9 @@ public class FichaItemService {
         FichaItem fichaItem = buscarFichaItem(fichaId, itemId);
         verificarAcessoEscritaItem(fichaItem, usuarioAtualId);
 
-        if (fichaItem.getDuracaoAtual() != null && fichaItem.getDuracaoAtual() == 0) {
+        // Com o desgaste desligado, item não quebra: o gravado como quebrado pode ser equipado
+        if (fichaItem.getDuracaoAtual() != null && fichaItem.getDuracaoAtual() == 0
+                && partesDoJogoService.ligada(fichaItem.getFicha().getJogo().getId(), ParteDoJogo.DURABILIDADE)) {
             throw new BusinessException("Item quebrado não pode ser equipado.");
         }
 
@@ -241,6 +251,7 @@ public class FichaItemService {
         fichaService.recalcularFicha(fichaId);
 
         log.info("Item '{}' equipado na ficha {}", fichaItem.getNome(), fichaId);
+        eventos.ficha(fichaItem.getFicha(), Parte.ITENS, "equipou " + fichaItem.getNome());
         return fichaItem;
     }
 
@@ -263,6 +274,7 @@ public class FichaItemService {
         fichaService.recalcularFicha(fichaId);
 
         log.info("Item '{}' desequipado da ficha {}", fichaItem.getNome(), fichaId);
+        eventos.ficha(fichaItem.getFicha(), Parte.ITENS, "desequipou " + fichaItem.getNome());
         return fichaItem;
     }
 
@@ -281,6 +293,7 @@ public class FichaItemService {
                                               Long usuarioAtualId) {
         FichaItem fichaItem = buscarFichaItem(fichaId, itemId);
         verificarAcessoMestre(fichaItem.getFicha(), usuarioAtualId);
+        partesDoJogoService.exigir(fichaItem.getFicha().getJogo().getId(), ParteDoJogo.DURABILIDADE);
 
         boolean estaEquipadoAntes = fichaItem.isEquipado();
 
@@ -312,6 +325,7 @@ public class FichaItemService {
             fichaService.recalcularFicha(fichaId);
         }
 
+        eventos.ficha(fichaItem.getFicha(), Parte.ITENS, "mudou a durabilidade de " + fichaItem.getNome());
         return fichaItem;
     }
 
@@ -343,6 +357,7 @@ public class FichaItemService {
         }
 
         log.info("Item '{}' removido do inventário da ficha {} por {}", fichaItem.getNome(), fichaId, usuarioAtualId);
+        eventos.ficha(fichaItem.getFicha(), Parte.ITENS, "removeu " + fichaItem.getNome());
     }
 
     // ==================== PRIVADOS ====================
@@ -402,6 +417,7 @@ public class FichaItemService {
         if (!usuarioAtualId.equals(ficha.getJogadorId())) {
             throw new ForbiddenException("Acesso negado: você não tem permissão para acessar esta ficha.");
         }
+        authorizationService.exigirParticipacao(jogoId, usuarioAtualId);
     }
 
     private void verificarAcessoMestre(Ficha ficha, Long usuarioAtualId) {
@@ -419,6 +435,7 @@ public class FichaItemService {
         if (!usuarioAtualId.equals(ficha.getJogadorId())) {
             throw new ForbiddenException("Acesso negado: você só pode modificar suas próprias fichas.");
         }
+        authorizationService.exigirParticipacao(ficha.getJogo().getId(), usuarioAtualId);
     }
 
     private void verificarAcessoEscritaItem(FichaItem fichaItem, Long usuarioAtualId) {
@@ -432,6 +449,7 @@ public class FichaItemService {
         if (!usuarioAtualId.equals(ficha.getJogadorId())) {
             throw new ForbiddenException("Acesso negado: você só pode modificar suas próprias fichas.");
         }
+        authorizationService.exigirParticipacao(ficha.getJogo().getId(), usuarioAtualId);
     }
 
     private Usuario getUsuarioAtual() {

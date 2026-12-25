@@ -1,6 +1,10 @@
 package br.com.hydroom.rpg.fichacontrolador.service.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
+import static br.com.hydroom.rpg.fichacontrolador.service.MesmoJogo.doJogo;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.CriarVantagemEfeitoRequest;
+import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
+import br.com.hydroom.rpg.fichacontrolador.service.DadosVantagemService;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
 import br.com.hydroom.rpg.fichacontrolador.model.AptidaoConfig;
@@ -9,19 +13,20 @@ import br.com.hydroom.rpg.fichacontrolador.model.BonusConfig;
 import br.com.hydroom.rpg.fichacontrolador.model.MembroCorpoConfig;
 import br.com.hydroom.rpg.fichacontrolador.model.VantagemConfig;
 import br.com.hydroom.rpg.fichacontrolador.model.VantagemEfeito;
-import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoEfeito;
 import br.com.hydroom.rpg.fichacontrolador.repository.BonusConfigRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoAptidaoRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoAtributoRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.MembroCorpoConfigRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.VantagemConfigRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.VantagemEfeitoRepository;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoEfeito;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Service para gerenciamento de efeitos de vantagem.
@@ -43,6 +48,7 @@ public class VantagemEfeitoService {
     private final BonusConfigRepository bonusRepository;
     private final MembroCorpoConfigRepository membroRepository;
     private final RecalculoFichasService recalculoFichas;
+    private final Eventos eventos;
 
     /**
      * Lista todos os efeitos de uma vantagem.
@@ -83,12 +89,14 @@ public class VantagemEfeitoService {
             .descricaoEfeito(request.descricaoEfeito())
             .build();
 
+        preencherDado(efeito, request);
         resolverAlvo(efeito, request, jogoId);
         validarCamposObrigatorios(efeito);
 
         log.debug("Criando efeito {} para vantagem ID: {}", request.tipoEfeito(), vantagemConfigId);
         VantagemEfeito salvo = efeitoRepository.save(efeito);
         recalculoFichas.recalcular(jogoId);
+        eventos.regras(jogoId);
         return salvo;
     }
 
@@ -96,20 +104,39 @@ public class VantagemEfeitoService {
      * Deleta um efeito de vantagem.
      */
     @Transactional
-    public void deletar(Long efeitoId, Long jogoId) {
+    public void deletar(Long efeitoId, Long vantagemId, Long jogoId) {
         VantagemEfeito efeito = efeitoRepository.findById(efeitoId)
             .orElseThrow(() -> new ResourceNotFoundException("VantagemEfeito", efeitoId));
 
-        if (!efeito.getVantagemConfig().getJogo().getId().equals(jogoId)) {
-            throw new ValidationException("O efeito não pertence ao jogo informado");
+        if (!efeito.getVantagemConfig().getId().equals(vantagemId)
+                || !efeito.getVantagemConfig().getJogo().getId().equals(jogoId)) {
+            throw new ResourceNotFoundException("VantagemEfeito", efeitoId);
         }
 
         efeitoRepository.delete(efeito);
         recalculoFichas.recalcular(jogoId);
         log.debug("Efeito ID {} deletado", efeitoId);
+        eventos.regras(jogoId);
     }
 
     // ===== HELPERS PRIVADOS =====
+
+    /** Os campos do dado só existem em DADO_UP. */
+    private void preencherDado(VantagemEfeito efeito, CriarVantagemEfeitoRequest request) {
+        if (request.tipoEfeito() != TipoEfeito.DADO_UP) {
+            return;
+        }
+        if (request.dadoNome() != null && !request.dadoNome().isBlank()) {
+            efeito.setDadoNome(request.dadoNome().trim());
+        }
+        if (request.dadoFaces() != null && !request.dadoFaces().isBlank()) {
+            List<Integer> faces = DadosVantagemService.lerFaces(request.dadoFaces())
+                    .orElseThrow(() -> new BusinessException(
+                            "As faces do dado são de 1 a 20 números de 2 a 100, separados por vírgula."));
+            efeito.setDadoFaces(faces.stream().map(String::valueOf).collect(Collectors.joining(",")));
+        }
+        efeito.setDadoReinicia(request.dadoReinicia());
+    }
 
     /**
      * Resolve a FK de alvo conforme o tipoEfeito, validando que pertence ao mesmo jogo.
@@ -121,10 +148,8 @@ public class VantagemEfeitoService {
                     throw new ValidationException("atributoAlvoId é obrigatório para BONUS_ATRIBUTO");
                 }
                 AtributoConfig atributo = atributoRepository.findById(request.atributoAlvoId())
+                    .filter(doJogo(jogoId))
                     .orElseThrow(() -> new ResourceNotFoundException("AtributoConfig", request.atributoAlvoId()));
-                if (!atributo.getJogo().getId().equals(jogoId)) {
-                    throw new ValidationException("AtributoConfig não pertence ao jogo informado");
-                }
                 efeito.setAtributoAlvo(atributo);
             }
             case BONUS_APTIDAO -> {
@@ -132,10 +157,8 @@ public class VantagemEfeitoService {
                     throw new ValidationException("aptidaoAlvoId é obrigatório para BONUS_APTIDAO");
                 }
                 AptidaoConfig aptidao = aptidaoRepository.findById(request.aptidaoAlvoId())
+                    .filter(doJogo(jogoId))
                     .orElseThrow(() -> new ResourceNotFoundException("AptidaoConfig", request.aptidaoAlvoId()));
-                if (!aptidao.getJogo().getId().equals(jogoId)) {
-                    throw new ValidationException("AptidaoConfig não pertence ao jogo informado");
-                }
                 efeito.setAptidaoAlvo(aptidao);
             }
             case BONUS_DERIVADO -> {
@@ -143,10 +166,8 @@ public class VantagemEfeitoService {
                     throw new ValidationException("bonusAlvoId é obrigatório para BONUS_DERIVADO");
                 }
                 BonusConfig bonus = bonusRepository.findById(request.bonusAlvoId())
+                    .filter(doJogo(jogoId))
                     .orElseThrow(() -> new ResourceNotFoundException("BonusConfig", request.bonusAlvoId()));
-                if (!bonus.getJogo().getId().equals(jogoId)) {
-                    throw new ValidationException("BonusConfig não pertence ao jogo informado");
-                }
                 efeito.setBonusAlvo(bonus);
             }
             case BONUS_VIDA_MEMBRO -> {
@@ -154,10 +175,8 @@ public class VantagemEfeitoService {
                     throw new ValidationException("membroAlvoId é obrigatório para BONUS_VIDA_MEMBRO");
                 }
                 MembroCorpoConfig membro = membroRepository.findById(request.membroAlvoId())
+                    .filter(doJogo(jogoId))
                     .orElseThrow(() -> new ResourceNotFoundException("MembroCorpoConfig", request.membroAlvoId()));
-                if (!membro.getJogo().getId().equals(jogoId)) {
-                    throw new ValidationException("MembroCorpoConfig não pertence ao jogo informado");
-                }
                 efeito.setMembroAlvo(membro);
             }
             case BONUS_VIDA, BONUS_ESSENCIA, DADO_UP, FORMULA_CUSTOMIZADA -> {

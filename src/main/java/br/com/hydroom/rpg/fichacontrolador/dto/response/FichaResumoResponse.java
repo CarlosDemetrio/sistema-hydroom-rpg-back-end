@@ -22,9 +22,10 @@ public record FichaResumoResponse(
         Map<String, Integer> bonusTotais,
         int vidaAtual,
         int vidaTotal,
-        int essenciaAtual,
-        int essenciaTotal,
-        int ameacaTotal,
+        /** Nulos quando a parte está desligada no jogo. */
+        Integer essenciaAtual,
+        Integer essenciaTotal,
+        Integer ameacaTotal,
         int pontosAtributoDisponiveis,
         int pontosAptidaoDisponiveis,
         int pontosVantagemDisponiveis,

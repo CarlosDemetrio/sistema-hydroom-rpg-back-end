@@ -7,11 +7,22 @@ import br.com.hydroom.rpg.fichacontrolador.service.CustomOAuth2UserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.oauth2.client.authentication.OAuth2LoginAuthenticationToken;
+import org.springframework.security.oauth2.client.registration.ClientRegistration;
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
+import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
+import org.springframework.security.oauth2.core.OAuth2Error;
+import org.springframework.security.oauth2.core.endpoint.OAuth2AuthorizationExchange;
+import org.springframework.security.oauth2.core.endpoint.OAuth2AuthorizationRequest;
+import org.springframework.security.oauth2.core.endpoint.OAuth2AuthorizationResponse;
 import org.springframework.security.oauth2.client.endpoint.OAuth2AccessTokenResponseClient;
 import org.springframework.security.oauth2.client.endpoint.OAuth2AuthorizationCodeGrantRequest;
 import org.springframework.security.oauth2.core.OAuth2AccessToken;
@@ -50,6 +61,9 @@ class SessaoJdbcIntegrationTest {
     @LocalServerPort private int porta;
     @Autowired private UsuarioRepository usuarioRepository;
     @Autowired private JdbcTemplate jdbc;
+    @Autowired private ClientRegistrationRepository registros;
+    @Value("${app.frontend.url}") private String telas;
+    @Value("${spring.security.oauth2.client.registration.google.client-secret}") private String segredo;
 
     @MockitoBean private CustomOAuth2UserService oauth2UserService;
     @MockitoBean private OAuth2AccessTokenResponseClient<OAuth2AuthorizationCodeGrantRequest> tokenClient;
@@ -59,6 +73,7 @@ class SessaoJdbcIntegrationTest {
 
     @BeforeEach
     void setUp() {
+        jdbc.update("delete from spring_session");
         email = UUID.randomUUID() + "@test.com";
         usuarioRepository.save(Usuario.builder()
                 .nome("Sessao Banco").email(email).provider("google").providerId(email).role("JOGADOR").build());
@@ -106,9 +121,32 @@ class SessaoJdbcIntegrationTest {
         usuario.setStatus(UsuarioStatus.BANIDO);
         usuarioRepository.save(usuario);
 
-        assertThat(chamar("GET", "/api/v1/usuarios/me", cookie).statusCode()).isEqualTo(401);
+        HttpResponse<String> recusa = chamar("GET", "/api/v1/usuarios/me", cookie);
+
+        assertThat(recusa.statusCode()).isEqualTo(401);
+        assertThat(recusa.body()).contains("\"codigo\":\"CONTA_BANIDA\"", "\"status\":401",
+                "\"message\":\"Sua conta foi bloqueada pelo administrador.\"", "\"path\":\"/api/v1/usuarios/me\"");
         assertThat(jdbc.queryForObject(
                 "select count(*) from spring_session where principal_name = ?", Integer.class, email)).isZero();
+        // A sessão acabou: a chamada seguinte é um 401 comum, como o de sessão vencida
+        HttpResponse<String> depois = chamar("GET", "/api/v1/usuarios/me", cookie);
+        assertThat(depois.statusCode()).isEqualTo(401);
+        assertThat(depois.body()).doesNotContain("CONTA_BANIDA");
+    }
+
+    @Test
+    @DisplayName("O canal de eventos recusa o banido sem encerrar a sessão: o código fica para o pedido comum")
+    void canalDeEventosNaoConsomeOCodigoDoBanido() throws Exception {
+        String cookie = par(cookieDeSessao(entrar()));
+        Usuario usuario = usuarioRepository.findByEmail(email).orElseThrow();
+        usuario.setStatus(UsuarioStatus.BANIDO);
+        usuarioRepository.save(usuario);
+
+        // O EventSource não lê o corpo, e reconecta antes de qualquer outra chamada
+        assertThat(chamar("GET", "/api/v1/eventos", cookie).statusCode()).isEqualTo(401);
+        assertThat(chamar("GET", "/api/v1/eventos", cookie).statusCode()).isEqualTo(401);
+
+        assertThat(chamar("GET", "/api/v1/usuarios/me", cookie).body()).contains("CONTA_BANIDA");
     }
 
     @Test
@@ -125,6 +163,72 @@ class SessaoJdbcIntegrationTest {
 
         String novo = par(cookieDeSessao(entrar(cookie)));
         assertThat(chamar("GET", "/api/v1/usuarios/me", novo).statusCode()).isEqualTo(200);
+    }
+
+    @Test
+    @DisplayName("Login normal leva à tela, e o segredo do Google não vai para a sessão em nenhum momento")
+    void loginNormalNaoGravaOSegredo() throws Exception {
+        HttpResponse<String> inicio = chamar("GET", "/oauth2/authorization/google", null);
+        assertThat(sessaoComOSegredo()).isZero();
+
+        HttpResponse<String> volta = voltarDoGoogle(inicio, par(cookieDeSessao(inicio)));
+
+        assertThat(volta.headers().firstValue("Location")).hasValue(telas);
+        assertThat(sessaoComOSegredo()).isZero();
+    }
+
+    @ParameterizedTest
+    @CsvSource({"user_banned,conta_banida", "email_nao_verificado,true", "qualquer_outra,true"})
+    @DisplayName("Login recusado só distingue a conta banida, sem guardar a exceção nem o segredo")
+    void loginRecusadoNaoGuardaAExcecao(String codigo, String noEndereco) throws Exception {
+        ClientRegistration google = registros.findByRegistrationId("google");
+        OAuth2AuthenticationException recusa = new OAuth2AuthenticationException(new OAuth2Error(codigo, "texto que não vai no endereço", null));
+        recusa.setAuthenticationRequest(new OAuth2LoginAuthenticationToken(google,
+                new OAuth2AuthorizationExchange(
+                        OAuth2AuthorizationRequest.authorizationCode().authorizationUri("https://a.example")
+                                .clientId(google.getClientId()).state("s").redirectUri("https://b.example").build(),
+                        OAuth2AuthorizationResponse.success("codigo").redirectUri("https://b.example").state("s").build())));
+        when(oauth2UserService.loadUser(any())).thenThrow(recusa);
+        HttpResponse<String> inicio = chamar("GET", "/oauth2/authorization/google", null);
+
+        HttpResponse<String> volta = voltarDoGoogle(inicio, par(cookieDeSessao(inicio)));
+
+        assertThat(volta.headers().firstValue("Location")).hasValue(telas + "/login?error=" + noEndereco);
+        assertThat(jdbc.queryForObject("select count(*) from spring_session_attributes "
+                + "where attribute_name = 'SPRING_SECURITY_LAST_EXCEPTION'", Integer.class)).isZero();
+        assertThat(sessaoComOSegredo()).isZero();
+    }
+
+    @Test
+    @DisplayName("Chamada sem login recebe 401 sem criar sessão no banco nem cookie")
+    void semLoginNaoCriaSessao() throws Exception {
+        int antes = sessoes();
+
+        HttpResponse<String> resposta = chamar("GET", "/api/v1/usuarios/me", null);
+
+        assertThat(resposta.statusCode()).isEqualTo(401);
+        assertThat(resposta.headers().allValues("Set-Cookie")).noneMatch(c -> c.startsWith("SESSIONID="));
+        assertThat(sessoes()).isEqualTo(antes);
+    }
+
+    private int sessoes() {
+        return jdbc.queryForObject("select count(*) from spring_session", Integer.class);
+    }
+
+    /** Quantos atributos gravados têm o segredo do cliente nos bytes. */
+    private long sessaoComOSegredo() {
+        return jdbc.query("select attribute_bytes from spring_session_attributes",
+                        (linha, i) -> new String(linha.getBytes(1), StandardCharsets.ISO_8859_1))
+                .stream().filter(bytes -> bytes.contains(segredo)).count();
+    }
+
+    private HttpResponse<String> voltarDoGoogle(HttpResponse<String> inicio, String cookie)
+            throws IOException, InterruptedException {
+        String state = URLDecoder.decode(UriComponentsBuilder
+                        .fromUriString(inicio.headers().firstValue("Location").orElseThrow())
+                        .build().getQueryParams().getFirst("state"), StandardCharsets.UTF_8);
+        return chamar("GET", "/login/oauth2/code/google?code=codigo&state="
+                + java.net.URLEncoder.encode(state, StandardCharsets.UTF_8), cookie);
     }
 
     private HttpResponse<String> entrar() throws IOException, InterruptedException {

@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.service.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
+import static br.com.hydroom.rpg.fichacontrolador.service.MesmoJogo.doJogo;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ClasseVantagemPreDefinidaRequest;
 import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
@@ -14,6 +16,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collection;
 import java.util.List;
 
 /**
@@ -30,9 +33,15 @@ public class ClasseVantagemPreDefinidaService {
     private final RegistrosExcluidos registrosExcluidos;
     private final ConfiguracaoClasseRepository classeRepository;
     private final VantagemConfigRepository vantagemConfigRepository;
+    private final Eventos eventos;
 
     public List<ClasseVantagemPreDefinida> listarPorClasse(Long classeId) {
-        return repository.findByClassePersonagemIdOrderByNivel(classeId);
+        return repository.findByClassePersonagemIdOrderByNivelAscIdAsc(classeId);
+    }
+
+    /** De várias de uma vez, numa consulta só; quem chama separa por dono. */
+    public List<ClasseVantagemPreDefinida> listarPorClasses(Collection<Long> classeIds) {
+        return repository.findByClassePersonagemIdInOrderByNivelAscIdAsc(classeIds);
     }
 
     @Transactional
@@ -41,11 +50,9 @@ public class ClasseVantagemPreDefinidaService {
             .orElseThrow(() -> new ResourceNotFoundException("ClassePersonagem", classeId));
 
         VantagemConfig vantagem = vantagemConfigRepository.findById(request.vantagemConfigId())
+            .filter(doJogo(classe.getJogo().getId()))
             .orElseThrow(() -> new ResourceNotFoundException("VantagemConfig", request.vantagemConfigId()));
 
-        if (!vantagem.getJogo().getId().equals(classe.getJogo().getId())) {
-            throw new ValidationException("VantagemConfig deve pertencer ao mesmo jogo da classe");
-        }
 
         if (repository.existsByClassePersonagemIdAndNivelAndVantagemConfigId(
                 classeId, request.nivel(), request.vantagemConfigId())) {
@@ -61,6 +68,7 @@ public class ClasseVantagemPreDefinidaService {
 
         registrosExcluidos.apagar("classe_vantagem_predefinida", java.util.Map.of(
             "classe_personagem_id", classeId, "nivel", request.nivel(), "vantagem_config_id", vantagem.getId()));
+        eventos.regras(classe.getJogo().getId());
         return repository.save(predefinida);
     }
 
@@ -75,5 +83,6 @@ public class ClasseVantagemPreDefinidaService {
 
         existente.delete();
         repository.save(existente);
+        eventos.regras(existente.getClassePersonagem().getJogo().getId());
     }
 }

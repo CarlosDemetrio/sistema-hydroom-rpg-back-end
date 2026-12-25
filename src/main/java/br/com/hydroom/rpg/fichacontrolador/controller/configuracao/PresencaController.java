@@ -36,7 +36,7 @@ public class PresencaController {
     private final ReordenacaoService reordenacaoService;
 
     @PutMapping("/reordenar")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('JOGO', #jogoId)")
     @Operation(summary = "Reordenar presenças (Apenas MESTRE)", description = "Atualiza a ordem de exibição de múltiplos itens em batch")
     public ResponseEntity<Void> reordenar(
             @RequestParam Long jogoId,
@@ -46,7 +46,7 @@ public class PresencaController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('JOGO', #jogoId)")
     @Operation(summary = "Listar presenças de um jogo")
     public ResponseEntity<List<PresencaResponse>> listar(
             @RequestParam Long jogoId,
@@ -55,14 +55,14 @@ public class PresencaController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('PRESENCA', #id)")
     @Operation(summary = "Buscar presença por ID")
     public ResponseEntity<PresencaResponse> buscar(@PathVariable Long id) {
         return ResponseEntity.ok(mapper.toResponse(configuracaoService.buscarPorId(id)));
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('JOGO', #request.jogoId())")
     @Operation(summary = "Criar presença (Apenas MESTRE)")
     public ResponseEntity<PresencaResponse> criar(@Valid @RequestBody CreatePresencaRequest request) {
         PresencaConfig presenca = mapper.toEntity(request);
@@ -71,7 +71,7 @@ public class PresencaController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('PRESENCA', #id)")
     @Operation(summary = "Atualizar presença (Apenas MESTRE)")
     public ResponseEntity<PresencaResponse> atualizar(@PathVariable Long id, @Valid @RequestBody UpdatePresencaRequest request) {
         PresencaConfig presenca = configuracaoService.buscarPorId(id);
@@ -80,7 +80,7 @@ public class PresencaController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('PRESENCA', #id)")
     @Operation(summary = "Deletar presença (Apenas MESTRE)")
     public ResponseEntity<Void> deletar(@PathVariable Long id) {
         configuracaoService.deletar(id);

@@ -3,6 +3,7 @@ package br.com.hydroom.rpg.fichacontrolador.repository;
 import br.com.hydroom.rpg.fichacontrolador.model.JogoParticipante;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.UsuarioStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -47,6 +48,10 @@ public interface JogoParticipanteRepository extends JpaRepository<JogoParticipan
         AND p.deletedAt IS NULL
     """)
     List<RoleJogo> findRolesByJogoIdAndUsuarioId(@Param("jogoId") Long jogoId, @Param("usuarioId") Long usuarioId);
+
+    /** Todos os papéis do usuário, de todos os jogos: [jogoId, role]. */
+    @Query("SELECT p.jogo.id, p.role FROM JogoParticipante p WHERE p.usuario.id = :usuarioId AND p.deletedAt IS NULL")
+    List<Object[]> findJogoIdERoleByUsuarioId(@Param("usuarioId") Long usuarioId);
 
     @Query("""
         SELECT p FROM JogoParticipante p
@@ -119,4 +124,14 @@ public interface JogoParticipanteRepository extends JpaRepository<JogoParticipan
         @Param("jogoId") Long jogoId,
         @Param("usuarioId") Long usuarioId
     );
+
+    /** Quem pode receber eventos do jogo: [usuarioId, email, role] das participações aprovadas. */
+    @Query("""
+        SELECT p.usuario.id, p.usuario.email, p.role FROM JogoParticipante p
+        WHERE p.jogo.id = :jogoId
+        AND p.status = br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante.APROVADO
+        AND p.deletedAt IS NULL
+        AND (p.usuario.status IS NULL OR p.usuario.status <> :banido)
+    """)
+    List<Object[]> findAprovadosParaEventos(@Param("jogoId") Long jogoId, @Param("banido") UsuarioStatus banido);
 }

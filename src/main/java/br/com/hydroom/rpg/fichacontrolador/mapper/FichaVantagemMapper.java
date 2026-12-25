@@ -1,10 +1,13 @@
 package br.com.hydroom.rpg.fichacontrolador.mapper;
 
+import br.com.hydroom.rpg.fichacontrolador.dto.response.DadoVantagemResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaVantagemResponse;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaVantagem;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingConstants;
+
+import java.util.List;
 
 /**
  * Mapper para conversão entre FichaVantagem e seus DTOs.
@@ -23,5 +26,7 @@ public interface FichaVantagemMapper {
     @Mapping(target = "tipoVantagem", source = "fichaVantagem.vantagemConfig.tipoVantagem")
     @Mapping(target = "origem", expression = "java(fichaVantagem.getOrigem() != null ? fichaVantagem.getOrigem().name() : null)")
     @Mapping(target = "custoProximoNivel", source = "custoProximoNivel")
-    FichaVantagemResponse toResponse(FichaVantagem fichaVantagem, Integer custoProximoNivel);
+    @Mapping(target = "dados", source = "dados")
+    FichaVantagemResponse toResponse(FichaVantagem fichaVantagem, Integer custoProximoNivel,
+                                     List<DadoVantagemResponse> dados);
 }

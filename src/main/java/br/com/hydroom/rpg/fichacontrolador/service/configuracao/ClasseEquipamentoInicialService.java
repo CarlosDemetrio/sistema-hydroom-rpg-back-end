@@ -1,8 +1,9 @@
 package br.com.hydroom.rpg.fichacontrolador.service.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
+import static br.com.hydroom.rpg.fichacontrolador.service.MesmoJogo.doJogo;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ClasseEquipamentoInicialRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ClasseEquipamentoInicialUpdateRequest;
-import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
 import br.com.hydroom.rpg.fichacontrolador.model.ClasseEquipamentoInicial;
@@ -32,6 +33,7 @@ public class ClasseEquipamentoInicialService {
     private final ClasseEquipamentoInicialRepository equipamentoRepository;
     private final ConfiguracaoClasseRepository classeRepository;
     private final ItemConfigRepository itemConfigRepository;
+    private final Eventos eventos;
 
     /**
      * Lista todos os equipamentos iniciais de uma classe com itens carregados.
@@ -65,11 +67,9 @@ public class ClasseEquipamentoInicialService {
                 .orElseThrow(() -> new ResourceNotFoundException("ClassePersonagem", classeId));
 
         ItemConfig itemConfig = itemConfigRepository.findById(request.itemConfigId())
+                .filter(doJogo(classe.getJogo().getId()))
                 .orElseThrow(() -> new ResourceNotFoundException("ItemConfig", request.itemConfigId()));
 
-        if (!itemConfig.getJogo().getId().equals(classe.getJogo().getId())) {
-            throw new BusinessException("Item deve pertencer ao mesmo jogo que a classe");
-        }
 
         int quantidade = request.quantidade() > 0 ? request.quantidade() : 1;
 
@@ -83,6 +83,7 @@ public class ClasseEquipamentoInicialService {
 
         ClasseEquipamentoInicial salvo = equipamentoRepository.save(equipamento);
         log.info("Equipamento inicial criado. ID: {}, Classe: {}, Item: {}", salvo.getId(), classeId, request.itemConfigId());
+        eventos.regras(classe.getJogo().getId());
         return salvo;
     }
 
@@ -112,6 +113,7 @@ public class ClasseEquipamentoInicialService {
 
         ClasseEquipamentoInicial atualizado = equipamentoRepository.save(equipamento);
         log.info("Equipamento inicial ID: {} atualizado com sucesso", id);
+        eventos.regras(equipamento.getClasse().getJogo().getId());
         return atualizado;
     }
 
@@ -132,5 +134,6 @@ public class ClasseEquipamentoInicialService {
         equipamento.delete();
         equipamentoRepository.save(equipamento);
         log.info("Equipamento inicial ID: {} deletado (soft delete) da classe ID: {}", id, classeId);
+        eventos.regras(equipamento.getClasse().getJogo().getId());
     }
 }

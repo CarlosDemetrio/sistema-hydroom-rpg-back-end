@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.service.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
+import static br.com.hydroom.rpg.fichacontrolador.service.MesmoJogo.doJogo;
 import br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages;
 import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
@@ -49,6 +51,9 @@ public class ClasseConfiguracaoService extends AbstractConfiguracaoService<Class
 
     @Autowired
     private jakarta.persistence.EntityManager entityManager;
+
+    @Autowired
+    private Eventos eventos;
 
     public ClasseConfiguracaoService(ConfiguracaoClasseRepository repository) {
         super(repository, "Classe");
@@ -114,11 +119,9 @@ public class ClasseConfiguracaoService extends AbstractConfiguracaoService<Class
     public ClasseBonus adicionarBonus(Long classeId, Long bonusId, BigDecimal valorPorNivel) {
         ClassePersonagem classe = buscarPorId(classeId);
         BonusConfig bonus = bonusConfigRepository.findById(bonusId)
+            .filter(doJogo(classe.getJogo().getId()))
             .orElseThrow(() -> new ResourceNotFoundException("BonusConfig", bonusId));
 
-        if (!bonus.getJogo().getId().equals(classe.getJogo().getId())) {
-            throw new ValidationException(ValidationMessages.ClasseBonus.JOGO_DIFERENTE);
-        }
         if (classeBonusRepository.existsByClasseIdAndBonusId(classeId, bonusId)) {
             throw new ConflictException(ValidationMessages.ClasseBonus.JA_EXISTE);
         }
@@ -127,6 +130,7 @@ public class ClasseConfiguracaoService extends AbstractConfiguracaoService<Class
             ClasseBonus.builder().classe(classe).bonus(bonus).valorPorNivel(valorPorNivel).build()
         );
         recalculoFichas.recalcular(classe.getJogo().getId());
+        eventos.regras(classe.getJogo().getId());
         return salvo;
     }
 
@@ -144,6 +148,7 @@ public class ClasseConfiguracaoService extends AbstractConfiguracaoService<Class
         Long jogoId = cb.getClasse().getJogo().getId();
         classeBonusRepository.delete(cb);
         recalculoFichas.recalcular(jogoId);
+        eventos.regras(jogoId);
     }
 
     // ===== CLASSE APTIDAO BONUS =====
@@ -152,11 +157,9 @@ public class ClasseConfiguracaoService extends AbstractConfiguracaoService<Class
     public ClasseAptidaoBonus adicionarAptidaoBonus(Long classeId, Long aptidaoId, Integer bonus) {
         ClassePersonagem classe = buscarPorId(classeId);
         AptidaoConfig aptidao = aptidaoRepository.findById(aptidaoId)
+            .filter(doJogo(classe.getJogo().getId()))
             .orElseThrow(() -> new ResourceNotFoundException("AptidaoConfig", aptidaoId));
 
-        if (!aptidao.getJogo().getId().equals(classe.getJogo().getId())) {
-            throw new ValidationException(ValidationMessages.ClasseAptidaoBonus.JOGO_DIFERENTE);
-        }
         if (classeAptidaoBonusRepository.existsByClasseIdAndAptidaoId(classeId, aptidaoId)) {
             throw new ConflictException(ValidationMessages.ClasseAptidaoBonus.JA_EXISTE);
         }
@@ -165,6 +168,7 @@ public class ClasseConfiguracaoService extends AbstractConfiguracaoService<Class
             ClasseAptidaoBonus.builder().classe(classe).aptidao(aptidao).bonus(bonus).build()
         );
         recalculoFichas.recalcular(classe.getJogo().getId());
+        eventos.regras(classe.getJogo().getId());
         return salvo;
     }
 
@@ -191,6 +195,7 @@ public class ClasseConfiguracaoService extends AbstractConfiguracaoService<Class
             .forEach(a -> a.setClasse(0));
         classeAptidaoBonusRepository.delete(cab);
         recalculoFichas.recalcular(jogoId);
+        eventos.regras(jogoId);
     }
 
     private void validateUniqueNome(String nome, Long jogoId) {

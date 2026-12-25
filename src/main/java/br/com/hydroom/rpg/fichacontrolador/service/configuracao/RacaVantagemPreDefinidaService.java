@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.service.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
+import static br.com.hydroom.rpg.fichacontrolador.service.MesmoJogo.doJogo;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.RacaVantagemPreDefinidaRequest;
 import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
@@ -14,6 +16,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collection;
 import java.util.List;
 
 /**
@@ -30,9 +33,15 @@ public class RacaVantagemPreDefinidaService {
     private final RegistrosExcluidos registrosExcluidos;
     private final ConfiguracaoRacaRepository racaRepository;
     private final VantagemConfigRepository vantagemConfigRepository;
+    private final Eventos eventos;
 
     public List<RacaVantagemPreDefinida> listarPorRaca(Long racaId) {
-        return repository.findByRacaIdOrderByNivel(racaId);
+        return repository.findByRacaIdOrderByNivelAscIdAsc(racaId);
+    }
+
+    /** De várias de uma vez, numa consulta só; quem chama separa por dono. */
+    public List<RacaVantagemPreDefinida> listarPorRacas(Collection<Long> racaIds) {
+        return repository.findByRacaIdInOrderByNivelAscIdAsc(racaIds);
     }
 
     @Transactional
@@ -41,11 +50,9 @@ public class RacaVantagemPreDefinidaService {
             .orElseThrow(() -> new ResourceNotFoundException("Raca", racaId));
 
         VantagemConfig vantagem = vantagemConfigRepository.findById(request.vantagemConfigId())
+            .filter(doJogo(raca.getJogo().getId()))
             .orElseThrow(() -> new ResourceNotFoundException("VantagemConfig", request.vantagemConfigId()));
 
-        if (!vantagem.getJogo().getId().equals(raca.getJogo().getId())) {
-            throw new ValidationException("VantagemConfig deve pertencer ao mesmo jogo da raça");
-        }
 
         if (repository.existsByRacaIdAndNivelAndVantagemConfigId(
                 racaId, request.nivel(), request.vantagemConfigId())) {
@@ -61,6 +68,7 @@ public class RacaVantagemPreDefinidaService {
 
         registrosExcluidos.apagar("raca_vantagem_predefinida", java.util.Map.of(
             "raca_id", racaId, "nivel", request.nivel(), "vantagem_config_id", vantagem.getId()));
+        eventos.regras(raca.getJogo().getId());
         return repository.save(predefinida);
     }
 
@@ -75,5 +83,6 @@ public class RacaVantagemPreDefinidaService {
 
         existente.delete();
         repository.save(existente);
+        eventos.regras(existente.getRaca().getJogo().getId());
     }
 }

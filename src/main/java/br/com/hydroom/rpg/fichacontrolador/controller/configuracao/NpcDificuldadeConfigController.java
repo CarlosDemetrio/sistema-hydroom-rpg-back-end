@@ -53,7 +53,7 @@ public class NpcDificuldadeConfigController {
     private final NpcDificuldadeConfigMapper mapper;
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('JOGO', #jogoId)")
     @Operation(
         summary = "Listar níveis de dificuldade de NPC de um jogo",
         description = "Retorna todos os níveis de dificuldade ativos do jogo. " +
@@ -89,7 +89,7 @@ public class NpcDificuldadeConfigController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('NPC_DIFICULDADE', #id)")
     @Operation(
         summary = "Buscar nível de dificuldade NPC por ID",
         description = "Retorna os detalhes de um nível de dificuldade específico incluindo valores de atributos."
@@ -113,7 +113,7 @@ public class NpcDificuldadeConfigController {
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('JOGO', #request.jogoId())")
     @Operation(
         summary = "Criar novo nível de dificuldade NPC (Apenas MESTRE)",
         description = "Cria um novo nível de dificuldade com valores de atributos pré-definidos. " +
@@ -148,7 +148,7 @@ public class NpcDificuldadeConfigController {
         if (request.valoresAtributo() != null && !request.valoresAtributo().isEmpty()) {
             List<NpcDificuldadeAtributo> valores = new ArrayList<>();
             for (var atributoReq : request.valoresAtributo()) {
-                AtributoConfig atributo = configuracaoService.buscarAtributo(atributoReq.atributoId());
+                AtributoConfig atributo = configuracaoService.buscarAtributo(atributoReq.atributoId(), jogo.getId());
                 valores.add(NpcDificuldadeAtributo.builder()
                         .npcDificuldadeConfig(config)
                         .atributoConfig(atributo)
@@ -167,7 +167,7 @@ public class NpcDificuldadeConfigController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('NPC_DIFICULDADE', #id)")
     @Operation(
         summary = "Atualizar nível de dificuldade NPC (Apenas MESTRE)",
         description = "Atualiza um nível de dificuldade existente. Campos não enviados (null) não serão alterados. " +
@@ -202,7 +202,8 @@ public class NpcDificuldadeConfigController {
         if (request.valoresAtributo() != null) {
             List<NpcDificuldadeAtributo> novosValores = new ArrayList<>();
             for (var atributoReq : request.valoresAtributo()) {
-                AtributoConfig atributo = configuracaoService.buscarAtributo(atributoReq.atributoId());
+                AtributoConfig atributo = configuracaoService.buscarAtributo(atributoReq.atributoId(),
+                        existente.getJogo().getId());
                 novosValores.add(NpcDificuldadeAtributo.builder()
                         .npcDificuldadeConfig(existente)
                         .atributoConfig(atributo)
@@ -219,7 +220,7 @@ public class NpcDificuldadeConfigController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('NPC_DIFICULDADE', #id)")
     @Operation(
         summary = "Deletar nível de dificuldade NPC (Apenas MESTRE)",
         description = "Soft delete - marca o registro como inativo, mantendo dados históricos."

@@ -68,4 +68,9 @@ public class FichaAmeaca extends BaseEntity {
     @Builder.Default
     @Column(name = "total", nullable = false)
     private Integer total = 0;
+
+    /** Soma dos efeitos temporários (ajuste do Mestre, condição). Zerada e refeita a cada recálculo. */
+    @Builder.Default
+    @Column(name = "ajuste")
+    private Integer ajuste = 0;
 }

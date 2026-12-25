@@ -1,5 +1,8 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Parte;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AcoesSessaoRequest.AcaoSessaoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AcoesSessaoRequest.TipoAcaoSessao;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarProspeccaoRequest;
@@ -40,6 +43,7 @@ import org.springframework.transaction.annotation.Transactional;
 import br.com.hydroom.rpg.fichacontrolador.service.RegrasSessaoService.RegrasSessao;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -62,9 +66,13 @@ public class FichaVidaService {
     private final FichaVisibilidadeRepository fichaVisibilidadeRepository;
     private final JogoParticipanteRepository jogoParticipanteRepository;
     private final UsuarioRepository usuarioRepository;
+    private final AuthorizationService authorizationService;
     private final FichaAcaoSessaoRepository fichaAcaoSessaoRepository;
     private final RegrasSessaoService regrasSessaoService;
+    private final PartesDoJogoService partesDoJogoService;
+    private final DadosVantagemService dadosVantagemService;
     private final EntityManager entityManager;
+    private final Eventos eventos;
 
     private static final int DIAS_DE_MEMORIA_DAS_ACOES = 30;
     private static final int VALOR_MAXIMO_DE_ACAO = 100_000;
@@ -98,14 +106,20 @@ public class FichaVidaService {
         FichaEssencia fichaEssencia = fichaEssenciaRepository.findByFichaId(fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Dados de essência não encontrados para ficha: " + fichaId));
 
-        if (request.essenciaAtual() != null) {
+        PartesDoJogo partes = partesDoJogoService.doJogo(ficha.getJogo().getId());
+
+        Retrato antes = retrato(fichaVida, fichaEssencia, List.of());
+
+        // Parte desligada dentro de uma gravação maior: ignorada, sem erro
+        if (request.essenciaAtual() != null && partes.ligada(ParteDoJogo.ESSENCIA)) {
             fichaEssencia.setEssenciaAtual(Math.min(request.essenciaAtual(), fichaEssencia.getTotal()));
             fichaEssenciaRepository.save(fichaEssencia);
         }
 
         // Atualizar membros (apenas os informados)
         int danoNovo = 0;
-        if (request.membros() != null && !request.membros().isEmpty()) {
+        if (partes.ligada(ParteDoJogo.DANO_MEMBRO)
+                && request.membros() != null && !request.membros().isEmpty()) {
             for (AtualizarVidaRequest.MembroVidaRequest membroRequest : request.membros()) {
                 FichaVidaMembro membro = fichaVidaMembroRepository
                         .findByFichaIdAndMembroCorpoConfigId(fichaId, membroRequest.membroCorpoConfigId())
@@ -120,17 +134,18 @@ public class FichaVidaService {
             }
         }
 
-        if (request.vidaAtual() != null) {
-            fichaVida.setVidaAtual(Math.min(request.vidaAtual(), fichaVida.getVidaTotal()));
-        } else if (danoNovo != 0) {
-            fichaVida.setVidaAtual(Math.max(0,
-                    Math.min(fichaVida.getVidaTotal(), fichaVida.getVidaAtual() - danoNovo)));
+        // Sem vida informada e sem dano novo, a gravada fica como está
+        if (request.vidaAtual() != null || danoNovo != 0) {
+            fichaVida.setVidaAtual(FichaCalculationService.vidaAtualAposGravar(fichaVida.getVidaTotal(),
+                    Math.min(ouZero(fichaVida.getVidaAtual()), fichaVida.getVidaTotal()),
+                    request.vidaAtual(), danoNovo));
         }
         fichaVidaRepository.save(fichaVida);
 
         log.info("Vida da ficha {} atualizada: vidaAtual={}, essenciaAtual={}",
                 fichaId, fichaVida.getVidaAtual(), fichaEssencia.getEssenciaAtual());
 
+        avisarEstado(ficha, antes, retrato(fichaVida, fichaEssencia, List.of()), danoNovo, false);
         return ficha;
     }
 
@@ -157,7 +172,11 @@ public class FichaVidaService {
         FichaEssencia essencia = fichaEssenciaRepository.findByFichaId(fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Dados de essência não encontrados para ficha: " + fichaId));
 
-        List<FichaVidaMembro> membros = fichaVidaMembroRepository.findByFichaIdWithConfig(fichaId);
+        PartesDoJogo partes = partesDoJogoService.doJogo(ficha.getJogo().getId());
+        boolean temEssencia = partes.ligada(ParteDoJogo.ESSENCIA);
+        List<FichaVidaMembro> membros = partes.ligada(ParteDoJogo.DANO_MEMBRO)
+                ? fichaVidaMembroRepository.findByFichaIdWithConfig(fichaId)
+                : List.of();
 
         List<FichaEstadoCombateResponse.MembroEstadoResponse> membrosResponse = membros.stream()
                 .map(m -> {
@@ -173,14 +192,20 @@ public class FichaVidaService {
                 })
                 .toList();
 
+        // Com penalidade temporária o gravado pode passar do total: a leitura mostra o corte
         return new FichaEstadoCombateResponse(
-                vida.getVidaAtual() != null ? vida.getVidaAtual() : 0,
+                Math.min(vida.getVidaAtual() != null ? vida.getVidaAtual() : 0,
+                        vida.getVidaTotal() != null ? vida.getVidaTotal() : 0),
                 vida.getVidaTotal() != null ? vida.getVidaTotal() : 0,
-                essencia.getEssenciaAtual() != null ? essencia.getEssenciaAtual() : 0,
-                essencia.getTotal() != null ? essencia.getTotal() : 0,
+                temEssencia ? Integer.valueOf(Math.min(
+                        essencia.getEssenciaAtual() != null ? essencia.getEssenciaAtual() : 0,
+                        essencia.getTotal() != null ? essencia.getTotal() : 0))
+                        : null,
+                temEssencia ? Integer.valueOf(essencia.getTotal() != null ? essencia.getTotal() : 0) : null,
                 membrosResponse,
                 podeEscrever(ficha) && !estaEncerrada(ficha),
-                vida.getRestauracoes()
+                vida.getRestauracoes(),
+                dadosVantagemService.daFicha(fichaId)
         );
     }
 
@@ -209,14 +234,19 @@ public class FichaVidaService {
                 .orElseThrow(() -> new ResourceNotFoundException("Dados de vida não encontrados para ficha: " + fichaId));
         FichaEssencia essencia = fichaEssenciaRepository.findByFichaId(fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Dados de essência não encontrados para ficha: " + fichaId));
+        List<FichaVidaMembro> membros = fichaVidaMembroRepository.findByFichaIdWithConfig(fichaId);
+        Retrato antes = retrato(vida, essencia, membros);
         CombateEmCurso combate = new CombateEmCurso(ficha, vida, essencia,
-                fichaVidaMembroRepository.findByFichaIdWithConfig(fichaId),
-                regrasSessaoService.doJogo(ficha.getJogo().getId()));
+                membros,
+                regrasSessaoService.doJogo(ficha.getJogo().getId()),
+                partesDoJogoService.ligada(ficha.getJogo().getId(), ParteDoJogo.ESSENCIA));
 
         List<ResultadoAcaoResponse> resultados = acoes.stream()
                 .map(acao -> aplicar(acao, combate))
                 .toList();
 
+        avisarEstado(ficha, antes, retrato(vida, essencia, membros), 0,
+                acoes.stream().anyMatch(a -> a.tipo() == TipoAcaoSessao.RESTAURAR));
         return new AcoesSessaoResponse(montarEstado(ficha), resultados);
     }
 
@@ -239,12 +269,17 @@ public class FichaVidaService {
 
         FichaAcaoSessao efeito = FichaAcaoSessao.builder().id(acao.id()).fichaId(fichaId).build();
         switch (acao.tipo()) {
-            case VIDA -> efeito.setVida(somarVida(combate.vida(), acao.valor()));
-            case ESSENCIA -> efeito.setEssencia(somarEssencia(combate.essencia(), acao.valor()));
+            case VIDA -> somarVida(combate.vida(), acao.valor(), efeito);
+            case ESSENCIA -> {
+                if (!combate.temEssencia()) {
+                    return recusada(acao, ParteDoJogo.ESSENCIA.getRecusa(), combate.vida());
+                }
+                somarEssencia(combate.essencia(), acao.valor(), efeito);
+            }
             case MEMBRO -> {
                 if (!combate.regras().usaDanoPorMembro()) {
                     if (combate.regras().danoMembroAfetaVidaTotal()) {
-                        efeito.setVida(somarVida(combate.vida(), acao.valor()));
+                        somarVida(combate.vida(), acao.valor(), efeito);
                     }
                 } else {
                     FichaVidaMembro membro = combate.membro(acao.membroId());
@@ -254,7 +289,7 @@ public class FichaVidaService {
                     efeito.setMembroId(acao.membroId());
                     efeito.setMembroValor(somarNoMembro(membro, acao.valor()));
                     if (combate.regras().danoMembroAfetaVidaTotal()) {
-                        efeito.setVida(somarVida(combate.vida(), efeito.getMembroValor()));
+                        somarVida(combate.vida(), efeito.getMembroValor(), efeito);
                     }
                 }
             }
@@ -272,12 +307,15 @@ public class FichaVidaService {
                 if (alvo.isDesfeita()) {
                     return recusada(acao, "Essa mudança já foi desfeita.", combate.vida());
                 }
+                if (alvo.essenciaGravada() != 0 && !combate.temEssencia()) {
+                    return recusada(acao, ParteDoJogo.ESSENCIA.getRecusa(), combate.vida());
+                }
                 desfazer(alvo, efeito, combate);
                 alvo.setDesfeita(true);
             }
             case RESTAURAR -> {
                 marcarAcoesComoRestauradas(fichaId);
-                encher(combate.vida(), combate.essencia(), combate.membros());
+                encher(combate.vida(), combate.temEssencia() ? combate.essencia() : null, combate.membros());
                 efeito.setRestauracao(true);
             }
         }
@@ -289,11 +327,11 @@ public class FichaVidaService {
 
     /** Aplica o contrário do efeito gravado, sem olhar se o desconto na vida ainda vale. */
     private void desfazer(FichaAcaoSessao alvo, FichaAcaoSessao efeito, CombateEmCurso combate) {
-        if (alvo.getVida() != 0) {
-            efeito.setVida(somarVida(combate.vida(), -alvo.getVida()));
+        if (alvo.vidaGravada() != 0) {
+            reverterVida(combate.vida(), alvo.vidaGravada(), efeito);
         }
-        if (alvo.getEssencia() != 0) {
-            efeito.setEssencia(somarEssencia(combate.essencia(), -alvo.getEssencia()));
+        if (alvo.essenciaGravada() != 0) {
+            reverterEssencia(combate.essencia(), alvo.essenciaGravada(), efeito);
         }
         if (alvo.getMembroId() == null || !combate.regras().usaDanoPorMembro()) {
             return;
@@ -307,21 +345,53 @@ public class FichaVidaService {
         efeito.setMembroValor(somarNoMembro(membro, -alvo.getMembroValor()));
     }
 
-    /** Devolve o quanto a vida realmente mudou, entre zero e o total (total negativo vale zero). */
-    private int somarVida(FichaVida vida, int valor) {
+    /** Anota o quanto a vida mostrada mudou, entre zero e o total (total negativo vale zero). */
+    private void somarVida(FichaVida vida, int valor, FichaAcaoSessao efeito) {
         int total = Math.max(0, vida.getVidaTotal());
-        int antes = Math.max(0, Math.min(vida.getVidaAtual(), total));
+        int gravado = vida.getVidaAtual();
+        int antes = Math.max(0, Math.min(gravado, total));
         int depois = Math.max(0, Math.min(total, antes + valor));
-        vida.setVidaAtual(depois);
-        return depois - antes;
+        efeito.setVida(depois - antes);
+        // Sem efeito real não grava: o total reduzido por penalidade sobrescreveria o atual
+        if (depois != antes) {
+            vida.setVidaAtual(depois);
+            efeito.setVidaCorte(gravado - antes);
+        }
     }
 
-    private int somarEssencia(FichaEssencia essencia, int valor) {
+    private void somarEssencia(FichaEssencia essencia, int valor, FichaAcaoSessao efeito) {
         int total = Math.max(0, essencia.getTotal());
-        int antes = Math.max(0, Math.min(essencia.getEssenciaAtual(), total));
+        int gravado = essencia.getEssenciaAtual();
+        int antes = Math.max(0, Math.min(gravado, total));
         int depois = Math.max(0, Math.min(total, antes + valor));
-        essencia.setEssenciaAtual(depois);
-        return depois - antes;
+        efeito.setEssencia(depois - antes);
+        if (depois != antes) {
+            essencia.setEssenciaAtual(depois);
+            efeito.setEssenciaCorte(gravado - antes);
+        }
+    }
+
+    /** Desfaz no valor gravado, sem passar do total sem as penalidades. */
+    private void reverterVida(FichaVida vida, int mudou, FichaAcaoSessao efeito) {
+        int total = Math.max(0, vida.getVidaTotal());
+        int gravado = vida.getVidaAtual();
+        int novo = Math.max(0, Math.min(Math.max(total, vida.tetoOuTotal()), gravado - mudou));
+        vida.setVidaAtual(novo);
+        efeito.setVida(mostrado(novo, total) - mostrado(gravado, total));
+        efeito.setVidaCorte(efeito.getVida() - (novo - gravado));
+    }
+
+    private void reverterEssencia(FichaEssencia essencia, int mudou, FichaAcaoSessao efeito) {
+        int total = Math.max(0, essencia.getTotal());
+        int gravado = essencia.getEssenciaAtual();
+        int novo = Math.max(0, Math.min(Math.max(total, essencia.tetoOuTotal()), gravado - mudou));
+        essencia.setEssenciaAtual(novo);
+        efeito.setEssencia(mostrado(novo, total) - mostrado(gravado, total));
+        efeito.setEssenciaCorte(efeito.getEssencia() - (novo - gravado));
+    }
+
+    private static int mostrado(int gravado, int total) {
+        return Math.max(0, Math.min(gravado, total));
     }
 
     /** Valor negativo soma dano; positivo cura só o que havia. */
@@ -373,16 +443,20 @@ public class FichaVidaService {
                 .forEach(anterior -> anterior.setRestaurada(true));
     }
 
-    private static void encher(FichaVida vida, FichaEssencia essencia, List<FichaVidaMembro> membros) {
+    /** Grava o total sem as penalidades temporárias: nada falta quando elas saem. */
+    private void encher(FichaVida vida, FichaEssencia essencia, List<FichaVidaMembro> membros) {
         vida.setRestauracoes(vida.getRestauracoes() == null ? 1 : vida.getRestauracoes() + 1);
-        vida.setVidaAtual(vida.getVidaTotal());
-        essencia.setEssenciaAtual(essencia.getTotal());
+        vida.setVidaAtual(vida.tetoOuTotal());
+        if (essencia != null) {
+            essencia.setEssenciaAtual(essencia.tetoOuTotal());
+        }
         membros.forEach(m -> m.setDanoRecebido(0));
     }
 
     /** O que o lote está mudando, lido depois da trava. */
     private record CombateEmCurso(Ficha ficha, FichaVida vida, FichaEssencia essencia,
-                                  List<FichaVidaMembro> membros, RegrasSessao regras) {
+                                  List<FichaVidaMembro> membros, RegrasSessao regras,
+                                  boolean temEssencia) {
 
         FichaVidaMembro membro(Long membroCorpoConfigId) {
             return membros.stream()
@@ -407,6 +481,7 @@ public class FichaVidaService {
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
 
         verificarAcessoEscrita(ficha);
+        partesDoJogoService.exigir(ficha.getJogo().getId(), ParteDoJogo.PROSPECCAO);
 
         FichaProspeccao fichaProspeccao = fichaProspeccaoRepository
                 .findByFichaIdAndDadoProspeccaoConfigId(fichaId, request.dadoProspeccaoConfigId())
@@ -420,6 +495,7 @@ public class FichaVidaService {
         log.info("Prospecção da ficha {} atualizada: dadoId={}, quantidade={}",
                 fichaId, request.dadoProspeccaoConfigId(), request.quantidade());
 
+        eventos.ficha(ficha, Parte.PROSPECCAO, "mudou os dados de prospecção");
         return ficha;
     }
 
@@ -432,6 +508,9 @@ public class FichaVidaService {
 
         verificarAcessoLeitura(ficha);
 
+        if (!partesDoJogoService.ligada(ficha.getJogo().getId(), ParteDoJogo.PROSPECCAO)) {
+            return List.of();
+        }
         return fichaProspeccaoRepository.findByFichaIdWithConfig(fichaId);
     }
 
@@ -462,7 +541,8 @@ public class FichaVidaService {
         List<FichaVidaMembro> membros = fichaVidaMembroRepository.findByFichaId(fichaId);
 
         marcarAcoesComoRestauradas(fichaId);
-        encher(fichaVida, fichaEssencia, membros);
+        boolean temEssencia = partesDoJogoService.ligada(ficha.getJogo().getId(), ParteDoJogo.ESSENCIA);
+        encher(fichaVida, temEssencia ? fichaEssencia : null, membros);
         fichaVidaRepository.save(fichaVida);
         fichaEssenciaRepository.save(fichaEssencia);
         fichaVidaMembroRepository.saveAll(membros);
@@ -470,7 +550,46 @@ public class FichaVidaService {
         log.info("Estado resetado para ficha {}: vidaAtual={}, essenciaAtual={}",
                 fichaId, fichaVida.getVidaTotal(), fichaEssencia.getTotal());
 
+        eventos.ficha(ficha, Parte.ESTADO, RESTAUROU);
         return ficha;
+    }
+
+    private static final String RESTAUROU = "restaurou vida e essência";
+
+    /** O que aparece na tela, para dizer o que mudou de um instante para o outro. */
+    private record Retrato(int vida, int essencia, int danoNosMembros, int restauracoes) {
+    }
+
+    private Retrato retrato(FichaVida vida, FichaEssencia essencia, List<FichaVidaMembro> membros) {
+        // Fichas antigas podem ter qualquer um destes em branco
+        // O mostrado, não o gravado: com penalidade temporária o gravado pode passar do total
+        return new Retrato(mostrado(ouZero(vida.getVidaAtual()), ouZero(vida.getVidaTotal())),
+                mostrado(ouZero(essencia.getEssenciaAtual()), ouZero(essencia.getTotal())),
+                membros.stream().mapToInt(m -> ouZero(m.getDanoRecebido())).sum(), ouZero(vida.getRestauracoes()));
+    }
+
+    private static int ouZero(Integer valor) {
+        return valor != null ? valor : 0;
+    }
+
+    /** Sem mudança (ação repetida ou recusada) não há aviso. */
+    private void avisarEstado(Ficha ficha, Retrato antes, Retrato depois, int danoNovo, boolean restaurando) {
+        if (antes.equals(depois) && danoNovo == 0) {
+            return;
+        }
+        List<String> mudancas = new ArrayList<>();
+        int vida = depois.vida() - antes.vida();
+        int essencia = depois.essencia() - antes.essencia();
+        if (vida != 0) {
+            mudancas.add(vida < 0 ? "deu " + -vida + " de dano" : "curou " + vida + " de vida");
+        }
+        if (essencia != 0) {
+            mudancas.add(essencia < 0 ? "gastou " + -essencia + " de essência"
+                    : "devolveu " + essencia + " de essência");
+        }
+        String oQue = restaurando ? RESTAUROU
+                : mudancas.isEmpty() ? "mudou o dano no corpo" : String.join(" e ", mudancas);
+        eventos.ficha(ficha, Parte.ESTADO, oQue);
     }
 
     private void verificarAcessoMestre(Ficha ficha) {
@@ -484,6 +603,7 @@ public class FichaVidaService {
 
     private void verificarAcessoEscrita(Ficha ficha) {
         if (podeEscrever(ficha)) {
+            authorizationService.exigirParticipacao(ficha.getJogo().getId(), getUsuarioAtual().getId());
             return;
         }
 
@@ -520,12 +640,14 @@ public class FichaVidaService {
                     ficha.getId(), usuarioAtual.getId())) {
                 throw new ForbiddenException("Acesso negado: você não tem acesso às estatísticas deste NPC.");
             }
+            authorizationService.exigirParticipacao(jogoId, usuarioAtual.getId());
             return;
         }
 
         if (!usuarioAtual.getId().equals(ficha.getJogadorId())) {
             throw new ForbiddenException("Acesso negado: você não tem permissão para acessar esta ficha.");
         }
+        authorizationService.exigirParticipacao(jogoId, usuarioAtual.getId());
     }
 
     private Usuario getUsuarioAtual() {

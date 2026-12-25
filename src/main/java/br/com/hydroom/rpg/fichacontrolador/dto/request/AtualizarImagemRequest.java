@@ -4,7 +4,7 @@ import jakarta.validation.constraints.Size;
 
 /**
  * Request para atualização parcial de metadados de imagem (título e ordem).
- * urlCloudinary, publicId e tipoImagem são imutáveis após o upload.
+ * o arquivo e o tipoImagem são imutáveis após o upload.
  * Campos nulos são ignorados (NullValuePropertyMappingStrategy.IGNORE no mapper).
  */
 public record AtualizarImagemRequest(

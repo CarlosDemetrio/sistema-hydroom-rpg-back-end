@@ -6,12 +6,15 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
 import java.util.List;
 
 @Repository
 public interface RacaVantagemPreDefinidaRepository extends JpaRepository<RacaVantagemPreDefinida, Long> {
 
-    List<RacaVantagemPreDefinida> findByRacaIdOrderByNivel(Long racaId);
+    List<RacaVantagemPreDefinida> findByRacaIdOrderByNivelAscIdAsc(Long racaId);
+
+    List<RacaVantagemPreDefinida> findByRacaIdInOrderByNivelAscIdAsc(Collection<Long> racaIds);
 
     List<RacaVantagemPreDefinida> findByRacaIdAndNivel(Long racaId, int nivel);
 

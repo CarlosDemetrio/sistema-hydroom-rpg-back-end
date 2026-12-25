@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarAnotacaoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarAnotacaoRequest;
 import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
@@ -44,8 +45,10 @@ public class FichaAnotacaoService {
     private final FichaRepository fichaRepository;
     private final JogoParticipanteRepository jogoParticipanteRepository;
     private final UsuarioRepository usuarioRepository;
+    private final AuthorizationService authorizationService;
     private final AnotacaoPastaRepository anotacaoPastaRepository;
     private final FichaAnotacaoMapper fichaAnotacaoMapper;
+    private final Eventos eventos;
 
     /**
      * Lista anotações de uma ficha respeitando o controle de acesso.
@@ -82,6 +85,7 @@ public class FichaAnotacaoService {
         if (!usuarioAtual.getId().equals(ficha.getJogadorId())) {
             throw new ForbiddenException("Acesso negado: você não tem permissão para acessar esta ficha.");
         }
+        authorizationService.exigirParticipacao(jogoId, usuarioAtual.getId());
 
         // Jogador vê as próprias anotações (tipo JOGADOR do autor atual)
         List<FichaAnotacao> todasJogador = fichaAnotacaoRepository
@@ -137,6 +141,7 @@ public class FichaAnotacaoService {
             if (!autor.getId().equals(ficha.getJogadorId())) {
                 throw new ForbiddenException("Acesso negado: você só pode criar anotações nas suas próprias fichas.");
             }
+            authorizationService.exigirParticipacao(jogoId, autor.getId());
             // Jogador só pode criar anotações do tipo JOGADOR
             if (TipoAnotacao.MESTRE.equals(request.tipoAnotacao())) {
                 throw new ForbiddenException("Jogadores não podem criar anotações do tipo MESTRE.");
@@ -169,6 +174,7 @@ public class FichaAnotacaoService {
 
         anotacao = fichaAnotacaoRepository.save(anotacao);
         log.info("Anotação '{}' criada na ficha {} por autor {}", anotacao.getTitulo(), fichaId, autorId);
+        eventos.anotacao(ficha, visivelAoDono(anotacao), "mexeu nas anotações");
         return anotacao;
     }
 
@@ -210,10 +216,13 @@ public class FichaAnotacaoService {
             if (anotacao.getAutor() == null || !usuarioAtual.getId().equals(anotacao.getAutor().getId())) {
                 throw new ForbiddenException("Jogador só pode editar as próprias anotações.");
             }
+            authorizationService.exigirParticipacao(jogoId, usuarioAtual.getId());
         }
 
         // Aplica titulo, conteudo, visivelParaTodos (com IGNORE para nulos)
         // pastaPai e visivelParaJogador são gerenciados manualmente abaixo
+        // quem deixa de ver também precisa saber, para tirar da tela
+        boolean viaAntes = visivelAoDono(anotacao);
         fichaAnotacaoMapper.atualizarEntidade(request, anotacao);
 
         // visivelParaJogador: somente MESTRE pode alterar
@@ -237,6 +246,7 @@ public class FichaAnotacaoService {
 
         anotacao = fichaAnotacaoRepository.save(anotacao);
         log.info("Anotação {} atualizada na ficha {} por usuário {}", anotacaoId, fichaId, usuarioAtual.getEmail());
+        eventos.anotacao(anotacao.getFicha(), viaAntes || visivelAoDono(anotacao), "mexeu nas anotações");
         return anotacao;
     }
 
@@ -271,11 +281,13 @@ public class FichaAnotacaoService {
             if (anotacao.getAutor() == null || !usuarioAtual.getId().equals(anotacao.getAutor().getId())) {
                 throw new ForbiddenException("Acesso negado: você só pode deletar suas próprias anotações.");
             }
+            authorizationService.exigirParticipacao(jogoId, usuarioAtual.getId());
         }
 
         anotacao.delete();
         fichaAnotacaoRepository.save(anotacao);
         log.info("Anotação {} deletada da ficha {} por {}", anotacaoId, fichaId, usuarioAtual.getEmail());
+        eventos.anotacao(anotacao.getFicha(), visivelAoDono(anotacao), "mexeu nas anotações");
     }
 
     // ==================== PRIVADOS ====================
@@ -303,5 +315,11 @@ public class FichaAnotacaoService {
                     return b.getCreatedAt().compareTo(a.getCreatedAt());
                 })
                 .toList();
+    }
+
+    private static boolean visivelAoDono(FichaAnotacao anotacao) {
+        return Boolean.TRUE.equals(anotacao.getVisivelParaJogador())
+                || (anotacao.getAutor() != null
+                && anotacao.getAutor().getId().equals(anotacao.getFicha().getJogadorId()));
     }
 }

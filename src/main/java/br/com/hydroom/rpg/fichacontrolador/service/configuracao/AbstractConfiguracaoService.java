@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.service.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
+import static br.com.hydroom.rpg.fichacontrolador.service.MesmoJogo.doJogo;
 import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.model.BaseEntity;
@@ -41,6 +43,9 @@ public abstract class AbstractConfiguracaoService<T extends BaseEntity & Configu
     @Autowired
     private RecalculoFichasService recalculoFichas;
 
+    @Autowired
+    private Eventos eventos;
+
     protected AbstractConfiguracaoService(R repository, String entityName) {
         this.repository = repository;
         this.entityName = entityName;
@@ -50,6 +55,13 @@ public abstract class AbstractConfiguracaoService<T extends BaseEntity & Configu
     public T buscarPorId(Long id) {
         log.debug("Buscando {} ID: {}", entityName, id);
         return repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(entityName, id));
+    }
+
+    /** Para id citado no corpo de um pedido: o de outro jogo é o mesmo 404 do inexistente. */
+    public T buscarDoJogo(Long id, Long jogoId) {
+        return repository.findById(id)
+                .filter(doJogo(jogoId))
                 .orElseThrow(() -> new ResourceNotFoundException(entityName, id));
     }
 
@@ -68,6 +80,7 @@ public abstract class AbstractConfiguracaoService<T extends BaseEntity & Configu
         T saved = repository.save(restaurado != null ? restaurado : configuracao);
         recalcularSeAfeta(saved);
         log.info("{} criado com sucesso: ID {}", entityName, saved.getId());
+        eventos.regras(saved.getJogo().getId());
         return saved;
     }
 
@@ -108,11 +121,14 @@ public abstract class AbstractConfiguracaoService<T extends BaseEntity & Configu
         }
         T configuracao = buscarPorId(id);
         validarAntesAtualizar(configuracao, configuracaoAtualizada);
+        // Antes de copiar os campos: depois, a consulta gravaria a mudança e bateria na chave única
+        registrosExcluidos.liberar(configuracaoAtualizada);
         atualizarCampos(configuracao, configuracaoAtualizada);
 
         T saved = repository.save(configuracao);
         recalcularSeAfeta(saved);
         log.info("{} atualizado com sucesso: ID {}", entityName, saved.getId());
+        eventos.regras(saved.getJogo().getId());
         return saved;
     }
 
@@ -128,6 +144,7 @@ public abstract class AbstractConfiguracaoService<T extends BaseEntity & Configu
         recalcularSeAfeta(configuracao);
 
         log.info("{} deletado com sucesso: ID {}", entityName, id);
+        eventos.regras(configuracao.getJogo().getId());
     }
 
     /** Recusa a exclusão do que ainda está em uso. */

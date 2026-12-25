@@ -3,6 +3,7 @@ package br.com.hydroom.rpg.fichacontrolador.controller;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarUsuarioRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.UsuarioResponse;
 import br.com.hydroom.rpg.fichacontrolador.mapper.UsuarioMapper;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.UsuarioStatus;
 import br.com.hydroom.rpg.fichacontrolador.service.UsuarioService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -16,6 +17,8 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.Map;
 
 /**
  * Controller para gerenciamento do perfil do usuário autenticado.
@@ -34,7 +37,14 @@ public class UsuarioController {
     @PreAuthorize("isAuthenticated()")
     @Operation(summary = "Obter perfil do usuário autenticado",
                description = "Retorna os dados do usuário logado via OAuth2, incluindo contexto de participação em jogos")
-    public ResponseEntity<UsuarioResponse> getMe() {
+    public ResponseEntity<Object> getMe() {
+        var usuario = usuarioService.buscarAtual();
+        if (UsuarioStatus.PENDENTE.equals(usuario.getStatus())) {
+            return ResponseEntity.ok(Map.of(
+                    "nome", usuario.getNome(),
+                    "email", usuario.getEmail(),
+                    "status", usuario.getStatus().name()));
+        }
         var response = usuarioService.buscarAtualComContexto();
         return ResponseEntity.ok(response);
     }

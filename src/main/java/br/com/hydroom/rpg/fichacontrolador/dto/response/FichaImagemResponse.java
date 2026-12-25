@@ -10,8 +10,8 @@ import java.time.LocalDateTime;
 public record FichaImagemResponse(
     Long id,
     Long fichaId,
-    String urlCloudinary,
-    String publicId,
+    String url,
+    String urlMiniatura,
     String titulo,
     TipoImagem tipoImagem,
     Integer ordemExibicao,

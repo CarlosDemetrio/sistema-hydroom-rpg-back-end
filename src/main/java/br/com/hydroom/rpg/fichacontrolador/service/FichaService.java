@@ -1,5 +1,8 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Parte;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarAptidaoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarAtributoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.ConcederXpRequest;
@@ -20,6 +23,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Locale;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -84,13 +88,19 @@ public class FichaService {
     private final JogoRepository jogoRepository;
     private final JogoParticipanteRepository jogoParticipanteRepository;
     private final UsuarioRepository usuarioRepository;
+    private final AuthorizationService authorizationService;
 
     // Services de cálculo e validação
     private final FichaCalculationService fichaCalculationService;
+    private final PartesDoJogoService partesDoJogoService;
+    private final EfeitosTemporariosService efeitosTemporariosService;
+    private final FichaAjusteRepository fichaAjusteRepository;
     private final FichaValidationService fichaValidationService;
     private final FichaResumoService fichaResumoService;
     private final VantagemAutoConcessaoService vantagemAutoConcessaoService;
     private final PontosFichaService pontosFichaService;
+    private final Eventos eventos;
+    private final jakarta.persistence.EntityManager entityManager;
 
     /**
      * Cria uma nova ficha e inicializa todos os sub-registros automaticamente.
@@ -127,6 +137,10 @@ public class FichaService {
         if (!isMestre) {
             // Jogador só pode criar ficha para si mesmo
             jogadorId = usuarioAtual.getId();
+        } else if (jogadorId != null && !Boolean.TRUE.equals(request.isNpc())
+                && !jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndStatus(
+                        jogoId, jogadorId, br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante.APROVADO)) {
+            throw new ValidationException("Jogador " + jogadorId + " não é participante aprovado do jogo.");
         }
 
         // 5. Validar FK do mesmo jogo (se fornecidos)
@@ -213,6 +227,7 @@ public class FichaService {
         }
 
         log.info("Ficha '{}' criada com sucesso (ID: {})", ficha.getNome(), ficha.getId());
+        eventos.fichas(ficha, "criou uma ficha");
         return ficha;
     }
 
@@ -242,6 +257,8 @@ public class FichaService {
 
         if (isMestre) {
             return fichaRepository.findByJogoId(jogoId);
+        } else if (!authorizationService.participaDoJogo(jogoId, usuarioAtual.getId())) {
+            return List.of();
         } else {
             return fichaRepository.findByJogoIdAndJogadorId(jogoId, usuarioAtual.getId());
         }
@@ -267,6 +284,8 @@ public class FichaService {
             }
             return fichaRepository.findByJogoIdWithNomeFilterAndRelationships(
                     jogoId, nomeNormalizado, classeId, racaId, nivel);
+        } else if (!authorizationService.participaDoJogo(jogoId, usuarioAtual.getId())) {
+            return List.of();
         } else {
             // Fichas próprias do jogador
             List<Ficha> fichasJogador;
@@ -295,6 +314,9 @@ public class FichaService {
                 .orElseThrow(() -> new ResourceNotFoundException("Jogo não encontrado: " + jogoId));
 
         Usuario usuarioAtual = getUsuarioAtual();
+        if (!authorizationService.participaDoJogo(jogoId, usuarioAtual.getId())) {
+            return List.of();
+        }
         return fichaRepository.findByJogoIdAndJogadorIdAndIsNpcFalseWithRelationships(jogoId, usuarioAtual.getId());
     }
 
@@ -322,13 +344,24 @@ public class FichaService {
      */
     @Transactional
     public Ficha atualizar(Long id, UpdateFichaRequest request) {
-        Ficha ficha = fichaRepository.findById(id)
+        Ficha ficha = fichaRepository.findByIdParaAlterar(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + id));
 
         verificarAcessoEscrita(ficha);
+        verificarValoresDoMestre(ficha, request);
         limparReferenciasExcluidas(ficha);
 
         Long jogoId = ficha.getJogo().getId();
+        Long racaAnterior = ficha.getRaca() != null ? ficha.getRaca().getId() : null;
+        Long classeAnterior = ficha.getClasse() != null ? ficha.getClasse().getId() : null;
+
+        // O saldo só é cobrado na troca de raça ou classe fora do rascunho, medido antes da mudança
+        // para quem já devia pontos. Renomear ou baixar o XP salva; no rascunho quem cobra é o concluir
+        boolean cobraSaldo = ficha.getStatus() != FichaStatus.RASCUNHO
+                && (request.racaId() != null && !request.racaId().equals(racaAnterior)
+                || request.classeId() != null && !request.classeId().equals(classeAnterior));
+        int dividaAtributo = cobraSaldo ? dividaDeAtributo(ficha) : Integer.MAX_VALUE;
+        int dividaAptidao = cobraSaldo ? dividaDeAptidao(ficha) : Integer.MAX_VALUE;
 
         // Atualizar campos simples
         if (request.nome() != null) {
@@ -350,9 +383,6 @@ public class FichaService {
         if (request.descricao() != null) {
             ficha.setDescricao(request.descricao());
         }
-
-        Long racaAnterior = ficha.getRaca() != null ? ficha.getRaca().getId() : null;
-        Long classeAnterior = ficha.getClasse() != null ? ficha.getClasse().getId() : null;
 
         // Atualizar FKs com validação de jogo
         if (request.racaId() != null) {
@@ -417,8 +447,9 @@ public class FichaService {
         }
 
         // Validar e recalcular após salvar campos básicos
-        validarERecalcular(fichaAtualizada);
+        validarERecalcular(fichaAtualizada, dividaAtributo, dividaAptidao);
 
+        eventos.ficha(fichaAtualizada, Parte.FICHA, "mudou a ficha");
         return fichaAtualizada;
     }
 
@@ -438,6 +469,7 @@ public class FichaService {
             throw new ForbiddenException("Apenas o Mestre pode deletar fichas.");
         }
 
+        eventos.fichas(ficha, "excluiu uma ficha");
         ficha.delete();
         fichaRepository.save(ficha);
         log.info("Ficha '{}' (ID: {}) deletada por {}", ficha.getNome(), ficha.getId(), usuarioAtual.getEmail());
@@ -470,6 +502,7 @@ public class FichaService {
 
         Long jogadorId = manterJogador ? original.getJogadorId() : null;
         if (!isMestre) {
+            authorizationService.exigirParticipacao(jogoId, usuarioAtual.getId());
             // Jogador duplica para si mesmo
             jogadorId = usuarioAtual.getId();
         }
@@ -496,6 +529,7 @@ public class FichaService {
         copiarSubRegistros(fichaId, copia);
         recalcular(copia);
 
+        eventos.fichas(copia, "duplicou uma ficha");
         return copia;
     }
 
@@ -508,6 +542,7 @@ public class FichaService {
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
         verificarAcessoEscrita(ficha);
         ficha.setDescricao(descricao);
+        eventos.ficha(ficha, Parte.FICHA, "mudou a descrição");
         return fichaRepository.save(ficha);
     }
 
@@ -524,6 +559,7 @@ public class FichaService {
         }
         verificarAcessoEscrita(ficha);
         ficha.setVisivelGlobalmente(visivelGlobalmente);
+        eventos.visibilidade(ficha.getJogo().getId());
         return fichaRepository.save(ficha);
     }
 
@@ -548,9 +584,12 @@ public class FichaService {
 
         fichaValidationService.validarCompletude(ficha);
         fichaValidationService.validarVantagensDoPerfil(ficha);
-        validarSaldoDeVantagem(ficha);
+        PontosFichaService.PontosFicha totais = pontosFichaService.calcularTotais(ficha);
+        validarSaldoDeAtributoEAptidao(ficha, totais);
+        validarSaldoDeVantagem(ficha, totais);
 
         ficha.setStatus(FichaStatus.ATIVA);
+        eventos.ficha(ficha, Parte.FICHA, "concluiu a ficha");
         return fichaRepository.save(ficha);
     }
 
@@ -571,7 +610,7 @@ public class FichaService {
         Ficha ficha = fichaRepository.findById(fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
 
-        verificarAcessoMestreDoJogo(ficha);
+        verificarAcessoMestreDoJogo(ficha, "mudar a situação da ficha");
 
         FichaStatus statusAtual = ficha.getStatus();
 
@@ -594,6 +633,7 @@ public class FichaService {
         Ficha salva = fichaRepository.save(ficha);
         log.info("Status da ficha '{}' (ID: {}) alterado de {} para {} pelo Mestre",
                 ficha.getNome(), fichaId, statusAtual, novoStatus);
+        eventos.fichas(salva, "marcou uma ficha como " + novoStatus.name().toLowerCase(Locale.ROOT));
         return salva;
     }
 
@@ -608,13 +648,14 @@ public class FichaService {
         Ficha ficha = fichaRepository.findById(fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
 
-        verificarAcessoMestreDoJogo(ficha);
+        verificarAcessoMestreDoJogo(ficha, "excluir NPC");
 
         if (!ficha.isNpc()) {
             throw new ValidationException("Exclusão inválida",
                     Map.of("ficha", "Apenas NPCs podem ser excluídos. Fichas de jogadores nunca são deletadas."));
         }
 
+        eventos.fichas(ficha, "excluiu uma ficha");
         ficha.delete();
         fichaRepository.save(ficha);
         log.info("NPC '{}' (ID: {}) excluído pelo Mestre", ficha.getNome(), fichaId);
@@ -628,10 +669,10 @@ public class FichaService {
      */
     @Transactional
     public FichaResumoResponse concederXp(Long fichaId, ConcederXpRequest request) {
-        Ficha ficha = fichaRepository.findById(fichaId)
+        Ficha ficha = fichaRepository.findByIdParaAlterar(fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
 
-        verificarAcessoMestreDoJogo(ficha);
+        verificarAcessoMestreDoJogo(ficha, "conceder XP");
 
         if (request.motivo() != null && !request.motivo().isBlank()) {
             log.info("XP concedido com motivo: {}", request.motivo());
@@ -664,16 +705,32 @@ public class FichaService {
             fichaRepository.save(ficha);
         }
 
+        eventos.ficha(ficha, Parte.FICHA, "deu " + request.xp() + " de XP");
         return fichaResumoService.getResumo(fichaId);
     }
 
-    private void verificarAcessoMestreDoJogo(Ficha ficha) {
+    /** XP e renascimentos são do Mestre. A tela manda a ficha inteira, então o valor atual passa. */
+    private void verificarValoresDoMestre(Ficha ficha, UpdateFichaRequest request) {
+        boolean mudaXp = request.xp() != null
+                && request.xp() != Objects.requireNonNullElse(ficha.getXp(), 0L).longValue();
+        boolean mudaRenascimentos = request.renascimentos() != null
+                && request.renascimentos() != Objects.requireNonNullElse(ficha.getRenascimentos(), 0).intValue();
+        if (!(mudaXp || mudaRenascimentos) || authorizationService.isAdmin()) {
+            return;
+        }
+        if (!jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
+                ficha.getJogo().getId(), getUsuarioAtual().getId(), RoleJogo.MESTRE)) {
+            throw new ForbiddenException("Somente o Mestre pode mudar o XP e os renascimentos da ficha.");
+        }
+    }
+
+    private void verificarAcessoMestreDoJogo(Ficha ficha, String acao) {
         Usuario usuarioAtual = getUsuarioAtual();
         Long jogoId = ficha.getJogo().getId();
         boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
                 jogoId, usuarioAtual.getId(), RoleJogo.MESTRE);
         if (!isMestre) {
-            throw new ForbiddenException("Acesso negado: somente o Mestre pode conceder XP.");
+            throw new ForbiddenException("Acesso negado: somente o Mestre pode " + acao + ".");
         }
     }
 
@@ -702,6 +759,7 @@ public class FichaService {
                 .orElse(null);
 
         completarSubRegistros(ficha);
+        int divida = dividaDeAtributo(ficha);
 
         List<FichaAtributo> alterados = new ArrayList<>();
         for (AtualizarAtributoRequest req : requests) {
@@ -710,10 +768,12 @@ public class FichaService {
                     .orElseThrow(() -> new ResourceNotFoundException(
                             "Atributo de ficha não encontrado para atributoConfigId: " + req.atributoConfigId()));
 
+            int somaAnterior = baseMaisNivel(fichaAtributo);
             if (req.base() != null) fichaAtributo.setBase(req.base());
             if (req.nivel() != null) fichaAtributo.setNivel(req.nivel());
             // "outros" é calculado (raça, vantagens, itens): o valor recebido é ignorado
-            alterados.add(fichaAtributo);
+            // O limitador só barra quem sobe: quem já passou do teto segue salvando e baixando
+            if (baseMaisNivel(fichaAtributo) > somaAnterior) alterados.add(fichaAtributo);
         }
 
         // Com os pontos já aplicados; a exceção desfaz a transação
@@ -725,13 +785,15 @@ public class FichaService {
 
         List<FichaAtributo> todosAtributos = fichaAtributoRepository.findByFichaIdWithConfig(fichaId);
         if (!ficha.isNpc()) {
-            fichaValidationService.validarPontosAtributo(todosAtributos, pontosFichaService.calcularTotais(ficha));
+            fichaValidationService.validarPontosAtributo(
+                    todosAtributos, pontosFichaService.calcularTotais(ficha), divida);
         }
         fichaAtributoRepository.saveAll(todosAtributos);
 
         recalcular(ficha);
 
         log.info("Atributos da ficha {} atualizados em lote ({} itens)", fichaId, requests.size());
+        eventos.ficha(ficha, Parte.FICHA, "mudou os atributos");
         return fichaAtributoRepository.findByFichaIdWithConfig(fichaId);
     }
 
@@ -750,8 +812,10 @@ public class FichaService {
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
 
         verificarAcessoEscrita(ficha);
+        partesDoJogoService.exigir(ficha.getJogo().getId(), ParteDoJogo.APTIDOES);
 
         completarSubRegistros(ficha);
+        int divida = dividaDeAptidao(ficha);
 
         boolean mestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
                 ficha.getJogo().getId(), getUsuarioAtual().getId(), RoleJogo.MESTRE);
@@ -769,13 +833,15 @@ public class FichaService {
         // Com a config: aptidão excluída fica de fora e os pontos dela voltam ao saldo
         List<FichaAptidao> todasAptidoes = fichaAptidaoRepository.findByFichaIdWithConfig(fichaId);
         if (!ficha.isNpc()) {
-            fichaValidationService.validarPontosAptidao(todasAptidoes, pontosFichaService.calcularTotais(ficha));
+            fichaValidationService.validarPontosAptidao(
+                    todasAptidoes, pontosFichaService.calcularTotais(ficha), divida);
         }
         fichaAptidaoRepository.saveAll(todasAptidoes);
 
         recalcular(ficha);
 
         log.info("Aptidões da ficha {} atualizadas em lote ({} itens)", fichaId, requests.size());
+        eventos.ficha(ficha, Parte.FICHA, "mudou as aptidões");
         return fichaAptidaoRepository.findByFichaIdWithConfig(fichaId);
     }
 
@@ -806,19 +872,52 @@ public class FichaService {
 
         verificarAcessoLeitura(ficha);
 
+        if (!partesDoJogoService.ligada(ficha.getJogo().getId(), ParteDoJogo.APTIDOES)) {
+            return List.of();
+        }
         return fichaAptidaoRepository.findByFichaIdWithConfigOrdenado(fichaId);
     }
 
     // ==================== PRIVADOS ====================
 
+    private static int baseMaisNivel(FichaAtributo atributo) {
+        return Objects.requireNonNullElse(atributo.getBase(), 0)
+                + Objects.requireNonNullElse(atributo.getNivel(), 0);
+    }
+
+    private int dividaDeAtributo(Ficha ficha) {
+        return Math.max(0, PontosFichaService.atributosGastos(
+                        fichaAtributoRepository.findByFichaIdWithConfig(ficha.getId()))
+                - pontosFichaService.calcularTotais(ficha).atributo());
+    }
+
+    private int dividaDeAptidao(Ficha ficha) {
+        return Math.max(0, PontosFichaService.aptidoesGastas(
+                        fichaAptidaoRepository.findByFichaIdWithConfig(ficha.getId()))
+                - pontosFichaService.calcularTotais(ficha).aptidao());
+    }
+
+    /** O rascunho aceita ficar devendo; concluído, não. NPC não valida. */
+    private void validarSaldoDeAtributoEAptidao(Ficha ficha, PontosFichaService.PontosFicha totais) {
+        if (ficha.isNpc()) {
+            return;
+        }
+        fichaValidationService.validarPontosAtributo(
+                fichaAtributoRepository.findByFichaIdWithConfig(ficha.getId()), totais);
+        if (partesDoJogoService.ligada(ficha.getJogo().getId(), ParteDoJogo.APTIDOES)) {
+            fichaValidationService.validarPontosAptidao(
+                    fichaAptidaoRepository.findByFichaIdWithConfig(ficha.getId()), totais);
+        }
+    }
+
     /** Trocar raça ou classe pode deixar compras acima do saldo: não se conclui assim. NPC não valida. */
-    private void validarSaldoDeVantagem(Ficha ficha) {
+    private void validarSaldoDeVantagem(Ficha ficha, PontosFichaService.PontosFicha totais) {
         if (ficha.isNpc()) {
             return;
         }
         int faltam = PontosFichaService.vantagensGastas(
                 fichaVantagemRepository.findByFichaIdWithConfig(ficha.getId()))
-                - pontosFichaService.calcularTotais(ficha).vantagem();
+                - totais.vantagem();
         if (faltam > 0) {
             // Só o Mestre retira vantagem: ao jogador se diz o que ele pode fazer
             boolean mestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
@@ -851,6 +950,8 @@ public class FichaService {
         Long fichaId = ficha.getId();
         // Mesma trava das ações da sessão, antes de ler: o recálculo não grava por cima de um dano.
         fichaRepository.findByIdParaAlterar(fichaId);
+        // Lida antes da trava, a ficha pode ter XP e nível velhos: relê o que ficou gravado
+        entityManager.refresh(ficha);
         Long jogoId = ficha.getJogo().getId();
 
         fichaAtributoRepository.saveAll(faltantes(
@@ -913,6 +1014,17 @@ public class FichaService {
      * Usa queries com JOIN FETCH para evitar N+1 ao acessar configs durante cópia.
      */
     private void copiarSubRegistros(Long fichaOrigemId, Ficha novaFicha) {
+        fichaAjusteRepository.saveAll(fichaAjusteRepository.findByFichaIdOrderById(fichaOrigemId).stream()
+                .map(a -> FichaAjuste.builder()
+                        .ficha(novaFicha)
+                        .alvo(a.getAlvo())
+                        .alvoConfigId(a.getAlvoConfigId())
+                        .valor(a.getValor())
+                        .nome(a.getNome())
+                        .categoria(a.getCategoria())
+                        .build())
+                .toList());
+
         // FichaAtributo
         List<FichaAtributo> atributos = fichaAtributoRepository.findByFichaIdWithConfig(fichaOrigemId);
         List<FichaAtributo> copiaAtributos = atributos.stream()
@@ -1090,6 +1202,7 @@ public class FichaService {
                     ficha.getId(), usuarioAtual.getId())) {
                 throw new ForbiddenException("Acesso negado: você não tem acesso às estatísticas deste NPC.");
             }
+            authorizationService.exigirParticipacao(jogoId, usuarioAtual.getId());
             return;
         }
 
@@ -1097,6 +1210,7 @@ public class FichaService {
         if (!usuarioAtual.getId().equals(ficha.getJogadorId())) {
             throw new ForbiddenException("Acesso negado: você não tem permissão para acessar esta ficha.");
         }
+        authorizationService.exigirParticipacao(jogoId, usuarioAtual.getId());
     }
 
     /**
@@ -1123,6 +1237,7 @@ public class FichaService {
         if (!usuarioAtual.getId().equals(ficha.getJogadorId())) {
             throw new ForbiddenException("Acesso negado: você só pode editar suas próprias fichas.");
         }
+        authorizationService.exigirParticipacao(jogoId, usuarioAtual.getId());
     }
 
     private String normalizarFiltroNome(String nome) {
@@ -1149,22 +1264,19 @@ public class FichaService {
      * Tolerante a configurações ausentes (nível, atributos etc.).
      * Usa queries com JOIN FETCH para evitar N+1 ao acessar configs durante validação.
      */
-    private void validarERecalcular(Ficha ficha) {
+    private void validarERecalcular(Ficha ficha, int dividaAtributo, int dividaAptidao) {
         Long fichaId = ficha.getId();
         Long jogoId = ficha.getJogo().getId();
 
         // Carregar sub-registros (JOIN FETCH para evitar N+1)
         List<FichaAtributo> atributos = fichaAtributoRepository.findByFichaIdWithConfig(fichaId);
-        List<FichaAptidao> aptidoes = fichaAptidaoRepository.findByFichaIdWithConfig(fichaId);
-
-        // NivelConfig do nível da ficha (null se não configurado)
-        NivelConfig nivelConfig = nivelConfigRepository
-                .findByJogoIdAndNivel(jogoId, ficha.getNivel())
-                .orElse(null);
+        List<FichaAptidao> aptidoes = partesDoJogoService.ligada(jogoId, ParteDoJogo.APTIDOES)
+                ? fichaAptidaoRepository.findByFichaIdWithConfig(fichaId)
+                : List.of();
 
         // Validações de negócio (null-safe)
-        fichaValidationService.validarTudo(ficha, atributos, aptidoes, nivelConfig,
-                pontosFichaService.calcularTotais(ficha));
+        fichaValidationService.validarTudo(ficha, atributos, aptidoes,
+                pontosFichaService.calcularTotais(ficha), dividaAtributo, dividaAptidao);
 
         // Recalcular valores derivados
         recalcular(ficha);
@@ -1189,7 +1301,7 @@ public class FichaService {
      */
     @Transactional
     public void refazerNivelPeloXp(Long fichaId) {
-        Ficha ficha = fichaRepository.findById(fichaId)
+        Ficha ficha = fichaRepository.findByIdParaAlterar(fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
         int anterior = ficha.getNivel() != null ? ficha.getNivel() : 1;
         int novo = nivelConfigRepository
@@ -1260,7 +1372,9 @@ public class FichaService {
         fichaCalculationService.recalcular(
                 ficha, atributos, aptidoes, bonus, vida, membros, essencia, ameaca,
                 racaBonusAtributos, classeBonus, classeAptidaoBonus, vantagens,
-                dadosOrdenados, prospeccoes, itensEquipados);
+                dadosOrdenados, prospeccoes, itensEquipados,
+                partesDoJogoService.doJogo(ficha.getJogo().getId()),
+                efeitosTemporariosService.daFicha(fichaId));
 
         // Persistir sub-registros recalculados
         fichaAtributoRepository.saveAll(atributos);

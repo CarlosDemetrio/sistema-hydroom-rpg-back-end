@@ -38,7 +38,7 @@ public class TipoItemConfigController {
     private final TipoItemConfigMapper mapper;
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('JOGO', #jogoId)")
     @Operation(summary = "Listar tipos de item de um jogo")
     public ResponseEntity<List<TipoItemConfigResponse>> listar(@RequestParam Long jogoId) {
         log.info("Listando tipos de item do jogo: {}", jogoId);
@@ -47,7 +47,7 @@ public class TipoItemConfigController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('TIPO_ITEM', #id)")
     @Operation(summary = "Buscar tipo de item por ID")
     public ResponseEntity<TipoItemConfigResponse> buscar(@PathVariable Long id) {
         log.info("Buscando tipo de item ID: {}", id);
@@ -56,7 +56,7 @@ public class TipoItemConfigController {
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('JOGO', #request.jogoId())")
     @Operation(summary = "Criar novo tipo de item (Apenas MESTRE)")
     public ResponseEntity<TipoItemConfigResponse> criar(@Valid @RequestBody TipoItemConfigRequest request) {
         log.info("Criando tipo de item para jogo ID: {} - Nome: {}", request.jogoId(), request.nome());
@@ -72,7 +72,7 @@ public class TipoItemConfigController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('TIPO_ITEM', #id)")
     @Operation(summary = "Atualizar tipo de item (Apenas MESTRE)")
     public ResponseEntity<TipoItemConfigResponse> atualizar(
             @PathVariable Long id,
@@ -89,7 +89,7 @@ public class TipoItemConfigController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('MESTRE')")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('TIPO_ITEM', #id)")
     @Operation(summary = "Deletar tipo de item (Apenas MESTRE)")
     public ResponseEntity<Void> deletar(@PathVariable Long id) {
         log.info("Deletando tipo de item ID: {}", id);

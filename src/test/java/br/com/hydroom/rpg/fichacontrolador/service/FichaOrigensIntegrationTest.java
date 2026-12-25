@@ -63,6 +63,7 @@ class FichaOrigensIntegrationTest {
     @Autowired private ItemConfigRepository itemRepository;
     @Autowired private ItemEfeitoRepository itemEfeitoRepository;
     @Autowired private FichaVisibilidadeRepository visibilidadeRepository;
+    @Autowired private JogoParticipanteRepository participanteRepository;
     @Autowired private EntityManager entityManager;
     @Autowired private JdbcTemplate jdbc;
 
@@ -189,7 +190,7 @@ class FichaOrigensIntegrationTest {
                 tuple(TipoOrigem.VANTAGEM, "Muralha de teste", 1, false),
                 tuple(TipoOrigem.VANTAGEM, "Pacto de teste", 1, true),
                 tuple(TipoOrigem.ITEM, "Anel de ferro de teste", 1, false),
-                tuple(TipoOrigem.OUTROS, "Glória", 1, false),
+                tuple(TipoOrigem.GLORIA, "Glória", 1, false),
                 tuple(TipoOrigem.OUTROS, "Outros", -1, false));
 
         int vigorTotal = totalDoAtributo("VIG");
@@ -314,6 +315,7 @@ class FichaOrigensIntegrationTest {
         Usuario jogador = usuarioRepository.save(Usuario.builder()
                 .nome("Jogador Origens").email(sufixo + "@test.com")
                 .provider("google").providerId(sufixo).role("JOGADOR").build());
+        participanteRepository.save(JogoParticipante.builder().jogo(jogo).usuario(jogador).build());
         jdbc.update("UPDATE fichas SET is_npc = true, jogador_id = NULL WHERE id = ?", fichaId);
         sincronizar();
         visibilidadeRepository.save(FichaVisibilidade.builder()

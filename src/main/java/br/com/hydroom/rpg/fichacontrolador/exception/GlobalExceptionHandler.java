@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.exception;
 
+import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -9,6 +11,7 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
+import org.springframework.web.context.request.async.AsyncRequestNotUsableException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
@@ -246,9 +249,15 @@ public class GlobalExceptionHandler {
      * Requisição mal formada: JSON inválido, parâmetro ausente ou de tipo errado.
      */
     @ExceptionHandler({HttpMessageNotReadableException.class, MissingServletRequestParameterException.class,
-            MethodArgumentTypeMismatchException.class})
+            MethodArgumentTypeMismatchException.class, MissingServletRequestPartException.class})
     public ResponseEntity<ErrorResponse> handleRequisicaoInvalida(Exception ex, HttpServletRequest request) {
         return erroCliente(HttpStatus.BAD_REQUEST, ValidationMessages.Erro.DADOS_INVALIDOS, ex, request);
+    }
+
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    public ResponseEntity<ErrorResponse> handleTipoDeConteudo(
+            HttpMediaTypeNotSupportedException ex, HttpServletRequest request) {
+        return erroCliente(HttpStatus.UNSUPPORTED_MEDIA_TYPE, ValidationMessages.Erro.DADOS_INVALIDOS, ex, request);
     }
 
     @ExceptionHandler(NoResourceFoundException.class)
@@ -273,6 +282,12 @@ public class GlobalExceptionHandler {
      * Trata exceções genéricas não previstas.
      * IMPORTANTE: Não expõe detalhes da exceção ao cliente (OWASP Security).
      */
+    /** O navegador fechou o canal ou a conexão: não há a quem responder nem o que registrar. */
+    @ExceptionHandler(AsyncRequestNotUsableException.class)
+    public void conexaoFechada() {
+        // de propósito vazio
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleGenericException(
             Exception ex,
@@ -339,7 +354,7 @@ public class GlobalExceptionHandler {
 
     /**
      * Trata falhas de comunicação com serviços externos (502 Bad Gateway).
-     * Lançada pelo CloudinaryUploadService quando o upload falha.
+     * Lançada pelo armazenamento de imagens quando o upload falha.
      */
     @ExceptionHandler(ExternalServiceException.class)
     public ResponseEntity<ErrorResponse> handleExternalServiceException(
@@ -357,6 +372,26 @@ public class GlobalExceptionHandler {
         );
 
         return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(response);
+    }
+
+    /**
+     * Trata função não configurada no servidor (503 Service Unavailable).
+     */
+    @ExceptionHandler(ServicoNaoConfiguradoException.class)
+    public ResponseEntity<ErrorResponse> handleServicoNaoConfiguradoException(
+            ServicoNaoConfiguradoException ex,
+            HttpServletRequest request) {
+
+        log.warn("Função não configurada: {} - {}", request.getRequestURI(), ex.getMessage());
+
+        ErrorResponse response = new ErrorResponse(
+                LocalDateTime.now(),
+                HttpStatus.SERVICE_UNAVAILABLE.value(),
+                ex.getMessage(),
+                request.getRequestURI()
+        );
+
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(response);
     }
 
     /**

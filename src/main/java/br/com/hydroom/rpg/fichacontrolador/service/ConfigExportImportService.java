@@ -1,12 +1,15 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ConfigImportRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.ConfigExportResponse;
 import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarRegrasJogoRequest;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoItemEfeito;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoPreRequisito;
@@ -29,6 +32,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.lang.reflect.RecordComponent;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -94,6 +98,9 @@ public class ConfigExportImportService {
     private final SiglaValidationService siglaValidationService;
     private final FormulaEvaluatorService formulaEvaluatorService;
     private final EntityManager entityManager;
+    private final Eventos eventos;
+    private final PartesDoJogoService partesDoJogoService;
+    private final RegrasJogoService regrasJogoService;
 
     /**
      * Exporta todas as configurações de um jogo.
@@ -173,7 +180,7 @@ public class ConfigExportImportService {
                                 .map(p -> new ConfigExportResponse.PontosNivelExport(
                                         p.getNivel(), p.getPontosAtributo(), p.getPontosVantagem()))
                                 .toList(),
-                        ativos(classeVantagemRepository.findByClassePersonagemIdOrderByNivel(c.getId())).stream()
+                        ativos(classeVantagemRepository.findByClassePersonagemIdOrderByNivelAscIdAsc(c.getId())).stream()
                                 .map(v -> new ConfigExportResponse.VantagemPreDefinidaExport(
                                         v.getNivel(), nome(nomesVantagens, v.getVantagemConfig(), VantagemConfig::getId)))
                                 .filter(v -> v.vantagemNome() != null)
@@ -233,7 +240,7 @@ public class ConfigExportImportService {
                                 .map(p -> new ConfigExportResponse.PontosNivelExport(
                                         p.getNivel(), p.getPontosAtributo(), p.getPontosVantagem()))
                                 .toList(),
-                        ativos(racaVantagemRepository.findByRacaIdOrderByNivel(r.getId())).stream()
+                        ativos(racaVantagemRepository.findByRacaIdOrderByNivelAscIdAsc(r.getId())).stream()
                                 .map(v -> new ConfigExportResponse.VantagemPreDefinidaExport(
                                         v.getNivel(), nome(nomesVantagens, v.getVantagemConfig(), VantagemConfig::getId)))
                                 .filter(v -> v.vantagemNome() != null)
@@ -258,7 +265,8 @@ public class ConfigExportImportService {
                                         nome(nomesAptidoes, e.getAptidaoAlvo(), AptidaoConfig::getId),
                                         nome(nomesBonus, e.getBonusAlvo(), BonusConfig::getId),
                                         nome(nomesMembros, e.getMembroAlvo(), MembroCorpoConfig::getId),
-                                        e.getValorFixo(), e.getValorPorNivel(), e.getFormula(), e.getDescricaoEfeito()))
+                                        e.getValorFixo(), e.getValorPorNivel(), e.getFormula(), e.getDescricaoEfeito(),
+                                        e.getDadoNome(), e.getDadoFaces(), e.getDadoReinicia()))
                                 .toList(),
                         ativos(preRequisitoRepository.findByVantagemId(v.getId())).stream()
                                 .filter(p -> !perdeuAlvo(p.getRequisito(), nome(nomesVantagens, p.getRequisito(), VantagemConfig::getId))
@@ -338,13 +346,19 @@ public class ConfigExportImportService {
                                 .toList()))
                 .toList();
 
+        PartesDoJogo partes = partesDoJogoService.doJogo(jogoId);
+        var regras = new ConfigExportResponse.RegrasExport(
+                partes.desligadas().stream().map(Enum::name).sorted().toList(),
+                partes.danoMembroAfetaVidaTotal());
+
         log.info("Configurações exportadas do jogo ID={}", jogoId);
         return new ConfigExportResponse(
                 jogo.getNome(),
                 atributos, tiposAptidao, aptidoes, bonus, classes,
                 dadosProspeccao, generos, indoles, membrosCorpo, niveis,
                 presencas, racas, vantagens,
-                categorias, pontosVantagem, raridades, tiposItem, itens, habilidades, dificuldadesNpc
+                categorias, pontosVantagem, raridades, tiposItem, itens, habilidades, dificuldadesNpc,
+                regras
         );
     }
 
@@ -675,7 +689,26 @@ public class ConfigExportImportService {
                     });
         }
 
+        importarRegras(jogoId, request.regras());
+
         log.info("Configurações importadas para o jogo ID={}", jogoId);
+        eventos.regras(jogoId);
+    }
+
+    /** O arquivo manda em todas as partes; sem as regras nele, nada muda. */
+    private void importarRegras(Long jogoId, ConfigExportResponse.RegrasExport regras) {
+        if (regras == null) {
+            return;
+        }
+        Map<ParteDoJogo, Boolean> partes = null;
+        if (regras.partesDesligadas() != null) {
+            partes = new EnumMap<>(ParteDoJogo.class);
+            for (ParteDoJogo parte : ParteDoJogo.values()) {
+                partes.put(parte, !regras.partesDesligadas().contains(parte.name()));
+            }
+        }
+        regrasJogoService.atualizar(jogoId,
+                new AtualizarRegrasJogoRequest(partes, regras.danoMembroAfetaVidaTotal()));
     }
 
     /** Sub-registros de um registro restaurado, por campo do arquivo: só são trocados os que o arquivo traz. */
@@ -915,6 +948,9 @@ public class ConfigExportImportService {
                     .valorPorNivel(efeito.valorPorNivel())
                     .formula(efeito.formula())
                     .descricaoEfeito(efeito.descricaoEfeito())
+                    .dadoNome(efeito.dadoNome())
+                    .dadoFaces(efeito.dadoFaces())
+                    .dadoReinicia(efeito.dadoReinicia())
                     .build());
         }
         for (var pre : lista(item.preRequisitos())) {

@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ItemRequisitoRequest;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
@@ -28,6 +29,7 @@ public class ItemRequisitoService {
 
     private final ItemRequisitoRepository requisitoRepository;
     private final ItemConfigRepository itemConfigRepository;
+    private final Eventos eventos;
 
     /**
      * Lista todos os requisitos de um item.
@@ -57,6 +59,7 @@ public class ItemRequisitoService {
             .build();
 
         log.debug("Adicionando requisito {} ao item ID: {}", request.tipo(), itemConfigId);
+        eventos.regras(item.getJogo().getId());
         return requisitoRepository.save(requisito);
     }
 
@@ -74,6 +77,7 @@ public class ItemRequisitoService {
 
         requisitoRepository.delete(requisito);
         log.debug("Requisito ID: {} removido do item ID: {}", requisitoId, itemConfigId);
+        eventos.regras(requisito.getItemConfig().getJogo().getId());
     }
 
     // ===== HELPERS PRIVADOS =====

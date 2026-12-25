@@ -370,6 +370,8 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | FE-62 a tela reage sozinha | Builder FE - Vigília | fix/fe-reage-sozinha (wt-reage) | em construção ([ficha](pacotes/FE-62.md)) |
 | 3b aparência, origem, desvantagens (163b577 + qa-r4) | QA - Vigia | | testando |
 | FE-29 kit inicial na criação | Builder FE - Fivela | fix/fe-kit-inicial (wt-fekit) | em construção ([pacote](pacotes/FE-29.md)); entra junto com BE-14A |
-| Junção 5 das telas | Orquestrador | fix/fe-juncao-5 = 38469c0 (voltar do celular e penalidade por peso) | suíte rodando; falta parecer dos selects |
 | FE-62 a tela reage sozinha (A, B, D, E, F) | Builder FE - Vigília | bc672cd ([entrega](pacotes/FE-62-ENTREGA.md)) | 3a com o Nônio |
 | BE-38 canal ao vivo: conta bloqueada e espera longa | Builder BE - Boia | fix/be-canal (wt-canal) | em construção ([ficha](pacotes/BE-38.md)) |
+| 3b aparência e origem (163b577) | QA - Vigia | | PASSOU ([relatório](achados/QA-APARENCIA.md)); miúdos no FE-63 |
+| FE-63 miúdos da aparência | Builder FE - Vigília | fix/fe-aparencia-miudos (wt-reage) | em construção ([ficha](pacotes/FE-63.md)) |
+| Junção 5 na versão de trabalho (38469c0) | Orquestrador | front fix/revisao-geral | 3230 testes, build ok; 3b do peso e do voltar com o Vigia |

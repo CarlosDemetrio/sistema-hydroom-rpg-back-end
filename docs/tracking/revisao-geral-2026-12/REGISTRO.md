@@ -533,3 +533,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - BE-83 final (d0ea6b15): sobe do zero em 65 s; trava cobre todos os provedores. Reconferência curta com o Ferrete.
 - BE-82 e painéis integrados (aad2c6e2, 001ed0a3): cerca de 2 mil séries medidas, contra quase 6 mil antes. Ligar só depois da publicação, com ok do dono.
 - DOC-1 etapa 1 aceita (README do servidor, f108dc22; LICENSE nos dois). Etapa 2 com o Cronista. BE-85 (fontes no Docker, administrador, .env.example) com a Escora, antes do BE-84. docs/wiki só integra depois da reconferência do BE-83.
+- BE-68 ajustado (1788c03b, 8fd63ebf); reconferência com o Ferrete. BE-71 começou (Tabelião, wt-be-chaves, já com propostas e Spring). Fila menor: administrador não cria nos cadastros se não participa do jogo (403), embora altere e exclua.

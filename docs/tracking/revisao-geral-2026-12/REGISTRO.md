@@ -510,3 +510,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - Dados 3D: Joalheiro propõe @diegesis/dice (A) ou pollyroll (B), em pedra, osso ou metal; recomendado A em osso. FE-116 parte 2 e FE-117 esperam a escolha do dono; parte 1 segue com o Pião.
 - FE-110 pronto em fix/fe-jogo-certo (0ea8156), revisão com a Cotovia. FE-95 e FE-96 com o Cabrestante em fix/fe-config-mestre, sobre ele.
 - Dono escolheu a opção A dos dados (@diegesis/dice); material osso por padrão. FE-116 parte 2 liberada, com o Pião.
+- QA-20: rever configuração e velocidade dos testes, com o Relojoeiro (Opus). Segunda vaga na fila só com ok do dono.

@@ -10,6 +10,12 @@ import org.hibernate.stat.Statistics;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
@@ -22,6 +28,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -34,6 +41,9 @@ class NpcVisivelIntegrationTest extends ContratoMvcTestBase {
 
     @MockitoBean private ArmazenamentoImagens armazenamento;
     @MockitoSpyBean private FichaImagemRepository imagemRepository;
+
+    @Autowired @Qualifier("requestMappingHandlerMapping")
+    private RequestMappingHandlerMapping mapeamento;
 
     private Long npc;
     private Long avatar;
@@ -84,8 +94,8 @@ class NpcVisivelIntegrationTest extends ContratoMvcTestBase {
         Long rosto = imagem(outro, TipoImagem.AVATAR);
 
         assertThat(lista(jogador)).extracting(f -> f.get("nome")).containsExactly("Vilão");
-        como(jogador, get("/api/v1/fichas/{id}", outro)).andExpect(status().isForbidden());
-        arquivo(outro, rosto).andExpect(status().isForbidden());
+        como(jogador, get("/api/v1/fichas/{id}", outro)).andExpect(status().isNotFound());
+        arquivo(outro, rosto).andExpect(status().isNotFound());
 
         // Liberado só para este jogador, sem estar visível a todos: ele vê
         liberar(outro);
@@ -134,6 +144,42 @@ class NpcVisivelIntegrationTest extends ContratoMvcTestBase {
     }
 
     @Test
+    @DisplayName("Escondido responde como ficha que não existe em todas as rotas da ficha")
+    void escondidoComoInexistente() throws Exception {
+        Long escondido = criarNpc("Sombra", false);
+        long inexistente = 999_999_999L;
+        Usuario estranho = criarUsuario("Estranho", "JOGADOR");
+        Usuario outroMestre = criarUsuario("Outro Mestre", "MESTRE");
+
+        List<String> diferentes = new ArrayList<>();
+        int rotas = 0;
+        for (var rota : mapeamento.getHandlerMethods().keySet()) {
+            for (String padrao : rota.getPatternValues()) {
+                if (!padrao.startsWith("/api/v1/fichas/{")) {
+                    continue;
+                }
+                for (var metodo : rota.getMethodsCondition().getMethods()) {
+                    rotas++;
+                    for (Usuario quem : List.of(jogador, estranho, outroMestre)) {
+                        String visto = pedir(quem, metodo.name(), padrao, escondido);
+                        String nada = pedir(quem, metodo.name(), padrao, inexistente);
+                        if (!visto.equals(nada)) {
+                            diferentes.add(quem.getNome() + " " + metodo + " " + padrao + ": " + visto
+                                    + " x " + nada);
+                        }
+                    }
+                }
+            }
+        }
+        assertThat(rotas).isGreaterThan(50);
+        assertThat(diferentes).isEmpty();
+        como(jogador, get("/api/v1/fichas/{id}/resumo", escondido)).andExpect(status().isNotFound());
+        como(mestre, get("/api/v1/fichas/{id}/resumo", escondido)).andExpect(status().isOk());
+        como(criarUsuario("Admin", "ADMIN"), get("/api/v1/fichas/{id}/resumo", escondido))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     @DisplayName("A lista do Jogador não faz mais consultas quando há mais NPCs")
     void consultasDaLista() throws Exception {
         liberar(npc);
@@ -151,64 +197,23 @@ class NpcVisivelIntegrationTest extends ContratoMvcTestBase {
 
     // ==================== apoio ====================
 
-    private Long criarNpc(String nome, boolean visivel) throws Exception {
-        return criarEObterId("/api/v1/jogos/{j}/npcs",
-                ("{\"jogoId\":%d,\"nome\":\"%s\",\"visivelGlobalmente\":%s,\"descricao\":\"Segredo\","
-                        + "\"racaId\":%d,\"classeId\":%d,\"generoId\":%d,\"indoleId\":%d,\"presencaId\":%d}")
-                        .formatted(jogo.getId(), nome, visivel, primeiro(Raca.class), primeiro(ClassePersonagem.class),
-                                primeiro(GeneroConfig.class), primeiro(IndoleConfig.class),
-                                primeiro(PresencaConfig.class)),
-                jogo.getId());
-    }
-
-    private Long primeiro(Class<?> tipo) {
-        return entityManager.createQuery("SELECT c.id FROM " + tipo.getSimpleName()
-                        + " c WHERE c.jogo.id = :jogo ORDER BY c.id", Long.class)
-                .setParameter("jogo", jogo.getId()).setMaxResults(1).getSingleResult();
-    }
-
-    private Long imagem(Long ficha, TipoImagem tipo) {
-        FichaImagem imagem = FichaImagem.builder().ficha(entityManager.find(Ficha.class, ficha))
-                .chave("i-" + UUID.randomUUID()).chaveMiniatura("m").tipoImagem(tipo).build();
-        entityManager.persist(imagem);
+    /** Status e mensagem, com o id trocado por um marcador; o corpo de sucesso entra inteiro. */
+    private String pedir(Usuario quem, String metodo, String padrao, long ficha) throws Exception {
+        String url = padrao.replaceFirst("\\{(id|fichaId)}", String.valueOf(ficha))
+                .replaceAll("\\{[^}]+}", "888888888");
+        var pedido = padrao.endsWith("/imagens") && metodo.equals("POST")
+                ? multipart(url).file("arquivo", new byte[]{1}).param("tipoImagem", "GALERIA")
+                : request(HttpMethod.valueOf(metodo), url).content("{}");
         sincronizar();
-        return imagem.getId();
-    }
-
-    private void liberar(Long ficha) throws Exception {
-        como(mestre, post("/api/v1/fichas/{id}/visibilidade", ficha)
-                .content("{\"jogadoresIds\":[%d]}".formatted(jogador.getId()))).andExpect(status().isOk());
-    }
-
-    private org.springframework.test.web.servlet.ResultActions arquivo(Long ficha, Long imagem) throws Exception {
-        return como(jogador, get("/api/v1/fichas/{f}/imagens/{i}/arquivo", ficha, imagem));
-    }
-
-    private List<Map<String, Object>> lista(Usuario quem) throws Exception {
-        return JsonPath.read(corpo(como(quem, get("/api/v1/jogos/{j}/fichas", jogo.getId()))
-                .andExpect(status().isOk())), "$");
-    }
-
-    private Map<String, Object> naLista(Long ficha) throws Exception {
-        return lista(jogador).stream().filter(f -> f.get("id").equals(ficha.intValue())).findFirst().orElseThrow();
-    }
-
-    private Map<String, Object> porId(Usuario quem, Long ficha) throws Exception {
-        return JsonPath.read(corpo(como(quem, get("/api/v1/fichas/{id}", ficha)).andExpect(status().isOk())), "$");
-    }
-
-    private static String corpo(org.springframework.test.web.servlet.ResultActions resultado) throws IOException {
-        return resultado.andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
-    }
-
-    private static Set<String> preenchidos(Map<String, Object> ficha) {
-        Set<String> campos = new LinkedHashSet<>();
-        ficha.forEach((campo, valor) -> {
-            if (valor != null) {
-                campos.add(campo);
-            }
-        });
-        return campos;
+        var resposta = mockMvc.perform(pedido.contentType(padrao.endsWith("/imagens") && metodo.equals("POST")
+                        ? "multipart/form-data" : "application/json")
+                .with(authentication(new UsernamePasswordAuthenticationToken(quem.getEmail(), null,
+                        List.of(new SimpleGrantedAuthority("ROLE_" + quem.getRole()))))))
+                .andReturn().getResponse();
+        String corpo = resposta.getContentAsString(StandardCharsets.UTF_8);
+        String mensagem = corpo.startsWith("{") && corpo.contains("\"message\"")
+                ? JsonPath.read(corpo, "$.message") : corpo;
+        return resposta.getStatus() + " " + mensagem.replace(String.valueOf(ficha), "#");
     }
 
     private long consultasNaLista() throws Exception {

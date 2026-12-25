@@ -1,5 +1,8 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.model.FaixaCarga;
+import java.util.ArrayList;
+import java.util.Optional;
 import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
@@ -135,20 +138,53 @@ public class JogoDuplicacaoService {
         copiarEquipamentoInicial(classes, itens);
         copiarHabilidades(jogoOrigemId, novoJogo);
         copiarDificuldadesNpc(jogoOrigemId, novoJogo, atributos);
-        copiarRegras(jogoOrigemId, novoJogo);
+        copiarRegras(jogoOrigemId, novoJogo, atributos, aptidoes, bonus);
 
         log.info("Jogo duplicado com sucesso: origem={}, novo={}", jogoOrigemId, novoJogo.getId());
         return novoJogo;
     }
 
     /** Copia os registros não excluídos e devolve o mapa id antigo -> cópia. */
-    private void copiarRegras(Long jogoOrigemId, Jogo novoJogo) {
+    private void copiarRegras(Long jogoOrigemId, Jogo novoJogo, Map<Long, AtributoConfig> atributos,
+                              Map<Long, AptidaoConfig> aptidoes, Map<Long, BonusConfig> bonus) {
         regrasJogoRepository.findByJogoId(jogoOrigemId).ifPresent(origem ->
                 regrasJogoRepository.save(RegrasJogo.builder()
                         .jogo(novoJogo)
                         .partesDesligadas(new LinkedHashSet<>(origem.getPartesDesligadas()))
                         .danoMembroAfetaVidaTotal(origem.getDanoMembroAfetaVidaTotal())
+                        .faixasCarga(religarFaixas(origem.getFaixasCarga(), atributos, aptidoes, bonus))
                         .build()));
+    }
+
+    /** Troca o id do alvo pelo da cópia; alvo excluído fica de fora. */
+    private List<FaixaCarga> religarFaixas(List<FaixaCarga> faixas, Map<Long, AtributoConfig> atributos,
+                                           Map<Long, AptidaoConfig> aptidoes, Map<Long, BonusConfig> bonus) {
+        List<FaixaCarga> copias = new ArrayList<>();
+        for (FaixaCarga faixa : faixas) {
+            List<FaixaCarga.Penalidade> penalidades = new ArrayList<>();
+            for (FaixaCarga.Penalidade p : faixa.penalidades()) {
+                if (!p.alvo().temConfig()) {
+                    penalidades.add(p);
+                    continue;
+                }
+                Long novo = switch (p.alvo()) {
+                    case ATRIBUTO -> Optional.ofNullable(atributos.get(p.alvoConfigId()))
+                            .map(AtributoConfig::getId).orElse(null);
+                    case APTIDAO -> Optional.ofNullable(aptidoes.get(p.alvoConfigId()))
+                            .map(AptidaoConfig::getId).orElse(null);
+                    case BONUS -> Optional.ofNullable(bonus.get(p.alvoConfigId()))
+                            .map(BonusConfig::getId).orElse(null);
+                    case VIDA, ESSENCIA, AMEACA -> null;
+                };
+                if (novo != null) {
+                    penalidades.add(new FaixaCarga.Penalidade(p.alvo(), novo, p.valor()));
+                }
+            }
+            if (!penalidades.isEmpty()) {
+                copias.add(new FaixaCarga(faixa.aPartirDe(), penalidades));
+            }
+        }
+        return copias;
     }
 
     private <T extends BaseEntity> Map<Long, T> copiar(List<T> originais, Function<T, Long> id, UnaryOperator<T> copiador) {

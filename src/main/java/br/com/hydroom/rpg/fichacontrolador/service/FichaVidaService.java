@@ -58,6 +58,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class FichaVidaService {
 
+    private final CargaService cargaService;
     private final FichaRepository fichaRepository;
     private final FichaVidaRepository fichaVidaRepository;
     private final FichaVidaMembroRepository fichaVidaMembroRepository;
@@ -205,7 +206,8 @@ public class FichaVidaService {
                 membrosResponse,
                 podeEscrever(ficha) && !estaEncerrada(ficha),
                 vida.getRestauracoes(),
-                dadosVantagemService.daFicha(fichaId)
+                dadosVantagemService.daFicha(fichaId),
+                cargaService.situacao(ficha)
         );
     }
 

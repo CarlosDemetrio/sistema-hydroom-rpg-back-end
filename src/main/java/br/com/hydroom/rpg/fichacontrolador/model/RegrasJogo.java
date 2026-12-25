@@ -4,10 +4,12 @@ import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.SQLRestriction;
 
+import java.util.ArrayList;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
 
-/** Regras do jogo que o Mestre troca. Sem linha, tudo ligado: ela só nasce na primeira troca. */
+/** Regras do jogo que o Mestre troca. Sem linha, tudo ligado e sem faixas de peso. */
 @Entity
 @Table(name = "regras_jogo")
 @Data
@@ -31,6 +33,12 @@ public class RegrasJogo extends BaseEntity {
     @Column(name = "partes_desligadas", columnDefinition = "TEXT")
     @Builder.Default
     private Set<String> partesDesligadas = new LinkedHashSet<>();
+
+    /** Penalidades por excesso de peso. Vazio: não há penalidade. */
+    @Convert(converter = FaixasCargaConverter.class)
+    @Column(name = "faixas_carga", columnDefinition = "TEXT")
+    @Builder.Default
+    private List<FaixaCarga> faixasCarga = new ArrayList<>();
 
     /** Nulo é verdadeiro. */
     @Column(name = "dano_membro_afeta_vida")

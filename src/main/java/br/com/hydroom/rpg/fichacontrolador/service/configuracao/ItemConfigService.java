@@ -19,6 +19,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import br.com.hydroom.rpg.fichacontrolador.service.CargaService;
 import java.util.List;
 
 /**
@@ -34,14 +35,28 @@ public class ItemConfigService extends AbstractConfiguracaoService<ItemConfig, I
 
     private final RaridadeItemConfigRepository raridadeRepository;
     private final TipoItemConfigRepository tipoRepository;
+    private final CargaService cargaService;
 
     public ItemConfigService(
             ItemConfigRepository repository,
             RaridadeItemConfigRepository raridadeRepository,
-            TipoItemConfigRepository tipoRepository) {
+            TipoItemConfigRepository tipoRepository,
+            CargaService cargaService) {
         super(repository, "ItemConfig");
+        this.cargaService = cargaService;
         this.raridadeRepository = raridadeRepository;
         this.tipoRepository = tipoRepository;
+    }
+
+    /**
+     * O item do catálogo só mexe nas fichas quando o peso muda, e só onde o excesso penaliza.
+     * Criar não recalcula (ninguém o carrega) nem excluir (o que está em uso não sai).
+     */
+    @Override
+    protected boolean atualizacaoAfetaCalculo(ItemConfig existente, ItemConfig atualizado) {
+        return atualizado.getPeso() != null
+                && (existente.getPeso() == null || atualizado.getPeso().compareTo(existente.getPeso()) != 0)
+                && cargaService.pesa(existente.getJogo().getId());
     }
 
     @Override

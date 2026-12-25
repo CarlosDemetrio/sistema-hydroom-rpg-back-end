@@ -1,8 +1,10 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.model.enums.FichaStatus;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Parte;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.CargaResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.FichaItemAdicionarRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.FichaItemCustomizadoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.FichaItemDuracaoRequest;
@@ -33,7 +35,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -66,7 +67,7 @@ public class FichaItemService {
     private final FichaService fichaService;
     private final Eventos eventos;
     private final PartesDoJogoService partesDoJogoService;
-    private final FormulaEvaluatorService formulaEvaluatorService;
+    private final CargaService cargaService;
 
     /**
      * Lista o inventário completo de uma ficha, separado por equipados e em estoque.
@@ -81,51 +82,20 @@ public class FichaItemService {
         return fichaItemRepository.findByFichaIdWithDetails(fichaId);
     }
 
-    /**
-     * Calcula o peso total do inventário (equipados + não equipados).
-     */
-    public BigDecimal calcularPesoTotal(List<FichaItem> itens) {
-        return itens.stream()
-                .map(item -> calcularPesoEfetivo(item)
-                        .multiply(BigDecimal.valueOf(item.getQuantidade())))
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+    /** Peso, limite e penalidade atual; nulo com Peso e carga desligada. */
+    public CargaResponse carga(Long fichaId) {
+        return cargaService.situacao(buscarFicha(fichaId));
     }
 
-    /**
-     * Calcula o peso efetivo de um item: fichaItem.peso ?? itemConfig.peso ?? ZERO.
-     */
-    public BigDecimal calcularPesoEfetivo(FichaItem item) {
-        if (item.getPeso() != null) {
-            return item.getPeso();
+    /** O peso mudou: só há o que recalcular se o jogo penaliza excesso e a ficha segue em jogo. */
+    private void recalcularPeloPeso(Ficha ficha) {
+        if (ficha.getStatus() == FichaStatus.MORTA || ficha.getStatus() == FichaStatus.ABANDONADA) {
+            return;
         }
-        if (item.getItemConfig() != null && item.getItemConfig().getPeso() != null) {
-            return item.getItemConfig().getPeso();
-        }
-        return BigDecimal.ZERO;
-    }
-
-    /**
-     * Capacidade de carga em kg: a fórmula de ímpeto do atributo FOR, que o Mestre edita.
-     * Zero (sem limite) se não há FOR, não há fórmula ou a fórmula falha.
-     */
-    public BigDecimal calcularCapacidadeCarga(Long fichaId) {
-        return fichaAtributoRepository.findByFichaIdWithConfig(fichaId).stream()
-                .filter(fa -> "FOR".equalsIgnoreCase(fa.getAtributoConfig().getAbreviacao()))
-                .findFirst()
-                .map(fa -> cargaPela(fa.getAtributoConfig().getFormulaImpeto(), fa.getTotal()))
-                .orElse(BigDecimal.ZERO);
-    }
-
-    private BigDecimal cargaPela(String formula, int totalForca) {
-        if (formula == null || formula.isBlank()) {
-            return BigDecimal.ZERO;
-        }
-        try {
-            double carga = formulaEvaluatorService.calcularImpeto(formula, totalForca);
-            return BigDecimal.valueOf(Math.max(0, carga)).setScale(2, RoundingMode.HALF_UP);
-        } catch (RuntimeException e) {
-            log.warn("Fórmula de carga inválida '{}': {}", formula, e.getMessage());
-            return BigDecimal.ZERO;
+        // A trava vem antes de ler as faixas: quem as está mudando termina primeiro
+        fichaRepository.findByIdParaAlterar(ficha.getId());
+        if (cargaService.pesa(ficha.getJogo().getId())) {
+            fichaService.recalcularFicha(ficha.getId());
         }
     }
 
@@ -179,6 +149,7 @@ public class FichaItemService {
 
         fichaItem = fichaItemRepository.save(fichaItem);
         log.info("Item '{}' adicionado ao inventário da ficha {} por {}", fichaItem.getNome(), fichaId, usuarioAtualId);
+        recalcularPeloPeso(ficha);
         eventos.ficha(fichaItem.getFicha(), Parte.ITENS, "adicionou " + fichaItem.getNome());
         return fichaItem;
     }
@@ -222,6 +193,7 @@ public class FichaItemService {
 
         fichaItem = fichaItemRepository.save(fichaItem);
         log.info("Item customizado '{}' adicionado ao inventário da ficha {} pelo Mestre {}", fichaItem.getNome(), fichaId, usuarioAtualId);
+        recalcularPeloPeso(ficha);
         eventos.ficha(fichaItem.getFicha(), Parte.ITENS, "adicionou " + fichaItem.getNome());
         return fichaItem;
     }
@@ -354,6 +326,8 @@ public class FichaItemService {
 
         if (estaEquipado) {
             fichaService.recalcularFicha(fichaId);
+        } else {
+            recalcularPeloPeso(fichaItem.getFicha());
         }
 
         log.info("Item '{}' removido do inventário da ficha {} por {}", fichaItem.getNome(), fichaId, usuarioAtualId);

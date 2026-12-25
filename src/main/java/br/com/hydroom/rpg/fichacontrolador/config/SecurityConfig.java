@@ -150,6 +150,9 @@ public class SecurityConfig {
         configuration.setExposedHeaders(Arrays.asList(
                 "X-Total-Count",
                 "X-Fichas-Recalculadas",
+                "X-Selo",
+                "X-Copia",
+                "X-Aparelho",
                 "Link"
         ));
         configuration.setAllowCredentials(true);

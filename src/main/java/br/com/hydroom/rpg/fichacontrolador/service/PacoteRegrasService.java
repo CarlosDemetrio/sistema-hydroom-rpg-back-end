@@ -3,15 +3,19 @@ package br.com.hydroom.rpg.fichacontrolador.service;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ModoCustoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.FaixaCargaResponse;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.RegrasJogoResponse;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.configuracao.DinheiroInicialResponse;
 import br.com.hydroom.rpg.fichacontrolador.repository.JogoRepository;
+import br.com.hydroom.rpg.fichacontrolador.service.PacotesProntos.Chave;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.*;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -45,6 +49,17 @@ public class PacoteRegrasService {
     private final DadoProspeccaoConfiguracaoService dados;
     private final HabilidadeConfigService habilidades;
     private final PartesDoJogoService partesDoJogoService;
+    private final VisibilidadeDeVantagens visibilidade;
+    private final ItemConfigService itens;
+    private final RaridadeItemConfigService raridadesItem;
+    private final TipoItemConfigService tiposItem;
+    private final MoedaConfigService moedas;
+    private final CondicaoConfiguracaoService condicoes;
+    private final NpcDificuldadeConfiguracaoService npcDificuldades;
+    private final ClasseEquipamentoInicialService classeEquipamentos;
+    private final RacaEquipamentoInicialService racaEquipamentos;
+    private final DinheiroInicialService dinheiro;
+    private final RegrasJogoService regrasJogo;
 
     public record Pacote(
             Long versao,
@@ -72,28 +87,50 @@ public class PacoteRegrasService {
             List<HabilidadeConfig> habilidades,
             ModoCustoVantagem modoCustoVantagem,
             /* Os ids que valem em cada papel */
-            PapeisDeAtributo papeis
+            PapeisDeAtributo papeis,
+            List<ItemConfig> itens,
+            List<RaridadeItemConfig> raridadesItem,
+            List<TipoItemConfig> tiposItem,
+            List<MoedaConfig> moedas,
+            List<CondicaoConfig> condicoes,
+            /* Nulo para o Jogador, que nem os consulta */
+            List<NpcDificuldadeConfig> npcDificuldades,
+            List<ClasseEquipamentoInicial> classeEquipamentos,
+            List<RacaEquipamentoInicial> racaEquipamentos,
+            Map<Long, List<DinheiroInicialResponse>> classeDinheiro,
+            Map<Long, List<DinheiroInicialResponse>> racaDinheiro,
+            RegrasJogoResponse regras,
+            List<FaixaCargaResponse> faixasCarga
     ) {}
 
     /**
-     * Vazio quando a versão já é a que o aparelho tem. Jogador não recebe Insólitus: são
-     * revelados pelo Mestre, na ficha. Quem pode aparecer para ele está em
-     * {@code vantagensDoJogador}; o que aponta para fora desse conjunto (Insólitus ou excluída)
-     * é filtrado na resposta, sem carregar a referência.
+     * Quem pede e o que o jogo tem agora. Os segredos vêm antes da versão e das listas, e são
+     * eles, sem nova consulta, que filtram o conteúdo: concessão no meio da montagem não entra no
+     * que é guardado para quem não a tinha.
      */
-    public Optional<Pacote> montar(Long jogoId, Long versaoConhecida) {
-        // Lida antes das listas: mudança no meio deixa a versão velha e o aparelho busca de novo.
+    public Chave chave(Long jogoId) {
+        boolean mestre = authorizationService.isMestreNoJogo(jogoId);
+        List<Long> segredos = mestre ? List.of() : visibilidade.segredos(jogoId);
+        // Lida antes das listas: mudança no meio deixa o conteúdo na versão velha, que ninguém mais pede
         Long versao = jogoRepository.findVersaoRegras(jogoId)
                 .orElseThrow(() -> new ResourceNotFoundException("Jogo não encontrado: " + jogoId));
-        if (versao.equals(versaoConhecida)) {
-            return Optional.empty();
-        }
-        boolean mestre = authorizationService.isMestreNoJogo(jogoId);
+        return new Chave(jogoId, versao, mestre ? "MESTRE" : "JOGADOR", segredos);
+    }
+
+    /**
+     * Jogador só recebe os Insólitus de {@code chave.segredos()}. Quem pode aparecer para ele está
+     * em {@code vantagensDoJogador}; o que aponta para fora desse conjunto (Insólitus alheio ou
+     * excluída) é filtrado na resposta, sem carregar a referência.
+     */
+    public Pacote montar(Chave chave) {
+        Long jogoId = chave.jogoId();
+        boolean mestre = chave.mestre();
+        Set<Long> segredos = Set.copyOf(chave.segredos());
         List<ClassePersonagem> doJogoClasses = classes.listar(jogoId);
         List<Raca> doJogoRacas = racas.listar(jogoId);
         List<VantagemConfig> doJogoVantagens = vantagens.listar(jogoId);
         Set<Long> visiveis = doJogoVantagens.stream()
-                .filter(VisibilidadeDeVantagens::abertaAoJogador)
+                .filter(v -> VisibilidadeDeVantagens.abertaAoJogador(v) || segredos.contains(v.getId()))
                 .map(VantagemConfig::getId)
                 .collect(Collectors.toSet());
 
@@ -103,8 +140,8 @@ public class PacoteRegrasService {
         List<AtributoConfig> doJogoAtributos = atributos.listar(jogoId);
         PartesDoJogo partes = partesDoJogoService.doJogo(jogoId);
 
-        return Optional.of(new Pacote(
-                versao,
+        return new Pacote(
+                chave.versao(),
                 mestre,
                 visiveis,
                 doJogoAtributos,
@@ -130,7 +167,20 @@ public class PacoteRegrasService {
                 dados.listar(jogoId),
                 habilidades.listar(jogoId),
                 partes.modoCustoVantagem(),
-                partes.papeis().efetivos(doJogoAtributos)));
+                partes.papeis().efetivos(doJogoAtributos),
+                itens.listarComFiltros(jogoId, null, null, null, Pageable.unpaged()).getContent(),
+                raridadesItem.listar(jogoId),
+                tiposItem.listar(jogoId),
+                moedas.listar(jogoId),
+                condicoes.listar(jogoId),
+                mestre ? npcDificuldades.listar(jogoId) : null,
+                naOrdemDosDonos(idsClasses, classeEquipamentos.listarDeVarias(idsClasses),
+                        e -> e.getClasse().getId()),
+                naOrdemDosDonos(idsRacas, racaEquipamentos.listarDeVarias(idsRacas), e -> e.getRaca().getId()),
+                dinheiro.dasClasses(jogoId, idsClasses),
+                dinheiro.dasRacas(jogoId, idsRacas),
+                regrasJogo.buscar(jogoId),
+                regrasJogo.faixasDeCarga(jogoId));
     }
 
     /** Mesma saída de buscar dono por dono: na ordem dos donos e, em cada um, na ordem recebida. */

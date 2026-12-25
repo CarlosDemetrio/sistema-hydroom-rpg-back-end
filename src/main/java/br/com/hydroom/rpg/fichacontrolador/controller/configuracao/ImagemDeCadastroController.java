@@ -5,10 +5,13 @@ import br.com.hydroom.rpg.fichacontrolador.model.BaseEntity;
 import br.com.hydroom.rpg.fichacontrolador.model.ComImagem;
 import br.com.hydroom.rpg.fichacontrolador.model.ItemConfig;
 import br.com.hydroom.rpg.fichacontrolador.model.Raca;
+import br.com.hydroom.rpg.fichacontrolador.controller.Copias;
 import br.com.hydroom.rpg.fichacontrolador.service.ImagemDeCadastroService;
+import br.com.hydroom.rpg.fichacontrolador.service.PacotesProntos;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.InputStreamResource;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
@@ -19,6 +22,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -34,6 +38,9 @@ import java.time.Duration;
 public class ImagemDeCadastroController {
 
     private final ImagemDeCadastroService service;
+
+    @Value("${app.cache.cloudflare:true}")
+    private boolean cloudflare;
 
     @PostMapping("/racas/{id}/imagem")
     @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('RACA', #id)")
@@ -61,8 +68,9 @@ public class ImagemDeCadastroController {
     @Operation(summary = "Arquivo da imagem da raça", description = "tamanho=miniatura devolve a versão pequena.")
     public ResponseEntity<InputStreamResource> arquivoDaRaca(
             @PathVariable Long id,
-            @RequestParam(value = "tamanho", required = false) String tamanho) {
-        return arquivo(Raca.class, id, tamanho);
+            @RequestParam(value = "tamanho", required = false) String tamanho,
+            @RequestHeader(value = "X-Copias", required = false) String copias) {
+        return arquivo(Raca.class, id, tamanho, copias);
     }
 
     @PostMapping("/itens/{id}/imagem")
@@ -91,20 +99,34 @@ public class ImagemDeCadastroController {
     @Operation(summary = "Arquivo da imagem do item", description = "tamanho=miniatura devolve a versão pequena.")
     public ResponseEntity<InputStreamResource> arquivoDoItem(
             @PathVariable Long id,
-            @RequestParam(value = "tamanho", required = false) String tamanho) {
-        return arquivo(ItemConfig.class, id, tamanho);
+            @RequestParam(value = "tamanho", required = false) String tamanho,
+            @RequestHeader(value = "X-Copias", required = false) String copias) {
+        return arquivo(ItemConfig.class, id, tamanho, copias);
     }
 
     private <T extends BaseEntity & ComImagem> ResponseEntity<InputStreamResource> arquivo(Class<T> tipo, Long id,
-                                                                                         String tamanho) {
+                                                                                         String tamanho,
+                                                                                         String copias) {
         // Duas chamadas de propósito: a conexão do banco é solta antes de falar com o R2
         String chave = service.localizarArquivo(tipo, id, "miniatura".equals(tamanho));
+        // O selo não mostra a chave do arquivo
+        String selo = PacotesProntos.resumo(chave);
+        // O endereço muda a cada troca: o aparelho pode guardar por muito tempo
+        CacheControl guardar = CacheControl.maxAge(Duration.ofDays(365)).cachePrivate().immutable();
+        if (cloudflare && Copias.tem(copias, selo)) {
+            // A borda já tem o arquivo: nem abre o armazenamento
+            return ResponseEntity.noContent().cacheControl(guardar)
+                    .header("X-Selo", selo).header("X-Copia", "usar").build();
+        }
         var arquivo = service.abrirArquivo(chave, id);
-        return ResponseEntity.ok()
+        var resposta = ResponseEntity.ok().header("X-Selo", selo);
+        if (cloudflare) {
+            resposta.header("X-Copia", "guardar");
+        }
+        return resposta
                 .contentType(MediaType.parseMediaType(arquivo.tipo()))
                 .contentLength(arquivo.tamanho())
-                // O endereço muda a cada troca: o aparelho pode guardar por muito tempo
-                .cacheControl(CacheControl.maxAge(Duration.ofDays(365)).cachePrivate().immutable())
+                .cacheControl(guardar)
                 .body(new InputStreamResource(arquivo.fluxo()));
     }
 }

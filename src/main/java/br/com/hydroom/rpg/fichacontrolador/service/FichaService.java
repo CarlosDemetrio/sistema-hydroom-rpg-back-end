@@ -611,9 +611,17 @@ public class FichaService {
      */
     @Transactional
     public Ficha duplicar(Long fichaId, String novoNome, boolean manterJogador) {
+        // Companheiro: o dono é travado antes, como em excluirNpc, para a cópia não nascer órfã
+        Long donoId = fichaRepository.findDonoFichaId(fichaId).orElse(null);
+        boolean donoExcluido = donoId != null && fichaRepository.findByIdParaAlterar(donoId).isEmpty();
+
         // Com trava: a cópia não pega a ficha no meio de uma troca de classe ou de um gasto
         Ficha original = fichaRepository.findByIdParaAlterar(fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
+        if (original.ehCompanheiro()) {
+            // Se já estava carregada, a trava não a atualiza
+            entityManager.refresh(original);
+        }
 
         Usuario usuarioAtual = getUsuarioAtual();
         Long jogoId = original.getJogo().getId();
@@ -632,6 +640,9 @@ public class FichaService {
 
         if (!isMestre && original.ehCompanheiro()) {
             throw new ForbiddenException("Só o Mestre duplica um companheiro.");
+        }
+        if (donoExcluido) {
+            throw new BusinessException("O dono deste companheiro foi excluído.");
         }
 
         // A cópia de companheiro segue sempre com o jogador do dono

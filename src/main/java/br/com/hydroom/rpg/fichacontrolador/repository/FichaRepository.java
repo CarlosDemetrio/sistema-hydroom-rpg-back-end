@@ -18,10 +18,6 @@ public interface FichaRepository extends JpaRepository<Ficha, Long> {
 
     List<Ficha> findByJogoId(Long jogoId);
 
-    List<Ficha> findByJogoIdAndIsNpcFalseOrderByNome(Long jogoId);
-
-    List<Ficha> findByJogoIdAndIsNpcTrue(Long jogoId);
-
     List<Ficha> findByJogadorId(Long jogadorId);
 
     List<Ficha> findByJogoIdAndJogadorId(Long jogoId, Long jogadorId);
@@ -345,6 +341,10 @@ public interface FichaRepository extends JpaRepository<Ficha, Long> {
             @Param("jogoId") Long jogoId,
             @Param("donoId") Long donoId,
             @Param("jogadorId") Long jogadorId);
+
+    /** O dono de um companheiro, sem carregar a ficha; vazio nas demais. */
+    @Query("SELECT f.donoFichaId FROM Ficha f WHERE f.id = :id")
+    Optional<Long> findDonoFichaId(@Param("id") Long id);
 
     /** Companheiros de uma ficha, travados em ordem de id. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)

@@ -265,7 +265,8 @@ public class ConfigExportImportService {
                                         nome(nomesAptidoes, e.getAptidaoAlvo(), AptidaoConfig::getId),
                                         nome(nomesBonus, e.getBonusAlvo(), BonusConfig::getId),
                                         nome(nomesMembros, e.getMembroAlvo(), MembroCorpoConfig::getId),
-                                        e.getValorFixo(), e.getValorPorNivel(), e.getFormula(), e.getDescricaoEfeito()))
+                                        e.getValorFixo(), e.getValorPorNivel(), e.getFormula(), e.getDescricaoEfeito(),
+                                        e.getDadoNome(), e.getDadoFaces(), e.getDadoReinicia()))
                                 .toList(),
                         ativos(preRequisitoRepository.findByVantagemId(v.getId())).stream()
                                 .filter(p -> !perdeuAlvo(p.getRequisito(), nome(nomesVantagens, p.getRequisito(), VantagemConfig::getId))
@@ -947,6 +948,9 @@ public class ConfigExportImportService {
                     .valorPorNivel(efeito.valorPorNivel())
                     .formula(efeito.formula())
                     .descricaoEfeito(efeito.descricaoEfeito())
+                    .dadoNome(efeito.dadoNome())
+                    .dadoFaces(efeito.dadoFaces())
+                    .dadoReinicia(efeito.dadoReinicia())
                     .build());
         }
         for (var pre : lista(item.preRequisitos())) {

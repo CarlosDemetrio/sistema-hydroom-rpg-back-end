@@ -57,6 +57,7 @@ public class FichaPreviewService {
 
     private final FichaCalculationService calculationService;
     private final PartesDoJogoService partesDoJogoService;
+    private final EfeitosTemporariosService efeitosTemporariosService;
 
     /**
      * Simula o recálculo da ficha com as mudanças informadas, sem persistir.
@@ -118,6 +119,10 @@ public class FichaPreviewService {
                 partes.ligada(ParteDoJogo.ESSENCIA)
                         ? numero(ficha, essencia.getId(), null, "Essência", essencia.getTotal(),
                                 origens.de(simulacao.essencia()))
+                        : null,
+                partes.ligada(ParteDoJogo.AMEACA)
+                        ? numero(ficha, gravados.ameaca().getId(), null, "Ameaça", gravados.ameaca().getTotal(),
+                                origens.de(simulacao.ameaca()))
                         : null
         );
     }
@@ -224,7 +229,8 @@ public class FichaPreviewService {
                 fichaSimulada, atributosSimulados, aptidoesSimuladas, bonusSimulados,
                 vidaSimulada, membrosSimulados, essenciaSimulada, ameacaSimulada,
                 racaBonusAtributos, classeBonus, classeAptidaoBonus, vantagens,
-                dadosOrdenados, prospeccoesSimuladas, itensEquipados, partes);
+                dadosOrdenados, prospeccoesSimuladas, itensEquipados, partes,
+                efeitosTemporariosService.daFicha(fichaId));
 
         return new Simulacao(fichaSimulada, atributosSimulados, aptidoesSimuladas, bonusSimulados,
                 vidaSimulada, membrosSimulados, essenciaSimulada, ameacaSimulada, origens, partes);
@@ -286,6 +292,7 @@ public class FichaPreviewService {
                 .outros(original.getOutros())
                 .vidaTotal(original.getVidaTotal())
                 .vidaAtual(original.getVidaAtual())
+                .teto(original.getTeto())
                 .build();
     }
 
@@ -308,6 +315,7 @@ public class FichaPreviewService {
                 .outros(original.getOutros())
                 .total(original.getTotal())
                 .essenciaAtual(original.getEssenciaAtual())
+                .teto(original.getTeto())
                 .build();
     }
 
@@ -370,7 +378,8 @@ public class FichaPreviewService {
                         a.getOutros(),
                         a.getTotal(),
                         a.getImpeto(),
-                        ConferenciaOrigens.conferir(ficha, "atributo " + a.getId(), origens.de(a), a.getTotal())
+                        ConferenciaOrigens.conferir(ficha, "atributo " + a.getId(), origens.de(a), a.getTotal()),
+                        a.getAjuste()
                 ))
                 .toList();
 
@@ -384,7 +393,8 @@ public class FichaPreviewService {
                         a.getClasse(),
                         a.getOutros(),
                         a.getTotal(),
-                        ConferenciaOrigens.conferir(ficha, "aptidão " + a.getId(), origens.de(a), a.getTotal())
+                        ConferenciaOrigens.conferir(ficha, "aptidão " + a.getId(), origens.de(a), a.getTotal()),
+                        a.getAjuste()
                 ))
                 .toList();
 
@@ -401,7 +411,8 @@ public class FichaPreviewService {
                         b.getGloria(),
                         b.getOutros(),
                         b.getTotal(),
-                        ConferenciaOrigens.conferir(ficha, "bônus " + b.getId(), origens.de(b), b.getTotal())
+                        ConferenciaOrigens.conferir(ficha, "bônus " + b.getId(), origens.de(b), b.getTotal()),
+                        b.getAjuste()
                 ))
                 .toList();
 
@@ -420,7 +431,8 @@ public class FichaPreviewService {
                 vida.getOutros(),
                 vida.getVidaTotal(),
                 membrosPrev,
-                ConferenciaOrigens.conferir(ficha, "vida", origens.de(vida), vida.getVidaTotal())
+                ConferenciaOrigens.conferir(ficha, "vida", origens.de(vida), vida.getVidaTotal()),
+                vida.getAjuste()
         );
 
         FichaPreviewResponse.EssenciaPreview essenciaPrev = !partes.ligada(ParteDoJogo.ESSENCIA)
@@ -428,7 +440,8 @@ public class FichaPreviewService {
                 essencia.getVantagens(),
                 essencia.getOutros(),
                 essencia.getTotal(),
-                ConferenciaOrigens.conferir(ficha, "essência", origens.de(essencia), essencia.getTotal())
+                ConferenciaOrigens.conferir(ficha, "essência", origens.de(essencia), essencia.getTotal()),
+                essencia.getAjuste()
         );
 
         FichaPreviewResponse.AmeacaPreview ameacaPrev = !partes.ligada(ParteDoJogo.AMEACA)
@@ -437,7 +450,9 @@ public class FichaPreviewService {
                 ameaca.getTitulos(),
                 ameaca.getRenascimentos(),
                 ameaca.getOutros(),
-                ameaca.getTotal()
+                ameaca.getTotal(),
+                ConferenciaOrigens.conferir(ficha, "ameaça", origens.de(ameaca), ameaca.getTotal()),
+                ameaca.getAjuste()
         );
 
         return new FichaPreviewResponse(

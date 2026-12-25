@@ -174,7 +174,10 @@ public record ConfigExportResponse(
             BigDecimal valorFixo,
             BigDecimal valorPorNivel,
             String formula,
-            String descricaoEfeito
+            String descricaoEfeito,
+            String dadoNome,
+            String dadoFaces,
+            Boolean dadoReinicia
     ) {}
 
     public record PreRequisitoExport(

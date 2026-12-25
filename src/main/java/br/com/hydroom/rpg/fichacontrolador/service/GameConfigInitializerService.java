@@ -892,7 +892,10 @@ public class GameConfigInitializerService {
                 .valorFixo(dto.valorFixo())
                 .valorPorNivel(dto.valorPorNivel())
                 .formula(dto.formula())
-                .descricaoEfeito(dto.descricaoEfeito());
+                .descricaoEfeito(dto.descricaoEfeito())
+                .dadoNome(dto.dadoNome())
+                .dadoFaces(dto.dadoFaces())
+                .dadoReinicia(dto.dadoReinicia());
 
         if (dto.bonusAlvoNome() != null) {
             BonusConfig bonus = bonusMap.get(dto.bonusAlvoNome());

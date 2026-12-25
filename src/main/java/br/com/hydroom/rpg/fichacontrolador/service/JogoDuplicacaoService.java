@@ -344,6 +344,9 @@ public class JogoDuplicacaoService {
                         .valorPorNivel(original.getValorPorNivel())
                         .formula(original.getFormula())
                         .descricaoEfeito(original.getDescricaoEfeito())
+                        .dadoNome(original.getDadoNome())
+                        .dadoFaces(original.getDadoFaces())
+                        .dadoReinicia(original.getDadoReinicia())
                         .build());
             }
         });

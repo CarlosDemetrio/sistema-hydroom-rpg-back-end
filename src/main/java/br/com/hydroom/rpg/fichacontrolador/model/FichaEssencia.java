@@ -83,6 +83,23 @@ public class FichaEssencia extends BaseEntity {
     @Column(name = "essencia_atual", nullable = false)
     private Integer essenciaAtual = 0;
 
+    /** Soma dos efeitos temporários (ajuste do Mestre, condição). Zerada e refeita a cada recálculo. */
+    @Builder.Default
+    @Column(name = "ajuste")
+    private Integer ajuste = 0;
+
+    /**
+     * Total sem as penalidades temporárias, gravado a cada recálculo: é até onde o atual pode ir.
+     * Nulo vale o total.
+     */
+    @Column(name = "teto")
+    private Integer teto;
+
+    public int tetoOuTotal() {
+        // Nunca abaixo do total: sem penalidade os dois são o mesmo número
+        return Math.max(teto != null ? teto : 0, total != null ? total : 0);
+    }
+
     /**
      * Recalcula e persiste o total.
      */
@@ -90,6 +107,7 @@ public class FichaEssencia extends BaseEntity {
         this.total = (renascimentos != null ? renascimentos : 0) +
                      (vantagens != null ? vantagens : 0) +
                      (itens != null ? itens : 0) +
-                     (outros != null ? outros : 0);
+                     (outros != null ? outros : 0) +
+                     (ajuste != null ? ajuste : 0);
     }
 }

@@ -83,6 +83,11 @@ public class FichaBonus extends BaseEntity {
     @Column(name = "total", nullable = false)
     private Integer total = 0;
 
+    /** Soma dos efeitos temporários (ajuste do Mestre, condição). Zerada e refeita a cada recálculo. */
+    @Builder.Default
+    @Column(name = "ajuste")
+    private Integer ajuste = 0;
+
     /**
      * Recalcula e persiste o total.
      */
@@ -92,6 +97,7 @@ public class FichaBonus extends BaseEntity {
                      (classe != null ? classe : 0) +
                      (itens != null ? itens : 0) +
                      (gloria != null ? gloria : 0) +
-                     (outros != null ? outros : 0);
+                     (outros != null ? outros : 0) +
+                     (ajuste != null ? ajuste : 0);
     }
 }

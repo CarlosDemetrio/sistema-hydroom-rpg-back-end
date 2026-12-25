@@ -88,4 +88,18 @@ public class VantagemEfeito extends BaseEntity {
     /** Descrição textual do efeito visível ao jogador. */
     @Column(name = "descricao_efeito", length = 500)
     private String descricaoEfeito;
+
+    // ===== DADO (só DADO_UP) =====
+
+    /** Vantagens com o mesmo nome de dado formam um dado só; nulo vale o nome da vantagem. */
+    @Column(name = "dado_nome", length = 60)
+    private String dadoNome;
+
+    /** Faces por nível, "3,4,5"; nulo usa os dados de prospecção do jogo. */
+    @Column(name = "dado_faces", length = 100)
+    private String dadoFaces;
+
+    /** Depois do último tipo, soma um novo dado. */
+    @Column(name = "dado_reinicia")
+    private Boolean dadoReinicia;
 }

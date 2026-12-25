@@ -190,7 +190,7 @@ class FichaOrigensIntegrationTest {
                 tuple(TipoOrigem.VANTAGEM, "Muralha de teste", 1, false),
                 tuple(TipoOrigem.VANTAGEM, "Pacto de teste", 1, true),
                 tuple(TipoOrigem.ITEM, "Anel de ferro de teste", 1, false),
-                tuple(TipoOrigem.OUTROS, "Glória", 1, false),
+                tuple(TipoOrigem.GLORIA, "Glória", 1, false),
                 tuple(TipoOrigem.OUTROS, "Outros", -1, false));
 
         int vigorTotal = totalDoAtributo("VIG");

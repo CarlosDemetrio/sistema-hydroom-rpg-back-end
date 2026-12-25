@@ -3,6 +3,8 @@ package br.com.hydroom.rpg.fichacontrolador.service.configuracao;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
 import static br.com.hydroom.rpg.fichacontrolador.service.MesmoJogo.doJogo;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.CriarVantagemEfeitoRequest;
+import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
+import br.com.hydroom.rpg.fichacontrolador.service.DadosVantagemService;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
 import br.com.hydroom.rpg.fichacontrolador.model.AptidaoConfig;
@@ -17,12 +19,14 @@ import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoAtributoReposi
 import br.com.hydroom.rpg.fichacontrolador.repository.MembroCorpoConfigRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.VantagemConfigRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.VantagemEfeitoRepository;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoEfeito;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Service para gerenciamento de efeitos de vantagem.
@@ -85,6 +89,7 @@ public class VantagemEfeitoService {
             .descricaoEfeito(request.descricaoEfeito())
             .build();
 
+        preencherDado(efeito, request);
         resolverAlvo(efeito, request, jogoId);
         validarCamposObrigatorios(efeito);
 
@@ -115,6 +120,23 @@ public class VantagemEfeitoService {
     }
 
     // ===== HELPERS PRIVADOS =====
+
+    /** Os campos do dado só existem em DADO_UP. */
+    private void preencherDado(VantagemEfeito efeito, CriarVantagemEfeitoRequest request) {
+        if (request.tipoEfeito() != TipoEfeito.DADO_UP) {
+            return;
+        }
+        if (request.dadoNome() != null && !request.dadoNome().isBlank()) {
+            efeito.setDadoNome(request.dadoNome().trim());
+        }
+        if (request.dadoFaces() != null && !request.dadoFaces().isBlank()) {
+            List<Integer> faces = DadosVantagemService.lerFaces(request.dadoFaces())
+                    .orElseThrow(() -> new BusinessException(
+                            "As faces do dado são de 1 a 20 números de 2 a 100, separados por vírgula."));
+            efeito.setDadoFaces(faces.stream().map(String::valueOf).collect(Collectors.joining(",")));
+        }
+        efeito.setDadoReinicia(request.dadoReinicia());
+    }
 
     /**
      * Resolve a FK de alvo conforme o tipoEfeito, validando que pertence ao mesmo jogo.

@@ -41,6 +41,21 @@ public record CriarVantagemEfeitoRequest(
     String formula,
 
     @Size(max = 500, message = "Descrição do efeito deve ter no máximo 500 caracteres")
-    String descricaoEfeito
+    String descricaoEfeito,
 
-) {}
+    @Size(max = 60, message = "O nome do dado tem no máximo 60 caracteres")
+    String dadoNome,
+
+    @Size(max = 100, message = "A sequência de faces tem no máximo 100 caracteres")
+    String dadoFaces,
+
+    Boolean dadoReinicia
+
+) {
+    public CriarVantagemEfeitoRequest(TipoEfeito tipoEfeito, Long atributoAlvoId, Long aptidaoAlvoId,
+                                      Long bonusAlvoId, Long membroAlvoId, BigDecimal valorFixo,
+                                      BigDecimal valorPorNivel, String formula, String descricaoEfeito) {
+        this(tipoEfeito, atributoAlvoId, aptidaoAlvoId, bonusAlvoId, membroAlvoId, valorFixo, valorPorNivel,
+                formula, descricaoEfeito, null, null, null);
+    }
+}

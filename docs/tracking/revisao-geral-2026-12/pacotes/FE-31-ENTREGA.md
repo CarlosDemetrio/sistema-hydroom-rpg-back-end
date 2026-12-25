@@ -32,3 +32,20 @@ Prints: /private/tmp/claude-501/s/713755736772/scratchpad/entregas/erario-0159-p
 - Outros p-inputnumber do app com inputmode="numeric" no componente continuam abrindo o teclado decimal (itens, faixas de carga, sessão).
 
 Gate: jev-decide classify MEDIUM conf=0.95; gate COMPLETE conf=0.93 scope_creep=0.44 security=0.13. Não rodei o jev-gate v2.
+
+---
+# FE-31 · ajustes da revisão (branch fix/fe-moedas-config, sem push)
+
+- f9ce836 fix(dinheiro): o aviso de dinheiro pendente fala em salvar e aponta o botão certo
+- cb275b4 fix(moedas): excluir ou tirar o valor diz o que muda, e salvar não mexe na ordem
+- 33405d7 fix(moedas): a menor moeda devolve a relação guardada ao salvar
+
+- 1: já commitado em 33405d7 (a menor devolve a relacao que veio).
+- 2: o PUT não manda ordemExibicao.
+- 3: frase na confirmação de excluir e sob "Tem valor fixo" desligado; sem mudança de proporção, não aparece. Escrevi "Sem Prata", sem artigo, porque o gênero do nome é livre ("a Ouro" sairia errado).
+- Miúdos: "falta salvar" e o botão certo, inclusive com aparência junto; o título "Não foi salvo" ganhou teste.
+
+Checks: teste vermelho antes (6 falhas); specs tocados (moedas-config, classes e raças tela) 83/83; tsc app 0; ng build 0 (direto); eslint 0 erros, 10 avisos.
+Tela: confirmação a 390 claro, jar de 43181124: /private/tmp/claude-501/s/713755736772/scratchpad/entregas/erario-0219-excluir-390.png. A frase do diálogo de edição foi conferida só em teste.
+Nota: o ng build direto terminou e não saiu; encerrei só os processos com pasta na minha worktree e rodei de novo com limite de tempo.
+Publicação (do parecer): o servidor precisa ir antes; sem /configuracoes/moedas o apoio da tela de Itens falha.

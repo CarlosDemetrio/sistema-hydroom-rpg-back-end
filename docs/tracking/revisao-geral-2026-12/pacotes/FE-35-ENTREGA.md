@@ -23,3 +23,32 @@ Commits sobre 4b76911: b905305 histórico, motivo e correção · 1253515 nível
 
 ## Revisão do Orquestrador (25/12, 05:17)
 APROVADO 2e5f07f. Entra também o campo de XP que abre com 0 (5000 virava 50000).
+
+jev-decide gate: COMPLETE 0,77 (abaixo de 0,90); revisei o diff de produção (3 arquivos, +15 −8), sem excesso de escopo.
+
+# FE-35 · número selecionado ao focar (branch fix/fe-historico-xp, sem push)
+
+Commit d5c8256 · 5 arquivos, +172 −23. Um ouvinte só: src/app/shared/selecionar-numero.ts, ligado em app.ts.
+
+## Vale para
+input do p-inputnumber / p-input-number, input type=number e inputmode numeric/decimal (é o caso do dinheiro, que não é p-inputnumber). Só leitura e desligado ficam de fora.
+
+## Comportamento
+- Ganhou foco: tudo selecionado.
+- Segundo toque: cursor no ponto tocado. O Chrome, sozinho, mantém a seleção no toque (testei 4 formas em página vazia), por isso o ouvinte posiciona.
+- Mais e menos no toque: somam sem deixar o campo focado. No mouse o foco continua como antes, sem selecionar.
+- selecionarTudo da Sorte saiu.
+
+## Checks
+Vermelho antes · 35/35 (ouvinte, app.spec, aptidões, voltar-fecha.cobertura) · tsc ok · build ok · eslint 0 erros.
+jev-decide gate COMPLETE 0,67 (abaixo de 0,90): revisei o diff, sem excesso.
+
+## Navegador (Chromium, 390 com toque; mouse a 1440)
+Dinheiro (painel e ficha) abre com 1: tocar e digitar 5 dá 5 · segundo toque põe o cursor · +/− somam sem focar · texto comum intacto · 0 erros de página. Log e prints em entregas/carretel-prints/ (f1 a f3).
+
+## Limites
+- Não testei em aparelho real: o teclado em si não aparece no navegador de teste (conferi que o campo não fica focado).
+- Navegador sem caretPositionFromPoint (iPhone antigo): o segundo toque leva o cursor ao fim.
+- O distribuidor de pontos mantém o select próprio (junto da lógica de excesso); não conflita.
+
+APROVADO d5c8256 (25/12, 05:26). Conferir em celular real: teclado ao tocar em mais e menos.

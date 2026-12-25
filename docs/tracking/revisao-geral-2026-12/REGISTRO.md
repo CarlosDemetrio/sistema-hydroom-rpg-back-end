@@ -542,3 +542,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - BE-75 entregue (a51fe378): 643 testes + 13 + 15, 2 em PG. Revisão com a Vedeta. Mudar a tabela de níveis NÃO enche (fica assim). BE-73 com o Alento, na mesma branch, contexto limpo. BE-79 sai quando BE-75 e BE-77 forem aprovados.
 - FE-111 entregue (2b556ed): 326 testes verdes nos 9 specs. Revisão de código com a Cotovia e teste como jogador com o Vigia. Sugestões aceitas para depois: Painel do Mestre explicar "Vida 0/0".
 - BE-87 (endereço do limite de pedidos) com a Escora, junto do BE-84; revisão Opus dos dois. OPS-13 (acesso ao servidor) anotado fora do repositório; depende de ok do dono.
+- FE-90 com telas conferidas (97d6467b); revisão de código com a Cotovia, depois do FE-111. Quatro acertos visuais do painel foram para o FE-98. Junção com fe-imagens-tags depois dos ajustes da Iluminura.

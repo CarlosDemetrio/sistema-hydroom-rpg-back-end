@@ -382,3 +382,6 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | BE-16A gastar item, fórmula e dado em item, efeito próprio, requisitos | Builder BE - Algibeira | fix/be-itens-uso (wt-itens) | em construção ([pacote](pacotes/BE-16A.md)); publica com FE-41 e FE-42 |
 | BE-41 servidor recusa sorte fora de −999 a 999 | Builder BE - Boia | fix/be-sorte-limite (wt-canal) | entregue em 083db756 ([entrega](pacotes/BE-41-ENTREGA.md)); falta 3a (achado do [parecer do FE-34](achados/REVISAO-FE-34.md)) |
 | BE-42 XP e renascimentos editados sem mínimo nem máximo; nível de atributo, dano por membro e XP concedido sem máximo | | | na fila, só o Mestre altera (lista na [entrega do BE-41](pacotes/BE-41-ENTREGA.md)) |
+| 3b peso, voltar do celular e temas (38469c0) | QA - Vigia | | NÃO PASSOU: A–D ([relatório](achados/QA-PESO-VOLTAR.md)); peso e temas certos no resto; terceira publicação espera o FE-65 |
+| FE-65 voltar nos menus e aviso de peso ao vivo | Builder FE - Portaló | fix/fe-voltar-menus (wt-menus) | em construção ([ficha](pacotes/FE-65.md)) |
+| FE-64 NPC visível só com nome e imagem na tela | Builder FE - Retrós | fix/fe-npc-visivel (wt-npc-fe) | em construção ([ficha](pacotes/BE-39.md)) |

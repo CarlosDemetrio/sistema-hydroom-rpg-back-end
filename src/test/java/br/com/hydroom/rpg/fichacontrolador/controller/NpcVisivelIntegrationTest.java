@@ -4,7 +4,6 @@ import br.com.hydroom.rpg.fichacontrolador.model.*;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.*;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaImagemRepository;
 import br.com.hydroom.rpg.fichacontrolador.service.imagens.ArmazenamentoImagens;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -15,8 +14,6 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -64,9 +61,6 @@ class NpcVisivelIntegrationTest extends ContratoMvcTestBase {
                 .containsEntry("descricao", "Segredo").containsEntry("avatarImagemId", avatar.intValue());
         assertThat(preenchidos(porId(mestre, npc))).contains("racaNome", "classeNome", "status", "nivel");
         como(jogador, get("/api/v1/fichas/{id}/resumo", npc)).andExpect(status().isForbidden());
-
-        gravar("travado-jogador", porId(jogador, npc));
-        gravar("travado-mestre", porId(mestre, npc));
     }
 
     @Test
@@ -79,9 +73,6 @@ class NpcVisivelIntegrationTest extends ContratoMvcTestBase {
                     "avatarImagemId");
         }
         assertThat(naLista(npc)).containsEntry("jogadorTemAcessoStats", true);
-
-        gravar("liberado-jogador", naLista(npc));
-        gravar("liberado-mestre", porId(mestre, npc));
     }
 
     @Test
@@ -200,11 +191,5 @@ class NpcVisivelIntegrationTest extends ContratoMvcTestBase {
             }
         });
         return campos;
-    }
-
-    private static void gravar(String nome, Map<String, Object> corpo) throws IOException {
-        Path pasta = Path.of(System.getProperty("java.io.tmpdir"), "npc-json");
-        Files.createDirectories(pasta);
-        Files.writeString(pasta.resolve(nome + ".json"), new ObjectMapper().writeValueAsString(corpo));
     }
 }

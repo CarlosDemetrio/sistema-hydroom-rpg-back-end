@@ -363,7 +363,7 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | Segunda publicação (24/12, 22h) | Orquestrador; Ops - Cais | main do back 033ab2f2 (árvore de ca7273bf), main do front 5072a92 | NO AR: servidor 22:05, telas 22:09. Fora: penalidade por peso, aparência, desvantagens, voltar do celular, miúdos |
 | Entregas aguardando 3a | FE-54 1edba2d (Dobradiça), FE-53B 51b28a9 (Balança), FE-33 941e555 (Pátina), FE-61 selects 93a8098 (Azulejo), BE-20C f8b1014b (Estanho) | ver pacotes *-ENTREGA* | FE-61 até 208ce7e APROVADO ([parecer](achados/REVISAO-FE-61.md)) |
 | BE-20C integrado (d2f81bb5), BE-20A integrado (fc49db6e) | Orquestrador | fix/revisao-geral | aprovados em 3a; publicar BE-20C só com FE-37 |
-| FE-34 ajuste do Mestre, Sorte e dado | Builder FE - Cravo | fix/fe-ajuste-dado (wt-ajuste) | entregue em 454134c ([entrega](pacotes/FE-34-ENTREGA.md)), 3a com o Diapasão ([pacote](pacotes/FE-34.md)) |
+| FE-34 ajuste do Mestre, Sorte e dado | Builder FE - Cravo | fix/fe-ajuste-dado (wt-ajuste) | entregue em 454134c ([entrega](pacotes/FE-34-ENTREGA.md)), AJUSTES ([parecer](achados/REVISAO-FE-34.md)), com o Cravo ([pacote](pacotes/FE-34.md)) |
 | BE-14A kit inicial da classe e da raça | Builder BE - Alforje | fix/be-kit-inicial (wt-kit) | entregue em 38ebb68c ([entrega](pacotes/BE-14A-ENTREGA.md)), APROVADO em b258460c ([parecer](achados/REVISAO-BE-14A-2.md)), integrado; aviso coberto em fd952e50, suíte do servidor verde ([pacote](pacotes/BE-14A.md)); entra junto com FE-29 |
 | Suítes da próxima leva | Orquestrador | front fix/fe-juncao-4 163b577: 3196 ok, build ok; back eee2e411: 1537 ok, 2 pulados | telas entram em fix/revisao-geral quando o Vigia terminar |
 | 3b tempo real, acesso e temas (5072a92, já no ar) | QA - Vigia | | dados certos; 3 falhas médias e 3 baixas ([relatório](achados/QA-TEMPO-REAL.md)) |
@@ -380,3 +380,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | BE-39 NPC visível: só nome e imagem para o Jogador | Builder BE - Alforje | fix/be-npc-visivel (wt-npc) | entregue em 98222229 ([entrega](pacotes/BE-39-ENTREGA.md)); falta 3a (Opus, permissão); publica junto com FE-64 |
 | BE-40 mudança de regra em tempo proporcional ao número de fichas | Builder BE - Boia | fix/be-recalculo (wt-canal) | em construção ([medidas](achados/BE-38-ESPERA.md)) |
 | BE-16A gastar item, fórmula e dado em item, efeito próprio, requisitos | Builder BE - Algibeira | fix/be-itens-uso (wt-itens) | em construção ([pacote](pacotes/BE-16A.md)); publica com FE-41 e FE-42 |
+| BE-41 servidor recusa sorte fora de −999 a 999 | | | na fila, pequeno (achado do [parecer do FE-34](achados/REVISAO-FE-34.md)) |

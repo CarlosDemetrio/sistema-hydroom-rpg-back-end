@@ -571,3 +571,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - DOC-1 etapa 3 (wiki, arquitetura) aceita e integrada (6901c044). Publicar a wiki só depois das telas novas no ar. Etapa 4 (regras do sistema) com o Cronista. FE-86: conferir o link dos termos na tela de entrada.
 - FE-110 revisado (Ferrete, Opus): guard aprovado em 72 combinações; ajuste da troca de conta em duas abas e link no papel certo com o Cabrestante.
 - QA-20 integrado (a84e1d13 e f798e56b na junção das telas). Relojoeiro dispensado; a medição final da suíte faço eu ao rodar as completas. Segunda vaga: não, por memória. Fila menor: Hibernate conferindo objetos antes de cada consulta toma metade da suíte do servidor.
+- FE-88 e FE-102 com os ajustes (40a1d89, a31f7c4): reconferência com a Cotovia. Iluminura faz a junção tags + detalhar (FE-90) com o ajuste pendente.

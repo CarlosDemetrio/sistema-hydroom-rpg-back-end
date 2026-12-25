@@ -502,3 +502,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - OPS-12: ficha no Grafana existente do Coolify, com painéis próprios (Cais, fase 1 agora). BE-82 (métricas em porta interna) depois do BE-67.
 - Companheiros: ux/PROPOSTA-COMPANHEIROS.md. Ordem BE-77 (Tratador, agora), 79 (depois do 75), 80 (depois do 76), FE-140 a 143; depois modelos (BE-81, FE-144). Não publicar BE-77 sem BE-79.
 - Grafana (Cais, fase 1): dá para ligar sem reiniciar nada, com um bloco no prometheus.yml e recarga a quente. BE-82 depois do BE-67. Esperando o dono: gravar o bloco também no repositório do outro projeto; por onde avisar.
+- DOC-1 etapa 0 aceita; etapa 1 com o Cronista. BE-83 (subir do zero) com a Escora, branch fix/be-subir-do-zero. Dono decide: licença, ligar a wiki do GitHub, registros internos no repositório público.

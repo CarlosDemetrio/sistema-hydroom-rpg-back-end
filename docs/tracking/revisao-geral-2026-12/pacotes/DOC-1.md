@@ -31,3 +31,10 @@ Branch própria em cada repositório, commits em português por página ou assun
 - Só dados de exemplo inventados: nenhum nome, e-mail ou foto de gente de verdade. Jogo de exemplo com cara de jogo (nomes, raças e NPCs coerentes), não "teste 1".
 - Imagens leves (WebP ou PNG comprimido), em `docs/wiki/imagens/`, com texto alternativo. Um roteiro que refaz todos os prints de uma vez, para atualizar quando a tela mudar.
 - Telas que vão mudar (menu das configurações, ficha, Painel): nos README usar as que já estão estáveis e refazer os prints depois da integração.
+
+## Decisões da etapa 0 (Orquestrador)
+- Aceitas: a planta com a correção, as duas páginas a mais, `docs/wiki/` como fonte e o jogo "As Cinzas de Varnholt".
+- Licença: não há arquivo de licença; tirar o selo MIT e não falar de licença até o dono decidir.
+- E-mail citado no achado 1: conferido, é texto de exemplo e autores de fontes. Não é o do dono.
+- Defeitos 1 a 4: pacote BE-83 (Builder BE - Escora). O README descreve o caminho que sair dele; o teste em pasta nova é feito depois dessa entrega, nas mesmas portas (8391, 4391, 8399, 5491), nunca ao mesmo tempo.
+- README: usar "Meus jogos" e os temas agora; Painel, ficha e criação entram e são refeitos depois da integração.

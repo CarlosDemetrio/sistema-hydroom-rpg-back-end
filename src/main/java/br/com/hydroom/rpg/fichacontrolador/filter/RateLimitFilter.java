@@ -25,7 +25,15 @@ import java.io.IOException;
 @Slf4j
 public class RateLimitFilter extends OncePerRequestFilter {
 
+    /** Marca o pedido que o {@link LimiteDoLoginFilter} já contou. */
+    static final String JA_CONTADO = RateLimitFilter.class.getName() + ".contado";
+
     private final RateLimitConfig rateLimitConfig;
+
+    @Override
+    protected boolean shouldNotFilter(@NonNull HttpServletRequest request) {
+        return request.getAttribute(JA_CONTADO) != null;
+    }
 
     @Override
     protected void doFilterInternal(@NonNull HttpServletRequest request,
@@ -82,7 +90,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
     /**
      * Obtém o IP real do cliente, considerando proxies.
      */
-    private String getClientIP(HttpServletRequest request) {
+    static String getClientIP(HttpServletRequest request) {
         String xForwardedFor = request.getHeader("X-Forwarded-For");
 
         if (xForwardedFor != null && !xForwardedFor.isEmpty()) {

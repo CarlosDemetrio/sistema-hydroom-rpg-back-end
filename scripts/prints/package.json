@@ -1,0 +1,11 @@
+{
+  "name": "prints-da-documentacao",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prints": "node tirar.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.58.2"
+  }
+}

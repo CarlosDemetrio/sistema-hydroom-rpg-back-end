@@ -1,9 +1,12 @@
 package br.com.hydroom.rpg.fichacontrolador.eventos;
 
+import br.com.hydroom.rpg.fichacontrolador.dto.request.AlterarStatusUsuarioRequest;
 import br.com.hydroom.rpg.fichacontrolador.model.Jogo;
 import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.UsuarioStatus;
+import br.com.hydroom.rpg.fichacontrolador.service.UsuarioAdminService;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -24,6 +27,7 @@ class CanalEventosHttpTest extends EventosHttpTestBase {
 
     @Autowired private Eventos eventos;
     @Autowired private PlatformTransactionManager transactionManager;
+    @Autowired private UsuarioAdminService usuarioAdminService;
 
     @Test
     @DisplayName("Dez canais por conta: o décimo primeiro fecha o mais antigo")
@@ -47,6 +51,37 @@ class CanalEventosHttpTest extends EventosHttpTestBase {
             for (Canal canal : canais) {
                 canal.close();
             }
+        }
+    }
+
+    @Test
+    @DisplayName("Conta bloqueada: os canais dela fecham depois do commit; os dos outros continuam")
+    void contaBloqueadaSaiNaHora() throws Exception {
+        Usuario admin = usuario("Admin");
+        Usuario bloqueado = usuario("Bloqueado");
+        Usuario outro = usuario("Outro");
+        Jogo jogo = jogo();
+        participa(jogo, outro, RoleJogo.JOGADOR, StatusParticipante.APROVADO);
+        var bloquear = new AlterarStatusUsuarioRequest(UsuarioStatus.BANIDO, null);
+        String cookie = entrar(bloqueado);
+
+        try (Canal celular = abrirCanal(bloqueado); Canal computador = abrirCanal(bloqueado);
+             Canal doOutro = abrirCanal(outro)) {
+            new TransactionTemplate(transactionManager).executeWithoutResult(t -> {
+                usuarioAdminService.alterarStatus(bloqueado.getId(), bloquear, admin.getEmail());
+                t.setRollbackOnly();
+            });
+            assertThat(celular.encerrou(1)).as("bloqueio desfeito não derruba").isFalse();
+
+            usuarioAdminService.alterarStatus(bloqueado.getId(), bloquear, admin.getEmail());
+
+            assertThat(celular.encerrou()).as("celular").isTrue();
+            assertThat(computador.encerrou()).as("computador").isTrue();
+            assertThat(chamar("/api/v1/eventos", cookie).statusCode()).as("ao reabrir").isEqualTo(401);
+            new TransactionTemplate(transactionManager)
+                    .executeWithoutResult(t -> eventos.jogo(jogo.getId(), "mudou o jogo"));
+            assertThat(doOutro.proximo()).contains("\"tipo\":\"jogo\"");
+            assertThat(doOutro.encerrou(1)).as("o outro continua").isFalse();
         }
     }
 

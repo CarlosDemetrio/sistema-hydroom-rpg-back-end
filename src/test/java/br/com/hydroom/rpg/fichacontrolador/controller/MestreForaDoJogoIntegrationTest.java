@@ -137,7 +137,8 @@ class MestreForaDoJogoIntegrationTest extends ContratoMvcTestBase {
         Map<String, List<String>> tabelas = new TreeMap<>();
         for (String tabela : jdbc.queryForList(
                 "SELECT table_name FROM information_schema.tables WHERE LOWER(table_schema) = 'public'", String.class)) {
-            if (!tabela.toLowerCase().endsWith("_aud")) {
+            // Sessão de outro teste fica no banco comum e sai como byte[], que nunca é igual a si mesmo
+            if (!tabela.toLowerCase().endsWith("_aud") && !tabela.toLowerCase().startsWith("spring_session")) {
                 tabelas.put(tabela, jdbc.queryForList("SELECT * FROM " + tabela).stream()
                         .map(linha -> new TreeMap<>(linha).toString()).sorted().toList());
             }

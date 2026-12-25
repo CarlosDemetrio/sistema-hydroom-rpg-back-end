@@ -116,6 +116,13 @@ public class FichaResumoService {
             pontosAptidaoDisponiveis = 0;
         }
 
+        // Companheiro não distribui pontos: sem isto a tela pediria para retirar o que o Mestre deu
+        if (ficha.ehCompanheiro()) {
+            pontosAtributoDisponiveis = 0;
+            pontosAptidaoDisponiveis = 0;
+            pontosVantagemDisponiveis = 0;
+        }
+
         OrigensFichaResponse origens = null;
         if (comOrigens && vida != null && essencia != null && ameaca != null) {
             origens = origensPara(ficha, isMestre, new FichaPreviewService.Gravados(

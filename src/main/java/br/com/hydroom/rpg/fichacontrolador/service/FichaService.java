@@ -5,6 +5,8 @@ import br.com.hydroom.rpg.fichacontrolador.model.FichaItemEfeito;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Parte;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarCompanheiroRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarCompanheiroRequest.AtributoDoCompanheiro;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarAptidaoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarAtributoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.ConcederXpRequest;
@@ -28,6 +30,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.ArrayList;
@@ -247,6 +250,78 @@ public class FichaService {
     }
 
     /**
+     * Cria um companheiro pronto para jogar, ligado a um personagem ou NPC: mesmo jogador, mesmo
+     * nível e XP. Sem raça, classe, kit nem vantagens de nível.
+     */
+    @Transactional
+    public Ficha criarCompanheiro(Long donoId, CriarCompanheiroRequest request) {
+        Ficha dono = fichaRepository.findByIdParaAlterar(donoId)
+                .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + donoId));
+        verificarAcessoMestreDoJogo(dono, "criar companheiros");
+        if (dono.ehCompanheiro()) {
+            throw new BusinessException("Um companheiro não pode ter companheiro.");
+        }
+        if (dono.getStatus() != FichaStatus.ATIVA && dono.getStatus() != FichaStatus.COMPLETA) {
+            throw new BusinessException("Só um personagem em jogo recebe companheiro.");
+        }
+
+        Ficha ficha = fichaRepository.save(Ficha.builder()
+                .jogo(dono.getJogo())
+                .nome(request.nome())
+                .descricao(request.descricao())
+                .jogadorId(dono.getJogadorId())
+                .isNpc(dono.isNpc())
+                .nivel(dono.getNivel())
+                .xp(dono.getXp())
+                .donoFichaId(donoId)
+                .tipoCompanheiro(request.tipo())
+                .kitFechado(true)
+                .build());
+        completarSubRegistros(ficha);
+
+        Long fichaId = ficha.getId();
+        for (AtributoDoCompanheiro pedido : Objects.requireNonNullElse(
+                request.atributos(), List.<AtributoDoCompanheiro>of())) {
+            fichaAtributoRepository.findByFichaIdAndAtributoConfigId(fichaId, pedido.atributoConfigId())
+                    .orElseThrow(() -> new ResourceNotFoundException(
+                            "Este atributo não existe nesta ficha: " + pedido.atributoConfigId()))
+                    .setBase(pedido.base());
+        }
+
+        // Ainda em rascunho na conta: assim ele nasce com a vida e a essência cheias
+        recalcular(ficha);
+        ficha.setStatus(FichaStatus.ATIVA);
+
+        eventos.fichas(ficha, "criou um companheiro");
+        return ficha;
+    }
+
+    /** Mestre vê todos; jogador, só os dos personagens dele; quem não participa, nenhum. */
+    public List<Ficha> listarCompanheiros(Long jogoId, Long donoId) {
+        jogoRepository.findById(jogoId)
+                .orElseThrow(() -> new ResourceNotFoundException("Jogo não encontrado: " + jogoId));
+
+        Usuario usuarioAtual = getUsuarioAtual();
+        if (jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
+                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE)) {
+            return fichaRepository.findCompanheiros(jogoId, donoId, null);
+        }
+        if (!authorizationService.participaDoJogo(jogoId, usuarioAtual.getId())) {
+            return List.of();
+        }
+        return fichaRepository.findCompanheiros(jogoId, donoId, usuarioAtual.getId());
+    }
+
+    /** Nome de cada dono, numa consulta só. Dono excluído não entra. */
+    public Map<Long, String> nomesDasFichas(Collection<Long> ids) {
+        if (ids.isEmpty()) {
+            return Map.of();
+        }
+        return fichaRepository.findAllById(ids).stream()
+                .collect(Collectors.toMap(Ficha::getId, Ficha::getNome));
+    }
+
+    /**
      * Busca uma ficha por ID, verificando acesso.
      * Usa JOIN FETCH para carregar relacionamentos ManyToOne e evitar N+1 no mapper.
      */
@@ -382,6 +457,9 @@ public class FichaService {
 
         verificarAcessoEscrita(ficha);
         verificarValoresDoMestre(ficha, request);
+        if (ficha.ehCompanheiro()) {
+            aplicarRegrasDeCompanheiro(ficha, request);
+        }
         LimiteDaFicha.XP.conferir(request.xp(), ficha.getXp());
         LimiteDaFicha.RENASCIMENTOS.conferir(request.renascimentos(), ficha.getRenascimentos());
         limparReferenciasExcluidas(ficha);
@@ -533,9 +611,17 @@ public class FichaService {
      */
     @Transactional
     public Ficha duplicar(Long fichaId, String novoNome, boolean manterJogador) {
+        // Companheiro: o dono é travado antes, como em excluirNpc, para a cópia não nascer órfã
+        Long donoId = fichaRepository.findDonoFichaId(fichaId).orElse(null);
+        boolean donoExcluido = donoId != null && fichaRepository.findByIdParaAlterar(donoId).isEmpty();
+
         // Com trava: a cópia não pega a ficha no meio de uma troca de classe ou de um gasto
         Ficha original = fichaRepository.findByIdParaAlterar(fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
+        if (original.ehCompanheiro()) {
+            // Se já estava carregada, a trava não a atualiza
+            entityManager.refresh(original);
+        }
 
         Usuario usuarioAtual = getUsuarioAtual();
         Long jogoId = original.getJogo().getId();
@@ -552,7 +638,15 @@ public class FichaService {
             throw new ForbiddenException("Acesso negado: você não tem permissão para duplicar esta ficha.");
         }
 
-        Long jogadorId = manterJogador ? original.getJogadorId() : null;
+        if (!isMestre && original.ehCompanheiro()) {
+            throw new ForbiddenException("Só o Mestre duplica um companheiro.");
+        }
+        if (donoExcluido) {
+            throw new BusinessException("O dono deste companheiro foi excluído.");
+        }
+
+        // A cópia de companheiro segue sempre com o jogador do dono
+        Long jogadorId = manterJogador || original.ehCompanheiro() ? original.getJogadorId() : null;
         if (!isMestre) {
             authorizationService.exigirParticipacao(jogoId, usuarioAtual.getId());
             // Jogador duplica para si mesmo
@@ -565,6 +659,7 @@ public class FichaService {
         Ficha copia = Ficha.builder()
                 .jogo(original.getJogo())
                 .nome(novoNome)
+                .tags(new ArrayList<>(original.getTags()))
                 .jogadorId(original.isNpc() ? null : jogadorId)
                 .raca(original.getRaca())
                 .classe(original.getClasse())
@@ -578,6 +673,8 @@ public class FichaService {
                 .descricao(original.getDescricao())
                 .kitPulado(original.getKitPulado())
                 .kitFechado(kitFechado)
+                .donoFichaId(original.getDonoFichaId())
+                .tipoCompanheiro(original.getTipoCompanheiro())
                 .build();
 
         copia = fichaRepository.save(copia);
@@ -587,6 +684,10 @@ public class FichaService {
         carteiraLancamentos.copiar(fichaId, copia.getId());
         fichaTituloService.copiar(original, copia);
         recalcular(copia);
+        if (copia.ehCompanheiro()) {
+            // Só depois da conta: no rascunho a vida atual acompanha o total
+            copia.setStatus(FichaStatus.ATIVA);
+        }
 
         eventos.fichas(copia, "duplicou uma ficha");
         return copia;
@@ -602,6 +703,22 @@ public class FichaService {
         verificarAcessoEscrita(ficha);
         ficha.setDescricao(descricao);
         eventos.ficha(ficha, Parte.FICHA, "mudou a descrição");
+        return fichaRepository.save(ficha);
+    }
+
+    /**
+     * Troca as tags de um NPC. Só o Mestre do jogo, e sem evento: o aviso da ficha chegaria
+     * também ao jogador que vê o NPC.
+     */
+    @Transactional
+    public Ficha atualizarTags(Long fichaId, List<String> tags) {
+        Ficha ficha = fichaRepository.findById(fichaId)
+                .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
+        verificarAcessoMestreDoJogo(ficha, "mudar as tags");
+        if (!ficha.isNpc()) {
+            throw new ValidationException("Só NPCs têm tags.");
+        }
+        ficha.setTags(Tags.limpar(tags));
         return fichaRepository.save(ficha);
     }
 
@@ -754,7 +871,8 @@ public class FichaService {
      */
     @Transactional
     public void excluirNpc(Long fichaId) {
-        Ficha ficha = fichaRepository.findById(fichaId)
+        // Com trava: não nasce companheiro enquanto o dono sai
+        Ficha ficha = fichaRepository.findByIdParaAlterar(fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
 
         verificarAcessoMestreDoJogo(ficha, "excluir NPC");
@@ -764,6 +882,11 @@ public class FichaService {
                     Map.of("ficha", "Apenas NPCs podem ser excluídos. Fichas de jogadores nunca são deletadas."));
         }
 
+        for (Ficha companheiro : fichaRepository.travarCompanheiros(fichaId)) {
+            eventos.fichas(companheiro, "excluiu uma ficha");
+            companheiro.delete();
+            fichaRepository.save(companheiro);
+        }
         eventos.fichas(ficha, "excluiu uma ficha");
         ficha.delete();
         fichaRepository.save(ficha);
@@ -832,6 +955,27 @@ public class FichaService {
         }
     }
 
+    /** Sem saldo de pontos, o jogador daria ao companheiro o que quisesse. */
+    private void exigirMestreEmCompanheiro(Ficha ficha) {
+        if (ficha.ehCompanheiro() && !jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
+                ficha.getJogo().getId(), getUsuarioAtual().getId(), RoleJogo.MESTRE)) {
+            throw new ForbiddenException("Só o Mestre muda os números de um companheiro.");
+        }
+    }
+
+    private void aplicarRegrasDeCompanheiro(Ficha ficha, UpdateFichaRequest request) {
+        if (request.racaId() != null || request.classeId() != null || request.generoId() != null
+                || request.indoleId() != null || request.presencaId() != null) {
+            throw new ValidationException("Companheiro não tem raça nem classe.");
+        }
+        if (request.tipoCompanheiro() != null) {
+            if (request.tipoCompanheiro().isBlank()) {
+                throw new ValidationException("Informe o tipo do companheiro.");
+            }
+            ficha.setTipoCompanheiro(request.tipoCompanheiro());
+        }
+    }
+
     private void verificarAcessoMestreDoJogo(Ficha ficha, String acao) {
         Usuario usuarioAtual = getUsuarioAtual();
         Long jogoId = ficha.getJogo().getId();
@@ -858,11 +1002,12 @@ public class FichaService {
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
 
         verificarAcessoEscrita(ficha);
+        exigirMestreEmCompanheiro(ficha);
 
         Long jogoId = ficha.getJogo().getId();
 
-        // Buscar NivelConfig atual para validar limitador (NPC não tem limitador)
-        NivelConfig nivelConfig = ficha.isNpc() ? null : nivelConfigRepository
+        // Buscar NivelConfig atual para validar limitador (NPC e companheiro não têm)
+        NivelConfig nivelConfig = ficha.semSaldoDePontos() ? null : nivelConfigRepository
                 .findByJogoIdAndNivel(jogoId, ficha.getNivel())
                 .orElse(null);
 
@@ -893,7 +1038,7 @@ public class FichaService {
         }
 
         List<FichaAtributo> todosAtributos = fichaAtributoRepository.findByFichaIdWithConfig(fichaId);
-        if (!ficha.isNpc()) {
+        if (!ficha.semSaldoDePontos()) {
             fichaValidationService.validarPontosAtributo(
                     todosAtributos, pontosFichaService.calcularTotais(ficha), divida);
         }
@@ -921,6 +1066,7 @@ public class FichaService {
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
 
         verificarAcessoEscrita(ficha);
+        exigirMestreEmCompanheiro(ficha);
         partesDoJogoService.exigir(ficha.getJogo().getId(), ParteDoJogo.APTIDOES);
 
         completarSubRegistros(ficha);
@@ -941,7 +1087,7 @@ public class FichaService {
 
         // Com a config: aptidão excluída fica de fora e os pontos dela voltam ao saldo
         List<FichaAptidao> todasAptidoes = fichaAptidaoRepository.findByFichaIdWithConfig(fichaId);
-        if (!ficha.isNpc()) {
+        if (!ficha.semSaldoDePontos()) {
             fichaValidationService.validarPontosAptidao(
                     todasAptidoes, pontosFichaService.calcularTotais(ficha), divida);
         }
@@ -1006,9 +1152,9 @@ public class FichaService {
                 - pontosFichaService.calcularTotais(ficha).aptidao());
     }
 
-    /** O rascunho aceita ficar devendo; concluído, não. NPC não valida. */
+    /** O rascunho aceita ficar devendo; concluído, não. NPC e companheiro não validam. */
     private void validarSaldoDeAtributoEAptidao(Ficha ficha, PontosFichaService.PontosFicha totais) {
-        if (ficha.isNpc()) {
+        if (ficha.semSaldoDePontos()) {
             return;
         }
         fichaValidationService.validarPontosAtributo(
@@ -1021,7 +1167,7 @@ public class FichaService {
 
     /** Trocar raça ou classe pode deixar compras acima do saldo: não se conclui assim. NPC não valida. */
     private void validarSaldoDeVantagem(Ficha ficha, PontosFichaService.PontosFicha totais) {
-        if (ficha.isNpc()) {
+        if (ficha.semSaldoDePontos()) {
             return;
         }
         int faltam = PontosFichaService.vantagensGastas(

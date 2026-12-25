@@ -3,7 +3,6 @@ package br.com.hydroom.rpg.fichacontrolador.service;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ModoCustoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
-import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.repository.JogoRepository;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.*;
 import lombok.RequiredArgsConstructor;
@@ -94,7 +93,7 @@ public class PacoteRegrasService {
         List<Raca> doJogoRacas = racas.listar(jogoId);
         List<VantagemConfig> doJogoVantagens = vantagens.listar(jogoId);
         Set<Long> visiveis = doJogoVantagens.stream()
-                .filter(v -> v.getTipoVantagem() != TipoVantagem.INSOLITUS)
+                .filter(VisibilidadeDeVantagens::abertaAoJogador)
                 .map(VantagemConfig::getId)
                 .collect(Collectors.toSet());
 

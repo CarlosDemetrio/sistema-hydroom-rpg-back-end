@@ -134,7 +134,7 @@ public class FichaXpService {
     }
 
     /**
-     * O que passou a sobrar com o nível que desceu. Nada é retirado sozinho. NPC não valida saldo
+     * O que passou a sobrar com o nível que desceu. Nada é retirado sozinho. NPC e companheiro não validam saldo
      * nem limite, então só ouve das vantagens.
      */
     private List<String> avisos(Ficha ficha, int nivel) {
@@ -143,7 +143,7 @@ public class FichaXpService {
         Long jogoId = ficha.getJogo().getId();
         List<FichaVantagem> vantagens = fichaVantagemRepository.findByFichaIdWithConfig(fichaId);
 
-        if (!ficha.isNpc()) {
+        if (!ficha.semSaldoDePontos()) {
             PontosFichaService.PontosFicha totais = pontosFichaService.calcularTotais(ficha);
             List<FichaAtributo> atributos = fichaAtributoRepository.findByFichaIdWithConfig(fichaId);
             if (totais.temNivelConfigurado()) {

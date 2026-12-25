@@ -28,7 +28,13 @@ import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import br.com.hydroom.rpg.fichacontrolador.service.imagens.ArmazenamentoImagens;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import java.io.ByteArrayInputStream;
+
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -55,6 +61,7 @@ class ConfiguracaoSoDoJogoIntegrationTest extends ContratoMvcTestBase {
             Map.entry("itens", ItemConfig.class), Map.entry("categorias-vantagem", CategoriaVantagem.class),
             Map.entry("pontos-vantagem", PontosVantagemConfig.class), Map.entry("habilidades", HabilidadeConfig.class));
 
+    @MockitoBean private ArmazenamentoImagens armazenamento;
     @Autowired @Qualifier("requestMappingHandlerMapping") private RequestMappingHandlerMapping rotas;
 
     private Usuario outroMestre;
@@ -84,6 +91,13 @@ class ConfiguracaoSoDoJogoIntegrationTest extends ContratoMvcTestBase {
                 .andExpect(status().isCreated());
         ids = new HashMap<>();
         DONOS.forEach((parte, tipo) -> ids.put(parte, primeiro(tipo, jogo)));
+        // A leitura do arquivo da imagem só responde 200 se houver imagem
+        for (String parte : List.of("racas", "itens")) {
+            ((ComImagem) entityManager.find(DONOS.get(parte), ids.get(parte)))
+                    .setImagem(new ImagemDoCadastro("chave-" + parte, null));
+        }
+        when(armazenamento.abrir(anyString())).thenAnswer(chamada -> Optional.of(
+                new ArmazenamentoImagens.Aberto(new ByteArrayInputStream(new byte[]{1}), 1)));
     }
 
     // ==================== ESCRITA ====================

@@ -58,4 +58,19 @@ public interface VantagemConfigRepository extends JpaRepository<VantagemConfig, 
     List<SiglaEmUsoResponse> findSiglasComInfoByJogoId(@Param("jogoId") Long jogoId);
 
     List<VantagemConfig> findByJogoIdAndNomeContainingIgnoreCaseOrderByOrdemExibicao(Long jogoId, String nome);
+
+    /**
+     * Insólitus do jogo (id, nome, sigla) que a pessoa não pode ver: nenhum para o ADMIN e o Mestre;
+     * para os outros, os que nenhuma ficha deles tem. SQL direto porque os excluídos entram: ainda há
+     * quem os aponte e mostre o nome.
+     */
+    @Query(value = "SELECT v.id, v.nome, v.sigla FROM vantagem_config v "
+            + "WHERE v.jogo_id = :jogoId AND v.tipo_vantagem = 'INSOLITUS' AND :admin = false "
+            + "AND NOT EXISTS (SELECT 1 FROM jogo_participantes p JOIN usuarios u ON u.id = p.usuario_id "
+            + "WHERE p.jogo_id = :jogoId AND u.email = :email AND p.role = 'MESTRE' AND p.status = 'APROVADO' "
+            + "AND p.deleted_at IS NULL) "
+            + "AND NOT EXISTS (SELECT 1 FROM ficha_vantagens fv JOIN fichas f ON f.id = fv.ficha_id "
+            + "JOIN usuarios u ON u.id = f.jogador_id WHERE fv.vantagem_config_id = v.id AND u.email = :email "
+            + "AND fv.deleted_at IS NULL AND f.deleted_at IS NULL)", nativeQuery = true)
+    List<Object[]> findOcultas(@Param("jogoId") Long jogoId, @Param("email") String email, @Param("admin") boolean admin);
 }

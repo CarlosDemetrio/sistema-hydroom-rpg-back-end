@@ -144,7 +144,7 @@ public class AuthorizationService {
             .orElse(null);
     }
 
-    private String currentEmail() {
+    String currentEmail() {
         var auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null || !auth.isAuthenticated()) return null;
         Object principal = auth.getPrincipal();

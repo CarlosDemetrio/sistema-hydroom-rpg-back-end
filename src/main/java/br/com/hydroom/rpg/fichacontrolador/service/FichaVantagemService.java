@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import java.util.function.Supplier;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ModoCustoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Parte;
@@ -93,6 +94,7 @@ public class FichaVantagemService {
     private final FichaValidationService fichaValidationService;
     private final Eventos eventos;
     private final VantagemAutoConcessaoService vantagemAutoConcessaoService;
+    private final VisibilidadeDeVantagens visibilidade;
 
     /**
      * Compra uma vantagem para uma ficha.
@@ -112,6 +114,7 @@ public class FichaVantagemService {
 
         // 2. Verificar acesso de escrita
         verificarAcessoEscrita(ficha);
+        exigirMestreEmCompanheiro(ficha);
 
         // 3. Verificar se já existe
         Optional<FichaVantagem> revogada = linhaRevogada(fichaId, vantagemConfigId);
@@ -122,6 +125,10 @@ public class FichaVantagemService {
                 .orElseThrow(() -> new ResourceNotFoundException("Vantagem não encontrada: " + vantagemConfigId));
 
         if (vantagemConfig.getTipoVantagem() == TipoVantagem.INSOLITUS) {
+            // O Insólitus que o jogador não vê responde como o que não existe
+            if (!visibilidade.noJogo(ficha.getJogo().getId()).ve(vantagemConfigId)) {
+                throw new ResourceNotFoundException("Vantagem não encontrada: " + vantagemConfigId);
+            }
             throw new BusinessException("'" + vantagemConfig.getNome()
                     + "' é um Insólitus: não pode ser comprado, apenas concedido pelo Mestre.");
         }
@@ -206,6 +213,7 @@ public class FichaVantagemService {
 
         // 3. Verificar acesso de escrita
         verificarAcessoEscrita(fichaVantagem.getFicha());
+        exigirMestreEmCompanheiro(fichaVantagem.getFicha());
 
         boolean desvantagem = fichaVantagem.getVantagemConfig().getTipoVantagem() == TipoVantagem.DESVANTAGEM;
         boolean mestre = desvantagem && ehMestre(fichaVantagem.getFicha());
@@ -339,7 +347,7 @@ public class FichaVantagemService {
                 throw new ForbiddenException("Apenas o Mestre pode realizar esta operação.");
             }
             int devolvidos = Objects.requireNonNullElse(fichaVantagem.getPontosDevolvidos(), 0);
-            if (!ficha.isNpc() && devolvidos > 0 && saldoDeVantagem(ficha) < devolvidos) {
+            if (!ficha.semSaldoDePontos() && devolvidos > 0 && saldoDeVantagem(ficha) < devolvidos) {
                 throw new BusinessException(
                         "Você já usou os pontos desta desvantagem. Peça ao Mestre para retirá-la.");
             }
@@ -456,7 +464,7 @@ public class FichaVantagemService {
             custo = custoDoProximoNivel(config, possuida, modo);
             if (custo == null) {
                 motivos.add("Fórmula de custo inválida");
-            } else if (!ficha.isNpc() && custo > 0 && custo > saldo) {
+            } else if (!ficha.semSaldoDePontos() && custo > 0 && custo > saldo) {
                 int faltam = custo - saldo;
                 motivos.add(faltam == 1 ? "Falta 1 ponto" : "Faltam " + faltam + " pontos");
             }
@@ -563,9 +571,9 @@ public class FichaVantagemService {
                 - PontosFichaService.vantagensGastas(fichaVantagemRepository.findByFichaIdWithConfig(ficha.getId()));
     }
 
-    /** NPC não valida saldo: os modelos de dificuldade passam dos pontos do nível. */
+    /** NPC e companheiro não validam saldo: os modelos de dificuldade passam dos pontos do nível. */
     private void validarSaldo(Ficha ficha, int custo) {
-        if (ficha.isNpc() || custo <= 0) {
+        if (ficha.semSaldoDePontos() || custo <= 0) {
             return;
         }
         int saldo = saldoDeVantagem(ficha);
@@ -606,8 +614,15 @@ public class FichaVantagemService {
                 return;
             }
             List<VantagemPreRequisito> existentes = grupo.stream().filter(prereq -> !excluido(prereq)).toList();
-            if (existentes.isEmpty()) {
+            boolean haviaExistente = !existentes.isEmpty();
+            if (tipo == TipoPreRequisito.VANTAGEM) {
+                existentes = existentes.stream()
+                        .filter(prereq -> situacao.visao().get().ve(prereq.getRequisito().getId())).toList();
+            }
+            if (!haviaExistente) {
                 motivos.add("Tem um requisito excluído pelo Mestre");
+            } else if (existentes.isEmpty()) {
+                motivos.add(AvaliadorRequisitosItem.REQUISITO_SECRETO);
             } else if (tipo == TipoPreRequisito.RACA) {
                 motivos.add(motivoDeRaca(ficha, grupo));
             } else if (tipo == TipoPreRequisito.CLASSE) {
@@ -649,7 +664,8 @@ public class FichaVantagemService {
 
     /** O que a ficha já tem, por id de configuração: lido uma vez para conferir os requisitos. */
     private record Situacao(Map<Long, Integer> vantagens, Map<Long, Integer> atributos,
-                            Map<Long, Integer> aptidoes, boolean temAptidoes) {}
+                            Map<Long, Integer> aptidoes, boolean temAptidoes,
+                            Supplier<VisibilidadeDeVantagens.Visao> visao) {}
 
     private Situacao situacaoDe(Ficha ficha) {
         Long fichaId = ficha.getId();
@@ -662,7 +678,8 @@ public class FichaVantagemService {
                         a -> a.getBase() + a.getNivel())),
                 fichaAptidaoRepository.findByFichaIdWithConfig(fichaId).stream().collect(Collectors.toMap(
                         a -> a.getAptidaoConfig().getId(), FichaAptidao::getBase)),
-                partesDoJogoService.ligada(ficha.getJogo().getId(), ParteDoJogo.APTIDOES));
+                partesDoJogoService.ligada(ficha.getJogo().getId(), ParteDoJogo.APTIDOES),
+                visibilidade.adiada(ficha.getJogo().getId()));
     }
 
     /** O que o pré-requisito pede e quanto a ficha tem. */
@@ -737,6 +754,12 @@ public class FichaVantagemService {
             throw new ForbiddenException("Acesso negado: você não tem permissão para acessar esta ficha.");
         }
         authorizationService.exigirParticipacao(jogoId, usuarioAtual.getId());
+    }
+
+    private void exigirMestreEmCompanheiro(Ficha ficha) {
+        if (ficha.ehCompanheiro() && !ehMestre(ficha)) {
+            throw new ForbiddenException("Só o Mestre muda os números de um companheiro.");
+        }
     }
 
     private void verificarAcessoMestre(Ficha ficha) {

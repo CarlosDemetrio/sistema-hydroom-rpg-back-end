@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.controller.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.service.VisibilidadeDeVantagens;
+import br.com.hydroom.rpg.fichacontrolador.service.VisibilidadeDeVantagens.Visao;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.CreateVantagemRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.UpdateVantagemRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.VantagemPreRequisitoRequest;
@@ -39,6 +41,7 @@ public class VantagemController {
     private final CategoriaVantagemService categoriaVantagemService;
     private final VantagemConfigMapper mapper;
     private final ReordenacaoService reordenacaoService;
+    private final VisibilidadeDeVantagens visibilidade;
 
     @PutMapping("/reordenar")
     @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('JOGO', #jogoId)")
@@ -56,14 +59,19 @@ public class VantagemController {
     public ResponseEntity<List<VantagemResponse>> listar(
             @RequestParam Long jogoId,
             @RequestParam(required = false) String nome) {
-        return ResponseEntity.ok(configuracaoService.listar(jogoId, nome).stream().map(mapper::toResponse).toList());
+        Visao visao = visibilidade.noJogo(jogoId);
+        return ResponseEntity.ok(configuracaoService.listar(jogoId, nome).stream()
+                .filter(v -> visao.ve(v.getId()))
+                .map(v -> visao.resposta(mapper.toResponse(v)))
+                .toList());
     }
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('VANTAGEM', #id)")
     @Operation(summary = "Buscar vantagem por ID")
     public ResponseEntity<VantagemResponse> buscar(@PathVariable Long id) {
-        return ResponseEntity.ok(mapper.toResponse(configuracaoService.buscarPorId(id)));
+        Visao visao = visibilidade.daVantagem(id);
+        return ResponseEntity.ok(visao.resposta(mapper.toResponse(configuracaoService.buscarPorId(id))));
     }
 
     @PostMapping
@@ -106,11 +114,11 @@ public class VantagemController {
     @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('VANTAGEM', #id)")
     @Operation(summary = "Listar pré-requisitos de uma vantagem")
     public ResponseEntity<List<VantagemPreRequisitoResponse>> listarPreRequisitos(@PathVariable Long id) {
-        return ResponseEntity.ok(
+        Visao visao = visibilidade.daVantagem(id);
+        return ResponseEntity.ok(visao.preRequisitos(
             configuracaoService.listarPreRequisitos(id).stream()
                 .map(mapper::toPreRequisitoResponse)
-                .toList()
-        );
+                .toList()));
     }
 
     @PostMapping("/{id}/prerequisitos")

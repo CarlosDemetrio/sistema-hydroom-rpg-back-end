@@ -36,3 +36,26 @@ diff --stat: 11 arquivos, +665 / -9.
 - No diálogo de NPC a 390, o X fica no meio do cabeçalho.
 
 Prints: entregas/gralha-prints/
+# Gralha · FE-78, dois ajustes: PRONTO
+
+Branch fix/fe-dificuldades, sobre 389c19b, sem push, árvore limpa.
+
+- 219269e fix(npc): o X do Novo NPC volta para a ponta do cabeçalho
+- 5cde87e fix(config): a busca mantém as siglas do título em maiúsculas
+
+diff --stat: 4 arquivos, +31 / -3.
+
+## X do diálogo
+Causa: o cabeçalho do p-dialog usa space-between; com closable=false sobra a área de ações vazia como terceiro filho, e o botão fica no meio.
+Correção: o título ocupa a sobra (flex-1 min-w-0).
+grep: varri os p-dialog/p-drawer com cabeçalho próprio. Com closable=false, painel-condicoes usa ml-auto no botão, anotações e mural usam flex-1 no título: não têm o defeito. Os demais deixam o fechar com o PrimeNG. Nada mais mudou.
+
+## Busca
+Palavra com 2 ou mais maiúsculas fica como está (NPC, NPCs); o resto vai para minúsculas.
+
+## Checks
+- Vermelho antes: 3 testes.
+- Fim: npcs, base-config-table e voltar-fecha.cobertura, 139/139. tsc app 0, ng build 0, eslint 0 erros (avisos antigos).
+- Navegador: X a 20 px da borda (igual ao padding) em 390 e 1440, claro e escuro; busca "Buscar dificuldades de NPC...". Ambiente próprio derrubado.
+
+Prints: entregas/gralha-prints/x-npc-{390,1440}-{claro,escuro}.png e busca-390.png

@@ -110,6 +110,17 @@ public final class ValidationMessages {
         private Jogo() {}
     }
 
+    // ===== MURAL DO GRUPO =====
+    public static final class Mural {
+        public static final String TITULO_OBRIGATORIO = "Título do aviso é obrigatório";
+        public static final String TITULO_TAMANHO = "Título deve ter no máximo 200 caracteres";
+        public static final String CONTEUDO_OBRIGATORIO = "Texto do aviso é obrigatório";
+        public static final String CONTEUDO_TAMANHO = "Texto deve ter no máximo 20.000 caracteres";
+        public static final String CHEIO = "O mural já tem 200 avisos. Apague um antigo para publicar.";
+
+        private Mural() {}
+    }
+
     // ===== CLASSE PERSONAGEM =====
     public static final class ClassePersonagem {
         public static final String NOME_OBRIGATORIO = "Nome da classe é obrigatório";
@@ -362,6 +373,10 @@ public final class ValidationMessages {
         public static final int JOGO_NOME_MAX = 200;
         public static final int JOGO_DESCRICAO_MAX = 5000;
         public static final int JOGO_IMAGEM_URL_MAX = 2000;
+
+        // Mural do grupo
+        public static final int AVISO_TITULO_MAX = 200;
+        public static final int AVISO_CONTEUDO_MAX = 20_000;
 
         // Classe Personagem
         public static final int CLASSE_NOME_MIN = 2;

@@ -24,3 +24,10 @@ O Mestre conecta a IA dele (Claude, ChatGPT ou outra que aceite MCP) ao sistema 
 
 ## Saída
 Proposta curta em docs/tracking/revisao-geral-2026-12/mcp/PROPOSTA.md, primeira versão pequena que já seja útil, ameaças e como cada uma é tratada, custo, e pacotes BE-67+ , FE-103+ e OPS-11 (se preciso) no formato da seção 6 de ~/.claude/MAESTRI.md. Dizer o que dá para fazer antes do cache (BE-63). Não escrever código do sistema.
+
+## Decisão do dono (14:40): genérico
+"é para ser genérica e funcionar pra todas né". Seguir a especificação do MCP, sem recurso exclusivo de um cliente e sem lista fixa de clientes aceitos.
+- A confirmação e a prévia não podem depender do que o cliente sabe mostrar: precisam funcionar em qualquer um.
+- Prever as diferenças de OAuth entre clientes (registro automático, metadados, PKCE, endereço de retorno) e, para quem não faz OAuth, uma chave gerada na tela "IAs conectadas", por jogo, com validade, mostrada uma vez e revogável.
+- Cliente que só tem ferramentas (sem recursos nem prompts do MCP) tem de conseguir tudo.
+- Teste de aceite: o inspetor oficial do MCP e ao menos dois clientes de empresas diferentes. Tabela do que cada cliente conhecido aceita hoje e o plano que exige.

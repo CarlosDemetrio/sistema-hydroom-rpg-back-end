@@ -6,6 +6,7 @@ import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
 import br.com.hydroom.rpg.fichacontrolador.repository.*;
+import br.com.hydroom.rpg.fichacontrolador.service.configuracao.MoedaConfigService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,6 +29,8 @@ public class ReordenacaoService {
     private final GeneroConfigRepository generoRepository;
     private final IndoleConfigRepository indoleRepository;
     private final MembroCorpoConfigRepository membroCorpoRepository;
+    private final MoedaConfigService moedaService;
+    private final MoedaConfigRepository moedaRepository;
     private final ConfiguracaoNivelRepository nivelRepository;
     private final PresencaConfigRepository presencaRepository;
     private final ConfiguracaoRacaRepository racaRepository;
@@ -176,6 +179,19 @@ public class ReordenacaoService {
             entity.setOrdemExibicao(item.ordemExibicao());
             vantagemRepository.save(entity);
         }
+        eventos.regras(jogoId);
+    }
+
+    @Transactional
+    public void reordenarMoedas(Long jogoId, List<ReordenarItemRequest> itens) {
+        for (ReordenarItemRequest item : itens) {
+            MoedaConfig entity = moedaRepository.findById(item.id())
+                    .orElseThrow(() -> new ResourceNotFoundException("Moeda não encontrada: " + item.id()));
+            verificarJogo(entity.getJogo().getId(), jogoId, "Moeda");
+            entity.setOrdemExibicao(item.ordemExibicao());
+            moedaRepository.save(entity);
+        }
+        moedaService.recalcular(jogoId);
         eventos.regras(jogoId);
     }
 

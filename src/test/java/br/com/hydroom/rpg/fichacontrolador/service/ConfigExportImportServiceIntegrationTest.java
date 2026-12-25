@@ -158,6 +158,25 @@ class ConfigExportImportServiceIntegrationTest {
     }
 
     @Test
+    @DisplayName("importação recusa pontos devolvidos fora de 0 a 100")
+    void deveRecusarPontosDevolvidosForaDaFaixa() {
+        for (int pontos : new int[] {-1, 101}) {
+            String arquivo = """
+                    {"jogoNome":"Faixa","atributos":[],"tiposAptidao":[],"aptidoes":[],"bonus":[],"classes":[],
+                     "dadosProspeccao":[],"generos":[],"indoles":[],"membrosCorpo":[],"niveis":[],
+                     "presencas":[],"racas":[],
+                     "vantagens":[{"nome":"Manco","sigla":"DMAN","nivelMaximo":1,"formulaCusto":"0",
+                                   "tipoVantagem":"DESVANTAGEM","pontosDevolvidos":%d}]}
+                    """.formatted(pontos);
+            ConfigImportRequest pedido = objectMapper.readValue(arquivo, ConfigImportRequest.class);
+
+            assertThatThrownBy(() -> configExportImportService.importar(jogoB.getId(), pedido))
+                    .isInstanceOf(ValidationException.class)
+                    .hasMessage("Pontos devolvidos de 'Manco': use um valor de 0 a 100");
+        }
+    }
+
+    @Test
     @DisplayName("arquivo exportado no formato antigo continua importável")
     void deveImportarArquivoNoFormatoAntigo() {
         String antigo = """

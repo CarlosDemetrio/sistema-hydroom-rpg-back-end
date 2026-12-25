@@ -554,6 +554,11 @@ public class ConfigExportImportService {
         // Vantagens
         Map<VantagemConfig, ConfigExportResponse.VantagemExport> vantagensNovas = new LinkedHashMap<>();
         for (var item : request.vantagens()) {
+            Integer devolvidos = item.pontosDevolvidos();
+            if (devolvidos != null && (devolvidos < 0 || devolvidos > 100)) {
+                throw new ValidationException(
+                        "Pontos devolvidos de '" + item.nome() + "': use um valor de 0 a 100");
+            }
             VantagemConfig dados = VantagemConfig.builder()
                     .jogo(jogo)
                     .nome(item.nome())

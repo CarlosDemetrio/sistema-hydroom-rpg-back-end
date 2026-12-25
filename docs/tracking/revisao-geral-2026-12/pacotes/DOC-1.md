@@ -38,3 +38,6 @@ Branch própria em cada repositório, commits em português por página ou assun
 - E-mail citado no achado 1: conferido, é texto de exemplo e autores de fontes. Não é o do dono.
 - Defeitos 1 a 4: pacote BE-83 (Builder BE - Escora). O README descreve o caminho que sair dele; o teste em pasta nova é feito depois dessa entrega, nas mesmas portas (8391, 4391, 8399, 5491), nunca ao mesmo tempo.
 - README: usar "Meus jogos" e os temas agora; Painel, ficha e criação entram e são refeitos depois da integração.
+
+## Licença (dono, 25/12: "deixa a licença do mit mesmo")
+Substitui a decisão anterior sobre a licença. Criar `LICENSE` com o texto oficial da MIT, sem alterar nada nele, na raiz dos dois repositórios: ano 2026, titular igual ao `user.name` do git, sem e-mail. README volta a dizer MIT, com link para o arquivo. Conferir o campo `license` do `package.json` e do `pom.xml`. As fontes continuam com a licença própria delas, e o README diz isso numa linha.

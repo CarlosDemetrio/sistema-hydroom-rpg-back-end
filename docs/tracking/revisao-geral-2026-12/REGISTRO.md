@@ -364,3 +364,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | Entregas aguardando 3a | FE-54 1edba2d (Dobradiça), FE-53B 51b28a9 (Balança), FE-33 941e555 (Pátina), FE-61 selects 93a8098 (Azulejo), BE-20C f8b1014b (Estanho) | ver pacotes *-ENTREGA* | FE-61 até 208ce7e APROVADO ([parecer](achados/REVISAO-FE-61.md)) |
 | BE-20C integrado (d2f81bb5), BE-20A integrado (fc49db6e) | Orquestrador | fix/revisao-geral | aprovados em 3a; publicar BE-20C só com FE-37 |
 | FE-34 ajuste do Mestre, Sorte e dado | Builder FE - Cravo | fix/fe-ajuste-dado (wt-ajuste) | em construção ([pacote](pacotes/FE-34.md)) |
+| BE-14A kit inicial da classe e da raça | Builder BE - Alforje | fix/be-kit-inicial (wt-kit) | em construção ([pacote](pacotes/BE-14A.md)); entra junto com FE-29 |

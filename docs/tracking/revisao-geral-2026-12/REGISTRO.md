@@ -631,3 +631,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-159 (cor dos dados por pessoa, pedido do dono): com o Pião em fix/fe-dados, antes do FE-117.
 - FE-154: 1 ajuste pequeno (campo apagado fica vazio), com a Láurea. FE-116 cache 47348e2c aceito.
 - Aviso de contas esperando solto no iPhone (print do dono): corrigido em 01f9d53d, conferência com o Vigia. FE-104 ajustado (edba6104): reconferência com a Girassol.
+- FE-89 parte 1 ajustado (2a0742b0): reconferência com a Girassol. FE-124 (subir de nível, telas do BE-75) com a Dracena, branch fix/fe-subir-nivel: publica junto do servidor.

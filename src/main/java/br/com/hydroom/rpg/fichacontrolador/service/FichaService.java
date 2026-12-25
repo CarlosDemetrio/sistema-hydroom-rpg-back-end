@@ -614,7 +614,7 @@ public class FichaService {
         Ficha ficha = fichaRepository.findById(fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
         if (!ficha.isNpc()) {
-            throw new ValidationException("visivelGlobalmente é aplicável apenas a NPCs.");
+            throw new ValidationException("Só NPCs podem ficar visíveis para todos.");
         }
         verificarAcessoEscrita(ficha);
         ficha.setVisivelGlobalmente(visivelGlobalmente);
@@ -725,17 +725,17 @@ public class FichaService {
 
         if (FichaStatus.RASCUNHO.equals(statusAtual)) {
             throw new ValidationException("Validação de status",
-                    Map.of("status", "Não é possível alterar o status de uma ficha em RASCUNHO."));
+                    Map.of("status", "Não é possível mudar a situação de uma ficha em rascunho."));
         }
 
         if (FichaStatus.MORTA.equals(statusAtual) || FichaStatus.ABANDONADA.equals(statusAtual)) {
             throw new ValidationException("Validação de status",
-                    Map.of("status", "Fichas com status " + statusAtual.name() + " são estados finais e não podem ser alteradas."));
+                    Map.of("status", "A situação de uma ficha " + statusAtual.name().toLowerCase(Locale.ROOT) + " não pode mais ser mudada."));
         }
 
         if (FichaStatus.RASCUNHO.equals(novoStatus) || FichaStatus.COMPLETA.equals(novoStatus)) {
             throw new ValidationException("Validação de status",
-                    Map.of("status", "Status inválido para transição: " + novoStatus.name() + ". Use ATIVA, MORTA ou ABANDONADA."));
+                    Map.of("status", "A ficha não pode passar para " + novoStatus.name().toLowerCase(Locale.ROOT) + ". Escolha ativa, morta ou abandonada."));
         }
 
         ficha.setStatus(novoStatus);
@@ -874,7 +874,7 @@ public class FichaService {
             FichaAtributo fichaAtributo = fichaAtributoRepository
                     .findByFichaIdAndAtributoConfigId(fichaId, req.atributoConfigId())
                     .orElseThrow(() -> new ResourceNotFoundException(
-                            "Atributo de ficha não encontrado para atributoConfigId: " + req.atributoConfigId()));
+                            "Este atributo não existe nesta ficha: " + req.atributoConfigId()));
 
             int somaAnterior = baseMaisNivel(fichaAtributo);
             if (req.base() != null) fichaAtributo.setBase(req.base());
@@ -932,7 +932,7 @@ public class FichaService {
             FichaAptidao fichaAptidao = fichaAptidaoRepository
                     .findByFichaIdAndAptidaoConfigId(fichaId, req.aptidaoConfigId())
                     .orElseThrow(() -> new ResourceNotFoundException(
-                            "Aptidão de ficha não encontrada para aptidaoConfigId: " + req.aptidaoConfigId()));
+                            "Esta aptidão não existe nesta ficha: " + req.aptidaoConfigId()));
 
             if (req.base() != null) fichaAptidao.setBase(req.base());
             // "classe" é calculada e nunca vem do cliente; "sorte" é do Mestre

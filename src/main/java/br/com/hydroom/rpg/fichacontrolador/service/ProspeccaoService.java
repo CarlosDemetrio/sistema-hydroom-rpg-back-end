@@ -129,7 +129,7 @@ public class ProspeccaoService {
 
         if (uso.getStatus() != ProspeccaoUsoStatus.PENDENTE) {
             throw new ValidationException(
-                    "Não é possível reverter um uso com status " + uso.getStatus() + ". Apenas usos PENDENTES podem ser revertidos.");
+                    "Não é possível reverter um uso já " + uso.getStatus().name().toLowerCase(java.util.Locale.ROOT) + ". Só usos pendentes podem ser revertidos.");
         }
 
         uso.setStatus(ProspeccaoUsoStatus.REVERTIDO);
@@ -161,7 +161,7 @@ public class ProspeccaoService {
 
         if (uso.getStatus() != ProspeccaoUsoStatus.PENDENTE) {
             throw new ValidationException(
-                    "Não é possível confirmar um uso com status " + uso.getStatus() + ". Apenas usos PENDENTES podem ser confirmados.");
+                    "Não é possível confirmar um uso já " + uso.getStatus().name().toLowerCase(java.util.Locale.ROOT) + ". Só usos pendentes podem ser confirmados.");
         }
 
         uso.setStatus(ProspeccaoUsoStatus.CONFIRMADO);
@@ -188,7 +188,7 @@ public class ProspeccaoService {
         DadoProspeccaoConfig dadoConfig = dadoProspeccaoConfigRepository.findById(request.dadoProspeccaoConfigId())
                 .filter(doJogo(ficha.getJogo().getId()))
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "DadoProspeccaoConfig não encontrado: " + request.dadoProspeccaoConfigId()));
+                        "Dado de prospecção não encontrado: " + request.dadoProspeccaoConfigId()));
 
         FichaProspeccao fichaProspeccao = fichaProspeccaoRepository
                 .findByFichaIdAndDadoProspeccaoConfigId(fichaId, request.dadoProspeccaoConfigId())

@@ -148,7 +148,7 @@ public class VantagemEfeitoService {
         switch (request.tipoEfeito()) {
             case BONUS_ATRIBUTO -> {
                 if (request.atributoAlvoId() == null) {
-                    throw new ValidationException("atributoAlvoId é obrigatório para BONUS_ATRIBUTO");
+                    throw new ValidationException("Escolha o atributo que recebe o bônus.");
                 }
                 AtributoConfig atributo = atributoRepository.findById(request.atributoAlvoId())
                     .filter(doJogo(jogoId))
@@ -157,7 +157,7 @@ public class VantagemEfeitoService {
             }
             case BONUS_APTIDAO -> {
                 if (request.aptidaoAlvoId() == null) {
-                    throw new ValidationException("aptidaoAlvoId é obrigatório para BONUS_APTIDAO");
+                    throw new ValidationException("Escolha a aptidão que recebe o bônus.");
                 }
                 AptidaoConfig aptidao = aptidaoRepository.findById(request.aptidaoAlvoId())
                     .filter(doJogo(jogoId))
@@ -166,7 +166,7 @@ public class VantagemEfeitoService {
             }
             case BONUS_DERIVADO -> {
                 if (request.bonusAlvoId() == null) {
-                    throw new ValidationException("bonusAlvoId é obrigatório para BONUS_DERIVADO");
+                    throw new ValidationException("Escolha o bônus que recebe o valor.");
                 }
                 BonusConfig bonus = bonusRepository.findById(request.bonusAlvoId())
                     .filter(doJogo(jogoId))
@@ -175,7 +175,7 @@ public class VantagemEfeitoService {
             }
             case BONUS_VIDA_MEMBRO -> {
                 if (request.membroAlvoId() == null) {
-                    throw new ValidationException("membroAlvoId é obrigatório para BONUS_VIDA_MEMBRO");
+                    throw new ValidationException("Escolha o membro do corpo que recebe o bônus.");
                 }
                 MembroCorpoConfig membro = membroRepository.findById(request.membroAlvoId())
                     .filter(doJogo(jogoId))
@@ -208,7 +208,7 @@ public class VantagemEfeitoService {
         switch (efeito.getTipoEfeito()) {
             case FORMULA_CUSTOMIZADA -> {
                 if (efeito.getFormula() == null || efeito.getFormula().isBlank()) {
-                    throw new ValidationException("formula é obrigatória para FORMULA_CUSTOMIZADA");
+                    throw new ValidationException("Escreva a fórmula do efeito.");
                 }
                 validarFormulaComAlvo(efeito, jogoId);
             }
@@ -218,7 +218,7 @@ public class VantagemEfeitoService {
             default -> {
                 if (efeito.getValorFixo() == null && efeito.getValorPorNivel() == null) {
                     throw new ValidationException(
-                        "Ao menos valorFixo ou valorPorNivel deve ser informado para o tipo " + efeito.getTipoEfeito()
+                        "Informe o valor fixo ou o valor por nível."
                     );
                 }
             }

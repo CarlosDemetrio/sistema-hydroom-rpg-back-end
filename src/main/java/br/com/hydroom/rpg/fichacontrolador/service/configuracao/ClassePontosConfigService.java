@@ -64,7 +64,7 @@ public class ClassePontosConfigService {
             .orElseThrow(() -> new ResourceNotFoundException("ClassePontosConfig", pontosConfigId));
 
         if (!existente.getClassePersonagem().getId().equals(classeId)) {
-            throw new ValidationException("ClassePontosConfig não pertence à classe informada.");
+            throw new ValidationException("Esses pontos não são desta classe.");
         }
 
         if (!existente.getNivel().equals(atualizado.getNivel())
@@ -86,7 +86,7 @@ public class ClassePontosConfigService {
             .orElseThrow(() -> new ResourceNotFoundException("ClassePontosConfig", pontosConfigId));
 
         if (!existente.getClassePersonagem().getId().equals(classeId)) {
-            throw new ValidationException("ClassePontosConfig não pertence à classe informada.");
+            throw new ValidationException("Esses pontos não são desta classe.");
         }
 
         existente.delete();

@@ -114,7 +114,7 @@ public class FichaItemService {
 
         ItemConfig itemConfig = itemConfigRepository.findById(request.itemConfigId())
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "ItemConfig não encontrado: " + request.itemConfigId()));
+                        "Item do catálogo não encontrado: " + request.itemConfigId()));
 
         // Verificar que item pertence ao mesmo jogo da ficha
         if (!itemConfig.getJogo().getId().equals(ficha.getJogo().getId())) {

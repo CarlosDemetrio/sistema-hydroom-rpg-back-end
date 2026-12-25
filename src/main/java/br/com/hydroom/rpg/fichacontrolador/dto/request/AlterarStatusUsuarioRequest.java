@@ -9,6 +9,6 @@ public record AlterarStatusUsuarioRequest(
         UsuarioStatus status,
 
         /** Só na aprovação (PENDENTE para ATIVO); sem ele o papel fica como está */
-        @Pattern(regexp = "MESTRE|JOGADOR", message = "Role deve ser MESTRE ou JOGADOR")
+        @Pattern(regexp = "MESTRE|JOGADOR", message = "O papel deve ser Mestre ou Jogador")
         String novaRole
 ) {}

@@ -124,7 +124,7 @@ public class FichaVisibilidadeService {
         FichaVisibilidade visibilidade = fichaVisibilidadeRepository
                 .findByFichaIdAndJogadorId(fichaId, jogadorId)
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "Visibilidade não encontrada para fichaId=" + fichaId + " e jogadorId=" + jogadorId));
+                        "Este jogador não tem liberação para ver esta ficha."));
 
         visibilidade.delete();
         fichaVisibilidadeRepository.save(visibilidade);

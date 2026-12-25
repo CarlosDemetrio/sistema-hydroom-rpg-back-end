@@ -241,7 +241,7 @@ public class VantagemConfiguracaoService extends AbstractConfiguracaoService<Van
     private VantagemPreRequisito adicionarPreRequisitoVantagem(VantagemConfig vantagem, Long jogoId,
                                                                VantagemPreRequisitoRequest request) {
         if (request.requisitoId() == null) {
-            throw new ValidationException("requisitoId é obrigatório para pré-requisito do tipo VANTAGEM.");
+            throw new ValidationException("Escolha a vantagem exigida.");
         }
         VantagemConfig requisito = buscarDoJogo(request.requisitoId(), jogoId);
         if (prerequisitoRepository.existsByVantagemIdAndRequisitoId(vantagem.getId(), request.requisitoId())) {
@@ -260,7 +260,7 @@ public class VantagemConfiguracaoService extends AbstractConfiguracaoService<Van
     private VantagemPreRequisito adicionarPreRequisitoRaca(VantagemConfig vantagem, Long jogoId,
                                                            VantagemPreRequisitoRequest request) {
         if (request.racaId() == null) {
-            throw new ValidationException("racaId é obrigatório para pré-requisito do tipo RACA.");
+            throw new ValidationException("Escolha a raça exigida.");
         }
         Raca raca = racaRepository.findById(request.racaId())
             .filter(doJogo(jogoId))
@@ -280,7 +280,7 @@ public class VantagemConfiguracaoService extends AbstractConfiguracaoService<Van
     private VantagemPreRequisito adicionarPreRequisitoClasse(VantagemConfig vantagem, Long jogoId,
                                                              VantagemPreRequisitoRequest request) {
         if (request.classeId() == null) {
-            throw new ValidationException("classeId é obrigatório para pré-requisito do tipo CLASSE.");
+            throw new ValidationException("Escolha a classe exigida.");
         }
         ClassePersonagem classe = classeRepository.findById(request.classeId())
             .filter(doJogo(jogoId))
@@ -300,10 +300,10 @@ public class VantagemConfiguracaoService extends AbstractConfiguracaoService<Van
     private VantagemPreRequisito adicionarPreRequisitoAtributo(VantagemConfig vantagem, Long jogoId,
                                                                VantagemPreRequisitoRequest request) {
         if (request.atributoId() == null) {
-            throw new ValidationException("atributoId é obrigatório para pré-requisito do tipo ATRIBUTO.");
+            throw new ValidationException("Escolha o atributo exigido.");
         }
         if (request.valorMinimo() == null) {
-            throw new ValidationException("valorMinimo é obrigatório para pré-requisito do tipo ATRIBUTO.");
+            throw new ValidationException("Informe o valor mínimo do atributo.");
         }
         AtributoConfig atributo = atributoRepository.findById(request.atributoId())
             .filter(doJogo(jogoId))
@@ -320,7 +320,7 @@ public class VantagemConfiguracaoService extends AbstractConfiguracaoService<Van
     private VantagemPreRequisito adicionarPreRequisitoNivel(VantagemConfig vantagem,
                                                             VantagemPreRequisitoRequest request) {
         if (request.valorMinimo() == null) {
-            throw new ValidationException("valorMinimo é obrigatório para pré-requisito do tipo NIVEL.");
+            throw new ValidationException("Informe o nível mínimo exigido.");
         }
 
         return prerequisitoRepository.save(VantagemPreRequisito.builder()
@@ -333,10 +333,10 @@ public class VantagemConfiguracaoService extends AbstractConfiguracaoService<Van
     private VantagemPreRequisito adicionarPreRequisitoAptidao(VantagemConfig vantagem, Long jogoId,
                                                               VantagemPreRequisitoRequest request) {
         if (request.aptidaoId() == null) {
-            throw new ValidationException("aptidaoId é obrigatório para pré-requisito do tipo APTIDAO.");
+            throw new ValidationException("Escolha a aptidão exigida.");
         }
         if (request.valorMinimo() == null) {
-            throw new ValidationException("valorMinimo é obrigatório para pré-requisito do tipo APTIDAO.");
+            throw new ValidationException("Informe o valor mínimo da aptidão.");
         }
         AptidaoConfig aptidao = aptidaoRepository.findById(request.aptidaoId())
             .filter(doJogo(jogoId))

@@ -6,7 +6,7 @@ import jakarta.validation.constraints.NotNull;
  * Request DTO para adicionar bônus racial de atributo.
  */
 public record RacaBonusAtributoRequest(
-    @NotNull(message = "ID do atributo é obrigatório")
+    @NotNull(message = "Escolha o atributo")
     Long atributoId,
 
     @NotNull(message = "Valor do bônus é obrigatório")

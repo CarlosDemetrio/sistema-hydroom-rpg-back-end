@@ -194,6 +194,34 @@ class VantagemEfeitoFormulaIntegrationTest extends ContratoMvcTestBase {
         conferirCopia(((Number) JsonPath.read(copia, "$.jogoId")).longValue());
     }
 
+    @Test
+    @DisplayName("Condição temporária continua sendo parcela à parte, e a fórmula de bônus lê o total com ela")
+    void comCondicaoTemporaria() throws Exception {
+        VantagemConfig vantagem = vantagem("Firme");
+        AtributoConfig forca = atributo("FOR");
+        BonusConfig bonus = bonusRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).get(0);
+        efeito(vantagem, "nivel_vantagem * 2", "\"atributoAlvoId\":" + forca.getId()).andExpect(status().isCreated());
+        efeito(vantagem, "FOR * 100", "\"bonusAlvoId\":" + bonus.getId()).andExpect(status().isCreated());
+        Long ficha = ficha();
+        int forcaAntes = numeros(ficha).get("atributo FOR total");
+        nivelTres(ficha, vantagem);
+        Long condicao = criarEObterId("/api/v1/configuracoes/condicoes", ("{\"jogoId\":%d,\"nome\":\"Exausto BE57\","
+                + "\"cor\":\"#000000\",\"duracaoTipo\":\"ATE_RETIRAR\",\"efeitos\":[{\"alvo\":\"ATRIBUTO\","
+                + "\"alvoConfigId\":%d,\"valor\":-1}]}").formatted(jogo.getId(), forca.getId()));
+        // condição só entra em personagem concluído
+        entityManager.createNativeQuery("update fichas set status = 'COMPLETA' where id = " + ficha).executeUpdate();
+        como(mestre, post("/api/v1/fichas/{f}/condicoes", ficha).content("{\"condicaoId\":" + condicao + "}"))
+                .andExpect(status().isOk());
+
+        Map<String, Integer> depois = numeros(ficha);
+        assertThat(depois.get("atributo FOR total")).isEqualTo(forcaAntes + 6 - 1);
+        assertThat(depois.get("atributo FOR outros")).isEqualTo(6);
+        assertThat(depois.get("bonus " + bonus.getNome() + " vantagens")).isEqualTo((forcaAntes + 5) * 100);
+        String parcelas = "$.origens.atributos[?(@.configId == %d)].origens[?(@.origem == 'CONDICAO')].valor"
+                .formatted(forca.getId());
+        como(mestre, get("/api/v1/fichas/{f}/resumo", ficha)).andExpect(jsonPath(parcelas).value(contains(-1)));
+    }
+
     private void conferirCopia(Long jogoId) throws Exception {
         sincronizar();
         VantagemConfig copia = vantagemRepository.findByJogoIdOrderByOrdemExibicao(jogoId).stream()

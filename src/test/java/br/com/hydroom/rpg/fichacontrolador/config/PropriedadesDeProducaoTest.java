@@ -29,4 +29,10 @@ class PropriedadesDeProducaoTest {
         assertThat(ler("application-prod.properties").getProperty("management.endpoints.web.exposure.include"))
                 .isEqualTo("health");
     }
+
+    @Test
+    @DisplayName("Sem chave de JWT: nada a usa")
+    void semJwt() throws IOException {
+        assertThat(ler("application.properties").stringPropertyNames()).noneMatch(p -> p.startsWith("app.jwt"));
+    }
 }

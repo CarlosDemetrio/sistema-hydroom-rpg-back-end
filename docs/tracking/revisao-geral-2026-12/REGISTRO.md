@@ -637,3 +637,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - BE-69: 1 ajuste (corrida no desfazer: travar os NPC antes de conferir), com o Corisco depois do BE-63. Administrador fora do jogo continua recebendo 403 com NPC, igual à criação fora da IA. Vedeta segue no BE-94 quando chegar.
 - BE-63 completo (325cb17d, d20107b7, 217 verdes, contrato final): revisão com a Vedeta. CACHE_* chegam pelo Coolify, sem mexer no arquivo de produção.
 - FE-145 entregue (01a7318e, partes A e B, sem gate): revisão com a Cotovia. FE-122 e FE-123 (criação) com o Esmeril em fix/fe-criacao-curta (d73bea4f, já com o FE-145).
+- Painel (588e34ac): 3 ajustes com o Escudeiro. NPCs ao trocar de jogo: conferido, o layout já recria a tela.

@@ -83,7 +83,8 @@ public class PacoteRegrasController {
                 p.presencas().stream().map(presencaConfigMapper::toResponse).toList(),
                 p.dadosProspeccao().stream().map(dadoProspeccaoConfigMapper::toResponse).toList(),
                 p.habilidades().stream().map(habilidadeConfigMapper::toResponse).toList(),
-                p.modoCustoVantagem());
+                p.modoCustoVantagem(),
+                p.papeis().vida(), p.papeis().essencia(), p.papeis().carga());
     }
 
     /** Para o Jogador, o pré-requisito que aponta um Insólitus sai, para o nome não vazar. */

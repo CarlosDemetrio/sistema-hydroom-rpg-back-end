@@ -71,7 +71,9 @@ public class PacoteRegrasService {
             List<PresencaConfig> presencas,
             List<DadoProspeccaoConfig> dadosProspeccao,
             List<HabilidadeConfig> habilidades,
-            ModoCustoVantagem modoCustoVantagem
+            ModoCustoVantagem modoCustoVantagem,
+            /* Os ids que valem em cada papel */
+            PapeisDeAtributo papeis
     ) {}
 
     /**
@@ -99,11 +101,14 @@ public class PacoteRegrasService {
         List<Long> idsClasses = doJogoClasses.stream().map(ClassePersonagem::getId).toList();
         List<Long> idsRacas = doJogoRacas.stream().map(Raca::getId).toList();
 
+        List<AtributoConfig> doJogoAtributos = atributos.listar(jogoId);
+        PartesDoJogo partes = partesDoJogoService.doJogo(jogoId);
+
         return Optional.of(new Pacote(
                 versao,
                 mestre,
                 visiveis,
-                atributos.listar(jogoId),
+                doJogoAtributos,
                 tiposAptidao.listar(jogoId),
                 aptidoes.listar(jogoId),
                 bonus.listar(jogoId),
@@ -125,7 +130,8 @@ public class PacoteRegrasService {
                 presencas.listar(jogoId),
                 dados.listar(jogoId),
                 habilidades.listar(jogoId),
-                partesDoJogoService.doJogo(jogoId).modoCustoVantagem()));
+                partes.modoCustoVantagem(),
+                partes.papeis().efetivos(doJogoAtributos)));
     }
 
     /** Mesma saída de buscar dono por dono: na ordem dos donos e, em cada um, na ordem recebida. */

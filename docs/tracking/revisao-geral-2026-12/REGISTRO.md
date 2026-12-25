@@ -544,3 +544,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - BE-87 (endereço do limite de pedidos) com a Escora, junto do BE-84; revisão Opus dos dois. OPS-13 (acesso ao servidor) anotado fora do repositório; depende de ok do dono.
 - FE-90 com telas conferidas (97d6467b); revisão de código com a Cotovia, depois do FE-111. Quatro acertos visuais do painel foram para o FE-98. Junção com fe-imagens-tags depois dos ajustes da Iluminura.
 - BE-66 entregue (c5b33e20): foto própria; 200 trocas simultâneas em PG sem perda. Revisão de acesso com o Ferrete; Sarrafo segue nos ajustes do BE-65. FE-101 com a Claraboia (contexto limpo), branch fix/fe-foto-propria sobre a junção com o menu.
+- FE-111 revisado (Cotovia): 1 ajuste (rascunho retomado com kit novo trava a Revisão) e 1 menor (aviso de classe que fica na tela), com o Esmeril. Aceitos: NPC sem saldo de atributo; "Passo N" sem total enquanto não há raça e classe.

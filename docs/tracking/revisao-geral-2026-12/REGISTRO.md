@@ -624,3 +624,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-96 aprovado e integrado (26627034), tsc limpo.
 - BE-78 (1cb0fa0c) e BE-74 (c238e49a) integrados, compilando; suíte inteira no fechamento do lote 2. BE-93: 1 ajuste (Ameaça de ficha antiga com renascimento), Cais contando se há alguma em produção. FE-154 entregue (fe433ee8): revisão com a Cotovia. Perguntas da ascensão entregues ao dono para o Mestre.
 - BE-93 aprovado e integrado (2b135252): nenhuma ficha em produção tem renascimento (contagem do Cais), então a ressalva da Ameaça antiga não se aplica. FE-110: 1 ajuste (conta pendente em outra aba), com o Cabrestante.
+- FE-116 parte 2 entregue (ac412ef4, dados 3D; 239 kB só ao rolar, 56 fps com 12 dados). Falta prazo de cache em /dados/* (_headers), com o Pião; revisão com a Cotovia. Depois Pião no FE-117.

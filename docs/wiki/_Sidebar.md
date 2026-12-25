@@ -14,3 +14,6 @@
 - [Bônus](Bonus.md)
 - [Vantagens e efeitos](Vantagens-e-efeitos.md)
 - [Requisitos](Requisitos.md)
+- [Níveis e pontos](Niveis-e-pontos.md)
+- [Itens e carga](Itens-e-carga.md)
+- [Condições](Condicoes.md)

@@ -19,6 +19,9 @@ Fichas de RPG de mesa que fazem as contas sozinhas, com as regras que o Mestre e
 | O que soma em cada bônus? | [Bônus](Bonus.md) |
 | Quanto custa subir uma vantagem, e o que ela muda? | [Vantagens e efeitos](Vantagens-e-efeitos.md) |
 | Por que não consigo pegar esta vantagem? | [Requisitos](Requisitos.md) |
+| O que muda quando o personagem sobe de nível? | [Níveis e pontos](Niveis-e-pontos.md) |
+| O que um item muda, e quanto dá para carregar? | [Itens e carga](Itens-e-carga.md) |
+| O que uma condição muda, e quando ela sai? | [Condições](Condicoes.md) |
 
 **Quero rodar ou mexer no código.** Siga o README do [servidor](https://github.com/CarlosDemetrio/sistema-hydroom-rpg-back-end#readme), que sobe tudo com um comando, e o das [telas](https://github.com/CarlosDemetrio/sistema-hydroom-rpg-front-end#readme).
 

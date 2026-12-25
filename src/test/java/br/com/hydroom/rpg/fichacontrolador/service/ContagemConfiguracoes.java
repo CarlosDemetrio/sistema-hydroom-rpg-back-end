@@ -34,6 +34,7 @@ final class ContagemConfiguracoes {
         caminhos.put("RacaClassePermitida", "e.raca.jogo.id");
         caminhos.put("RacaPontosConfig", "e.raca.jogo.id");
         caminhos.put("RacaVantagemPreDefinida", "e.raca.jogo.id");
+        caminhos.put("RacaEquipamentoInicial", "e.raca.jogo.id");
         caminhos.put("ItemEfeito", "e.itemConfig.jogo.id");
         caminhos.put("ItemRequisito", "e.itemConfig.jogo.id");
         caminhos.put("NpcDificuldadeAtributo", "e.npcDificuldadeConfig.jogo.id");
@@ -72,6 +73,7 @@ final class ContagemConfiguracoes {
         em.persist(ClasseBonus.builder().classe(classe).bonus(bonus).valorPorNivel(BigDecimal.ONE).build());
         em.persist(ClasseAptidaoBonus.builder().classe(classe).aptidao(aptidao).bonus(2).build());
         em.persist(ClasseEquipamentoInicial.builder().classe(classe).itemConfig(item).obrigatorio(true).build());
+        em.persist(RacaEquipamentoInicial.builder().raca(raca).itemConfig(item).obrigatorio(true).build());
         em.persist(ClasseVantagemPreDefinida.builder().classePersonagem(classe).nivel(33).vantagemConfig(vantagem).build());
         em.persist(RacaVantagemPreDefinida.builder().raca(raca).nivel(33).vantagemConfig(vantagem).build());
         em.persist(ItemEfeito.builder().itemConfig(item).tipoEfeito(TipoItemEfeito.BONUS_DERIVADO)

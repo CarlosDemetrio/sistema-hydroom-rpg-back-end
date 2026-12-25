@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service.eventos;
 
+import java.util.List;
 import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -13,6 +14,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 @DisplayName("Eventos ligados aos services: ficha, participantes e jogo")
 class LigacaoEventosTest extends LigacaoTestBase {
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private br.com.hydroom.rpg.fichacontrolador.service.KitInicialFichaService kitService;
+
     private static final String SO_OS_DOIS = " [dono, mestre] ";
     private static final String SO_MESTRE = " [mestre] ";
     private static final String TODOS = " [dono, mestre, outro]";
@@ -24,6 +28,42 @@ class LigacaoEventosTest extends LigacaoTestBase {
 
     private Long novoNpc() throws Exception {
         return id(mestre, post("/api/v1/jogos/{j}/npcs", jogo.getId()).content("{\"nome\":\"Vulto Secreto\"}"));
+    }
+
+    @Test
+    @DisplayName("NPC: pôr, trocar ou tirar o avatar avisa quem o vê, sem texto; a galeria, só o Mestre")
+    void avatarDoNpc() throws Exception {
+        Long npc = id(mestre, post("/api/v1/jogos/{j}/npcs", jogo.getId()).content(
+                "{\"jogoId\":%d,\"nome\":\"Vilão\",\"visivelGlobalmente\":true,\"racaId\":%d,\"classeId\":%d,\"generoId\":%d,\"indoleId\":%d,\"presencaId\":%d}"
+                        .formatted(jogo.getId(), umId("racas"), umId("classes_personagem"), umId("generos_config"),
+                                umId("indoles_config"), umId("presencas_config"))));
+        String soMestre = "ficha/imagens [mestre] O Mestre mudou as imagens";
+        String quemVe = "ficha/imagens [dono, outro]";
+
+        Long rosto = novaImagem(npc, "AVATAR");
+        assertThat(enviados()).containsExactly(soMestre, quemVe);
+
+        pedir(mestre, put("/api/v1/fichas/{f}/imagens/{i}", npc, rosto).content("{\"titulo\":\"Retrato\"}"));
+        assertThat(enviados()).containsExactly(soMestre);
+
+        novaImagem(npc, "AVATAR");
+        assertThat(enviados()).containsExactly(soMestre, quemVe);
+
+        Long galeria = novaImagem(npc, "GALERIA");
+        assertThat(enviados()).containsExactly(soMestre);
+        pedir(mestre, delete("/api/v1/fichas/{f}/imagens/{i}", npc, galeria));
+        assertThat(enviados()).containsExactly(soMestre);
+
+        Long ultimo = novaImagem(npc, "AVATAR");
+        pedir(mestre, delete("/api/v1/fichas/{f}/imagens/{i}", npc, ultimo));
+        assertThat(enviados()).containsExactly(soMestre, quemVe);
+    }
+
+    private Long novaImagem(Long ficha, String tipo) throws Exception {
+        return id(mestre, multipart("/api/v1/fichas/{f}/imagens", ficha)
+                .file(new org.springframework.mock.web.MockMultipartFile("arquivo", "a.png", "image/png",
+                        new byte[]{(byte) 0x89, 'P', 'N', 'G', 13, 10, 26, 10, 0}))
+                .param("tipoImagem", tipo));
     }
 
     private Long vantagem(String nome, String tipo) throws Exception {
@@ -59,6 +99,7 @@ class LigacaoEventosTest extends LigacaoTestBase {
         assertThat(enviados()).containsExactly("ficha/ficha" + SO_OS_DOIS + "O jogador mudou a aparência");
 
         jdbc.update("update ficha_descricao_fisica set fora_da_raca_liberado=true where ficha_id=?", ficha);
+        br.com.hydroom.rpg.fichacontrolador.service.KitDeTeste.escolher(kitService, ficha, mestre.getId());
         pedir(dono, put("/api/v1/fichas/{f}/completar", ficha));
         assertThat(enviados()).containsExactly("ficha/ficha" + SO_OS_DOIS + "O jogador concluiu a ficha");
         // repetir não muda nada, então não avisa ninguém
@@ -114,6 +155,50 @@ class LigacaoEventosTest extends LigacaoTestBase {
         pedir(mestre, delete("/api/v1/fichas/{f}/vantagens/{v}", ficha, comprada));
         assertThat(enviados())
                 .containsExactly("ficha/vantagens" + SO_OS_DOIS + "O Mestre retirou Passo Leve");
+    }
+
+    @Test
+    @DisplayName("título cadastrado em NPC visível: dar e retirar avisa também quem o vê")
+    void tituloDoNpc() throws Exception {
+        Long npc = novoNpc();
+        pedir(mestre, patch("/api/v1/fichas/{f}/visibilidade/global", npc)
+                .content("{\"visivelGlobalmente\":true}"));
+        Long titulo = vantagem("Guardião", "TITULO");
+
+        Long dado = id(mestre, post("/api/v1/fichas/{f}/vantagens", npc)
+                .content("{\"vantagemConfigId\":%d}".formatted(titulo)));
+        assertThat(enviados()).contains("ficha/ficha [dono, outro]");
+
+        pedir(mestre, delete("/api/v1/fichas/{f}/vantagens/{v}", npc, dado));
+        assertThat(enviados()).contains("ficha/ficha [dono, outro]");
+    }
+
+    @Test
+    @DisplayName("vantagem da classe que o Mestre retirou não volta pela cópia da ficha")
+    void retiradaNaoVoltaNaCopia() throws Exception {
+        Long daClasse = vantagem("Faro", "VANTAGEM");
+        Long classe = id(mestre, post("/api/v1/configuracoes/classes")
+                .content("{\"jogoId\":%d,\"nome\":\"Batedor\"}".formatted(jogo.getId())));
+        Long outraClasse = id(mestre, post("/api/v1/configuracoes/classes")
+                .content("{\"jogoId\":%d,\"nome\":\"Escriba\"}".formatted(jogo.getId())));
+        pedir(mestre, post("/api/v1/configuracoes/classes/{c}/vantagens-predefinidas", classe)
+                .content("{\"nivel\":1,\"vantagemConfigId\":%d}".formatted(daClasse)));
+        Long ficha = id(mestre, post("/api/v1/jogos/{j}/fichas", jogo.getId()).content(
+                "{\"jogoId\":%d,\"nome\":\"Aria\",\"jogadorId\":%d,\"classeId\":%d}"
+                        .formatted(jogo.getId(), dono.getId(), classe)));
+        Number dada = com.jayway.jsonpath.JsonPath.read(
+                pedir(mestre, get("/api/v1/fichas/{f}/vantagens", ficha)), "$[0].id");
+        pedir(mestre, delete("/api/v1/fichas/{f}/vantagens/{v}", ficha, dada.longValue()));
+
+        Number copia = com.jayway.jsonpath.JsonPath.read(pedir(dono, post("/api/v1/fichas/{f}/duplicar", ficha)
+                .content("{\"novoNome\":\"Cópia\",\"manterJogador\":true}")), "$.fichaId");
+        for (Long nova : new Long[]{outraClasse, classe}) {
+            pedir(mestre, put("/api/v1/fichas/{f}", copia.longValue()).content("{\"classeId\":%d}".formatted(nova)));
+        }
+
+        List<Object> naCopia = com.jayway.jsonpath.JsonPath.read(
+                pedir(mestre, get("/api/v1/fichas/{f}/vantagens", copia.longValue())), "$");
+        assertThat(naCopia).isEmpty();
     }
 
     @Test

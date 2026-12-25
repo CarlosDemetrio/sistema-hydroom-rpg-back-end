@@ -19,6 +19,9 @@ public record AcoesSessaoResponse(
             int membro,
             String motivo,
             /** Valor do contador de restaurações quando a ação foi aplicada. */
-            Integer restauracaoId
+            Integer restauracaoId,
+            Long itemId,
+            /** Efeito real na quantidade: negativo usou, positivo repôs. */
+            int item
     ) {}
 }

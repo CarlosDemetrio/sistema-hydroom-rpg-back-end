@@ -36,7 +36,7 @@ public interface FichaItemRepository extends JpaRepository<FichaItem, Long> {
      */
     @Query("""
         SELECT fi FROM FichaItem fi
-        JOIN FETCH fi.itemConfig
+        LEFT JOIN FETCH fi.itemConfig
         WHERE fi.ficha.id = :fichaId
           AND fi.equipado = true
         """)

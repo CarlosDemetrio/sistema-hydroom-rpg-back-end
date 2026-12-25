@@ -36,6 +36,11 @@ public class UsoConfiguracaoService {
                 "select e.ficha.id from " + entidade + " e where e.deletedAt is null and " + filtro);
     }
 
+    private static Uso dinheiroInicial(String singular, String plural, String dono, String campo) {
+        return uso(singular, plural, dono,
+                "select e." + campo + " from DinheiroInicial e where e.moedaId = :id");
+    }
+
     private static Uso escolhaDaFicha(String campo) {
         return uso("ficha", "fichas", "Ficha", "select e.id from Ficha e where e." + campo + ".id = :id");
     }
@@ -113,10 +118,16 @@ public class UsoConfiguracaoService {
                     ficha("FichaVidaMembro", "e.membroCorpoConfig.id = :id and coalesce(e.danoRecebido, 0) <> 0"))),
             Map.entry(DadoProspeccaoConfig.class, List.of(
                     ficha("FichaProspeccao", "e.dadoProspeccaoConfig.id = :id and coalesce(e.quantidade, 0) <> 0"))),
+            Map.entry(MoedaConfig.class, List.of(
+                    uso("ficha", "fichas", "Ficha",
+                            "select e.fichaId from FichaMoeda e where e.moedaId = :id and e.quantidade <> 0"),
+                    dinheiroInicial("classe", "classes", "ClassePersonagem", "classeId"),
+                    dinheiroInicial("raça", "raças", "Raca", "racaId"))),
             Map.entry(RaridadeItemConfig.class, List.of(
                     ficha("FichaItem", "e.raridade.id = :id"))),
             Map.entry(ItemConfig.class, List.of(
                     classe("ClasseEquipamentoInicial", "classe", "itemConfig"),
+                    raca("RacaEquipamentoInicial", "itemConfig"),
                     ficha("FichaItem", "e.itemConfig.id = :id"))));
 
     private final EntityManager entityManager;

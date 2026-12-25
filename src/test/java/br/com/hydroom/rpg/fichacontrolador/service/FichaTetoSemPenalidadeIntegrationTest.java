@@ -207,6 +207,85 @@ class FichaTetoSemPenalidadeIntegrationTest {
         }
     }
 
+    @Test
+    @DisplayName("Gravar o número mostrado durante a penalidade não perde o que está acima dele")
+    void gravarOMostradoGuardaOResto() {
+        int v = vida(ficha), e = essencia(ficha);
+        Long pv = ajustar(AlvoEfeito.VIDA, null, -6), pe = ajustar(AlvoEfeito.ESSENCIA, null, -4);
+
+        gravar(v - 6, e - 4);
+        assertThat(vida(ficha)).isEqualTo(v);
+        assertThat(essencia(ficha)).isEqualTo(e);
+
+        ajustes.retirar(ficha, pv);
+        ajustes.retirar(ficha, pe);
+        sinc();
+        assertThat(mostrada()).isEqualTo(v);
+        assertThat(vidas.getEstadoCombate(ficha).essenciaAtual()).isEqualTo(e);
+    }
+
+    @Test
+    @DisplayName("Gravar acima do total reduzido vale até o teto; abaixo dele é o valor final")
+    void gravarContraOTeto() {
+        int v = vida(ficha), e = essencia(ficha);
+        ajustar(AlvoEfeito.VIDA, null, -6);
+        ajustar(AlvoEfeito.ESSENCIA, null, -4);
+
+        gravar(v - 8, e - 5);
+        assertThat(vida(ficha)).isEqualTo(v - 8);
+        assertThat(essencia(ficha)).isEqualTo(e - 5);
+
+        gravar(v - 2, e - 1);
+        assertThat(vida(ficha)).isEqualTo(v - 2);
+        assertThat(essencia(ficha)).isEqualTo(e - 1);
+
+        gravar(v + 50, e + 50);
+        assertThat(vida(ficha)).isEqualTo(v);
+        assertThat(essencia(ficha)).isEqualTo(e);
+    }
+
+    @Test
+    @DisplayName("Curar durante a penalidade parte do valor guardado, sem passar do teto, e se desfaz")
+    void curarParteDoGuardado() {
+        int v = vida(ficha), e = essencia(ficha);
+        jdbc.update("UPDATE ficha_vida SET vida_atual = ? WHERE ficha_id = ?", v - 4, ficha);
+        jdbc.update("UPDATE ficha_essencia SET essencia_atual = ? WHERE ficha_id = ?", e - 3, ficha);
+        sinc();
+        ajustar(AlvoEfeito.VIDA, null, -6);
+        ajustar(AlvoEfeito.ESSENCIA, null, -4);
+
+        String cura = acao(TipoAcaoSessao.VIDA, 3, null);
+        acao(TipoAcaoSessao.ESSENCIA, 2, null);
+        assertThat(vida(ficha)).isEqualTo(v - 1);
+        assertThat(essencia(ficha)).isEqualTo(e - 1);
+        assertThat(mostrada()).isEqualTo(v - 6);
+
+        String sobra = acao(TipoAcaoSessao.VIDA, 50, null);
+        assertThat(vida(ficha)).isEqualTo(v);
+        acao(TipoAcaoSessao.DESFAZER, null, sobra);
+        assertThat(vida(ficha)).isEqualTo(v - 1);
+        acao(TipoAcaoSessao.DESFAZER, null, cura);
+        assertThat(vida(ficha)).isEqualTo(v - 4);
+    }
+
+    @Test
+    @DisplayName("Ferir durante a penalidade continua tirando do número mostrado")
+    void ferirTiraDoMostrado() {
+        int v = vida(ficha);
+        ajustar(AlvoEfeito.VIDA, null, -6);
+
+        acao(TipoAcaoSessao.VIDA, -2, null);
+
+        assertThat(mostrada()).isEqualTo(v - 8);
+    }
+
+    private int mostrada() { return vidas.getEstadoCombate(ficha).vidaAtual(); }
+
+    private void gravar(Integer vida, Integer essencia) {
+        vidas.atualizarVida(ficha, new AtualizarVidaRequest(vida, essencia, null));
+        sinc();
+    }
+
     String foto() {
         return jdbc.queryForList("SELECT atributo_config_id, total, ajuste FROM ficha_atributos WHERE ficha_id = ? ORDER BY id", ficha).toString()
                 + jdbc.queryForList("SELECT vida_total, vida_atual, ajuste FROM ficha_vida WHERE ficha_id = ?", ficha)

@@ -1,5 +1,8 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.exception.CampoForaDaRegraException;
+import java.util.Comparator;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito;
 import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.FaixasCargaRequest;
 import java.util.ArrayList;
@@ -21,6 +24,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.repository.*;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.AtributoConfiguracaoService;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.BonusConfiguracaoService;
+import br.com.hydroom.rpg.fichacontrolador.service.configuracao.MoedaConfigService;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.RacaConfiguracaoService;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.SiglaValidationService;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.SiglaValidationService.TipoSigla;
@@ -39,6 +43,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.lang.reflect.RecordComponent;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -73,6 +79,9 @@ public class ConfigExportImportService {
     private final GeneroConfigRepository generoRepository;
     private final IndoleConfigRepository indoleRepository;
     private final MembroCorpoConfigRepository membroCorpoRepository;
+    private final MoedaConfigRepository moedaRepository;
+    private final MoedaConfigService moedaService;
+    private final DinheiroInicialRepository dinheiroRepository;
     private final ConfiguracaoNivelRepository nivelRepository;
     private final PresencaConfigRepository presencaRepository;
     private final ConfiguracaoRacaRepository racaRepository;
@@ -87,6 +96,7 @@ public class ConfigExportImportService {
     private final ClassePontosConfigRepository classePontosRepository;
     private final ClasseVantagemPreDefinidaRepository classeVantagemRepository;
     private final ClasseEquipamentoInicialRepository equipamentoRepository;
+    private final RacaEquipamentoInicialRepository racaEquipamentoRepository;
     private final RacaBonusAtributoRepository racaBonusRepository;
     private final RacaClassePermitidaRepository racaClasseRepository;
     private final RacaPontosConfigRepository racaPontosRepository;
@@ -95,6 +105,7 @@ public class ConfigExportImportService {
     private final TipoItemConfigRepository tipoItemRepository;
     private final ItemConfigRepository itemRepository;
     private final ItemEfeitoRepository itemEfeitoRepository;
+    private final RegraEfeitoItem regraEfeitoItem;
     private final ItemRequisitoRepository itemRequisitoRepository;
     private final HabilidadeConfigRepository habilidadeRepository;
     private final NpcDificuldadeConfigRepository npcRepository;
@@ -143,6 +154,13 @@ public class ConfigExportImportService {
         var nomesRaridades = nomes(listaRaridades, RaridadeItemConfig::getId, RaridadeItemConfig::getNome);
         var nomesTiposItem = nomes(listaTiposItem, TipoItemConfig::getId, TipoItemConfig::getNome);
         var nomesItens = nomes(listaItens, ItemConfig::getId, ItemConfig::getNome);
+
+        var listaMoedas = moedaRepository.findByJogoIdOrderByOrdemExibicaoAscIdAsc(jogoId);
+        var nomesMoedas = nomes(listaMoedas, MoedaConfig::getId, MoedaConfig::getNome);
+        var moedas = listaMoedas.stream()
+                .map(m -> new ConfigExportResponse.MoedaExport(
+                        m.getNome(), m.getCor(), m.getOrdemExibicao(), m.getRelacao(), m.isPrecoCatalogo()))
+                .toList();
 
         var atributos = listaAtributos.stream()
                 .map(a -> new ConfigExportResponse.AtributoExport(
@@ -196,7 +214,8 @@ public class ConfigExportImportService {
                                         nome(nomesItens, e.getItemConfig(), ItemConfig::getId),
                                         e.isObrigatorio(), e.getGrupoEscolha(), e.getQuantidade()))
                                 .filter(e -> e.itemNome() != null)
-                                .toList()))
+                                .toList(),
+                        dinheiroDoArquivo(dinheiroRepository.findByClasseId(c.getId()), nomesMoedas)))
                 .toList();
 
         var dadosProspeccao = ativos(dadoProspeccaoRepository.findByJogoIdOrderByOrdemExibicao(jogoId)).stream()
@@ -251,7 +270,14 @@ public class ConfigExportImportService {
                                         v.getNivel(), nome(nomesVantagens, v.getVantagemConfig(), VantagemConfig::getId)))
                                 .filter(v -> v.vantagemNome() != null)
                                 .toList(),
-                        aparenciaDe(r)))
+                        aparenciaDe(r),
+                        ativos(racaEquipamentoRepository.findByRacaId(r.getId())).stream()
+                                .map(e -> new ConfigExportResponse.EquipamentoInicialExport(
+                                        nome(nomesItens, e.getItemConfig(), ItemConfig::getId),
+                                        e.isObrigatorio(), e.getGrupoEscolha(), e.getQuantidade()))
+                                .filter(e -> e.itemNome() != null)
+                                .toList(),
+                        dinheiroDoArquivo(dinheiroRepository.findByRacaId(r.getId()), nomesMoedas)))
                 .toList();
 
         var vantagens = listaVantagens.stream()
@@ -289,7 +315,8 @@ public class ConfigExportImportService {
                                         nome(nomesAtributos, p.getAtributo(), AtributoConfig::getId),
                                         nome(nomesAptidoes, p.getAptidao(), AptidaoConfig::getId),
                                         p.getNivelMinimo(), p.getValorMinimo()))
-                                .toList()))
+                                .toList(),
+                        v.getPermiteEscolhaJogador(), v.getPontosDevolvidos()))
                 .toList();
 
         var categorias = listaCategorias.stream()
@@ -330,7 +357,8 @@ public class ConfigExportImportService {
                                         nome(nomesAtributos, e.getAtributoAlvo(), AtributoConfig::getId),
                                         nome(nomesAptidoes, e.getAptidaoAlvo(), AptidaoConfig::getId),
                                         nome(nomesBonus, e.getBonusAlvo(), BonusConfig::getId),
-                                        e.getValorFixo(), e.getFormula(), e.getDescricaoEfeito()))
+                                        e.getValorFixo(), e.getFormula(), e.getDescricaoEfeito(), e.getAlvoFormula(),
+                                        e.getDadoNome(), e.getDadoFaces(), e.getDadoQuantidade()))
                                 .toList(),
                         itemRequisitoRepository.findByItemConfigId(i.getId()).stream()
                                 .map(r -> new ConfigExportResponse.ItemRequisitoExport(
@@ -371,7 +399,7 @@ public class ConfigExportImportService {
                 dadosProspeccao, generos, indoles, membrosCorpo, niveis,
                 presencas, racas, vantagens,
                 categorias, pontosVantagem, raridades, tiposItem, itens, habilidades, dificuldadesNpc,
-                regras
+                regras, moedas
         );
     }
 
@@ -454,6 +482,10 @@ public class ConfigExportImportService {
                         bonusService.atualizar(id, dados);
                     });
         }
+
+        // Moedas (antes de classes e raças, que as citam no dinheiro inicial)
+        importarMoedas(jogo, request.moedas());
+        moedaService.recalcular(jogoId);
 
         // Classes
 
@@ -566,15 +598,24 @@ public class ConfigExportImportService {
         // Vantagens
         Map<VantagemConfig, ConfigExportResponse.VantagemExport> vantagensNovas = new LinkedHashMap<>();
         for (var item : request.vantagens()) {
+            Integer devolvidos = item.pontosDevolvidos();
+            if (devolvidos != null && (devolvidos < 0 || devolvidos > 100)) {
+                throw new ValidationException(
+                        "Pontos devolvidos de '" + item.nome() + "': use um valor de 0 a 100");
+            }
             VantagemConfig dados = VantagemConfig.builder()
                     .jogo(jogo)
                     .nome(item.nome())
                     .descricao(item.descricao())
                     .sigla(item.sigla())
-                    .nivelMaximo(ou(item.nivelMaximo(), 10))
-                    .formulaCusto(item.formulaCusto())
+                    .nivelMaximo(item.tipoVantagem() == TipoVantagem.TITULO ? 1 : ou(item.nivelMaximo(), 10))
+                    // Desvantagem não tem custo, diga o arquivo o que disser
+                    .formulaCusto(item.tipoVantagem() == TipoVantagem.DESVANTAGEM
+                            || item.tipoVantagem() == TipoVantagem.TITULO ? "0" : item.formulaCusto())
                     .descricaoEfeito(item.descricaoEfeito())
                     .tipoVantagem(ou(item.tipoVantagem(), TipoVantagem.VANTAGEM))
+                    .permiteEscolhaJogador(item.permiteEscolhaJogador())
+                    .pontosDevolvidos(item.pontosDevolvidos())
                     .categoriaVantagem(buscar(categorias, item.categoriaNome()))
                     .ordemExibicao(ou(item.ordemExibicao(), 0))
                     .build();
@@ -661,11 +702,16 @@ public class ConfigExportImportService {
         var racas = porNome(racaRepository.findByJogoIdOrderByOrdemExibicao(jogoId), Raca::getNome);
         var vantagens = porNome(vantagemRepository.findByJogoIdOrderByOrdemExibicao(jogoId), VantagemConfig::getNome);
 
+        var moedas = porNome(moedaRepository.findByJogoIdOrderByOrdemExibicaoAscIdAsc(jogoId), MoedaConfig::getNome);
+        classesNovas.forEach((classe, item) ->
+                importarDinheiro(item.dinheiroInicial(), moedas, jogoId, classe.getId(), null));
+        racasNovas.forEach((raca, item) ->
+                importarDinheiro(item.dinheiroInicial(), moedas, jogoId, null, raca.getId()));
         vantagensNovas.forEach((vantagem, item) -> importarSubRecursosDeVantagem(
                 vantagem, item, atributos, aptidoes, bonus, membros, vantagens, racas, classes));
         classesNovas.forEach((classe, item) -> importarSubRecursosDeClasse(
                 classe, item, bonus, aptidoes, vantagens, itens));
-        racasNovas.forEach((raca, item) -> importarSubRecursosDeRaca(raca, item, atributos, classes, vantagens));
+        racasNovas.forEach((raca, item) -> importarSubRecursosDeRaca(raca, item, atributos, classes, vantagens, itens));
         itensNovos.forEach((novo, item) -> importarSubRecursosDeItem(novo, item, atributos, aptidoes, bonus));
 
         // Habilidades
@@ -763,12 +809,15 @@ public class ConfigExportImportService {
                     "aptidaoBonus", "classe_aptidao_bonus.classe_id",
                     "pontos", "classe_pontos_config.classe_personagem_id",
                     "vantagensPreDefinidas", "classe_vantagem_predefinida.classe_personagem_id",
-                    "equipamentosIniciais", "classe_equipamentos_iniciais.classe_id"),
+                    "equipamentosIniciais", "classe_equipamentos_iniciais.classe_id",
+                    "dinheiroInicial", "dinheiro_inicial.classe_id"),
             Raca.class, Map.of(
                     "bonusAtributos", "raca_bonus_atributos.raca_id",
                     "classesPermitidas", "raca_classes_permitidas.raca_id",
                     "pontos", "raca_pontos_config.raca_id",
-                    "vantagensPreDefinidas", "raca_vantagem_predefinida.raca_id"),
+                    "vantagensPreDefinidas", "raca_vantagem_predefinida.raca_id",
+                    "equipamentosIniciais", "raca_equipamentos_iniciais.raca_id",
+                    "dinheiroInicial", "dinheiro_inicial.raca_id"),
             ItemConfig.class, Map.of(
                     "efeitos", "item_efeitos.item_config_id",
                     "requisitos", "item_requisitos.item_config_id"),
@@ -797,6 +846,8 @@ public class ConfigExportImportService {
                     usoEm("ficha_vantagens x join vantagem_config c on c.id = x.vantagem_config_id",
                             "c.categoria_vantagem_id = :id")),
             Map.entry(ItemConfig.class, usoEm("ficha_itens x", "x.item_config_id = :id")),
+            Map.entry(MoedaConfig.class, "select count(*) from ficha_moedas x join fichas f on f.id = x.ficha_id "
+                    + "where f.deleted_at is null and x.moeda_id = :id and x.quantidade <> 0"),
             Map.entry(RaridadeItemConfig.class,
                     usoEm("ficha_itens x left join item_configs c on c.id = x.item_config_id",
                             "(x.raridade_id = :id or c.raridade_id = :id)")),
@@ -827,6 +878,58 @@ public class ConfigExportImportService {
             "id", "createdAt", "updatedAt", "createdBy", "updatedBy", "deletedAt",
             "preRequisitos", "efeitos", "requisitos", "bonusConfig", "aptidaoBonus", "pontosConfig",
             "vantagensPreDefinidas", "bonusAtributos", "classesPermitidas", "valoresAtributo"};
+
+    /**
+     * As quatro padrão intactas dão lugar à lista do arquivo. Havendo outra coisa, a de mesmo nome fica
+     * como está e as novas entram no fim, sem valor fixo, para não mudar quanto as outras valem.
+     */
+    private void importarMoedas(Jogo jogo, List<ConfigExportResponse.MoedaExport> arquivo) {
+        conferirMoedas(arquivo);
+        if (arquivo.isEmpty()) {
+            return;
+        }
+        Long jogoId = jogo.getId();
+        boolean substituir = moedaService.descartarPadraoIntactas(jogo);
+        List<MoedaConfig> atuais = moedaRepository.findByJogoIdOrderByOrdemExibicaoAscIdAsc(jogoId);
+        boolean precoMarcado = atuais.stream().anyMatch(MoedaConfig::isPrecoCatalogo);
+        int fim = atuais.stream().mapToInt(MoedaConfig::getOrdemExibicao).max().orElse(0);
+        var emOrdem = arquivo.stream()
+                .sorted(Comparator.comparingInt(m -> ou(m.ordemExibicao(), 0)))
+                .toList();
+        for (var item : emOrdem) {
+            boolean marcar = !precoMarcado && Boolean.TRUE.equals(item.precoCatalogo());
+            precoMarcado |= marcar;
+            gravar(MoedaConfig.class, jogoId, "nome", item.nome(), item, MoedaConfig.builder()
+                    .jogo(jogo)
+                    .nome(item.nome())
+                    .cor(item.cor())
+                    .ordemExibicao(substituir ? ou(item.ordemExibicao(), 0) : ++fim)
+                    .relacao(substituir ? item.relacao() : null)
+                    .precoCatalogo(marcar)
+                    .build(), moedaRepository::save);
+        }
+    }
+
+    /** O arquivo pode ter sido editado à mão: tudo conferido antes de mexer em qualquer moeda. */
+    private static void conferirMoedas(List<ConfigExportResponse.MoedaExport> arquivo) {
+        for (int i = 0; i < arquivo.size(); i++) {
+            var item = arquivo.get(i);
+            String nome = item.nome();
+            if (nome == null || nome.isBlank() || nome.length() > 50) {
+                recusarMoeda(i, "nome", "O nome da moeda tem de 1 a 50 letras");
+            }
+            if (item.cor() == null || !item.cor().matches("#[0-9A-Fa-f]{6}")) {
+                recusarMoeda(i, "cor", "Cor deve ser hexadecimal ex: #9d9d9d");
+            }
+            if (item.relacao() != null && (item.relacao() < 1 || item.relacao() > MoedaConfigService.MAXIMO)) {
+                recusarMoeda(i, "relacao", "A relação é de 1 para cima");
+            }
+        }
+    }
+
+    private static void recusarMoeda(int indice, String campo, String mensagem) {
+        throw new CampoForaDaRegraException(mensagem, Map.of("moedas[" + indice + "]." + campo, mensagem));
+    }
 
     private <T extends BaseEntity> Optional<T> gravar(Class<T> tipo, Long jogoId, String coluna, Object valor,
             Record item, T dados, UnaryOperator<T> criar) {
@@ -1072,6 +1175,28 @@ public class ConfigExportImportService {
         }
     }
 
+    private static List<ConfigExportResponse.DinheiroExport> dinheiroDoArquivo(List<DinheiroInicial> linhas,
+                                                                               Map<Long, String> nomesMoedas) {
+        return linhas.stream()
+                .filter(d -> nomesMoedas.containsKey(d.getMoedaId()))
+                .map(d -> new ConfigExportResponse.DinheiroExport(nomesMoedas.get(d.getMoedaId()), d.getQuantidade()))
+                .toList();
+    }
+
+    private void importarDinheiro(List<ConfigExportResponse.DinheiroExport> linhas, Map<String, MoedaConfig> moedas,
+                                  Long jogoId, Long classeId, Long racaId) {
+        Set<Long> gravadas = new HashSet<>();
+        for (var d : lista(linhas)) {
+            MoedaConfig moeda = buscar(moedas, d.moedaNome());
+            // O arquivo pode ter sido editado à mão: quantidade fora da regra ou moeda repetida ficam de fora
+            if (moeda != null && d.quantidade() != null && d.quantidade() > 0
+                    && d.quantidade() <= MoedaConfigService.MAXIMO && gravadas.add(moeda.getId())) {
+                dinheiroRepository.save(DinheiroInicial.builder().jogoId(jogoId).classeId(classeId).racaId(racaId)
+                        .moedaId(moeda.getId()).quantidade(d.quantidade()).build());
+            }
+        }
+    }
+
     private static ConfigExportResponse.AparenciaRacaExport aparenciaDe(Raca r) {
         return new ConfigExportResponse.AparenciaRacaExport(r.getAlturaMin(), r.getAlturaMax(), r.getIdadeMin(),
                 r.getIdadeMax(), r.getPesoMin(), r.getPesoMax(), r.getCoresOlhos(), r.getCoresCabelo(),
@@ -1110,7 +1235,19 @@ public class ConfigExportImportService {
 
     private void importarSubRecursosDeRaca(Raca raca, ConfigExportResponse.RacaExport item,
             Map<String, AtributoConfig> atributos, Map<String, ClassePersonagem> classes,
-            Map<String, VantagemConfig> vantagens) {
+            Map<String, VantagemConfig> vantagens, Map<String, ItemConfig> itens) {
+        for (var e : lista(item.equipamentosIniciais())) {
+            ItemConfig alvo = buscar(itens, e.itemNome());
+            if (alvo != null) {
+                racaEquipamentoRepository.save(RacaEquipamentoInicial.builder()
+                        .raca(raca)
+                        .itemConfig(alvo)
+                        .obrigatorio(ou(e.obrigatorio(), false))
+                        .grupoEscolha(e.grupoEscolha())
+                        .quantidade(ou(e.quantidade(), 1))
+                        .build());
+            }
+        }
         for (var b : lista(item.bonusAtributos())) {
             AtributoConfig alvo = buscar(atributos, b.atributoNome());
             if (alvo != null) {
@@ -1141,6 +1278,31 @@ public class ConfigExportImportService {
         }
     }
 
+    /**
+     * Arquivo de antes traz fórmula sem alvo e dado sem faces: entra assim, com o problema à vista
+     * e fora da conta. O que declara alvo ou faces segue a regra do cadastro.
+     */
+    private void conferirEfeitoImportado(ItemEfeito efeito) {
+        if (efeito.getTipoEfeito() == TipoItemEfeito.FORMULA_CUSTOMIZADA) {
+            boolean semAlvo = efeito.getAtributoAlvo() == null && efeito.getAptidaoAlvo() == null
+                    && efeito.getBonusAlvo() == null && efeito.getAlvoFormula() == null;
+            boolean valida = semAlvo
+                    ? formulaEvaluatorService.isValid(efeito.getFormula(), "total", "nivel", "base")
+                    : RegraEfeitoItem.temUmAlvo(efeito) && (efeito.getAlvoFormula() == null
+                            || efeito.getAlvoFormula() == AlvoEfeito.VIDA
+                            || efeito.getAlvoFormula() == AlvoEfeito.ESSENCIA)
+                    && regraEfeitoItem.validar(efeito.getFormula(), efeito.getItemConfig().getJogo().getId()).valid();
+            if (!valida) {
+                throw new ValidationException("Fórmula inválida: '" + efeito.getFormula() + "'");
+            }
+        }
+        if (efeito.getTipoEfeito() == TipoItemEfeito.EFEITO_DADO && efeito.getDadoFaces() != null
+                && (efeito.getDadoFaces() < 2 || efeito.getDadoFaces() > 100 || efeito.getDadoQuantidade() != null
+                        && (efeito.getDadoQuantidade() < 1 || efeito.getDadoQuantidade() > 20))) {
+            throw new ValidationException("Dado inválido em efeito de item.");
+        }
+    }
+
     private void importarSubRecursosDeItem(ItemConfig novo, ConfigExportResponse.ItemExport item,
             Map<String, AtributoConfig> atributos, Map<String, AptidaoConfig> aptidoes,
             Map<String, BonusConfig> bonus) {
@@ -1153,11 +1315,7 @@ public class ConfigExportImportService {
                 log.warn("Efeito do item '{}' ignorado: alvo não encontrado.", novo.getNome());
                 continue;
             }
-            if (efeito.tipoEfeito() == TipoItemEfeito.FORMULA_CUSTOMIZADA
-                    && (efeito.formula() == null || !formulaEvaluatorService.isValid(efeito.formula(), "total", "nivel", "base"))) {
-                throw new ValidationException("Fórmula inválida: '" + efeito.formula() + "'");
-            }
-            itemEfeitoRepository.save(ItemEfeito.builder()
+            ItemEfeito copia = ItemEfeito.builder()
                     .itemConfig(novo)
                     .tipoEfeito(efeito.tipoEfeito())
                     .atributoAlvo(atributo)
@@ -1166,7 +1324,13 @@ public class ConfigExportImportService {
                     .valorFixo(efeito.valorFixo())
                     .formula(efeito.formula())
                     .descricaoEfeito(efeito.descricaoEfeito())
-                    .build());
+                    .alvoFormula(efeito.alvoFormula())
+                    .dadoNome(efeito.dadoNome())
+                    .dadoFaces(efeito.dadoFaces())
+                    .dadoQuantidade(efeito.dadoQuantidade())
+                    .build();
+            conferirEfeitoImportado(copia);
+            itemEfeitoRepository.save(copia);
         }
         for (var requisito : lista(item.requisitos())) {
             itemRequisitoRepository.save(ItemRequisito.builder()
@@ -1232,6 +1396,6 @@ public class ConfigExportImportService {
         }
         String email = authentication.getName();
         return usuarioRepository.findByEmail(email)
-                .orElseThrow(() -> new IllegalStateException("Usuário não encontrado: " + email));
+                .orElseThrow(() -> new IllegalStateException("Usuário não encontrado"));
     }
 }

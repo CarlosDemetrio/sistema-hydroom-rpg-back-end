@@ -89,6 +89,7 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
         criarAtualizarExcluir(API + "itens",
                 comJogo(nomeado + ",\"raridadeId\":%d,\"tipoId\":%d,\"peso\":1,\"nivelMinimo\":1"
                         .formatted(umId("raridade_item_configs"), umId("tipo_item_configs"))), ordem);
+        criarAtualizarExcluir(API + "moedas", comJogo("\"nome\":\"Zz\",\"cor\":\"#000000\""), "{\"relacao\":5}");
         criarAtualizarExcluir(API + "npc-dificuldades", comJogo(nomeado + ",\"foco\":\"FISICO\""), ordem);
 
         String doJogo = "/api/jogos/" + jogo.getId() + "/config/";
@@ -109,6 +110,11 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
                 "\"nome\":\"Yy\",\"formulaCusto\":\"2\",\"nivelMaximo\":1,\"tipoVantagem\":\"VANTAGEM\"");
         Long item = umId("item_configs");
 
+        Long moeda = umId("moedas_config");
+        String dinheiro = "{\"itens\":[{\"moedaId\":%d,\"quantidade\":3}]}".formatted(moeda);
+        grava(put(API + "classes/{c}/dinheiro-inicial", classe).content(dinheiro));
+        grava(put(API + "racas/{r}/dinheiro-inicial", raca).content(dinheiro));
+
         Long vinculo = cria(post(API + "classes/{c}/bonus", classe)
                 .content("{\"bonusId\":%d,\"valorPorNivel\":1}".formatted(umId("bonus_config"))));
         grava(delete(API + "classes/{c}/bonus/{v}", classe, vinculo));
@@ -119,6 +125,11 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
                 .content("{\"itemConfigId\":%d,\"obrigatorio\":true}".formatted(item)));
         grava(put(API + "classes/{c}/equipamentos-iniciais/{v}", classe, vinculo).content("{\"quantidade\":2}"));
         grava(delete(API + "classes/{c}/equipamentos-iniciais/{v}", classe, vinculo));
+
+        vinculo = cria(post(API + "racas/{r}/equipamentos-iniciais", raca)
+                .content("{\"itemConfigId\":%d,\"obrigatorio\":true}".formatted(item)));
+        grava(put(API + "racas/{r}/equipamentos-iniciais/{v}", raca, vinculo).content("{\"quantidade\":2}"));
+        grava(delete(API + "racas/{r}/equipamentos-iniciais/{v}", raca, vinculo));
 
         for (String[] dono : new String[][]{{"classes", "" + classe}, {"racas", "" + raca}}) {
             String base = API + dono[0] + "/" + dono[1];
@@ -154,6 +165,17 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
         grava(delete(API + "itens/{i}/efeitos/{e}", item, vinculo));
         vinculo = cria(post(API + "itens/{i}/requisitos", item).content("{\"tipo\":\"NIVEL\",\"valorMinimo\":2}"));
         grava(delete(API + "itens/{i}/requisitos/{v}", item, vinculo));
+    }
+
+    @Test
+    @DisplayName("moedas padrão: um pedido, uma versão")
+    void moedasPadrao() throws Exception {
+        // A do preço do catálogo só sai quando for a última
+        for (Long id : jdbc.queryForList("select id from moedas_config where jogo_id = ? and deleted_at is null "
+                + "order by preco_catalogo, id", Long.class, jogo.getId())) {
+            grava(delete(API + "moedas/{id}", id));
+        }
+        grava(post(API + "moedas/padrao?jogoId={j}", jogo.getId()));
     }
 
     @Test
@@ -234,6 +256,8 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
                 "ClasseVantagemPreDefinidaService.criar",
                 "ClasseVantagemPreDefinidaService.deletar",
                 "DadoProspeccaoConfiguracaoService.criar",
+                "DinheiroInicialService.trocarDaClasse",
+                "DinheiroInicialService.trocarDaRaca",
                 "GeneroConfiguracaoService.criar",
                 "HabilidadeConfigService.criar",
                 "IndoleConfiguracaoService.criar",
@@ -244,6 +268,10 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
                 "ItemRequisitoService.adicionarRequisito",
                 "ItemRequisitoService.removerRequisito",
                 "MembroCorpoConfiguracaoService.criar",
+                "MoedaConfigService.atualizar",
+                "MoedaConfigService.criar",
+                "MoedaConfigService.criarPadrao",
+                "MoedaConfigService.deletar",
                 "NpcDificuldadeConfiguracaoService.criar",
                 "PresencaConfiguracaoService.criar",
                 "RacaConfiguracaoService.atualizarAparencia",
@@ -252,6 +280,9 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
                 "RacaConfiguracaoService.permitirClasse",
                 "RacaConfiguracaoService.removerBonusAtributo",
                 "RacaConfiguracaoService.removerClassePermitida",
+                "RacaEquipamentoInicialService.atualizar",
+                "RacaEquipamentoInicialService.criar",
+                "RacaEquipamentoInicialService.deletar",
                 "RacaPontosConfigService.atualizar",
                 "RacaPontosConfigService.criar",
                 "RacaPontosConfigService.deletar",

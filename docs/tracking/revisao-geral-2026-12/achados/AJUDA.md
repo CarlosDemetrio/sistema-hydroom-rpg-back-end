@@ -262,6 +262,12 @@ Até o BE-2 integrado, sem a frase do membro perdido.
 `config.regras.carga` ⏳ · um "?" para atributo de carga e multiplicador
 **Carga.** O limite de peso é o total do atributo vezes o multiplicador. *Ex.:* 15 vezes 3 dá 45 kg.
 
+`carga.penalidade`
+**Excesso de peso.** Passar do limite de carga pode baixar números da ficha, conforme o Mestre definiu. Eles voltam sozinhos quando o peso diminui. *Ex.:* com limite de 32 kg, 42 kg passam 10 do limite.
+
+`config.regras.carga.penalidade`
+**Excesso de peso.** Quem passa do limite de carga perde os números da faixa mais alta que alcançou; as faixas não somam. Carregar exatamente o limite não tira nada. *Ex.:* com limite de 32 kg, a faixa de 150% vale acima de 48 kg.
+
 `config.regras.modoCusto` ⏳
 **Custo de vantagem.** "Total": a fórmula dá o custo de chegar ao nível. "Por nível": cada nível é pago à parte e somado. *Ex.:* "nivel * 2" até o nível 3 custa 6 no total, ou 12 por nível.
 
@@ -291,6 +297,16 @@ Até o BE-2 integrado, sem a frase do membro perdido.
 ---
 
 # Jogador (vale também para o Mestre na ficha)
+
+`config.vantagem.desvantagem`
+**Desvantagem.** É uma fraqueza: não custa pontos, pode devolver alguns e os efeitos costumam ser negativos. *Ex.:* "Manco", -1 em Agilidade, devolve 2 pontos.
+
+`criacao.desvantagens`
+**Desvantagens.** São fraquezas do personagem. Assumir uma devolve pontos de vantagem; enquanto a ficha é rascunho, dá para retirar. *Ex.:* com "Manco" você perde 1 em Agilidade e ganha 2 pontos.
+
+`criacao.equipamentos`
+"O que a classe e a raça dão para começar. Escolha um item de cada grupo e marque o que começa equipado."
+Ex.: "Uma espada equipada já conta nos seus números; na mochila, só pesa."
 
 ## Entrar
 
@@ -360,6 +376,12 @@ Valores opcionais: `{atributo}`, `{formula}`, `{unidade}`, se a tela mostrar o �
 
 `ficha.status` · etiqueta de Rascunho (não em Morta/Abandonada, que já têm texto)
 **Rascunho.** O personagem ainda não foi concluído. Toque em "Continuar" para terminar. *Ex.:* faltando 1 de 5 passos.
+
+`ficha.titulos`
+**Títulos.** Apelidos que o Mestre dá ao personagem pelo que ele fez. Você escolhe qual aparece junto do nome. *Ex.:* Aldric, o Matador de Dragões.
+
+`ficha.carteira`
+**Dinheiro.** O que o personagem tem em cada moeda. Toque em + ao ganhar e em − ao gastar. O saldo não fica negativo. *Ex.:* com 10 de Prata, gastar 3 deixa 7.
 
 ## Aba Sessão
 

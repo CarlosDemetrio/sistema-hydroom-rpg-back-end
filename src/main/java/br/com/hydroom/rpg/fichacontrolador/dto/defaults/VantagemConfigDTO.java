@@ -28,6 +28,8 @@ public class VantagemConfigDTO {
     private String formulaCusto;       // Ex: "custo_base * nivel_vantagem"
     private Integer nivelMaximoVantagem;
     private Integer ordemExibicao;
+    private Boolean permiteEscolhaJogador;
+    private Integer pontosDevolvidos;
     @Builder.Default
     private List<VantagemEfeitoDefault> efeitos = List.of();
     @Builder.Default

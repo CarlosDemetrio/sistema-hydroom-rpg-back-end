@@ -50,6 +50,7 @@ class FichaAparenciaIntegrationTest {
     @Autowired private JogoService jogoService;
     @Autowired private RacaConfiguracaoService racaService;
     @Autowired private UsuarioRepository usuarioRepository;
+    @Autowired private KitInicialFichaService kitService;
     @Autowired private JogoParticipanteRepository participanteRepository;
     @Autowired private ConfiguracaoRacaRepository racaRepository;
     @Autowired private ConfiguracaoClasseRepository classeRepository;
@@ -165,6 +166,7 @@ class FichaAparenciaIntegrationTest {
         Long ficha = ficha(raca);
         autenticar(jogador);
 
+        KitDeTeste.escolher(kitService, ficha, mestre.getId());
         ValidationException erro = assertThrows(ValidationException.class, () -> fichaService.completar(ficha));
         assertThat(erro.getErrors()).containsEntry("aparencia.altura", "Altura é obrigatória para completar a ficha")
                 .containsKeys("aparencia.idade", "aparencia.olhos", "aparencia.cabelo")
@@ -173,6 +175,7 @@ class FichaAparenciaIntegrationTest {
         aparenciaService.salvar(ficha, valores(120, "cinzentos"));
         sincronizar();
 
+        KitDeTeste.escolher(kitService, ficha, mestre.getId());
         assertThat(fichaService.completar(ficha).getStatus()).isEqualTo(FichaStatus.ATIVA);
     }
 
@@ -194,6 +197,7 @@ class FichaAparenciaIntegrationTest {
         sincronizar();
 
         assertThat(aparenciaService.buscar(ficha).foraDaRacaLiberado()).isFalse();
+        KitDeTeste.escolher(kitService, ficha, mestre.getId());
         ValidationException erro = assertThrows(ValidationException.class, () -> fichaService.completar(ficha));
         assertThat(erro.getErrors()).containsOnlyKeys("aparencia.altura");
 
@@ -205,6 +209,7 @@ class FichaAparenciaIntegrationTest {
         // regravar igual, ou mudar só a origem, não derruba a exceção
         aparenciaService.salvar(ficha, new AparenciaRequest(190, null, 40, "Cinzentos", "preto", null, "Sul", null));
         assertThat(reler(ficha).foraDaRacaLiberado()).isTrue();
+        KitDeTeste.escolher(kitService, ficha, mestre.getId());
         assertThat(fichaService.completar(ficha).getStatus()).isEqualTo(FichaStatus.ATIVA);
     }
 
@@ -239,6 +244,7 @@ class FichaAparenciaIntegrationTest {
         aparenciaService.salvar(ficha, pedido(170, "70", 100, true));
         sincronizar();
         autenticar(jogador);
+        KitDeTeste.escolher(kitService, ficha, mestre.getId());
         fichaService.completar(ficha);
         sincronizar();
         return ficha;
@@ -308,6 +314,7 @@ class FichaAparenciaIntegrationTest {
         Long ficha = ficha(raca);
         liberar(ficha, 190);
         autenticar(jogador);
+        KitDeTeste.escolher(kitService, ficha, mestre.getId());
         fichaService.completar(ficha);
         sincronizar();
 
@@ -431,6 +438,7 @@ class FichaAparenciaIntegrationTest {
         aparenciaService.salvar(ficha, new AparenciaRequest(120, new BigDecimal("30"), 40,
                 "cinzentos", "preto", "clara", "Vale", null));
         sincronizar();
+        KitDeTeste.escolher(kitService, ficha, mestre.getId());
         fichaService.completar(ficha);
         sincronizar();
 
@@ -516,6 +524,8 @@ class FichaAparenciaIntegrationTest {
         Long ficha = ficha(raca);
         autenticar(jogador);
         aparenciaService.salvar(ficha, valores(120, "cinzentos"));
+        sincronizar();
+        KitDeTeste.escolher(kitService, ficha, mestre.getId());
         sincronizar();
         // Estado de jogos antigos: excluído por fora, com a ficha ainda apontando
         Ficha gravada = entityManager.find(Ficha.class, ficha);

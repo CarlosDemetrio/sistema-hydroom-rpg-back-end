@@ -45,6 +45,8 @@ public class JogoDuplicacaoService {
     private final GeneroConfigRepository generoRepository;
     private final IndoleConfigRepository indoleRepository;
     private final MembroCorpoConfigRepository membroCorpoRepository;
+    private final MoedaConfigRepository moedaRepository;
+    private final DinheiroInicialRepository dinheiroRepository;
     private final ConfiguracaoNivelRepository nivelRepository;
     private final PresencaConfigRepository presencaRepository;
     private final ConfiguracaoRacaRepository racaRepository;
@@ -59,6 +61,7 @@ public class JogoDuplicacaoService {
     private final ClassePontosConfigRepository classePontosRepository;
     private final ClasseVantagemPreDefinidaRepository classeVantagemRepository;
     private final ClasseEquipamentoInicialRepository equipamentoRepository;
+    private final RacaEquipamentoInicialRepository racaEquipamentoRepository;
     private final RacaBonusAtributoRepository racaBonusRepository;
     private final RacaClassePermitidaRepository racaClasseRepository;
     private final RacaPontosConfigRepository racaPontosRepository;
@@ -137,7 +140,10 @@ public class JogoDuplicacaoService {
         var itens = copiarItens(jogoOrigemId, novoJogo, raridades, tiposItem);
         copiarEfeitosERequisitosDeItens(itens, atributos, aptidoes, bonus);
         copiarEquipamentoInicial(classes, itens);
+        copiarEquipamentoInicialDasRacas(racas, itens);
         copiarHabilidades(jogoOrigemId, novoJogo);
+        var moedas = copiarMoedas(jogoOrigemId, novoJogo);
+        copiarDinheiroInicial(classes, racas, moedas, novoJogo);
         copiarDificuldadesNpc(jogoOrigemId, novoJogo, atributos);
         copiarRegras(jogoOrigemId, novoJogo, atributos, aptidoes, bonus);
 
@@ -360,6 +366,8 @@ public class JogoDuplicacaoService {
                         .formulaCusto(original.getFormulaCusto())
                         .descricaoEfeito(original.getDescricaoEfeito())
                         .tipoVantagem(original.getTipoVantagem())
+                        .permiteEscolhaJogador(original.getPermiteEscolhaJogador())
+                        .pontosDevolvidos(original.getPontosDevolvidos())
                         .categoriaVantagem(original.getCategoriaVantagem() == null ? null
                                 : categorias.get(original.getCategoriaVantagem().getId()))
                         .ordemExibicao(original.getOrdemExibicao())
@@ -587,6 +595,10 @@ public class JogoDuplicacaoService {
                         .valorFixo(original.getValorFixo())
                         .formula(original.getFormula())
                         .descricaoEfeito(original.getDescricaoEfeito())
+                        .alvoFormula(original.getAlvoFormula())
+                        .dadoNome(original.getDadoNome())
+                        .dadoFaces(original.getDadoFaces())
+                        .dadoQuantidade(original.getDadoQuantidade())
                         .build());
             }
             for (ItemRequisito original : itemRequisitoRepository.findByItemConfigId(antigoId)) {
@@ -607,6 +619,23 @@ public class JogoDuplicacaoService {
                 if (item != null) {
                     equipamentoRepository.save(ClasseEquipamentoInicial.builder()
                             .classe(classe)
+                            .itemConfig(item)
+                            .obrigatorio(original.isObrigatorio())
+                            .grupoEscolha(original.getGrupoEscolha())
+                            .quantidade(original.getQuantidade())
+                            .build());
+                }
+            }
+        });
+    }
+
+    private void copiarEquipamentoInicialDasRacas(Map<Long, Raca> racas, Map<Long, ItemConfig> itens) {
+        racas.forEach((antigoId, raca) -> {
+            for (RacaEquipamentoInicial original : ativos(racaEquipamentoRepository.findByRacaId(antigoId))) {
+                ItemConfig item = itens.get(original.getItemConfig().getId());
+                if (item != null) {
+                    racaEquipamentoRepository.save(RacaEquipamentoInicial.builder()
+                            .raca(raca)
                             .itemConfig(item)
                             .obrigatorio(original.isObrigatorio())
                             .grupoEscolha(original.getGrupoEscolha())
@@ -650,6 +679,39 @@ public class JogoDuplicacaoService {
         }
     }
 
+    private Map<Long, MoedaConfig> copiarMoedas(Long jogoOrigemId, Jogo novoJogo) {
+        return copiar(moedaRepository.findByJogoIdOrderByOrdemExibicaoAscIdAsc(jogoOrigemId), MoedaConfig::getId,
+                original -> moedaRepository.save(MoedaConfig.builder()
+                        .jogo(novoJogo)
+                        .nome(original.getNome())
+                        .cor(original.getCor())
+                        .ordemExibicao(original.getOrdemExibicao())
+                        .relacao(original.getRelacao())
+                        .valorBase(original.getValorBase())
+                        .precoCatalogo(original.isPrecoCatalogo())
+                        .build()));
+    }
+
+    private void copiarDinheiroInicial(Map<Long, ClassePersonagem> classes, Map<Long, Raca> racas,
+                                       Map<Long, MoedaConfig> moedas, Jogo novoJogo) {
+        classes.forEach((antigoId, classe) -> copiarDinheiro(
+                dinheiroRepository.findByClasseId(antigoId), moedas, novoJogo, classe.getId(), null));
+        racas.forEach((antigoId, raca) -> copiarDinheiro(
+                dinheiroRepository.findByRacaId(antigoId), moedas, novoJogo, null, raca.getId()));
+    }
+
+    private void copiarDinheiro(List<DinheiroInicial> originais, Map<Long, MoedaConfig> moedas, Jogo novoJogo,
+                                Long classeId, Long racaId) {
+        for (DinheiroInicial original : originais) {
+            MoedaConfig moeda = moedas.get(original.getMoedaId());
+            if (moeda != null) {
+                dinheiroRepository.save(DinheiroInicial.builder()
+                        .jogoId(novoJogo.getId()).classeId(classeId).racaId(racaId)
+                        .moedaId(moeda.getId()).quantidade(original.getQuantidade()).build());
+            }
+        }
+    }
+
     private Usuario getUsuarioAtual() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication == null) {
@@ -657,6 +719,6 @@ public class JogoDuplicacaoService {
         }
         String email = authentication.getName();
         return usuarioRepository.findByEmail(email)
-                .orElseThrow(() -> new IllegalStateException("Usuário não encontrado: " + email));
+                .orElseThrow(() -> new IllegalStateException("Usuário não encontrado"));
     }
 }

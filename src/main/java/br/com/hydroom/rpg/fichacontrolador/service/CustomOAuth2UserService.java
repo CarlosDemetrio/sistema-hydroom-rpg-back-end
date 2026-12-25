@@ -24,6 +24,7 @@ import org.springframework.web.client.RestTemplate;
 
 import java.util.HashSet;
 import java.util.Set;
+import java.util.stream.Stream;
 
 /**
  * Serviço customizado para processar usuários OAuth2.
@@ -50,13 +51,13 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
         String provider = userRequest.getClientRegistration().getRegistrationId().toUpperCase();
         String providerId = oauth2User.getAttribute("sub"); // Google uses "sub" for user ID
         String email = oauth2User.getAttribute("email");
-        String nome = nomeOuEmail(oauth2User.getAttribute("name"), email);
+        String nome = nomeOuComecoDoEmail(oauth2User.getAttribute("name"), email);
         String imagemUrl = fotoQueCabe(oauth2User.getAttribute("picture"));
 
         // Ausente vale como não confirmado
         boolean emailVerificado = Boolean.parseBoolean(String.valueOf(oauth2User.<Object>getAttribute("email_verified")));
 
-        log.info("Processando login OAuth2 - Provider: {}, Email: {}", provider, email);
+        log.info("Processando login OAuth2 - Provider: {}", provider);
 
         // A sessão é ligada à conta pelo e-mail: sem confirmação ele não prova quem é,
         // e uma conta criada assim passaria a valer pela do dono verdadeiro quando ele entrasse
@@ -69,13 +70,13 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
         Usuario usuario = usuarioRepository.findByProviderId(providerId)
                 .or(() -> usuarioRepository.findByEmail(email))
                 .orElseGet(() -> {
-                    log.info("Criando novo usuário - Email: {}, Provider: {}", email, provider);
+                    log.info("Criando novo usuário - Provider: {}", provider);
                     return criarNovoUsuario(provider, providerId, email, nome, imagemUrl);
                 });
 
         // Verificar banimento antes de qualquer outra operação
         if (UsuarioStatus.BANIDO.equals(usuario.getStatus())) {
-            log.warn("Login bloqueado — usuario banido: {}", email);
+            log.warn("Login bloqueado — usuario banido ID: {}", usuario.getId());
             throw new OAuth2AuthenticationException(
                     new OAuth2Error("user_banned"),
                     "Seu acesso foi suspenso. Entre em contato com o administrador.");
@@ -86,7 +87,7 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
             usuario.setProviderId(providerId);
             usuario.setProvider(provider);
             usuarioRepository.save(usuario);
-            log.info("ProviderId atualizado para usuário existente - ID: {}, Email: {}", usuario.getId(), email);
+            log.info("ProviderId atualizado para usuário existente - ID: {}", usuario.getId());
         }
 
         // Administrador da configuração entra liberado já no primeiro login
@@ -100,7 +101,7 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
         // Atualiza dados do usuário se mudaram
         if (atualizarDadosUsuario(usuario, email, imagemUrl)) {
             usuarioRepository.save(usuario);
-            log.info("Dados do usuário atualizados - ID: {}, Email: {}", usuario.getId(), email);
+            log.info("Dados do usuário atualizados - ID: {}", usuario.getId());
         }
 
         // Criar authorities baseadas na role global do usuário
@@ -110,7 +111,7 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
         String roleGlobal = usuario.resolverRoleGlobal();
         authorities.add(new SimpleGrantedAuthority("ROLE_" + roleGlobal));
 
-        log.info("Authorities configuradas para usuário {}: {}", email, authorities);
+        log.info("Authorities configuradas para usuário ID {}: {}", usuario.getId(), roleGlobal);
 
         // Retornar novo OAuth2User com authorities customizadas
         return new DefaultOAuth2User(
@@ -129,10 +130,13 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
     }
 
     /** Conta do Google sem nome, ou com nome curto demais, não pode impedir a pessoa de entrar. */
-    private static String nomeOuEmail(String nome, String email) {
-        String escolhido = nome == null || nome.strip().length() < ValidationMessages.Limites.USUARIO_NOME_MIN
-                ? email : nome.strip();
-        return escolhido == null || escolhido.length() <= ValidationMessages.Limites.USUARIO_NOME_MAX
+    private static String nomeOuComecoDoEmail(String nome, String email) {
+        // Só o que vem antes do @: o nome aparece para os outros jogadores, o e-mail não
+        String escolhido = Stream.of(nome == null ? "" : nome, String.valueOf(email).split("@")[0])
+                .map(String::strip)
+                .filter(n -> n.length() >= ValidationMessages.Limites.USUARIO_NOME_MIN)
+                .findFirst().orElse("Jogador");
+        return escolhido.length() <= ValidationMessages.Limites.USUARIO_NOME_MAX
                 ? escolhido : escolhido.substring(0, ValidationMessages.Limites.USUARIO_NOME_MAX);
     }
 

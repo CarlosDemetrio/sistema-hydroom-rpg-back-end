@@ -1,10 +1,15 @@
 package br.com.hydroom.rpg.fichacontrolador.model;
 
+import br.com.hydroom.rpg.fichacontrolador.model.enums.OrigemKit;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.BatchSize;
+import org.hibernate.annotations.DynamicUpdate;
 import org.hibernate.annotations.SQLRestriction;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Item do inventário de uma ficha de personagem.
@@ -18,6 +23,8 @@ import java.math.BigDecimal;
     @Index(name = "idx_ficha_item_config", columnList = "item_config_id"),
     @Index(name = "idx_ficha_item_equipado", columnList = "equipado")
 })
+// Grava só o que mudou: quem mexe no equipado não desfaz a quantidade usada
+@DynamicUpdate
 @Data
 @EqualsAndHashCode(callSuper = true)
 @Builder
@@ -64,4 +71,21 @@ public class FichaItem extends BaseEntity {
 
     @Column(length = 100)
     private String adicionadoPor;
+
+    /** Nulo em item que não veio do kit inicial: esse o kit nunca toca. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "origem_kit", length = 10)
+    private OrigemKit origemKit;
+
+    /** Id da linha do kit (classe ou raça). Sem FK: a linha pode ser excluída. */
+    @Column(name = "kit_equipamento_id")
+    private Long kitEquipamentoId;
+
+    /** Sem join fetch: a lista se repetiria. */
+    @Builder.Default
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    @BatchSize(size = 50)
+    @OneToMany(mappedBy = "fichaItem")
+    private List<FichaItemEfeito> efeitosProprios = new ArrayList<>();
 }

@@ -303,4 +303,11 @@ public interface FichaRepository extends JpaRepository<Ficha, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT f FROM Ficha f WHERE f.id = :id")
     Optional<Ficha> findByIdParaAlterar(@Param("id") Long id);
+
+    /**
+     * [isNpc, visivelGlobalmente, jogoId] da ficha. Não carrega a entidade: os services que a
+     * buscam com trava precisam lê-la do banco, e não do contexto.
+     */
+    @Query("SELECT f.isNpc, f.visivelGlobalmente, f.jogo.id FROM Ficha f WHERE f.id = :id")
+    List<Object[]> findExposicao(@Param("id") Long id);
 }

@@ -4,7 +4,9 @@ import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.NestedExceptionUtils;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -20,9 +22,13 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
+import org.springframework.transaction.TransactionSystemException;
+import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.ConstraintViolationException;
+import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
@@ -34,6 +40,9 @@ import java.util.Map;
 @RestControllerAdvice
 @Slf4j
 public class GlobalExceptionHandler {
+
+    /** Código SQL padrão, igual no PostgreSQL e no H2. */
+    private static final String TEXTO_LONGO_DEMAIS = "22001";
 
     /**
      * Trata erros de validação de campos (Bean Validation).
@@ -236,6 +245,10 @@ public class GlobalExceptionHandler {
             DataIntegrityViolationException ex,
             HttpServletRequest request) {
 
+        if (ex.getMostSpecificCause() instanceof SQLException sql && TEXTO_LONGO_DEMAIS.equals(sql.getSQLState())) {
+            return erroCliente(HttpStatus.BAD_REQUEST, ValidationMessages.Erro.DADOS_INVALIDOS, ex, request);
+        }
+
         log.warn("Violação de integridade de dados: {} - {}",
                 request.getRequestURI(),
                 ex.getMostSpecificCause().getMessage());
@@ -261,10 +274,23 @@ public class GlobalExceptionHandler {
     }
 
     /**
+     * Impasse ou trava esgotada no banco: ele desfez este pedido inteiro, que pode ser repetido.
+     */
+    @ExceptionHandler(PessimisticLockingFailureException.class)
+    public ResponseEntity<ErrorResponse> handleChoqueDeMudancas(
+            PessimisticLockingFailureException ex, HttpServletRequest request) {
+        log.warn("Choque de travas no banco: {} - {}",
+                request.getRequestURI(), ex.getMostSpecificCause().getMessage());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(new ErrorResponse(LocalDateTime.now(),
+                HttpStatus.CONFLICT.value(), ValidationMessages.Erro.CHOQUE_DE_MUDANCAS, request.getRequestURI()));
+    }
+
+    /**
      * Requisição mal formada: JSON inválido, parâmetro ausente ou de tipo errado.
      */
     @ExceptionHandler({HttpMessageNotReadableException.class, MissingServletRequestParameterException.class,
-            MethodArgumentTypeMismatchException.class, MissingServletRequestPartException.class})
+            MethodArgumentTypeMismatchException.class, MissingServletRequestPartException.class,
+            MultipartException.class})
     public ResponseEntity<ErrorResponse> handleRequisicaoInvalida(Exception ex, HttpServletRequest request) {
         return erroCliente(HttpStatus.BAD_REQUEST, ValidationMessages.Erro.DADOS_INVALIDOS, ex, request);
     }
@@ -325,24 +351,33 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
     }
 
-    /**
-     * Trata argumentos ilegais.
-     */
+    /** Entrada recusada por nós: a mensagem é nossa e aparece. */
+    @ExceptionHandler(DadosInvalidosException.class)
+    public ResponseEntity<ErrorResponse> handleDadosInvalidos(DadosInvalidosException ex, HttpServletRequest request) {
+        return erroCliente(HttpStatus.BAD_REQUEST, ex.getMessage(), ex, request);
+    }
+
+    /** A mensagem pode ser de biblioteca: vai só para o log. */
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ErrorResponse> handleIllegalArgumentException(
             IllegalArgumentException ex,
             HttpServletRequest request) {
+        return erroCliente(HttpStatus.BAD_REQUEST, ValidationMessages.Erro.DADOS_INVALIDOS, ex, request);
+    }
 
-        log.warn("Argumento ilegal na requisição: {} - {}", request.getRequestURI(), ex.getMessage());
-
-        ErrorResponse response = new ErrorResponse(
-                LocalDateTime.now(),
-                HttpStatus.BAD_REQUEST.value(),
-                ex.getMessage() != null ? ex.getMessage() : ValidationMessages.Erro.DADOS_INVALIDOS,
-                request.getRequestURI()
-        );
-
-        return ResponseEntity.badRequest().body(response);
+    /** Validação da entidade ao gravar: o pedido passou pelo DTO, mas o valor não serve. */
+    @ExceptionHandler({ConstraintViolationException.class, TransactionSystemException.class})
+    public ResponseEntity<?> handleEntidadeInvalida(RuntimeException ex, HttpServletRequest request) {
+        if (NestedExceptionUtils.getMostSpecificCause(ex) instanceof ConstraintViolationException violacao) {
+            log.warn("Valor recusado ao gravar: {} - {}", request.getRequestURI(), violacao.getConstraintViolations()
+                    .stream().map(v -> v.getRootBeanClass().getSimpleName() + "." + v.getPropertyPath()).toList());
+            Map<String, String> erros = new HashMap<>();
+            violacao.getConstraintViolations().forEach(v -> erros.put(v.getPropertyPath().toString(), v.getMessage()));
+            return ResponseEntity.badRequest().body(new ValidationErrorResponse(LocalDateTime.now(),
+                    HttpStatus.BAD_REQUEST.value(), ValidationMessages.Erro.DADOS_INVALIDOS,
+                    request.getRequestURI(), erros));
+        }
+        return handleGenericException(ex, request);
     }
 
     /**

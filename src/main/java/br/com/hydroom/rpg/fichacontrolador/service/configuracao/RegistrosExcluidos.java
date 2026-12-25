@@ -37,9 +37,10 @@ public class RegistrosExcluidos {
             VantagemConfig.class, List.of("vantagem_efeito.vantagem_config_id", "vantagem_pre_requisitos.vantagem_id"),
             ClassePersonagem.class, List.of("classe_bonus.classe_id", "classe_aptidao_bonus.classe_id",
                     "classe_pontos_config.classe_personagem_id", "classe_vantagem_predefinida.classe_personagem_id",
-                    "classe_equipamentos_iniciais.classe_id"),
+                    "classe_equipamentos_iniciais.classe_id", "dinheiro_inicial.classe_id"),
             Raca.class, List.of("raca_bonus_atributos.raca_id", "raca_classes_permitidas.raca_id",
-                    "raca_pontos_config.raca_id", "raca_vantagem_predefinida.raca_id"),
+                    "raca_pontos_config.raca_id", "raca_vantagem_predefinida.raca_id",
+                    "raca_equipamentos_iniciais.raca_id", "dinheiro_inicial.raca_id"),
             NpcDificuldadeConfig.class, List.of("npc_dificuldade_atributo.npc_dificuldade_config_id"));
 
     private final EntityManager entityManager;

@@ -1,15 +1,18 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.model.RegrasJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.FaixaCarga;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito;
 import br.com.hydroom.rpg.fichacontrolador.repository.RegrasJogoRepository;
 import br.com.hydroom.rpg.fichacontrolador.config.GameDefaultConfigProvider;
+import br.com.hydroom.rpg.fichacontrolador.config.defaults.DefaultKitsProvider;
 import br.com.hydroom.rpg.fichacontrolador.dto.defaults.*;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoItemEfeito;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.repository.*;
+import br.com.hydroom.rpg.fichacontrolador.service.configuracao.MoedaConfigService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -72,6 +75,9 @@ public class GameConfigInitializerService {
     private final RaridadeItemConfigRepository raridadeItemConfigRepository;
     private final TipoItemConfigRepository tipoItemConfigRepository;
     private final ItemConfigRepository itemConfigRepository;
+    private final ClasseEquipamentoInicialRepository classeEquipamentoRepository;
+    private final DefaultKitsProvider kitsProvider;
+    private final MoedaConfigRepository moedaRepository;
 
     // Provider de dados default
     private final GameDefaultConfigProvider defaultProvider;
@@ -103,7 +109,7 @@ public class GameConfigInitializerService {
      * </ol>
      *
      * @param jogoId ID do jogo a ser inicializado
-     * @throws IllegalArgumentException se jogo não existe
+     * @throws ResourceNotFoundException se jogo não existe
      * @throws IllegalStateException se configs já foram inicializadas
      */
     @Transactional
@@ -112,7 +118,7 @@ public class GameConfigInitializerService {
 
         // 1. Buscar jogo
         Jogo jogo = jogoRepository.findById(jogoId)
-                .orElseThrow(() -> new IllegalArgumentException("Jogo não encontrado: " + jogoId));
+                .orElseThrow(() -> new ResourceNotFoundException("Jogo não encontrado: " + jogoId));
 
         // 2. Verificar se já tem configs (evitar duplicação)
         if (hasExistingConfigs(jogoId)) {
@@ -126,6 +132,7 @@ public class GameConfigInitializerService {
         log.debug("Criando atributos...");
         List<AtributoConfig> atributos = createAtributos(jogo, defaultProvider.getDefaultAtributos());
         criarFaixasDeCarga(jogo, atributos);
+        moedaRepository.saveAll(MoedaConfigService.padrao(jogo));
 
         // 4. Criar tipos de aptidão (FISICA e MENTAL)
         log.debug("Criando tipos de aptidão...");
@@ -208,7 +215,11 @@ public class GameConfigInitializerService {
         log.debug("Criando itens...");
         Map<String, AtributoConfig> atributoMap = atributos.stream()
                 .collect(Collectors.toMap(AtributoConfig::getAbreviacao, a -> a));
-        createItens(jogo, raridadeMap, tipoMap, bonusMap, atributoMap, defaultProvider.getDefaultItens());
+        Map<String, ItemConfig> itens = createItens(
+                jogo, raridadeMap, tipoMap, bonusMap, atributoMap, defaultProvider.getDefaultItens());
+
+        // 22. Kits iniciais das classes (dependem de classes e itens)
+        createKits(classes, itens);
 
         log.info("Configuracoes padrao criadas com sucesso para jogo '{}'", jogo.getNome());
     }
@@ -843,6 +854,8 @@ public class GameConfigInitializerService {
                             .formulaCusto(dto.getFormulaCusto() != null ? dto.getFormulaCusto() : "0")
                             .descricaoEfeito(dto.getValorBonusFormula())
                             .tipoVantagem(tipo)
+                            .permiteEscolhaJogador(Boolean.TRUE.equals(dto.getPermiteEscolhaJogador()))
+                            .pontosDevolvidos(dto.getPontosDevolvidos() != null ? dto.getPontosDevolvidos() : 0)
                             .categoriaVantagem(categoria)
                             .ordemExibicao(dto.getOrdemExibicao() != null ? dto.getOrdemExibicao() : 0)
                              .build();
@@ -1032,7 +1045,7 @@ public class GameConfigInitializerService {
      * @param bonusMap     Mapa nome → BonusConfig (criado por createBonus)
      * @param atributoMap  Mapa abreviação → AtributoConfig (construído de createAtributos)
      */
-    private void createItens(Jogo jogo,
+    private Map<String, ItemConfig> createItens(Jogo jogo,
                               Map<String, RaridadeItemConfig> raridadeMap,
                               Map<String, TipoItemConfig> tipoMap,
                               Map<String, BonusConfig> bonusMap,
@@ -1079,6 +1092,29 @@ public class GameConfigInitializerService {
 
         List<ItemConfig> saved = itemConfigRepository.saveAll(items);
         log.debug("{} itens criados", saved.size());
+        return saved.stream().collect(Collectors.toMap(ItemConfig::getNome, item -> item));
+    }
+
+    private void createKits(List<ClassePersonagem> classes, Map<String, ItemConfig> itens) {
+        Map<String, ClassePersonagem> porNome = classes.stream()
+                .collect(Collectors.toMap(ClassePersonagem::getNome, classe -> classe));
+        List<ClasseEquipamentoInicial> linhas = new ArrayList<>();
+        for (DefaultKitsProvider.ItemDeKit kit : kitsProvider.getDefaultKits()) {
+            ClassePersonagem classe = porNome.get(kit.classe());
+            ItemConfig item = itens.get(kit.item());
+            if (classe == null || item == null) {
+                log.warn("Kit inicial: classe '{}' ou item '{}' não encontrado. Pulando.", kit.classe(), kit.item());
+                continue;
+            }
+            linhas.add(ClasseEquipamentoInicial.builder()
+                    .classe(classe)
+                    .itemConfig(item)
+                    .obrigatorio(kit.grupo() == null)
+                    .grupoEscolha(kit.grupo())
+                    .quantidade(kit.quantidade())
+                    .build());
+        }
+        classeEquipamentoRepository.saveAll(linhas);
     }
 
     /**
@@ -1093,7 +1129,11 @@ public class GameConfigInitializerService {
         ItemEfeito.ItemEfeitoBuilder builder = ItemEfeito.builder()
                 .itemConfig(itemConfig)
                 .tipoEfeito(dto.tipoEfeito())
-                .valorFixo(dto.valorFixo());
+                .valorFixo(dto.valorFixo())
+                .alvoFormula(dto.alvoFormula())
+                .dadoNome(dto.dadoNome())
+                .dadoFaces(dto.dadoFaces())
+                .dadoQuantidade(dto.dadoQuantidade());
 
         if (dto.tipoEfeito() == TipoItemEfeito.BONUS_DERIVADO) {
             BonusConfig bonus = bonusMap.get(dto.bonusAlvoNome());

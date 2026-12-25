@@ -12,27 +12,28 @@ import java.util.Objects;
  * Aceita o mesmo formato do ConfigExportResponse.
  */
 public record ConfigImportRequest(
-        @NotNull @Valid List<ConfigExportResponse.AtributoExport> atributos,
-        @NotNull @Valid List<ConfigExportResponse.TipoAptidaoExport> tiposAptidao,
-        @NotNull @Valid List<ConfigExportResponse.AptidaoExport> aptidoes,
-        @NotNull @Valid List<ConfigExportResponse.BonusExport> bonus,
-        @NotNull @Valid List<ConfigExportResponse.ClasseExport> classes,
-        @NotNull @Valid List<ConfigExportResponse.DadoProspeccaoExport> dadosProspeccao,
-        @NotNull @Valid List<ConfigExportResponse.GeneroExport> generos,
-        @NotNull @Valid List<ConfigExportResponse.IndoleExport> indoles,
-        @NotNull @Valid List<ConfigExportResponse.MembroCorpoExport> membrosCorpo,
-        @NotNull @Valid List<ConfigExportResponse.NivelExport> niveis,
-        @NotNull @Valid List<ConfigExportResponse.PresencaExport> presencas,
-        @NotNull @Valid List<ConfigExportResponse.RacaExport> racas,
-        @NotNull @Valid List<ConfigExportResponse.VantagemExport> vantagens,
-        List<ConfigExportResponse.CategoriaVantagemExport> categoriasVantagem,
-        List<ConfigExportResponse.PontosVantagemExport> pontosVantagem,
-        List<ConfigExportResponse.RaridadeExport> raridades,
-        List<ConfigExportResponse.TipoItemExport> tiposItem,
-        List<ConfigExportResponse.ItemExport> itens,
-        List<ConfigExportResponse.HabilidadeExport> habilidades,
-        List<ConfigExportResponse.DificuldadeNpcExport> dificuldadesNpc,
-        ConfigExportResponse.RegrasExport regras
+        @NotNull List<ConfigExportResponse.@NotNull @Valid AtributoExport> atributos,
+        @NotNull List<ConfigExportResponse.@NotNull @Valid TipoAptidaoExport> tiposAptidao,
+        @NotNull List<ConfigExportResponse.@NotNull @Valid AptidaoExport> aptidoes,
+        @NotNull List<ConfigExportResponse.@NotNull @Valid BonusExport> bonus,
+        @NotNull List<ConfigExportResponse.@NotNull @Valid ClasseExport> classes,
+        @NotNull List<ConfigExportResponse.@NotNull @Valid DadoProspeccaoExport> dadosProspeccao,
+        @NotNull List<ConfigExportResponse.@NotNull @Valid GeneroExport> generos,
+        @NotNull List<ConfigExportResponse.@NotNull @Valid IndoleExport> indoles,
+        @NotNull List<ConfigExportResponse.@NotNull @Valid MembroCorpoExport> membrosCorpo,
+        @NotNull List<ConfigExportResponse.@NotNull @Valid NivelExport> niveis,
+        @NotNull List<ConfigExportResponse.@NotNull @Valid PresencaExport> presencas,
+        @NotNull List<ConfigExportResponse.@NotNull @Valid RacaExport> racas,
+        @NotNull List<ConfigExportResponse.@NotNull @Valid VantagemExport> vantagens,
+        List<ConfigExportResponse.@NotNull @Valid CategoriaVantagemExport> categoriasVantagem,
+        List<ConfigExportResponse.@NotNull @Valid PontosVantagemExport> pontosVantagem,
+        List<ConfigExportResponse.@NotNull @Valid RaridadeExport> raridades,
+        List<ConfigExportResponse.@NotNull @Valid TipoItemExport> tiposItem,
+        List<ConfigExportResponse.@NotNull @Valid ItemExport> itens,
+        List<ConfigExportResponse.@NotNull @Valid HabilidadeExport> habilidades,
+        List<ConfigExportResponse.@NotNull @Valid DificuldadeNpcExport> dificuldadesNpc,
+        ConfigExportResponse.RegrasExport regras,
+        List<ConfigExportResponse.@NotNull @Valid MoedaExport> moedas
 ) {
     /** Listas novas são opcionais: arquivos exportados antes delas continuam importáveis. */
     public ConfigImportRequest {
@@ -43,6 +44,35 @@ public record ConfigImportRequest(
         itens = Objects.requireNonNullElse(itens, List.of());
         habilidades = Objects.requireNonNullElse(habilidades, List.of());
         dificuldadesNpc = Objects.requireNonNullElse(dificuldadesNpc, List.of());
+        moedas = Objects.requireNonNullElse(moedas, List.of());
+    }
+
+    /** Sem moedas: formato de antes do dinheiro. */
+    public ConfigImportRequest(
+            List<ConfigExportResponse.AtributoExport> atributos,
+            List<ConfigExportResponse.TipoAptidaoExport> tiposAptidao,
+            List<ConfigExportResponse.AptidaoExport> aptidoes,
+            List<ConfigExportResponse.BonusExport> bonus,
+            List<ConfigExportResponse.ClasseExport> classes,
+            List<ConfigExportResponse.DadoProspeccaoExport> dadosProspeccao,
+            List<ConfigExportResponse.GeneroExport> generos,
+            List<ConfigExportResponse.IndoleExport> indoles,
+            List<ConfigExportResponse.MembroCorpoExport> membrosCorpo,
+            List<ConfigExportResponse.NivelExport> niveis,
+            List<ConfigExportResponse.PresencaExport> presencas,
+            List<ConfigExportResponse.RacaExport> racas,
+            List<ConfigExportResponse.VantagemExport> vantagens,
+            List<ConfigExportResponse.CategoriaVantagemExport> categoriasVantagem,
+            List<ConfigExportResponse.PontosVantagemExport> pontosVantagem,
+            List<ConfigExportResponse.RaridadeExport> raridades,
+            List<ConfigExportResponse.TipoItemExport> tiposItem,
+            List<ConfigExportResponse.ItemExport> itens,
+            List<ConfigExportResponse.HabilidadeExport> habilidades,
+            List<ConfigExportResponse.DificuldadeNpcExport> dificuldadesNpc,
+            ConfigExportResponse.RegrasExport regras) {
+        this(atributos, tiposAptidao, aptidoes, bonus, classes, dadosProspeccao, generos, indoles,
+                membrosCorpo, niveis, presencas, racas, vantagens, categoriasVantagem, pontosVantagem,
+                raridades, tiposItem, itens, habilidades, dificuldadesNpc, regras, null);
     }
 
     /** Sem regras: as partes do jogo de destino ficam como estão. */
@@ -69,6 +99,6 @@ public record ConfigImportRequest(
             List<ConfigExportResponse.DificuldadeNpcExport> dificuldadesNpc) {
         this(atributos, tiposAptidao, aptidoes, bonus, classes, dadosProspeccao, generos, indoles,
                 membrosCorpo, niveis, presencas, racas, vantagens, categoriasVantagem, pontosVantagem,
-                raridades, tiposItem, itens, habilidades, dificuldadesNpc, null);
+                raridades, tiposItem, itens, habilidades, dificuldadesNpc, null, null);
     }
 }

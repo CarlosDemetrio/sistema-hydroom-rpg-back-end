@@ -48,7 +48,7 @@ public class UsuarioAdminController {
             @Parameter(description = "Filtro por status")
             @RequestParam(required = false) UsuarioStatus status) {
 
-        log.info("Admin listando usuários: page={}, size={}, search={}, tipo={}", page, size, search, tipo);
+        log.info("Admin listando usuários: page={}, size={}, tipo={}", page, size, tipo);
         return ResponseEntity.ok(usuarioAdminService.listar(page, size, search, tipo, status));
     }
 
@@ -66,7 +66,6 @@ public class UsuarioAdminController {
             Principal principal) {
 
         String emailAdmin = resolverEmail(principal);
-        log.info("Admin '{}' alterando tipo do usuário ID {} para {}", emailAdmin, id, request.novoTipo());
         return ResponseEntity.ok(usuarioAdminService.alterarTipoUsuario(id, request, emailAdmin));
     }
 
@@ -78,7 +77,6 @@ public class UsuarioAdminController {
             Principal principal) {
 
         String emailAdmin = resolverEmail(principal);
-        log.info("Admin '{}' alterando status do usuário ID {} para {}", emailAdmin, id, request.status());
         return ResponseEntity.ok(usuarioAdminService.alterarStatus(id, request, emailAdmin));
     }
 

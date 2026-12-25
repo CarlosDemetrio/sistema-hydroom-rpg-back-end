@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -25,17 +26,35 @@ public interface FichaVantagemRepository extends JpaRepository<FichaVantagem, Lo
     Optional<FichaVantagem> findIncluindoRevogada(@Param("fichaId") Long fichaId,
                                                   @Param("vantagemConfigId") Long vantagemConfigId);
 
+    /** As que o Mestre retirou (a do jogador sai de vez). */
+    @Query(value = "SELECT * FROM ficha_vantagens WHERE ficha_id = :fichaId AND deleted_at IS NOT NULL",
+           nativeQuery = true)
+    List<FichaVantagem> findRevogadas(@Param("fichaId") Long fichaId);
+
     /**
      * Verifica se a ficha já possui uma vantagem específica (independente da origem).
      * Usado para evitar duplicatas na auto-concessão.
      */
     boolean existsByFichaIdAndVantagemConfigId(Long fichaId, Long vantagemConfigId);
 
+    boolean existsByVantagemConfigId(Long vantagemConfigId);
+
+    /** Os títulos cadastrados entre estes ids. O join deixa de fora a configuração excluída. */
+    @Query("SELECT fv FROM FichaVantagem fv JOIN FETCH fv.vantagemConfig vc WHERE fv.id IN :ids "
+            + "AND fv.deletedAt IS NULL AND vc.tipoVantagem = "
+            + "br.com.hydroom.rpg.fichacontrolador.model.enums.TipoVantagem.TITULO")
+    List<FichaVantagem> findTitulosByIdIn(@Param("ids") Collection<Long> ids);
+
+    /** Pontos que as desvantagens ativas devolvem à ficha. O join deixa de fora a configuração excluída. */
+    @Query("SELECT COALESCE(SUM(fv.pontosDevolvidos), 0) FROM FichaVantagem fv JOIN fv.vantagemConfig vc "
+            + "WHERE fv.ficha.id = :fichaId AND fv.deletedAt IS NULL")
+    int somarPontosDevolvidos(@Param("fichaId") Long fichaId);
+
     /**
      * Busca vantagens da ficha com JOIN FETCH no VantagemConfig e LEFT JOIN FETCH na CategoriaVantagem para evitar N+1.
      * LEFT JOIN porque categoriaVantagem é nullable.
      */
-    @Query("SELECT fv FROM FichaVantagem fv JOIN FETCH fv.vantagemConfig vc LEFT JOIN FETCH vc.categoriaVantagem WHERE fv.ficha.id = :fichaId AND fv.deletedAt IS NULL")
+    @Query("SELECT fv FROM FichaVantagem fv JOIN FETCH fv.vantagemConfig vc LEFT JOIN FETCH vc.categoriaVantagem WHERE fv.ficha.id = :fichaId AND fv.deletedAt IS NULL ORDER BY vc.ordemExibicao, vc.nome")
     List<FichaVantagem> findByFichaIdWithConfig(@Param("fichaId") Long fichaId);
 
     /**
@@ -56,6 +75,7 @@ public interface FichaVantagemRepository extends JpaRepository<FichaVantagem, Lo
         LEFT JOIN FETCH e.membroAlvo
         WHERE fv.ficha.id = :fichaId
         AND fv.deletedAt IS NULL
+        ORDER BY vc.ordemExibicao, vc.nome
         """)
     List<FichaVantagem> findByFichaIdWithEfeitos(@Param("fichaId") Long fichaId);
 }

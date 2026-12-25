@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.dto.request;
 
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 
@@ -13,6 +14,8 @@ public record AtualizarAptidaoRequest(
     @Min(value = 0, message = "base não pode ser negativo")
     Integer base,
 
+    @Min(value = -999, message = "A sorte vai de −999 a 999")
+    @Max(value = 999, message = "A sorte vai de −999 a 999")
     Integer sorte,
 
     Integer classe

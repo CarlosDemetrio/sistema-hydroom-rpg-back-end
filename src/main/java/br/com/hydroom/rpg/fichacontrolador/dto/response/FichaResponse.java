@@ -34,5 +34,36 @@ public record FichaResponse(
      */
     Boolean jogadorTemAcessoStats,
     LocalDateTime dataCriacao,
-    LocalDateTime dataUltimaAtualizacao
-) {}
+    LocalDateTime dataUltimaAtualizacao,
+    /** Id da imagem de avatar; nulo quando a ficha não tem. */
+    Long avatarImagemId,
+    /** O título que aparece junto do nome; nulo sem título exibido. */
+    String titulo
+) {
+    /** O que o Jogador vê de um NPC sem os números liberados: só o nome, a imagem e o título. */
+    public FichaResponse soNomeEImagem() {
+        return new FichaResponse(id, jogoId, nome, null, null, null, null, null, null, null, null, null,
+                null, null, null, null, null, isNpc, null, null, null, false, null, null, avatarImagemId, titulo);
+    }
+
+    public FichaResponse comAcessoAosNumeros() {
+        return new FichaResponse(id, jogoId, nome, jogadorId, racaId, racaNome, classeId, classeNome,
+                generoId, generoNome, indoleId, indoleNome, presencaId, presencaNome, nivel, xp,
+                renascimentos, isNpc, descricao, status, visivelGlobalmente, true,
+                dataCriacao, dataUltimaAtualizacao, avatarImagemId, titulo);
+    }
+
+    public FichaResponse comAvatar(Long imagemId) {
+        return new FichaResponse(id, jogoId, nome, jogadorId, racaId, racaNome, classeId, classeNome,
+                generoId, generoNome, indoleId, indoleNome, presencaId, presencaNome, nivel, xp,
+                renascimentos, isNpc, descricao, status, visivelGlobalmente, jogadorTemAcessoStats,
+                dataCriacao, dataUltimaAtualizacao, imagemId, titulo);
+    }
+
+    public FichaResponse comTitulo(String tituloExibido) {
+        return new FichaResponse(id, jogoId, nome, jogadorId, racaId, racaNome, classeId, classeNome,
+                generoId, generoNome, indoleId, indoleNome, presencaId, presencaNome, nivel, xp,
+                renascimentos, isNpc, descricao, status, visivelGlobalmente, jogadorTemAcessoStats,
+                dataCriacao, dataUltimaAtualizacao, avatarImagemId, tituloExibido);
+    }
+}

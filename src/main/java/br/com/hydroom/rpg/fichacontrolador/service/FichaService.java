@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.repository.FichaItemEfeitoRepository;
+import br.com.hydroom.rpg.fichacontrolador.model.FichaItemEfeito;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Parte;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
@@ -9,10 +11,12 @@ import br.com.hydroom.rpg.fichacontrolador.dto.request.ConcederXpRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CreateFichaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.UpdateFichaRequest;
 import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
+import br.com.hydroom.rpg.fichacontrolador.exception.CampoForaDaRegraException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.FichaStatus;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.OrigemKit;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
 import br.com.hydroom.rpg.fichacontrolador.repository.*;
@@ -23,6 +27,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.ArrayList;
 import java.util.List;
@@ -53,6 +58,7 @@ public class FichaService {
 
     // Repositories de ficha
     private final FichaRepository fichaRepository;
+    private final FichaTituloService fichaTituloService;
     private final FichaAtributoRepository fichaAtributoRepository;
     private final FichaAptidaoRepository fichaAptidaoRepository;
     private final FichaBonusRepository fichaBonusRepository;
@@ -65,6 +71,7 @@ public class FichaService {
     private final FichaVantagemRepository fichaVantagemRepository;
     private final FichaVisibilidadeRepository fichaVisibilidadeRepository;
     private final FichaItemRepository fichaItemRepository;
+    private final FichaItemEfeitoRepository fichaItemEfeitoRepository;
 
     // Repositories de configuração
     private final ConfiguracaoAtributoRepository atributoConfigRepository;
@@ -100,6 +107,8 @@ public class FichaService {
     private final FichaResumoService fichaResumoService;
     private final VantagemAutoConcessaoService vantagemAutoConcessaoService;
     private final PontosFichaService pontosFichaService;
+    private final KitInicialService kitInicialService;
+    private final CarteiraLancamentos carteiraLancamentos;
     private final Eventos eventos;
     private final jakarta.persistence.EntityManager entityManager;
 
@@ -219,6 +228,8 @@ public class FichaService {
         List<FichaVantagem> autoVantagens =
                 vantagemAutoConcessaoService.concederVantagensParaNivel(ficha, 1);
 
+        kitInicialService.reconciliar(ficha);
+
         // 9. Recalcular valores derivados (inclui efeitos de vantagens auto-concedidas)
         recalcular(ficha);
 
@@ -240,8 +251,26 @@ public class FichaService {
         Ficha ficha = fichaRepository.findByIdWithRelationships(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + id));
 
-        verificarAcessoLeitura(ficha);
+        if (!soVeNomeEImagem(ficha)) {
+            verificarAcessoLeitura(ficha);
+        }
         return ficha;
+    }
+
+    /**
+     * NPC visível a todos, sem os números liberados para quem pede: o Jogador que participa do jogo
+     * o abre, mas a resposta leva só o nome e a imagem.
+     */
+    public boolean soVeNomeEImagem(Ficha ficha) {
+        if (!ficha.isNpc() || !ficha.isVisivelGlobalmente()) {
+            return false;
+        }
+        Usuario usuarioAtual = getUsuarioAtual();
+        Long jogoId = ficha.getJogo().getId();
+        return !jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
+                        jogoId, usuarioAtual.getId(), RoleJogo.MESTRE)
+                && !fichaVisibilidadeRepository.existsByFichaIdAndJogadorId(ficha.getId(), usuarioAtual.getId())
+                && authorizationService.participaDoJogo(jogoId, usuarioAtual.getId());
     }
 
     /**
@@ -350,6 +379,8 @@ public class FichaService {
 
         verificarAcessoEscrita(ficha);
         verificarValoresDoMestre(ficha, request);
+        LimiteDaFicha.XP.conferir(request.xp(), ficha.getXp());
+        LimiteDaFicha.RENASCIMENTOS.conferir(request.renascimentos(), ficha.getRenascimentos());
         limparReferenciasExcluidas(ficha);
 
         Long jogoId = ficha.getJogo().getId();
@@ -454,6 +485,8 @@ public class FichaService {
             vantagemAutoConcessaoService.trocarPreDefinidas(fichaAtualizada);
         }
 
+        kitInicialService.reconciliar(fichaAtualizada);
+
         // Validar e recalcular após salvar campos básicos
         validarERecalcular(fichaAtualizada, dividaAtributo, dividaAptidao);
 
@@ -480,7 +513,7 @@ public class FichaService {
         eventos.fichas(ficha, "excluiu uma ficha");
         ficha.delete();
         fichaRepository.save(ficha);
-        log.info("Ficha '{}' (ID: {}) deletada por {}", ficha.getNome(), ficha.getId(), usuarioAtual.getEmail());
+        log.info("Ficha '{}' (ID: {}) deletada por {}", ficha.getNome(), ficha.getId(), usuarioAtual.getId());
     }
 
     /**
@@ -490,7 +523,8 @@ public class FichaService {
      */
     @Transactional
     public Ficha duplicar(Long fichaId, String novoNome, boolean manterJogador) {
-        Ficha original = fichaRepository.findById(fichaId)
+        // Com trava: a cópia não pega a ficha no meio de uma troca de classe ou de um gasto
+        Ficha original = fichaRepository.findByIdParaAlterar(fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
 
         Usuario usuarioAtual = getUsuarioAtual();
@@ -515,6 +549,9 @@ public class FichaService {
             jogadorId = usuarioAtual.getId();
         }
 
+        boolean kitFechado = Boolean.TRUE.equals(original.getKitFechado())
+                || original.getStatus() != FichaStatus.RASCUNHO;
+
         Ficha copia = Ficha.builder()
                 .jogo(original.getJogo())
                 .nome(novoNome)
@@ -529,12 +566,16 @@ public class FichaService {
                 .renascimentos(original.getRenascimentos())
                 .isNpc(original.isNpc())
                 .descricao(original.getDescricao())
+                .kitPulado(original.getKitPulado())
+                .kitFechado(kitFechado)
                 .build();
 
         copia = fichaRepository.save(copia);
         log.info("Duplicando ficha '{}' (ID: {}) como '{}' (ID: {})", original.getNome(), fichaId, novoNome, copia.getId());
 
         copiarSubRegistros(fichaId, copia);
+        carteiraLancamentos.copiar(fichaId, copia.getId());
+        fichaTituloService.copiar(original, copia);
         recalcular(copia);
 
         eventos.fichas(copia, "duplicou uma ficha");
@@ -581,19 +622,26 @@ public class FichaService {
      */
     @Transactional
     public Ficha completar(Long fichaId) {
-        // Trava antes de conferir; solta a cópia para a leitura seguinte vir inteira do banco
-        fichaRepository.findByIdParaAlterar(fichaId).ifPresent(entityManager::detach);
+        // Trava antes de conferir. O kit é acertado nesta cópia: o recálculo precisa ver as referências
+        // excluídas para limpá-las, e a leitura com JOIN FETCH já as traz vazias
+        Ficha travada = fichaRepository.findByIdParaAlterar(fichaId)
+                .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
+        verificarAcessoEscrita(travada);
+        Map<String, String> faltaNoKit = travada.getStatus() == FichaStatus.RASCUNHO
+                ? entregarKit(travada)
+                : Map.of();
+
+        // Solta a cópia para a leitura seguinte vir inteira do banco
+        entityManager.flush();
+        entityManager.detach(travada);
         Ficha ficha = fichaRepository.findByIdWithRelationships(fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
-
-        verificarAcessoEscrita(ficha);
 
         if (FichaStatus.ATIVA.equals(ficha.getStatus()) || FichaStatus.COMPLETA.equals(ficha.getStatus())) {
             return ficha;
         }
 
-        fichaValidationService.validarCompletude(ficha,
-                fichaDescricaoFisicaRepository.findByFichaId(fichaId).orElse(null));
+        conferirCompletude(ficha, faltaNoKit);
         fichaValidationService.validarVantagensDoPerfil(ficha);
         PontosFichaService.PontosFicha totais = pontosFichaService.calcularTotais(ficha);
         validarSaldoDeAtributoEAptidao(ficha, totais);
@@ -602,6 +650,46 @@ public class FichaService {
         ficha.setStatus(FichaStatus.ATIVA);
         eventos.ficha(ficha, Parte.FICHA, "concluiu a ficha");
         return fichaRepository.save(ficha);
+    }
+
+    /** O que falta na ficha e no kit sai num erro só, para o jogador ver tudo de uma vez. */
+    private void conferirCompletude(Ficha ficha, Map<String, String> faltaNoKit) {
+        try {
+            fichaValidationService.validarCompletude(ficha,
+                    fichaDescricaoFisicaRepository.findByFichaId(ficha.getId()).orElse(null));
+        } catch (ValidationException incompleta) {
+            if (faltaNoKit.isEmpty()) {
+                throw incompleta;
+            }
+            Map<String, String> erros = new LinkedHashMap<>(incompleta.getErrors());
+            erros.putAll(faltaNoKit);
+            throw new CampoForaDaRegraException(incompleta.getMessage(), erros);
+        }
+        if (!faltaNoKit.isEmpty()) {
+            throw new CampoForaDaRegraException("Falta escolher o kit inicial", faltaNoKit);
+        }
+    }
+
+    /**
+     * Último acerto do kit antes de concluir: sai o que deixou de atender.
+     *
+     * @return as escolhas que faltam, por campo
+     */
+    private Map<String, String> entregarKit(Ficha ficha) {
+        boolean mudou = kitInicialService.reconciliar(ficha);
+        if (mudou || !kitInicialService.doKit(ficha.getId()).isEmpty()) {
+            kitInicialService.aplicarEquipados(ficha, kitInicialService.equipados(ficha.getId()),
+                    () -> recalcular(ficha));
+        }
+        Map<String, String> erros = new LinkedHashMap<>();
+        if (ficha.isNpc()) {
+            return erros;
+        }
+        kitInicialService.pendencias(ficha).forEach(g -> erros.put(
+                "kit." + g.origem() + "." + g.numero(),
+                "Escolha um item do grupo " + g.numero() + " da "
+                        + (g.origem() == OrigemKit.CLASSE ? "classe " : "raça ") + g.origemNome()));
+        return erros;
     }
 
     /**
@@ -690,7 +778,9 @@ public class FichaService {
         }
 
         int nivelAnterior = ficha.getNivel() != null ? ficha.getNivel() : 1;
-        long novoXp = (ficha.getXp() != null ? ficha.getXp() : 0L) + request.xp();
+        long xpAnterior = ficha.getXp() != null ? ficha.getXp() : 0L;
+        LimiteDaFicha.XP.conferirSoma(xpAnterior, request.xp());
+        long novoXp = xpAnterior + request.xp();
         ficha.setXp(novoXp);
 
         Long jogoId = ficha.getJogo().getId();
@@ -781,6 +871,7 @@ public class FichaService {
 
             int somaAnterior = baseMaisNivel(fichaAtributo);
             if (req.base() != null) fichaAtributo.setBase(req.base());
+            LimiteDaFicha.NIVEL_DE_ATRIBUTO.conferir(req.nivel(), fichaAtributo.getNivel());
             if (req.nivel() != null) fichaAtributo.setNivel(req.nivel());
             // "outros" é calculado (raça, vantagens, itens): o valor recebido é ignorado
             // O limitador só barra quem sobe: quem já passou do teto segue salvando e baixando
@@ -1152,11 +1243,29 @@ public class FichaService {
                         .vantagemConfig(fv.getVantagemConfig())
                         .nivelAtual(fv.getNivelAtual())
                         .custoPago(fv.getCustoPago())
+                        .pontosDevolvidos(fv.getPontosDevolvidos())
                         .concedidoPeloMestre(fv.getConcedidoPeloMestre())
                         .origem(fv.getOrigem())
                         .build())
                 .toList();
         fichaVantagemRepository.saveAll(copiaVantagens);
+
+        // As que o Mestre retirou vão junto, como retiradas: a raça e a classe não as devolvem à cópia
+        fichaVantagemRepository.saveAll(fichaVantagemRepository.findRevogadas(fichaOrigemId).stream()
+                .map(fv -> {
+                    FichaVantagem retirada = FichaVantagem.builder()
+                            .ficha(novaFicha)
+                            .vantagemConfig(fv.getVantagemConfig())
+                            .nivelAtual(fv.getNivelAtual())
+                            .custoPago(fv.getCustoPago())
+                            .concedidoPeloMestre(fv.getConcedidoPeloMestre())
+                            .origem(fv.getOrigem())
+                            .pontosDevolvidos(fv.getPontosDevolvidos())
+                            .build();
+                    retirada.delete();
+                    return retirada;
+                })
+                .toList());
 
         // FichaDescricaoFisica
         FichaDescricaoFisica.FichaDescricaoFisicaBuilder descricaoFisica =
@@ -1173,7 +1282,8 @@ public class FichaService {
         fichaDescricaoFisicaRepository.save(descricaoFisica.build());
 
         // FichaItem
-        fichaItemRepository.saveAll(fichaItemRepository.findByFichaId(fichaOrigemId).stream()
+        List<FichaItem> itensDeOrigem = fichaItemRepository.findByFichaId(fichaOrigemId);
+        List<FichaItem> itensNovos = fichaItemRepository.saveAll(itensDeOrigem.stream()
                 .map(i -> FichaItem.builder()
                         .ficha(novaFicha)
                         .itemConfig(i.getItemConfig())
@@ -1185,8 +1295,25 @@ public class FichaService {
                         .notas(i.getNotas())
                         .raridade(i.getRaridade())
                         .adicionadoPor(i.getAdicionadoPor())
+                        // Sem kit, o item copiado é um item comum da Mochila
+                        .origemKit(Boolean.TRUE.equals(novaFicha.getKitFechado()) ? null : i.getOrigemKit())
+                        .kitEquipamentoId(Boolean.TRUE.equals(novaFicha.getKitFechado()) ? null : i.getKitEquipamentoId())
                         .build())
                 .toList());
+        for (int i = 0; i < itensDeOrigem.size(); i++) {
+            FichaItem novo = itensNovos.get(i);
+            // A coleção do item novo fica em dia: o recálculo da cópia lê o item que está na memória
+            novo.getEfeitosProprios().addAll(fichaItemEfeitoRepository.saveAll(
+                    itensDeOrigem.get(i).getEfeitosProprios().stream()
+                            .map(e -> FichaItemEfeito.builder()
+                                    .fichaItem(novo)
+                                    .alvo(e.getAlvo())
+                                    .alvoConfigId(e.getAlvoConfigId())
+                                    .valor(e.getValor())
+                                    .nome(e.getNome())
+                                    .build())
+                            .toList()));
+        }
 
         log.debug("Sub-registros copiados para ficha '{}' (ID: {}): {} atributos, {} aptidões, {} bônus, {} membros, {} prospecções, {} vantagens",
                 novaFicha.getNome(), novaFicha.getId(),
@@ -1269,7 +1396,7 @@ public class FichaService {
         }
         String email = authentication.getName();
         return usuarioRepository.findByEmail(email)
-                .orElseThrow(() -> new IllegalStateException("Usuário não encontrado: " + email));
+                .orElseThrow(() -> new IllegalStateException("Usuário não encontrado"));
     }
 
     /**

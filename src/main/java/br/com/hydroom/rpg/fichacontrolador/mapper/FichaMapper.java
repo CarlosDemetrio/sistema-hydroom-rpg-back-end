@@ -27,10 +27,13 @@ public interface FichaMapper {
     @Mapping(target = "status", expression = "java(ficha.getStatus() != null ? ficha.getStatus().name() : null)")
     @Mapping(target = "visivelGlobalmente", expression = "java(ficha.isNpc() ? ficha.isVisivelGlobalmente() : null)")
     @Mapping(target = "jogadorTemAcessoStats", ignore = true)
+    @Mapping(target = "avatarImagemId", ignore = true)
     @Mapping(target = "dataCriacao", source = "createdAt")
     @Mapping(target = "dataUltimaAtualizacao", source = "updatedAt")
     // A entidade expõe "npc" e o record "isNpc": sem isto a resposta saía sempre falsa
     @Mapping(target = "isNpc", source = "npc")
+    // Vem de outra tabela: a controller preenche
+    @Mapping(target = "titulo", ignore = true)
     FichaResponse toResponse(Ficha ficha);
 
     @Mapping(target = "id", ignore = true)
@@ -46,6 +49,8 @@ public interface FichaMapper {
     @Mapping(target = "descricao", ignore = true)
     @Mapping(target = "status", ignore = true)
     @Mapping(target = "visivelGlobalmente", ignore = true)
+    @Mapping(target = "tituloExibidoVantagemId", ignore = true)
+    @Mapping(target = "tituloExibidoAvulsoId", ignore = true)
     Ficha toEntity(CreateFichaRequest request);
 
     @Mapping(target = "id", ignore = true)
@@ -61,5 +66,7 @@ public interface FichaMapper {
     @Mapping(target = "descricao", ignore = true)
     @Mapping(target = "status", ignore = true)
     @Mapping(target = "visivelGlobalmente", ignore = true)
+    @Mapping(target = "tituloExibidoVantagemId", ignore = true)
+    @Mapping(target = "tituloExibidoAvulsoId", ignore = true)
     void updateEntity(UpdateFichaRequest request, @MappingTarget Ficha ficha);
 }

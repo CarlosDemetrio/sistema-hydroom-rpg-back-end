@@ -20,10 +20,15 @@ public record AcoesSessaoRequest(
             @NotNull TipoAcaoSessao tipo,
             Integer valor,
             Long membroId,
-            String alvo
-    ) {}
+            String alvo,
+            Long itemId
+    ) {
+        public AcaoSessaoRequest(String id, TipoAcaoSessao tipo, Integer valor, Long membroId, String alvo) {
+            this(id, tipo, valor, membroId, alvo, null);
+        }
+    }
 
     public enum TipoAcaoSessao {
-        VIDA, MEMBRO, ESSENCIA, DESFAZER, RESTAURAR
+        VIDA, MEMBRO, ESSENCIA, DESFAZER, RESTAURAR, ITEM
     }
 }

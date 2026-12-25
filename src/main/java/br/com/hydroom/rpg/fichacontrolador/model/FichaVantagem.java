@@ -70,6 +70,10 @@ public class FichaVantagem extends BaseEntity {
     @Column(name = "origem", nullable = false, length = 20)
     private OrigemVantagem origem = OrigemVantagem.JOGADOR;
 
+    /** Só para desvantagem: pontos devolvidos no nível atual, gravados como o custo pago. */
+    @Column(name = "pontos_devolvidos")
+    private Integer pontosDevolvidos;
+
     /**
      * Calcula se pode subir de nível.
      */

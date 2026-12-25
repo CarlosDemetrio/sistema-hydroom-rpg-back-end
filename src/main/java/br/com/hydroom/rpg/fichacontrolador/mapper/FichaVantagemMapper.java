@@ -27,6 +27,7 @@ public interface FichaVantagemMapper {
     @Mapping(target = "origem", expression = "java(fichaVantagem.getOrigem() != null ? fichaVantagem.getOrigem().name() : null)")
     @Mapping(target = "custoProximoNivel", source = "custoProximoNivel")
     @Mapping(target = "dados", source = "dados")
+    @Mapping(target = "pontosDevolvidos", expression = "java(fichaVantagem.getPontosDevolvidos() == null ? 0 : fichaVantagem.getPontosDevolvidos())")
     FichaVantagemResponse toResponse(FichaVantagem fichaVantagem, Integer custoProximoNivel,
                                      List<DadoVantagemResponse> dados);
 }

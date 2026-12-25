@@ -88,7 +88,7 @@ public class JogoService {
 
     private Jogo buscarJogoEntity(Long id) {
         Jogo jogo = jogoRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Jogo não encontrado: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Jogo não encontrado: " + id));
 
         Usuario usuarioAtual = getUsuarioAtual();
         if (!usuarioPertenceAoJogo(usuarioAtual.getId(), id)) {
@@ -135,7 +135,7 @@ public class JogoService {
     @Transactional
     public Jogo atualizarJogo(Long id, EditarJogoRequest request) {
         Jogo jogo = jogoRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Jogo não encontrado: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Jogo não encontrado: " + id));
 
         Usuario usuarioAtual = getUsuarioAtual();
         if (!usuarioEhMestreDoJogo(usuarioAtual.getId(), id)) {
@@ -156,7 +156,7 @@ public class JogoService {
     @Transactional
     public void deletarJogo(Long id) {
         Jogo jogo = jogoRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Jogo não encontrado: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Jogo não encontrado: " + id));
 
         Usuario usuarioAtual = getUsuarioAtual();
         if (!usuarioEhMestreDoJogo(usuarioAtual.getId(), id)) {
@@ -177,7 +177,7 @@ public class JogoService {
     @Transactional
     public Jogo ativarJogo(Long id) {
         Jogo jogo = jogoRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Jogo não encontrado: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Jogo não encontrado: " + id));
 
         Usuario usuarioAtual = getUsuarioAtual();
         if (!usuarioEhMestreDoJogo(usuarioAtual.getId(), id)) {

@@ -25,7 +25,9 @@ public class DefaultVantagensProvider {
             CategoriaVantagemDTO.of("Vantagem Geral",           "#95a5a6", 6),
             CategoriaVantagemDTO.of("Vantagem Histórica",       "#f39c12", 7),
             CategoriaVantagemDTO.of("Vantagem de Renascimento", "#1abc9c", 8),
-            CategoriaVantagemDTO.of("Vantagem Racial",          "#7f8c8d", 9)
+            CategoriaVantagemDTO.of("Vantagem Racial",          "#7f8c8d", 9),
+            CategoriaVantagemDTO.of("Desvantagem",              "#c0392b", 10),
+            CategoriaVantagemDTO.of("Título",                   "#d4af37", 11)
         );
     }
 
@@ -40,6 +42,8 @@ public class DefaultVantagensProvider {
         result.addAll(buildHistorica());
         result.addAll(buildRenascimento());
         result.addAll(buildRaciais());
+        result.addAll(buildDesvantagens());
+        result.addAll(buildTitulos());
         return Collections.unmodifiableList(result);
     }
 
@@ -61,6 +65,46 @@ public class DefaultVantagensProvider {
                 .categoriaNome(categoria)
                 .ordemExibicao(ordem)
                 .build();
+    }
+
+    private VantagemConfigDTO desvantagem(String sigla, String nome, String descricao, int nivelMax,
+                                          String efeito, boolean jogadorEscolhe, int ordem) {
+        VantagemConfigDTO dto = vantagem(sigla, nome, descricao, nivelMax, "0", efeito,
+                "DESVANTAGEM", "Desvantagem", ordem);
+        dto.setPermiteEscolhaJogador(jogadorEscolhe);
+        dto.setPontosDevolvidos(0);
+        return dto;
+    }
+
+    private List<VantagemConfigDTO> buildDesvantagens() {
+        return List.of(
+            desvantagem("DCFR", "Corpo Fraco",
+                "O corpo do personagem é frágil e cansa depressa.", 1, "-2 de Vigor", true, 66),
+            desvantagem("DDES", "Desajeitado",
+                "Falta coordenação ao personagem, que tropeça e derruba o que segura.", 1, "-2 de Agilidade", true, 67),
+            desvantagem("DSFR", "Saúde Frágil",
+                "Doenças e ferimentos pesam mais sobre o personagem.", 3, "-5 de Vida por nível", true, 68),
+            desvantagem("DSPE", "Sangue Pesado",
+                "O personagem é forte, mas lento.", 1, "+3 de Força e -1 de Agilidade", true, 69),
+            desvantagem("DMAL", "Maldição do Vazio",
+                "Uma maldição drena a essência do personagem. Só o Mestre pode impô-la.", 3,
+                "-5 de Essência por nível", false, 70)
+        );
+    }
+
+    private VantagemConfigDTO titulo(String sigla, String nome, String descricao, String efeito, int ordem) {
+        return vantagem(sigla, nome, descricao, 1, "0", efeito, "TITULO", "Título", ordem);
+    }
+
+    private List<VantagemConfigDTO> buildTitulos() {
+        return List.of(
+            titulo("TMDR", "o Matador de Dragões",
+                "Abateu um dragão e carrega a fama disso.", "+1 em Bônus Base de Ataque (B.B.A)", 71),
+            titulo("TAND", "o Andarilho",
+                "Já cruzou mais estradas do que consegue contar.", "Sem efeito", 72),
+            titulo("TPER", "o Perjuro",
+                "Quebrou um juramento, e a culpa pesa na hora de reagir.", "-1 de Reflexo", 73)
+        );
     }
 
     private VantagemEfeitoDefault efeito(TipoEfeito tipoEfeito, String atributoAlvoSigla,
@@ -292,6 +336,28 @@ public class DefaultVantagensProvider {
             );
             case "VAAR" -> List.of(
                 efeito(TipoEfeito.FORMULA_CUSTOMIZADA, null, null, null, null, null, null, null, "1 ataque adicional por turno com armas naturais - restrição: alvo deve ser de tamanho igual ou menor que o personagem")
+            );
+            case "DCFR" -> List.of(
+                efeito(TipoEfeito.BONUS_ATRIBUTO, "VIG", null, null, null, null, new BigDecimal("-2"), null, "-2 de Vigor")
+            );
+            case "DDES" -> List.of(
+                efeito(TipoEfeito.BONUS_ATRIBUTO, "AGI", null, null, null, null, new BigDecimal("-2"), null, "-2 de Agilidade")
+            );
+            case "DSFR" -> List.of(
+                efeito(TipoEfeito.BONUS_VIDA, null, null, null, null, null, new BigDecimal("-5"), null, "-5 pontos de Vida por nível")
+            );
+            case "DSPE" -> List.of(
+                efeito(TipoEfeito.BONUS_ATRIBUTO, "FOR", null, null, null, null, new BigDecimal("3"), null, "+3 de Força"),
+                efeito(TipoEfeito.BONUS_ATRIBUTO, "AGI", null, null, null, null, new BigDecimal("-1"), null, "-1 de Agilidade")
+            );
+            case "DMAL" -> List.of(
+                efeito(TipoEfeito.BONUS_ESSENCIA, null, null, null, null, null, new BigDecimal("-5"), null, "-5 pontos de Essência por nível")
+            );
+            case "TMDR" -> List.of(
+                efeito(TipoEfeito.BONUS_DERIVADO, null, null, "B.B.A", null, null, new BigDecimal("1"), null, "+1 em Bônus Base de Ataque (B.B.A)")
+            );
+            case "TPER" -> List.of(
+                efeito(TipoEfeito.BONUS_DERIVADO, null, null, "Reflexo", null, null, new BigDecimal("-1"), null, "-1 de Reflexo")
             );
             default -> List.of();
         };

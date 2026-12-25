@@ -19,6 +19,6 @@ public interface FichaProspeccaoRepository extends JpaRepository<FichaProspeccao
     /**
      * Busca prospecções da ficha com JOIN FETCH no DadoProspeccaoConfig para evitar N+1.
      */
-    @Query("SELECT fp FROM FichaProspeccao fp JOIN FETCH fp.dadoProspeccaoConfig WHERE fp.ficha.id = :fichaId")
+    @Query("SELECT fp FROM FichaProspeccao fp JOIN FETCH fp.dadoProspeccaoConfig dc WHERE fp.ficha.id = :fichaId ORDER BY dc.ordemExibicao, dc.nome")
     List<FichaProspeccao> findByFichaIdWithConfig(@Param("fichaId") Long fichaId);
 }

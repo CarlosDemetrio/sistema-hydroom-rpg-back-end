@@ -23,7 +23,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Service para gerenciar a visibilidade granular de NPCs para Jogadores.
@@ -138,22 +140,17 @@ public class FichaVisibilidadeService {
     }
 
     /**
-     * Verifica se o usuário atual tem acesso aos stats de um NPC.
-     * Retorna false se não houver autenticação (contexto de sistema).
+     * Dos NPCs pedidos, os que o usuário atual tem os stats liberados, numa busca só.
+     * Vazio se não houver autenticação (contexto de sistema).
      */
-    public boolean temAcessoUsuarioAtual(Long fichaId) {
-        try {
-            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-            if (authentication == null || !authentication.isAuthenticated()) {
-                return false;
-            }
-            String email = authentication.getName();
-            return usuarioRepository.findByEmail(email)
-                    .map(u -> fichaVisibilidadeRepository.existsByFichaIdAndJogadorId(fichaId, u.getId()))
-                    .orElse(false);
-        } catch (Exception e) {
-            return false;
+    public Set<Long> liberadasAoUsuarioAtual(Collection<Long> fichaIds) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (fichaIds.isEmpty() || authentication == null || !authentication.isAuthenticated()) {
+            return Set.of();
         }
+        return usuarioRepository.findByEmail(authentication.getName())
+                .map(u -> fichaVisibilidadeRepository.findFichaIdsLiberadas(u.getId(), fichaIds))
+                .orElse(Set.of());
     }
 
     private Ficha buscarNpcOuLancar(Long fichaId) {
@@ -204,6 +201,6 @@ public class FichaVisibilidadeService {
         }
         String email = authentication.getName();
         return usuarioRepository.findByEmail(email)
-                .orElseThrow(() -> new IllegalStateException("Usuário não encontrado: " + email));
+                .orElseThrow(() -> new IllegalStateException("Usuário não encontrado"));
     }
 }

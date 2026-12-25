@@ -41,7 +41,9 @@ import br.com.hydroom.rpg.fichacontrolador.model.Ficha;
 import br.com.hydroom.rpg.fichacontrolador.service.FichaPreviewService;
 import br.com.hydroom.rpg.fichacontrolador.service.FichaResumoService;
 import br.com.hydroom.rpg.fichacontrolador.service.FichaService;
+import br.com.hydroom.rpg.fichacontrolador.service.FichaTituloService;
 import br.com.hydroom.rpg.fichacontrolador.service.FichaVantagemService;
+import br.com.hydroom.rpg.fichacontrolador.service.FichaImagemService;
 import br.com.hydroom.rpg.fichacontrolador.service.FichaVidaService;
 import br.com.hydroom.rpg.fichacontrolador.service.FichaVisibilidadeService;
 import br.com.hydroom.rpg.fichacontrolador.service.ProspeccaoService;
@@ -56,6 +58,9 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Function;
 
 /**
  * Controller para gerenciamento de Fichas de personagem.
@@ -68,6 +73,7 @@ public class FichaController {
 
     private final FichaService fichaService;
     private final FichaMapper fichaMapper;
+    private final FichaTituloService fichaTituloService;
     private final FichaVantagemService fichaVantagemService;
     private final FichaVantagemMapper fichaVantagemMapper;
     private final DadosVantagemService dadosVantagemService;
@@ -76,6 +82,7 @@ public class FichaController {
     private final FichaAtributoMapper fichaAtributoMapper;
     private final FichaAptidaoMapper fichaAptidaoMapper;
     private final FichaVidaService fichaVidaService;
+    private final FichaImagemService fichaImagemService;
     private final FichaVisibilidadeService fichaVisibilidadeService;
     private final ProspeccaoService prospeccaoService;
 
@@ -89,9 +96,9 @@ public class FichaController {
             @RequestParam(required = false) Long racaId,
             @RequestParam(required = false) Integer nivel) {
         var fichas = fichaService.listarComFiltros(jogoId, nome, classeId, racaId, nivel);
-        var response = fichas.stream()
-                .map(ficha -> enriquecerComVisibilidade(ficha))
-                .toList();
+        var liberadas = fichaVisibilidadeService.liberadasAoUsuarioAtual(
+                fichas.stream().filter(Ficha::isNpc).map(Ficha::getId).toList());
+        var response = responder(fichas, ficha -> enriquecerComVisibilidade(ficha, liberadas));
         return ResponseEntity.ok(response);
     }
 
@@ -100,7 +107,7 @@ public class FichaController {
     @Operation(summary = "Listar minhas fichas", description = "Retorna apenas as fichas do usuário atual no jogo")
     public ResponseEntity<List<FichaResponse>> listarMinhas(@PathVariable Long jogoId) {
         var fichas = fichaService.listarMinhas(jogoId);
-        var response = fichas.stream().map(fichaMapper::toResponse).toList();
+        var response = responder(fichas);
         return ResponseEntity.ok(response);
     }
 
@@ -123,7 +130,7 @@ public class FichaController {
                 request.isNpc()
         );
         var ficha = fichaService.criar(requestComJogo);
-        var response = fichaMapper.toResponse(ficha);
+        var response = responder(ficha);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
@@ -132,7 +139,10 @@ public class FichaController {
     @Operation(summary = "Buscar ficha por ID")
     public ResponseEntity<FichaResponse> buscarPorId(@PathVariable Long id) {
         var ficha = fichaService.buscarPorId(id);
-        var response = fichaMapper.toResponse(ficha);
+        var response = responder(ficha);
+        if (fichaService.soVeNomeEImagem(ficha)) {
+            response = response.soNomeEImagem();
+        }
         return ResponseEntity.ok(response);
     }
 
@@ -143,7 +153,7 @@ public class FichaController {
             @PathVariable Long id,
             @Valid @RequestBody UpdateFichaRequest request) {
         var ficha = fichaService.atualizar(id, request);
-        var response = fichaMapper.toResponse(ficha);
+        var response = responder(ficha);
         return ResponseEntity.ok(response);
     }
 
@@ -160,7 +170,7 @@ public class FichaController {
     @Operation(summary = "Listar NPCs do jogo (Apenas MESTRE)")
     public ResponseEntity<List<FichaResponse>> listarNpcs(@PathVariable Long jogoId) {
         var fichas = fichaService.listarNpcs(jogoId);
-        var response = fichas.stream().map(fichaMapper::toResponse).toList();
+        var response = responder(fichas);
         return ResponseEntity.ok(response);
     }
 
@@ -189,7 +199,7 @@ public class FichaController {
         if (Boolean.TRUE.equals(request.visivelGlobalmente())) {
             ficha = fichaService.atualizarVisivelGlobalmente(ficha.getId(), true);
         }
-        return fichaMapper.toResponse(ficha);
+        return responder(ficha);
     }
 
     @PostMapping("/api/v1/fichas/{id}/duplicar")
@@ -294,9 +304,9 @@ public class FichaController {
     }
 
     @DeleteMapping("/api/v1/fichas/{id}/vantagens/{vid}")
-    @PreAuthorize("hasRole('MESTRE')")
-    @Operation(summary = "Revogar vantagem da ficha (Apenas MESTRE)",
-               description = "Revoga qualquer vantagem (incluindo Insolitus) da ficha. Soft delete.")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @Operation(summary = "Revogar vantagem da ficha",
+               description = "Mestre revoga qualquer vantagem. O dono só retira, em rascunho, a desvantagem que escolheu.")
     public ResponseEntity<Void> revogarVantagem(
             @PathVariable Long id,
             @PathVariable Long vid) {
@@ -488,7 +498,7 @@ public class FichaController {
                description = "Valida e marca a ficha como ATIVA. Requer raça, classe, gênero, índole e presença preenchidos. Idempotente.")
     public ResponseEntity<FichaResponse> completar(@PathVariable Long id) {
         var ficha = fichaService.completar(id);
-        var response = fichaMapper.toResponse(ficha);
+        var response = responder(ficha);
         return ResponseEntity.ok(response);
     }
 
@@ -502,7 +512,7 @@ public class FichaController {
             @PathVariable Long id,
             @Valid @RequestBody AtualizarStatusFichaRequest request) {
         var ficha = fichaService.atualizarStatus(id, request.status());
-        var response = fichaMapper.toResponse(ficha);
+        var response = responder(ficha);
         return ResponseEntity.ok(response);
     }
 
@@ -559,7 +569,7 @@ public class FichaController {
             @PathVariable Long id,
             @Valid @RequestBody AtualizarVisibilidadeGlobalRequest request) {
         var ficha = fichaService.atualizarVisivelGlobalmente(id, request.visivelGlobalmente());
-        return ResponseEntity.ok(fichaMapper.toResponse(ficha));
+        return ResponseEntity.ok(responder(ficha));
     }
 
     // ==================== ESTADO RESET ====================
@@ -576,26 +586,38 @@ public class FichaController {
         return ResponseEntity.ok(resumo);
     }
 
+    /** Toda FichaResponse sai daqui: avatar e título vêm de outras tabelas, buscados em lote. */
+    private FichaResponse responder(Ficha ficha) {
+        return responder(List.of(ficha)).getFirst();
+    }
+
+    private List<FichaResponse> responder(List<Ficha> fichas) {
+        return responder(fichas, fichaMapper::toResponse);
+    }
+
+    private List<FichaResponse> responder(List<Ficha> fichas, Function<Ficha, FichaResponse> montar) {
+        Map<Long, Long> avatares = fichaImagemService.avatares(fichas.stream().map(Ficha::getId).toList());
+        var titulos = fichaTituloService.nomesExibidos(fichas);
+        return fichas.stream()
+                .map(ficha -> montar.apply(ficha)
+                        .comAvatar(avatares.get(ficha.getId()))
+                        .comTitulo(titulos.get(ficha.getId())))
+                .toList();
+    }
+
     /**
      * Enriquece o FichaResponse com o campo jogadorTemAcessoStats para NPCs.
      * Para fichas de jogadores, jogadorTemAcessoStats fica null.
      */
-    private FichaResponse enriquecerComVisibilidade(Ficha ficha) {
+    private FichaResponse enriquecerComVisibilidade(Ficha ficha, Set<Long> liberadas) {
         FichaResponse base = fichaMapper.toResponse(ficha);
         if (!ficha.isNpc()) {
             return base;
         }
-        boolean temAcesso = fichaVisibilidadeService.temAcessoUsuarioAtual(ficha.getId());
-        // NPC só chega por esta rota ao Jogador: sem acesso, ele sabe que existe e não vê os números.
-        return new FichaResponse(
-                base.id(), base.jogoId(), base.nome(), base.jogadorId(),
-                base.racaId(), base.racaNome(), base.classeId(), base.classeNome(),
-                base.generoId(), base.generoNome(), base.indoleId(), base.indoleNome(),
-                base.presencaId(), base.presencaNome(),
-                temAcesso ? base.nivel() : null, temAcesso ? base.xp() : null,
-                temAcesso ? base.renascimentos() : null, base.isNpc(), base.descricao(), base.status(),
-                base.visivelGlobalmente(), temAcesso,
-                base.dataCriacao(), base.dataUltimaAtualizacao()
-        );
+        // NPC só chega por esta rota ao Jogador: sem acesso, ele sabe que existe e vê o nome e a imagem
+        if (!liberadas.contains(ficha.getId())) {
+            return base.soNomeEImagem();
+        }
+        return base.comAcessoAosNumeros();
     }
 }

@@ -31,7 +31,8 @@ public class OrigensCalculo {
         for (int i = 0; i < parcelas.size(); i++) {
             OrigemValorResponse atual = parcelas.get(i);
             if (atual.origem() == parcela.origem() && atual.insolitus() == parcela.insolitus()
-                    && Objects.equals(atual.nome(), parcela.nome())) {
+                    && Objects.equals(atual.nome(), parcela.nome())
+                    && Objects.equals(atual.formula(), parcela.formula())) {
                 int soma = atual.valor() + parcela.valor();
                 if (soma == 0) {
                     parcelas.remove(i);

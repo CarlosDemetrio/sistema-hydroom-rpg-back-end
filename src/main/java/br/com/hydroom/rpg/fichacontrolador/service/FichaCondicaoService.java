@@ -96,7 +96,7 @@ public class FichaCondicaoService {
                 duracao(condicao, request.duracaoTipo(), request.rodadas()), usuario);
         mudou(ficha, "aplicou " + condicao.getNome());
         return condicoesDaFicha.responder(aplicada, partesDoJogoService.doJogo(jogoId),
-                nomesDosAlvos.doJogo(jogoId), mestre, usuario.getId().equals(ficha.getJogadorId()));
+                nomesDosAlvos.doJogo(jogoId), mestre, usuario.getId().equals(ficha.getJogadorId()), true);
     }
 
     @Transactional
@@ -109,13 +109,20 @@ public class FichaCondicaoService {
                 .filter(c -> c.getId().equals(fichaCondicaoId))
                 .findFirst()
                 .orElseThrow(() -> new ResourceNotFoundException("Condição não encontrada: " + fichaCondicaoId));
-        if (!ehMestre(jogoId, usuarioAtual()) && !aplicada.getCondicao().getJogadorPodeAplicar()) {
+        boolean mestre = ehMestre(jogoId, usuarioAtual());
+        if (!mestre && !aplicada.getCondicao().getJogadorPodeAplicar()) {
             throw new ForbiddenException(ValidationMessages.Condicao.SO_MESTRE_RETIRA);
         }
-        exigirEmJogo(ficha);
+        // Os números de quem morreu ou foi abandonado estão congelados: o Mestre retira sem recalcular
+        boolean encerrada = ficha.getStatus() == FichaStatus.MORTA || ficha.getStatus() == FichaStatus.ABANDONADA;
+        if (!mestre || !encerrada) {
+            exigirEmJogo(ficha);
+        }
         aplicada.delete();
         fichaCondicaoRepository.saveAndFlush(aplicada);
-        fichaService.recalcularFicha(fichaId);
+        if (!encerrada) {
+            fichaService.recalcularFicha(fichaId);
+        }
         mudou(ficha, "retirou " + aplicada.getCondicao().getNome());
     }
 
@@ -129,7 +136,7 @@ public class FichaCondicaoService {
         Map<Long, List<FichaCondicaoResponse>> porFicha = new LinkedHashMap<>();
         fichaCondicaoRepository.doJogo(jogoId, EM_JOGO).forEach(c -> porFicha
                 .computeIfAbsent(c.getFicha().getId(), id -> new ArrayList<>())
-                .add(condicoesDaFicha.responder(c, partes, nomes, true, false)));
+                .add(condicoesDaFicha.responder(c, partes, nomes, true, false, true)));
         return porFicha.entrySet().stream()
                 .map(e -> new CondicoesDaFichaResponse(e.getKey(), e.getValue()))
                 .toList();

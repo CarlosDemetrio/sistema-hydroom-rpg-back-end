@@ -335,6 +335,43 @@ class FichaCondicaoIntegrationTest {
         assertThat(desligada.aplicaveis()).isEmpty();
     }
 
+    @Test
+    @DisplayName("De ficha morta ou abandonada só o Mestre retira, sem recalcular")
+    void retirarDeEncerrada() {
+        CondicaoConfig caido = condicao("Tombado", DuracaoCondicao.ATE_RETIRAR, null, false, true, null,
+                new EfeitoAlvo(AlvoEfeito.VIDA, null, -1));
+        Long abandonada = novaFicha("Sumido", jogador.getId());
+        for (Long ficha : List.of(fichaId, abandonada)) {
+            aplicar(ficha, veneno);
+            aplicar(ficha, caido);
+        }
+        sincronizar();
+        fichaService.atualizarStatus(fichaId, FichaStatus.MORTA);
+        fichaService.atualizarStatus(abandonada, FichaStatus.ABANDONADA);
+        sincronizar();
+
+        for (Long ficha : List.of(fichaId, abandonada)) {
+            List<Object> congelado = retrato(ficha);
+            autenticar(jogador);
+            assertThat(vidaService.getEstadoCombate(ficha).condicoes())
+                    .extracting(FichaCondicaoResponse::podeRemover).containsExactly(false, false);
+            Long liberada = condicoes.listar(ficha).getLast().id();
+            assertThatThrownBy(() -> condicoes.retirar(ficha, liberada)).isInstanceOf(BusinessException.class)
+                    .hasMessage("Só dá para aplicar condição em personagem em jogo.");
+
+            autenticar(mestre);
+            assertThat(condicoes.listar(ficha)).extracting(FichaCondicaoResponse::podeRemover)
+                    .containsExactly(true, true);
+            assertThatThrownBy(() -> aplicar(ficha, caido)).isInstanceOf(BusinessException.class);
+            condicoes.listar(ficha).forEach(c -> condicoes.retirar(ficha, c.id()));
+            sincronizar();
+
+            assertThat(condicoes.listar(ficha)).isEmpty();
+            assertThat(retrato(ficha)).isEqualTo(congelado);
+        }
+        configService.deletar(veneno.getId());
+    }
+
     private void ligar(boolean ligada) {
         regrasJogoService.atualizar(jogo.getId(),
                 new AtualizarRegrasJogoRequest(Map.of(ParteDoJogo.CONDICOES, ligada), null));

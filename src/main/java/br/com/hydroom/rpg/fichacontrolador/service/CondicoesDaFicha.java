@@ -37,7 +37,8 @@ public class CondicoesDaFicha {
             return List.of();
         }
         Map<AlvoEfeito, Map<Long, String>> nomes = nomesDosAlvos.doJogo(ficha.getJogo().getId());
-        return condicoes.stream().map(c -> responder(c, partes, nomes, mestre, dono)).toList();
+        boolean emJogo = EM_JOGO.contains(ficha.getStatus());
+        return condicoes.stream().map(c -> responder(c, partes, nomes, mestre, dono, emJogo)).toList();
     }
 
     /** O que este usuário pode aplicar nesta ficha agora. */
@@ -71,7 +72,8 @@ public class CondicoesDaFicha {
     }
 
     public FichaCondicaoResponse responder(FichaCondicao fc, PartesDoJogo partes,
-                                           Map<AlvoEfeito, Map<Long, String>> nomes, boolean mestre, boolean dono) {
+                                           Map<AlvoEfeito, Map<Long, String>> nomes, boolean mestre, boolean dono,
+                                           boolean emJogo) {
         CondicaoConfig c = fc.getCondicao();
         int vezes = fc.getAcumulos();
         List<FichaCondicaoResponse.Efeito> efeitos = c.getEfeitos().stream()
@@ -85,7 +87,8 @@ public class CondicoesDaFicha {
         return new FichaCondicaoResponse(fc.getId(), c.getId(), c.getNome(), c.getCor(), c.getDescricao(),
                 fc.getDuracaoTipo(), fc.getRodadasRestantes(), vezes, efeitos,
                 c.getDanoPorRodada() != null ? c.getDanoPorRodada() * vezes : null,
-                mestre || (dono && c.getJogadorPodeAplicar()));
+                // De personagem morto ou abandonado, só o Mestre retira
+                mestre || (emJogo && dono && c.getJogadorPodeAplicar()));
     }
 
     private static String nomeDoAlvo(AlvoEfeito alvo, Long id, Map<AlvoEfeito, Map<Long, String>> nomes) {

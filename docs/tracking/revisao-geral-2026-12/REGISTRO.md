@@ -395,4 +395,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | BE-46 fechamento do NPC visível e ordem do resumo | Builder BE - Almofariz | fix/be-npc-visivel (wt-npc) | em construção ([ficha](pacotes/BE-46.md)) |
 | FE-68 efeito da vantagem aparece duas vezes quando há descrição do efeito | | | na fila, pequeno |
 | Terceira publicação, servidor | Orquestrador | fix/be-publicacao-3 d6742333 (peso, aparência, liberação, conta bloqueada; sem kit nem desvantagens) | suíte verde; troca de versão provada no PostgreSQL 16 (033ab2f2 para d6742333: 20 leituras, jogo novo, aparência gravada, 0 erro); espera FE-65 e FE-67 |
-| Junção 7 das telas | Orquestrador | fix/fe-juncao-7 (wt-ajuste): junção 6, ajuste do Mestre e itens iniciais | suíte rodando; faltam desvantagens, NPC, uso de itens e a publicação 3 |
+| Junção 7 das telas | Orquestrador | fix/fe-juncao-7 (wt-ajuste): junção 6, ajuste do Mestre e itens iniciais | 15f293e, suíte 3336 ok; faltam desvantagens, NPC, uso de itens e a publicação 3 |

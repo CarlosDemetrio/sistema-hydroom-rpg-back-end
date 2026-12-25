@@ -397,6 +397,13 @@ public final class ValidationMessages {
     // ===== HABILIDADE =====
     public static final class Habilidade {
         public static final String CUSTO_ESSENCIA_FAIXA = "O custo de essência vai de 0 a 999";
+        public static final String ESCOLHA_OU_NOMEIE = "Escolha uma da lista ou dê um nome à sua.";
+        public static final String DE_OUTRO_JOGO = "Essa habilidade não é deste jogo.";
+        public static final String REPETIDA = "Essa habilidade já está na ficha.";
+        public static final String DA_LISTA_NAO_SE_EDITA = "Habilidade da lista se edita no cadastro do jogo.";
+        public static final String LIMITE_DA_FICHA = "A ficha já tem 50 habilidades.";
+        public static final String EM_USO_SEM_NOMES =
+                "Não é possível excluir: esta habilidade está em uso em fichas do jogo. Peça ao Mestre.";
 
         private Habilidade() {}
     }

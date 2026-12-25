@@ -71,6 +71,7 @@ public class FichaService {
     private final FichaVantagemRepository fichaVantagemRepository;
     private final FichaVisibilidadeRepository fichaVisibilidadeRepository;
     private final FichaItemRepository fichaItemRepository;
+    private final FichaHabilidadeRepository fichaHabilidadeRepository;
     private final FichaItemEfeitoRepository fichaItemEfeitoRepository;
 
     // Repositories de configuração
@@ -1265,6 +1266,18 @@ public class FichaService {
                     retirada.delete();
                     return retirada;
                 })
+                .toList());
+
+        // FichaHabilidade
+        fichaHabilidadeRepository.saveAll(fichaHabilidadeRepository.findByFichaIdComConfig(fichaOrigemId).stream()
+                .map(h -> FichaHabilidade.builder()
+                        .ficha(novaFicha)
+                        .habilidadeConfig(h.getHabilidadeConfig())
+                        .nome(h.getNome())
+                        .danoEfeito(h.getDanoEfeito())
+                        .descricao(h.getDescricao())
+                        .custoEssencia(h.getCustoEssencia())
+                        .build())
                 .toList());
 
         // FichaDescricaoFisica

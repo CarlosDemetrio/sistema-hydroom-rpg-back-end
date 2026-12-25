@@ -845,6 +845,7 @@ public class ConfigExportImportService {
             Map.entry(DadoProspeccaoConfig.class, usoEm("ficha_prospeccao x",
                     "x.dado_prospeccao_config_id = :id and x.quantidade <> 0")),
             Map.entry(VantagemConfig.class, usoEm("ficha_vantagens x", "x.vantagem_config_id = :id")),
+            Map.entry(HabilidadeConfig.class, usoEm("ficha_habilidades x", "x.habilidade_config_id = :id")),
             Map.entry(CategoriaVantagem.class,
                     usoEm("ficha_vantagens x join vantagem_config c on c.id = x.vantagem_config_id",
                             "c.categoria_vantagem_id = :id")),

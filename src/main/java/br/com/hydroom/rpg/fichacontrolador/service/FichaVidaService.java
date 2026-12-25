@@ -311,9 +311,7 @@ public class FichaVidaService {
         }
 
         if (estaEncerrada(combate.ficha())) {
-            return recusada(acao, combate.ficha().getStatus() == FichaStatus.MORTA
-                    ? "Esta ficha está morta e não recebe mudanças."
-                    : "Esta ficha foi abandonada e não recebe mudanças.", combate.vida());
+            return recusada(acao, recusaDeEncerrada(combate.ficha()), combate.vida());
         }
 
         FichaAcaoSessao efeito = FichaAcaoSessao.builder().id(acao.id()).fichaId(fichaId).build();
@@ -554,6 +552,16 @@ public class FichaVidaService {
         return ficha.getStatus() == FichaStatus.MORTA || ficha.getStatus() == FichaStatus.ABANDONADA;
     }
 
+    /** O texto de "não recebe mudanças", ou nulo se a ficha segue em jogo. */
+    static String recusaDeEncerrada(Ficha ficha) {
+        if (!estaEncerrada(ficha)) {
+            return null;
+        }
+        return ficha.getStatus() == FichaStatus.MORTA
+                ? "Esta ficha está morta e não recebe mudanças."
+                : "Esta ficha foi abandonada e não recebe mudanças.";
+    }
+
     /** Depois de restaurar tudo, o que veio antes não se desfaz. */
     private void marcarAcoesComoRestauradas(Long fichaId) {
         fichaAcaoSessaoRepository.findByFichaIdAndRestauradaIsNull(fichaId)
@@ -718,7 +726,7 @@ public class FichaVidaService {
         }
     }
 
-    private void verificarAcessoEscrita(Ficha ficha) {
+    void verificarAcessoEscrita(Ficha ficha) {
         if (podeEscrever(ficha)) {
             authorizationService.exigirParticipacao(ficha.getJogo().getId(), getUsuarioAtual().getId());
             return;
@@ -740,7 +748,7 @@ public class FichaVidaService {
         return isMestre || (!ficha.isNpc() && usuarioAtual.getId().equals(ficha.getJogadorId()));
     }
 
-    private void verificarAcessoLeitura(Ficha ficha) {
+    void verificarAcessoLeitura(Ficha ficha) {
         Usuario usuarioAtual = getUsuarioAtual();
         Long jogoId = ficha.getJogo().getId();
 

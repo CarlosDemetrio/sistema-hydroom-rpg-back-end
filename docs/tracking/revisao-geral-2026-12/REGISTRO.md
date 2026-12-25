@@ -559,3 +559,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-100 e FE-94 testados em uso (Vigia): passaram; menu de linha cortado embaixo e o Painel com 416 px vazios em 1920 viraram FE-146 (Builder FE - Escudeiro). Tratador dispensado; BE-79 vai para outro builder. FE-111 com ajustes entrou na junção.
 - BE-85 integrado (9b68e176 no servidor, d01373c4 na junção das telas). Fila menor: estágio de produção do Dockerfile das telas não termina (não é usado pelo site).
 - Pedido do dono: bônus em todo personagem e NPC, recolhido por padrão, com o d20 = FE-147 (substitui o FE-114). Parte 1 com Builder FE - Ourives, parte 2 com Escudeiro depois do FE-146.
+- Dono pediu UI/UX nos bônus do Painel e dos NPCs: Analista - Miçanga (Opus) desenha; a parte 2 do FE-147 espera.

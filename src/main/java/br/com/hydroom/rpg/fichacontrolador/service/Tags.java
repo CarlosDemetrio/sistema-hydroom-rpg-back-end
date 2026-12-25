@@ -13,7 +13,11 @@ public final class Tags {
 
     private static final int MAXIMO = 20;
     private static final int CARACTERES = 40;
-    private static final Pattern ESPACOS = Pattern.compile("\\s+", Pattern.UNICODE_CHARACTER_CLASS);
+    /** Espaço, quebra de linha ou caractere de controle (o PostgreSQL recusa o nulo). */
+    private static final Pattern ESPACOS = Pattern.compile("[\\s\\p{Cc}]+", Pattern.UNICODE_CHARACTER_CLASS);
+    private static final Pattern LARGURA_ZERO = Pattern.compile("[\\x{200B}\\x{2060}\\x{FEFF}]");
+    /** Os juntores U+200C e U+200D só saem das pontas: no meio, formam emoji composto. */
+    private static final Pattern PONTAS = Pattern.compile("^[ \\x{200C}\\x{200D}]+|[ \\x{200C}\\x{200D}]+$");
 
     private Tags() {
     }
@@ -26,7 +30,8 @@ public final class Tags {
                 if (tag == null) {
                     continue;
                 }
-                String limpa = ESPACOS.matcher(tag).replaceAll(" ").strip();
+                String visivel = LARGURA_ZERO.matcher(tag).replaceAll("");
+                String limpa = PONTAS.matcher(ESPACOS.matcher(visivel).replaceAll(" ")).replaceAll("");
                 if (limpa.isEmpty()) {
                     continue;
                 }

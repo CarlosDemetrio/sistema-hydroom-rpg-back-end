@@ -54,6 +54,16 @@ class TagsTest {
                         .containsEntry("tags", "Cada tag pode ter no máximo 40 caracteres."));
     }
 
+    @Test
+    @DisplayName("Caractere de controle vira espaço e invisível de largura zero sai; acento e emoji composto ficam")
+    void invisiveis() {
+        String familia = "\uD83D\uDC68\u200D\uD83D\uDC69\u200D\uD83D\uDC67"; // emoji composto: usa o juntor U+200D
+        assertThat(Tags.limpar(List.of("\u0000", "\u200B", "\u200B\u200C\u200D\u2060\uFEFF", " \u0001\u0085 ")))
+                .isEmpty();
+        assertThat(Tags.limpar(List.of("Porto\u0000Alto\u007f", "vi\u200Blão\uFEFF", familia, "\u200D" + familia + " Ação\u200D")))
+                .containsExactly("Porto Alto", "vilão", familia, familia + " Ação");
+    }
+
     private static List<String> numeradas(int quantas) {
         return IntStream.range(0, quantas).mapToObj(i -> "tag " + i).toList();
     }

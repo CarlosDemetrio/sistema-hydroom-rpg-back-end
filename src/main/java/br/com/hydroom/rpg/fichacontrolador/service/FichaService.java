@@ -523,6 +523,9 @@ public class FichaService {
             jogadorId = usuarioAtual.getId();
         }
 
+        boolean kitFechado = Boolean.TRUE.equals(original.getKitFechado())
+                || original.getStatus() != FichaStatus.RASCUNHO;
+
         Ficha copia = Ficha.builder()
                 .jogo(original.getJogo())
                 .nome(novoNome)
@@ -538,6 +541,7 @@ public class FichaService {
                 .isNpc(original.isNpc())
                 .descricao(original.getDescricao())
                 .kitPulado(original.getKitPulado())
+                .kitFechado(kitFechado)
                 .build();
 
         copia = fichaRepository.save(copia);
@@ -1242,8 +1246,9 @@ public class FichaService {
                         .notas(i.getNotas())
                         .raridade(i.getRaridade())
                         .adicionadoPor(i.getAdicionadoPor())
-                        .origemKit(i.getOrigemKit())
-                        .kitEquipamentoId(i.getKitEquipamentoId())
+                        // Sem kit, o item copiado é um item comum da Mochila
+                        .origemKit(Boolean.TRUE.equals(novaFicha.getKitFechado()) ? null : i.getOrigemKit())
+                        .kitEquipamentoId(Boolean.TRUE.equals(novaFicha.getKitFechado()) ? null : i.getKitEquipamentoId())
                         .build())
                 .toList());
 

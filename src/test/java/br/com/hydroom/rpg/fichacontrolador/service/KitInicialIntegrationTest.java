@@ -493,6 +493,45 @@ class KitInicialIntegrationTest {
         assertThat(nomes(ficha)).containsExactly("Lança do kit");
     }
 
+    @Test
+    @DisplayName("Cópia de ficha concluída é igual à original: não recebe nem cobra kit, nem a cópia dela")
+    void copiaDeConcluida() {
+        Long antiga = criar(cavaleiro, gigante, false);
+        entityManager.createQuery("delete from FichaItem i where i.ficha.id = :id")
+                .setParameter("id", antiga).executeUpdate();
+        entityManager.find(Ficha.class, antiga).setStatus(FichaStatus.ATIVA);
+        sincronizar();
+
+        Long comKit = criar(cavaleiro, gigante, false);
+        salvar(comKit, new KitInicialRequest(null,
+                List.of(chave(CLASSE, linhaEscudo), chave(RACA, linhaAnel)), List.of(chave(CLASSE, linhaEspada))));
+        completarDados(comKit);
+        fichaService.completar(comKit);
+        sincronizar();
+
+        for (Long original : List.of(antiga, comKit)) {
+            autenticar(mestre);
+            Long copia = fichaService.duplicar(original, "Cópia " + original, false).getId();
+            sincronizar();
+            Long copiaDaCopia = fichaService.duplicar(copia, "Outra " + original, false).getId();
+            sincronizar();
+            for (Long ficha : List.of(copia, copiaDaCopia)) {
+                assertThat(obter(ficha).temKit()).isFalse();
+                autenticar(mestre);
+                fichaService.atualizar(ficha, new UpdateFichaRequest(
+                        "Renomeada " + ficha, null, null, null, null, null, null, null, null));
+                sincronizar();
+                completarDados(ficha);
+                assertThat(fichaService.completar(ficha).getStatus()).isEqualTo(FichaStatus.ATIVA);
+                sincronizar();
+                assertThat(itens(ficha)).extracting(FichaItem::getNome, FichaItem::isEquipado)
+                        .containsExactlyInAnyOrderElementsOf(itens(original).stream()
+                                .map(i -> org.assertj.core.groups.Tuple.tuple(i.getNome(), i.isEquipado()))
+                                .toList());
+            }
+        }
+    }
+
     // ==================== apoio ====================
 
     private static void kit(Map<String, List<String>> mapa, String classe, String... linhas) {

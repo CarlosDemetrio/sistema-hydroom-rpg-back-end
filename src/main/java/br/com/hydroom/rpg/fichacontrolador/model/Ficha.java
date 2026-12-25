@@ -120,4 +120,8 @@ public class Ficha extends BaseEntity {
     /** O Mestre pulou o kit inicial deste NPC. Anulável: fichas antigas não têm o valor. */
     @Column(name = "kit_pulado")
     private Boolean kitPulado;
+
+    /** Cópia de ficha que já tinha saído do rascunho: é igual à original, sem receber nem cobrar kit. */
+    @Column(name = "kit_fechado")
+    private Boolean kitFechado;
 }

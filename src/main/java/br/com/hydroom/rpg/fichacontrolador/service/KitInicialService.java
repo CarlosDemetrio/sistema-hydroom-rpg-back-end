@@ -55,6 +55,9 @@ public class KitInicialService {
 
     /** O kit da classe e da raça atuais. Grupo com uma opção só conta como fixo. */
     public Kit kit(Ficha ficha) {
+        if (Boolean.TRUE.equals(ficha.getKitFechado())) {
+            return new Kit(List.of(), List.of());
+        }
         List<Linha> fixos = new ArrayList<>();
         List<Grupo> grupos = new ArrayList<>();
         // Classe ou raça excluída não dá kit; só o id é lido antes, o resto da referência lançaria

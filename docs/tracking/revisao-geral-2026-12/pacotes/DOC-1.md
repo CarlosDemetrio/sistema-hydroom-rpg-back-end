@@ -24,3 +24,10 @@ Jogador; Mestre; quem vai mexer no código. Cada um com a sua porta de entrada.
 
 ## Forma
 Branch própria em cada repositório, commits em português por página ou assunto, `git add` por caminho, sem coautoria nem nome de modelo, sem push e sem publicar a wiki. Links conferidos. Cada entrega diz: o que escreveu, como conferiu cada afirmação importante, o que ficou de fora, e defeitos do sistema achados no caminho.
+
+## Prints (dono: "pode por prints nos wikis e no readme")
+- Nos dois README: 2 a 4 prints que mostrem o sistema de relance (Painel do Mestre no computador, ficha e criação no celular, os temas).
+- Na wiki: um print sempre que a página falar de uma tela, com legenda que diz o que olhar.
+- Só dados de exemplo inventados: nenhum nome, e-mail ou foto de gente de verdade. Jogo de exemplo com cara de jogo (nomes, raças e NPCs coerentes), não "teste 1".
+- Imagens leves (WebP ou PNG comprimido), em `docs/wiki/imagens/`, com texto alternativo. Um roteiro que refaz todos os prints de uma vez, para atualizar quando a tela mudar.
+- Telas que vão mudar (menu das configurações, ficha, Painel): nos README usar as que já estão estáveis e refazer os prints depois da integração.

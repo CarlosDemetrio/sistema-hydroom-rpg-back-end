@@ -477,3 +477,5 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-87 (6acc42e) construído, em revisão; FE-88 em construção. Pacotes prontos: FE-90, FE-91, BE-64, FE-92.
 - Ordem do servidor: BE-61, BE-62, BE-65, BE-64, BE-63. Ordem das telas: FE-87, FE-88, FE-90, FE-91, FE-92, FE-89.
 - 14:28 BE-62 aprovado (316 rotas varridas, sem vazamento; banco antigo sem a coluna conferido no PostgreSQL). Retoque: caractere de controle e invisível na tag. FE-87: dois ajustes com a Iluminura.
+- 14:32 BE-61 corrigido (69e4a785): 0 de 150 quebras no PostgreSQL. Pacotes de cache prontos: BE-63, FE-89, OPS-10 (BE-65 antes é obrigatório).
+- Pedidos novos: FE-100 (menu da conta solto e foto que nunca aparece), BE-66/FE-101 (trocar a foto), análise de UX do Mestre (organização, transição jogo/configurações, espaço vazio no computador) e depois do jogador. Ambiente de QA ligado (4211/8091/8099, banco ficha_ux).

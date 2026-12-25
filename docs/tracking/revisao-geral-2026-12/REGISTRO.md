@@ -546,3 +546,5 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - BE-66 entregue (c5b33e20): foto própria; 200 trocas simultâneas em PG sem perda. Revisão de acesso com o Ferrete; Sarrafo segue nos ajustes do BE-65. FE-101 com a Claraboia (contexto limpo), branch fix/fe-foto-propria sobre a junção com o menu.
 - FE-111 revisado (Cotovia): 1 ajuste (rascunho retomado com kit novo trava a Revisão) e 1 menor (aviso de classe que fica na tela), com o Esmeril. Aceitos: NPC sem saldo de atributo; "Passo N" sem total enquanto não há raça e classe.
 - FE-90 revisado (Cotovia): segredo do Mestre protegido; 1 ajuste (painel fixo não relê depois de editar) + apoio lido pelo leitor de tela. Vai com a junção das tags.
+- FE-111 testado em uso (Vigia): 8 de 10 passaram; falhas e incômodos viraram FE-145, com o Esmeril, na mesma branch. FE-111 e FE-145 integram juntos.
+- Para o dono, na revisão dos valores padrão: kit da raça + kit da classe somam cerca de 24 kg e um personagem novo carrega 8 kg por ponto de Força, então NPC e personagem de Força 1 já nascem com Agilidade −5.

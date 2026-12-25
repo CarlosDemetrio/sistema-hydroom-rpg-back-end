@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.model;
 
+import java.util.List;
+import java.util.ArrayList;
 import org.hibernate.annotations.DynamicUpdate;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.FichaStatus;
 import jakarta.persistence.*;
@@ -131,4 +133,9 @@ public class Ficha extends BaseEntity {
 
     @Column(name = "titulo_exibido_avulso_id")
     private Long tituloExibidoAvulsoId;
+
+    @Builder.Default
+    @Convert(converter = ListaTextoConverter.class)
+    @Column(name = "tags", columnDefinition = "TEXT")
+    private List<String> tags = new ArrayList<>();
 }

@@ -13,6 +13,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.AnotacaoPasta;
 import br.com.hydroom.rpg.fichacontrolador.model.Ficha;
 import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
 import br.com.hydroom.rpg.fichacontrolador.repository.AnotacaoPastaRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaAnotacaoRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaRepository;
@@ -218,8 +219,8 @@ public class AnotacaoPastaService {
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
 
         Long jogoId = ficha.getJogo().getId();
-        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                jogoId, usuarioAtualId, RoleJogo.MESTRE);
+        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                jogoId, usuarioAtualId, RoleJogo.MESTRE, StatusParticipante.APROVADO);
 
         if (isMestre) {
             return ficha;

@@ -18,6 +18,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.ProspeccaoUso;
 import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ProspeccaoUsoStatus;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
 import br.com.hydroom.rpg.fichacontrolador.repository.DadoProspeccaoConfigRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaProspeccaoRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaRepository;
@@ -74,8 +75,8 @@ public class ProspeccaoService {
         Usuario usuarioAtual = getUsuarioAtual();
         Long jogoId = ficha.getJogo().getId();
 
-        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE);
+        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO);
 
         if (!isMestre) {
             // Jogador só pode usar dado da própria ficha
@@ -221,8 +222,8 @@ public class ProspeccaoService {
         Usuario usuarioAtual = getUsuarioAtual();
         Long jogoId = ficha.getJogo().getId();
 
-        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE);
+        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO);
 
         if (!isMestre && !usuarioAtual.getId().equals(ficha.getJogadorId())) {
             throw new ForbiddenException("Acesso negado: você não tem permissão para ver os usos desta ficha.");
@@ -247,8 +248,8 @@ public class ProspeccaoService {
      */
     public List<ProspeccaoUsoResponse> listarPendentesJogo(Long jogoId) {
         Usuario usuarioAtual = getUsuarioAtual();
-        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE);
+        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO);
 
         if (!isMestre) {
             throw new ForbiddenException("Apenas o Mestre pode listar usos pendentes do jogo.");
@@ -298,8 +299,8 @@ public class ProspeccaoService {
 
     private void verificarAcessoMestre(Ficha ficha) {
         Usuario usuarioAtual = getUsuarioAtual();
-        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                ficha.getJogo().getId(), usuarioAtual.getId(), RoleJogo.MESTRE);
+        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                ficha.getJogo().getId(), usuarioAtual.getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO);
         if (!isMestre) {
             throw new ForbiddenException("Apenas o Mestre pode executar esta operação de prospecção.");
         }

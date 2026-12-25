@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao;
 
+import java.util.List;
 import jakarta.validation.constraints.Max;
 import br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages;
 import br.com.hydroom.rpg.fichacontrolador.mapper.TextoOpcional;
@@ -16,5 +17,6 @@ public record HabilidadeConfigUpdateRequest(
     @Min(0) Integer ordemExibicao,
     @Min(value = 0, message = ValidationMessages.Habilidade.CUSTO_ESSENCIA_FAIXA)
     @Max(value = ValidationMessages.Limites.CUSTO_ESSENCIA_MAX, message = ValidationMessages.Habilidade.CUSTO_ESSENCIA_FAIXA)
-    Integer custoEssencia
+    Integer custoEssencia,
+    List<String> tags
 ) {}

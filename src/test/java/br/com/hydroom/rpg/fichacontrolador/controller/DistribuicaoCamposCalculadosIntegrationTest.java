@@ -2,7 +2,7 @@ package br.com.hydroom.rpg.fichacontrolador.controller;
 
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -22,7 +22,7 @@ class DistribuicaoCamposCalculadosIntegrationTest extends ContratoMvcTestBase {
     private static final String ATRIBUTOS = "/api/v1/fichas/{f}/atributos";
     private static final String APTIDOES = "/api/v1/fichas/{f}/aptidoes";
 
-    private final ObjectMapper json = new ObjectMapper();
+    private final JsonMapper json = JsonMapper.builder().build();
 
     @BeforeEach
     void participante() {

@@ -1,0 +1,18 @@
+# Ficha Controlador
+
+Fichas de RPG de mesa que fazem as contas sozinhas, com as regras que o Mestre escolher.
+
+**Quero entender como o sistema funciona.** Comece pela [visão geral](Visao-geral.md): as peças e o caminho de um toque na tela até o dado gravado. Depois, siga pela dúvida:
+
+| Pergunta | Página |
+|---|---|
+| Quem pode fazer o quê? | [Login e papéis](Login-e-papeis.md) |
+| De onde sai cada número da ficha? | [Motor de cálculo](Motor-de-calculo.md) |
+| Como a tela do jogador muda quando o Mestre dá dano? | [Tempo real](Tempo-real.md) |
+| Por que a tela responde na hora, e quem tem a palavra final? | [Pacote de regras](Pacote-de-regras.md) |
+
+**Quero rodar ou mexer no código.** Siga o README do [servidor](https://github.com/CarlosDemetrio/sistema-hydroom-rpg-back-end#readme), que sobe tudo com um comando, e o das [telas](https://github.com/CarlosDemetrio/sistema-hydroom-rpg-front-end#readme).
+
+**Sou jogador ou Mestre.** Os guias de uso ainda não foram escritos. Enquanto isso, o botão de interrogação ao lado dos títulos explica cada parte da tela. O [motor de cálculo](Motor-de-calculo.md) também serve para quem só joga: mostra, com um personagem de exemplo, por que o bônus de ataque dele é 10.
+
+Os exemplos usam o jogo inventado "As Cinzas de Varnholt". Marina é a Mestre; Lívia joga com Bram, um guerreiro.

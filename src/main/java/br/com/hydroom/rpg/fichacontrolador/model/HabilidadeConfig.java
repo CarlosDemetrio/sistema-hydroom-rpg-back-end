@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.model;
 
+import java.util.List;
+import java.util.ArrayList;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.*;
@@ -61,4 +63,9 @@ public class HabilidadeConfig extends BaseEntity implements ConfiguracaoEntity {
     @Builder.Default
     @Column(name = "ordem_exibicao", nullable = false)
     private Integer ordemExibicao = 0;
+
+    @Builder.Default
+    @Convert(converter = ListaTextoConverter.class)
+    @Column(name = "tags", columnDefinition = "TEXT")
+    private List<String> tags = new ArrayList<>();
 }

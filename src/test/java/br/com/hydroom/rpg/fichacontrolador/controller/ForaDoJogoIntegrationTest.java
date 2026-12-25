@@ -110,6 +110,7 @@ class ForaDoJogoIntegrationTest extends ContratoMvcTestBase {
         corpos.put("PUT /api/v1/fichas/{id}/atributos", "[{\"atributoConfigId\":%d,\"base\":1}]".formatted(atributo));
         corpos.put("PUT /api/v1/fichas/{id}/aptidoes", "[{\"aptidaoConfigId\":%d,\"base\":1}]".formatted(aptidao));
         corpos.put("PUT /api/v1/fichas/{id}/vida", "{\"vidaAtual\":3}");
+        corpos.put("PUT /api/v1/fichas/{id}/tags", "{\"tags\":[\"Fora\"]}");
         corpos.put("POST /api/v1/fichas/{id}/sessao/acoes", acao("acao-varredura"));
         corpos.put("PUT /api/v1/fichas/{id}/prospeccao",
                 "{\"dadoProspeccaoConfigId\":%d,\"quantidade\":9}".formatted(dados.getFirst()));
@@ -187,6 +188,35 @@ class ForaDoJogoIntegrationTest extends ContratoMvcTestBase {
                 conferir(rota, chamar(jogador, rota, fichaId, daFicha), true, erros);
             }
             conferir(rota, chamar(jogador, rota, npcId, doNpc), LEITURAS_DE_NPC.contains(rota.nome()), erros);
+        }
+
+        assertThat(erros).isEmpty();
+        assertThat(retrato()).isEqualTo(antes);
+    }
+
+    /** BE-86: Mestre do jogo sem participação aprovada não é Mestre dele. */
+    @ParameterizedTest(name = "{0}")
+    @EnumSource(value = Situacao.class, names = {"BANIDO", "REMOVIDO", "PENDENTE"})
+    @DisplayName("Mestre banido, removido ou pendente é recusado em toda rota de ficha e de NPC")
+    void mestreForaDoJogoERecusado(Situacao situacao) throws Exception {
+        JogoParticipante doMestre = participanteRepository
+                .findByJogoIdAndUsuarioIdAndRole(jogo.getId(), mestre.getId(), RoleJogo.MESTRE).orElseThrow();
+        if (situacao == Situacao.REMOVIDO) {
+            doMestre.delete();
+        } else {
+            doMestre.setStatus(StatusParticipante.valueOf(situacao.name()));
+        }
+        participanteRepository.save(doMestre);
+        Map<String, List<String>> antes = retrato();
+        List<String> erros = new ArrayList<>();
+
+        for (Rota rota : rotasDaFicha()) {
+            MvcResult naFicha = chamar(mestre, rota, fichaId, daFicha);
+            // Visibilidade só vale para NPC, e isso é dito antes da permissão
+            if (!(rota.caminho().contains("/visibilidade") && naFicha.getResponse().getStatus() == 400)) {
+                conferir(rota, naFicha, false, erros);
+            }
+            conferir(rota, chamar(mestre, rota, npcId, doNpc), false, erros);
         }
 
         assertThat(erros).isEmpty();

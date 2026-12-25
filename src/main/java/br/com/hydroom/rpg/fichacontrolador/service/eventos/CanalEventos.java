@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.RejectedExecutionException;
@@ -77,6 +78,16 @@ public class CanalEventos {
         return saida;
     }
 
+    /** Para as métricas. */
+    public int conexoesAbertas() {
+        return abertos.values().stream().mapToInt(List::size).sum();
+    }
+
+    /** Quem tem canal aberto agora. Para as métricas, que só publicam a contagem. */
+    public Set<String> conectados() {
+        return Set.copyOf(abertos.keySet());
+    }
+
     void enviar(Collection<String> emails, Evento evento) {
         try {
             fio.execute(() -> emails.forEach(email -> abertos.getOrDefault(email, List.of())
@@ -84,6 +95,11 @@ public class CanalEventos {
         } catch (RejectedExecutionException encerrando) {
             log.debug("Servidor encerrando: evento {} descartado", evento.tipo());
         }
+    }
+
+    /** Quantas destas pessoas, fora {@code menos}, têm ao menos um canal aberto. */
+    int quantosConectados(Collection<String> emails, String menos) {
+        return (int) emails.stream().filter(email -> !email.equals(menos) && abertos.containsKey(email)).count();
     }
 
     /** Encerra os canais da pessoa. No fio de envio: o que já estava na fila sai antes. */

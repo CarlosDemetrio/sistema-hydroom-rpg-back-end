@@ -37,7 +37,7 @@ public class ParticipanteSecurityService {
      * Verifica se o usuário é o Mestre do jogo.
      */
     public boolean isMestreDoJogo(Long jogoId, Long usuarioId) {
-        return participanteRepository.existsByJogoIdAndUsuarioIdAndRole(jogoId, usuarioId, RoleJogo.MESTRE);
+        return participanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(jogoId, usuarioId, RoleJogo.MESTRE, StatusParticipante.APROVADO);
     }
 
     /**

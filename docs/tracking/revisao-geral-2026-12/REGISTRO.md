@@ -459,3 +459,124 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | FE-85 lista do diálogo fecha sozinha no WebKit (popstate do voltar-fecha) | Builder FE - Sabugueiro | fix/fe-voltar-safari (wt-fe-volta, sobre 5953b25) | REAL no Safari 27 (iOS 27); corrigido em 68b0a67, APROVADO ([entrega](pacotes/FE-85-ENTREGA.md)), suíte 3988 ok (a2e1742), Vigia LIBEROU |
 | Telas com os ajustes do teste final | Orquestrador | fix/revisao-geral | bb71301: 3982 testes, build e lint ok |
 | Candidata a publicar: servidor 6da9a77f (1958 testes) e telas a2e1742 (3988 testes) | Orquestrador | fix/revisao-geral | Vigia LIBEROU (10:16); aguarda o ok do dono para push, Redeploy e telas |
+
+## 2026-12-25 13:50 — Publicação e pedidos novos
+- Ok do dono no terminal do Cais: "publica logo e joga na main uai" e "manda tudo pro orquestrador e bota ele pra trabalhar".
+- be56c566 entrou no ar às 13:32; cópia diária do banco no R2 funcionando e restauração testada.
+- Servidor novo enviado para a main: 4e396b01 (mesma árvore de código de 6da9a77f). Redeploy com o Cais. Depois dele saem as telas a2e1742.
+- Pedidos novos: imagens opcionais em itens e raças, com detalhe da raça (BE-61, FE-87); tags para buscar itens, habilidades e NPCs (BE-62, FE-88), os quatro em análise; páginas de privacidade, termos e apresentação para o Google (FE-86), em construção. O texto dessas páginas só sobe com ok do dono.
+- 13:52 servidor 4e396b01 no ar (ok do dono no terminal do Cais); 0 falha nas listas do banco, cerca de 40 s fora na troca. Volta: ficha-api-volta:be56c566.
+- 13:58 telas a2e1742 no ar (esteira 51817760272), conferidas pelo conteúdo do site. Site 200, saúde 200, API sem login 401, entrada 302.
+- O 502 que o dono viu em Gêneros foi a troca do servidor (13:51:49 a 13:52:25). As telas novas já mostram texto claro nesse caso.
+- FE-86: construído e revisado (f9a07cf), com dois textos em ajuste. Falta o contato público e o ok do dono no texto.
+- Em construção: BE-61 (fix/be-imagens-tags) e FE-87 (fix/fe-imagens-tags). Depois BE-62 e FE-88, nas mesmas branches.
+- Tags: escolher duas mostra quem tem as duas; as de NPC só para Mestre e ADMIN; duplicar jogo segue sem copiar NPC.
+- 14:20 BE-61 (ece03d94) e BE-62 (cf8fc2f0) construídos em fix/be-imagens-tags, em revisão Opus com PostgreSQL. FE-87 em construção; FE-88 em seguida.
+- Pedidos novos do dono, em análise: cache em três camadas com testes obrigatórios (ANALISE-CACHE-COMPLETO), detalhar os cadastros (ANALISE-DETALHAR), requisitos "e/ou" para aptidão (ANALISE-REQUISITOS-APTIDAO).
+- 14:25 revisão do BE-61: imagem quebrava quando a edição e a troca aconteciam juntas (150 de 150 no PostgreSQL); correção com o Sarrafo. BE-65 (Insólitus secreto na lista de vantagens) logo depois.
+- FE-87 (6acc42e) construído, em revisão; FE-88 em construção. Pacotes prontos: FE-90, FE-91, BE-64, FE-92.
+- Ordem do servidor: BE-61, BE-62, BE-65, BE-64, BE-63. Ordem das telas: FE-87, FE-88, FE-90, FE-91, FE-92, FE-89.
+- 14:28 BE-62 aprovado (316 rotas varridas, sem vazamento; banco antigo sem a coluna conferido no PostgreSQL). Retoque: caractere de controle e invisível na tag. FE-87: dois ajustes com a Iluminura.
+- 14:32 BE-61 corrigido (69e4a785): 0 de 150 quebras no PostgreSQL. Pacotes de cache prontos: BE-63, FE-89, OPS-10 (BE-65 antes é obrigatório).
+- Pedidos novos: FE-100 (menu da conta solto e foto que nunca aparece), BE-66/FE-101 (trocar a foto), análise de UX do Mestre (organização, transição jogo/configurações, espaço vazio no computador) e depois do jogador. Ambiente de QA ligado (4211/8091/8099, banco ficha_ux).
+- Decisão do dono ("pode ser"): dois Mestres mudando o mesmo cadastro, o segundo recebe aviso, o sistema não grava por cima e mantém o que foi digitado (FE-89).
+- 14:50 Vigia entregou o uso do Mestre e do jogador (evidência em entregas/lidas: vigia-1447-ux-mestre, vigia-1449-ux-jogador). Bitácula desenha a do Mestre; a do jogador vem depois.
+- Defeitos do jogador achados na rodada, ainda sem pacote: seletor mostra um jogo e a ficha é de outro; vida e membros "0 / 0"; bônus sem origem; trocar de raça só avisa o que saiu na Revisão; Voltar/Próximo somem com a busca em foco; contador "de 5" vira "de 6"; sem rede, a Mochila mostra vida antiga.
+- Perguntado ao dono, sem resposta: começar já por jogo certo nas configurações, "Voltar ao jogo" e partes desligadas.
+- Pacotes FE-102 (agrupar por tag) e análise do MCP (Autômato) abertos.
+- 15:00 Dono: o que estiver maduro vai direto para construção. Em construção: FE-110 (Cabrestante), FE-111 (Esmeril), FE-90 (Claraboia), FE-102 (Iluminura), BE-65/66 (Sarrafo), BE-67 (Fornalha). Em revisão: FE-100 (Cotovia, bcfc491 e 6504d7b) e FE-87/88 (Andorinha, até 7166a65).
+- MCP: proposta em mcp/PROPOSTA.md, pacotes BE-67 a 72, FE-103 a 105, OPS-11. Ordem: 67, 68, 70, 71 com FE-103/104 e OPS-11; depois 69; depois 72 e FE-105.
+- 15:05 Proposta do Mestre pronta (ux/PROPOSTA-MESTRE.md). Ordem: FE-94 (Sarilho, agora) ; FE-95 e FE-96 depois do FE-110; FE-97 depois de FE-91/94/96; FE-98; FE-99 depois do FE-111. FE-93 livre. FE-89 (cache) por último. Rolagem (bônus + d20): Búzio desenhando.
+- **Rotina:** conferir a cada seis meses (junho e dezembro) o fim do suporte gratuito do Spring Boot e atualizar antes. A linha 4.2 vai até 31/12/2027. Próxima conferência: junho de 2027.
+- **Tudo atualizado, como rotina** (dono, 25/12): FE-130 (Optimus UI, continuação MIT do PrimeNG, e Angular 22), BE-67 e BE-74. Conferir todas as dependências em junho e dezembro.
+- 15:10 Proposta do jogador pronta (ux/PROPOSTA-JOGADOR.md), pacotes FE-120 a 125; começam depois de FE-110 e FE-111. Bitácula dispensada.
+- Regra do dono: subir de nível enche vida, essência e membros (BE-75, FE-124), ligada por padrão e desligável.
+- Rolagem: proposta em ux/PROPOSTA-ROLAGEM.md; BE-73 (Alento, depois do BE-75); FE-112, 113, 114, 115 depois de FE-120/121. Sem sorteio no aplicativo e sem crítico até o dono dizer.
+- Dono quer rolar dados no app: d20 animado na gaveta do bônus e aba "Dados" livre (ANALISE-DADOS, Astrágalo). Páginas do Google: falta o e-mail de contato e o ok para publicar.
+- BE-65 revisado (Vedeta): 2 ajustes no requisito de item e o NPC com números liberados, com o Sarrafo. FE-88 revisado (Andorinha): 4 ajustes, com a Iluminura.
+- FE-94 pronto (fe23e54, 90cad8d, branch fix/fe-npc-painel), em revisão com a Cotovia. Fila menor: no Painel, marcar só NPC deixa "Dinheiro (1)" desligado com "Nenhum personagem em jogo", e NPC + personagem diz (2) e envia 1.
+- Pedido novo: companheiros (águia do caçador), ANALISE-COMPANHEIROS, com o Falcoeiro. FE-100: ajustes com o Sarilho (lista em janela, selo ADM). FE-94: ajuste do dinheiro com o Sarilho.
+- Dados: proposta em ux/PROPOSTA-DADOS.md. FE-116 (aba Dados) em construção com o Pião; FE-117 depois do FE-112; BE-76 (Alento) depois do BE-73.
+- BE-67: o Hibernate 7.4 muda comportamento (2 testes); decidido Boot 4.2.1 com Hibernate 7.2.26 e BE-78 para o 7.4. Dados: dono reprovou o desenho próprio; Joalheiro compara bibliotecas 3D prontas; Pião faz só o que não é visual.
+- Documentação por etapas: DOC-1, com o Cronista (etapa 0 e 1 primeiro). Publicar README e wiki exige ok.
+- OPS-12: ficha no Grafana existente do Coolify, com painéis próprios (Cais, fase 1 agora). BE-82 (métricas em porta interna) depois do BE-67.
+- Companheiros: ux/PROPOSTA-COMPANHEIROS.md. Ordem BE-77 (Tratador, agora), 79 (depois do 75), 80 (depois do 76), FE-140 a 143; depois modelos (BE-81, FE-144). Não publicar BE-77 sem BE-79.
+- Grafana (Cais, fase 1): dá para ligar sem reiniciar nada, com um bloco no prometheus.yml e recarga a quente. BE-82 depois do BE-67. Esperando o dono: gravar o bloco também no repositório do outro projeto; por onde avisar.
+- DOC-1 etapa 0 aceita; etapa 1 com o Cronista. BE-83 (subir do zero) com a Escora, branch fix/be-subir-do-zero. Dono decide: licença, ligar a wiki do GitHub, registros internos no repositório público.
+- Licença: MIT confirmada pelo dono; LICENSE nos dois repositórios com o Cronista.
+- Wiki do GitHub ligada nos dois repositórios (ordem do dono, 25/12). Vazia: publicar páginas só com ok.
+- BE-67 pronto em fix/be-spring (107e0e47, befc8876): 1961 testes, 0 falhas. Em revisão com o Ferrete (Opus). BE-82 com a Fornalha em fix/be-metricas, sobre ele.
+- BE-68 pronto em fix/be-propostas (1a0bff32); jev-gate RETRY/COMPLETE 0,53, levado mesmo assim à revisão Opus (Ferrete, depois do BE-67). BE-70 com o Tabelião em fix/be-chaves-ia, sobre ele.
+- Dados 3D: Joalheiro propõe @diegesis/dice (A) ou pollyroll (B), em pedra, osso ou metal; recomendado A em osso. FE-116 parte 2 e FE-117 esperam a escolha do dono; parte 1 segue com o Pião.
+- FE-110 pronto em fix/fe-jogo-certo (0ea8156), revisão com a Cotovia. FE-95 e FE-96 com o Cabrestante em fix/fe-config-mestre, sobre ele.
+- Dono escolheu a opção A dos dados (@diegesis/dice); material osso por padrão. FE-116 parte 2 liberada, com o Pião.
+- QA-20: rever configuração e velocidade dos testes, com o Relojoeiro (Opus). Segunda vaga na fila só com ok do dono.
+- 25/12 ~16:05, ordem do dono ("pode dar commit e push em tudo"): branches vivas enviadas aos dois repositórios, histórico varrido antes (sem segredo, e-mail ou IP). main intocada, nada publicado. Fora: fix/ops-partida (parada; o GitHub tem versão diferente, sem forçar), worktree-agent-* de abril e trabalho pela metade dos builders.
+- FE-110 com 2 ajustes (Cotovia): leitura da ficha cancelada ao sair da tela; Voltar ao jogo não guarda ficha de outro jogo; mais o dono da aba. Com o Cabrestante, antes de seguir no FE-95.
+- BE-83 pronto (b13c3222): sobe do zero só com Docker (151 s). Acabamento com a Escora; trava de produção em revisão com o Ferrete. Ao integrar: o dono passa a precisar de FRONTEND_DIR no compose dele.
+- BE-68 revisado (Ferrete): acesso sem furo; 2 ajustes com o Tabelião (desfazer não apaga trabalho posterior do Mestre; ADMIN aplica e desfaz como nos cadastros).
+- BE-70 pronto em fix/be-chaves-ia (8ebc3856), revisão de segurança com o Ferrete. BE-71 (endereço /mcp) com o Tabelião depois dos ajustes do BE-68, sobre be-chaves-ia + be-spring.
+- FE-94 aprovado no código (05c40e4, conferido pelo Orquestrador). Entra na próxima junção de telas; falta o teste de uso.
+- BE-77 pronto em fix/be-companheiros (ae9f4513), revisão Opus com a Vedeta. Não publicar sem o BE-79.
+- **Banco de testes, regra para todo pacote:** usar o usuário de QA que está em `scripts/qa/subir-backend.sh` (é de teste, fixo no script) e só criar e apagar um banco próprio. Não ler variável do container nem criar papel de acesso. Dois builders criaram papel temporário por falta desta linha; apagados.
+- BE-83: nenhum caminho aberto na produção de hoje; trava ampliada para os três endereços de login e todos os provedores (Escora). Se a imagem nativa voltar, a trava precisa valer nela.
+- BE-82 pronto em fix/be-metricas (e4568313), revisão com o Ferrete. Painéis (OPS-12, fase 3) com o Cais, só arquivos. BE-69 com a Fornalha em fix/be-ia-raca-npc.
+- BE-67 APROVADO (Ferrete) e integrado. Prazo do BE-78 (Hibernate 7.4): até 31/01/2027 e antes de subir o Spring de novo; a linha 7.2 já saiu do suporte normal.
+- Conferido no site no ar (25/12, 16:12): X-Forwarded-Host, -Port, -Prefix e Forwarded forjados não mudam a volta do login.
+- BE-84 aberto: limite de pedidos não vale no login (defeito antigo).
+- Painéis do Grafana prontos (ops/paineis-ficha, 001ed0a3): entram com o BE-82. Ligar depois da publicação: APP_METRICAS_PORTA, bloco no Prometheus, importar os 3 arquivos com o dono logado. Falta medidor da última cópia.
+- FE-90 construído (607304c): falta conferência na tela (Claraboia) e junção com tags (conflito em itens-config e base-config-table). 2 falhas são das tags/imagens (cobertura do voltar; NG0950 ao trocar de jogo em Raças), com a Iluminura.
+- BE-82: segurança aprovada (Ferrete). Ajuste com a Fornalha: teto de 300 rotas e dez faixas fixas no lugar do histograma completo, para não pesar no Prometheus do outro projeto.
+- BE-70 APROVADO (Ferrete) com condições que entraram no BE-71: conexão presa ao jogo, nunca na sessão, banir/rebaixar/remover revoga de vez. O /mcp não abre sem elas.
+- FE-100 ajustado (d46ab19, 178f450); reconferência com a Cotovia. Resíduo aceito: se a página rolar por baixo de janela aberta, a lista fica aberta mas não acompanha o botão; conferir com o teclado num celular real. FE-103 (IAs conectadas) com o Telégrafo, Opus, em fix/fe-ias-conectadas.
+- FE-100 APROVADO (Cotovia). FE-100 e FE-94 juntos em wt-ajuste (fix/fe-juncao-7); suíte de telas roda depois de entrarem FE-110 e FE-111.
+- BE-83 final (d0ea6b15): sobe do zero em 65 s; trava cobre todos os provedores. Reconferência curta com o Ferrete.
+- BE-82 e painéis integrados (aad2c6e2, 001ed0a3): cerca de 2 mil séries medidas, contra quase 6 mil antes. Ligar só depois da publicação, com ok do dono.
+- DOC-1 etapa 1 aceita (README do servidor, f108dc22; LICENSE nos dois). Etapa 2 com o Cronista. BE-85 (fontes no Docker, administrador, .env.example) com a Escora, antes do BE-84. docs/wiki só integra depois da reconferência do BE-83.
+- BE-68 ajustado (1788c03b, 8fd63ebf); reconferência com o Ferrete. BE-71 começou (Tabelião, wt-be-chaves, já com propostas e Spring). Fila menor: administrador não cria nos cadastros se não participa do jogo (403), embora altere e exclua.
+- BE-77 revisado (Vedeta): sem vazamento em 268 chamadas por perfil; 1 ajuste com o Tratador (duplicar companheiro trava antes o dono). Não publicar sem o BE-79. BE-65 ainda sem os ajustes em commit (Sarrafo).
+- BE-83 APROVADO (Ferrete) e integrado (d0ea6b15). **Antes de publicar**: o Cais olha só os NOMES das variáveis da ficha-api no Coolify; não pode haver nenhuma começando em SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_, senão o servidor pode não partir. Lembrar o dono do FRONTEND_DIR no .env dele.
+- Fila de testes: 18 esperas às 16:39, com builders rodando uma classe por vez e tsc na fila; avisados. Segunda vaga descartada por ora: a máquina já usa 8 GB de disco como memória.
+- BE-68 APROVADO (Ferrete) e integrado (8fd63ebf). Novo BE-86: Mestre banido ainda passa em conferências que não olham a situação (provado na exportação) e sigla usada em efeito pode ser excluída. O /mcp não chama exportarSemConferirAcesso direto.
+- BE-69 entregue (467f6454, a4d0a495): 80 testes H2 e 39 PG; 1 ajuste com a Fornalha (desfazer NPC não apaga trabalho posterior); imagem e tags dependem da integração de be-imagens-tags. BE-84 (64e48810) pronto, aguardando o Cais dizer como o endereço chega: hoje um X-Forwarded-For/X-Real-IP forjado escapa do limite.
+- BE-75 entregue (a51fe378): 643 testes + 13 + 15, 2 em PG. Revisão com a Vedeta. Mudar a tabela de níveis NÃO enche (fica assim). BE-73 com o Alento, na mesma branch, contexto limpo. BE-79 sai quando BE-75 e BE-77 forem aprovados.
+- FE-111 entregue (2b556ed): 326 testes verdes nos 9 specs. Revisão de código com a Cotovia e teste como jogador com o Vigia. Sugestões aceitas para depois: Painel do Mestre explicar "Vida 0/0".
+- BE-87 (endereço do limite de pedidos) com a Escora, junto do BE-84; revisão Opus dos dois. OPS-13 (acesso ao servidor) anotado fora do repositório; depende de ok do dono.
+- FE-90 com telas conferidas (97d6467b); revisão de código com a Cotovia, depois do FE-111. Quatro acertos visuais do painel foram para o FE-98. Junção com fe-imagens-tags depois dos ajustes da Iluminura.
+- BE-66 entregue (c5b33e20): foto própria; 200 trocas simultâneas em PG sem perda. Revisão de acesso com o Ferrete; Sarrafo segue nos ajustes do BE-65. FE-101 com a Claraboia (contexto limpo), branch fix/fe-foto-propria sobre a junção com o menu.
+- FE-111 revisado (Cotovia): 1 ajuste (rascunho retomado com kit novo trava a Revisão) e 1 menor (aviso de classe que fica na tela), com o Esmeril. Aceitos: NPC sem saldo de atributo; "Passo N" sem total enquanto não há raça e classe.
+- FE-90 revisado (Cotovia): segredo do Mestre protegido; 1 ajuste (painel fixo não relê depois de editar) + apoio lido pelo leitor de tela. Vai com a junção das tags.
+- FE-111 testado em uso (Vigia): 8 de 10 passaram; falhas e incômodos viraram FE-145, com o Esmeril, na mesma branch. FE-111 e FE-145 integram juntos.
+- Para o dono, na revisão dos valores padrão: kit da raça + kit da classe somam cerca de 24 kg e um personagem novo carrega 8 kg por ponto de Força, então NPC e personagem de Força 1 já nascem com Agilidade −5.
+- BE-77 aprovado e integrado (9a36b8de); não publicar sem o BE-79. BE-73 entregue (f78e9128), revisão junto com o BE-76. BE-76 com o Alento. BE-79 com o Tratador assim que o BE-75 for aprovado.
+- FE-110 com os 3 ajustes (até c5b3f8d1). Decidido: o guard volta a mandar para a lista quem não tem jogo aprovado (teste de app.routes já dizia isso). Depois, revisão Opus dos guards e da troca de conta com o Ferrete.
+- FE-103 entregue e visto (9edd4b7a): extras aceitos (Como funciona, endereço, abas da administração). Revisão com a Cotovia (vida da chave). FE-104 com o Telégrafo, mesma branch, contrato no BE-68 já integrado; publicar os dois juntos. App do ChatGPT, do Gemini e do Muse dependem do login por OAuth (BE-72). BE-66 é 187b2c50.
+- BE-66 revisado (Ferrete): acesso certo; 2 ajustes no servidor com o Sarrafo (avisar toda a mesa; foto de não aprovado) e 1 na tela com a Claraboia (sempre redesenhar, tira a localização). Não publicar BE-66 sem o FE-101.
+- Dono (25/12 ~17:25): fechar o acesso direto ao servidor (com o Cais), contato das páginas = contato@hydroon.com.br, e atualizar o Hibernate já: BE-78 antecipado, builder Opus, branch fix/be-hibernate.
+- FE-103 revisado (Cotovia): 2 ajustes (Esc com a chave na tela; erro fora da vista no celular), com o Telégrafo antes do FE-104. Troca de conta em outra aba: limite do app todo.
+- FE-111 com os ajustes (01b4536f), entra na junção quando o Vigia largar wt-ajuste. BE-84 e BE-87 prontos (64e48810, 66183991); revisão Opus dos dois com o Ferrete. BE-85 segue com a Escora. BE-78 em construção pelo caminho aprovado (persister próprio + teste que varre as associações).
+- OPS-13 feito pelo Cais com ok do dono (acesso direto fechado e provado de fora). BE-75: 3 ajustes + 1 com o Alento; BE-79 espera.
+- FE-100 e FE-94 testados em uso (Vigia): passaram; menu de linha cortado embaixo e o Painel com 416 px vazios em 1920 viraram FE-146 (Builder FE - Escudeiro). Tratador dispensado; BE-79 vai para outro builder. FE-111 com ajustes entrou na junção.
+- BE-85 integrado (9b68e176 no servidor, d01373c4 na junção das telas). Fila menor: estágio de produção do Dockerfile das telas não termina (não é usado pelo site).
+- Pedido do dono: bônus em todo personagem e NPC, recolhido por padrão, com o d20 = FE-147 (substitui o FE-114). Parte 1 com Builder FE - Ourives, parte 2 com Escudeiro depois do FE-146.
+- Dono pediu UI/UX nos bônus do Painel e dos NPCs: Analista - Miçanga (Opus) desenha; a parte 2 do FE-147 espera.
+- QA-20 parte 1 integrada (13c2648f): curto na frente, sem cobertura no dia a dia, metade da memória em até 3 classes, `testar.sh`. Telas em medição.
+- Dono: aptidões e vantagens também visíveis e fáceis em todo personagem e NPC (menos usadas que os bônus). Acrescentado ao FE-147, com a Miçanga.
+- DOC-1 etapas 1 e 2 aceitas e integradas (docs/wiki f56abc69, docs/readme 13a8abd2). Etapa 3 (arquitetura) com o Cronista. Fila menor: `calculo-ficha.casos.spec.ts` procurar também a pasta com o nome público do repositório; `app-form-field-error` com cor escrita contra o PADROES-UI; `NgTemplateOutlet` sem uso em StepAtributos.
+- BE-76 pronto (ca76a4e9): revisão 3a de BE-73 + BE-76 com a Vedeta, junto do ajuste do BE-75. FE-110 guard pronto (c60969d8): revisão com o Ferrete, depois do limite.
+- Desenho dos bônus, aptidões e vantagens na linha aprovado por mim (Miçanga dispensada): `ux/PROPOSTA-BONUS-NA-LINHA.md` e demo enviada ao dono. Parte 2 do FE-147 liberada para o Escudeiro. Novo FE-148 (aba Vantagens no celular).
+- BE-86 parte 1 pronta (6dbef271), em revisão 3a (Vedeta, Opus). A consulta antiga de Mestre foi apagada: as branches abertas que a usam precisam trocar na junção. NÃO enviar esta branch ao GitHub antes de publicar. Fila menor: Mestre não pode sair do jogo se for o único.
+- Pedido do Mestre da mesa (trazido pelo dono): renascimento e ascensão. Análise com Analista - Fênix (Opus), `pacotes/ANALISE-RENASCIMENTO.md`.
+- BE-84/87 revisados (Ferrete, Opus): 1 ajuste (IPv6 pela faixa) com a Escora; depende do Spring 4.2.1, já integrado. Cais confere se o servidor vê o endereço de cada pessoa pelo Worker.
+- DOC-1 etapa 3 (wiki, arquitetura) aceita e integrada (6901c044). Publicar a wiki só depois das telas novas no ar. Etapa 4 (regras do sistema) com o Cronista. FE-86: conferir o link dos termos na tela de entrada.
+- FE-110 revisado (Ferrete, Opus): guard aprovado em 72 combinações; ajuste da troca de conta em duas abas e link no papel certo com o Cabrestante.
+- QA-20 integrado (a84e1d13 e f798e56b na junção das telas). Relojoeiro dispensado; a medição final da suíte faço eu ao rodar as completas. Segunda vaga: não, por memória. Fila menor: Hibernate conferindo objetos antes de cada consulta toma metade da suíte do servidor.
+- FE-88 e FE-102 com os ajustes (40a1d89, a31f7c4): reconferência com a Cotovia. Iluminura faz a junção tags + detalhar (FE-90) com o ajuste pendente.
+- FE-116 parte 1 pronta (c6666054), aba Dados: revisão com a Cotovia; Pião segue para a parte 2 (dados 3D, opção A). FE-88/FE-102 aprovados.
+- Renascimento e ascensão analisados (Fênix, dispensada): BE-88 a 91, FE-149 a 151; BE-92 só se o Mestre mudar as dúvidas 1 ou 2. Ordem no resultado da análise. Dúvidas 1 e 2 têm de ser respondidas antes de publicar.
+- FE-130 fase 1 aceita (Rotor, dispensado; prova/optimus fdaa277e, provas em entregas/rotor-provas): ir até Optimus 2 com Angular 22, sem nenhuma branch de tela aberta. Fase 2 com revisão Opus e teste do Vigia. Esteira precisa de Node 22.22.3 ou mais novo.
+- FE-116 parte 1 revisada (Cotovia): sorteio justo aprovado; 1 ajuste de toque (44 px na regra comum, `.p-togglebutton`) com o Pião.
+- FE-95 pronto (3c49f27a): revisão com a Cotovia.
+- FE-95 aprovado (Cotovia) e, com o FE-110, junto em fix/fe-juncao-7. Vigia deve conferir a troca com personagens e Prospecções em jogo sem a parte. Fila menor: aviso ao trocar de jogo com a edição do jogo não salva.
+- 25/12: páginas de privacidade, termos e apresentação publicadas (telas f4da0adc, a partir de b59f28e9), depois de o dono cobrar o que já devia estar no ar.
+- Cache passou para a frente: BE-63 (Builder BE - Corisco), OPS-10 (Cais) e FE-89 parte 1 (Builder FE - Centelha) em paralelo. O BE-64 passa a vir depois do BE-63.

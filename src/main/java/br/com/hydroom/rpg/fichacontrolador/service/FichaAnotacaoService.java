@@ -11,6 +11,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.Ficha;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaAnotacao;
 import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoAnotacao;
 import br.com.hydroom.rpg.fichacontrolador.repository.AnotacaoPastaRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaAnotacaoRepository;
@@ -66,8 +67,8 @@ public class FichaAnotacaoService {
         Usuario usuarioAtual = getUsuarioAtual();
         Long jogoId = ficha.getJogo().getId();
 
-        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE);
+        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO);
 
         if (isMestre) {
             if (pastaPaiId != null) {
@@ -129,8 +130,8 @@ public class FichaAnotacaoService {
                 .orElseThrow(() -> new ResourceNotFoundException("Usuário não encontrado: " + autorId));
 
         Long jogoId = ficha.getJogo().getId();
-        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                jogoId, autor.getId(), RoleJogo.MESTRE);
+        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                jogoId, autor.getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO);
 
         if (!isMestre) {
             // Jogador não pode criar anotações em fichas de NPC
@@ -206,8 +207,8 @@ public class FichaAnotacaoService {
 
         Usuario usuarioAtual = getUsuarioAtual();
         Long jogoId = anotacao.getFicha().getJogo().getId();
-        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE);
+        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO);
 
         if (!isMestre) {
             if (anotacao.getFicha().isNpc()) {
@@ -269,8 +270,8 @@ public class FichaAnotacaoService {
         Usuario usuarioAtual = getUsuarioAtual();
         Long jogoId = anotacao.getFicha().getJogo().getId();
 
-        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE);
+        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO);
 
         if (!isMestre) {
             // Jogador não pode deletar anotações em fichas de NPC

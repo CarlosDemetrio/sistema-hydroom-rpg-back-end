@@ -12,18 +12,20 @@ import br.com.hydroom.rpg.fichacontrolador.dto.response.configuracao.RacaRespons
 import br.com.hydroom.rpg.fichacontrolador.model.Raca;
 import br.com.hydroom.rpg.fichacontrolador.model.RacaBonusAtributo;
 import br.com.hydroom.rpg.fichacontrolador.model.RacaClassePermitida;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.configuracao.ImagemCadastroResponse;
 import org.mapstruct.*;
 
 /**
  * Mapper para conversão entre Raca e seus DTOs.
  */
-@Mapper(uses = TextoOpcional.class, imports = {AtributoConfig.class, ClassePersonagem.class, ReferenciaExcluida.class},
+@Mapper(uses = TextoOpcional.class, imports = {AtributoConfig.class, ClassePersonagem.class, ReferenciaExcluida.class, ImagemCadastroResponse.class},
         componentModel = MappingConstants.ComponentModel.SPRING)
 public interface RacaMapper {
 
     @Mapping(target = "jogoId", source = "jogo.id")
     @Mapping(target = "dataCriacao", source = "createdAt")
     @Mapping(target = "dataUltimaAtualizacao", source = "updatedAt")
+    @Mapping(target = "imagem", expression = "java(ImagemCadastroResponse.de(\"racas\", entity.getId(), entity.getImagem()))")
     RacaResponse toResponse(Raca entity);
 
     @Mapping(target = "atributoId", source = "atributo.id")
@@ -45,6 +47,7 @@ public interface RacaMapper {
     @Mapping(target = "coresOlhos", ignore = true)
     @Mapping(target = "coresCabelo", ignore = true)
     @Mapping(target = "coresPele", ignore = true)
+    @Mapping(target = "imagem", ignore = true)
     Raca toEntity(CreateRacaRequest request);
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
@@ -60,5 +63,6 @@ public interface RacaMapper {
     @Mapping(target = "coresOlhos", ignore = true)
     @Mapping(target = "coresCabelo", ignore = true)
     @Mapping(target = "coresPele", ignore = true)
+    @Mapping(target = "imagem", ignore = true)
     void updateEntity(UpdateRacaRequest request, @MappingTarget Raca entity);
 }

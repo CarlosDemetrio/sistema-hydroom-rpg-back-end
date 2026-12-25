@@ -21,6 +21,7 @@ import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.RacaAparenci
 import br.com.hydroom.rpg.fichacontrolador.model.*;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoItemEfeito;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoPreRequisito;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoVantagem;
@@ -129,11 +130,23 @@ public class ConfigExportImportService {
      * Exporta todas as configurações de um jogo.
      */
     public ConfigExportResponse exportar(Long jogoId) {
-        Jogo jogo = jogoRepository.findById(jogoId)
-                .orElseThrow(() -> new ResourceNotFoundException("Jogo não encontrado: " + jogoId));
-
+        Jogo jogo = buscarJogo(jogoId);
         verificarAcessoMestre(jogoId);
+        return exportar(jogo);
+    }
 
+    /** O mesmo conteúdo, sem conferir quem pede: só para quem já conferiu o acesso ao jogo. */
+    public ConfigExportResponse exportarSemConferirAcesso(Long jogoId) {
+        return exportar(buscarJogo(jogoId));
+    }
+
+    private Jogo buscarJogo(Long jogoId) {
+        return jogoRepository.findById(jogoId)
+                .orElseThrow(() -> new ResourceNotFoundException("Jogo não encontrado: " + jogoId));
+    }
+
+    private ConfigExportResponse exportar(Jogo jogo) {
+        Long jogoId = jogo.getId();
         var listaAtributos = ativos(atributoRepository.findByJogoIdOrderByOrdemExibicao(jogoId));
         var listaTipos = ativos(tipoAptidaoRepository.findByJogoIdOrderByOrdemExibicao(jogoId));
         var listaAptidoes = ativos(aptidaoRepository.findByJogoIdOrderByOrdemExibicao(jogoId));
@@ -369,13 +382,14 @@ public class ConfigExportImportService {
                         itemRequisitoRepository.findByItemConfigId(i.getId()).stream()
                                 .map(r -> new ConfigExportResponse.ItemRequisitoExport(
                                         r.getTipo(), r.getAlvo(), r.getValorMinimo()))
-                                .toList()))
+                                .toList(),
+                        i.getTags()))
                 .toList();
 
         var habilidades = ativos(habilidadeRepository.findByJogoIdOrderByOrdemExibicao(jogoId)).stream()
                 .map(h -> new ConfigExportResponse.HabilidadeExport(
                         h.getNome(), h.getDescricao(), h.getDanoEfeito(), h.getOrdemExibicao(),
-                        h.getCustoEssencia()))
+                        h.getCustoEssencia(), h.getTags()))
                 .toList();
 
         var dificuldadesNpc = ativos(npcRepository.findByJogoIdOrderByOrdemExibicao(jogoId)).stream()
@@ -699,6 +713,7 @@ public class ConfigExportImportService {
                     .propriedades(item.propriedades())
                     .descricao(item.descricao())
                     .ordemExibicao(ou(item.ordemExibicao(), 0))
+                    .tags(Tags.limpar(item.tags()))
                     .build(), itemRepository::save)
                     .ifPresent(gravado -> itensNovos.put(gravado, item));
         }
@@ -734,6 +749,7 @@ public class ConfigExportImportService {
                     .danoEfeito(item.danoEfeito())
                     .custoEssencia(HabilidadeConfigService.semZero(item.custoEssencia()))
                     .ordemExibicao(ou(item.ordemExibicao(), 0))
+                    .tags(Tags.limpar(item.tags()))
                     .build(), habilidadeRepository::save);
         }
 
@@ -1088,6 +1104,15 @@ public class ConfigExportImportService {
         if (restaurado instanceof Raca antiga && item instanceof ConfigExportResponse.RacaExport raca
                 && raca.aparencia() == null) {
             comAparencia((Raca) dados, aparenciaDe(antiga));
+        }
+        // completar() pula listas: arquivo sem tags mantém as do registro restaurado
+        if (restaurado instanceof ItemConfig antigo && item instanceof ConfigExportResponse.ItemExport i
+                && i.tags() == null) {
+            ((ItemConfig) dados).setTags(antigo.getTags());
+        }
+        if (restaurado instanceof HabilidadeConfig antiga && item instanceof ConfigExportResponse.HabilidadeExport h
+                && h.tags() == null) {
+            ((HabilidadeConfig) dados).setTags(antiga.getTags());
         }
         validarRestauracao.accept(id);
         BeanUtils.copyProperties(dados, restaurado, CAMPOS_PRESERVADOS);
@@ -1484,8 +1509,8 @@ public class ConfigExportImportService {
 
     private void verificarAcessoMestre(Long jogoId) {
         Usuario usuarioAtual = getUsuarioAtual();
-        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE);
+        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO);
         if (!isMestre) {
             throw new ForbiddenException("Apenas o Mestre pode exportar/importar configurações.");
         }

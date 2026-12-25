@@ -47,7 +47,9 @@ import static org.mockito.Mockito.when;
         "spring.datasource.url=jdbc:h2:mem:eventos;DB_CLOSE_DELAY=-1;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE",
         // O pool de produção: canal que segurasse conexão travaria tudo no terceiro aparelho
         "spring.datasource.hikari.maximum-pool-size=3",
-        "spring.datasource.hikari.connection-timeout=5000"})
+        "spring.datasource.hikari.connection-timeout=5000",
+        // Todos os logins saem de 127.0.0.1; o limite tem teste próprio
+        "app.rate-limit.auth.capacity=5000"})
 @ActiveProfiles("test")
 abstract class EventosHttpTestBase {
 

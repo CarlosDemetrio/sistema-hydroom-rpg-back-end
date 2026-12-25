@@ -395,7 +395,21 @@ Game game = aGame()
 
 Um processo de teste por vez (`scripts/qa/um-teste.sh <comando>`), em um fork só e com 1 GB de heap (`pom.xml`).
 
+A fila atende por ordem de chegada, com o trabalho curto (até 10 classes ou arquivos, `tsc`, `eslint`) na frente
+do longo (suíte, montagem). O longo só é ultrapassado por quem chegar até 8 min depois dele.
+`scripts/qa/um-teste.sh --fila` mostra o que está rodando e quem espera. O tempo de espera e de execução de cada
+pedido fica em `$TMPDIR/ficha-controlador-teste.lock.fila/historico.tsv`.
+
 ```bash
+# várias classes numa vez só (com as @Nested). Se já passaram com o código igual, mostra aquele resultado
+scripts/qa/testar.sh FichaServiceTest AuthServiceTest
+
+# telas: mesmo comando, de dentro da worktree das telas
+<raiz do servidor>/scripts/qa/testar.sh src/app/a.spec.ts src/app/b.spec.ts
+
+# suíte, sem medir cobertura; com cobertura: -Djacoco.skip=false ou ./mvnw verify
+scripts/qa/um-teste.sh ./mvnw -o test
+
 # uma classe, incluindo as classes @Nested dela
 scripts/qa/um-teste.sh ./mvnw test -Dtest='MinhaClasseTest,MinhaClasseTest$*'
 

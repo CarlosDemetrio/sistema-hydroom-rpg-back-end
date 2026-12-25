@@ -17,5 +17,6 @@ public interface JogoParticipanteMapper {
     @Mapping(target = "nomeUsuario", source = "usuario.nome")
     @Mapping(target = "dataCriacao", source = "createdAt")
     @Mapping(target = "dataUltimaAtualizacao", source = "updatedAt")
+    @Mapping(target = "fotoUrl", expression = "java(entity.getUsuario().urlDaFotoPequena())")
     ParticipanteResponse toResponse(JogoParticipante entity);
 }

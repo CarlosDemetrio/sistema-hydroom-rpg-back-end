@@ -60,6 +60,9 @@ public class SecurityConfig {
                         .requestMatchers("/api/public/**").permitAll()
                         // Swagger/OpenAPI públicos
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html").permitAll()
+                        // Métricas: só pela porta interna (PortaDeMetricas); na do site, para ninguém
+                        .requestMatchers(PortaDeMetricas::chegouPelaPortaInterna).permitAll()
+                        .requestMatchers("/actuator/prometheus").denyAll()
                         // Actuator health público, demais endpoints requerem autenticação
                         .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
                         .requestMatchers("/actuator/**").authenticated()

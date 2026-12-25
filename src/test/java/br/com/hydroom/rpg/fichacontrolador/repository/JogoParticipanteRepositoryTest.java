@@ -201,10 +201,10 @@ class JogoParticipanteRepositoryTest {
         criarParticipantes();
 
         // Act
-        boolean mestreEhMestre = participanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-            jogo.getId(), mestre.getId(), RoleJogo.MESTRE);
-        boolean jogadorEhMestre = participanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-            jogo.getId(), jogador1.getId(), RoleJogo.MESTRE);
+        boolean mestreEhMestre = participanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+            jogo.getId(), mestre.getId(), RoleJogo.MESTRE, br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante.APROVADO);
+        boolean jogadorEhMestre = participanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+            jogo.getId(), jogador1.getId(), RoleJogo.MESTRE, br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante.APROVADO);
 
         // Assert
         assertThat(mestreEhMestre).isTrue();

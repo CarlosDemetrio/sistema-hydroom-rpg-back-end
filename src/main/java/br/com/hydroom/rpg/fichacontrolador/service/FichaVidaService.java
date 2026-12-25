@@ -288,8 +288,11 @@ public class FichaVidaService {
                 .map(acao -> aplicar(acao, combate))
                 .toList();
 
-        avisarEstado(ficha, antes, retrato(vida, essencia, membros), 0,
-                acoes.stream().anyMatch(a -> a.tipo() == TipoAcaoSessao.RESTAURAR));
+        // Lote só de itens não é dano nem cura, ainda que o peso mude os totais: o aviso é o de itens
+        boolean restaurando = acoes.stream().anyMatch(a -> a.tipo() == TipoAcaoSessao.RESTAURAR);
+        if (restaurando || resultados.stream().anyMatch(r -> r.vida() != 0 || r.essencia() != 0 || r.membro() != 0)) {
+            avisarEstado(ficha, antes, retrato(vida, essencia, membros), 0, restaurando);
+        }
         return new AcoesSessaoResponse(montarEstado(ficha), resultados);
     }
 

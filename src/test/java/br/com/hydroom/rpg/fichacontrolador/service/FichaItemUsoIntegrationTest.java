@@ -7,6 +7,10 @@ import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarJogoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.AcoesSessaoResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.AcoesSessaoResponse.ResultadoAcaoResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaEstadoCombateResponse.ItemEstadoResponse;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.FaixasCargaRequest;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito;
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Parte;
 import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
@@ -26,6 +30,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
@@ -34,6 +39,12 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.clearInvocations;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 
 @SpringBootTest
 @Transactional
@@ -49,6 +60,8 @@ class FichaItemUsoIntegrationTest {
     @Autowired private UsuarioRepository usuarioRepository;
     @Autowired private EntityManager entityManager;
     @Autowired private JdbcTemplate jdbc;
+    @Autowired private RegrasJogoService regrasService;
+    @MockitoBean private Eventos eventos;
 
     private Usuario mestre;
     private Usuario jogador;
@@ -216,6 +229,28 @@ class FichaItemUsoIntegrationTest {
         assertThat(volta.estado().carga().faixa()).isNull();
         sincronizar();
         assertThat(numeros()).isEqualTo(leve);
+    }
+
+    @Test
+    @DisplayName("Penalidade de vida por peso não é anunciada como dano de quem usou um item")
+    void pesoNaoViraDano() {
+        autenticar(mestre);
+        regrasService.salvarFaixasDeCarga(jogo.getId(), new FaixasCargaRequest(List.of(new FaixasCargaRequest.Faixa(
+                100, List.of(new FaixasCargaRequest.Penalidade(AlvoEfeito.VIDA, null, 2))))));
+        sincronizar();
+        jdbc.update("UPDATE ficha_atributos SET base = 10 WHERE ficha_id = ?", fichaId);
+        fichaService.recalcularFicha(fichaId);
+        sincronizar();
+        jdbc.update("UPDATE ficha_vida SET vida_atual = vida_total WHERE ficha_id = ?", fichaId);
+        int limite = cargaService.limite(fichaId).intValue();
+        Long pedra = semCatalogo("Pedra", 1, BigDecimal.ONE);
+        clearInvocations(eventos);
+
+        var pesado = aplicar(usar(pedra, limite));
+
+        assertThat(pesado.estado().carga().faixa()).isNotNull();
+        verify(eventos).ficha(any(), eq(Parte.ITENS), eq("repôs Pedra"));
+        verify(eventos, never()).ficha(any(), eq(Parte.ESTADO), anyString());
     }
 
     // ==================== APOIO ====================

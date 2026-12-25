@@ -39,5 +39,15 @@ public record FichaResumoResponse(
          */
         OrigensFichaResponse origens,
         /** O título que aparece junto do nome; nulo sem título exibido. */
-        String titulo
-) {}
+        String titulo,
+        /** Só na concessão de XP (nulos nas outras respostas): subiu de nível e saiu cheio. */
+        Boolean subiuDeNivel,
+        Boolean recuperou
+) {
+    public FichaResumoResponse comSubida(boolean subiu, boolean recuperado) {
+        return new FichaResumoResponse(id, nome, nivel, xp, racaNome, classeNome, atributosTotais, bonusTotais,
+                vidaAtual, vidaTotal, vidaBruta, essenciaAtual, essenciaTotal, essenciaBruta, ameacaTotal,
+                pontosAtributoDisponiveis, pontosAptidaoDisponiveis, pontosVantagemDisponiveis, origens, titulo,
+                subiu, recuperado);
+    }
+}

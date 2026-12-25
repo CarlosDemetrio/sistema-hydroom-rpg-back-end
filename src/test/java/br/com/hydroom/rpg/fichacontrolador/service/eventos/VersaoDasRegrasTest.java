@@ -184,6 +184,13 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
     }
 
     @Test
+    @DisplayName("excluir atributo, que leva junto as linhas das dificuldades de NPC")
+    void excluirAtributo() throws Exception {
+        grava(delete(API + "atributos/{id}", jdbc.queryForObject(
+                "select id from atributo_config where jogo_id = ? and abreviacao = 'AST'", Long.class, jogo.getId())));
+    }
+
+    @Test
     @DisplayName("reordenar e importar")
     void reordenarEImportar() throws Exception {
         grava(put(API + "atributos/reordenar?jogoId={j}", jogo.getId())
@@ -245,6 +252,7 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
         assertThat(gravam).containsExactlyInAnyOrder(
                 "AptidaoConfiguracaoService.criar",
                 "AtributoConfiguracaoService.criar",
+                "AtributoConfiguracaoService.deletar",
                 "BonusConfiguracaoService.criar",
                 "CategoriaVantagemService.criar",
                 "ClasseConfiguracaoService.adicionarAptidaoBonus",

@@ -262,6 +262,12 @@ Até o BE-2 integrado, sem a frase do membro perdido.
 `config.regras.carga` ⏳ · um "?" para atributo de carga e multiplicador
 **Carga.** O limite de peso é o total do atributo vezes o multiplicador. *Ex.:* 15 vezes 3 dá 45 kg.
 
+`carga.penalidade`
+**Excesso de peso.** Passar do limite de carga pode baixar números da ficha, conforme o Mestre definiu. Eles voltam sozinhos quando o peso diminui. *Ex.:* com limite de 32 kg, 42 kg passam 10 do limite.
+
+`config.regras.carga.penalidade`
+**Excesso de peso.** Quem passa do limite de carga perde os números da faixa mais alta que alcançou; as faixas não somam. Carregar exatamente o limite não tira nada. *Ex.:* com limite de 32 kg, a faixa de 150% vale acima de 48 kg.
+
 `config.regras.modoCusto` ⏳
 **Custo de vantagem.** "Total": a fórmula dá o custo de chegar ao nível. "Por nível": cada nível é pago à parte e somado. *Ex.:* "nivel * 2" até o nível 3 custa 6 no total, ou 12 por nível.
 

@@ -1,6 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.service.ia;
 
 import br.com.hydroom.rpg.fichacontrolador.dto.response.ConfigExportResponse;
+import br.com.hydroom.rpg.fichacontrolador.model.ia.TipoCadastroIa;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -69,6 +70,16 @@ final class RetratoDoJogo {
             retrato.registros.put(new Chave(REGRAS, "Regras do jogo"), raiz.path("regras"));
         }
         return retrato;
+    }
+
+    /** Os NPCs, que a exportação não leva. */
+    RetratoDoJogo comNpcs(Map<String, Map<String, Object>> npcs) {
+        npcs.forEach((nome, campos) -> {
+            ObjectNode dados = JSON.valueToTree(campos);
+            normalizar(TipoCadastroIa.NPC.name(), dados);
+            registros.put(new Chave(TipoCadastroIa.NPC.name(), nome), dados);
+        });
+        return this;
     }
 
     Map<Chave, JsonNode> registros() {

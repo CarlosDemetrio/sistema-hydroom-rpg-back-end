@@ -8,6 +8,7 @@ import br.com.hydroom.rpg.fichacontrolador.exception.OperacaoInvalidaException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
 import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
+import br.com.hydroom.rpg.fichacontrolador.model.ia.AcaoIa;
 import br.com.hydroom.rpg.fichacontrolador.model.ia.PropostaIa;
 import br.com.hydroom.rpg.fichacontrolador.model.ia.StatusPropostaIa;
 import br.com.hydroom.rpg.fichacontrolador.model.ia.TipoCadastroIa;
@@ -79,6 +80,7 @@ public class PropostaService {
     private final UsuarioRepository usuarios;
     private final AuthorizationService autorizacao;
     private final ConfigExportImportService exportacao;
+    private final NpcExecutor npcs;
     private final RecalculoFichasService recalculo;
     private final Eventos eventos;
     private final EntityManager entityManager;
@@ -90,13 +92,15 @@ public class PropostaService {
 
     public PropostaService(PropostaIaRepository propostas, JogoRepository jogos, UsuarioRepository usuarios,
                            AuthorizationService autorizacao, ConfigExportImportService exportacao,
-                           RecalculoFichasService recalculo, Eventos eventos, EntityManager entityManager,
+                           NpcExecutor npcs, RecalculoFichasService recalculo, Eventos eventos,
+                           EntityManager entityManager,
                            PlatformTransactionManager transacoes, List<ExecutorDeCadastro> executores) {
         this.propostas = propostas;
         this.jogos = jogos;
         this.usuarios = usuarios;
         this.autorizacao = autorizacao;
         this.exportacao = exportacao;
+        this.npcs = npcs;
         this.recalculo = recalculo;
         this.eventos = eventos;
         this.entityManager = entityManager;
@@ -124,6 +128,7 @@ public class PropostaService {
         PropostaIa original = propostas
                 .findFirstByJogoIdAndStatusOrderByAplicadaEmDescIdDesc(jogoId, StatusPropostaIa.APLICADA)
                 .orElseThrow(() -> new ResourceNotFoundException("Não há proposta aplicada para desfazer."));
+        exigirSemExclusaoDeNpc(operacoes(original));
         List<Mudanca> mudancas = mudancas(original);
         return comVagaDePrevia(jogoId, () -> {
             exigirSemMudancaPosterior(jogoId, mudancas);
@@ -147,6 +152,22 @@ public class PropostaService {
 
     public PropostaIa proporDesfazer(Long jogoId) {
         return proporDesfazer(jogoId, "Site");
+    }
+
+    /** O serviço de fichas não traz NPC excluído de volta. */
+    private static void exigirSemExclusaoDeNpc(List<OperacaoIa> operacoes) {
+        List<String> excluidos = npcsExcluidos(operacoes);
+        if (!excluidos.isEmpty()) {
+            throw new ConflictException("Não dá para desfazer: ela excluiu NPC, que não tem como voltar: "
+                    + String.join(", ", excluidos) + ".");
+        }
+    }
+
+    public static List<String> npcsExcluidos(List<OperacaoIa> operacoes) {
+        return operacoes.stream()
+                .filter(o -> o.tipo() == TipoCadastroIa.NPC && o.acao() == AcaoIa.EXCLUIR)
+                .map(o -> o.nome().trim())
+                .toList();
     }
 
     private void conferirPedido(String origemNome, String resumo, List<OperacaoIa> operacoes) {
@@ -464,7 +485,7 @@ public class PropostaService {
     }
 
     private RetratoDoJogo retrato(Long jogoId) {
-        return RetratoDoJogo.de(exportacao.exportar(jogoId));
+        return RetratoDoJogo.de(exportacao.exportar(jogoId)).comNpcs(npcs.retratos(jogoId));
     }
 
     private RetratoDoJogo lerRetrato(Long jogoId) {

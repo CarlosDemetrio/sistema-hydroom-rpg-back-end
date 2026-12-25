@@ -58,6 +58,7 @@ public class NpcDificuldadeConfig extends BaseEntity implements ConfiguracaoEnti
     private Integer ordemExibicao = 0;
 
     @OneToMany(mappedBy = "npcDificuldadeConfig", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("id")
     @Builder.Default
     private List<NpcDificuldadeAtributo> valoresAtributo = new ArrayList<>();
 }

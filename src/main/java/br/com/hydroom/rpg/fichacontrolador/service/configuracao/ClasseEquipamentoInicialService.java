@@ -43,8 +43,17 @@ public class ClasseEquipamentoInicialService {
         if (!classeRepository.existsById(classeId)) {
             throw new ResourceNotFoundException("ClassePersonagem", classeId);
         }
-        // A ordem por nome é feita aqui: ordenar na consulta esconderia a linha de item excluído.
-        return equipamentoRepository.findByClasseIdWithItems(classeId).stream()
+        return naOrdemDaRota(equipamentoRepository.findByClasseIdWithItems(classeId));
+    }
+
+    /** As de várias classes numa consulta só, cada uma na ordem de {@link #listar}. */
+    public List<ClasseEquipamentoInicial> listarDeVarias(List<Long> ids) {
+        return naOrdemDaRota(equipamentoRepository.findDeVarios(ids));
+    }
+
+    // A ordem por nome é feita aqui: ordenar na consulta esconderia a linha de item excluído.
+    private static List<ClasseEquipamentoInicial> naOrdemDaRota(List<ClasseEquipamentoInicial> equipamentos) {
+        return equipamentos.stream()
                 .sorted(java.util.Comparator
                         .comparing((ClasseEquipamentoInicial e) -> !e.isObrigatorio())
                         .thenComparing(ClasseEquipamentoInicial::getGrupoEscolha,

@@ -60,7 +60,7 @@ public interface VantagemConfigRepository extends JpaRepository<VantagemConfig, 
     List<VantagemConfig> findByJogoIdAndNomeContainingIgnoreCaseOrderByOrdemExibicao(Long jogoId, String nome);
 
     /**
-     * Vantagens do jogo (id, nome, sigla, escondida, excluída) do ponto de vista da pessoa. Escondida:
+     * Vantagens do jogo (id, nome, sigla, escondida, excluída, Insólitus) do ponto de vista da pessoa. Escondida:
      * Insólitus que nenhuma ficha dela tem; nenhuma para o ADMIN e o Mestre. SQL direto porque as
      * excluídas entram: ainda há quem as aponte e mostre o nome.
      */
@@ -71,7 +71,8 @@ public interface VantagemConfigRepository extends JpaRepository<VantagemConfig, 
             + "AND NOT EXISTS (SELECT 1 FROM ficha_vantagens fv JOIN fichas f ON f.id = fv.ficha_id "
             + "JOIN usuarios u ON u.id = f.jogador_id WHERE fv.vantagem_config_id = v.id AND u.email = :email "
             + "AND fv.deleted_at IS NULL AND f.deleted_at IS NULL) THEN 1 ELSE 0 END, "
-            + "CASE WHEN v.deleted_at IS NULL THEN 0 ELSE 1 END "
+            + "CASE WHEN v.deleted_at IS NULL THEN 0 ELSE 1 END, "
+            + "CASE WHEN v.tipo_vantagem = 'INSOLITUS' THEN 1 ELSE 0 END "
             + "FROM vantagem_config v WHERE v.jogo_id = :jogoId", nativeQuery = true)
     List<Object[]> findVisibilidade(@Param("jogoId") Long jogoId, @Param("email") String email,
                                     @Param("admin") boolean admin);

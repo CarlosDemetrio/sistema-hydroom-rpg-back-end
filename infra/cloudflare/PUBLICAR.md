@@ -13,6 +13,20 @@ Mudou os dois: primeiro o back, depois as telas.
 
 O que vem abaixo é o roteiro da primeira publicação, de antes da mudança de servidor.
 
+## Cópia na borda (pacote de regras e imagens de raça e item)
+
+O servidor é sempre consultado antes: a Cloudflare só entrega a cópia quando ele responde que a pessoa pode vê-la. A resposta traz `x-veio-de: copia` ou `servidor`.
+
+Para desligar uma camada, no Coolify, variável da `ficha-api` (sem mudar código):
+
+| Variável | Desligada |
+|---|---|
+| `CACHE_CLOUDFLARE` | `false`: o Worker para de guardar e de usar |
+| `CACHE_SERVIDOR_MB` | `0`: o servidor monta a cada pedido |
+| `CACHE_APARELHO` | `false`: o aparelho não guarda |
+
+Depois de restaurar o banco, reiniciar o servidor.
+
 # Primeira publicação, direto em hydroon.com.br
 
 Não há endereço provisório: o que se provaria nele é conferido logo depois de publicar. Publique num horário em que ninguém vá jogar.

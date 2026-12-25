@@ -5,9 +5,12 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.ClassPathScanningCandidateComponentProvider;
+import org.springframework.core.ResolvableType;
+import org.springframework.data.repository.Repository;
 import org.springframework.core.type.filter.AnnotationTypeFilter;
 import org.springframework.stereotype.Service;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.lang.reflect.Modifier;
@@ -32,7 +35,7 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
     }
 
     /** Um pedido, uma versão a mais e um aviso para todos. */
-    private String grava(MockHttpServletRequestBuilder pedido) throws Exception {
+    private String grava(org.springframework.test.web.servlet.request.AbstractMockHttpServletRequestBuilder<?> pedido) throws Exception {
         long antes = versao();
         String corpo = pedir(mestre, pedido);
         assertThat(versao()).as(corpo).isEqualTo(antes + 1);
@@ -87,7 +90,7 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
         criarAtualizarExcluir(API + "tipos-item",
                 comJogo(nomeado + ",\"categoria\":\"AVENTURA\",\"requerDuasMaos\":false"), ordem);
         criarAtualizarExcluir(API + "itens",
-                comJogo(nomeado + ",\"raridadeId\":%d,\"tipoId\":%d,\"peso\":1,\"nivelMinimo\":1"
+                comJogo(nomeado + ",\"raridadeId\":%d,\"tipoId\":%d,\"peso\":1,\"nivelMinimo\":1,\"ordemExibicao\":90"
                         .formatted(umId("raridade_item_configs"), umId("tipo_item_configs"))), ordem);
         criarAtualizarExcluir(API + "moedas", comJogo("\"nome\":\"Zz\",\"cor\":\"#000000\""), "{\"relacao\":5}");
         criarAtualizarExcluir(API + "npc-dificuldades", comJogo(nomeado + ",\"foco\":\"FISICO\""), ordem);
@@ -203,6 +206,43 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
     }
 
     @Test
+    @DisplayName("faixas de carga")
+    void faixasDeCarga() throws Exception {
+        grava(put("/api/v1/jogos/{j}/regras/faixas-carga", jogo.getId())
+                .content("{\"faixas\":[{\"aPartirDe\":150,\"penalidades\":[{\"alvo\":\"VIDA\",\"valor\":1}]}]}"));
+    }
+
+    @Test
+    @DisplayName("pôr e tirar imagem de raça e de item, e excluir os que têm imagem")
+    void imagens() throws Exception {
+        byte[] png = {(byte) 0x89, 'P', 'N', 'G', 13, 10, 26, 10, 1};
+        for (var cadastro : java.util.Map.of("racas", umId("racas"), "itens", umId("item_configs")).entrySet()) {
+            String url = API + cadastro.getKey() + "/{id}/imagem";
+            var enviar = multipart(url, cadastro.getValue())
+                    .file(new org.springframework.mock.web.MockMultipartFile("arquivo", "a.png", "image/png", png));
+            grava(enviar);
+            grava(delete(url, cadastro.getValue()));
+            grava(enviar);
+        }
+        Long raca = novo("racas", "\"nome\":\"Zz\"");
+        grava(multipart(API + "racas/{id}/imagem", raca)
+                .file(new org.springframework.mock.web.MockMultipartFile("arquivo", "a.png", "image/png", png)));
+        grava(delete(API + "racas/{id}", raca));
+        Long item = novo("itens", "\"nome\":\"Zz\",\"raridadeId\":%d,\"tipoId\":%d,\"peso\":1,\"nivelMinimo\":1,\"ordemExibicao\":90"
+                .formatted(umId("raridade_item_configs"), umId("tipo_item_configs")));
+        grava(delete(API + "itens/{id}", item));
+    }
+
+    @Test
+    @DisplayName("mudar só as tags de item e de habilidade")
+    void soAsTags() throws Exception {
+        grava(put(API + "itens/{id}", umId("item_configs")).content("{\"tags\":[\"nova\"]}"));
+        String habilidades = "/api/jogos/" + jogo.getId() + "/config/habilidades";
+        Long habilidade = cria(post(habilidades).content("{\"nome\":\"Zz\",\"ordemExibicao\":90}"));
+        grava(put(habilidades + "/{id}", habilidade).content("{\"tags\":[\"nova\"]}"));
+    }
+
+    @Test
     @DisplayName("ligar e desligar partes avisa; repetir o que já está não avisa")
     void partesDoJogo() throws Exception {
         String corpo = "{\"partes\":{\"ESSENCIA\":false}}";
@@ -238,12 +278,18 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
         var busca = new ClassPathScanningCandidateComponentProvider(false);
         busca.addIncludeFilter(new AnnotationTypeFilter(Service.class));
         Set<String> gravam = new TreeSet<>();
+        var classes = new ArrayList<Class<?>>(List.of(ReordenacaoService.class,
+                br.com.hydroom.rpg.fichacontrolador.service.RegrasJogoService.class,
+                br.com.hydroom.rpg.fichacontrolador.service.ImagemDeCadastroService.class,
+                br.com.hydroom.rpg.fichacontrolador.service.ConfigExportImportService.class));
         for (var bean : busca.findCandidateComponents(ReordenacaoService.class.getPackageName() + ".configuracao")) {
-            Class<?> classe = Class.forName(bean.getBeanClassName());
+            classes.add(Class.forName(bean.getBeanClassName()));
+        }
+        for (Class<?> classe : classes) {
             var metodos = new ArrayList<>(Arrays.asList(classe.getDeclaredMethods()));
             for (var metodo : metodos) {
                 Transactional t = metodo.getAnnotation(Transactional.class);
-                if (t != null && !t.readOnly() && Modifier.isPublic(metodo.getModifiers())
+                if (t != null && !t.readOnly() && t.propagation() != Propagation.NOT_SUPPORTED && Modifier.isPublic(metodo.getModifiers())
                         && !metodo.isBridge() && !metodo.getName().startsWith("reordenar")) {
                     gravam.add(classe.getSimpleName() + "." + metodo.getName());
                 }
@@ -253,6 +299,14 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
                 "AptidaoConfiguracaoService.criar",
                 "AtributoConfiguracaoService.criar",
                 "AtributoConfiguracaoService.deletar",
+                "ConfigExportImportService.importar",
+                "ImagemDeCadastroService.por",
+                "ImagemDeCadastroService.soltar",
+                "ImagemDeCadastroService.tirar",
+                "ImagemDeCadastroService.travar",
+                "ImagemDeCadastroService.travarDoJogo",
+                "RegrasJogoService.atualizar",
+                "RegrasJogoService.salvarFaixasDeCarga",
                 "BonusConfiguracaoService.criar",
                 "CategoriaVantagemService.criar",
                 "ClasseConfiguracaoService.adicionarAptidaoBonus",
@@ -317,5 +371,117 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
                 "VantagemConfiguracaoService.removerPreRequisito",
                 "VantagemEfeitoService.criar",
                 "VantagemEfeitoService.deletar");
+    }
+
+    /** O que o pacote de regras lê. */
+    private static final Set<String> DO_PACOTE = Set.of("AtributoConfig", "TipoAptidao", "AptidaoConfig",
+            "BonusConfig", "MembroCorpoConfig", "ClassePersonagem", "ClassePontosConfig", "ClasseVantagemPreDefinida",
+            "ClasseBonus", "ClasseAptidaoBonus", "Raca", "RacaBonusAtributo", "RacaClassePermitida",
+            "RacaPontosConfig", "RacaVantagemPreDefinida", "NivelConfig", "PontosVantagemConfig",
+            "CategoriaVantagem", "VantagemConfig", "VantagemPreRequisito", "VantagemEfeito", "GeneroConfig",
+            "IndoleConfig", "PresencaConfig", "DadoProspeccaoConfig", "HabilidadeConfig", "ItemConfig",
+            "ItemEfeito", "ItemRequisito", "RaridadeItemConfig", "TipoItemConfig", "MoedaConfig",
+            "CondicaoConfig", "NpcDificuldadeConfig", "ClasseEquipamentoInicial", "RacaEquipamentoInicial",
+            "DinheiroInicial", "RegrasJogo");
+
+    /** Gravam o que o pacote lê, e cada gravação soma a versão (casos acima). */
+    private static final Set<String> SOMA_A_VERSAO = Set.of(
+            "RegrasJogoService",
+            "ReordenacaoService",
+            "ConfigExportImportService",
+            "AptidaoConfiguracaoService",
+            "AtributoConfiguracaoService",
+            "BonusConfiguracaoService",
+            "CategoriaVantagemService",
+            "ClasseConfiguracaoService",
+            "ClasseEquipamentoInicialService",
+            "ClassePontosConfigService",
+            "ClasseVantagemPreDefinidaService",
+            "CondicaoConfiguracaoService",
+            "DadoProspeccaoConfiguracaoService",
+            "DinheiroInicialService",
+            "GeneroConfiguracaoService",
+            "HabilidadeConfigService",
+            "IndoleConfiguracaoService",
+            "ItemConfigService",
+            "ItemEfeitoService",
+            "ItemRequisitoService",
+            "MembroCorpoConfiguracaoService",
+            "MoedaConfigService",
+            "NivelConfiguracaoService",
+            "NpcDificuldadeConfiguracaoService",
+            "PontosVantagemService",
+            "PresencaConfiguracaoService",
+            "RacaConfiguracaoService",
+            "RacaEquipamentoInicialService",
+            "RacaPontosConfigService",
+            "RacaVantagemPreDefinidaService",
+            "RaridadeItemConfigService",
+            "TipoAptidaoConfiguracaoService",
+            "TipoItemConfigService",
+            "VantagemConfiguracaoService",
+            "VantagemEfeitoService");
+
+    /** Gravam outra coisa (fichas, carteira...): do pacote, só leem. */
+    private static final Set<String> SO_LE = Set.of(
+            "CarteiraService",
+            "FichaAjusteService",
+            "FichaAparenciaService",
+            "FichaCondicaoService",
+            "FichaHabilidadeService",
+            "FichaItemService",
+            "FichaService",
+            "FichaVantagemService",
+            "FichaXpService",
+            "KitInicialService",
+            "ProspeccaoService",
+            "VantagemAutoConcessaoService");
+
+    /** Só gravam num jogo que acabou de nascer, que ninguém tem guardado. */
+    private static final Set<String> SO_EM_JOGO_NOVO = Set.of("GameConfigInitializerService",
+            "JogoDuplicacaoService");
+
+    @Test
+    @DisplayName("todo serviço que pode gravar o que o pacote lê está classificado")
+    void nenhumServicoNovoSemClassificacao() throws Exception {
+        var busca = new ClassPathScanningCandidateComponentProvider(false);
+        busca.addIncludeFilter(new AnnotationTypeFilter(Service.class));
+        Set<String> podem = new TreeSet<>();
+        for (var bean : busca.findCandidateComponents("br.com.hydroom.rpg.fichacontrolador.service")) {
+            Class<?> classe = Class.forName(bean.getBeanClassName());
+            if (lerDoPacote(classe) && grava(classe)) {
+                podem.add(classe.getSimpleName());
+            }
+        }
+        Set<String> classificados = new TreeSet<>(SOMA_A_VERSAO);
+        classificados.addAll(SO_LE);
+        classificados.addAll(SO_EM_JOGO_NOVO);
+        assertThat(podem).containsExactlyInAnyOrderElementsOf(classificados);
+    }
+
+    private static boolean lerDoPacote(Class<?> classe) {
+        for (Class<?> nivel = classe; nivel != Object.class; nivel = nivel.getSuperclass()) {
+            for (var campo : nivel.getDeclaredFields()) {
+                Class<?> tipo = ResolvableType.forField(campo, classe).resolve();
+                if (tipo == null || !Repository.class.isAssignableFrom(tipo)) {
+                    continue;
+                }
+                Class<?> entidade = ResolvableType.forClass(tipo).as(Repository.class).getGeneric(0).resolve();
+                if (entidade != null && DO_PACOTE.contains(entidade.getSimpleName())) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean grava(Class<?> classe) {
+        return Arrays.stream(classe.getMethods()).anyMatch(metodo -> {
+            Transactional t = metodo.getAnnotation(Transactional.class);
+            if (t == null) {
+                t = classe.getAnnotation(Transactional.class);
+            }
+            return t != null && !t.readOnly() && !metodo.isBridge() && metodo.getDeclaringClass() != Object.class;
+        });
     }
 }

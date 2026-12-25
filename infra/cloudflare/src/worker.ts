@@ -1,4 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
+import { comCopia, vagas } from "./borda.ts";
 import { PORTA, atender, esperarPronto, ligar, variaveisDoContainer } from "./container.ts";
 import { Permanencia } from "./permanencia.ts";
 import { decidirRota, pedidoParaOContainer, pedidoParaOServidor, responderTela } from "./rotas.ts";
@@ -63,14 +64,19 @@ export class Api extends DurableObject<Env> {
 }
 
 export default {
-	async fetch(pedido: Request, env: Env): Promise<Response> {
+	async fetch(pedido: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
 		switch (decidirRota(pedido)) {
 			case "tela":
 				return responderTela(pedido, env.ASSETS);
 			case "sem-sessao":
-				return new Response(null, { status: 401 });
+				return new Response(null, { status: 401, headers: { "cache-control": "no-store" } });
 			case "api":
-				if (env.ORIGEM_API) return fetch(pedidoParaOServidor(pedido, env.ORIGEM_API));
+				if (env.ORIGEM_API) {
+					const servidor = (p: Request) => fetch(pedidoParaOServidor(p, env.ORIGEM_API!));
+					const enderecos = vagas(pedido);
+					if (!enderecos.length) return servidor(pedido);
+					return comCopia(pedido, enderecos, () => caches.open("copias"), servidor, (t) => ctx.waitUntil(t));
+				}
 				// locationHint é melhor esforço: aproxima do banco em São Paulo
 				return env.API.getByName("api", { locationHint: "sam" }).fetch(pedido);
 		}

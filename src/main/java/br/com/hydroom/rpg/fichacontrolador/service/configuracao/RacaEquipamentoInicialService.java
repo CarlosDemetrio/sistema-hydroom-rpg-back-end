@@ -43,8 +43,17 @@ public class RacaEquipamentoInicialService {
         if (!racaRepository.existsById(racaId)) {
             throw new ResourceNotFoundException("Raca", racaId);
         }
-        // A ordem por nome é feita aqui: ordenar na consulta esconderia a linha de item excluído.
-        return equipamentoRepository.findByRacaIdWithItems(racaId).stream()
+        return naOrdemDaRota(equipamentoRepository.findByRacaIdWithItems(racaId));
+    }
+
+    /** As de várias raças numa consulta só, cada uma na ordem de {@link #listar}. */
+    public List<RacaEquipamentoInicial> listarDeVarias(List<Long> ids) {
+        return naOrdemDaRota(equipamentoRepository.findDeVarios(ids));
+    }
+
+    // A ordem por nome é feita aqui: ordenar na consulta esconderia a linha de item excluído.
+    private static List<RacaEquipamentoInicial> naOrdemDaRota(List<RacaEquipamentoInicial> equipamentos) {
+        return equipamentos.stream()
                 .sorted(java.util.Comparator
                         .comparing((RacaEquipamentoInicial e) -> !e.isObrigatorio())
                         .thenComparing(RacaEquipamentoInicial::getGrupoEscolha,

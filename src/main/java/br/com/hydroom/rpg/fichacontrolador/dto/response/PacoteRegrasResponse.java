@@ -4,6 +4,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.ModoCustoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.configuracao.*;
 
 import java.util.List;
+import java.util.Map;
 
 /** Todas as regras de um jogo, para a tela guardar no aparelho. */
 public record PacoteRegrasResponse(
@@ -32,5 +33,18 @@ public record PacoteRegrasResponse(
         ModoCustoVantagem modoCustoVantagem,
         Long atributoVidaId,
         Long atributoEssenciaId,
-        Long atributoCargaId
+        Long atributoCargaId,
+        List<ItemConfigResumoResponse> itens,
+        List<RaridadeItemConfigResponse> raridadesItem,
+        List<TipoItemConfigResponse> tiposItem,
+        List<MoedaConfigResponse> moedas,
+        List<CondicaoResponse> condicoes,
+        /** Nulo para o Jogador. */
+        List<NpcDificuldadeConfigResponse> npcDificuldades,
+        List<ClasseEquipamentoInicialResponse> classeEquipamentos,
+        List<RacaEquipamentoInicialResponse> racaEquipamentos,
+        Map<Long, List<DinheiroInicialResponse>> classeDinheiro,
+        Map<Long, List<DinheiroInicialResponse>> racaDinheiro,
+        RegrasJogoResponse regras,
+        List<FaixaCargaResponse> faixasCarga
 ) {}

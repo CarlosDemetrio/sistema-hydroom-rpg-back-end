@@ -16,6 +16,10 @@ public interface RacaEquipamentoInicialRepository extends JpaRepository<RacaEqui
     @Query("SELECT r FROM RacaEquipamentoInicial r WHERE r.raca.id = :racaId ORDER BY r.id")
     List<RacaEquipamentoInicial> findByRacaIdWithItems(@Param("racaId") Long racaId);
 
+    /** As de várias raças numa consulta, na ordem de {@code findByRacaIdWithItems}. */
+    @Query("SELECT r FROM RacaEquipamentoInicial r WHERE r.raca.id IN :ids ORDER BY r.id")
+    List<RacaEquipamentoInicial> findDeVarios(@Param("ids") List<Long> ids);
+
     /** Só as linhas com item que ainda existe: o JOIN esconde a de item excluído. */
     @Query("""
         SELECT r FROM RacaEquipamentoInicial r

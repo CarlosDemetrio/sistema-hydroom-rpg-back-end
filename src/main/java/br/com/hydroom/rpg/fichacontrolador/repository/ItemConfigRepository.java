@@ -56,7 +56,7 @@ public interface ItemConfigRepository extends JpaRepository<ItemConfig, Long> {
         AND (:nomeLike IS NULL OR LOWER(i.nome) LIKE :nomeLike)
         AND (:raridadeId IS NULL OR r.id = :raridadeId)
         AND (:categoriaItem IS NULL OR t.categoria = :categoriaItem)
-        ORDER BY t.categoria, i.ordemExibicao
+        ORDER BY t.categoria, i.ordemExibicao, i.id
         """)
     Page<ItemConfig> findByJogoIdWithFilters(
         @Param("jogoId") Long jogoId,

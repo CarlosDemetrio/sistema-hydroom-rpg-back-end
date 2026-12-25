@@ -16,7 +16,8 @@ public interface RacaEquipamentoInicialMapper {
 
     @Mapping(target = "racaId", source = "raca.id")
     @Mapping(target = "racaNome", source = "raca.nome")
-    @Mapping(target = "itemConfigId", source = "itemConfig.id")
+    // Sem carregar: o mesmo item excluído pode estar em duas linhas, e o proxy que já falhou não dá nem o id
+    @Mapping(target = "itemConfigId", expression = "java(ReferenciaExcluida.id(entity.getItemConfig(), ItemConfig::getId))")
     @Mapping(target = "itemConfigNome", expression = "java(ReferenciaExcluida.ler(entity.getItemConfig(), ItemConfig::getNome))")
     @Mapping(target = "itemRaridade", expression = "java(doItem(entity, i -> i.getRaridade().getNome()))")
     @Mapping(target = "itemRaridadeCor", expression = "java(doItem(entity, i -> i.getRaridade().getCor()))")

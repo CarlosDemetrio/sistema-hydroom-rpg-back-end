@@ -21,7 +21,7 @@ sub curto {
   my $n = () = $c =~ /\.spec\.ts\b/g;
   return $n <= 10 if $n;
   return @_ <= 13 if $c =~ /testar\.sh --agora/;
-  return $c =~ /\b(tsc|eslint|lint-alterados|test-compile|compile)\b/ && $c !~ /\b(vitest|test)\b/ ? 1 : 0;
+  return $c =~ /\b(tsc|ngc|eslint|lint-alterados|test-compile|compile)\b/ && $c !~ /\b(vitest|test)\b/ ? 1 : 0;
 }
 sub ler { open(my $f, '<', $_[0]) or return ''; local $/; my $t = <$f>; return $t // ''; }
 sub tempo { my $s = int($_[0]); return $s < 60 ? "$s s" : sprintf("%d min %02d s", $s / 60, $s % 60); }

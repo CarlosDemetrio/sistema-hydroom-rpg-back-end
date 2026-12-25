@@ -396,7 +396,7 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | FE-68 efeito da vantagem aparece duas vezes quando há descrição do efeito | Builder FE - Portaló | fix/fe-desvantagens | junto dos ajustes do FE-37 |
 | Terceira publicação, servidor | Orquestrador | fix/be-publicacao-3 d6742333 (peso, aparência, liberação, conta bloqueada; sem kit nem desvantagens) | suíte verde; troca de versão provada no PostgreSQL 16 (033ab2f2 para d6742333: 20 leituras, jogo novo, aparência gravada, 0 erro); espera FE-65 e FE-67 |
 | Junção 7 das telas | Orquestrador | fix/fe-juncao-7 (wt-ajuste): junção 6, ajuste do Mestre e itens iniciais | 15f293e, suíte 3336 ok; faltam desvantagens, NPC, uso de itens e a publicação 3 |
-| BE-20B títulos no servidor | Builder BE - Betume | fix/be-titulos (wt-titulos, sobre 0c4cdc48) | em construção ([pacote](pacotes/BE-20B.md)); publica junto com o FE-38 |
+| BE-20B títulos no servidor | Builder BE - Betume | fix/be-titulos (wt-titulos, sobre 0c4cdc48) | entregue em a458094e ([entrega](pacotes/BE-20B-ENTREGA.md)), as 4 falhas são da base e já corrigidas na fix/revisao-geral; 3a com a Turmalina ([pacote](pacotes/BE-20B.md)); publica junto com o FE-38 |
 | Decisão do dono (25/12) | | | valores padrão ficam como estão (desvantagens devolvem 0, Força 0 sem penalidade de peso); ele revê no dia 26. Prioridade: sistema pronto hoje |
 | BE-46 fechamento do NPC visível (entrega) | Almofariz (encerrado); Revisor - Ametista | fix/be-npc-visivel d4926071 | entregue ([entrega](pacotes/BE-46-ENTREGA.md)); APROVADO ([parecer](achados/REVISAO-BE-46.md)); integra e publica com o FE-64 |
 | BE-15A dinheiro e moedas no servidor | Builder BE - Cofre | fix/be-dinheiro (wt-dinheiro, sobre 0c4cdc48) | em construção ([pacote](pacotes/BE-15A.md)); telas FE-31 e FE-32 depois |
@@ -407,3 +407,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | BE-49 vida ou essência gravada ou curada durante penalidade temporária perde o que estava acima do total reduzido | | | na fila, já existia ([parecer](achados/REVISAO-BE-16A-3.md)); com ele, acertar o comentário de RecalculoFichasService |
 | BE-50 miúdos de erro e registro: e-mail nos logs, actuator só health, endereço do site obrigatório, IP do limite de pedidos, canal fecha ao sair, mensagens fixas, 400/404 certos, app.jwt.* | | | na fila, entra na 4ª publicação ([parecer](achados/REVISAO-BE-48.md)) |
 | FE-30 kit inicial no cadastro da raça | Builder FE - Lamparina | fix/fe-kit-raca (wt-kit-raca, sobre 15f293e) | em construção ([pacote](pacotes/FE-30.md)) |
+| FE-38 títulos nas telas | Builder FE - Pergaminho | fix/fe-titulos (wt-fe-titulos, sobre a junção 7 201dffd) | em construção ([pacote](pacotes/FE-38.md)) |

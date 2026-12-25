@@ -369,7 +369,7 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | 3b tempo real, acesso e temas (5072a92, já no ar) | QA - Vigia | | dados certos; 3 falhas médias e 3 baixas ([relatório](achados/QA-TEMPO-REAL.md)) |
 | FE-62 a tela reage sozinha | Builder FE - Vigília | fix/fe-reage-sozinha (wt-reage) | em construção ([ficha](pacotes/FE-62.md)) |
 | 3b aparência, origem, desvantagens (163b577 + qa-r4) | QA - Vigia | | testando |
-| FE-29 kit inicial na criação | Builder FE - Fivela | fix/fe-kit-inicial (wt-fekit) | em construção ([pacote](pacotes/FE-29.md)); entra junto com BE-14A |
+| FE-29 kit inicial na criação | Builder FE - Fivela | fix/fe-kit-inicial (wt-fekit) | entregue em b65917a ([entrega](pacotes/FE-29-ENTREGA-2.md)); falta 3a, à espera da renovação do limite do plano; entra junto com BE-14A |
 | FE-62 a tela reage sozinha (A, B, D, E, F) | Builder FE - Vigília | bc672cd ([entrega](pacotes/FE-62-ENTREGA.md)) | APROVADO ([parecer](achados/REVISAO-FE-62.md)) |
 | BE-38 canal ao vivo: conta bloqueada e espera longa | Builder BE - Boia | fix/be-canal (wt-canal) | item 1 integrado (1ba949ae, [entrega](pacotes/BE-38-ENTREGA.md)); item 2: sem travamento em carga leve, lentidão vira BE-40 ([ficha](pacotes/BE-38.md)) |
 | 3b aparência e origem (163b577) | QA - Vigia | | PASSOU ([relatório](achados/QA-APARENCIA.md)); miúdos no FE-63 |

@@ -298,6 +298,10 @@ Até o BE-2 integrado, sem a frase do membro perdido.
 
 # Jogador (vale também para o Mestre na ficha)
 
+`criacao.equipamentos`
+"O que a classe e a raça dão para começar. Escolha um item de cada grupo e marque o que começa equipado."
+Ex.: "Uma espada equipada já conta nos seus números; na mochila, só pesa."
+
 ## Entrar
 
 `jogador.jogos` · título de Jogos

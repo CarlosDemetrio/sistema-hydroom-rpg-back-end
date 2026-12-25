@@ -644,3 +644,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - BE-63 APROVADO; OPS-10 aprovado com correção (resposta cortada não vira cópia, 01fd89af / e7f67512). Publicação só do cache, autorizada pelo dono em 25/12: servidor 0bcaa58c na main, telas em seguida. Volta: 9e28b2d6 e fe34a5b5.
 - BE-86 parte 3 entregue (aa995691): revisão com a Vedeta. Texto do 409 não pode mandar passar o jogo, porque não existe essa rota: ajuste junto do BE-95. A perguntar ao dono: passar o jogo a outro Mestre.
 - FE-116 parte 2: 1 ajuste (pasta public/dados com o mesmo nome da tela; vira public/dados-3d), com o Pião junto do FE-159.
+- FE-110 final (7618b350, a434330e; 2072 verdes; gate RETRY por área sensível): reconferência com a Girassol.

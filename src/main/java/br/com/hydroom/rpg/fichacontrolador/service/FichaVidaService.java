@@ -562,7 +562,9 @@ public class FichaVidaService {
 
     private Retrato retrato(FichaVida vida, FichaEssencia essencia, List<FichaVidaMembro> membros) {
         // Fichas antigas podem ter qualquer um destes em branco
-        return new Retrato(ouZero(vida.getVidaAtual()), ouZero(essencia.getEssenciaAtual()),
+        // O mostrado, não o gravado: com penalidade temporária o gravado pode passar do total
+        return new Retrato(mostrado(ouZero(vida.getVidaAtual()), ouZero(vida.getVidaTotal())),
+                mostrado(ouZero(essencia.getEssenciaAtual()), ouZero(essencia.getTotal())),
                 membros.stream().mapToInt(m -> ouZero(m.getDanoRecebido())).sum(), ouZero(vida.getRestauracoes()));
     }
 

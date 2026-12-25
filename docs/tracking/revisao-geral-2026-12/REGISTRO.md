@@ -388,6 +388,7 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | BE-43 validador de fórmula aceita "nivel +" (incompleta) nas vantagens | | | na fila, pequeno |
 | BE-44 total cortado em zero: conta vazia e bruto no resumo | Builder BE - Boia | fix/be-total-cortado (wt-canal), sobre a fix/be-itens-uso | entregue em 1c44aedb ([entrega](pacotes/BE-44-ENTREGA.md)); 3a com o Cântaro, junto do BE-16A ([ficha](pacotes/BE-44.md)) |
 | FE-41 usar item, efeito próprio e dado na ficha; FE-42 fórmula e dado no cadastro | Builder FE - Escabelo | fix/fe-itens-uso (wt-fe-itens), sobre a fix/fe-ajuste-dado | em construção ([FE-41](pacotes/FE-41.md), [FE-42](pacotes/FE-42.md)); publica com BE-16A |
-| 3b tempo real corrigido, miúdos da aparência e velocidade (d30a844 + qa-r5) | QA - Vigia | | em teste |
 | FE-66 prévia da distribuição usa vidaBruta e essenciaBruta do resumo | | | na fila, pequeno; depois do BE-44 |
 | BE-45 liberação do Mestre na aparência não cai por outro campo | Builder BE - Alforje | fix/be-liberacao (wt-kit), sobre 79b847b0 | em construção ([ficha](pacotes/BE-45.md)); sai com a leva 6 das telas |
+| BE-38 e FE-62 na tela: 3b da leva 6 | QA - Vigia | | NÃO PASSOU em 3 pontos ([relatório](achados/QA-LEVA-6.md)); o resto passou |
+| FE-67 texto preservado ao perder acesso e vida antiga avisada | Builder FE - Ribalta | fix/fe-texto-preservado (wt-texto), sobre d30a844 | em construção ([ficha](pacotes/FE-67.md)) |

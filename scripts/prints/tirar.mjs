@@ -23,11 +23,26 @@ const CELULAR = { width: 390, height: 844 };
 /**
  * `quando`: pacote que ainda vai mudar a tela. Sem `--todos`, esses ficam de fora.
  * `temas`: uma foto só com a tela em cada tema, lado a lado.
+ * `espera`: texto que diz que a tela carregou; sem ele, o nome do jogo.
+ * `antes`: o que tocar na tela antes da foto. `eu`: troca o que a tela recebe sobre a própria conta.
  */
 const PRINTS = [
   { arquivo: 'meus-jogos-computador', conta: 'mestre', tela: COMPUTADOR, rota: () => '/mestre/jogos', altura: 620 },
   { arquivo: 'meus-jogos-escuro', conta: 'mestre', tela: COMPUTADOR, rota: () => '/mestre/jogos', altura: 620, aparencia: 'dark' },
   { arquivo: 'temas-celular', conta: 'mestre', tela: CELULAR, rota: () => '/mestre/jogos', temas: ['escama', 'runa', 'animus'] },
+  // Todas as contas do roteiro já estão aprovadas: a resposta do servidor é trocada só nesta foto
+  { arquivo: 'aguardando-celular', conta: 'caio', tela: CELULAR, rota: () => '/aguardando', espera: 'aguardando liberação',
+    eu: { nome: 'Caio', email: 'caio@example.com', status: 'PENDENTE' } },
+  { arquivo: 'pedido-de-entrada-computador', conta: 'mestre', tela: COMPUTADOR, rota: (e) => `/mestre/jogos/${e.jogoComPedido}`,
+    espera: 'Pedidos', altura: 620 },
+  { arquivo: 'formula-do-bonus-computador', conta: 'mestre', tela: COMPUTADOR, rota: () => '/mestre/config/bonus', espera: 'B.B.A',
+    antes: abrirBba },
+  { arquivo: 'bba-na-ficha-celular', conta: 'livia', tela: CELULAR, rota: (e) => `/jogador/fichas/${e.fichas.Bram}`, espera: 'Para rolar',
+    antes: (pagina) => pagina.getByRole('button', { name: /^B\.B\.A: .*Ver de onde vem/ }).click() },
+  { arquivo: 'criacao-ao-vivo-computador', conta: 'caio', tela: COMPUTADOR, espera: 'Força',
+    rota: (e) => `/jogador/fichas/criar?fichaId=${e.rascunho}&passo=2`, antes: darPontos },
+  // O Mestre dá o dano pela tela e o celular do jogador, já aberto, muda sozinho
+  { arquivo: 'dano-ao-vivo', aoVivo: true },
   { arquivo: 'painel-computador', conta: 'mestre', tela: COMPUTADOR, rota: () => '/mestre/dashboard', quando: 'FE-94' },
   { arquivo: 'bonus-computador', conta: 'mestre', tela: COMPUTADOR, rota: () => '/mestre/config/bonus', quando: 'FE-96' },
   { arquivo: 'sessao-celular', conta: 'livia', tela: CELULAR, rota: (e) => `/jogador/fichas/${e.fichas.Bram}`, quando: 'FE-121' },
@@ -43,8 +58,8 @@ try {
 
   for (const p of PRINTS) {
     if (SO ? p.arquivo !== SO : p.quando && !TODOS) continue;
-    const fotos = [];
-    for (const tema of p.temas ?? ['escama']) fotos.push(await fotografar(quem[p.conta], exemplo, p, tema));
+    const fotos = p.aoVivo ? await danoAoVivo(quem, exemplo, p) : [];
+    for (const tema of p.aoVivo ? [] : p.temas ?? ['escama']) fotos.push(await fotografar(quem[p.conta], exemplo, p, tema));
     const webp = await paraWebp(fotos);
     await writeFile(join(DESTINO, `${p.arquivo}.webp`), webp);
     console.log(`${p.arquivo}.webp  ${Math.round(webp.length / 1024)} KB`);
@@ -73,10 +88,19 @@ async function entrar(nome) {
   return { api, sessao };
 }
 
-async function fotografar({ api, sessao }, exemplo, p, tema) {
-  const { id } = await api('GET', '/api/v1/usuarios/me');
+async function fotografar(conta, exemplo, p, tema) {
+  const { contexto, pagina } = await abrirTela(conta, exemplo, p, tema);
+  if (p.antes) await p.antes(pagina);
+  await pagina.waitForTimeout(800);
+  const foto = await tirar(pagina, p);
+  await contexto.close();
+  return foto;
+}
+
+async function abrirTela(conta, exemplo, p, tema) {
+  const { id } = await conta.api('GET', '/api/v1/usuarios/me');
   const contexto = await navegador.newContext({
-    storageState: { cookies: sessao.cookies, origins: [] },
+    storageState: { cookies: conta.sessao.cookies, origins: [] },
     viewport: p.tela, deviceScaleFactor: 2, locale: 'pt-BR', reducedMotion: 'reduce',
     isMobile: p.tela === CELULAR, hasTouch: p.tela === CELULAR,
   });
@@ -89,21 +113,63 @@ async function fotografar({ api, sessao }, exemplo, p, tema) {
     for (const papel of ['mestre', 'jogador']) localStorage.setItem(`guia-visto-${usuario}-${papel}`, '1');
   }, [id, exemplo.jogoId, tema, p.aparencia ?? 'light']);
   const pagina = await contexto.newPage();
+  if (p.eu) await pagina.route('**/api/v1/usuarios/me', (rota) => rota.fulfill({ json: p.eu }));
   await pagina.goto(SITE + p.rota(exemplo));
   await pagina.getByText(p.espera ?? JOGO).first().waitFor();
   await pagina.waitForLoadState('load');
   await conferirFontes(pagina, `${p.arquivo} (${tema})`);
-  await pagina.waitForTimeout(800);
+  return { contexto, pagina };
+}
+
+async function tirar(pagina, p) {
   const foto = await pagina.screenshot({
     animations: 'disabled',
     clip: { x: 0, y: 0, width: p.tela.width, height: p.altura ?? p.tela.height },
   });
-  await contexto.close();
   return foto.toString('base64');
+}
+
+/** Abre a fórmula do B.B.A para editar. */
+async function abrirBba(pagina) {
+  await pagina.getByRole('button', { name: 'Ações de B.B.A' }).click();
+  await pagina.getByRole('menuitem', { name: 'Editar' }).click();
+  await pagina.getByRole('dialog').getByText('Fórmula', { exact: true }).first().waitFor();
+}
+
+/** Três toques em Força: os bônus ao lado mudam sem gravar nada. */
+async function darPontos(pagina) {
+  const mais = pagina.getByRole('button', { name: 'Aumentar Força' });
+  for (let i = 0; i < 3; i++) await mais.click();
+}
+
+/** Duas telas abertas ao mesmo tempo: dano no Painel do Mestre, ficha no celular da jogadora. */
+async function danoAoVivo(quem, exemplo) {
+  const ficha = exemplo.fichas.Bram;
+  const vida = async () => (await quem.mestre.api('GET', `/api/v1/fichas/${ficha}/resumo`)).vidaAtual;
+  const painel = { tela: { width: 1100, height: 844 }, rota: () => '/mestre/dashboard', espera: 'Bram' };
+  const celular = { tela: CELULAR, rota: () => `/jogador/fichas/${ficha}`, espera: 'Para rolar' };
+  const antes = await vida();
+  const mestre = await abrirTela(quem.mestre, exemplo, painel, 'escama');
+  const jogadora = await abrirTela(quem.livia, exemplo, celular, 'escama');
+  try {
+    await mestre.pagina.getByRole('button', { name: 'Dano ou cura em Bram' }).click();
+    const quantia = mestre.pagina.locator('#painel-vida-quantia');
+    await quantia.fill('1');
+    await mestre.pagina.getByRole('button', { name: 'Dano', exact: true }).click();
+    await jogadora.pagina.waitForFunction((v) => new RegExp(`\\b${v}\\s*(/|de)\\s*\\d`).test(document.body.innerText), antes - 1,
+      { timeout: 10_000 });
+    await quantia.waitFor({ state: 'hidden' });
+    await mestre.pagina.waitForTimeout(800);
+    return [await tirar(mestre.pagina, painel), await tirar(jogadora.pagina, celular)];
+  } finally {
+    await quem.mestre.api('PUT', `/api/v1/fichas/${ficha}/vida`, { vidaAtual: antes });
+    await Promise.all([mestre.contexto.close(), jogadora.contexto.close()]);
+  }
 }
 
 /** Sem a fonte do tema, o navegador põe outra no lugar sem avisar, e o print sai errado. */
 async function conferirFontes(pagina, print) {
+  await pagina.locator('h1').first().waitFor({ state: 'attached' });
   const faltam = await pagina.evaluate(async () => {
     await document.fonts.ready;
     const raiz = getComputedStyle(document.documentElement);

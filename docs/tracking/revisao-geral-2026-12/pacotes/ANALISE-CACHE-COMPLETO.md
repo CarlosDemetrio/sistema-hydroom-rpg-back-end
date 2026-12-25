@@ -28,3 +28,24 @@ Decidido: usar as três camadas (aparelho, Cloudflare, servidor). A dúvida pass
 - Conferir na documentação atual da Cloudflare: Cache API e regras de cache no plano de hoje, limites e custo. Não pode criar gasto novo.
 - Trazer a tabela: o que é guardado, onde, por quanto tempo, o que invalida, e tempo antes/depois medido ou estimado (dizer qual).
 - Se o Worker mudar, pacote OPS-10 à parte, com teste das regras de permissão.
+
+## Exigência do dono: "muito bem testado e com cache control decente e invalidacao de caching decente também"
+Sem isto a versão não é liberada.
+
+**Cache-Control:** tabela com o cabeçalho exato de CADA tipo de resposta (index.html, service worker/manifest se houver, arquivos com nome único, fontes, imagens, pacote de regras, demais leituras da API, gravações, login, usuário, fichas, eventos, erros 4xx/5xx). Padrão da API é `private, no-store` ou o que o Spring já manda, com exceção declarada uma a uma. Erro nunca é guardado. `Vary` onde couber. Conferir o que sai de verdade pelo Worker, não só no código.
+
+**Invalidação:** por versão na chave, nunca por tempo como garantia. Listar toda gravação que muda algo guardado e provar que ela soma a versão, dentro da mesma transação; um teste de varredura deve falhar quando surgir gravação nova sem isso (molde: VersaoDasRegrasTest). Cobrir também importar, duplicar, excluir e restaurar jogo, troca de papel, saída ou bloqueio de participante, e publicação de versão nova do app (formato antigo guardado é descartado).
+
+**Testes obrigatórios (cada um com o caso que quebra):**
+1. Mestre muda; jogador com a tela aberta vê a mudança sem recarregar; com o app fechado ou sem rede, vê ao voltar.
+2. Leitura que começou antes da gravação e termina depois não deixa valor velho guardado com versão nova (nas três camadas).
+3. Duas gravações simultâneas geram versões diferentes; gravação desfeita não avisa nem guarda.
+4. Jogador nunca recebe conteúdo do papel de Mestre, nem pessoa de fora, nem quem acabou de sair, mesmo com o conteúdo já quente no cache.
+5. Troca de conta no mesmo aparelho.
+6. Dois Mestres editando a mesma configuração.
+7. Aviso em tempo real perdido: a próxima conferência corrige.
+8. Cloudflare ou cache indisponível: o app funciona direto no servidor.
+9. Cota do aparelho cheia.
+10. Servidor reiniciado no meio.
+
+Cada pacote diz quais destes cobre. Prever revisão Opus e uma rodada final do QA pelo Worker de verdade rodando localmente (wrangler/miniflare), com medição de antes e depois. Deve existir um jeito simples de desligar cada camada do lado do servidor/Cloudflare sem mudar código.

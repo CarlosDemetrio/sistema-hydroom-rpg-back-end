@@ -10,6 +10,7 @@
  {"nome":"bonus negativo","tipo":"bonus","entrada":{"formula":"FOR-AGI","valores":{"FOR":2,"AGI":7}},"esperado":-5},
  {"nome":"bonus negativo meio para cima","tipo":"bonus","entrada":{"formula":"(FOR-AGI)/2","valores":{"FOR":2,"AGI":7}},"esperado":-2},
  {"nome":"bonus com sigla em minuscula","tipo":"bonus","entrada":{"formula":"(for+agi)/2","valores":{"FOR":5,"AGI":4}},"esperado":5},
+ {"nome":"bonus com sigla acentuada em minuscula","tipo":"bonus","entrada":{"formula":"fé*2+FOR","valores":{"FÉ":4,"FOR":3}},"esperado":11},
  {"nome":"bonus com nivel","tipo":"bonus","entrada":{"formula":"nivel*2+VIG","valores":{"VIG":3,"nivel":4}},"esperado":11},
  {"nome":"divisao por zero vale zero","tipo":"bonus","entrada":{"formula":"FOR/(AGI-AGI)","valores":{"FOR":5,"AGI":4}},"esperado":0},
  {"nome":"sigla que nao existe vale zero","tipo":"bonus","entrada":{"formula":"FOR+XYZ","valores":{"FOR":5}},"esperado":0},

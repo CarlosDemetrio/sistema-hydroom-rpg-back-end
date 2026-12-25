@@ -135,7 +135,7 @@ public class FormulaEvaluatorService {
     private static final Set<String> FUNCOES_CONHECIDAS = Set.of("floor", "ceil", "min", "max", "abs", "sqrt");
     private static final Pattern FUNCAO_MAIUSCULA_PATTERN =
             Pattern.compile("\\b(MIN|MAX|ABS|SQRT|CEIL|FLOOR)(?=\\s*\\()");
-    private static final Pattern VARIAVEL_PATTERN = Pattern.compile("[A-Za-z_][A-Za-z0-9_.]*");
+    private static final Pattern VARIAVEL_PATTERN = Pattern.compile("[\\p{L}_][\\p{L}0-9_.]*");
 
     /**
      * Valida uma fórmula contra um conjunto dinâmico de variáveis permitidas.

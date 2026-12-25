@@ -1257,15 +1257,17 @@ public class FichaService {
                 .toList());
         for (int i = 0; i < itensDeOrigem.size(); i++) {
             FichaItem novo = itensNovos.get(i);
-            fichaItemEfeitoRepository.saveAll(itensDeOrigem.get(i).getEfeitosProprios().stream()
-                    .map(e -> FichaItemEfeito.builder()
-                            .fichaItem(novo)
-                            .alvo(e.getAlvo())
-                            .alvoConfigId(e.getAlvoConfigId())
-                            .valor(e.getValor())
-                            .nome(e.getNome())
-                            .build())
-                    .toList());
+            // A coleção do item novo fica em dia: o recálculo da cópia lê o item que está na memória
+            novo.getEfeitosProprios().addAll(fichaItemEfeitoRepository.saveAll(
+                    itensDeOrigem.get(i).getEfeitosProprios().stream()
+                            .map(e -> FichaItemEfeito.builder()
+                                    .fichaItem(novo)
+                                    .alvo(e.getAlvo())
+                                    .alvoConfigId(e.getAlvoConfigId())
+                                    .valor(e.getValor())
+                                    .nome(e.getNome())
+                                    .build())
+                            .toList()));
         }
 
         log.debug("Sub-registros copiados para ficha '{}' (ID: {}): {} atributos, {} aptidões, {} bônus, {} membros, {} prospecções, {} vantagens",

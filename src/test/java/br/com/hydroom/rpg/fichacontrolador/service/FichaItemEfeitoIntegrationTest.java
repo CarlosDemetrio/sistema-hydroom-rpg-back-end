@@ -280,7 +280,38 @@ class FichaItemEfeitoIntegrationTest {
         assertThatThrownBy(() -> efeitos.criar(fichaId, item, pedido)).isInstanceOf(BusinessException.class);
     }
 
+    @Test
+    @DisplayName("A cópia nasce com os mesmos totais do original, contando os efeitos próprios dos itens")
+    void copiaNasceComOsTotaisDoOriginal() {
+        jdbc.update("UPDATE fichas SET nivel = 6 WHERE id = ?", fichaId);
+        recalcular();
+        String semEfeitos = totais(fichaId);
+        Long item = equipar(config("Elmo"));
+        for (var pedido : List.of(
+                new FichaItemEfeitoRequest(AlvoEfeito.BONUS, bba.getId(), 4, "Gume"),
+                new FichaItemEfeitoRequest(AlvoEfeito.VIDA, null, 7, "Vigor do aço"),
+                new FichaItemEfeitoRequest(AlvoEfeito.VIDA, null, -1, "Rachadura"),
+                new FichaItemEfeitoRequest(AlvoEfeito.AMEACA, null, -3, "Discrição"))) {
+            efeitos.criar(fichaId, item, pedido);
+            sincronizar();
+        }
+        String original = totais(fichaId);
+        assertThat(original).isNotEqualTo(semEfeitos);
+
+        Long copia = fichaService.duplicar(fichaId, "Cópia", false).getId();
+        sincronizar();
+
+        assertThat(totais(copia)).isEqualTo(original);
+    }
+
     // ==================== APOIO ====================
+
+    private String totais(Long ficha) {
+        return numeros(ficha) + jdbc.queryForList("""
+                SELECT v.vida_total, e.total AS essencia, a.total AS ameaca
+                FROM ficha_vida v JOIN ficha_essencia e ON e.ficha_id = v.ficha_id
+                JOIN ficha_ameaca a ON a.ficha_id = v.ficha_id WHERE v.ficha_id = ?""", ficha);
+    }
 
     private void autenticar(Usuario usuario) {
         SecurityContextHolder.getContext().setAuthentication(

@@ -394,15 +394,18 @@ class FichaAparenciaIntegrationTest {
     @DisplayName("importar arquivo com aparência impossível é recusado com o nome da raça")
     void importacaoConfereAparencia() {
         autenticar(mestre);
+        // faixas que nenhuma raça padrão tem, para a troca no arquivo pegar só a do teste
+        racaService.atualizarAparencia(raca.getId(), new RacaAparenciaRequest(101, 139, 18, 150,
+                new BigDecimal("26"), null, List.of("Âmbar"), List.of("preto"), List.of()));
         sincronizar();
         String arquivo = objectMapper.writeValueAsString(exportService.exportar(jogo.getId()));
-        String faixa = "\"alturaMin\":100,\"alturaMax\":140";
-        assertThat(arquivo).contains(faixa, "\"Âmbar\"", "\"pesoMin\":25");
+        String faixa = "\"alturaMin\":101,\"alturaMax\":139";
+        assertThat(arquivo).containsOnlyOnce(faixa).containsOnlyOnce("\"Âmbar\"").containsOnlyOnce("\"pesoMin\":26");
 
         Map<String, String> ruins = Map.of(
                 "alturaMin", arquivo.replace(faixa, "\"alturaMin\":200,\"alturaMax\":100"),
                 "alturaMax", arquivo.replace(faixa, "\"alturaMin\":null,\"alturaMax\":-5"),
-                "pesoMin", arquivo.replace("\"pesoMin\":25", "\"pesoMin\":5000"),
+                "pesoMin", arquivo.replace("\"pesoMin\":26", "\"pesoMin\":5000"),
                 "coresOlhos", arquivo.replace("\"Âmbar\"", "\"" + "a".repeat(101) + "\""));
 
         ruins.forEach((campo, texto) -> {

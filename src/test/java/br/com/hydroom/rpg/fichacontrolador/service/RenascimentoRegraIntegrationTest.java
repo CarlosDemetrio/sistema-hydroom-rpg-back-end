@@ -349,6 +349,23 @@ class RenascimentoRegraIntegrationTest {
         }
     }
 
+    @Test
+    @DisplayName("Máximo 0 e 100 gravam, 101 recusa; nulo sai nulo no arquivo e acompanha as faces do dado")
+    void maximoDaEtapa() {
+        var limites = salvar(List.of(etapa(dado(4), 0), etapa(dado(4), 100)), null);
+        assertThat(limites.renascimento()).extracting(RenascimentoRegra.Etapa::maximo).containsExactly(0, 100);
+        assertThatThrownBy(() -> salvar(List.of(etapa(dado(4), 101)), null)).isInstanceOf(BusinessException.class);
+
+        Long d4 = dado(4);
+        assertThat(salvar(List.of(etapa(d4, null)), null).renascimento().get(0).maximo()).isEqualTo(4);
+        var arquivo = objectMapper.readTree(objectMapper.writeValueAsString(exportImportService.exportar(jogo.getId())));
+        assertThat(arquivo.get("regras").get("renascimento").get("renascimento").get(0).get("maximo").isNull()).isTrue();
+
+        dadoRepository.findById(d4).orElseThrow().setNumeroFaces(6);
+        sincronizar();
+        assertThat(regra.doJogo(jogo.getId()).renascimento().get(0).maximo()).isEqualTo(6);
+    }
+
     private void importar(String arquivo) {
         exportImportService.importar(jogo.getId(), objectMapper.readValue(arquivo, ConfigImportRequest.class));
         sincronizar();

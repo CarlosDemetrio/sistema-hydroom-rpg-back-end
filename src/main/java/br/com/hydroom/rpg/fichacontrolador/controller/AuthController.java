@@ -9,6 +9,7 @@ import br.com.hydroom.rpg.fichacontrolador.mapper.UsuarioMapper;
 import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
 import br.com.hydroom.rpg.fichacontrolador.repository.UsuarioRepository;
 import br.com.hydroom.rpg.fichacontrolador.service.JogoService;
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.CanalEventos;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
@@ -19,6 +20,7 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
@@ -42,6 +44,7 @@ public class AuthController {
     private final UsuarioMapper usuarioMapper;
     private final JogoService jogoService;
     private final JogoMapper jogoMapper;
+    private final CanalEventos canalEventos;
 
     @Operation(summary = "Obter dados completos do usuário autenticado")
     @ApiResponses(value = {
@@ -99,8 +102,14 @@ public class AuthController {
 
         log.info("Realizando logout - ID: {}", idDaConta(principal));
 
+        HttpSession sessao = request.getSession(false);
+        String idDaSessao = sessao != null ? sessao.getId() : null;
+
         SecurityContextLogoutHandler logoutHandler = new SecurityContextLogoutHandler();
         logoutHandler.logout(request, response, null);
+
+        // Depois de a sessão acabar: o navegador que tentar reabrir o canal já recebe 401
+        canalEventos.desconectarSessao(principal.getName(), idDaSessao);
 
         return ResponseEntity.ok().build();
     }

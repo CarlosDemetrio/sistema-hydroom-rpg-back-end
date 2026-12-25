@@ -513,3 +513,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - QA-20: rever configuração e velocidade dos testes, com o Relojoeiro (Opus). Segunda vaga na fila só com ok do dono.
 - 25/12 ~16:05, ordem do dono ("pode dar commit e push em tudo"): branches vivas enviadas aos dois repositórios, histórico varrido antes (sem segredo, e-mail ou IP). main intocada, nada publicado. Fora: fix/ops-partida (parada; o GitHub tem versão diferente, sem forçar), worktree-agent-* de abril e trabalho pela metade dos builders.
 - FE-110 com 2 ajustes (Cotovia): leitura da ficha cancelada ao sair da tela; Voltar ao jogo não guarda ficha de outro jogo; mais o dono da aba. Com o Cabrestante, antes de seguir no FE-95.
+- BE-83 pronto (b13c3222): sobe do zero só com Docker (151 s). Acabamento com a Escora; trava de produção em revisão com o Ferrete. Ao integrar: o dono passa a precisar de FRONTEND_DIR no compose dele.

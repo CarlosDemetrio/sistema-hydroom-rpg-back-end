@@ -69,6 +69,7 @@ public class ConexaoIaService {
     /** Desligar bloqueia todas as conexões no pedido seguinte, sem apagar nenhuma. */
     @Transactional
     public void definirLigada(boolean ligada) {
+        autorizacao.exigirPessoa();
         ConfiguracaoIa atual = configuracao.findById(ConfiguracaoIa.UNICA).orElseGet(ConfiguracaoIa::new);
         atual.setLigada(ligada);
         configuracao.save(atual);
@@ -79,6 +80,7 @@ public class ConexaoIaService {
 
     @Transactional
     public ChaveCriada criarChave(Long jogoId, String nome, NivelConexaoIa nivel, int dias) {
+        autorizacao.exigirPessoa();
         conferirPedido(nome, nivel, dias);
         Jogo jogo = jogos.findById(jogoId).orElseThrow(() -> new ResourceNotFoundException("Jogo", jogoId));
         Usuario usuario = usuarioAtual();
@@ -107,18 +109,24 @@ public class ConexaoIaService {
                 .final4(chave.substring(chave.length() - 4))
                 .expiraEm(agora.plusDays(dias))
                 .build());
+        // Com a conta travada: quem foi banido ou removido enquanto pedia não fica com uma chave à espera da volta
+        if (conexoes.findQueVale(conexao.getId(), agora).isEmpty()) {
+            throw new ForbiddenException("Apenas o Mestre do jogo pode conectar uma IA a ele.");
+        }
         log.info("Conexão de IA {} criada pelo usuário {} no jogo {}", conexao.getId(), usuario.getId(), jogoId);
         return new ChaveCriada(conexao, chave);
     }
 
     /** Só as próprias, mesmo para o administrador. */
     public List<ConexaoIa> listar() {
+        autorizacao.exigirPessoa();
         return conexoes.findDoUsuario(usuarioAtual().getId());
     }
 
     /** A própria, ou qualquer uma para o administrador. A alheia responde como se não existisse. */
     @Transactional
     public void revogar(Long id) {
+        autorizacao.exigirPessoa();
         Usuario usuario = usuarioAtual();
         ConexaoIa conexao = conexoes.findById(id)
                 .filter(c -> c.getUsuario().getId().equals(usuario.getId()) || autorizacao.isAdmin())
@@ -126,6 +134,31 @@ public class ConexaoIaService {
         if (conexao.getRevogadaEm() == null) {
             conexao.setRevogadaEm(agora());
             log.info("Conexão de IA {} revogada pelo usuário {}", id, usuario.getId());
+        }
+    }
+
+    // ===== PERDA DE ACESSO =====
+
+    /** De vez: liberar ou promover a conta depois não faz as chaves antigas voltarem a valer. */
+    @Transactional
+    public void revogarDaConta(Long usuarioId) {
+        usuarios.travar(usuarioId);
+        registrarPerda(conexoes.revogarDoUsuario(usuarioId, agora()), usuarioId);
+    }
+
+    /** Como {@link #revogarDaConta}, só no jogo. Quem perdeu outro papel e segue Mestre dele não perde a conexão. */
+    @Transactional
+    public void revogarDoJogo(Long jogoId, Long usuarioId) {
+        usuarios.travar(usuarioId);
+        if (!participantes.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                jogoId, usuarioId, RoleJogo.MESTRE, StatusParticipante.APROVADO)) {
+            registrarPerda(conexoes.revogarDoUsuarioNoJogo(usuarioId, jogoId, agora()), usuarioId);
+        }
+    }
+
+    private static void registrarPerda(int quantas, Long usuarioId) {
+        if (quantas > 0) {
+            log.info("{} conexões de IA do usuário {} revogadas por perda de acesso", quantas, usuarioId);
         }
     }
 

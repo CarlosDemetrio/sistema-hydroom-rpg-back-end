@@ -10,6 +10,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoUsuario;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.UsuarioStatus;
 import br.com.hydroom.rpg.fichacontrolador.repository.UsuarioRepository;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
+import br.com.hydroom.rpg.fichacontrolador.service.ia.ConexaoIaService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -26,6 +27,7 @@ public class UsuarioAdminService {
 
     private final UsuarioRepository usuarioRepository;
     private final Eventos eventos;
+    private final ConexaoIaService conexoesIa;
 
     public Page<UsuarioAdminResponse> listar(int page, int size, String search, TipoUsuario tipo,
                                              UsuarioStatus status) {
@@ -45,6 +47,7 @@ public class UsuarioAdminService {
     @Transactional
     public UsuarioAdminResponse alterarTipoUsuario(Long id, AlterarTipoUsuarioRequest req, String emailAdmin) {
         Usuario usuario = buscarPorId(id);
+        String papelAntes = usuario.resolverRoleGlobal();
 
         if (req.novoTipo() == TipoUsuario.ADMIN) {
             usuario.setTipoUsuario(TipoUsuario.ADMIN);
@@ -66,6 +69,9 @@ public class UsuarioAdminService {
         }
 
         Usuario salvo = usuarioRepository.save(usuario);
+        if (rebaixou(papelAntes, salvo.resolverRoleGlobal())) {
+            conexoesIa.revogarDaConta(id);
+        }
         Long idDoAdmin = usuarioRepository.findByEmail(emailAdmin).map(Usuario::getId).orElse(null);
         log.info("Admin ID {} alterou tipo do usuário ID {} para {}", idDoAdmin, id, req.novoTipo());
         return toResponse(salvo);
@@ -95,10 +101,16 @@ public class UsuarioAdminService {
 
         Usuario salvo = usuarioRepository.save(usuario);
         if (req.status() == UsuarioStatus.BANIDO) {
+            conexoesIa.revogarDaConta(id);
             eventos.contaBloqueada(salvo.getEmail());
         }
         log.info("Admin ID {} alterou status do usuário ID {} para {}", adminAtual.getId(), id, req.status());
         return toResponse(salvo);
+    }
+
+    /** Administrador, Mestre e jogador, nesta ordem. */
+    private static boolean rebaixou(String antes, String depois) {
+        return !antes.equals(depois) && !"JOGADOR".equals(antes) && !"ADMIN".equals(depois);
     }
 
     private Usuario buscarPorId(Long id) {

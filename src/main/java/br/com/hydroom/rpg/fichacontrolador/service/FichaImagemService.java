@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.exception.DadosInvalidosException;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Parte;
 import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
@@ -108,7 +109,7 @@ public class FichaImagemService {
      * @param usuarioAtualId ID do usuário solicitante
      * @return entidade FichaImagem persistida
      * @throws BusinessException        se o limite de 20 imagens for atingido
-     * @throws IllegalArgumentException se o arquivo for inválido (tipo ou tamanho)
+     * @throws DadosInvalidosException se o arquivo for inválido (tipo ou tamanho)
      * @throws RuntimeException         se o arquivo não puder ser guardado (502; 503 sem configuração)
      */
     @Transactional
@@ -124,7 +125,7 @@ public class FichaImagemService {
         }
 
         if (titulo != null && titulo.length() > TAMANHO_DO_TITULO) {
-            throw new IllegalArgumentException(
+            throw new DadosInvalidosException(
                     "Título deve ter no máximo " + TAMANHO_DO_TITULO + " caracteres");
         }
         ArquivoDeImagem original = ArquivoDeImagem.de(arquivo);

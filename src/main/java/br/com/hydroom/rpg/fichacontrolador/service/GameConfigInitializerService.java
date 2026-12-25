@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.model.RegrasJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.FaixaCarga;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito;
@@ -106,7 +107,7 @@ public class GameConfigInitializerService {
      * </ol>
      *
      * @param jogoId ID do jogo a ser inicializado
-     * @throws IllegalArgumentException se jogo não existe
+     * @throws ResourceNotFoundException se jogo não existe
      * @throws IllegalStateException se configs já foram inicializadas
      */
     @Transactional
@@ -115,7 +116,7 @@ public class GameConfigInitializerService {
 
         // 1. Buscar jogo
         Jogo jogo = jogoRepository.findById(jogoId)
-                .orElseThrow(() -> new IllegalArgumentException("Jogo não encontrado: " + jogoId));
+                .orElseThrow(() -> new ResourceNotFoundException("Jogo não encontrado: " + jogoId));
 
         // 2. Verificar se já tem configs (evitar duplicação)
         if (hasExistingConfigs(jogoId)) {

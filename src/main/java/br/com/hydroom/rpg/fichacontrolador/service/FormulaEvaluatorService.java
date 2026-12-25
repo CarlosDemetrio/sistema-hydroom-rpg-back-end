@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.exception.DadosInvalidosException;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.configuracao.FormulaValidationResult;
 import net.objecthunter.exp4j.Expression;
 import net.objecthunter.exp4j.ExpressionBuilder;
@@ -36,6 +37,9 @@ import java.util.stream.Collectors;
 @Service
 public class FormulaEvaluatorService {
 
+    private static final String FORMULA_INVALIDA =
+            "Fórmula inválida. Confira os sinais, os parênteses e se não falta nenhum valor.";
+
     /** exp4j não traz min nem max: precisam ser registradas em todo ExpressionBuilder. */
     private static final Function MIN = new Function("min", 2) {
         @Override
@@ -57,11 +61,11 @@ public class FormulaEvaluatorService {
      * @param formula Expressão matemática (ex: "total * 3", "min(total/20, 3)")
      * @param variables Mapa de variáveis (ex: {"total": 15.0, "nivel": 5.0})
      * @return Resultado calculado arredondado para 2 casas decimais
-     * @throws IllegalArgumentException se fórmula inválida
+     * @throws DadosInvalidosException se fórmula inválida
      */
     public double evaluate(String formula, Map<String, Double> variables) {
         if (formula == null || formula.isBlank()) {
-            throw new IllegalArgumentException("Fórmula não pode ser vazia");
+            throw new DadosInvalidosException("Fórmula não pode ser vazia");
         }
 
         try {
@@ -86,10 +90,11 @@ public class FormulaEvaluatorService {
             // Arredondar para 2 casas decimais
             return Math.round(result * 100.0) / 100.0;
 
+        } catch (ArithmeticException e) {
+            throw new DadosInvalidosException("A fórmula divide por zero: '" + formula + "'", e);
         } catch (Exception e) {
-            throw new IllegalArgumentException(
-                    "Erro ao avaliar fórmula: '" + formula + "' | " + e.getMessage(), e
-            );
+            // O texto da biblioteca é em inglês: fica só na causa
+            throw new DadosInvalidosException(FORMULA_INVALIDA + " Fórmula: '" + formula + "'", e);
         }
     }
 
@@ -119,7 +124,7 @@ public class FormulaEvaluatorService {
             Expression expression = builder.build();
 
             // Validar que todas as variáveis foram declaradas
-            expression.validate();
+            conferir(expression, List.of(expectedVariables));
 
             return true;
         } catch (Exception e) {
@@ -157,9 +162,9 @@ public class FormulaEvaluatorService {
             ExpressionBuilder builder = new ExpressionBuilder(normalized)
                     .functions(MIN, MAX);
             variaveisUsadas.forEach(builder::variable);
-            builder.build().validate();
+            conferir(builder.build(), variaveisUsadas);
         } catch (Exception e) {
-            return FormulaValidationResult.erroSintaxe("Fórmula inválida: " + e.getMessage());
+            return FormulaValidationResult.erroSintaxe(FORMULA_INVALIDA);
         }
 
         // Passo 3: verificar se alguma variável usada não está no conjunto permitido (case-insensitive)
@@ -177,6 +182,16 @@ public class FormulaEvaluatorService {
         }
 
         return FormulaValidationResult.ok();
+    }
+
+    /** O {@code validate} não pega operador sobrando ({@code nivel +}): só calculando aparece. */
+    private static void conferir(Expression expressao, Collection<String> variaveis) {
+        variaveis.forEach(v -> expressao.setVariable(v, 2));
+        try {
+            expressao.evaluate();
+        } catch (ArithmeticException e) {
+            // Divisão por zero com estes valores de ensaio não é erro de escrita
+        }
     }
 
     /**

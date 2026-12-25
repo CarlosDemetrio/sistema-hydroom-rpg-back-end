@@ -490,3 +490,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - **Rotina:** conferir a cada seis meses (junho e dezembro) o fim do suporte gratuito do Spring Boot e atualizar antes. A linha 4.2 vai até 31/12/2027. Próxima conferência: junho de 2027.
 - **Tudo atualizado, como rotina** (dono, 25/12): FE-130 (Optimus UI, continuação MIT do PrimeNG, e Angular 22), BE-67 e BE-74. Conferir todas as dependências em junho e dezembro.
 - 15:10 Proposta do jogador pronta (ux/PROPOSTA-JOGADOR.md), pacotes FE-120 a 125; começam depois de FE-110 e FE-111. Bitácula dispensada.
+- Regra do dono: subir de nível enche vida, essência e membros (BE-75, FE-124), ligada por padrão e desligável.

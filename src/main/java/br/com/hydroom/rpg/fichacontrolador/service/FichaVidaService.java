@@ -643,7 +643,7 @@ public class FichaVidaService {
         }
     }
 
-    private void encher(FichaVida vida, FichaEssencia essencia, List<FichaVidaMembro> membros) {
+    static void encher(FichaVida vida, FichaEssencia essencia, List<FichaVidaMembro> membros) {
         vida.setRestauracoes(vida.getRestauracoes() == null ? 1 : vida.getRestauracoes() + 1);
         vida.setVidaAtual(vida.tetoOuTotal());
         if (essencia != null) {

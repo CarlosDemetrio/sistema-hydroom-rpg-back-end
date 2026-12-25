@@ -8,14 +8,22 @@ import java.util.Map;
 /** Só muda o que veio. */
 public record AtualizarRegrasJogoRequest(Map<ParteDoJogo, Boolean> partes, Boolean danoMembroAfetaVidaTotal,
                                          ModoCustoVantagem modoCustoVantagem,
-                                         Long atributoVidaId, Long atributoEssenciaId, Long atributoCargaId) {
+                                         Long atributoVidaId, Long atributoEssenciaId, Long atributoCargaId,
+                                         Boolean subirNivelRecupera) {
+
+    public AtualizarRegrasJogoRequest(Map<ParteDoJogo, Boolean> partes, Boolean danoMembroAfetaVidaTotal,
+                                      ModoCustoVantagem modoCustoVantagem,
+                                      Long atributoVidaId, Long atributoEssenciaId, Long atributoCargaId) {
+        this(partes, danoMembroAfetaVidaTotal, modoCustoVantagem,
+                atributoVidaId, atributoEssenciaId, atributoCargaId, null);
+    }
 
     public AtualizarRegrasJogoRequest(Map<ParteDoJogo, Boolean> partes, Boolean danoMembroAfetaVidaTotal,
                                       ModoCustoVantagem modoCustoVantagem) {
-        this(partes, danoMembroAfetaVidaTotal, modoCustoVantagem, null, null, null);
+        this(partes, danoMembroAfetaVidaTotal, modoCustoVantagem, null, null, null, null);
     }
 
     public AtualizarRegrasJogoRequest(Map<ParteDoJogo, Boolean> partes, Boolean danoMembroAfetaVidaTotal) {
-        this(partes, danoMembroAfetaVidaTotal, null, null, null, null);
+        this(partes, danoMembroAfetaVidaTotal, null, null, null, null, null);
     }
 }

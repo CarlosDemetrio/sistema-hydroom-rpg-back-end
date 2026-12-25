@@ -73,7 +73,8 @@ public class PacoteRegrasService {
             List<HabilidadeConfig> habilidades,
             ModoCustoVantagem modoCustoVantagem,
             /* Os ids que valem em cada papel */
-            PapeisDeAtributo papeis
+            PapeisDeAtributo papeis,
+            boolean subirNivelRecupera
     ) {}
 
     /**
@@ -131,7 +132,8 @@ public class PacoteRegrasService {
                 dados.listar(jogoId),
                 habilidades.listar(jogoId),
                 partes.modoCustoVantagem(),
-                partes.papeis().efetivos(doJogoAtributos)));
+                partes.papeis().efetivos(doJogoAtributos),
+                partes.subirNivelRecupera()));
     }
 
     /** Mesma saída de buscar dono por dono: na ordem dos donos e, em cada um, na ordem recebida. */

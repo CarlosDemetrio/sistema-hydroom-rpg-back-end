@@ -89,6 +89,7 @@ public class FichaVantagemService {
     private final PontosFichaService pontosFichaService;
     private final PartesDoJogoService partesDoJogoService;
     private final FichaService fichaService;
+    private final RecuperacaoDoNivel recuperacaoDoNivel;
     private final FichaTituloService fichaTituloService;
     private final FichaValidationService fichaValidationService;
     private final Eventos eventos;
@@ -169,7 +170,7 @@ public class FichaVantagemService {
         if (titulo) {
             fichaTituloService.aoReceber(ficha, TipoTitulo.CADASTRADO, fichaVantagem.getId());
         }
-        fichaService.recalcularFicha(fichaId);
+        recuperacaoDoNivel.acompanhar(ficha, () -> fichaService.recalcularFicha(fichaId));
         log.info("Vantagem '{}' comprada para ficha {} (custo: {})", vantagemConfig.getNome(), fichaId, custo);
         String feito = titulo ? "deu o título " : !desvantagem ? "comprou a vantagem " : mestre ? "deu a desvantagem " : "pegou a desvantagem ";
         eventos.ficha(ficha, Parte.VANTAGENS, feito + vantagemConfig.getNome());
@@ -253,7 +254,7 @@ public class FichaVantagemService {
         }
 
         fichaVantagem = fichaVantagemRepository.save(fichaVantagem);
-        fichaService.recalcularFicha(fichaId);
+        recuperacaoDoNivel.acompanhar(fichaVantagem.getFicha(), () -> fichaService.recalcularFicha(fichaId));
         log.info("Vantagem '{}' da ficha {} subiu para nível {} (custo: {})",
                 fichaVantagem.getVantagemConfig().getNome(), fichaId, novoNivel, novoCusto);
         eventos.ficha(fichaVantagem.getFicha(), Parte.VANTAGENS, "subiu " + fichaVantagem.getVantagemConfig().getNome() + " para o nível " + novoNivel);
@@ -356,7 +357,12 @@ public class FichaVantagemService {
             fichaVantagemRepository.flush();
             vantagemAutoConcessaoService.concederDoPerfil(ficha);
         }
-        fichaService.recalcularFicha(fichaId);
+        // Devolver o que foi comprado desfaz o que a compra somou na vida e na essência
+        if (comprada(fichaVantagem)) {
+            recuperacaoDoNivel.acompanhar(ficha, () -> fichaService.recalcularFicha(fichaId));
+        } else {
+            fichaService.recalcularFicha(fichaId);
+        }
         log.info("Vantagem '{}' revogada da ficha {}",
                 fichaVantagem.getVantagemConfig().getNome(), fichaId);
         eventos.ficha(fichaVantagem.getFicha(), Parte.VANTAGENS, "retirou " + fichaVantagem.getVantagemConfig().getNome());

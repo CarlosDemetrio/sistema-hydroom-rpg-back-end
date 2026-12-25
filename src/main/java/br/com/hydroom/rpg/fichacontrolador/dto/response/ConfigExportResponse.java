@@ -67,11 +67,13 @@ public record ConfigExportResponse(
             /* Abreviação do atributo escolhido; nulo sem escolha, e o jogo de destino fica como está */
             String atributoVida,
             String atributoEssencia,
-            String atributoCarga
+            String atributoCarga,
+            /* Nulo em arquivo antigo: a escolha do jogo fica como está */
+            Boolean subirNivelRecupera
     ) {
         public RegrasExport(List<String> partesDesligadas, Boolean danoMembroAfetaVidaTotal,
                             List<FaixaCargaExport> faixasCarga) {
-            this(partesDesligadas, danoMembroAfetaVidaTotal, faixasCarga, null, null, null, null);
+            this(partesDesligadas, danoMembroAfetaVidaTotal, faixasCarga, null, null, null, null, null);
         }
     }
 

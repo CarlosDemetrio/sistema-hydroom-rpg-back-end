@@ -163,6 +163,7 @@ public class JogoDuplicacaoService {
                         .partesDesligadas(new LinkedHashSet<>(origem.getPartesDesligadas()))
                         .danoMembroAfetaVidaTotal(origem.getDanoMembroAfetaVidaTotal())
                         .modoCustoVantagem(origem.getModoCustoVantagem())
+                        .subirNivelRecupera(origem.getSubirNivelRecupera())
                         .atributoVida(naCopia(origem.getAtributoVida(), atributos))
                         .atributoEssencia(naCopia(origem.getAtributoEssencia(), atributos))
                         .atributoCarga(naCopia(origem.getAtributoCarga(), atributos))

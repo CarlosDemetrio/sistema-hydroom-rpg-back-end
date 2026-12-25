@@ -62,7 +62,7 @@ public class RegrasJogoService {
         return new RegrasJogoResponse(partes.ligada(ParteDoJogo.DANO_MEMBRO),
                 partes.danoMembroAfetaVidaTotal(), ligadas,
                 partes.modoCustoVantagem(),
-                efetivos.vida(), efetivos.essencia(), efetivos.carga());
+                efetivos.vida(), efetivos.essencia(), efetivos.carga(), partes.subirNivelRecupera());
     }
 
     /** Recalcula as fichas só quando algo mudou de fato. */
@@ -80,6 +80,9 @@ public class RegrasJogoService {
         }
         Boolean afetaVida = request.danoMembroAfetaVidaTotal();
         boolean mudaVida = afetaVida != null && afetaVida != antes.danoMembroAfetaVidaTotal();
+
+        Boolean recupera = request.subirNivelRecupera();
+        boolean mudaRecupera = recupera != null && recupera != antes.subirNivelRecupera();
 
         ModoCustoVantagem modo = request.modoCustoVantagem();
         boolean mudaModo = modo != null && modo != antes.modoCustoVantagem();
@@ -106,7 +109,7 @@ public class RegrasJogoService {
         }
         boolean mudaCalculo = !ligar.isEmpty() || !desligar.isEmpty() || mudaVida || mudaPapel;
 
-        if (mudaCalculo || mudaModo || !escolhas.isEmpty()) {
+        if (mudaCalculo || mudaModo || mudaRecupera || !escolhas.isEmpty()) {
             if (mudaModo) {
                 esperarCompras(jogoId);
             }
@@ -121,6 +124,9 @@ public class RegrasJogoService {
             }
             if (mudaModo) {
                 regras.setModoCustoVantagem(modo);
+            }
+            if (mudaRecupera) {
+                regras.setSubirNivelRecupera(recupera);
             }
             escolhas.forEach((papel, atributo) -> {
                 switch (papel) {

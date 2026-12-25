@@ -44,7 +44,7 @@ import java.util.Objects;
 
 /**
  * Aplica, retira e faz passar o tempo das condições. Toda gravação trava a ficha antes de ler; com
- * várias fichas, a trava segue a ordem crescente de id.
+ * várias fichas, trava todas em ordem crescente de id antes de ler regras, condição e duração.
  */
 @Service
 @Transactional(readOnly = true)
@@ -137,17 +137,20 @@ public class FichaCondicaoService {
 
     @Transactional
     public List<ResultadoCondicaoEmLoteResponse> aplicarEmLote(Long jogoId, AplicarCondicaoEmLoteRequest request) {
+        List<Long> pedidas = emOrdem(request.fichaIds());
+        Map<Long, Ficha> travadas = travarDoJogo(pedidas, jogoId);
+        // Só depois das travas: quem editou a condição ou desligou a parte já terminou
         partesDoJogoService.exigir(jogoId, ParteDoJogo.CONDICOES);
         CondicaoConfig condicao = condicaoDoJogo(request.condicaoId(), jogoId);
         Duracao duracao = duracao(condicao, request.duracaoTipo(), request.rodadas());
         Usuario usuario = usuarioAtual();
         List<ResultadoCondicaoEmLoteResponse> resultados = new ArrayList<>();
-        for (Long fichaId : emOrdem(request.fichaIds())) {
-            if (!doJogo(fichaId, jogoId)) {
+        for (Long fichaId : pedidas) {
+            Ficha ficha = travadas.get(fichaId);
+            if (ficha == null) {
                 resultados.add(new ResultadoCondicaoEmLoteResponse(fichaId, ValidationMessages.Condicao.FICHA_DE_OUTRO_JOGO));
                 continue;
             }
-            Ficha ficha = travar(fichaId);
             if (!EM_JOGO.contains(ficha.getStatus())) {
                 resultados.add(new ResultadoCondicaoEmLoteResponse(fichaId, ValidationMessages.Condicao.SO_EM_JOGO));
                 continue;
@@ -162,11 +165,14 @@ public class FichaCondicaoService {
     /** Cada condição de rodadas perde uma. O dano é só avisado: a vida atual não muda. */
     @Transactional
     public List<AvancoRodadaResponse> avancarRodada(Long jogoId, AvancarRodadaRequest request) {
+        List<Long> pedidas = emOrdem(request.fichaIds());
+        Map<Long, Ficha> travadas = travarDoJogo(pedidas, jogoId);
         partesDoJogoService.exigir(jogoId, ParteDoJogo.CONDICOES);
         List<AvancoRodadaResponse> resultados = new ArrayList<>();
-        for (Long fichaId : emOrdem(request.fichaIds())) {
-            resultados.add(doJogo(fichaId, jogoId)
-                    ? avancar(travar(fichaId), request.acaoId())
+        for (Long fichaId : pedidas) {
+            Ficha ficha = travadas.get(fichaId);
+            resultados.add(ficha != null
+                    ? avancar(ficha, request.acaoId())
                     : new AvancoRodadaResponse(fichaId, List.of(), List.of()));
         }
         return resultados;
@@ -260,8 +266,15 @@ public class FichaCondicaoService {
         return ids.stream().distinct().sorted().toList();
     }
 
-    private boolean doJogo(Long fichaId, Long jogoId) {
-        return fichaRepository.findJogoIdById(fichaId).filter(jogoId::equals).isPresent();
+    /** Trava, em ordem de id, todas as pedidas que são do jogo. */
+    private Map<Long, Ficha> travarDoJogo(List<Long> emOrdem, Long jogoId) {
+        Map<Long, Ficha> travadas = new LinkedHashMap<>();
+        for (Long fichaId : emOrdem) {
+            if (fichaRepository.findJogoIdById(fichaId).filter(jogoId::equals).isPresent()) {
+                travadas.put(fichaId, travar(fichaId));
+            }
+        }
+        return travadas;
     }
 
     private Ficha travar(Long fichaId) {

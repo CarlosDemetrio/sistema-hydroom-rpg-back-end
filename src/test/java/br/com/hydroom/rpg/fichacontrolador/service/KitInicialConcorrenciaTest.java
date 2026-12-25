@@ -19,6 +19,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 import java.util.List;
@@ -35,6 +36,8 @@ import static org.mockito.Mockito.doAnswer;
 /** Duas transações de verdade: sem {@code @Transactional} no teste. */
 @SpringBootTest
 @ActiveProfiles("test")
+// Banco próprio: o que aqui é gravado de verdade não sobra para as outras classes
+@TestPropertySource(properties = "spring.datasource.url=jdbc:h2:mem:kitcorrida;DB_CLOSE_DELAY=-1;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE")
 @DisplayName("Kit inicial x Mochila ao mesmo tempo")
 class KitInicialConcorrenciaTest {
 
@@ -50,6 +53,8 @@ class KitInicialConcorrenciaTest {
     @AfterEach
     void limpar() {
         SecurityContextHolder.clearContext();
+        // Aqui nada é desfeito: os itens do kit travariam a limpeza das outras classes
+        jdbc.update("DELETE FROM ficha_itens");
     }
 
     @ParameterizedTest(name = "{0}")

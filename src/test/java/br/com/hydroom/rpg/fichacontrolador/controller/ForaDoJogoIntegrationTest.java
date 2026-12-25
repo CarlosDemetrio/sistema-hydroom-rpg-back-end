@@ -130,6 +130,7 @@ class ForaDoJogoIntegrationTest extends ContratoMvcTestBase {
         corpos.put("PUT /api/v1/fichas/{fichaId}/anotacoes/{id}", "{\"titulo\":\"Outro\"}");
         corpos.put("POST /api/v1/fichas/{fichaId}/anotacao-pastas", "{\"nome\":\"Nova pasta\"}");
         corpos.put("PUT /api/v1/fichas/{fichaId}/anotacao-pastas/{id}", "{\"nome\":\"Outra pasta\"}");
+        corpos.put("PUT /api/v1/fichas/{fichaId}/kit-inicial", "{\"equipados\":[]}");
         String ajuste = "{\"alvo\":\"VIDA\",\"valor\":1,\"nome\":\"Bênção\"}";
         corpos.put("POST /api/v1/fichas/{fichaId}/ajustes", ajuste);
         corpos.put("PUT /api/v1/fichas/{fichaId}/ajustes/{ajusteId}", ajuste);

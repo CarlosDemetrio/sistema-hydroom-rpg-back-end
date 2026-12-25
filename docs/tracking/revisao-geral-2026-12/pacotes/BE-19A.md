@@ -61,3 +61,9 @@ Entrega: hashes, `diff --stat`, saída dos testes, veredito, JSON de `estado-com
 - "Se o jogo permitir" é por condição (`jogadorPodeAplicar`), não uma chave do jogo.
 - Descansar também encerra as de rodadas.
 - Os números do padrão são chute inicial para o Mestre ajustar.
+
+## Atualização do Orquestrador (25/12, 05:12)
+- **Parte desligável `CONDICOES`** (o dono quer tudo desligável), ligada por padrão, pelo mesmo mecanismo das outras: desligada, nenhuma condição conta no cálculo, as listas vêm vazias e escrever dá 422; religar devolve tudo como estava. Mudar a chave recalcula as fichas, como nas outras partes que mexem em números.
+- NPC escondido: jogador não descobre nome nem quantidade por nenhuma rota nem recusa.
+- Excluir ou editar condição, efeito e exportar/importar seguem os padrões atuais (versão das regras, travas, recusa por conflito, limites de valores).
+- Avançar rodada em vários: travar as fichas em ordem de id. Repetir o mesmo `acaoId` não avança.

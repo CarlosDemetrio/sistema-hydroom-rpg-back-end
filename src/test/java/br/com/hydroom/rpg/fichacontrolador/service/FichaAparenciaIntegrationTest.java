@@ -235,6 +235,78 @@ class FichaAparenciaIntegrationTest {
         assertThat(depois.olhos()).isEqualTo("cinzentos");
     }
 
+    /** Humano (idade de 16 a 90), ficha concluída com a idade 100 liberada pelo Mestre. */
+    private Long humanoLiberado() {
+        Raca humano = racaRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).stream()
+                .filter(r -> r.getNome().equals("Humano")).findFirst().orElseThrow();
+        Long ficha = ficha(humano);
+        autenticar(mestre);
+        aparenciaService.salvar(ficha, pedido(170, "70", 100, true));
+        sincronizar();
+        autenticar(jogador);
+        fichaService.completar(ficha);
+        sincronizar();
+        return ficha;
+    }
+
+    private static AparenciaRequest pedido(Integer altura, String peso, Integer idade, Boolean liberado) {
+        return new AparenciaRequest(altura, new BigDecimal(peso), idade, "castanhos", "preto", null, null, liberado);
+    }
+
+    @Test
+    @DisplayName("jogador muda outro campo dentro da raça: a liberação fica")
+    void liberacaoFicaComOutroCampoDentroDaRaca() {
+        Long ficha = humanoLiberado();
+
+        // O PUT do parecer: peso novo, idade liberada como estava
+        AparenciaResponse gravada = aparenciaService.salvar(ficha, pedido(170, "80", 100, true));
+
+        assertThat(gravada.foraDaRacaLiberado()).isTrue();
+        AparenciaResponse lida = reler(ficha);
+        assertThat(lida.foraDaRacaLiberado()).isTrue();
+        assertThat(lida.peso()).isEqualByComparingTo("80");
+        assertThat(lida.idade()).isEqualTo(100);
+    }
+
+    @Test
+    @DisplayName("jogador manda valor novo fora da raça: recusado no campo e nada é gravado")
+    void valorNovoForaDaRacaERecusado() {
+        Long ficha = humanoLiberado();
+
+        CampoForaDaRegraException erro = assertThrows(CampoForaDaRegraException.class,
+                () -> aparenciaService.salvar(ficha, pedido(170, "80", 101, true)));
+
+        assertThat(erro.getErrors()).containsOnlyKeys("aparencia.idade");
+        AparenciaResponse lida = reler(ficha);
+        assertThat(lida.foraDaRacaLiberado()).isTrue();
+        assertThat(lida.peso()).isEqualByComparingTo("70");
+        assertThat(lida.idade()).isEqualTo(100);
+    }
+
+    @Test
+    @DisplayName("jogador traz o campo liberado para dentro: a liberação cai só quando não sobra nenhum fora")
+    void liberacaoCaiSemCampoFora() {
+        Long ficha = humanoLiberado();
+        autenticar(mestre);
+        aparenciaService.salvar(ficha, pedido(900, "70", 100, true));
+        sincronizar();
+        autenticar(jogador);
+
+        assertThat(aparenciaService.salvar(ficha, pedido(900, "70", 40, null)).foraDaRacaLiberado()).isTrue();
+        sincronizar();
+        assertThat(aparenciaService.salvar(ficha, pedido(170, "70", 40, null)).foraDaRacaLiberado()).isFalse();
+    }
+
+    @Test
+    @DisplayName("o que o Mestre faz não muda: mantém, retira e grava fora da raça")
+    void mestreNaoMuda() {
+        Long ficha = humanoLiberado();
+        autenticar(mestre);
+
+        assertThat(aparenciaService.salvar(ficha, pedido(170, "80", 101, null)).foraDaRacaLiberado()).isTrue();
+        assertThat(aparenciaService.salvar(ficha, pedido(170, "80", 101, false)).foraDaRacaLiberado()).isFalse();
+    }
+
     @Test
     @DisplayName("ficha ativa: jogador não grava valor novo fora da raça, regrava o antigo; o Mestre grava")
     void fichaAtiva() {

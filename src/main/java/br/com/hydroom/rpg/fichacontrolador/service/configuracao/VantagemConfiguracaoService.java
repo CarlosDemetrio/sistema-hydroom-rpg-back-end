@@ -20,6 +20,7 @@ import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoAptidaoReposit
 import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoAtributoRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoClasseRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoRacaRepository;
+import br.com.hydroom.rpg.fichacontrolador.repository.FichaVantagemRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.VantagemConfigRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.VantagemPreRequisitoRepository;
 import br.com.hydroom.rpg.fichacontrolador.service.FormulaEvaluatorService;
@@ -33,6 +34,7 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
 /**
@@ -71,6 +73,9 @@ public class VantagemConfiguracaoService extends AbstractConfiguracaoService<Van
 
     @Autowired
     private Eventos eventos;
+
+    @Autowired
+    private FichaVantagemRepository fichaVantagemRepository;
 
     public VantagemConfiguracaoService(VantagemConfigRepository repository) {
         super(repository, "Vantagem");
@@ -120,6 +125,7 @@ public class VantagemConfiguracaoService extends AbstractConfiguracaoService<Van
             null,
             TipoSigla.VANTAGEM
         );
+        ajustarAoTipo(configuracao, configuracao.getTipoVantagem());
         validarFormulaCusto(configuracao.getFormulaCusto());
     }
 
@@ -139,6 +145,17 @@ public class VantagemConfiguracaoService extends AbstractConfiguracaoService<Van
                 TipoSigla.VANTAGEM
             );
         }
+        TipoVantagem tipoAtual = configuracaoExistente.getTipoVantagem();
+        TipoVantagem tipoNovo = configuracaoAtualizada.getTipoVantagem() != null
+                ? configuracaoAtualizada.getTipoVantagem() : tipoAtual;
+        if (tipoAtual != tipoNovo
+                && (tipoAtual == TipoVantagem.DESVANTAGEM || tipoNovo == TipoVantagem.DESVANTAGEM)
+                && fichaVantagemRepository.existsByVantagemConfigId(configuracaoExistente.getId())) {
+            throw new ConflictException("'" + configuracaoExistente.getNome()
+                    + "' está em ficha: retire das fichas antes de mudar o tipo");
+        }
+        ajustarAoTipo(configuracaoAtualizada, tipoNovo);
+
         if (configuracaoAtualizada.getFormulaCusto().isBlank()
                 && configuracaoExistente.getTipoVantagem() == TipoVantagem.INSOLITUS) {
             configuracaoAtualizada.setFormulaCusto("0");
@@ -147,6 +164,18 @@ public class VantagemConfiguracaoService extends AbstractConfiguracaoService<Van
             throw new ValidationException("A fórmula de custo é obrigatória");
         }
         validarFormulaCusto(configuracaoAtualizada.getFormulaCusto());
+    }
+
+    /** Desvantagem não tem custo; os outros tipos não devolvem ponto nem são escolhidos como desvantagem. */
+    private void ajustarAoTipo(VantagemConfig configuracao, TipoVantagem tipo) {
+        if (tipo == TipoVantagem.DESVANTAGEM) {
+            configuracao.setFormulaCusto("0");
+            configuracao.setPermiteEscolhaJogador(Boolean.TRUE.equals(configuracao.getPermiteEscolhaJogador()));
+            configuracao.setPontosDevolvidos(Objects.requireNonNullElse(configuracao.getPontosDevolvidos(), 0));
+        } else {
+            configuracao.setPermiteEscolhaJogador(false);
+            configuracao.setPontosDevolvidos(0);
+        }
     }
 
     /**
@@ -385,5 +414,7 @@ public class VantagemConfiguracaoService extends AbstractConfiguracaoService<Van
         if (atualizado.getTipoVantagem() != null) {
             existente.setTipoVantagem(atualizado.getTipoVantagem());
         }
+        existente.setPermiteEscolhaJogador(atualizado.getPermiteEscolhaJogador());
+        existente.setPontosDevolvidos(atualizado.getPontosDevolvidos());
     }
 }

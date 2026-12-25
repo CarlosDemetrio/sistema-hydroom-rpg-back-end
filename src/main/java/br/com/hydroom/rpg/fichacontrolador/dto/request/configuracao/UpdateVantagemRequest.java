@@ -3,6 +3,7 @@ package br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao;
 import jakarta.validation.constraints.Pattern;
 import br.com.hydroom.rpg.fichacontrolador.mapper.TextoOpcional;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoVantagem;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Size;
 
@@ -39,5 +40,11 @@ public record UpdateVantagemRequest(
 
     Long categoriaVantagemId,
 
-    TipoVantagem tipoVantagem
+    TipoVantagem tipoVantagem,
+
+    Boolean permiteEscolhaJogador,
+
+    @Min(value = 0, message = "Pontos devolvidos não podem ser negativos")
+    @Max(value = 100, message = "Pontos devolvidos: no máximo 100")
+    Integer pontosDevolvidos
 ) {}

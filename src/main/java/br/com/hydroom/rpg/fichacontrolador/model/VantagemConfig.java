@@ -89,6 +89,14 @@ public class VantagemConfig extends BaseEntity implements ConfiguracaoEntity {
     @Column(name = "tipo_vantagem", nullable = false, length = 20)
     private TipoVantagem tipoVantagem = TipoVantagem.VANTAGEM;
 
+    /** Só para DESVANTAGEM: o jogador pode escolhê-la na criação. Nulo em linha antiga = não. */
+    @Column(name = "permite_escolha_jogador")
+    private Boolean permiteEscolhaJogador;
+
+    /** Só para DESVANTAGEM: pontos de vantagem devolvidos por nível. Nulo em linha antiga = 0. */
+    @Column(name = "pontos_devolvidos")
+    private Integer pontosDevolvidos;
+
     @Builder.Default
     @Column(name = "ordem_exibicao")
     private Integer ordemExibicao = 0;

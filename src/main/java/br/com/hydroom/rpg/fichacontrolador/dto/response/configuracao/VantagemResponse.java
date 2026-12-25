@@ -22,5 +22,7 @@ public record VantagemResponse(
     List<VantagemPreRequisitoResponse> preRequisitos,
     List<VantagemEfeitoResponse> efeitos,
     LocalDateTime dataCriacao,
-    LocalDateTime dataUltimaAtualizacao
+    LocalDateTime dataUltimaAtualizacao,
+    Boolean permiteEscolhaJogador,
+    Integer pontosDevolvidos
 ) {}

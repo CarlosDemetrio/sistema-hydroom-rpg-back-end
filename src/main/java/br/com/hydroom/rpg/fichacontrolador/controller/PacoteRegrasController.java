@@ -97,6 +97,7 @@ public class PacoteRegrasController {
         return new VantagemResponse(r.id(), r.jogoId(), r.nome(), r.sigla(), r.descricao(),
                 r.categoriaVantagemId(), r.categoriaNome(), r.tipoVantagem(), r.nivelMaximo(), r.formulaCusto(),
                 r.descricaoEfeito(), r.ordemExibicao(), visiveis, r.efeitos(),
-                r.dataCriacao(), r.dataUltimaAtualizacao());
+                r.dataCriacao(), r.dataUltimaAtualizacao(),
+                r.permiteEscolhaJogador(), r.pontosDevolvidos());
     }
 }

@@ -38,6 +38,19 @@ public record FichaResponse(
     /** Id da imagem de avatar; nulo quando a ficha não tem. */
     Long avatarImagemId
 ) {
+    /** O que o Jogador vê de um NPC sem os números liberados: só o nome e a imagem. */
+    public FichaResponse soNomeEImagem() {
+        return new FichaResponse(id, jogoId, nome, null, null, null, null, null, null, null, null, null,
+                null, null, null, null, null, isNpc, null, null, null, false, null, null, avatarImagemId);
+    }
+
+    public FichaResponse comAcessoAosNumeros() {
+        return new FichaResponse(id, jogoId, nome, jogadorId, racaId, racaNome, classeId, classeNome,
+                generoId, generoNome, indoleId, indoleNome, presencaId, presencaNome, nivel, xp,
+                renascimentos, isNpc, descricao, status, visivelGlobalmente, true,
+                dataCriacao, dataUltimaAtualizacao, avatarImagemId);
+    }
+
     public FichaResponse comAvatar(Long imagemId) {
         return new FichaResponse(id, jogoId, nome, jogadorId, racaId, racaNome, classeId, classeNome,
                 generoId, generoNome, indoleId, indoleNome, presencaId, presencaNome, nivel, xp,

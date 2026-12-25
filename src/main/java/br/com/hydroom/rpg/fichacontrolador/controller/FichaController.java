@@ -137,6 +137,9 @@ public class FichaController {
     public ResponseEntity<FichaResponse> buscarPorId(@PathVariable Long id) {
         var ficha = fichaService.buscarPorId(id);
         var response = responder(ficha);
+        if (fichaService.soVeNomeEImagem(ficha)) {
+            response = response.soNomeEImagem();
+        }
         return ResponseEntity.ok(response);
     }
 
@@ -589,18 +592,11 @@ public class FichaController {
         if (!ficha.isNpc()) {
             return base;
         }
-        boolean temAcesso = fichaVisibilidadeService.temAcessoUsuarioAtual(ficha.getId());
-        // NPC só chega por esta rota ao Jogador: sem acesso, ele sabe que existe e não vê os números.
-        return new FichaResponse(
-                base.id(), base.jogoId(), base.nome(), base.jogadorId(),
-                base.racaId(), base.racaNome(), base.classeId(), base.classeNome(),
-                base.generoId(), base.generoNome(), base.indoleId(), base.indoleNome(),
-                base.presencaId(), base.presencaNome(),
-                temAcesso ? base.nivel() : null, temAcesso ? base.xp() : null,
-                temAcesso ? base.renascimentos() : null, base.isNpc(), base.descricao(), base.status(),
-                base.visivelGlobalmente(), temAcesso,
-                base.dataCriacao(), base.dataUltimaAtualizacao(), base.avatarImagemId()
-        );
+        // NPC só chega por esta rota ao Jogador: sem acesso, ele sabe que existe e vê o nome e a imagem
+        if (!fichaVisibilidadeService.temAcessoUsuarioAtual(ficha.getId())) {
+            return base.soNomeEImagem();
+        }
+        return base.comAcessoAosNumeros();
     }
 
     private FichaResponse responder(Ficha ficha) {

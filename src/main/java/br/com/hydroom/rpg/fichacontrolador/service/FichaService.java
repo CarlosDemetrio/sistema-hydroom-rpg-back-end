@@ -240,8 +240,26 @@ public class FichaService {
         Ficha ficha = fichaRepository.findByIdWithRelationships(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + id));
 
-        verificarAcessoLeitura(ficha);
+        if (!soVeNomeEImagem(ficha)) {
+            verificarAcessoLeitura(ficha);
+        }
         return ficha;
+    }
+
+    /**
+     * NPC visível a todos, sem os números liberados para quem pede: o Jogador que participa do jogo
+     * o abre, mas a resposta leva só o nome e a imagem.
+     */
+    public boolean soVeNomeEImagem(Ficha ficha) {
+        if (!ficha.isNpc() || !ficha.isVisivelGlobalmente()) {
+            return false;
+        }
+        Usuario usuarioAtual = getUsuarioAtual();
+        Long jogoId = ficha.getJogo().getId();
+        return !jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
+                        jogoId, usuarioAtual.getId(), RoleJogo.MESTRE)
+                && !fichaVisibilidadeRepository.existsByFichaIdAndJogadorId(ficha.getId(), usuarioAtual.getId())
+                && authorizationService.participaDoJogo(jogoId, usuarioAtual.getId());
     }
 
     /**

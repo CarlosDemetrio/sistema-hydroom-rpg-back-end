@@ -51,6 +51,40 @@ class NpcVisivelIntegrationTest extends ContratoMvcTestBase {
     }
 
     @Test
+    @DisplayName("Travado: na lista e por id só saem nome e imagem; o Mestre vê tudo")
+    void travado() throws Exception {
+        for (Map<String, Object> visto : List.of(naLista(npc), porId(jogador, npc))) {
+            assertThat(preenchidos(visto)).containsExactlyInAnyOrder(TRAVADO);
+            assertThat(visto).containsEntry("nome", "Vilão").containsEntry("isNpc", true)
+                    .containsEntry("jogadorTemAcessoStats", false)
+                    .containsEntry("avatarImagemId", avatar.intValue());
+        }
+        assertThat(porId(mestre, npc))
+                .containsKeys("racaNome", "classeNome", "status", "descricao", "nivel")
+                .containsEntry("descricao", "Segredo").containsEntry("avatarImagemId", avatar.intValue());
+        assertThat(preenchidos(porId(mestre, npc))).contains("racaNome", "classeNome", "status", "nivel");
+        como(jogador, get("/api/v1/fichas/{id}/resumo", npc)).andExpect(status().isForbidden());
+
+        gravar("travado-jogador", porId(jogador, npc));
+        gravar("travado-mestre", porId(mestre, npc));
+    }
+
+    @Test
+    @DisplayName("Liberado: o Jogador vê a ficha como antes, na lista e por id")
+    void liberado() throws Exception {
+        liberar(npc);
+
+        for (Map<String, Object> visto : List.of(naLista(npc), porId(jogador, npc))) {
+            assertThat(preenchidos(visto)).contains("racaNome", "classeNome", "status", "nivel", "descricao",
+                    "avatarImagemId");
+        }
+        assertThat(naLista(npc)).containsEntry("jogadorTemAcessoStats", true);
+
+        gravar("liberado-jogador", naLista(npc));
+        gravar("liberado-mestre", porId(mestre, npc));
+    }
+
+    @Test
     @DisplayName("A lista inteira busca os avatares numa consulta só; sem avatar sai nulo")
     void avataresNumaConsulta() throws Exception {
         Long semAvatar = criarNpc("Anônimo", true);

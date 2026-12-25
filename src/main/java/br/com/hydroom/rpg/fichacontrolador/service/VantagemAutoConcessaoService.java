@@ -6,6 +6,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.FichaVantagem;
 import br.com.hydroom.rpg.fichacontrolador.model.RacaVantagemPreDefinida;
 import br.com.hydroom.rpg.fichacontrolador.model.VantagemConfig;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.OrigemVantagem;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoTitulo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.repository.ClasseVantagemPreDefinidaRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaVantagemRepository;
@@ -45,6 +46,7 @@ public class VantagemAutoConcessaoService {
     private final ClasseVantagemPreDefinidaRepository classeVantagemRepo;
     private final RacaVantagemPreDefinidaRepository racaVantagemRepo;
     private final FichaVantagemRepository fichaVantagemRepository;
+    private final FichaTituloService fichaTituloService;
 
     /**
      * Concede automaticamente as vantagens pré-definidas para um nível específico.
@@ -179,6 +181,11 @@ public class VantagemAutoConcessaoService {
                 .origem(OrigemVantagem.SISTEMA)
                 .build();
 
-        return fichaVantagemRepository.save(fichaVantagem);
+        FichaVantagem salva = fichaVantagemRepository.save(fichaVantagem);
+        // Título que a raça ou a classe dá também passa a aparecer, se for o primeiro
+        if (vantagemConfig.getTipoVantagem() == TipoVantagem.TITULO) {
+            fichaTituloService.aoReceber(ficha, TipoTitulo.CADASTRADO, salva.getId());
+        }
+        return salva;
     }
 }

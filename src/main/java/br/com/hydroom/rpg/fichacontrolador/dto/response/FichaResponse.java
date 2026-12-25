@@ -34,5 +34,14 @@ public record FichaResponse(
      */
     Boolean jogadorTemAcessoStats,
     LocalDateTime dataCriacao,
-    LocalDateTime dataUltimaAtualizacao
-) {}
+    LocalDateTime dataUltimaAtualizacao,
+    /** O título que aparece junto do nome; nulo sem título exibido. */
+    String titulo
+) {
+    public FichaResponse comTitulo(String titulo) {
+        return new FichaResponse(id, jogoId, nome, jogadorId, racaId, racaNome, classeId, classeNome,
+                generoId, generoNome, indoleId, indoleNome, presencaId, presencaNome, nivel, xp,
+                renascimentos, isNpc, descricao, status, visivelGlobalmente, jogadorTemAcessoStats,
+                dataCriacao, dataUltimaAtualizacao, titulo);
+    }
+}

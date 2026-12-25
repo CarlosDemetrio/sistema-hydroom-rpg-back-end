@@ -480,3 +480,7 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - 14:32 BE-61 corrigido (69e4a785): 0 de 150 quebras no PostgreSQL. Pacotes de cache prontos: BE-63, FE-89, OPS-10 (BE-65 antes é obrigatório).
 - Pedidos novos: FE-100 (menu da conta solto e foto que nunca aparece), BE-66/FE-101 (trocar a foto), análise de UX do Mestre (organização, transição jogo/configurações, espaço vazio no computador) e depois do jogador. Ambiente de QA ligado (4211/8091/8099, banco ficha_ux).
 - Decisão do dono ("pode ser"): dois Mestres mudando o mesmo cadastro, o segundo recebe aviso, o sistema não grava por cima e mantém o que foi digitado (FE-89).
+- 14:50 Vigia entregou o uso do Mestre e do jogador (evidência em entregas/lidas: vigia-1447-ux-mestre, vigia-1449-ux-jogador). Bitácula desenha a do Mestre; a do jogador vem depois.
+- Defeitos do jogador achados na rodada, ainda sem pacote: seletor mostra um jogo e a ficha é de outro; vida e membros "0 / 0"; bônus sem origem; trocar de raça só avisa o que saiu na Revisão; Voltar/Próximo somem com a busca em foco; contador "de 5" vira "de 6"; sem rede, a Mochila mostra vida antiga.
+- Perguntado ao dono, sem resposta: começar já por jogo certo nas configurações, "Voltar ao jogo" e partes desligadas.
+- Pacotes FE-102 (agrupar por tag) e análise do MCP (Autômato) abertos.

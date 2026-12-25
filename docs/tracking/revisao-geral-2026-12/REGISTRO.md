@@ -607,3 +607,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - RETOMADA (25/12, 18:38, limite de uso do Orquestrador): servidor do lote 1 (9e28b2d6) sendo publicado pelo Cais; conferir a entrega cais-*-publicado. Só depois, telas: fix/fe-juncao-7 ed811678 num commit único sobre origin/main do front (f4da0adc) e deploy-cloudflare.yml com front_ref completo.
 - Prontos para revisar ou juntar no lote 2: IPv6 d177e380 (aprovado), BE-73/76 (aprovados), BE-69 7dba3655 (revisar; não enxerga companheiros), foto 75bedb9e e BE-86 parte 2 6e734a27 (Ferrete), FE-96 (ajustes com o Cabrestante). Entregas novas em entregas/ e entregas/lidas.
 - Obelisco no BE-93; BE-94 e telas da ascensão com o Zodíaco; cache com Corisco, Centelha e Cais.
+- Lote 1 no ar: servidor 9e28b2d6 (37 s fora) e telas fe34a5b5 (run 51852185477; conferir conclusão). OPS-10 pausado sem commit em wt-ops-borda, 28/28 na prova local.

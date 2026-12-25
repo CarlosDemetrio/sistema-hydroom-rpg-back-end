@@ -14,8 +14,12 @@ import br.com.hydroom.rpg.fichacontrolador.service.metricas.MedidasDaFicha;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.core.env.Environment;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 
 import java.io.IOException;
 import java.net.Socket;
@@ -23,6 +27,7 @@ import java.net.URI;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -44,6 +49,8 @@ class MetricasInternasIntegrationTest extends EventosHttpTestBase {
     @Autowired private PortaDeMetricas portaDeMetricas;
     @Autowired private MedidasDaFicha medidas;
     @Autowired private FichaCalculationService calculo;
+    @Autowired @Qualifier("requestMappingHandlerMapping") private RequestMappingHandlerMapping rotas;
+    @Autowired private Environment ambiente;
 
     private HttpResponse<String> naInterna(String metodo, String caminho) throws Exception {
         return http.send(HttpRequest.newBuilder(URI.create("http://localhost:" + portaDeMetricas.porta() + caminho))
@@ -169,6 +176,39 @@ class MetricasInternasIntegrationTest extends EventosHttpTestBase {
                 assertThat(rotas.group(1)).doesNotMatch(".*/\\d+(/.*)?");
             }
         }
+    }
+
+    @Test
+    @DisplayName("Toda rota de leitura usada tem medida, nas dez faixas, e o teto de rotas passa do total")
+    void todasAsRotasMedidas() throws Exception {
+        var mapeadas = rotas.getHandlerMethods().keySet();
+        long total = mapeadas.stream().flatMap(r -> r.getPatternValues().stream()).distinct().count();
+        // A folga é dos rótulos que não são rota: /**, UNKNOWN, REDIRECTION e afins
+        assertThat(ambiente.getRequiredProperty("management.metrics.web.server.max-uri-tags", Long.class))
+                .as("teto de rotas medidas, com %d rotas no sistema", total)
+                .isGreaterThanOrEqualTo(total + 20);
+
+        List<String> leituras = mapeadas.stream()
+                .filter(r -> r.getMethodsCondition().getMethods().contains(RequestMethod.GET))
+                .flatMap(r -> r.getPatternValues().stream()).distinct()
+                .filter(rota -> !rota.equals("/api/v1/eventos"))
+                .toList();
+        String cookie = entrar(usuario("Leitor"));
+        for (String rota : leituras) {
+            chamar(rota.replaceAll("\\{[^}]+}", "1"), cookie);
+        }
+
+        String saida = ler();
+        assertThat(leituras).hasSizeGreaterThan(100)
+                .allSatisfy(rota -> assertThat(saida).contains("uri=\"" + rota + "\""));
+        List<String> pedidos = saida.lines().filter(l -> l.startsWith("http_server_requests_seconds")).toList();
+        assertThat(pedidos.stream().filter(l -> l.contains("uri=\"/api/public/health\"") && l.contains("_bucket{"))
+                .map(l -> l.replaceAll(".*[{,]le=\"([^\"]+)\".*", "$1")))
+                .containsExactly("0.025", "0.05", "0.1", "0.2", "0.3", "0.5", "1.0", "2.0", "5.0", "10.0", "+Inf");
+        System.out.printf("METRICAS rotas=%d leituras=%d series_de_pedidos=%d series_de_pedidos_em_andamento=%d "
+                        + "series_no_total=%d bytes=%d%n", total, leituras.size(), pedidos.size(),
+                saida.lines().filter(l -> l.startsWith("http_server_requests_active")).count(),
+                saida.lines().filter(l -> !l.startsWith("#")).count(), saida.length());
     }
 
     private void enviarImagem(Long fichaId, String cookie, byte[] conteudo) throws Exception {

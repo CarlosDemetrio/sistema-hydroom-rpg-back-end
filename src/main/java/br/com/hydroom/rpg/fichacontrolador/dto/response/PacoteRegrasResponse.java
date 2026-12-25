@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.dto.response;
 
+import br.com.hydroom.rpg.fichacontrolador.model.enums.ModoCustoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.configuracao.*;
 
 import java.util.List;
@@ -27,5 +28,6 @@ public record PacoteRegrasResponse(
         List<IndoleResponse> indoles,
         List<PresencaResponse> presencas,
         List<DadoProspeccaoResponse> dadosProspeccao,
-        List<HabilidadeConfigResponse> habilidades
+        List<HabilidadeConfigResponse> habilidades,
+        ModoCustoVantagem modoCustoVantagem
 ) {}

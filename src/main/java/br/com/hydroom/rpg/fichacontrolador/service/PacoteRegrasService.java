@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.model.enums.ModoCustoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoVantagem;
@@ -44,6 +45,7 @@ public class PacoteRegrasService {
     private final PresencaConfiguracaoService presencas;
     private final DadoProspeccaoConfiguracaoService dados;
     private final HabilidadeConfigService habilidades;
+    private final PartesDoJogoService partesDoJogoService;
 
     public record Pacote(
             Long versao,
@@ -68,7 +70,8 @@ public class PacoteRegrasService {
             List<IndoleConfig> indoles,
             List<PresencaConfig> presencas,
             List<DadoProspeccaoConfig> dadosProspeccao,
-            List<HabilidadeConfig> habilidades
+            List<HabilidadeConfig> habilidades,
+            ModoCustoVantagem modoCustoVantagem
     ) {}
 
     /**
@@ -121,7 +124,8 @@ public class PacoteRegrasService {
                 indoles.listar(jogoId),
                 presencas.listar(jogoId),
                 dados.listar(jogoId),
-                habilidades.listar(jogoId)));
+                habilidades.listar(jogoId),
+                partesDoJogoService.doJogo(jogoId).modoCustoVantagem()));
     }
 
     /** Mesma saída de buscar dono por dono: na ordem dos donos e, em cada um, na ordem recebida. */

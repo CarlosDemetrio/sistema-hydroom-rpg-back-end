@@ -17,7 +17,7 @@ import java.math.BigDecimal;
  *   <li>BONUS_VIDA_MEMBRO → membroAlvoId obrigatório</li>
  *   <li>BONUS_VIDA, BONUS_ESSENCIA → nenhum alvo FK necessário</li>
  *   <li>DADO_UP → sem valor numérico</li>
- *   <li>FORMULA_CUSTOMIZADA → formula obrigatório</li>
+ *   <li>FORMULA_CUSTOMIZADA → formula obrigatório; atributoAlvoId ou bonusAlvoId opcional</li>
  * </ul>
  */
 public record CriarVantagemEfeitoRequest(

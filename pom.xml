@@ -5,7 +5,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.0.11</version>
+        <version>4.2.1</version>
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
     <groupId>br.com.hydroom.rpg</groupId>
@@ -28,6 +28,10 @@
     </scm>
     <properties>
         <java.version>25</java.version>
+        <!-- Segura o Hibernate na linha do Spring Boot 4.0. No 7.4, que vem com o Boot 4.1 e 4.2, "associacao.id"
+             vira INNER JOIN que esconde o pai apagado: nome de pasta repetido passa e o Mestre nao reativa o
+             jogo. Tirar so junto com o BE-78. -->
+        <hibernate.version>7.2.26.Final</hibernate.version>
         <mapstruct.version>1.5.5.Final</mapstruct.version>
         <native.maven.plugin.version>0.10.6</native.maven.plugin.version>
         <!-- Vazio por padrao; o JaCoCo (prepare-agent) preenche antes do surefire. -->
@@ -98,7 +102,7 @@
         <dependency>
             <groupId>org.springdoc</groupId>
             <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
-            <version>3.0.2</version>
+            <version>3.3.1</version>
         </dependency>
 
         <!-- Expression Parser for Formula Evaluation -->

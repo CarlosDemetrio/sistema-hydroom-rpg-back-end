@@ -17,8 +17,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -156,6 +158,24 @@ public class VantagemAutoConcessaoService {
             }
         }
         return doPerfil;
+    }
+
+    /**
+     * Por vantagem que a raça ou a classe só dão acima do nível da ficha, o menor nível que a dá.
+     */
+    public Map<Long, Integer> niveisAcimaDoAtual(Ficha ficha) {
+        int nivelAtual = ficha.getNivel() != null ? ficha.getNivel() : 1;
+        Map<Long, Integer> niveis = new HashMap<>();
+        if (ficha.getClasse() != null) {
+            classeVantagemRepo.findAcimaDoNivel(ficha.getClasse().getId(), nivelAtual)
+                    .forEach(p -> niveis.merge(p.getVantagemConfig().getId(), p.getNivel(), Math::min));
+        }
+        if (ficha.getRaca() != null) {
+            racaVantagemRepo.findAcimaDoNivel(ficha.getRaca().getId(), nivelAtual)
+                    .forEach(p -> niveis.merge(p.getVantagemConfig().getId(), p.getNivel(), Math::min));
+        }
+        niveis.keySet().removeAll(idsDoPerfil(ficha));
+        return niveis;
     }
 
     /**

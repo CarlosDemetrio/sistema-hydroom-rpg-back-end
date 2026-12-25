@@ -31,4 +31,8 @@ public interface RacaVantagemPreDefinidaRepository extends JpaRepository<RacaVan
 
     boolean existsByRacaIdAndNivelAndVantagemConfigId(
         Long racaId, int nivel, Long vantagemConfigId);
+
+    @Query("SELECT p FROM RacaVantagemPreDefinida p JOIN FETCH p.vantagemConfig "
+            + "WHERE p.raca.id = :id AND p.nivel > :nivel AND p.deletedAt IS NULL ORDER BY p.nivel DESC")
+    List<RacaVantagemPreDefinida> findAcimaDoNivel(@Param("id") Long id, @Param("nivel") int nivel);
 }

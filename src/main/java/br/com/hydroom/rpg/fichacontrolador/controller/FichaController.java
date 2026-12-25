@@ -11,7 +11,9 @@ import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarVisibilidadeRequ
 import br.com.hydroom.rpg.fichacontrolador.dto.request.ComprarVantagemRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.ConcederProspeccaoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.ConcederXpRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.CorrigirXpRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CreateFichaRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.CorrecaoXpResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.DuplicarFichaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.FichaPreviewRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.NpcCreateRequest;
@@ -26,6 +28,8 @@ import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaEstadoCombateRespon
 import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaPreviewResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaResumoResponse;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.XpHistoricoResponse;
+import br.com.hydroom.rpg.fichacontrolador.service.FichaXpService;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaVantagemResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.VantagemDisponivelResponse;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaVantagem;
@@ -72,6 +76,7 @@ import java.util.function.Function;
 public class FichaController {
 
     private final FichaService fichaService;
+    private final FichaXpService fichaXpService;
     private final FichaMapper fichaMapper;
     private final FichaTituloService fichaTituloService;
     private final FichaVantagemService fichaVantagemService;
@@ -528,6 +533,23 @@ public class FichaController {
             @Valid @RequestBody ConcederXpRequest request) {
         var resumo = fichaService.concederXp(id, request);
         return ResponseEntity.ok(resumo);
+    }
+
+    @GetMapping("/api/v1/fichas/{id}/xp")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @Operation(summary = "Histórico de XP da ficha", description = "Do mais novo ao mais velho. Mestre ou dono; de NPC, só o Mestre.")
+    public ResponseEntity<XpHistoricoResponse> historicoXp(@PathVariable Long id) {
+        return ResponseEntity.ok(fichaXpService.historico(id));
+    }
+
+    @PostMapping("/api/v1/fichas/{id}/xp/correcoes")
+    @PreAuthorize("hasRole('MESTRE')")
+    @Operation(summary = "Corrigir o XP da ficha (Apenas MESTRE)",
+            description = "Lançamento com sinal; o nível passa a ser o do XP novo. simular=true não grava nada.")
+    public ResponseEntity<CorrecaoXpResponse> corrigirXp(
+            @PathVariable Long id,
+            @Valid @RequestBody CorrigirXpRequest request) {
+        return ResponseEntity.ok(fichaXpService.corrigir(id, request));
     }
 
     // ==================== VISIBILIDADE NPC ====================

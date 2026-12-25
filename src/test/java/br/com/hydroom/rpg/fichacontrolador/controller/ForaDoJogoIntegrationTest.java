@@ -118,6 +118,7 @@ class ForaDoJogoIntegrationTest extends ContratoMvcTestBase {
         corpos.put("POST /api/v1/fichas/{id}/prospeccao/usar",
                 "{\"dadoProspeccaoConfigId\":%d}".formatted(dados.getFirst()));
         corpos.put("PUT /api/v1/fichas/{id}/status", "{\"status\":\"MORTA\"}");
+        corpos.put("POST /api/v1/fichas/{id}/xp/correcoes", "{\"xp\":10,\"motivo\":\"Acerto\"}");
         corpos.put("PUT /api/v1/fichas/{id}/xp", "{\"xp\":100}");
         corpos.put("POST /api/v1/fichas/{id}/visibilidade", "{\"jogadoresIds\":[],\"substituir\":true}");
         corpos.put("PATCH /api/v1/fichas/{id}/visibilidade/global", "{\"visivelGlobalmente\":false}");

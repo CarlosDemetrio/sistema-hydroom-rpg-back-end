@@ -268,19 +268,23 @@ public class PropostaService {
 
     /** Desfazer a criação exclui o NPC, e com ele iria o que o Mestre deu a ele depois. */
     private void exigirNpcCriadoIntocado(Long jogoId, PropostaIa original) {
-        Set<String> criados = mudancas(original).stream()
-                .filter(m -> TipoCadastroIa.NPC.name().equals(m.tipo()) && m.antes() == null)
-                .map(Mudanca::nomeDepois)
-                .collect(Collectors.toSet());
+        Set<String> criados = npcsCriados(original);
         if (criados.isEmpty()) {
             return;
         }
         // A hora de aplicação é cortada no milissegundo
         List<String> mexidos = npcs.mexidos(jogoId, criados, original.getAplicadaEm().plus(1, ChronoUnit.MILLIS));
         if (!mexidos.isEmpty()) {
-            throw new ConflictException("Não dá para desfazer: o Mestre mexeu nestes NPC depois da proposta: "
+            throw new ConflictException("Não dá para desfazer: estes NPC mudaram depois da proposta: "
                     + String.join(", ", mexidos) + ".");
         }
+    }
+
+    private Set<String> npcsCriados(PropostaIa original) {
+        return mudancas(original).stream()
+                .filter(m -> TipoCadastroIa.NPC.name().equals(m.tipo()) && m.antes() == null)
+                .map(Mudanca::nomeDepois)
+                .collect(Collectors.toSet());
     }
 
     /** Há consequência que nenhuma operação devolve, como o atributo que saiu das dificuldades de NPC. */
@@ -342,7 +346,10 @@ public class PropostaService {
         }
 
         if (desfazDe != null) {
-            exigirNpcCriadoIntocado(jogoId, propostas.findById(desfazDe).orElseThrow(PropostaService::naoEncontrada));
+            PropostaIa original = propostas.findById(desfazDe).orElseThrow(PropostaService::naoEncontrada);
+            // Só ao aplicar: ao propor a transação é de leitura, e o PostgreSQL recusa a trava
+            npcs.travar(jogoId, npcsCriados(original));
+            exigirNpcCriadoIntocado(jogoId, original);
         }
         RetratoDoJogo atual = retrato(jogoId);
         if (!diferentes(previstas, atual, true).isEmpty()) {

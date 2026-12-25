@@ -79,7 +79,7 @@ class NpcExecutor implements ExecutorDeCadastro {
         }
         conferirNomeLivre(jogoId, nome, null);
         Map<String, Object> dados = new LinkedHashMap<>(campos);
-        dados.put("nome", nome);
+        dados.put("nome", nome.trim());
         Map<String, String> trocados = trocarReferencias(jogoId, dados);
         NpcCreateRequest pedido = apoio.pedido(NpcCreateRequest.class, dados, trocados, "");
 
@@ -114,6 +114,7 @@ class NpcExecutor implements ExecutorDeCadastro {
         if (dados.containsKey("descricao") && dados.get("descricao") == null) {
             dados.put("descricao", "");
         }
+        dados.computeIfPresent("nome", (chave, valor) -> valor instanceof String texto ? texto.trim() : valor);
         if (dados.containsKey("nome")) {
             conferirNomeLivre(jogoId, String.valueOf(dados.get("nome")), id);
         } else {
@@ -177,6 +178,24 @@ class NpcExecutor implements ExecutorDeCadastro {
                 .toList();
     }
 
+    /**
+     * Trava as fichas dos NPCs citados, em ordem de id, para o que o Mestre der a eles esperar o desfazer.
+     * O contexto é limpo: a conferência a seguir tem de ler o que foi gravado antes da trava.
+     */
+    @Transactional
+    public void travar(Long jogoId, Set<String> nomes) {
+        if (nomes.isEmpty()) {
+            return;
+        }
+        fichaRepository.findByJogoIdAndIsNpcTrueWithRelationships(jogoId).stream()
+                .filter(npc -> nomes.contains(npc.getNome()))
+                .map(Ficha::getId)
+                .sorted()
+                .toList()
+                .forEach(fichaRepository::findByIdParaAlterar);
+        entityManager.clear();
+    }
+
     private boolean mudouDepois(Ficha npc, LocalDateTime desde) {
         if (npc.getUpdatedAt().isAfter(desde)) {
             return true;
@@ -238,7 +257,7 @@ class NpcExecutor implements ExecutorDeCadastro {
 
     private List<Ficha> comONome(Long jogoId, String nome) {
         return fichas.listarNpcs(jogoId).stream()
-                .filter(npc -> npc.getNome().equalsIgnoreCase(nome.trim()))
+                .filter(npc -> npc.getNome().trim().equalsIgnoreCase(nome.trim()))
                 .toList();
     }
 }

@@ -1,6 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
+import br.com.hydroom.rpg.fichacontrolador.service.ia.ConexaoIaService;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarJogoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.EditarJogoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.JogoPublicoResponse;
@@ -41,6 +42,7 @@ public class JogoService {
     private final GameConfigInitializerService configInitializerService;
     private final FichaRepository fichaRepository;
     private final Eventos eventos;
+    private final ConexaoIaService conexoesIa;
 
     public List<Jogo> listarJogosDoUsuario() {
         Usuario usuarioAtual = getUsuarioAtual();
@@ -166,6 +168,8 @@ public class JogoService {
 
         // Avisa antes: depois já não há participante a quem avisar
         eventos.jogo(id, "excluiu o jogo");
+
+        conexoesIa.revogarDoJogoExcluido(id);
 
         // As participações são encerradas junto com o jogo
         jogoParticipanteRepository.findByJogoId(id).forEach(JogoParticipante::delete);

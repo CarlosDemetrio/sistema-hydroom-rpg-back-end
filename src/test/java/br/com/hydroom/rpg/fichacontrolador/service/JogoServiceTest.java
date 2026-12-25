@@ -50,6 +50,9 @@ class JogoServiceTest {
     @Mock
     private br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos eventos;
 
+    @Mock
+    private br.com.hydroom.rpg.fichacontrolador.service.ia.ConexaoIaService conexoesIa;
+
     @InjectMocks
     private JogoService jogoService;
 

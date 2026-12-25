@@ -156,6 +156,23 @@ public class ConexaoIaService {
         }
     }
 
+    /**
+     * O jogo vai ser excluído: recuperá-lo depois não traz de volta as chaves de ninguém. Chamar antes de
+     * encerrar as participações. Trava os Mestres, em ordem, para uma chave criada ao mesmo tempo não escapar.
+     */
+    @Transactional
+    public void revogarDoJogoExcluido(Long jogoId) {
+        participantes.findByJogoId(jogoId).stream()
+                .filter(p -> p.getRole() == RoleJogo.MESTRE)
+                .map(p -> p.getUsuario().getId())
+                .distinct().sorted()
+                .forEach(usuarios::travar);
+        int quantas = conexoes.revogarDoJogo(jogoId, agora());
+        if (quantas > 0) {
+            log.info("{} conexões de IA revogadas pela exclusão do jogo {}", quantas, jogoId);
+        }
+    }
+
     private static void registrarPerda(int quantas, Long usuarioId) {
         if (quantas > 0) {
             log.info("{} conexões de IA do usuário {} revogadas por perda de acesso", quantas, usuarioId);

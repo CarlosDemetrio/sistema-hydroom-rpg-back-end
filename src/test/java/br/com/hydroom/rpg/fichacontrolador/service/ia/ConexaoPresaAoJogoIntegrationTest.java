@@ -272,6 +272,23 @@ class ConexaoPresaAoJogoIntegrationTest extends PropostaTestBase {
         assertThat(conexoes.autenticar(criada.chave())).isPresent();
     }
 
+    @Test
+    @DisplayName("Jogo excluído e depois recuperado: as chaves de todos os Mestres dele não valem; as de outro jogo seguem")
+    void excluirOJogo() {
+        ChaveCriada daqui = criar(jogoId);
+        ChaveCriada deLa = criar(outroJogo);
+        entrarComoOutroMestre();
+        ChaveCriada doOutroMestre = criar(jogoId);
+
+        jogoService.deletarJogo(jogoId);
+        jdbc.update("UPDATE jogos SET deleted_at = NULL WHERE id = ?", jogoId);
+        jdbc.update("UPDATE jogo_participantes SET deleted_at = NULL WHERE jogo_id = ?", jogoId);
+
+        assertRevogada(daqui);
+        assertRevogada(doOutroMestre);
+        assertThat(conexoes.autenticar(deLa.chave())).isPresent();
+    }
+
     // ===== APOIO =====
 
     private static void recusa(org.assertj.core.api.SoftAssertions s, String caso, Class<?> tipo, ThrowingCallable acao) {

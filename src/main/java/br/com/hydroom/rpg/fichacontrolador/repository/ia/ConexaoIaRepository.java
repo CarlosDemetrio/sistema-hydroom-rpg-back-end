@@ -58,6 +58,10 @@ public interface ConexaoIaRepository extends JpaRepository<ConexaoIa, Long> {
     int revogarDoUsuarioNoJogo(@Param("usuarioId") Long usuarioId, @Param("jogoId") Long jogoId,
                                @Param("agora") LocalDateTime agora);
 
+    @Modifying(flushAutomatically = true)
+    @Query("UPDATE ConexaoIa c SET c.revogadaEm = :agora WHERE c.jogo.id = :jogoId AND c.revogadaEm IS NULL")
+    int revogarDoJogo(@Param("jogoId") Long jogoId, @Param("agora") LocalDateTime agora);
+
     /** Só esta coluna: gravar a entidade inteira poderia desfazer uma revogação feita ao mesmo tempo. */
     @Modifying
     @Query("""

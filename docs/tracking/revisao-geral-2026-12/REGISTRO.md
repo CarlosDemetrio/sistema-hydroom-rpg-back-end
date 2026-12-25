@@ -566,3 +566,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - BE-76 pronto (ca76a4e9): revisão 3a de BE-73 + BE-76 com a Vedeta, junto do ajuste do BE-75. FE-110 guard pronto (c60969d8): revisão com o Ferrete, depois do limite.
 - Desenho dos bônus, aptidões e vantagens na linha aprovado por mim (Miçanga dispensada): `ux/PROPOSTA-BONUS-NA-LINHA.md` e demo enviada ao dono. Parte 2 do FE-147 liberada para o Escudeiro. Novo FE-148 (aba Vantagens no celular).
 - BE-86 parte 1 pronta (6dbef271), em revisão 3a (Vedeta, Opus). A consulta antiga de Mestre foi apagada: as branches abertas que a usam precisam trocar na junção. NÃO enviar esta branch ao GitHub antes de publicar. Fila menor: Mestre não pode sair do jogo se for o único.
+- Pedido do Mestre da mesa (trazido pelo dono): renascimento e ascensão. Análise com Analista - Fênix (Opus), `pacotes/ANALISE-RENASCIMENTO.md`.

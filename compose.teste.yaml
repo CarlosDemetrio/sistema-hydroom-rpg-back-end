@@ -5,7 +5,7 @@ name: ficha-teste
 
 services:
   google-falso:
-    image: node:20-alpine
+    image: node:22-alpine
     command: node /app/google-falso.mjs
     environment:
       - PORTA=8399

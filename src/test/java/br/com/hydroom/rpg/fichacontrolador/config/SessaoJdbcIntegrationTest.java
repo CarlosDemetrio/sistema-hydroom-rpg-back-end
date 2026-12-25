@@ -7,6 +7,8 @@ import br.com.hydroom.rpg.fichacontrolador.service.CustomOAuth2UserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -119,9 +121,32 @@ class SessaoJdbcIntegrationTest {
         usuario.setStatus(UsuarioStatus.BANIDO);
         usuarioRepository.save(usuario);
 
-        assertThat(chamar("GET", "/api/v1/usuarios/me", cookie).statusCode()).isEqualTo(401);
+        HttpResponse<String> recusa = chamar("GET", "/api/v1/usuarios/me", cookie);
+
+        assertThat(recusa.statusCode()).isEqualTo(401);
+        assertThat(recusa.body()).contains("\"codigo\":\"CONTA_BANIDA\"", "\"status\":401",
+                "\"message\":\"Sua conta foi bloqueada pelo administrador.\"", "\"path\":\"/api/v1/usuarios/me\"");
         assertThat(jdbc.queryForObject(
                 "select count(*) from spring_session where principal_name = ?", Integer.class, email)).isZero();
+        // A sessão acabou: a chamada seguinte é um 401 comum, como o de sessão vencida
+        HttpResponse<String> depois = chamar("GET", "/api/v1/usuarios/me", cookie);
+        assertThat(depois.statusCode()).isEqualTo(401);
+        assertThat(depois.body()).doesNotContain("CONTA_BANIDA");
+    }
+
+    @Test
+    @DisplayName("O canal de eventos recusa o banido sem encerrar a sessão: o código fica para o pedido comum")
+    void canalDeEventosNaoConsomeOCodigoDoBanido() throws Exception {
+        String cookie = par(cookieDeSessao(entrar()));
+        Usuario usuario = usuarioRepository.findByEmail(email).orElseThrow();
+        usuario.setStatus(UsuarioStatus.BANIDO);
+        usuarioRepository.save(usuario);
+
+        // O EventSource não lê o corpo, e reconecta antes de qualquer outra chamada
+        assertThat(chamar("GET", "/api/v1/eventos", cookie).statusCode()).isEqualTo(401);
+        assertThat(chamar("GET", "/api/v1/eventos", cookie).statusCode()).isEqualTo(401);
+
+        assertThat(chamar("GET", "/api/v1/usuarios/me", cookie).body()).contains("CONTA_BANIDA");
     }
 
     @Test
@@ -152,11 +177,12 @@ class SessaoJdbcIntegrationTest {
         assertThat(sessaoComOSegredo()).isZero();
     }
 
-    @Test
-    @DisplayName("Login recusado, como o de conta banida, leva ao mesmo aviso sem guardar a exceção nem o segredo")
-    void loginRecusadoNaoGuardaAExcecao() throws Exception {
+    @ParameterizedTest
+    @CsvSource({"user_banned,conta_banida", "email_nao_verificado,true", "qualquer_outra,true"})
+    @DisplayName("Login recusado só distingue a conta banida, sem guardar a exceção nem o segredo")
+    void loginRecusadoNaoGuardaAExcecao(String codigo, String noEndereco) throws Exception {
         ClientRegistration google = registros.findByRegistrationId("google");
-        OAuth2AuthenticationException recusa = new OAuth2AuthenticationException(new OAuth2Error("user_banned"));
+        OAuth2AuthenticationException recusa = new OAuth2AuthenticationException(new OAuth2Error(codigo, "texto que não vai no endereço", null));
         recusa.setAuthenticationRequest(new OAuth2LoginAuthenticationToken(google,
                 new OAuth2AuthorizationExchange(
                         OAuth2AuthorizationRequest.authorizationCode().authorizationUri("https://a.example")
@@ -167,7 +193,7 @@ class SessaoJdbcIntegrationTest {
 
         HttpResponse<String> volta = voltarDoGoogle(inicio, par(cookieDeSessao(inicio)));
 
-        assertThat(volta.headers().firstValue("Location")).hasValue(telas + "/login?error=true");
+        assertThat(volta.headers().firstValue("Location")).hasValue(telas + "/login?error=" + noEndereco);
         assertThat(jdbc.queryForObject("select count(*) from spring_session_attributes "
                 + "where attribute_name = 'SPRING_SECURITY_LAST_EXCEPTION'", Integer.class)).isZero();
         assertThat(sessaoComOSegredo()).isZero();

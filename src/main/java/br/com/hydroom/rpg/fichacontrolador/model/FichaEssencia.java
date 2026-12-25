@@ -45,7 +45,6 @@ public class FichaEssencia extends BaseEntity {
     private Integer renascimentos = 0;
 
     @NotNull
-    @Min(value = 0)
     @Builder.Default
     @Column(name = "vantagens", nullable = false)
     private Integer vantagens = 0;

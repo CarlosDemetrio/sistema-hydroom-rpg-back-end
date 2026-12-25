@@ -1,7 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.model;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -42,9 +41,8 @@ public class ClasseAptidaoBonus extends BaseEntity {
     @JoinColumn(name = "aptidao_id", nullable = false)
     private AptidaoConfig aptidao;
 
-    /** Bônus fixo na aptidão (não negativo). */
+    /** Bônus fixo na aptidão; negativo é penalidade. */
     @NotNull
-    @Min(0)
     @Column(name = "bonus", nullable = false)
     private Integer bonus;
 

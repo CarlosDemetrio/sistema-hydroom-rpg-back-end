@@ -660,3 +660,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-120 entregue com o conserto do FE-153 (d1128be9, e17c88b4, 0a68dd08 em fix/fe-ficha-partes). Medida aceita: 1.362 px a página. 3a com a Girassol, 3b com o Vigia. Ourives junta a ponta das telas e segue no FE-121. Busca de aptidões só acima de 8.
 - BE-80 entregue (466bd78b em fix/be-companheiro-nivel; 3 falhas da base já corrigidas na principal): revisão com a Vedeta. Alento junta a principal e segue no BE-81.
 - FE-160 APROVADO (4c68edcb), em junção; só tem efeito com o BE-95. OPS-11 entregue (a7bc1194 em fix/ops-ia, nada publicado): revisão de segurança com o Ferrete, depois do BE-71. Antes de publicar: BE-71 no ar, porteiro com os 8 endereços, exceção no painel da Cloudflare (dono).
+- FE-124 entregue (5 commits até ea083d30 em fix/fe-subir-nivel): revisão com a Cotovia. Publica com o BE-75.

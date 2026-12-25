@@ -36,6 +36,15 @@ public final class ValidationMessages {
 
     // ===== FICHA =====
     public static final class Ficha {
+        public static final String XP_OBRIGATORIO = "XP é obrigatório";
+        public static final String XP_ZERO = "A correção de XP não pode ser zero";
+        public static final String MOTIVO_OBRIGATORIO = "Motivo é obrigatório";
+        public static final String MOTIVO_TAMANHO = "Motivo deve ter no máximo 500 caracteres";
+        public static final String XP_NEGATIVO = "O XP da ficha ficaria abaixo de zero";
+        public static final String XP_DE_FICHA_ENCERRADA = "Não se corrige o XP de ficha morta ou abandonada";
+        public static final String XP_JA_CORRIGIDO = "Este lançamento já foi corrigido";
+        public static final String XP_CORRECAO_DE_CORRECAO = "Uma correção não se corrige: lance outra";
+
         public static final String JOGO_OBRIGATORIO = "Jogo é obrigatório";
         public static final String USUARIO_OBRIGATORIO = "Usuário é obrigatório";
 

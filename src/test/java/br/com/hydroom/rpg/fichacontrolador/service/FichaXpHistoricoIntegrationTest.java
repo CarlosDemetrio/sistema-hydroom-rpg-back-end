@@ -5,6 +5,7 @@ import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.*;
 import br.com.hydroom.rpg.fichacontrolador.repository.*;
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.CanalEventos;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -16,17 +17,24 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.hamcrest.Matchers.nullValue;
+import static org.mockito.Mockito.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -54,6 +62,9 @@ class FichaXpHistoricoIntegrationTest {
 
     @Autowired private WebApplicationContext context;
     @Autowired private JdbcTemplate jdbc;
+    @Autowired private ConfiguracaoNivelRepository niveis;
+    @Autowired private FichaVidaRepository vidas;
+    @MockitoSpyBean private CanalEventos canal;
 
     @BeforeEach
     void montar() {
@@ -133,6 +144,124 @@ class FichaXpHistoricoIntegrationTest {
         autenticar(mestre);
         fichaService.atualizarVisivelGlobalmente(npc, true);
         ler(jogador, npc).andExpect(status().isForbidden());
+    }
+
+    @Test
+    @DisplayName("a correção desce o nível, marca o original e soma o lançamento contrário")
+    void correcaoDesceNivel() throws Exception {
+        long xpDoNivel3 = xpDoNivel(3);
+        fichaService.concederXp(fichaId, new ConcederXpRequest(xpDoNivel3, "Engano"));
+        int vidaNoNivel3 = vidaTotal();
+        Long original = lancamentos.findByFichaIdOrderByIdDesc(fichaId).getFirst().getId();
+
+        corrigir(mestre, fichaId, -xpDoNivel3, original, false).andExpect(status().isOk())
+                .andExpect(jsonPath("$.xp").value(0))
+                .andExpect(jsonPath("$.nivelAntes").value(3))
+                .andExpect(jsonPath("$.nivelDepois").value(1))
+                .andExpect(jsonPath("$.lancamento.tipo").value("CORRECAO"))
+                .andExpect(jsonPath("$.lancamento.xp").value(-xpDoNivel3))
+                .andExpect(jsonPath("$.lancamento.corrigeId").value(original));
+
+        assertThat(ficha().getXp()).isZero();
+        assertThat(ficha().getNivel()).isEqualTo(1);
+        assertThat(vidaTotal()).isEqualTo(vidaNoNivel3 - 2);
+        ler(mestre, fichaId).andExpect(jsonPath("$.lancamentos.length()").value(2))
+                .andExpect(jsonPath("$.lancamentos[1].id").value(original))
+                .andExpect(jsonPath("$.lancamentos[1].xp").value(xpDoNivel3))
+                .andExpect(jsonPath("$.lancamentos[1].corrigido").value(true))
+                .andExpect(jsonPath("$.xpSemRegistro").value(0));
+    }
+
+    @Test
+    @DisplayName("a correção que sobe de nível dá as vantagens dos níveis alcançados")
+    void correcaoSobe() throws Exception {
+        corrigir(mestre, fichaId, xpDoNivel(3), null, false).andExpect(status().isOk())
+                .andExpect(jsonPath("$.nivelDepois").value(3))
+                .andExpect(jsonPath("$.avisos").isEmpty());
+        assertThat(ficha().getNivel()).isEqualTo(3);
+    }
+
+    @Test
+    @DisplayName("simular não grava nada nem avisa ninguém; gravar avisa")
+    void simularNaoGrava() throws Exception {
+        fichaService.concederXp(fichaId, new ConcederXpRequest(xpDoNivel(3), "Engano"));
+        Ficha antes = ficha();
+        int vida = vidaTotal();
+        clearInvocations(canal);
+
+        corrigir(mestre, fichaId, -antes.getXp(), null, true).andExpect(status().isOk())
+                .andExpect(jsonPath("$.xp").value(0))
+                .andExpect(jsonPath("$.nivelDepois").value(1))
+                .andExpect(jsonPath("$.lancamento").value(nullValue()));
+
+        verifyNoInteractions(canal);
+        assertThat(ficha().getXp()).isEqualTo(antes.getXp());
+        assertThat(ficha().getNivel()).isEqualTo(3);
+        assertThat(vidaTotal()).isEqualTo(vida);
+        assertThat(lancamentos.findByFichaIdOrderByIdDesc(fichaId)).hasSize(1);
+
+        corrigir(mestre, fichaId, -1L, null, false).andExpect(status().isOk());
+        assertThat(mockingDetails(canal).getInvocations()).isNotEmpty();
+    }
+
+    @Test
+    @DisplayName("recusas: duas vezes, correção de correção, total negativo, teto, zero, motivo, morta, jogador")
+    void recusas() throws Exception {
+        fichaService.concederXp(fichaId, new ConcederXpRequest(500L, null));
+        Long original = lancamentos.findByFichaIdOrderByIdDesc(fichaId).getFirst().getId();
+        corrigir(mestre, fichaId, -100L, original, false).andExpect(status().isOk());
+        Long correcao = lancamentos.findByFichaIdOrderByIdDesc(fichaId).getFirst().getId();
+
+        corrigir(mestre, fichaId, -100L, original, false).andExpect(status().isUnprocessableEntity());
+        corrigir(mestre, fichaId, -100L, correcao, false).andExpect(status().isUnprocessableEntity());
+        corrigir(mestre, fichaId, -401L, null, false).andExpect(status().isUnprocessableEntity());
+        corrigir(mestre, fichaId, Long.MIN_VALUE, null, false).andExpect(status().isUnprocessableEntity());
+        corrigir(mestre, fichaId, Long.MAX_VALUE, null, false).andExpect(status().isBadRequest());
+        corrigir(mestre, fichaId, 0L, null, false).andExpect(status().isBadRequest());
+        corrigir(mestre, fichaId, -1L, 999_999L, false).andExpect(status().isNotFound());
+        como(mestre, post("/api/v1/fichas/{id}/xp/correcoes", fichaId).content("{\"xp\":1,\"motivo\":\" \"}"))
+                .andExpect(status().isBadRequest());
+        como(mestre, post("/api/v1/fichas/{id}/xp/correcoes", fichaId).content("{\"xp\":1.5,\"motivo\":\"a\"}"))
+                .andExpect(status().isBadRequest());
+        corrigir(jogador, fichaId, 10L, null, false).andExpect(status().isForbidden());
+        Long npc = criarNpc(false);
+        corrigir(jogador, npc, 10L, null, true).andExpect(status().isForbidden());
+
+        jdbc.update("UPDATE fichas SET status = 'MORTA' WHERE id = ?", fichaId);
+        corrigir(mestre, fichaId, -1L, null, false).andExpect(status().isUnprocessableEntity());
+        assertThat(ficha().getXp()).isEqualTo(400L);
+    }
+
+    @Test
+    @DisplayName("correções ao mesmo tempo do mesmo lançamento: só uma vale")
+    void corrigirAoMesmoTempo() throws Exception {
+        fichaService.concederXp(fichaId, new ConcederXpRequest(500L, null));
+        Long original = lancamentos.findByFichaIdOrderByIdDesc(fichaId).getFirst().getId();
+
+        try (var executor = Executors.newFixedThreadPool(4)) {
+            var tentativas = IntStream.range(0, 4).mapToObj(i -> executor.submit(
+                    () -> corrigir(mestre, fichaId, -100L, original, false).andReturn().getResponse().getStatus()))
+                    .toList();
+            List<Integer> respostas = new ArrayList<>();
+            for (var tentativa : tentativas) {
+                respostas.add(tentativa.get(30, TimeUnit.SECONDS));
+            }
+            assertThat(respostas).containsExactlyInAnyOrder(200, 422, 422, 422);
+        }
+        assertThat(ficha().getXp()).isEqualTo(400L);
+    }
+
+    private long xpDoNivel(int nivel) {
+        return niveis.findByJogoIdAndNivel(jogo.getId(), nivel).orElseThrow().getXpNecessaria();
+    }
+
+    private int vidaTotal() {
+        return vidas.findByFichaId(fichaId).orElseThrow().getVidaTotal();
+    }
+
+    private ResultActions corrigir(Usuario quem, Long id, Long xp, Long corrigeId, boolean simular) throws Exception {
+        return como(quem, post("/api/v1/fichas/{id}/xp/correcoes", id).content(
+                "{\"xp\":%d,\"motivo\":\"Acerto\",\"corrigeId\":%s,\"simular\":%s}".formatted(xp, corrigeId, simular)));
     }
 
     private Long criarNpc(boolean visivel) {

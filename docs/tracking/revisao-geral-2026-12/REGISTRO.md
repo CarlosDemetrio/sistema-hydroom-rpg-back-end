@@ -386,7 +386,7 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | FE-65 voltar nos menus e aviso de peso ao vivo | Builder FE - Portaló | fix/fe-voltar-menus (wt-menus) | em construção ([ficha](pacotes/FE-65.md)) |
 | FE-64 NPC visível só com nome e imagem na tela | Builder FE - Retrós | fix/fe-npc-visivel (wt-npc-fe) | em construção ([ficha](pacotes/BE-39.md)) |
 | BE-43 validador de fórmula aceita "nivel +" (incompleta) nas vantagens | | | na fila, pequeno |
-| BE-44 total cortado em zero: conta vazia e bruto no resumo | Builder BE - Boia | fix/be-total-cortado (wt-canal), sobre a fix/be-itens-uso | entregue em 1c44aedb ([entrega](pacotes/BE-44-ENTREGA.md)); 3a com o Cântaro, junto do BE-16A ([ficha](pacotes/BE-44.md)) |
+| BE-44 total cortado em zero: conta vazia e bruto no resumo | Builder BE - Boia | fix/be-total-cortado (wt-canal), sobre a fix/be-itens-uso | entregue em 1c44aedb ([entrega](pacotes/BE-44-ENTREGA.md)); APROVADO ([parecer](achados/REVISAO-BE-44.md)); entra com o BE-16A ([ficha](pacotes/BE-44.md)) |
 | FE-41 usar item, efeito próprio e dado na ficha; FE-42 fórmula e dado no cadastro | Builder FE - Escabelo | fix/fe-itens-uso (wt-fe-itens), sobre a fix/fe-ajuste-dado | em construção ([FE-41](pacotes/FE-41.md), [FE-42](pacotes/FE-42.md)); publica com BE-16A |
 | FE-66 prévia da distribuição usa vidaBruta e essenciaBruta do resumo | | | na fila, pequeno; depois do BE-44 |
 | BE-45 liberação do Mestre na aparência não cai por outro campo | Builder BE - Alforje | fix/be-liberacao (wt-kit), sobre 79b847b0 | 0d311bc4 conferido pelo Orquestrador ([entrega](pacotes/BE-45-ENTREGA.md)), integrado; sai com a leva 6 das telas |

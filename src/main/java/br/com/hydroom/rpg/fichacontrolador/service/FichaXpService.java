@@ -53,6 +53,7 @@ public class FichaXpService {
     private final FichaService fichaService;
     private final XpLancamentos xpLancamentos;
     private final RecuperacaoDoNivel recuperacaoDoNivel;
+    private final CompanheirosService companheirosService;
     private final Eventos eventos;
     private final PontosFichaService pontosFichaService;
     private final FichaValidationService fichaValidationService;
@@ -92,6 +93,7 @@ public class FichaXpService {
         if (!ehMestre(jogoId, usuarioAtual())) {
             throw new ForbiddenException("Acesso negado: somente o Mestre pode corrigir o XP.");
         }
+        companheirosService.exigirXpProprio(ficha);
         long delta = request.xp();
         if (delta == 0) {
             throw new ValidationException(ValidationMessages.Ficha.XP_ZERO,
@@ -133,6 +135,7 @@ public class FichaXpService {
         FichaXpLancamento lancamento = xpLancamentos.registrar(ficha, TipoLancamentoXp.CORRECAO, delta,
                 nivelAntes, request.motivo(), request.corrigeId());
         eventos.ficha(ficha, Parte.FICHA, "corrigiu o XP");
+        companheirosService.acompanharDono(ficha);
         return new CorrecaoXpResponse(total, nivelAntes, nivelDepois, avisos, responder(lancamento, false), recuperou);
     }
 

@@ -465,3 +465,9 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - be56c566 entrou no ar às 13:32; cópia diária do banco no R2 funcionando e restauração testada.
 - Servidor novo enviado para a main: 4e396b01 (mesma árvore de código de 6da9a77f). Redeploy com o Cais. Depois dele saem as telas a2e1742.
 - Pedidos novos: imagens opcionais em itens e raças, com detalhe da raça (BE-61, FE-87); tags para buscar itens, habilidades e NPCs (BE-62, FE-88), os quatro em análise; páginas de privacidade, termos e apresentação para o Google (FE-86), em construção. O texto dessas páginas só sobe com ok do dono.
+- 13:52 servidor 4e396b01 no ar (ok do dono no terminal do Cais); 0 falha nas listas do banco, cerca de 40 s fora na troca. Volta: ficha-api-volta:be56c566.
+- 13:58 telas a2e1742 no ar (esteira 51817760272), conferidas pelo conteúdo do site. Site 200, saúde 200, API sem login 401, entrada 302.
+- O 502 que o dono viu em Gêneros foi a troca do servidor (13:51:49 a 13:52:25). As telas novas já mostram texto claro nesse caso.
+- FE-86: construído e revisado (f9a07cf), com dois textos em ajuste. Falta o contato público e o ok do dono no texto.
+- Em construção: BE-61 (fix/be-imagens-tags) e FE-87 (fix/fe-imagens-tags). Depois BE-62 e FE-88, nas mesmas branches.
+- Tags: escolher duas mostra quem tem as duas; as de NPC só para Mestre e ADMIN; duplicar jogo segue sem copiar NPC.

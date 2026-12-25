@@ -93,7 +93,7 @@ class ConexaoIaServiceIntegrationTest extends PropostaTestBase {
             conta pendente                   | UPDATE usuarios SET status = 'PENDENTE' WHERE id = :usuario
             conta excluída                   | UPDATE usuarios SET deleted_at = CURRENT_TIMESTAMP WHERE id = :usuario
             jogo excluído                    | UPDATE jogos SET deleted_at = CURRENT_TIMESTAMP WHERE id = :jogo
-            chave vencida                    | UPDATE conexoes_ia SET expira_em = created_at WHERE jogo_id = :jogo
+            chave vencida                    | UPDATE conexoes_ia SET expira_em = TIMESTAMP '2020-01-01 00:00:00' WHERE jogo_id = :jogo
             recurso desligado                | UPDATE configuracao_ia SET ligada = FALSE
             recurso nunca ligado             | DELETE FROM configuracao_ia
             """)
@@ -244,7 +244,7 @@ class ConexaoIaServiceIntegrationTest extends PropostaTestBase {
 
         conexoes.revogar(criadas.get(0).conexao().getId());
         criar("No lugar da revogada");
-        jdbc.update("UPDATE conexoes_ia SET expira_em = created_at WHERE id = ?", criadas.get(1).conexao().getId());
+        jdbc.update("UPDATE conexoes_ia SET expira_em = TIMESTAMP '2020-01-01 00:00:00' WHERE id = ?", criadas.get(1).conexao().getId());
         criar("No lugar da vencida");
         assertThatThrownBy(() -> criar("Demais")).isInstanceOf(ConflictException.class);
 

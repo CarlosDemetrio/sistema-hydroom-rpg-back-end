@@ -71,6 +71,8 @@ public class FichaVantagemService {
 
     private static final String SO_O_MESTRE_DA = "Só o Mestre pode dar esta desvantagem";
     private static final String O_PERFIL_JA_DA = "Sua raça ou classe já dá esta desvantagem";
+    private static final String SUBIR_DEIXA_DEVENDO =
+            "Subir esta desvantagem deixaria o saldo de pontos negativo. Peça ao Mestre.";
 
     private final FichaRepository fichaRepository;
     private final FichaVantagemRepository fichaVantagemRepository;
@@ -222,14 +224,9 @@ public class FichaVantagemService {
                 fichaVantagem.getVantagemConfig().getFormulaCusto(), 0, novoNivel);
         // O custo pago é o do nível atual, então subir cobra só a diferença
         validarSaldo(fichaVantagem.getFicha(), novoCusto - fichaVantagem.getCustoPago());
-        if (desvantagem && !mestre) {
-            // Se o Mestre baixou a devolução, o nível novo devolve menos que o atual
-            int antes = Objects.requireNonNullElse(fichaVantagem.getPontosDevolvidos(), 0);
-            int depois = pontosDevolvidos(fichaVantagem.getVantagemConfig(), novoNivel);
-            if (depois < antes && saldoDeVantagem(fichaVantagem.getFicha()) - antes + depois < 0) {
-                throw new BusinessException(
-                        "Subir esta desvantagem deixaria o saldo de pontos negativo. Peça ao Mestre.");
-            }
+        if (desvantagem && !mestre
+                && subirDeixaDevendo(fichaVantagem, saldoDeVantagem(fichaVantagem.getFicha()))) {
+            throw new BusinessException(SUBIR_DEIXA_DEVENDO);
         }
         fichaVantagem.setNivelAtual(novoNivel);
         fichaVantagem.setCustoPago(novoCusto);
@@ -425,6 +422,8 @@ public class FichaVantagemService {
                     motivos.add("Só na criação");
                 } else if (possuida == null && doPerfil) {
                     motivos.add(O_PERFIL_JA_DA);
+                } else if (possuida != null && subirDeixaDevendo(possuida, saldo)) {
+                    motivos.add(SUBIR_DEIXA_DEVENDO);
                 }
             }
 
@@ -488,6 +487,13 @@ public class FichaVantagemService {
     private int pontosDevolvidos(VantagemConfig config, int nivel) {
         return config.getTipoVantagem() == TipoVantagem.DESVANTAGEM && config.getPontosDevolvidos() != null
                 ? config.getPontosDevolvidos() * nivel : 0;
+    }
+
+    /** Se o Mestre baixou a devolução, o nível seguinte devolve menos que o atual. */
+    private boolean subirDeixaDevendo(FichaVantagem fichaVantagem, int saldo) {
+        int antes = Objects.requireNonNullElse(fichaVantagem.getPontosDevolvidos(), 0);
+        int depois = pontosDevolvidos(fichaVantagem.getVantagemConfig(), fichaVantagem.getNivelAtual() + 1);
+        return depois < antes && saldo - antes + depois < 0;
     }
 
     private void exigirRascunho(Ficha ficha) {

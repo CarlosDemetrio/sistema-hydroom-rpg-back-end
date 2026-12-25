@@ -442,6 +442,10 @@ class FichaDesvantagemIntegrationTest {
                 .hasMessage("Subir esta desvantagem deixaria o saldo de pontos negativo. Peça ao Mestre.");
         sincronizar();
         assertThat(saldo()).isZero();
+        VantagemDisponivelResponse linha = linha(vantagens.listarDisponiveis(ficha.getId()), "DSFR");
+        assertThat(linha.podeComprar()).isFalse();
+        assertThat(linha.motivos())
+                .containsExactly("Subir esta desvantagem deixaria o saldo de pontos negativo. Peça ao Mestre.");
     }
 
     @Test

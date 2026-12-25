@@ -304,8 +304,8 @@ public class FichaService {
                 .orElseThrow(() -> new ResourceNotFoundException("Jogo não encontrado: " + jogoId));
 
         Usuario usuarioAtual = getUsuarioAtual();
-        if (jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE)) {
+        if (jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO)) {
             return fichaRepository.findCompanheiros(jogoId, donoId, null);
         }
         if (!authorizationService.participaDoJogo(jogoId, usuarioAtual.getId())) {
@@ -965,8 +965,8 @@ public class FichaService {
 
     /** Sem saldo de pontos, o jogador daria ao companheiro o que quisesse. */
     private void exigirMestreEmCompanheiro(Ficha ficha) {
-        if (ficha.ehCompanheiro() && !jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                ficha.getJogo().getId(), getUsuarioAtual().getId(), RoleJogo.MESTRE)) {
+        if (ficha.ehCompanheiro() && !jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                ficha.getJogo().getId(), getUsuarioAtual().getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO)) {
             throw new ForbiddenException("Só o Mestre muda os números de um companheiro.");
         }
     }

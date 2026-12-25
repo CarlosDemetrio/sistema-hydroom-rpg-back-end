@@ -614,3 +614,7 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - Decidido: o último Mestre não pode sair nem ser removido do jogo; Mestre removido volta como Jogador; conta pendente na outra aba reconhecida por e-mail.
 - Dúvidas da ascensão com padrão adotado: o uso que anula o erro é a prospecção ganha com o 20; o máximo é de ganhas na sessão; entrar na 1ª ascensão não exige Glória; quem ascendeu ganha o dado do último renascimento.
 - Ao restaurar cópia do banco: desligar a IA antes de reabrir (chaves revogadas voltam).
+- BE-74 entregue (c238e49a, só pom, 156 verdes, diff conferido): junta com o BE-78 quando aprovado, uma suíte para os dois. Montagem nativa a repetir na esteira (só o plugin mudou de versão; a nativa está parada).
+- FE-147 parte 1: 1 ajuste com o Ourives; a releitura precisa distinguir bônus de aptidão. BE-64 começou (Escora, sobre 325cb17d). OPS-10: as três chaves do cache chegam à ficha-api pelo Coolify.
+- FE-147 parte 2 entregue (588e34ac, 230/230): prints vistos, 3 retoques com o Escudeiro; revisão com a Cotovia. Essa branch entra por squash (commits antigos com linha de coautoria).
+- BE-93 entregue (2b135252, 207 verdes, PostgreSQL sobre esquema antigo ok): revisão com a Vedeta, prioridade. Obelisco no BE-94.

@@ -66,14 +66,15 @@ public class UsuarioAdminService {
         }
 
         Usuario salvo = usuarioRepository.save(usuario);
-        log.info("Admin '{}' alterou tipo do usuário ID {} para {}", emailAdmin, id, req.novoTipo());
+        Long idDoAdmin = usuarioRepository.findByEmail(emailAdmin).map(Usuario::getId).orElse(null);
+        log.info("Admin ID {} alterou tipo do usuário ID {} para {}", idDoAdmin, id, req.novoTipo());
         return toResponse(salvo);
     }
 
     @Transactional
     public UsuarioAdminResponse alterarStatus(Long id, AlterarStatusUsuarioRequest req, String emailAdmin) {
         Usuario adminAtual = usuarioRepository.findByEmail(emailAdmin)
-                .orElseThrow(() -> new ResourceNotFoundException("Usuário admin", emailAdmin));
+                .orElseThrow(() -> new ResourceNotFoundException("Administrador não encontrado"));
 
         if (adminAtual.getId().equals(id)) {
             throw new ConflictException("Administrador não pode alterar o próprio status");
@@ -96,7 +97,7 @@ public class UsuarioAdminService {
         if (req.status() == UsuarioStatus.BANIDO) {
             eventos.contaBloqueada(salvo.getEmail());
         }
-        log.info("Admin '{}' alterou status do usuário ID {} para {}", emailAdmin, id, req.status());
+        log.info("Admin ID {} alterou status do usuário ID {} para {}", adminAtual.getId(), id, req.status());
         return toResponse(salvo);
     }
 

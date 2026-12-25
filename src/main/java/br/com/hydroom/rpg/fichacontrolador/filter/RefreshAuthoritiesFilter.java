@@ -114,7 +114,7 @@ public class RefreshAuthoritiesFilter extends OncePerRequestFilter {
                     // Atualizar o SecurityContext
                     SecurityContextHolder.getContext().setAuthentication(updatedToken);
 
-                    log.debug("Authorities atualizadas para usuário {}: {}", email, updatedAuthorities);
+                    log.debug("Authorities atualizadas para usuário ID {}: {}", usuario.getId(), expectedAuthority);
                 }
             });
         }

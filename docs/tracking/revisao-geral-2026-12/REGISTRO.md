@@ -351,3 +351,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | FE-45 na criação (entrega) | Builder FE - Trinco; Revisor - Bisel | fix/fe-partes-criacao (23269fd) | APROVADO ([parecer](achados/REVISAO-FE-45-4.md)), aguarda o 3b da criação para integrar ([entrega](pacotes/FE-45-ENTREGA-4.md)) |
 | Suíte do front em 33cf8e6 (criação completa e imagens) | Orquestrador | fix/revisao-geral | build ok, 2991 testes, 0 falhas; 3b da criação com o Vigia |
 | BE-37 configuração excluída e ainda em uso dá 500 na lista e no pacote de regras (Alicate, provocado direto no banco) | Revisor - Alicate | - | ENCERRADO: a API recusa com 409 ([conferência](achados/BE-37.md)) |
+| Junção das telas 5072a92 (fix/fe-juncao-3: tempo real, acesso, partes na criação, temas) | Orquestrador | $S/wt-integ-fe | build ok, 3142 testes: 3140 na suíte e 2 corrigidos em seguida; entra na 4211 após o Vigia e o Caleidoscópio |

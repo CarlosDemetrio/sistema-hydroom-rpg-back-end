@@ -21,3 +21,10 @@ Corrige `ANALISE-RENASCIMENTO-RESULTADO.md` e os pacotes BE-88 a 92 e FE-149 a 1
 - Análise corrigida e pacotes reescritos ou novos, com a escada configurável pelo Mestre (nada fixo no código), usando `DadoProspeccaoConfig`, a prospecção da ficha e o que já existe de renascimento.
 - Como o dado da ascensão e o número da sorte aparecem na tabela do d20 (FE-147, BE-73) e na aba Dados (FE-116), sem parar esses pacotes. Os dados reais mandam: o sistema mostra a conta, não exige rolar nele.
 - Parte desligável; jogo novo já vem com a escada pronta; quem nunca renasceu não vê diferença.
+
+## Acréscimo do dono (25/12)
+> essa é a lógica da ascensão e das prospecções. Na ascensão o que muda é só a conquista da glória. [...] bota essas alterações de ascensão como prioridade
+
+- **É prioridade.** Separe o que já pode ser construído sem depender das dúvidas (contadores, escada configurável, as 4 prospecções, o dado junto do d20) e entregue esses pacotes primeiro.
+- **Glória:** já existe `FichaBonus.gloria`, que soma no bônus, mas não há tela nem rota para anotar. Ligar à ascensão: o Mestre anota a Glória conquistada, por bônus, com motivo. Como ela é conquistada ainda não foi explicado: não inventar.
+- O texto escrito do Mestre, com a tabela de críticos, ainda vem.

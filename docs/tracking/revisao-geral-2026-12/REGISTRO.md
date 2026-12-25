@@ -556,3 +556,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-103 revisado (Cotovia): 2 ajustes (Esc com a chave na tela; erro fora da vista no celular), com o Telégrafo antes do FE-104. Troca de conta em outra aba: limite do app todo.
 - FE-111 com os ajustes (01b4536f), entra na junção quando o Vigia largar wt-ajuste. BE-84 e BE-87 prontos (64e48810, 66183991); revisão Opus dos dois com o Ferrete. BE-85 segue com a Escora. BE-78 em construção pelo caminho aprovado (persister próprio + teste que varre as associações).
 - OPS-13 feito pelo Cais com ok do dono (acesso direto fechado e provado de fora). BE-75: 3 ajustes + 1 com o Alento; BE-79 espera.
+- FE-100 e FE-94 testados em uso (Vigia): passaram; menu de linha cortado embaixo e o Painel com 416 px vazios em 1920 viraram FE-146 (Builder FE - Escudeiro). Tratador dispensado; BE-79 vai para outro builder. FE-111 com ajustes entrou na junção.

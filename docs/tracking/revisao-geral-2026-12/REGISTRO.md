@@ -639,3 +639,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-145 entregue (01a7318e, partes A e B, sem gate): revisão com a Cotovia. FE-122 e FE-123 (criação) com o Esmeril em fix/fe-criacao-curta (d73bea4f, já com o FE-145).
 - Painel (588e34ac): 3 ajustes com o Escudeiro. NPCs ao trocar de jogo: conferido, o layout já recria a tela.
 - FE-147 e FE-146 finais (7df1e8e2, PRONTO, 235 verdes): conferência dos 3 ajustes com a Cotovia, entra por commit único. Dono mandou publicar só o cache: publica/cache (f0f80c24) e publica/fe-cache (943cb552) montadas sobre o que está no ar; faltam as três revisões.
+- FE-89 parte 1 APROVADO (2a0742b0). FE-103 e FE-104 APROVADOS (edba6104): entram com o BE-71. FE-90 na junção de tags (6bf165d6, 807 verdes) e FE-157 (0eba08c5, com o item 5 e o ajuste do FE-154): revisão com a Girassol. FE-91 com a Iluminura, FE-155 com a Láurea (contrato do BE-94), FE-125 com o Escudeiro.

@@ -20,7 +20,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @DisplayName("BE-86: saída e volta do Mestre")
 class UltimoMestreIntegrationTest extends ContratoMvcTestBase {
 
-    private static final String SEM_MESTRE = "outro Mestre";
+    private static final String SEM_MESTRE = "não pode sair dele";
 
     private JogoParticipante doMestre() {
         sincronizar();

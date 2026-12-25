@@ -296,7 +296,7 @@ public class JogoParticipanteService {
                 .filter(JogoParticipante::isAprovado)
                 .count() <= 1) {
             throw new ConflictException(
-                    "Este é o único Mestre do jogo. Antes, passe o jogo a outro Mestre.");
+                    "Este é o único Mestre do jogo e não pode sair dele.");
         }
     }
 

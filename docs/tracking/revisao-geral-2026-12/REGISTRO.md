@@ -370,3 +370,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | FE-62 a tela reage sozinha | Builder FE - Vigília | fix/fe-reage-sozinha (wt-reage) | em construção ([ficha](pacotes/FE-62.md)) |
 | 3b aparência, origem, desvantagens (163b577 + qa-r4) | QA - Vigia | | testando |
 | FE-29 kit inicial na criação | Builder FE - Fivela | fix/fe-kit-inicial (wt-fekit) | em construção ([pacote](pacotes/FE-29.md)); entra junto com BE-14A |
+| Junção 5 das telas | Orquestrador | fix/fe-juncao-5 = 2d5e4e2 (voltar do celular) | falta peso e selects; suíte depois deles |

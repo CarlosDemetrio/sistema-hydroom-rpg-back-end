@@ -568,3 +568,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - BE-86 parte 1 pronta (6dbef271), em revisão 3a (Vedeta, Opus). A consulta antiga de Mestre foi apagada: as branches abertas que a usam precisam trocar na junção. NÃO enviar esta branch ao GitHub antes de publicar. Fila menor: Mestre não pode sair do jogo se for o único.
 - Pedido do Mestre da mesa (trazido pelo dono): renascimento e ascensão. Análise com Analista - Fênix (Opus), `pacotes/ANALISE-RENASCIMENTO.md`.
 - BE-84/87 revisados (Ferrete, Opus): 1 ajuste (IPv6 pela faixa) com a Escora; depende do Spring 4.2.1, já integrado. Cais confere se o servidor vê o endereço de cada pessoa pelo Worker.
+- DOC-1 etapa 3 (wiki, arquitetura) aceita e integrada (6901c044). Publicar a wiki só depois das telas novas no ar. Etapa 4 (regras do sistema) com o Cronista. FE-86: conferir o link dos termos na tela de entrada.

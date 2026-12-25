@@ -494,3 +494,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - Rolagem: proposta em ux/PROPOSTA-ROLAGEM.md; BE-73 (Alento, depois do BE-75); FE-112, 113, 114, 115 depois de FE-120/121. Sem sorteio no aplicativo e sem crítico até o dono dizer.
 - Dono quer rolar dados no app: d20 animado na gaveta do bônus e aba "Dados" livre (ANALISE-DADOS, Astrágalo). Páginas do Google: falta o e-mail de contato e o ok para publicar.
 - BE-65 revisado (Vedeta): 2 ajustes no requisito de item e o NPC com números liberados, com o Sarrafo. FE-88 revisado (Andorinha): 4 ajustes, com a Iluminura.
+- FE-94 pronto (fe23e54, 90cad8d, branch fix/fe-npc-painel), em revisão com a Cotovia. Fila menor: no Painel, marcar só NPC deixa "Dinheiro (1)" desligado com "Nenhum personagem em jogo", e NPC + personagem diz (2) e envia 1.

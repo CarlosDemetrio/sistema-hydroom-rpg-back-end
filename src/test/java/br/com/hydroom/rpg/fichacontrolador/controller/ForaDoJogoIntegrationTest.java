@@ -110,6 +110,7 @@ class ForaDoJogoIntegrationTest extends ContratoMvcTestBase {
         corpos.put("PUT /api/v1/fichas/{id}/atributos", "[{\"atributoConfigId\":%d,\"base\":1}]".formatted(atributo));
         corpos.put("PUT /api/v1/fichas/{id}/aptidoes", "[{\"aptidaoConfigId\":%d,\"base\":1}]".formatted(aptidao));
         corpos.put("PUT /api/v1/fichas/{id}/vida", "{\"vidaAtual\":3}");
+        corpos.put("PUT /api/v1/fichas/{id}/tags", "{\"tags\":[\"Fora\"]}");
         corpos.put("POST /api/v1/fichas/{id}/sessao/acoes", acao("acao-varredura"));
         corpos.put("PUT /api/v1/fichas/{id}/prospeccao",
                 "{\"dadoProspeccaoConfigId\":%d,\"quantidade\":9}".formatted(dados.getFirst()));

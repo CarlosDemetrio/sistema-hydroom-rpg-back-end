@@ -24,6 +24,7 @@ import org.springframework.web.client.RestTemplate;
 
 import java.util.HashSet;
 import java.util.Set;
+import java.util.stream.Stream;
 
 /**
  * Serviço customizado para processar usuários OAuth2.
@@ -50,7 +51,7 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
         String provider = userRequest.getClientRegistration().getRegistrationId().toUpperCase();
         String providerId = oauth2User.getAttribute("sub"); // Google uses "sub" for user ID
         String email = oauth2User.getAttribute("email");
-        String nome = nomeOuEmail(oauth2User.getAttribute("name"), email);
+        String nome = nomeOuComecoDoEmail(oauth2User.getAttribute("name"), email);
         String imagemUrl = fotoQueCabe(oauth2User.getAttribute("picture"));
 
         // Ausente vale como não confirmado
@@ -129,10 +130,13 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
     }
 
     /** Conta do Google sem nome, ou com nome curto demais, não pode impedir a pessoa de entrar. */
-    private static String nomeOuEmail(String nome, String email) {
-        String escolhido = nome == null || nome.strip().length() < ValidationMessages.Limites.USUARIO_NOME_MIN
-                ? email : nome.strip();
-        return escolhido == null || escolhido.length() <= ValidationMessages.Limites.USUARIO_NOME_MAX
+    private static String nomeOuComecoDoEmail(String nome, String email) {
+        // Só o que vem antes do @: o nome aparece para os outros jogadores, o e-mail não
+        String escolhido = Stream.of(nome == null ? "" : nome, String.valueOf(email).split("@")[0])
+                .map(String::strip)
+                .filter(n -> n.length() >= ValidationMessages.Limites.USUARIO_NOME_MIN)
+                .findFirst().orElse("Jogador");
+        return escolhido.length() <= ValidationMessages.Limites.USUARIO_NOME_MAX
                 ? escolhido : escolhido.substring(0, ValidationMessages.Limites.USUARIO_NOME_MAX);
     }
 

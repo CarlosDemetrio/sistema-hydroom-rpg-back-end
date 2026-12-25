@@ -530,3 +530,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - BE-70 APROVADO (Ferrete) com condições que entraram no BE-71: conexão presa ao jogo, nunca na sessão, banir/rebaixar/remover revoga de vez. O /mcp não abre sem elas.
 - FE-100 ajustado (d46ab19, 178f450); reconferência com a Cotovia. Resíduo aceito: se a página rolar por baixo de janela aberta, a lista fica aberta mas não acompanha o botão; conferir com o teclado num celular real. FE-103 (IAs conectadas) com o Telégrafo, Opus, em fix/fe-ias-conectadas.
 - FE-100 APROVADO (Cotovia). FE-100 e FE-94 juntos em wt-ajuste (fix/fe-juncao-7); suíte de telas roda depois de entrarem FE-110 e FE-111.
+- BE-83 final (d0ea6b15): sobe do zero em 65 s; trava cobre todos os provedores. Reconferência curta com o Ferrete.

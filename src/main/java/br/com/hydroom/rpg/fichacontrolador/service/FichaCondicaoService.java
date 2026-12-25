@@ -1,0 +1,313 @@
+package br.com.hydroom.rpg.fichacontrolador.service;
+
+import br.com.hydroom.rpg.fichacontrolador.dto.request.AplicarCondicaoEmLoteRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.AplicarCondicaoRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.AvancarRodadaRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.AvancoRodadaResponse;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.CondicoesDaFichaResponse;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaCondicaoResponse;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.ResultadoCondicaoEmLoteResponse;
+import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
+import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
+import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
+import br.com.hydroom.rpg.fichacontrolador.model.CondicaoConfig;
+import br.com.hydroom.rpg.fichacontrolador.model.Ficha;
+import br.com.hydroom.rpg.fichacontrolador.model.FichaAcaoSessao;
+import br.com.hydroom.rpg.fichacontrolador.model.FichaCondicao;
+import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.DuracaoCondicao;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.FichaStatus;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
+import br.com.hydroom.rpg.fichacontrolador.repository.CondicaoConfigRepository;
+import br.com.hydroom.rpg.fichacontrolador.repository.FichaAcaoSessaoRepository;
+import br.com.hydroom.rpg.fichacontrolador.repository.FichaCondicaoRepository;
+import br.com.hydroom.rpg.fichacontrolador.repository.FichaRepository;
+import br.com.hydroom.rpg.fichacontrolador.repository.JogoParticipanteRepository;
+import br.com.hydroom.rpg.fichacontrolador.repository.UsuarioRepository;
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Parte;
+import jakarta.persistence.EntityManager;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+
+/**
+ * Aplica, retira e faz passar o tempo das condições. Toda gravação trava a ficha antes de ler; com
+ * várias fichas, a trava segue a ordem crescente de id.
+ */
+@Service
+@Transactional(readOnly = true)
+@RequiredArgsConstructor
+public class FichaCondicaoService {
+
+    private static final int ACUMULOS_MAXIMOS = 10;
+    private static final int DIAS_DE_MEMORIA_DAS_ACOES = 30;
+    private static final String FORA_DE_JOGO = "Só dá para aplicar condição em personagem em jogo.";
+    private static final List<FichaStatus> EM_JOGO = List.of(FichaStatus.ATIVA, FichaStatus.COMPLETA);
+
+    private final FichaCondicaoRepository fichaCondicaoRepository;
+    private final CondicaoConfigRepository condicaoRepository;
+    private final FichaRepository fichaRepository;
+    private final FichaAcaoSessaoRepository acaoRepository;
+    private final JogoParticipanteRepository participanteRepository;
+    private final UsuarioRepository usuarioRepository;
+    private final PartesDoJogoService partesDoJogoService;
+    private final NomesDosAlvos nomesDosAlvos;
+    private final CondicoesDaFicha condicoesDaFicha;
+    private final FichaVidaService fichaVidaService;
+    private final FichaService fichaService;
+    private final Eventos eventos;
+    private final EntityManager entityManager;
+
+    public List<FichaCondicaoResponse> listar(Long fichaId) {
+        Ficha ficha = fichaRepository.findById(fichaId).orElseThrow(() -> fichaNaoEncontrada(fichaId));
+        fichaVidaService.verificarAcessoLeitura(ficha);
+        Long jogoId = ficha.getJogo().getId();
+        PartesDoJogo partes = partesDoJogoService.doJogo(jogoId);
+        if (!partes.ligada(ParteDoJogo.CONDICOES)) {
+            return List.of();
+        }
+        Usuario usuario = usuarioAtual();
+        boolean mestre = ehMestre(jogoId, usuario);
+        boolean dono = usuario.getId().equals(ficha.getJogadorId());
+        Map<AlvoEfeito, Map<Long, String>> nomes = nomesDosAlvos.doJogo(jogoId);
+        return fichaCondicaoRepository.daFicha(fichaId).stream()
+                .map(c -> condicoesDaFicha.responder(c, partes, nomes, mestre, dono))
+                .toList();
+    }
+
+    @Transactional
+    public FichaCondicaoResponse aplicar(Long fichaId, AplicarCondicaoRequest request) {
+        Ficha ficha = travar(fichaId);
+        fichaVidaService.verificarAcessoEscrita(ficha);
+        Long jogoId = ficha.getJogo().getId();
+        partesDoJogoService.exigir(jogoId, ParteDoJogo.CONDICOES);
+        CondicaoConfig condicao = condicaoDoJogo(request.condicaoId(), jogoId);
+        Usuario usuario = usuarioAtual();
+        boolean mestre = ehMestre(jogoId, usuario);
+        if (!mestre && !condicao.getJogadorPodeAplicar()) {
+            throw new ForbiddenException("Só o Mestre aplica esta condição.");
+        }
+        exigirEmJogo(ficha);
+        FichaCondicao aplicada = gravar(ficha, condicao,
+                duracao(condicao, request.duracaoTipo(), request.rodadas()), usuario);
+        mudou(ficha, "aplicou " + condicao.getNome());
+        return condicoesDaFicha.responder(aplicada, partesDoJogoService.doJogo(jogoId),
+                nomesDosAlvos.doJogo(jogoId), mestre, usuario.getId().equals(ficha.getJogadorId()));
+    }
+
+    @Transactional
+    public void retirar(Long fichaId, Long fichaCondicaoId) {
+        Ficha ficha = travar(fichaId);
+        fichaVidaService.verificarAcessoEscrita(ficha);
+        Long jogoId = ficha.getJogo().getId();
+        partesDoJogoService.exigir(jogoId, ParteDoJogo.CONDICOES);
+        FichaCondicao aplicada = fichaCondicaoRepository.daFicha(fichaId).stream()
+                .filter(c -> c.getId().equals(fichaCondicaoId))
+                .findFirst()
+                .orElseThrow(() -> new ResourceNotFoundException("Condição não encontrada: " + fichaCondicaoId));
+        if (!ehMestre(jogoId, usuarioAtual()) && !aplicada.getCondicao().getJogadorPodeAplicar()) {
+            throw new ForbiddenException("Só o Mestre retira esta condição.");
+        }
+        exigirEmJogo(ficha);
+        aplicada.delete();
+        fichaCondicaoRepository.saveAndFlush(aplicada);
+        fichaService.recalcularFicha(fichaId);
+        mudou(ficha, "retirou " + aplicada.getCondicao().getNome());
+    }
+
+    /** As de todos os personagens em jogo, numa consulta só. */
+    public List<CondicoesDaFichaResponse> ativas(Long jogoId) {
+        PartesDoJogo partes = partesDoJogoService.doJogo(jogoId);
+        if (!partes.ligada(ParteDoJogo.CONDICOES)) {
+            return List.of();
+        }
+        Map<AlvoEfeito, Map<Long, String>> nomes = nomesDosAlvos.doJogo(jogoId);
+        Map<Long, List<FichaCondicaoResponse>> porFicha = new LinkedHashMap<>();
+        fichaCondicaoRepository.doJogo(jogoId, EM_JOGO).forEach(c -> porFicha
+                .computeIfAbsent(c.getFicha().getId(), id -> new ArrayList<>())
+                .add(condicoesDaFicha.responder(c, partes, nomes, true, false)));
+        return porFicha.entrySet().stream()
+                .map(e -> new CondicoesDaFichaResponse(e.getKey(), e.getValue()))
+                .toList();
+    }
+
+    @Transactional
+    public List<ResultadoCondicaoEmLoteResponse> aplicarEmLote(Long jogoId, AplicarCondicaoEmLoteRequest request) {
+        partesDoJogoService.exigir(jogoId, ParteDoJogo.CONDICOES);
+        CondicaoConfig condicao = condicaoDoJogo(request.condicaoId(), jogoId);
+        Duracao duracao = duracao(condicao, request.duracaoTipo(), request.rodadas());
+        Usuario usuario = usuarioAtual();
+        List<ResultadoCondicaoEmLoteResponse> resultados = new ArrayList<>();
+        for (Long fichaId : emOrdem(request.fichaIds())) {
+            if (!doJogo(fichaId, jogoId)) {
+                resultados.add(new ResultadoCondicaoEmLoteResponse(fichaId, "Personagem não encontrado neste jogo."));
+                continue;
+            }
+            Ficha ficha = travar(fichaId);
+            if (!EM_JOGO.contains(ficha.getStatus())) {
+                resultados.add(new ResultadoCondicaoEmLoteResponse(fichaId, FORA_DE_JOGO));
+                continue;
+            }
+            gravar(ficha, condicao, duracao, usuario);
+            mudou(ficha, "aplicou " + condicao.getNome());
+            resultados.add(new ResultadoCondicaoEmLoteResponse(fichaId, null));
+        }
+        return resultados;
+    }
+
+    /** Cada condição de rodadas perde uma. O dano é só avisado: a vida atual não muda. */
+    @Transactional
+    public List<AvancoRodadaResponse> avancarRodada(Long jogoId, AvancarRodadaRequest request) {
+        partesDoJogoService.exigir(jogoId, ParteDoJogo.CONDICOES);
+        List<AvancoRodadaResponse> resultados = new ArrayList<>();
+        for (Long fichaId : emOrdem(request.fichaIds())) {
+            resultados.add(doJogo(fichaId, jogoId)
+                    ? avancar(travar(fichaId), request.acaoId())
+                    : new AvancoRodadaResponse(fichaId, List.of(), List.of()));
+        }
+        return resultados;
+    }
+
+    private AvancoRodadaResponse avancar(Ficha ficha, String acaoId) {
+        Long fichaId = ficha.getId();
+        List<String> sairam = new ArrayList<>();
+        List<String> avisos = new ArrayList<>();
+        String toque = acaoId + "-" + fichaId;
+        // Com a ficha travada: o toque repetido só lê depois que o primeiro gravou
+        if (!EM_JOGO.contains(ficha.getStatus()) || entityManager.find(FichaAcaoSessao.class, toque) != null) {
+            return new AvancoRodadaResponse(fichaId, sairam, avisos);
+        }
+        acaoRepository.apagarAntigas(fichaId,
+                LocalDateTime.now().minusDays(DIAS_DE_MEMORIA_DAS_ACOES), List.of(toque));
+        entityManager.persist(FichaAcaoSessao.builder().id(toque).fichaId(fichaId).build());
+        boolean passou = false;
+        for (FichaCondicao c : fichaCondicaoRepository.daFicha(fichaId)) {
+            Integer dano = c.getCondicao().getDanoPorRodada();
+            if (dano != null && dano > 0) {
+                avisos.add(c.getCondicao().getNome() + ": " + dano * c.getAcumulos() + " de dano");
+            }
+            if (c.getDuracaoTipo() == DuracaoCondicao.RODADAS) {
+                passou = true;
+                c.setRodadasRestantes(c.getRodadasRestantes() - 1);
+                if (c.getRodadasRestantes() <= 0) {
+                    c.delete();
+                    sairam.add(c.getCondicao().getNome());
+                }
+            }
+        }
+        entityManager.flush();
+        if (!sairam.isEmpty()) {
+            fichaService.recalcularFicha(fichaId);
+        }
+        if (passou) {
+            mudou(ficha, "avançou a rodada");
+        }
+        return new AvancoRodadaResponse(fichaId, sairam, avisos);
+    }
+
+    private FichaCondicao gravar(Ficha ficha, CondicaoConfig condicao, Duracao duracao, Usuario usuario) {
+        FichaCondicao atual = fichaCondicaoRepository.daFicha(ficha.getId()).stream()
+                .filter(c -> c.getCondicao().getId().equals(condicao.getId()))
+                .findFirst().orElse(null);
+        if (atual == null) {
+            atual = FichaCondicao.builder().ficha(ficha).condicao(condicao).acumulos(1).build();
+            duracao.em(atual);
+        } else if (!condicao.getAcumula()) {
+            duracao.em(atual);
+        } else {
+            atual.setAcumulos(Math.min(ACUMULOS_MAXIMOS, atual.getAcumulos() + 1));
+            if (duracao.duraMaisQue(atual)) {
+                duracao.em(atual);
+            }
+        }
+        String nome = Objects.requireNonNullElse(usuario.getNome(), "");
+        atual.setAplicadaPor(nome.length() > 100 ? nome.substring(0, 100) : nome);
+        FichaCondicao salva = fichaCondicaoRepository.saveAndFlush(atual);
+        fichaService.recalcularFicha(ficha.getId());
+        return salva;
+    }
+
+    private record Duracao(DuracaoCondicao tipo, Integer rodadas) {
+        void em(FichaCondicao c) {
+            c.setDuracaoTipo(tipo);
+            c.setRodadasRestantes(rodadas);
+        }
+
+        boolean duraMaisQue(FichaCondicao c) {
+            return tipo != c.getDuracaoTipo()
+                    ? tipo.compareTo(c.getDuracaoTipo()) > 0
+                    : tipo == DuracaoCondicao.RODADAS && rodadas > c.getRodadasRestantes();
+        }
+    }
+
+    private static Duracao duracao(CondicaoConfig condicao, DuracaoCondicao pedida, Integer rodadas) {
+        DuracaoCondicao tipo = pedida != null ? pedida : condicao.getDuracaoTipo();
+        if (tipo != DuracaoCondicao.RODADAS) {
+            return new Duracao(tipo, null);
+        }
+        Integer quantas = rodadas != null ? rodadas : condicao.getDuracaoRodadas();
+        if (quantas == null || quantas < 1 || quantas > 99) {
+            throw new BusinessException("Informe por quantas rodadas (1 a 99).");
+        }
+        return new Duracao(tipo, quantas);
+    }
+
+    private static List<Long> emOrdem(List<Long> ids) {
+        return ids.stream().distinct().sorted().toList();
+    }
+
+    private boolean doJogo(Long fichaId, Long jogoId) {
+        return fichaRepository.findJogoIdById(fichaId).filter(jogoId::equals).isPresent();
+    }
+
+    private Ficha travar(Long fichaId) {
+        Ficha ficha = fichaRepository.findByIdParaAlterar(fichaId).orElseThrow(() -> fichaNaoEncontrada(fichaId));
+        // Se a ficha já estava carregada, a trava não a atualiza: relê antes de conferir e calcular
+        entityManager.refresh(ficha);
+        return ficha;
+    }
+
+    private CondicaoConfig condicaoDoJogo(Long condicaoId, Long jogoId) {
+        return condicaoRepository.findById(condicaoId)
+                .filter(c -> !c.isDeleted() && c.getJogo().getId().equals(jogoId))
+                .orElseThrow(() -> new ResourceNotFoundException("Condição não encontrada: " + condicaoId));
+    }
+
+    private static void exigirEmJogo(Ficha ficha) {
+        if (!EM_JOGO.contains(ficha.getStatus())) {
+            throw new BusinessException(FORA_DE_JOGO);
+        }
+    }
+
+    private void mudou(Ficha ficha, String oQue) {
+        eventos.ficha(ficha, Parte.ESTADO, oQue);
+    }
+
+    private static ResourceNotFoundException fichaNaoEncontrada(Long fichaId) {
+        return new ResourceNotFoundException("Ficha não encontrada: " + fichaId);
+    }
+
+    private boolean ehMestre(Long jogoId, Usuario usuario) {
+        return participanteRepository.existsByJogoIdAndUsuarioIdAndRole(jogoId, usuario.getId(), RoleJogo.MESTRE);
+    }
+
+    private Usuario usuarioAtual() {
+        var autenticacao = SecurityContextHolder.getContext().getAuthentication();
+        if (autenticacao == null) {
+            throw new ForbiddenException("Usuário não autenticado.");
+        }
+        return usuarioRepository.findByEmail(autenticacao.getName())
+                .orElseThrow(() -> new ForbiddenException("Usuário não encontrado."));
+    }
+}

@@ -616,3 +616,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - Ao restaurar cópia do banco: desligar a IA antes de reabrir (chaves revogadas voltam).
 - BE-74 entregue (c238e49a, só pom, 156 verdes, diff conferido): junta com o BE-78 quando aprovado, uma suíte para os dois. Montagem nativa a repetir na esteira (só o plugin mudou de versão; a nativa está parada).
 - FE-147 parte 1: 1 ajuste com o Ourives; a releitura precisa distinguir bônus de aptidão. BE-64 começou (Escora, sobre 325cb17d). OPS-10: as três chaves do cache chegam à ficha-api pelo Coolify.
+- FE-147 parte 2 entregue (588e34ac, 230/230): prints vistos, 3 retoques com o Escudeiro; revisão com a Cotovia. Essa branch entra por squash (commits antigos com linha de coautoria).

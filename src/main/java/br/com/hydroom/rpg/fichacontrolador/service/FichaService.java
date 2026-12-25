@@ -628,7 +628,8 @@ public class FichaService {
     public Ficha duplicar(Long fichaId, String novoNome, boolean manterJogador) {
         // Companheiro: o dono é travado antes, como em excluirNpc, para a cópia não nascer órfã
         Long donoId = fichaRepository.findDonoFichaId(fichaId).orElse(null);
-        boolean donoExcluido = donoId != null && fichaRepository.findByIdParaAlterar(donoId).isEmpty();
+        Optional<Ficha> dono = Optional.ofNullable(donoId).flatMap(fichaRepository::findByIdParaAlterar);
+        boolean donoExcluido = donoId != null && dono.isEmpty();
 
         // Com trava: a cópia não pega a ficha no meio de uma troca de classe ou de um gasto
         Ficha original = fichaRepository.findByIdParaAlterar(fichaId)
@@ -698,6 +699,10 @@ public class FichaService {
         copiarSubRegistros(fichaId, copia);
         carteiraLancamentos.copiar(fichaId, copia.getId());
         fichaTituloService.copiar(original, copia);
+        // Morto ou abandonado só volta pela cópia: ela nasce com o XP e o nível que o dono tem agora
+        if (copia.ehCompanheiro()) {
+            companheirosService.copiarDoDono(copia, dono.orElseThrow());
+        }
         recalcular(copia);
         if (copia.ehCompanheiro()) {
             // Só depois da conta: no rascunho a vida atual acompanha o total

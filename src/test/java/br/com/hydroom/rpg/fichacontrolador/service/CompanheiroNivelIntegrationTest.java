@@ -152,6 +152,28 @@ class CompanheiroNivelIntegrationTest {
     }
 
     @Test
+    @DisplayName("Morto ou abandonado que volta pela cópia já vem com o XP e o nível do dono, cheio")
+    void voltaPelaCopia() {
+        for (String situacao : List.of("MORTA", "ABANDONADA")) {
+            Long parado = companheiro(kael, situacao);
+            jdbc.update("UPDATE fichas SET status = ? WHERE id = ?", situacao, parado);
+            entityManager.clear();
+            long xpParado = xp(parado);
+            int nivelParado = nivel(parado);
+            conceder(kael, xpDoNivel(nivelParado + 1) - xp(kael));
+
+            Long volta = fichaService.duplicar(parado, "De volta " + situacao, true).getId();
+            sincronizar();
+
+            assertThat(xp(volta)).isEqualTo(xp(kael));
+            assertThat(nivel(volta)).isEqualTo(nivelParado + 1);
+            assertThat(vidaAtual(volta)).isEqualTo(vidaTotal(volta));
+            assertThat(xp(parado)).isEqualTo(xpParado);
+            assertThat(nivel(parado)).isEqualTo(nivelParado);
+        }
+    }
+
+    @Test
     @DisplayName("Com a regra de recuperar desligada, sobe sem encher")
     void regraDesligada() {
         regrasService.atualizar(jogo.getId(), new AtualizarRegrasJogoRequest(null, null, null, null, null, null, false));

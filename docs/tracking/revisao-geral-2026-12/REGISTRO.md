@@ -419,3 +419,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | FE-30 kit da raça (entrega) | Lamparina (encerrada); Revisor - Safira | fix/fe-kit-raca a14b060 | entregue ([entrega](pacotes/FE-30-ENTREGA.md)); APROVADO ([parecer](achados/REVISAO-FE-30.md)), na junção da 4ª publicação |
 | FE-31 moedas no lado do Mestre | Builder FE - Erário | fix/fe-moedas-config (wt-fe-moedas) | em construção ([pacote](pacotes/FE-31.md)) |
 | BE-52 junção do servidor da 4ª e ajustes do dinheiro (inclui BE-51) | Builder BE - Mealheiro | fix/be-juncao-4 (wt-be-juncao4) | junção verde em 86d6993f, ajustes em construção ([pacote](pacotes/BE-52.md)) |
+| FE-38 títulos na tela (revisão) | Revisor - Ágata | fix/fe-titulos (201dffd..) | em revisão; autor Pergaminho na compilação final |

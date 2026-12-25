@@ -36,12 +36,12 @@ public class RacaVantagemPreDefinidaService {
     private final Eventos eventos;
 
     public List<RacaVantagemPreDefinida> listarPorRaca(Long racaId) {
-        return repository.findByRacaIdOrderByNivel(racaId);
+        return repository.findByRacaIdOrderByNivelAscIdAsc(racaId);
     }
 
     /** De várias de uma vez, numa consulta só; quem chama separa por dono. */
     public List<RacaVantagemPreDefinida> listarPorRacas(Collection<Long> racaIds) {
-        return repository.findByRacaIdInOrderByNivel(racaIds);
+        return repository.findByRacaIdInOrderByNivelAscIdAsc(racaIds);
     }
 
     @Transactional

@@ -180,7 +180,7 @@ public class ConfigExportImportService {
                                 .map(p -> new ConfigExportResponse.PontosNivelExport(
                                         p.getNivel(), p.getPontosAtributo(), p.getPontosVantagem()))
                                 .toList(),
-                        ativos(classeVantagemRepository.findByClassePersonagemIdOrderByNivel(c.getId())).stream()
+                        ativos(classeVantagemRepository.findByClassePersonagemIdOrderByNivelAscIdAsc(c.getId())).stream()
                                 .map(v -> new ConfigExportResponse.VantagemPreDefinidaExport(
                                         v.getNivel(), nome(nomesVantagens, v.getVantagemConfig(), VantagemConfig::getId)))
                                 .filter(v -> v.vantagemNome() != null)
@@ -240,7 +240,7 @@ public class ConfigExportImportService {
                                 .map(p -> new ConfigExportResponse.PontosNivelExport(
                                         p.getNivel(), p.getPontosAtributo(), p.getPontosVantagem()))
                                 .toList(),
-                        ativos(racaVantagemRepository.findByRacaIdOrderByNivel(r.getId())).stream()
+                        ativos(racaVantagemRepository.findByRacaIdOrderByNivelAscIdAsc(r.getId())).stream()
                                 .map(v -> new ConfigExportResponse.VantagemPreDefinidaExport(
                                         v.getNivel(), nome(nomesVantagens, v.getVantagemConfig(), VantagemConfig::getId)))
                                 .filter(v -> v.vantagemNome() != null)

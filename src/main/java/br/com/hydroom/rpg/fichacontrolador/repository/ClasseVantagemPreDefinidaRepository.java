@@ -12,9 +12,9 @@ import java.util.List;
 @Repository
 public interface ClasseVantagemPreDefinidaRepository extends JpaRepository<ClasseVantagemPreDefinida, Long> {
 
-    List<ClasseVantagemPreDefinida> findByClassePersonagemIdOrderByNivel(Long classeId);
+    List<ClasseVantagemPreDefinida> findByClassePersonagemIdOrderByNivelAscIdAsc(Long classeId);
 
-    List<ClasseVantagemPreDefinida> findByClassePersonagemIdInOrderByNivel(Collection<Long> classeIds);
+    List<ClasseVantagemPreDefinida> findByClassePersonagemIdInOrderByNivelAscIdAsc(Collection<Long> classeIds);
 
     List<ClasseVantagemPreDefinida> findByClassePersonagemIdAndNivel(Long classeId, int nivel);
 

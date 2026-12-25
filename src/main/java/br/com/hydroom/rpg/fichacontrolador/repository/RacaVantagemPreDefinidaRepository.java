@@ -12,9 +12,9 @@ import java.util.List;
 @Repository
 public interface RacaVantagemPreDefinidaRepository extends JpaRepository<RacaVantagemPreDefinida, Long> {
 
-    List<RacaVantagemPreDefinida> findByRacaIdOrderByNivel(Long racaId);
+    List<RacaVantagemPreDefinida> findByRacaIdOrderByNivelAscIdAsc(Long racaId);
 
-    List<RacaVantagemPreDefinida> findByRacaIdInOrderByNivel(Collection<Long> racaIds);
+    List<RacaVantagemPreDefinida> findByRacaIdInOrderByNivelAscIdAsc(Collection<Long> racaIds);
 
     List<RacaVantagemPreDefinida> findByRacaIdAndNivel(Long racaId, int nivel);
 

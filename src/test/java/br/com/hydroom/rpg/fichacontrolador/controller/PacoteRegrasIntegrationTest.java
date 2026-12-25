@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.ResultActions;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -188,6 +189,42 @@ class PacoteRegrasIntegrationTest extends ContratoMvcTestBase {
         idas.clear();
         como(mestre, get(URL, jogo.getId())).andExpect(status().isOk());
         return idas.getPrepareStatementCount();
+    }
+
+    @Test
+    @DisplayName("Duas vantagens no mesmo nível saem na ordem em que foram cadastradas")
+    void empateNoNivelSaiPorId() throws Exception {
+        List<VantagemConfig> comuns = vantagemRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId());
+        Long menor = Math.min(comuns.get(0).getId(), comuns.get(1).getId());
+        Long maior = Math.max(comuns.get(0).getId(), comuns.get(1).getId());
+        ClassePersonagem classe = classeRepository.save(ClassePersonagem.builder()
+                .jogo(jogo).nome("Empate").ordemExibicao(900).build());
+        Raca raca = racaRepository.save(Raca.builder().jogo(jogo).nome("Empate").ordemExibicao(900).build());
+        // A vantagem de id maior entra primeiro: a ordem do índice é a contrária à de cadastro
+        List<Long> naClasse = new ArrayList<>();
+        List<Long> naRaca = new ArrayList<>();
+        for (Long vantagem : List.of(maior, menor)) {
+            VantagemConfig config = vantagemRepository.findById(vantagem).orElseThrow();
+            naClasse.add(classeVantagemRepository.save(ClasseVantagemPreDefinida.builder()
+                    .classePersonagem(classe).vantagemConfig(config).nivel(1).build()).getId());
+            naRaca.add(racaVantagemRepository.save(RacaVantagemPreDefinida.builder()
+                    .raca(raca).vantagemConfig(config).nivel(1).build()).getId());
+        }
+
+        var pacote = como(mestre, get(URL, jogo.getId()));
+        assertThat(ids(pacote, "$.classeVantagens[?(@.classePersonagemId == " + classe.getId() + ")].id"))
+                .isEqualTo(naClasse);
+        assertThat(ids(pacote, "$.racaVantagens[?(@.racaId == " + raca.getId() + ")].id")).isEqualTo(naRaca);
+        // o mesmo nas listas de uma classe ou raça só
+        assertThat(ids(como(mestre, get("/api/v1/configuracoes/classes/{id}/vantagens-predefinidas",
+                classe.getId())), "$[*].id")).isEqualTo(naClasse);
+        assertThat(ids(como(mestre, get("/api/v1/configuracoes/racas/{id}/vantagens-predefinidas",
+                raca.getId())), "$[*].id")).isEqualTo(naRaca);
+    }
+
+    private List<Long> ids(ResultActions resposta, String caminho) throws Exception {
+        List<Number> numeros = ler(resposta, caminho);
+        return numeros.stream().map(Number::longValue).toList();
     }
 
     @Test

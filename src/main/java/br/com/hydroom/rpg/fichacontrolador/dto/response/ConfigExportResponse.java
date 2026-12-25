@@ -144,7 +144,8 @@ public record ConfigExportResponse(
             List<String> classesPermitidas,
             List<PontosNivelExport> pontos,
             List<VantagemPreDefinidaExport> vantagensPreDefinidas,
-            AparenciaRacaExport aparencia
+            AparenciaRacaExport aparencia,
+            List<EquipamentoInicialExport> equipamentosIniciais
     ) {}
 
     /** Nulo em arquivo exportado antes de a raça ter aparência. */

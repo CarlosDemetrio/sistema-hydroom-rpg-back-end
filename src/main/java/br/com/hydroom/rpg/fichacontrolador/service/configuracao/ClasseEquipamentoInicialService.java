@@ -77,7 +77,7 @@ public class ClasseEquipamentoInicialService {
                 .classe(classe)
                 .itemConfig(itemConfig)
                 .obrigatorio(request.obrigatorio())
-                .grupoEscolha(request.grupoEscolha())
+                .grupoEscolha(GrupoDeEscolha.conferir(request.obrigatorio(), request.grupoEscolha()))
                 .quantidade(quantidade)
                 .build();
 
@@ -101,12 +101,12 @@ public class ClasseEquipamentoInicialService {
             throw new ValidationException("O equipamento não pertence à classe informada");
         }
 
-        if (request.obrigatorio() != null) {
-            equipamento.setObrigatorio(request.obrigatorio());
-        }
-        if (request.grupoEscolha() != null) {
-            equipamento.setGrupoEscolha(request.grupoEscolha());
-        }
+        boolean obrigatorio = request.obrigatorio() != null ? request.obrigatorio() : equipamento.isObrigatorio();
+        // Conferido antes de mexer na entidade: a recusa não deixa a linha pela metade
+        Integer grupo = GrupoDeEscolha.conferir(obrigatorio,
+                request.grupoEscolha() != null ? request.grupoEscolha() : equipamento.getGrupoEscolha());
+        equipamento.setObrigatorio(obrigatorio);
+        equipamento.setGrupoEscolha(grupo);
         if (request.quantidade() != null) {
             equipamento.setQuantidade(request.quantidade());
         }

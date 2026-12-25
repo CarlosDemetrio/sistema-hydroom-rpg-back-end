@@ -18,13 +18,16 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.core.env.Environment;
+import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.oauth2.client.endpoint.OAuth2AccessTokenResponseClient;
 import org.springframework.security.oauth2.client.endpoint.OAuth2AuthorizationCodeGrantRequest;
 import org.springframework.security.oauth2.core.OAuth2AccessToken;
 import org.springframework.security.oauth2.core.endpoint.OAuth2AccessTokenResponse;
+import org.springframework.session.jdbc.JdbcIndexedSessionRepository;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.io.IOException;
@@ -36,6 +39,7 @@ import java.util.regex.Pattern;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
 
 /** Porta de verdade: o encaminhamento para o /error é do servidor, o MockMvc não faz. */
@@ -71,6 +75,7 @@ class ErroForaDosControllersIntegrationTest {
     @Value("${app.frontend.url}") private String telas;
     @MockitoBean private CustomOAuth2UserService usuarios;
     @MockitoBean private OAuth2AccessTokenResponseClient<OAuth2AuthorizationCodeGrantRequest> tokens;
+    @MockitoSpyBean private JdbcIndexedSessionRepository sessoes;
 
     private final HttpClient http = HttpClient.newHttpClient();
 
@@ -103,6 +108,16 @@ class ErroForaDosControllersIntegrationTest {
         confereTela(voltarDoGoogle(NAVEGADOR), log);
         confereTela(voltarDoGoogle("*/*"), log);
         confereJson(voltarDoGoogle(JSON), "/login/oauth2/code/google", log);
+    }
+
+    @Test
+    @DisplayName("Cookie de sessão e banco parado: o erro nosso aparece, e não a página do Tomcat")
+    void sessaoComBancoParado(CapturedOutput log) throws Exception {
+        String cookie = cookie(chamar("/oauth2/authorization/google", NAVEGADOR, null, null));
+        doThrow(new DataAccessResourceFailureException(SEGREDO)).when(sessoes).findById(any());
+
+        confereTela(chamar("/qualquer", NAVEGADOR, cookie, null), log);
+        confereJson(chamar("/api/v1/jogos", JSON, cookie, null), "/api/v1/jogos", log);
     }
 
     @Test

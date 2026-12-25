@@ -608,3 +608,9 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - Prontos para revisar ou juntar no lote 2: IPv6 d177e380 (aprovado), BE-73/76 (aprovados), BE-69 7dba3655 (revisar; não enxerga companheiros), foto 75bedb9e e BE-86 parte 2 6e734a27 (Ferrete), FE-96 (ajustes com o Cabrestante). Entregas novas em entregas/ e entregas/lidas.
 - Obelisco no BE-93; BE-94 e telas da ascensão com o Zodíaco; cache com Corisco, Centelha e Cais.
 - Lote 1 no ar: servidor 9e28b2d6 (37 s fora) e telas fe34a5b5 (run 51852185477; conferir conclusão). OPS-10 pausado sem commit em wt-ops-borda, 28/28 na prova local.
+- 19:35: site e servidor do lote 1 conferidos no ar (telas fe34a5b5). Integrados e aprovados: IPv6 d177e380, foto 75bedb9e, sigla em uso 6e734a27.
+- Ascensão: BE-94, FE-154, 155 reescritos; BE-93, FE-153, 156 com emenda; novos FE-157 (Glória do ciclo) e FE-158 (encerrar sessão). BE-94 publica junto de FE-157. Obelisco no BE-93 → 94.
+- Em revisão: BE-71 e OPS-10 (Ferrete); BE-75, 78, 69 (Vedeta); FE-110, 104, 101, 89-1 (Girassol); FE-152, 147-1, 146, 96 (Cotovia).
+- Decidido: o último Mestre não pode sair nem ser removido do jogo; Mestre removido volta como Jogador; conta pendente na outra aba reconhecida por e-mail.
+- Dúvidas da ascensão com padrão adotado: o uso que anula o erro é a prospecção ganha com o 20; o máximo é de ganhas na sessão; entrar na 1ª ascensão não exige Glória; quem ascendeu ganha o dado do último renascimento.
+- Ao restaurar cópia do banco: desligar a IA antes de reabrir (chaves revogadas voltam).

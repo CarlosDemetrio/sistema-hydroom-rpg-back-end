@@ -479,3 +479,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - 14:28 BE-62 aprovado (316 rotas varridas, sem vazamento; banco antigo sem a coluna conferido no PostgreSQL). Retoque: caractere de controle e invisível na tag. FE-87: dois ajustes com a Iluminura.
 - 14:32 BE-61 corrigido (69e4a785): 0 de 150 quebras no PostgreSQL. Pacotes de cache prontos: BE-63, FE-89, OPS-10 (BE-65 antes é obrigatório).
 - Pedidos novos: FE-100 (menu da conta solto e foto que nunca aparece), BE-66/FE-101 (trocar a foto), análise de UX do Mestre (organização, transição jogo/configurações, espaço vazio no computador) e depois do jogador. Ambiente de QA ligado (4211/8091/8099, banco ficha_ux).
+- Decisão do dono ("pode ser"): dois Mestres mudando o mesmo cadastro, o segundo recebe aviso, o sistema não grava por cima e mantém o que foi digitado (FE-89).

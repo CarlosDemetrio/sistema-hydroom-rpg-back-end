@@ -184,6 +184,7 @@ public class ReordenacaoService {
 
     @Transactional
     public void reordenarMoedas(Long jogoId, List<ReordenarItemRequest> itens) {
+        moedaRepository.travarDoJogo(jogoId);
         for (ReordenarItemRequest item : itens) {
             MoedaConfig entity = moedaRepository.findById(item.id())
                     .orElseThrow(() -> new ResourceNotFoundException("Moeda não encontrada: " + item.id()));

@@ -1,6 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.repository;
 
 import jakarta.persistence.LockModeType;
+import java.util.Collection;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
@@ -18,13 +19,19 @@ public interface MoedaConfigRepository extends JpaRepository<MoedaConfig, Long> 
 
     boolean existsByJogoId(Long jogoId);
 
-    /** Trava a moeda para excluir: espera os lançamentos em curso, e os novos esperam a exclusão. */
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("SELECT m FROM MoedaConfig m WHERE m.id = :id")
-    Optional<MoedaConfig> travarParaExcluir(@Param("id") Long id);
+    @Query("SELECT m.jogo.id FROM MoedaConfig m WHERE m.id = :id")
+    Optional<Long> jogoDaMoeda(@Param("id") Long id);
 
-    /** Trava compartilhada: lançamentos não esperam uns aos outros, só a exclusão. */
+    /** Toda mudança na configuração começa aqui: trava as moedas do jogo em ordem de id. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT m FROM MoedaConfig m WHERE m.jogo.id = :jogoId ORDER BY m.id")
+    List<MoedaConfig> travarDoJogo(@Param("jogoId") Long jogoId);
+
+    /**
+     * Trava compartilhada, sempre em ordem de id: lançamentos não esperam uns aos outros, só quem
+     * mexe na configuração, e sem impasse.
+     */
     @Lock(LockModeType.PESSIMISTIC_READ)
-    @Query("SELECT m FROM MoedaConfig m WHERE m.id = :id")
-    Optional<MoedaConfig> travarParaLancar(@Param("id") Long id);
+    @Query("SELECT m FROM MoedaConfig m WHERE m.id IN :ids ORDER BY m.id")
+    List<MoedaConfig> travarParaLancar(@Param("ids") Collection<Long> ids);
 }

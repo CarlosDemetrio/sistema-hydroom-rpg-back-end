@@ -73,6 +73,7 @@ public class MoedaConfigService extends AbstractConfiguracaoService<MoedaConfig,
     @Override
     @Transactional
     public MoedaConfig criar(MoedaConfig moeda) {
+        repository.travarDoJogo(moeda.getJogo().getId());
         if (moeda.getOrdemExibicao() == 0) {
             moeda.setOrdemExibicao(calcularProximaOrdemExibicao(moeda.getJogo().getId(), "MoedaConfig"));
         }
@@ -84,6 +85,7 @@ public class MoedaConfigService extends AbstractConfiguracaoService<MoedaConfig,
     @Override
     @Transactional
     public MoedaConfig atualizar(Long id, MoedaConfig dados) {
+        travarDoJogoDa(id);
         MoedaConfig atualizada = super.atualizar(id, dados);
         acertar(atualizada);
         return atualizada;
@@ -93,7 +95,7 @@ public class MoedaConfigService extends AbstractConfiguracaoService<MoedaConfig,
     @Transactional
     public void deletar(Long id) {
         // Antes de conferir o uso: quem está lançando nesta moeda termina primeiro
-        repository.travarParaExcluir(id);
+        travarDoJogoDa(id);
         Long jogoId = buscarPorId(id).getJogo().getId();
         super.deletar(id);
         recalcular(jogoId);
@@ -104,6 +106,7 @@ public class MoedaConfigService extends AbstractConfiguracaoService<MoedaConfig,
      * saem para a lista do arquivo entrar no lugar. Roda dentro da transação de quem importa.
      */
     public boolean descartarPadraoIntactas(Jogo jogo) {
+        repository.travarDoJogo(jogo.getId());
         List<MoedaConfig> atuais = listar(jogo.getId());
         if (atuais.isEmpty()) {
             return true;
@@ -114,8 +117,6 @@ public class MoedaConfigService extends AbstractConfiguracaoService<MoedaConfig,
         }
         for (int i = 0; i < padrao.size(); i++) {
             MoedaConfig atual = atuais.get(i);
-            // Trava antes de conferir o uso, como na exclusão
-            repository.travarParaExcluir(atual.getId());
             if (!igual(atual, padrao.get(i)) || usada(atual.getId())) {
                 return false;
             }
@@ -136,6 +137,14 @@ public class MoedaConfigService extends AbstractConfiguracaoService<MoedaConfig,
     private boolean usada(Long moedaId) {
         return saldoRepository.existsByMoedaId(moedaId) || movimentoRepository.existsByMoedaId(moedaId)
                 || dinheiroRepository.existsByMoedaId(moedaId);
+    }
+
+    /**
+     * Antes de ler ou mudar qualquer moeda: toda mudança recalcula várias, e quem lança trava na
+     * mesma ordem (a de id), para um não esperar o outro em círculo.
+     */
+    private void travarDoJogoDa(Long moedaId) {
+        repository.jogoDaMoeda(moedaId).ifPresent(repository::travarDoJogo);
     }
 
     /** Uma só marcada para o preço do catálogo, e os valores em dia. */

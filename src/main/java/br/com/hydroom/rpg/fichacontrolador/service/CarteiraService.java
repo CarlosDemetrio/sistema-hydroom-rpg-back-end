@@ -67,6 +67,7 @@ public class CarteiraService {
         }
         exigirAberta(ficha);
 
+        lancamentos.travar(pedido.itens().stream().map(MovimentoCarteiraRequest.Item::moedaId).toList());
         Map<Long, MoedaConfig> moedas = moedas(ficha);
         Map<Long, Long> saldos = lancamentos.saldos(fichaId);
         Set<Long> citadas = new HashSet<>();
@@ -102,6 +103,7 @@ public class CarteiraService {
         }
         exigirAberta(ficha);
 
+        lancamentos.travar(List.of(pedido.deMoedaId(), pedido.paraMoedaId()));
         Map<Long, MoedaConfig> moedas = moedas(ficha);
         MoedaConfig de = exigirMoeda(moedas, pedido.deMoedaId());
         MoedaConfig para = exigirMoeda(moedas, pedido.paraMoedaId());

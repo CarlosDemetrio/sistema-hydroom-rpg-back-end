@@ -85,7 +85,10 @@ public class DinheiroDoKit {
 
         String movimentoId = UUID.randomUUID().toString();
         String autor = null;
-        for (MoedaConfig moeda : moedaRepository.findByJogoIdOrderByOrdemExibicaoAscIdAsc(ficha.getJogo().getId())) {
+        List<MoedaConfig> doJogo =
+                moedaRepository.findByJogoIdOrderByOrdemExibicaoAscIdAsc(ficha.getJogo().getId());
+        lancamentos.travar(doJogo.stream().map(MoedaConfig::getId).toList());
+        for (MoedaConfig moeda : doJogo) {
             long saldo = saldos.getOrDefault(moeda.getId(), 0L);
             long diferenca = desejado.getOrDefault(moeda.getId(), 0L) - recebido.getOrDefault(moeda.getId(), 0L);
             diferenca = Math.max(-sobra.getOrDefault(moeda.getId(), 0L),

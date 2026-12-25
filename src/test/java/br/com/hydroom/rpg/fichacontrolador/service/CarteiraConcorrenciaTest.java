@@ -31,6 +31,9 @@ import br.com.hydroom.rpg.fichacontrolador.repository.FichaRepository;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.MoedaConfigService;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.DinheiroInicialRequest;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.DinheiroInicialService;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.TrocaCarteiraRequest;
+import br.com.hydroom.rpg.fichacontrolador.model.MoedaConfig;
+import org.springframework.dao.PessimisticLockingFailureException;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutionException;
@@ -42,6 +45,7 @@ import java.util.function.IntFunction;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
  * Transações de verdade: sem {@code @Transactional} no teste. Para rodar no PostgreSQL, informar
@@ -155,6 +159,81 @@ class CarteiraConcorrenciaTest {
                 Long.class, classe)).isEqualTo(1);
     }
 
+    @Test
+    @DisplayName("Lançar em várias moedas trava em ordem de id, venha o pedido na ordem que vier")
+    void lancamentoTravaEmOrdem() throws Exception {
+        Long joia = moedaQueSai();
+        var itens = List.of(new MovimentoCarteiraRequest.Item(joia, 1L), new MovimentoCarteiraRequest.Item(moeda, 1L));
+
+        assertThat(segurandoAPrimeira(joia, () -> carteiraService.movimentar(ficha,
+                new MovimentoCarteiraRequest(UUID.randomUUID().toString(), null, itens), mestre.getId()))).isNull();
+    }
+
+    @Test
+    @DisplayName("Trocar trava em ordem de id, da maior para a menor também")
+    void trocaTravaEmOrdem() throws Exception {
+        Long joia = moedaQueSai();
+        movimentar(joia, UUID.randomUUID().toString(), 1);
+
+        assertThat(segurandoAPrimeira(joia, () -> carteiraService.trocar(ficha,
+                new TrocaCarteiraRequest(UUID.randomUUID().toString(), joia, moeda, 1L), mestre.getId()))).isNull();
+    }
+
+    @Test
+    @DisplayName("Mudar a configuração de uma moeda espera quem segura outra menor")
+    void configuracaoTravaTodasEmOrdem() throws Exception {
+        Long joia = moedaQueSai();
+        MoedaConfig dados = moedaService.buscarPorId(joia);
+        MoedaConfig mudada = MoedaConfig.builder().jogo(dados.getJogo()).nome(dados.getNome()).cor(dados.getCor())
+                .ordemExibicao(dados.getOrdemExibicao()).relacao(5L).build();
+
+        assertThat(aoLadoDe(() -> moedaRepository.travarParaLancar(List.of(moeda)),
+                () -> moedaService.atualizar(joia, mudada))).isNull();
+    }
+
+    @Test
+    @DisplayName("Trava esgotada no PostgreSQL chega como choque de trava")
+    void travaEsgotada() throws Exception {
+        assumeTrue(System.getenv("DINHEIRO_DB_URL") != null);
+
+        Throwable recusa = aoLadoDe(() -> moedaRepository.travarDoJogo(jogoDaFicha()),
+                () -> new TransactionTemplate(transacoes).executeWithoutResult(status -> {
+                    jdbc.execute("SET LOCAL lock_timeout = '200ms'");
+                    movimentar(UUID.randomUUID().toString(), 1);
+                }), false);
+
+        assertThat(recusa).isInstanceOf(PessimisticLockingFailureException.class);
+    }
+
+    private Long jogoDaFicha() {
+        return jdbc.queryForObject("SELECT jogo_id FROM fichas WHERE id = ?", Long.class, ficha);
+    }
+
+    /**
+     * Uma transação segura a moeda menor, o pedido entra e espera, e só então ela pede a maior. Com
+     * travas fora de ordem isso é um impasse. Devolve a recusa do pedido.
+     */
+    private Throwable segurandoAPrimeira(Long maior, Runnable pedido) throws Exception {
+        try (ExecutorService fila = Executors.newSingleThreadExecutor()) {
+            Future<?> outro = new TransactionTemplate(transacoes).execute(status -> {
+                segurar(moeda);
+                Future<?> disparado = fila.submit(() -> {
+                    autenticar();
+                    pedido.run();
+                });
+                assertThatThrownBy(() -> disparado.get(500, TimeUnit.MILLISECONDS))
+                        .isInstanceOf(TimeoutException.class);
+                segurar(maior);
+                return disparado;
+            });
+            return recusaDe(outro);
+        }
+    }
+
+    private void segurar(Long moedaId) {
+        jdbc.queryForObject("SELECT id FROM moedas_config WHERE id = ? FOR UPDATE", Long.class, moedaId);
+    }
+
     private Long moedaQueSai() {
         return jdbc.queryForObject("SELECT m.id FROM moedas_config m JOIN fichas f ON f.jogo_id = m.jogo_id "
                 + "WHERE f.id = ? AND m.nome = 'Joia'", Long.class, ficha);
@@ -165,6 +244,10 @@ class CarteiraConcorrenciaTest {
      * Devolve a recusa do segundo, ou nulo se ele passou depois da espera.
      */
     private Throwable aoLadoDe(Runnable primeiro, Runnable segundo) throws Exception {
+        return aoLadoDe(primeiro, segundo, true);
+    }
+
+    private Throwable aoLadoDe(Runnable primeiro, Runnable segundo, boolean temDeEsperar) throws Exception {
         try (ExecutorService fila = Executors.newSingleThreadExecutor()) {
             Future<?> outro = new TransactionTemplate(transacoes).execute(status -> {
                 primeiro.run();
@@ -172,17 +255,27 @@ class CarteiraConcorrenciaTest {
                     autenticar();
                     segundo.run();
                 });
-                assertThatThrownBy(() -> disparado.get(1500, TimeUnit.MILLISECONDS))
-                        .as("o segundo pedido não esperou o primeiro")
-                        .isInstanceOf(TimeoutException.class);
+                if (temDeEsperar) {
+                    assertThatThrownBy(() -> disparado.get(1500, TimeUnit.MILLISECONDS))
+                            .as("o segundo pedido não esperou o primeiro")
+                            .isInstanceOf(TimeoutException.class);
+                } else {
+                    recusaDe(disparado);
+                }
                 return disparado;
             });
-            try {
-                outro.get(60, TimeUnit.SECONDS);
-                return null;
-            } catch (ExecutionException e) {
-                return e.getCause();
-            }
+            return recusaDe(outro);
+        }
+    }
+
+    private static Throwable recusaDe(Future<?> pedido) {
+        try {
+            pedido.get(60, TimeUnit.SECONDS);
+            return null;
+        } catch (ExecutionException e) {
+            return e.getCause();
+        } catch (InterruptedException | TimeoutException e) {
+            throw new IllegalStateException(e);
         }
     }
 

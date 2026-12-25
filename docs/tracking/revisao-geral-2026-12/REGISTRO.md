@@ -436,4 +436,6 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | FE-74 miudezas dos testes na tela ([pacote](pacotes/FE-74.md)) | Builder FE - Pinça | fix/fe-miudezas (wt-fe-miud) | a62ac18 APROVADO, suíte 3835 ok, integrado em b781a89, no 3b ([entrega](pacotes/FE-74-ENTREGA.md)) |
 | FE-36 condições temporárias, tela ([pacote](pacotes/FE-36.md)) | Builder FE - Neblina | fix/fe-condicoes (wt-fe-cond, sobre 248b41d) | 9a7e93e entregue ([entrega](pacotes/FE-36-ENTREGA.md)), AJUSTES ([parecer](achados/REVISAO-FE-36.md)) feitos em 1fd0dcb, APROVADO ([entrega](pacotes/FE-36-AJUSTES-ENTREGA.md)), suíte 3835 ok, integrado em b781a89, no 3b |
 | FE-39 imprimir ou salvar a ficha em PDF ([pacote](pacotes/FE-39.md)) | Builder FE - Papiro | fix/fe-imprimir (wt-fe-print, sobre b781a89) | em construção |
-| Pacotes antigos BE-6, BE-8, FE-15, 16, 17, 46, 47, 59, 61, FE-25 2ª e FE-55: o que ainda falta | Analista - Rosácea | | em análise |
+| Sobras do plano antigo: o que falta, em ordem ([análise](achados/SOBRAS-DO-PLANO.md)) | Analista - Rosácea (dispensada) | | 12 pacotes: BE-55 a 59, FE-75 a 81 |
+| FE-75 dano, cura e essência pelo painel ([pacote](pacotes/FE-75.md)) | Builder FE - Clava | fix/fe-painel-vida (wt-fe-vida, sobre b781a89) | em construção |
+| BE-55 requisito com pontos de nível, `base` em bônus, sigla acentuada ([pacote](pacotes/BE-55.md)) | Builder BE - Sílaba | fix/be-requisito (wt-be-req) | em construção |

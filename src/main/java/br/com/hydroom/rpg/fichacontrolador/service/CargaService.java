@@ -71,15 +71,17 @@ public class CargaService {
     }
 
     /**
-     * Limite em kg: a fórmula de ímpeto do atributo FOR, que o Mestre edita, sobre a Força sem a
+     * Limite em kg: a fórmula de ímpeto do atributo de carga, que o Mestre edita, sobre o total sem a
      * penalidade de peso, para não haver laço. Zero é sem limite.
      */
     public BigDecimal limite(Long fichaId, List<FichaAtributo> atributos) {
         return atributos.stream()
-                .filter(a -> a.getAtributoConfig() != null
-                        && "FOR".equalsIgnoreCase(a.getAtributoConfig().getAbreviacao()))
+                .map(FichaAtributo::getAtributoConfig)
+                .filter(Objects::nonNull)
                 .findFirst()
-                .map(a -> pela(a.getAtributoConfig().getFormulaImpeto(), forcaSemPenalidadeDePeso(fichaId, a)))
+                .flatMap(config -> partesDoJogoService.doJogo(config.getJogo().getId()).papeis()
+                        .daFicha(PapeisDeAtributo.Papel.CARGA, atributos))
+                .map(a -> pela(a.getAtributoConfig().getFormulaImpeto(), totalSemPenalidadeDePeso(fichaId, a)))
                 .orElse(BigDecimal.ZERO);
     }
 
@@ -138,7 +140,7 @@ public class CargaService {
         return limite.multiply(BigDecimal.valueOf(faixa.aPartirDe())).movePointLeft(2);
     }
 
-    private int forcaSemPenalidadeDePeso(Long fichaId, FichaAtributo forca) {
+    private int totalSemPenalidadeDePeso(Long fichaId, FichaAtributo forca) {
         int temporarios = fontes.stream()
                 .flatMap(fonte -> fonte.daFicha(fichaId).stream())
                 .filter(e -> e.alvo() == AlvoEfeito.ATRIBUTO

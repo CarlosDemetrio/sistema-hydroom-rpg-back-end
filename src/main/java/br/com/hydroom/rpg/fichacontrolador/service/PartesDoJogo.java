@@ -7,9 +7,10 @@ import java.util.Set;
 
 /** Retrato das partes de um jogo. */
 public record PartesDoJogo(Set<ParteDoJogo> desligadas, boolean danoMembroAfetaVidaTotal,
-                           ModoCustoVantagem modoCustoVantagem) {
+                           ModoCustoVantagem modoCustoVantagem, PapeisDeAtributo papeis) {
 
-    public static final PartesDoJogo TUDO = new PartesDoJogo(Set.of(), true, ModoCustoVantagem.TOTAL);
+    public static final PartesDoJogo TUDO = new PartesDoJogo(Set.of(), true,
+            ModoCustoVantagem.TOTAL, PapeisDeAtributo.PELA_SIGLA);
 
     public boolean ligada(ParteDoJogo parte) {
         return !desligadas.contains(parte);

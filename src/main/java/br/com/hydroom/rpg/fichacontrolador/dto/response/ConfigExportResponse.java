@@ -63,11 +63,15 @@ public record ConfigExportResponse(
             /* Nulo em arquivo antigo: as faixas do jogo ficam como estão */
             List<@NotNull @Valid FaixaCargaExport> faixasCarga,
             /* Nulo em arquivo antigo: o modo do jogo fica como está */
-            ModoCustoVantagem modoCustoVantagem
+            ModoCustoVantagem modoCustoVantagem,
+            /* Abreviação do atributo escolhido; nulo sem escolha, e o jogo de destino fica como está */
+            String atributoVida,
+            String atributoEssencia,
+            String atributoCarga
     ) {
         public RegrasExport(List<String> partesDesligadas, Boolean danoMembroAfetaVidaTotal,
                             List<FaixaCargaExport> faixasCarga) {
-            this(partesDesligadas, danoMembroAfetaVidaTotal, faixasCarga, null);
+            this(partesDesligadas, danoMembroAfetaVidaTotal, faixasCarga, null, null, null, null);
         }
     }
 

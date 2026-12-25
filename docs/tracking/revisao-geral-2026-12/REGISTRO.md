@@ -489,3 +489,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - 15:05 Proposta do Mestre pronta (ux/PROPOSTA-MESTRE.md). Ordem: FE-94 (Sarilho, agora) ; FE-95 e FE-96 depois do FE-110; FE-97 depois de FE-91/94/96; FE-98; FE-99 depois do FE-111. FE-93 livre. FE-89 (cache) por último. Rolagem (bônus + d20): Búzio desenhando.
 - **Rotina:** conferir a cada seis meses (junho e dezembro) o fim do suporte gratuito do Spring Boot e atualizar antes. A linha 4.2 vai até 31/12/2027. Próxima conferência: junho de 2027.
 - **Tudo atualizado, como rotina** (dono, 25/12): FE-130 (Optimus UI, continuação MIT do PrimeNG, e Angular 22), BE-67 e BE-74. Conferir todas as dependências em junho e dezembro.
+- 15:10 Proposta do jogador pronta (ux/PROPOSTA-JOGADOR.md), pacotes FE-120 a 125; começam depois de FE-110 e FE-111. Bitácula dispensada.

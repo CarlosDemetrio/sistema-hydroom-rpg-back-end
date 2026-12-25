@@ -4,6 +4,7 @@ import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.model.ImagemDoCadastro;
 import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.UsuarioStatus;
 import br.com.hydroom.rpg.fichacontrolador.repository.JogoParticipanteRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.UsuarioRepository;
@@ -21,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 /** Foto que a pessoa envia no lugar da do Google. Só ela troca ou tira a própria. */
 @Service
@@ -85,10 +87,17 @@ public class FotoDoUsuarioService {
         if (anterior != null) {
             arquivos.apagarAoConfirmar(anterior.getChave(), anterior.getChaveMiniatura());
         }
+        // Onde está aprovada, a mesa toda a vê; nos outros jogos, só os Mestres e ela
         participanteRepository.findByUsuarioIdNotDeleted(usuario.getId()).stream()
-                .map(p -> p.getJogo().getId())
-                .distinct()
-                .forEach(jogoId -> eventos.participantes(jogoId, usuario.getId(), null));
+                .collect(Collectors.toMap(p -> p.getJogo().getId(),
+                        p -> p.getStatus() == StatusParticipante.APROVADO, Boolean::logicalOr))
+                .forEach((jogoId, aprovada) -> {
+                    if (aprovada) {
+                        eventos.aparencia(jogoId);
+                    } else {
+                        eventos.participantes(jogoId, usuario.getId(), null);
+                    }
+                });
     }
 
     /** Relê com a linha travada: duas trocas ao mesmo tempo não deixam arquivo para trás. */

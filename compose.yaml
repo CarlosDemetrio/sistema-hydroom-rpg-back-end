@@ -35,6 +35,8 @@ services:
       - 'GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET}'
       # Fix OAuth2 redirect_uri to use localhost instead of container name
       - 'SERVER_FORWARD_HEADERS_STRATEGY=framework'
+      # Quem entra com um destes e-mails vira administrador (vazio: ninguém)
+      - 'APP_ADMIN_SEEDEMAILS=${APP_ADMIN_SEEDEMAILS:-}'
     volumes:
       # Mount entire project for hot reload
       - .:/app:cached
@@ -63,6 +65,7 @@ services:
     volumes:
       # Mount source code for hot reload
       - ${FRONTEND_DIR:-../sistema-hydroom-rpg-front-end}/src:/app/src:rw
+      - ${FRONTEND_DIR:-../sistema-hydroom-rpg-front-end}/public:/app/public:ro
       - ${FRONTEND_DIR:-../sistema-hydroom-rpg-front-end}/angular.json:/app/angular.json:ro
       - ${FRONTEND_DIR:-../sistema-hydroom-rpg-front-end}/tsconfig.json:/app/tsconfig.json:ro
       - ${FRONTEND_DIR:-../sistema-hydroom-rpg-front-end}/tsconfig.app.json:/app/tsconfig.app.json:ro

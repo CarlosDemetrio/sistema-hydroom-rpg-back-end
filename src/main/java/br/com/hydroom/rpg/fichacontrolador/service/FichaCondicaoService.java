@@ -53,7 +53,7 @@ public class FichaCondicaoService {
     private static final int ACUMULOS_MAXIMOS = 10;
     private static final int DIAS_DE_MEMORIA_DAS_ACOES = 30;
     private static final String FORA_DE_JOGO = "Só dá para aplicar condição em personagem em jogo.";
-    private static final List<FichaStatus> EM_JOGO = List.of(FichaStatus.ATIVA, FichaStatus.COMPLETA);
+    private static final List<FichaStatus> EM_JOGO = CondicoesDaFicha.EM_JOGO;
 
     private final FichaCondicaoRepository fichaCondicaoRepository;
     private final CondicaoConfigRepository condicaoRepository;
@@ -74,16 +74,9 @@ public class FichaCondicaoService {
         fichaVidaService.verificarAcessoLeitura(ficha);
         Long jogoId = ficha.getJogo().getId();
         PartesDoJogo partes = partesDoJogoService.doJogo(jogoId);
-        if (!partes.ligada(ParteDoJogo.CONDICOES)) {
-            return List.of();
-        }
         Usuario usuario = usuarioAtual();
-        boolean mestre = ehMestre(jogoId, usuario);
-        boolean dono = usuario.getId().equals(ficha.getJogadorId());
-        Map<AlvoEfeito, Map<Long, String>> nomes = nomesDosAlvos.doJogo(jogoId);
-        return fichaCondicaoRepository.daFicha(fichaId).stream()
-                .map(c -> condicoesDaFicha.responder(c, partes, nomes, mestre, dono))
-                .toList();
+        return condicoesDaFicha.daFicha(ficha, partes, ehMestre(jogoId, usuario),
+                usuario.getId().equals(ficha.getJogadorId()));
     }
 
     @Transactional

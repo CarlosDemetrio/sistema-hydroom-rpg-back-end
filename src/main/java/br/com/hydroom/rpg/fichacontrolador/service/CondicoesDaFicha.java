@@ -1,5 +1,11 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.repository.FichaCondicaoRepository;
+import br.com.hydroom.rpg.fichacontrolador.repository.CondicaoConfigRepository;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.FichaStatus;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.DuracaoCondicao;
+import br.com.hydroom.rpg.fichacontrolador.model.Ficha;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.CondicaoAplicavelResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaCondicaoResponse;
 import br.com.hydroom.rpg.fichacontrolador.model.CondicaoConfig;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaCondicao;
@@ -15,6 +21,54 @@ import java.util.Map;
 @Component
 @RequiredArgsConstructor
 public class CondicoesDaFicha {
+
+    private final FichaCondicaoRepository fichaCondicaoRepository;
+    private final CondicaoConfigRepository condicaoRepository;
+    private final NomesDosAlvos nomesDosAlvos;
+
+    static final List<FichaStatus> EM_JOGO = List.of(FichaStatus.ATIVA, FichaStatus.COMPLETA);
+
+    public List<FichaCondicaoResponse> daFicha(Ficha ficha, PartesDoJogo partes, boolean mestre, boolean dono) {
+        if (!partes.ligada(ParteDoJogo.CONDICOES)) {
+            return List.of();
+        }
+        List<FichaCondicao> condicoes = fichaCondicaoRepository.daFicha(ficha.getId());
+        if (condicoes.isEmpty()) {
+            return List.of();
+        }
+        Map<AlvoEfeito, Map<Long, String>> nomes = nomesDosAlvos.doJogo(ficha.getJogo().getId());
+        return condicoes.stream().map(c -> responder(c, partes, nomes, mestre, dono)).toList();
+    }
+
+    /** O que este usuário pode aplicar nesta ficha agora. */
+    public List<CondicaoAplicavelResponse> aplicaveis(Ficha ficha, PartesDoJogo partes, boolean mestre,
+                                                      boolean dono) {
+        if (!partes.ligada(ParteDoJogo.CONDICOES) || !EM_JOGO.contains(ficha.getStatus()) || !mestre && !dono) {
+            return List.of();
+        }
+        return condicaoRepository.findByJogoIdOrderByOrdemExibicao(ficha.getJogo().getId()).stream()
+                .filter(c -> mestre || c.getJogadorPodeAplicar())
+                .map(c -> new CondicaoAplicavelResponse(c.getId(), c.getNome()))
+                .toList();
+    }
+
+    /**
+     * O descanso encerra as de rodadas e as de até descansar. Com a parte desligada ou a ficha encerrada,
+     * ficam guardadas.
+     *
+     * @return se saiu alguma, para quem chama recalcular antes de encher a vida
+     */
+    public boolean encerrarComODescanso(Ficha ficha, PartesDoJogo partes) {
+        if (!partes.ligada(ParteDoJogo.CONDICOES) || !EM_JOGO.contains(ficha.getStatus())) {
+            return false;
+        }
+        List<FichaCondicao> saem = fichaCondicaoRepository.daFicha(ficha.getId()).stream()
+                .filter(c -> c.getDuracaoTipo() != DuracaoCondicao.ATE_RETIRAR)
+                .toList();
+        saem.forEach(FichaCondicao::delete);
+        fichaCondicaoRepository.saveAllAndFlush(saem);
+        return !saem.isEmpty();
+    }
 
     public FichaCondicaoResponse responder(FichaCondicao fc, PartesDoJogo partes,
                                            Map<AlvoEfeito, Map<Long, String>> nomes, boolean mestre, boolean dono) {

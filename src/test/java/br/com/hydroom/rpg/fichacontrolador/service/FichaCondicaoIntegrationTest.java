@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.dto.request.AcoesSessaoRequest.AcaoSessaoRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.AcoesSessaoRequest.TipoAcaoSessao;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AplicarCondicaoEmLoteRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AplicarCondicaoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarRegrasJogoRequest;
@@ -43,6 +45,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class FichaCondicaoIntegrationTest {
 
     @Autowired private FichaCondicaoService condicoes;
+    @Autowired private FichaVidaService vidaService;
     @Autowired private CondicaoConfiguracaoService configService;
     @Autowired private CondicaoConfigRepository configRepository;
     @Autowired private FichaService fichaService;
@@ -251,6 +254,52 @@ class FichaCondicaoIntegrationTest {
 
         assertThat(retrato(fichaId)).isEqualTo(comVeneno);
         assertThat(condicoes.listar(fichaId).getFirst().rodadasRestantes()).isEqualTo(3);
+    }
+
+    @Test
+    @DisplayName("Descansar tira rodadas e até descansar, mantém até retirar e enche já sem elas")
+    void descansar() {
+        List<Object> semNada = retrato(fichaId);
+        CondicaoConfig bencao = condicao("Graça", DuracaoCondicao.ATE_DESCANSAR, null, false, false, null,
+                new EfeitoAlvo(AlvoEfeito.VIDA, null, 30));
+        CondicaoConfig marca = condicao("Marca", DuracaoCondicao.ATE_RETIRAR, null, false, false, null,
+                new EfeitoAlvo(AlvoEfeito.VIDA, null, -2));
+        for (boolean peloBotao : List.of(true, false)) {
+            autenticar(mestre);
+            aplicar(fichaId, veneno);
+            aplicar(fichaId, bencao);
+            aplicar(fichaId, marca);
+            sincronizar();
+            jdbc.update("UPDATE ficha_vida SET vida_atual = 1 WHERE ficha_id = ?", fichaId);
+
+            if (peloBotao) {
+                vidaService.resetarEstado(fichaId);
+            } else {
+                vidaService.aplicarAcoes(fichaId, List.of(new AcaoSessaoRequest("descanso-" + UUID.randomUUID()
+                        .toString().substring(0, 8), TipoAcaoSessao.RESTAURAR, null, null, null, null, null)));
+            }
+            sincronizar();
+
+            assertThat(condicoes.listar(fichaId)).extracting(FichaCondicaoResponse::nome).containsExactly("Marca");
+            assertThat(vidaTotal(fichaId)).isEqualTo((int) semNada.get(1) - 2);
+            // O mostrado: com penalidade temporária o gravado guarda o teto, como nos ajustes
+            assertThat(vidaService.getEstadoCombate(fichaId).vidaAtual()).isEqualTo((int) semNada.get(2) - 2);
+            condicoes.retirar(fichaId, condicoes.listar(fichaId).getFirst().id());
+            sincronizar();
+        }
+    }
+
+    @Test
+    @DisplayName("Com a parte desligada o descanso guarda as condições")
+    void descansarDesligada() {
+        aplicar(fichaId, veneno);
+        ligar(false);
+
+        vidaService.resetarEstado(fichaId);
+        sincronizar();
+        ligar(true);
+
+        assertThat(condicoes.listar(fichaId)).hasSize(1);
     }
 
     private void ligar(boolean ligada) {

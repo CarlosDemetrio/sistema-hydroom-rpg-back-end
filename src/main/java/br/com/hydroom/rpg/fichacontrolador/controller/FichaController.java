@@ -58,6 +58,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Controller para gerenciamento de Fichas de personagem.
@@ -93,8 +94,10 @@ public class FichaController {
             @RequestParam(required = false) Integer nivel) {
         var fichas = fichaService.listarComFiltros(jogoId, nome, classeId, racaId, nivel);
         var avatares = avatares(fichas);
+        var liberadas = fichaVisibilidadeService.liberadasAoUsuarioAtual(
+                fichas.stream().filter(Ficha::isNpc).map(Ficha::getId).toList());
         var response = fichas.stream()
-                .map(ficha -> enriquecerComVisibilidade(ficha, avatares.get(ficha.getId())))
+                .map(ficha -> enriquecerComVisibilidade(ficha, avatares.get(ficha.getId()), liberadas))
                 .toList();
         return ResponseEntity.ok(response);
     }
@@ -587,13 +590,13 @@ public class FichaController {
      * Enriquece o FichaResponse com o campo jogadorTemAcessoStats para NPCs.
      * Para fichas de jogadores, jogadorTemAcessoStats fica null.
      */
-    private FichaResponse enriquecerComVisibilidade(Ficha ficha, Long avatarImagemId) {
+    private FichaResponse enriquecerComVisibilidade(Ficha ficha, Long avatarImagemId, Set<Long> liberadas) {
         FichaResponse base = fichaMapper.toResponse(ficha).comAvatar(avatarImagemId);
         if (!ficha.isNpc()) {
             return base;
         }
         // NPC só chega por esta rota ao Jogador: sem acesso, ele sabe que existe e vê o nome e a imagem
-        if (!fichaVisibilidadeService.temAcessoUsuarioAtual(ficha.getId())) {
+        if (!liberadas.contains(ficha.getId())) {
             return base.soNomeEImagem();
         }
         return base.comAcessoAosNumeros();

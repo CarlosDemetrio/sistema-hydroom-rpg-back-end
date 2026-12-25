@@ -6,8 +6,10 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 @Repository
 public interface FichaVisibilidadeRepository extends JpaRepository<FichaVisibilidade, Long> {
@@ -32,4 +34,10 @@ public interface FichaVisibilidadeRepository extends JpaRepository<FichaVisibili
      */
     @Query("SELECT fv.jogadorId FROM FichaVisibilidade fv WHERE fv.ficha.id = :fichaId AND fv.deletedAt IS NULL")
     List<Long> findJogadorIdsByFichaId(@Param("fichaId") Long fichaId);
+
+    /** Das fichas pedidas, as que têm os números liberados para o jogador. */
+    @Query("SELECT fv.ficha.id FROM FichaVisibilidade fv WHERE fv.jogadorId = :jogadorId "
+            + "AND fv.ficha.id IN :fichaIds AND fv.deletedAt IS NULL")
+    Set<Long> findFichaIdsLiberadas(@Param("jogadorId") Long jogadorId,
+                                    @Param("fichaIds") Collection<Long> fichaIds);
 }

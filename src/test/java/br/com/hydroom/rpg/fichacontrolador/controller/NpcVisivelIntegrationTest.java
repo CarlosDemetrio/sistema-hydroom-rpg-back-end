@@ -5,6 +5,8 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.*;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaImagemRepository;
 import br.com.hydroom.rpg.fichacontrolador.service.imagens.ArmazenamentoImagens;
 import com.jayway.jsonpath.JsonPath;
+import org.hibernate.SessionFactory;
+import org.hibernate.stat.Statistics;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -131,7 +133,92 @@ class NpcVisivelIntegrationTest extends ContratoMvcTestBase {
         }
     }
 
+    @Test
+    @DisplayName("A lista do Jogador não faz mais consultas quando há mais NPCs")
+    void consultasDaLista() throws Exception {
+        liberar(npc);
+        long comUm = consultasNaLista();
+        for (int i = 0; i < 4; i++) {
+            Long outro = criarNpc("Guarda " + i, true);
+            if (i % 2 == 0) {
+                liberar(outro);
+            }
+        }
+
+        assertThat(consultasNaLista()).isEqualTo(comUm);
+        assertThat(lista(jogador)).filteredOn(f -> Boolean.TRUE.equals(f.get("jogadorTemAcessoStats"))).hasSize(3);
+    }
+
     // ==================== apoio ====================
+
+    private Long criarNpc(String nome, boolean visivel) throws Exception {
+        return criarEObterId("/api/v1/jogos/{j}/npcs",
+                ("{\"jogoId\":%d,\"nome\":\"%s\",\"visivelGlobalmente\":%s,\"descricao\":\"Segredo\","
+                        + "\"racaId\":%d,\"classeId\":%d,\"generoId\":%d,\"indoleId\":%d,\"presencaId\":%d}")
+                        .formatted(jogo.getId(), nome, visivel, primeiro(Raca.class), primeiro(ClassePersonagem.class),
+                                primeiro(GeneroConfig.class), primeiro(IndoleConfig.class),
+                                primeiro(PresencaConfig.class)),
+                jogo.getId());
+    }
+
+    private Long primeiro(Class<?> tipo) {
+        return entityManager.createQuery("SELECT c.id FROM " + tipo.getSimpleName()
+                        + " c WHERE c.jogo.id = :jogo ORDER BY c.id", Long.class)
+                .setParameter("jogo", jogo.getId()).setMaxResults(1).getSingleResult();
+    }
+
+    private Long imagem(Long ficha, TipoImagem tipo) {
+        FichaImagem imagem = FichaImagem.builder().ficha(entityManager.find(Ficha.class, ficha))
+                .chave("i-" + UUID.randomUUID()).chaveMiniatura("m").tipoImagem(tipo).build();
+        entityManager.persist(imagem);
+        sincronizar();
+        return imagem.getId();
+    }
+
+    private void liberar(Long ficha) throws Exception {
+        como(mestre, post("/api/v1/fichas/{id}/visibilidade", ficha)
+                .content("{\"jogadoresIds\":[%d]}".formatted(jogador.getId()))).andExpect(status().isOk());
+    }
+
+    private org.springframework.test.web.servlet.ResultActions arquivo(Long ficha, Long imagem) throws Exception {
+        return como(jogador, get("/api/v1/fichas/{f}/imagens/{i}/arquivo", ficha, imagem));
+    }
+
+    private List<Map<String, Object>> lista(Usuario quem) throws Exception {
+        return JsonPath.read(corpo(como(quem, get("/api/v1/jogos/{j}/fichas", jogo.getId()))
+                .andExpect(status().isOk())), "$");
+    }
+
+    private Map<String, Object> naLista(Long ficha) throws Exception {
+        return lista(jogador).stream().filter(f -> f.get("id").equals(ficha.intValue())).findFirst().orElseThrow();
+    }
+
+    private Map<String, Object> porId(Usuario quem, Long ficha) throws Exception {
+        return JsonPath.read(corpo(como(quem, get("/api/v1/fichas/{id}", ficha)).andExpect(status().isOk())), "$");
+    }
+
+    private static String corpo(org.springframework.test.web.servlet.ResultActions resultado) throws IOException {
+        return resultado.andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+    }
+
+    private static Set<String> preenchidos(Map<String, Object> ficha) {
+        Set<String> campos = new LinkedHashSet<>();
+        ficha.forEach((campo, valor) -> {
+            if (valor != null) {
+                campos.add(campo);
+            }
+        });
+        return campos;
+    }
+
+    private long consultasNaLista() throws Exception {
+        Statistics idas = entityManager.getEntityManagerFactory().unwrap(SessionFactory.class).getStatistics();
+        idas.setStatisticsEnabled(true);
+        sincronizar();
+        idas.clear();
+        lista(jogador);
+        return idas.getPrepareStatementCount();
+    }
 
     private Long criarNpc(String nome, boolean visivel) throws Exception {
         return criarEObterId("/api/v1/jogos/{j}/npcs",

@@ -86,7 +86,7 @@ public class ItemRequisitoService {
         if (request.tipo() != TipoRequisito.NIVEL
                 && (request.alvo() == null || request.alvo().isBlank())) {
             throw new ValidationException(
-                "alvo é obrigatório para requisito do tipo " + request.tipo()
+                "Escolha o que o requisito exige."
             );
         }
     }

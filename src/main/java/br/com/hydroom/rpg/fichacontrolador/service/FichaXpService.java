@@ -52,6 +52,7 @@ public class FichaXpService {
     private final VantagemAutoConcessaoService vantagemAutoConcessaoService;
     private final FichaService fichaService;
     private final XpLancamentos xpLancamentos;
+    private final RecuperacaoDoNivel recuperacaoDoNivel;
     private final Eventos eventos;
     private final PontosFichaService pontosFichaService;
     private final FichaValidationService fichaValidationService;
@@ -121,17 +122,18 @@ public class FichaXpService {
             vantagemAutoConcessaoService.concederVantagensParaNivel(ficha, n);
         }
         fichaService.recalcularFicha(fichaId);
+        boolean recuperou = recuperacaoDoNivel.aposMudarDeNivel(ficha, nivelAntes);
 
         List<String> avisos = nivelDepois < nivelAntes ? avisos(ficha, nivelDepois) : List.of();
 
         if (Boolean.TRUE.equals(request.simular())) {
             TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
-            return new CorrecaoXpResponse(total, nivelAntes, nivelDepois, avisos, null);
+            return new CorrecaoXpResponse(total, nivelAntes, nivelDepois, avisos, null, recuperou);
         }
         FichaXpLancamento lancamento = xpLancamentos.registrar(ficha, TipoLancamentoXp.CORRECAO, delta,
                 nivelAntes, request.motivo(), request.corrigeId());
         eventos.ficha(ficha, Parte.FICHA, "corrigiu o XP");
-        return new CorrecaoXpResponse(total, nivelAntes, nivelDepois, avisos, responder(lancamento, false));
+        return new CorrecaoXpResponse(total, nivelAntes, nivelDepois, avisos, responder(lancamento, false), recuperou);
     }
 
     /**

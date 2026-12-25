@@ -32,5 +32,6 @@ public record PacoteRegrasResponse(
         ModoCustoVantagem modoCustoVantagem,
         Long atributoVidaId,
         Long atributoEssenciaId,
-        Long atributoCargaId
+        Long atributoCargaId,
+        boolean subirNivelRecupera
 ) {}

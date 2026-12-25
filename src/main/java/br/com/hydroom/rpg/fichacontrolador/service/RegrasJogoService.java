@@ -1,5 +1,14 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.dto.request.EscadaRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.ConfigExportResponse.EtapaExport;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.ConfigExportResponse.RenascimentoExport;
+import br.com.hydroom.rpg.fichacontrolador.model.DadoProspeccaoConfig;
+import br.com.hydroom.rpg.fichacontrolador.model.EtapaRenascimento;
+import br.com.hydroom.rpg.fichacontrolador.repository.DadoProspeccaoConfigRepository;
+import java.util.Locale;
+import java.util.Objects;
+import java.util.stream.Collectors;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoAtributoRepository;
 import br.com.hydroom.rpg.fichacontrolador.model.AtributoConfig;
@@ -33,6 +42,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 
 /** Leitura e troca das regras do jogo pela API. */
 @Service
@@ -41,7 +51,17 @@ import java.util.Set;
 public class RegrasJogoService {
 
     private static final String NINGUEM = "Ninguém usa ainda.";
+    private static final Set<Integer> DADOS = Set.of(4, 6, 8, 10, 12, 20);
+    /** Só mudam a tela: não entram em conta nenhuma nem guardam nada na ficha. */
+    private static final Set<ParteDoJogo> SO_DE_TELA = Set.of(ParteDoJogo.DADO_TESTE, ParteDoJogo.ROLAR_DADOS);
 
+    /** Ligar ou desligar não recalcula ficha nenhuma. */
+    private static final Set<ParteDoJogo> SEM_RECALCULO = Stream
+            .concat(SO_DE_TELA.stream(), Stream.of(ParteDoJogo.RENASCIMENTO))
+            .collect(Collectors.toUnmodifiableSet());
+
+    private final RenascimentoRegra renascimentoRegra;
+    private final DadoProspeccaoConfigRepository dadoRepository;
     private final PartesDoJogoService partesDoJogoService;
     private final RegrasJogoRepository regrasJogoRepository;
     private final JogoRepository jogoRepository;
@@ -62,13 +82,19 @@ public class RegrasJogoService {
         return new RegrasJogoResponse(partes.ligada(ParteDoJogo.DANO_MEMBRO),
                 partes.danoMembroAfetaVidaTotal(), ligadas,
                 partes.modoCustoVantagem(),
-                efetivos.vida(), efetivos.essencia(), efetivos.carga());
+                efetivos.vida(), efetivos.essencia(), efetivos.carga(), partes.subirNivelRecupera(),
+                partes.dadoTeste());
     }
 
     /** Recalcula as fichas só quando algo mudou de fato. */
     @Transactional
     public RegrasJogoResponse atualizar(Long jogoId, AtualizarRegrasJogoRequest request) {
+        Integer dado = request.dadoTeste();
+        if (dado != null && !DADOS.contains(dado)) {
+            throw new BusinessException("Escolha um dado de d4 a d20.");
+        }
         PartesDoJogo antes = partesDoJogoService.doJogo(jogoId);
+        boolean mudaDado = dado != null && dado != antes.dadoTeste();
         Set<ParteDoJogo> ligar = new LinkedHashSet<>();
         Set<ParteDoJogo> desligar = new LinkedHashSet<>();
         if (request.partes() != null) {
@@ -80,6 +106,9 @@ public class RegrasJogoService {
         }
         Boolean afetaVida = request.danoMembroAfetaVidaTotal();
         boolean mudaVida = afetaVida != null && afetaVida != antes.danoMembroAfetaVidaTotal();
+
+        Boolean recupera = request.subirNivelRecupera();
+        boolean mudaRecupera = recupera != null && recupera != antes.subirNivelRecupera();
 
         ModoCustoVantagem modo = request.modoCustoVantagem();
         boolean mudaModo = modo != null && modo != antes.modoCustoVantagem();
@@ -104,9 +133,11 @@ public class RegrasJogoService {
                 mudaPapel |= !id.equals(efetivos.escolhido(papel));
             }
         }
-        boolean mudaCalculo = !ligar.isEmpty() || !desligar.isEmpty() || mudaVida || mudaPapel;
+        boolean mudaParte = !ligar.isEmpty() || !desligar.isEmpty();
+        boolean mudaCalculo = Stream.concat(ligar.stream(), desligar.stream())
+                .anyMatch(parte -> !SEM_RECALCULO.contains(parte)) || mudaVida || mudaPapel;
 
-        if (mudaCalculo || mudaModo || !escolhas.isEmpty()) {
+        if (mudaCalculo || mudaParte || mudaDado || mudaModo || mudaRecupera || !escolhas.isEmpty()) {
             if (mudaModo) {
                 esperarCompras(jogoId);
             }
@@ -121,6 +152,12 @@ public class RegrasJogoService {
             }
             if (mudaModo) {
                 regras.setModoCustoVantagem(modo);
+            }
+            if (mudaRecupera) {
+                regras.setSubirNivelRecupera(recupera);
+            }
+            if (mudaDado) {
+                regras.setDadoTeste(dado);
             }
             escolhas.forEach((papel, atributo) -> {
                 switch (papel) {
@@ -190,10 +227,113 @@ public class RegrasJogoService {
         return faixasDeCarga(jogoId);
     }
 
+    public RenascimentoRegra.Escada escada(Long jogoId) {
+        return renascimentoRegra.doJogo(jogoId);
+    }
+
+    /** Só grava; nenhuma ficha é recalculada por mudar a escada. */
+    @Transactional
+    public RenascimentoRegra.Escada salvarEscada(Long jogoId, EscadaRequest request) {
+        RegrasJogo regras = regrasJogoRepository.findByJogoId(jogoId)
+                .orElseGet(() -> RegrasJogo.builder().jogo(buscarJogo(jogoId)).build());
+        boolean mudou = Boolean.TRUE.equals(request.voltarAoPadrao())
+                ? voltarEscadaAoPadrao(regras)
+                : trocarEscada(jogoId, regras, request);
+        if (mudou) {
+            regrasJogoRepository.saveAndFlush(regras);
+            eventos.regras(jogoId);
+        }
+        return escada(jogoId);
+    }
+
+    private static boolean voltarEscadaAoPadrao(RegrasJogo regras) {
+        boolean tinha = regras.getEtapasRenascimento() != null || regras.getEtapasAscensao() != null;
+        regras.setEtapasRenascimento(null);
+        regras.setEtapasAscensao(null);
+        return tinha;
+    }
+
+    private boolean trocarEscada(Long jogoId, RegrasJogo regras, EscadaRequest request) {
+        // Confere as duas listas antes de mexer em qualquer campo
+        Set<Long> dados = dadoRepository.findByJogoIdOrderByOrdemExibicao(jogoId).stream()
+                .map(DadoProspeccaoConfig::getId).collect(Collectors.toSet());
+        List<EtapaRenascimento> renascimento = etapas(request.renascimento(), dados);
+        List<EtapaRenascimento> ascensao = etapas(request.ascensao(), dados);
+        boolean mudou = false;
+        if (renascimento != null && !renascimento.equals(regras.getEtapasRenascimento())) {
+            regras.setEtapasRenascimento(renascimento);
+            mudou = true;
+        }
+        if (ascensao != null && !ascensao.equals(regras.getEtapasAscensao())) {
+            regras.setEtapasAscensao(ascensao);
+            mudou = true;
+        }
+        return mudou;
+    }
+
+    /** O arquivo de importação não passa pela validação do pedido: os limites se repetem aqui. */
+    private static List<EtapaRenascimento> etapas(List<EscadaRequest.Etapa> pedidas, Set<Long> dadosDoJogo) {
+        if (pedidas == null) {
+            return null;
+        }
+        if (pedidas.size() > 20 || pedidas.stream().anyMatch(e -> e == null
+                || e.maximo() != null && (e.maximo() < 0 || e.maximo() > 100))) {
+            throw new BusinessException("A escada vai até 20 etapas e cada uma guarda de 0 a 100 prospecções.");
+        }
+        return pedidas.stream().map(e -> {
+            if (e.dadoId() != null && !dadosDoJogo.contains(e.dadoId())) {
+                throw new BusinessException("Escolha um dado deste jogo.");
+            }
+            return new EtapaRenascimento(e.dadoId(), e.maximo());
+        }).toList();
+    }
+
+    /** Nulo quando o jogo usa o padrão. Os dados vão pelo nome. */
+    public RenascimentoExport exportarEscada(Long jogoId) {
+        if (renascimentoRegra.doJogo(jogoId).padrao()) {
+            return null;
+        }
+        RegrasJogo regras = regrasJogoRepository.findByJogoId(jogoId).orElseThrow();
+        Map<Long, String> nomes = dadoRepository.findByJogoIdOrderByOrdemExibicao(jogoId).stream()
+                .collect(Collectors.toMap(DadoProspeccaoConfig::getId, DadoProspeccaoConfig::getNome));
+        return new RenascimentoExport(exportar(regras.getEtapasRenascimento(), nomes),
+                exportar(regras.getEtapasAscensao(), nomes));
+    }
+
+    private static List<EtapaExport> exportar(List<EtapaRenascimento> etapas, Map<Long, String> nomes) {
+        return etapas == null ? null : etapas.stream()
+                .map(e -> new EtapaExport(e.dadoId() == null ? null : nomes.get(e.dadoId()), e.maximo()))
+                .toList();
+    }
+
+    /** O que o arquivo não traz fica como está; dado que o jogo não tem vira etapa sem dado. */
+    @Transactional
+    public void importarEscada(Long jogoId, RenascimentoExport arquivo) {
+        if (arquivo == null) {
+            return;
+        }
+        Map<String, Long> ids = dadoRepository.findByJogoIdOrderByOrdemExibicao(jogoId).stream()
+                .collect(Collectors.toMap(d -> d.getNome().toLowerCase(Locale.ROOT), DadoProspeccaoConfig::getId,
+                        (primeiro, outro) -> primeiro));
+        salvarEscada(jogoId, new EscadaRequest(importar(arquivo.renascimento(), ids),
+                importar(arquivo.ascensao(), ids), false));
+    }
+
+    private static List<EscadaRequest.Etapa> importar(List<EtapaExport> etapas, Map<String, Long> ids) {
+        return etapas == null ? null : etapas.stream()
+                .map(e -> new EscadaRequest.Etapa(
+                        e.dadoNome() == null ? null : ids.get(e.dadoNome().toLowerCase(Locale.ROOT)),
+                        e.maximo()))
+                .toList();
+    }
+
     /** Quantos personagens em jogo usam a parte. Mortos e abandonados não contam. */
     public EfeitoParteResponse efeito(Long jogoId, ParteDoJogo parte) {
         if (parte == ParteDoJogo.HABILIDADES) {
             return efeitoDasHabilidades(jogoId);
+        }
+        if (SO_DE_TELA.contains(parte)) {
+            return new EfeitoParteResponse(parte, 0, NINGUEM);
         }
         long personagens = contarFichas(jogoId, condicaoDeUso(parte), parte);
         if (personagens == 0) {
@@ -241,7 +381,8 @@ public class RegrasJogoService {
                     + "where u.fichaProspeccao.ficha = f and u.status = :pendente)";
             case APTIDOES -> "exists (select 1 from FichaAptidao a where a.ficha = f and a.base > 0)";
             case CONDICOES -> "exists (select 1 from FichaCondicao c where c.ficha = f)";
-            case HABILIDADES -> throw new IllegalStateException("Habilidades contam o cadastro");
+            case RENASCIMENTO -> "f.renascimentos > 0 or coalesce(f.ascensoes, 0) > 0";
+            case HABILIDADES, DADO_TESTE, ROLAR_DADOS -> throw new IllegalStateException("A parte não conta fichas");
         };
     }
 
@@ -255,7 +396,8 @@ public class RegrasJogoService {
             case PROSPECCAO -> "Dados e pedidos pendentes ficam guardados.";
             case APTIDOES -> "Os testes de aptidão somem.";
             case CONDICOES -> "As condições deixam de contar e ficam guardadas.";
-            case HABILIDADES -> throw new IllegalStateException("Habilidades contam o cadastro");
+            case RENASCIMENTO -> "Os dados da escada somem. O que já conta na ficha fica.";
+            case HABILIDADES, DADO_TESTE, ROLAR_DADOS -> throw new IllegalStateException("A parte não conta fichas");
         };
     }
 

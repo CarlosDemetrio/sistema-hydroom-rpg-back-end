@@ -401,3 +401,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | BE-46 fechamento do NPC visível (entrega) | Almofariz (encerrado); Revisor - Ametista | fix/be-npc-visivel d4926071 | entregue ([entrega](pacotes/BE-46-ENTREGA.md)); em revisão |
 | BE-15A dinheiro e moedas no servidor | Builder BE - Cofre | fix/be-dinheiro (wt-dinheiro, sobre 0c4cdc48) | em construção ([pacote](pacotes/BE-15A.md)); telas FE-31 e FE-32 depois |
 | BE-47 login de conta nova dá erro 500 no ar: lista de valores do banco não acompanha o código | Builder BE - Soldador | fix/be-listas-banco (wt-listas, sobre d6742333) | URGENTE, em construção ([pacote](pacotes/BE-47.md)); entra na 3ª publicação; banco no ar espera o ok do dono |
+| BE-48 revisão do tratamento de erro no servidor (pedido do dono) | Revisor - Sentinela | só leitura, sobre d6742333 | em revisão; o conserto do que cai fora dos controllers já está no BE-47 |

@@ -156,4 +156,13 @@ public interface JogoParticipanteRepository extends JpaRepository<JogoParticipan
         AND (p.usuario.status IS NULL OR p.usuario.status <> :banido)
     """)
     List<Object[]> findAprovadosParaEventos(@Param("jogoId") Long jogoId, @Param("banido") UsuarioStatus banido);
+
+    /** Os dois aprovados em algum jogo que ainda existe. */
+    @Query("SELECT COUNT(a) > 0 FROM JogoParticipante a, JogoParticipante b "
+            + "WHERE a.jogo = b.jogo AND a.jogo.deletedAt IS NULL "
+            + "AND a.usuario.id = :umId AND b.usuario.id = :outroId "
+            + "AND a.status = br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante.APROVADO "
+            + "AND b.status = br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante.APROVADO "
+            + "AND a.deletedAt IS NULL AND b.deletedAt IS NULL")
+    boolean temJogoEmComum(@Param("umId") Long umId, @Param("outroId") Long outroId);
 }

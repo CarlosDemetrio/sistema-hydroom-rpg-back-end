@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 import java.util.stream.Collectors;
+import java.util.function.Supplier;
 
 /**
  * O dado que cada vantagem de dado dá hoje e o próximo. Nada é gravado e o acesso é conferido
@@ -26,6 +27,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class DadosVantagemService {
 
+    static final String DADO_SEM_NOME = "Efeito especial";
     private static final int FACES_MINIMO = 2;
     private static final int FACES_MAXIMO = 100;
     private static final int TAMANHO_MAXIMO_DA_SEQUENCIA = 20;
@@ -33,18 +35,27 @@ public class DadosVantagemService {
     private final FichaRepository fichaRepository;
     private final FichaVantagemRepository fichaVantagemRepository;
     private final DadoProspeccaoConfigRepository dadoRepository;
+    private final VisibilidadeDeVantagens visibilidade;
 
     /** Um dado por nome. */
     public List<DadoVantagemResponse> daFicha(Long fichaId) {
-        return porVantagem(fichaId).values().stream()
-                .flatMap(List::stream)
-                .distinct()
+        return ler(fichaId).porNome().values().stream()
                 .sorted(Comparator.comparing(DadoVantagemResponse::nome, String.CASE_INSENSITIVE_ORDER))
                 .toList();
     }
 
     /** Dados de cada vantagem da ficha, pelo id dela; vantagens do mesmo dado mostram o mesmo. */
     public Map<Long, List<DadoVantagemResponse>> porVantagem(Long fichaId) {
+        Dados dados = ler(fichaId);
+        return dados.chavesPorVantagem().entrySet().stream().collect(Collectors.toMap(
+                Map.Entry::getKey,
+                e -> e.getValue().stream().map(dados.porNome()::get).toList()));
+    }
+
+    /** As chaves são pelo nome de verdade: dois dados sem nome para quem lê continuam sendo dois. */
+    private record Dados(Map<String, DadoVantagemResponse> porNome, Map<Long, Set<String>> chavesPorVantagem) {}
+
+    private Dados ler(Long fichaId) {
         Long jogoId = fichaRepository.findById(fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId))
                 .getJogo().getId();
@@ -74,9 +85,18 @@ public class DadosVantagemService {
             }
         }
 
-        return nomesPorVantagem.entrySet().stream().collect(Collectors.toMap(
-                Map.Entry::getKey,
-                e -> e.getValue().stream().map(chave -> vencedores.get(chave).dado()).toList()));
+        Supplier<VisibilidadeDeVantagens.Visao> visao = visibilidade.adiada(jogoId);
+        Map<String, DadoVantagemResponse> porNome = new LinkedHashMap<>();
+        vencedores.forEach((chave, vencedor) -> porNome.put(chave,
+                visao.get().ve(vencedor.vantagemId()) ? vencedor.dado() : semONome(vencedor)));
+        return new Dados(porNome, nomesPorVantagem);
+    }
+
+    /** Insólitus que a pessoa não conhece: o número aparece, o nome dele não. */
+    private static DadoVantagemResponse semONome(Candidato candidato) {
+        DadoVantagemResponse dado = candidato.dado();
+        String nome = candidato.nomeProprio() ? dado.nome() : DADO_SEM_NOME;
+        return new DadoVantagemResponse(nome, dado.dado(), dado.proximoDado(), dado.proximoNivel(), null);
     }
 
     /** Sequência "3,4,5": de 1 a 20 inteiros de 2 a 100. Vazio se não for isso. */
@@ -102,7 +122,8 @@ public class DadosVantagemService {
         return Optional.of(faces);
     }
 
-    private record Candidato(DadoVantagemResponse dado, int somaDasFaces) {}
+    private record Candidato(DadoVantagemResponse dado, int somaDasFaces, Long vantagemId,
+                             boolean nomeProprio) {}
 
     /** Maior soma de faces; no empate, o que ainda pode subir. */
     private static Candidato melhor(Candidato atual, Candidato outro) {
@@ -130,10 +151,11 @@ public class DadosVantagemService {
             }
         }
 
-        String nome = efeito.getDadoNome() != null && !efeito.getDadoNome().isBlank()
-                ? efeito.getDadoNome() : config.getNome();
+        boolean nomeProprio = efeito.getDadoNome() != null && !efeito.getDadoNome().isBlank();
+        String nome = nomeProprio ? efeito.getDadoNome() : config.getNome();
         return new Candidato(new DadoVantagemResponse(nome, atual, proximo, proximoNivel,
-                proximo != null ? config.getNome() : null), soma(sequencia, nivel, reinicia));
+                proximo != null ? config.getNome() : null), soma(sequencia, nivel, reinicia),
+                config.getId(), nomeProprio);
     }
 
     private static int soma(List<Integer> sequencia, int nivel, boolean reinicia) {

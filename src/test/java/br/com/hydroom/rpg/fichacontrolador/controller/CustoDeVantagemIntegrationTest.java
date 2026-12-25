@@ -145,6 +145,33 @@ class CustoDeVantagemIntegrationTest extends ContratoMvcTestBase {
                 .andExpect(status().isBadRequest());
     }
 
+    @Test
+    @DisplayName("Duplicar e exportar levam o modo; arquivo antigo não mexe no modo do jogo")
+    void duplicarEImportar() throws Exception {
+        modo("POR_NIVEL");
+
+        var copia = como(mestre, post("/api/v1/jogos/{j}/duplicar", jogo.getId())
+                .content("{\"novoNome\":\"Cópia %d\"}".formatted(jogo.getId())))
+                .andExpect(status().isCreated());
+        como(mestre, get(REGRAS, ((Number) ler(copia, "$.jogoId")).longValue()))
+                .andExpect(jsonPath("$.modoCustoVantagem").value("POR_NIVEL"));
+
+        String arquivo = como(mestre, get("/api/v1/jogos/{j}/config/export", jogo.getId()))
+                .andExpect(jsonPath("$.regras.modoCustoVantagem").value("POR_NIVEL"))
+                .andReturn().getResponse().getContentAsString();
+
+        Long destino = criarJogo(mestre, "Destino " + jogo.getId()).getId();
+        como(mestre, post("/api/v1/jogos/{j}/config/import", destino).content(arquivo))
+                .andExpect(status().isNoContent());
+        como(mestre, get(REGRAS, destino)).andExpect(jsonPath("$.modoCustoVantagem").value("POR_NIVEL"));
+
+        DocumentContext antigo = JsonPath.parse(arquivo);
+        antigo.delete("$.regras.modoCustoVantagem");
+        como(mestre, post("/api/v1/jogos/{j}/config/import", destino).content(antigo.jsonString()))
+                .andExpect(status().isNoContent());
+        como(mestre, get(REGRAS, destino)).andExpect(jsonPath("$.modoCustoVantagem").value("POR_NIVEL"));
+    }
+
     private ResultActions pacote() throws Exception {
         return como(mestre, get("/api/v1/jogos/{j}/pacote-regras", jogo.getId())).andExpect(status().isOk());
     }

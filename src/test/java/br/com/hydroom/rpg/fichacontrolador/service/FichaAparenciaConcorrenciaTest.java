@@ -42,6 +42,7 @@ class FichaAparenciaConcorrenciaTest {
     @Autowired private FichaService fichaService;
     @Autowired private JogoService jogoService;
     @Autowired private UsuarioRepository usuarioRepository;
+    @Autowired private KitInicialFichaService kitService;
     @Autowired private JogoParticipanteRepository participanteRepository;
     @Autowired private ConfiguracaoRacaRepository racaRepository;
     @Autowired private ConfiguracaoClasseRepository classeRepository;
@@ -71,6 +72,7 @@ class FichaAparenciaConcorrenciaTest {
                 generoRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).getFirst().getId(),
                 indoleRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).getFirst().getId(),
                 presencaRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).getFirst().getId(), false)).getId();
+        KitDeTeste.escolher(kitService, ficha, mestre.getId());
         autenticar(jogador);
         aparenciaService.salvar(ficha, altura(170));
 

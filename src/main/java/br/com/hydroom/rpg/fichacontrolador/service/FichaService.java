@@ -9,10 +9,12 @@ import br.com.hydroom.rpg.fichacontrolador.dto.request.ConcederXpRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CreateFichaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.UpdateFichaRequest;
 import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
+import br.com.hydroom.rpg.fichacontrolador.exception.CampoForaDaRegraException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.FichaStatus;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.OrigemKit;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
 import br.com.hydroom.rpg.fichacontrolador.repository.*;
@@ -23,6 +25,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.ArrayList;
 import java.util.List;
@@ -100,6 +103,7 @@ public class FichaService {
     private final FichaResumoService fichaResumoService;
     private final VantagemAutoConcessaoService vantagemAutoConcessaoService;
     private final PontosFichaService pontosFichaService;
+    private final KitInicialService kitInicialService;
     private final Eventos eventos;
     private final jakarta.persistence.EntityManager entityManager;
 
@@ -218,6 +222,8 @@ public class FichaService {
         // 8. Auto-conceder vantagens pré-definidas para nível 1 (classe + raça)
         List<FichaVantagem> autoVantagens =
                 vantagemAutoConcessaoService.concederVantagensParaNivel(ficha, 1);
+
+        kitInicialService.reconciliar(ficha);
 
         // 9. Recalcular valores derivados (inclui efeitos de vantagens auto-concedidas)
         recalcular(ficha);
@@ -454,6 +460,8 @@ public class FichaService {
             vantagemAutoConcessaoService.trocarPreDefinidas(fichaAtualizada);
         }
 
+        kitInicialService.reconciliar(fichaAtualizada);
+
         // Validar e recalcular após salvar campos básicos
         validarERecalcular(fichaAtualizada, dividaAtributo, dividaAptidao);
 
@@ -515,6 +523,9 @@ public class FichaService {
             jogadorId = usuarioAtual.getId();
         }
 
+        boolean kitFechado = Boolean.TRUE.equals(original.getKitFechado())
+                || original.getStatus() != FichaStatus.RASCUNHO;
+
         Ficha copia = Ficha.builder()
                 .jogo(original.getJogo())
                 .nome(novoNome)
@@ -529,6 +540,8 @@ public class FichaService {
                 .renascimentos(original.getRenascimentos())
                 .isNpc(original.isNpc())
                 .descricao(original.getDescricao())
+                .kitPulado(original.getKitPulado())
+                .kitFechado(kitFechado)
                 .build();
 
         copia = fichaRepository.save(copia);
@@ -581,19 +594,26 @@ public class FichaService {
      */
     @Transactional
     public Ficha completar(Long fichaId) {
-        // Trava antes de conferir; solta a cópia para a leitura seguinte vir inteira do banco
-        fichaRepository.findByIdParaAlterar(fichaId).ifPresent(entityManager::detach);
+        // Trava antes de conferir. O kit é acertado nesta cópia: o recálculo precisa ver as referências
+        // excluídas para limpá-las, e a leitura com JOIN FETCH já as traz vazias
+        Ficha travada = fichaRepository.findByIdParaAlterar(fichaId)
+                .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
+        verificarAcessoEscrita(travada);
+        Map<String, String> faltaNoKit = travada.getStatus() == FichaStatus.RASCUNHO
+                ? entregarKit(travada)
+                : Map.of();
+
+        // Solta a cópia para a leitura seguinte vir inteira do banco
+        entityManager.flush();
+        entityManager.detach(travada);
         Ficha ficha = fichaRepository.findByIdWithRelationships(fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
-
-        verificarAcessoEscrita(ficha);
 
         if (FichaStatus.ATIVA.equals(ficha.getStatus()) || FichaStatus.COMPLETA.equals(ficha.getStatus())) {
             return ficha;
         }
 
-        fichaValidationService.validarCompletude(ficha,
-                fichaDescricaoFisicaRepository.findByFichaId(fichaId).orElse(null));
+        conferirCompletude(ficha, faltaNoKit);
         fichaValidationService.validarVantagensDoPerfil(ficha);
         PontosFichaService.PontosFicha totais = pontosFichaService.calcularTotais(ficha);
         validarSaldoDeAtributoEAptidao(ficha, totais);
@@ -602,6 +622,46 @@ public class FichaService {
         ficha.setStatus(FichaStatus.ATIVA);
         eventos.ficha(ficha, Parte.FICHA, "concluiu a ficha");
         return fichaRepository.save(ficha);
+    }
+
+    /** O que falta na ficha e no kit sai num erro só, para o jogador ver tudo de uma vez. */
+    private void conferirCompletude(Ficha ficha, Map<String, String> faltaNoKit) {
+        try {
+            fichaValidationService.validarCompletude(ficha,
+                    fichaDescricaoFisicaRepository.findByFichaId(ficha.getId()).orElse(null));
+        } catch (ValidationException incompleta) {
+            if (faltaNoKit.isEmpty()) {
+                throw incompleta;
+            }
+            Map<String, String> erros = new LinkedHashMap<>(incompleta.getErrors());
+            erros.putAll(faltaNoKit);
+            throw new CampoForaDaRegraException(incompleta.getMessage(), erros);
+        }
+        if (!faltaNoKit.isEmpty()) {
+            throw new CampoForaDaRegraException("Falta escolher o kit inicial", faltaNoKit);
+        }
+    }
+
+    /**
+     * Último acerto do kit antes de concluir: sai o que deixou de atender.
+     *
+     * @return as escolhas que faltam, por campo
+     */
+    private Map<String, String> entregarKit(Ficha ficha) {
+        boolean mudou = kitInicialService.reconciliar(ficha);
+        if (mudou || !kitInicialService.doKit(ficha.getId()).isEmpty()) {
+            kitInicialService.aplicarEquipados(ficha, kitInicialService.equipados(ficha.getId()),
+                    () -> recalcular(ficha));
+        }
+        Map<String, String> erros = new LinkedHashMap<>();
+        if (ficha.isNpc()) {
+            return erros;
+        }
+        kitInicialService.pendencias(ficha).forEach(g -> erros.put(
+                "kit." + g.origem() + "." + g.numero(),
+                "Escolha um item do grupo " + g.numero() + " da "
+                        + (g.origem() == OrigemKit.CLASSE ? "classe " : "raça ") + g.origemNome()));
+        return erros;
     }
 
     /**
@@ -1186,6 +1246,9 @@ public class FichaService {
                         .notas(i.getNotas())
                         .raridade(i.getRaridade())
                         .adicionadoPor(i.getAdicionadoPor())
+                        // Sem kit, o item copiado é um item comum da Mochila
+                        .origemKit(Boolean.TRUE.equals(novaFicha.getKitFechado()) ? null : i.getOrigemKit())
+                        .kitEquipamentoId(Boolean.TRUE.equals(novaFicha.getKitFechado()) ? null : i.getKitEquipamentoId())
                         .build())
                 .toList());
 

@@ -29,6 +29,9 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.BufferedInputStream;
 import java.io.IOException;
+import java.util.stream.Collectors;
+import java.util.Map;
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -79,6 +82,15 @@ public class FichaImagemService {
         Ficha ficha = buscarFichaOuLancar(fichaId);
         verificarAcesso(ficha, usuarioAtualId);
         return fichaImagemRepository.findByFichaIdOrderByTipoImagemAscOrdemExibicaoAsc(fichaId);
+    }
+
+    /** Avatar de cada ficha, por id de ficha, numa consulta só para a lista inteira. */
+    public Map<Long, Long> avatares(Collection<Long> fichaIds) {
+        if (fichaIds.isEmpty()) {
+            return Map.of();
+        }
+        return fichaImagemRepository.findAvatares(fichaIds).stream()
+                .collect(Collectors.toMap(par -> (Long) par[0], par -> (Long) par[1], (a, b) -> a));
     }
 
     /**

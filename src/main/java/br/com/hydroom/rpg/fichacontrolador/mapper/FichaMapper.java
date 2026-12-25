@@ -27,6 +27,7 @@ public interface FichaMapper {
     @Mapping(target = "status", expression = "java(ficha.getStatus() != null ? ficha.getStatus().name() : null)")
     @Mapping(target = "visivelGlobalmente", expression = "java(ficha.isNpc() ? ficha.isVisivelGlobalmente() : null)")
     @Mapping(target = "jogadorTemAcessoStats", ignore = true)
+    @Mapping(target = "avatarImagemId", ignore = true)
     @Mapping(target = "dataCriacao", source = "createdAt")
     @Mapping(target = "dataUltimaAtualizacao", source = "updatedAt")
     // A entidade expõe "npc" e o record "isNpc": sem isto a resposta saía sempre falsa

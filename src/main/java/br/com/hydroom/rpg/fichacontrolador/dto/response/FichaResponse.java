@@ -34,5 +34,14 @@ public record FichaResponse(
      */
     Boolean jogadorTemAcessoStats,
     LocalDateTime dataCriacao,
-    LocalDateTime dataUltimaAtualizacao
-) {}
+    LocalDateTime dataUltimaAtualizacao,
+    /** Id da imagem de avatar; nulo quando a ficha não tem. */
+    Long avatarImagemId
+) {
+    public FichaResponse comAvatar(Long imagemId) {
+        return new FichaResponse(id, jogoId, nome, jogadorId, racaId, racaNome, classeId, classeNome,
+                generoId, generoNome, indoleId, indoleNome, presencaId, presencaNome, nivel, xp,
+                renascimentos, isNpc, descricao, status, visivelGlobalmente, jogadorTemAcessoStats,
+                dataCriacao, dataUltimaAtualizacao, imagemId);
+    }
+}

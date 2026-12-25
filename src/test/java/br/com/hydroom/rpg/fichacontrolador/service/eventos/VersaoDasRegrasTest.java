@@ -120,6 +120,11 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
         grava(put(API + "classes/{c}/equipamentos-iniciais/{v}", classe, vinculo).content("{\"quantidade\":2}"));
         grava(delete(API + "classes/{c}/equipamentos-iniciais/{v}", classe, vinculo));
 
+        vinculo = cria(post(API + "racas/{r}/equipamentos-iniciais", raca)
+                .content("{\"itemConfigId\":%d,\"obrigatorio\":true}".formatted(item)));
+        grava(put(API + "racas/{r}/equipamentos-iniciais/{v}", raca, vinculo).content("{\"quantidade\":2}"));
+        grava(delete(API + "racas/{r}/equipamentos-iniciais/{v}", raca, vinculo));
+
         for (String[] dono : new String[][]{{"classes", "" + classe}, {"racas", "" + raca}}) {
             String base = API + dono[0] + "/" + dono[1];
             Long pontos = cria(post(base + "/pontos-config")
@@ -252,6 +257,9 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
                 "RacaConfiguracaoService.permitirClasse",
                 "RacaConfiguracaoService.removerBonusAtributo",
                 "RacaConfiguracaoService.removerClassePermitida",
+                "RacaEquipamentoInicialService.atualizar",
+                "RacaEquipamentoInicialService.criar",
+                "RacaEquipamentoInicialService.deletar",
                 "RacaPontosConfigService.atualizar",
                 "RacaPontosConfigService.criar",
                 "RacaPontosConfigService.deletar",

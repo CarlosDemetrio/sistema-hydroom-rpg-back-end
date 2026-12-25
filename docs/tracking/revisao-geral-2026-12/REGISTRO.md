@@ -418,4 +418,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | FE-70 altura digitada em centímetros vira metros ("172" = 1,72) | | | na fila, com o FE-69 |
 | FE-30 kit da raça (entrega) | Lamparina (encerrada); Revisor - Safira | fix/fe-kit-raca a14b060 | entregue ([entrega](pacotes/FE-30-ENTREGA.md)); APROVADO ([parecer](achados/REVISAO-FE-30.md)), na junção da 4ª publicação |
 | FE-31 moedas no lado do Mestre | Builder FE - Erário | fix/fe-moedas-config (wt-fe-moedas) | em construção ([pacote](pacotes/FE-31.md)) |
-| BE-52 junção do servidor da 4ª e ajustes do dinheiro (inclui BE-51) | Builder BE - Mealheiro | fix/be-juncao-4 (wt-be-juncao4) | em construção ([pacote](pacotes/BE-52.md)) |
+| BE-52 junção do servidor da 4ª e ajustes do dinheiro (inclui BE-51) | Builder BE - Mealheiro | fix/be-juncao-4 (wt-be-juncao4) | junção verde em 86d6993f, ajustes em construção ([pacote](pacotes/BE-52.md)) |

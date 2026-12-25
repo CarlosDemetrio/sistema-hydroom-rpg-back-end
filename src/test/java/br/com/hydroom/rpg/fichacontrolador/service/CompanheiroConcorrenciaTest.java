@@ -1,13 +1,20 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.dto.request.AplicarCondicaoEmLoteRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.ConcederXpRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CreateFichaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarCompanheiroRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarJogoRequest;
 import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
+import br.com.hydroom.rpg.fichacontrolador.model.CondicaoConfig;
+import br.com.hydroom.rpg.fichacontrolador.model.EfeitoAlvo;
 import br.com.hydroom.rpg.fichacontrolador.model.Jogo;
 import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.DuracaoCondicao;
 import br.com.hydroom.rpg.fichacontrolador.repository.UsuarioRepository;
+import br.com.hydroom.rpg.fichacontrolador.service.configuracao.CondicaoConfiguracaoService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -22,6 +29,7 @@ import org.springframework.test.context.TestPropertySource;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ExecutionException;
@@ -47,6 +55,8 @@ class CompanheiroConcorrenciaTest {
 
     @Autowired private FichaService fichaService;
     @Autowired private JogoService jogoService;
+    @Autowired private FichaCondicaoService condicoes;
+    @Autowired private CondicaoConfiguracaoService condicaoConfigService;
     @Autowired private UsuarioRepository usuarioRepository;
     @Autowired private JdbcTemplate jdbc;
     @Autowired private PlatformTransactionManager transacoes;
@@ -101,6 +111,40 @@ class CompanheiroConcorrenciaTest {
                 .hasMessage("O dono deste companheiro foi excluído.");
 
         assertThat(companheirosVivos()).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("XP ao dono junto com condição em lote nos dois: sem impasse nem perda")
+    void xpJuntoDaCondicaoEmLote() throws Exception {
+        Long veneno = condicaoConfigService.criar(CondicaoConfig.builder().jogo(jogo).nome("Veneno")
+                .cor("#AA0000").duracaoTipo(DuracaoCondicao.ATE_DESCANSAR).acumula(false)
+                .efeitos(new ArrayList<>(List.of(new EfeitoAlvo(AlvoEfeito.VIDA, null, -1)))).build()).getId();
+        long xpAntes = jdbc.queryForObject("SELECT xp FROM fichas WHERE id = ?", Long.class, dono);
+
+        try (ExecutorService fila = Executors.newFixedThreadPool(2)) {
+            for (int i = 0; i < 50; i++) {
+                Future<?> xp = fila.submit(() -> {
+                    autenticar();
+                    fichaService.concederXp(dono, new ConcederXpRequest(500L, null));
+                });
+                Future<?> lote = fila.submit(() -> {
+                    autenticar();
+                    condicoes.aplicarEmLote(jogo.getId(), new AplicarCondicaoEmLoteRequest(
+                            List.of(dono, companheiro), veneno, null, null));
+                });
+                xp.get(60, TimeUnit.SECONDS);
+                lote.get(60, TimeUnit.SECONDS);
+            }
+        }
+
+        for (Long ficha : List.of(dono, companheiro)) {
+            assertThat(jdbc.queryForObject("SELECT xp FROM fichas WHERE id = ?", Long.class, ficha))
+                    .isEqualTo(xpAntes + 50 * 500);
+            assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM ficha_condicoes WHERE ficha_id = ?",
+                    Long.class, ficha)).isPositive();
+        }
+        assertThat(jdbc.queryForObject("SELECT COUNT(DISTINCT nivel) FROM fichas WHERE id IN (?, ?)",
+                Long.class, dono, companheiro)).isEqualTo(1);
     }
 
     private void duplicar() {

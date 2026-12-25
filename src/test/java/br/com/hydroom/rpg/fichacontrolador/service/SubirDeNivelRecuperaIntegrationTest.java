@@ -317,14 +317,14 @@ class SubirDeNivelRecuperaIntegrationTest {
     @DisplayName("A regra soma a versão e vai no pacote, na cópia e no arquivo do jogo")
     void regraViajaComOJogo() throws Exception {
         long antes = versao();
-        assertThat(pacoteService.montar(jogo.getId(), null).orElseThrow().subirNivelRecupera()).isTrue();
+        assertThat(pacoteService.montar(pacoteService.chave(jogo.getId())).subirNivelRecupera()).isTrue();
         regrasService.atualizar(jogo.getId(), new AtualizarRegrasJogoRequest(null, null, null, null, null, null, false));
         // A versão sobe depois do commit, que este teste não tem: o aviso é o de sempre das regras
         assertThat(org.springframework.transaction.support.TransactionSynchronizationManager.getSynchronizations())
                 .anyMatch(s -> s.getClass().getSimpleName().equals("AvisoDeRegras"));
         assertThat(versao()).isGreaterThanOrEqualTo(antes);
         sincronizar();
-        assertThat(pacoteService.montar(jogo.getId(), null).orElseThrow().subirNivelRecupera()).isFalse();
+        assertThat(pacoteService.montar(pacoteService.chave(jogo.getId())).subirNivelRecupera()).isFalse();
 
         Long copia = duplicacaoService.duplicar(jogo.getId(), "Cópia " + UUID.randomUUID()).getId();
         sincronizar();

@@ -213,6 +213,11 @@ public class FichaVidaService {
                 })
                 .toList();
 
+        Usuario usuario = getUsuarioAtual();
+        boolean mestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
+                ficha.getJogo().getId(), usuario.getId(), RoleJogo.MESTRE);
+        boolean dono = !ficha.isNpc() && usuario.getId().equals(ficha.getJogadorId());
+
         // Com penalidade temporária o gravado pode passar do total: a leitura mostra o corte
         return new FichaEstadoCombateResponse(
                 Math.min(vida.getVidaAtual() != null ? vida.getVidaAtual() : 0,
@@ -229,7 +234,9 @@ public class FichaVidaService {
                 dados(ficha, partes),
                 cargaService.situacao(ficha),
                 consumiveis(ficha),
-                habilidades(ficha, partes)
+                habilidades(ficha, partes),
+                condicoesDaFicha.daFicha(ficha, partes, mestre, dono),
+                condicoesDaFicha.aplicaveis(ficha, partes, mestre, dono)
         );
     }
 

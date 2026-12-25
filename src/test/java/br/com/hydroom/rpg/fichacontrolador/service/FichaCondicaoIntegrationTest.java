@@ -302,6 +302,39 @@ class FichaCondicaoIntegrationTest {
         assertThat(condicoes.listar(fichaId)).hasSize(1);
     }
 
+    @Test
+    @DisplayName("Estado de combate traz as condições e o que cada um pode aplicar")
+    void estado() {
+        CondicaoConfig caido = condicao("Tombado", DuracaoCondicao.ATE_RETIRAR, null, false, true, null);
+        aplicar(fichaId, veneno);
+        sincronizar();
+
+        var doMestre = vidaService.getEstadoCombate(fichaId);
+        assertThat(doMestre.condicoes()).singleElement().satisfies(c -> {
+            assertThat(c.nome()).isEqualTo("Veneno");
+            assertThat(c.danoPorRodada()).isEqualTo(2);
+            assertThat(c.podeRemover()).isTrue();
+        });
+        assertThat(doMestre.aplicaveis()).extracting(a -> a.nome()).contains("Veneno", "Tombado");
+
+        autenticar(jogador);
+        var doDono = vidaService.getEstadoCombate(fichaId);
+        assertThat(doDono.condicoes()).singleElement().satisfies(c -> assertThat(c.podeRemover()).isFalse());
+        assertThat(doDono.aplicaveis()).extracting(a -> a.condicaoId()).contains(caido.getId())
+                .doesNotContain(veneno.getId());
+
+        autenticar(mestre);
+        jdbc.update("UPDATE fichas SET status = 'MORTA' WHERE id = ?", fichaId);
+        sincronizar();
+        assertThat(vidaService.getEstadoCombate(fichaId).aplicaveis()).isEmpty();
+
+        jdbc.update("UPDATE fichas SET status = 'COMPLETA' WHERE id = ?", fichaId);
+        ligar(false);
+        var desligada = vidaService.getEstadoCombate(fichaId);
+        assertThat(desligada.condicoes()).isEmpty();
+        assertThat(desligada.aplicaveis()).isEmpty();
+    }
+
     private void ligar(boolean ligada) {
         regrasJogoService.atualizar(jogo.getId(),
                 new AtualizarRegrasJogoRequest(Map.of(ParteDoJogo.CONDICOES, ligada), null));

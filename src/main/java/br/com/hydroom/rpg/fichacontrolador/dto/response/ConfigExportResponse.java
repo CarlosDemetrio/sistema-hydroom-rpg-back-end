@@ -87,7 +87,9 @@ public record ConfigExportResponse(
     /** Lista nula: a do jogo de destino fica como está. */
     public record RenascimentoExport(
             @Size(max = 20) List<@NotNull @Valid EtapaExport> renascimento,
-            @Size(max = 20) List<@NotNull @Valid EtapaExport> ascensao) {}
+            @Size(max = 20) List<@NotNull @Valid EtapaExport> ascensao,
+            @Min(0) @Max(999) Integer gloriaPorCiclo,
+            @Min(0) @Max(999) Integer gloriaParaAscender) {}
 
     public record EtapaExport(String dadoNome, @Min(0) @Max(100) Integer maximo) {}
 

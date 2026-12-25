@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.config.defaults.EscadaPadrao;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.EscadaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.ConfigExportResponse.EtapaExport;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.ConfigExportResponse.RenascimentoExport;
@@ -247,14 +248,19 @@ public class RegrasJogoService {
     }
 
     private static boolean voltarEscadaAoPadrao(RegrasJogo regras) {
-        boolean tinha = regras.getEtapasRenascimento() != null || regras.getEtapasAscensao() != null;
+        boolean tinha = regras.getEtapasRenascimento() != null || regras.getEtapasAscensao() != null
+                || regras.getGloriaPorCiclo() != null || regras.getGloriaParaAscender() != null;
         regras.setEtapasRenascimento(null);
         regras.setEtapasAscensao(null);
+        regras.setGloriaPorCiclo(null);
+        regras.setGloriaParaAscender(null);
         return tinha;
     }
 
     private boolean trocarEscada(Long jogoId, RegrasJogo regras, EscadaRequest request) {
-        // Confere as duas listas antes de mexer em qualquer campo
+        // Confere tudo antes de mexer em qualquer campo
+        gloria(request.gloriaPorCiclo());
+        gloria(request.gloriaParaAscender());
         Set<Long> dados = dadoRepository.findByJogoIdOrderByOrdemExibicao(jogoId).stream()
                 .map(DadoProspeccaoConfig::getId).collect(Collectors.toSet());
         List<EtapaRenascimento> renascimento = etapas(request.renascimento(), dados);
@@ -268,7 +274,26 @@ public class RegrasJogoService {
             regras.setEtapasAscensao(ascensao);
             mudou = true;
         }
+        Integer porCiclo = gloria(request.gloriaPorCiclo());
+        if (porCiclo != null && porCiclo != Objects.requireNonNullElse(
+                regras.getGloriaPorCiclo(), EscadaPadrao.GLORIA_POR_CICLO).intValue()) {
+            regras.setGloriaPorCiclo(porCiclo);
+            mudou = true;
+        }
+        Integer paraAscender = gloria(request.gloriaParaAscender());
+        if (paraAscender != null && paraAscender != Objects.requireNonNullElse(
+                regras.getGloriaParaAscender(), EscadaPadrao.GLORIA_PARA_ASCENDER).intValue()) {
+            regras.setGloriaParaAscender(paraAscender);
+            mudou = true;
+        }
         return mudou;
+    }
+
+    private static Integer gloria(Integer pedida) {
+        if (pedida != null && (pedida < 0 || pedida > 999)) {
+            throw new BusinessException("A Glória vai de 0 a 999.");
+        }
+        return pedida;
     }
 
     /** O arquivo de importação não passa pela validação do pedido: os limites se repetem aqui. */
@@ -297,7 +322,8 @@ public class RegrasJogoService {
         Map<Long, String> nomes = dadoRepository.findByJogoIdOrderByOrdemExibicao(jogoId).stream()
                 .collect(Collectors.toMap(DadoProspeccaoConfig::getId, DadoProspeccaoConfig::getNome));
         return new RenascimentoExport(exportar(regras.getEtapasRenascimento(), nomes),
-                exportar(regras.getEtapasAscensao(), nomes));
+                exportar(regras.getEtapasAscensao(), nomes),
+                regras.getGloriaPorCiclo(), regras.getGloriaParaAscender());
     }
 
     private static List<EtapaExport> exportar(List<EtapaRenascimento> etapas, Map<Long, String> nomes) {
@@ -316,7 +342,8 @@ public class RegrasJogoService {
                 .collect(Collectors.toMap(d -> d.getNome().toLowerCase(Locale.ROOT), DadoProspeccaoConfig::getId,
                         (primeiro, outro) -> primeiro));
         salvarEscada(jogoId, new EscadaRequest(importar(arquivo.renascimento(), ids),
-                importar(arquivo.ascensao(), ids), false));
+                importar(arquivo.ascensao(), ids), false,
+                arquivo.gloriaPorCiclo(), arquivo.gloriaParaAscender()));
     }
 
     private static List<EscadaRequest.Etapa> importar(List<EtapaExport> etapas, Map<String, Long> ids) {

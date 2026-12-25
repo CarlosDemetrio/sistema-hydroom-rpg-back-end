@@ -46,6 +46,7 @@ public class FichaResumoService {
     private final FichaPreviewService fichaPreviewService;
     private final PartesDoJogoService partesDoJogoService;
     private final RenascimentoRegra renascimentoRegra;
+    private final GloriaDoCiclo gloriaDoCiclo;
 
     /** Sem origens: é a resposta das gravações, que não precisam do cálculo de novo. */
     public FichaResumoResponse getResumo(Long fichaId) {
@@ -158,8 +159,17 @@ public class FichaResumoService {
                 null,
                 null,
                 veCorte && partes.ligada(ParteDoJogo.RENASCIMENTO) ? renascimento(ficha) : null,
-                veCorte && partes.ligada(ParteDoJogo.DADO_TESTE) ? numeroSorte(ficha, partes.dadoTeste()) : null
+                veCorte && partes.ligada(ParteDoJogo.DADO_TESTE) ? numeroSorte(ficha, partes.dadoTeste()) : null,
+                veCorte && partes.ligada(ParteDoJogo.RENASCIMENTO) ? gloria(ficha) : null
         );
+    }
+
+    private FichaResumoResponse.Gloria gloria(Ficha ficha) {
+        RenascimentoRegra.Escada escada = renascimentoRegra.doJogo(ficha.getJogo().getId());
+        int noCiclo = gloriaDoCiclo.noCiclo(ficha.getId(), Objects.requireNonNullElse(ficha.getRenascimentos(), 0),
+                Objects.requireNonNullElse(ficha.getAscensoes(), 0), null);
+        return new FichaResumoResponse.Gloria(noCiclo, escada.gloriaPorCiclo(), escada.gloriaParaAscender(),
+                gloriaDoCiclo.total(ficha.getId()));
     }
 
     private FichaResumoResponse.Renascimento renascimento(Ficha ficha) {

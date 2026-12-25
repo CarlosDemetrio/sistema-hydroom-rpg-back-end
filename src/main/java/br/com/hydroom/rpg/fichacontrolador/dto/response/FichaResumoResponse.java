@@ -48,8 +48,14 @@ public record FichaResumoResponse(
         /** Nulo com a parte desligada e no NPC visto por jogador. */
         Renascimento renascimento,
         /** De 1 ao dado dos testes; nulo se ninguém definiu, com DADO_TESTE desligada e no NPC visto por jogador. */
-        Integer numeroSorte
+        Integer numeroSorte,
+        /** Nulo nos mesmos casos de {@code renascimento}. */
+        Gloria gloria
 ) {
+    /** {@code total}: tudo que já soma. {@code paraAscender}: 0 se não exige. */
+    public record Gloria(int noCiclo, int maximo, int paraAscender, int total) {
+    }
+
     public record Renascimento(
             int renascimentos,
             int ascensoes,
@@ -65,6 +71,6 @@ public record FichaResumoResponse(
         return new FichaResumoResponse(id, nome, nivel, xp, racaNome, classeNome, atributosTotais, bonusTotais,
                 vidaAtual, vidaTotal, vidaBruta, essenciaAtual, essenciaTotal, essenciaBruta, ameacaTotal,
                 pontosAtributoDisponiveis, pontosAptidaoDisponiveis, pontosVantagemDisponiveis, origens, titulo,
-                subiu, recuperado, renascimento, numeroSorte);
+                subiu, recuperado, renascimento, numeroSorte, gloria);
     }
 }

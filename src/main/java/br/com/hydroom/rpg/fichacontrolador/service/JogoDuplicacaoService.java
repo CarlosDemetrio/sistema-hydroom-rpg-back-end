@@ -168,6 +168,8 @@ public class JogoDuplicacaoService {
                         .dadoTeste(origem.getDadoTeste())
                         .etapasRenascimento(religarEtapas(origem.getEtapasRenascimento(), dados))
                         .etapasAscensao(religarEtapas(origem.getEtapasAscensao(), dados))
+                        .gloriaPorCiclo(origem.getGloriaPorCiclo())
+                        .gloriaParaAscender(origem.getGloriaParaAscender())
                         .atributoVida(naCopia(origem.getAtributoVida(), atributos))
                         .atributoEssencia(naCopia(origem.getAtributoEssencia(), atributos))
                         .atributoCarga(naCopia(origem.getAtributoCarga(), atributos))

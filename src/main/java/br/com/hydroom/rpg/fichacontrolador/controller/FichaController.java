@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.controller;
 
+import br.com.hydroom.rpg.fichacontrolador.dto.request.AnotarRenascimentosRequest;
+import br.com.hydroom.rpg.fichacontrolador.service.RenascimentoService;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ModoCustoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AcoesSessaoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarAptidaoRequest;
@@ -86,6 +88,7 @@ public class FichaController {
     private final DadosVantagemService dadosVantagemService;
     private final FichaPreviewService fichaPreviewService;
     private final FichaResumoService fichaResumoService;
+    private final RenascimentoService renascimentoService;
     private final FichaAtributoMapper fichaAtributoMapper;
     private final FichaAptidaoMapper fichaAptidaoMapper;
     private final FichaVidaService fichaVidaService;
@@ -237,6 +240,14 @@ public class FichaController {
             @PathVariable Long id, @RequestBody NumeroSorteRequest request) {
         fichaService.definirNumeroSorte(id, request.numero());
         return ResponseEntity.ok(fichaResumoService.getResumo(id));
+    }
+
+    @PutMapping("/api/v1/fichas/{id}/renascimentos")
+    @PreAuthorize("hasRole('MESTRE')")
+    @Operation(summary = "Anotar renascimentos e ascensões (Apenas MESTRE)")
+    public ResponseEntity<FichaResumoResponse> anotarRenascimentos(
+            @PathVariable Long id, @Valid @RequestBody AnotarRenascimentosRequest request) {
+        return ResponseEntity.ok(renascimentoService.anotar(id, request));
     }
 
     // ==================== PREVIEW ====================

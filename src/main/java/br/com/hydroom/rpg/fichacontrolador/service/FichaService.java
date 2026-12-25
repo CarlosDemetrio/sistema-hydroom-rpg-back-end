@@ -1159,6 +1159,8 @@ public class FichaService {
                         .valor(a.getValor())
                         .nome(a.getNome())
                         .categoria(a.getCategoria())
+                        .cicloRenascimentos(a.getCicloRenascimentos())
+                        .cicloAscensoes(a.getCicloAscensoes())
                         .build())
                 .toList());
 

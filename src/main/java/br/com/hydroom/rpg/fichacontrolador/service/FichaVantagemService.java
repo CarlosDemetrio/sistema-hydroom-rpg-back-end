@@ -150,7 +150,8 @@ public class FichaVantagemService {
         fichaVantagem = fichaVantagemRepository.save(fichaVantagem);
         fichaService.recalcularFicha(fichaId);
         log.info("Vantagem '{}' comprada para ficha {} (custo: {})", vantagemConfig.getNome(), fichaId, custo);
-        eventos.ficha(ficha, Parte.VANTAGENS, "comprou a vantagem " + vantagemConfig.getNome());
+        String feito = !desvantagem ? "comprou a vantagem " : mestre ? "deu a desvantagem " : "pegou a desvantagem ";
+        eventos.ficha(ficha, Parte.VANTAGENS, feito + vantagemConfig.getNome());
         return fichaVantagem;
     }
 

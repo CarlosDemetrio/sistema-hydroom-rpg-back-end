@@ -17,6 +17,8 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.repository.*;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.ClasseConfiguracaoService;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.VantagemConfiguracaoService;
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Parte;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -27,6 +29,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
 
@@ -36,6 +39,9 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
 
 @SpringBootTest
 @Transactional
@@ -67,6 +73,7 @@ class FichaDesvantagemIntegrationTest {
     @Autowired private UsuarioRepository usuarioRepository;
     @Autowired private ObjectMapper objectMapper;
     @Autowired private EntityManager entityManager;
+    @MockitoSpyBean private Eventos eventos;
 
     private Usuario mestre;
     private Usuario jogador;
@@ -257,6 +264,17 @@ class FichaDesvantagemIntegrationTest {
 
         assertThat(linha.podeComprar()).isFalse();
         assertThat(linha.motivos()).containsExactly("Só o Mestre pode dar esta desvantagem");
+    }
+
+    @Test
+    @DisplayName("Aviso ao vivo diz 'pegou' para o jogador e 'deu' para o Mestre")
+    void avisoDaDesvantagem() {
+        vantagens.comprar(ficha.getId(), config("DCFR").getId());
+        como(mestre);
+        vantagens.comprar(ficha.getId(), config("DDES").getId());
+
+        verify(eventos).ficha(any(), eq(Parte.VANTAGENS), eq("pegou a desvantagem Corpo Fraco"));
+        verify(eventos).ficha(any(), eq(Parte.VANTAGENS), eq("deu a desvantagem Desajeitado"));
     }
 
     @Test

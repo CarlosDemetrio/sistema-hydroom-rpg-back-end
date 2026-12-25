@@ -33,7 +33,8 @@ class MestreForaDoJogoIntegrationTest extends ContratoMvcTestBase {
             "POST /api/v1/jogos/{jogoId}/participantes/solicitar");
 
     private static final Set<String> LISTAS_DE_FICHA = Set.of(
-            "GET /api/v1/jogos/{jogoId}/fichas", "GET /api/v1/jogos/{jogoId}/fichas/minhas");
+            "GET /api/v1/jogos/{jogoId}/fichas", "GET /api/v1/jogos/{jogoId}/fichas/minhas",
+            "GET /api/v1/jogos/{jogoId}/companheiros");
 
     @Autowired private JdbcTemplate jdbc;
     @Autowired @Qualifier("requestMappingHandlerMapping") private RequestMappingHandlerMapping rotas;

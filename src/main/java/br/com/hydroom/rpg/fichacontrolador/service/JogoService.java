@@ -25,6 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Service para gerenciar Jogos/Campanhas.
@@ -72,10 +73,17 @@ public class JogoService {
         Usuario usuarioAtual = getUsuarioAtual();
         List<JogoParticipante> participacoes = jogoParticipanteRepository.findByUsuarioIdNotDeleted(usuarioAtual.getId());
 
+        // A linha de Mestre sem valor não repete o jogo de quem tem outro papel nele
+        Set<Long> comOutroPapel = participacoes.stream()
+                .filter(p -> !p.isMestreSemValor())
+                .map(p -> p.getJogo().getId())
+                .collect(Collectors.toSet());
+
         return participacoes.stream()
+                .filter(p -> !p.isMestreSemValor() || !comOutroPapel.contains(p.getJogo().getId()))
                 .map(p -> {
                     Jogo jogo = p.getJogo();
-                    boolean isMestre = RoleJogo.MESTRE.equals(p.getRole());
+                    boolean isMestre = p.isMestre() && p.isAprovado();
                     int meusPersonagens = (int) fichaRepository.countByJogoIdAndJogadorIdAndIsNpcFalseAndDonoFichaIdIsNull(
                             jogo.getId(), usuarioAtual.getId());
                     return new MeuJogoResponse(jogo.getId(), jogo.getNome(), isMestre, meusPersonagens);
@@ -212,7 +220,6 @@ public class JogoService {
     public Jogo buscarJogoAtivo() {
         Usuario usuarioAtual = getUsuarioAtual();
         return jogoRepository.findByMestreIdAndJogoAtivoTrue(usuarioAtual.getId())
-                .filter(jogo -> usuarioEhMestreDoJogo(usuarioAtual.getId(), jogo.getId()))
                 .orElseThrow(() -> new ResourceNotFoundException("Nenhum jogo ativo encontrado"));
     }
 

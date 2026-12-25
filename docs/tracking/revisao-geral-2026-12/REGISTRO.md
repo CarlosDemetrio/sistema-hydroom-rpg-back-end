@@ -521,3 +521,6 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - **Banco de testes, regra para todo pacote:** usar o usuário de QA que está em `scripts/qa/subir-backend.sh` (é de teste, fixo no script) e só criar e apagar um banco próprio. Não ler variável do container nem criar papel de acesso. Dois builders criaram papel temporário por falta desta linha; apagados.
 - BE-83: nenhum caminho aberto na produção de hoje; trava ampliada para os três endereços de login e todos os provedores (Escora). Se a imagem nativa voltar, a trava precisa valer nela.
 - BE-82 pronto em fix/be-metricas (e4568313), revisão com o Ferrete. Painéis (OPS-12, fase 3) com o Cais, só arquivos. BE-69 com a Fornalha em fix/be-ia-raca-npc.
+- BE-67 APROVADO (Ferrete) e integrado. Prazo do BE-78 (Hibernate 7.4): até 31/01/2027 e antes de subir o Spring de novo; a linha 7.2 já saiu do suporte normal.
+- Conferido no site no ar (25/12, 16:12): X-Forwarded-Host, -Port, -Prefix e Forwarded forjados não mudam a volta do login.
+- BE-84 aberto: limite de pedidos não vale no login (defeito antigo).

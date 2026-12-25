@@ -379,6 +379,8 @@ public class FichaService {
 
         verificarAcessoEscrita(ficha);
         verificarValoresDoMestre(ficha, request);
+        LimiteDaFicha.XP.conferir(request.xp(), ficha.getXp());
+        LimiteDaFicha.RENASCIMENTOS.conferir(request.renascimentos(), ficha.getRenascimentos());
         limparReferenciasExcluidas(ficha);
 
         Long jogoId = ficha.getJogo().getId();
@@ -511,7 +513,7 @@ public class FichaService {
         eventos.fichas(ficha, "excluiu uma ficha");
         ficha.delete();
         fichaRepository.save(ficha);
-        log.info("Ficha '{}' (ID: {}) deletada por {}", ficha.getNome(), ficha.getId(), usuarioAtual.getEmail());
+        log.info("Ficha '{}' (ID: {}) deletada por {}", ficha.getNome(), ficha.getId(), usuarioAtual.getId());
     }
 
     /**
@@ -776,7 +778,9 @@ public class FichaService {
         }
 
         int nivelAnterior = ficha.getNivel() != null ? ficha.getNivel() : 1;
-        long novoXp = (ficha.getXp() != null ? ficha.getXp() : 0L) + request.xp();
+        long xpAnterior = ficha.getXp() != null ? ficha.getXp() : 0L;
+        LimiteDaFicha.XP.conferirSoma(xpAnterior, request.xp());
+        long novoXp = xpAnterior + request.xp();
         ficha.setXp(novoXp);
 
         Long jogoId = ficha.getJogo().getId();
@@ -867,6 +871,7 @@ public class FichaService {
 
             int somaAnterior = baseMaisNivel(fichaAtributo);
             if (req.base() != null) fichaAtributo.setBase(req.base());
+            LimiteDaFicha.NIVEL_DE_ATRIBUTO.conferir(req.nivel(), fichaAtributo.getNivel());
             if (req.nivel() != null) fichaAtributo.setNivel(req.nivel());
             // "outros" é calculado (raça, vantagens, itens): o valor recebido é ignorado
             // O limitador só barra quem sobe: quem já passou do teto segue salvando e baixando
@@ -1391,7 +1396,7 @@ public class FichaService {
         }
         String email = authentication.getName();
         return usuarioRepository.findByEmail(email)
-                .orElseThrow(() -> new IllegalStateException("Usuário não encontrado: " + email));
+                .orElseThrow(() -> new IllegalStateException("Usuário não encontrado"));
     }
 
     /**

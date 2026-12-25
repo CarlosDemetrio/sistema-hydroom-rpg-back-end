@@ -203,7 +203,7 @@ public class FichaItemController {
         }
         String email = authentication.getName();
         Usuario usuario = usuarioRepository.findByEmail(email)
-                .orElseThrow(() -> new IllegalStateException("Usuário não encontrado: " + email));
+                .orElseThrow(() -> new IllegalStateException("Usuário não encontrado"));
         return usuario.getId();
     }
 }

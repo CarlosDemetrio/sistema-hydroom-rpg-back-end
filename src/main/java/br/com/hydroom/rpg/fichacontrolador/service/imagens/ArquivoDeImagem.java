@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service.imagens;
 
+import br.com.hydroom.rpg.fichacontrolador.exception.DadosInvalidosException;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -16,10 +17,10 @@ public record ArquivoDeImagem(byte[] conteudo, String tipo) {
 
     public static ArquivoDeImagem de(MultipartFile arquivo) {
         if (arquivo == null || arquivo.isEmpty()) {
-            throw new IllegalArgumentException("Arquivo de imagem é obrigatório");
+            throw new DadosInvalidosException("Arquivo de imagem é obrigatório");
         }
         if (arquivo.getSize() > TAMANHO_MAXIMO_BYTES) {
-            throw new IllegalArgumentException("Arquivo excede o tamanho máximo de 10 MB");
+            throw new DadosInvalidosException("Arquivo excede o tamanho máximo de 10 MB");
         }
         byte[] conteudo;
         try {
@@ -29,9 +30,8 @@ public record ArquivoDeImagem(byte[] conteudo, String tipo) {
         }
         String tipo = tipoDe(conteudo);
         if (tipo == null) {
-            throw new IllegalArgumentException(
-                    "Tipo de arquivo não permitido: " + arquivo.getContentType()
-                    + ". Tipos aceitos: JPEG, PNG, WebP, GIF");
+            throw new DadosInvalidosException(
+                    "Tipo de arquivo não permitido. Tipos aceitos: JPEG, PNG, WebP, GIF");
         }
         return new ArquivoDeImagem(conteudo, tipo);
     }

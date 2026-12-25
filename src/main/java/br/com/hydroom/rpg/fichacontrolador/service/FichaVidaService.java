@@ -126,12 +126,13 @@ public class FichaVidaService {
 
         // Parte desligada dentro de uma gravação maior: ignorada, sem erro
         if (request.essenciaAtual() != null && partes.ligada(ParteDoJogo.ESSENCIA)) {
-            fichaEssencia.setEssenciaAtual(Math.min(request.essenciaAtual(), fichaEssencia.getTotal()));
+            fichaEssencia.setEssenciaAtual(FichaCalculationService.atualAposGravar(fichaEssencia.getTotal(),
+                    fichaEssencia.tetoOuTotal(), ouZero(fichaEssencia.getEssenciaAtual()), request.essenciaAtual()));
             fichaEssenciaRepository.save(fichaEssencia);
         }
 
         // Atualizar membros (apenas os informados)
-        int danoNovo = 0;
+        long diferenca = 0;
         if (partes.ligada(ParteDoJogo.DANO_MEMBRO)
                 && request.membros() != null && !request.membros().isEmpty()) {
             for (AtualizarVidaRequest.MembroVidaRequest membroRequest : request.membros()) {
@@ -141,18 +142,20 @@ public class FichaVidaService {
                                 "Membro do corpo não encontrado para ficha " + fichaId
                                         + " e configuração " + membroRequest.membroCorpoConfigId()));
 
-                danoNovo += membroRequest.danoRecebido()
-                        - (membro.getDanoRecebido() != null ? membro.getDanoRecebido() : 0);
+                LimiteDaFicha.DANO_NO_MEMBRO.conferir(membroRequest.danoRecebido(), membro.getDanoRecebido());
+                diferenca += (long) membroRequest.danoRecebido() - ouZero(membro.getDanoRecebido());
                 membro.setDanoRecebido(membroRequest.danoRecebido());
                 fichaVidaMembroRepository.save(membro);
             }
         }
 
+        // Dano antigo gravado sem limite: a conta com a vida não pode dar a volta no inteiro
+        int danoNovo = Math.clamp(diferenca, -1_000_000_000, 1_000_000_000);
+
         // Sem vida informada e sem dano novo, a gravada fica como está
         if (request.vidaAtual() != null || danoNovo != 0) {
             fichaVida.setVidaAtual(FichaCalculationService.vidaAtualAposGravar(fichaVida.getVidaTotal(),
-                    Math.min(ouZero(fichaVida.getVidaAtual()), fichaVida.getVidaTotal()),
-                    request.vidaAtual(), danoNovo));
+                    fichaVida.tetoOuTotal(), ouZero(fichaVida.getVidaAtual()), request.vidaAtual(), danoNovo));
         }
         fichaVidaRepository.save(fichaVida);
 
@@ -441,26 +444,30 @@ public class FichaVidaService {
     private void somarVida(FichaVida vida, int valor, FichaAcaoSessao efeito) {
         int total = Math.max(0, vida.getVidaTotal());
         int gravado = vida.getVidaAtual();
-        int antes = Math.max(0, Math.min(gravado, total));
-        int depois = Math.max(0, Math.min(total, antes + valor));
-        efeito.setVida(depois - antes);
-        // Sem efeito real não grava: o total reduzido por penalidade sobrescreveria o atual
-        if (depois != antes) {
-            vida.setVidaAtual(depois);
-            efeito.setVidaCorte(gravado - antes);
+        int novo = somado(total, vida.tetoOuTotal(), gravado, valor);
+        vida.setVidaAtual(novo);
+        efeito.setVida(mostrado(novo, total) - mostrado(gravado, total));
+        efeito.setVidaCorte(efeito.getVida() - (novo - gravado));
+    }
+
+    /** O dano sai do número mostrado; a cura soma no guardado, até o total sem as penalidades. */
+    private static int somado(int total, int teto, int gravado, int valor) {
+        if (valor > 0) {
+            return Math.max(gravado, Math.min(Math.max(total, teto), Math.max(0, gravado) + valor));
         }
+        int antes = mostrado(gravado, total);
+        int depois = Math.max(0, antes + valor);
+        // Sem efeito real não grava: o total reduzido por penalidade sobrescreveria o atual
+        return depois == antes ? gravado : depois;
     }
 
     private void somarEssencia(FichaEssencia essencia, int valor, FichaAcaoSessao efeito) {
         int total = Math.max(0, essencia.getTotal());
         int gravado = essencia.getEssenciaAtual();
-        int antes = Math.max(0, Math.min(gravado, total));
-        int depois = Math.max(0, Math.min(total, antes + valor));
-        efeito.setEssencia(depois - antes);
-        if (depois != antes) {
-            essencia.setEssenciaAtual(depois);
-            efeito.setEssenciaCorte(gravado - antes);
-        }
+        int novo = somado(total, essencia.tetoOuTotal(), gravado, valor);
+        essencia.setEssenciaAtual(novo);
+        efeito.setEssencia(mostrado(novo, total) - mostrado(gravado, total));
+        efeito.setEssenciaCorte(efeito.getEssencia() - (novo - gravado));
     }
 
     /** Desfaz no valor gravado, sem passar do total sem as penalidades. */
@@ -761,6 +768,6 @@ public class FichaVidaService {
         }
         String email = authentication.getName();
         return usuarioRepository.findByEmail(email)
-                .orElseThrow(() -> new IllegalStateException("Usuário não encontrado: " + email));
+                .orElseThrow(() -> new IllegalStateException("Usuário não encontrado"));
     }
 }

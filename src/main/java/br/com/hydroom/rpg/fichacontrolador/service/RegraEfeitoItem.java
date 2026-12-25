@@ -28,23 +28,7 @@ public class RegraEfeitoItem {
                                 .map(AtributoConfig::getAbreviacao))
                 .filter(Objects::nonNull)
                 .collect(Collectors.toSet());
-        FormulaValidationResult resultado = formulaEvaluatorService.validarFormula(formula, variaveis);
-        return resultado.valid() ? calcular(formula, variaveis) : resultado;
-    }
-
-    /** O validador não pega operador sobrando ({@code nivel +}): só calculando aparece. */
-    private FormulaValidationResult calcular(String formula, Set<String> variaveis) {
-        try {
-            formulaEvaluatorService.calcularDerivado(formula,
-                    variaveis.stream().collect(Collectors.toMap(v -> v, v -> 2)));
-        } catch (ArithmeticException e) {
-            // Divisão por zero com estes valores de ensaio não é erro de escrita
-        } catch (RuntimeException e) {
-            if (!(e.getCause() instanceof ArithmeticException)) {
-                return FormulaValidationResult.erroSintaxe("Fórmula inválida: " + e.getMessage());
-            }
-        }
-        return FormulaValidationResult.ok();
+        return formulaEvaluatorService.validarFormula(formula, variaveis);
     }
 
     public static boolean temUmAlvo(ItemEfeito efeito) {

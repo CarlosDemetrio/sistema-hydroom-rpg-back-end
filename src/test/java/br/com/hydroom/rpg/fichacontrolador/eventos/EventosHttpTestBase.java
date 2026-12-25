@@ -120,9 +120,18 @@ abstract class EventosHttpTestBase {
 
     /** Abre o canal e só devolve depois do primeiro pulso, já registrado no servidor. */
     protected Canal abrirCanal(Usuario usuario) throws Exception {
+        return abrirCanal(entrar(usuario));
+    }
+
+    protected int sair(String cookie) throws Exception {
+        return http.send(requisicao("/api/v1/auth/logout", cookie)
+                .POST(HttpRequest.BodyPublishers.noBody()).build(), HttpResponse.BodyHandlers.ofString()).statusCode();
+    }
+
+    protected Canal abrirCanal(String cookie) throws Exception {
         HttpResponse<InputStream> resposta = http.send(
                 HttpRequest.newBuilder(URI.create("http://localhost:" + porta + "/api/v1/eventos"))
-                        .header("Cookie", entrar(usuario)).build(),
+                        .header("Cookie", cookie).build(),
                 HttpResponse.BodyHandlers.ofInputStream());
         Canal canal = new Canal(resposta);
         org.assertj.core.api.Assertions.assertThat(canal.proximo()).contains("\"tipo\":\"pulso\"");

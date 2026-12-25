@@ -2,6 +2,8 @@ package br.com.hydroom.rpg.fichacontrolador.dto.response;
 
 import br.com.hydroom.rpg.fichacontrolador.dto.request.QuantiaInteira;
 import tools.jackson.databind.annotation.JsonDeserialize;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito;
 import br.com.hydroom.rpg.fichacontrolador.model.FocoNpc;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.CategoriaItem;
@@ -49,10 +51,10 @@ public record ConfigExportResponse(
             List<String> partesDesligadas,
             Boolean danoMembroAfetaVidaTotal,
             /* Nulo em arquivo antigo: as faixas do jogo ficam como estão */
-            List<FaixaCargaExport> faixasCarga
+            List<@NotNull @Valid FaixaCargaExport> faixasCarga
     ) {}
 
-    public record FaixaCargaExport(Integer aPartirDe, List<PenalidadeCargaExport> penalidades) {}
+    public record FaixaCargaExport(Integer aPartirDe, List<@NotNull @Valid PenalidadeCargaExport> penalidades) {}
 
     public record PenalidadeCargaExport(
             br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito alvo, String alvoNome, Integer valor) {}
@@ -93,13 +95,12 @@ public record ConfigExportResponse(
             String nome,
             String descricao,
             Integer ordemExibicao,
-            List<ClasseBonusExport> bonus,
-            List<ClasseAptidaoBonusExport> aptidaoBonus,
-            List<PontosNivelExport> pontos,
-            List<VantagemPreDefinidaExport> vantagensPreDefinidas,
-            List<EquipamentoInicialExport> equipamentosIniciais
-    ,
-            List<DinheiroExport> dinheiroInicial) {}
+            List<@NotNull @Valid ClasseBonusExport> bonus,
+            List<@NotNull @Valid ClasseAptidaoBonusExport> aptidaoBonus,
+            List<@NotNull @Valid PontosNivelExport> pontos,
+            List<@NotNull @Valid VantagemPreDefinidaExport> vantagensPreDefinidas,
+            List<@NotNull @Valid EquipamentoInicialExport> equipamentosIniciais,
+            List<@NotNull @Valid DinheiroExport> dinheiroInicial) {}
 
     public record DadoProspeccaoExport(
             String nome,
@@ -145,14 +146,13 @@ public record ConfigExportResponse(
             String nome,
             String descricao,
             Integer ordemExibicao,
-            List<RacaBonusExport> bonusAtributos,
+            List<@NotNull @Valid RacaBonusExport> bonusAtributos,
             List<String> classesPermitidas,
-            List<PontosNivelExport> pontos,
-            List<VantagemPreDefinidaExport> vantagensPreDefinidas,
+            List<@NotNull @Valid PontosNivelExport> pontos,
+            List<@NotNull @Valid VantagemPreDefinidaExport> vantagensPreDefinidas,
             AparenciaRacaExport aparencia,
-            List<EquipamentoInicialExport> equipamentosIniciais
-    ,
-            List<DinheiroExport> dinheiroInicial) {}
+            List<@NotNull @Valid EquipamentoInicialExport> equipamentosIniciais,
+            List<@NotNull @Valid DinheiroExport> dinheiroInicial) {}
 
     /** Nulo em arquivo exportado antes de a raça ter aparência. */
     public record AparenciaRacaExport(
@@ -177,8 +177,8 @@ public record ConfigExportResponse(
             Integer ordemExibicao,
             TipoVantagem tipoVantagem,
             String categoriaNome,
-            List<VantagemEfeitoExport> efeitos,
-            List<PreRequisitoExport> preRequisitos,
+            List<@NotNull @Valid VantagemEfeitoExport> efeitos,
+            List<@NotNull @Valid PreRequisitoExport> preRequisitos,
             Boolean permiteEscolhaJogador,
             Integer pontosDevolvidos
     ) {}
@@ -257,8 +257,8 @@ public record ConfigExportResponse(
             String propriedades,
             String descricao,
             Integer ordemExibicao,
-            List<ItemEfeitoExport> efeitos,
-            List<ItemRequisitoExport> requisitos
+            List<@NotNull @Valid ItemEfeitoExport> efeitos,
+            List<@NotNull @Valid ItemRequisitoExport> requisitos
     ) {}
 
     public record ItemEfeitoExport(
@@ -284,7 +284,7 @@ public record ConfigExportResponse(
             String descricao,
             FocoNpc foco,
             Integer ordemExibicao,
-            List<ValorAtributoExport> valoresAtributo
+            List<@NotNull @Valid ValorAtributoExport> valoresAtributo
     ) {}
 
     public record ValorAtributoExport(String atributoNome, Integer valorBase) {}

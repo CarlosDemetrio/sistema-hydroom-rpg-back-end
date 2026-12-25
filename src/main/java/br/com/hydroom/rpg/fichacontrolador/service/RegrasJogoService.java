@@ -43,6 +43,8 @@ public class RegrasJogoService {
 
     private static final String NINGUEM = "Ninguém usa ainda.";
     private static final Set<Integer> DADOS = Set.of(4, 6, 8, 10, 12, 20);
+    /** Só mudam a tela: não entram em conta nenhuma nem guardam nada na ficha. */
+    private static final Set<ParteDoJogo> SO_DE_TELA = Set.of(ParteDoJogo.DADO_TESTE, ParteDoJogo.ROLAR_DADOS);
 
     private final PartesDoJogoService partesDoJogoService;
     private final RegrasJogoRepository regrasJogoRepository;
@@ -115,10 +117,9 @@ public class RegrasJogoService {
                 mudaPapel |= !id.equals(efetivos.escolhido(papel));
             }
         }
-        // O dado não entra em conta nenhuma
         boolean mudaParte = !ligar.isEmpty() || !desligar.isEmpty();
         boolean mudaCalculo = Stream.concat(ligar.stream(), desligar.stream())
-                .anyMatch(parte -> parte != ParteDoJogo.DADO_TESTE) || mudaVida || mudaPapel;
+                .anyMatch(parte -> !SO_DE_TELA.contains(parte)) || mudaVida || mudaPapel;
 
         if (mudaCalculo || mudaParte || mudaDado || mudaModo || mudaRecupera || !escolhas.isEmpty()) {
             if (mudaModo) {
@@ -215,7 +216,7 @@ public class RegrasJogoService {
         if (parte == ParteDoJogo.HABILIDADES) {
             return efeitoDasHabilidades(jogoId);
         }
-        if (parte == ParteDoJogo.DADO_TESTE) {
+        if (SO_DE_TELA.contains(parte)) {
             return new EfeitoParteResponse(parte, 0, NINGUEM);
         }
         long personagens = contarFichas(jogoId, condicaoDeUso(parte), parte);
@@ -264,7 +265,7 @@ public class RegrasJogoService {
                     + "where u.fichaProspeccao.ficha = f and u.status = :pendente)";
             case APTIDOES -> "exists (select 1 from FichaAptidao a where a.ficha = f and a.base > 0)";
             case CONDICOES -> "exists (select 1 from FichaCondicao c where c.ficha = f)";
-            case HABILIDADES, DADO_TESTE -> throw new IllegalStateException("A parte não conta fichas");
+            case HABILIDADES, DADO_TESTE, ROLAR_DADOS -> throw new IllegalStateException("A parte não conta fichas");
         };
     }
 
@@ -278,7 +279,7 @@ public class RegrasJogoService {
             case PROSPECCAO -> "Dados e pedidos pendentes ficam guardados.";
             case APTIDOES -> "Os testes de aptidão somem.";
             case CONDICOES -> "As condições deixam de contar e ficam guardadas.";
-            case HABILIDADES, DADO_TESTE -> throw new IllegalStateException("A parte não conta fichas");
+            case HABILIDADES, DADO_TESTE, ROLAR_DADOS -> throw new IllegalStateException("A parte não conta fichas");
         };
     }
 

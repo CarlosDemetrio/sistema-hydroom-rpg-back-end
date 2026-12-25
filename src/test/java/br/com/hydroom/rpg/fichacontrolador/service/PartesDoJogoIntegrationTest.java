@@ -452,6 +452,70 @@ class PartesDoJogoIntegrationTest {
         assertThat(partes.doJogo(jogo.getId()).dadoTeste()).isEqualTo(6);
     }
 
+    @Test
+    @DisplayName("Rolar dados: sem regras gravadas é ligada; desligar grava sem recalcular")
+    void rolarDados() {
+        jdbc.update("DELETE FROM regras_jogo WHERE jogo_id = ?", jogo.getId());
+        sincronizar();
+        assertThat(partes.ligada(jogo.getId(), ParteDoJogo.ROLAR_DADOS)).isTrue();
+        marcarAmeaca();
+
+        desligar(ParteDoJogo.ROLAR_DADOS);
+        assertThat(partes.ligada(jogo.getId(), ParteDoJogo.ROLAR_DADOS)).isFalse();
+        ligar(ParteDoJogo.ROLAR_DADOS);
+        regrasJogoService.atualizar(jogo.getId(), new AtualizarRegrasJogoRequest(
+                Map.of(ParteDoJogo.ROLAR_DADOS, false, ParteDoJogo.DADO_TESTE, false), null));
+        sincronizar();
+
+        assertThat(partes.ligada(jogo.getId(), ParteDoJogo.ROLAR_DADOS)).isFalse();
+        assertThat(ameacaGravada()).isEqualTo(999);
+        assertThat(regrasJogoService.efeito(jogo.getId(), ParteDoJogo.ROLAR_DADOS).personagens()).isZero();
+    }
+
+    @Test
+    @DisplayName("Rolar dados junto com outra parte recalcula")
+    void rolarDadosComOutraParte() {
+        marcarAmeaca();
+
+        regrasJogoService.atualizar(jogo.getId(), new AtualizarRegrasJogoRequest(
+                Map.of(ParteDoJogo.ROLAR_DADOS, false, ParteDoJogo.ESSENCIA, false), null));
+        sincronizar();
+
+        assertThat(ameacaGravada()).isNotEqualTo(999);
+    }
+
+    @Test
+    @DisplayName("Jogador não desliga rolar dados")
+    void jogadorNaoDesligaRolarDados() {
+        autenticarComo(jogador);
+
+        assertThatThrownBy(() -> regrasJogoController.atualizar(jogo.getId(),
+                new AtualizarRegrasJogoRequest(Map.of(ParteDoJogo.ROLAR_DADOS, false), null)))
+                .isInstanceOf(AccessDeniedException.class);
+    }
+
+    @Test
+    @DisplayName("Rolar dados desligado vai na cópia e no arquivo; arquivo antigo deixa ligada")
+    void rolarDadosNaCopiaENoArquivo() throws Exception {
+        desligar(ParteDoJogo.ROLAR_DADOS);
+        Long copia = duplicacaoService.duplicar(jogo.getId(), "Cópia " + UUID.randomUUID()).getId();
+        sincronizar();
+        assertThat(partes.ligada(copia, ParteDoJogo.ROLAR_DADOS)).isFalse();
+
+        String arquivo = objectMapper.writeValueAsString(exportImportService.exportar(jogo.getId()));
+        String antigo = arquivo.replace("\"ROLAR_DADOS\"", "");
+        assertThat(antigo).isNotEqualTo(arquivo);
+        ligar(ParteDoJogo.ROLAR_DADOS);
+
+        exportImportService.importar(jogo.getId(), objectMapper.readValue(arquivo, ConfigImportRequest.class));
+        sincronizar();
+        assertThat(partes.ligada(jogo.getId(), ParteDoJogo.ROLAR_DADOS)).isFalse();
+
+        exportImportService.importar(jogo.getId(), objectMapper.readValue(antigo, ConfigImportRequest.class));
+        sincronizar();
+        assertThat(partes.ligada(jogo.getId(), ParteDoJogo.ROLAR_DADOS)).isTrue();
+    }
+
     private RegrasJogoResponse trocarDado(int faces) {
         var resposta = regrasJogoService.atualizar(jogo.getId(), new AtualizarRegrasJogoRequest(
                 null, null, null, null, null, null, null, faces));

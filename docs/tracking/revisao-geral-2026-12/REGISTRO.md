@@ -648,3 +648,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - **NO AR (25/12, 20:15): cache.** Servidor 0bcaa58c (46 s fora; cópia ficha-20261225-230540Z.dump; volta 9e28b2d6), telas 386640a1 e Worker (run 51862329614). Não testado com conta logada. Na branch das telas: 705f5530 (cache e dados 3D 1c8e2170).
 - BE-79 APROVADO (exige aa29c3ef, que vem com o BE-71). Dono morto e companheiro vivo podem ficar com níveis diferentes: a perguntar ao dono.
 - BE-71 junção e ajustes (01afdabe): revisão final com o Ferrete. BE-72 com o Tabelião.
+- Integrados no servidor: cache (d20107b7, e7f67512) e BE-79 (b5147f70), em 02cc8c4c. FE-110 APROVADO e integrado (4cc4e6e8). FE-90 na junção de tags APROVADO, em junção. FE-157 e ajuste do FE-154 APROVADOS (0eba08c5): publicar com o BE-94; sugestão 1 (caixa já marcada) com a Láurea no FE-155. BE-72 com o Caduceu (fix/be-oauth-ia), Tabelião dispensado.

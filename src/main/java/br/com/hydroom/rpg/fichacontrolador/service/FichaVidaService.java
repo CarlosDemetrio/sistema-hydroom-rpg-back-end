@@ -132,7 +132,7 @@ public class FichaVidaService {
         }
 
         // Atualizar membros (apenas os informados)
-        int danoNovo = 0;
+        long diferenca = 0;
         if (partes.ligada(ParteDoJogo.DANO_MEMBRO)
                 && request.membros() != null && !request.membros().isEmpty()) {
             for (AtualizarVidaRequest.MembroVidaRequest membroRequest : request.membros()) {
@@ -142,12 +142,15 @@ public class FichaVidaService {
                                 "Membro do corpo não encontrado para ficha " + fichaId
                                         + " e configuração " + membroRequest.membroCorpoConfigId()));
 
-                danoNovo += membroRequest.danoRecebido()
-                        - (membro.getDanoRecebido() != null ? membro.getDanoRecebido() : 0);
+                LimiteDaFicha.DANO_NO_MEMBRO.conferir(membroRequest.danoRecebido(), membro.getDanoRecebido());
+                diferenca += (long) membroRequest.danoRecebido() - ouZero(membro.getDanoRecebido());
                 membro.setDanoRecebido(membroRequest.danoRecebido());
                 fichaVidaMembroRepository.save(membro);
             }
         }
+
+        // Dano antigo gravado sem limite: a conta com a vida não pode dar a volta no inteiro
+        int danoNovo = Math.clamp(diferenca, -1_000_000_000, 1_000_000_000);
 
         // Sem vida informada e sem dano novo, a gravada fica como está
         if (request.vidaAtual() != null || danoNovo != 0) {

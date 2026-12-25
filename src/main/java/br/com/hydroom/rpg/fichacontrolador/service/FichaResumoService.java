@@ -120,6 +120,14 @@ public class FichaResumoService {
                     fichaAtributos, fichaAptidoes, fichaBonus, vida, essencia, ameaca));
         }
 
+        // Só há o que mostrar abaixo de zero quando o total foi cortado. Em NPC, só o Mestre.
+        boolean veCorte = isMestre || !ficha.isNpc();
+        int vidaBruta = vidaTotal > 0 || vida == null || !veCorte ? vidaTotal
+                : Math.min(0, FichaCalculationService.vidaBruta(ficha, vida, total(fichaAtributos, "VIG")));
+        int essenciaBruta = essenciaTotal > 0 || essencia == null || !veCorte ? essenciaTotal
+                : Math.min(0, FichaCalculationService.essenciaBruta(ficha, essencia,
+                        total(fichaAtributos, "VIG"), total(fichaAtributos, "SAB")));
+
         return new FichaResumoResponse(
                 ficha.getId(),
                 ficha.getNome(),
@@ -131,14 +139,25 @@ public class FichaResumoService {
                 bonusTotais,
                 vidaAtual,
                 vidaTotal,
+                vidaBruta,
                 partes.ligada(ParteDoJogo.ESSENCIA) ? essenciaAtual : null,
                 partes.ligada(ParteDoJogo.ESSENCIA) ? essenciaTotal : null,
+                partes.ligada(ParteDoJogo.ESSENCIA) ? essenciaBruta : null,
                 partes.ligada(ParteDoJogo.AMEACA) ? ameacaTotal : null,
                 pontosAtributoDisponiveis,
                 pontosAptidaoDisponiveis,
                 pontosVantagemDisponiveis,
                 origens
         );
+    }
+
+    private static int total(List<FichaAtributo> atributos, String sigla) {
+        return atributos.stream()
+                .filter(a -> a.getAtributoConfig() != null
+                        && sigla.equalsIgnoreCase(a.getAtributoConfig().getAbreviacao()))
+                .mapToInt(a -> a.getTotal() != null ? a.getTotal() : 0)
+                .findFirst()
+                .orElse(0);
     }
 
     /** Origens de NPC são só do Mestre: o jogador vê os totais, com as listas vazias. */

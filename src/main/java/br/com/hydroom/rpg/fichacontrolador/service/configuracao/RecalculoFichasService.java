@@ -16,6 +16,7 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -34,19 +35,61 @@ public class RecalculoFichasService {
     private final EntityManager entityManager;
     private final ObjectProvider<FichaService> fichaService;
 
+    /** Jogos a recalcular no fim do bloco de {@link #umaVezSo}; verdadeiro refaz também o nível. */
+    private final ThreadLocal<Map<Long, Boolean>> adiados = new ThreadLocal<>();
+
     @Transactional
     public void recalcular(Long jogoId) {
-        recalcular(jogoId, FichaService::recalcularFicha);
+        if (!adiar(jogoId, false)) {
+            avisarNaResposta(recalcular(jogoId, FichaService::recalcularFicha));
+        }
     }
 
     /** Para mudança na tabela de níveis: o nível de cada ficha volta a sair do XP antes da conta. */
     @Transactional
     public void recalcularRefazendoNivel(Long jogoId) {
-        recalcular(jogoId, FichaService::refazerNivelPeloXp);
+        if (!adiar(jogoId, true)) {
+            avisarNaResposta(recalcular(jogoId, FichaService::refazerNivelPeloXp));
+        }
+    }
+
+    /**
+     * Para um lote de mudanças: dentro do bloco, os recálculos só são anotados; no fim, cada jogo é
+     * recalculado uma vez, do jeito mais forte que foi pedido.
+     *
+     * @return quantas fichas foram recalculadas
+     */
+    @Transactional
+    public int umaVezSo(Runnable bloco) {
+        if (adiados.get() != null) {
+            throw new IllegalStateException("umaVezSo não pode ser chamado dentro dele mesmo");
+        }
+        Map<Long, Boolean> pedidos = new LinkedHashMap<>();
+        adiados.set(pedidos);
+        try {
+            bloco.run();
+        } finally {
+            adiados.remove();
+        }
+        int fichas = 0;
+        for (var pedido : pedidos.entrySet()) {
+            fichas += recalcular(pedido.getKey(),
+                    pedido.getValue() ? FichaService::refazerNivelPeloXp : FichaService::recalcularFicha);
+        }
+        return fichas;
+    }
+
+    private boolean adiar(Long jogoId, boolean refazendoNivel) {
+        Map<Long, Boolean> pedidos = adiados.get();
+        if (pedidos == null) {
+            return false;
+        }
+        pedidos.merge(jogoId, refazendoNivel, Boolean::logicalOr);
+        return true;
     }
 
     /** Fichas mortas e abandonadas ficam como estão. */
-    private void recalcular(Long jogoId, BiConsumer<FichaService, Long> porFicha) {
+    private int recalcular(Long jogoId, BiConsumer<FichaService, Long> porFicha) {
         List<Long> fichas = entityManager.createQuery(
                         "select f.id from Ficha f where f.jogo.id = :jogo and f.deletedAt is null "
                                 + "and f.status not in (:paradas) order by f.id", Long.class)
@@ -62,10 +105,14 @@ public class RecalculoFichasService {
                 soltarFichaPronta(doChamador);
             }
         }
+        return fichas.size();
+    }
+
+    private static void avisarNaResposta(int fichas) {
         if (RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes requisicao) {
             HttpServletResponse resposta = requisicao.getResponse();
             if (resposta != null) {
-                resposta.setHeader(CABECALHO, String.valueOf(fichas.size()));
+                resposta.setHeader(CABECALHO, String.valueOf(fichas));
             }
         }
     }

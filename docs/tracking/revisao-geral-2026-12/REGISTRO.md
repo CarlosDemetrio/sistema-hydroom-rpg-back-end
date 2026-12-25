@@ -366,3 +366,6 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | FE-34 ajuste do Mestre, Sorte e dado | Builder FE - Cravo | fix/fe-ajuste-dado (wt-ajuste) | em construção ([pacote](pacotes/FE-34.md)) |
 | BE-14A kit inicial da classe e da raça | Builder BE - Alforje | fix/be-kit-inicial (wt-kit) | em construção ([pacote](pacotes/BE-14A.md)); entra junto com FE-29 |
 | Suítes da próxima leva | Orquestrador | front fix/fe-juncao-4 163b577: 3196 ok, build ok; back eee2e411: 1537 ok, 2 pulados | telas entram em fix/revisao-geral quando o Vigia terminar |
+| 3b tempo real, acesso e temas (5072a92, já no ar) | QA - Vigia | | dados certos; 3 falhas médias e 3 baixas ([relatório](achados/QA-TEMPO-REAL.md)) |
+| FE-62 a tela reage sozinha | Builder FE - Vigília | fix/fe-reage-sozinha (wt-reage) | em construção ([ficha](pacotes/FE-62.md)) |
+| 3b aparência, origem, desvantagens (163b577 + qa-r4) | QA - Vigia | | testando |

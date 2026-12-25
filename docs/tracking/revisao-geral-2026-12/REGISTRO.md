@@ -638,3 +638,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - BE-63 completo (325cb17d, d20107b7, 217 verdes, contrato final): revisão com a Vedeta. CACHE_* chegam pelo Coolify, sem mexer no arquivo de produção.
 - FE-145 entregue (01a7318e, partes A e B, sem gate): revisão com a Cotovia. FE-122 e FE-123 (criação) com o Esmeril em fix/fe-criacao-curta (d73bea4f, já com o FE-145).
 - Painel (588e34ac): 3 ajustes com o Escudeiro. NPCs ao trocar de jogo: conferido, o layout já recria a tela.
+- FE-147 e FE-146 finais (7df1e8e2, PRONTO, 235 verdes): conferência dos 3 ajustes com a Cotovia, entra por commit único. Dono mandou publicar só o cache: publica/cache (f0f80c24) e publica/fe-cache (943cb552) montadas sobre o que está no ar; faltam as três revisões.

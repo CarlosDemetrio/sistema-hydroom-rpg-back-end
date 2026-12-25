@@ -456,3 +456,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | 3b final da leva completa ([resultado](achados/QA-P7.md)) | QA - Vigia | — | itens 2 a 12 passaram; item 1 (Safari) corrigido no FE-83, a repetir; 4 ajustes em FE-84 e BE-60 |
 | FE-84 ajustes 1 a 3 do 3b final | Builder FE - Marchetaria | fix/fe-ajustes-p7 (wt-fe-p7, sobre 5953b25) | em construção |
 | BE-60 mensagens com nome interno de campo | Builder BE - Bambu | fix/be-mensagens (wt-be-msg) | 6da9a77f, APROVADO ([entrega](pacotes/BE-60-ENTREGA.md)): só textos, suíte 1958 ok, integrado |
+| FE-85 lista do diálogo fecha sozinha no WebKit (popstate do voltar-fecha) | Builder FE - Sabugueiro | fix/fe-voltar-safari (wt-fe-volta, sobre 5953b25) | em investigação; se for real no iPhone, BLOQUEIA |

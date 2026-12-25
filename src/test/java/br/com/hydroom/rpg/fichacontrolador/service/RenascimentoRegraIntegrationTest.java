@@ -366,6 +366,38 @@ class RenascimentoRegraIntegrationTest {
         assertThat(regra.doJogo(jogo.getId()).renascimento().get(0).maximo()).isEqualTo(6);
     }
 
+    @Test
+    @DisplayName("Voltar ao padrão leva junto a Glória e a prospecção, e padrao reflete qualquer um deles")
+    void voltarAoPadraoInteiro() {
+        for (EscadaRequest mudanca : List.of(
+                new EscadaRequest(null, null, null, 15, null, null, null),
+                new EscadaRequest(null, null, null, null, 0, null, null),
+                new EscadaRequest(null, null, null, null, null, false, null),
+                new EscadaRequest(null, null, null, null, null, null, false))) {
+            var mudada = regrasJogoService.salvarEscada(jogo.getId(), mudanca);
+            sincronizar();
+            assertThat(mudada.padrao()).isFalse();
+
+            var padrao = regrasJogoService.salvarEscada(jogo.getId(), new EscadaRequest(null, null, true));
+            sincronizar();
+            assertThat(padrao.padrao()).isTrue();
+            assertThat(padrao.gloriaPorCiclo()).isEqualTo(10);
+            assertThat(padrao.gloriaParaAscender()).isEqualTo(10);
+            assertThat(padrao.ganhaCom20()).isTrue();
+            assertThat(padrao.perdeNoFim()).isTrue();
+        }
+    }
+
+    @Test
+    @DisplayName("Arquivo com etapa nula é recusado com frase clara, sem gravar")
+    void importarEtapaNula() {
+        var arquivo = new br.com.hydroom.rpg.fichacontrolador.dto.response.ConfigExportResponse.RenascimentoExport(
+                null, Collections.singletonList(null), null, null, null, null);
+        assertThatThrownBy(() -> regrasJogoService.importarEscada(jogo.getId(), arquivo))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage("O arquivo tem uma etapa vazia na escada.");
+    }
+
     private void importar(String arquivo) {
         exportImportService.importar(jogo.getId(), objectMapper.readValue(arquivo, ConfigImportRequest.class));
         sincronizar();

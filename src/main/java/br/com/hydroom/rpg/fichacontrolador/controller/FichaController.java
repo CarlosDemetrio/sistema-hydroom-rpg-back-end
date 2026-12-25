@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.controller;
 
+import br.com.hydroom.rpg.fichacontrolador.dto.request.GanharComVinteRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.ProspeccaoGanhoResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AnotarRenascimentosRequest;
 import br.com.hydroom.rpg.fichacontrolador.service.RenascimentoService;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ModoCustoVantagem;
@@ -434,20 +436,36 @@ public class FichaController {
     @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
     @Operation(summary = "Listar quantidades de dados de prospecção da ficha")
     public ResponseEntity<List<FichaProspeccaoResponse>> listarProspeccoes(@PathVariable Long id) {
-        var response = fichaVidaService.listarProspeccoes(id).stream()
-                .map(p -> {
-                    var dado = p.getDadoProspeccaoConfig();
-                    return new FichaProspeccaoResponse(
-                            dado.getId(), dado.getNome(), dado.getNumeroFaces(), p.getQuantidade());
-                })
-                .toList();
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(prospeccaoService.listar(id));
+    }
+
+    @PostMapping("/api/v1/fichas/{id}/prospeccao/vinte")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @Operation(summary = "Tirei 20: ganha uma prospecção do dado da etapa", description = "Dono ou Mestre; em NPC, só o Mestre.")
+    public ResponseEntity<List<FichaProspeccaoResponse>> ganharComVinte(
+            @PathVariable Long id, @Valid @RequestBody GanharComVinteRequest request) {
+        return ResponseEntity.ok(prospeccaoService.ganharComVinte(id, request));
+    }
+
+    @GetMapping("/api/v1/fichas/{id}/prospeccao/ganhos")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @Operation(summary = "Ganhos da sessão atual")
+    public ResponseEntity<List<ProspeccaoGanhoResponse>> listarGanhos(@PathVariable Long id) {
+        return ResponseEntity.ok(prospeccaoService.listarGanhos(id));
+    }
+
+    @DeleteMapping("/api/v1/fichas/{id}/prospeccao/ganhos/{ganhoId}")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @Operation(summary = "Desfazer um ganho da sessão")
+    public ResponseEntity<List<FichaProspeccaoResponse>> desfazerGanho(
+            @PathVariable Long id, @PathVariable Long ganhoId) {
+        return ResponseEntity.ok(prospeccaoService.desfazerGanho(id, ganhoId));
     }
 
     @PutMapping("/api/v1/fichas/{id}/prospeccao")
     @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
     @Operation(summary = "Atualizar dado de prospecção da ficha",
-               description = "Atualiza a quantidade de um dado de prospecção específico. Mestre pode editar qualquer ficha; Jogador só as próprias.")
+               description = "Atualiza só a quantidade que o Mestre deu à mão; o ganho na sessão não muda por aqui. Mestre pode editar qualquer ficha; Jogador só as próprias.")
     public ResponseEntity<FichaResumoResponse> atualizarProspeccao(
             @PathVariable Long id,
             @Valid @RequestBody AtualizarProspeccaoRequest request) {

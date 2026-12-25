@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.service.SaldoDaSessao;
 import java.util.stream.Stream;
 import java.util.Objects;
 import br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages;
@@ -130,7 +131,9 @@ public class UsoConfiguracaoService {
             Map.entry(HabilidadeConfig.class, List.of(
                     ficha("FichaHabilidade", "e.habilidadeConfig.id = :id"))),
             Map.entry(DadoProspeccaoConfig.class, List.of(
-                    ficha("FichaProspeccao", "e.dadoProspeccaoConfig.id = :id and coalesce(e.quantidade, 0) <> 0"))),
+                    ficha("FichaProspeccao", "e.dadoProspeccaoConfig.id = :id and coalesce(e.quantidade, 0) <> 0"),
+                    uso("ficha", "fichas", "Ficha", "select g.ficha.id from FichaProspeccaoGanho g "
+                            + "where g.dadoProspeccaoConfig.id = :id and " + SaldoDaSessao.GANHO_COM_SALDO))),
             Map.entry(MoedaConfig.class, List.of(
                     uso("ficha", "fichas", "Ficha",
                             "select e.fichaId from FichaMoeda e where e.moedaId = :id and e.quantidade <> 0"),

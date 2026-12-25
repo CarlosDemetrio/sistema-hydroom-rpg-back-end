@@ -170,6 +170,8 @@ public class JogoDuplicacaoService {
                         .etapasAscensao(religarEtapas(origem.getEtapasAscensao(), dados))
                         .gloriaPorCiclo(origem.getGloriaPorCiclo())
                         .gloriaParaAscender(origem.getGloriaParaAscender())
+                        .ganhaCom20(origem.getGanhaCom20())
+                        .perdeNoFim(origem.getPerdeNoFim())
                         .atributoVida(naCopia(origem.getAtributoVida(), atributos))
                         .atributoEssencia(naCopia(origem.getAtributoEssencia(), atributos))
                         .atributoCarga(naCopia(origem.getAtributoCarga(), atributos))

@@ -16,10 +16,17 @@ public record EscadaRequest(
         Boolean voltarAoPadrao,
         /** Nulo: fica como está. */
         @Min(0) @Max(999) Integer gloriaPorCiclo,
-        @Min(0) @Max(999) Integer gloriaParaAscender) {
+        @Min(0) @Max(999) Integer gloriaParaAscender,
+        Boolean ganhaCom20,
+        Boolean perdeNoFim) {
 
     public EscadaRequest(List<Etapa> renascimento, List<Etapa> ascensao, Boolean voltarAoPadrao) {
-        this(renascimento, ascensao, voltarAoPadrao, null, null);
+        this(renascimento, ascensao, voltarAoPadrao, null, null, null, null);
+    }
+
+    public EscadaRequest(List<Etapa> renascimento, List<Etapa> ascensao, Boolean voltarAoPadrao,
+                         Integer gloriaPorCiclo, Integer gloriaParaAscender) {
+        this(renascimento, ascensao, voltarAoPadrao, gloriaPorCiclo, gloriaParaAscender, null, null);
     }
 
     public record Etapa(Long dadoId, @Min(0) @Max(100) Integer maximo) {

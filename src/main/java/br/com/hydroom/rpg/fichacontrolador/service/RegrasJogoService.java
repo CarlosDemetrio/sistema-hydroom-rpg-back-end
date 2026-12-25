@@ -249,11 +249,14 @@ public class RegrasJogoService {
 
     private static boolean voltarEscadaAoPadrao(RegrasJogo regras) {
         boolean tinha = regras.getEtapasRenascimento() != null || regras.getEtapasAscensao() != null
-                || regras.getGloriaPorCiclo() != null || regras.getGloriaParaAscender() != null;
+                || regras.getGloriaPorCiclo() != null || regras.getGloriaParaAscender() != null
+                || regras.getGanhaCom20() != null || regras.getPerdeNoFim() != null;
         regras.setEtapasRenascimento(null);
         regras.setEtapasAscensao(null);
         regras.setGloriaPorCiclo(null);
         regras.setGloriaParaAscender(null);
+        regras.setGanhaCom20(null);
+        regras.setPerdeNoFim(null);
         return tinha;
     }
 
@@ -284,6 +287,16 @@ public class RegrasJogoService {
         if (paraAscender != null && paraAscender != Objects.requireNonNullElse(
                 regras.getGloriaParaAscender(), EscadaPadrao.GLORIA_PARA_ASCENDER).intValue()) {
             regras.setGloriaParaAscender(paraAscender);
+            mudou = true;
+        }
+        Boolean ganha = request.ganhaCom20();
+        if (ganha != null && ganha == Boolean.FALSE.equals(regras.getGanhaCom20())) {
+            regras.setGanhaCom20(ganha);
+            mudou = true;
+        }
+        Boolean perde = request.perdeNoFim();
+        if (perde != null && perde == Boolean.FALSE.equals(regras.getPerdeNoFim())) {
+            regras.setPerdeNoFim(perde);
             mudou = true;
         }
         return mudou;
@@ -323,7 +336,8 @@ public class RegrasJogoService {
                 .collect(Collectors.toMap(DadoProspeccaoConfig::getId, DadoProspeccaoConfig::getNome));
         return new RenascimentoExport(exportar(regras.getEtapasRenascimento(), nomes),
                 exportar(regras.getEtapasAscensao(), nomes),
-                regras.getGloriaPorCiclo(), regras.getGloriaParaAscender());
+                regras.getGloriaPorCiclo(), regras.getGloriaParaAscender(),
+                regras.getGanhaCom20(), regras.getPerdeNoFim());
     }
 
     private static List<EtapaExport> exportar(List<EtapaRenascimento> etapas, Map<Long, String> nomes) {
@@ -343,10 +357,15 @@ public class RegrasJogoService {
                         (primeiro, outro) -> primeiro));
         salvarEscada(jogoId, new EscadaRequest(importar(arquivo.renascimento(), ids),
                 importar(arquivo.ascensao(), ids), false,
-                arquivo.gloriaPorCiclo(), arquivo.gloriaParaAscender()));
+                arquivo.gloriaPorCiclo(), arquivo.gloriaParaAscender(),
+                arquivo.ganhaCom20(), arquivo.perdeNoFim()));
     }
 
     private static List<EscadaRequest.Etapa> importar(List<EtapaExport> etapas, Map<String, Long> ids) {
+        // O arquivo não passa pela validação dos campos: a etapa vazia é recusada aqui
+        if (etapas != null && etapas.stream().anyMatch(Objects::isNull)) {
+            throw new BusinessException("O arquivo tem uma etapa vazia na escada.");
+        }
         return etapas == null ? null : etapas.stream()
                 .map(e -> new EscadaRequest.Etapa(
                         e.dadoNome() == null ? null : ids.get(e.dadoNome().toLowerCase(Locale.ROOT)),
@@ -405,7 +424,9 @@ public class RegrasJogoService {
             case AMEACA -> "exists (select 1 from FichaAmeaca a where a.ficha = f and a.total > 0)";
             case PROSPECCAO -> "exists (select 1 from FichaProspeccao p where p.ficha = f and p.quantidade > 0) "
                     + "or exists (select 1 from ProspeccaoUso u "
-                    + "where u.fichaProspeccao.ficha = f and u.status = :pendente)";
+                    + "where u.fichaProspeccao.ficha = f and u.status = :pendente) "
+                    + "or exists (select 1 from FichaProspeccaoGanho g where g.ficha = f and "
+                    + SaldoDaSessao.GANHO_COM_SALDO + ")";
             case APTIDOES -> "exists (select 1 from FichaAptidao a where a.ficha = f and a.base > 0)";
             case CONDICOES -> "exists (select 1 from FichaCondicao c where c.ficha = f)";
             case RENASCIMENTO -> "f.renascimentos > 0 or coalesce(f.ascensoes, 0) > 0";

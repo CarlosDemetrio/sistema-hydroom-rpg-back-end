@@ -18,6 +18,11 @@ import java.util.Optional;
 @Repository
 public interface JogoRepository extends JpaRepository<Jogo, Long> {
 
+    /** Trava a linha do jogo até o fim da transação: dois encerramentos de sessão se enfileiram. */
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT j FROM Jogo j WHERE j.id = :id")
+    java.util.Optional<Jogo> findByIdParaAlterar(@org.springframework.data.repository.query.Param("id") Long id);
+
     /**
      * Busca jogos não deletados onde o usuário é participante.
      */

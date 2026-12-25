@@ -179,6 +179,19 @@ class RenascimentoServiceIntegrationTest {
         assertThat(gloria(10).cicloRenascimentos()).isZero();
     }
 
+    @Test
+    @DisplayName("Glória negativa, OUTROS sem limite e parte desligada sem limite")
+    void semLimite() {
+        gloria(10);
+        gloria(-3);
+        assertThat(resumo().gloria().noCiclo()).isEqualTo(7);
+        ajusteService.criar(fichaId, pedido(500, CategoriaAjuste.OUTROS, null));
+        regrasJogoService.atualizar(jogo.getId(), new AtualizarRegrasJogoRequest(
+                Map.of(ParteDoJogo.RENASCIMENTO, false), null));
+        sincronizar();
+        assertThat(gloria(20).valor()).isEqualTo(20);
+    }
+
     private FichaResumoResponse resumo() {
         return resumoService.getResumo(fichaId);
     }

@@ -277,6 +277,9 @@ Até o BE-2 integrado, sem a frase do membro perdido.
 `config.regras.danoMembro` ⏳
 **Usar dano por membro.** Ligado, dá para anotar dano em cada parte do corpo. Desligado, só existe a vida total e nada é apagado. *Ex.:* religar traz os 7 membros de volta.
 
+`config.regras.escada` ⏳(FE-154)
+**Renascimento e ascensão.** Cada renascimento troca o dado de prospecção por um maior. Depois do último vêm as ascensões, que só avançam com a Glória do ciclo. *Ex.:* 2º renascimento: até 6 prospecções de d6 por sessão.
+
 `config.regras.danoAfetaVida` ⏳
 **Dano no membro tira da vida.** Ligado, o mesmo dano sai do membro e da vida total. *Ex.:* 5 no braço tiram 5 do braço e 5 da vida.
 

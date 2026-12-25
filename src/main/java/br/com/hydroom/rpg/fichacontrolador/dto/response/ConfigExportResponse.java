@@ -89,7 +89,9 @@ public record ConfigExportResponse(
             @Size(max = 20) List<@NotNull @Valid EtapaExport> renascimento,
             @Size(max = 20) List<@NotNull @Valid EtapaExport> ascensao,
             @Min(0) @Max(999) Integer gloriaPorCiclo,
-            @Min(0) @Max(999) Integer gloriaParaAscender) {}
+            @Min(0) @Max(999) Integer gloriaParaAscender,
+            Boolean ganhaCom20,
+            Boolean perdeNoFim) {}
 
     public record EtapaExport(String dadoNome, @Min(0) @Max(100) Integer maximo) {}
 

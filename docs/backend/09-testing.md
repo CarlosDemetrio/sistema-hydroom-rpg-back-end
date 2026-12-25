@@ -401,6 +401,15 @@ do longo (suíte, montagem). O longo só é ultrapassado por quem chegar até 8 
 pedido fica em `$TMPDIR/ficha-controlador-teste.lock.fila/historico.tsv`.
 
 ```bash
+# várias classes numa vez só (com as @Nested). Se já passaram com o código igual, mostra aquele resultado
+scripts/qa/testar.sh FichaServiceTest AuthServiceTest
+
+# telas: mesmo comando, de dentro da worktree das telas
+<raiz do servidor>/scripts/qa/testar.sh src/app/a.spec.ts src/app/b.spec.ts
+
+# suíte, sem medir cobertura; com cobertura: -Djacoco.skip=false ou ./mvnw verify
+scripts/qa/um-teste.sh ./mvnw -o test
+
 # uma classe, incluindo as classes @Nested dela
 scripts/qa/um-teste.sh ./mvnw test -Dtest='MinhaClasseTest,MinhaClasseTest$*'
 

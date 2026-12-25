@@ -71,6 +71,21 @@ class NpcDificuldadePadraoIntegrationTest extends ContratoMvcTestBase {
     }
 
     @Test
+    @DisplayName("Linha que já aponte para atributo excluído não derruba a consulta")
+    void linhaAntigaComAtributoExcluido() throws Exception {
+        Long ast = atributo(jogo.getId(), "AST");
+        sincronizar();
+        entityManager.createNativeQuery("update atributo_config set deleted_at = now() where id = " + ast)
+                .executeUpdate();
+
+        String lista = lista(jogo.getId());
+
+        assertThat(nomes(lista)).hasSize(10);
+        Number um = JsonPath.read(lista, "$[0].id");
+        como(mestre, get(API + "/{id}", um.longValue())).andExpect(status().isOk());
+    }
+
+    @Test
     @DisplayName("Duplicar e exportar/importar levam as dificuldades sem repetir as de fábrica")
     void duplicarEImportar() throws Exception {
         String original = lista(jogo.getId());

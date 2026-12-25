@@ -23,7 +23,7 @@ public interface NpcDificuldadeConfigMapper {
     @Mapping(target = "dataUltimaAtualizacao", source = "updatedAt")
     NpcDificuldadeConfigResponse toResponse(NpcDificuldadeConfig entity);
 
-    @Mapping(target = "atributoId", source = "atributoConfig.id")
+    @Mapping(target = "atributoId", expression = "java(ReferenciaExcluida.id(atributo.getAtributoConfig(), AtributoConfig::getId))")
     @Mapping(target = "atributoNome", expression = "java(ReferenciaExcluida.ler(atributo.getAtributoConfig(), AtributoConfig::getNome))")
     @Mapping(target = "atributoAbreviacao", expression = "java(ReferenciaExcluida.ler(atributo.getAtributoConfig(), AtributoConfig::getAbreviacao))")
     NpcDificuldadeAtributoResponse toAtributoResponse(NpcDificuldadeAtributo atributo);

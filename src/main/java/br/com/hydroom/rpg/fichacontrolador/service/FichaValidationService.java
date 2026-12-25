@@ -229,7 +229,7 @@ public class FichaValidationService {
      * Tolerante a dados faltando (null-safe).
      * Pré-requisito de vantagem não entra: confere-se na compra e ao subir de nível, para que
      * revogar um requisito não impeça a ficha de salvar.
-     * NPC e companheiro não validam saldo de pontos: o Mestre dá o que quiser.
+     * NPC não valida saldo de pontos: os modelos de dificuldade passam do nível.
      * O limitador não entra: só barra quem sobe o atributo, na distribuição de pontos.
      *
      * @param totais pontos acumulados da ficha
@@ -250,7 +250,7 @@ public class FichaValidationService {
             int dividaAtributo,
             int dividaAptidao) {
 
-        if (!ficha.semSaldoDePontos()) {
+        if (!ficha.isNpc()) {
             validarPontosAtributo(atributos, totais, dividaAtributo);
             validarPontosAptidao(aptidoes, totais, dividaAptidao);
         }

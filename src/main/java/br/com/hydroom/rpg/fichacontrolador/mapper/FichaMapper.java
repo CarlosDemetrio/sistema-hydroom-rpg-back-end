@@ -36,10 +36,6 @@ public interface FichaMapper {
     @Mapping(target = "titulo", ignore = true)
     // Trava contra vazamento: as tags de NPC só entram na controller, para o Mestre
     @Mapping(target = "tags", ignore = true)
-    // Idem: o dono de um NPC nunca chega ao Jogador
-    @Mapping(target = "donoFichaId", ignore = true)
-    @Mapping(target = "donoNome", ignore = true)
-    @Mapping(target = "tipoCompanheiro", ignore = true)
     FichaResponse toResponse(Ficha ficha);
 
     @Mapping(target = "id", ignore = true)
@@ -58,8 +54,6 @@ public interface FichaMapper {
     @Mapping(target = "tituloExibidoVantagemId", ignore = true)
     @Mapping(target = "tituloExibidoAvulsoId", ignore = true)
     @Mapping(target = "tags", ignore = true)
-    @Mapping(target = "donoFichaId", ignore = true)
-    @Mapping(target = "tipoCompanheiro", ignore = true)
     Ficha toEntity(CreateFichaRequest request);
 
     @Mapping(target = "id", ignore = true)
@@ -78,7 +72,5 @@ public interface FichaMapper {
     @Mapping(target = "tituloExibidoVantagemId", ignore = true)
     @Mapping(target = "tituloExibidoAvulsoId", ignore = true)
     @Mapping(target = "tags", ignore = true)
-    @Mapping(target = "donoFichaId", ignore = true)
-    @Mapping(target = "tipoCompanheiro", ignore = true)
     void updateEntity(UpdateFichaRequest request, @MappingTarget Ficha ficha);
 }

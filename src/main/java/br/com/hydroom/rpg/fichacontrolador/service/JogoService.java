@@ -75,7 +75,7 @@ public class JogoService {
                 .map(p -> {
                     Jogo jogo = p.getJogo();
                     boolean isMestre = RoleJogo.MESTRE.equals(p.getRole());
-                    int meusPersonagens = (int) fichaRepository.countByJogoIdAndJogadorIdAndIsNpcFalseAndDonoFichaIdIsNull(
+                    int meusPersonagens = (int) fichaRepository.countByJogoIdAndJogadorIdAndIsNpcFalse(
                             jogo.getId(), usuarioAtual.getId());
                     return new MeuJogoResponse(jogo.getId(), jogo.getNome(), isMestre, meusPersonagens);
                 })

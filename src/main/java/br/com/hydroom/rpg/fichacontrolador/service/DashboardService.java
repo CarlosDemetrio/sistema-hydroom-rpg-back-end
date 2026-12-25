@@ -47,7 +47,7 @@ public class DashboardService {
         }
 
         // Total de fichas de jogadores
-        long totalFichas = fichaRepository.countByJogoIdAndIsNpcFalseAndDonoFichaIdIsNull(jogoId);
+        long totalFichas = fichaRepository.countByJogoIdAndIsNpcFalse(jogoId);
 
         // Total de participantes aprovados
         long totalParticipantes = jogoParticipanteRepository.countByJogoIdAndStatus(jogoId, StatusParticipante.APROVADO);

@@ -82,6 +82,12 @@ public class UsuarioAdminService {
         }
 
         Usuario usuario = buscarPorId(id);
+        if (req.novaRole() != null) {
+            if (usuario.getStatus() != UsuarioStatus.PENDENTE || req.status() != UsuarioStatus.ATIVO) {
+                throw new ConflictException("O papel só é escolhido ao aprovar a conta");
+            }
+            usuario.setRole(req.novaRole());
+        }
         usuario.setStatus(req.status());
 
         Usuario salvo = usuarioRepository.save(usuario);

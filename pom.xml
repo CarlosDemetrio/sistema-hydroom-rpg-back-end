@@ -32,6 +32,7 @@
         <native.maven.plugin.version>0.10.6</native.maven.plugin.version>
         <!-- Vazio por padrao; o JaCoCo (prepare-agent) preenche antes do surefire. -->
         <argLine/>
+        <aws-sdk.version>2.61.7</aws-sdk.version>
     </properties>
     <dependencies>
         <!-- Spring Boot Web -->
@@ -158,10 +159,30 @@
             <artifactId>spring-security-test</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- R2 pela API S3: só o módulo s3, com o cliente HTTP leve do próprio Java -->
         <dependency>
-            <groupId>com.cloudinary</groupId>
-            <artifactId>cloudinary-http5</artifactId>
-            <version>2.3.2</version>
+            <groupId>software.amazon.awssdk</groupId>
+            <artifactId>s3</artifactId>
+            <version>${aws-sdk.version}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>software.amazon.awssdk</groupId>
+                    <artifactId>apache-client</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>software.amazon.awssdk</groupId>
+                    <artifactId>apache5-client</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>software.amazon.awssdk</groupId>
+                    <artifactId>netty-nio-client</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>software.amazon.awssdk</groupId>
+            <artifactId>url-connection-client</artifactId>
+            <version>${aws-sdk.version}</version>
         </dependency>
     </dependencies>
 

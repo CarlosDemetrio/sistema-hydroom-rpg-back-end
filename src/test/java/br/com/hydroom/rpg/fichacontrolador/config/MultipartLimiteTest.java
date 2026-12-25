@@ -19,6 +19,6 @@ class MultipartLimiteTest {
         Properties props = PropertiesLoaderUtils.loadProperties(new ClassPathResource("application.properties"));
 
         assertThat(props.getProperty("spring.servlet.multipart.max-file-size")).isEqualTo("10MB");
-        assertThat(props.getProperty("spring.servlet.multipart.max-request-size")).isEqualTo("11MB");
+        assertThat(props.getProperty("spring.servlet.multipart.max-request-size")).isEqualTo("12MB"); // imagem mais a miniatura
     }
 }

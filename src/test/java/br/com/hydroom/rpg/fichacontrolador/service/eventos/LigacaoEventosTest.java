@@ -222,7 +222,8 @@ class LigacaoEventosTest extends LigacaoTestBase {
         String aviso = "ficha/imagens" + SO_OS_DOIS + "O jogador mudou as imagens";
 
         Long imagem = id(dono, multipart("/api/v1/fichas/{f}/imagens", ficha)
-                .file(new MockMultipartFile("arquivo", "a.png", "image/png", new byte[]{1}))
+                .file(new MockMultipartFile("arquivo", "a.png", "image/png",
+                        new byte[]{(byte) 0x89, 'P', 'N', 'G', 13, 10, 26, 10}))
                 .param("tipoImagem", "GALERIA"));
         assertThat(enviados()).containsExactly(aviso);
         pedir(dono, put("/api/v1/fichas/{f}/imagens/{i}", ficha, imagem).content("{\"titulo\":\"Retrato\"}"));

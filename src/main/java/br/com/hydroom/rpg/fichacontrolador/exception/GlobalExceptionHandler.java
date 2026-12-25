@@ -369,7 +369,7 @@ public class GlobalExceptionHandler {
 
     /**
      * Trata falhas de comunicação com serviços externos (502 Bad Gateway).
-     * Lançada pelo CloudinaryUploadService quando o upload falha.
+     * Lançada pelo armazenamento de imagens quando o upload falha.
      */
     @ExceptionHandler(ExternalServiceException.class)
     public ResponseEntity<ErrorResponse> handleExternalServiceException(
@@ -387,6 +387,26 @@ public class GlobalExceptionHandler {
         );
 
         return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(response);
+    }
+
+    /**
+     * Trata função não configurada no servidor (503 Service Unavailable).
+     */
+    @ExceptionHandler(ServicoNaoConfiguradoException.class)
+    public ResponseEntity<ErrorResponse> handleServicoNaoConfiguradoException(
+            ServicoNaoConfiguradoException ex,
+            HttpServletRequest request) {
+
+        log.warn("Função não configurada: {} - {}", request.getRequestURI(), ex.getMessage());
+
+        ErrorResponse response = new ErrorResponse(
+                LocalDateTime.now(),
+                HttpStatus.SERVICE_UNAVAILABLE.value(),
+                ex.getMessage(),
+                request.getRequestURI()
+        );
+
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(response);
     }
 
     /**

@@ -377,3 +377,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | Junção 5 na versão de trabalho (38469c0) | Orquestrador | front fix/revisao-geral | 3230 testes, build ok; 3b do peso e do voltar com o Vigia |
 | Junção 6 das telas | Orquestrador | fix/fe-juncao-6: selects 93a8098 APROVADO ([parecer](achados/REVISAO-FE-61-2.md)) | espera FE-62 e FE-63 |
 | FE-37 desvantagens na tela | Builder FE - Amuleto | fix/fe-desvantagens (wt-desv, sobre 454134c) | em construção ([pacote](pacotes/FE-37.md)); publica com BE-20C |
+| BE-39 NPC visível: só nome e imagem para o Jogador | Builder BE - Alforje | fix/be-npc-visivel (wt-kit) | em construção ([ficha](pacotes/BE-39.md)); FE-64 depois |

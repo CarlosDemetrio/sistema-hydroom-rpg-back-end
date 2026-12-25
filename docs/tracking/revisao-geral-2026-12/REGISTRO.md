@@ -411,7 +411,7 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | Publicação 3 (telas) | Orquestrador; QA - Vigia | fix/fe-publicacao-3 c59b380, servida na 4211; servidor qa-p3 (13ca1ed0) em banco novo | tsc e build ok, suíte rodando, 3b com o Vigia, reconferências com Alidade e Ônix |
 | FE-32 carteira na Mochila e no painel | Builder FE - Tostão | fix/fe-carteira (wt-fe-carteira, sobre dc7a7a8) | em construção ([pacote](pacotes/FE-32.md)); FE-31 (moedas do Mestre) começa depois do FE-30 |
 | BE-51 aviso ao vivo do título em NPC; vantagem de classe retirada não volta pela cópia | | | na fila ([origem](achados/REVISAO-BE-20B.md)) |
-| FE-41 melhorias do uso de itens (entrega) | Cravelha (encerrada); Revisor - Safira | fix/fe-itens-uso 5fa7a27 | entregue ([entrega](pacotes/FE-41-ENTREGA-2.md)); 3 ajustes ([parecer](achados/REVISAO-FE-41-2.md)) com o Sisal, 4ª publicação |
+| FE-41 melhorias do uso de itens (entrega) | Cravelha (encerrada); Revisor - Safira | fix/fe-itens-uso 5fa7a27 | entregue ([entrega](pacotes/FE-41-ENTREGA-2.md)); ajustes em 9b17f1a APROVADOS ([parecer](achados/REVISAO-FE-41-2.md)), na junção da 4ª |
 | FE-69 código do erro no login; toque duplo no passo não deixa o endereço errado | Builder FE - Linguete | fix/fe-login-codigo (wt-fe-login, sobre 4bfd3c0) | em construção |
 | **Terceira publicação, servidor** | Orquestrador; Ops - Cais | 688ba658 → main 6c233349 | enviada 25/12 01:16; suíte 1547 ok; prova da troca com conta nova ok; subida com o Cais |
 | **Terceira publicação, telas** | QA - Vigia | 4bfd3c0 | 3b APROVADO ([parecer](achados/QA-P3.md)), suíte 3302 ok; espera o Redeploy do servidor, que depende do ok do dono |

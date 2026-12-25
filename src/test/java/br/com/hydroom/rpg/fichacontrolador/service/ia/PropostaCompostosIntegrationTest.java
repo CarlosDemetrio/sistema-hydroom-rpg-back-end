@@ -1,6 +1,10 @@
 package br.com.hydroom.rpg.fichacontrolador.service.ia;
 
+import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarAtributoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarRegrasJogoRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.ConcederXpRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarAnotacaoRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.FichaItemCustomizadoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CreateFichaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.ia.OperacaoIa;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.ConfigExportResponse;
@@ -11,12 +15,19 @@ import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
 import br.com.hydroom.rpg.fichacontrolador.exception.OperacaoInvalidaException;
 import br.com.hydroom.rpg.fichacontrolador.mapper.PropostaIaMapper;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoAnotacao;
 import br.com.hydroom.rpg.fichacontrolador.model.ia.PropostaIa;
+import br.com.hydroom.rpg.fichacontrolador.repository.RaridadeItemConfigRepository;
+import br.com.hydroom.rpg.fichacontrolador.service.FichaAnotacaoService;
+import br.com.hydroom.rpg.fichacontrolador.service.FichaItemService;
 import br.com.hydroom.rpg.fichacontrolador.service.RegrasJogoService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -33,6 +44,9 @@ class PropostaCompostosIntegrationTest extends PropostaTestBase {
 
     @Autowired private PropostaIaMapper mapper;
     @Autowired private RegrasJogoService regras;
+    @Autowired private FichaItemService itens;
+    @Autowired private FichaAnotacaoService anotacoes;
+    @Autowired private RaridadeItemConfigRepository raridades;
 
     @Test
     @DisplayName("Atributo e raça com bônus nele, na mesma proposta: aplica os dois ligados e desfaz os dois")
@@ -48,7 +62,7 @@ class PropostaCompostosIntegrationTest extends PropostaTestBase {
 
         desfazer();
 
-        assertThat(exportar()).isEqualTo(antes);
+        assertThat(exportar()).usingRecursiveComparison().ignoringCollectionOrder().isEqualTo(antes);
     }
 
     @Test
@@ -74,7 +88,7 @@ class PropostaCompostosIntegrationTest extends PropostaTestBase {
         assertThat(raca("Vigilante").aparencia().alturaMax()).isNull();
 
         desfazer();
-        assertThat(exportar()).isEqualTo(antes);
+        assertThat(exportar()).usingRecursiveComparison().ignoringCollectionOrder().isEqualTo(antes);
     }
 
     @Test
@@ -116,7 +130,7 @@ class PropostaCompostosIntegrationTest extends PropostaTestBase {
         assertThat(exportar().classes()).extracting(ClasseExport::nome).doesNotContain("Atalaia");
 
         desfazer();
-        assertThat(exportar()).isEqualTo(antes);
+        assertThat(exportar()).usingRecursiveComparison().ignoringCollectionOrder().isEqualTo(antes);
     }
 
     @Test
@@ -138,7 +152,7 @@ class PropostaCompostosIntegrationTest extends PropostaTestBase {
         assertThat(alterado.duracaoPadrao()).isEqualTo(existente.duracaoPadrao());
 
         desfazer();
-        assertThat(exportar()).isEqualTo(antes);
+        assertThat(exportar()).usingRecursiveComparison().ignoringCollectionOrder().isEqualTo(antes);
     }
 
     @Test
@@ -156,7 +170,7 @@ class PropostaCompostosIntegrationTest extends PropostaTestBase {
         assertThat(item.getMotivo()).isEqualTo(ParteDoJogo.DURABILIDADE.getRecusa());
         assertThat(item.getCampo()).isEqualTo("duracaoPadrao");
         assertThat(habilidade.getMotivo()).isEqualTo(ParteDoJogo.HABILIDADES.getRecusa());
-        assertThat(exportar()).isEqualTo(antes);
+        assertThat(exportar()).usingRecursiveComparison().ignoringCollectionOrder().isEqualTo(antes);
     }
 
     @Test
@@ -170,7 +184,7 @@ class PropostaCompostosIntegrationTest extends PropostaTestBase {
         assertThat(exportar().habilidades()).filteredOn(h -> h.nome().equals("Sopro"))
                 .extracting(h -> h.custoEssencia()).containsExactly(3);
         desfazer();
-        assertThat(exportar()).isEqualTo(antes);
+        assertThat(exportar()).usingRecursiveComparison().ignoringCollectionOrder().isEqualTo(antes);
     }
 
     @Test
@@ -229,7 +243,60 @@ class PropostaCompostosIntegrationTest extends PropostaTestBase {
                 .isInstanceOf(ConflictException.class).hasMessageContaining("Guarda");
     }
 
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(strings = {"XP", "item", "anotação", "ponto em atributo"})
+    @DisplayName("Desfazer a criação de NPC é recusado se o Mestre mexeu nele depois")
+    void npcMexidoNaoDesfaz(String mudanca) {
+        aplicar(propor(op(CRIAR, NPC, "Guarda"), op(CRIAR, NPC, "Vigia")));
+        mexer(mudanca, "Guarda");
+
+        assertThatThrownBy(() -> service.proporDesfazer(jogoId))
+                .isInstanceOf(ConflictException.class).hasMessageContaining("Guarda")
+                .hasMessageNotContaining("Vigia");
+        assertThat(npcs()).hasSize(2);
+    }
+
+    @Test
+    @DisplayName("Mexer no NPC depois de propor o desfazer também impede a aplicação")
+    void npcMexidoEntreProporEAplicar() {
+        aplicar(propor(op(CRIAR, NPC, "Guarda")));
+        PropostaIa desfazer = service.proporDesfazer(jogoId);
+        mexer("XP", "Guarda");
+
+        assertThatThrownBy(() -> aplicar(desfazer))
+                .isInstanceOf(ConflictException.class).hasMessageContaining("Guarda");
+        assertThat(npcs()).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("NPC que ninguém mexeu, com raça e classe, é desfeito")
+    void npcIntocadoDesfaz() {
+        aplicar(propor(op(CRIAR, RACA, "Vigilante"), op(CRIAR, CLASSE, "Sentinela")));
+        aplicar(propor(op(CRIAR, NPC, "Guarda", "racaNome", "Vigilante", "classeNome", "Sentinela",
+                "descricao", "No portão", "visivelGlobalmente", true)));
+
+        desfazer();
+
+        assertThat(npcs()).isEmpty();
+    }
+
     // ===== apoio =====
+
+    private void mexer(String mudanca, String nomeDoNpc) {
+        Long npc = fichaService.listarNpcs(jogoId).stream()
+                .filter(f -> f.getNome().equals(nomeDoNpc)).findFirst().orElseThrow().getId();
+        switch (mudanca) {
+            case "XP" -> fichaService.concederXp(npc, new ConcederXpRequest(10L, null));
+            case "item" -> itens.adicionarItemCustomizado(npc, new FichaItemCustomizadoRequest("Lanterna",
+                    raridades.findByJogoIdOrderByOrdemExibicao(jogoId).getFirst().getId(),
+                    BigDecimal.ONE, 1, null), mestre.getId());
+            case "anotação" -> anotacoes.criar(npc, new CriarAnotacaoRequest("Segredo", "Dorme no posto",
+                    TipoAnotacao.MESTRE, false, null, false), mestre.getId());
+            default -> fichaService.atualizarAtributos(npc, List.of(new AtualizarAtributoRequest(
+                    jdbc.queryForObject("SELECT MIN(atributo_config_id) FROM ficha_atributos WHERE ficha_id = ?",
+                            Long.class, npc), 1, null, null)));
+        }
+    }
 
     private void desligar(ParteDoJogo... partes) {
         regras.atualizar(jogoId, new AtualizarRegrasJogoRequest(

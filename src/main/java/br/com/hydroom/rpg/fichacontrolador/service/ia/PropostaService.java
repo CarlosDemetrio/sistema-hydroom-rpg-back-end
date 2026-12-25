@@ -44,6 +44,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Semaphore;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 /**
  * Propostas de mudança nos cadastros do jogo. A prévia executa tudo pelos serviços de sempre e volta
@@ -132,6 +133,7 @@ public class PropostaService {
         List<Mudanca> mudancas = mudancas(original);
         return comVagaDePrevia(jogoId, () -> {
             exigirSemMudancaPosterior(jogoId, mudancas);
+            exigirNpcCriadoIntocado(jogoId, original);
             Long versao = versaoDasRegras(jogoId);
             RuntimeException primeiraRecusa = null;
             for (List<OperacaoIa> operacoes : OperacoesInversas.ordens(mudancas, operacoes(original))) {
@@ -264,6 +266,23 @@ public class PropostaService {
         }
     }
 
+    /** Desfazer a criação exclui o NPC, e com ele iria o que o Mestre deu a ele depois. */
+    private void exigirNpcCriadoIntocado(Long jogoId, PropostaIa original) {
+        Set<String> criados = mudancas(original).stream()
+                .filter(m -> TipoCadastroIa.NPC.name().equals(m.tipo()) && m.antes() == null)
+                .map(Mudanca::nomeDepois)
+                .collect(Collectors.toSet());
+        if (criados.isEmpty()) {
+            return;
+        }
+        // A hora de aplicação é cortada no milissegundo
+        List<String> mexidos = npcs.mexidos(jogoId, criados, original.getAplicadaEm().plus(1, ChronoUnit.MILLIS));
+        if (!mexidos.isEmpty()) {
+            throw new ConflictException("Não dá para desfazer: o Mestre mexeu nestes NPC depois da proposta: "
+                    + String.join(", ", mexidos) + ".");
+        }
+    }
+
     /** Há consequência que nenhuma operação devolve, como o atributo que saiu das dificuldades de NPC. */
     private void exigirVoltaCompleta(List<Mudanca> originais, RetratoDoJogo depois) {
         List<String> diferentes = diferentes(originais, depois, true);
@@ -322,6 +341,9 @@ public class PropostaService {
             throw new JogoMudouException();
         }
 
+        if (desfazDe != null) {
+            exigirNpcCriadoIntocado(jogoId, propostas.findById(desfazDe).orElseThrow(PropostaService::naoEncontrada));
+        }
         RetratoDoJogo atual = retrato(jogoId);
         if (!diferentes(previstas, atual, true).isEmpty()) {
             throw new JogoMudouException();
@@ -338,6 +360,8 @@ public class PropostaService {
             throw new JogoMudouException();
         }
 
+        // Antes de marcar a hora: o que a proposta grava não pode parecer posterior a ela
+        entityManager.flush();
         LocalDateTime agora = agora();
         PropostaIa aplicada = propostas.findById(id).orElseThrow(PropostaService::naoEncontrada);
         aplicada.setStatus(StatusPropostaIa.APLICADA);

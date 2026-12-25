@@ -8,10 +8,13 @@ import br.com.hydroom.rpg.fichacontrolador.model.*;
 import br.com.hydroom.rpg.fichacontrolador.model.ia.TipoCadastroIa;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaRepository;
 import br.com.hydroom.rpg.fichacontrolador.service.FichaService;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.metamodel.Attribute;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -52,6 +55,7 @@ class NpcExecutor implements ExecutorDeCadastro {
     private final ApoioDosExecutores apoio;
     private final FichaService fichas;
     private final FichaRepository fichaRepository;
+    private final EntityManager entityManager;
 
     private static Citado citado(String campoNome, String campoId, TipoCadastroIa tipo, Function<Ficha, String> nome) {
         return new Citado(campoNome, campoId, tipo, nome);
@@ -159,6 +163,40 @@ class NpcExecutor implements ExecutorDeCadastro {
             retratos.put(chave, dados);
         }
         return retratos;
+    }
+
+    /**
+     * Dos NPCs citados, os que mudaram depois de {@code desde}: a ficha ou qualquer linha ligada a ela. O
+     * sinal é o carimbo de data, e as tabelas vêm do próprio mapeamento, para uma tabela nova já entrar.
+     */
+    @Transactional(readOnly = true)
+    public List<String> mexidos(Long jogoId, Set<String> nomes, LocalDateTime desde) {
+        return fichaRepository.findByJogoIdAndIsNpcTrueWithRelationships(jogoId).stream()
+                .filter(npc -> nomes.contains(npc.getNome()) && mudouDepois(npc, desde))
+                .map(Ficha::getNome)
+                .toList();
+    }
+
+    private boolean mudouDepois(Ficha npc, LocalDateTime desde) {
+        if (npc.getUpdatedAt().isAfter(desde)) {
+            return true;
+        }
+        return entityManager.getMetamodel().getEntities().stream().anyMatch(entidade -> {
+            Set<String> atributos = entidade.getAttributes().stream()
+                    .map(Attribute::getName).collect(Collectors.toSet());
+            String ficha = atributos.contains("ficha") ? "e.ficha.id"
+                    : atributos.contains("fichaId") ? "e.fichaId"
+                    // O efeito próprio de um item só chega à ficha pelo item
+                    : atributos.contains("fichaItem") ? "e.fichaItem.ficha.id" : null;
+            String quando = atributos.contains("updatedAt") ? "e.updatedAt"
+                    : atributos.contains("criadoEm") ? "e.criadoEm" : null;
+            return ficha != null && quando != null && entityManager.createQuery(
+                            "SELECT COUNT(e) FROM " + entidade.getName() + " e WHERE " + ficha + " = :ficha AND "
+                                    + quando + " > :desde", Long.class)
+                    .setParameter("ficha", npc.getId())
+                    .setParameter("desde", desde)
+                    .getSingleResult() > 0;
+        });
     }
 
     private Map<String, String> trocarReferencias(Long jogoId, Map<String, Object> dados) {

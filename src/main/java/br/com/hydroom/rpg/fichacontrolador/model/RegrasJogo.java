@@ -58,6 +58,15 @@ public class RegrasJogo extends BaseEntity {
     @Column(name = "modo_custo_vantagem", length = 20)
     private ModoCustoVantagem modoCustoVantagem;
 
+    /** Nulo: a escada padrão. A quantidade de etapas é o limite. */
+    @Convert(converter = EtapasRenascimentoConverter.class)
+    @Column(name = "etapas_renascimento", columnDefinition = "TEXT")
+    private List<EtapaRenascimento> etapasRenascimento;
+
+    @Convert(converter = EtapasRenascimentoConverter.class)
+    @Column(name = "etapas_ascensao", columnDefinition = "TEXT")
+    private List<EtapaRenascimento> etapasAscensao;
+
     /** Nos três papéis, nulo é o atributo da sigla (VIG, SAB, FOR). */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "atributo_vida_id")

@@ -255,6 +255,7 @@ public class FichaPreviewService {
                 .nivel(original.getNivel())
                 .xp(original.getXp())
                 .renascimentos(original.getRenascimentos())
+                .ascensoes(original.getAscensoes())
                 .isNpc(original.isNpc())
                 .donoFichaId(original.getDonoFichaId())
                 .build();

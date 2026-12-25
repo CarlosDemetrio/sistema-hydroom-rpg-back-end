@@ -169,6 +169,9 @@ public class UsoConfiguracaoService {
         if (usadoEmFaixaDeCarga(config)) {
             ondeEstaEmUso.add("faixas de peso (Regras do jogo)");
         }
+        if (usadoEmEscada(config)) {
+            ondeEstaEmUso.add("escada de renascimento (Regras do jogo)");
+        }
         if (!ondeEstaEmUso.isEmpty()) {
             // Habilidade o Jogador também exclui: nome ou quantidade revelariam um NPC escondido
             if (config instanceof HabilidadeConfig habilidade
@@ -212,6 +215,20 @@ public class UsoConfiguracaoService {
                 .flatMap(r -> r.getFaixasCarga().stream())
                 .flatMap(f -> f.penalidades().stream())
                 .anyMatch(p -> p.alvo() == alvo && config.getId().equals(p.alvoConfigId()));
+    }
+
+    /** Só a escada gravada segura o dado; a padrão é refeita com o que o jogo tiver. */
+    private boolean usadoEmEscada(ConfiguracaoEntity config) {
+        if (!(config instanceof DadoProspeccaoConfig)) {
+            return false;
+        }
+        return entityManager.createQuery("select r from RegrasJogo r where r.jogo.id = :jogo", RegrasJogo.class)
+                .setParameter("jogo", config.getJogo().getId())
+                .getResultList().stream()
+                .flatMap(r -> Stream.of(r.getEtapasRenascimento(), r.getEtapasAscensao()))
+                .filter(Objects::nonNull)
+                .flatMap(List::stream)
+                .anyMatch(e -> config.getId().equals(e.dadoId()));
     }
 
     /** "A", "A e B", "A, B e C" ou "A, B, C e mais 2". */

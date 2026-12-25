@@ -35,3 +35,21 @@ Aviso "Sem conexão": 88 a 148 px; "Tentar novamente" do diálogo: 178 a 222 px;
 - O erro da ficha ainda mostra o aviso "Erro 503: Service Unavailable" (texto cru, já era assim).
 
 Meus processos e o banco `filigrana-pg` foram derrubados.
+
+---
+# Filigrana · FE-71, códigos do túnel e do proxy
+
+Branch `fix/fe-espera`, `cf7fc26`, sem push.
+
+## Feito
+1. GET com 502, 520 a 527 e 530 repete como o 503 (comum 15 s, entrada 2 min). Gravação com eles nunca repete, mesmo com Retry-After. 503 + Retry-After na gravação segue como estava. A fila da Sessão não passa por isso.
+2. Para 502, 503, 504, 52x e 530 sem `message` do nosso servidor: "O servidor não respondeu. Tente de novo." (leitura) e "O servidor não respondeu. Confira antes de repetir." (gravação). O campo `error` genérico ("Service Unavailable") não aparece mais. A lista de códigos está em `interceptors/servidor-fora.ts`, usada pelos dois.
+
+Mudei dois casos de teste que já existiam: saiu `['GET', 502]` do "nunca se repete"; a falha da leitura de saúde passou a usar 500, porque 502 agora espera.
+
+## Saídas
+- Vermelho: 37 falhas. Os testes de "gravação nunca repete" e da fila já passavam antes (são a guarda).
+- Verde: `acordar.interceptor` + `error.interceptor`, 137/137.
+- `tsc -p tsconfig.app.json` 0 erros; `ng build` ok.
+- `jev-gate`: PRONTO, REVISAO=SONNET. `jev-decide gate`: COMPLETE 0,91.
+- Sem navegador, como pedido.

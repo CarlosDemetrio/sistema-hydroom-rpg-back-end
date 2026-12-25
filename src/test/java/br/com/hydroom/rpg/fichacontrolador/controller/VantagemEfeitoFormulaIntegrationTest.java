@@ -179,7 +179,7 @@ class VantagemEfeitoFormulaIntegrationTest extends ContratoMvcTestBase {
 
         como(mestre, delete("/api/v1/configuracoes/atributos/{id}", forca.getId()))
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.message").value(containsString("vantagem")));
+                .andExpect(jsonPath("$.message").value(containsString("Levada")));
 
         String arquivo = como(mestre, get("/api/v1/jogos/{j}/config/export", jogo.getId()))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();

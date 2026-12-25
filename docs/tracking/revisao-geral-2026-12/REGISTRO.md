@@ -473,3 +473,6 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - Tags: escolher duas mostra quem tem as duas; as de NPC só para Mestre e ADMIN; duplicar jogo segue sem copiar NPC.
 - 14:20 BE-61 (ece03d94) e BE-62 (cf8fc2f0) construídos em fix/be-imagens-tags, em revisão Opus com PostgreSQL. FE-87 em construção; FE-88 em seguida.
 - Pedidos novos do dono, em análise: cache em três camadas com testes obrigatórios (ANALISE-CACHE-COMPLETO), detalhar os cadastros (ANALISE-DETALHAR), requisitos "e/ou" para aptidão (ANALISE-REQUISITOS-APTIDAO).
+- 14:25 revisão do BE-61: imagem quebrava quando a edição e a troca aconteciam juntas (150 de 150 no PostgreSQL); correção com o Sarrafo. BE-65 (Insólitus secreto na lista de vantagens) logo depois.
+- FE-87 (6acc42e) construído, em revisão; FE-88 em construção. Pacotes prontos: FE-90, FE-91, BE-64, FE-92.
+- Ordem do servidor: BE-61, BE-62, BE-65, BE-64, BE-63. Ordem das telas: FE-87, FE-88, FE-90, FE-91, FE-92, FE-89.

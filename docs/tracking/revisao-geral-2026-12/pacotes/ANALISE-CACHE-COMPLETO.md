@@ -49,3 +49,6 @@ Sem isto a versão não é liberada.
 10. Servidor reiniciado no meio.
 
 Cada pacote diz quais destes cobre. Prever revisão Opus e uma rodada final do QA pelo Worker de verdade rodando localmente (wrangler/miniflare), com medição de antes e depois. Deve existir um jeito simples de desligar cada camada do lado do servidor/Cloudflare sem mudar código.
+
+## Alerta (14:22): o pacote do jogador não é igual para todos
+Com o BE-65 (vantagem secreta), cada jogador recebe só os Insólitus que a ficha DELE tem; o pacote de regras já filtra assim hoje. Guardar no servidor ou na Cloudflare só por jogo + versão + papel mostraria a um jogador o segredo revelado a outro. A chave tem de separar isso (ex.: parte comum do jogador + os secretos dele à parte, ou marca do conjunto visível). Conceder ou revogar um Insólitus também tem de invalidar o guardado daquele jogador. Entra no teste obrigatório 4.

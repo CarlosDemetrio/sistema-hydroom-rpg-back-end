@@ -1,5 +1,9 @@
 package br.com.hydroom.rpg.fichacontrolador.service.configuracao;
 
+import java.util.stream.Stream;
+import java.util.Objects;
+import br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages;
+import br.com.hydroom.rpg.fichacontrolador.service.AuthorizationService;
 import br.com.hydroom.rpg.fichacontrolador.model.RegrasJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito;
 import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
@@ -70,6 +74,12 @@ public class UsoConfiguracaoService {
                 "select e.itemConfig.id from ItemEfeito e where e." + campo + ".id = :id");
     }
 
+    private static Uso efeitoDeCondicao(AlvoEfeito alvo) {
+        return uso("condição (como efeito)", "condições (como efeito)", "CondicaoConfig",
+                "select c.id from CondicaoConfig c join c.efeitos e where e.alvo = "
+                        + AlvoEfeito.class.getName() + "." + alvo.name() + " and e.alvoConfigId = :id");
+    }
+
     private static Uso doJogo(String singular, String plural, String entidade, String campo) {
         return uso(singular, plural, entidade, "select e.id from " + entidade + " e where e." + campo + ".id = :id");
     }
@@ -79,15 +89,15 @@ public class UsoConfiguracaoService {
                     raca("RacaBonusAtributo", "atributo"),
                     efeitoDeVantagem("atributoAlvo"),
                     efeitoDeItem("atributoAlvo"),
+                    efeitoDeCondicao(AlvoEfeito.ATRIBUTO),
                     preRequisito("atributo"),
-                    uso("dificuldade de NPC", "dificuldades de NPC", "NpcDificuldadeConfig",
-                            "select e.npcDificuldadeConfig.id from NpcDificuldadeAtributo e where e.atributoConfig.id = :id"),
                     ficha("FichaAtributo", "e.atributoConfig.id = :id and (coalesce(e.base, 0) <> 0 "
                             + "or coalesce(e.nivel, 0) <> 0 or coalesce(e.outros, 0) <> 0)"))),
             Map.entry(AptidaoConfig.class, List.of(
                     classe("ClasseAptidaoBonus", "classe", "aptidao"),
                     efeitoDeVantagem("aptidaoAlvo"),
                     efeitoDeItem("aptidaoAlvo"),
+                    efeitoDeCondicao(AlvoEfeito.APTIDAO),
                     preRequisito("aptidao"),
                     ficha("FichaAptidao", "e.aptidaoConfig.id = :id and (coalesce(e.base, 0) <> 0 "
                             + "or coalesce(e.sorte, 0) <> 0 or coalesce(e.classe, 0) <> 0 or coalesce(e.outros, 0) <> 0)"))),
@@ -95,6 +105,7 @@ public class UsoConfiguracaoService {
                     classe("ClasseBonus", "classe", "bonus"),
                     efeitoDeVantagem("bonusAlvo"),
                     efeitoDeItem("bonusAlvo"),
+                    efeitoDeCondicao(AlvoEfeito.BONUS),
                     ficha("FichaBonus", "e.bonusConfig.id = :id and (coalesce(e.gloria, 0) <> 0 "
                             + "or coalesce(e.outros, 0) <> 0)"))),
             Map.entry(VantagemConfig.class, List.of(
@@ -116,6 +127,8 @@ public class UsoConfiguracaoService {
             Map.entry(MembroCorpoConfig.class, List.of(
                     efeitoDeVantagem("membroAlvo"),
                     ficha("FichaVidaMembro", "e.membroCorpoConfig.id = :id and coalesce(e.danoRecebido, 0) <> 0"))),
+            Map.entry(HabilidadeConfig.class, List.of(
+                    ficha("FichaHabilidade", "e.habilidadeConfig.id = :id"))),
             Map.entry(DadoProspeccaoConfig.class, List.of(
                     ficha("FichaProspeccao", "e.dadoProspeccaoConfig.id = :id and coalesce(e.quantidade, 0) <> 0"))),
             Map.entry(MoedaConfig.class, List.of(
@@ -125,12 +138,15 @@ public class UsoConfiguracaoService {
                     dinheiroInicial("raça", "raças", "Raca", "racaId"))),
             Map.entry(RaridadeItemConfig.class, List.of(
                     ficha("FichaItem", "e.raridade.id = :id"))),
+            Map.entry(CondicaoConfig.class, List.of(
+                    ficha("FichaCondicao", "e.condicao.id = :id"))),
             Map.entry(ItemConfig.class, List.of(
                     classe("ClasseEquipamentoInicial", "classe", "itemConfig"),
                     raca("RacaEquipamentoInicial", "itemConfig"),
                     ficha("FichaItem", "e.itemConfig.id = :id"))));
 
     private final EntityManager entityManager;
+    private final AuthorizationService authorizationService;
 
     public void exigirSemUso(ConfiguracaoEntity config) {
         List<String> ondeEstaEmUso = new ArrayList<>();
@@ -149,13 +165,39 @@ public class UsoConfiguracaoService {
                 ondeEstaEmUso.add("fórmula dos bônus " + citar(bonus));
             }
         }
+        papeisEscolhidos(config).forEach(papel ->
+                ondeEstaEmUso.add("atributo de " + papel + " (Regras do jogo)"));
         if (usadoEmFaixaDeCarga(config)) {
             ondeEstaEmUso.add("faixas de peso (Regras do jogo)");
         }
         if (!ondeEstaEmUso.isEmpty()) {
+            // Habilidade o Jogador também exclui: nome ou quantidade revelariam um NPC escondido
+            if (config instanceof HabilidadeConfig habilidade
+                    && !authorizationService.isMestreNoJogo(habilidade.getJogo().getId())) {
+                throw new ConflictException(ValidationMessages.Habilidade.EM_USO_SEM_NOMES);
+            }
             throw new ConflictException("Não é possível excluir: está em uso em " + String.join("; ", ondeEstaEmUso)
                     + ". Troque ou remova nesses lugares e exclua de novo.");
         }
+    }
+
+    private List<String> papeisEscolhidos(ConfiguracaoEntity config) {
+        if (!(config instanceof AtributoConfig)) {
+            return List.of();
+        }
+        return entityManager.createQuery("select r from RegrasJogo r where r.jogo.id = :jogo", RegrasJogo.class)
+                .setParameter("jogo", config.getJogo().getId())
+                .getResultList().stream()
+                .flatMap(r -> Stream.of(
+                        papel(r.getAtributoVida(), config, "vida"),
+                        papel(r.getAtributoEssencia(), config, "essência"),
+                        papel(r.getAtributoCarga(), config, "carga")))
+                .filter(Objects::nonNull)
+                .toList();
+    }
+
+    private static String papel(AtributoConfig escolhido, ConfiguracaoEntity config, String nome) {
+        return escolhido != null && escolhido.getId().equals(config.getId()) ? nome : null;
     }
 
     private boolean usadoEmFaixaDeCarga(ConfiguracaoEntity config) {
@@ -188,7 +230,8 @@ public class UsoConfiguracaoService {
             return List.of();
         }
         Pattern citacao = Pattern.compile(
-                "(?<![A-Za-z0-9_])" + Pattern.quote(sigla) + "(?![A-Za-z0-9_])", Pattern.CASE_INSENSITIVE);
+                "(?<![\\p{L}0-9_])" + Pattern.quote(sigla) + "(?![\\p{L}0-9_])",
+                Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
         return entityManager.createQuery(
                         "select b from BonusConfig b where b.jogo.id = :jogo and b.deletedAt is null "
                                 + "order by b.ordemExibicao", BonusConfig.class)

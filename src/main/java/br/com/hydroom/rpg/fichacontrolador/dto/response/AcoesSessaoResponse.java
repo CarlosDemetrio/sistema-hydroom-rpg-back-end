@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.dto.response;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+
 import java.util.List;
 
 /**
@@ -22,6 +24,9 @@ public record AcoesSessaoResponse(
             Integer restauracaoId,
             Long itemId,
             /** Efeito real na quantidade: negativo usou, positivo repôs. */
-            int item
+            int item,
+            /** Quanto o valor guardado mudou, só quando difere de {@code vida} (penalidade temporária). */
+            @JsonInclude(JsonInclude.Include.NON_NULL) Integer vidaGuardada,
+            @JsonInclude(JsonInclude.Include.NON_NULL) Integer essenciaGuardada
     ) {}
 }

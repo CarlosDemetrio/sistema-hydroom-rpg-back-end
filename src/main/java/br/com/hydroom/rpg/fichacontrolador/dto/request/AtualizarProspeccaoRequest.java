@@ -4,7 +4,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 
 public record AtualizarProspeccaoRequest(
-        @NotNull(message = "ID do dado de prospecção é obrigatório")
+        @NotNull(message = "Escolha o dado de prospecção")
         Long dadoProspeccaoConfigId,
 
         @NotNull(message = "Quantidade é obrigatória")

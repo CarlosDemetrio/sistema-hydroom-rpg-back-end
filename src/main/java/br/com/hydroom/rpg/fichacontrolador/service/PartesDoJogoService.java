@@ -1,6 +1,9 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import java.util.Objects;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.ModoCustoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
+import br.com.hydroom.rpg.fichacontrolador.model.AtributoConfig;
 import br.com.hydroom.rpg.fichacontrolador.model.RegrasJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 import br.com.hydroom.rpg.fichacontrolador.repository.RegrasJogoRepository;
@@ -42,6 +45,13 @@ public class PartesDoJogoService {
         Set<ParteDoJogo> desligadas = Arrays.stream(ParteDoJogo.values())
                 .filter(parte -> regras.getPartesDesligadas().contains(parte.name()))
                 .collect(Collectors.toCollection(() -> EnumSet.noneOf(ParteDoJogo.class)));
-        return new PartesDoJogo(desligadas, !Boolean.FALSE.equals(regras.getDanoMembroAfetaVidaTotal()));
+        return new PartesDoJogo(desligadas, !Boolean.FALSE.equals(regras.getDanoMembroAfetaVidaTotal()),
+                Objects.requireNonNullElse(regras.getModoCustoVantagem(), ModoCustoVantagem.TOTAL),
+                new PapeisDeAtributo(id(regras.getAtributoVida()), id(regras.getAtributoEssencia()),
+                        id(regras.getAtributoCarga())));
+    }
+
+    private static Long id(AtributoConfig atributo) {
+        return atributo != null ? atributo.getId() : null;
     }
 }

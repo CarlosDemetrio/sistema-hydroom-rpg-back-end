@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito;
 import br.com.hydroom.rpg.fichacontrolador.model.FaixaCarga;
 import java.util.ArrayList;
 import java.util.Optional;
@@ -74,6 +75,7 @@ public class JogoDuplicacaoService {
     private final HabilidadeConfigRepository habilidadeRepository;
     private final NpcDificuldadeConfigRepository npcRepository;
     private final RegrasJogoRepository regrasJogoRepository;
+    private final CondicaoConfigRepository condicaoRepository;
 
     /**
      * Duplica um jogo com todas as suas configurações.
@@ -146,6 +148,7 @@ public class JogoDuplicacaoService {
         copiarDinheiroInicial(classes, racas, moedas, novoJogo);
         copiarDificuldadesNpc(jogoOrigemId, novoJogo, atributos);
         copiarRegras(jogoOrigemId, novoJogo, atributos, aptidoes, bonus);
+        copiarCondicoes(jogoOrigemId, novoJogo, atributos, aptidoes, bonus);
 
         log.info("Jogo duplicado com sucesso: origem={}, novo={}", jogoOrigemId, novoJogo.getId());
         return novoJogo;
@@ -159,8 +162,56 @@ public class JogoDuplicacaoService {
                         .jogo(novoJogo)
                         .partesDesligadas(new LinkedHashSet<>(origem.getPartesDesligadas()))
                         .danoMembroAfetaVidaTotal(origem.getDanoMembroAfetaVidaTotal())
+                        .modoCustoVantagem(origem.getModoCustoVantagem())
+                        .atributoVida(naCopia(origem.getAtributoVida(), atributos))
+                        .atributoEssencia(naCopia(origem.getAtributoEssencia(), atributos))
+                        .atributoCarga(naCopia(origem.getAtributoCarga(), atributos))
                         .faixasCarga(religarFaixas(origem.getFaixasCarga(), atributos, aptidoes, bonus))
                         .build()));
+    }
+
+    private static AtributoConfig naCopia(AtributoConfig original, Map<Long, AtributoConfig> atributos) {
+        return original != null ? atributos.get(original.getId()) : null;
+    }
+
+    private void copiarCondicoes(Long jogoOrigemId, Jogo novoJogo, Map<Long, AtributoConfig> atributos,
+                                 Map<Long, AptidaoConfig> aptidoes, Map<Long, BonusConfig> bonus) {
+        for (CondicaoConfig original : condicaoRepository.findByJogoIdOrderByOrdemExibicao(jogoOrigemId)) {
+            List<EfeitoAlvo> efeitos = new ArrayList<>();
+            for (EfeitoAlvo e : original.getEfeitos()) {
+                if (!e.getAlvo().temConfig()) {
+                    efeitos.add(new EfeitoAlvo(e.getAlvo(), null, e.getValor()));
+                    continue;
+                }
+                Long novo = idNaCopia(e.getAlvo(), e.getAlvoConfigId(), atributos, aptidoes, bonus);
+                if (novo != null) {
+                    efeitos.add(new EfeitoAlvo(e.getAlvo(), novo, e.getValor()));
+                }
+            }
+            condicaoRepository.save(CondicaoConfig.builder()
+                    .jogo(novoJogo)
+                    .nome(original.getNome())
+                    .descricao(original.getDescricao())
+                    .cor(original.getCor())
+                    .duracaoTipo(original.getDuracaoTipo())
+                    .duracaoRodadas(original.getDuracaoRodadas())
+                    .acumula(original.getAcumula())
+                    .jogadorPodeAplicar(original.getJogadorPodeAplicar())
+                    .danoPorRodada(original.getDanoPorRodada())
+                    .ordemExibicao(original.getOrdemExibicao())
+                    .efeitos(efeitos)
+                    .build());
+        }
+    }
+
+    private static Long idNaCopia(AlvoEfeito alvo, Long id, Map<Long, AtributoConfig> atributos,
+                                  Map<Long, AptidaoConfig> aptidoes, Map<Long, BonusConfig> bonus) {
+        return switch (alvo) {
+            case ATRIBUTO -> Optional.ofNullable(atributos.get(id)).map(AtributoConfig::getId).orElse(null);
+            case APTIDAO -> Optional.ofNullable(aptidoes.get(id)).map(AptidaoConfig::getId).orElse(null);
+            case BONUS -> Optional.ofNullable(bonus.get(id)).map(BonusConfig::getId).orElse(null);
+            case VIDA, ESSENCIA, AMEACA -> null;
+        };
     }
 
     /** Troca o id do alvo pelo da cópia; alvo excluído fica de fora. */
@@ -174,15 +225,7 @@ public class JogoDuplicacaoService {
                     penalidades.add(p);
                     continue;
                 }
-                Long novo = switch (p.alvo()) {
-                    case ATRIBUTO -> Optional.ofNullable(atributos.get(p.alvoConfigId()))
-                            .map(AtributoConfig::getId).orElse(null);
-                    case APTIDAO -> Optional.ofNullable(aptidoes.get(p.alvoConfigId()))
-                            .map(AptidaoConfig::getId).orElse(null);
-                    case BONUS -> Optional.ofNullable(bonus.get(p.alvoConfigId()))
-                            .map(BonusConfig::getId).orElse(null);
-                    case VIDA, ESSENCIA, AMEACA -> null;
-                };
+                Long novo = idNaCopia(p.alvo(), p.alvoConfigId(), atributos, aptidoes, bonus);
                 if (novo != null) {
                     penalidades.add(new FaixaCarga.Penalidade(p.alvo(), novo, p.valor()));
                 }
@@ -652,6 +695,7 @@ public class JogoDuplicacaoService {
                     .nome(original.getNome())
                     .descricao(original.getDescricao())
                     .danoEfeito(original.getDanoEfeito())
+                    .custoEssencia(original.getCustoEssencia())
                     .ordemExibicao(original.getOrdemExibicao())
                     .build()));
     }

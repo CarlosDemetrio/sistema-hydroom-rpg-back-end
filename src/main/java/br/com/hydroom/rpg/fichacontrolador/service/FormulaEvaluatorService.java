@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.model.enums.ModoCustoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.exception.DadosInvalidosException;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.configuracao.FormulaValidationResult;
 import net.objecthunter.exp4j.Expression;
@@ -135,7 +136,7 @@ public class FormulaEvaluatorService {
     private static final Set<String> FUNCOES_CONHECIDAS = Set.of("floor", "ceil", "min", "max", "abs", "sqrt");
     private static final Pattern FUNCAO_MAIUSCULA_PATTERN =
             Pattern.compile("\\b(MIN|MAX|ABS|SQRT|CEIL|FLOOR)(?=\\s*\\()");
-    private static final Pattern VARIAVEL_PATTERN = Pattern.compile("[A-Za-z_][A-Za-z0-9_.]*");
+    private static final Pattern VARIAVEL_PATTERN = Pattern.compile("[\\p{L}_][\\p{L}0-9_.]*");
 
     /**
      * Valida uma fórmula contra um conjunto dinâmico de variáveis permitidas.
@@ -288,6 +289,16 @@ public class FormulaEvaluatorService {
                 "nivel", (double) nivelVantagem
         );
         return (int) Math.ceil(evaluate(formula, vars));
+    }
+
+    /**
+     * Pontos que o próximo nível custa para quem já pagou {@code custoPago} até o nível atual.
+     * {@code nivelAtual} zero é quem ainda não tem a vantagem.
+     * Em TOTAL nunca é menos que zero: trocar o modo ou baratear a fórmula não devolve pontos.
+     */
+    public int custoDoProximoNivel(String formula, int nivelAtual, int custoPago, ModoCustoVantagem modo) {
+        int custo = calcularCustoVantagem(formula, 0, nivelAtual + 1);
+        return modo == ModoCustoVantagem.POR_NIVEL || nivelAtual == 0 ? custo : Math.max(0, custo - custoPago);
     }
 
     /**

@@ -108,7 +108,7 @@ public class BonusConfiguracaoService extends AbstractConfiguracaoService<BonusC
         if (formula == null || formula.isBlank()) return;
         List<String> siglasAtributos = atributoRepository.findAbreviacoesByJogoId(jogoId);
         Set<String> permitidas = new HashSet<>(siglasAtributos);
-        permitidas.addAll(Set.of("nivel", "base"));
+        permitidas.add("nivel");
         FormulaValidationResult result = formulaEvaluatorService.validarFormula(formula, permitidas);
         if (!result.valid()) {
             String msg = result.erroSintaxe() != null

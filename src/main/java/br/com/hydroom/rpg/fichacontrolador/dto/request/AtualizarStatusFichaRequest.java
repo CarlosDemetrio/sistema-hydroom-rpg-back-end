@@ -8,6 +8,6 @@ import jakarta.validation.constraints.NotNull;
  * Apenas ATIVA, MORTA e ABANDONADA são aceitos — RASCUNHO e COMPLETA são gerenciados internamente.
  */
 public record AtualizarStatusFichaRequest(
-        @NotNull(message = "status é obrigatório")
+        @NotNull(message = "Escolha a situação da ficha")
         FichaStatus status
 ) {}

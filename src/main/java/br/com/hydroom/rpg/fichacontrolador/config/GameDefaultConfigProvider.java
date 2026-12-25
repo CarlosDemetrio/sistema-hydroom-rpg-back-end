@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.config;
 
+import br.com.hydroom.rpg.fichacontrolador.dto.defaults.NpcDificuldadeConfigDTO;
 import br.com.hydroom.rpg.fichacontrolador.dto.defaults.*;
 
 import java.util.List;
@@ -176,4 +177,7 @@ public interface GameDefaultConfigProvider {
      * @return Lista de ItemConfigDefault com efeitos inline
      */
     List<ItemConfigDefault> getDefaultItens();
+
+    /** Dificuldades de NPC de um jogo novo. */
+    List<NpcDificuldadeConfigDTO> getDefaultNpcDificuldades();
 }

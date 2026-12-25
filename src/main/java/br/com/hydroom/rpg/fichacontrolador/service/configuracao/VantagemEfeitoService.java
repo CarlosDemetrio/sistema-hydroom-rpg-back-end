@@ -1,6 +1,8 @@
 package br.com.hydroom.rpg.fichacontrolador.service.configuracao;
 
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.configuracao.FormulaValidationResult;
+import br.com.hydroom.rpg.fichacontrolador.service.RegraEfeitoItem;
 import static br.com.hydroom.rpg.fichacontrolador.service.MesmoJogo.doJogo;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.CriarVantagemEfeitoRequest;
 import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
@@ -48,6 +50,7 @@ public class VantagemEfeitoService {
     private final BonusConfigRepository bonusRepository;
     private final MembroCorpoConfigRepository membroRepository;
     private final RecalculoFichasService recalculoFichas;
+    private final RegraEfeitoItem regraEfeitoItem;
     private final Eventos eventos;
 
     /**
@@ -91,7 +94,7 @@ public class VantagemEfeitoService {
 
         preencherDado(efeito, request);
         resolverAlvo(efeito, request, jogoId);
-        validarCamposObrigatorios(efeito);
+        validarCamposObrigatorios(efeito, jogoId);
 
         log.debug("Criando efeito {} para vantagem ID: {}", request.tipoEfeito(), vantagemConfigId);
         VantagemEfeito salvo = efeitoRepository.save(efeito);
@@ -145,7 +148,7 @@ public class VantagemEfeitoService {
         switch (request.tipoEfeito()) {
             case BONUS_ATRIBUTO -> {
                 if (request.atributoAlvoId() == null) {
-                    throw new ValidationException("atributoAlvoId é obrigatório para BONUS_ATRIBUTO");
+                    throw new ValidationException("Escolha o atributo que recebe o bônus.");
                 }
                 AtributoConfig atributo = atributoRepository.findById(request.atributoAlvoId())
                     .filter(doJogo(jogoId))
@@ -154,7 +157,7 @@ public class VantagemEfeitoService {
             }
             case BONUS_APTIDAO -> {
                 if (request.aptidaoAlvoId() == null) {
-                    throw new ValidationException("aptidaoAlvoId é obrigatório para BONUS_APTIDAO");
+                    throw new ValidationException("Escolha a aptidão que recebe o bônus.");
                 }
                 AptidaoConfig aptidao = aptidaoRepository.findById(request.aptidaoAlvoId())
                     .filter(doJogo(jogoId))
@@ -163,7 +166,7 @@ public class VantagemEfeitoService {
             }
             case BONUS_DERIVADO -> {
                 if (request.bonusAlvoId() == null) {
-                    throw new ValidationException("bonusAlvoId é obrigatório para BONUS_DERIVADO");
+                    throw new ValidationException("Escolha o bônus que recebe o valor.");
                 }
                 BonusConfig bonus = bonusRepository.findById(request.bonusAlvoId())
                     .filter(doJogo(jogoId))
@@ -172,14 +175,27 @@ public class VantagemEfeitoService {
             }
             case BONUS_VIDA_MEMBRO -> {
                 if (request.membroAlvoId() == null) {
-                    throw new ValidationException("membroAlvoId é obrigatório para BONUS_VIDA_MEMBRO");
+                    throw new ValidationException("Escolha o membro do corpo que recebe o bônus.");
                 }
                 MembroCorpoConfig membro = membroRepository.findById(request.membroAlvoId())
                     .filter(doJogo(jogoId))
                     .orElseThrow(() -> new ResourceNotFoundException("MembroCorpoConfig", request.membroAlvoId()));
                 efeito.setMembroAlvo(membro);
             }
-            case BONUS_VIDA, BONUS_ESSENCIA, DADO_UP, FORMULA_CUSTOMIZADA -> {
+            case FORMULA_CUSTOMIZADA -> {
+                // Alvo opcional: sem ele o efeito é só descrição
+                if (request.atributoAlvoId() != null) {
+                    efeito.setAtributoAlvo(atributoRepository.findById(request.atributoAlvoId())
+                        .filter(doJogo(jogoId))
+                        .orElseThrow(() -> new ResourceNotFoundException("AtributoConfig", request.atributoAlvoId())));
+                }
+                if (request.bonusAlvoId() != null) {
+                    efeito.setBonusAlvo(bonusRepository.findById(request.bonusAlvoId())
+                        .filter(doJogo(jogoId))
+                        .orElseThrow(() -> new ResourceNotFoundException("BonusConfig", request.bonusAlvoId())));
+                }
+            }
+            case BONUS_VIDA, BONUS_ESSENCIA, DADO_UP -> {
                 // Sem FK de alvo necessária — a validação de campos numéricos é feita em validarCamposObrigatorios
             }
         }
@@ -188,12 +204,13 @@ public class VantagemEfeitoService {
     /**
      * Valida campos obrigatórios conforme o tipoEfeito.
      */
-    private void validarCamposObrigatorios(VantagemEfeito efeito) {
+    private void validarCamposObrigatorios(VantagemEfeito efeito, Long jogoId) {
         switch (efeito.getTipoEfeito()) {
             case FORMULA_CUSTOMIZADA -> {
                 if (efeito.getFormula() == null || efeito.getFormula().isBlank()) {
-                    throw new ValidationException("formula é obrigatória para FORMULA_CUSTOMIZADA");
+                    throw new ValidationException("Escreva a fórmula do efeito.");
                 }
+                validarFormulaComAlvo(efeito, jogoId);
             }
             case DADO_UP -> {
                 // DADO_UP não usa valor numérico — incremento implícito de +1 face
@@ -201,10 +218,25 @@ public class VantagemEfeitoService {
             default -> {
                 if (efeito.getValorFixo() == null && efeito.getValorPorNivel() == null) {
                     throw new ValidationException(
-                        "Ao menos valorFixo ou valorPorNivel deve ser informado para o tipo " + efeito.getTipoEfeito()
+                        "Informe o valor fixo ou o valor por nível."
                     );
                 }
             }
+        }
+    }
+
+    /** Só a fórmula que entra na conta é conferida; sem alvo é texto. */
+    private void validarFormulaComAlvo(VantagemEfeito efeito, Long jogoId) {
+        if (efeito.getAtributoAlvo() == null && efeito.getBonusAlvo() == null) {
+            return;
+        }
+        if (efeito.getAtributoAlvo() != null && efeito.getBonusAlvo() != null) {
+            throw new BusinessException("Escolha onde a fórmula soma.");
+        }
+        FormulaValidationResult resultado = regraEfeitoItem.validar(efeito.getFormula(), jogoId, "nivel_vantagem");
+        if (!resultado.valid()) {
+            throw new BusinessException(resultado.erroSintaxe() != null ? resultado.erroSintaxe()
+                    : "Fórmula usa siglas que não existem: " + String.join(", ", resultado.variaveisInvalidas()));
         }
     }
 }

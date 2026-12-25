@@ -58,7 +58,7 @@ public class RaridadeItemConfigService extends AbstractConfiguracaoService<Rarid
         }
         // RAR-02: validar ordemExibicao único por jogo
         if (repository.existsByJogoIdAndOrdemExibicao(configuracao.getJogo().getId(), configuracao.getOrdemExibicao())) {
-            throw new ConflictException("Já existe uma raridade com ordemExibicao "
+            throw new ConflictException("Já existe uma raridade na posição "
                     + configuracao.getOrdemExibicao() + " neste jogo");
         }
         validarCorEFaixas(configuracao);
@@ -73,11 +73,11 @@ public class RaridadeItemConfigService extends AbstractConfiguracaoService<Rarid
         // RAR-05: validar ranges de bônus
         if (configuracao.getBonusAtributoMin() != null && configuracao.getBonusAtributoMax() != null
                 && configuracao.getBonusAtributoMin() > configuracao.getBonusAtributoMax()) {
-            throw new ValidationException("bonusAtributoMin não pode ser maior que bonusAtributoMax");
+            throw new ValidationException("O bônus mínimo de atributo não pode ser maior que o máximo.");
         }
         if (configuracao.getBonusDerivadoMin() != null && configuracao.getBonusDerivadoMax() != null
                 && configuracao.getBonusDerivadoMin() > configuracao.getBonusDerivadoMax()) {
-            throw new ValidationException("bonusDerivadoMin não pode ser maior que bonusDerivadoMax");
+            throw new ValidationException("O bônus derivado mínimo não pode ser maior que o máximo.");
         }
     }
 

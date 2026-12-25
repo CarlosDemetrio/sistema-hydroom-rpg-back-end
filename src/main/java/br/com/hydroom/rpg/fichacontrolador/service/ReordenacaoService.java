@@ -37,6 +37,7 @@ public class ReordenacaoService {
     private final TipoAptidaoRepository tipoAptidaoRepository;
     private final VantagemConfigRepository vantagemRepository;
     private final Eventos eventos;
+    private final CondicaoConfigRepository condicaoRepository;
 
     @Transactional
     public void reordenarAtributos(Long jogoId, List<ReordenarItemRequest> itens) {
@@ -46,6 +47,18 @@ public class ReordenacaoService {
             verificarJogo(entity.getJogo().getId(), jogoId, "Atributo");
             entity.setOrdemExibicao(item.ordemExibicao());
             atributoRepository.save(entity);
+        }
+        eventos.regras(jogoId);
+    }
+
+    @Transactional
+    public void reordenarCondicoes(Long jogoId, List<ReordenarItemRequest> itens) {
+        for (ReordenarItemRequest item : itens) {
+            CondicaoConfig entity = condicaoRepository.findById(item.id())
+                    .orElseThrow(() -> new ResourceNotFoundException("Condição não encontrada: " + item.id()));
+            verificarJogo(entity.getJogo().getId(), jogoId, "Condição");
+            entity.setOrdemExibicao(item.ordemExibicao());
+            condicaoRepository.save(entity);
         }
         eventos.regras(jogoId);
     }

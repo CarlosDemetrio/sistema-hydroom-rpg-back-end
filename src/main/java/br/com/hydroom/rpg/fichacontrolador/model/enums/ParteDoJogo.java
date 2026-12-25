@@ -14,7 +14,18 @@ public enum ParteDoJogo {
     AMEACA("A ameaça está desligada neste jogo."),
     PROSPECCAO("A prospecção está desligada neste jogo."),
     APTIDOES("As aptidões estão desligadas neste jogo."),
-    HABILIDADES("As habilidades estão desligadas neste jogo.");
+    HABILIDADES("As habilidades estão desligadas neste jogo."),
+    CONDICOES("As condições estão desligadas neste jogo.");
 
     private final String recusa;
+
+    /** Parte que desliga o número mudado pelo efeito; nulo se ele sempre existe. */
+    public static ParteDoJogo doAlvo(AlvoEfeito alvo) {
+        return switch (alvo) {
+            case APTIDAO -> APTIDOES;
+            case ESSENCIA -> ESSENCIA;
+            case AMEACA -> AMEACA;
+            case ATRIBUTO, BONUS, VIDA -> null;
+        };
+    }
 }

@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.model.enums.ModoCustoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Parte;
 import static br.com.hydroom.rpg.fichacontrolador.service.MesmoJogo.doJogo;
@@ -196,7 +197,7 @@ public class FichaVantagemService {
 
         // 1. Buscar FichaVantagem
         FichaVantagem fichaVantagem = fichaVantagemRepository.findById(fichaVantagemId)
-                .orElseThrow(() -> new ResourceNotFoundException("FichaVantagem não encontrada: " + fichaVantagemId));
+                .orElseThrow(() -> new ResourceNotFoundException("Vantagem da ficha não encontrada: " + fichaVantagemId));
 
         // 2. Verificar que pertence à ficha correta
         if (!fichaVantagem.getFicha().getId().equals(fichaId)) {
@@ -234,11 +235,12 @@ public class FichaVantagemService {
         // 5. Incrementar nível
         int novoNivel = fichaVantagem.getNivelAtual() + 1;
 
-        // 6. Recalcular custo para o novo nível
-        int novoCusto = desvantagem ? 0 : formulaEvaluatorService.calcularCustoVantagem(
-                fichaVantagem.getVantagemConfig().getFormulaCusto(), 0, novoNivel);
-        // O custo pago é o do nível atual, então subir cobra só a diferença
-        validarSaldo(fichaVantagem.getFicha(), novoCusto - fichaVantagem.getCustoPago());
+        // 6. Cobrar o novo nível. O modo é lido uma vez, com a ficha já travada
+        int cobrado = desvantagem ? 0 : formulaEvaluatorService.custoDoProximoNivel(
+                fichaVantagem.getVantagemConfig().getFormulaCusto(), fichaVantagem.getNivelAtual(),
+                fichaVantagem.getCustoPago(), modoDeCustoDoJogo(fichaVantagem.getFicha()));
+        int novoCusto = desvantagem ? 0 : fichaVantagem.getCustoPago() + cobrado;
+        validarSaldo(fichaVantagem.getFicha(), cobrado);
         if (desvantagem && !mestre
                 && subirDeixaDevendo(fichaVantagem, saldoDeVantagem(fichaVantagem.getFicha()))) {
             throw new BusinessException(SUBIR_DEIXA_DEVENDO);
@@ -287,7 +289,7 @@ public class FichaVantagemService {
         if (vantagemConfig.getTipoVantagem() != TipoVantagem.INSOLITUS) {
             throw new ValidationException(
                     "A vantagem '" + vantagemConfig.getNome() + "' não é do tipo Insólitus. "
-                    + "Use o endpoint de compra para vantagens normais.");
+                    + "Vantagens comuns são compradas, não concedidas.");
         }
 
         // 6. Criar (ou restaurar a revogada) FichaVantagem sem custo
@@ -320,7 +322,7 @@ public class FichaVantagemService {
 
         // 1. Buscar FichaVantagem
         FichaVantagem fichaVantagem = fichaVantagemRepository.findById(fichaVantagemId)
-                .orElseThrow(() -> new ResourceNotFoundException("FichaVantagem não encontrada: " + fichaVantagemId));
+                .orElseThrow(() -> new ResourceNotFoundException("Vantagem da ficha não encontrada: " + fichaVantagemId));
 
         // 2. Verificar que pertence a ficha correta
         if (!fichaVantagem.getFicha().getId().equals(fichaId)) {
@@ -398,6 +400,7 @@ public class FichaVantagemService {
                 .collect(Collectors.groupingBy(p -> p.getVantagem().getId()));
         Situacao situacao = situacaoDe(ficha);
         boolean mestre = ehMestre(ficha);
+        ModoCustoVantagem modo = modoDeCustoDoJogo(ficha);
         Set<Long> doPerfil = mestre ? Set.of() : vantagemAutoConcessaoService.idsDoPerfil(ficha);
 
         return vantagemConfigRepository.findByJogoIdOrderByOrdemExibicao(ficha.getJogo().getId()).stream()
@@ -410,14 +413,15 @@ public class FichaVantagemService {
                         || possuidas.containsKey(config.getId()))
                 .map(config -> avaliar(ficha, config, possuidas.get(config.getId()), saldo,
                         preRequisitos.getOrDefault(config.getId(), List.of()), situacao, mestre,
-                        doPerfil.contains(config.getId())))
+                        doPerfil.contains(config.getId()), modo))
                 .toList();
     }
 
     private VantagemDisponivelResponse avaliar(Ficha ficha, VantagemConfig config,
                                                FichaVantagem possuida, int saldo,
                                                List<VantagemPreRequisito> preRequisitos, Situacao situacao,
-                                               boolean mestre, boolean doPerfil) {
+                                               boolean mestre, boolean doPerfil,
+                                               ModoCustoVantagem modo) {
         boolean comprada = possuida != null && comprada(possuida);
         boolean desvantagem = config.getTipoVantagem() == TipoVantagem.DESVANTAGEM;
         // O Mestre não precisa de pré-requisito para dar uma desvantagem
@@ -449,7 +453,7 @@ public class FichaVantagemService {
                 }
             }
 
-            custo = custoDoProximoNivel(config, possuida);
+            custo = custoDoProximoNivel(config, possuida, modo);
             if (custo == null) {
                 motivos.add("Fórmula de custo inválida");
             } else if (!ficha.isNpc() && custo > 0 && custo > saldo) {
@@ -472,17 +476,28 @@ public class FichaVantagemService {
     }
 
     /** Pontos que subir um nível ainda custa; nulo no nível máximo ou com fórmula inválida. */
-    public Integer custoProximoNivel(FichaVantagem fichaVantagem) {
+    public Integer custoProximoNivel(FichaVantagem fichaVantagem, ModoCustoVantagem modo) {
         return fichaVantagem.podeSubirNivel()
-                ? custoDoProximoNivel(fichaVantagem.getVantagemConfig(), fichaVantagem)
+                ? custoDoProximoNivel(fichaVantagem.getVantagemConfig(), fichaVantagem, modo)
                 : null;
     }
 
-    private Integer custoDoProximoNivel(VantagemConfig config, FichaVantagem possuida) {
-        int nivel = possuida != null ? possuida.getNivelAtual() + 1 : 1;
+    /** Modo de custo do jogo da ficha. */
+    public ModoCustoVantagem modoDeCusto(Long fichaId) {
+        return fichaRepository.findById(fichaId)
+                .map(this::modoDeCustoDoJogo)
+                .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
+    }
+
+    private ModoCustoVantagem modoDeCustoDoJogo(Ficha ficha) {
+        return partesDoJogoService.doJogo(ficha.getJogo().getId()).modoCustoVantagem();
+    }
+
+    private Integer custoDoProximoNivel(VantagemConfig config, FichaVantagem possuida, ModoCustoVantagem modo) {
         try {
-            int custo = formulaEvaluatorService.calcularCustoVantagem(config.getFormulaCusto(), 0, nivel);
-            return possuida != null ? custo - possuida.getCustoPago() : custo;
+            return formulaEvaluatorService.custoDoProximoNivel(config.getFormulaCusto(),
+                    possuida != null ? possuida.getNivelAtual() : 0,
+                    possuida != null ? possuida.getCustoPago() : 0, modo);
         } catch (RuntimeException e) {
             log.warn("Fórmula de custo inválida na vantagem '{}': {}", config.getNome(), e.getMessage());
             return null;
@@ -642,7 +657,9 @@ public class FichaVantagemService {
                 fichaVantagemRepository.findByFichaIdWithConfig(fichaId).stream().collect(Collectors.toMap(
                         v -> v.getVantagemConfig().getId(), FichaVantagem::getNivelAtual)),
                 fichaAtributoRepository.findByFichaIdWithConfig(fichaId).stream().collect(Collectors.toMap(
-                        a -> a.getAtributoConfig().getId(), FichaAtributo::getBase)),
+                        a -> a.getAtributoConfig().getId(),
+                        // o valor que o jogador vê sem vantagem, item e "outros"
+                        a -> a.getBase() + a.getNivel())),
                 fichaAptidaoRepository.findByFichaIdWithConfig(fichaId).stream().collect(Collectors.toMap(
                         a -> a.getAptidaoConfig().getId(), FichaAptidao::getBase)),
                 partesDoJogoService.ligada(ficha.getJogo().getId(), ParteDoJogo.APTIDOES));

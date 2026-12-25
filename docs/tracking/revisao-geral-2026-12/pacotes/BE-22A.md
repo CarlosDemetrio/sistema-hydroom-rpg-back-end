@@ -105,3 +105,6 @@ Publicar junto com o FE-43: a tela antiga de cadastro não manda o custo e o apa
 ## Sugestões (não fazer)
 - "Copiar para a minha" a partir de uma da lista.
 - O Mestre promover uma habilidade própria para a lista do jogo.
+
+## Decisão do Orquestrador (25/12, 04:01)
+Excluir habilidade em uso: Mestre e ADMIN recebem 409 com os nomes; jogador recebe 409 sem nome e sem quantidade, porque o número também revela NPC escondido.

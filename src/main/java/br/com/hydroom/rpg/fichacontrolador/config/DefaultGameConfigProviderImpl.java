@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.config;
 
+import br.com.hydroom.rpg.fichacontrolador.config.defaults.DefaultNpcDificuldadesProvider;
+import br.com.hydroom.rpg.fichacontrolador.dto.defaults.NpcDificuldadeConfigDTO;
 import br.com.hydroom.rpg.fichacontrolador.config.defaults.*;
 import br.com.hydroom.rpg.fichacontrolador.dto.defaults.*;
 import lombok.RequiredArgsConstructor;
@@ -35,6 +37,7 @@ public class DefaultGameConfigProviderImpl implements GameDefaultConfigProvider 
     private final DefaultPontosVantagemProvider pontosVantagemProvider;
     private final DefaultVantagensProvider vantagensProvider;
     private final DefaultItensProvider itensProvider;
+    private final DefaultNpcDificuldadesProvider npcDificuldadesProvider;
 
 
     @Override
@@ -130,5 +133,10 @@ public class DefaultGameConfigProviderImpl implements GameDefaultConfigProvider 
     @Override
     public List<ItemConfigDefault> getDefaultItens() {
         return itensProvider.getItens();
+    }
+
+    @Override
+    public List<NpcDificuldadeConfigDTO> getDefaultNpcDificuldades() {
+        return npcDificuldadesProvider.get();
     }
 }

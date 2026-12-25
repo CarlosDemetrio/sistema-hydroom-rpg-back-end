@@ -6,6 +6,8 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
+import java.time.LocalDateTime;
+
 /**
  * Representa a participação de um usuário em um jogo.
  */
@@ -38,7 +40,7 @@ public class JogoParticipante extends BaseEntity {
     @JoinColumn(name = "usuario_id", nullable = false)
     private Usuario usuario;
 
-    @NotNull(message = "Role é obrigatório")
+    @NotNull(message = "O papel é obrigatório")
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     @Builder.Default
@@ -49,6 +51,10 @@ public class JogoParticipante extends BaseEntity {
     @Column(nullable = false, length = 20, columnDefinition = "VARCHAR(20) DEFAULT 'APROVADO'")
     @Builder.Default
     private StatusParticipante status = StatusParticipante.APROVADO;
+
+    /** Até onde o usuário leu o mural deste jogo; nulo = nunca marcou. */
+    @Column(name = "mural_lido_em")
+    private LocalDateTime muralLidoEm;
 
     public boolean isMestre() {
         return RoleJogo.MESTRE.equals(role);

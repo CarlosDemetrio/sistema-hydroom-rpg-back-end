@@ -50,6 +50,12 @@ public class HabilidadeConfig extends BaseEntity implements ConfiguracaoEntity {
     @Column(name = "dano_efeito", length = 500)
     private String danoEfeito;
 
+    /** Essência gasta ao usar; nulo = não gasta. */
+    @Min(0)
+    @Max(999)
+    @Column(name = "custo_essencia")
+    private Integer custoEssencia;
+
     @NotNull
     @Min(0)
     @Builder.Default

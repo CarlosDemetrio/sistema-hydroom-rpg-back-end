@@ -31,4 +31,8 @@ public interface ClasseVantagemPreDefinidaRepository extends JpaRepository<Class
 
     boolean existsByClassePersonagemIdAndNivelAndVantagemConfigId(
         Long classeId, int nivel, Long vantagemConfigId);
+
+    @Query("SELECT p FROM ClasseVantagemPreDefinida p JOIN FETCH p.vantagemConfig "
+            + "WHERE p.classePersonagem.id = :id AND p.nivel > :nivel AND p.deletedAt IS NULL ORDER BY p.nivel DESC")
+    List<ClasseVantagemPreDefinida> findAcimaDoNivel(@Param("id") Long id, @Param("nivel") int nivel);
 }

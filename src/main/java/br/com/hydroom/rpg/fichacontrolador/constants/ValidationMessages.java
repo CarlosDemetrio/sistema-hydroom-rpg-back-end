@@ -36,6 +36,15 @@ public final class ValidationMessages {
 
     // ===== FICHA =====
     public static final class Ficha {
+        public static final String XP_OBRIGATORIO = "XP é obrigatório";
+        public static final String XP_ZERO = "A correção de XP não pode ser zero";
+        public static final String MOTIVO_OBRIGATORIO = "Motivo é obrigatório";
+        public static final String MOTIVO_TAMANHO = "Motivo deve ter no máximo 500 caracteres";
+        public static final String XP_NEGATIVO = "O XP da ficha ficaria abaixo de zero";
+        public static final String XP_DE_FICHA_ENCERRADA = "Não se corrige o XP de ficha morta ou abandonada";
+        public static final String XP_JA_CORRIGIDO = "Este lançamento já foi corrigido";
+        public static final String XP_CORRECAO_DE_CORRECAO = "Uma correção não se corrige: lance outra";
+
         public static final String JOGO_OBRIGATORIO = "Jogo é obrigatório";
         public static final String USUARIO_OBRIGATORIO = "Usuário é obrigatório";
 
@@ -108,6 +117,17 @@ public final class ValidationMessages {
         public static final String IMAGEM_URL_TAMANHO = "URL da imagem deve ter no máximo 2000 caracteres";
 
         private Jogo() {}
+    }
+
+    // ===== MURAL DO GRUPO =====
+    public static final class Mural {
+        public static final String TITULO_OBRIGATORIO = "Título do aviso é obrigatório";
+        public static final String TITULO_TAMANHO = "Título deve ter no máximo 200 caracteres";
+        public static final String CONTEUDO_OBRIGATORIO = "Texto do aviso é obrigatório";
+        public static final String CONTEUDO_TAMANHO = "Texto deve ter no máximo 20.000 caracteres";
+        public static final String CHEIO = "O mural já tem 200 avisos. Apague um antigo para publicar.";
+
+        private Mural() {}
     }
 
     // ===== CLASSE PERSONAGEM =====
@@ -363,6 +383,10 @@ public final class ValidationMessages {
         public static final int JOGO_DESCRICAO_MAX = 5000;
         public static final int JOGO_IMAGEM_URL_MAX = 2000;
 
+        // Mural do grupo
+        public static final int AVISO_TITULO_MAX = 200;
+        public static final int AVISO_CONTEUDO_MAX = 20_000;
+
         // Classe Personagem
         public static final int CLASSE_NOME_MIN = 2;
         public static final int CLASSE_NOME_MAX = 100;
@@ -373,6 +397,56 @@ public final class ValidationMessages {
         public static final int RACA_NOME_MAX = 100;
         public static final int RACA_DESCRICAO_MAX = 2000;
 
+        // Habilidade
+        public static final int CUSTO_ESSENCIA_MAX = 999;
+
         private Limites() {}
+    }
+
+    public static final class Condicao {
+        public static final String NOME_OBRIGATORIO = "Dê um nome à condição";
+        public static final String NOME_TAMANHO = "O nome tem no máximo 50 caracteres";
+        public static final String NOME_INVALIDO = "O nome da condição tem de 1 a 50 caracteres.";
+        public static final String DESCRICAO_TAMANHO = "A descrição tem no máximo 500 caracteres";
+        public static final String COR_OBRIGATORIA = "Informe a cor";
+        public static final String COR_FORMATO = "A cor deve estar no formato #RRGGBB";
+        public static final String DURACAO_OBRIGATORIA = "Informe quanto a condição dura";
+        public static final String RODADAS_FAIXA = "As rodadas vão de 1 a 99";
+        public static final String RODADAS_OBRIGATORIAS = "Informe por quantas rodadas (1 a 99).";
+        public static final String DANO_FAIXA = "O dano por rodada vai de 0 a 999";
+        public static final String JOGO_OBRIGATORIO = "Informe o jogo";
+        public static final String EFEITO_SEM_ALVO = "Há um efeito sem alvo.";
+        public static final String EFEITO_ALVO_OBRIGATORIO = "Escolha o que o efeito muda";
+        public static final String EFEITO_VALOR_OBRIGATORIO = "Informe o valor do efeito";
+        public static final String EFEITO_VALOR_FAIXA = "O valor vai de -999 a 999";
+        public static final String EFEITO_VALOR_ZERO = "O valor deve ser diferente de zero, entre -999 e 999.";
+        public static final String EFEITO_ALVO_INEXISTENTE = "Escolha um alvo que exista neste jogo.";
+        public static final String EFEITO_ALVO_REPETIDO = "O mesmo alvo aparece duas vezes na condição.";
+        public static final String EFEITOS_DEMAIS = "Uma condição tem no máximo 30 efeitos.";
+        public static final String ARQUIVO_EFEITO_SEM_ALVO = "Há um efeito de condição sem alvo no arquivo.";
+        public static final String OBRIGATORIA = "Escolha a condição";
+        public static final String PERSONAGENS_OBRIGATORIOS = "Escolha ao menos um personagem";
+        public static final String LOTE_MAXIMO = "No máximo 50 personagens por vez";
+        public static final String RODADA_MAXIMO = "No máximo 100 personagens por vez";
+        public static final String ACAO_OBRIGATORIA = "Informe o identificador da ação";
+        public static final String ACAO_INVALIDA = "Identificador de ação inválido";
+        public static final String SO_EM_JOGO = "Só dá para aplicar condição em personagem em jogo.";
+        public static final String SO_MESTRE_APLICA = "Só o Mestre aplica esta condição.";
+        public static final String SO_MESTRE_RETIRA = "Só o Mestre retira esta condição.";
+        public static final String FICHA_DE_OUTRO_JOGO = "Personagem não encontrado neste jogo.";
+    }
+
+    // ===== HABILIDADE =====
+    public static final class Habilidade {
+        public static final String CUSTO_ESSENCIA_FAIXA = "O custo de essência vai de 0 a 999";
+        public static final String ESCOLHA_OU_NOMEIE = "Escolha uma da lista ou dê um nome à sua.";
+        public static final String DE_OUTRO_JOGO = "Essa habilidade não é deste jogo.";
+        public static final String REPETIDA = "Essa habilidade já está na ficha.";
+        public static final String DA_LISTA_NAO_SE_EDITA = "Habilidade da lista se edita no cadastro do jogo.";
+        public static final String LIMITE_DA_FICHA = "A ficha já tem 50 habilidades.";
+        public static final String EM_USO_SEM_NOMES =
+                "Não é possível excluir: esta habilidade está em uso em fichas do jogo. Peça ao Mestre.";
+
+        private Habilidade() {}
     }
 }

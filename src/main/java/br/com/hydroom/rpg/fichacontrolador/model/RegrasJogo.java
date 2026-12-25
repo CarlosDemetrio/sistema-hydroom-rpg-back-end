@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.model;
 
+import br.com.hydroom.rpg.fichacontrolador.model.enums.ModoCustoVantagem;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.SQLRestriction;
@@ -43,4 +44,22 @@ public class RegrasJogo extends BaseEntity {
     /** Nulo é verdadeiro. */
     @Column(name = "dano_membro_afeta_vida")
     private Boolean danoMembroAfetaVidaTotal;
+
+    /** Nulo é TOTAL. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "modo_custo_vantagem", length = 20)
+    private ModoCustoVantagem modoCustoVantagem;
+
+    /** Nos três papéis, nulo é o atributo da sigla (VIG, SAB, FOR). */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "atributo_vida_id")
+    private AtributoConfig atributoVida;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "atributo_essencia_id")
+    private AtributoConfig atributoEssencia;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "atributo_carga_id")
+    private AtributoConfig atributoCarga;
 }

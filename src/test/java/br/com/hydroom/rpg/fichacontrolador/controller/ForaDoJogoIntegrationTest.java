@@ -49,9 +49,10 @@ class ForaDoJogoIntegrationTest extends ContratoMvcTestBase {
 
     /** Leituras que um NPC revelado libera ao jogador. */
     private static final Set<String> LEITURAS_DE_NPC = Set.of(
-            "GET /api/v1/fichas/{id}", "GET /api/v1/fichas/{id}/resumo", "GET /api/v1/fichas/{id}/atributos",
+            "GET /api/v1/fichas/{fichaId}/condicoes", "GET /api/v1/fichas/{id}", "GET /api/v1/fichas/{id}/resumo", "GET /api/v1/fichas/{id}/atributos",
             "GET /api/v1/fichas/{id}/aptidoes", "GET /api/v1/fichas/{id}/estado-combate",
-            "GET /api/v1/fichas/{id}/prospeccao");
+            "GET /api/v1/fichas/{id}/prospeccao",
+            "GET /api/v1/fichas/{fichaId}/habilidades");
 
     /** Se a regra falhar, o teste acusa sem tentar enviar imagem para fora. */
     @MockitoBean private ArmazenamentoImagens armazenamento;
@@ -117,6 +118,7 @@ class ForaDoJogoIntegrationTest extends ContratoMvcTestBase {
         corpos.put("POST /api/v1/fichas/{id}/prospeccao/usar",
                 "{\"dadoProspeccaoConfigId\":%d}".formatted(dados.getFirst()));
         corpos.put("PUT /api/v1/fichas/{id}/status", "{\"status\":\"MORTA\"}");
+        corpos.put("POST /api/v1/fichas/{id}/xp/correcoes", "{\"xp\":10,\"motivo\":\"Acerto\"}");
         corpos.put("PUT /api/v1/fichas/{id}/xp", "{\"xp\":100}");
         corpos.put("POST /api/v1/fichas/{id}/visibilidade", "{\"jogadoresIds\":[],\"substituir\":true}");
         corpos.put("PATCH /api/v1/fichas/{id}/visibilidade/global", "{\"visivelGlobalmente\":false}");
@@ -130,6 +132,8 @@ class ForaDoJogoIntegrationTest extends ContratoMvcTestBase {
         corpos.put("PUT /api/v1/fichas/{fichaId}/anotacoes/{id}", "{\"titulo\":\"Outro\"}");
         corpos.put("POST /api/v1/fichas/{fichaId}/anotacao-pastas", "{\"nome\":\"Nova pasta\"}");
         corpos.put("PUT /api/v1/fichas/{fichaId}/anotacao-pastas/{id}", "{\"nome\":\"Outra pasta\"}");
+        corpos.put("POST /api/v1/fichas/{fichaId}/habilidades", "{\"nome\":\"Outra\"}");
+        corpos.put("PUT /api/v1/fichas/{fichaId}/habilidades/{id}", "{\"nome\":\"Mudada\"}");
         corpos.put("PUT /api/v1/fichas/{fichaId}/kit-inicial", "{\"equipados\":[]}");
         String efeitoDeItem = "{\"alvo\":\"VIDA\",\"valor\":1,\"nome\":\"Bênção\"}";
         corpos.put("POST /api/v1/fichas/{fichaId}/itens/{itemId}/efeitos", efeitoDeItem);
@@ -141,6 +145,7 @@ class ForaDoJogoIntegrationTest extends ContratoMvcTestBase {
                 "{\"id\":\"varredura-001\",\"itens\":[{\"moedaId\":1,\"valor\":1}]}");
         corpos.put("POST /api/v1/fichas/{fichaId}/carteira/trocas",
                 "{\"id\":\"varredura-002\",\"deMoedaId\":1,\"paraMoedaId\":2,\"quantidade\":100}");
+        corpos.put("POST /api/v1/fichas/{fichaId}/condicoes", "{\"condicaoId\":1}");
         corpos.put("POST /api/v1/fichas/{fichaId}/titulos", "{\"nome\":\"Guardião\"}");
         corpos.put("PUT /api/v1/fichas/{fichaId}/titulos/exibido", "{}");
         sincronizar();
@@ -393,11 +398,20 @@ class ForaDoJogoIntegrationTest extends ContratoMvcTestBase {
         FichaItemEfeito efeito = FichaItemEfeito.builder().fichaItem(item).alvo(AlvoEfeito.VIDA).valor(1)
                 .nome("Bênção").build();
         FichaTitulo titulo = FichaTitulo.builder().ficha(ficha).nome("Guardião").build();
-        for (Object filho : List.of(vantagem, item, efeito, imagem, pasta, anotacao, uso, ajusteDaFicha, titulo)) {
+        FichaHabilidade habilidade = FichaHabilidade.builder().ficha(ficha).nome("Golpe").build();
+        CondicaoConfig caido = entityManager.createQuery("SELECT c FROM CondicaoConfig c "
+                        + "WHERE c.jogo.id = :jogo AND c.jogadorPodeAplicar = true ORDER BY c.id", CondicaoConfig.class)
+                .setParameter("jogo", jogo.getId()).setMaxResults(1).getSingleResult();
+        FichaCondicao condicao = FichaCondicao.builder().ficha(ficha).condicao(caido).acumulos(1)
+                .duracaoTipo(caido.getDuracaoTipo()).build();
+        for (Object filho : List.of(vantagem, item, efeito, imagem, pasta, anotacao, uso, ajusteDaFicha, titulo,
+                habilidade, condicao)) {
             entityManager.persist(filho);
         }
         sincronizar();
         return Map.ofEntries(
+                Map.entry("condicoes", condicao.getId()),
+                Map.entry("habilidades", habilidade.getId()),
                 Map.entry("titulos", titulo.getId()),
                 Map.entry("efeitos", efeito.getId()),
                 Map.entry("ajustes", ajusteDaFicha.getId()),

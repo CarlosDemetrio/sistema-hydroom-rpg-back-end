@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.service.PapeisDeAtributo.Papel;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaResumoResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.OrigensFichaResponse;
@@ -124,10 +125,12 @@ public class FichaResumoService {
         // Só há o que mostrar abaixo de zero quando o total foi cortado. Em NPC, só o Mestre.
         boolean veCorte = isMestre || !ficha.isNpc();
         int vidaBruta = vidaTotal > 0 || vida == null || !veCorte ? vidaTotal
-                : Math.min(0, FichaCalculationService.vidaBruta(ficha, vida, total(fichaAtributos, "VIG")));
+                : Math.min(0, FichaCalculationService.vidaBruta(ficha, vida,
+                        partes.papeis().total(Papel.VIDA, fichaAtributos)));
         int essenciaBruta = essenciaTotal > 0 || essencia == null || !veCorte ? essenciaTotal
                 : Math.min(0, FichaCalculationService.essenciaBruta(ficha, essencia,
-                        total(fichaAtributos, "VIG"), total(fichaAtributos, "SAB")));
+                        partes.papeis().total(Papel.VIDA, fichaAtributos),
+                        partes.papeis().total(Papel.ESSENCIA, fichaAtributos)));
 
         return new FichaResumoResponse(
                 ficha.getId(),
@@ -151,15 +154,6 @@ public class FichaResumoService {
                 origens,
                 fichaTituloService.nomesExibidos(List.of(ficha)).get(ficha.getId())
         );
-    }
-
-    private static int total(List<FichaAtributo> atributos, String sigla) {
-        return atributos.stream()
-                .filter(a -> a.getAtributoConfig() != null
-                        && sigla.equalsIgnoreCase(a.getAtributoConfig().getAbreviacao()))
-                .mapToInt(a -> a.getTotal() != null ? a.getTotal() : 0)
-                .findFirst()
-                .orElse(0);
     }
 
     /** Origens de NPC são só do Mestre: o jogador vê os totais, com as listas vazias. */

@@ -33,7 +33,8 @@ class DefaultGameConfigProviderImplTest {
                 new DefaultBonusProvider(),
                 new DefaultPontosVantagemProvider(),
                 new DefaultVantagensProvider(),
-                new DefaultItensProvider()
+                new DefaultItensProvider(),
+                new br.com.hydroom.rpg.fichacontrolador.config.defaults.DefaultNpcDificuldadesProvider()
         );
     }
 

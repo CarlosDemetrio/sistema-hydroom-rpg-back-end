@@ -1,5 +1,9 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.repository.FichaRepository;
+import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoAtributoRepository;
+import br.com.hydroom.rpg.fichacontrolador.model.AtributoConfig;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.ModoCustoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.FaixasCargaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.FaixaCargaResponse;
 import br.com.hydroom.rpg.fichacontrolador.model.FaixaCarga;
@@ -45,6 +49,8 @@ public class RegrasJogoService {
     private final EntityManager entityManager;
     private final Eventos eventos;
     private final CargaService cargaService;
+    private final FichaRepository fichaRepository;
+    private final ConfiguracaoAtributoRepository atributoRepository;
 
     public RegrasJogoResponse buscar(Long jogoId) {
         PartesDoJogo partes = partesDoJogoService.doJogo(jogoId);
@@ -52,8 +58,11 @@ public class RegrasJogoService {
         for (ParteDoJogo parte : ParteDoJogo.values()) {
             ligadas.put(parte, partes.ligada(parte));
         }
+        PapeisDeAtributo efetivos = partes.papeis().efetivos(atributosDoJogo(jogoId));
         return new RegrasJogoResponse(partes.ligada(ParteDoJogo.DANO_MEMBRO),
-                partes.danoMembroAfetaVidaTotal(), ligadas);
+                partes.danoMembroAfetaVidaTotal(), ligadas,
+                partes.modoCustoVantagem(),
+                efetivos.vida(), efetivos.essencia(), efetivos.carga());
     }
 
     /** Recalcula as fichas só quando algo mudou de fato. */
@@ -72,7 +81,35 @@ public class RegrasJogoService {
         Boolean afetaVida = request.danoMembroAfetaVidaTotal();
         boolean mudaVida = afetaVida != null && afetaVida != antes.danoMembroAfetaVidaTotal();
 
-        if (!ligar.isEmpty() || !desligar.isEmpty() || mudaVida) {
+        ModoCustoVantagem modo = request.modoCustoVantagem();
+        boolean mudaModo = modo != null && modo != antes.modoCustoVantagem();
+        // Escolher o atributo que já vale pela sigla grava a escolha, sem recalcular
+        PapeisDeAtributo pedidos = new PapeisDeAtributo(request.atributoVidaId(),
+                request.atributoEssenciaId(), request.atributoCargaId());
+        Map<PapeisDeAtributo.Papel, AtributoConfig> escolhas = new EnumMap<>(PapeisDeAtributo.Papel.class);
+        boolean mudaPapel = false;
+        if (!pedidos.equals(PapeisDeAtributo.PELA_SIGLA)) {
+            List<AtributoConfig> atributos = atributosDoJogo(jogoId);
+            PapeisDeAtributo efetivos = antes.papeis().efetivos(atributos);
+            for (PapeisDeAtributo.Papel papel : PapeisDeAtributo.Papel.values()) {
+                Long id = pedidos.escolhido(papel);
+                if (id == null) {
+                    continue;
+                }
+                AtributoConfig atributo = atributos.stream().filter(a -> a.getId().equals(id)).findFirst()
+                        .orElseThrow(() -> new BusinessException("Escolha um atributo que exista neste jogo."));
+                if (!id.equals(antes.papeis().escolhido(papel))) {
+                    escolhas.put(papel, atributo);
+                }
+                mudaPapel |= !id.equals(efetivos.escolhido(papel));
+            }
+        }
+        boolean mudaCalculo = !ligar.isEmpty() || !desligar.isEmpty() || mudaVida || mudaPapel;
+
+        if (mudaCalculo || mudaModo || !escolhas.isEmpty()) {
+            if (mudaModo) {
+                esperarCompras(jogoId);
+            }
             RegrasJogo regras = regrasJogoRepository.findByJogoId(jogoId)
                     .orElseGet(() -> RegrasJogo.builder().jogo(buscarJogo(jogoId)).build());
             Set<String> desligadas = new LinkedHashSet<>(regras.getPartesDesligadas());
@@ -82,11 +119,34 @@ public class RegrasJogoService {
             if (mudaVida) {
                 regras.setDanoMembroAfetaVidaTotal(afetaVida);
             }
+            if (mudaModo) {
+                regras.setModoCustoVantagem(modo);
+            }
+            escolhas.forEach((papel, atributo) -> {
+                switch (papel) {
+                    case VIDA -> regras.setAtributoVida(atributo);
+                    case ESSENCIA -> regras.setAtributoEssencia(atributo);
+                    case CARGA -> regras.setAtributoCarga(atributo);
+                }
+            });
             regrasJogoRepository.saveAndFlush(regras);
-            recalculoFichasService.recalcular(jogoId);
+            // O modo de custo vale só para a próxima compra: o que foi pago fica
+            if (mudaCalculo) {
+                recalculoFichasService.recalcular(jogoId);
+            }
             eventos.regras(jogoId);
         }
         return buscar(jogoId);
+    }
+
+    /**
+     * Quem compra trava a ficha antes de ler o modo: travar as do jogo faz a troca esperar a compra
+     * aberta, e a compra seguinte esperar a troca.
+     */
+    private void esperarCompras(Long jogoId) {
+        // Fora do contexto: senão o recálculo que vier depois revisaria todas a cada ficha
+        fichaRepository.travarDoJogo(jogoId, List.of(FichaStatus.MORTA, FichaStatus.ABANDONADA))
+                .forEach(entityManager::detach);
     }
 
     public List<FaixaCargaResponse> faixasDeCarga(Long jogoId) {
@@ -180,6 +240,7 @@ public class RegrasJogoService {
                     + "or exists (select 1 from ProspeccaoUso u "
                     + "where u.fichaProspeccao.ficha = f and u.status = :pendente)";
             case APTIDOES -> "exists (select 1 from FichaAptidao a where a.ficha = f and a.base > 0)";
+            case CONDICOES -> "exists (select 1 from FichaCondicao c where c.ficha = f)";
             case HABILIDADES -> throw new IllegalStateException("Habilidades contam o cadastro");
         };
     }
@@ -193,8 +254,13 @@ public class RegrasJogoService {
             case AMEACA -> "O número de ameaça some.";
             case PROSPECCAO -> "Dados e pedidos pendentes ficam guardados.";
             case APTIDOES -> "Os testes de aptidão somem.";
+            case CONDICOES -> "As condições deixam de contar e ficam guardadas.";
             case HABILIDADES -> throw new IllegalStateException("Habilidades contam o cadastro");
         };
+    }
+
+    private List<AtributoConfig> atributosDoJogo(Long jogoId) {
+        return atributoRepository.findByJogoIdOrderByOrdemExibicao(jogoId);
     }
 
     private Jogo buscarJogo(Long jogoId) {

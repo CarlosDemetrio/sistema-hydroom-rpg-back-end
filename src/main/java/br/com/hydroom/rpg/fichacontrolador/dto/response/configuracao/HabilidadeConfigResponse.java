@@ -12,6 +12,7 @@ public record HabilidadeConfigResponse(
     String descricao,
     String danoEfeito,
     Integer ordemExibicao,
+    Integer custoEssencia,
     LocalDateTime dataCriacao,
     LocalDateTime dataUltimaAtualizacao
 ) {}

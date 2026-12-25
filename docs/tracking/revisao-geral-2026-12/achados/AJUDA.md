@@ -91,6 +91,9 @@ Valores mais usados: `{atributoVida}`, `{atributoEssencia}`, `{atributoCarga}` (
 `config.npcDificuldade.tela` ⏳(FE-16/FE-17)
 **Dificuldades de NPC.** São modelos prontos de atributos para criar NPCs depressa. Ao escolher um, os valores são preenchidos e você ainda pode mudar. *Ex.:* "Médio" preenche 5 em Força e 5 em Vigor.
 
+`config.condicao.tela`
+**Condições.** São estados passageiros, como caído ou envenenado, que mudam os números do personagem. Aplique na Sessão de cada um ou no painel, para vários de uma vez. *Ex.:* "Envenenado": Vigor −5 e 1 de dano por rodada, durante 3 rodadas.
+
 ## Campos
 
 ### Qualquer configuração
@@ -383,6 +386,12 @@ Valores opcionais: `{atributo}`, `{formula}`, `{unidade}`, se a tela mostrar o �
 `ficha.carteira`
 **Dinheiro.** O que o personagem tem em cada moeda. Toque em + ao ganhar e em − ao gastar. O saldo não fica negativo. *Ex.:* com 10 de Prata, gastar 3 deixa 7.
 
+`ficha.xpHistorico`
+**Histórico de XP.** Mostra quando, quanto e por que o XP mudou. O Mestre conserta um erro com uma correção, e o lançamento antigo continua na lista. *Ex.:* deu 1000 em vez de 100: a correção é -900.
+
+`mural.tela` · título da tela do mural
+**Mural do grupo.** Avisos do Mestre para todos da mesa. Suas anotações continuam só suas e do Mestre, no Diário. *Ex.:* Próxima sessão sábado, 19h.
+
 ## Aba Sessão
 
 `sessao.vida` · título "Vida"
@@ -402,6 +411,12 @@ Valores opcionais: `{atributo}`, `{formula}`, `{unidade}`, se a tela mostrar o �
 `sessao.combate` · "Números de combate"
 **Números de combate.** São seus bônus e ímpetos, para somar nas jogadas. *Ex.:* bônus 6 com 12 no dado dá 18.
 ⚠ O dado usado em cada teste não está no sistema; o "12" é só ilustração.
+
+`sessao.condicoes`
+**Condições.** É o que o personagem está sofrendo ou recebendo agora. Os números da ficha já contam esses efeitos, e eles voltam quando a condição sai. *Ex.:* Vigor 15 com "Vigor −5" fica 10.
+
+`painel.rodada` · painel do Mestre
+**Avançar rodada.** Cada condição contada em rodadas perde uma, e a que chega a zero sai. O dano por rodada só é avisado: você confirma antes de tirar a vida. *Ex.:* faltavam 2 rodadas, passa a faltar 1.
 
 ## Vantagens, mochila e subir de nível
 

@@ -49,3 +49,19 @@ Criação > Aptidões > dois toques. Um toque vai ao passo 4; dois vão ao 5 (3 
 
 ## Dados deixados no banco
 VIGIA P3: moedas Bronze, Prata, Ouro, Joia e Diamante; Guerreiro dá 50 Prata; Humano dá 3 Ouro e o título "Filho da Muralha"; ficha "Bran P4" (nível 2); NPC "Ogro Escondido" visível; item "Tocha VG". Os portais continuam abertos.
+
+---
+# Vigia · repescagem · telas 29e0fef (:4211), servidor 6a92151c (:8091), ficha_p3 · 390 px
+
+**Nada impede publicar.** (a), (b), (c) e (d) passaram, com uma ressalva: não existe botão de exportar o jogo na tela.
+
+- (a) Passou. Próximo e Voltar com dois toques andam um passo (toque real e com 60, 120 e 300 ms). Altura 172 e 181 + Tab e 1.72 / 1.65 colados viram metros.
+- (b) Passou. Repassador meu, 503 e mudo: Minhas fichas pelo menu 16,5 / 17,5 s; ficha 16,5 / 17,5 s; Atualizar de Jogos 15,5 / 16,5 s; entrada no app 12,8 / 14,9 s com "Tentar novamente". Nenhum aviso por cima dos botões durante o erro; em todos a tela voltou ao tocar.
+- (c) Passou. Título de 94 letras fica em duas linhas com reticências, sem rolagem lateral. Na segunda linha só cabe "Guardião..." (o texto inteiro está em Ficha > Títulos).
+- (d) Passou. Abrir ficha; −1 de vida e Aplicar dano 1, desfazer volta (conferido após recarregar); ganhar e gastar 1 Bronze; trocar VIGIA P3 → P3 B → P3 no topo.
+  - Exportar: **não achei botão em nenhuma tela** (o código tem o serviço, nenhum componente o chama). Chamei a rota pela sessão do Mestre: 200, 122 KB, JSON completo com moedas. O ajuste 29e0fef não dá para ver na tela.
+
+Visto de passagem (não bloqueia): depois de voltar do erro na ficha apareceu o aviso "Sua vida mudou: 2 → 1", que cobre "Voltar" e "Ações da ficha" por alguns segundos.
+
+Deixado no banco: rascunho "Rep P4" no VIGIA P3. Repassador (:4212) derrubado; 4211 e 8091 no ar; portais abertos. Não rodei suíte.
+Prints: docs/tracking/revisao-geral-2026-12/achados/prints/3b/p4/r-*.png

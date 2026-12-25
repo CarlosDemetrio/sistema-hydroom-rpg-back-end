@@ -17,6 +17,7 @@ import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.FichaStatus;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.OrigemKit;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoLancamentoXp;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
 import br.com.hydroom.rpg.fichacontrolador.repository.*;
@@ -71,6 +72,7 @@ public class FichaService {
     private final FichaVantagemRepository fichaVantagemRepository;
     private final FichaVisibilidadeRepository fichaVisibilidadeRepository;
     private final FichaItemRepository fichaItemRepository;
+    private final FichaHabilidadeRepository fichaHabilidadeRepository;
     private final FichaItemEfeitoRepository fichaItemEfeitoRepository;
 
     // Repositories de configuração
@@ -109,6 +111,7 @@ public class FichaService {
     private final PontosFichaService pontosFichaService;
     private final KitInicialService kitInicialService;
     private final CarteiraLancamentos carteiraLancamentos;
+    private final XpLancamentos xpLancamentos;
     private final Eventos eventos;
     private final jakarta.persistence.EntityManager entityManager;
 
@@ -399,6 +402,8 @@ public class FichaService {
         if (request.nome() != null) {
             ficha.setNome(request.nome());
         }
+        long xpAnterior = Objects.requireNonNullElse(ficha.getXp(), 0L);
+        int nivelAnterior = Objects.requireNonNullElse(ficha.getNivel(), 1);
         if (request.xp() != null) {
             ficha.setXp(request.xp());
             // Auto-nível: encontrar nível baseado na XP (mínimo nível 1)
@@ -486,6 +491,11 @@ public class FichaService {
         }
 
         kitInicialService.reconciliar(fichaAtualizada);
+
+        if (request.xp() != null && request.xp() != xpAnterior) {
+            xpLancamentos.registrar(fichaAtualizada, TipoLancamentoXp.EDICAO, request.xp() - xpAnterior,
+                    nivelAnterior, null, null);
+        }
 
         // Validar e recalcular após salvar campos básicos
         validarERecalcular(fichaAtualizada, dividaAtributo, dividaAptidao);
@@ -604,7 +614,7 @@ public class FichaService {
         Ficha ficha = fichaRepository.findById(fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
         if (!ficha.isNpc()) {
-            throw new ValidationException("visivelGlobalmente é aplicável apenas a NPCs.");
+            throw new ValidationException("Só NPCs podem ficar visíveis para todos.");
         }
         verificarAcessoEscrita(ficha);
         ficha.setVisivelGlobalmente(visivelGlobalmente);
@@ -715,17 +725,17 @@ public class FichaService {
 
         if (FichaStatus.RASCUNHO.equals(statusAtual)) {
             throw new ValidationException("Validação de status",
-                    Map.of("status", "Não é possível alterar o status de uma ficha em RASCUNHO."));
+                    Map.of("status", "Não é possível mudar a situação de uma ficha em rascunho."));
         }
 
         if (FichaStatus.MORTA.equals(statusAtual) || FichaStatus.ABANDONADA.equals(statusAtual)) {
             throw new ValidationException("Validação de status",
-                    Map.of("status", "Fichas com status " + statusAtual.name() + " são estados finais e não podem ser alteradas."));
+                    Map.of("status", "A situação de uma ficha " + statusAtual.name().toLowerCase(Locale.ROOT) + " não pode mais ser mudada."));
         }
 
         if (FichaStatus.RASCUNHO.equals(novoStatus) || FichaStatus.COMPLETA.equals(novoStatus)) {
             throw new ValidationException("Validação de status",
-                    Map.of("status", "Status inválido para transição: " + novoStatus.name() + ". Use ATIVA, MORTA ou ABANDONADA."));
+                    Map.of("status", "A ficha não pode passar para " + novoStatus.name().toLowerCase(Locale.ROOT) + ". Escolha ativa, morta ou abandonada."));
         }
 
         ficha.setStatus(novoStatus);
@@ -773,10 +783,6 @@ public class FichaService {
 
         verificarAcessoMestreDoJogo(ficha, "conceder XP");
 
-        if (request.motivo() != null && !request.motivo().isBlank()) {
-            log.info("XP concedido com motivo: {}", request.motivo());
-        }
-
         int nivelAnterior = ficha.getNivel() != null ? ficha.getNivel() : 1;
         long xpAnterior = ficha.getXp() != null ? ficha.getXp() : 0L;
         LimiteDaFicha.XP.conferirSoma(xpAnterior, request.xp());
@@ -806,6 +812,7 @@ public class FichaService {
             fichaRepository.save(ficha);
         }
 
+        xpLancamentos.registrar(ficha, TipoLancamentoXp.CONCESSAO, request.xp(), nivelAnterior, request.motivo(), null);
         eventos.ficha(ficha, Parte.FICHA, "deu " + request.xp() + " de XP");
         return fichaResumoService.getResumo(fichaId);
     }
@@ -867,7 +874,7 @@ public class FichaService {
             FichaAtributo fichaAtributo = fichaAtributoRepository
                     .findByFichaIdAndAtributoConfigId(fichaId, req.atributoConfigId())
                     .orElseThrow(() -> new ResourceNotFoundException(
-                            "Atributo de ficha não encontrado para atributoConfigId: " + req.atributoConfigId()));
+                            "Este atributo não existe nesta ficha: " + req.atributoConfigId()));
 
             int somaAnterior = baseMaisNivel(fichaAtributo);
             if (req.base() != null) fichaAtributo.setBase(req.base());
@@ -925,7 +932,7 @@ public class FichaService {
             FichaAptidao fichaAptidao = fichaAptidaoRepository
                     .findByFichaIdAndAptidaoConfigId(fichaId, req.aptidaoConfigId())
                     .orElseThrow(() -> new ResourceNotFoundException(
-                            "Aptidão de ficha não encontrada para aptidaoConfigId: " + req.aptidaoConfigId()));
+                            "Esta aptidão não existe nesta ficha: " + req.aptidaoConfigId()));
 
             if (req.base() != null) fichaAptidao.setBase(req.base());
             // "classe" é calculada e nunca vem do cliente; "sorte" é do Mestre
@@ -1265,6 +1272,18 @@ public class FichaService {
                     retirada.delete();
                     return retirada;
                 })
+                .toList());
+
+        // FichaHabilidade
+        fichaHabilidadeRepository.saveAll(fichaHabilidadeRepository.findByFichaIdComConfig(fichaOrigemId).stream()
+                .map(h -> FichaHabilidade.builder()
+                        .ficha(novaFicha)
+                        .habilidadeConfig(h.getHabilidadeConfig())
+                        .nome(h.getNome())
+                        .danoEfeito(h.getDanoEfeito())
+                        .descricao(h.getDescricao())
+                        .custoEssencia(h.getCustoEssencia())
+                        .build())
                 .toList());
 
         // FichaDescricaoFisica

@@ -4,6 +4,10 @@ import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.catalina.connector.ClientAbortException;
+import org.apache.coyote.BadRequestException;
+import org.apache.tomcat.util.http.fileupload.FileUploadException;
+import org.apache.tomcat.util.http.fileupload.MultipartStream;
 import org.springframework.core.NestedExceptionUtils;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.PessimisticLockingFailureException;
@@ -28,10 +32,16 @@ import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
+import java.io.EOFException;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.net.SocketTimeoutException;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
+import java.util.UUID;
 
 /**
  * Global exception handler para tratamento centralizado de exceções.
@@ -289,10 +299,38 @@ public class GlobalExceptionHandler {
      * Requisição mal formada: JSON inválido, parâmetro ausente ou de tipo errado.
      */
     @ExceptionHandler({HttpMessageNotReadableException.class, MissingServletRequestParameterException.class,
-            MethodArgumentTypeMismatchException.class, MissingServletRequestPartException.class,
-            MultipartException.class})
+            MethodArgumentTypeMismatchException.class, MissingServletRequestPartException.class})
     public ResponseEntity<ErrorResponse> handleRequisicaoInvalida(Exception ex, HttpServletRequest request) {
         return erroCliente(HttpStatus.BAD_REQUEST, ValidationMessages.Erro.DADOS_INVALIDOS, ex, request);
+    }
+
+    @ExceptionHandler(MultipartException.class)
+    public ResponseEntity<ErrorResponse> handleEnvioDeArquivo(MultipartException ex, HttpServletRequest request) {
+        return falhaDoServidor(ex) ? falhaNossa(ex, request) : handleRequisicaoInvalida(ex, request);
+    }
+
+    @ExceptionHandler(UncheckedIOException.class)
+    public ResponseEntity<ErrorResponse> handleLeituraOuEscrita(UncheckedIOException ex, HttpServletRequest request) {
+        return falhaNossa(ex, request);
+    }
+
+    /**
+     * O envio falha pelo mesmo tipo de exceção nos dois casos: só a causa do fundo diz se foi o
+     * disco ou a pasta temporária (nosso) ou o que chegou (arquivo cortado, conexão, formato).
+     */
+    private static boolean falhaDoServidor(Throwable erro) {
+        return NestedExceptionUtils.getMostSpecificCause(erro) instanceof IOException causa
+                && !(causa instanceof FileUploadException || causa instanceof MultipartStream.MalformedStreamException
+                        || causa instanceof EOFException || causa instanceof SocketTimeoutException
+                        || causa instanceof ClientAbortException || causa instanceof BadRequestException);
+    }
+
+    private ResponseEntity<ErrorResponse> falhaNossa(Exception ex, HttpServletRequest request) {
+        String codigo = UUID.randomUUID().toString().substring(0, 8).toUpperCase(Locale.ROOT);
+        log.error("Erro [{}] em {}", codigo, request.getRequestURI(), ex);
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new ErrorResponse(LocalDateTime.now(),
+                HttpStatus.INTERNAL_SERVER_ERROR.value(),
+                ValidationMessages.Erro.INTERNO + " (código " + codigo + ")", request.getRequestURI()));
     }
 
     @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
@@ -369,8 +407,9 @@ public class GlobalExceptionHandler {
     @ExceptionHandler({ConstraintViolationException.class, TransactionSystemException.class})
     public ResponseEntity<?> handleEntidadeInvalida(RuntimeException ex, HttpServletRequest request) {
         if (NestedExceptionUtils.getMostSpecificCause(ex) instanceof ConstraintViolationException violacao) {
-            log.warn("Valor recusado ao gravar: {} - {}", request.getRequestURI(), violacao.getConstraintViolations()
-                    .stream().map(v -> v.getRootBeanClass().getSimpleName() + "." + v.getPropertyPath()).toList());
+            // O pedido passou pela validação de entrada: quem montou o valor recusado fomos nós
+            log.error("Valor recusado ao gravar: {} - {}", request.getRequestURI(), violacao.getConstraintViolations()
+                    .stream().map(v -> v.getRootBeanClass().getSimpleName() + "." + v.getPropertyPath()).toList(), ex);
             Map<String, String> erros = new HashMap<>();
             violacao.getConstraintViolations().forEach(v -> erros.put(v.getPropertyPath().toString(), v.getMessage()));
             return ResponseEntity.badRequest().body(new ValidationErrorResponse(LocalDateTime.now(),

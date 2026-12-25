@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.service.PapeisDeAtributo.Papel;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaItemEfeito;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito;
 import java.util.function.Function;
@@ -431,9 +432,10 @@ public class FichaCalculationService {
                 racaBonusAtributos, classeBonus, classeAptidaoBonus, vantagens, dadosOrdenados,
                 prospeccoes, itensEquipados, partes,
                 efeitos.stream().filter(e -> e.valor() >= 0).toList(), semPenalidade -> List.of());
-        int vidaSemPenalidade = vidaBruta(ficha, vida, totalDe(atributos, "VIG"));
+        PapeisDeAtributo papeis = partes.papeis();
+        int vidaSemPenalidade = vidaBruta(ficha, vida, papeis.total(Papel.VIDA, atributos));
         int essenciaSemPenalidade = essenciaBruta(ficha, essencia,
-                totalDe(atributos, "VIG"), totalDe(atributos, "SAB"));
+                papeis.total(Papel.VIDA, atributos), papeis.total(Papel.ESSENCIA, atributos));
 
         // Segunda passagem: os números que valem
         OrigensCalculo origens = aplicarParcelas(ficha, atributos, aptidoes, bonus, vida, membros,
@@ -446,16 +448,16 @@ public class FichaCalculationService {
         // PASSO 8: recalcular bônus derivados (base via fórmula + demais parcelas)
         recalcularBonus(ficha, atributos, bonus);
 
-        // PASSO 10: encontrar VIG e SAB pelo atributoConfig.abreviacao
-        int vigorTotal = totalDe(atributos, "VIG");
-        int sabedoriaTotal = totalDe(atributos, "SAB");
+        // PASSO 10: atributos de vida e de essência (escolha do Mestre ou sigla)
+        int vigorTotal = papeis.total(Papel.VIDA, atributos);
+        int sabedoriaTotal = papeis.total(Papel.ESSENCIA, atributos);
 
         // PASSO 11: recalcular estado (vida, membros, essência, ameaça)
         recalcularEstado(ficha, vida, membros, essencia, ameaca, vigorTotal, sabedoriaTotal,
                 vidaSemPenalidade, essenciaSemPenalidade);
 
         registrarParcelasDaFicha(origens, ficha, atributos, aptidoes, bonus, vida, essencia,
-                vigorTotal, sabedoriaTotal);
+                vigorTotal, sabedoriaTotal, papeis);
         registrarParcelasDaAmeaca(origens, ficha, ameaca);
 
         return origens;
@@ -487,7 +489,7 @@ public class FichaCalculationService {
         // PASSO 0: aplicar efeitos de vantagens (antes dos demais cálculos)
         // zerarContribuicoesVantagens é sempre chamado (dentro de aplicarEfeitosVantagens)
         // para garantir idempotência mesmo quando não há vantagens.
-        aplicarEfeitosVantagens(
+        List<FormulaDaFicha> formulas = aplicarEfeitosVantagens(
                 vantagens != null ? vantagens : List.of(),
                 atributos, aptidoes, bonus, vida, membros, essencia,
                 dadosOrdenados != null ? dadosOrdenados : List.of(),
@@ -508,17 +510,17 @@ public class FichaCalculationService {
 
         // PASSO 5: zerar contribuições de itens e reaplicar efeitos dos itens equipados
         zerarContribuicoesItens(bonus, vida, essencia, ameaca);
-        List<FormulaDeItem> formulas = aplicarEfeitosItens(ficha,
+        formulas.addAll(aplicarEfeitosItens(ficha,
                 itensEquipados != null ? itensEquipados : List.of(),
                 atributos, aptidoes, bonus, vida, essencia, ameaca, origens,
-                partes.ligada(ParteDoJogo.DURABILIDADE));
+                partes.ligada(ParteDoJogo.DURABILIDADE)));
 
         // Efeitos temporários: depois de tudo o que é permanente, antes dos totais
         zerarAjustes(atributos, aptidoes, bonus, vida, essencia, ameaca);
         aplicarEfeitosTemporarios(efeitos, atributos, aptidoes, bonus, vida, essencia, ameaca, origens);
         recalcularAtributos(atributos);
 
-        // Fórmulas de item que somam em atributo: antes do excesso de peso, que mede a Força com elas
+        // Fórmulas (vantagem e item) que somam em atributo: antes do excesso de peso, que mede a Força com elas
         aplicarFormulasDeAtributo(ficha, formulas, atributos, origens);
         recalcularAtributos(atributos);
 
@@ -533,15 +535,6 @@ public class FichaCalculationService {
         return origens;
     }
 
-    private static int totalDe(List<FichaAtributo> atributos, String sigla) {
-        return atributos.stream()
-                .filter(a -> a.getAtributoConfig() != null
-                        && sigla.equalsIgnoreCase(a.getAtributoConfig().getAbreviacao()))
-                .mapToInt(a -> a.getTotal() != null ? a.getTotal() : 0)
-                .findFirst()
-                .orElse(0);
-    }
-
     /** Parcelas que já são campos da ficha; raça, classe, vantagem e item entram onde são aplicadas. */
     private void registrarParcelasDaFicha(
             OrigensCalculo origens,
@@ -552,7 +545,8 @@ public class FichaCalculationService {
             FichaVida vida,
             FichaEssencia essencia,
             int vigorTotal,
-            int sabedoriaTotal) {
+            int sabedoriaTotal,
+            PapeisDeAtributo papeis) {
 
         for (FichaAtributo atributo : atributos) {
             origens.adicionar(atributo, TipoOrigem.PONTOS, "Pontos", atributo.getBase());
@@ -582,17 +576,23 @@ public class FichaCalculationService {
             origens.adicionar(fichaBonus, TipoOrigem.OUTROS, "Outros", fichaBonus.getOutros());
         }
 
-        String vigor = nomeDoAtributo(atributos, "VIG", "Vigor");
-        origens.adicionar(vida, parcelaDeFormula(vigor, vigorTotal, "VIG", Map.of("VIG", vigorTotal)));
+        String vigor = papeis.nome(Papel.VIDA, atributos);
+        String siglaVida = papeis.sigla(Papel.VIDA, atributos);
+        origens.adicionar(vida, parcelaDeFormula(vigor, vigorTotal, siglaVida, Map.of(siglaVida, vigorTotal)));
         origens.adicionar(vida, TipoOrigem.NIVEL, "Nível", nivelFicha);
         origens.adicionar(vida, TipoOrigem.OUTROS, "Renascimentos", ficha.getRenascimentos());
         origens.adicionar(vida, TipoOrigem.OUTROS, "Outros", vida.getOutros());
         registrarMinimoZero(origens, vida, vidaBruta(ficha, vida, vigorTotal));
 
-        String sabedoria = nomeDoAtributo(atributos, "SAB", "Sabedoria");
+        String sabedoria = papeis.nome(Papel.ESSENCIA, atributos);
+        String siglaEssencia = papeis.sigla(Papel.ESSENCIA, atributos);
+        // Os dois papéis podem ser o mesmo atributo: Map.of recusaria a chave repetida
+        Map<String, Integer> daEssencia = new LinkedHashMap<>();
+        daEssencia.put(siglaVida, vigorTotal);
+        daEssencia.put(siglaEssencia, sabedoriaTotal);
         origens.adicionar(essencia, parcelaDeFormula("(" + vigor + " + " + sabedoria + ") / 2",
-                (int) Math.floor((vigorTotal + sabedoriaTotal) / 2.0), "(VIG + SAB) / 2",
-                Map.of("VIG", vigorTotal, "SAB", sabedoriaTotal)));
+                (int) Math.floor((vigorTotal + sabedoriaTotal) / 2.0),
+                "(" + siglaVida + " + " + siglaEssencia + ") / 2", daEssencia));
         origens.adicionar(essencia, TipoOrigem.NIVEL, "Nível", nivelFicha);
         origens.adicionar(essencia, TipoOrigem.OUTROS, "Renascimentos", ficha.getRenascimentos());
         origens.adicionar(essencia, TipoOrigem.OUTROS, "Outros", essencia.getOutros());
@@ -692,22 +692,13 @@ public class FichaCalculationService {
         if (formula != null) {
             variaveis.forEach((sigla, total) -> {
                 // Aceita minúscula e número colado ("2vig"), que também calculam
-                if (Pattern.compile("(?<![A-Za-z_])" + Pattern.quote(sigla) + "(?![A-Za-z0-9_])",
-                        Pattern.CASE_INSENSITIVE).matcher(formula).find()) {
+                if (Pattern.compile("(?<![\\p{L}_])" + Pattern.quote(sigla) + "(?![\\p{L}0-9_])",
+                        Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE).matcher(formula).find()) {
                     usadas.put(sigla, total);
                 }
             });
         }
         return usadas;
-    }
-
-    private String nomeDoAtributo(List<FichaAtributo> atributos, String sigla, String padrao) {
-        return atributos.stream()
-                .filter(a -> a.getAtributoConfig() != null
-                        && sigla.equalsIgnoreCase(a.getAtributoConfig().getAbreviacao()))
-                .map(a -> a.getAtributoConfig().getNome())
-                .findFirst()
-                .orElse(padrao);
     }
 
     // ==================== PROSPECÇÃO ====================
@@ -882,8 +873,8 @@ public class FichaCalculationService {
      *
      * <p>Processa os tipos de {@link br.com.hydroom.rpg.fichacontrolador.model.enums.TipoEfeito}:
      * BONUS_ATRIBUTO, BONUS_APTIDAO, BONUS_VIDA, BONUS_ESSENCIA, BONUS_DERIVADO,
-     * BONUS_VIDA_MEMBRO e DADO_UP.
-     * Tipo restante (FORMULA_CUSTOMIZADA) é ignorado e será implementado em task subsequente.</p>
+     * BONUS_VIDA_MEMBRO e DADO_UP. FORMULA_CUSTOMIZADA com fórmula e alvo é devolvida para ser
+     * calculada junto das fórmulas de item; sem alvo é só descrição.</p>
      *
      * <p>Chamado no PASSO 0 de recalcular(), antes do reset das demais parcelas e antes
      * de recalcularAtributos(). A ordem é crítica: os bônus de vantagem em atributos devem
@@ -899,7 +890,7 @@ public class FichaCalculationService {
      * @param dadosOrdenados lista de DadoProspeccaoConfig ordenada por ordemExibicao ASC
      * @param prospeccoes    lista de FichaProspeccao da ficha
      */
-    private void aplicarEfeitosVantagens(
+    private List<FormulaDaFicha> aplicarEfeitosVantagens(
             List<FichaVantagem> vantagens,
             List<FichaAtributo> atributos,
             List<FichaAptidao> aptidoes,
@@ -928,6 +919,8 @@ public class FichaCalculationService {
         Map<Long, FichaVidaMembro> membrosMap = membros.stream()
                 .filter(m -> m.getMembroCorpoConfig() != null)
                 .collect(Collectors.toMap(m -> m.getMembroCorpoConfig().getId(), m -> m));
+
+        List<FormulaDaFicha> formulas = new ArrayList<>();
 
         for (FichaVantagem fichaVantagem : vantagens) {
             if (fichaVantagem.getVantagemConfig() == null) {
@@ -1009,7 +1002,12 @@ public class FichaCalculationService {
                         }
                     }
                     case DADO_UP -> { /* tratado em lote após o loop — ver abaixo */ }
-                    default -> { /* FORMULA_CUSTOMIZADA — implementado em task subsequente */ }
+                    case FORMULA_CUSTOMIZADA -> {
+                        if (efeito.getFormula() != null && !efeito.getFormula().isBlank()
+                                && (efeito.getAtributoAlvo() != null || efeito.getBonusAlvo() != null)) {
+                            formulas.add(formulaDeVantagem(fichaVantagem, efeito, nivel));
+                        }
+                    }
                 }
             }
         }
@@ -1019,6 +1017,17 @@ public class FichaCalculationService {
         for (FichaProspeccao prospeccao : prospeccoes) {
             prospeccao.setDadoDisponivel(dadoResultante);
         }
+        return formulas;
+    }
+
+    private FormulaDaFicha formulaDeVantagem(FichaVantagem fichaVantagem, VantagemEfeito efeito, int nivel) {
+        VantagemConfig config = fichaVantagem.getVantagemConfig();
+        return new FormulaDaFicha(TipoOrigem.VANTAGEM, config.getNome(),
+                config.getTipoVantagem() == TipoVantagem.INSOLITUS, efeito.getFormula(),
+                Map.of("nivel_vantagem", nivel),
+                efeito.getAtributoAlvo() == null ? null : efeito.getAtributoAlvo().getId(), null,
+                efeito.getBonusAlvo() == null ? null : efeito.getBonusAlvo().getId(), null,
+                "VantagemEfeito ID " + efeito.getId());
     }
 
     private OrigemValorResponse parcelaDeVantagem(FichaVantagem fichaVantagem, int valor) {
@@ -1073,7 +1082,7 @@ public class FichaCalculationService {
      *
      * <p>Tipos suportados: BONUS_DERIVADO, BONUS_VIDA, BONUS_ESSENCIA, BONUS_ATRIBUTO, BONUS_APTIDAO.</p>
      */
-    private List<FormulaDeItem> aplicarEfeitosItens(
+    private List<FormulaDaFicha> aplicarEfeitosItens(
             Ficha ficha,
             List<FichaItem> itensEquipados,
             List<FichaAtributo> atributos,
@@ -1085,7 +1094,7 @@ public class FichaCalculationService {
             OrigensCalculo origens,
             boolean itemQuebra) {
 
-        List<FormulaDeItem> formulas = new ArrayList<>();
+        List<FormulaDaFicha> formulas = new ArrayList<>();
         int ameacaDosItens = 0;
         if (itensEquipados == null || itensEquipados.isEmpty()) return formulas;
 
@@ -1162,7 +1171,7 @@ public class FichaCalculationService {
                     }
                     case FORMULA_CUSTOMIZADA -> {
                         if (RegraEfeitoItem.temUmAlvo(efeito)) {
-                            formulas.add(new FormulaDeItem(fichaItem.getNome(), efeito));
+                            formulas.add(formulaDeItem(fichaItem.getNome(), efeito));
                         } else {
                             log.warn("Fórmula de item sem alvo — ItemEfeito ID {}", efeito.getId());
                         }
@@ -1206,20 +1215,31 @@ public class FichaCalculationService {
         return formulas;
     }
 
-    private record FormulaDeItem(String item, ItemEfeito efeito) {}
+    /** Fórmula de vantagem ou de item, com o alvo já resolvido e as variáveis que só ela enxerga. */
+    private record FormulaDaFicha(TipoOrigem origem, String nome, boolean insolitus, String formula,
+                                  Map<String, Integer> proprias, Long atributoId, Long aptidaoId, Long bonusId,
+                                  AlvoEfeito alvoFixo, String referencia) {}
 
-    /** Fórmulas de item em atributo: todas enxergam os totais de antes delas, para a ordem não mudar o resultado. */
+    private FormulaDaFicha formulaDeItem(String item, ItemEfeito efeito) {
+        return new FormulaDaFicha(TipoOrigem.ITEM, item, false, efeito.getFormula(), Map.of(),
+                efeito.getAtributoAlvo() == null ? null : efeito.getAtributoAlvo().getId(),
+                efeito.getAptidaoAlvo() == null ? null : efeito.getAptidaoAlvo().getId(),
+                efeito.getBonusAlvo() == null ? null : efeito.getBonusAlvo().getId(),
+                efeito.getAlvoFormula(), "ItemEfeito ID " + efeito.getId());
+    }
+
+    /** Fórmulas em atributo: todas enxergam os totais de antes delas, para a ordem não mudar o resultado. */
     private void aplicarFormulasDeAtributo(
             Ficha ficha,
-            List<FormulaDeItem> formulas,
+            List<FormulaDaFicha> formulas,
             List<FichaAtributo> atributos,
             OrigensCalculo origens) {
 
         Map<String, Integer> antes = variaveisDeItem(ficha, atributos);
         List<Runnable> somas = new ArrayList<>();
-        for (FormulaDeItem formula : formulas) {
-            if (formula.efeito().getAtributoAlvo() == null) continue;
-            Long alvoId = formula.efeito().getAtributoAlvo().getId();
+        for (FormulaDaFicha formula : formulas) {
+            if (formula.atributoId() == null) continue;
+            Long alvoId = formula.atributoId();
             int valor = avaliar(formula, antes);
             atributos.stream()
                     .filter(a -> a.getAtributoConfig() != null && a.getAtributoConfig().getId().equals(alvoId))
@@ -1232,10 +1252,10 @@ public class FichaCalculationService {
         somas.forEach(Runnable::run);
     }
 
-    /** As outras fórmulas de item usam os totais finais dos atributos. */
+    /** As outras fórmulas usam os totais finais dos atributos. */
     private void aplicarDemaisFormulas(
             Ficha ficha,
-            List<FormulaDeItem> formulas,
+            List<FormulaDaFicha> formulas,
             List<FichaAtributo> atributos,
             List<FichaAptidao> aptidoes,
             List<FichaBonus> bonus,
@@ -1246,32 +1266,35 @@ public class FichaCalculationService {
         if (formulas.isEmpty()) return;
 
         Map<String, Integer> finais = variaveisDeItem(ficha, atributos);
-        for (FormulaDeItem formula : formulas) {
-            ItemEfeito efeito = formula.efeito();
-            if (efeito.getAtributoAlvo() != null) continue;
+        for (FormulaDaFicha formula : formulas) {
+            if (formula.atributoId() != null) continue;
             int valor = avaliar(formula, finais);
-            if (efeito.getAptidaoAlvo() != null) {
+            if (formula.aptidaoId() != null) {
                 aptidoes.stream()
                         .filter(a -> a.getAptidaoConfig() != null
-                                && a.getAptidaoConfig().getId().equals(efeito.getAptidaoAlvo().getId()))
+                                && a.getAptidaoConfig().getId().equals(formula.aptidaoId()))
                         .findFirst()
                         .ifPresent(a -> {
                             a.setOutros(a.getOutros() + valor);
                             registrarFormula(origens, a, formula, valor);
                         });
-            } else if (efeito.getBonusAlvo() != null) {
+            } else if (formula.bonusId() != null) {
                 bonus.stream()
                         .filter(b -> b.getBonusConfig() != null
-                                && b.getBonusConfig().getId().equals(efeito.getBonusAlvo().getId()))
+                                && b.getBonusConfig().getId().equals(formula.bonusId()))
                         .findFirst()
                         .ifPresent(b -> {
-                            b.setItens(b.getItens() + valor);
+                            if (formula.origem() == TipoOrigem.VANTAGEM) {
+                                b.setVantagens(b.getVantagens() + valor);
+                            } else {
+                                b.setItens(b.getItens() + valor);
+                            }
                             registrarFormula(origens, b, formula, valor);
                         });
-            } else if (efeito.getAlvoFormula() == AlvoEfeito.VIDA) {
+            } else if (formula.alvoFixo() == AlvoEfeito.VIDA) {
                 vida.setItens(vida.getItens() + valor);
                 registrarFormula(origens, vida, formula, valor);
-            } else if (efeito.getAlvoFormula() == AlvoEfeito.ESSENCIA) {
+            } else if (formula.alvoFixo() == AlvoEfeito.ESSENCIA) {
                 essencia.setItens(essencia.getItens() + valor);
                 registrarFormula(origens, essencia, formula, valor);
             }
@@ -1285,22 +1308,24 @@ public class FichaCalculationService {
     }
 
     /** Fórmula que não dá para calcular vale zero: não derruba a ficha. */
-    private int avaliar(FormulaDeItem formula, Map<String, Integer> variaveis) {
+    private int avaliar(FormulaDaFicha formula, Map<String, Integer> variaveis) {
+        Map<String, Integer> todas = new HashMap<>(variaveis);
+        todas.putAll(formula.proprias());
         try {
-            double resultado = formulaEvaluatorService.calcularDerivado(formula.efeito().getFormula(), variaveis);
+            double resultado = formulaEvaluatorService.calcularDerivado(formula.formula(), todas);
             if (Double.isFinite(resultado)) {
                 return (int) Math.round(resultado);
             }
-            log.warn("Fórmula de item sem resultado — ItemEfeito ID {}", formula.efeito().getId());
+            log.warn("Fórmula sem resultado — {}", formula.referencia());
         } catch (Exception e) {
-            log.warn("Erro na fórmula de item — ItemEfeito ID {}: {}", formula.efeito().getId(), e.getMessage());
+            log.warn("Erro na fórmula — {}: {}", formula.referencia(), e.getMessage());
         }
         return 0;
     }
 
-    private void registrarFormula(OrigensCalculo origens, Object alvo, FormulaDeItem formula, int valor) {
-        origens.adicionar(alvo, new OrigemValorResponse(TipoOrigem.ITEM, formula.item(), valor, false,
-                formula.efeito().getFormula(), null));
+    private void registrarFormula(OrigensCalculo origens, Object alvo, FormulaDaFicha formula, int valor) {
+        origens.adicionar(alvo, new OrigemValorResponse(formula.origem(), formula.nome(), valor, formula.insolitus(),
+                formula.formula(), null));
     }
 
     /**

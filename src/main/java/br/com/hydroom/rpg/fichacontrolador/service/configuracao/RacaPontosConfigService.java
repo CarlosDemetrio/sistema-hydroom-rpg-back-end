@@ -64,7 +64,7 @@ public class RacaPontosConfigService {
             .orElseThrow(() -> new ResourceNotFoundException("RacaPontosConfig", pontosConfigId));
 
         if (!existente.getRaca().getId().equals(racaId)) {
-            throw new ValidationException("RacaPontosConfig não pertence à raça informada.");
+            throw new ValidationException("Esses pontos não são desta raça.");
         }
 
         if (!existente.getNivel().equals(atualizado.getNivel())
@@ -86,7 +86,7 @@ public class RacaPontosConfigService {
             .orElseThrow(() -> new ResourceNotFoundException("RacaPontosConfig", pontosConfigId));
 
         if (!existente.getRaca().getId().equals(racaId)) {
-            throw new ValidationException("RacaPontosConfig não pertence à raça informada.");
+            throw new ValidationException("Esses pontos não são desta raça.");
         }
 
         existente.delete();

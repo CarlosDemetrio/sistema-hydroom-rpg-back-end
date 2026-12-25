@@ -1,0 +1,1 @@
+- Medida: as três opções do Diário (Anotações, Imagens, Mural) ficam uma fração abaixo de 44 px de altura (arredonda para 44). É o p-selectbutton padrão; não mexi.

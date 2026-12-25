@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.repository;
 
+import br.com.hydroom.rpg.fichacontrolador.model.enums.FichaStatus;
+import java.util.Collection;
 import br.com.hydroom.rpg.fichacontrolador.model.Ficha;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -303,6 +305,11 @@ public interface FichaRepository extends JpaRepository<Ficha, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT f FROM Ficha f WHERE f.id = :id")
     Optional<Ficha> findByIdParaAlterar(@Param("id") Long id);
+
+    /** Trava, em ordem de id, as fichas que um recálculo do jogo vai gravar. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT f FROM Ficha f WHERE f.jogo.id = :jogoId AND f.status NOT IN :paradas ORDER BY f.id")
+    List<Ficha> travarDoJogo(@Param("jogoId") Long jogoId, @Param("paradas") Collection<FichaStatus> paradas);
 
     /**
      * [isNpc, visivelGlobalmente, jogoId] da ficha. Não carrega a entidade: os services que a

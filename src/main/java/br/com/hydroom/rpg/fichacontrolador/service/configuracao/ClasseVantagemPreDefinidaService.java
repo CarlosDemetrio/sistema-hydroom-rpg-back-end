@@ -78,7 +78,7 @@ public class ClasseVantagemPreDefinidaService {
             .orElseThrow(() -> new ResourceNotFoundException("ClasseVantagemPreDefinida", predefinidaId));
 
         if (!existente.getClassePersonagem().getId().equals(classeId)) {
-            throw new ValidationException("ClasseVantagemPreDefinida não pertence à classe informada.");
+            throw new ValidationException("Essa vantagem pré-definida não é desta classe.");
         }
 
         existente.delete();

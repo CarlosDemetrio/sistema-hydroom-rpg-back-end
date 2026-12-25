@@ -151,7 +151,7 @@ public class ItemEfeitoService {
         switch (request.tipoEfeito()) {
             case BONUS_ATRIBUTO -> {
                 if (request.atributoAlvoId() == null) {
-                    throw new ValidationException("atributoAlvoId é obrigatório para BONUS_ATRIBUTO");
+                    throw new ValidationException("Escolha o atributo que recebe o bônus.");
                 }
                 AtributoConfig atributo = atributoRepository.findById(request.atributoAlvoId())
                     .filter(doJogo(jogoId))
@@ -160,7 +160,7 @@ public class ItemEfeitoService {
             }
             case BONUS_APTIDAO -> {
                 if (request.aptidaoAlvoId() == null) {
-                    throw new ValidationException("aptidaoAlvoId é obrigatório para BONUS_APTIDAO");
+                    throw new ValidationException("Escolha a aptidão que recebe o bônus.");
                 }
                 AptidaoConfig aptidao = aptidaoRepository.findById(request.aptidaoAlvoId())
                     .filter(doJogo(jogoId))
@@ -169,7 +169,7 @@ public class ItemEfeitoService {
             }
             case BONUS_DERIVADO -> {
                 if (request.bonusAlvoId() == null) {
-                    throw new ValidationException("bonusAlvoId é obrigatório para BONUS_DERIVADO");
+                    throw new ValidationException("Escolha o bônus que recebe o valor.");
                 }
                 BonusConfig bonus = bonusRepository.findById(request.bonusAlvoId())
                     .filter(doJogo(jogoId))
@@ -217,7 +217,7 @@ public class ItemEfeitoService {
             default -> {
                 if (efeito.getValorFixo() == null) {
                     throw new ValidationException(
-                        "valorFixo é obrigatório para o tipo " + efeito.getTipoEfeito()
+                        "Informe o valor do efeito."
                     );
                 }
             }

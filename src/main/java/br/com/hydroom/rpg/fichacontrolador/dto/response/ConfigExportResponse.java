@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.dto.response;
 
+import br.com.hydroom.rpg.fichacontrolador.model.enums.ModoCustoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.QuantiaInteira;
 import tools.jackson.databind.annotation.JsonDeserialize;
 import jakarta.validation.Valid;
@@ -45,14 +46,34 @@ public record ConfigExportResponse(
         List<DificuldadeNpcExport> dificuldadesNpc,
         RegrasExport regras
 ,
-        List<MoedaExport> moedas) {
+        List<MoedaExport> moedas,
+        List<CondicaoExport> condicoes) {
+    public record CondicaoExport(String nome, String descricao, String cor,
+            br.com.hydroom.rpg.fichacontrolador.model.enums.DuracaoCondicao duracaoTipo, Integer duracaoRodadas,
+            Boolean acumula, Boolean jogadorPodeAplicar, Integer danoPorRodada, Integer ordemExibicao,
+            List<@NotNull EfeitoCondicaoExport> efeitos) {}
+
+    public record EfeitoCondicaoExport(
+            br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito alvo, String alvoNome, Integer valor) {}
+
     /** Partes desligadas por nome de ParteDoJogo; nome desconhecido é ignorado. */
     public record RegrasExport(
             List<String> partesDesligadas,
             Boolean danoMembroAfetaVidaTotal,
             /* Nulo em arquivo antigo: as faixas do jogo ficam como estão */
-            List<@NotNull @Valid FaixaCargaExport> faixasCarga
-    ) {}
+            List<@NotNull @Valid FaixaCargaExport> faixasCarga,
+            /* Nulo em arquivo antigo: o modo do jogo fica como está */
+            ModoCustoVantagem modoCustoVantagem,
+            /* Abreviação do atributo escolhido; nulo sem escolha, e o jogo de destino fica como está */
+            String atributoVida,
+            String atributoEssencia,
+            String atributoCarga
+    ) {
+        public RegrasExport(List<String> partesDesligadas, Boolean danoMembroAfetaVidaTotal,
+                            List<FaixaCargaExport> faixasCarga) {
+            this(partesDesligadas, danoMembroAfetaVidaTotal, faixasCarga, null, null, null, null);
+        }
+    }
 
     public record FaixaCargaExport(Integer aPartirDe, List<@NotNull @Valid PenalidadeCargaExport> penalidades) {}
 
@@ -277,7 +298,10 @@ public record ConfigExportResponse(
 
     public record ItemRequisitoExport(TipoRequisito tipo, String alvo, Integer valorMinimo) {}
 
-    public record HabilidadeExport(String nome, String descricao, String danoEfeito, Integer ordemExibicao) {}
+    public record HabilidadeExport(String nome, String descricao, String danoEfeito, Integer ordemExibicao,
+            @jakarta.validation.constraints.Min(value = 0, message = br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages.Habilidade.CUSTO_ESSENCIA_FAIXA)
+            @jakarta.validation.constraints.Max(value = br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages.Limites.CUSTO_ESSENCIA_MAX, message = br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages.Habilidade.CUSTO_ESSENCIA_FAIXA)
+            Integer custoEssencia) {}
 
     public record DificuldadeNpcExport(
             String nome,

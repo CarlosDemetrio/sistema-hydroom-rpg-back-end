@@ -27,6 +27,16 @@ Para desligar uma camada, no Coolify, variável da `ficha-api` (sem mudar códig
 
 Depois de restaurar o banco, reiniciar o servidor.
 
+### Restaurar cópia do banco: a IA volta desligada ou não reabre
+
+A cópia traz de volta chaves de IA revogadas depois dela, e traz também o interruptor como estava. **Antes de reabrir o site**, com a `ficha-api` parada e a cópia já restaurada, desligar no banco:
+
+```sql
+update configuracao_ia set ligada = false;
+```
+
+(Se a tabela não existir, a cópia é de antes da IA e não há o que desligar.) Só religar depois de as chaves revogadas terem sido revogadas de novo: ligar a IA devolve o acesso a todas as que a cópia trouxe.
+
 # Primeira publicação, direto em hydroon.com.br
 
 Não há endereço provisório: o que se provaria nele é conferido logo depois de publicar. Publique num horário em que ninguém vá jogar.

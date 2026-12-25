@@ -191,8 +191,9 @@ public class FichaCalculationService {
         int vidaTotal = Math.max(0, bruto);
         // Penalidade temporária não tira vida atual: o teto é o total sem ela
         int teto = Math.max(0, bruto + penalidades.vida() + penalidades.vigor());
-        vida.setVidaAtual(ajustarAtual(ficha, vida.getVidaAtual(), vida.getVidaTotal(), vidaTotal, teto));
+        vida.setVidaAtual(ajustarAtual(ficha, vida.getVidaAtual(), vida.tetoOuTotal(), teto));
         vida.setVidaTotal(vidaTotal);
+        vida.setTeto(teto);
 
         return vidaTotal;
     }
@@ -239,8 +240,9 @@ public class FichaCalculationService {
         int baseSemPenalidade = PenalidadesTemporarias.base(vigorTotal + penalidades.vigor(),
                 sabedoriaTotal + penalidades.sabedoria());
         int teto = Math.max(0, bruto + penalidades.essencia() + baseSemPenalidade - baseEssencia);
-        essencia.setEssenciaAtual(ajustarAtual(ficha, essencia.getEssenciaAtual(), essencia.getTotal(), total, teto));
+        essencia.setEssenciaAtual(ajustarAtual(ficha, essencia.getEssenciaAtual(), essencia.tetoOuTotal(), teto));
         essencia.setTotal(total);
+        essencia.setTeto(teto);
 
         return total;
     }
@@ -248,18 +250,16 @@ public class FichaCalculationService {
     /**
      * Valor atual de vida ou essência depois que o total é recalculado.
      * Só {@code null} é "não inicializado": zero é um personagem sem nada sobrando.
-     * Em rascunho o atual acompanha o total, mantendo o que já foi perdido;
-     * fora do rascunho o atual fica como está. Nunca passa do teto (o total sem as penalidades
-     * temporárias); a leitura é que mostra o corte.
+     * O teto é o total sem as penalidades temporárias. Em rascunho o atual acompanha o teto,
+     * mantendo o que já foi perdido; fora do rascunho fica como está, sem passar dele.
+     * A leitura é que mostra o corte.
      */
-    private int ajustarAtual(Ficha ficha, Integer atual, Integer totalAnterior, int totalNovo, int teto) {
+    private int ajustarAtual(Ficha ficha, Integer atual, int tetoAnterior, int teto) {
         if (atual == null) {
-            return totalNovo;
+            return teto;
         }
         if (ficha.getStatus() == FichaStatus.RASCUNHO) {
-            int perdido = Math.max(0, (totalAnterior != null ? totalAnterior : 0) - atual);
-            // Sem nada perdido, o atual fica cheio também por baixo de uma penalidade
-            return perdido == 0 ? teto : Math.max(0, totalNovo - perdido);
+            return Math.max(0, teto - Math.max(0, tetoAnterior - atual));
         }
         return Math.min(atual, teto);
     }

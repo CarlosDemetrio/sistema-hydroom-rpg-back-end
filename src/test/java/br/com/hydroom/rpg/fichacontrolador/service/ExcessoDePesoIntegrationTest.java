@@ -41,6 +41,9 @@ class ExcessoDePesoIntegrationTest {
     @Autowired private FichaService fichaService;
     @Autowired private FichaResumoService resumoService;
     @Autowired private FichaItemService itemService;
+
+    @Autowired
+    private CargaService cargaService;
     @Autowired private FichaVidaService vidaService;
     @Autowired private FichaAjusteService ajusteService;
     @Autowired private RegrasJogoService regrasService;
@@ -79,7 +82,7 @@ class ExcessoDePesoIntegrationTest {
         jdbc.update("UPDATE ficha_atributos SET base = 10 WHERE ficha_id = ?", fichaId);
         fichaService.recalcularFicha(fichaId);
         sincronizar();
-        limite = itemService.calcularCapacidadeCarga(fichaId);
+        limite = cargaService.limite(fichaId);
         assertThat(limite).isPositive();
     }
 
@@ -134,7 +137,7 @@ class ExcessoDePesoIntegrationTest {
             sincronizar();
             assertThat(total(forca)).isEqualTo(cheia - 8);
             assertThat(carga().limite()).isEqualByComparingTo(limite);
-            assertThat(itemService.calcularCapacidadeCarga(fichaId)).isEqualByComparingTo(limite);
+            assertThat(cargaService.limite(fichaId)).isEqualByComparingTo(limite);
         }
         ajusteService.criar(fichaId, new FichaAjusteRequest(AlvoEfeito.ATRIBUTO, forca.getId(), 50, "Touro", null));
         sincronizar();
@@ -160,6 +163,23 @@ class ExcessoDePesoIntegrationTest {
         sincronizar();
 
         assertThat(vidaService.getEstadoCombate(fichaId).vidaAtual()).isEqualTo(cheia);
+    }
+
+    @Test
+    @DisplayName("Cópia de ficha com excesso de peso nasce cheia e continua cheia sem o peso")
+    void copiaComPesoNasceCheia() {
+        salvar(faixa(100, penalidade(AlvoEfeito.VIDA, null, 4)));
+        int cheia = vidaService.getEstadoCombate(fichaId).vidaTotal();
+        carregar(limite.add(BigDecimal.ONE));
+        jdbc.update("UPDATE ficha_vida SET vida_atual = ? WHERE ficha_id = ?", cheia - 2, fichaId);
+
+        Long copia = fichaService.duplicar(fichaId, "Cópia", false).getId();
+        sincronizar();
+        salvar();
+        fichaService.recalcularFicha(copia);
+        sincronizar();
+
+        assertThat(vidaService.getEstadoCombate(copia).vidaAtual()).isEqualTo(cheia);
     }
 
     @Test

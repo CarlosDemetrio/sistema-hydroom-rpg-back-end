@@ -15,7 +15,6 @@ import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.model.Ficha;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaAcaoSessao;
-import br.com.hydroom.rpg.fichacontrolador.model.FichaAtributo;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaEssencia;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaProspeccao;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaVida;
@@ -25,7 +24,6 @@ import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.FichaStatus;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaAcaoSessaoRepository;
-import br.com.hydroom.rpg.fichacontrolador.repository.FichaAtributoRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaEssenciaRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaProspeccaoRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaRepository;
@@ -60,8 +58,6 @@ import java.util.List;
 @RequiredArgsConstructor
 public class FichaVidaService {
 
-    private final FichaAtributoRepository fichaAtributoRepository;
-    private final EfeitosTemporariosService efeitosTemporariosService;
     private final CargaService cargaService;
     private final FichaRepository fichaRepository;
     private final FichaVidaRepository fichaVidaRepository;
@@ -275,17 +271,17 @@ public class FichaVidaService {
 
         FichaAcaoSessao efeito = FichaAcaoSessao.builder().id(acao.id()).fichaId(fichaId).build();
         switch (acao.tipo()) {
-            case VIDA -> efeito.setVida(somarVida(combate.vida(), acao.valor()));
+            case VIDA -> somarVida(combate.vida(), acao.valor(), efeito);
             case ESSENCIA -> {
                 if (!combate.temEssencia()) {
                     return recusada(acao, ParteDoJogo.ESSENCIA.getRecusa(), combate.vida());
                 }
-                efeito.setEssencia(somarEssencia(combate.essencia(), acao.valor()));
+                somarEssencia(combate.essencia(), acao.valor(), efeito);
             }
             case MEMBRO -> {
                 if (!combate.regras().usaDanoPorMembro()) {
                     if (combate.regras().danoMembroAfetaVidaTotal()) {
-                        efeito.setVida(somarVida(combate.vida(), acao.valor()));
+                        somarVida(combate.vida(), acao.valor(), efeito);
                     }
                 } else {
                     FichaVidaMembro membro = combate.membro(acao.membroId());
@@ -295,7 +291,7 @@ public class FichaVidaService {
                     efeito.setMembroId(acao.membroId());
                     efeito.setMembroValor(somarNoMembro(membro, acao.valor()));
                     if (combate.regras().danoMembroAfetaVidaTotal()) {
-                        efeito.setVida(somarVida(combate.vida(), efeito.getMembroValor()));
+                        somarVida(combate.vida(), efeito.getMembroValor(), efeito);
                     }
                 }
             }
@@ -313,7 +309,7 @@ public class FichaVidaService {
                 if (alvo.isDesfeita()) {
                     return recusada(acao, "Essa mudança já foi desfeita.", combate.vida());
                 }
-                if (alvo.getEssencia() != 0 && !combate.temEssencia()) {
+                if (alvo.essenciaGravada() != 0 && !combate.temEssencia()) {
                     return recusada(acao, ParteDoJogo.ESSENCIA.getRecusa(), combate.vida());
                 }
                 desfazer(alvo, efeito, combate);
@@ -321,7 +317,7 @@ public class FichaVidaService {
             }
             case RESTAURAR -> {
                 marcarAcoesComoRestauradas(fichaId);
-                encher(combate.ficha(), combate.vida(), combate.temEssencia() ? combate.essencia() : null, combate.membros());
+                encher(combate.vida(), combate.temEssencia() ? combate.essencia() : null, combate.membros());
                 efeito.setRestauracao(true);
             }
         }
@@ -333,11 +329,11 @@ public class FichaVidaService {
 
     /** Aplica o contrário do efeito gravado, sem olhar se o desconto na vida ainda vale. */
     private void desfazer(FichaAcaoSessao alvo, FichaAcaoSessao efeito, CombateEmCurso combate) {
-        if (alvo.getVida() != 0) {
-            efeito.setVida(somarVida(combate.vida(), -alvo.getVida()));
+        if (alvo.vidaGravada() != 0) {
+            reverterVida(combate.vida(), alvo.vidaGravada(), efeito);
         }
-        if (alvo.getEssencia() != 0) {
-            efeito.setEssencia(somarEssencia(combate.essencia(), -alvo.getEssencia()));
+        if (alvo.essenciaGravada() != 0) {
+            reverterEssencia(combate.essencia(), alvo.essenciaGravada(), efeito);
         }
         if (alvo.getMembroId() == null || !combate.regras().usaDanoPorMembro()) {
             return;
@@ -351,26 +347,53 @@ public class FichaVidaService {
         efeito.setMembroValor(somarNoMembro(membro, -alvo.getMembroValor()));
     }
 
-    /** Devolve o quanto a vida realmente mudou, entre zero e o total (total negativo vale zero). */
-    private int somarVida(FichaVida vida, int valor) {
+    /** Anota o quanto a vida mostrada mudou, entre zero e o total (total negativo vale zero). */
+    private void somarVida(FichaVida vida, int valor, FichaAcaoSessao efeito) {
         int total = Math.max(0, vida.getVidaTotal());
-        int antes = Math.max(0, Math.min(vida.getVidaAtual(), total));
+        int gravado = vida.getVidaAtual();
+        int antes = Math.max(0, Math.min(gravado, total));
         int depois = Math.max(0, Math.min(total, antes + valor));
+        efeito.setVida(depois - antes);
         // Sem efeito real não grava: o total reduzido por penalidade sobrescreveria o atual
         if (depois != antes) {
             vida.setVidaAtual(depois);
+            efeito.setVidaCorte(gravado - antes);
         }
-        return depois - antes;
     }
 
-    private int somarEssencia(FichaEssencia essencia, int valor) {
+    private void somarEssencia(FichaEssencia essencia, int valor, FichaAcaoSessao efeito) {
         int total = Math.max(0, essencia.getTotal());
-        int antes = Math.max(0, Math.min(essencia.getEssenciaAtual(), total));
+        int gravado = essencia.getEssenciaAtual();
+        int antes = Math.max(0, Math.min(gravado, total));
         int depois = Math.max(0, Math.min(total, antes + valor));
+        efeito.setEssencia(depois - antes);
         if (depois != antes) {
             essencia.setEssenciaAtual(depois);
+            efeito.setEssenciaCorte(gravado - antes);
         }
-        return depois - antes;
+    }
+
+    /** Desfaz no valor gravado, sem passar do total sem as penalidades. */
+    private void reverterVida(FichaVida vida, int mudou, FichaAcaoSessao efeito) {
+        int total = Math.max(0, vida.getVidaTotal());
+        int gravado = vida.getVidaAtual();
+        int novo = Math.max(0, Math.min(Math.max(total, vida.tetoOuTotal()), gravado - mudou));
+        vida.setVidaAtual(novo);
+        efeito.setVida(mostrado(novo, total) - mostrado(gravado, total));
+        efeito.setVidaCorte(efeito.getVida() - (novo - gravado));
+    }
+
+    private void reverterEssencia(FichaEssencia essencia, int mudou, FichaAcaoSessao efeito) {
+        int total = Math.max(0, essencia.getTotal());
+        int gravado = essencia.getEssenciaAtual();
+        int novo = Math.max(0, Math.min(Math.max(total, essencia.tetoOuTotal()), gravado - mudou));
+        essencia.setEssenciaAtual(novo);
+        efeito.setEssencia(mostrado(novo, total) - mostrado(gravado, total));
+        efeito.setEssenciaCorte(efeito.getEssencia() - (novo - gravado));
+    }
+
+    private static int mostrado(int gravado, int total) {
+        return Math.max(0, Math.min(gravado, total));
     }
 
     /** Valor negativo soma dano; positivo cura só o que havia. */
@@ -423,15 +446,11 @@ public class FichaVidaService {
     }
 
     /** Grava o total sem as penalidades temporárias: nada falta quando elas saem. */
-    private void encher(Ficha ficha, FichaVida vida, FichaEssencia essencia, List<FichaVidaMembro> membros) {
-        List<FichaAtributo> atributos = fichaAtributoRepository.findByFichaIdWithConfig(ficha.getId());
-        List<EfeitoTemporario> efeitos = new ArrayList<>(efeitosTemporariosService.daFicha(ficha.getId()));
-        efeitos.addAll(cargaService.efeitos(ficha, atributos));
-        PenalidadesTemporarias penalidades = PenalidadesTemporarias.de(atributos, efeitos);
+    private void encher(FichaVida vida, FichaEssencia essencia, List<FichaVidaMembro> membros) {
         vida.setRestauracoes(vida.getRestauracoes() == null ? 1 : vida.getRestauracoes() + 1);
-        vida.setVidaAtual(penalidades.vidaSemElas(vida));
+        vida.setVidaAtual(vida.tetoOuTotal());
         if (essencia != null) {
-            essencia.setEssenciaAtual(penalidades.essenciaSemElas(essencia, atributos));
+            essencia.setEssenciaAtual(essencia.tetoOuTotal());
         }
         membros.forEach(m -> m.setDanoRecebido(0));
     }
@@ -525,7 +544,7 @@ public class FichaVidaService {
 
         marcarAcoesComoRestauradas(fichaId);
         boolean temEssencia = partesDoJogoService.ligada(ficha.getJogo().getId(), ParteDoJogo.ESSENCIA);
-        encher(ficha, fichaVida, temEssencia ? fichaEssencia : null, membros);
+        encher(fichaVida, temEssencia ? fichaEssencia : null, membros);
         fichaVidaRepository.save(fichaVida);
         fichaEssenciaRepository.save(fichaEssencia);
         fichaVidaMembroRepository.saveAll(membros);

@@ -81,27 +81,6 @@ public class FichaItemService {
         return fichaItemRepository.findByFichaIdWithDetails(fichaId);
     }
 
-    /**
-     * Calcula o peso total do inventário (equipados + não equipados).
-     */
-    public BigDecimal calcularPesoTotal(List<FichaItem> itens) {
-        return cargaService.pesoTotal(itens);
-    }
-
-    /**
-     * Calcula o peso efetivo de um item: fichaItem.peso ?? itemConfig.peso ?? ZERO.
-     */
-    public BigDecimal calcularPesoEfetivo(FichaItem item) {
-        return cargaService.pesoDe(item);
-    }
-
-    /**
-     * Limite de carga em kg. Zero é sem limite.
-     */
-    public BigDecimal calcularCapacidadeCarga(Long fichaId) {
-        return cargaService.limite(fichaId);
-    }
-
     /** Peso, limite e penalidade atual; nulo com Peso e carga desligada. */
     public CargaResponse carga(Long fichaId) {
         return cargaService.situacao(buscarFicha(fichaId));

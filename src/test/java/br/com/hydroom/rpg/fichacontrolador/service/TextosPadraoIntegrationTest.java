@@ -62,6 +62,9 @@ class TextosPadraoIntegrationTest {
     @Autowired private JogoService jogoService;
     @Autowired private FichaService fichaService;
     @Autowired private FichaItemService fichaItemService;
+
+    @Autowired
+    private CargaService cargaService;
     @Autowired private FichaItemController fichaItemController;
     @Autowired private UsuarioRepository usuarioRepository;
     @Autowired private VantagemConfigRepository vantagemRepository;
@@ -183,7 +186,7 @@ class TextosPadraoIntegrationTest {
     }
 
     private BigDecimal carga(Long fichaId) {
-        return fichaItemService.calcularCapacidadeCarga(fichaId);
+        return cargaService.limite(fichaId);
     }
 
     private br.com.hydroom.rpg.fichacontrolador.dto.response.FichaInventarioResponse mochila(Long fichaId) {

@@ -594,3 +594,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-152 (Glória com botão e lista próprios) em construção: Builder FE - Láurea, fix/fe-gloria. Correção: a Glória já se anota por Ajustes do Mestre > Tipo, só estava escondida.
 - BE-93 (escada de 5 renascimentos e 5 ascensões, dado da ascensão, número da sorte) em construção: Builder BE - Obelisco, fix/be-escada, sobre ca76a4e9; trazer os ajustes do BE-75 depois. Revisão Opus. BE-88 fica quase todo substituído.
 - BE-94 (anotar etapa e 4 prospecções; depois do BE-93, com o Obelisco) e FE-153 (dado da ascensão e número da sorte na tabela do d20; depois da parte 1 do FE-147) prontos para construir.
+- FE-154 (escada em Regras do jogo; depois do BE-93), FE-155 (etapa e prospecções na ficha; depois do BE-94) e FE-156 (rolar com a ascensão; depois de FE-153, FE-116 parte 2 e FE-117) prontos. 154 e 155 podem andar juntos.

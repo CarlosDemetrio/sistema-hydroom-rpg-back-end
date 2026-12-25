@@ -391,8 +391,12 @@ public class FichaVantagemService {
             if (!(mestre && desvantagem)) {
                 motivos.addAll(faltando);
             }
-            if (desvantagem && !mestre && ficha.getStatus() != FichaStatus.RASCUNHO) {
-                motivos.add("Só na criação");
+            if (desvantagem && !mestre) {
+                if (possuida != null && !comprada) {
+                    motivos.add(SO_O_MESTRE_DA);
+                } else if (ficha.getStatus() != FichaStatus.RASCUNHO) {
+                    motivos.add("Só na criação");
+                }
             }
 
             custo = custoDoProximoNivel(config, possuida);

@@ -247,6 +247,19 @@ class FichaDesvantagemIntegrationTest {
     }
 
     @Test
+    @DisplayName("Lista de disponíveis: a dada pelo Mestre não aparece como comprável para o jogador")
+    void listaDadaPeloMestre() {
+        como(mestre);
+        vantagens.comprar(ficha.getId(), config("DSFR").getId());
+
+        como(jogador);
+        VantagemDisponivelResponse linha = linha(vantagens.listarDisponiveis(ficha.getId()), "DSFR");
+
+        assertThat(linha.podeComprar()).isFalse();
+        assertThat(linha.motivos()).containsExactly("Só o Mestre pode dar esta desvantagem");
+    }
+
+    @Test
     @DisplayName("Configuração: fórmula forçada a '0', outro tipo zera os campos e tipo em uso é recusado")
     void configuracao() {
         como(mestre);

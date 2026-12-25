@@ -4,10 +4,14 @@ import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoUsuario;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.UsuarioStatus;
 import br.com.hydroom.rpg.fichacontrolador.repository.UsuarioRepository;
+import jakarta.validation.Validation;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -19,6 +23,7 @@ import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.security.oauth2.core.user.DefaultOAuth2User;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -221,5 +226,64 @@ class CustomOAuth2UserServiceTest {
 
         assertThatThrownBy(() -> service.loadUser(userRequest)).isInstanceOf(OAuth2AuthenticationException.class);
         verifyNoInteractions(usuarioRepository);
+    }
+
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(strings = {"", "  ", "A"})
+    @DisplayName("Conta do Google sem nome ou com nome curto entra com o e-mail no lugar do nome")
+    void semNomeUsaOEmail(String nome) {
+        assertThat(contaCriada(nome, null).getNome()).isEqualTo(EMAIL);
+    }
+
+    @Test
+    @DisplayName("Nome maior que o limite é cortado, e foto com endereço longo é ignorada")
+    void nomeEFotoLongos() {
+        Usuario criada = contaCriada("N".repeat(150), "https://foto.test/" + "x".repeat(500));
+
+        assertThat(criada.getNome()).isEqualTo("N".repeat(100));
+        assertThat(criada.getImagemUrl()).isNull();
+    }
+
+    @Test
+    @DisplayName("Foto longa não apaga nem troca a foto de quem já tem conta")
+    void fotoLongaMantemAAtual() {
+        Usuario conta = criarUsuario(TipoUsuario.USUARIO, UsuarioStatus.ATIVO, "JOGADOR");
+        conta.setImagemUrl("https://foto.test/atual");
+        when(usuarioRepository.findByProviderId(PROVIDER_ID)).thenReturn(Optional.of(conta));
+        respostaDoGoogle(NOME, "https://foto.test/" + "x".repeat(500));
+
+        service.loadUser(userRequest);
+
+        assertThat(conta.getImagemUrl()).isEqualTo("https://foto.test/atual");
+    }
+
+    /** Conta gravada no primeiro login, já conferida pelas mesmas validações do banco. */
+    private Usuario contaCriada(String nome, String foto) {
+        when(usuarioRepository.findByProviderId(PROVIDER_ID)).thenReturn(Optional.empty());
+        when(usuarioRepository.findByEmail(EMAIL)).thenReturn(Optional.empty());
+        when(usuarioRepository.save(any())).thenAnswer(chamada -> chamada.getArgument(0));
+        respostaDoGoogle(nome, foto);
+
+        service.loadUser(userRequest);
+
+        ArgumentCaptor<Usuario> gravada = ArgumentCaptor.forClass(Usuario.class);
+        verify(usuarioRepository).save(gravada.capture());
+        try (var fabrica = Validation.buildDefaultValidatorFactory()) {
+            assertThat(fabrica.getValidator().validate(gravada.getValue())).isEmpty();
+        }
+        return gravada.getValue();
+    }
+
+    private void respostaDoGoogle(String nome, String foto) {
+        Map<String, Object> dados = new HashMap<>(Map.of("email", EMAIL, "sub", PROVIDER_ID, "email_verified", true));
+        if (nome != null) {
+            dados.put("name", nome);
+        }
+        if (foto != null) {
+            dados.put("picture", foto);
+        }
+        doReturn(new DefaultOAuth2User(List.of(() -> "SCOPE_email"), dados, "email"))
+                .when(service).carregarUsuarioDoProvider(userRequest);
     }
 }

@@ -43,8 +43,15 @@ public record ConfigExportResponse(
     /** Partes desligadas por nome de ParteDoJogo; nome desconhecido é ignorado. */
     public record RegrasExport(
             List<String> partesDesligadas,
-            Boolean danoMembroAfetaVidaTotal
+            Boolean danoMembroAfetaVidaTotal,
+            /* Nulo em arquivo antigo: as faixas do jogo ficam como estão */
+            List<FaixaCargaExport> faixasCarga
     ) {}
+
+    public record FaixaCargaExport(Integer aPartirDe, List<PenalidadeCargaExport> penalidades) {}
+
+    public record PenalidadeCargaExport(
+            br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito alvo, String alvoNome, Integer valor) {}
 
     public record AtributoExport(
             String nome,
@@ -136,7 +143,21 @@ public record ConfigExportResponse(
             List<RacaBonusExport> bonusAtributos,
             List<String> classesPermitidas,
             List<PontosNivelExport> pontos,
-            List<VantagemPreDefinidaExport> vantagensPreDefinidas
+            List<VantagemPreDefinidaExport> vantagensPreDefinidas,
+            AparenciaRacaExport aparencia
+    ) {}
+
+    /** Nulo em arquivo exportado antes de a raça ter aparência. */
+    public record AparenciaRacaExport(
+            Integer alturaMin,
+            Integer alturaMax,
+            Integer idadeMin,
+            Integer idadeMax,
+            BigDecimal pesoMin,
+            BigDecimal pesoMax,
+            List<String> coresOlhos,
+            List<String> coresCabelo,
+            List<String> coresPele
     ) {}
 
     public record VantagemExport(

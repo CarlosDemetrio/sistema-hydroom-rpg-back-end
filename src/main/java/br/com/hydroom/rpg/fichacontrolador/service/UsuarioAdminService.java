@@ -9,6 +9,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoUsuario;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.UsuarioStatus;
 import br.com.hydroom.rpg.fichacontrolador.repository.UsuarioRepository;
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -24,6 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class UsuarioAdminService {
 
     private final UsuarioRepository usuarioRepository;
+    private final Eventos eventos;
 
     public Page<UsuarioAdminResponse> listar(int page, int size, String search, TipoUsuario tipo,
                                              UsuarioStatus status) {
@@ -91,6 +93,9 @@ public class UsuarioAdminService {
         usuario.setStatus(req.status());
 
         Usuario salvo = usuarioRepository.save(usuario);
+        if (req.status() == UsuarioStatus.BANIDO) {
+            eventos.contaBloqueada(salvo.getEmail());
+        }
         log.info("Admin '{}' alterou status do usuário ID {} para {}", emailAdmin, id, req.status());
         return toResponse(salvo);
     }

@@ -11,5 +11,7 @@ public record FichaInventarioResponse(
         List<FichaItemResponse> inventario,
         BigDecimal pesoTotal,
         BigDecimal capacidadeCarga,
-        boolean sobrecarregado
+        boolean sobrecarregado,
+        /** Nulo com Peso e carga desligada. */
+        CargaResponse carga
 ) {}

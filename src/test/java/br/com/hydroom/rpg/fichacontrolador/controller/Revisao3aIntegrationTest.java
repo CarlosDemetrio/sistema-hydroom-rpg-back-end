@@ -69,6 +69,7 @@ class Revisao3aIntegrationTest extends ContratoMvcTestBase {
         como(jogador, put("/api/v1/fichas/{f}/aptidoes", ficha).content(corpoAptidao.formatted(aptidoes)))
                 .andExpect(status().isOk());
 
+        preencherAparencia(ficha);
         como(jogador, put("/api/v1/fichas/{f}/completar", ficha)).andExpect(status().isOk());
 
         // Ficha concluída: baixar o XP salva mesmo deixando pontos a dever

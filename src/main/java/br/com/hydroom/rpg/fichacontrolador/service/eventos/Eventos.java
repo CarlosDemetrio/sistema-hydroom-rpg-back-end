@@ -113,6 +113,16 @@ public class Eventos {
         publicar(todos(aprovados), evento("jogo", jogoId, null, null, agora(), aprovados, oQue));
     }
 
+    /** Conta bloqueada: os canais dela fecham depois do commit; a tela reabre e recebe 401. */
+    public void contaBloqueada(String email) {
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                canal.desconectar(email);
+            }
+        });
+    }
+
     /**
      * Toda gravação de configuração: soma a versão das regras do jogo e avisa. Fica para o fim da
      * transação, uma vez por jogo: criar um jogo ou importar passa por aqui centenas de vezes.

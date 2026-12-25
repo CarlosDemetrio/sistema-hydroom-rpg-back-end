@@ -1,5 +1,8 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.FaixasCargaRequest;
+import java.util.ArrayList;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ConfigImportRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.ConfigExportResponse;
@@ -8,6 +11,7 @@ import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarRegrasJogoRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.RacaAparenciaRequest;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
@@ -17,6 +21,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.repository.*;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.AtributoConfiguracaoService;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.BonusConfiguracaoService;
+import br.com.hydroom.rpg.fichacontrolador.service.configuracao.RacaConfiguracaoService;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.SiglaValidationService;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.SiglaValidationService.TipoSigla;
 import jakarta.persistence.EntityManager;
@@ -101,6 +106,7 @@ public class ConfigExportImportService {
     private final Eventos eventos;
     private final PartesDoJogoService partesDoJogoService;
     private final RegrasJogoService regrasJogoService;
+    private final CargaService cargaService;
 
     /**
      * Exporta todas as configurações de um jogo.
@@ -244,7 +250,8 @@ public class ConfigExportImportService {
                                 .map(v -> new ConfigExportResponse.VantagemPreDefinidaExport(
                                         v.getNivel(), nome(nomesVantagens, v.getVantagemConfig(), VantagemConfig::getId)))
                                 .filter(v -> v.vantagemNome() != null)
-                                .toList()))
+                                .toList(),
+                        aparenciaDe(r)))
                 .toList();
 
         var vantagens = listaVantagens.stream()
@@ -349,7 +356,13 @@ public class ConfigExportImportService {
         PartesDoJogo partes = partesDoJogoService.doJogo(jogoId);
         var regras = new ConfigExportResponse.RegrasExport(
                 partes.desligadas().stream().map(Enum::name).sorted().toList(),
-                partes.danoMembroAfetaVidaTotal());
+                partes.danoMembroAfetaVidaTotal(),
+                regrasJogoService.faixasDeCarga(jogoId).stream()
+                        .map(f -> new ConfigExportResponse.FaixaCargaExport(f.aPartirDe(), f.penalidades().stream()
+                                .map(x -> new ConfigExportResponse.PenalidadeCargaExport(
+                                        x.alvo(), x.alvoConfigId() == null ? null : x.alvoNome(), x.valor()))
+                                .toList()))
+                        .toList());
 
         log.info("Configurações exportadas do jogo ID={}", jogoId);
         return new ConfigExportResponse(
@@ -529,12 +542,12 @@ public class ConfigExportImportService {
 
         Map<Raca, ConfigExportResponse.RacaExport> racasNovas = new LinkedHashMap<>();
         for (var item : request.racas()) {
-            gravar(Raca.class, jogoId, "nome", item.nome(), item, Raca.builder()
+            gravar(Raca.class, jogoId, "nome", item.nome(), item, comAparencia(Raca.builder()
                     .jogo(jogo)
                     .nome(item.nome())
                     .descricao(item.descricao())
                     .ordemExibicao(ou(item.ordemExibicao(), 0))
-                    .build(), racaRepository::save)
+                    .build(), aparenciaConferida(item)), racaRepository::save)
                     .ifPresent(gravada -> racasNovas.put(gravada, item));
         }
 
@@ -709,6 +722,35 @@ public class ConfigExportImportService {
         }
         regrasJogoService.atualizar(jogoId,
                 new AtualizarRegrasJogoRequest(partes, regras.danoMembroAfetaVidaTotal()));
+        if (regras.faixasCarga() != null) {
+            importarFaixas(jogoId, regras.faixasCarga());
+        }
+    }
+
+    /** Alvo que o jogo não tem fica de fora, e faixa sem penalidade também. */
+    private void importarFaixas(Long jogoId, List<ConfigExportResponse.FaixaCargaExport> faixas) {
+        var alvos = cargaService.nomesDosAlvos(jogoId);
+        List<FaixasCargaRequest.Faixa> pedido = new ArrayList<>();
+        for (var faixa : faixas) {
+            List<FaixasCargaRequest.Penalidade> penalidades = new ArrayList<>();
+            for (var x : lista(faixa.penalidades())) {
+                if (x.alvo() == null) {
+                    throw new BusinessException("Há uma penalidade de carga sem alvo no arquivo.");
+                }
+                Long id = x.alvo().temConfig()
+                        ? alvos.get(x.alvo()).entrySet().stream()
+                                .filter(a -> a.getValue().equalsIgnoreCase(x.alvoNome()))
+                                .map(Map.Entry::getKey).findFirst().orElse(null)
+                        : null;
+                if (!x.alvo().temConfig() || id != null) {
+                    penalidades.add(new FaixasCargaRequest.Penalidade(x.alvo(), id, x.valor()));
+                }
+            }
+            if (!penalidades.isEmpty()) {
+                pedido.add(new FaixasCargaRequest.Faixa(faixa.aPartirDe(), penalidades));
+            }
+        }
+        regrasJogoService.salvarFaixasDeCarga(jogoId, new FaixasCargaRequest(pedido));
     }
 
     /** Sub-registros de um registro restaurado, por campo do arquivo: só são trocados os que o arquivo traz. */
@@ -838,6 +880,11 @@ public class ConfigExportImportService {
         });
         T restaurado = reativar(tipo, tabela, id);
         completar(dados, restaurado, item);
+        // A aparência vem num bloco à parte, que arquivo antigo não tem
+        if (restaurado instanceof Raca antiga && item instanceof ConfigExportResponse.RacaExport raca
+                && raca.aparencia() == null) {
+            comAparencia((Raca) dados, aparenciaDe(antiga));
+        }
         validarRestauracao.accept(id);
         BeanUtils.copyProperties(dados, restaurado, CAMPOS_PRESERVADOS);
         return Optional.of(restaurado);
@@ -1023,6 +1070,42 @@ public class ConfigExportImportService {
                         .build());
             }
         }
+    }
+
+    private static ConfigExportResponse.AparenciaRacaExport aparenciaDe(Raca r) {
+        return new ConfigExportResponse.AparenciaRacaExport(r.getAlturaMin(), r.getAlturaMax(), r.getIdadeMin(),
+                r.getIdadeMax(), r.getPesoMin(), r.getPesoMax(), r.getCoresOlhos(), r.getCoresCabelo(),
+                r.getCoresPele());
+    }
+
+    /** O arquivo pode ter sido editado à mão: passa pela mesma conferência da tela da raça. */
+    private static ConfigExportResponse.AparenciaRacaExport aparenciaConferida(ConfigExportResponse.RacaExport raca) {
+        var a = raca.aparencia();
+        if (a == null) {
+            return null;
+        }
+        var conferida = RacaConfiguracaoService.conferirAparencia("Aparência da raça " + raca.nome() + " inválida",
+                new RacaAparenciaRequest(a.alturaMin(), a.alturaMax(), a.idadeMin(), a.idadeMax(), a.pesoMin(),
+                        a.pesoMax(), a.coresOlhos(), a.coresCabelo(), a.coresPele()));
+        return new ConfigExportResponse.AparenciaRacaExport(conferida.alturaMin(), conferida.alturaMax(),
+                conferida.idadeMin(), conferida.idadeMax(), conferida.pesoMin(), conferida.pesoMax(),
+                conferida.coresOlhos(), conferida.coresCabelo(), conferida.coresPele());
+    }
+
+    private static Raca comAparencia(Raca raca, ConfigExportResponse.AparenciaRacaExport aparencia) {
+        if (aparencia == null) {
+            return raca;
+        }
+        raca.setAlturaMin(aparencia.alturaMin());
+        raca.setAlturaMax(aparencia.alturaMax());
+        raca.setIdadeMin(aparencia.idadeMin());
+        raca.setIdadeMax(aparencia.idadeMax());
+        raca.setPesoMin(aparencia.pesoMin());
+        raca.setPesoMax(aparencia.pesoMax());
+        raca.setCoresOlhos(aparencia.coresOlhos());
+        raca.setCoresCabelo(aparencia.coresCabelo());
+        raca.setCoresPele(aparencia.coresPele());
+        return raca;
     }
 
     private void importarSubRecursosDeRaca(Raca raca, ConfigExportResponse.RacaExport item,

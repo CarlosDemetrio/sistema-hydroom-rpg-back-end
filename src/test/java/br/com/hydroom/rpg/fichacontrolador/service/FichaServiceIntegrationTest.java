@@ -1216,6 +1216,7 @@ class FichaServiceIntegrationTest {
         assertThat(ficha.getStatus()).isEqualTo(FichaStatus.RASCUNHO);
 
         // Act
+        preencherAparencia(ficha);
         Ficha completada = fichaService.completar(ficha.getId());
 
         // Assert — wizard completo transiciona para ATIVA
@@ -1298,6 +1299,7 @@ class FichaServiceIntegrationTest {
                 jogo.getId(), "Heroi Idempotente",
                 null, raca.getId(), classe.getId(), genero.getId(), indole.getId(), presenca.getId(), false);
         Ficha ficha = fichaService.criar(request);
+        preencherAparencia(ficha);
         fichaService.completar(ficha.getId());
 
         // Act — segunda chamada não deve lançar exceção
@@ -1387,6 +1389,7 @@ class FichaServiceIntegrationTest {
         Ficha ficha = fichaService.criar(new CreateFichaRequest(
                 jogo.getId(), "Heroi Mortal",
                 null, raca.getId(), classe.getId(), genero.getId(), indole.getId(), presenca.getId(), false));
+        preencherAparencia(ficha);
         fichaService.completar(ficha.getId());
 
         // Act
@@ -1410,6 +1413,7 @@ class FichaServiceIntegrationTest {
         Ficha ficha = fichaService.criar(new CreateFichaRequest(
                 jogo.getId(), "Heroi Abandonado",
                 null, raca.getId(), classe.getId(), genero.getId(), indole.getId(), presenca.getId(), false));
+        preencherAparencia(ficha);
         fichaService.completar(ficha.getId());
 
         // Act
@@ -1463,6 +1467,7 @@ class FichaServiceIntegrationTest {
         Ficha ficha = fichaService.criar(new CreateFichaRequest(
                 jogo.getId(), "Heroi Morto Irrev",
                 null, raca.getId(), classe.getId(), genero.getId(), indole.getId(), presenca.getId(), false));
+        preencherAparencia(ficha);
         fichaService.completar(ficha.getId());
         fichaService.atualizarStatus(ficha.getId(), FichaStatus.MORTA);
 
@@ -1486,6 +1491,7 @@ class FichaServiceIntegrationTest {
         Ficha ficha = fichaService.criar(new CreateFichaRequest(
                 jogo.getId(), "Heroi Abandonado Irrev",
                 null, raca.getId(), classe.getId(), genero.getId(), indole.getId(), presenca.getId(), false));
+        preencherAparencia(ficha);
         fichaService.completar(ficha.getId());
         fichaService.atualizarStatus(ficha.getId(), FichaStatus.ABANDONADA);
 
@@ -1509,6 +1515,7 @@ class FichaServiceIntegrationTest {
         Ficha ficha = fichaService.criar(new CreateFichaRequest(
                 jogo.getId(), "Ficha Do Jogador",
                 jogador.getId(), raca.getId(), classe.getId(), genero.getId(), indole.getId(), presenca.getId(), false));
+        preencherAparencia(ficha);
         fichaService.completar(ficha.getId());
 
         // Act & Assert — jogador não pode chamar atualizarStatus
@@ -1531,6 +1538,7 @@ class FichaServiceIntegrationTest {
         Ficha ficha = fichaService.criar(new CreateFichaRequest(
                 jogo.getId(), "Heroi Status Invalido",
                 null, raca.getId(), classe.getId(), genero.getId(), indole.getId(), presenca.getId(), false));
+        preencherAparencia(ficha);
         fichaService.completar(ficha.getId());
 
         // Act & Assert
@@ -1546,5 +1554,14 @@ class FichaServiceIntegrationTest {
     private void autenticarComo(Usuario usuario) {
         var auth = new UsernamePasswordAuthenticationToken(usuario.getEmail(), "n/a");
         SecurityContextHolder.getContext().setAuthentication(auth);
+    }
+
+    private void preencherAparencia(Ficha ficha) {
+        fichaDescricaoFisicaRepository.findByFichaId(ficha.getId()).ifPresent(d -> {
+            d.setAltura(170);
+            d.setIdade(25);
+            d.setDescricaoOlhos("castanhos");
+            d.setDescricaoCabelos("preto");
+        });
     }
 }

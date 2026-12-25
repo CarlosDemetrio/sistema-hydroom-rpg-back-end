@@ -94,6 +94,7 @@ public class FichaService {
     private final FichaCalculationService fichaCalculationService;
     private final PartesDoJogoService partesDoJogoService;
     private final EfeitosTemporariosService efeitosTemporariosService;
+    private final CargaService cargaService;
     private final FichaAjusteRepository fichaAjusteRepository;
     private final FichaValidationService fichaValidationService;
     private final FichaResumoService fichaResumoService;
@@ -436,6 +437,13 @@ public class FichaService {
             ficha.setPresenca(presenca);
         }
 
+        // A exceção de aparência vale para a raça em que o Mestre a deu
+        if (!Objects.equals(racaAnterior, ficha.getRaca() != null ? ficha.getRaca().getId() : null)) {
+            fichaDescricaoFisicaRepository.findByFichaId(id)
+                    .filter(d -> Boolean.TRUE.equals(d.getForaDaRacaLiberado()))
+                    .ifPresent(d -> d.setForaDaRacaLiberado(false));
+        }
+
         Ficha fichaAtualizada = fichaRepository.save(ficha);
 
         boolean trocouDePerfil = !Objects.equals(racaAnterior,
@@ -573,6 +581,8 @@ public class FichaService {
      */
     @Transactional
     public Ficha completar(Long fichaId) {
+        // Trava antes de conferir; solta a cópia para a leitura seguinte vir inteira do banco
+        fichaRepository.findByIdParaAlterar(fichaId).ifPresent(entityManager::detach);
         Ficha ficha = fichaRepository.findByIdWithRelationships(fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
 
@@ -582,7 +592,8 @@ public class FichaService {
             return ficha;
         }
 
-        fichaValidationService.validarCompletude(ficha);
+        fichaValidationService.validarCompletude(ficha,
+                fichaDescricaoFisicaRepository.findByFichaId(fichaId).orElse(null));
         fichaValidationService.validarVantagensDoPerfil(ficha);
         PontosFichaService.PontosFicha totais = pontosFichaService.calcularTotais(ficha);
         validarSaldoDeAtributoEAptidao(ficha, totais);
@@ -1156,7 +1167,9 @@ public class FichaService {
                 .idade(d.getIdade())
                 .descricaoOlhos(d.getDescricaoOlhos())
                 .descricaoCabelos(d.getDescricaoCabelos())
-                .descricaoPele(d.getDescricaoPele()));
+                .descricaoPele(d.getDescricaoPele())
+                .origem(d.getOrigem())
+                .foraDaRacaLiberado(d.getForaDaRacaLiberado()));
         fichaDescricaoFisicaRepository.save(descricaoFisica.build());
 
         // FichaItem
@@ -1374,7 +1387,8 @@ public class FichaService {
                 racaBonusAtributos, classeBonus, classeAptidaoBonus, vantagens,
                 dadosOrdenados, prospeccoes, itensEquipados,
                 partesDoJogoService.doJogo(ficha.getJogo().getId()),
-                efeitosTemporariosService.daFicha(fichaId));
+                efeitosTemporariosService.daFicha(fichaId),
+                calculados -> cargaService.efeitos(ficha, calculados));
 
         // Persistir sub-registros recalculados
         fichaAtributoRepository.saveAll(atributos);

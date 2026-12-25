@@ -58,6 +58,7 @@ public class FichaPreviewService {
     private final FichaCalculationService calculationService;
     private final PartesDoJogoService partesDoJogoService;
     private final EfeitosTemporariosService efeitosTemporariosService;
+    private final CargaService cargaService;
 
     /**
      * Simula o recálculo da ficha com as mudanças informadas, sem persistir.
@@ -230,7 +231,8 @@ public class FichaPreviewService {
                 vidaSimulada, membrosSimulados, essenciaSimulada, ameacaSimulada,
                 racaBonusAtributos, classeBonus, classeAptidaoBonus, vantagens,
                 dadosOrdenados, prospeccoesSimuladas, itensEquipados, partes,
-                efeitosTemporariosService.daFicha(fichaId));
+                efeitosTemporariosService.daFicha(fichaId),
+                calculados -> cargaService.efeitos(ficha, calculados));
 
         return new Simulacao(fichaSimulada, atributosSimulados, aptidoesSimuladas, bonusSimulados,
                 vidaSimulada, membrosSimulados, essenciaSimulada, ameacaSimulada, origens, partes);

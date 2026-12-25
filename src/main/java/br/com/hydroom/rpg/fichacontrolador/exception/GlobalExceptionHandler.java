@@ -213,6 +213,21 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(response);
     }
 
+    @ExceptionHandler(CampoForaDaRegraException.class)
+    public ResponseEntity<ValidationErrorResponse> handleCampoForaDaRegra(
+            CampoForaDaRegraException ex,
+            HttpServletRequest request) {
+
+        log.warn("Valor fora da regra: {} - {}", request.getRequestURI(), ex.getErrors().keySet());
+
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(new ValidationErrorResponse(
+                LocalDateTime.now(),
+                HttpStatus.UNPROCESSABLE_ENTITY.value(),
+                ex.getMessage(),
+                request.getRequestURI(),
+                ex.getErrors()));
+    }
+
     /**
      * Trata violações de integridade do banco de dados (constraints, unique, etc).
      */

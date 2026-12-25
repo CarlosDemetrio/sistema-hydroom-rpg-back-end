@@ -247,6 +247,34 @@ class ConfiguracaoSoDoJogoIntegrationTest extends ContratoMvcTestBase {
         assertThat(erros).isEmpty();
     }
 
+    // ==================== FAIXAS DE PESO ====================
+
+    @ParameterizedTest(name = "{0}")
+    @EnumSource(Situacao.class)
+    @DisplayName("Faixas de peso: quem não é do jogo não lê nem grava")
+    void faixasDePesoRecusamQuemEstaFora(Situacao situacao) throws Exception {
+        Usuario quem = fora(situacao);
+        String url = "/api/v1/jogos/{id}/regras/faixas-carga";
+        como(quem, get(url, jogo.getId())).andExpect(status().isForbidden());
+        como(quem, put(url, jogo.getId()).content("{\"faixas\":[]}")).andExpect(status().isForbidden());
+    }
+
+    @Test
+    @DisplayName("Faixas de peso: o participante lê, só o Mestre do jogo grava e o pedido é validado")
+    void faixasDePesoPelaApi() throws Exception {
+        String url = "/api/v1/jogos/{id}/regras/faixas-carga";
+        Usuario participante = criarUsuario("Mestre que joga aqui", "MESTRE");
+        participar(jogo, participante, RoleJogo.JOGADOR, StatusParticipante.APROVADO);
+        String pedido = "{\"faixas\":[{\"aPartirDe\":120,\"penalidades\":[{\"alvo\":\"VIDA\",\"valor\":3}]}]}";
+
+        como(participante, get(url, jogo.getId())).andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].aPartirDe").value(100));
+        como(participante, put(url, jogo.getId()).content(pedido)).andExpect(status().isForbidden());
+        como(mestre, put(url, jogo.getId()).content(pedido.replace("120", "99"))).andExpect(status().isBadRequest());
+        como(mestre, put(url, jogo.getId()).content(pedido)).andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].penalidades[0].alvoNome").value("Vida"));
+    }
+
     // ==================== JOGO E PARTICIPANTES ====================
 
     @ParameterizedTest(name = "{0}")

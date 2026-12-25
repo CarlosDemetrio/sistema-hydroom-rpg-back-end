@@ -23,6 +23,7 @@ import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.RacaBonusAtr
 import br.com.hydroom.rpg.fichacontrolador.dto.response.configuracao.RacaBonusAtributoResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.RacaClassePermitidaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.configuracao.RacaClassePermitidaResponse;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.RacaAparenciaRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -93,6 +94,14 @@ public class RacaController {
         Raca raca = configuracaoService.buscarPorId(id);
         mapper.updateEntity(request, raca);
         return ResponseEntity.ok(mapper.toResponse(configuracaoService.atualizar(id, raca)));
+    }
+
+    @PutMapping("/{id}/aparencia")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('RACA', #id)")
+    @Operation(summary = "Substituir faixas e cores da raça (Apenas MESTRE)")
+    public ResponseEntity<RacaResponse> atualizarAparencia(@PathVariable Long id,
+                                                           @Valid @RequestBody RacaAparenciaRequest request) {
+        return ResponseEntity.ok(mapper.toResponse(configuracaoService.atualizarAparencia(id, request)));
     }
 
     @DeleteMapping("/{id}")

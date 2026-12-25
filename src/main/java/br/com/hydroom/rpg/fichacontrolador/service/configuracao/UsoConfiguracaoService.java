@@ -89,8 +89,6 @@ public class UsoConfiguracaoService {
                     efeitoDeItem("atributoAlvo"),
                     efeitoDeCondicao(AlvoEfeito.ATRIBUTO),
                     preRequisito("atributo"),
-                    uso("dificuldade de NPC", "dificuldades de NPC", "NpcDificuldadeConfig",
-                            "select e.npcDificuldadeConfig.id from NpcDificuldadeAtributo e where e.atributoConfig.id = :id"),
                     ficha("FichaAtributo", "e.atributoConfig.id = :id and (coalesce(e.base, 0) <> 0 "
                             + "or coalesce(e.nivel, 0) <> 0 or coalesce(e.outros, 0) <> 0)"))),
             Map.entry(AptidaoConfig.class, List.of(

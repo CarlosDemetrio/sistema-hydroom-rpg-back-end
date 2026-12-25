@@ -7,6 +7,7 @@ import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
 import br.com.hydroom.rpg.fichacontrolador.model.AtributoConfig;
 import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoAtributoRepository;
+import br.com.hydroom.rpg.fichacontrolador.repository.NpcDificuldadeConfigRepository;
 import br.com.hydroom.rpg.fichacontrolador.service.FormulaEvaluatorService;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.SiglaValidationService.TipoSigla;
 import lombok.extern.slf4j.Slf4j;
@@ -35,6 +36,9 @@ public class AtributoConfiguracaoService extends AbstractConfiguracaoService<Atr
 
     @Autowired
     private FormulaEvaluatorService formulaEvaluatorService;
+
+    @Autowired
+    private NpcDificuldadeConfigRepository npcDificuldadeRepository;
 
     public AtributoConfiguracaoService(ConfiguracaoAtributoRepository repository) {
         super(repository, "Atributo");
@@ -65,6 +69,14 @@ public class AtributoConfiguracaoService extends AbstractConfiguracaoService<Atr
             return repository.findByJogoIdAndNomeContainingIgnoreCaseOrderByOrdemExibicao(jogoId, nome);
         }
         return listar(jogoId);
+    }
+
+    /** As dificuldades de NPC não seguram o atributo: as linhas dele saem junto. */
+    @Override
+    @Transactional
+    public void deletar(Long id) {
+        super.deletar(id);
+        npcDificuldadeRepository.removerAtributo(id);
     }
 
     @Override

@@ -41,6 +41,64 @@ class NpcDificuldadePadraoIntegrationTest extends ContratoMvcTestBase {
         }
     }
 
+    @Test
+    @DisplayName("Excluir AST num jogo novo sem fichas funciona, e os modelos seguem abrindo sem ele")
+    void excluirAtributoTiraAsLinhas() throws Exception {
+        Long ast = atributo(jogo.getId(), "AST");
+
+        como(mestre, delete("/api/v1/configuracoes/atributos/{id}", ast)).andExpect(status().isNoContent());
+
+        String lista = lista(jogo.getId());
+        assertThat(JsonPath.<List<String>>read(lista, "$[*].valoresAtributo[*].atributoAbreviacao"))
+                .hasSize(60).doesNotContain("AST");
+        sincronizar();
+        assertThat(((Number) entityManager.createNativeQuery(
+                "select count(*) from npc_dificuldade_atributo where atributo_config_id = " + ast)
+                .getSingleResult()).intValue()).isZero();
+    }
+
+    @Test
+    @DisplayName("Os outros bloqueios continuam, e a recusa não tira linha nenhuma")
+    void outroBloqueioContinua() throws Exception {
+        Long forca = atributo(jogo.getId(), "FOR");
+
+        como(mestre, delete("/api/v1/configuracoes/atributos/{id}", forca))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value(not(containsString("dificuldade"))));
+
+        assertThat(JsonPath.<List<String>>read(lista(jogo.getId()), "$[*].valoresAtributo[*].atributoAbreviacao"))
+                .hasSize(70);
+    }
+
+    @Test
+    @DisplayName("Duplicar e exportar/importar levam as dificuldades sem repetir as de fábrica")
+    void duplicarEImportar() throws Exception {
+        String original = lista(jogo.getId());
+        Number primeira = JsonPath.read(original, "$[0].id");
+        como(mestre, put(API + "/{id}", primeira.longValue()).content("{\"descricao\":\"minha\"}"))
+                .andExpect(status().isOk());
+
+        String copia = como(mestre, post("/api/v1/jogos/{j}/duplicar", jogo.getId())
+                .content("{\"novoNome\":\"Copia %s\"}".formatted(UUID.randomUUID())))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        String daCopia = lista(((Number) JsonPath.read(copia, "$.jogoId")).longValue());
+        assertThat(nomes(daCopia)).isEqualTo(nomes(original));
+        assertThat(JsonPath.<String>read(daCopia, "$[0].descricao")).isEqualTo("minha");
+        assertThat(JsonPath.<List<Integer>>read(daCopia, "$[*].valoresAtributo[*].valorBase")).hasSize(70);
+
+        // jogo com um atributo a menos: o arquivo sai sem as linhas dele
+        como(mestre, delete("/api/v1/configuracoes/atributos/{id}", atributo(jogo.getId(), "AST")))
+                .andExpect(status().isNoContent());
+        String arquivo = como(mestre, get("/api/v1/jogos/{j}/config/export", jogo.getId()))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertThat(JsonPath.<List<String>>read(arquivo, "$.dificuldadesNpc[*].valoresAtributo[*].atributoNome"))
+                .hasSize(60);
+        var destino = criarJogo(mestre, "Destino " + UUID.randomUUID());
+        como(mestre, post("/api/v1/jogos/{j}/config/import", destino.getId()).content(arquivo))
+                .andExpect(status().is2xxSuccessful());
+        assertThat(nomes(lista(destino.getId()))).isEqualTo(nomes(original));
+    }
+
     private String lista(Long jogoId) throws Exception {
         return como(mestre, get(API).param("jogoId", jogoId.toString()))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();

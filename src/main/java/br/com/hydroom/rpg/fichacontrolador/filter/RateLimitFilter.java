@@ -15,6 +15,9 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.net.Inet4Address;
+import java.net.InetAddress;
+import java.nio.ByteBuffer;
 
 /**
  * Filtro de Rate Limiting aplicado a todas as requisições.
@@ -90,8 +93,23 @@ public class RateLimitFilter extends OncePerRequestFilter {
     /**
      * Só o endereço da conexão. Atrás do repasse o Spring já o acerta; ler X-Forwarded-For ou
      * X-Real-IP à mão deixaria qualquer um inventar um endereço e recomeçar o limite.
+     * Em IPv6 vale a faixa /64, que costuma ser a casa inteira: trocar de endereço dentro dela
+     * também recomeçaria o limite.
      */
     static String getClientIP(HttpServletRequest request) {
-        return request.getRemoteAddr();
+        String endereco = request.getRemoteAddr();
+        try {
+            // ofLiteral só interpreta o texto, sem consultar nome; o IPv4 escrito como IPv6 volta IPv4.
+            InetAddress ip = InetAddress.ofLiteral(endereco.split("%", 2)[0]);
+            if (ip instanceof Inet4Address) {
+                return ip.getHostAddress();
+            }
+            ByteBuffer faixa = ByteBuffer.wrap(ip.getAddress());
+            return String.format("%x:%x:%x:%x::/64",
+                    faixa.getShort() & 0xffff, faixa.getShort() & 0xffff,
+                    faixa.getShort() & 0xffff, faixa.getShort() & 0xffff);
+        } catch (IllegalArgumentException naoEEndereco) {
+            return endereco;
+        }
     }
 }

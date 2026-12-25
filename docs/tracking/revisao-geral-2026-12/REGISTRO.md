@@ -417,7 +417,7 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | **Terceira publicação, telas** | QA - Vigia | 4bfd3c0 | 3b APROVADO ([parecer](achados/QA-P3.md)), suíte 3302 ok; espera o Redeploy do servidor, que depende do ok do dono |
 | FE-70 altura digitada em centímetros vira metros ("172" = 1,72) | | | na fila, com o FE-69 |
 | FE-30 kit da raça (entrega) | Lamparina (encerrada); Revisor - Safira | fix/fe-kit-raca a14b060 | entregue ([entrega](pacotes/FE-30-ENTREGA.md)); APROVADO ([parecer](achados/REVISAO-FE-30.md)), na junção da 4ª publicação |
-| FE-31 moedas no lado do Mestre | Builder FE - Erário | fix/fe-moedas-config (wt-fe-moedas) | entregue em 053f611 ([entrega](pacotes/FE-31-ENTREGA.md)), em revisão com a Lavra ([pacote](pacotes/FE-31.md)) |
+| FE-31 moedas no lado do Mestre | Builder FE - Erário | fix/fe-moedas-config (wt-fe-moedas) | entregue em 053f611 ([entrega](pacotes/FE-31-ENTREGA.md)), AJUSTES ([parecer](achados/REVISAO-FE-31.md)) com o Erário ([pacote](pacotes/FE-31.md)) |
 | BE-52 junção do servidor da 4ª e ajustes do dinheiro (inclui BE-51) | Builder BE - Mealheiro | fix/be-juncao-4 (wt-be-juncao4) | entregue em 43181124 ([entrega](pacotes/BE-52-ENTREGA.md)), APROVADO ([parecer](achados/REVISAO-BE-52.md)); suíte 1732 ok ([pacote](pacotes/BE-52.md)) |
 | FE-38 títulos na tela (revisão) | Revisor - Ágata; Builder FE - Filigrana | fix/fe-titulos-ajustes (wt-fe-titulos2) | APROVADO com 5 ajustes ([parecer](achados/REVISAO-FE-38.md)); ajustes 04f1500 APROVADOS, na junção da 4ª (ee43be3) |
 | BE-53 cura que não aparece também se desfaz; e-mail em FichaAparenciaService:223; envio de arquivo com falha nossa é 500; item culpado na importação com fórmula ruim | | | na fila ([origem](achados/REVISAO-BE-50.md)) |

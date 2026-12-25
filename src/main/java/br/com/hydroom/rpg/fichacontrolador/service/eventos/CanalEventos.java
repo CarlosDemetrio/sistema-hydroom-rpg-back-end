@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.RejectedExecutionException;
@@ -75,6 +76,16 @@ public class CanalEventos {
         // Fora do compute: encerrar chama de volta o remover, que mexe no mesmo mapa
         sobrando.forEach(antigo -> antigo.saida().complete());
         return saida;
+    }
+
+    /** Para as métricas. */
+    public int conexoesAbertas() {
+        return abertos.values().stream().mapToInt(List::size).sum();
+    }
+
+    /** Quem tem canal aberto agora. Para as métricas, que só publicam a contagem. */
+    public Set<String> conectados() {
+        return Set.copyOf(abertos.keySet());
     }
 
     void enviar(Collection<String> emails, Evento evento) {

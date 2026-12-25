@@ -11,6 +11,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -62,6 +63,11 @@ public interface JogoParticipanteRepository extends JpaRepository<JogoParticipan
         AND p.deletedAt IS NULL
     """)
     Optional<JogoParticipante> findMestreByJogoId(@Param("jogoId") Long jogoId);
+
+    /** Quantos jogos essas pessoas alcançam. Só a contagem, para as métricas. */
+    @Query("SELECT COUNT(DISTINCT p.jogo.id) FROM JogoParticipante p WHERE p.usuario.email IN :emails "
+            + "AND p.status = :status AND p.deletedAt IS NULL AND p.jogo.deletedAt IS NULL")
+    long contarJogosDe(@Param("emails") Collection<String> emails, @Param("status") StatusParticipante status);
 
     @Query("SELECT COUNT(p) FROM JogoParticipante p WHERE p.jogo.id = :jogoId AND p.deletedAt IS NULL")
     long countByJogoId(@Param("jogoId") Long jogoId);

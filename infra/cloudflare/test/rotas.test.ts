@@ -13,6 +13,13 @@ test("tela do Angular vem dos arquivos, inclusive /login e /oauth2/callback", ()
 	}
 });
 
+test("do actuator nada é repassado ao servidor, nem com cookie nem com o caminho disfarçado", () => {
+	const caminhos = ["/actuator/prometheus", "/actuator/metrics", "/api/../actuator/prometheus", "/api/%2e%2e/actuator/prometheus"];
+	for (const caminho of caminhos) {
+		assert.equal(decidirRota(pedido(caminho, { cookie: "SESSIONID=abc" })), "tela", caminho);
+	}
+});
+
 test("API sem cookie de sessão é recusada sem acordar o servidor", () => {
 	assert.equal(decidirRota(pedido("/api/v1/usuarios/me")), "sem-sessao");
 	assert.equal(decidirRota(pedido("/api/v1/usuarios/me", { cookie: "XSESSIONID=1; a=2" })), "sem-sessao");

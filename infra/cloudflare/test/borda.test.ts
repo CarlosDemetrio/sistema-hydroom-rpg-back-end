@@ -265,3 +265,18 @@ test("camadas desligadas no servidor: sem X-Copia nada é guardado nem usado; X-
 	const c = await comCopia(pedido, vagas(pedido), m.abrir, usar, () => {});
 	assert.deepEqual([c.headers.get("x-veio-de"), c.headers.get("x-aparelho")], ["copia", "nao-guardar"]);
 });
+
+test("resposta cortada no meio ou sem tamanho não vira cópia", async () => {
+	for (const tamanho of ["200", null]) {
+		const c = cacheFalso();
+		const tarefas: Promise<unknown>[] = [];
+		const pedido = new Request(BASE + PACOTE);
+		const headers = new Headers({ "x-selo": "JOGADOR-5-comum", "x-copia": "guardar" });
+		if (tamanho) headers.set("content-length", tamanho);
+		const servidor = async () => new Response("so metade", { headers });
+		const r = await comCopia(pedido, vagas(pedido), c.abrir, servidor, (t) => tarefas.push(t));
+		await Promise.all(tarefas);
+		assert.equal(await r.text(), "so metade");
+		assert.equal(c.guardado.size, 0);
+	}
+});

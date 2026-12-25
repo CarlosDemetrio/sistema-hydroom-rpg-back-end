@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.service.PapeisDeAtributo.Papel;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaItemEfeito;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito;
 import java.util.function.Function;
@@ -431,9 +432,10 @@ public class FichaCalculationService {
                 racaBonusAtributos, classeBonus, classeAptidaoBonus, vantagens, dadosOrdenados,
                 prospeccoes, itensEquipados, partes,
                 efeitos.stream().filter(e -> e.valor() >= 0).toList(), semPenalidade -> List.of());
-        int vidaSemPenalidade = vidaBruta(ficha, vida, totalDe(atributos, "VIG"));
+        PapeisDeAtributo papeis = partes.papeis();
+        int vidaSemPenalidade = vidaBruta(ficha, vida, papeis.total(Papel.VIDA, atributos));
         int essenciaSemPenalidade = essenciaBruta(ficha, essencia,
-                totalDe(atributos, "VIG"), totalDe(atributos, "SAB"));
+                papeis.total(Papel.VIDA, atributos), papeis.total(Papel.ESSENCIA, atributos));
 
         // Segunda passagem: os números que valem
         OrigensCalculo origens = aplicarParcelas(ficha, atributos, aptidoes, bonus, vida, membros,
@@ -446,16 +448,16 @@ public class FichaCalculationService {
         // PASSO 8: recalcular bônus derivados (base via fórmula + demais parcelas)
         recalcularBonus(ficha, atributos, bonus);
 
-        // PASSO 10: encontrar VIG e SAB pelo atributoConfig.abreviacao
-        int vigorTotal = totalDe(atributos, "VIG");
-        int sabedoriaTotal = totalDe(atributos, "SAB");
+        // PASSO 10: atributos de vida e de essência (escolha do Mestre ou sigla)
+        int vigorTotal = papeis.total(Papel.VIDA, atributos);
+        int sabedoriaTotal = papeis.total(Papel.ESSENCIA, atributos);
 
         // PASSO 11: recalcular estado (vida, membros, essência, ameaça)
         recalcularEstado(ficha, vida, membros, essencia, ameaca, vigorTotal, sabedoriaTotal,
                 vidaSemPenalidade, essenciaSemPenalidade);
 
         registrarParcelasDaFicha(origens, ficha, atributos, aptidoes, bonus, vida, essencia,
-                vigorTotal, sabedoriaTotal);
+                vigorTotal, sabedoriaTotal, papeis);
         registrarParcelasDaAmeaca(origens, ficha, ameaca);
 
         return origens;
@@ -533,15 +535,6 @@ public class FichaCalculationService {
         return origens;
     }
 
-    private static int totalDe(List<FichaAtributo> atributos, String sigla) {
-        return atributos.stream()
-                .filter(a -> a.getAtributoConfig() != null
-                        && sigla.equalsIgnoreCase(a.getAtributoConfig().getAbreviacao()))
-                .mapToInt(a -> a.getTotal() != null ? a.getTotal() : 0)
-                .findFirst()
-                .orElse(0);
-    }
-
     /** Parcelas que já são campos da ficha; raça, classe, vantagem e item entram onde são aplicadas. */
     private void registrarParcelasDaFicha(
             OrigensCalculo origens,
@@ -552,7 +545,8 @@ public class FichaCalculationService {
             FichaVida vida,
             FichaEssencia essencia,
             int vigorTotal,
-            int sabedoriaTotal) {
+            int sabedoriaTotal,
+            PapeisDeAtributo papeis) {
 
         for (FichaAtributo atributo : atributos) {
             origens.adicionar(atributo, TipoOrigem.PONTOS, "Pontos", atributo.getBase());
@@ -582,17 +576,23 @@ public class FichaCalculationService {
             origens.adicionar(fichaBonus, TipoOrigem.OUTROS, "Outros", fichaBonus.getOutros());
         }
 
-        String vigor = nomeDoAtributo(atributos, "VIG", "Vigor");
-        origens.adicionar(vida, parcelaDeFormula(vigor, vigorTotal, "VIG", Map.of("VIG", vigorTotal)));
+        String vigor = papeis.nome(Papel.VIDA, atributos);
+        String siglaVida = papeis.sigla(Papel.VIDA, atributos);
+        origens.adicionar(vida, parcelaDeFormula(vigor, vigorTotal, siglaVida, Map.of(siglaVida, vigorTotal)));
         origens.adicionar(vida, TipoOrigem.NIVEL, "Nível", nivelFicha);
         origens.adicionar(vida, TipoOrigem.OUTROS, "Renascimentos", ficha.getRenascimentos());
         origens.adicionar(vida, TipoOrigem.OUTROS, "Outros", vida.getOutros());
         registrarMinimoZero(origens, vida, vidaBruta(ficha, vida, vigorTotal));
 
-        String sabedoria = nomeDoAtributo(atributos, "SAB", "Sabedoria");
+        String sabedoria = papeis.nome(Papel.ESSENCIA, atributos);
+        String siglaEssencia = papeis.sigla(Papel.ESSENCIA, atributos);
+        // Os dois papéis podem ser o mesmo atributo: Map.of recusaria a chave repetida
+        Map<String, Integer> daEssencia = new LinkedHashMap<>();
+        daEssencia.put(siglaVida, vigorTotal);
+        daEssencia.put(siglaEssencia, sabedoriaTotal);
         origens.adicionar(essencia, parcelaDeFormula("(" + vigor + " + " + sabedoria + ") / 2",
-                (int) Math.floor((vigorTotal + sabedoriaTotal) / 2.0), "(VIG + SAB) / 2",
-                Map.of("VIG", vigorTotal, "SAB", sabedoriaTotal)));
+                (int) Math.floor((vigorTotal + sabedoriaTotal) / 2.0),
+                "(" + siglaVida + " + " + siglaEssencia + ") / 2", daEssencia));
         origens.adicionar(essencia, TipoOrigem.NIVEL, "Nível", nivelFicha);
         origens.adicionar(essencia, TipoOrigem.OUTROS, "Renascimentos", ficha.getRenascimentos());
         origens.adicionar(essencia, TipoOrigem.OUTROS, "Outros", essencia.getOutros());
@@ -699,15 +699,6 @@ public class FichaCalculationService {
             });
         }
         return usadas;
-    }
-
-    private String nomeDoAtributo(List<FichaAtributo> atributos, String sigla, String padrao) {
-        return atributos.stream()
-                .filter(a -> a.getAtributoConfig() != null
-                        && sigla.equalsIgnoreCase(a.getAtributoConfig().getAbreviacao()))
-                .map(a -> a.getAtributoConfig().getNome())
-                .findFirst()
-                .orElse(padrao);
     }
 
     // ==================== PROSPECÇÃO ====================

@@ -487,3 +487,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - 15:00 Dono: o que estiver maduro vai direto para construção. Em construção: FE-110 (Cabrestante), FE-111 (Esmeril), FE-90 (Claraboia), FE-102 (Iluminura), BE-65/66 (Sarrafo), BE-67 (Fornalha). Em revisão: FE-100 (Cotovia, bcfc491 e 6504d7b) e FE-87/88 (Andorinha, até 7166a65).
 - MCP: proposta em mcp/PROPOSTA.md, pacotes BE-67 a 72, FE-103 a 105, OPS-11. Ordem: 67, 68, 70, 71 com FE-103/104 e OPS-11; depois 69; depois 72 e FE-105.
 - 15:05 Proposta do Mestre pronta (ux/PROPOSTA-MESTRE.md). Ordem: FE-94 (Sarilho, agora) ; FE-95 e FE-96 depois do FE-110; FE-97 depois de FE-91/94/96; FE-98; FE-99 depois do FE-111. FE-93 livre. FE-89 (cache) por último. Rolagem (bônus + d20): Búzio desenhando.
+- **Rotina:** conferir a cada seis meses (junho e dezembro) o fim do suporte gratuito do Spring Boot e atualizar antes. A linha 4.2 vai até 31/12/2027. Próxima conferência: junho de 2027.

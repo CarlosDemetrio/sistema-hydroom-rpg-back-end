@@ -135,7 +135,7 @@ class ConfiguracaoEmUsoIntegrationTest extends ContratoMvcTestBase {
     }
 
     @Test
-    void efeitoItemEDificuldadeImpedemExclusao() throws Exception {
+    void efeitoEItemImpedemExclusaoEDificuldadeNao() throws Exception {
         Long atr = atributo("Zelo", "ZEL");
         Long membro = criar("membros-corpo", "\"nome\":\"Cauda\",\"porcentagemVida\":0.1");
         Long van = vantagem("Van BE3");
@@ -146,7 +146,8 @@ class ConfiguracaoEmUsoIntegrationTest extends ContratoMvcTestBase {
                 + "\"valoresAtributo\":[{\"atributoId\":%d,\"valorBase\":5}]").formatted(atr));
 
         excluirEmUso("membros-corpo", membro, "1 vantagem");
-        excluirEmUso("atributos", atr, "1 dificuldade de NPC");
+        // a dificuldade de NPC não segura o atributo: as linhas saem junto
+        como(mestre, delete(API + "atributos/{id}", atr)).andExpect(status().isNoContent());
 
         Long item = primeiroId("itens");
         Long classe = nomeado("classes", "Classe BE3");

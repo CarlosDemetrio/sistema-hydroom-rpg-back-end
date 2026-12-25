@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.repository;
 
+import org.springframework.data.jpa.repository.Modifying;
 import br.com.hydroom.rpg.fichacontrolador.model.FocoNpc;
 import br.com.hydroom.rpg.fichacontrolador.model.NpcDificuldadeConfig;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -40,4 +41,9 @@ public interface NpcDificuldadeConfigRepository extends JpaRepository<NpcDificul
            "LEFT JOIN FETCH n.valoresAtributo " +
            "WHERE n.id = :id AND n.deletedAt IS NULL")
     Optional<NpcDificuldadeConfig> findByIdWithValores(@Param("id") Long id);
+
+    /** Tira o atributo de todas as dificuldades. Exclusão de fato: a chave única não admite linha excluída. */
+    @Modifying(flushAutomatically = true)
+    @Query(value = "DELETE FROM npc_dificuldade_atributo WHERE atributo_config_id = :atributoId", nativeQuery = true)
+    void removerAtributo(@Param("atributoId") Long atributoId);
 }

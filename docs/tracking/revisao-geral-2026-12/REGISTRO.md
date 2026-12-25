@@ -439,6 +439,7 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | Sobras do plano antigo: o que falta, em ordem ([análise](achados/SOBRAS-DO-PLANO.md)) | Analista - Rosácea (dispensada) | | 12 pacotes: BE-55 a 59, FE-75 a 81 |
 | FE-75 dano, cura e essência pelo painel ([pacote](pacotes/FE-75.md)) | Builder FE - Clava | fix/fe-painel-vida (wt-fe-vida, sobre b781a89) | fab8388, APROVADO ([entrega](pacotes/FE-75-ENTREGA.md)), na junção da 7ª leva |
 | BE-55 requisito com pontos de nível, `base` em bônus, sigla acentuada ([pacote](pacotes/BE-55.md)) | Builder BE - Sílaba | fix/be-requisito (wt-be-req) | 7a8b604c, APROVADO ([entrega](pacotes/BE-55-ENTREGA.md)), suíte 1835 ok, integrado |
-| BE-56 custo de vantagem total ou por nível ([pacote](pacotes/BE-56.md)) | Builder BE - Sílaba | fix/be-custo (wt-be-req, sobre 7a8b604c) | AJUSTE com a Sílaba: em TOTAL a subida nunca cobra menos que 0 ([entrega](pacotes/BE-56-ENTREGA.md)); publica com o FE-76 |
+| BE-56 custo de vantagem total ou por nível ([pacote](pacotes/BE-56.md)) | Builder BE - Sílaba | fix/be-custo (wt-be-req, sobre 7a8b604c) | 5f2eae55, APROVADO, na suíte; em TOTAL a subida nunca cobra menos que 0 ([entrega](pacotes/BE-56-ENTREGA.md)); publica com o FE-76 |
 | FE-80 miúdos que confundem ([pacote](pacotes/FE-80.md)) | Builder FE - Bigode | fix/fe-miudos-7 (wt-fe-miud7, sobre 399cd44) | em construção |
 | FE-76 escolher como a vantagem cobra ([pacote](pacotes/FE-76.md)) | Builder FE - Clava | fix/fe-custo (wt-fe-vida, sobre e853d62) | em construção; publica com o BE-56 |
+| BE-57 efeito por fórmula em vantagem passa a calcular ([pacote](pacotes/BE-57.md)) | Builder BE - Alambique | fix/be-efeito-formula (wt-be-form, sobre 5f2eae55) | em construção; publica com o FE-77 |

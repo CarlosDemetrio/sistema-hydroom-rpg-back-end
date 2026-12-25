@@ -62,3 +62,24 @@ Vermelho antes: 7 testes de API; o da trava, vermelho com a chamada comentada.
 Foram 5 execuções, não 1: vermelha, erro de compilação num teste antigo, ajustes nos meus testes, final e prova da trava.
 Só o estado final foi testado, não cada commit. A subida da versão das regras no commit não tem teste novo.
 jev: gate COMPLETE 0,99 (scope_creep 0,33, security 0,10)
+# BE-56b entregue (Builder BE - Sílaba)
+Branch fix/be-custo, sem push. Commit: 5f2eae55 fix(vantagem): em TOTAL, subir nunca devolve pontos
+
+Em TOTAL a subida cobra max(0, f(n+1) - custoPago): custoPago fica, a lista mostra 0, retirar devolve o que foi pago.
+Vale para a troca de POR_NIVEL para TOTAL e para fórmula barateada. Muda o que havia antes para a barateada (não devolve mais na subida), conforme a decisão.
+
+## diff --stat
+ .../model/enums/ModoCustoVantagem.java               |  2 +-
+ .../service/FormulaEvaluatorService.java             |  3 ++-
+ .../controller/CustoDeVantagemIntegrationTest.java   | 20 ++++++++++++++++++++
+ src/test/resources/calculos/casos-calculo.json       |  2 ++
+ 4 files changed, 25 insertions(+), 2 deletions(-)
+
+## Checks
+um-teste.sh ./mvnw -B test -Dtest=CustoDeVantagemIntegrationTest,CustoDeVantagemConcorrenciaTest,CasosCalculoTest
+-> 71 testes, 0 falhas, BUILD SUCCESS. Vermelho antes: 3 falhas (1 de API, 2 casos).
+Duas execuções (vermelha e final). FichaVantagemServiceIntegrationTest não rodou de novo (fora do pedido).
+jev: COMPLETE conf=0.8 scope_creep=0.36 security=0.24
+
+## Para o FE-76
+2 casos novos (tipo custoProximoNivel, TOTAL, esperado 0): core/calculo/calculo-ficha.ts custoProximoNivel também precisa de Math.max(0, ...) em TOTAL, só para quem já tem a vantagem. O alerta anterior segue: o spec de casos da tela falha até registrar o tipo.

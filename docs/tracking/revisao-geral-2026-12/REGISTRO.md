@@ -602,3 +602,5 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-96 entregue (4842c05f, 117/117; gate RETRY): revisão com a Cotovia. Nomes longos cortados no menu a resolver.
 - FE-146 entregue (0b9b645d, 86/86), menos o item 5. Decidido: um aviso por tipo, com desfazer em cadeia; colunas de 37rem para ter duas listas mesmo com "Esperando você" aberto. Com o Escudeiro.
 - BE-66 ajustado (75bedb9e): revisão curta com o Ferrete, junto do IPv6. A TELA da foto (FE-101) só publica se sempre redesenhar a imagem (tira a localização) e recusar a que não abre.
+- Glória explicada: até 10 por ciclo; o que não ganhou se perde ao renascer; na ascensão só avança com os 10. Com o Zodíaco (ANALISE-RENASCIMENTO-3).
+- BE-87 IPv6 aprovado (d177e380). FE-96: 3 ajustes com o Cabrestante. BE-86 parte 2 entregue (6e734a27): revisão com o Ferrete.

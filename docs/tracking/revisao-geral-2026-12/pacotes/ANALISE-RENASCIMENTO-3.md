@@ -21,3 +21,14 @@ Corrige BE-93, BE-94, FE-153, FE-154, FE-155 e FE-156. O BE-93 está sendo const
 - O que é o "uso" que anula o erro: a leitura natural é a mesma prospecção ganha com o 20. Tratar assim e marcar para confirmar.
 - Continua configurável: ganhar com 20 (ligado), máximo por etapa (padrão: faces do dado) e o que se perde no fim da sessão.
 - O que o Mestre deu à mão fora disso continua intocado.
+
+## Glória, explicada pelo dono (25/12)
+> Durante os 35 níveis você pode ganhar de um a 10 de glória, que somam no bônus final de qualquer um dos bônus. Vamos supor que você chegou no nível 35 com quatro de glória e vai renascer: aqueles pontos que você ganharia até 10 ficam pra trás, você não consegue mais ganhá-los ali. [...] quanto mais você ganha mais difícil se torna ganhar, porque os feitos vão se tornando cada vez maiores. Cada renascimento você tem a chance de ganhar até 10 de glória, isso nos renascimentos. Na ascensão você só passa pra próxima se fechar os 10 de glória, então a ascensão precisa dos seus feitos pra evoluir.
+
+1. Cada ciclo (o primeiro, cada renascimento, cada ascensão) dá até 10 de Glória, a critério do Mestre, em qualquer bônus.
+2. O que não foi ganho no ciclo se perde ao renascer. O que foi ganho fica somando.
+3. Nos renascimentos os 10 não são exigidos. Na ascensão, só passa para a próxima quem fechou os 10 daquela etapa.
+4. Configurável: máximo por ciclo (10) e quanto a ascensão exige (10). O Mestre pode passar por cima, com aviso.
+
+Decidir: guardar em que etapa cada Glória foi ganha (hoje o ajuste não guarda) e mostrar "4 de 10 neste ciclo". Glória já anotada antes conta no total, sem etapa. O FE-152 (em construção, só tela) continua válido; o que faltar vira pacote novo depois dele.
+Entrar na primeira ascensão também exige 10 de Glória do último renascimento? O dono só falou de passar de uma ascensão para a próxima: padrão é não exigir na entrada; marcar para confirmar.

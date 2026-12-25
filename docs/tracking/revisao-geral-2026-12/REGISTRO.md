@@ -411,3 +411,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | Publicação 3 (telas) | Orquestrador; QA - Vigia | fix/fe-publicacao-3 c59b380, servida na 4211; servidor qa-p3 (13ca1ed0) em banco novo | tsc e build ok, suíte rodando, 3b com o Vigia, reconferências com Alidade e Ônix |
 | FE-32 carteira na Mochila e no painel | Builder FE - Tostão | fix/fe-carteira (wt-fe-carteira, sobre dc7a7a8) | em construção ([pacote](pacotes/FE-32.md)); FE-31 (moedas do Mestre) começa depois do FE-30 |
 | BE-51 aviso ao vivo do título em NPC; vantagem de classe retirada não volta pela cópia | | | na fila ([origem](achados/REVISAO-BE-20B.md)) |
+| FE-41 melhorias do uso de itens (entrega) | Cravelha (encerrada); Revisor - Safira | fix/fe-itens-uso 5fa7a27 | entregue ([entrega](pacotes/FE-41-ENTREGA-2.md)); em revisão, 4ª publicação |

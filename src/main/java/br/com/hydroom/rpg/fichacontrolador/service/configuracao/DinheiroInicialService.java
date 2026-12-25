@@ -42,12 +42,15 @@ public class DinheiroInicialService {
 
     @Transactional
     public List<DinheiroInicialResponse> trocarDaClasse(Long classeId, DinheiroInicialRequest pedido) {
+        // Trava a classe: gravações juntas entram uma de cada vez
+        classeRepository.travar(classeId);
         Long jogoId = classe(classeId).getJogo().getId();
         return trocar(jogoId, classeId, null, repository.findByClasseId(classeId), pedido);
     }
 
     @Transactional
     public List<DinheiroInicialResponse> trocarDaRaca(Long racaId, DinheiroInicialRequest pedido) {
+        racaRepository.travar(racaId);
         Long jogoId = raca(racaId).getJogo().getId();
         return trocar(jogoId, null, racaId, repository.findByRacaId(racaId), pedido);
     }

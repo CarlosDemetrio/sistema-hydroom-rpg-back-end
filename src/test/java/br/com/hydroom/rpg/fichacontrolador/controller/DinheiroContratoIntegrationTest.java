@@ -19,6 +19,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -118,6 +119,118 @@ class DinheiroContratoIntegrationTest extends ContratoMvcTestBase {
         como(mestre, post(MOEDAS + "/padrao").param("jogoId", jogo.getId().toString()))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$[*].valorBase").value(org.hamcrest.Matchers.contains(1, 100, 10000, 10000000)));
+    }
+
+    @Test
+    @DisplayName("Mudar a ordem e desfazer devolve o valor de cada moeda")
+    void ordemDesfeitaDevolveOValor() throws Exception {
+        reordenar(prata, bronze);
+        assertThat(valoresBase()).containsExactly(1, 1, 100, 100000);
+        reordenar(bronze, prata);
+        assertThat(valoresBase()).containsExactly(1, 100, 10000, 10000000);
+    }
+
+    // ==================== importar moedas ====================
+
+    /** As listas que todo arquivo traz, vazias. */
+    private static final String LISTAS = "{\"atributos\":[],\"tiposAptidao\":[],\"aptidoes\":[],\"bonus\":[],"
+            + "\"classes\":[],\"dadosProspeccao\":[],\"generos\":[],\"indoles\":[],\"membrosCorpo\":[],"
+            + "\"niveis\":[],\"presencas\":[],\"racas\":[],\"vantagens\":[],";
+
+    private static final String ARQUIVO = LISTAS + "\"moedas\":["
+            + "{\"nome\":\"Cobre\",\"cor\":\"#aa5500\",\"ordemExibicao\":1,\"relacao\":1,\"precoCatalogo\":true},"
+            + "{\"nome\":\"Prata\",\"cor\":\"#eeeeee\",\"ordemExibicao\":2,\"relacao\":7},"
+            + "{\"nome\":\"Tostão\",\"cor\":\"#553300\",\"ordemExibicao\":3,\"relacao\":10}]}";
+
+    @Test
+    @DisplayName("Importar em jogo com as quatro padrão intactas troca a lista pela do arquivo")
+    void importarSubstituiAsPadrao() throws Exception {
+        importar(ARQUIVO);
+
+        assertThat(nomesMoedas()).containsExactly("Cobre", "Prata", "Tostão");
+        assertThat(valoresBase()).containsExactly(1, 7, 70);
+    }
+
+    @Test
+    @DisplayName("Padrão mudada: a de mesmo nome fica como está e as novas entram no fim, sem valor")
+    void importarNaoMudaQuantoAsOutrasValem() throws Exception {
+        como(mestre, put(MOEDAS + "/{id}", prata).content("{\"relacao\":50}")).andExpect(status().isOk());
+
+        importar(ARQUIVO);
+
+        assertThat(nomesMoedas()).containsExactly("Bronze", "Prata", "Ouro", "Joia", "Cobre", "Tostão");
+        assertThat(valoresBase()).containsExactly(1, 50, 5000, 5000000, null, null);
+    }
+
+    @Test
+    @DisplayName("Padrão intacta mas com saldo em ficha também não é substituída")
+    void importarNaoSubstituiMoedaEmUso() throws Exception {
+        ganhar(ficha(mercador, false), bronze, 1);
+
+        importar(ARQUIVO);
+
+        assertThat(nomesMoedas()).containsExactly("Bronze", "Prata", "Ouro", "Joia", "Cobre", "Tostão");
+        assertThat(valoresBase()).containsExactly(1, 100, 10000, 10000000, null, null);
+    }
+
+    @Test
+    @DisplayName("Moeda inválida no arquivo dá 422 dizendo o campo")
+    void importarMoedaInvalida() throws Exception {
+        for (String[] caso : new String[][]{
+                {"cor", "\"nome\":\"Cobre\",\"cor\":\"vermelho\""},
+                {"nome", "\"nome\":\"" + "x".repeat(51) + "\",\"cor\":\"#aa5500\""},
+                {"relacao", "\"nome\":\"Cobre\",\"cor\":\"#aa5500\",\"relacao\":0"}}) {
+            como(mestre, post("/api/v1/jogos/{j}/config/import", jogo.getId())
+                    .content(LISTAS + "\"moedas\":[{" + caso[1] + "}]}"))
+                    .andExpect(status().isUnprocessableEntity())
+                    .andExpect(content().string(org.hamcrest.Matchers.containsString("moedas[0]." + caso[0])));
+        }
+    }
+
+    // ==================== miúdos ====================
+
+    @Test
+    @DisplayName("Quantia com casa decimal é recusada em vez de cortada")
+    void quantiaDecimal() throws Exception {
+        Long ficha = ficha(mercador, false);
+        como(jogador, post(MOVIMENTOS, ficha).content(
+                "{\"id\":\"decimal-00001\",\"itens\":[{\"moedaId\":%d,\"valor\":1.5}]}".formatted(bronze)))
+                .andExpect(status().isBadRequest());
+        como(jogador, post(TROCAS, ficha).content(
+                "{\"id\":\"decimal-00002\",\"deMoedaId\":%d,\"paraMoedaId\":%d,\"quantidade\":1.5}"
+                        .formatted(bronze, prata)))
+                .andExpect(status().isBadRequest());
+        como(mestre, put(DA_CLASSE, mercador).content(
+                "{\"itens\":[{\"moedaId\":%d,\"quantidade\":1.5}]}".formatted(bronze)))
+                .andExpect(status().isBadRequest());
+        como(mestre, put(MOEDAS + "/{id}", prata).content("{\"relacao\":1.5}")).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("Página enorme do extrato vem vazia")
+    void paginaEnorme() throws Exception {
+        Long ficha = ficha(mercador, false);
+        ganhar(ficha, bronze, 1);
+        como(jogador, get(EXTRATO, ficha).param("page", "2147483647")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(0));
+    }
+
+    private void reordenar(Long primeira, Long segunda) throws Exception {
+        como(mestre, put(MOEDAS + "/reordenar").param("jogoId", jogo.getId().toString()).content(
+                "{\"itens\":[{\"id\":%d,\"ordemExibicao\":1},{\"id\":%d,\"ordemExibicao\":2}]}"
+                        .formatted(primeira, segunda)))
+                .andExpect(status().is2xxSuccessful());
+    }
+
+    private void importar(String arquivo) throws Exception {
+        como(mestre, post("/api/v1/jogos/{j}/config/import", jogo.getId()).content(arquivo))
+                .andExpect(status().is2xxSuccessful());
+        sincronizar();
+    }
+
+    private List<String> nomesMoedas() throws Exception {
+        return JsonPath.read(como(mestre, get(MOEDAS).param("jogoId", jogo.getId().toString()))
+                .andReturn().getResponse().getContentAsString(), "$[*].nome");
     }
 
     // ==================== carteira ====================

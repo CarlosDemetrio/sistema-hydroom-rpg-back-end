@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.repository;
 
+import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.Lock;
 import br.com.hydroom.rpg.fichacontrolador.model.Raca;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -42,4 +44,9 @@ public interface ConfiguracaoRacaRepository extends JpaRepository<Raca, Long> {
     Optional<Raca> findByIdWithRelationships(@Param("id") Long id);
 
     List<Raca> findByJogoIdAndNomeContainingIgnoreCaseOrderByOrdemExibicao(Long jogoId, String nome);
+
+    /** Trava a linha até o fim da transação. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT c FROM Raca c WHERE c.id = :id")
+    Optional<Raca> travar(@Param("id") Long id);
 }

@@ -53,7 +53,7 @@ public class CarteiraService {
                 .collect(Collectors.toMap(MoedaConfig::getId, MoedaConfig::getNome));
         return movimentoRepository
                 .findByFichaIdOrderByCriadoEmDescIdDesc(fichaId,
-                        PageRequest.of(Math.max(page, 0), Math.clamp(size, 1, 100)))
+                        pagina(page, Math.clamp(size, 1, 100)))
                 .map(m -> new ExtratoResponse(m.getMovimentoId(), m.getTipo(),
                         nomes.getOrDefault(m.getMoedaId(), "(excluída)"), m.getDelta(), m.getSaldoDepois(),
                         m.getMotivo(), m.getAutor(), m.getCriadoEm()));
@@ -133,6 +133,11 @@ public class CarteiraService {
         lancamentos.lancar(fichaId, para.getId(), entrando, TipoMovimentoMoeda.TROCA, pedido.id(), null, autor);
         eventos.ficha(ficha, Parte.ITENS, "trocou moedas");
         return responder(ficha);
+    }
+
+    /** O começo da página tem de caber num int; além disso o banco não recebe o pedido. */
+    private static PageRequest pagina(int page, int size) {
+        return PageRequest.of(Math.clamp(page, 0, Integer.MAX_VALUE / size), size);
     }
 
     private Ficha paraLeitura(Long fichaId, Long usuarioId) {

@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.dto.response;
 
+import br.com.hydroom.rpg.fichacontrolador.dto.request.QuantiaInteira;
+import tools.jackson.databind.annotation.JsonDeserialize;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito;
 import br.com.hydroom.rpg.fichacontrolador.model.FocoNpc;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.CategoriaItem;
@@ -287,7 +289,7 @@ public record ConfigExportResponse(
 
     public record ValorAtributoExport(String atributoNome, Integer valorBase) {}
 
-    public record MoedaExport(String nome, String cor, Integer ordemExibicao, Long relacao, Boolean precoCatalogo) {}
+    public record MoedaExport(String nome, String cor, Integer ordemExibicao, @JsonDeserialize(using = QuantiaInteira.class) Long relacao, Boolean precoCatalogo) {}
 
-    public record DinheiroExport(String moedaNome, Long quantidade) {}
+    public record DinheiroExport(String moedaNome, @JsonDeserialize(using = QuantiaInteira.class) Long quantidade) {}
 }

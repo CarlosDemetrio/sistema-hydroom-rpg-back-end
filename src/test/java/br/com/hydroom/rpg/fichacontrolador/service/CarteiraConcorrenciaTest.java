@@ -29,6 +29,8 @@ import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaRepository;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.MoedaConfigService;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.DinheiroInicialRequest;
+import br.com.hydroom.rpg.fichacontrolador.service.configuracao.DinheiroInicialService;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutionException;
@@ -60,6 +62,7 @@ class CarteiraConcorrenciaTest {
     @Autowired private ConfiguracaoClasseRepository classeRepository;
     @Autowired private MoedaConfigRepository moedaRepository;
     @Autowired private JdbcTemplate jdbc;
+    @Autowired private DinheiroInicialService dinheiroInicialService;
     @Autowired private FichaRepository fichaRepository;
     @Autowired private MoedaConfigService moedaService;
     @Autowired private PlatformTransactionManager transacoes;
@@ -138,6 +141,18 @@ class CarteiraConcorrenciaTest {
                 () -> movimentar(joia, UUID.randomUUID().toString(), 3));
 
         assertThat(recusa).isInstanceOf(ResourceNotFoundException.class);
+    }
+
+    @Test
+    @DisplayName("Oito gravações juntas do dinheiro inicial da mesma classe passam todas")
+    void dinheiroInicialJunto() throws Exception {
+        Long classe = jdbc.queryForObject("SELECT classe_id FROM fichas WHERE id = ?", Long.class, ficha);
+        var pedido = new DinheiroInicialRequest(List.of(new DinheiroInicialRequest.Item(moeda, 5L)));
+
+        assertThat(aoMesmoTempo(8, i -> () -> dinheiroInicialService.trocarDaClasse(classe, pedido))).isEmpty();
+
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM dinheiro_inicial WHERE classe_id = ?",
+                Long.class, classe)).isEqualTo(1);
     }
 
     private Long moedaQueSai() {

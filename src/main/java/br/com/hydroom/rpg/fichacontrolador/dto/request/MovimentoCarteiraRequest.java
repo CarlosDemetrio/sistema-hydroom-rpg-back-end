@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.dto.request;
 
+import tools.jackson.databind.annotation.JsonDeserialize;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 
@@ -11,5 +12,5 @@ public record MovimentoCarteiraRequest(
         @NotEmpty @Size(max = 100) List<@Valid @NotNull Item> itens
 ) {
     /** Positivo ganha, negativo gasta. */
-    public record Item(@NotNull Long moedaId, @NotNull Long valor) {}
+    public record Item(@NotNull Long moedaId, @JsonDeserialize(using = QuantiaInteira.class) @NotNull Long valor) {}
 }

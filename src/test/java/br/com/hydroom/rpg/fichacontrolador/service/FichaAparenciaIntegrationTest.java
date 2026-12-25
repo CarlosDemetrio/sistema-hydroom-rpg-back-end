@@ -244,6 +244,7 @@ class FichaAparenciaIntegrationTest {
         aparenciaService.salvar(ficha, pedido(170, "70", 100, true));
         sincronizar();
         autenticar(jogador);
+        KitDeTeste.escolher(kitService, ficha, mestre.getId());
         fichaService.completar(ficha);
         sincronizar();
         return ficha;

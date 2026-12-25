@@ -9,7 +9,7 @@ import jakarta.validation.constraints.NotNull;
  * @param valorBase  Valor base pré-definido para o atributo neste nível de dificuldade
  */
 public record NpcDificuldadeAtributoRequest(
-    @NotNull(message = "ID do atributo é obrigatório")
+    @NotNull(message = "Escolha o atributo")
     Long atributoId,
 
     @NotNull(message = "Valor base é obrigatório")

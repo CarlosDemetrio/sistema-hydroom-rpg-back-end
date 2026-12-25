@@ -10,13 +10,13 @@ import jakarta.validation.constraints.NotNull;
  * Não pode exceder o limitador do nível atual.</p>
  */
 public record AtualizarAtributoRequest(
-    @NotNull(message = "atributoConfigId é obrigatório")
+    @NotNull(message = "Escolha o atributo")
     Long atributoConfigId,
 
-    @Min(value = 0, message = "base não pode ser negativo")
+    @Min(value = 0, message = "O valor base não pode ser negativo")
     Integer base,
 
-    @Min(value = 0, message = "nivel não pode ser negativo")
+    @Min(value = 0, message = "O nível não pode ser negativo")
     Integer nivel,
 
     Integer outros

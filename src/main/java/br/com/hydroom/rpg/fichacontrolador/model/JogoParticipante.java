@@ -40,7 +40,7 @@ public class JogoParticipante extends BaseEntity {
     @JoinColumn(name = "usuario_id", nullable = false)
     private Usuario usuario;
 
-    @NotNull(message = "Role é obrigatório")
+    @NotNull(message = "O papel é obrigatório")
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     @Builder.Default

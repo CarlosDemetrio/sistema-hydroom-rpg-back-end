@@ -9,7 +9,7 @@ import jakarta.validation.constraints.NotNull;
  * @param bonus     Bônus fixo na aptidão (negativo é penalidade)
  */
 public record ClasseAptidaoBonusRequest(
-    @NotNull(message = "ID da aptidão é obrigatório")
+    @NotNull(message = "Escolha a aptidão")
     Long aptidaoId,
 
     @NotNull(message = "Bônus é obrigatório")

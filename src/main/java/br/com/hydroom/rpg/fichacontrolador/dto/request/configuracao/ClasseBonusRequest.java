@@ -11,7 +11,7 @@ import java.math.BigDecimal;
  * @param valorPorNivel Valor somado por nível (negativo é penalidade; zero é recusado)
  */
 public record ClasseBonusRequest(
-    @NotNull(message = "ID do bônus é obrigatório")
+    @NotNull(message = "Escolha o bônus")
     Long bonusId,
 
     @NotNull(message = "Valor por nível é obrigatório")

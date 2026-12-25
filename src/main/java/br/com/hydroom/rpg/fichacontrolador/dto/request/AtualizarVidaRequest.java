@@ -17,7 +17,7 @@ public record AtualizarVidaRequest(
         List<MembroVidaRequest> membros
 ) {
     public record MembroVidaRequest(
-            @NotNull(message = "ID do membro é obrigatório")
+            @NotNull(message = "Escolha o membro do corpo")
             Long membroCorpoConfigId,
 
             @NotNull(message = "Dano recebido é obrigatório")

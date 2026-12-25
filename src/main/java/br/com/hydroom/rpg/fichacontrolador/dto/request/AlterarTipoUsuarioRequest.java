@@ -8,6 +8,6 @@ public record AlterarTipoUsuarioRequest(
         @NotNull(message = "Novo tipo de usuário é obrigatório")
         TipoUsuario novoTipo,
 
-        @Pattern(regexp = "MESTRE|JOGADOR", message = "Role deve ser MESTRE ou JOGADOR")
+        @Pattern(regexp = "MESTRE|JOGADOR", message = "O papel deve ser Mestre ou Jogador")
         String novaRole
 ) {}

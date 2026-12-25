@@ -19,7 +19,7 @@ import java.util.List;
  * @param valoresAtributo Lista de valores base por atributo
  */
 public record CreateNpcDificuldadeConfigRequest(
-    @NotNull(message = "ID do jogo é obrigatório")
+    @NotNull(message = "Jogo é obrigatório")
     Long jogoId,
 
     @NotBlank(message = "Nome é obrigatório")

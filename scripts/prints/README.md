@@ -23,6 +23,7 @@ Antes, deixe o servidor, as telas e a entrada de teste no ar, como explica o [RE
 1. Entra pela tela de login com as quatro contas de teste e aprova as que estão pendentes. Elas passam a se chamar Marina, Caio e Lívia.
 2. Cria três jogos. O principal é "As Cinzas de Varnholt", com quatro personagens (Ilka, Sorel, Bram e Tavo) e dois NPCs. Os dados estão em `exemplo.mjs`. Rodar de novo aproveita o que já existe.
 3. Fotografa cada tela da lista `PRINTS`, em `tirar.mjs`, e grava em WebP.
+4. Antes de cada foto, confere se a letra do tema carregou. Se não, para com erro e não grava aquele print: o navegador trocaria a letra sem avisar.
 
 Ele cria contas e jogos de verdade no banco. Por isso só aceita `localhost`; use um banco que possa jogar fora.
 

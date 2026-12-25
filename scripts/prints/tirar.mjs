@@ -92,7 +92,7 @@ async function fotografar({ api, sessao }, exemplo, p, tema) {
   await pagina.goto(SITE + p.rota(exemplo));
   await pagina.getByText(p.espera ?? JOGO).first().waitFor();
   await pagina.waitForLoadState('load');
-  await pagina.evaluate(() => document.fonts.ready);
+  await conferirFontes(pagina, `${p.arquivo} (${tema})`);
   await pagina.waitForTimeout(800);
   const foto = await pagina.screenshot({
     animations: 'disabled',
@@ -100,6 +100,22 @@ async function fotografar({ api, sessao }, exemplo, p, tema) {
   });
   await contexto.close();
   return foto.toString('base64');
+}
+
+/** Sem a fonte do tema, o navegador põe outra no lugar sem avisar, e o print sai errado. */
+async function conferirFontes(pagina, print) {
+  const faltam = await pagina.evaluate(async () => {
+    await document.fonts.ready;
+    const raiz = getComputedStyle(document.documentElement);
+    const titulo = getComputedStyle(document.querySelector('h1'));
+    const primeira = (lista) => lista.split(',')[0].trim().replace(/['"]/g, '');
+    const doTema = ['--app-fonte-titulo', '--app-fonte'].map((nome) => primeira(raiz.getPropertyValue(nome)));
+    const carregadas = [...document.fonts].filter((f) => f.status === 'loaded').map((f) => primeira(f.family));
+    const faltam = doTema.filter((nome) => !nome || !carregadas.includes(nome));
+    if (primeira(titulo.fontFamily) !== doTema[0]) faltam.push(`título em ${primeira(titulo.fontFamily)}`);
+    return faltam;
+  });
+  if (faltam.length) throw new Error(`${print}: a fonte do tema não carregou (${faltam.join(', ')}). Confira se as telas servem /fontes/.`);
 }
 
 /** Junta as fotos lado a lado e converte no próprio navegador, sem programa a mais. */

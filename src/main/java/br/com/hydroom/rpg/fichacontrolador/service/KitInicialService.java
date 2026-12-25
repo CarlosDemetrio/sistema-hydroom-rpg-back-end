@@ -4,6 +4,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.*;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.CategoriaItem;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.FichaStatus;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.OrigemKit;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 import br.com.hydroom.rpg.fichacontrolador.repository.ClasseEquipamentoInicialRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoClasseRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoRacaRepository;
@@ -34,6 +35,7 @@ public class KitInicialService {
     private final ConfiguracaoRacaRepository racaRepository;
     private final FichaItemRepository fichaItemRepository;
     private final AvaliadorRequisitosItem avaliador;
+    private final PartesDoJogoService partesDoJogoService;
 
     public record Chave(OrigemKit origem, Long equipamentoId) {}
 
@@ -189,13 +191,19 @@ public class KitInicialService {
 
         AvaliadorRequisitosItem.Situacao situacao = avaliador.situacao(ficha, List.of());
         doKit(ficha.getId()).stream()
-                .filter(i -> desejados.contains(chave(i)))
+                .filter(i -> desejados.contains(chave(i)) && !quebrado(ficha, i))
                 .filter(i -> i.getItemConfig() != null && equipavel(i.getItemConfig())
                         && situacao.motivos(i.getItemConfig()).isEmpty())
                 .forEach(i -> i.setEquipado(true));
         fichaItemRepository.flush();
         recalcular.run();
         return situacao;
+    }
+
+    /** Com o desgaste desligado, item não quebra. */
+    public boolean quebrado(Ficha ficha, FichaItem item) {
+        return item.getDuracaoAtual() != null && item.getDuracaoAtual() == 0
+                && partesDoJogoService.ligada(ficha.getJogo().getId(), ParteDoJogo.DURABILIDADE);
     }
 
     /** As chaves do kit que estão equipadas agora. */

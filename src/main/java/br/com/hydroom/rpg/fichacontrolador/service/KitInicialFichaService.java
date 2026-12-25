@@ -117,7 +117,7 @@ public class KitInicialFichaService {
                                 .filter(entregues::containsKey)
                                 .map(KitInicialService.Chave::equipamentoId)
                                 .findFirst().orElse(null),
-                        g.opcoes().stream().map(l -> item(l, entregues.get(l.chave()), situacao)).toList()))
+                        g.opcoes().stream().map(l -> item(ficha, l, entregues.get(l.chave()), situacao)).toList()))
                 .toList();
         List<KitInicialResponse.Pendencia> pendencias = pulado ? List.of() : grupos.stream()
                 .filter(g -> g.escolhidoId() == null)
@@ -126,14 +126,17 @@ public class KitInicialFichaService {
 
         return new KitInicialResponse(!kit.vazio(), editavel, pulado,
                 editavel && ficha.isNpc() && mestre(ficha, usuarioId), pendencias,
-                kit.fixos().stream().map(l -> item(l, entregues.get(l.chave()), situacao)).toList(),
+                kit.fixos().stream().map(l -> item(ficha, l, entregues.get(l.chave()), situacao)).toList(),
                 grupos);
     }
 
-    private static KitInicialResponse.Item item(KitInicialService.Linha linha, FichaItem entregue,
-                                                AvaliadorRequisitosItem.Situacao situacao) {
+    private KitInicialResponse.Item item(Ficha ficha, KitInicialService.Linha linha, FichaItem entregue,
+                                         AvaliadorRequisitosItem.Situacao situacao) {
         ItemConfig config = linha.item();
-        List<String> motivos = situacao.motivos(config);
+        List<String> motivos = new ArrayList<>(situacao.motivos(config));
+        if (entregue != null && kitInicialService.quebrado(ficha, entregue)) {
+            motivos.add("Item quebrado");
+        }
         boolean equipavel = KitInicialService.equipavel(config);
         return new KitInicialResponse.Item(
                 linha.chave().origem(), linha.origemNome(), linha.chave().equipamentoId(), config.getId(),

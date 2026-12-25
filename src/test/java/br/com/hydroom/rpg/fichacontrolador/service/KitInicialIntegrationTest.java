@@ -49,6 +49,7 @@ class KitInicialIntegrationTest {
     @Autowired private ClasseEquipamentoInicialService classeKitService;
     @Autowired private RacaEquipamentoInicialService racaKitService;
     @Autowired private UsoConfiguracaoService usoService;
+    @Autowired private RegrasJogoService regrasService;
     @Autowired private UsuarioRepository usuarioRepository;
     @Autowired private JogoParticipanteRepository participanteRepository;
     @Autowired private EntityManager entityManager;
@@ -445,6 +446,34 @@ class KitInicialIntegrationTest {
                         "select count(r) from RacaEquipamentoInicial r where r.raca.jogo.id = :j and r.raca.id <> :g",
                         Long.class)
                 .setParameter("j", jogo.getId()).setParameter("g", gigante.getId()).getSingleResult()).isZero();
+    }
+
+    @Test
+    @DisplayName("Item quebrado não é equipado pelo kit, com motivo; com o desgaste desligado, é")
+    void itemQuebrado() {
+        Long ficha = criar(cavaleiro, null, false);
+        int antes = totalBba(ficha);
+        entityManager.createQuery("update FichaItem i set i.duracaoAtual = 0 where i.ficha.id = :id")
+                .setParameter("id", ficha).executeUpdate();
+        sincronizar();
+        var pedido = new KitInicialRequest(null, null, List.of(chave(CLASSE, linhaEspada)));
+
+        for (KitInicialResponse kit : List.of(salvar(ficha, pedido), obter(ficha))) {
+            assertThat(kit.fixos().getFirst()).satisfies(i -> {
+                assertThat(i.equipado()).isFalse();
+                assertThat(i.podeEquipar()).isFalse();
+                assertThat(i.motivos()).containsExactly("Item quebrado");
+            });
+        }
+        assertThat(totalBba(ficha)).isEqualTo(antes);
+
+        regrasService.atualizar(jogo.getId(), new AtualizarRegrasJogoRequest(
+                Map.of(ParteDoJogo.DURABILIDADE, false), null));
+        sincronizar();
+        assertThat(salvar(ficha, pedido).fixos().getFirst()).satisfies(i -> {
+            assertThat(i.equipado()).isTrue();
+            assertThat(i.motivos()).isEmpty();
+        });
     }
 
     // ==================== apoio ====================

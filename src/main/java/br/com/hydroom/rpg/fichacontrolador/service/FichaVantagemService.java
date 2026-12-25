@@ -186,7 +186,8 @@ public class FichaVantagemService {
         boolean desvantagem = fichaVantagem.getVantagemConfig().getTipoVantagem() == TipoVantagem.DESVANTAGEM;
         boolean mestre = desvantagem && ehMestre(fichaVantagem.getFicha());
         if (desvantagem && !mestre) {
-            if (!comprada(fichaVantagem)) {
+            if (!comprada(fichaVantagem)
+                    || !Boolean.TRUE.equals(fichaVantagem.getVantagemConfig().getPermiteEscolhaJogador())) {
                 throw new BusinessException(SO_O_MESTRE_DA);
             }
             exigirRascunho(fichaVantagem.getFicha());
@@ -215,6 +216,15 @@ public class FichaVantagemService {
                 fichaVantagem.getVantagemConfig().getFormulaCusto(), 0, novoNivel);
         // O custo pago é o do nível atual, então subir cobra só a diferença
         validarSaldo(fichaVantagem.getFicha(), novoCusto - fichaVantagem.getCustoPago());
+        if (desvantagem && !mestre) {
+            // Se o Mestre baixou a devolução, o nível novo devolve menos que o atual
+            int antes = Objects.requireNonNullElse(fichaVantagem.getPontosDevolvidos(), 0);
+            int depois = pontosDevolvidos(fichaVantagem.getVantagemConfig(), novoNivel);
+            if (depois < antes && saldoDeVantagem(fichaVantagem.getFicha()) - antes + depois < 0) {
+                throw new BusinessException(
+                        "Subir esta desvantagem deixaria o saldo de pontos negativo. Peça ao Mestre.");
+            }
+        }
         fichaVantagem.setNivelAtual(novoNivel);
         fichaVantagem.setCustoPago(novoCusto);
         // Desvantagem da classe ou raça não devolve ponto, nem quando sobe
@@ -401,7 +411,7 @@ public class FichaVantagemService {
                 motivos.addAll(faltando);
             }
             if (desvantagem && !mestre) {
-                if (possuida != null && !comprada) {
+                if (possuida != null && (!comprada || !Boolean.TRUE.equals(config.getPermiteEscolhaJogador()))) {
                     motivos.add(SO_O_MESTRE_DA);
                 } else if (ficha.getStatus() != FichaStatus.RASCUNHO) {
                     motivos.add("Só na criação");

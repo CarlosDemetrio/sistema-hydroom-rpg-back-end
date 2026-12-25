@@ -411,6 +411,39 @@ class FichaDesvantagemIntegrationTest {
         assertThat(daFicha("DCFR")).isEmpty();
     }
 
+    @Test
+    @DisplayName("Jogador não sobe a desvantagem que deixou de ser permitida")
+    void naoSobeAQueDeixouDeSerPermitida() {
+        FichaVantagem escolhida = pegar("DSFR");
+        VantagemConfig config = config("DSFR");
+        config.setPermiteEscolhaJogador(false);
+        vantagemRepository.save(config);
+        sincronizar();
+
+        assertThatThrownBy(() -> vantagens.aumentarNivel(ficha.getId(), escolhida.getId()))
+                .isInstanceOf(BusinessException.class).hasMessage("Só o Mestre pode dar esta desvantagem");
+        VantagemDisponivelResponse linha = linha(vantagens.listarDisponiveis(ficha.getId()), "DSFR");
+        assertThat(linha.podeComprar()).isFalse();
+        assertThat(linha.motivos()).containsExactly("Só o Mestre pode dar esta desvantagem");
+    }
+
+    @Test
+    @DisplayName("Subir não deixa o saldo negativo quando o Mestre baixou a devolução")
+    void subirNaoDeixaSaldoNegativo() {
+        devolvendo("DSFR", 5);
+        sincronizar();
+        FichaVantagem escolhida = pegar("DSFR");
+        vantagens.comprar(ficha.getId(), comum(15).getId());
+        devolvendo("DSFR", 1);
+        sincronizar();
+
+        assertThatThrownBy(() -> vantagens.aumentarNivel(ficha.getId(), escolhida.getId()))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage("Subir esta desvantagem deixaria o saldo de pontos negativo. Peça ao Mestre.");
+        sincronizar();
+        assertThat(saldo()).isZero();
+    }
+
     // ==================== apoio ====================
 
     private void sincronizar() {

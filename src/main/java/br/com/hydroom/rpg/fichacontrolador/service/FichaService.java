@@ -58,6 +58,7 @@ public class FichaService {
 
     // Repositories de ficha
     private final FichaRepository fichaRepository;
+    private final FichaTituloService fichaTituloService;
     private final FichaAtributoRepository fichaAtributoRepository;
     private final FichaAptidaoRepository fichaAptidaoRepository;
     private final FichaBonusRepository fichaBonusRepository;
@@ -569,6 +570,7 @@ public class FichaService {
         log.info("Duplicando ficha '{}' (ID: {}) como '{}' (ID: {})", original.getNome(), fichaId, novoNome, copia.getId());
 
         copiarSubRegistros(fichaId, copia);
+        fichaTituloService.copiar(original, copia);
         recalcular(copia);
 
         eventos.fichas(copia, "duplicou uma ficha");

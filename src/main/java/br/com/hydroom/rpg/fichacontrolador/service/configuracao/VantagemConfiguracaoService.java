@@ -149,7 +149,7 @@ public class VantagemConfiguracaoService extends AbstractConfiguracaoService<Van
         TipoVantagem tipoNovo = configuracaoAtualizada.getTipoVantagem() != null
                 ? configuracaoAtualizada.getTipoVantagem() : tipoAtual;
         if (tipoAtual != tipoNovo
-                && (tipoAtual == TipoVantagem.DESVANTAGEM || tipoNovo == TipoVantagem.DESVANTAGEM)
+                && (mudaDeRegra(tipoAtual) || mudaDeRegra(tipoNovo))
                 && fichaVantagemRepository.existsByVantagemConfigId(configuracaoExistente.getId())) {
             throw new ConflictException("'" + configuracaoExistente.getNome()
                     + "' está em ficha: retire das fichas antes de mudar o tipo");
@@ -166,7 +166,15 @@ public class VantagemConfiguracaoService extends AbstractConfiguracaoService<Van
         validarFormulaCusto(configuracaoAtualizada.getFormulaCusto());
     }
 
-    /** Desvantagem não tem custo; os outros tipos não devolvem ponto nem são escolhidos como desvantagem. */
+    /** Tipos com regra própria de custo: quem os tem em ficha não muda de tipo. */
+    private static boolean mudaDeRegra(TipoVantagem tipo) {
+        return tipo == TipoVantagem.DESVANTAGEM || tipo == TipoVantagem.TITULO;
+    }
+
+    /**
+     * Desvantagem não tem custo; título não tem custo e tem um nível só. Os outros tipos não devolvem
+     * ponto nem são escolhidos como desvantagem.
+     */
     private void ajustarAoTipo(VantagemConfig configuracao, TipoVantagem tipo) {
         if (tipo == TipoVantagem.DESVANTAGEM) {
             configuracao.setFormulaCusto("0");
@@ -175,6 +183,10 @@ public class VantagemConfiguracaoService extends AbstractConfiguracaoService<Van
         } else {
             configuracao.setPermiteEscolhaJogador(false);
             configuracao.setPontosDevolvidos(0);
+        }
+        if (tipo == TipoVantagem.TITULO) {
+            configuracao.setFormulaCusto("0");
+            configuracao.setNivelMaximo(1);
         }
     }
 

@@ -28,6 +28,7 @@ import java.util.Map;
 public class FichaResumoService {
 
     private final FichaRepository fichaRepository;
+    private final FichaTituloService fichaTituloService;
     private final FichaAtributoRepository fichaAtributoRepository;
     private final FichaAptidaoRepository fichaAptidaoRepository;
     private final FichaBonusRepository fichaBonusRepository;
@@ -147,7 +148,8 @@ public class FichaResumoService {
                 pontosAtributoDisponiveis,
                 pontosAptidaoDisponiveis,
                 pontosVantagemDisponiveis,
-                origens
+                origens,
+                fichaTituloService.nomesExibidos(List.of(ficha)).get(ficha.getId())
         );
     }
 

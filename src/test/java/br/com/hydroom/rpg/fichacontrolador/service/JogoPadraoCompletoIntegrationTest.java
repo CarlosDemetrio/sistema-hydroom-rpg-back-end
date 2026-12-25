@@ -62,7 +62,7 @@ class JogoPadraoCompletoIntegrationTest {
 
         for (var dto : classesProvider.get()) {
             var classe = classes.stream().filter(c -> c.getNome().equals(dto.getNome())).findFirst().orElseThrow();
-            assertThat(classeVantagemRepository.findByClassePersonagemIdOrderByNivel(classe.getId()))
+            assertThat(classeVantagemRepository.findByClassePersonagemIdOrderByNivelAscIdAsc(classe.getId()))
                     .as(dto.getNome())
                     .hasSize(dto.getVantagemPreDefinidaDefaults().size());
         }

@@ -49,6 +49,10 @@ public interface JogoParticipanteRepository extends JpaRepository<JogoParticipan
     """)
     List<RoleJogo> findRolesByJogoIdAndUsuarioId(@Param("jogoId") Long jogoId, @Param("usuarioId") Long usuarioId);
 
+    /** Todos os papéis do usuário, de todos os jogos: [jogoId, role]. */
+    @Query("SELECT p.jogo.id, p.role FROM JogoParticipante p WHERE p.usuario.id = :usuarioId AND p.deletedAt IS NULL")
+    List<Object[]> findJogoIdERoleByUsuarioId(@Param("usuarioId") Long usuarioId);
+
     @Query("""
         SELECT p FROM JogoParticipante p
         WHERE p.jogo.id = :jogoId

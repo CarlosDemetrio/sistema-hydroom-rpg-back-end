@@ -419,7 +419,7 @@ public class JogoDuplicacaoService {
                         .pontosVantagem(original.getPontosVantagem())
                         .build());
             }
-            for (ClasseVantagemPreDefinida original : ativos(classeVantagemRepository.findByClassePersonagemIdOrderByNivel(antigoId))) {
+            for (ClasseVantagemPreDefinida original : ativos(classeVantagemRepository.findByClassePersonagemIdOrderByNivelAscIdAsc(antigoId))) {
                 VantagemConfig alvo = vantagens.get(original.getVantagemConfig().getId());
                 if (alvo != null) {
                     classeVantagemRepository.save(ClasseVantagemPreDefinida.builder()
@@ -453,7 +453,7 @@ public class JogoDuplicacaoService {
                         .pontosVantagem(original.getPontosVantagem())
                         .build());
             }
-            for (RacaVantagemPreDefinida original : ativos(racaVantagemRepository.findByRacaIdOrderByNivel(antigoId))) {
+            for (RacaVantagemPreDefinida original : ativos(racaVantagemRepository.findByRacaIdOrderByNivelAscIdAsc(antigoId))) {
                 VantagemConfig alvo = vantagens.get(original.getVantagemConfig().getId());
                 if (alvo != null) {
                     racaVantagemRepository.save(RacaVantagemPreDefinida.builder()

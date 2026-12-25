@@ -1,22 +1,34 @@
-# 3a · FE-54 + FE-59 (voltar do celular) · be6520f..1edba2d · APROVADO
+# 3a · FE-54 + FE-59 (voltar do celular) · be6520f..1edba2d · AJUSTES
+(substitui o parecer das 22:21, que dizia APROVADO sem olhar a junção)
 
-Sem ajuste obrigatório. Diff no escopo; fora das linhas de import só app.config, Diário e menu.
+O comportamento no intervalo pedido está certo. O ajuste é de junção: a branch parte de be6520f, 46
+commits atrás de fix/revisao-geral (941e555), e junta com 7 conflitos.
 
-## Provado em cópia própria (Chromium, API do HEAD a55705f6, 390 claro e escuro, 360 escuro)
-- Voltar fecha só o de cima: formulário, menu, gaveta de ajuda, excluir, adicionar imagem, guia.
-- F5 com diálogo aberto: a marca some, o voltar seguinte vai à tela anterior, sem voltar vazio.
-- Avançar depois de fechar: fica na mesma tela. Link direto com diálogo: fecha e fica.
-- Dois empilhados (Diário, Novo NPC, sub-item pendente de Raças): um por vez; "Descartar" derruba os dois.
-- "Sair da criação?" (voltar e menu): o segundo voltar fecha a pergunta e fica; "Sair" confirmado sai.
-- Guia que navega de dentro do diálogo: um voltar volta à tela de antes.
-- Sair da conta: voltar permanece no /login.
-- Testes das 40 specs irmãs dos arquivos mexidos + ficha-form: 48 arquivos, 1126 verdes.
+## Ajustar
+1. Trazer a branch para cima de fix/revisao-geral. Conflitos em: ficha-galeria-tab, level-up-dialog,
+   ficha-detail, classes-config, itens-config, niveis-config, vantagens-config (.component.ts).
+2. Telas novas sem VOLTAR_FECHA (na junção, voltar-fecha.cobertura.spec.ts falha):
+   - src/app/pages/profile/profile.component.ts:34 (confirmação de sair, :36)
+   - src/app/shared/layout/header.component.ts:36 (confirmação de sair, :52)
+   - src/app/shared/components/aparencia/aparencia.component.ts:16 (gaveta, :23)
+   - src/app/features/mestre/pages/config/configs/regras-config/regras-config.component.ts:25 (:77)
+   - src/app/features/jogador/pages/ficha-detail/ficha-detail.component.ts:90 (conferir ao resolver o conflito)
+3. Com o FE-53B junto, também: regras-config/faixas-carga.component.ts:52 (diálogo e confirmação) e
+   ficha-atributos-tab.component.ts:15 (gaveta).
+4. Depois: rodar a spec de cobertura e provar no navegador "sair da conta" (voltar com a pergunta aberta)
+   e a gaveta Aparência. Não provei: essas telas não existem no intervalo revisado.
+
+## Provado no intervalo (cópia própria; 390 claro e escuro, 360 escuro)
+- Voltar fecha só o de cima: formulário, menu, ajuda, excluir, adicionar imagem, guia.
+- F5 com diálogo aberto, avançar, link direto: sem voltar vazio e sem sair da tela.
+- Empilhados (Diário, Novo NPC, sub-item pendente de Raças): um por vez; "Descartar" derruba os dois.
+- "Sair da criação?" por voltar e por menu: segundo voltar fecha a pergunta; "Sair" sai.
+- Sair da conta (sem pergunta nesta base): voltar fica no /login.
+- 48 arquivos de teste (mexidos + ficha-form): 1126 verdes.
 
 ## Não provado
-- Android real. O history.back() do teste não reproduz o salto do Chrome em entradas criadas sem toque.
-- "Aplicar dano" e subir de nível (a ficha da prova era rascunho). Saída por inatividade. Build e lint.
+Android real (salto do Chrome em entrada criada sem toque), "Aplicar dano", subir de nível, inatividade, build, lint.
 
-## Notas (não bloqueiam)
-- Latente: estrategia-de-rota.ts, replaceState mantém a marca. Se algum dia uma navegação com replaceUrl
-  rodar com diálogo aberto, ao fechar o `go(-n)` volta ao endereço antigo. Hoje não achei caminho:
-  o único candidato (`navegarParaVantagens` do level-up) é declarado e nunca emitido.
+## Nota
+Latente: estrategia-de-rota.ts, replaceState mantém a marca; navegação com replaceUrl com diálogo aberto
+voltaria ao endereço antigo ao fechar. Não achei caminho (`navegarParaVantagens` nunca é emitido).

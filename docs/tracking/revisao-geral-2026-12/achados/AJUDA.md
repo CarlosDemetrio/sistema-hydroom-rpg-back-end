@@ -377,6 +377,9 @@ Valores opcionais: `{atributo}`, `{formula}`, `{unidade}`, se a tela mostrar o �
 `ficha.status` · etiqueta de Rascunho (não em Morta/Abandonada, que já têm texto)
 **Rascunho.** O personagem ainda não foi concluído. Toque em "Continuar" para terminar. *Ex.:* faltando 1 de 5 passos.
 
+`ficha.titulos`
+**Títulos.** Apelidos que o Mestre dá ao personagem pelo que ele fez. Você escolhe qual aparece junto do nome. *Ex.:* Aldric, o Matador de Dragões.
+
 `ficha.carteira`
 **Dinheiro.** O que o personagem tem em cada moeda. Toque em + ao ganhar e em − ao gastar. O saldo não fica negativo. *Ex.:* com 10 de Prata, gastar 3 deixa 7.
 

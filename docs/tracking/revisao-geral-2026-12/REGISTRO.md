@@ -524,3 +524,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - BE-67 APROVADO (Ferrete) e integrado. Prazo do BE-78 (Hibernate 7.4): até 31/01/2027 e antes de subir o Spring de novo; a linha 7.2 já saiu do suporte normal.
 - Conferido no site no ar (25/12, 16:12): X-Forwarded-Host, -Port, -Prefix e Forwarded forjados não mudam a volta do login.
 - BE-84 aberto: limite de pedidos não vale no login (defeito antigo).
+- Painéis do Grafana prontos (ops/paineis-ficha, 001ed0a3): entram com o BE-82. Ligar depois da publicação: APP_METRICAS_PORTA, bloco no Prometheus, importar os 3 arquivos com o dono logado. Falta medidor da última cópia.

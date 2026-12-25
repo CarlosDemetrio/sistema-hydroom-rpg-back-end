@@ -49,6 +49,7 @@ class ExcessoDePesoIntegrationTest {
     private CargaService cargaService;
     @Autowired private FichaVidaService vidaService;
     @Autowired private FichaAjusteService ajusteService;
+    @Autowired private br.com.hydroom.rpg.fichacontrolador.service.configuracao.RecalculoFichasService recalculoService;
     @Autowired private RegrasJogoService regrasService;
     @Autowired private JogoService jogoService;
     @Autowired private JogoDuplicacaoService duplicacaoService;
@@ -375,15 +376,121 @@ class ExcessoDePesoIntegrationTest {
         }
     }
 
+    @Test
+    @DisplayName("Força tirada pela faixa não tira a vida nem a essência que vinham da fórmula do item")
+    void penalidadeQueChegaPelaFormulaNaoTiraOAtual() {
+        prepararVidaEEssenciaPelaForca();
+        salvar(faixa(100, penalidade(AlvoEfeito.ATRIBUTO, forca.getId(), 3)));
+        Long peso = carregar(limite.add(BigDecimal.ONE));
+        conferirEstado(22, 22, 22, 22);
+        recalcularDuasVezesEmMassa();
+        conferirEstado(22, 22, 22, 22);
+
+        itemService.removerItem(fichaId, peso, mestre.getId());
+        sincronizar();
+        conferirEstado(28, 28, 28, 28);
+    }
+
+    @Test
+    @DisplayName("Ajuste do Mestre, sozinho e junto da faixa, também não tira o atual que vem da fórmula")
+    void ajusteNoAtributoDaFormulaNaoTiraOAtual() {
+        prepararVidaEEssenciaPelaForca();
+        Long ajuste = ajustar(forca, -3);
+        conferirEstado(22, 22, 22, 22);
+
+        salvar(faixa(100, penalidade(AlvoEfeito.ATRIBUTO, forca.getId(), 2)));
+        carregar(limite.add(BigDecimal.ONE));
+        conferirEstado(18, 18, 18, 18);
+        recalcularDuasVezesEmMassa();
+
+        salvar();
+        ajusteService.retirar(fichaId, ajuste);
+        sincronizar();
+        conferirEstado(28, 28, 28, 28);
+    }
+
+    @Test
+    @DisplayName("Penalidade que chega à vida pela fórmula em Vigor não tira o atual")
+    void formulaEmVigorNaoTiraOAtual() {
+        equiparComFormula(atributo("VIG"), "for");
+        jdbc.update("UPDATE fichas SET status = 'COMPLETA' WHERE id = ?", fichaId);
+        sincronizar();
+        vidaService.resetarEstado(fichaId);
+        sincronizar();
+        var cheio = vidaService.getEstadoCombate(fichaId);
+
+        Long ajuste = ajustar(forca, -4);
+        assertThat(vidaService.getEstadoCombate(fichaId).vidaAtual()).isEqualTo(cheio.vidaTotal() - 4);
+        ajusteService.retirar(fichaId, ajuste);
+        sincronizar();
+
+        assertThat(vidaService.getEstadoCombate(fichaId).vidaAtual()).isEqualTo(cheio.vidaAtual());
+        assertThat(vidaService.getEstadoCombate(fichaId).essenciaAtual()).isEqualTo(cheio.essenciaAtual());
+    }
+
+    @Test
+    @DisplayName("Quem estava ferido volta como estava: tirar a penalidade não cura")
+    void penalidadePelaFormulaNaoCura() {
+        prepararVidaEEssenciaPelaForca();
+        jdbc.update("UPDATE ficha_vida SET vida_atual = 25 WHERE ficha_id = ?", fichaId);
+        jdbc.update("UPDATE ficha_essencia SET essencia_atual = 10 WHERE ficha_id = ?", fichaId);
+        sincronizar();
+
+        Long ajuste = ajustar(forca, -3);
+        // Durante a penalidade a leitura corta no total
+        conferirEstado(22, 22, 22, 10);
+        ajusteService.retirar(fichaId, ajuste);
+        sincronizar();
+        conferirEstado(28, 25, 28, 10);
+    }
+
+    /** Vida e essência em 28, sendo 20 da fórmula "for * 2" de um item. */
+    private void prepararVidaEEssenciaPelaForca() {
+        jdbc.update("UPDATE ficha_atributos SET base = 7 WHERE ficha_id = ? AND atributo_config_id IN (?, ?)",
+                fichaId, atributo("VIG").getId(), atributo("SAB").getId());
+        equiparComFormula(null, AlvoEfeito.VIDA, "for * 2");
+        equiparComFormula(null, AlvoEfeito.ESSENCIA, "for * 2");
+        jdbc.update("UPDATE fichas SET status = 'COMPLETA' WHERE id = ?", fichaId);
+        sincronizar();
+        vidaService.resetarEstado(fichaId);
+        sincronizar();
+        conferirEstado(28, 28, 28, 28);
+    }
+
+    private void conferirEstado(int vidaTotal, int vidaAtual, int essenciaTotal, int essenciaAtual) {
+        var estado = vidaService.getEstadoCombate(fichaId);
+        assertThat(List.of(estado.vidaTotal(), estado.vidaAtual(), estado.essenciaTotal(), estado.essenciaAtual()))
+                .containsExactly(vidaTotal, vidaAtual, essenciaTotal, essenciaAtual);
+    }
+
+    private void recalcularDuasVezesEmMassa() {
+        for (int i = 0; i < 2; i++) {
+            recalculoService.recalcular(jogo.getId());
+            sincronizar();
+        }
+    }
+
+    private Long ajustar(AtributoConfig alvo, int valor) {
+        Long id = ajusteService.criar(fichaId,
+                new FichaAjusteRequest(AlvoEfeito.ATRIBUTO, alvo.getId(), valor, "x", null)).id();
+        sincronizar();
+        return id;
+    }
+
     private void equiparComFormula(AtributoConfig alvo, String formula) {
+        equiparComFormula(alvo, null, formula);
+    }
+
+    private void equiparComFormula(AtributoConfig alvo, AlvoEfeito alvoFormula, String formula) {
         ItemConfig modelo = itemConfigRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).getFirst();
-        ItemConfig config = ItemConfig.builder().jogo(modelo.getJogo()).nome("Cinto " + formula)
+        ItemConfig config = ItemConfig.builder().jogo(modelo.getJogo()).nome("Cinto " + alvoFormula + formula)
                 .raridade(modelo.getRaridade()).tipo(modelo.getTipo()).peso(BigDecimal.ZERO).nivelMinimo(1)
                 .ordemExibicao(90).build();
         entityManager.persist(config);
         entityManager.persist(ItemEfeito.builder().itemConfig(config)
                 .tipoEfeito(TipoItemEfeito.FORMULA_CUSTOMIZADA).formula(formula)
-                .atributoAlvo(entityManager.find(AtributoConfig.class, alvo.getId())).build());
+                .atributoAlvo(alvo == null ? null : entityManager.find(AtributoConfig.class, alvo.getId()))
+                .alvoFormula(alvoFormula).build());
         sincronizar();
         Long item = itemService.adicionarItem(fichaId,
                 new FichaItemAdicionarRequest(config.getId(), 1, null, true), mestre.getId()).getId();

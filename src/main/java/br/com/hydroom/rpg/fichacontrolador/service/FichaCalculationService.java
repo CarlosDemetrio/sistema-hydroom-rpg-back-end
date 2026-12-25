@@ -3,7 +3,6 @@ package br.com.hydroom.rpg.fichacontrolador.service;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaItemEfeito;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito;
 import java.util.function.Function;
-import java.util.stream.Stream;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.OrigemValorResponse;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
@@ -178,7 +177,7 @@ public class FichaCalculationService {
      * O vigor total do atributo é somado diretamente.</p>
      */
     public int calcularVidaTotal(Ficha ficha, FichaVida vida, int vigorTotal) {
-        return calcularVidaTotal(ficha, vida, vigorTotal, PenalidadesTemporarias.NENHUMA);
+        return calcularVidaTotal(ficha, vida, vigorTotal, 0);
     }
 
     /** Soma das parcelas da vida, antes do corte em zero. */
@@ -196,12 +195,11 @@ public class FichaCalculationService {
                 + zeroSeNulo(essencia.getOutros()) + zeroSeNulo(essencia.getAjuste());
     }
 
-    private int calcularVidaTotal(Ficha ficha, FichaVida vida, int vigorTotal,
-                                  PenalidadesTemporarias penalidades) {
+    private int calcularVidaTotal(Ficha ficha, FichaVida vida, int vigorTotal, int semPenalidade) {
         int bruto = vidaBruta(ficha, vida, vigorTotal);
         int vidaTotal = Math.max(0, bruto);
         // Penalidade temporária não tira vida atual: o teto é o total sem ela
-        int teto = Math.max(0, bruto + penalidades.vida() + penalidades.vigor());
+        int teto = Math.max(vidaTotal, semPenalidade);
         vida.setVidaAtual(ajustarAtual(ficha, vida.getVidaAtual(), vida.tetoOuTotal(), teto));
         vida.setVidaTotal(vidaTotal);
         vida.setTeto(teto);
@@ -232,18 +230,14 @@ public class FichaCalculationService {
      * Formula: floor((vigorTotal + sabedoriaTotal) / 2) + ficha.nivel + ficha.renascimentos + essencia.vantagens + essencia.outros
      */
     public int calcularEssenciaTotal(Ficha ficha, FichaEssencia essencia, int vigorTotal, int sabedoriaTotal) {
-        return calcularEssenciaTotal(ficha, essencia, vigorTotal, sabedoriaTotal,
-                PenalidadesTemporarias.NENHUMA);
+        return calcularEssenciaTotal(ficha, essencia, vigorTotal, sabedoriaTotal, 0);
     }
 
     private int calcularEssenciaTotal(Ficha ficha, FichaEssencia essencia, int vigorTotal, int sabedoriaTotal,
-                                      PenalidadesTemporarias penalidades) {
-        int baseEssencia = (int) Math.floor((vigorTotal + sabedoriaTotal) / 2.0);
+                                      int semPenalidade) {
         int bruto = essenciaBruta(ficha, essencia, vigorTotal, sabedoriaTotal);
         int total = Math.max(0, bruto);
-        int baseSemPenalidade = PenalidadesTemporarias.base(vigorTotal + penalidades.vigor(),
-                sabedoriaTotal + penalidades.sabedoria());
-        int teto = Math.max(0, bruto + penalidades.essencia() + baseSemPenalidade - baseEssencia);
+        int teto = Math.max(total, semPenalidade);
         essencia.setEssenciaAtual(ajustarAtual(ficha, essencia.getEssenciaAtual(), essencia.tetoOuTotal(), teto));
         essencia.setTotal(total);
         essencia.setTeto(teto);
@@ -297,16 +291,15 @@ public class FichaCalculationService {
             int vigorTotal,
             int sabedoriaTotal) {
 
-        recalcularEstado(ficha, vida, membros, essencia, ameaca, vigorTotal, sabedoriaTotal,
-                PenalidadesTemporarias.NENHUMA);
+        recalcularEstado(ficha, vida, membros, essencia, ameaca, vigorTotal, sabedoriaTotal, 0, 0);
     }
 
     private void recalcularEstado(Ficha ficha, FichaVida vida, List<FichaVidaMembro> membros,
                                   FichaEssencia essencia, FichaAmeaca ameaca, int vigorTotal,
-                                  int sabedoriaTotal, PenalidadesTemporarias penalidades) {
+                                  int sabedoriaTotal, int vidaSemPenalidade, int essenciaSemPenalidade) {
 
         // 1. Vida total
-        int vidaTotal = calcularVidaTotal(ficha, vida, vigorTotal, penalidades);
+        int vidaTotal = calcularVidaTotal(ficha, vida, vigorTotal, vidaSemPenalidade);
 
         // 2. Vida por membro
         for (FichaVidaMembro membro : membros) {
@@ -317,7 +310,7 @@ public class FichaCalculationService {
         }
 
         // 3. Essência
-        calcularEssenciaTotal(ficha, essencia, vigorTotal, sabedoriaTotal, penalidades);
+        calcularEssenciaTotal(ficha, essencia, vigorTotal, sabedoriaTotal, essenciaSemPenalidade);
 
         // 4. Ameaça
         calcularAmeacaTotal(ficha, ameaca);
@@ -422,6 +415,63 @@ public class FichaCalculationService {
             /* Efeitos que dependem dos atributos já totalizados (excesso de peso) */
             Function<List<FichaAtributo>, List<EfeitoTemporario>> peloTotal) {
 
+        // Primeira passagem sem as penalidades temporárias, só para saber até onde o atual pode ir:
+        // elas chegam à vida e à essência também por fórmulas, que não dá para desfazer somando
+        aplicarParcelas(ficha, atributos, aptidoes, bonus, vida, membros, essencia, ameaca,
+                racaBonusAtributos, classeBonus, classeAptidaoBonus, vantagens, dadosOrdenados,
+                prospeccoes, itensEquipados, partes,
+                efeitos.stream().filter(e -> e.valor() >= 0).toList(), semPenalidade -> List.of());
+        int vidaSemPenalidade = vidaBruta(ficha, vida, totalDe(atributos, "VIG"));
+        int essenciaSemPenalidade = essenciaBruta(ficha, essencia,
+                totalDe(atributos, "VIG"), totalDe(atributos, "SAB"));
+
+        // Segunda passagem: os números que valem
+        OrigensCalculo origens = aplicarParcelas(ficha, atributos, aptidoes, bonus, vida, membros,
+                essencia, ameaca, racaBonusAtributos, classeBonus, classeAptidaoBonus, vantagens,
+                dadosOrdenados, prospeccoes, itensEquipados, partes, efeitos, peloTotal);
+
+        // PASSO 7: recalcular totais de aptidões (total = base + sorte + classe + outros + ajuste)
+        aptidoes.forEach(FichaAptidao::recalcularTotal);
+
+        // PASSO 8: recalcular bônus derivados (base via fórmula + demais parcelas)
+        recalcularBonus(ficha, atributos, bonus);
+
+        // PASSO 10: encontrar VIG e SAB pelo atributoConfig.abreviacao
+        int vigorTotal = totalDe(atributos, "VIG");
+        int sabedoriaTotal = totalDe(atributos, "SAB");
+
+        // PASSO 11: recalcular estado (vida, membros, essência, ameaça)
+        recalcularEstado(ficha, vida, membros, essencia, ameaca, vigorTotal, sabedoriaTotal,
+                vidaSemPenalidade, essenciaSemPenalidade);
+
+        registrarParcelasDaFicha(origens, ficha, atributos, aptidoes, bonus, vida, essencia,
+                vigorTotal, sabedoriaTotal);
+        registrarParcelasDaAmeaca(origens, ficha, ameaca);
+
+        return origens;
+    }
+
+    /** Passos 0 a 6: tudo o que entra nas parcelas e nos totais de atributos, antes dos derivados. */
+    private OrigensCalculo aplicarParcelas(
+            Ficha ficha,
+            List<FichaAtributo> atributos,
+            List<FichaAptidao> aptidoes,
+            List<FichaBonus> bonus,
+            FichaVida vida,
+            List<FichaVidaMembro> membros,
+            FichaEssencia essencia,
+            FichaAmeaca ameaca,
+            List<RacaBonusAtributo> racaBonusAtributos,
+            List<ClasseBonus> classeBonus,
+            List<ClasseAptidaoBonus> classeAptidaoBonus,
+            List<FichaVantagem> vantagens,
+            List<DadoProspeccaoConfig> dadosOrdenados,
+            List<FichaProspeccao> prospeccoes,
+            List<FichaItem> itensEquipados,
+            PartesDoJogo partes,
+            List<EfeitoTemporario> efeitos,
+            Function<List<FichaAtributo>, List<EfeitoTemporario>> peloTotal) {
+
         OrigensCalculo origens = new OrigensCalculo();
 
         // PASSO 0: aplicar efeitos de vantagens (antes dos demais cálculos)
@@ -464,43 +514,22 @@ public class FichaCalculationService {
 
         List<EfeitoTemporario> porExcesso = peloTotal.apply(atributos);
         aplicarEfeitosTemporarios(porExcesso, atributos, aptidoes, bonus, vida, essencia, ameaca, origens);
-        List<EfeitoTemporario> todos = Stream.concat(efeitos.stream(), porExcesso.stream()).toList();
 
         // PASSO 6: recalcular totais de atributos (total = base + nivel + outros)
         recalcularAtributos(atributos);
 
         aplicarDemaisFormulas(ficha, formulas, atributos, aptidoes, bonus, vida, essencia, origens);
 
-        // PASSO 7: recalcular totais de aptidões (total = base + sorte + classe + outros + ajuste)
-        aptidoes.forEach(FichaAptidao::recalcularTotal);
-
-        // PASSO 8: recalcular bônus derivados (base via fórmula + demais parcelas)
-        recalcularBonus(ficha, atributos, bonus);
-
-        // PASSO 10: encontrar VIG e SAB pelo atributoConfig.abreviacao
-        int vigorTotal = atributos.stream()
-                .filter(a -> a.getAtributoConfig() != null
-                        && "VIG".equalsIgnoreCase(a.getAtributoConfig().getAbreviacao()))
-                .mapToInt(a -> a.getTotal() != null ? a.getTotal() : 0)
-                .findFirst()
-                .orElse(0);
-
-        int sabedoriaTotal = atributos.stream()
-                .filter(a -> a.getAtributoConfig() != null
-                        && "SAB".equalsIgnoreCase(a.getAtributoConfig().getAbreviacao()))
-                .mapToInt(a -> a.getTotal() != null ? a.getTotal() : 0)
-                .findFirst()
-                .orElse(0);
-
-        // PASSO 11: recalcular estado (vida, membros, essência, ameaça)
-        recalcularEstado(ficha, vida, membros, essencia, ameaca, vigorTotal, sabedoriaTotal,
-                PenalidadesTemporarias.de(atributos, todos));
-
-        registrarParcelasDaFicha(origens, ficha, atributos, aptidoes, bonus, vida, essencia,
-                vigorTotal, sabedoriaTotal);
-        registrarParcelasDaAmeaca(origens, ficha, ameaca);
-
         return origens;
+    }
+
+    private static int totalDe(List<FichaAtributo> atributos, String sigla) {
+        return atributos.stream()
+                .filter(a -> a.getAtributoConfig() != null
+                        && sigla.equalsIgnoreCase(a.getAtributoConfig().getAbreviacao()))
+                .mapToInt(a -> a.getTotal() != null ? a.getTotal() : 0)
+                .findFirst()
+                .orElse(0);
     }
 
     /** Parcelas que já são campos da ficha; raça, classe, vantagem e item entram onde são aplicadas. */

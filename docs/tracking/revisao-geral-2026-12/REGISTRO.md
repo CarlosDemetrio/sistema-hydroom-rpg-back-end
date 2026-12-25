@@ -505,3 +505,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - DOC-1 etapa 0 aceita; etapa 1 com o Cronista. BE-83 (subir do zero) com a Escora, branch fix/be-subir-do-zero. Dono decide: licença, ligar a wiki do GitHub, registros internos no repositório público.
 - Licença: MIT confirmada pelo dono; LICENSE nos dois repositórios com o Cronista.
 - Wiki do GitHub ligada nos dois repositórios (ordem do dono, 25/12). Vazia: publicar páginas só com ok.
+- BE-67 pronto em fix/be-spring (107e0e47, befc8876): 1961 testes, 0 falhas. Em revisão com o Ferrete (Opus). BE-82 com a Fornalha em fix/be-metricas, sobre ele.

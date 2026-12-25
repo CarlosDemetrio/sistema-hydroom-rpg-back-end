@@ -101,7 +101,20 @@ public record ConfigExportResponse(
             String nome,
             String descricao,
             String tipoAptidaoNome,
-            Integer ordemExibicao
+            Integer ordemExibicao,
+            List<RequisitoDeAptidaoExport> requisitos
+    ) {}
+
+    public record RequisitoDeAptidaoExport(
+            Integer grupo,
+            TipoPreRequisito tipo,
+            String vantagemNome,
+            String racaNome,
+            String classeNome,
+            String atributoNome,
+            String aptidaoNome,
+            Integer nivelMinimo,
+            Integer valorMinimo
     ) {}
 
     public record BonusExport(

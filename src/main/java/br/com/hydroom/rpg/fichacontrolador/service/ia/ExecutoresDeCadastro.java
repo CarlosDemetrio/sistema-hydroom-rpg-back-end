@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service.ia;
 
+import java.util.LinkedHashSet;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.*;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.ConfigExportResponse.*;
 import br.com.hydroom.rpg.fichacontrolador.mapper.configuracao.*;
@@ -60,6 +61,14 @@ class ExecutoresDeCadastro {
         return new ExecutorSimples<>(apoio, servico, new Molde<>(TipoCadastroIa.APTIDAO, AptidaoExport.class,
                 CreateAptidaoRequest.class, mapper::toEntity,
                 UpdateAptidaoRequest.class, mapper::updateEntity, SO_DESCRICAO)) {
+
+            /** As condições usam nomes no arquivo e ids no pedido: a proposta ainda não as grava. */
+            @Override
+            public Set<String> camposAceitos() {
+                Set<String> campos = new LinkedHashSet<>(super.camposAceitos());
+                campos.remove("requisitos");
+                return campos;
+            }
 
             @Override
             protected Map<String, String> trocarReferencias(Long jogoId, Map<String, Object> dados) {

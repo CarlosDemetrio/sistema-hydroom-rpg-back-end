@@ -46,6 +46,7 @@ public class PacoteRegrasService {
     private final HabilidadeConfigService habilidades;
     private final PartesDoJogoService partesDoJogoService;
     private final VisibilidadeDeVantagens visibilidade;
+    private final AptidaoRequisitoService requisitosDeAptidao;
 
     public record Pacote(
             Long versao,
@@ -73,7 +74,9 @@ public class PacoteRegrasService {
             List<HabilidadeConfig> habilidades,
             ModoCustoVantagem modoCustoVantagem,
             /* Os ids que valem em cada papel */
-            PapeisDeAtributo papeis
+            PapeisDeAtributo papeis,
+            /* Por id de aptidão; o segredo é filtrado na resposta */
+            Map<Long, List<AptidaoRequisito>> requisitosDeAptidao
     ) {}
 
     /**
@@ -140,7 +143,8 @@ public class PacoteRegrasService {
                 dados.listar(jogoId),
                 habilidades.listar(jogoId),
                 partes.modoCustoVantagem(),
-                partes.papeis().efetivos(doJogoAtributos));
+                partes.papeis().efetivos(doJogoAtributos),
+                requisitosDeAptidao.doJogo(jogoId));
     }
 
     /** Mesma saída de buscar dono por dono: na ordem dos donos e, em cada um, na ordem recebida. */

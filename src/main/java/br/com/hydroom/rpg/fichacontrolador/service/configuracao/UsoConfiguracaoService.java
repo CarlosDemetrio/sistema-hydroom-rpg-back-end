@@ -64,6 +64,11 @@ public class UsoConfiguracaoService {
                 "select e.vantagem.id from VantagemPreRequisito e where e.deletedAt is null and e." + campo + ".id = :id");
     }
 
+    private static Uso requisitoDeAptidao(String campo) {
+        return uso("aptidão (como requisito)", "aptidões (como requisito)", "AptidaoConfig",
+                "select e.aptidaoConfig.id from AptidaoRequisito e where e.deletedAt is null and e." + campo + ".id = :id");
+    }
+
     private static Uso efeitoDeVantagem(String campo) {
         return uso("vantagem (como efeito)", "vantagens (como efeito)", "VantagemConfig",
                 "select e.vantagemConfig.id from VantagemEfeito e where e.deletedAt is null and e." + campo + ".id = :id");
@@ -91,6 +96,7 @@ public class UsoConfiguracaoService {
                     efeitoDeItem("atributoAlvo"),
                     efeitoDeCondicao(AlvoEfeito.ATRIBUTO),
                     preRequisito("atributo"),
+                    requisitoDeAptidao("atributo"),
                     ficha("FichaAtributo", "e.atributoConfig.id = :id and (coalesce(e.base, 0) <> 0 "
                             + "or coalesce(e.nivel, 0) <> 0 or coalesce(e.outros, 0) <> 0)"))),
             Map.entry(AptidaoConfig.class, List.of(
@@ -99,6 +105,7 @@ public class UsoConfiguracaoService {
                     efeitoDeItem("aptidaoAlvo"),
                     efeitoDeCondicao(AlvoEfeito.APTIDAO),
                     preRequisito("aptidao"),
+                    requisitoDeAptidao("aptidao"),
                     ficha("FichaAptidao", "e.aptidaoConfig.id = :id and (coalesce(e.base, 0) <> 0 "
                             + "or coalesce(e.sorte, 0) <> 0 or coalesce(e.classe, 0) <> 0 or coalesce(e.outros, 0) <> 0)"))),
             Map.entry(BonusConfig.class, List.of(
@@ -112,12 +119,13 @@ public class UsoConfiguracaoService {
                     classe("ClasseVantagemPreDefinida", "classePersonagem", "vantagemConfig"),
                     raca("RacaVantagemPreDefinida", "vantagemConfig"),
                     preRequisito("requisito"),
+                    requisitoDeAptidao("requisito"),
                     ficha("FichaVantagem", "e.vantagemConfig.id = :id"))),
             Map.entry(ClassePersonagem.class, List.of(
                     escolhaDaFicha("classe"),
                     raca("RacaClassePermitida", "classe"),
-                    preRequisito("classe"))),
-            Map.entry(Raca.class, List.of(escolhaDaFicha("raca"), preRequisito("raca"))),
+                    preRequisito("classe"), requisitoDeAptidao("classe"))),
+            Map.entry(Raca.class, List.of(escolhaDaFicha("raca"), preRequisito("raca"), requisitoDeAptidao("raca"))),
             Map.entry(GeneroConfig.class, List.of(escolhaDaFicha("genero"))),
             Map.entry(IndoleConfig.class, List.of(escolhaDaFicha("indole"))),
             Map.entry(PresencaConfig.class, List.of(escolhaDaFicha("presenca"))),

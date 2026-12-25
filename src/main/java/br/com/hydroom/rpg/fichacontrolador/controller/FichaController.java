@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.controller;
 
+import br.com.hydroom.rpg.fichacontrolador.model.FichaAptidao;
 import java.util.HashMap;
 import br.com.hydroom.rpg.fichacontrolador.service.AuthorizationService;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarCompanheiroRequest;
@@ -390,14 +391,20 @@ public class FichaController {
 
     // ==================== APTIDOES ====================
 
+    private List<FichaAptidaoResponse> comRequisitos(Long fichaId, List<FichaAptidao> aptidoes) {
+        var requisitos = fichaService.requisitosDasAptidoes(fichaId);
+        return aptidoes.stream()
+                .map(a -> fichaAptidaoMapper.toResponse(a,
+                        requisitos.getOrDefault(a.getAptidaoConfig().getId(), List.of())))
+                .toList();
+    }
+
     @GetMapping("/api/v1/fichas/{id}/aptidoes")
     @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
     @Operation(summary = "Listar aptidões da ficha",
                description = "Retorna todas as aptidões da ficha ordenadas por ordemExibicao. Mestre acessa qualquer ficha; Jogador acessa apenas as próprias.")
     public ResponseEntity<List<FichaAptidaoResponse>> listarAptidoes(@PathVariable Long id) {
-        var aptidoes = fichaService.listarAptidoes(id);
-        var response = aptidoes.stream().map(fichaAptidaoMapper::toResponse).toList();
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(comRequisitos(id, fichaService.listarAptidoes(id)));
     }
 
     @PutMapping("/api/v1/fichas/{id}/aptidoes")
@@ -407,9 +414,7 @@ public class FichaController {
     public ResponseEntity<List<FichaAptidaoResponse>> atualizarAptidoes(
             @PathVariable Long id,
             @Valid @RequestBody List<AtualizarAptidaoRequest> requests) {
-        var aptidoes = fichaService.atualizarAptidoes(id, requests);
-        var response = aptidoes.stream().map(fichaAptidaoMapper::toResponse).toList();
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(comRequisitos(id, fichaService.atualizarAptidoes(id, requests)));
     }
 
     // ==================== VIDA (ESTADO DE COMBATE) ====================

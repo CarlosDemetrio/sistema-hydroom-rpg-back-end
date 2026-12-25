@@ -105,6 +105,16 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
     }
 
     @Test
+    @DisplayName("aptidão com condições: criar, trocar e limpar somam uma versão cada")
+    void aptidaoComCondicoes() throws Exception {
+        String condicao = "[{\"grupo\":0,\"tipo\":\"NIVEL\",\"valorMinimo\":%d}]";
+        Long id = novo("aptidoes", "\"nome\":\"Zz\",\"tipoAptidaoId\":%d,\"requisitos\":%s"
+                .formatted(umId("tipo_aptidao"), condicao.formatted(2)));
+        grava(put(API + "aptidoes/{id}", id).content("{\"requisitos\":" + condicao.formatted(3) + "}"));
+        grava(put(API + "aptidoes/{id}", id).content("{\"requisitos\":[]}"));
+    }
+
+    @Test
     @DisplayName("sub-registros de classe, raça, vantagem e item")
     void subRegistros() throws Exception {
         Long classe = novo("classes", "\"nome\":\"Zz\"");
@@ -250,6 +260,7 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
             }
         }
         assertThat(gravam).containsExactlyInAnyOrder(
+                "AptidaoConfiguracaoService.atualizar",
                 "AptidaoConfiguracaoService.criar",
                 "AtributoConfiguracaoService.criar",
                 "AtributoConfiguracaoService.deletar",

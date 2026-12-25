@@ -106,6 +106,18 @@ class RecadastroDeExcluidoIntegrationTest extends ContratoMvcTestBase {
     }
 
     @Test
+    @DisplayName("Aptidão recadastrada volta sem as condições antigas")
+    void aptidaoVoltaSemCondicoes() throws Exception {
+        String campos = "\"nome\":\"Apt BE64\",\"ordemExibicao\":90,\"tipoAptidaoId\":" + primeiro("tipos-aptidao");
+        Long id = criar("aptidoes", campos + ",\"requisitos\":[{\"grupo\":0,\"tipo\":\"NIVEL\",\"valorMinimo\":2}]");
+        excluir("aptidoes", id);
+
+        Long novo = criar("aptidoes", campos);
+
+        como(mestre, get(API + "aptidoes/{id}", novo)).andExpect(jsonPath("$.requisitos", hasSize(0)));
+    }
+
+    @Test
     @DisplayName("Só a sigla igual não reaproveita o excluído; o nome igual, sim")
     void soOMesmoNomeReaproveita() throws Exception {
         String bonus = "\"nome\":\"%s\",\"sigla\":\"BZZ\",\"ordemExibicao\":90";

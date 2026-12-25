@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.service.configuracao;
 
+import java.util.stream.Stream;
+import java.util.Objects;
 import br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages;
 import br.com.hydroom.rpg.fichacontrolador.service.AuthorizationService;
 import br.com.hydroom.rpg.fichacontrolador.model.RegrasJogo;
@@ -163,6 +165,8 @@ public class UsoConfiguracaoService {
                 ondeEstaEmUso.add("fórmula dos bônus " + citar(bonus));
             }
         }
+        papeisEscolhidos(config).forEach(papel ->
+                ondeEstaEmUso.add("atributo de " + papel + " (Regras do jogo)"));
         if (usadoEmFaixaDeCarga(config)) {
             ondeEstaEmUso.add("faixas de peso (Regras do jogo)");
         }
@@ -175,6 +179,25 @@ public class UsoConfiguracaoService {
             throw new ConflictException("Não é possível excluir: está em uso em " + String.join("; ", ondeEstaEmUso)
                     + ". Troque ou remova nesses lugares e exclua de novo.");
         }
+    }
+
+    private List<String> papeisEscolhidos(ConfiguracaoEntity config) {
+        if (!(config instanceof AtributoConfig)) {
+            return List.of();
+        }
+        return entityManager.createQuery("select r from RegrasJogo r where r.jogo.id = :jogo", RegrasJogo.class)
+                .setParameter("jogo", config.getJogo().getId())
+                .getResultList().stream()
+                .flatMap(r -> Stream.of(
+                        papel(r.getAtributoVida(), config, "vida"),
+                        papel(r.getAtributoEssencia(), config, "essência"),
+                        papel(r.getAtributoCarga(), config, "carga")))
+                .filter(Objects::nonNull)
+                .toList();
+    }
+
+    private static String papel(AtributoConfig escolhido, ConfiguracaoEntity config, String nome) {
+        return escolhido != null && escolhido.getId().equals(config.getId()) ? nome : null;
     }
 
     private boolean usadoEmFaixaDeCarga(ConfiguracaoEntity config) {

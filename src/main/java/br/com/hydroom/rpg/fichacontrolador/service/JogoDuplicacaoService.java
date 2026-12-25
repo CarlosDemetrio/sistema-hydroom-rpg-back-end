@@ -163,8 +163,15 @@ public class JogoDuplicacaoService {
                         .partesDesligadas(new LinkedHashSet<>(origem.getPartesDesligadas()))
                         .danoMembroAfetaVidaTotal(origem.getDanoMembroAfetaVidaTotal())
                         .modoCustoVantagem(origem.getModoCustoVantagem())
+                        .atributoVida(naCopia(origem.getAtributoVida(), atributos))
+                        .atributoEssencia(naCopia(origem.getAtributoEssencia(), atributos))
+                        .atributoCarga(naCopia(origem.getAtributoCarga(), atributos))
                         .faixasCarga(religarFaixas(origem.getFaixasCarga(), atributos, aptidoes, bonus))
                         .build()));
+    }
+
+    private static AtributoConfig naCopia(AtributoConfig original, Map<Long, AtributoConfig> atributos) {
+        return original != null ? atributos.get(original.getId()) : null;
     }
 
     private void copiarCondicoes(Long jogoOrigemId, Jogo novoJogo, Map<Long, AtributoConfig> atributos,

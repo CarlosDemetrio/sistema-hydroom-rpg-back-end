@@ -29,5 +29,8 @@ public record PacoteRegrasResponse(
         List<PresencaResponse> presencas,
         List<DadoProspeccaoResponse> dadosProspeccao,
         List<HabilidadeConfigResponse> habilidades,
-        ModoCustoVantagem modoCustoVantagem
+        ModoCustoVantagem modoCustoVantagem,
+        Long atributoVidaId,
+        Long atributoEssenciaId,
+        Long atributoCargaId
 ) {}

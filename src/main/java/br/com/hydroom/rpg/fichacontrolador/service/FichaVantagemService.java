@@ -289,7 +289,7 @@ public class FichaVantagemService {
         if (vantagemConfig.getTipoVantagem() != TipoVantagem.INSOLITUS) {
             throw new ValidationException(
                     "A vantagem '" + vantagemConfig.getNome() + "' não é do tipo Insólitus. "
-                    + "Use o endpoint de compra para vantagens normais.");
+                    + "Vantagens comuns são compradas, não concedidas.");
         }
 
         // 6. Criar (ou restaurar a revogada) FichaVantagem sem custo

@@ -289,7 +289,7 @@ public class JogoParticipanteService {
     private void assertStatus(JogoParticipante participante, StatusParticipante esperado, String acao) {
         if (!esperado.equals(participante.getStatus())) {
             throw new BusinessException(
-                "Não é possível " + acao + " participante com status " + participante.getStatus() + ".");
+                "Não é possível " + acao + " participante com situação " + participante.getStatus().name().toLowerCase(java.util.Locale.ROOT) + ".");
         }
     }
 

@@ -116,4 +116,8 @@ public class Ficha extends BaseEntity {
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 20)
     private FichaStatus status = FichaStatus.RASCUNHO;
+
+    /** O Mestre pulou o kit inicial deste NPC. Anulável: fichas antigas não têm o valor. */
+    @Column(name = "kit_pulado")
+    private Boolean kitPulado;
 }

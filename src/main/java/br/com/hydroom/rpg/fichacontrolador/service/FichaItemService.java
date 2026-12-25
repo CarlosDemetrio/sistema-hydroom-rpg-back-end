@@ -380,7 +380,7 @@ public class FichaItemService {
                 jogoId, usuarioId, RoleJogo.MESTRE);
     }
 
-    private void verificarAcessoLeitura(Ficha ficha, Long usuarioAtualId) {
+    void verificarAcessoLeitura(Ficha ficha, Long usuarioAtualId) {
         Long jogoId = ficha.getJogo().getId();
         boolean isMestre = isMestreDoJogo(jogoId, usuarioAtualId);
         if (isMestre) return;
@@ -401,7 +401,7 @@ public class FichaItemService {
         }
     }
 
-    private void verificarAcessoEscrita(Ficha ficha, Long usuarioAtualId, boolean isMestre) {
+    void verificarAcessoEscrita(Ficha ficha, Long usuarioAtualId, boolean isMestre) {
         if (isMestre) return;
         if (ficha.isNpc()) {
             throw new ForbiddenException("Acesso negado: NPCs só podem ser modificados pelo Mestre.");

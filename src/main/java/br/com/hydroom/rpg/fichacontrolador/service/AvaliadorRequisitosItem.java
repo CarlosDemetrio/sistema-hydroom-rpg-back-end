@@ -1,0 +1,220 @@
+package br.com.hydroom.rpg.fichacontrolador.service;
+
+import br.com.hydroom.rpg.fichacontrolador.model.*;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoRequisito;
+import br.com.hydroom.rpg.fichacontrolador.repository.*;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.text.Normalizer;
+import java.util.*;
+import java.util.function.Function;
+
+/** Diz por que a ficha ainda não pode usar um item. Lista vazia: atende. */
+@Service
+@Transactional(readOnly = true)
+@RequiredArgsConstructor
+public class AvaliadorRequisitosItem {
+
+    private final FichaAtributoRepository fichaAtributoRepository;
+    private final FichaBonusRepository fichaBonusRepository;
+    private final FichaAptidaoRepository fichaAptidaoRepository;
+    private final FichaVantagemRepository fichaVantagemRepository;
+    private final VantagemConfigRepository vantagemRepository;
+    private final ConfiguracaoClasseRepository classeRepository;
+    private final ConfiguracaoRacaRepository racaRepository;
+
+    public List<String> motivos(ItemConfig item, Ficha ficha) {
+        return situacao(ficha, List.of()).motivos(item);
+    }
+
+    /**
+     * Lê a ficha uma vez, para avaliar vários itens.
+     *
+     * @param desconsiderar itens equipados cujos bônus diretos não contam, para um item não se
+     *                      habilitar com o próprio bônus
+     */
+    public Situacao situacao(Ficha ficha, List<FichaItem> desconsiderar) {
+        Long fichaId = ficha.getId();
+        Long jogoId = ficha.getJogo().getId();
+
+        Map<Long, Integer> atributoDosItens = new HashMap<>();
+        Map<Long, Integer> bonusDosItens = new HashMap<>();
+        Map<Long, Integer> aptidaoDosItens = new HashMap<>();
+        for (FichaItem item : desconsiderar) {
+            if (!item.isEquipado() || item.getItemConfig() == null) {
+                continue;
+            }
+            for (ItemEfeito efeito : item.getItemConfig().getEfeitos()) {
+                int valor = Objects.requireNonNullElse(efeito.getValorFixo(), 0);
+                switch (efeito.getTipoEfeito()) {
+                    case BONUS_ATRIBUTO -> somar(atributoDosItens, efeito.getAtributoAlvo(), AtributoConfig::getId, valor);
+                    case BONUS_DERIVADO -> somar(bonusDosItens, efeito.getBonusAlvo(), BonusConfig::getId, valor);
+                    case BONUS_APTIDAO -> somar(aptidaoDosItens, efeito.getAptidaoAlvo(), AptidaoConfig::getId, valor);
+                    default -> { }
+                }
+            }
+        }
+
+        Map<String, Total> atributos = new HashMap<>();
+        for (FichaAtributo a : fichaAtributoRepository.findByFichaIdWithConfig(fichaId)) {
+            AtributoConfig config = a.getAtributoConfig();
+            Total total = new Total(config.getNome(),
+                    a.getTotal() - atributoDosItens.getOrDefault(config.getId(), 0));
+            registrar(atributos, total, config.getAbreviacao(), config.getNome());
+        }
+        Map<String, Total> bonus = new HashMap<>();
+        for (FichaBonus b : fichaBonusRepository.findByFichaIdWithConfig(fichaId)) {
+            BonusConfig config = b.getBonusConfig();
+            Total total = new Total(config.getNome(), b.getTotal() - bonusDosItens.getOrDefault(config.getId(), 0));
+            registrar(bonus, total, config.getSigla(), config.getNome());
+        }
+        Map<String, Total> aptidoes = new HashMap<>();
+        for (FichaAptidao a : fichaAptidaoRepository.findByFichaIdWithConfig(fichaId)) {
+            AptidaoConfig config = a.getAptidaoConfig();
+            Total total = new Total(config.getNome(),
+                    a.getTotal() - aptidaoDosItens.getOrDefault(config.getId(), 0));
+            registrar(aptidoes, total, config.getNome());
+        }
+
+        Map<Long, Integer> niveis = new HashMap<>();
+        fichaVantagemRepository.findByFichaIdWithConfig(fichaId)
+                .forEach(v -> niveis.put(v.getVantagemConfig().getId(), v.getNivelAtual()));
+        Map<String, Total> vantagens = new HashMap<>();
+        for (VantagemConfig v : vantagemRepository.findByJogoIdOrderByOrdemExibicao(jogoId)) {
+            registrar(vantagens, new Total(v.getNome(), niveis.getOrDefault(v.getId(), 0)), v.getSigla(), v.getNome());
+        }
+
+        List<ClassePersonagem> classes = classeRepository.findByJogoIdOrderByOrdemExibicao(jogoId);
+        List<Raca> racas = racaRepository.findByJogoIdOrderByOrdemExibicao(jogoId);
+        // Pelo id: a referência da ficha a uma classe ou raça excluída não pode ser carregada
+        Long classeId = ficha.getClasse() == null ? null : ficha.getClasse().getId();
+        Long racaId = ficha.getRaca() == null ? null : ficha.getRaca().getId();
+
+        return new Situacao(
+                Objects.requireNonNullElse(ficha.getNivel(), 1),
+                atributos, bonus, aptidoes, vantagens,
+                nomes(classes, ClassePersonagem::getNome),
+                nomes(racas, Raca::getNome),
+                classes.stream().filter(c -> c.getId().equals(classeId))
+                        .map(c -> normalizar(c.getNome())).findFirst().orElse(null),
+                racas.stream().filter(r -> r.getId().equals(racaId))
+                        .map(r -> normalizar(r.getNome())).findFirst().orElse(null));
+    }
+
+    private static <T> void somar(Map<Long, Integer> mapa, T alvo, Function<T, Long> id, int valor) {
+        if (alvo != null) {
+            mapa.merge(id.apply(alvo), valor, Integer::sum);
+        }
+    }
+
+    private static void registrar(Map<String, Total> mapa, Total total, String... chaves) {
+        for (String chave : chaves) {
+            if (chave != null) {
+                mapa.putIfAbsent(normalizar(chave), total);
+            }
+        }
+    }
+
+    private static <T> Set<String> nomes(List<T> configs, Function<T, String> nome) {
+        Set<String> nomes = new HashSet<>();
+        configs.forEach(c -> nomes.add(normalizar(nome.apply(c))));
+        return nomes;
+    }
+
+    private static String normalizar(String texto) {
+        return texto == null ? "" : Normalizer.normalize(texto.strip(), Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "")
+                .toLowerCase(Locale.ROOT);
+    }
+
+    private record Total(String nome, int valor) {}
+
+    /** Retrato da ficha: não muda com recálculos feitos depois. */
+    public static final class Situacao {
+
+        private final int nivel;
+        private final Map<String, Total> atributos;
+        private final Map<String, Total> bonus;
+        private final Map<String, Total> aptidoes;
+        private final Map<String, Total> vantagens;
+        private final Set<String> classes;
+        private final Set<String> racas;
+        private final String classe;
+        private final String raca;
+
+        private Situacao(int nivel, Map<String, Total> atributos, Map<String, Total> bonus,
+                         Map<String, Total> aptidoes, Map<String, Total> vantagens,
+                         Set<String> classes, Set<String> racas, String classe, String raca) {
+            this.nivel = nivel;
+            this.atributos = atributos;
+            this.bonus = bonus;
+            this.aptidoes = aptidoes;
+            this.vantagens = vantagens;
+            this.classes = classes;
+            this.racas = racas;
+            this.classe = classe;
+            this.raca = raca;
+        }
+
+        public List<String> motivos(ItemConfig item) {
+            Set<String> motivos = new LinkedHashSet<>();
+            exigirNivel(item.getNivelMinimo(), motivos);
+            List<String> classesAceitas = new ArrayList<>();
+            List<String> racasAceitas = new ArrayList<>();
+            for (ItemRequisito requisito : item.getRequisitos()) {
+                String alvo = requisito.getAlvo();
+                int minimo = Objects.requireNonNullElse(requisito.getValorMinimo(), 1);
+                switch (requisito.getTipo()) {
+                    case NIVEL -> exigirNivel(minimo, motivos);
+                    case ATRIBUTO -> exigir(atributos, alvo, minimo, true, motivos);
+                    case BONUS -> exigir(bonus, alvo, minimo, true, motivos);
+                    case APTIDAO -> exigir(aptidoes, alvo, minimo, true, motivos);
+                    case VANTAGEM -> exigir(vantagens, alvo, minimo, false, motivos);
+                    case CLASSE -> classesAceitas.add(alvo);
+                    case RACA -> racasAceitas.add(alvo);
+                }
+            }
+            exigirUmDe(TipoRequisito.CLASSE, classesAceitas, classes, classe, motivos);
+            exigirUmDe(TipoRequisito.RACA, racasAceitas, racas, raca, motivos);
+            return List.copyOf(motivos);
+        }
+
+        private void exigirNivel(int minimo, Set<String> motivos) {
+            if (minimo > nivel) {
+                motivos.add("Precisa do nível " + minimo);
+            }
+        }
+
+        private static void exigir(Map<String, Total> totais, String alvo, int minimo, boolean sempreComValor,
+                                   Set<String> motivos) {
+            Total total = totais.get(normalizar(alvo));
+            if (total == null) {
+                motivos.add(naoReconhecido(alvo));
+            } else if (total.valor() < minimo) {
+                motivos.add("Precisa de " + total.nome() + (sempreComValor || minimo > 1 ? " " + minimo : ""));
+            }
+        }
+
+        /** Vários alvos do mesmo tipo são alternativas: basta um. */
+        private static void exigirUmDe(TipoRequisito tipo, List<String> aceitos, Set<String> doJogo, String daFicha,
+                                       Set<String> motivos) {
+            if (aceitos.isEmpty() || daFicha != null
+                    && aceitos.stream().anyMatch(a -> normalizar(a).equals(daFicha))) {
+                return;
+            }
+            List<String> conhecidos = aceitos.stream().filter(a -> doJogo.contains(normalizar(a))).toList();
+            aceitos.stream().filter(a -> !conhecidos.contains(a)).forEach(a -> motivos.add(naoReconhecido(a)));
+            if (!conhecidos.isEmpty()) {
+                motivos.add("Precisa ser da " + (tipo == TipoRequisito.CLASSE ? "classe " : "raça ")
+                        + String.join(" ou ", conhecidos));
+            }
+        }
+
+        private static String naoReconhecido(String alvo) {
+            return "Requisito não reconhecido: " + Objects.requireNonNullElse(alvo, "(sem alvo)")
+                    + ". Fale com o Mestre.";
+        }
+    }
+}

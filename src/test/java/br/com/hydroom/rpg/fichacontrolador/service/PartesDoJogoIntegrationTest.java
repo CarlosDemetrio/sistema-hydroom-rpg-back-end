@@ -66,6 +66,7 @@ class PartesDoJogoIntegrationTest {
     @Autowired private RegrasJogoRepository regrasRepository;
     @Autowired private JogoParticipanteRepository participanteRepository;
     @Autowired private UsuarioRepository usuarioRepository;
+    @Autowired private KitInicialFichaService kitService;
     @Autowired private EntityManager entityManager;
     @Autowired private JdbcTemplate jdbc;
     @Autowired private FichaVidaService fichaVidaService;
@@ -344,6 +345,8 @@ class PartesDoJogoIntegrationTest {
         jdbc.update("UPDATE ficha_descricao_fisica SET altura = 170, idade = 25, descricao_olhos = 'castanhos', "
                 + "descricao_cabelos = 'preto', fora_da_raca_liberado = TRUE WHERE ficha_id = ?", ficha.getId());
         jdbc.update("UPDATE ficha_aptidoes SET base = 500 WHERE ficha_id = ?", ficha.getId());
+        sincronizar();
+        KitDeTeste.escolher(kitService, ficha.getId(), mestre.getId());
         sincronizar();
         assertThatThrownBy(() -> fichaService.completar(ficha.getId()))
                 .hasMessageStartingWith("Pontos de aptidão excedidos");

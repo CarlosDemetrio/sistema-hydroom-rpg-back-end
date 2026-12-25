@@ -519,3 +519,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-94 aprovado no código (05c40e4, conferido pelo Orquestrador). Entra na próxima junção de telas; falta o teste de uso.
 - BE-77 pronto em fix/be-companheiros (ae9f4513), revisão Opus com a Vedeta. Não publicar sem o BE-79.
 - **Banco de testes, regra para todo pacote:** usar o usuário de QA que está em `scripts/qa/subir-backend.sh` (é de teste, fixo no script) e só criar e apagar um banco próprio. Não ler variável do container nem criar papel de acesso. Dois builders criaram papel temporário por falta desta linha; apagados.
+- BE-83: nenhum caminho aberto na produção de hoje; trava ampliada para os três endereços de login e todos os provedores (Escora). Se a imagem nativa voltar, a trava precisa valer nela.

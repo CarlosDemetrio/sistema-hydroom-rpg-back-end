@@ -376,7 +376,7 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | FE-63 miúdos da aparência | Builder FE - Vigília | fix/fe-aparencia-miudos (wt-reage) | entregue em 1ebf23c ([entrega](pacotes/FE-63-ENTREGA.md)), na junção 6; 3a: aprovado, com o ajuste resolvido no servidor (BE-45) ([parecer](achados/REVISAO-FE-63.md)) |
 | Junção 5 na versão de trabalho (38469c0) | Orquestrador | front fix/revisao-geral | 3230 testes, build ok; 3b do peso e do voltar com o Vigia |
 | Junção 6 das telas | Orquestrador | fix/fe-juncao-6: selects 93a8098 APROVADO ([parecer](achados/REVISAO-FE-61-2.md)) ; menos idas ao servidor (3ff9792) APROVADO ([parecer](achados/REVISAO-BE-30-2.md)) ; FE-62 e FE-63 juntados em d30a844 | suíte 3270 ok e build ok; não vai para o F antes do Vigia terminar e do 3a do FE-63 |
-| FE-37 desvantagens na tela | Builder FE - Amuleto | fix/fe-desvantagens (wt-desv, sobre 454134c) | em construção ([pacote](pacotes/FE-37.md)); publica com BE-20C |
+| FE-37 desvantagens na tela | Builder FE - Amuleto | fix/fe-desvantagens (wt-desv, sobre 454134c) | entregue em ad61d78 ([entrega](pacotes/FE-37-ENTREGA.md)); 3a com o Pêndulo ([pacote](pacotes/FE-37.md)); publica com BE-20C |
 | BE-39 NPC visível: só nome e imagem para o Jogador | Builder BE - Alforje | fix/be-npc-visivel (wt-npc) | entregue em 98222229 ([entrega](pacotes/BE-39-ENTREGA.md)); permissão APROVADA ([parecer](achados/REVISAO-BE-39.md)); ajustes no BE-46; publica junto com FE-64 |
 | BE-40 mudança de regra em tempo proporcional ao número de fichas | Builder BE - Boia | fix/be-recalculo (wt-canal) | entregue em 0bf74a3a ([entrega](pacotes/BE-40-ENTREGA.md)); APROVADO ([parecer](achados/REVISAO-BE-40.md)), integrado ([medidas](achados/BE-38-ESPERA.md)) |
 | BE-16A gastar item, fórmula e dado em item, efeito próprio, requisitos | Builder BE - Algibeira | fix/be-itens-uso (wt-itens) | entregue em d5993ba0 ([entrega](pacotes/BE-16A-ENTREGA.md)); AJUSTES ([parecer](achados/REVISAO-BE-16A.md)), com o Cinábrio na fix/be-total-cortado; publica com FE-41 e FE-42 |
@@ -393,3 +393,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | BE-38 e FE-62 na tela: 3b da leva 6 | QA - Vigia | | NÃO PASSOU em 3 pontos ([relatório](achados/QA-LEVA-6.md)); o resto passou |
 | FE-67 texto preservado ao perder acesso e vida antiga avisada | Builder FE - Ribalta | fix/fe-texto-preservado (wt-texto), sobre d30a844 | em construção ([ficha](pacotes/FE-67.md)) |
 | BE-46 fechamento do NPC visível e ordem do resumo | Builder BE - Almofariz | fix/be-npc-visivel (wt-npc) | em construção ([ficha](pacotes/BE-46.md)) |
+| FE-68 efeito da vantagem aparece duas vezes quando há descrição do efeito | | | na fila, pequeno |

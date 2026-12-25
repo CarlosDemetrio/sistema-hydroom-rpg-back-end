@@ -298,6 +298,12 @@ Até o BE-2 integrado, sem a frase do membro perdido.
 
 # Jogador (vale também para o Mestre na ficha)
 
+`config.vantagem.desvantagem`
+**Desvantagem.** É uma fraqueza: não custa pontos, pode devolver alguns e os efeitos costumam ser negativos. *Ex.:* "Manco", -1 em Agilidade, devolve 2 pontos.
+
+`criacao.desvantagens`
+**Desvantagens.** São fraquezas do personagem. Assumir uma devolve pontos de vantagem; enquanto a ficha é rascunho, dá para retirar. *Ex.:* com "Manco" você perde 1 em Agilidade e ganha 2 pontos.
+
 `criacao.equipamentos`
 "O que a classe e a raça dão para começar. Escolha um item de cada grupo e marque o que começa equipado."
 Ex.: "Uma espada equipada já conta nos seus números; na mochila, só pesa."

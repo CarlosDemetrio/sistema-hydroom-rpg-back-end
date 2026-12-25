@@ -128,10 +128,10 @@ public class FichaAparenciaService {
             apagados.put("aparencia.idade", "Idade não pode ser apagada depois de concluída a ficha");
         }
         if (texto(antes.getDescricaoOlhos()) != null && depois.getDescricaoOlhos() == null) {
-            apagados.put("aparencia.olhos", "Cor dos olhos não pode ser apagada depois de concluída a ficha");
+            apagados.put("aparencia.olhos", "Olhos não podem ser apagados depois de concluída a ficha");
         }
         if (texto(antes.getDescricaoCabelos()) != null && depois.getDescricaoCabelos() == null) {
-            apagados.put("aparencia.cabelo", "Cor do cabelo não pode ser apagada depois de concluída a ficha");
+            apagados.put("aparencia.cabelo", "Cabelo não pode ser apagado depois de concluída a ficha");
         }
         return apagados;
     }

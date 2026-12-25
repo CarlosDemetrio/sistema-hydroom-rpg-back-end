@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AparenciaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ConfigImportRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarJogoRequest;
@@ -433,6 +435,31 @@ class FichaAparenciaIntegrationTest {
         assertThat(racaRepository.findByJogoIdOrderByOrdemExibicao(destino.getId()).stream()
                 .filter(r -> r.getNome().equals("Miúdos")).findFirst().orElseThrow().getCoresOlhos())
                 .containsExactly("Âmbar", "azul marinho", "cinzentos");
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(strings = {"raca", "classe", "genero", "indole", "presenca"})
+    @DisplayName("concluir com raça, classe, gênero, índole ou presença excluídos é recusado")
+    void concluirComExcluido(String campo) {
+        Long ficha = ficha(raca);
+        autenticar(jogador);
+        aparenciaService.salvar(ficha, valores(120, "cinzentos"));
+        sincronizar();
+        // Estado de jogos antigos: excluído por fora, com a ficha ainda apontando
+        Ficha gravada = entityManager.find(Ficha.class, ficha);
+        BaseEntity alvo = switch (campo) {
+            case "raca" -> gravada.getRaca();
+            case "classe" -> gravada.getClasse();
+            case "genero" -> gravada.getGenero();
+            case "indole" -> gravada.getIndole();
+            default -> gravada.getPresenca();
+        };
+        alvo.delete();
+        sincronizar();
+
+        ValidationException erro = assertThrows(ValidationException.class, () -> fichaService.completar(ficha));
+
+        assertThat(erro.getErrors()).containsKey(campo);
     }
 
     // ==================== APOIO ====================

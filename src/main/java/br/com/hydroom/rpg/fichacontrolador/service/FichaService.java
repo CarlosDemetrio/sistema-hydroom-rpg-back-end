@@ -578,8 +578,8 @@ public class FichaService {
      */
     @Transactional
     public Ficha completar(Long fichaId) {
-        // Trava e relê antes de conferir: a aparência não muda entre a conferência e a conclusão
-        fichaRepository.findByIdParaAlterar(fichaId).ifPresent(entityManager::refresh);
+        // Trava antes de conferir; solta a cópia para a leitura seguinte vir inteira do banco
+        fichaRepository.findByIdParaAlterar(fichaId).ifPresent(entityManager::detach);
         Ficha ficha = fichaRepository.findByIdWithRelationships(fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
 

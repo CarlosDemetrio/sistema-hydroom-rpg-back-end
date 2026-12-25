@@ -8,7 +8,7 @@ import org.mapstruct.Mapping;
 @Mapper(componentModel = "spring")
 public interface AvisoMapper {
 
-    @Mapping(target = "autorNome", source = "autor.nome")
-    @Mapping(target = "criadoEm", source = "createdAt")
-    AvisoResponse toResponse(Aviso aviso);
+    @Mapping(target = "autorNome", source = "aviso.autor.nome")
+    @Mapping(target = "criadoEm", source = "aviso.createdAt")
+    AvisoResponse toResponse(Aviso aviso, boolean novo);
 }

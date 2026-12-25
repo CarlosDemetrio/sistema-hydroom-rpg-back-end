@@ -2,8 +2,10 @@ package br.com.hydroom.rpg.fichacontrolador.controller;
 
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AvisoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.FixarAvisoRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.MuralLidoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.PublicarAvisoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.AvisoResponse;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.MuralNovosResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.MuralResponse;
 import br.com.hydroom.rpg.fichacontrolador.mapper.AvisoMapper;
 import br.com.hydroom.rpg.fichacontrolador.service.MuralService;
@@ -29,9 +31,29 @@ public class MuralController {
     @GetMapping
     @PreAuthorize("@authz.isParticipanteNoJogo(#jogoId)")
     @Operation(summary = "Avisos do jogo: fixados primeiro, depois os mais recentes")
-    public ResponseEntity<MuralResponse> listar(@PathVariable Long jogoId) {
-        return ResponseEntity.ok(new MuralResponse(
-                muralService.listar(jogoId).stream().map(avisoMapper::toResponse).toList()));
+    public ResponseEntity<MuralResponse> listar(@PathVariable Long jogoId, Authentication authentication) {
+        MuralService.Leitor leitor = muralService.leitor(jogoId, authentication.getName());
+        return ResponseEntity.ok(new MuralResponse(muralService.listar(jogoId).stream()
+                .map(aviso -> avisoMapper.toResponse(aviso, leitor.ehNovo(aviso)))
+                .toList()));
+    }
+
+    @GetMapping("/novos")
+    @PreAuthorize("@authz.isParticipanteNoJogo(#jogoId)")
+    @Operation(summary = "Quantos avisos a pessoa ainda não viu (Mestre: sempre zero)")
+    public ResponseEntity<MuralNovosResponse> novos(@PathVariable Long jogoId, Authentication authentication) {
+        return ResponseEntity.ok(new MuralNovosResponse(
+                muralService.contarNovos(jogoId, authentication.getName())));
+    }
+
+    @PostMapping("/lido")
+    @PreAuthorize("@authz.isParticipanteNoJogo(#jogoId)")
+    @Operation(summary = "Marcar como lido até o aviso mais recente que a tela mostrou")
+    public ResponseEntity<Void> marcarLido(@PathVariable Long jogoId,
+                                           @Valid @RequestBody MuralLidoRequest request,
+                                           Authentication authentication) {
+        muralService.marcarLido(jogoId, authentication.getName(), request.ate());
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping
@@ -42,7 +64,7 @@ public class MuralController {
                                                   Authentication authentication) {
         return ResponseEntity.status(HttpStatus.CREATED).body(avisoMapper.toResponse(muralService.publicar(
                 jogoId, authentication.getName(), request.titulo(), request.conteudo(),
-                Boolean.TRUE.equals(request.fixado()))));
+                Boolean.TRUE.equals(request.fixado())), false));
     }
 
     @PutMapping("/{id}")
@@ -51,7 +73,7 @@ public class MuralController {
     public ResponseEntity<AvisoResponse> editar(@PathVariable Long jogoId, @PathVariable Long id,
                                                 @Valid @RequestBody AvisoRequest request) {
         return ResponseEntity.ok(avisoMapper.toResponse(
-                muralService.editar(jogoId, id, request.titulo(), request.conteudo())));
+                muralService.editar(jogoId, id, request.titulo(), request.conteudo()), false));
     }
 
     @PutMapping("/{id}/fixado")
@@ -59,7 +81,7 @@ public class MuralController {
     @Operation(summary = "Fixar ou desafixar")
     public ResponseEntity<AvisoResponse> fixar(@PathVariable Long jogoId, @PathVariable Long id,
                                                @Valid @RequestBody FixarAvisoRequest request) {
-        return ResponseEntity.ok(avisoMapper.toResponse(muralService.fixar(jogoId, id, request.fixado())));
+        return ResponseEntity.ok(avisoMapper.toResponse(muralService.fixar(jogoId, id, request.fixado()), false));
     }
 
     @DeleteMapping("/{id}")

@@ -209,7 +209,99 @@ class MuralIntegrationTest {
         como(admin, get(mural(""), jogo.getId())).andExpect(status().isNotFound());
     }
 
+    // ==================== O QUE É NOVO ====================
+
+    @Test
+    @DisplayName("Sem marcar, tudo é novo; marcar até o segundo deixa o terceiro novo; ler não marca")
+    void novoAteMarcar() throws Exception {
+        Long primeiro = publicar("Primeiro");
+        Long segundo = publicar("Segundo");
+        assertThat(novos(jogador)).containsExactly(segundo, primeiro);
+        assertThat(total(jogador)).isEqualTo(2);
+        assertThat(total(jogador)).isEqualTo(2);
+
+        String ate = publicadoEm(segundo);
+        Long terceiro = publicar("Terceiro");
+        marcar(jogador, ate);
+
+        assertThat(novos(jogador)).containsExactly(terceiro);
+        assertThat(total(jogador)).isOne();
+    }
+
+    @Test
+    @DisplayName("Marca antiga não volta atrás e marca no futuro não esconde o próximo aviso")
+    void marcaSoAvanca() throws Exception {
+        Long primeiro = publicar("Primeiro");
+        Long segundo = publicar("Segundo");
+        marcar(jogador, publicadoEm(segundo));
+
+        marcar(jogador, publicadoEm(primeiro));
+        assertThat(total(jogador)).isZero();
+
+        marcar(jogador, "2999-01-01T00:00:00");
+        Long terceiro = publicar("Terceiro");
+        assertThat(novos(jogador)).containsExactly(terceiro);
+    }
+
+    @Test
+    @DisplayName("Editar o texto volta a ser novo; fixar não")
+    void editarVoltaASerNovo() throws Exception {
+        Long aviso = publicar("Aviso");
+        marcar(jogador, publicadoEm(aviso));
+        Thread.sleep(5);
+
+        como(mestre, put(mural("/{id}/fixado"), jogo.getId(), aviso).content("{\"fixado\":true}"))
+                .andExpect(status().isOk());
+        assertThat(total(jogador)).isZero();
+
+        como(mestre, put(mural("/{id}"), jogo.getId(), aviso)
+                .content("{\"titulo\":\"Aviso\",\"conteudo\":\"<p>Mudou</p>\"}"))
+                .andExpect(status().isOk());
+        assertThat(novos(jogador)).containsExactly(aviso);
+        assertThat(total(jogador)).isOne();
+    }
+
+    @Test
+    @DisplayName("O Mestre não tem avisos novos, mesmo sendo também jogador")
+    void mestreNaoTemNovos() throws Exception {
+        publicar("Aviso");
+        assertThat(total(mestre)).isZero();
+        assertThat(novos(mestre)).isEmpty();
+
+        participar(mestre, StatusParticipante.APROVADO);
+        assertThat(total(mestre)).isZero();
+        assertThat(novos(mestre)).isEmpty();
+    }
+
+    @Test
+    @DisplayName("Quem não participa não conta nem marca; marcar sem data dá 400")
+    void novosELidoSoParaParticipantes() throws Exception {
+        Usuario pendente = usuario("Pendente", "JOGADOR");
+        participar(pendente, StatusParticipante.PENDENTE);
+
+        como(pendente, get(mural("/novos"), jogo.getId())).andExpect(status().isForbidden());
+        como(pendente, post(mural("/lido"), jogo.getId()).content("{\"ate\":\"2026-01-01T00:00:00\"}"))
+                .andExpect(status().isForbidden());
+        como(jogador, post(mural("/lido"), jogo.getId()).content("{}")).andExpect(status().isBadRequest());
+    }
+
     // ==================== APOIO ====================
+
+    private int total(Usuario quem) throws Exception {
+        String resposta = como(quem, get(mural("/novos"), jogo.getId())).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        return JsonPath.read(resposta, "$.total");
+    }
+
+    private List<Long> novos(Usuario quem) throws Exception {
+        List<Number> ids = JsonPath.read(ler(quem), "$.avisos[?(@.novo == true)].id");
+        return ids.stream().map(Number::longValue).toList();
+    }
+
+    private void marcar(Usuario quem, String ate) throws Exception {
+        como(quem, post(mural("/lido"), jogo.getId()).content("{\"ate\":\"%s\"}".formatted(ate)))
+                .andExpect(status().isNoContent());
+    }
 
     private static String mural(String resto) {
         return "/api/v1/jogos/{j}/mural" + resto;

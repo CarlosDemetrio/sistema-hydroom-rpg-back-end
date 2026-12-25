@@ -5,10 +5,12 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.UsuarioStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -124,6 +126,20 @@ public interface JogoParticipanteRepository extends JpaRepository<JogoParticipan
         @Param("jogoId") Long jogoId,
         @Param("usuarioId") Long usuarioId
     );
+
+    /** Participações não excluídas do usuário no jogo, pelo e-mail de quem está pedindo. */
+    @Query("SELECT p FROM JogoParticipante p WHERE p.jogo.id = :jogoId AND p.usuario.email = :email AND p.deletedAt IS NULL")
+    List<JogoParticipante> findDoUsuarioNoJogo(@Param("jogoId") Long jogoId, @Param("email") String email);
+
+    /** Só avança: uma marca mais antiga que a gravada não muda nada. */
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("""
+        UPDATE JogoParticipante p SET p.muralLidoEm = :ate
+        WHERE p.jogo.id = :jogoId AND p.deletedAt IS NULL
+        AND p.usuario.id IN (SELECT u.id FROM Usuario u WHERE u.email = :email)
+        AND (p.muralLidoEm IS NULL OR p.muralLidoEm < :ate)
+    """)
+    void avancarMuralLido(@Param("jogoId") Long jogoId, @Param("email") String email, @Param("ate") LocalDateTime ate);
 
     /** Quem pode receber eventos do jogo: [usuarioId, email, role] das participações aprovadas. */
     @Query("""

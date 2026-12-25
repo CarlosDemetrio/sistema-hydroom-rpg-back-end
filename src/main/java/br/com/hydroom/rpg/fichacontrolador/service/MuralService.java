@@ -5,8 +5,10 @@ import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.model.Aviso;
 import br.com.hydroom.rpg.fichacontrolador.model.Jogo;
+import br.com.hydroom.rpg.fichacontrolador.model.JogoParticipante;
 import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
 import br.com.hydroom.rpg.fichacontrolador.repository.AvisoRepository;
+import br.com.hydroom.rpg.fichacontrolador.repository.JogoParticipanteRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.JogoRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.UsuarioRepository;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
@@ -16,7 +18,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 
 /** Avisos do Mestre para a mesa. Quem pode é decidido no controller. */
 @Service
@@ -27,6 +31,7 @@ public class MuralService {
     static final int MAXIMO_DE_AVISOS = 200;
 
     private final AvisoRepository avisoRepository;
+    private final JogoParticipanteRepository participanteRepository;
     private final JogoRepository jogoRepository;
     private final UsuarioRepository usuarioRepository;
     private final Eventos eventos;
@@ -34,6 +39,43 @@ public class MuralService {
     public List<Aviso> listar(Long jogoId) {
         exigirJogo(jogoId);
         return avisoRepository.findDoJogo(jogoId);
+    }
+
+    /** Quem está lendo: o Mestre não tem avisos novos; os demais, o que veio depois do que marcaram. */
+    public record Leitor(boolean mestre, LocalDateTime lidoEm) {
+        public boolean ehNovo(Aviso aviso) {
+            return !mestre && (lidoEm == null || aviso.getPublicadoEm().isAfter(lidoEm));
+        }
+    }
+
+    public Leitor leitor(Long jogoId, String email) {
+        List<JogoParticipante> linhas = participanteRepository.findDoUsuarioNoJogo(jogoId, email);
+        boolean mestre = linhas.stream().anyMatch(p -> p.isMestre() && p.isAprovado());
+        LocalDateTime lidoEm = linhas.stream().map(JogoParticipante::getMuralLidoEm)
+                .filter(Objects::nonNull).max(Comparator.naturalOrder()).orElse(null);
+        return new Leitor(mestre, lidoEm);
+    }
+
+    public long contarNovos(Long jogoId, String email) {
+        exigirJogo(jogoId);
+        Leitor leitor = leitor(jogoId, email);
+        if (leitor.mestre()) {
+            return 0;
+        }
+        return leitor.lidoEm() == null
+                ? avisoRepository.countByJogoId(jogoId)
+                : avisoRepository.countByJogoIdAndPublicadoEmAfter(jogoId, leitor.lidoEm());
+    }
+
+    /**
+     * {@code ate} é o maior {@code publicadoEm} que a tela mostrou, não a hora de agora: o que foi
+     * publicado entre o ler e o marcar continua novo.
+     */
+    @Transactional
+    public void marcarLido(Long jogoId, String email, LocalDateTime ate) {
+        exigirJogo(jogoId);
+        LocalDateTime agora = agora();
+        participanteRepository.avancarMuralLido(jogoId, email, ate.isAfter(agora) ? agora : ate);
     }
 
     @Transactional

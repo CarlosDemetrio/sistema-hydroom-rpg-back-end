@@ -9,5 +9,6 @@ public record AvisoResponse(
         boolean fixado,
         String autorNome,
         LocalDateTime criadoEm,
-        LocalDateTime publicadoEm
+        LocalDateTime publicadoEm,
+        boolean novo
 ) {}

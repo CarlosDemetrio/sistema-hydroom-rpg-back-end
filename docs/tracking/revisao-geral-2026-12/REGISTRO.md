@@ -549,3 +549,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-111 testado em uso (Vigia): 8 de 10 passaram; falhas e incômodos viraram FE-145, com o Esmeril, na mesma branch. FE-111 e FE-145 integram juntos.
 - Para o dono, na revisão dos valores padrão: kit da raça + kit da classe somam cerca de 24 kg e um personagem novo carrega 8 kg por ponto de Força, então NPC e personagem de Força 1 já nascem com Agilidade −5.
 - BE-77 aprovado e integrado (9a36b8de); não publicar sem o BE-79. BE-73 entregue (f78e9128), revisão junto com o BE-76. BE-76 com o Alento. BE-79 com o Tratador assim que o BE-75 for aprovado.
+- FE-110 com os 3 ajustes (até c5b3f8d1). Decidido: o guard volta a mandar para a lista quem não tem jogo aprovado (teste de app.routes já dizia isso). Depois, revisão Opus dos guards e da troca de conta com o Ferrete.

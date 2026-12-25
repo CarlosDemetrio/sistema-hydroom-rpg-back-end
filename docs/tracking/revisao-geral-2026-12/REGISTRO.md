@@ -596,3 +596,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - BE-94 (anotar etapa e 4 prospecções; depois do BE-93, com o Obelisco) e FE-153 (dado da ascensão e número da sorte na tabela do d20; depois da parte 1 do FE-147) prontos para construir.
 - FE-154 (escada em Regras do jogo; depois do BE-93), FE-155 (etapa e prospecções na ficha; depois do BE-94) e FE-156 (rolar com a ascensão; depois de FE-153, FE-116 parte 2 e FE-117) prontos. 154 e 155 podem andar juntos.
 - Lote 1: suíte das telas 4155 (1 ajustada e repetida); servidor 2101, 26 erros numa classe só, por ambiente de teste fechado que apaga as tabelas comuns do H2 (mais de 32 ambientes). A arrumar (QA-21): menos ambientes diferentes ou um banco por ambiente.
+- Análise da ascensão completa (Crisol, dispensada). Ordem: FE-152, BE-93 → BE-94, FE-153, FE-154 → FE-155; depois BE-91, FE-149, FE-156. Recomeço do ciclo (BE-88, 89, 90, FE-150, 151) espera as duas respostas do dono.

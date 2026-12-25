@@ -382,7 +382,7 @@ class FichaVantagemServiceIntegrationTest {
         assertThat(abaixo.nivelAtual()).isEqualTo(1);
         assertThat(abaixo.custoProximoNivel()).isEqualTo(3);
         assertThat(abaixo.podeComprar()).isTrue();
-        assertThat(fichaVantagemService.custoProximoNivel(comprada)).isEqualTo(3);
+        assertThat(fichaVantagemService.custoProximoNivel(comprada, br.com.hydroom.rpg.fichacontrolador.model.enums.ModoCustoVantagem.TOTAL)).isEqualTo(3);
 
         fichaVantagemService.aumentarNivel(ficha.getId(), comprada.getId());
 

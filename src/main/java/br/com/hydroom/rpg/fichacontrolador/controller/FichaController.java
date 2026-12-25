@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.controller;
 
+import br.com.hydroom.rpg.fichacontrolador.model.enums.ModoCustoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AcoesSessaoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarAptidaoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarAtributoRequest;
@@ -249,7 +250,8 @@ public class FichaController {
     public ResponseEntity<List<FichaVantagemResponse>> listarVantagens(@PathVariable Long id) {
         var vantagens = fichaVantagemService.listar(id);
         var dados = dadosVantagemService.porVantagem(id);
-        var response = vantagens.stream().map(v -> responder(v, dados)).toList();
+        var modo = fichaVantagemService.modoDeCusto(id);
+        var response = vantagens.stream().map(v -> responder(v, dados, modo)).toList();
         return ResponseEntity.ok(response);
     }
 
@@ -262,13 +264,16 @@ public class FichaController {
     }
 
     private FichaVantagemResponse responder(FichaVantagem fichaVantagem) {
-        return responder(fichaVantagem, dadosVantagemService.porVantagem(fichaVantagem.getFicha().getId()));
+        Long fichaId = fichaVantagem.getFicha().getId();
+        return responder(fichaVantagem, dadosVantagemService.porVantagem(fichaId),
+                fichaVantagemService.modoDeCusto(fichaId));
     }
 
     private FichaVantagemResponse responder(FichaVantagem fichaVantagem,
-                                            java.util.Map<Long, List<DadoVantagemResponse>> dados) {
+                                            java.util.Map<Long, List<DadoVantagemResponse>> dados,
+                                            ModoCustoVantagem modo) {
         return fichaVantagemMapper.toResponse(fichaVantagem,
-                fichaVantagemService.custoProximoNivel(fichaVantagem),
+                fichaVantagemService.custoProximoNivel(fichaVantagem, modo),
                 dados.getOrDefault(fichaVantagem.getId(), List.of()));
     }
 

@@ -32,6 +32,105 @@ class CustoDeVantagemIntegrationTest extends ContratoMvcTestBase {
     }
 
     @Test
+    @DisplayName("Fórmula '4' em três níveis: TOTAL gasta 4")
+    void totalCobraSoADiferenca() throws Exception {
+        VantagemConfig vantagem = vantagem("Fixa", "4");
+        Long ficha = ficha();
+
+        Long linha = comprar(ficha, vantagem);
+        subir(ficha, linha).andExpect(jsonPath("$.custoPago").value(4));
+        subir(ficha, linha)
+                .andExpect(jsonPath("$.nivelAtual").value(3))
+                .andExpect(jsonPath("$.custoPago").value(4));
+    }
+
+    @Test
+    @DisplayName("Fórmula '4' em três níveis: POR_NIVEL gasta 12, e a lista mostra o preço do nível")
+    void porNivelCobraCadaNivel() throws Exception {
+        modo("POR_NIVEL");
+        VantagemConfig vantagem = vantagem("Fixa", "4");
+        Long ficha = ficha();
+
+        Long linha = comprar(ficha, vantagem);
+        listar(ficha).andExpect(jsonPath("$[0].custoPago").value(4))
+                .andExpect(jsonPath("$[0].custoProximoNivel").value(4));
+        subir(ficha, linha).andExpect(jsonPath("$.custoPago").value(8));
+        disponivel(ficha, vantagem, contains(4));
+        subir(ficha, linha)
+                .andExpect(jsonPath("$.custoPago").value(12))
+                .andExpect(jsonPath("$.custoProximoNivel").value(4));
+    }
+
+    @Test
+    @DisplayName("Comprou em TOTAL e sobe em POR_NIVEL: trocar não recalcula, e paga só o nível novo")
+    void trocarOModoNaoMexeNoQueFoiPago() throws Exception {
+        VantagemConfig vantagem = vantagem("Crescente", "nivel_vantagem * 3");
+        Long ficha = ficha();
+        Long linha = comprar(ficha, vantagem);
+        subir(ficha, linha).andExpect(jsonPath("$.custoPago").value(6));
+
+        modo("POR_NIVEL");
+
+        listar(ficha).andExpect(jsonPath("$[0].custoPago").value(6))
+                .andExpect(jsonPath("$[0].custoProximoNivel").value(9));
+        subir(ficha, linha).andExpect(jsonPath("$.custoPago").value(15));
+    }
+
+    @Test
+    @DisplayName("POR_NIVEL: o saldo confere o preço do nível, e retirar devolve tudo o que foi pago")
+    void saldoERetirada() throws Exception {
+        modo("POR_NIVEL");
+        VantagemConfig vantagem = vantagem("Cara", "60");
+        VantagemConfig outra = vantagem("Outra", "100");
+        participar(jogo, jogador, RoleJogo.JOGADOR, StatusParticipante.APROVADO);
+        Long ficha = fichaDoJogador();
+        Long linha = comprar(jogador, ficha, vantagem);
+
+        como(jogador, put("/api/v1/fichas/{f}/vantagens/{v}", ficha, linha))
+                .andExpect(status().is4xxClientError())
+                .andExpect(jsonPath("$.message").value(containsString("saldo 40, custo 60")));
+        como(jogador, get("/api/v1/fichas/{f}/vantagens/disponiveis", ficha))
+                .andExpect(jsonPath(motivos(vantagem)).value(contains(contains("Faltam 20 pontos"))));
+
+        como(mestre, delete("/api/v1/fichas/{f}/vantagens/{v}", ficha, linha)).andExpect(status().is2xxSuccessful());
+
+        // Com o saldo inteiro de volta, a de 100 cabe
+        comprar(jogador, ficha, outra);
+    }
+
+    @Test
+    @DisplayName("Criação em rascunho pelo jogador e NPC cobram por nível")
+    void rascunhoENpc() throws Exception {
+        modo("POR_NIVEL");
+        VantagemConfig vantagem = vantagem("Fixa", "70");
+        participar(jogo, jogador, RoleJogo.JOGADOR, StatusParticipante.APROVADO);
+        Long rascunho = fichaDoJogador();
+        comprar(jogador, rascunho, vantagem);
+
+        Long npc = criarEObterId("/api/v1/jogos/{j}/npcs",
+                "{\"jogoId\":%d,\"nome\":\"Orc\"}".formatted(jogo.getId()), jogo.getId());
+        Long linha = comprar(npc, vantagem);
+        // NPC não confere saldo, mas registra o gasto de cada nível
+        subir(npc, linha).andExpect(jsonPath("$.custoPago").value(140));
+    }
+
+    @Test
+    @DisplayName("Desvantagem devolve os mesmos pontos e não custa nada nos dois modos")
+    void desvantagemIgualNosDoisModos() throws Exception {
+        modo("POR_NIVEL");
+        VantagemConfig desvantagem = vantagemRepository.save(VantagemConfig.builder()
+                .jogo(jogo).nome("Manco").formulaCusto("5").nivelMaximo(3).pontosDevolvidos(2)
+                .tipoVantagem(TipoVantagem.DESVANTAGEM).ordemExibicao(91).build());
+        Long ficha = ficha();
+
+        Long linha = comprar(ficha, desvantagem);
+
+        subir(ficha, linha)
+                .andExpect(jsonPath("$.custoPago").value(0))
+                .andExpect(jsonPath("$.pontosDevolvidos").value(4));
+    }
+
+    @Test
     @DisplayName("Regras: padrão TOTAL, só muda o que veio, e o pacote leva o modo")
     void regrasEPacote() throws Exception {
         pacote().andExpect(jsonPath("$.modoCustoVantagem").value("TOTAL"));

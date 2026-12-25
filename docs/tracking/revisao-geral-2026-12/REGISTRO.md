@@ -380,4 +380,5 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | BE-39 NPC visível: só nome e imagem para o Jogador | Builder BE - Alforje | fix/be-npc-visivel (wt-npc) | entregue em 98222229 ([entrega](pacotes/BE-39-ENTREGA.md)); falta 3a (Opus, permissão); publica junto com FE-64 |
 | BE-40 mudança de regra em tempo proporcional ao número de fichas | Builder BE - Boia | fix/be-recalculo (wt-canal) | entregue em 0bf74a3a ([entrega](pacotes/BE-40-ENTREGA.md)); falta 3a ([medidas](achados/BE-38-ESPERA.md)) |
 | BE-16A gastar item, fórmula e dado em item, efeito próprio, requisitos | Builder BE - Algibeira | fix/be-itens-uso (wt-itens) | em construção ([pacote](pacotes/BE-16A.md)); publica com FE-41 e FE-42 |
-| BE-41 servidor recusa sorte fora de −999 a 999 | Builder BE - Boia | fix/be-sorte-limite (wt-canal) | em construção, pequeno (achado do [parecer do FE-34](achados/REVISAO-FE-34.md)) |
+| BE-41 servidor recusa sorte fora de −999 a 999 | Builder BE - Boia | fix/be-sorte-limite (wt-canal) | entregue em 083db756 ([entrega](pacotes/BE-41-ENTREGA.md)); falta 3a (achado do [parecer do FE-34](achados/REVISAO-FE-34.md)) |
+| BE-42 XP e renascimentos editados sem mínimo nem máximo; nível de atributo, dano por membro e XP concedido sem máximo | | | na fila, só o Mestre altera (lista na [entrega do BE-41](pacotes/BE-41-ENTREGA.md)) |

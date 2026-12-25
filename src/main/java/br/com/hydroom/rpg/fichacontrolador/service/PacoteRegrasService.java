@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.model.enums.EvolucaoCompanheiro;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ModoCustoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
@@ -73,7 +74,9 @@ public class PacoteRegrasService {
             ModoCustoVantagem modoCustoVantagem,
             /* Os ids que valem em cada papel */
             PapeisDeAtributo papeis,
-            boolean subirNivelRecupera
+            boolean subirNivelRecupera,
+            EvolucaoCompanheiro evolucaoCompanheiro,
+            Integer limiteCompanheiros
     ) {}
 
     /**
@@ -132,7 +135,9 @@ public class PacoteRegrasService {
                 habilidades.listar(jogoId),
                 partes.modoCustoVantagem(),
                 partes.papeis().efetivos(doJogoAtributos),
-                partes.subirNivelRecupera()));
+                partes.subirNivelRecupera(),
+                partes.evolucaoCompanheiro(),
+                partes.limiteCompanheiros()));
     }
 
     /** Mesma saída de buscar dono por dono: na ordem dos donos e, em cada um, na ordem recebida. */

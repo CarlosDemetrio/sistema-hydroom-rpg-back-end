@@ -33,5 +33,7 @@ public record PacoteRegrasResponse(
         Long atributoVidaId,
         Long atributoEssenciaId,
         Long atributoCargaId,
-        boolean subirNivelRecupera
+        boolean subirNivelRecupera,
+        br.com.hydroom.rpg.fichacontrolador.model.enums.EvolucaoCompanheiro evolucaoCompanheiro,
+        Integer limiteCompanheiros
 ) {}

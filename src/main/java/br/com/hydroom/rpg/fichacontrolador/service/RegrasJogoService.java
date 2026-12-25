@@ -26,6 +26,7 @@ import br.com.hydroom.rpg.fichacontrolador.dto.response.RegrasJogoResponse;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.model.Jogo;
 import br.com.hydroom.rpg.fichacontrolador.model.RegrasJogo;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.EvolucaoCompanheiro;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.FichaStatus;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ProspeccaoUsoStatus;
@@ -57,7 +58,7 @@ public class RegrasJogoService {
 
     /** Ligar ou desligar não recalcula ficha nenhuma. */
     private static final Set<ParteDoJogo> SEM_RECALCULO = Stream
-            .concat(SO_DE_TELA.stream(), Stream.of(ParteDoJogo.RENASCIMENTO))
+            .concat(SO_DE_TELA.stream(), Stream.of(ParteDoJogo.RENASCIMENTO, ParteDoJogo.COMPANHEIROS))
             .collect(Collectors.toUnmodifiableSet());
 
     private final RenascimentoRegra renascimentoRegra;
@@ -71,6 +72,7 @@ public class RegrasJogoService {
     private final CargaService cargaService;
     private final FichaRepository fichaRepository;
     private final ConfiguracaoAtributoRepository atributoRepository;
+    private final CompanheirosService companheirosService;
 
     public RegrasJogoResponse buscar(Long jogoId) {
         PartesDoJogo partes = partesDoJogoService.doJogo(jogoId);
@@ -83,7 +85,7 @@ public class RegrasJogoService {
                 partes.danoMembroAfetaVidaTotal(), ligadas,
                 partes.modoCustoVantagem(),
                 efetivos.vida(), efetivos.essencia(), efetivos.carga(), partes.subirNivelRecupera(),
-                partes.dadoTeste());
+                partes.dadoTeste(), partes.evolucaoCompanheiro(), partes.limiteCompanheiros());
     }
 
     /** Recalcula as fichas só quando algo mudou de fato. */
@@ -92,6 +94,10 @@ public class RegrasJogoService {
         Integer dado = request.dadoTeste();
         if (dado != null && !DADOS.contains(dado)) {
             throw new BusinessException("Escolha um dado de d4 a d20.");
+        }
+        Integer limite = request.limiteCompanheiros();
+        if (limite != null && (limite < 0 || limite > 20)) {
+            throw new BusinessException("Escolha um limite de 1 a 20.");
         }
         PartesDoJogo antes = partesDoJogoService.doJogo(jogoId);
         boolean mudaDado = dado != null && dado != antes.dadoTeste();
@@ -109,6 +115,13 @@ public class RegrasJogoService {
 
         Boolean recupera = request.subirNivelRecupera();
         boolean mudaRecupera = recupera != null && recupera != antes.subirNivelRecupera();
+
+        EvolucaoCompanheiro evolucao = request.evolucaoCompanheiro();
+        boolean mudaEvolucao = evolucao != null && evolucao != antes.evolucaoCompanheiro();
+        boolean voltaAoNivelDoDono = mudaEvolucao && evolucao == EvolucaoCompanheiro.NIVEL_DO_DONO;
+        // 0 é o pedido de tirar o limite
+        boolean mudaLimite = limite != null
+                && !Objects.equals(limite == 0 ? null : limite, antes.limiteCompanheiros());
 
         ModoCustoVantagem modo = request.modoCustoVantagem();
         boolean mudaModo = modo != null && modo != antes.modoCustoVantagem();
@@ -137,8 +150,10 @@ public class RegrasJogoService {
         boolean mudaCalculo = Stream.concat(ligar.stream(), desligar.stream())
                 .anyMatch(parte -> !SEM_RECALCULO.contains(parte)) || mudaVida || mudaPapel;
 
-        if (mudaCalculo || mudaParte || mudaDado || mudaModo || mudaRecupera || !escolhas.isEmpty()) {
-            if (mudaModo) {
+        if (mudaCalculo || mudaParte || mudaDado || mudaModo || mudaRecupera
+                || mudaEvolucao || mudaLimite || !escolhas.isEmpty()) {
+            // Voltar ao nível do dono grava em várias fichas: travam todas, na ordem, antes da primeira
+            if (mudaModo || voltaAoNivelDoDono) {
                 esperarCompras(jogoId);
             }
             RegrasJogo regras = regrasJogoRepository.findByJogoId(jogoId)
@@ -159,6 +174,12 @@ public class RegrasJogoService {
             if (mudaDado) {
                 regras.setDadoTeste(dado);
             }
+            if (mudaEvolucao) {
+                regras.setEvolucaoCompanheiro(evolucao);
+            }
+            if (mudaLimite) {
+                regras.setLimiteCompanheiros(limite == 0 ? null : limite);
+            }
             escolhas.forEach((papel, atributo) -> {
                 switch (papel) {
                     case VIDA -> regras.setAtributoVida(atributo);
@@ -170,6 +191,9 @@ public class RegrasJogoService {
             // O modo de custo vale só para a próxima compra: o que foi pago fica
             if (mudaCalculo) {
                 recalculoFichasService.recalcular(jogoId);
+            }
+            if (voltaAoNivelDoDono) {
+                igualarAosDonos(jogoId);
             }
             eventos.regras(jogoId);
         }
@@ -184,6 +208,18 @@ public class RegrasJogoService {
         // Fora do contexto: senão o recálculo que vier depois revisaria todas a cada ficha
         fichaRepository.travarDoJogo(jogoId, List.of(FichaStatus.MORTA, FichaStatus.ABANDONADA))
                 .forEach(entityManager::detach);
+    }
+
+    private void igualarAosDonos(Long jogoId) {
+        List<Long> donos = entityManager.createQuery(
+                        "select distinct f.donoFichaId from Ficha f where f.jogo.id = :jogo "
+                                + "and f.donoFichaId is not null order by f.donoFichaId", Long.class)
+                .setParameter("jogo", jogoId)
+                .getResultList();
+        for (Long donoId : donos) {
+            // Dono excluído não vem. O morto não entrou na trava do jogo, por isso a trava aqui
+            fichaRepository.findByIdParaAlterar(donoId).ifPresent(companheirosService::acompanharDono);
+        }
     }
 
     public List<FaixaCargaResponse> faixasDeCarga(Long jogoId) {
@@ -335,6 +371,9 @@ public class RegrasJogoService {
         if (SO_DE_TELA.contains(parte)) {
             return new EfeitoParteResponse(parte, 0, NINGUEM);
         }
+        if (parte == ParteDoJogo.COMPANHEIROS) {
+            return efeitoDosCompanheiros(jogoId);
+        }
         long personagens = contarFichas(jogoId, condicaoDeUso(parte), parte);
         if (personagens == 0) {
             return new EfeitoParteResponse(parte, 0, NINGUEM);
@@ -352,6 +391,14 @@ public class RegrasJogoService {
                 : total == 1 ? "1 habilidade cadastrada. Ela some do menu."
                 : total + " habilidades cadastradas. Elas somem do menu.";
         return new EfeitoParteResponse(ParteDoJogo.HABILIDADES, total, mensagem);
+    }
+
+    private EfeitoParteResponse efeitoDosCompanheiros(Long jogoId) {
+        long total = contarFichas(jogoId, "f.donoFichaId is not null", ParteDoJogo.COMPANHEIROS);
+        String mensagem = total == 0 ? NINGUEM
+                : (total == 1 ? "1 companheiro em jogo." : total + " companheiros em jogo.")
+                + " Os companheiros somem das telas e continuam guardados.";
+        return new EfeitoParteResponse(ParteDoJogo.COMPANHEIROS, total, mensagem);
     }
 
     private long contarFichas(Long jogoId, String condicao, ParteDoJogo parte) {
@@ -382,7 +429,8 @@ public class RegrasJogoService {
             case APTIDOES -> "exists (select 1 from FichaAptidao a where a.ficha = f and a.base > 0)";
             case CONDICOES -> "exists (select 1 from FichaCondicao c where c.ficha = f)";
             case RENASCIMENTO -> "f.renascimentos > 0 or coalesce(f.ascensoes, 0) > 0";
-            case HABILIDADES, DADO_TESTE, ROLAR_DADOS -> throw new IllegalStateException("A parte não conta fichas");
+            case HABILIDADES, DADO_TESTE, ROLAR_DADOS, COMPANHEIROS ->
+                    throw new IllegalStateException("A parte não conta fichas");
         };
     }
 
@@ -397,7 +445,8 @@ public class RegrasJogoService {
             case APTIDOES -> "Os testes de aptidão somem.";
             case CONDICOES -> "As condições deixam de contar e ficam guardadas.";
             case RENASCIMENTO -> "Os dados da escada somem. O que já conta na ficha fica.";
-            case HABILIDADES, DADO_TESTE, ROLAR_DADOS -> throw new IllegalStateException("A parte não conta fichas");
+            case HABILIDADES, DADO_TESTE, ROLAR_DADOS, COMPANHEIROS ->
+                    throw new IllegalStateException("A parte não conta fichas");
         };
     }
 

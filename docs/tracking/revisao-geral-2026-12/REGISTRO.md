@@ -629,3 +629,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-153 entregue (e6c51d84, 164/164): revisão com a Girassol (quem vê o número da sorte). FE-120 começa com o Ourives em fix/fe-ficha-partes (peças do dado já dentro; depois FE-121, FE-113, FE-112 itens 6 e 7).
 - FE-103 aprovado; FE-104 com 1 ajuste (link "outra proposta" não troca a tela), com o Cabrestante em fix/fe-ias-conectadas.
 - FE-159 (cor dos dados por pessoa, pedido do dono): com o Pião em fix/fe-dados, antes do FE-117.
+- FE-154: 1 ajuste pequeno (campo apagado fica vazio), com a Láurea. FE-116 cache 47348e2c aceito.

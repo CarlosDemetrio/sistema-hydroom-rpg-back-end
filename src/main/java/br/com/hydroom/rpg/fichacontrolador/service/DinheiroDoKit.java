@@ -58,8 +58,9 @@ public class DinheiroDoKit {
     }
 
     /**
-     * Lança a diferença entre o que a ficha deveria ter recebido e o que já recebeu. Tirar nunca deixa
-     * o saldo negativo. Fora do rascunho, ou com o kit fechado, não faz nada.
+     * Lança a diferença entre o que a ficha deveria ter recebido e o que já recebeu. Só tira o que
+     * sobrou do dinheiro inicial; o que foi gasto continua contado como recebido e desconta do próximo
+     * dinheiro inicial, nunca do que o Mestre deu ou o personagem ganhou. Fora do rascunho, ou com o kit fechado, não faz nada.
      */
     public void reconciliar(Ficha ficha) {
         if (ficha.getStatus() != FichaStatus.RASCUNHO || Boolean.TRUE.equals(ficha.getKitFechado())) {
@@ -80,13 +81,15 @@ public class DinheiroDoKit {
                 .findByFichaIdAndTipoOrderById(fichaId, TipoMovimentoMoeda.INICIAL).stream()
                 .collect(Collectors.toMap(FichaMoedaMovimento::getMoedaId, FichaMoedaMovimento::getDelta, Long::sum));
         Map<Long, Long> saldos = lancamentos.saldos(fichaId);
+        Map<Long, Long> sobra = lancamentos.iniciaisRestantes(fichaId);
 
         String movimentoId = UUID.randomUUID().toString();
         String autor = null;
         for (MoedaConfig moeda : moedaRepository.findByJogoIdOrderByOrdemExibicaoAscIdAsc(ficha.getJogo().getId())) {
             long saldo = saldos.getOrDefault(moeda.getId(), 0L);
             long diferenca = desejado.getOrDefault(moeda.getId(), 0L) - recebido.getOrDefault(moeda.getId(), 0L);
-            diferenca = Math.max(-saldo, Math.min(diferenca, MoedaConfigService.MAXIMO - saldo));
+            diferenca = Math.max(-sobra.getOrDefault(moeda.getId(), 0L),
+                    Math.min(diferenca, MoedaConfigService.MAXIMO - saldo));
             if (diferenca != 0) {
                 autor = autor == null ? lancamentos.autor() : autor;
                 lancamentos.lancar(fichaId, moeda.getId(), diferenca, TipoMovimentoMoeda.INICIAL, movimentoId,

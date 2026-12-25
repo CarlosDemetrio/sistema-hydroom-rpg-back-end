@@ -43,6 +43,12 @@ public class CarteiraLancamentos {
                 .collect(Collectors.toMap(FichaMoeda::getMoedaId, FichaMoeda::getQuantidade));
     }
 
+    /** Por moeda, quanto do saldo ainda é dinheiro inicial. */
+    public Map<Long, Long> iniciaisRestantes(Long fichaId) {
+        return saldoRepository.findByFichaId(fichaId).stream()
+                .collect(Collectors.toMap(FichaMoeda::getMoedaId, FichaMoeda::getInicialRestante));
+    }
+
     public void lancar(Long fichaId, Long moedaId, long delta, TipoMovimentoMoeda tipo, String movimentoId,
                        String motivo, String autor) {
         // Moeda excluída enquanto o pedido esperava não recebe nada
@@ -51,6 +57,9 @@ public class CarteiraLancamentos {
         FichaMoeda saldo = saldoRepository.findByFichaIdAndMoedaId(fichaId, moedaId)
                 .orElseGet(() -> FichaMoeda.builder().fichaId(fichaId).moedaId(moedaId).build());
         saldo.setQuantidade(saldo.getQuantidade() + delta);
+        // O que sai gasta primeiro o dinheiro inicial; o ganho não vira inicial
+        long inicial = saldo.getInicialRestante() + (tipo == TipoMovimentoMoeda.INICIAL || delta < 0 ? delta : 0);
+        saldo.setInicialRestante(Math.clamp(inicial, 0, saldo.getQuantidade()));
         saldoRepository.save(saldo);
         movimentoRepository.save(FichaMoedaMovimento.builder()
                 .movimentoId(movimentoId).fichaId(fichaId).moedaId(moedaId)
@@ -74,7 +83,7 @@ public class CarteiraLancamentos {
     public void copiar(Long origemId, Long copiaId) {
         saldoRepository.saveAll(saldoRepository.findByFichaId(origemId).stream()
                 .map(s -> FichaMoeda.builder().fichaId(copiaId).moedaId(s.getMoedaId())
-                        .quantidade(s.getQuantidade()).build())
+                        .quantidade(s.getQuantidade()).inicialRestante(s.getInicialRestante()).build())
                 .toList());
         Map<String, String> novos = new HashMap<>();
         List<FichaMoedaMovimento> iniciais =

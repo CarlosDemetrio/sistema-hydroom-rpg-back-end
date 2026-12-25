@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.model;
 
+import org.hibernate.annotations.ColumnDefault;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -29,4 +30,9 @@ public class FichaMoeda {
 
     @Column(nullable = false)
     private long quantidade;
+
+    /** Quanto do saldo ainda é dinheiro inicial: só isso a troca de classe ou de raça pode tirar. */
+    @Column(name = "inicial_restante", nullable = false)
+    @ColumnDefault("0")
+    private long inicialRestante;
 }

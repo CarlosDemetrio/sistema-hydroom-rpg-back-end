@@ -454,6 +454,73 @@ class DinheiroContratoIntegrationTest extends ContratoMvcTestBase {
         assertThat(saldos(npc)).containsEntry("Prata", 10);
     }
 
+    @Test
+    @DisplayName("O que já foi gasto não sai depois do que o Mestre deu")
+    void gastoNaoSaiDoQueOMestreDeu() throws Exception {
+        como(mestre, put(DA_CLASSE, mercador).content(itens(prata, 10))).andExpect(status().isOk());
+        Long ficha = ficha(mercador, false);
+        ganhar(ficha, prata, -10);
+        trocarClasse(ficha, nobre);
+        ganhar(ficha, prata, 7);
+
+        como(mestre, put("/api/v1/fichas/{f}", ficha).content("{\"nome\":\"Outro nome\"}")).andExpect(status().isOk());
+
+        assertThat(saldos(ficha)).containsEntry("Prata", 7);
+    }
+
+    @Test
+    @DisplayName("Trocar de classe tira só o que sobrou do dinheiro inicial, e em círculo não cria nada")
+    void tiraSoOQueSobrouDoInicial() throws Exception {
+        como(mestre, put(DA_CLASSE, mercador).content(itens(prata, 10))).andExpect(status().isOk());
+        Long ficha = ficha(mercador, false);
+        ganhar(ficha, prata, 7);
+        ganhar(ficha, prata, -5);
+
+        trocarClasse(ficha, nobre);
+        assertThat(saldos(ficha)).containsEntry("Prata", 7);
+        trocarClasse(ficha, mercador);
+        assertThat(saldos(ficha)).containsEntry("Prata", 12);
+        trocarClasse(ficha, nobre);
+        assertThat(saldos(ficha)).containsEntry("Prata", 7);
+    }
+
+    @Test
+    @DisplayName("O gasto que não voltou desconta de outro dinheiro inicial")
+    void gastoDescontaDeOutroInicial() throws Exception {
+        Long rico = classe("Rico");
+        como(mestre, put(DA_CLASSE, mercador).content(itens(prata, 10))).andExpect(status().isOk());
+        como(mestre, put(DA_CLASSE, rico).content(itens(prata, 15))).andExpect(status().isOk());
+        Long ficha = ficha(mercador, false);
+        ganhar(ficha, prata, -10);
+
+        trocarClasse(ficha, nobre);
+        trocarClasse(ficha, rico);
+
+        assertThat(saldos(ficha)).containsEntry("Prata", 5);
+    }
+
+    @Test
+    @DisplayName("A cópia sabe quanto do dinheiro inicial já foi gasto")
+    void copiaNaoTiraOQueOMestreDeu() throws Exception {
+        como(mestre, put(DA_CLASSE, mercador).content(itens(prata, 10))).andExpect(status().isOk());
+        Long ficha = ficha(mercador, false);
+        ganhar(ficha, prata, -10);
+        ganhar(ficha, prata, 7);
+        String corpo = como(mestre, post("/api/v1/fichas/{f}/duplicar", ficha)
+                .content("{\"novoNome\":\"Cópia\",\"manterJogador\":true}"))
+                .andExpect(status().is2xxSuccessful()).andReturn().getResponse().getContentAsString();
+        Long copia = ((Number) JsonPath.read(corpo, "$.fichaId")).longValue();
+
+        trocarClasse(copia, nobre);
+
+        assertThat(saldos(copia)).containsEntry("Prata", 7);
+    }
+
+    private void trocarClasse(Long ficha, Long classe) throws Exception {
+        como(mestre, put("/api/v1/fichas/{f}", ficha).content("{\"classeId\":%d}".formatted(classe)))
+                .andExpect(status().isOk());
+    }
+
     // ==================== exclusão e cópias ====================
 
     @Test

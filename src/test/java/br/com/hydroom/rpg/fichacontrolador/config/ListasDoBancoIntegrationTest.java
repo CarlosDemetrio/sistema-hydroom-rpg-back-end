@@ -1,0 +1,42 @@
+package br.com.hydroom.rpg.fichacontrolador.config;
+
+import br.com.hydroom.rpg.fichacontrolador.config.ListasDoBancoMigration.ColunaDeLista;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.UsuarioStatus;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
+
+import java.util.Arrays;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+@SpringBootTest
+@ActiveProfiles("test")
+@DisplayName("Listas do banco - entidades do sistema")
+class ListasDoBancoIntegrationTest {
+
+    @Autowired
+    ListasDoBancoMigration migracao;
+    @Autowired
+    EntityManagerFactory entityManagerFactory;
+
+    @Test
+    @DisplayName("Todo enum gravado como texto nas entidades é acompanhado, inclusive a situação da conta")
+    void todasAsColunasDoSistema() {
+        long anotadas = entityManagerFactory.getMetamodel().getEntities().stream()
+                .flatMap(e -> Arrays.stream(e.getJavaType().getDeclaredFields()))
+                .filter(f -> f.isAnnotationPresent(Enumerated.class)
+                        && f.getAnnotation(Enumerated.class).value() == EnumType.STRING)
+                .count();
+
+        assertThat(anotadas).isPositive();
+        assertThat(migracao.colunas()).hasSize((int) anotadas)
+                .contains(new ColunaDeLista("usuarios", "status",
+                        Arrays.stream(UsuarioStatus.values()).map(Enum::name).toList()));
+    }
+}

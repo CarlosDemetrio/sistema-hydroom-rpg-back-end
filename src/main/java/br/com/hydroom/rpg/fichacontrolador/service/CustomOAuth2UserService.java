@@ -1,6 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
 import br.com.hydroom.rpg.fichacontrolador.config.AdminSeeds;
+import br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages;
 import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoUsuario;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.UsuarioStatus;
@@ -49,8 +50,8 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
         String provider = userRequest.getClientRegistration().getRegistrationId().toUpperCase();
         String providerId = oauth2User.getAttribute("sub"); // Google uses "sub" for user ID
         String email = oauth2User.getAttribute("email");
-        String nome = oauth2User.getAttribute("name");
-        String imagemUrl = oauth2User.getAttribute("picture");
+        String nome = nomeOuEmail(oauth2User.getAttribute("name"), email);
+        String imagemUrl = fotoQueCabe(oauth2User.getAttribute("picture"));
 
         // Ausente vale como não confirmado
         boolean emailVerificado = Boolean.parseBoolean(String.valueOf(oauth2User.<Object>getAttribute("email_verified")));
@@ -125,6 +126,19 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
      */
     protected OAuth2User carregarUsuarioDoProvider(OAuth2UserRequest userRequest) {
         return super.loadUser(userRequest);
+    }
+
+    /** Conta do Google sem nome, ou com nome curto demais, não pode impedir a pessoa de entrar. */
+    private static String nomeOuEmail(String nome, String email) {
+        String escolhido = nome == null || nome.strip().length() < ValidationMessages.Limites.USUARIO_NOME_MIN
+                ? email : nome.strip();
+        return escolhido == null || escolhido.length() <= ValidationMessages.Limites.USUARIO_NOME_MAX
+                ? escolhido : escolhido.substring(0, ValidationMessages.Limites.USUARIO_NOME_MAX);
+    }
+
+    private static String fotoQueCabe(String imagemUrl) {
+        return imagemUrl == null || imagemUrl.length() > ValidationMessages.Limites.USUARIO_IMAGEM_URL_MAX
+                ? null : imagemUrl;
     }
 
     private Usuario criarNovoUsuario(String provider, String providerId, String email, String nome, String imagemUrl) {

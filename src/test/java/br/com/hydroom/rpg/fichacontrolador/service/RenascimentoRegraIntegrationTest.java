@@ -8,6 +8,7 @@ import br.com.hydroom.rpg.fichacontrolador.dto.request.EscadaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ConfigImportRequest;
 import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
+import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.*;
 import br.com.hydroom.rpg.fichacontrolador.repository.*;
@@ -58,6 +59,8 @@ class RenascimentoRegraIntegrationTest {
     @Autowired private EntityManager entityManager;
     @Autowired private ObjectMapper objectMapper;
     @Autowired private Validator validator;
+    @Autowired private FichaResumoService resumoService;
+    @Autowired private FichaVisibilidadeRepository visibilidadeRepository;
 
     private Usuario mestre;
     private Usuario jogador;
@@ -226,6 +229,101 @@ class RenascimentoRegraIntegrationTest {
 
         importar(arquivo.replace("\"dadoNome\":\"d20\"", "\"dadoNome\":\"d999\""));
         assertThat(regra.doJogo(jogo.getId()).renascimento().get(0).dado()).isNull();
+    }
+
+    @Test
+    @DisplayName("Resumo traz o dado da etapa e o da ascensão; parte desligada esconde")
+    void resumo() {
+        assertThat(resumoDaFicha().renascimento().dadoProspeccao()).isNull();
+        assertThat(resumoDaFicha().renascimento().dadoAscensao()).isNull();
+        ficha().setRenascimentos(3);
+        ficha().setAscensoes(2);
+        sincronizar();
+
+        var renascimento = resumoDaFicha().renascimento();
+        assertThat(renascimento.renascimentos()).isEqualTo(3);
+        assertThat(renascimento.ascensoes()).isEqualTo(2);
+        assertThat(renascimento.limiteRenascimentos()).isEqualTo(5);
+        assertThat(renascimento.limiteAscensoes()).isEqualTo(5);
+        assertThat(renascimento.dadoProspeccao().faces()).isEqualTo(8);
+        assertThat(renascimento.dadoAscensao().faces()).isEqualTo(6);
+
+        regrasJogoService.atualizar(jogo.getId(), new AtualizarRegrasJogoRequest(
+                java.util.Map.of(ParteDoJogo.RENASCIMENTO, false), null));
+        sincronizar();
+        assertThat(resumoDaFicha().renascimento()).isNull();
+    }
+
+    @Test
+    @DisplayName("Número da sorte: dono e Mestre; fora do dado e outro jogador são recusados")
+    void numeroDaSorte() {
+        autenticarComo(jogador);
+        definir(8);
+        assertThat(resumoDaFicha().numeroSorte()).isEqualTo(8);
+        assertThatThrownBy(() -> definir(0)).isInstanceOf(BusinessException.class)
+                .hasMessage("Escolha um número de 1 a 20.");
+        assertThatThrownBy(() -> definir(21)).isInstanceOf(BusinessException.class);
+        definir(null);
+        assertThat(resumoDaFicha().numeroSorte()).isNull();
+
+        autenticarComo(mestre);
+        definir(17);
+        regrasJogoService.atualizar(jogo.getId(), new AtualizarRegrasJogoRequest(null, null, null,
+                null, null, null, null, 12));
+        sincronizar();
+        assertThat(resumoDaFicha().numeroSorte()).isNull();
+        assertThat(ficha().getNumeroSorte()).isEqualTo(17);
+        assertThatThrownBy(() -> definir(13)).hasMessage("Escolha um número de 1 a 12.");
+
+        Usuario outro = usuario("JOGADOR");
+        participar(outro);
+        sincronizar();
+        autenticarComo(outro);
+        assertThatThrownBy(() -> definir(3)).isInstanceOf(ForbiddenException.class);
+    }
+
+    @Test
+    @DisplayName("NPC: só o Mestre define; o jogador que o vê não recebe os dois campos")
+    void npc() {
+        Ficha npc = fichaService.criar(new CreateFichaRequest(
+                jogo.getId(), "Guarda", null, null, null, null, null, null, true));
+        sincronizar();
+        fichaService.definirNumeroSorte(npc.getId(), 4);
+        visibilidadeRepository.save(FichaVisibilidade.builder()
+                .ficha(fichaRepository.findById(npc.getId()).orElseThrow()).jogadorId(jogador.getId()).build());
+        sincronizar();
+        assertThat(resumoService.getResumo(npc.getId()).numeroSorte()).isEqualTo(4);
+
+        autenticarComo(jogador);
+        assertThat(resumoService.getResumo(npc.getId()).numeroSorte()).isNull();
+        assertThat(resumoService.getResumo(npc.getId()).renascimento()).isNull();
+        assertThatThrownBy(() -> fichaService.definirNumeroSorte(npc.getId(), 5))
+                .isInstanceOf(ForbiddenException.class);
+    }
+
+    @Test
+    @DisplayName("Duplicar a ficha leva ascensões e número da sorte")
+    void duplicarFicha() {
+        ficha().setRenascimentos(1);
+        ficha().setAscensoes(2);
+        ficha().setNumeroSorte(9);
+        sincronizar();
+
+        Ficha copia = fichaService.duplicar(ficha.getId(), "Cópia", true);
+        sincronizar();
+
+        Ficha gravada = fichaRepository.findById(copia.getId()).orElseThrow();
+        assertThat(gravada.getAscensoes()).isEqualTo(2);
+        assertThat(gravada.getNumeroSorte()).isEqualTo(9);
+    }
+
+    private br.com.hydroom.rpg.fichacontrolador.dto.response.FichaResumoResponse resumoDaFicha() {
+        return resumoService.getResumo(ficha.getId());
+    }
+
+    private void definir(Integer numero) {
+        fichaService.definirNumeroSorte(ficha.getId(), numero);
+        sincronizar();
     }
 
     private void importar(String arquivo) {

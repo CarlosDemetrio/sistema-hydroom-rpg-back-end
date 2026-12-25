@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import java.util.function.Supplier;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ModoCustoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Parte;
@@ -93,6 +94,7 @@ public class FichaVantagemService {
     private final FichaValidationService fichaValidationService;
     private final Eventos eventos;
     private final VantagemAutoConcessaoService vantagemAutoConcessaoService;
+    private final VisibilidadeDeVantagens visibilidade;
 
     /**
      * Compra uma vantagem para uma ficha.
@@ -122,6 +124,10 @@ public class FichaVantagemService {
                 .orElseThrow(() -> new ResourceNotFoundException("Vantagem não encontrada: " + vantagemConfigId));
 
         if (vantagemConfig.getTipoVantagem() == TipoVantagem.INSOLITUS) {
+            // O Insólitus que o jogador não vê responde como o que não existe
+            if (!visibilidade.noJogo(ficha.getJogo().getId()).ve(vantagemConfigId)) {
+                throw new ResourceNotFoundException("Vantagem não encontrada: " + vantagemConfigId);
+            }
             throw new BusinessException("'" + vantagemConfig.getNome()
                     + "' é um Insólitus: não pode ser comprado, apenas concedido pelo Mestre.");
         }
@@ -606,8 +612,15 @@ public class FichaVantagemService {
                 return;
             }
             List<VantagemPreRequisito> existentes = grupo.stream().filter(prereq -> !excluido(prereq)).toList();
-            if (existentes.isEmpty()) {
+            boolean haviaExistente = !existentes.isEmpty();
+            if (tipo == TipoPreRequisito.VANTAGEM) {
+                existentes = existentes.stream()
+                        .filter(prereq -> situacao.visao().get().ve(prereq.getRequisito().getId())).toList();
+            }
+            if (!haviaExistente) {
                 motivos.add("Tem um requisito excluído pelo Mestre");
+            } else if (existentes.isEmpty()) {
+                motivos.add(AvaliadorRequisitosItem.REQUISITO_SECRETO);
             } else if (tipo == TipoPreRequisito.RACA) {
                 motivos.add(motivoDeRaca(ficha, grupo));
             } else if (tipo == TipoPreRequisito.CLASSE) {
@@ -649,7 +662,8 @@ public class FichaVantagemService {
 
     /** O que a ficha já tem, por id de configuração: lido uma vez para conferir os requisitos. */
     private record Situacao(Map<Long, Integer> vantagens, Map<Long, Integer> atributos,
-                            Map<Long, Integer> aptidoes, boolean temAptidoes) {}
+                            Map<Long, Integer> aptidoes, boolean temAptidoes,
+                            Supplier<VisibilidadeDeVantagens.Visao> visao) {}
 
     private Situacao situacaoDe(Ficha ficha) {
         Long fichaId = ficha.getId();
@@ -662,7 +676,8 @@ public class FichaVantagemService {
                         a -> a.getBase() + a.getNivel())),
                 fichaAptidaoRepository.findByFichaIdWithConfig(fichaId).stream().collect(Collectors.toMap(
                         a -> a.getAptidaoConfig().getId(), FichaAptidao::getBase)),
-                partesDoJogoService.ligada(ficha.getJogo().getId(), ParteDoJogo.APTIDOES));
+                partesDoJogoService.ligada(ficha.getJogo().getId(), ParteDoJogo.APTIDOES),
+                visibilidade.adiada(ficha.getJogo().getId()));
     }
 
     /** O que o pré-requisito pede e quanto a ficha tem. */

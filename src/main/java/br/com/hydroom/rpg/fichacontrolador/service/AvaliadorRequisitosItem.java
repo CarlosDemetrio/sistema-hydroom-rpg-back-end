@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import java.util.function.Supplier;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoRequisito;
 import br.com.hydroom.rpg.fichacontrolador.repository.*;
@@ -24,6 +25,9 @@ public class AvaliadorRequisitosItem {
     private final VantagemConfigRepository vantagemRepository;
     private final ConfiguracaoClasseRepository classeRepository;
     private final ConfiguracaoRacaRepository racaRepository;
+    private final VisibilidadeDeVantagens visibilidade;
+
+    static final String REQUISITO_SECRETO = "Tem um requisito que só o Mestre conhece";
 
     public List<String> motivos(ItemConfig item, Ficha ficha) {
         return situacao(ficha, List.of()).motivos(item);
@@ -94,7 +98,7 @@ public class AvaliadorRequisitosItem {
 
         return new Situacao(
                 Objects.requireNonNullElse(ficha.getNivel(), 1),
-                atributos, bonus, aptidoes, vantagens,
+                atributos, bonus, aptidoes, vantagens, visibilidade.adiada(jogoId),
                 nomes(classes, ClassePersonagem::getNome),
                 nomes(racas, Raca::getNome),
                 classes.stream().filter(c -> c.getId().equals(classeId))
@@ -123,7 +127,7 @@ public class AvaliadorRequisitosItem {
         return nomes;
     }
 
-    private static String normalizar(String texto) {
+    static String normalizar(String texto) {
         return texto == null ? "" : Normalizer.normalize(texto.strip(), Normalizer.Form.NFD)
                 .replaceAll("\\p{M}", "")
                 .toLowerCase(Locale.ROOT);
@@ -139,6 +143,7 @@ public class AvaliadorRequisitosItem {
         private final Map<String, Total> bonus;
         private final Map<String, Total> aptidoes;
         private final Map<String, Total> vantagens;
+        private final Supplier<VisibilidadeDeVantagens.Visao> visao;
         private final Set<String> classes;
         private final Set<String> racas;
         private final String classe;
@@ -146,12 +151,14 @@ public class AvaliadorRequisitosItem {
 
         private Situacao(int nivel, Map<String, Total> atributos, Map<String, Total> bonus,
                          Map<String, Total> aptidoes, Map<String, Total> vantagens,
+                         Supplier<VisibilidadeDeVantagens.Visao> visao,
                          Set<String> classes, Set<String> racas, String classe, String raca) {
             this.nivel = nivel;
             this.atributos = atributos;
             this.bonus = bonus;
             this.aptidoes = aptidoes;
             this.vantagens = vantagens;
+            this.visao = visao;
             this.classes = classes;
             this.racas = racas;
             this.classe = classe;
@@ -171,7 +178,7 @@ public class AvaliadorRequisitosItem {
                     case ATRIBUTO -> exigir(atributos, alvo, minimo, true, motivos);
                     case BONUS -> exigir(bonus, alvo, minimo, true, motivos);
                     case APTIDAO -> exigir(aptidoes, alvo, minimo, true, motivos);
-                    case VANTAGEM -> exigir(vantagens, alvo, minimo, false, motivos);
+                    case VANTAGEM -> exigirVantagem(alvo, minimo, motivos);
                     case CLASSE -> classesAceitas.add(alvo);
                     case RACA -> racasAceitas.add(alvo);
                 }
@@ -179,6 +186,19 @@ public class AvaliadorRequisitosItem {
             exigirUmDe(TipoRequisito.CLASSE, classesAceitas, classes, classe, motivos);
             exigirUmDe(TipoRequisito.RACA, racasAceitas, racas, raca, motivos);
             return List.copyOf(motivos);
+        }
+
+        /** Não atendido por uma vantagem escondida: o motivo não diz qual. */
+        private void exigirVantagem(String alvo, int minimo, Set<String> motivos) {
+            Total total = vantagens.get(normalizar(alvo));
+            if (total != null && total.valor() >= minimo) {
+                return;
+            }
+            if (visao.get().veNomeada(alvo)) {
+                exigir(vantagens, alvo, minimo, false, motivos);
+            } else {
+                motivos.add(REQUISITO_SECRETO);
+            }
         }
 
         private void exigirNivel(int minimo, Set<String> motivos) {

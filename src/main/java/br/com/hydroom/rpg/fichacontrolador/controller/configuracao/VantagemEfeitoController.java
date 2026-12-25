@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.controller.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.service.VisibilidadeDeVantagens;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.CriarVantagemEfeitoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.configuracao.VantagemEfeitoResponse;
 import br.com.hydroom.rpg.fichacontrolador.mapper.configuracao.VantagemEfeitoMapper;
@@ -32,6 +33,7 @@ public class VantagemEfeitoController {
 
     private final VantagemEfeitoService efeitoService;
     private final VantagemEfeitoMapper mapper;
+    private final VisibilidadeDeVantagens visibilidade;
 
     @GetMapping
     @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('VANTAGEM', #vantagemId)")
@@ -39,6 +41,7 @@ public class VantagemEfeitoController {
     public ResponseEntity<List<VantagemEfeitoResponse>> listar(
             @PathVariable Long jogoId,
             @PathVariable Long vantagemId) {
+        visibilidade.daVantagem(vantagemId);
         return ResponseEntity.ok(
             efeitoService.listarPorVantagem(vantagemId).stream()
                 .map(mapper::toResponse)

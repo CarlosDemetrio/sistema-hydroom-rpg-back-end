@@ -355,3 +355,7 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | Suíte do servidor em ca7273bf (imagens R2, papéis e conta bloqueada, menos idas, ajuste do Mestre) | Orquestrador | fix/revisao-geral | 1466 testes, 0 falhas, 2 pulados; jar de QA pronto (qa-r3) |
 | FE-33 aparência na tela (entrega e fechamento) | Camafeu (encerrado); Builder FE - Pátina | fix/fe-aparencia (04b509d) | código verde, 404 testes; falta juntar com fix/fe-juncao-3 e conferir claro, 360, Mestre, NPC e troca de raça ([entrega](pacotes/FE-33-ENTREGA.md)) |
 | BE-20C desvantagens e penalidades no servidor | Builder BE - Estanho | fix/be-desvantagens (wt-be20c) | em construção ([pacote](pacotes/BE-20C.md)); base já com o BE-17A |
+| 3b da criação de personagem em 33cf8e6 | QA - Vigia | fix/revisao-geral | PASSOU; sobrou "Mais" em segunda linha e foco no passo 3 ([relatório](achados/QA-CRIACAO.md)), no FE-61 |
+| Tempo real, acesso, partes na criação e três temas integrados no front | Orquestrador | fix/revisao-geral (5072a92) | na 4211 com o servidor ca7273bf na 8091; 3b com o Vigia; miúdos de cor (dfd5fa0) ainda com o Caleidoscópio |
+| FE-61 miúdos do celular: "Mais" na Revisão, foco sob a faixa, troca de foto na redução | Builder FE - Azulejo | fix/fe-miudos-celular | em construção |
+| BE-20A reconferência | Lançadeira | fix/be-aparencia | 1 AJUSTE: concluir com raça excluída passava ([parecer](achados/REVISAO-BE-20A-2.md)) |

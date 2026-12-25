@@ -172,6 +172,10 @@ public class FichaVantagemService {
         log.info("Vantagem '{}' comprada para ficha {} (custo: {})", vantagemConfig.getNome(), fichaId, custo);
         String feito = titulo ? "deu o título " : !desvantagem ? "comprou a vantagem " : mestre ? "deu a desvantagem " : "pegou a desvantagem ";
         eventos.ficha(ficha, Parte.VANTAGENS, feito + vantagemConfig.getNome());
+        if (titulo) {
+            // O título aparece junto do nome: quem só vê o NPC também precisa reler
+            eventos.ficha(ficha, Parte.FICHA, feito + vantagemConfig.getNome());
+        }
         return fichaVantagem;
     }
 
@@ -354,6 +358,10 @@ public class FichaVantagemService {
         log.info("Vantagem '{}' revogada da ficha {}",
                 fichaVantagem.getVantagemConfig().getNome(), fichaId);
         eventos.ficha(fichaVantagem.getFicha(), Parte.VANTAGENS, "retirou " + fichaVantagem.getVantagemConfig().getNome());
+        if (fichaVantagem.getVantagemConfig().getTipoVantagem() == TipoVantagem.TITULO) {
+            eventos.ficha(fichaVantagem.getFicha(), Parte.FICHA,
+                    "retirou " + fichaVantagem.getVantagemConfig().getNome());
+        }
     }
 
     /**

@@ -26,6 +26,11 @@ public interface FichaVantagemRepository extends JpaRepository<FichaVantagem, Lo
     Optional<FichaVantagem> findIncluindoRevogada(@Param("fichaId") Long fichaId,
                                                   @Param("vantagemConfigId") Long vantagemConfigId);
 
+    /** As que o Mestre retirou (a do jogador sai de vez). */
+    @Query(value = "SELECT * FROM ficha_vantagens WHERE ficha_id = :fichaId AND deleted_at IS NOT NULL",
+           nativeQuery = true)
+    List<FichaVantagem> findRevogadas(@Param("fichaId") Long fichaId);
+
     /**
      * Verifica se a ficha já possui uma vantagem específica (independente da origem).
      * Usado para evitar duplicatas na auto-concessão.

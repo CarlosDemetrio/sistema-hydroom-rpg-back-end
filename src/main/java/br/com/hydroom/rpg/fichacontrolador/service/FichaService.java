@@ -1245,6 +1245,23 @@ public class FichaService {
                 .toList();
         fichaVantagemRepository.saveAll(copiaVantagens);
 
+        // As que o Mestre retirou vão junto, como retiradas: a raça e a classe não as devolvem à cópia
+        fichaVantagemRepository.saveAll(fichaVantagemRepository.findRevogadas(fichaOrigemId).stream()
+                .map(fv -> {
+                    FichaVantagem retirada = FichaVantagem.builder()
+                            .ficha(novaFicha)
+                            .vantagemConfig(fv.getVantagemConfig())
+                            .nivelAtual(fv.getNivelAtual())
+                            .custoPago(fv.getCustoPago())
+                            .concedidoPeloMestre(fv.getConcedidoPeloMestre())
+                            .origem(fv.getOrigem())
+                            .pontosDevolvidos(fv.getPontosDevolvidos())
+                            .build();
+                    retirada.delete();
+                    return retirada;
+                })
+                .toList());
+
         // FichaDescricaoFisica
         FichaDescricaoFisica.FichaDescricaoFisicaBuilder descricaoFisica =
                 FichaDescricaoFisica.builder().ficha(novaFicha);

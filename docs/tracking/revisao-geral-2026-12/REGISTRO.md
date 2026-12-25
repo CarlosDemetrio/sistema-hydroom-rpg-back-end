@@ -495,3 +495,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - Dono quer rolar dados no app: d20 animado na gaveta do bônus e aba "Dados" livre (ANALISE-DADOS, Astrágalo). Páginas do Google: falta o e-mail de contato e o ok para publicar.
 - BE-65 revisado (Vedeta): 2 ajustes no requisito de item e o NPC com números liberados, com o Sarrafo. FE-88 revisado (Andorinha): 4 ajustes, com a Iluminura.
 - FE-94 pronto (fe23e54, 90cad8d, branch fix/fe-npc-painel), em revisão com a Cotovia. Fila menor: no Painel, marcar só NPC deixa "Dinheiro (1)" desligado com "Nenhum personagem em jogo", e NPC + personagem diz (2) e envia 1.
+- Pedido novo: companheiros (águia do caçador), ANALISE-COMPANHEIROS, com o Falcoeiro. FE-100: ajustes com o Sarilho (lista em janela, selo ADM). FE-94: ajuste do dinheiro com o Sarilho.

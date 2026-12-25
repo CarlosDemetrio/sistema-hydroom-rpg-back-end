@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/v1/configuracoes/condicoes")
+@RequestMapping("/api/v1")
 @RequiredArgsConstructor
 @SecurityRequirement(name = "bearer-jwt")
 @Tag(name = "Configurações - Condições", description = "Condições temporárias do jogo")
@@ -33,7 +33,7 @@ public class CondicaoController {
     private final CondicaoConfigMapper mapper;
     private final ReordenacaoService reordenacaoService;
 
-    @PutMapping("/reordenar")
+    @PutMapping("/configuracoes/condicoes/reordenar")
     @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('JOGO', #jogoId)")
     @Operation(summary = "Reordenar condições (apenas o Mestre)")
     public ResponseEntity<Void> reordenar(@RequestParam Long jogoId, @Valid @RequestBody ReordenarRequest request) {
@@ -41,21 +41,21 @@ public class CondicaoController {
         return ResponseEntity.noContent().build();
     }
 
-    @GetMapping
+    @GetMapping("/configuracoes/condicoes")
     @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('JOGO', #jogoId)")
     @Operation(summary = "Listar as condições de um jogo")
     public ResponseEntity<List<CondicaoResponse>> listar(@RequestParam Long jogoId) {
         return ResponseEntity.ok(condicaoService.listar(jogoId).stream().map(mapper::toResponse).toList());
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("/configuracoes/condicoes/{id}")
     @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('CONDICAO', #id)")
     @Operation(summary = "Buscar uma condição")
     public ResponseEntity<CondicaoResponse> buscar(@PathVariable Long id) {
         return ResponseEntity.ok(mapper.toResponse(condicaoService.buscarPorId(id)));
     }
 
-    @PostMapping
+    @PostMapping("/configuracoes/condicoes")
     @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('JOGO', #request.jogoId())")
     @Operation(summary = "Criar uma condição (apenas o Mestre)")
     public ResponseEntity<CondicaoResponse> criar(@Valid @RequestBody CreateCondicaoRequest request) {
@@ -65,7 +65,7 @@ public class CondicaoController {
                 .body(mapper.toResponse(condicaoService.criar(condicao)));
     }
 
-    @PutMapping("/{id}")
+    @PutMapping("/configuracoes/condicoes/{id}")
     @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('CONDICAO', #id)")
     @Operation(summary = "Atualizar uma condição (apenas o Mestre)",
             description = "Campos não enviados ficam como estão; a lista de efeitos é trocada inteira")
@@ -76,11 +76,19 @@ public class CondicaoController {
         return ResponseEntity.ok(mapper.toResponse(condicaoService.atualizar(id, condicao)));
     }
 
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/configuracoes/condicoes/{id}")
     @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('CONDICAO', #id)")
     @Operation(summary = "Excluir uma condição (apenas o Mestre)")
     public ResponseEntity<Void> deletar(@PathVariable Long id) {
         condicaoService.deletar(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/jogos/{jogoId}/configuracoes/condicoes/padrao")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('JOGO', #jogoId)")
+    @Operation(summary = "Criar as condições padrão que faltam (apenas o Mestre)")
+    public ResponseEntity<List<CondicaoResponse>> criarPadrao(@PathVariable Long jogoId) {
+        return ResponseEntity.ok(condicaoService.criarPadrao(jogoService.buscarJogo(jogoId)).stream()
+                .map(mapper::toResponse).toList());
     }
 }

@@ -1,5 +1,8 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.service.configuracao.CondicaoConfiguracaoService;
+import br.com.hydroom.rpg.fichacontrolador.repository.CondicaoConfigRepository;
+import br.com.hydroom.rpg.fichacontrolador.model.CondicaoConfig;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.model.RegrasJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.FaixaCarga;
@@ -46,6 +49,8 @@ public class GameConfigInitializerService {
 
     // Repositories
     private final RegrasJogoRepository regrasJogoRepository;
+    private final CondicaoConfigRepository condicaoRepository;
+    private final CondicaoConfiguracaoService condicaoService;
     private final JogoRepository jogoRepository;
     private final ConfiguracaoAtributoRepository atributoRepository;
     private final ConfiguracaoAptidaoRepository aptidaoRepository;
@@ -146,6 +151,9 @@ public class GameConfigInitializerService {
         log.debug("Criando bônus calculados...");
         Map<String, BonusConfig> bonusMap = createBonus(jogo, defaultProvider.getDefaultBonus());
 
+        // 6.1 Criar condições (depois de atributos e bônus, que os efeitos apontam)
+        createCondicoes(jogo);
+
         // 7. Criar níveis
         log.debug("Criando níveis...");
         createNiveis(jogo, defaultProvider.getDefaultNiveis());
@@ -240,6 +248,15 @@ public class GameConfigInitializerService {
      * Cria atributos padrão para o jogo.
      */
     /** Padrão do dono: Agilidade −2 acima do limite e −5 acima de uma vez e meia. */
+    private void createCondicoes(Jogo jogo) {
+        List<CondicaoConfig> condicoes = condicaoService.padraoQueFalta(jogo);
+        int ordem = 0;
+        for (CondicaoConfig condicao : condicoes) {
+            condicao.setOrdemExibicao(++ordem);
+        }
+        condicaoRepository.saveAll(condicoes);
+    }
+
     private void criarFaixasDeCarga(Jogo jogo, List<AtributoConfig> atributos) {
         atributos.stream()
                 .filter(a -> "AGI".equalsIgnoreCase(a.getAbreviacao()))

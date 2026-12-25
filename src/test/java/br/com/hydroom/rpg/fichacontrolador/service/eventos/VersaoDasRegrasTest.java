@@ -92,6 +92,11 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
         criarAtualizarExcluir(API + "moedas", comJogo("\"nome\":\"Zz\",\"cor\":\"#000000\""), "{\"relacao\":5}");
         criarAtualizarExcluir(API + "npc-dificuldades", comJogo(nomeado + ",\"foco\":\"FISICO\""), ordem);
 
+        criarAtualizarExcluir(API + "condicoes",
+                comJogo(nomeado + ",\"cor\":\"#000000\",\"duracaoTipo\":\"ATE_RETIRAR\""), ordem);
+        // Só há o que criar (e avisar) se faltar alguma do padrão
+        grava(delete(API + "condicoes/{id}", umId("condicoes_config")));
+        grava(post("/api/v1/jogos/" + jogo.getId() + "/configuracoes/condicoes/padrao"));
         String doJogo = "/api/jogos/" + jogo.getId() + "/config/";
         criarAtualizarExcluir(doJogo + "categorias-vantagem", comJogo(nomeado), ordem);
         criarAtualizarExcluir(doJogo + "pontos-vantagem", comJogo("\"nivel\":90,\"pontosGanhos\":1"),
@@ -255,6 +260,8 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
                 "ClassePontosConfigService.deletar",
                 "ClasseVantagemPreDefinidaService.criar",
                 "ClasseVantagemPreDefinidaService.deletar",
+                "CondicaoConfiguracaoService.criar",
+                "CondicaoConfiguracaoService.criarPadrao",
                 "DadoProspeccaoConfiguracaoService.criar",
                 "DinheiroInicialService.trocarDaClasse",
                 "DinheiroInicialService.trocarDaRaca",

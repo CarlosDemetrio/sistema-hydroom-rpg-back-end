@@ -129,11 +129,23 @@ public class ConfigExportImportService {
      * Exporta todas as configurações de um jogo.
      */
     public ConfigExportResponse exportar(Long jogoId) {
-        Jogo jogo = jogoRepository.findById(jogoId)
-                .orElseThrow(() -> new ResourceNotFoundException("Jogo não encontrado: " + jogoId));
-
+        Jogo jogo = buscarJogo(jogoId);
         verificarAcessoMestre(jogoId);
+        return exportar(jogo);
+    }
 
+    /** O mesmo conteúdo, sem conferir quem pede: só para quem já conferiu o acesso ao jogo. */
+    public ConfigExportResponse exportarSemConferirAcesso(Long jogoId) {
+        return exportar(buscarJogo(jogoId));
+    }
+
+    private Jogo buscarJogo(Long jogoId) {
+        return jogoRepository.findById(jogoId)
+                .orElseThrow(() -> new ResourceNotFoundException("Jogo não encontrado: " + jogoId));
+    }
+
+    private ConfigExportResponse exportar(Jogo jogo) {
+        Long jogoId = jogo.getId();
         var listaAtributos = ativos(atributoRepository.findByJogoIdOrderByOrdemExibicao(jogoId));
         var listaTipos = ativos(tipoAptidaoRepository.findByJogoIdOrderByOrdemExibicao(jogoId));
         var listaAptidoes = ativos(aptidaoRepository.findByJogoIdOrderByOrdemExibicao(jogoId));

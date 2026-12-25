@@ -475,8 +475,9 @@ public class PropostaService {
         entityManager.clear();
     }
 
+    /** Todo caminho até aqui já passou por {@link #exigirMestre} ou {@link #buscar}, que aceitam o administrador. */
     private RetratoDoJogo retrato(Long jogoId) {
-        return RetratoDoJogo.de(exportacao.exportar(jogoId));
+        return RetratoDoJogo.de(exportacao.exportarSemConferirAcesso(jogoId));
     }
 
     private RetratoDoJogo lerRetrato(Long jogoId) {

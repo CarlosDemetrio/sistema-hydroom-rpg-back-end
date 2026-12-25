@@ -21,6 +21,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -32,11 +33,13 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
@@ -63,6 +66,7 @@ class PropostaIaContratoIntegrationTest {
     @Autowired private UsuarioRepository usuarioRepository;
     @Autowired private JogoParticipanteRepository participanteRepository;
     @Autowired private CanalEventos canal;
+    @Autowired private JdbcTemplate jdbc;
 
     private MockMvc mockMvc;
     private Usuario mestre;
@@ -154,6 +158,63 @@ class PropostaIaContratoIntegrationTest {
         TestSecurityContextHolder.clearContext();
         mockMvc.perform(get(PROPOSTA, id)).andExpect(status().isUnauthorized());
         como(mestre, get(PROPOSTA, id)).andExpect(jsonPath("$.status").value("PENDENTE"));
+    }
+
+    @Test
+    @DisplayName("Jogador, Mestre de outro jogo e ex-Mestre são recusados nas cinco rotas, e a proposta fica como estava")
+    void cincoRotasFechadas() throws Exception {
+        propostaService.aplicar(propor(AcaoIa.CRIAR, "Já aplicado", Map.of()), true);
+        Long id = propor(AcaoIa.CRIAR, "Agênero", Map.of());
+        Usuario mestreForaJogadorAqui = usuario("MESTRE");
+        participanteRepository.save(JogoParticipante.builder().jogo(jogoRepository.findById(jogo).orElseThrow())
+                .usuario(mestreForaJogadorAqui).role(RoleJogo.JOGADOR).status(StatusParticipante.APROVADO).build());
+        List<Integer> deFora = List.of(404, 403, 403, 404, 404);
+
+        assertThat(cincoRotas(jogador, id)).containsOnly(403);
+        assertThat(cincoRotas(usuario("MESTRE"), id)).isEqualTo(deFora);
+        assertThat(cincoRotas(mestreForaJogadorAqui, id)).isEqualTo(deFora);
+        for (String perda : List.of("role = 'JOGADOR'", "role = 'MESTRE', status = 'BANIDO'",
+                "status = 'APROVADO', deleted_at = CURRENT_TIMESTAMP")) {
+            jdbc.update("UPDATE jogo_participantes SET " + perda + " WHERE jogo_id = ? AND usuario_id = ?",
+                    jogo, mestre.getId());
+            assertThat(cincoRotas(mestre, id)).as(perda).isEqualTo(deFora);
+        }
+        assertThat(jdbc.queryForObject("SELECT status FROM propostas_ia WHERE id = ?", String.class, id))
+                .isEqualTo("PENDENTE");
+    }
+
+    @Test
+    @DisplayName("O administrador vê, recusa, aplica e desfaz; a exportação continua só do Mestre")
+    void administrador() throws Exception {
+        Usuario admin = usuario("ADMIN");
+        Long recusada = propor(AcaoIa.CRIAR, "Recusado", Map.of());
+        Long id = propor(AcaoIa.CRIAR, "Agênero", Map.of());
+
+        como(admin, get(DO_JOGO, jogo)).andExpect(status().isOk());
+        como(admin, get(PROPOSTA, id)).andExpect(status().isOk());
+        como(admin, post(PROPOSTA + "/recusar", recusada)).andExpect(status().isOk());
+        como(admin, post(PROPOSTA + "/aplicar", id)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("APLICADA"))
+                .andExpect(jsonPath("$.aplicadaPor").value(admin.getNome()));
+        var desfazer = como(admin, post(DO_JOGO + "/desfazer", jogo)).andExpect(status().isCreated());
+        Integer inversa = JsonPath.read(desfazer.andReturn().getResponse().getContentAsString(), "$.id");
+        como(admin, post(PROPOSTA + "/aplicar", inversa).content("{\"confirmaExclusoes\":true}"))
+                .andExpect(status().isOk());
+        como(admin, get(PROPOSTA, id)).andExpect(jsonPath("$.status").value("DESFEITA"));
+
+        como(admin, get("/api/v1/jogos/{jogo}/config/export", jogo)).andExpect(status().isForbidden());
+        como(mestre, get("/api/v1/jogos/{jogo}/config/export", jogo)).andExpect(status().isOk());
+    }
+
+    /** Buscar, listar, desfazer, aplicar e recusar. */
+    private List<Integer> cincoRotas(Usuario usuario, Long id) throws Exception {
+        List<Integer> respostas = new ArrayList<>();
+        for (var rota : List.of(get(PROPOSTA, id), get(DO_JOGO, jogo), post(DO_JOGO + "/desfazer", jogo),
+                post(PROPOSTA + "/aplicar", id).content("{\"confirmaExclusoes\":true}"),
+                post(PROPOSTA + "/recusar", id))) {
+            respostas.add(como(usuario, rota).andReturn().getResponse().getStatus());
+        }
+        return respostas;
     }
 
     @Test

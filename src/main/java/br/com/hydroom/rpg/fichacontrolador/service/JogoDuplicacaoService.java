@@ -591,6 +591,10 @@ public class JogoDuplicacaoService {
                         .valorFixo(original.getValorFixo())
                         .formula(original.getFormula())
                         .descricaoEfeito(original.getDescricaoEfeito())
+                        .alvoFormula(original.getAlvoFormula())
+                        .dadoNome(original.getDadoNome())
+                        .dadoFaces(original.getDadoFaces())
+                        .dadoQuantidade(original.getDadoQuantidade())
                         .build());
             }
             for (ItemRequisito original : itemRequisitoRepository.findByItemConfigId(antigoId)) {

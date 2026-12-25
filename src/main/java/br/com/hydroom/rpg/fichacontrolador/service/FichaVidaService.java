@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.dto.response.DadoVantagemResponse;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Parte;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
@@ -16,15 +17,19 @@ import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.model.Ficha;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaAcaoSessao;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaEssencia;
+import br.com.hydroom.rpg.fichacontrolador.model.FichaItem;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaProspeccao;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaVida;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaVidaMembro;
 import br.com.hydroom.rpg.fichacontrolador.model.MembroCorpoConfig;
 import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.CategoriaItem;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.FichaStatus;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.SubcategoriaItem;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaAcaoSessaoRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaEssenciaRepository;
+import br.com.hydroom.rpg.fichacontrolador.repository.FichaItemRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaProspeccaoRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaVidaMembroRepository;
@@ -45,6 +50,7 @@ import br.com.hydroom.rpg.fichacontrolador.service.RegrasSessaoService.RegrasSes
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
 
 /**
  * Service responsável por atualizar o estado de vida, essência e prospecção de uma ficha.
@@ -74,9 +80,16 @@ public class FichaVidaService {
     private final DadosVantagemService dadosVantagemService;
     private final EntityManager entityManager;
     private final Eventos eventos;
+    private final FichaItemRepository fichaItemRepository;
+    private final FichaService fichaService;
 
     private static final int DIAS_DE_MEMORIA_DAS_ACOES = 30;
     private static final int VALOR_MAXIMO_DE_ACAO = 100_000;
+    private static final int VALOR_MAXIMO_DE_ITEM = 999;
+    private static final int QUANTIDADE_MAXIMA = 9999;
+
+    private static final String ITEM_REMOVIDO = "Esse item não está mais na mochila.";
+    private static final String RASCUNHO = "Este personagem ainda é rascunho.";
 
     /**
      * Atualiza o estado de vida atual, essência atual e danos nos membros da ficha.
@@ -206,9 +219,37 @@ public class FichaVidaService {
                 membrosResponse,
                 podeEscrever(ficha) && !estaEncerrada(ficha),
                 vida.getRestauracoes(),
-                dadosVantagemService.daFicha(fichaId),
-                cargaService.situacao(ficha)
+                dados(ficha, partes),
+                cargaService.situacao(ficha),
+                consumiveis(ficha)
         );
+    }
+
+    /** Os de vantagem e depois os dos itens equipados e inteiros. */
+    private List<DadoVantagemResponse> dados(Ficha ficha, PartesDoJogo partes) {
+        boolean desgasta = partes.ligada(ParteDoJogo.DURABILIDADE);
+        Stream<DadoVantagemResponse> dosItens = fichaItemRepository.findEquipadosWithEfeitos(ficha.getId()).stream()
+                .filter(i -> !desgasta || i.getDuracaoAtual() == null || i.getDuracaoAtual() != 0)
+                .flatMap(i -> TextoEfeitoItem.dados(i).stream()
+                        .map(d -> new DadoVantagemResponse(d.nome(), d.dado(), null, null, null, i.getNome())));
+        return Stream.concat(dadosVantagemService.daFicha(ficha.getId()).stream(), dosItens).toList();
+    }
+
+    private List<FichaEstadoCombateResponse.ItemEstadoResponse> consumiveis(Ficha ficha) {
+        if (ficha.getStatus() == FichaStatus.RASCUNHO) {
+            return List.of();
+        }
+        return fichaItemRepository.findByFichaIdWithDetails(ficha.getId()).stream()
+                .filter(FichaVidaService::consumivel)
+                .map(i -> new FichaEstadoCombateResponse.ItemEstadoResponse(i.getId(), i.getNome(), i.getQuantidade()))
+                .toList();
+    }
+
+    /** O que se gasta jogando. Item sem catálogo não tem categoria, então entra. */
+    static boolean consumivel(FichaItem item) {
+        return item.getItemConfig() == null
+                || item.getItemConfig().getTipo().getCategoria() == CategoriaItem.CONSUMIVEL
+                || item.getItemConfig().getTipo().getSubcategoria() == SubcategoriaItem.MUNICAO;
     }
 
     /**
@@ -247,8 +288,11 @@ public class FichaVidaService {
                 .map(acao -> aplicar(acao, combate))
                 .toList();
 
-        avisarEstado(ficha, antes, retrato(vida, essencia, membros), 0,
-                acoes.stream().anyMatch(a -> a.tipo() == TipoAcaoSessao.RESTAURAR));
+        // Lote só de itens não é dano nem cura, ainda que o peso mude os totais: o aviso é o de itens
+        boolean restaurando = acoes.stream().anyMatch(a -> a.tipo() == TipoAcaoSessao.RESTAURAR);
+        if (restaurando || resultados.stream().anyMatch(r -> r.vida() != 0 || r.essencia() != 0 || r.membro() != 0)) {
+            avisarEstado(ficha, antes, retrato(vida, essencia, membros), 0, restaurando);
+        }
         return new AcoesSessaoResponse(montarEstado(ficha), resultados);
     }
 
@@ -312,8 +356,21 @@ public class FichaVidaService {
                 if (alvo.essenciaGravada() != 0 && !combate.temEssencia()) {
                     return recusada(acao, ParteDoJogo.ESSENCIA.getRecusa(), combate.vida());
                 }
+                if (alvo.getItemId() != null) {
+                    String recusa = mudarItem(combate.ficha(), alvo.getItemId(),
+                            alvo.getItemValor() != null ? -alvo.getItemValor() : 0, efeito);
+                    if (recusa != null) {
+                        return recusada(acao, recusa, combate.vida());
+                    }
+                }
                 desfazer(alvo, efeito, combate);
                 alvo.setDesfeita(true);
+            }
+            case ITEM -> {
+                String recusa = mudarItem(combate.ficha(), acao.itemId(), acao.valor(), efeito);
+                if (recusa != null) {
+                    return recusada(acao, recusa, combate.vida());
+                }
             }
             case RESTAURAR -> {
                 marcarAcoesComoRestauradas(fichaId);
@@ -325,6 +382,39 @@ public class FichaVidaService {
         efeito.setRestauracaoId(combate.vida().getRestauracoes());
         entityManager.persist(efeito);
         return resultado(efeito);
+    }
+
+    /**
+     * Soma na quantidade do item da própria ficha e anota o efeito real.
+     *
+     * @return o motivo da recusa, ou nulo se valeu
+     */
+    private String mudarItem(Ficha ficha, Long itemId, int valor, FichaAcaoSessao efeito) {
+        if (ficha.getStatus() == FichaStatus.RASCUNHO) {
+            return RASCUNHO;
+        }
+        FichaItem item = fichaItemRepository.findById(itemId)
+                .filter(i -> i.getDeletedAt() == null && i.getFicha().getId().equals(ficha.getId()))
+                .orElse(null);
+        if (item == null) {
+            return ITEM_REMOVIDO;
+        }
+        int antes = item.getQuantidade();
+        int real = Math.max(0, Math.min(QUANTIDADE_MAXIMA, antes + valor)) - antes;
+        if (real == 0 && valor < 0) {
+            return "Acabou: não há mais " + item.getNome() + ".";
+        }
+        efeito.setItemId(itemId);
+        efeito.setItemValor(real);
+        if (real != 0) {
+            item.setQuantidade(antes + real);
+            // O peso mudou. Recalcula já: a ação seguinte do lote enxerga os totais novos
+            if (cargaService.pesa(ficha.getJogo().getId())) {
+                fichaService.recalcularFicha(ficha.getId());
+            }
+            eventos.ficha(ficha, Parte.ITENS, (real < 0 ? "usou " : "repôs ") + item.getNome());
+        }
+        return null;
     }
 
     /** Aplica o contrário do efeito gravado, sem olhar se o desconto na vida ainda vale. */
@@ -421,6 +511,16 @@ public class FichaVidaService {
                     throw new BusinessException("Informe a mudança a desfazer.");
                 }
             }
+            case ITEM -> {
+                Integer valor = acao.valor();
+                if (valor == null || valor == 0 || valor < -VALOR_MAXIMO_DE_ITEM || valor > VALOR_MAXIMO_DE_ITEM) {
+                    throw new BusinessException("A quantidade deve ser diferente de zero, entre -"
+                            + VALOR_MAXIMO_DE_ITEM + " e " + VALOR_MAXIMO_DE_ITEM + ".");
+                }
+                if (acao.itemId() == null) {
+                    throw new BusinessException("Informe o item.");
+                }
+            }
             case RESTAURAR -> { }
         }
     }
@@ -428,11 +528,13 @@ public class FichaVidaService {
     private static ResultadoAcaoResponse resultado(FichaAcaoSessao efeito) {
         return new ResultadoAcaoResponse(efeito.getId(), efeito.getVida(), efeito.getEssencia(),
                 efeito.getMembroId(), efeito.getMembroValor(), efeito.getMotivo(),
-                efeito.getRestauracaoId());
+                efeito.getRestauracaoId(), efeito.getItemId(),
+                efeito.getItemValor() != null ? efeito.getItemValor() : 0);
     }
 
     private static ResultadoAcaoResponse recusada(AcaoSessaoRequest acao, String motivo, FichaVida vida) {
-        return new ResultadoAcaoResponse(acao.id(), 0, 0, null, 0, motivo, vida.getRestauracoes());
+        return new ResultadoAcaoResponse(acao.id(), 0, 0, null, 0, motivo, vida.getRestauracoes(),
+                acao.itemId(), 0);
     }
 
     private static boolean estaEncerrada(Ficha ficha) {

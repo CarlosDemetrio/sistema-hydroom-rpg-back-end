@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.dto.response;
 
+import br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito;
 import br.com.hydroom.rpg.fichacontrolador.model.FocoNpc;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.CategoriaItem;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.SubcategoriaItem;
@@ -262,7 +263,11 @@ public record ConfigExportResponse(
             String bonusNome,
             Integer valorFixo,
             String formula,
-            String descricaoEfeito
+            String descricaoEfeito,
+            AlvoEfeito alvoFormula,
+            String dadoNome,
+            Integer dadoFaces,
+            Integer dadoQuantidade
     ) {}
 
     public record ItemRequisitoExport(TipoRequisito tipo, String alvo, Integer valorMinimo) {}

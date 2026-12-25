@@ -1,7 +1,8 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.model.FichaItemEfeito;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito;
 import java.util.function.Function;
-import java.util.stream.Stream;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.OrigemValorResponse;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
@@ -18,6 +19,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
@@ -175,22 +177,29 @@ public class FichaCalculationService {
      * O vigor total do atributo é somado diretamente.</p>
      */
     public int calcularVidaTotal(Ficha ficha, FichaVida vida, int vigorTotal) {
-        return calcularVidaTotal(ficha, vida, vigorTotal, PenalidadesTemporarias.NENHUMA);
+        return calcularVidaTotal(ficha, vida, vigorTotal, 0);
     }
 
-    private int calcularVidaTotal(Ficha ficha, FichaVida vida, int vigorTotal,
-                                  PenalidadesTemporarias penalidades) {
-        int nivelFicha = ficha.getNivel() != null ? ficha.getNivel() : 1;
-        int renascimentos = ficha.getRenascimentos() != null ? ficha.getRenascimentos() : 0;
-        int vt = vida.getVt() != null ? vida.getVt() : 0;
-        int itens = vida.getItens() != null ? vida.getItens() : 0;
-        int outros = vida.getOutros() != null ? vida.getOutros() : 0;
+    /** Soma das parcelas da vida, antes do corte em zero. */
+    static int vidaBruta(Ficha ficha, FichaVida vida, int vigorTotal) {
+        return vigorTotal + (ficha.getNivel() != null ? ficha.getNivel() : 1) + zeroSeNulo(ficha.getRenascimentos())
+                + zeroSeNulo(vida.getVt()) + zeroSeNulo(vida.getItens()) + zeroSeNulo(vida.getOutros())
+                + zeroSeNulo(vida.getAjuste());
+    }
 
-        int ajuste = vida.getAjuste() != null ? vida.getAjuste() : 0;
-        int bruto = vigorTotal + nivelFicha + vt + itens + renascimentos + outros + ajuste;
+    /** Soma das parcelas da essência, antes do corte em zero. */
+    static int essenciaBruta(Ficha ficha, FichaEssencia essencia, int vigorTotal, int sabedoriaTotal) {
+        return (int) Math.floor((vigorTotal + sabedoriaTotal) / 2.0)
+                + (ficha.getNivel() != null ? ficha.getNivel() : 1) + zeroSeNulo(ficha.getRenascimentos())
+                + zeroSeNulo(essencia.getVantagens()) + zeroSeNulo(essencia.getItens())
+                + zeroSeNulo(essencia.getOutros()) + zeroSeNulo(essencia.getAjuste());
+    }
+
+    private int calcularVidaTotal(Ficha ficha, FichaVida vida, int vigorTotal, int semPenalidade) {
+        int bruto = vidaBruta(ficha, vida, vigorTotal);
         int vidaTotal = Math.max(0, bruto);
         // Penalidade temporária não tira vida atual: o teto é o total sem ela
-        int teto = Math.max(0, bruto + penalidades.vida() + penalidades.vigor());
+        int teto = Math.max(vidaTotal, semPenalidade);
         vida.setVidaAtual(ajustarAtual(ficha, vida.getVidaAtual(), vida.tetoOuTotal(), teto));
         vida.setVidaTotal(vidaTotal);
         vida.setTeto(teto);
@@ -221,25 +230,14 @@ public class FichaCalculationService {
      * Formula: floor((vigorTotal + sabedoriaTotal) / 2) + ficha.nivel + ficha.renascimentos + essencia.vantagens + essencia.outros
      */
     public int calcularEssenciaTotal(Ficha ficha, FichaEssencia essencia, int vigorTotal, int sabedoriaTotal) {
-        return calcularEssenciaTotal(ficha, essencia, vigorTotal, sabedoriaTotal,
-                PenalidadesTemporarias.NENHUMA);
+        return calcularEssenciaTotal(ficha, essencia, vigorTotal, sabedoriaTotal, 0);
     }
 
     private int calcularEssenciaTotal(Ficha ficha, FichaEssencia essencia, int vigorTotal, int sabedoriaTotal,
-                                      PenalidadesTemporarias penalidades) {
-        int nivelFicha = ficha.getNivel() != null ? ficha.getNivel() : 1;
-        int renascimentos = ficha.getRenascimentos() != null ? ficha.getRenascimentos() : 0;
-        int vantagens = essencia.getVantagens() != null ? essencia.getVantagens() : 0;
-        int itens = essencia.getItens() != null ? essencia.getItens() : 0;
-        int outros = essencia.getOutros() != null ? essencia.getOutros() : 0;
-
-        int baseEssencia = (int) Math.floor((vigorTotal + sabedoriaTotal) / 2.0);
-        int ajuste = essencia.getAjuste() != null ? essencia.getAjuste() : 0;
-        int bruto = baseEssencia + nivelFicha + renascimentos + vantagens + itens + outros + ajuste;
+                                      int semPenalidade) {
+        int bruto = essenciaBruta(ficha, essencia, vigorTotal, sabedoriaTotal);
         int total = Math.max(0, bruto);
-        int baseSemPenalidade = PenalidadesTemporarias.base(vigorTotal + penalidades.vigor(),
-                sabedoriaTotal + penalidades.sabedoria());
-        int teto = Math.max(0, bruto + penalidades.essencia() + baseSemPenalidade - baseEssencia);
+        int teto = Math.max(total, semPenalidade);
         essencia.setEssenciaAtual(ajustarAtual(ficha, essencia.getEssenciaAtual(), essencia.tetoOuTotal(), teto));
         essencia.setTotal(total);
         essencia.setTeto(teto);
@@ -276,7 +274,7 @@ public class FichaCalculationService {
         int outros = ameaca.getOutros() != null ? ameaca.getOutros() : 0;
 
         int ajuste = ameaca.getAjuste() != null ? ameaca.getAjuste() : 0;
-        int total = Math.max(0, nivelFicha + itens + titulos + renascimentos + outros + ajuste);
+        int total = Math.max(0, nivelFicha + itens + titulos + renascimentos + outros + ajuste + ameaca.getItensNegativos());
         ameaca.setTotal(total);
         return total;
     }
@@ -293,16 +291,15 @@ public class FichaCalculationService {
             int vigorTotal,
             int sabedoriaTotal) {
 
-        recalcularEstado(ficha, vida, membros, essencia, ameaca, vigorTotal, sabedoriaTotal,
-                PenalidadesTemporarias.NENHUMA);
+        recalcularEstado(ficha, vida, membros, essencia, ameaca, vigorTotal, sabedoriaTotal, 0, 0);
     }
 
     private void recalcularEstado(Ficha ficha, FichaVida vida, List<FichaVidaMembro> membros,
                                   FichaEssencia essencia, FichaAmeaca ameaca, int vigorTotal,
-                                  int sabedoriaTotal, PenalidadesTemporarias penalidades) {
+                                  int sabedoriaTotal, int vidaSemPenalidade, int essenciaSemPenalidade) {
 
         // 1. Vida total
-        int vidaTotal = calcularVidaTotal(ficha, vida, vigorTotal, penalidades);
+        int vidaTotal = calcularVidaTotal(ficha, vida, vigorTotal, vidaSemPenalidade);
 
         // 2. Vida por membro
         for (FichaVidaMembro membro : membros) {
@@ -313,7 +310,7 @@ public class FichaCalculationService {
         }
 
         // 3. Essência
-        calcularEssenciaTotal(ficha, essencia, vigorTotal, sabedoriaTotal, penalidades);
+        calcularEssenciaTotal(ficha, essencia, vigorTotal, sabedoriaTotal, essenciaSemPenalidade);
 
         // 4. Ameaça
         calcularAmeacaTotal(ficha, ameaca);
@@ -418,6 +415,63 @@ public class FichaCalculationService {
             /* Efeitos que dependem dos atributos já totalizados (excesso de peso) */
             Function<List<FichaAtributo>, List<EfeitoTemporario>> peloTotal) {
 
+        // Primeira passagem sem as penalidades temporárias, só para saber até onde o atual pode ir:
+        // elas chegam à vida e à essência também por fórmulas, que não dá para desfazer somando
+        aplicarParcelas(ficha, atributos, aptidoes, bonus, vida, membros, essencia, ameaca,
+                racaBonusAtributos, classeBonus, classeAptidaoBonus, vantagens, dadosOrdenados,
+                prospeccoes, itensEquipados, partes,
+                efeitos.stream().filter(e -> e.valor() >= 0).toList(), semPenalidade -> List.of());
+        int vidaSemPenalidade = vidaBruta(ficha, vida, totalDe(atributos, "VIG"));
+        int essenciaSemPenalidade = essenciaBruta(ficha, essencia,
+                totalDe(atributos, "VIG"), totalDe(atributos, "SAB"));
+
+        // Segunda passagem: os números que valem
+        OrigensCalculo origens = aplicarParcelas(ficha, atributos, aptidoes, bonus, vida, membros,
+                essencia, ameaca, racaBonusAtributos, classeBonus, classeAptidaoBonus, vantagens,
+                dadosOrdenados, prospeccoes, itensEquipados, partes, efeitos, peloTotal);
+
+        // PASSO 7: recalcular totais de aptidões (total = base + sorte + classe + outros + ajuste)
+        aptidoes.forEach(FichaAptidao::recalcularTotal);
+
+        // PASSO 8: recalcular bônus derivados (base via fórmula + demais parcelas)
+        recalcularBonus(ficha, atributos, bonus);
+
+        // PASSO 10: encontrar VIG e SAB pelo atributoConfig.abreviacao
+        int vigorTotal = totalDe(atributos, "VIG");
+        int sabedoriaTotal = totalDe(atributos, "SAB");
+
+        // PASSO 11: recalcular estado (vida, membros, essência, ameaça)
+        recalcularEstado(ficha, vida, membros, essencia, ameaca, vigorTotal, sabedoriaTotal,
+                vidaSemPenalidade, essenciaSemPenalidade);
+
+        registrarParcelasDaFicha(origens, ficha, atributos, aptidoes, bonus, vida, essencia,
+                vigorTotal, sabedoriaTotal);
+        registrarParcelasDaAmeaca(origens, ficha, ameaca);
+
+        return origens;
+    }
+
+    /** Passos 0 a 6: tudo o que entra nas parcelas e nos totais de atributos, antes dos derivados. */
+    private OrigensCalculo aplicarParcelas(
+            Ficha ficha,
+            List<FichaAtributo> atributos,
+            List<FichaAptidao> aptidoes,
+            List<FichaBonus> bonus,
+            FichaVida vida,
+            List<FichaVidaMembro> membros,
+            FichaEssencia essencia,
+            FichaAmeaca ameaca,
+            List<RacaBonusAtributo> racaBonusAtributos,
+            List<ClasseBonus> classeBonus,
+            List<ClasseAptidaoBonus> classeAptidaoBonus,
+            List<FichaVantagem> vantagens,
+            List<DadoProspeccaoConfig> dadosOrdenados,
+            List<FichaProspeccao> prospeccoes,
+            List<FichaItem> itensEquipados,
+            PartesDoJogo partes,
+            List<EfeitoTemporario> efeitos,
+            Function<List<FichaAtributo>, List<EfeitoTemporario>> peloTotal) {
+
         OrigensCalculo origens = new OrigensCalculo();
 
         // PASSO 0: aplicar efeitos de vantagens (antes dos demais cálculos)
@@ -443,52 +497,39 @@ public class FichaCalculationService {
         aplicarClasseAptidaoBonus(ficha, aptidoes, classeAptidaoBonus);
 
         // PASSO 5: zerar contribuições de itens e reaplicar efeitos dos itens equipados
-        zerarContribuicoesItens(bonus, vida, essencia);
-        aplicarEfeitosItens(ficha, itensEquipados != null ? itensEquipados : List.of(),
-                atributos, aptidoes, bonus, vida, essencia, origens,
+        zerarContribuicoesItens(bonus, vida, essencia, ameaca);
+        List<FormulaDeItem> formulas = aplicarEfeitosItens(ficha,
+                itensEquipados != null ? itensEquipados : List.of(),
+                atributos, aptidoes, bonus, vida, essencia, ameaca, origens,
                 partes.ligada(ParteDoJogo.DURABILIDADE));
 
         // Efeitos temporários: depois de tudo o que é permanente, antes dos totais
         zerarAjustes(atributos, aptidoes, bonus, vida, essencia, ameaca);
         aplicarEfeitosTemporarios(efeitos, atributos, aptidoes, bonus, vida, essencia, ameaca, origens);
         recalcularAtributos(atributos);
+
+        // Fórmulas de item que somam em atributo: antes do excesso de peso, que mede a Força com elas
+        aplicarFormulasDeAtributo(ficha, formulas, atributos, origens);
+        recalcularAtributos(atributos);
+
         List<EfeitoTemporario> porExcesso = peloTotal.apply(atributos);
         aplicarEfeitosTemporarios(porExcesso, atributos, aptidoes, bonus, vida, essencia, ameaca, origens);
-        List<EfeitoTemporario> todos = Stream.concat(efeitos.stream(), porExcesso.stream()).toList();
 
         // PASSO 6: recalcular totais de atributos (total = base + nivel + outros)
         recalcularAtributos(atributos);
 
-        // PASSO 7: recalcular totais de aptidões (total = base + sorte + classe + outros + ajuste)
-        aptidoes.forEach(FichaAptidao::recalcularTotal);
-
-        // PASSO 8: recalcular bônus derivados (base via fórmula + demais parcelas)
-        recalcularBonus(ficha, atributos, bonus);
-
-        // PASSO 10: encontrar VIG e SAB pelo atributoConfig.abreviacao
-        int vigorTotal = atributos.stream()
-                .filter(a -> a.getAtributoConfig() != null
-                        && "VIG".equalsIgnoreCase(a.getAtributoConfig().getAbreviacao()))
-                .mapToInt(a -> a.getTotal() != null ? a.getTotal() : 0)
-                .findFirst()
-                .orElse(0);
-
-        int sabedoriaTotal = atributos.stream()
-                .filter(a -> a.getAtributoConfig() != null
-                        && "SAB".equalsIgnoreCase(a.getAtributoConfig().getAbreviacao()))
-                .mapToInt(a -> a.getTotal() != null ? a.getTotal() : 0)
-                .findFirst()
-                .orElse(0);
-
-        // PASSO 11: recalcular estado (vida, membros, essência, ameaça)
-        recalcularEstado(ficha, vida, membros, essencia, ameaca, vigorTotal, sabedoriaTotal,
-                PenalidadesTemporarias.de(atributos, todos));
-
-        registrarParcelasDaFicha(origens, ficha, atributos, aptidoes, bonus, vida, essencia,
-                vigorTotal, sabedoriaTotal);
-        registrarParcelasDaAmeaca(origens, ficha, ameaca);
+        aplicarDemaisFormulas(ficha, formulas, atributos, aptidoes, bonus, vida, essencia, origens);
 
         return origens;
+    }
+
+    private static int totalDe(List<FichaAtributo> atributos, String sigla) {
+        return atributos.stream()
+                .filter(a -> a.getAtributoConfig() != null
+                        && sigla.equalsIgnoreCase(a.getAtributoConfig().getAbreviacao()))
+                .mapToInt(a -> a.getTotal() != null ? a.getTotal() : 0)
+                .findFirst()
+                .orElse(0);
     }
 
     /** Parcelas que já são campos da ficha; raça, classe, vantagem e item entram onde são aplicadas. */
@@ -536,9 +577,7 @@ public class FichaCalculationService {
         origens.adicionar(vida, TipoOrigem.NIVEL, "Nível", nivelFicha);
         origens.adicionar(vida, TipoOrigem.OUTROS, "Renascimentos", ficha.getRenascimentos());
         origens.adicionar(vida, TipoOrigem.OUTROS, "Outros", vida.getOutros());
-        registrarMinimoZero(origens, vida, vigorTotal + nivelFicha + zeroSeNulo(vida.getVt())
-                + zeroSeNulo(vida.getItens()) + zeroSeNulo(ficha.getRenascimentos())
-                + zeroSeNulo(vida.getOutros()) + zeroSeNulo(vida.getAjuste()));
+        registrarMinimoZero(origens, vida, vidaBruta(ficha, vida, vigorTotal));
 
         String sabedoria = nomeDoAtributo(atributos, "SAB", "Sabedoria");
         origens.adicionar(essencia, parcelaDeFormula("(" + vigor + " + " + sabedoria + ") / 2",
@@ -547,22 +586,18 @@ public class FichaCalculationService {
         origens.adicionar(essencia, TipoOrigem.NIVEL, "Nível", nivelFicha);
         origens.adicionar(essencia, TipoOrigem.OUTROS, "Renascimentos", ficha.getRenascimentos());
         origens.adicionar(essencia, TipoOrigem.OUTROS, "Outros", essencia.getOutros());
-        registrarMinimoZero(origens, essencia, (int) Math.floor((vigorTotal + sabedoriaTotal) / 2.0)
-                + nivelFicha + zeroSeNulo(ficha.getRenascimentos()) + zeroSeNulo(essencia.getVantagens())
-                + zeroSeNulo(essencia.getItens()) + zeroSeNulo(essencia.getOutros())
-                + zeroSeNulo(essencia.getAjuste()));
+        registrarMinimoZero(origens, essencia, essenciaBruta(ficha, essencia, vigorTotal, sabedoriaTotal));
     }
 
     private void registrarParcelasDaAmeaca(OrigensCalculo origens, Ficha ficha, FichaAmeaca ameaca) {
         int nivelFicha = ficha.getNivel() != null ? ficha.getNivel() : 1;
         origens.adicionar(ameaca, TipoOrigem.NIVEL, "Nível", nivelFicha);
-        origens.adicionar(ameaca, TipoOrigem.ITEM, "Itens", ameaca.getItens());
         origens.adicionar(ameaca, TipoOrigem.OUTROS, "Títulos", ameaca.getTitulos());
         origens.adicionar(ameaca, TipoOrigem.OUTROS, "Renascimentos", ameaca.getRenascimentos());
         origens.adicionar(ameaca, TipoOrigem.OUTROS, "Outros", ameaca.getOutros());
         registrarMinimoZero(origens, ameaca, nivelFicha + zeroSeNulo(ameaca.getItens())
                 + zeroSeNulo(ameaca.getTitulos()) + zeroSeNulo(ameaca.getRenascimentos())
-                + zeroSeNulo(ameaca.getOutros()) + zeroSeNulo(ameaca.getAjuste()));
+                + zeroSeNulo(ameaca.getOutros()) + zeroSeNulo(ameaca.getAjuste()) + ameaca.getItensNegativos());
     }
 
     /** Quando o piso zero agiu, a parcela que falta para a soma fechar. */
@@ -1010,11 +1045,14 @@ public class FichaCalculationService {
     private void zerarContribuicoesItens(
             List<FichaBonus> bonus,
             FichaVida vida,
-            FichaEssencia essencia) {
+            FichaEssencia essencia,
+            FichaAmeaca ameaca) {
 
         bonus.forEach(b -> b.setItens(0));
         vida.setItens(0);
         essencia.setItens(0);
+        ameaca.setItens(0);
+        ameaca.setItensNegativos(0);
     }
 
     /**
@@ -1025,7 +1063,7 @@ public class FichaCalculationService {
      *
      * <p>Tipos suportados: BONUS_DERIVADO, BONUS_VIDA, BONUS_ESSENCIA, BONUS_ATRIBUTO, BONUS_APTIDAO.</p>
      */
-    private void aplicarEfeitosItens(
+    private List<FormulaDeItem> aplicarEfeitosItens(
             Ficha ficha,
             List<FichaItem> itensEquipados,
             List<FichaAtributo> atributos,
@@ -1033,10 +1071,13 @@ public class FichaCalculationService {
             List<FichaBonus> bonus,
             FichaVida vida,
             FichaEssencia essencia,
+            FichaAmeaca ameaca,
             OrigensCalculo origens,
             boolean itemQuebra) {
 
-        if (itensEquipados == null || itensEquipados.isEmpty()) return;
+        List<FormulaDeItem> formulas = new ArrayList<>();
+        int ameacaDosItens = 0;
+        if (itensEquipados == null || itensEquipados.isEmpty()) return formulas;
 
         Map<Long, FichaBonus> bonusMap = bonus.stream()
                 .filter(b -> b.getBonusConfig() != null)
@@ -1056,11 +1097,9 @@ public class FichaCalculationService {
             // Item com durabilidade esgotada não aplica efeitos
             if (itemQuebra && fichaItem.getDuracaoAtual() != null && fichaItem.getDuracaoAtual() == 0) continue;
 
-            // Item customizado (sem ItemConfig) não tem efeitos definidos
-            if (fichaItem.getItemConfig() == null) continue;
-
-            List<ItemEfeito> efeitos = fichaItem.getItemConfig().getEfeitos();
-            if (efeitos == null || efeitos.isEmpty()) continue;
+            // Primeiro os do catálogo (o item sem catálogo não tem), depois os próprios
+            List<ItemEfeito> efeitos = fichaItem.getItemConfig() == null
+                    ? List.of() : fichaItem.getItemConfig().getEfeitos();
 
             for (ItemEfeito efeito : efeitos) {
                 if (efeito.getTipoEfeito() == null) continue;
@@ -1111,10 +1150,147 @@ public class FichaCalculationService {
                             origens.adicionar(alvoAptidao, TipoOrigem.ITEM, fichaItem.getNome(), valor);
                         }
                     }
-                    default -> { /* FORMULA_CUSTOMIZADA, EFEITO_DADO — futuros */ }
+                    case FORMULA_CUSTOMIZADA -> {
+                        if (RegraEfeitoItem.temUmAlvo(efeito)) {
+                            formulas.add(new FormulaDeItem(fichaItem.getNome(), efeito));
+                        } else {
+                            log.warn("Fórmula de item sem alvo — ItemEfeito ID {}", efeito.getId());
+                        }
+                    }
+                    case EFEITO_DADO -> { /* não entra em número nenhum */ }
                 }
             }
+            for (FichaItemEfeito proprio : fichaItem.getEfeitosProprios()) {
+                int valor = proprio.getValor();
+                Long configId = proprio.getAlvoConfigId();
+                // Alvo que a ficha não tem (configuração excluída) é ignorado
+                Object alvo = switch (proprio.getAlvo()) {
+                    case ATRIBUTO -> atributosMap.get(configId);
+                    case APTIDAO -> aptidoesMap.get(configId);
+                    case BONUS -> bonusMap.get(configId);
+                    case VIDA -> vida;
+                    case ESSENCIA -> essencia;
+                    case AMEACA -> ameaca;
+                };
+                if (alvo instanceof FichaAtributo a) {
+                    a.setOutros(a.getOutros() + valor);
+                } else if (alvo instanceof FichaAptidao a) {
+                    a.setOutros(a.getOutros() + valor);
+                } else if (alvo instanceof FichaBonus b) {
+                    b.setItens(b.getItens() + valor);
+                } else if (alvo instanceof FichaVida v) {
+                    v.setItens(v.getItens() + valor);
+                } else if (alvo instanceof FichaEssencia e) {
+                    e.setItens(e.getItens() + valor);
+                } else if (alvo instanceof FichaAmeaca) {
+                    ameacaDosItens += valor;
+                } else {
+                    continue;
+                }
+                origens.adicionar(alvo, TipoOrigem.ITEM, fichaItem.getNome() + " · " + proprio.getNome(), valor);
+            }
         }
+        // A coluna não aceita negativo: o que passa do zero só existe durante o cálculo
+        ameaca.setItens(Math.max(0, ameacaDosItens));
+        ameaca.setItensNegativos(Math.min(0, ameacaDosItens));
+        return formulas;
+    }
+
+    private record FormulaDeItem(String item, ItemEfeito efeito) {}
+
+    /** Fórmulas de item em atributo: todas enxergam os totais de antes delas, para a ordem não mudar o resultado. */
+    private void aplicarFormulasDeAtributo(
+            Ficha ficha,
+            List<FormulaDeItem> formulas,
+            List<FichaAtributo> atributos,
+            OrigensCalculo origens) {
+
+        Map<String, Integer> antes = variaveisDeItem(ficha, atributos);
+        List<Runnable> somas = new ArrayList<>();
+        for (FormulaDeItem formula : formulas) {
+            if (formula.efeito().getAtributoAlvo() == null) continue;
+            Long alvoId = formula.efeito().getAtributoAlvo().getId();
+            int valor = avaliar(formula, antes);
+            atributos.stream()
+                    .filter(a -> a.getAtributoConfig() != null && a.getAtributoConfig().getId().equals(alvoId))
+                    .findFirst()
+                    .ifPresent(a -> somas.add(() -> {
+                        a.setOutros(a.getOutros() + valor);
+                        registrarFormula(origens, a, formula, valor);
+                    }));
+        }
+        somas.forEach(Runnable::run);
+    }
+
+    /** As outras fórmulas de item usam os totais finais dos atributos. */
+    private void aplicarDemaisFormulas(
+            Ficha ficha,
+            List<FormulaDeItem> formulas,
+            List<FichaAtributo> atributos,
+            List<FichaAptidao> aptidoes,
+            List<FichaBonus> bonus,
+            FichaVida vida,
+            FichaEssencia essencia,
+            OrigensCalculo origens) {
+
+        if (formulas.isEmpty()) return;
+
+        Map<String, Integer> finais = variaveisDeItem(ficha, atributos);
+        for (FormulaDeItem formula : formulas) {
+            ItemEfeito efeito = formula.efeito();
+            if (efeito.getAtributoAlvo() != null) continue;
+            int valor = avaliar(formula, finais);
+            if (efeito.getAptidaoAlvo() != null) {
+                aptidoes.stream()
+                        .filter(a -> a.getAptidaoConfig() != null
+                                && a.getAptidaoConfig().getId().equals(efeito.getAptidaoAlvo().getId()))
+                        .findFirst()
+                        .ifPresent(a -> {
+                            a.setOutros(a.getOutros() + valor);
+                            registrarFormula(origens, a, formula, valor);
+                        });
+            } else if (efeito.getBonusAlvo() != null) {
+                bonus.stream()
+                        .filter(b -> b.getBonusConfig() != null
+                                && b.getBonusConfig().getId().equals(efeito.getBonusAlvo().getId()))
+                        .findFirst()
+                        .ifPresent(b -> {
+                            b.setItens(b.getItens() + valor);
+                            registrarFormula(origens, b, formula, valor);
+                        });
+            } else if (efeito.getAlvoFormula() == AlvoEfeito.VIDA) {
+                vida.setItens(vida.getItens() + valor);
+                registrarFormula(origens, vida, formula, valor);
+            } else if (efeito.getAlvoFormula() == AlvoEfeito.ESSENCIA) {
+                essencia.setItens(essencia.getItens() + valor);
+                registrarFormula(origens, essencia, formula, valor);
+            }
+        }
+    }
+
+    private Map<String, Integer> variaveisDeItem(Ficha ficha, List<FichaAtributo> atributos) {
+        Map<String, Integer> variaveis = buildVariaveisAtributos(atributos);
+        variaveis.put("nivel", ficha.getNivel() != null ? ficha.getNivel() : 1);
+        return variaveis;
+    }
+
+    /** Fórmula que não dá para calcular vale zero: não derruba a ficha. */
+    private int avaliar(FormulaDeItem formula, Map<String, Integer> variaveis) {
+        try {
+            double resultado = formulaEvaluatorService.calcularDerivado(formula.efeito().getFormula(), variaveis);
+            if (Double.isFinite(resultado)) {
+                return (int) Math.round(resultado);
+            }
+            log.warn("Fórmula de item sem resultado — ItemEfeito ID {}", formula.efeito().getId());
+        } catch (Exception e) {
+            log.warn("Erro na fórmula de item — ItemEfeito ID {}: {}", formula.efeito().getId(), e.getMessage());
+        }
+        return 0;
+    }
+
+    private void registrarFormula(OrigensCalculo origens, Object alvo, FormulaDeItem formula, int valor) {
+        origens.adicionar(alvo, new OrigemValorResponse(TipoOrigem.ITEM, formula.item(), valor, false,
+                formula.efeito().getFormula(), null));
     }
 
     /**

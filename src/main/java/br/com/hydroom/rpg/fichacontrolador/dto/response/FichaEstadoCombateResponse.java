@@ -22,8 +22,12 @@ public record FichaEstadoCombateResponse(
         /** Um por nome de dado. */
         List<DadoVantagemResponse> dados,
         /** Nulo com Peso e carga desligada. */
-        CargaResponse carga
+        CargaResponse carga,
+        /** Consumíveis, munição e itens sem catálogo, inclusive os zerados; vazio em rascunho. */
+        List<ItemEstadoResponse> itens
 ) {
+
+    public record ItemEstadoResponse(Long id, String nome, int quantidade) {}
 
     public record MembroEstadoResponse(
             Long membroCorpoConfigId,

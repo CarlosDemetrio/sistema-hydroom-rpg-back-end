@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.model;
 
+import br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoItemEfeito;
 import jakarta.persistence.*;
 import lombok.*;
@@ -54,4 +55,18 @@ public class ItemEfeito {
 
     @Column(length = 300)
     private String descricaoEfeito;
+
+    /** Onde a fórmula soma quando o alvo não é uma configuração: só VIDA ou ESSENCIA. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "alvo_formula", length = 10)
+    private AlvoEfeito alvoFormula;
+
+    @Column(name = "dado_nome", length = 60)
+    private String dadoNome;
+
+    @Column(name = "dado_faces")
+    private Integer dadoFaces;
+
+    @Column(name = "dado_quantidade")
+    private Integer dadoQuantidade;
 }

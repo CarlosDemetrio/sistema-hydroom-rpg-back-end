@@ -141,24 +141,9 @@ public class KitInicialFichaService {
                 config.getNome(), linha.quantidade(), config.getDescricao(), config.getPropriedades(),
                 config.getPeso(), config.getTipo().getCategoria(),
                 config.getRaridade().getNome(), config.getRaridade().getCor(),
-                config.getEfeitos().stream().map(KitInicialFichaService::descrever).filter(Objects::nonNull).toList(),
+                config.getEfeitos().stream().map(TextoEfeitoItem::descrever).filter(Objects::nonNull).toList(),
                 equipavel, equipavel && motivos.isEmpty(), motivos,
                 entregue != null && entregue.isEquipado());
     }
 
-    /** "+1 Defesa", "+5 de vida"; efeito sem número só aparece se o Mestre o descreveu. */
-    private static String descrever(ItemEfeito efeito) {
-        String alvo = switch (efeito.getTipoEfeito()) {
-            case BONUS_ATRIBUTO -> efeito.getAtributoAlvo() == null ? null : efeito.getAtributoAlvo().getNome();
-            case BONUS_APTIDAO -> efeito.getAptidaoAlvo() == null ? null : efeito.getAptidaoAlvo().getNome();
-            case BONUS_DERIVADO -> efeito.getBonusAlvo() == null ? null : efeito.getBonusAlvo().getNome();
-            case BONUS_VIDA -> "de vida";
-            case BONUS_ESSENCIA -> "de essência";
-            case FORMULA_CUSTOMIZADA, EFEITO_DADO -> null;
-        };
-        if (alvo == null || efeito.getValorFixo() == null) {
-            return efeito.getDescricaoEfeito();
-        }
-        return String.format("%+d %s", efeito.getValorFixo(), alvo);
-    }
 }

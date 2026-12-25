@@ -25,6 +25,12 @@ const NPCS = [
   { nome: 'Lobo das Cinzas', classe: 'Berserker', genero: 'Outro', descricao: 'Ronda as ruínas à noite.' },
 ];
 
+/** Fica em rascunho, para o print da criação. */
+const RASCUNHO = { nome: 'Nara', de: 'caio', classe: 'Guerreiro', genero: 'Feminino' };
+
+/** Caio pede para entrar neste jogo e ninguém responde. */
+const JOGO_COM_PEDIDO = 'O Farol de Ambrel';
+
 /** Nomes que aparecem nas telas no lugar dos nomes das contas de teste. */
 const NOMES = { mestre: 'Marina', caio: 'Caio', livia: 'Lívia' };
 
@@ -50,6 +56,11 @@ export async function criarExemplo(quem) {
     for (const jogador of jogo.jogadores) await entrar(quem, id, jogador);
   }
 
+  const jogoComPedido = ids[JOGO_COM_PEDIDO];
+  const { status } = await quem.caio.api('GET', `/api/v1/jogos/${jogoComPedido}/participantes/meu-status`)
+    .catch(() => ({})) ?? {};
+  if (status !== 'PENDENTE') await quem.caio.api('POST', `/api/v1/jogos/${jogoComPedido}/participantes/solicitar`, {});
+
   const jogoId = ids[JOGO];
   const listas = await listasDoJogo(quem.mestre, jogoId);
   const fichas = {};
@@ -63,7 +74,10 @@ export async function criarExemplo(quem) {
     await quem.mestre.api('POST', `/api/v1/jogos/${jogoId}/npcs`,
       { ...perfil(listas, n), nome: n.nome, descricao: n.descricao, visivelGlobalmente: false });
   }
-  return { jogoId, fichas };
+  const minhas = await quem.caio.api('GET', `/api/v1/jogos/${jogoId}/fichas/minhas`);
+  const rascunho = minhas.find((f) => f.nome === RASCUNHO.nome)?.id
+    ?? (await quem.caio.api('POST', `/api/v1/jogos/${jogoId}/fichas`, { jogoId, nome: RASCUNHO.nome, ...perfil(listas, RASCUNHO) })).id;
+  return { jogoId, fichas, jogoComPedido, rascunho };
 }
 
 async function entrar(quem, jogoId, jogador) {

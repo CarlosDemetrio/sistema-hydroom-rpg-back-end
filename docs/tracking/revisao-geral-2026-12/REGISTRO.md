@@ -398,3 +398,5 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | Junção 7 das telas | Orquestrador | fix/fe-juncao-7 (wt-ajuste): junção 6, ajuste do Mestre e itens iniciais | 15f293e, suíte 3336 ok; faltam desvantagens, NPC, uso de itens e a publicação 3 |
 | BE-20B títulos no servidor | Builder BE - Betume | fix/be-titulos (wt-titulos, sobre 0c4cdc48) | em construção ([pacote](pacotes/BE-20B.md)); publica junto com o FE-38 |
 | Decisão do dono (25/12) | | | valores padrão ficam como estão (desvantagens devolvem 0, Força 0 sem penalidade de peso); ele revê no dia 26. Prioridade: sistema pronto hoje |
+| BE-46 fechamento do NPC visível (entrega) | Almofariz (encerrado); Revisor - Ametista | fix/be-npc-visivel d4926071 | entregue ([entrega](pacotes/BE-46-ENTREGA.md)); em revisão |
+| BE-15A dinheiro e moedas no servidor | Builder BE - Cofre | fix/be-dinheiro (wt-dinheiro, sobre 0c4cdc48) | em construção ([pacote](pacotes/BE-15A.md)); telas FE-31 e FE-32 depois |

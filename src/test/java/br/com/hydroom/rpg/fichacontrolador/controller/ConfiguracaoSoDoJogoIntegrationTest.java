@@ -68,7 +68,8 @@ class ConfiguracaoSoDoJogoIntegrationTest extends ContratoMvcTestBase {
     private Jogo outroJogo;
     private Map<String, Long> ids;
 
-    enum Situacao { MESTRE_DE_OUTRO_JOGO, BANIDO, PENDENTE, REJEITADO, REMOVIDO, NUNCA_ENTROU }
+    enum Situacao { MESTRE_DE_OUTRO_JOGO, BANIDO, PENDENTE, REJEITADO, REMOVIDO, NUNCA_ENTROU,
+        MESTRE_BANIDO, MESTRE_PENDENTE, MESTRE_REMOVIDO }
 
     private record Rota(String metodo, String caminho, HandlerMethod handler) {
         boolean leitura() {
@@ -328,6 +329,10 @@ class ConfiguracaoSoDoJogoIntegrationTest extends ContratoMvcTestBase {
                     StatusParticipante.valueOf(situacao.name()));
             case REMOVIDO -> entityManager.merge(
                     participar(jogo, usuario, RoleJogo.JOGADOR, StatusParticipante.APROVADO)).delete();
+            case MESTRE_BANIDO -> participar(jogo, usuario, RoleJogo.MESTRE, StatusParticipante.BANIDO);
+            case MESTRE_PENDENTE -> participar(jogo, usuario, RoleJogo.MESTRE, StatusParticipante.PENDENTE);
+            case MESTRE_REMOVIDO -> entityManager.merge(
+                    participar(jogo, usuario, RoleJogo.MESTRE, StatusParticipante.APROVADO)).delete();
             default -> { }
         }
         return usuario;

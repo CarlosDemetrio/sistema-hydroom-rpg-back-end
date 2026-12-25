@@ -21,6 +21,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.DuracaoCondicao;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.FichaStatus;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
 import br.com.hydroom.rpg.fichacontrolador.repository.CondicaoConfigRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaAcaoSessaoRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaCondicaoRepository;
@@ -314,7 +315,7 @@ public class FichaCondicaoService {
     }
 
     private boolean ehMestre(Long jogoId, Usuario usuario) {
-        return participanteRepository.existsByJogoIdAndUsuarioIdAndRole(jogoId, usuario.getId(), RoleJogo.MESTRE);
+        return participanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(jogoId, usuario.getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO);
     }
 
     private Usuario usuarioAtual() {

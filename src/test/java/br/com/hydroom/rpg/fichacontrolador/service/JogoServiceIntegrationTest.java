@@ -221,8 +221,8 @@ class JogoServiceIntegrationTest {
         assertThat(result.getId()).isNotNull();
         assertThat(result.getNome()).isEqualTo("Nova Campanha");
         assertThat(result.isActive()).isTrue();
-        assertThat(jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-            result.getId(), mestre.getId(), RoleJogo.MESTRE)).isTrue();
+        assertThat(jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+            result.getId(), mestre.getId(), RoleJogo.MESTRE, br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante.APROVADO)).isTrue();
     }
 
     @Test
@@ -375,8 +375,8 @@ class JogoServiceIntegrationTest {
         assertThat(result.isActive()).isTrue();
 
         // Assert - Mestre registrado
-        assertThat(jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-            result.getId(), mestre.getId(), RoleJogo.MESTRE)).isTrue();
+        assertThat(jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+            result.getId(), mestre.getId(), RoleJogo.MESTRE, br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante.APROVADO)).isTrue();
 
         // Assert - Configurações criadas
         Long jogoId = result.getId();

@@ -80,6 +80,15 @@ public class CanalEventos {
         }
     }
 
+    /** Encerra os canais da pessoa. No fio de envio: o que já estava na fila sai antes. */
+    void desconectar(String email) {
+        try {
+            fio.execute(() -> abertos.getOrDefault(email, List.of()).forEach(SseEmitter::complete));
+        } catch (RejectedExecutionException encerrando) {
+            log.debug("Servidor encerrando: canais já estão sendo fechados");
+        }
+    }
+
     private void pulsar() {
         abertos.forEach((email, canais) -> canais.forEach(canal -> mandarPulso(email, canal)));
     }

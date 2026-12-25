@@ -160,7 +160,11 @@ abstract class EventosHttpTestBase {
 
         /** O servidor encerrou o fluxo? */
         boolean encerrou() throws InterruptedException {
-            return fim.await(5, TimeUnit.SECONDS);
+            return encerrou(5);
+        }
+
+        boolean encerrou(int segundos) throws InterruptedException {
+            return fim.await(segundos, TimeUnit.SECONDS);
         }
 
         @Override

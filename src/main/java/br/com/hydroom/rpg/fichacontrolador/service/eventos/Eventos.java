@@ -119,6 +119,12 @@ public class Eventos {
         publicar(todos(aprovados), evento("jogo", jogoId, null, null, agora(), aprovados, oQue));
     }
 
+    /** Aviso publicado, editado, fixado ou apagado: a mesa relê o mural. Sem título nem texto. */
+    public void mural(Long jogoId, String oQue) {
+        List<Pessoa> aprovados = aprovados(jogoId);
+        publicar(todos(aprovados), evento("jogo", jogoId, null, "mural", agora(), aprovados, oQue));
+    }
+
     /** Conta bloqueada: os canais dela fecham depois do commit; a tela reabre e recebe 401. */
     public void contaBloqueada(String email) {
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {

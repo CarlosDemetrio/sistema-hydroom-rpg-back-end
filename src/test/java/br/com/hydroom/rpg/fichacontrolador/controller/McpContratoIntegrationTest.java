@@ -321,6 +321,21 @@ class McpContratoIntegrationTest extends PropostaTestBase {
                 .doesNotContain(propoe.chave().substring(4), marca);
     }
 
+    @Test
+    @DisplayName("Pedido malformado recebe só o erro do protocolo, sem rastro de pilha")
+    void malformado() throws Exception {
+        Map<String, String> cabecalho = Map.of("Authorization", "Bearer " + propoe.chave());
+        for (String corpo : List.of("nao-json", "{}", "[" + LISTAR + "]",
+                "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/call\",\"params\":\"texto\"}")) {
+            HttpResponse<String> resposta = enviar("/mcp", corpo, cabecalho);
+            assertThat(resposta.statusCode()).as(corpo).isIn(400, 500);
+            assertThat(resposta.body()).as(corpo).doesNotContainIgnoringCase("stackTrace").doesNotContain("br.com", "java");
+            JsonNode erro = JSON.readTree(resposta.body());
+            assertThat(erro.propertyNames()).as(corpo).containsExactlyInAnyOrder("jsonrpc", "id", "error");
+            assertThat(erro.path("error").propertyNames()).as(corpo).containsExactlyInAnyOrder("code", "message");
+        }
+    }
+
     // ===== LIMITES =====
 
     @Test

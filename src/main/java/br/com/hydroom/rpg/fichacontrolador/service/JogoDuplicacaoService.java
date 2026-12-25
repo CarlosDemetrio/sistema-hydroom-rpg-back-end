@@ -162,6 +162,7 @@ public class JogoDuplicacaoService {
                         .jogo(novoJogo)
                         .partesDesligadas(new LinkedHashSet<>(origem.getPartesDesligadas()))
                         .danoMembroAfetaVidaTotal(origem.getDanoMembroAfetaVidaTotal())
+                        .modoCustoVantagem(origem.getModoCustoVantagem())
                         .faixasCarga(religarFaixas(origem.getFaixasCarga(), atributos, aptidoes, bonus))
                         .build()));
     }

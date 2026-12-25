@@ -397,7 +397,8 @@ public class ConfigExportImportService {
                                 .map(x -> new ConfigExportResponse.PenalidadeCargaExport(
                                         x.alvo(), x.alvoConfigId() == null ? null : x.alvoNome(), x.valor()))
                                 .toList()))
-                        .toList());
+                        .toList(),
+                partes.modoCustoVantagem());
 
         log.info("Configurações exportadas do jogo ID={}", jogoId);
         return new ConfigExportResponse(
@@ -838,7 +839,8 @@ public class ConfigExportImportService {
             }
         }
         regrasJogoService.atualizar(jogoId,
-                new AtualizarRegrasJogoRequest(partes, regras.danoMembroAfetaVidaTotal()));
+                new AtualizarRegrasJogoRequest(partes, regras.danoMembroAfetaVidaTotal(),
+                        regras.modoCustoVantagem()));
         if (regras.faixasCarga() != null) {
             importarFaixas(jogoId, regras.faixasCarga());
         }

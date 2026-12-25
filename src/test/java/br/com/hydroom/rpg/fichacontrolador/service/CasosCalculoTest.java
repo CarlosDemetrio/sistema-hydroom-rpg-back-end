@@ -1,6 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
 import br.com.hydroom.rpg.fichacontrolador.model.*;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.ModoCustoVantagem;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Named;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -55,6 +56,8 @@ class CasosCalculoTest {
             }
             case "custo" -> formulas.calcularCustoVantagem(
                     e.get("formula").asString(), i(e, "custoBase"), i(e, "nivel"));
+            case "custoProximoNivel" -> formulas.custoDoProximoNivel(e.get("formula").asString(),
+                    i(e, "nivelAtual"), i(e, "custoPago"), ModoCustoVantagem.valueOf(e.get("modo").asString()));
             case "vida" -> calculo.calcularVidaTotal(
                     ficha(e),
                     FichaVida.builder().vt(i(e, "vt")).itens(i(e, "itens")).outros(i(e, "outros")).build(),

@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.dto.response;
 
+import br.com.hydroom.rpg.fichacontrolador.model.enums.ModoCustoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.QuantiaInteira;
 import tools.jackson.databind.annotation.JsonDeserialize;
 import jakarta.validation.Valid;
@@ -60,8 +61,15 @@ public record ConfigExportResponse(
             List<String> partesDesligadas,
             Boolean danoMembroAfetaVidaTotal,
             /* Nulo em arquivo antigo: as faixas do jogo ficam como estão */
-            List<@NotNull @Valid FaixaCargaExport> faixasCarga
-    ) {}
+            List<@NotNull @Valid FaixaCargaExport> faixasCarga,
+            /* Nulo em arquivo antigo: o modo do jogo fica como está */
+            ModoCustoVantagem modoCustoVantagem
+    ) {
+        public RegrasExport(List<String> partesDesligadas, Boolean danoMembroAfetaVidaTotal,
+                            List<FaixaCargaExport> faixasCarga) {
+            this(partesDesligadas, danoMembroAfetaVidaTotal, faixasCarga, null);
+        }
+    }
 
     public record FaixaCargaExport(Integer aPartirDe, List<@NotNull @Valid PenalidadeCargaExport> penalidades) {}
 

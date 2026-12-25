@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.repository.FichaRepository;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.ModoCustoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.FaixasCargaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.FaixaCargaResponse;
 import br.com.hydroom.rpg.fichacontrolador.model.FaixaCarga;
@@ -45,6 +47,7 @@ public class RegrasJogoService {
     private final EntityManager entityManager;
     private final Eventos eventos;
     private final CargaService cargaService;
+    private final FichaRepository fichaRepository;
 
     public RegrasJogoResponse buscar(Long jogoId) {
         PartesDoJogo partes = partesDoJogoService.doJogo(jogoId);
@@ -53,7 +56,8 @@ public class RegrasJogoService {
             ligadas.put(parte, partes.ligada(parte));
         }
         return new RegrasJogoResponse(partes.ligada(ParteDoJogo.DANO_MEMBRO),
-                partes.danoMembroAfetaVidaTotal(), ligadas);
+                partes.danoMembroAfetaVidaTotal(), ligadas,
+                partes.modoCustoVantagem());
     }
 
     /** Recalcula as fichas só quando algo mudou de fato. */
@@ -72,7 +76,14 @@ public class RegrasJogoService {
         Boolean afetaVida = request.danoMembroAfetaVidaTotal();
         boolean mudaVida = afetaVida != null && afetaVida != antes.danoMembroAfetaVidaTotal();
 
-        if (!ligar.isEmpty() || !desligar.isEmpty() || mudaVida) {
+        ModoCustoVantagem modo = request.modoCustoVantagem();
+        boolean mudaModo = modo != null && modo != antes.modoCustoVantagem();
+        boolean mudaCalculo = !ligar.isEmpty() || !desligar.isEmpty() || mudaVida;
+
+        if (mudaCalculo || mudaModo) {
+            if (mudaModo) {
+                esperarCompras(jogoId);
+            }
             RegrasJogo regras = regrasJogoRepository.findByJogoId(jogoId)
                     .orElseGet(() -> RegrasJogo.builder().jogo(buscarJogo(jogoId)).build());
             Set<String> desligadas = new LinkedHashSet<>(regras.getPartesDesligadas());
@@ -82,11 +93,27 @@ public class RegrasJogoService {
             if (mudaVida) {
                 regras.setDanoMembroAfetaVidaTotal(afetaVida);
             }
+            if (mudaModo) {
+                regras.setModoCustoVantagem(modo);
+            }
             regrasJogoRepository.saveAndFlush(regras);
-            recalculoFichasService.recalcular(jogoId);
+            // O modo de custo vale só para a próxima compra: o que foi pago fica
+            if (mudaCalculo) {
+                recalculoFichasService.recalcular(jogoId);
+            }
             eventos.regras(jogoId);
         }
         return buscar(jogoId);
+    }
+
+    /**
+     * Quem compra trava a ficha antes de ler o modo: travar as do jogo faz a troca esperar a compra
+     * aberta, e a compra seguinte esperar a troca.
+     */
+    private void esperarCompras(Long jogoId) {
+        // Fora do contexto: senão o recálculo que vier depois revisaria todas a cada ficha
+        fichaRepository.travarDoJogo(jogoId, List.of(FichaStatus.MORTA, FichaStatus.ABANDONADA))
+                .forEach(entityManager::detach);
     }
 
     public List<FaixaCargaResponse> faixasDeCarga(Long jogoId) {

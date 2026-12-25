@@ -22,6 +22,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.repository.*;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.AtributoConfiguracaoService;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.BonusConfiguracaoService;
+import br.com.hydroom.rpg.fichacontrolador.service.configuracao.MoedaConfigService;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.RacaConfiguracaoService;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.SiglaValidationService;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.SiglaValidationService.TipoSigla;
@@ -40,6 +41,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.lang.reflect.RecordComponent;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -74,6 +77,9 @@ public class ConfigExportImportService {
     private final GeneroConfigRepository generoRepository;
     private final IndoleConfigRepository indoleRepository;
     private final MembroCorpoConfigRepository membroCorpoRepository;
+    private final MoedaConfigRepository moedaRepository;
+    private final MoedaConfigService moedaService;
+    private final DinheiroInicialRepository dinheiroRepository;
     private final ConfiguracaoNivelRepository nivelRepository;
     private final PresencaConfigRepository presencaRepository;
     private final ConfiguracaoRacaRepository racaRepository;
@@ -147,6 +153,13 @@ public class ConfigExportImportService {
         var nomesTiposItem = nomes(listaTiposItem, TipoItemConfig::getId, TipoItemConfig::getNome);
         var nomesItens = nomes(listaItens, ItemConfig::getId, ItemConfig::getNome);
 
+        var listaMoedas = moedaRepository.findByJogoIdOrderByOrdemExibicaoAscIdAsc(jogoId);
+        var nomesMoedas = nomes(listaMoedas, MoedaConfig::getId, MoedaConfig::getNome);
+        var moedas = listaMoedas.stream()
+                .map(m -> new ConfigExportResponse.MoedaExport(
+                        m.getNome(), m.getCor(), m.getOrdemExibicao(), m.getRelacao(), m.isPrecoCatalogo()))
+                .toList();
+
         var atributos = listaAtributos.stream()
                 .map(a -> new ConfigExportResponse.AtributoExport(
                         a.getNome(), a.getAbreviacao(), a.getDescricao(),
@@ -199,7 +212,8 @@ public class ConfigExportImportService {
                                         nome(nomesItens, e.getItemConfig(), ItemConfig::getId),
                                         e.isObrigatorio(), e.getGrupoEscolha(), e.getQuantidade()))
                                 .filter(e -> e.itemNome() != null)
-                                .toList()))
+                                .toList(),
+                        dinheiroDoArquivo(dinheiroRepository.findByClasseId(c.getId()), nomesMoedas)))
                 .toList();
 
         var dadosProspeccao = ativos(dadoProspeccaoRepository.findByJogoIdOrderByOrdemExibicao(jogoId)).stream()
@@ -260,7 +274,8 @@ public class ConfigExportImportService {
                                         nome(nomesItens, e.getItemConfig(), ItemConfig::getId),
                                         e.isObrigatorio(), e.getGrupoEscolha(), e.getQuantidade()))
                                 .filter(e -> e.itemNome() != null)
-                                .toList()))
+                                .toList(),
+                        dinheiroDoArquivo(dinheiroRepository.findByRacaId(r.getId()), nomesMoedas)))
                 .toList();
 
         var vantagens = listaVantagens.stream()
@@ -382,7 +397,7 @@ public class ConfigExportImportService {
                 dadosProspeccao, generos, indoles, membrosCorpo, niveis,
                 presencas, racas, vantagens,
                 categorias, pontosVantagem, raridades, tiposItem, itens, habilidades, dificuldadesNpc,
-                regras
+                regras, moedas
         );
     }
 
@@ -465,6 +480,26 @@ public class ConfigExportImportService {
                         bonusService.atualizar(id, dados);
                     });
         }
+
+        // Moedas (antes de classes e raças, que as citam no dinheiro inicial)
+        boolean precoMarcado = moedaRepository.findByJogoIdOrderByOrdemExibicaoAscIdAsc(jogoId).stream()
+                .anyMatch(MoedaConfig::isPrecoCatalogo);
+        for (var item : request.moedas()) {
+            if (item.relacao() != null && item.relacao() < 1) {
+                throw new ValidationException("Moeda '" + item.nome() + "': a relação é de 1 para cima");
+            }
+            boolean marcar = !precoMarcado && Boolean.TRUE.equals(item.precoCatalogo());
+            precoMarcado |= marcar;
+            gravar(MoedaConfig.class, jogoId, "nome", item.nome(), item, MoedaConfig.builder()
+                    .jogo(jogo)
+                    .nome(item.nome())
+                    .cor(item.cor())
+                    .ordemExibicao(ou(item.ordemExibicao(), 0))
+                    .relacao(item.relacao())
+                    .precoCatalogo(marcar)
+                    .build(), moedaRepository::save);
+        }
+        moedaService.recalcular(jogoId);
 
         // Classes
 
@@ -681,6 +716,11 @@ public class ConfigExportImportService {
         var racas = porNome(racaRepository.findByJogoIdOrderByOrdemExibicao(jogoId), Raca::getNome);
         var vantagens = porNome(vantagemRepository.findByJogoIdOrderByOrdemExibicao(jogoId), VantagemConfig::getNome);
 
+        var moedas = porNome(moedaRepository.findByJogoIdOrderByOrdemExibicaoAscIdAsc(jogoId), MoedaConfig::getNome);
+        classesNovas.forEach((classe, item) ->
+                importarDinheiro(item.dinheiroInicial(), moedas, jogoId, classe.getId(), null));
+        racasNovas.forEach((raca, item) ->
+                importarDinheiro(item.dinheiroInicial(), moedas, jogoId, null, raca.getId()));
         vantagensNovas.forEach((vantagem, item) -> importarSubRecursosDeVantagem(
                 vantagem, item, atributos, aptidoes, bonus, membros, vantagens, racas, classes));
         classesNovas.forEach((classe, item) -> importarSubRecursosDeClasse(
@@ -783,13 +823,15 @@ public class ConfigExportImportService {
                     "aptidaoBonus", "classe_aptidao_bonus.classe_id",
                     "pontos", "classe_pontos_config.classe_personagem_id",
                     "vantagensPreDefinidas", "classe_vantagem_predefinida.classe_personagem_id",
-                    "equipamentosIniciais", "classe_equipamentos_iniciais.classe_id"),
+                    "equipamentosIniciais", "classe_equipamentos_iniciais.classe_id",
+                    "dinheiroInicial", "dinheiro_inicial.classe_id"),
             Raca.class, Map.of(
                     "bonusAtributos", "raca_bonus_atributos.raca_id",
                     "classesPermitidas", "raca_classes_permitidas.raca_id",
                     "pontos", "raca_pontos_config.raca_id",
                     "vantagensPreDefinidas", "raca_vantagem_predefinida.raca_id",
-                    "equipamentosIniciais", "raca_equipamentos_iniciais.raca_id"),
+                    "equipamentosIniciais", "raca_equipamentos_iniciais.raca_id",
+                    "dinheiroInicial", "dinheiro_inicial.raca_id"),
             ItemConfig.class, Map.of(
                     "efeitos", "item_efeitos.item_config_id",
                     "requisitos", "item_requisitos.item_config_id"),
@@ -818,6 +860,8 @@ public class ConfigExportImportService {
                     usoEm("ficha_vantagens x join vantagem_config c on c.id = x.vantagem_config_id",
                             "c.categoria_vantagem_id = :id")),
             Map.entry(ItemConfig.class, usoEm("ficha_itens x", "x.item_config_id = :id")),
+            Map.entry(MoedaConfig.class, "select count(*) from ficha_moedas x join fichas f on f.id = x.ficha_id "
+                    + "where f.deleted_at is null and x.moeda_id = :id and x.quantidade <> 0"),
             Map.entry(RaridadeItemConfig.class,
                     usoEm("ficha_itens x left join item_configs c on c.id = x.item_config_id",
                             "(x.raridade_id = :id or c.raridade_id = :id)")),
@@ -1089,6 +1133,28 @@ public class ConfigExportImportService {
                         .grupoEscolha(e.grupoEscolha())
                         .quantidade(ou(e.quantidade(), 1))
                         .build());
+            }
+        }
+    }
+
+    private static List<ConfigExportResponse.DinheiroExport> dinheiroDoArquivo(List<DinheiroInicial> linhas,
+                                                                               Map<Long, String> nomesMoedas) {
+        return linhas.stream()
+                .filter(d -> nomesMoedas.containsKey(d.getMoedaId()))
+                .map(d -> new ConfigExportResponse.DinheiroExport(nomesMoedas.get(d.getMoedaId()), d.getQuantidade()))
+                .toList();
+    }
+
+    private void importarDinheiro(List<ConfigExportResponse.DinheiroExport> linhas, Map<String, MoedaConfig> moedas,
+                                  Long jogoId, Long classeId, Long racaId) {
+        Set<Long> gravadas = new HashSet<>();
+        for (var d : lista(linhas)) {
+            MoedaConfig moeda = buscar(moedas, d.moedaNome());
+            // O arquivo pode ter sido editado à mão: quantidade fora da regra ou moeda repetida ficam de fora
+            if (moeda != null && d.quantidade() != null && d.quantidade() > 0
+                    && d.quantidade() <= MoedaConfigService.MAXIMO && gravadas.add(moeda.getId())) {
+                dinheiroRepository.save(DinheiroInicial.builder().jogoId(jogoId).classeId(classeId).racaId(racaId)
+                        .moedaId(moeda.getId()).quantidade(d.quantidade()).build());
             }
         }
     }

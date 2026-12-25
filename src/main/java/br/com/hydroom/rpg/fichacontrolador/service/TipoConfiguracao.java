@@ -21,6 +21,7 @@ public enum TipoConfiguracao {
     INDOLE(IndoleConfig.class, "Índole"),
     ITEM(ItemConfig.class, "ItemConfig"),
     MEMBRO_CORPO(MembroCorpoConfig.class, "Membro do corpo"),
+    MOEDA(MoedaConfig.class, "Moeda"),
     NIVEL(NivelConfig.class, "Nível"),
     NPC_DIFICULDADE(NpcDificuldadeConfig.class, "NpcDificuldadeConfig"),
     PONTOS_VANTAGEM(PontosVantagemConfig.class, "Pontos de Vantagem"),

@@ -40,7 +40,8 @@ public record ConfigExportResponse(
         List<HabilidadeExport> habilidades,
         List<DificuldadeNpcExport> dificuldadesNpc,
         RegrasExport regras
-) {
+,
+        List<MoedaExport> moedas) {
     /** Partes desligadas por nome de ParteDoJogo; nome desconhecido é ignorado. */
     public record RegrasExport(
             List<String> partesDesligadas,
@@ -95,7 +96,8 @@ public record ConfigExportResponse(
             List<PontosNivelExport> pontos,
             List<VantagemPreDefinidaExport> vantagensPreDefinidas,
             List<EquipamentoInicialExport> equipamentosIniciais
-    ) {}
+    ,
+            List<DinheiroExport> dinheiroInicial) {}
 
     public record DadoProspeccaoExport(
             String nome,
@@ -147,7 +149,8 @@ public record ConfigExportResponse(
             List<VantagemPreDefinidaExport> vantagensPreDefinidas,
             AparenciaRacaExport aparencia,
             List<EquipamentoInicialExport> equipamentosIniciais
-    ) {}
+    ,
+            List<DinheiroExport> dinheiroInicial) {}
 
     /** Nulo em arquivo exportado antes de a raça ter aparência. */
     public record AparenciaRacaExport(
@@ -283,4 +286,8 @@ public record ConfigExportResponse(
     ) {}
 
     public record ValorAtributoExport(String atributoNome, Integer valorBase) {}
+
+    public record MoedaExport(String nome, String cor, Integer ordemExibicao, Long relacao, Boolean precoCatalogo) {}
+
+    public record DinheiroExport(String moedaNome, Long quantidade) {}
 }

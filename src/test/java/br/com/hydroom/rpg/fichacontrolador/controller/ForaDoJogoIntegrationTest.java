@@ -137,6 +137,12 @@ class ForaDoJogoIntegrationTest extends ContratoMvcTestBase {
         String ajuste = "{\"alvo\":\"VIDA\",\"valor\":1,\"nome\":\"Bênção\"}";
         corpos.put("POST /api/v1/fichas/{fichaId}/ajustes", ajuste);
         corpos.put("PUT /api/v1/fichas/{fichaId}/ajustes/{ajusteId}", ajuste);
+        corpos.put("POST /api/v1/fichas/{fichaId}/carteira/movimentos",
+                "{\"id\":\"varredura-001\",\"itens\":[{\"moedaId\":1,\"valor\":1}]}");
+        corpos.put("POST /api/v1/fichas/{fichaId}/carteira/trocas",
+                "{\"id\":\"varredura-002\",\"deMoedaId\":1,\"paraMoedaId\":2,\"quantidade\":100}");
+        corpos.put("POST /api/v1/fichas/{fichaId}/titulos", "{\"nome\":\"Guardião\"}");
+        corpos.put("PUT /api/v1/fichas/{fichaId}/titulos/exibido", "{}");
         sincronizar();
     }
 
@@ -386,13 +392,23 @@ class ForaDoJogoIntegrationTest extends ContratoMvcTestBase {
                 .nome("Bênção").categoria(CategoriaAjuste.OUTROS).build();
         FichaItemEfeito efeito = FichaItemEfeito.builder().fichaItem(item).alvo(AlvoEfeito.VIDA).valor(1)
                 .nome("Bênção").build();
-        for (Object filho : List.of(vantagem, item, efeito, imagem, pasta, anotacao, uso, ajusteDaFicha)) {
+        FichaTitulo titulo = FichaTitulo.builder().ficha(ficha).nome("Guardião").build();
+        for (Object filho : List.of(vantagem, item, efeito, imagem, pasta, anotacao, uso, ajusteDaFicha, titulo)) {
             entityManager.persist(filho);
         }
         sincronizar();
-        return Map.of("efeitos", efeito.getId(), "ajustes", ajusteDaFicha.getId(), "vantagens", vantagem.getId(), "insolitus", vantagemConfigId, "itens", item.getId(),
-                "imagens", imagem.getId(), "anotacao-pastas", pasta.getId(), "anotacoes", anotacao.getId(),
-                "usos", uso.getId(), "visibilidade", jogador.getId());
+        return Map.ofEntries(
+                Map.entry("titulos", titulo.getId()),
+                Map.entry("efeitos", efeito.getId()),
+                Map.entry("ajustes", ajusteDaFicha.getId()),
+                Map.entry("vantagens", vantagem.getId()),
+                Map.entry("insolitus", vantagemConfigId),
+                Map.entry("itens", item.getId()),
+                Map.entry("imagens", imagem.getId()),
+                Map.entry("anotacao-pastas", pasta.getId()),
+                Map.entry("anotacoes", anotacao.getId()),
+                Map.entry("usos", uso.getId()),
+                Map.entry("visibilidade", jogador.getId()));
     }
 
     private <T> List<Long> ids(String consulta, Class<T> tipo, Function<T, Long> id) {

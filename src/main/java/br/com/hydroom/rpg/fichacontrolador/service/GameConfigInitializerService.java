@@ -11,6 +11,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.*;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoItemEfeito;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.repository.*;
+import br.com.hydroom.rpg.fichacontrolador.service.configuracao.MoedaConfigService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -75,6 +76,7 @@ public class GameConfigInitializerService {
     private final ItemConfigRepository itemConfigRepository;
     private final ClasseEquipamentoInicialRepository classeEquipamentoRepository;
     private final DefaultKitsProvider kitsProvider;
+    private final MoedaConfigRepository moedaRepository;
 
     // Provider de dados default
     private final GameDefaultConfigProvider defaultProvider;
@@ -129,6 +131,7 @@ public class GameConfigInitializerService {
         log.debug("Criando atributos...");
         List<AtributoConfig> atributos = createAtributos(jogo, defaultProvider.getDefaultAtributos());
         criarFaixasDeCarga(jogo, atributos);
+        moedaRepository.saveAll(MoedaConfigService.padrao(jogo));
 
         // 4. Criar tipos de aptidão (FISICA e MENTAL)
         log.debug("Criando tipos de aptidão...");

@@ -3,6 +3,7 @@ package br.com.hydroom.rpg.fichacontrolador.service;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
 import br.com.hydroom.rpg.fichacontrolador.repository.ClassePontosConfigRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoNivelRepository;
+import br.com.hydroom.rpg.fichacontrolador.repository.FichaVantagemRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.PontosVantagemConfigRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.RacaPontosConfigRepository;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +26,7 @@ public class PontosFichaService {
     private final PontosVantagemConfigRepository pontosVantagemConfigRepository;
     private final ClassePontosConfigRepository classePontosConfigRepository;
     private final RacaPontosConfigRepository racaPontosConfigRepository;
+    private final FichaVantagemRepository fichaVantagemRepository;
 
     /**
      * Totais concedidos à ficha.
@@ -60,6 +62,10 @@ public class PontosFichaService {
                     .findByRacaIdAndNivelLessThanEqual(ficha.getRaca().getId(), nivelAtual);
             atributo += daRaca.stream().mapToInt(r -> valor(r.getPontosAtributo())).sum();
             vantagem += daRaca.stream().mapToInt(r -> valor(r.getPontosVantagem())).sum();
+        }
+
+        if (ficha.getId() != null) {
+            vantagem += fichaVantagemRepository.somarPontosDevolvidos(ficha.getId());
         }
 
         return new PontosFicha(atributo, aptidao, vantagem, !niveis.isEmpty());

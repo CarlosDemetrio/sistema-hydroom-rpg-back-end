@@ -22,6 +22,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.FichaVantagem;
 import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
 import br.com.hydroom.rpg.fichacontrolador.model.VantagemConfig;
 import br.com.hydroom.rpg.fichacontrolador.model.VantagemPreRequisito;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.FichaStatus;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.OrigemVantagem;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoPreRequisito;
@@ -45,6 +46,7 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -65,6 +67,8 @@ import java.util.stream.Collectors;
 @Transactional(readOnly = true)
 @RequiredArgsConstructor
 public class FichaVantagemService {
+
+    private static final String SO_O_MESTRE_DA = "Só o Mestre pode dar esta desvantagem";
 
     private final FichaRepository fichaRepository;
     private final FichaVantagemRepository fichaVantagemRepository;
@@ -114,22 +118,34 @@ public class FichaVantagemService {
                     + "' é um Insólitus: não pode ser comprado, apenas concedido pelo Mestre.");
         }
 
+        boolean desvantagem = vantagemConfig.getTipoVantagem() == TipoVantagem.DESVANTAGEM;
+        boolean mestre = desvantagem && ehMestre(ficha);
+        if (desvantagem && !mestre) {
+            if (!Boolean.TRUE.equals(vantagemConfig.getPermiteEscolhaJogador())) {
+                throw new BusinessException(SO_O_MESTRE_DA);
+            }
+            exigirRascunho(ficha);
+        }
+
         // 5. Verificar pré-requisitos (lógica polimórfica OR-por-tipo AND-entre-tipos)
-        List<VantagemPreRequisito> preRequisitos = vantagemPreRequisitoRepository.findByVantagemId(vantagemConfigId);
+        // Desvantagem dada pelo Mestre é maldição: não confere pré-requisito
+        List<VantagemPreRequisito> preRequisitos = mestre ? List.of()
+                : vantagemPreRequisitoRepository.findByVantagemId(vantagemConfigId);
         if (!preRequisitos.isEmpty()) {
             verificarPreRequisitosPolimorficos(ficha, "comprar '" + vantagemConfig.getNome() + "'", preRequisitos);
         }
 
         // 6. Calcular custo para nível 1
-        int custo = formulaEvaluatorService.calcularCustoVantagem(
+        int custo = desvantagem ? 0 : formulaEvaluatorService.calcularCustoVantagem(
                 vantagemConfig.getFormulaCusto(), 0, 1);
         validarSaldo(ficha, custo);
 
         // 7. Criar (ou restaurar a revogada) e salvar FichaVantagem
         FichaVantagem fichaVantagem = novaOuRestaurada(revogada, ficha, vantagemConfig);
         fichaVantagem.setCustoPago(custo);
-        fichaVantagem.setConcedidoPeloMestre(false);
-        fichaVantagem.setOrigem(OrigemVantagem.JOGADOR);
+        fichaVantagem.setPontosDevolvidos(pontosDevolvidos(vantagemConfig, 1));
+        fichaVantagem.setConcedidoPeloMestre(mestre);
+        fichaVantagem.setOrigem(mestre ? OrigemVantagem.MESTRE : OrigemVantagem.JOGADOR);
 
         fichaVantagem = fichaVantagemRepository.save(fichaVantagem);
         fichaService.recalcularFicha(fichaId);
@@ -165,8 +181,17 @@ public class FichaVantagemService {
         // 3. Verificar acesso de escrita
         verificarAcessoEscrita(fichaVantagem.getFicha());
 
+        boolean desvantagem = fichaVantagem.getVantagemConfig().getTipoVantagem() == TipoVantagem.DESVANTAGEM;
+        boolean mestre = desvantagem && ehMestre(fichaVantagem.getFicha());
+        if (desvantagem && !mestre) {
+            if (!comprada(fichaVantagem)) {
+                throw new BusinessException(SO_O_MESTRE_DA);
+            }
+            exigirRascunho(fichaVantagem.getFicha());
+        }
+
         // Quem comprou só sobe mantendo os requisitos; o que o Mestre ou a classe deu, não
-        if (comprada(fichaVantagem)) {
+        if (comprada(fichaVantagem) && !mestre) {
             verificarPreRequisitosPolimorficos(fichaVantagem.getFicha(),
                     "subir '" + fichaVantagem.getVantagemConfig().getNome() + "'",
                     vantagemPreRequisitoRepository.findByVantagemId(fichaVantagem.getVantagemConfig().getId()));
@@ -184,12 +209,16 @@ public class FichaVantagemService {
         int novoNivel = fichaVantagem.getNivelAtual() + 1;
 
         // 6. Recalcular custo para o novo nível
-        int novoCusto = formulaEvaluatorService.calcularCustoVantagem(
+        int novoCusto = desvantagem ? 0 : formulaEvaluatorService.calcularCustoVantagem(
                 fichaVantagem.getVantagemConfig().getFormulaCusto(), 0, novoNivel);
         // O custo pago é o do nível atual, então subir cobra só a diferença
         validarSaldo(fichaVantagem.getFicha(), novoCusto - fichaVantagem.getCustoPago());
         fichaVantagem.setNivelAtual(novoNivel);
         fichaVantagem.setCustoPago(novoCusto);
+        // Desvantagem da classe ou raça não devolve ponto, nem quando sobe
+        if (desvantagem && fichaVantagem.getOrigem() != OrigemVantagem.SISTEMA) {
+            fichaVantagem.setPontosDevolvidos(pontosDevolvidos(fichaVantagem.getVantagemConfig(), novoNivel));
+        }
 
         fichaVantagem = fichaVantagemRepository.save(fichaVantagem);
         fichaService.recalcularFicha(fichaId);
@@ -247,13 +276,18 @@ public class FichaVantagemService {
 
     /**
      * Revoga uma vantagem de uma ficha (soft delete).
-     * Apenas o Mestre pode revogar qualquer vantagem (inclusive Insolitus).
+     * O Mestre revoga qualquer vantagem (inclusive Insolitus). O dono da ficha só retira a
+     * desvantagem que ele escolheu, em rascunho e sem deixar o saldo negativo.
      *
      * @param fichaId ID da ficha
      * @param fichaVantagemId ID da FichaVantagem
      */
     @Transactional
     public void revogarVantagem(Long fichaId, Long fichaVantagemId) {
+        // Antes de qualquer leitura: o saldo conferido é o que vale na hora de gravar
+        fichaRepository.findByIdParaAlterar(fichaId);
+        fichaRepository.findByIdWithRelationships(fichaId);
+
         // 1. Buscar FichaVantagem
         FichaVantagem fichaVantagem = fichaVantagemRepository.findById(fichaVantagemId)
                 .orElseThrow(() -> new ResourceNotFoundException("FichaVantagem não encontrada: " + fichaVantagemId));
@@ -263,14 +297,27 @@ public class FichaVantagemService {
             throw new ForbiddenException("Esta vantagem não pertence à ficha informada.");
         }
 
-        // 3. Verificar que usuario e Mestre
-        verificarAcessoMestre(fichaVantagem.getFicha());
+        // 3. Mestre, ou o dono tirando a desvantagem que escolheu
+        Ficha ficha = fichaVantagem.getFicha();
+        boolean mestre = ehMestre(ficha);
+        if (!mestre) {
+            verificarAcessoEscrita(ficha);
+            if (fichaVantagem.getVantagemConfig().getTipoVantagem() != TipoVantagem.DESVANTAGEM
+                    || !comprada(fichaVantagem) || ficha.getStatus() != FichaStatus.RASCUNHO) {
+                throw new ForbiddenException("Apenas o Mestre pode realizar esta operação.");
+            }
+            int devolvidos = Objects.requireNonNullElse(fichaVantagem.getPontosDevolvidos(), 0);
+            if (!ficha.isNpc() && devolvidos > 0 && saldoDeVantagem(ficha) < devolvidos) {
+                throw new BusinessException(
+                        "Você já usou os pontos desta desvantagem. Peça ao Mestre para retirá-la.");
+            }
+        }
 
         // 4. Soft delete
         fichaVantagem.delete();
         fichaVantagemRepository.save(fichaVantagem);
         fichaService.recalcularFicha(fichaId);
-        log.info("Vantagem '{}' revogada da ficha {} pelo Mestre",
+        log.info("Vantagem '{}' revogada da ficha {}",
                 fichaVantagem.getVantagemConfig().getNome(), fichaId);
         eventos.ficha(fichaVantagem.getFicha(), Parte.VANTAGENS, "retirou " + fichaVantagem.getVantagemConfig().getNome());
     }
@@ -308,19 +355,27 @@ public class FichaVantagemService {
                 .findByJogoId(ficha.getJogo().getId()).stream()
                 .collect(Collectors.groupingBy(p -> p.getVantagem().getId()));
         Situacao situacao = situacaoDe(ficha);
+        boolean mestre = ehMestre(ficha);
 
         return vantagemConfigRepository.findByJogoIdOrderByOrdemExibicao(ficha.getJogo().getId()).stream()
                 .filter(config -> config.getTipoVantagem() != TipoVantagem.INSOLITUS)
+                // Desvantagem que o jogador não pode escolher só aparece se a ficha já a tem
+                .filter(config -> mestre || config.getTipoVantagem() != TipoVantagem.DESVANTAGEM
+                        || Boolean.TRUE.equals(config.getPermiteEscolhaJogador())
+                        || possuidas.containsKey(config.getId()))
                 .map(config -> avaliar(ficha, config, possuidas.get(config.getId()), saldo,
-                        preRequisitos.getOrDefault(config.getId(), List.of()), situacao))
+                        preRequisitos.getOrDefault(config.getId(), List.of()), situacao, mestre))
                 .toList();
     }
 
     private VantagemDisponivelResponse avaliar(Ficha ficha, VantagemConfig config,
                                                FichaVantagem possuida, int saldo,
-                                               List<VantagemPreRequisito> preRequisitos, Situacao situacao) {
+                                               List<VantagemPreRequisito> preRequisitos, Situacao situacao,
+                                               boolean mestre) {
         boolean comprada = possuida != null && comprada(possuida);
-        List<String> faltando = possuida == null || comprada
+        boolean desvantagem = config.getTipoVantagem() == TipoVantagem.DESVANTAGEM;
+        // O Mestre não precisa de pré-requisito para dar uma desvantagem
+        List<String> faltando = (possuida == null && !(mestre && desvantagem)) || comprada
                 ? motivosDePreRequisitos(ficha, situacao, preRequisitos) : List.of();
         // Comprada que perdeu o perfil ou um requisito: aparece, mas não trava o salvar
         boolean irregular = comprada
@@ -333,7 +388,12 @@ public class FichaVantagemService {
             motivos.add("Já está no nível máximo");
             motivos.addAll(faltando);
         } else {
-            motivos.addAll(faltando);
+            if (!(mestre && desvantagem)) {
+                motivos.addAll(faltando);
+            }
+            if (desvantagem && !mestre && ficha.getStatus() != FichaStatus.RASCUNHO) {
+                motivos.add("Só na criação");
+            }
 
             custo = custoDoProximoNivel(config, possuida);
             if (custo == null) {
@@ -392,6 +452,22 @@ public class FichaVantagemService {
         return existente;
     }
 
+    private int pontosDevolvidos(VantagemConfig config, int nivel) {
+        return config.getTipoVantagem() == TipoVantagem.DESVANTAGEM && config.getPontosDevolvidos() != null
+                ? config.getPontosDevolvidos() * nivel : 0;
+    }
+
+    private void exigirRascunho(Ficha ficha) {
+        if (ficha.getStatus() != FichaStatus.RASCUNHO) {
+            throw new BusinessException("Desvantagem só pode ser escolhida na criação");
+        }
+    }
+
+    private boolean ehMestre(Ficha ficha) {
+        return jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
+                ficha.getJogo().getId(), getUsuarioAtual().getId(), RoleJogo.MESTRE);
+    }
+
     private FichaVantagem novaOuRestaurada(Optional<FichaVantagem> revogada, Ficha ficha, VantagemConfig config) {
         FichaVantagem fichaVantagem = revogada.orElseGet(() -> FichaVantagem.builder()
                 .ficha(ficha)
@@ -399,6 +475,7 @@ public class FichaVantagemService {
                 .build());
         fichaVantagem.restore();
         fichaVantagem.setNivelAtual(1);
+        fichaVantagem.setPontosDevolvidos(0);
         return fichaVantagem;
     }
 

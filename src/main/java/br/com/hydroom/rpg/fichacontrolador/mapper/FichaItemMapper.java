@@ -31,6 +31,8 @@ public interface FichaItemMapper {
     @Mapping(target = "efeitos", ignore = true)
     @Mapping(target = "efeitosProprios", ignore = true)
     @Mapping(target = "dados", ignore = true)
+    @Mapping(target = "podeEquipar", ignore = true)
+    @Mapping(target = "motivos", ignore = true)
     FichaItemResponse toResponse(FichaItem fichaItem);
 
     /** Item do catálogo não grava a raridade: vale a do catálogo. */

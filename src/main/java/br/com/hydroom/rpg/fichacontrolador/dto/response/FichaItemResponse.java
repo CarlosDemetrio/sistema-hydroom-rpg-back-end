@@ -33,7 +33,10 @@ public record FichaItemResponse(
         List<String> efeitos,
         List<EfeitoProprio> efeitosProprios,
         /** Só com o item equipado e inteiro. */
-        List<DadoItem> dados
+        List<DadoItem> dados,
+        boolean podeEquipar,
+        /** Por que a ficha não atende aos requisitos hoje; vazio quando atende. */
+        List<String> motivos
 ) {
     public record DadoItem(String nome, String dado) {}
 

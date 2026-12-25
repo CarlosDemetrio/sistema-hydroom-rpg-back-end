@@ -23,6 +23,7 @@ public class FichaItemDetalhes {
     private final CargaService cargaService;
     private final PartesDoJogoService partesDoJogoService;
     private final NomesDosAlvos nomesDosAlvos;
+    private final AvaliadorRequisitosItem avaliadorRequisitosItem;
 
     public FichaItemResponse responder(FichaItem item) {
         return responder(List.of(item)).getFirst();
@@ -38,11 +39,15 @@ public class FichaItemDetalhes {
         // Só lê as configurações se algum item tiver efeito próprio
         Map<AlvoEfeito, Map<Long, String>> nomes = itens.stream().allMatch(i -> i.getEfeitosProprios().isEmpty())
                 ? Map.of() : nomesDosAlvos.doJogo(jogoId);
-        return itens.stream().map(item -> responder(item, partes, nomes)).toList();
+        // Uma leitura da ficha para todos, sobre os totais de agora
+        AvaliadorRequisitosItem.Situacao situacao =
+                avaliadorRequisitosItem.situacao(itens.getFirst().getFicha(), List.of());
+        return itens.stream().map(item -> responder(item, partes, nomes,
+                item.getItemConfig() == null ? List.of() : situacao.motivos(item.getItemConfig()))).toList();
     }
 
     private FichaItemResponse responder(FichaItem item, PartesDoJogo partes,
-                                        Map<AlvoEfeito, Map<Long, String>> nomes) {
+                                        Map<AlvoEfeito, Map<Long, String>> nomes, List<String> motivos) {
         boolean pesa = partes.ligada(ParteDoJogo.PESO_CARGA);
         boolean desgasta = partes.ligada(ParteDoJogo.DURABILIDADE);
         boolean inteiro = !desgasta || item.getDuracaoAtual() == null || item.getDuracaoAtual() != 0;
@@ -75,7 +80,9 @@ public class FichaItemDetalhes {
                         ? TextoEfeitoItem.dados(item).stream()
                                 .map(d -> new FichaItemResponse.DadoItem(d.nome(), d.dado()))
                                 .toList()
-                        : List.of()
+                        : List.of(),
+                motivos.isEmpty(),
+                motivos
         );
     }
 }

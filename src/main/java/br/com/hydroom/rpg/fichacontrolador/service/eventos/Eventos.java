@@ -113,6 +113,12 @@ public class Eventos {
         publicar(destinos, evento("participantes", jogoId, null, null, agora(), aprovados, oQue));
     }
 
+    /** Alguém da mesa mudou de aparência: todos os aprovados releem os participantes. */
+    public void aparencia(Long jogoId) {
+        List<Pessoa> aprovados = aprovados(jogoId);
+        publicar(todos(aprovados), evento("participantes", jogoId, null, null, agora(), aprovados, null));
+    }
+
     /** O jogo mudou. Em exclusão, chamar antes de remover as participações. */
     public void jogo(Long jogoId, String oQue) {
         List<Pessoa> aprovados = aprovados(jogoId);

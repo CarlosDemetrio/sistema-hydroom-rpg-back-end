@@ -373,9 +373,9 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | FE-62 a tela reage sozinha (A, B, D, E, F) | Builder FE - Vigília | bc672cd ([entrega](pacotes/FE-62-ENTREGA.md)) | APROVADO ([parecer](achados/REVISAO-FE-62.md)) |
 | BE-38 canal ao vivo: conta bloqueada e espera longa | Builder BE - Boia | fix/be-canal (wt-canal) | item 1 integrado (1ba949ae, [entrega](pacotes/BE-38-ENTREGA.md)); item 2: sem travamento em carga leve, lentidão vira BE-40 ([ficha](pacotes/BE-38.md)) |
 | 3b aparência e origem (163b577) | QA - Vigia | | PASSOU ([relatório](achados/QA-APARENCIA.md)); miúdos no FE-63 |
-| FE-63 miúdos da aparência | Builder FE - Vigília | fix/fe-aparencia-miudos (wt-reage) | em construção ([ficha](pacotes/FE-63.md)) |
+| FE-63 miúdos da aparência | Builder FE - Vigília | fix/fe-aparencia-miudos (wt-reage) | entregue em 1ebf23c ([entrega](pacotes/FE-63-ENTREGA.md)), na junção 6; falta 3a, à espera da renovação do limite do plano |
 | Junção 5 na versão de trabalho (38469c0) | Orquestrador | front fix/revisao-geral | 3230 testes, build ok; 3b do peso e do voltar com o Vigia |
-| Junção 6 das telas | Orquestrador | fix/fe-juncao-6: selects 93a8098 APROVADO ([parecer](achados/REVISAO-FE-61-2.md)) ; menos idas ao servidor (3ff9792) APROVADO ([parecer](achados/REVISAO-BE-30-2.md)) | espera FE-62 e FE-63 |
+| Junção 6 das telas | Orquestrador | fix/fe-juncao-6: selects 93a8098 APROVADO ([parecer](achados/REVISAO-FE-61-2.md)) ; menos idas ao servidor (3ff9792) APROVADO ([parecer](achados/REVISAO-BE-30-2.md)) ; FE-62 e FE-63 juntados em d30a844 | suíte rodando; não vai para o F antes do Vigia terminar e do 3a do FE-63 |
 | FE-37 desvantagens na tela | Builder FE - Amuleto | fix/fe-desvantagens (wt-desv, sobre 454134c) | em construção ([pacote](pacotes/FE-37.md)); publica com BE-20C |
 | BE-39 NPC visível: só nome e imagem para o Jogador | Builder BE - Alforje | fix/be-npc-visivel (wt-npc) | em construção ([ficha](pacotes/BE-39.md)); FE-64 depois |
 | BE-40 mudança de regra em tempo proporcional ao número de fichas | Builder BE - Boia | fix/be-recalculo (wt-canal) | em construção ([medidas](achados/BE-38-ESPERA.md)) |

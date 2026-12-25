@@ -72,6 +72,12 @@ public class UsoConfiguracaoService {
                 "select e.itemConfig.id from ItemEfeito e where e." + campo + ".id = :id");
     }
 
+    private static Uso efeitoDeCondicao(AlvoEfeito alvo) {
+        return uso("condição (como efeito)", "condições (como efeito)", "CondicaoConfig",
+                "select c.id from CondicaoConfig c join c.efeitos e where e.alvo = "
+                        + AlvoEfeito.class.getName() + "." + alvo.name() + " and e.alvoConfigId = :id");
+    }
+
     private static Uso doJogo(String singular, String plural, String entidade, String campo) {
         return uso(singular, plural, entidade, "select e.id from " + entidade + " e where e." + campo + ".id = :id");
     }
@@ -81,6 +87,7 @@ public class UsoConfiguracaoService {
                     raca("RacaBonusAtributo", "atributo"),
                     efeitoDeVantagem("atributoAlvo"),
                     efeitoDeItem("atributoAlvo"),
+                    efeitoDeCondicao(AlvoEfeito.ATRIBUTO),
                     preRequisito("atributo"),
                     uso("dificuldade de NPC", "dificuldades de NPC", "NpcDificuldadeConfig",
                             "select e.npcDificuldadeConfig.id from NpcDificuldadeAtributo e where e.atributoConfig.id = :id"),
@@ -90,6 +97,7 @@ public class UsoConfiguracaoService {
                     classe("ClasseAptidaoBonus", "classe", "aptidao"),
                     efeitoDeVantagem("aptidaoAlvo"),
                     efeitoDeItem("aptidaoAlvo"),
+                    efeitoDeCondicao(AlvoEfeito.APTIDAO),
                     preRequisito("aptidao"),
                     ficha("FichaAptidao", "e.aptidaoConfig.id = :id and (coalesce(e.base, 0) <> 0 "
                             + "or coalesce(e.sorte, 0) <> 0 or coalesce(e.classe, 0) <> 0 or coalesce(e.outros, 0) <> 0)"))),
@@ -97,6 +105,7 @@ public class UsoConfiguracaoService {
                     classe("ClasseBonus", "classe", "bonus"),
                     efeitoDeVantagem("bonusAlvo"),
                     efeitoDeItem("bonusAlvo"),
+                    efeitoDeCondicao(AlvoEfeito.BONUS),
                     ficha("FichaBonus", "e.bonusConfig.id = :id and (coalesce(e.gloria, 0) <> 0 "
                             + "or coalesce(e.outros, 0) <> 0)"))),
             Map.entry(VantagemConfig.class, List.of(
@@ -129,6 +138,8 @@ public class UsoConfiguracaoService {
                     dinheiroInicial("raça", "raças", "Raca", "racaId"))),
             Map.entry(RaridadeItemConfig.class, List.of(
                     ficha("FichaItem", "e.raridade.id = :id"))),
+            Map.entry(CondicaoConfig.class, List.of(
+                    ficha("FichaCondicao", "e.condicao.id = :id"))),
             Map.entry(ItemConfig.class, List.of(
                     classe("ClasseEquipamentoInicial", "classe", "itemConfig"),
                     raca("RacaEquipamentoInicial", "itemConfig"),

@@ -15,6 +15,7 @@ public enum TipoConfiguracao {
     BONUS(BonusConfig.class, "Bônus"),
     CATEGORIA_VANTAGEM(CategoriaVantagem.class, "Categoria de Vantagem"),
     CLASSE(ClassePersonagem.class, "Classe"),
+    CONDICAO(CondicaoConfig.class, "Condição"),
     DADO_PROSPECCAO(DadoProspeccaoConfig.class, "Dado de prospecção"),
     GENERO(GeneroConfig.class, "Gênero"),
     HABILIDADE(HabilidadeConfig.class, "HabilidadeConfig"),

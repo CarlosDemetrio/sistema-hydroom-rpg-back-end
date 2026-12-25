@@ -63,7 +63,8 @@ public class FichaAparenciaService {
     /**
      * Grava o estado inteiro. No rascunho qualquer valor entra; depois dele, quem não é Mestre não
      * grava valor novo ou alterado fora da raça, nem apaga altura, idade, olhos ou cabelo já
-     * preenchidos. A exceção do Mestre cai quando outra pessoa muda a aparência.
+     * preenchidos. A exceção do Mestre cai quando outra pessoa grava um valor novo fora da raça ou
+     * deixa todos dentro dela.
      */
     @Transactional
     public AparenciaResponse salvar(Long fichaId, AparenciaRequest pedido) {
@@ -87,11 +88,10 @@ public class FichaAparenciaService {
 
         Set<String> mudou = camposMudados(atual, novo);
         boolean liberadoAntes = Boolean.TRUE.equals(atual.getForaDaRacaLiberado());
+        List<Violacao> violacoes = AvaliadorAparencia.violacoes(racaDa(ficha), novo);
         boolean liberado = mestre
                 ? (pedido.foraDaRacaLiberado() != null ? pedido.foraDaRacaLiberado() : liberadoAntes)
-                : liberadoAntes && mudou.isEmpty();
-
-        List<Violacao> violacoes = AvaliadorAparencia.violacoes(racaDa(ficha), novo);
+                : liberadoAntes && continuaLiberado(violacoes, mudou);
         if (!mestre && ficha.getStatus() != FichaStatus.RASCUNHO) {
             recusar(violacoes, mudou, obrigatoriosApagados(atual, novo));
         }
@@ -116,6 +116,15 @@ public class FichaAparenciaService {
             eventos.ficha(ficha, Parte.FICHA, "mudou a aparência");
         }
         return resposta(atual, violacoes);
+    }
+
+    /**
+     * A exceção do Mestre continua se nada limitado mudou, ou se tudo o que mudou está dentro da raça
+     * e ainda sobra algum campo fora dela para a exceção cobrir.
+     */
+    private static boolean continuaLiberado(List<Violacao> violacoes, Set<String> mudou) {
+        return mudou.isEmpty()
+                || !violacoes.isEmpty() && violacoes.stream().noneMatch(v -> mudou.contains(v.campo()));
     }
 
     /** Os obrigatórios para concluir que estavam preenchidos e o pedido deixa vazios. */

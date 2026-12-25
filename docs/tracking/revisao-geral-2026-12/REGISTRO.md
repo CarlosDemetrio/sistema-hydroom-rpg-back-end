@@ -379,3 +379,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | FE-37 desvantagens na tela | Builder FE - Amuleto | fix/fe-desvantagens (wt-desv, sobre 454134c) | em construção ([pacote](pacotes/FE-37.md)); publica com BE-20C |
 | BE-39 NPC visível: só nome e imagem para o Jogador | Builder BE - Alforje | fix/be-npc-visivel (wt-npc) | em construção ([ficha](pacotes/BE-39.md)); FE-64 depois |
 | BE-40 mudança de regra em tempo proporcional ao número de fichas | Builder BE - Boia | fix/be-recalculo (wt-canal) | em construção ([medidas](achados/BE-38-ESPERA.md)) |
+| BE-16A gastar item, fórmula e dado em item, efeito próprio, requisitos | Builder BE - Algibeira | fix/be-itens-uso (wt-itens) | em construção ([pacote](pacotes/BE-16A.md)); publica com FE-41 e FE-42 |

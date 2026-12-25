@@ -395,6 +395,11 @@ Game game = aGame()
 
 Um processo de teste por vez (`scripts/qa/um-teste.sh <comando>`), em um fork só e com 1 GB de heap (`pom.xml`).
 
+A fila atende por ordem de chegada, com o trabalho curto (até 10 classes ou arquivos, `tsc`, `eslint`) na frente
+do longo (suíte, montagem). O longo só é ultrapassado por quem chegar até 8 min depois dele.
+`scripts/qa/um-teste.sh --fila` mostra o que está rodando e quem espera. O tempo de espera e de execução de cada
+pedido fica em `$TMPDIR/ficha-controlador-teste.lock.fila/historico.tsv`.
+
 ```bash
 # uma classe, incluindo as classes @Nested dela
 scripts/qa/um-teste.sh ./mvnw test -Dtest='MinhaClasseTest,MinhaClasseTest$*'

@@ -29,6 +29,7 @@ public interface FichaItemMapper {
     @Mapping(target = "categoria", source = "itemConfig.tipo.categoria")
     @Mapping(target = "consumivel", ignore = true)
     @Mapping(target = "efeitos", ignore = true)
+    @Mapping(target = "efeitosProprios", ignore = true)
     @Mapping(target = "dados", ignore = true)
     FichaItemResponse toResponse(FichaItem fichaItem);
 

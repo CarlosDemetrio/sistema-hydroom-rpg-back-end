@@ -1,6 +1,10 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CreateFichaRequest;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoOrigem;
+import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
+import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.FichaItemEfeitoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarJogoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.DadoVantagemResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaItemResponse;
@@ -25,6 +29,7 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
 
 @SpringBootTest
@@ -41,8 +46,11 @@ class FichaItemEfeitoIntegrationTest {
     @Autowired private UsuarioRepository usuarioRepository;
     @Autowired private EntityManager entityManager;
     @Autowired private JdbcTemplate jdbc;
+    @Autowired private FichaItemEfeitoService efeitos;
+    @Autowired private FichaResumoService resumo;
 
     private Usuario mestre;
+    private Usuario jogador;
     private Jogo jogo;
     private Long fichaId;
     private RaridadeItemConfig raridade;
@@ -59,6 +67,8 @@ class FichaItemEfeitoIntegrationTest {
         SecurityContextHolder.getContext().setAuthentication(
                 new UsernamePasswordAuthenticationToken(mestre.getEmail(), "n/a"));
         jogo = jogoService.criarJogo(CriarJogoRequest.builder().nome("Efeito " + id).build());
+        jogador = usuarioRepository.save(Usuario.builder().nome("Jogador").email("j" + id + "@test.com")
+                .provider("google").providerId("j" + id).role("JOGADOR").build());
         fichaId = fichaService.criar(new CreateFichaRequest(
                 jogo.getId(), "Herói", null, null, null, null, null, null, false)).getId();
         raridade = RaridadeItemConfig.builder().jogo(jogo).nome("Raridade de efeito").cor("#999999")
@@ -159,7 +169,152 @@ class FichaItemEfeitoIntegrationTest {
         assertThat(resposta(item).dados()).isEmpty();
     }
 
+    @Test
+    @DisplayName("Efeito próprio soma só neste item e sai exato; o catálogo e as outras fichas não mudam")
+    void efeitoProprio() {
+        ItemConfig espada = config("Espada");
+        Long item = equipar(espada);
+        Long outraFicha = fichaService.criar(new CreateFichaRequest(
+                jogo.getId(), "Vizinho", null, null, null, null, null, null, false)).getId();
+        sincronizar();
+        FichaItem doVizinho = FichaItem.builder().ficha(entityManager.find(Ficha.class, outraFicha))
+                .itemConfig(entityManager.find(ItemConfig.class, espada.getId())).nome("Espada").equipado(true)
+                .build();
+        entityManager.persist(doVizinho);
+        sincronizar();
+        fichaService.recalcularFicha(outraFicha);
+        sincronizar();
+        int antes = bonus(bba);
+        String vizinho = numeros(outraFicha);
+
+        Long efeito = efeitos.criar(fichaId, item,
+                new FichaItemEfeitoRequest(AlvoEfeito.BONUS, bba.getId(), 1, "Espada afiada")).id();
+        sincronizar();
+
+        assertThat(bonus(bba)).isEqualTo(antes + 1);
+        assertThat(origens(bba)).contains(tuple(TipoOrigem.ITEM, "Espada · Espada afiada", 1));
+        assertThat(resposta(item).efeitosProprios()).singleElement().satisfies(e -> {
+            assertThat(e.alvoNome()).isEqualTo("B.B.A");
+            assertThat(e.valor()).isEqualTo(1);
+        });
+        assertThat(entityManager.find(ItemConfig.class, espada.getId()).getEfeitos()).isEmpty();
+        fichaService.recalcularFicha(outraFicha);
+        sincronizar();
+        assertThat(numeros(outraFicha)).isEqualTo(vizinho);
+
+        itemService.desequiparItem(fichaId, item, mestre.getId());
+        sincronizar();
+        assertThat(bonus(bba)).isEqualTo(antes);
+        equipar(item);
+        assertThat(bonus(bba)).isEqualTo(antes + 1);
+
+        efeitos.atualizar(fichaId, item, efeito,
+                new FichaItemEfeitoRequest(AlvoEfeito.BONUS, bba.getId(), 3, "Espada afiada"));
+        sincronizar();
+        assertThat(bonus(bba)).isEqualTo(antes + 3);
+        efeitos.retirar(fichaId, item, efeito);
+        sincronizar();
+        assertThat(bonus(bba)).isEqualTo(antes);
+        assertThat(resposta(item).efeitosProprios()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("Item sem catálogo aceita efeito negativo e ameaça, estável a cada recálculo")
+    void semCatalogo() {
+        FichaItem solto = FichaItem.builder().ficha(entityManager.find(Ficha.class, fichaId))
+                .nome("Colar").peso(java.math.BigDecimal.ZERO).equipado(true).build();
+        entityManager.persist(solto);
+        sincronizar();
+        AtributoConfig vigor = porSigla("VIG");
+        int vigorAntes = total(vigor);
+        int ameacaAntes = ameaca();
+
+        efeitos.criar(fichaId, solto.getId(),
+                new FichaItemEfeitoRequest(AlvoEfeito.ATRIBUTO, vigor.getId(), -2, "Maldição"));
+        sincronizar();
+        Long presenca = efeitos.criar(fichaId, solto.getId(),
+                new FichaItemEfeitoRequest(AlvoEfeito.AMEACA, null, 3, "Presença")).id();
+        for (int i = 0; i < 3; i++) {
+            recalcular();
+            assertThat(total(vigor)).isEqualTo(vigorAntes - 2);
+            assertThat(ameaca()).isEqualTo(ameacaAntes + 3);
+        }
+        fechaSoma();
+
+        efeitos.atualizar(fichaId, solto.getId(), presenca,
+                new FichaItemEfeitoRequest(AlvoEfeito.AMEACA, null, -1, "Medo"));
+        recalcular();
+        assertThat(ameaca()).isEqualTo(Math.max(0, ameacaAntes - 1));
+        fechaSoma();
+    }
+
+    @Test
+    @DisplayName("Só o Mestre põe efeito, ficha encerrada recusa, pedido ruim é recusado e duplicar leva")
+    void regrasDoEfeito() {
+        Long item = equipar(config("Elmo"));
+        var pedido = new FichaItemEfeitoRequest(AlvoEfeito.VIDA, null, 4, "Proteção");
+
+        autenticar(jogador);
+        assertThatThrownBy(() -> efeitos.criar(fichaId, item, pedido)).isInstanceOf(ForbiddenException.class);
+        autenticar(mestre);
+        for (var ruim : List.of(
+                new FichaItemEfeitoRequest(AlvoEfeito.VIDA, null, 0, "Zero"),
+                new FichaItemEfeitoRequest(AlvoEfeito.VIDA, null, 1000, "Muito"),
+                new FichaItemEfeitoRequest(AlvoEfeito.BONUS, 999999L, 1, "Alvo de fora"))) {
+            assertThatThrownBy(() -> efeitos.criar(fichaId, item, ruim)).isInstanceOf(BusinessException.class);
+        }
+        for (int i = 0; i < 20; i++) {
+            efeitos.criar(fichaId, item, pedido);
+        }
+        assertThatThrownBy(() -> efeitos.criar(fichaId, item, pedido)).isInstanceOf(BusinessException.class);
+        sincronizar();
+
+        Long copia = fichaService.duplicar(fichaId, "Cópia", false).getId();
+        sincronizar();
+        assertThat(jdbc.queryForObject("""
+                SELECT COUNT(*) FROM ficha_item_efeitos e JOIN ficha_itens i ON i.id = e.ficha_item_id
+                WHERE i.ficha_id = ? AND e.deleted_at IS NULL""", Integer.class, copia)).isEqualTo(20);
+
+        jdbc.update("UPDATE fichas SET status = 'MORTA' WHERE id = ?", fichaId);
+        sincronizar();
+        assertThatThrownBy(() -> efeitos.criar(fichaId, item, pedido)).isInstanceOf(BusinessException.class);
+    }
+
     // ==================== APOIO ====================
+
+    private void autenticar(Usuario usuario) {
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(usuario.getEmail(), "n/a"));
+    }
+
+    private int ameaca() {
+        return jdbc.queryForObject("SELECT total FROM ficha_ameaca WHERE ficha_id = ?", Integer.class, fichaId);
+    }
+
+    private String numeros(Long ficha) {
+        return jdbc.queryForList("SELECT total FROM ficha_bonus WHERE ficha_id = ? ORDER BY bonus_config_id",
+                Integer.class, ficha).toString();
+    }
+
+    private List<org.assertj.core.groups.Tuple> origens(BonusConfig config) {
+        sincronizar();
+        return resumo.getResumoComOrigens(fichaId).origens().bonus().stream()
+                .filter(n -> n.configId().equals(config.getId()))
+                .flatMap(n -> n.origens().stream())
+                .map(o -> tuple(o.origem(), o.nome(), o.valor()))
+                .toList();
+    }
+
+    /** Em cada número, as parcelas somam o total. */
+    private void fechaSoma() {
+        sincronizar();
+        var origens = resumo.getResumoComOrigens(fichaId).origens();
+        var numeros = new java.util.ArrayList<>(origens.atributos());
+        numeros.add(origens.ameaca());
+        assertThat(numeros).allSatisfy(n -> assertThat(n.origens().stream()
+                .mapToInt(br.com.hydroom.rpg.fichacontrolador.dto.response.OrigemValorResponse::valor).sum())
+                .as(n.nome()).isEqualTo(n.total()));
+    }
 
     private ItemEfeito.ItemEfeitoBuilder formula(
             String formula, java.util.function.UnaryOperator<ItemEfeito.ItemEfeitoBuilder> alvo) {

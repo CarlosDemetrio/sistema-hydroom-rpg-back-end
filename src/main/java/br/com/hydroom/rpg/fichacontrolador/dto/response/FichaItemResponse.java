@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.dto.response;
 
+import br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.CategoriaItem;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -30,8 +31,11 @@ public record FichaItemResponse(
         boolean consumivel,
         /** Textos dos efeitos do catálogo. */
         List<String> efeitos,
+        List<EfeitoProprio> efeitosProprios,
         /** Só com o item equipado e inteiro. */
         List<DadoItem> dados
 ) {
     public record DadoItem(String nome, String dado) {}
+
+    public record EfeitoProprio(Long id, AlvoEfeito alvo, Long alvoConfigId, String alvoNome, int valor, String nome) {}
 }

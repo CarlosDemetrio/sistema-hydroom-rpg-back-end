@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.repository.FichaItemEfeitoRepository;
+import br.com.hydroom.rpg.fichacontrolador.model.FichaItemEfeito;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Parte;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
@@ -68,6 +70,7 @@ public class FichaService {
     private final FichaVantagemRepository fichaVantagemRepository;
     private final FichaVisibilidadeRepository fichaVisibilidadeRepository;
     private final FichaItemRepository fichaItemRepository;
+    private final FichaItemEfeitoRepository fichaItemEfeitoRepository;
 
     // Repositories de configuração
     private final ConfiguracaoAtributoRepository atributoConfigRepository;
@@ -1234,7 +1237,8 @@ public class FichaService {
         fichaDescricaoFisicaRepository.save(descricaoFisica.build());
 
         // FichaItem
-        fichaItemRepository.saveAll(fichaItemRepository.findByFichaId(fichaOrigemId).stream()
+        List<FichaItem> itensDeOrigem = fichaItemRepository.findByFichaId(fichaOrigemId);
+        List<FichaItem> itensNovos = fichaItemRepository.saveAll(itensDeOrigem.stream()
                 .map(i -> FichaItem.builder()
                         .ficha(novaFicha)
                         .itemConfig(i.getItemConfig())
@@ -1251,6 +1255,18 @@ public class FichaService {
                         .kitEquipamentoId(Boolean.TRUE.equals(novaFicha.getKitFechado()) ? null : i.getKitEquipamentoId())
                         .build())
                 .toList());
+        for (int i = 0; i < itensDeOrigem.size(); i++) {
+            FichaItem novo = itensNovos.get(i);
+            fichaItemEfeitoRepository.saveAll(itensDeOrigem.get(i).getEfeitosProprios().stream()
+                    .map(e -> FichaItemEfeito.builder()
+                            .fichaItem(novo)
+                            .alvo(e.getAlvo())
+                            .alvoConfigId(e.getAlvoConfigId())
+                            .valor(e.getValor())
+                            .nome(e.getNome())
+                            .build())
+                    .toList());
+        }
 
         log.debug("Sub-registros copiados para ficha '{}' (ID: {}): {} atributos, {} aptidões, {} bônus, {} membros, {} prospecções, {} vantagens",
                 novaFicha.getNome(), novaFicha.getId(),

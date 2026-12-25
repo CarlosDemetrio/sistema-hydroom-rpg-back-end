@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.controller;
 
+import br.com.hydroom.rpg.fichacontrolador.dto.request.FichaItemEfeitoRequest;
+import br.com.hydroom.rpg.fichacontrolador.service.FichaItemEfeitoService;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 import br.com.hydroom.rpg.fichacontrolador.service.PartesDoJogo;
 import br.com.hydroom.rpg.fichacontrolador.service.PartesDoJogoService;
@@ -46,6 +48,7 @@ public class FichaItemController {
     private final PartesDoJogoService partesDoJogoService;
     private final FichaRepository fichaRepository;
     private final FichaItemDetalhes detalhes;
+    private final FichaItemEfeitoService efeitoService;
     private final UsuarioRepository usuarioRepository;
 
     @GetMapping
@@ -150,6 +153,38 @@ public class FichaItemController {
             @PathVariable Long itemId) {
         Long usuarioAtualId = getUsuarioAtualId();
         fichaItemService.removerItem(fichaId, itemId, usuarioAtualId);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{itemId}/efeitos")
+    @PreAuthorize("hasRole('MESTRE')")
+    @Operation(summary = "Criar efeito próprio do item (Apenas MESTRE)")
+    public ResponseEntity<FichaItemResponse.EfeitoProprio> criarEfeito(
+            @PathVariable Long fichaId,
+            @PathVariable Long itemId,
+            @Valid @RequestBody FichaItemEfeitoRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(efeitoService.criar(fichaId, itemId, request));
+    }
+
+    @PutMapping("/{itemId}/efeitos/{efeitoId}")
+    @PreAuthorize("hasRole('MESTRE')")
+    @Operation(summary = "Editar efeito próprio do item (Apenas MESTRE)")
+    public ResponseEntity<FichaItemResponse.EfeitoProprio> atualizarEfeito(
+            @PathVariable Long fichaId,
+            @PathVariable Long itemId,
+            @PathVariable Long efeitoId,
+            @Valid @RequestBody FichaItemEfeitoRequest request) {
+        return ResponseEntity.ok(efeitoService.atualizar(fichaId, itemId, efeitoId, request));
+    }
+
+    @DeleteMapping("/{itemId}/efeitos/{efeitoId}")
+    @PreAuthorize("hasRole('MESTRE')")
+    @Operation(summary = "Retirar efeito próprio do item (Apenas MESTRE)")
+    public ResponseEntity<Void> retirarEfeito(
+            @PathVariable Long fichaId,
+            @PathVariable Long itemId,
+            @PathVariable Long efeitoId) {
+        efeitoService.retirar(fichaId, itemId, efeitoId);
         return ResponseEntity.noContent().build();
     }
 

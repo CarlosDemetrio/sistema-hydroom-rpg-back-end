@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.model.FichaItemEfeito;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito;
 import java.util.function.Function;
 import java.util.stream.Stream;
@@ -278,7 +279,7 @@ public class FichaCalculationService {
         int outros = ameaca.getOutros() != null ? ameaca.getOutros() : 0;
 
         int ajuste = ameaca.getAjuste() != null ? ameaca.getAjuste() : 0;
-        int total = Math.max(0, nivelFicha + itens + titulos + renascimentos + outros + ajuste);
+        int total = Math.max(0, nivelFicha + itens + titulos + renascimentos + outros + ajuste + ameaca.getItensNegativos());
         ameaca.setTotal(total);
         return total;
     }
@@ -445,10 +446,10 @@ public class FichaCalculationService {
         aplicarClasseAptidaoBonus(ficha, aptidoes, classeAptidaoBonus);
 
         // PASSO 5: zerar contribuições de itens e reaplicar efeitos dos itens equipados
-        zerarContribuicoesItens(bonus, vida, essencia);
+        zerarContribuicoesItens(bonus, vida, essencia, ameaca);
         List<FormulaDeItem> formulas = aplicarEfeitosItens(ficha,
                 itensEquipados != null ? itensEquipados : List.of(),
-                atributos, aptidoes, bonus, vida, essencia, origens,
+                atributos, aptidoes, bonus, vida, essencia, ameaca, origens,
                 partes.ligada(ParteDoJogo.DURABILIDADE));
 
         // Efeitos temporários: depois de tudo o que é permanente, antes dos totais
@@ -561,13 +562,12 @@ public class FichaCalculationService {
     private void registrarParcelasDaAmeaca(OrigensCalculo origens, Ficha ficha, FichaAmeaca ameaca) {
         int nivelFicha = ficha.getNivel() != null ? ficha.getNivel() : 1;
         origens.adicionar(ameaca, TipoOrigem.NIVEL, "Nível", nivelFicha);
-        origens.adicionar(ameaca, TipoOrigem.ITEM, "Itens", ameaca.getItens());
         origens.adicionar(ameaca, TipoOrigem.OUTROS, "Títulos", ameaca.getTitulos());
         origens.adicionar(ameaca, TipoOrigem.OUTROS, "Renascimentos", ameaca.getRenascimentos());
         origens.adicionar(ameaca, TipoOrigem.OUTROS, "Outros", ameaca.getOutros());
         registrarMinimoZero(origens, ameaca, nivelFicha + zeroSeNulo(ameaca.getItens())
                 + zeroSeNulo(ameaca.getTitulos()) + zeroSeNulo(ameaca.getRenascimentos())
-                + zeroSeNulo(ameaca.getOutros()) + zeroSeNulo(ameaca.getAjuste()));
+                + zeroSeNulo(ameaca.getOutros()) + zeroSeNulo(ameaca.getAjuste()) + ameaca.getItensNegativos());
     }
 
     /** Quando o piso zero agiu, a parcela que falta para a soma fechar. */
@@ -1015,11 +1015,14 @@ public class FichaCalculationService {
     private void zerarContribuicoesItens(
             List<FichaBonus> bonus,
             FichaVida vida,
-            FichaEssencia essencia) {
+            FichaEssencia essencia,
+            FichaAmeaca ameaca) {
 
         bonus.forEach(b -> b.setItens(0));
         vida.setItens(0);
         essencia.setItens(0);
+        ameaca.setItens(0);
+        ameaca.setItensNegativos(0);
     }
 
     /**
@@ -1038,10 +1041,12 @@ public class FichaCalculationService {
             List<FichaBonus> bonus,
             FichaVida vida,
             FichaEssencia essencia,
+            FichaAmeaca ameaca,
             OrigensCalculo origens,
             boolean itemQuebra) {
 
         List<FormulaDeItem> formulas = new ArrayList<>();
+        int ameacaDosItens = 0;
         if (itensEquipados == null || itensEquipados.isEmpty()) return formulas;
 
         Map<Long, FichaBonus> bonusMap = bonus.stream()
@@ -1062,11 +1067,9 @@ public class FichaCalculationService {
             // Item com durabilidade esgotada não aplica efeitos
             if (itemQuebra && fichaItem.getDuracaoAtual() != null && fichaItem.getDuracaoAtual() == 0) continue;
 
-            // Item customizado (sem ItemConfig) não tem efeitos definidos
-            if (fichaItem.getItemConfig() == null) continue;
-
-            List<ItemEfeito> efeitos = fichaItem.getItemConfig().getEfeitos();
-            if (efeitos == null || efeitos.isEmpty()) continue;
+            // Primeiro os do catálogo (o item sem catálogo não tem), depois os próprios
+            List<ItemEfeito> efeitos = fichaItem.getItemConfig() == null
+                    ? List.of() : fichaItem.getItemConfig().getEfeitos();
 
             for (ItemEfeito efeito : efeitos) {
                 if (efeito.getTipoEfeito() == null) continue;
@@ -1127,7 +1130,39 @@ public class FichaCalculationService {
                     case EFEITO_DADO -> { /* não entra em número nenhum */ }
                 }
             }
+            for (FichaItemEfeito proprio : fichaItem.getEfeitosProprios()) {
+                int valor = proprio.getValor();
+                Long configId = proprio.getAlvoConfigId();
+                // Alvo que a ficha não tem (configuração excluída) é ignorado
+                Object alvo = switch (proprio.getAlvo()) {
+                    case ATRIBUTO -> atributosMap.get(configId);
+                    case APTIDAO -> aptidoesMap.get(configId);
+                    case BONUS -> bonusMap.get(configId);
+                    case VIDA -> vida;
+                    case ESSENCIA -> essencia;
+                    case AMEACA -> ameaca;
+                };
+                if (alvo instanceof FichaAtributo a) {
+                    a.setOutros(a.getOutros() + valor);
+                } else if (alvo instanceof FichaAptidao a) {
+                    a.setOutros(a.getOutros() + valor);
+                } else if (alvo instanceof FichaBonus b) {
+                    b.setItens(b.getItens() + valor);
+                } else if (alvo instanceof FichaVida v) {
+                    v.setItens(v.getItens() + valor);
+                } else if (alvo instanceof FichaEssencia e) {
+                    e.setItens(e.getItens() + valor);
+                } else if (alvo instanceof FichaAmeaca) {
+                    ameacaDosItens += valor;
+                } else {
+                    continue;
+                }
+                origens.adicionar(alvo, TipoOrigem.ITEM, fichaItem.getNome() + " · " + proprio.getNome(), valor);
+            }
         }
+        // A coluna não aceita negativo: o que passa do zero só existe durante o cálculo
+        ameaca.setItens(Math.max(0, ameacaDosItens));
+        ameaca.setItensNegativos(Math.min(0, ameacaDosItens));
         return formulas;
     }
 

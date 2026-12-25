@@ -1,0 +1,335 @@
+/* Motor aprovado na demonstração (demo-dados.html). O FE-116 passa para TypeScript sem mudar números nem ordem.
+   Até "dado-3d.ts" vai para core/calculo/sorteio.ts; o resto, para shared/components/dado/dado-3d.ts. */
+/* ===== sorteio.ts ===== */
+const TUDO = 2 ** 32;
+/** De 1 a `faces`, todos com a mesma chance. O que sobra da divisão é jogado fora e sorteado de novo. */
+function sortear(faces, fonte = (b) => crypto.getRandomValues(b)) {
+  if (!Number.isInteger(faces) || faces < 2 || faces > 1000) throw new RangeError('Dado inválido');
+  const limite = TUDO - (TUDO % faces);
+  const b = new Uint32Array(1);
+  do fonte(b); while (b[0] >= limite);
+  return (b[0] % faces) + 1;
+}
+/** Rola tudo de uma vez. `vale`: 'todos' | 'maior' | 'menor'. */
+function rolar({ grupos, soma = 0, vale = 'todos' }, fonte) {
+  const dados = grupos.flatMap(({ faces, quantos }) =>
+    Array.from({ length: quantos }, () => ({ faces, valor: sortear(faces, fonte), fora: false })));
+  if (vale !== 'todos' && dados.length > 1) {
+    const alvo = Math[vale === 'maior' ? 'max' : 'min'](...dados.map((d) => d.valor));
+    const fica = dados.findIndex((d) => d.valor === alvo);
+    dados.forEach((d, i) => { d.fora = i !== fica; });
+  }
+  return { dados, soma, total: dados.reduce((s, d) => s + (d.fora ? 0 : d.valor), soma) };
+}
+/* ===== dado-3d.ts: desenho e movimento, sem biblioteca =====
+   Mundo: x para a direita, y para longe, z para cima da mesa. Tudo em raios do dado. */
+const F = (1 + Math.sqrt(5)) / 2;
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cruz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const menosV = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const unit = (a) => { const m = Math.hypot(...a); return [a[0] / m, a[1] / m, a[2] / m]; };
+/** Matriz 3x3 em linhas */
+const vezes = (m, v) => [dot(m[0], v), dot(m[1], v), dot(m[2], v)];
+const mult = (a, b) => a.map((l) => [0, 1, 2].map((j) => l[0] * b[0][j] + l[1] * b[1][j] + l[2] * b[2][j]));
+function girar([x, y, z], ang) {
+  const c = Math.cos(ang), s = Math.sin(ang), t = 1 - c;
+  return [[t * x * x + c, t * x * y - s * z, t * x * z + s * y], [t * x * y + s * z, t * y * y + c, t * y * z - s * x], [t * x * z - s * y, t * y * z + s * x, t * z * z + c]];
+}
+const sinais = (l) => l.reduce((r, v) => (v ? r.flatMap((p) => [[...p, v], [...p, -v]]) : r.map((p) => [...p, 0])), [[]]);
+const ciclos = (p) => p.flatMap((v) => [v, [v[2], v[0], v[1]], [v[1], v[2], v[0]]]);
+
+/** Direção de cada face; o sólido é o que sobra dentro de todos os planos */
+const NORMAIS = {
+  4: () => [[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]],
+  6: () => ciclos(sinais([0, 0, 1])),
+  8: () => sinais([1, 1, 1]),
+  10: () => Array.from({ length: 10 }, (_, k) => { const a = (k * Math.PI) / 5, e = 0.76; return [Math.cos(a) * Math.cos(e), Math.sin(a) * Math.cos(e), (k % 2 ? -1 : 1) * Math.sin(e)]; }),
+  12: () => ciclos(sinais([0, 1, F])),
+  20: () => [...sinais([1, 1, 1]), ...ciclos(sinais([0, 1 / F, F]))],
+  30: () => [...ciclos(sinais([0, 0, F])), ...ciclos(sinais([0.5, F / 2, (F * F) / 2]))],
+};
+const TAMANHO = { 2: 0.9, 4: 1.12, 6: 1.04, 8: 1.02, 10: 1, 12: 0.96, 20: 1, 30: 0.98 };
+const guardadas = new Map();
+
+function forma(faces) {
+  const tipo = faces === 2 || NORMAIS[faces] ? faces : 30;
+  if (!guardadas.has(tipo)) guardadas.set(tipo, tipo === 2 ? moeda() : solido(NORMAIS[tipo]().map(unit), tipo));
+  return guardadas.get(tipo);
+}
+function solido(ns, tipo) {
+  let vs = [];
+  for (let i = 0; i < ns.length; i++) for (let j = i + 1; j < ns.length; j++) for (let k = j + 1; k < ns.length; k++) {
+    const jk = cruz(ns[j], ns[k]), det = dot(ns[i], jk);
+    if (Math.abs(det) < 1e-6) continue;
+    const ki = cruz(ns[k], ns[i]), ij = cruz(ns[i], ns[j]);
+    const p = [0, 1, 2].map((e) => (jk[e] + ki[e] + ij[e]) / det);
+    if (ns.every((n) => dot(n, p) < 1 + 1e-6) && !vs.some((v) => Math.hypot(...menosV(v, p)) < 1e-5)) vs.push(p);
+  }
+  const plano = ns.map((n) => vs.flatMap((v, i) => (dot(n, v) > 1 - 1e-5 ? [i] : [])));
+  const raio = Math.max(...vs.map((v) => Math.hypot(...v))) / TAMANHO[tipo];
+  vs = vs.map((v) => v.map((e) => e / raio));
+  return { tipo, vs, faces: opostas(ns).map(([n, i]) => face(vs, plano[i], n, tipo)) };
+}
+/** Pares opostos lado a lado: assim somam faces + 1, como no dado de verdade */
+function opostas(ns) {
+  const usadas = new Set(), pares = [];
+  ns.forEach((n, i) => {
+    if (usadas.has(i)) return;
+    const o = ns.findIndex((m) => dot(n, m) < -0.999);
+    usadas.add(i).add(o);
+    pares.push(o < 0 ? [[n, i]] : [[n, i], [ns[o], o]]);
+  });
+  if (pares[0].length === 1) return pares.flat();
+  const m = pares.length, r = [];
+  // Passo primo com a metade: vizinhos de número não ficam colados
+  const passo = [7, 3, 2, 1].find((p) => mdc(p, m) === 1 && p < m) ?? 1;
+  pares.forEach((par, k) => { const lugar = (k * passo) % m, [a, b] = k % 2 ? [par[1], par[0]] : par; r[lugar] = a; r[2 * m - 1 - lugar] = b; });
+  return r;
+}
+const mdc = (a, b) => (b ? mdc(b, a % b) : a);
+function face(vs, ids, n, tipo) {
+  const meio = ids.reduce((s, i) => s.map((e, k) => e + vs[i][k] / ids.length), [0, 0, 0]);
+  const a = unit(menosV(vs[ids[0]], meio)), b = cruz(n, a);
+  const ang = (i) => { const d = menosV(vs[i], meio); return Math.atan2(dot(d, b), dot(d, a)); };
+  const ordem = [...ids].sort((p, q) => ang(p) - ang(q));
+  // Centro pela área: na pipa do d10 a média dos cantos fica torta
+  let area = 0, c = [0, 0, 0];
+  for (let k = 1; k < ordem.length - 1; k++) {
+    const t = [ordem[0], ordem[k], ordem[k + 1]].map((i) => vs[i]);
+    const s = Math.hypot(...cruz(menosV(t[1], t[0]), menosV(t[2], t[0])));
+    area += s; c = c.map((e, x) => e + (s * (t[0][x] + t[1][x] + t[2][x])) / 3);
+  }
+  c = c.map((e) => e / area);
+  const longe = ordem.reduce((m, i) => (Math.hypot(...menosV(vs[i], c)) > Math.hypot(...menosV(vs[m], c)) + 1e-6 ? i : m));
+  const alto = tipo === 6 ? vs[ordem[0]].map((e, x) => (e + vs[ordem[1]][x]) / 2) : vs[longe];
+  const u = unit(menosV(alto, c));
+  const folga = Math.min(...ordem.map((i, k) => {
+    const p = vs[i], q = vs[ordem[(k + 1) % ordem.length]], l = unit(menosV(q, p));
+    return Math.hypot(...cruz(menosV(c, p), l));
+  }));
+  return { ids: ordem, n, c, u, r: cruz(u, n), folga };
+}
+function moeda() {
+  const L = 36, h = 0.13, vs = [];
+  for (const z of [h, -h]) for (let k = 0; k < L; k++) vs.push([Math.cos((2 * Math.PI * k) / L) * 0.9, Math.sin((2 * Math.PI * k) / L) * 0.9, z]);
+  const volta = Array.from({ length: L }, (_, k) => k);
+  const faces = [
+    { ids: volta, n: [0, 0, 1], c: [0, 0, h], u: [0, 1, 0], r: [1, 0, 0], folga: 0.62 },
+    { ids: volta.map((k) => L + L - 1 - k), n: [0, 0, -1], c: [0, 0, -h], u: [0, 1, 0], r: [-1, 0, 0], folga: 0.62 },
+    ...volta.map((k) => { const a = ((k + 0.5) * 2 * Math.PI) / L; return { ids: [k, L + k, L + ((k + 1) % L), (k + 1) % L], n: [Math.cos(a), Math.sin(a), 0], lado: true }; }),
+  ];
+  return { tipo: 2, vs, faces };
+}
+
+/** Uma peça pronta para desenhar: a forma, o que vai em cada face e qual tem de parar para cima */
+function peca(faces, valor, extra = {}) {
+  const f = forma(faces), n = f.tipo === 2 ? 2 : f.faces.length;
+  let nomes = extra.nomes ?? Array.from({ length: n }, (_, i) => String((i % faces) + 1));
+  let cima = nomes.indexOf(String(extra.nome ?? valor));
+  if (cima < 0) { nomes = nomes.map((_, i) => String(((i * 37 + valor) % faces) + 1)); nomes[0] = String(valor); cima = 0; }
+  return { forma: f, nomes, cima, cor: extra.cor ?? 0, fora: !!extra.fora, marca69: nomes.length > 8 };
+}
+/** O d100 da mesa são dois d10: dezena e unidade; 00 e 0 valem 100 */
+function pecasDe({ faces, valor, fora }, juntos = false) {
+  if (faces !== 100 || juntos) return [peca(faces, valor, { fora })];
+  const dezena = Math.floor((valor % 100) / 10), unidade = valor % 10;
+  const dez = Array.from({ length: 10 }, (_, i) => `${i}0`), um = Array.from({ length: 10 }, (_, i) => `${i}`);
+  return [peca(10, 0, { nomes: dez, nome: `${dezena}0`, cor: 1, fora }), peca(10, 0, { nomes: um, nome: `${unidade}`, fora })];
+}
+
+const CAMERA = 0.36;                       // inclinação: mostra a face de cima e um pouco dos lados
+const SEN = Math.sin(CAMERA), COS = Math.cos(CAMERA);
+const LUZ = unit([-0.45, 0.5, 1.05]);
+const G = 150;                             // gravidade, em raios por s²
+const VOOS = [0.23, 0.25, 0.15, 0.08];     // queda e três quiques, em s
+const GIRO = [1, 0.7, 0.46, 0.3];          // cada batida tira giro
+const ANDA = [1, 0.62, 0.42, 0.28];        // e velocidade
+const ASSENTA = 0.24;
+const DURACAO = VOOS.reduce((a, b) => a + b, 0) + ASSENTA;   // 0,95 s
+
+/** Monta o movimento de trás para a frente: parte da posição final e desfaz cada giro */
+function plano(p, { de, para, sorte, yaw = 0.16 }) {
+  const f = p.forma.faces[p.cima], psi = (sorte() - 0.5) * 2 * yaw;
+  const c = Math.cos(psi), s = Math.sin(psi);
+  const fim = mult([[c, -s, 0], [s, c, 0], [0, 0, 1]], [f.r, f.u, f.n]);
+  // O d4 de frente é um triângulo chato: deitado um pouco, mostra o lado
+  const pousa = p.forma.tipo === 4 ? mult(girar([1, 0, 0], -0.34), fim) : fim;
+  const dx = para.x - de.x, dy = para.y - de.y, d = Math.hypot(dx, dy) || 1;
+  const rumo = [dx / d, dy / d, 0], rolando = [-rumo[1], rumo[0], 0];
+  const w0 = 15 + sorte() * 4;
+  const eixos = VOOS.map(() => unit([rolando[0] + (sorte() - 0.5) * 1.1, rolando[1] + (sorte() - 0.5) * 1.1, (sorte() - 0.5) * 0.9]));
+  const eixoFim = eixos[eixos.length - 1], w = w0 * GIRO[3];
+  // Mola curta: continua na velocidade do último quique, passa um pouco e volta
+  const a = 15, b = 17, falta = 0.42, B = (w - a * falta) / b;
+  const mola = (t) => Math.exp(-a * t) * (B * Math.sin(b * t) - falta * Math.cos(b * t)) * (1 - (t / ASSENTA) ** 4);
+  const fins = []; let q = mult(girar(eixoFim, -falta), pousa);
+  for (let i = VOOS.length - 1; i >= 0; i--) { fins[i] = q; q = mult(girar(eixos[i], -w0 * GIRO[i] * VOOS[i]), q); }
+  const passos = [...VOOS.map((t, i) => t * ANDA[i]), (ANDA[3] * ASSENTA) / 3], soma = passos.reduce((x, y) => x + y, 0);
+  const desvio = [...VOOS.map((_, i) => (sorte() - 0.5) * (i ? 0.7 : 1.4)), 0, 0];
+  return (t) => {
+    let i = 0, andou = 0;
+    while (i < VOOS.length && t >= VOOS[i]) { t -= VOOS[i]; andou += passos[i]; i++; }
+    let giro, salto = 0, lado = 0;
+    if (i < VOOS.length) {
+      const T = VOOS[i], k = t / T;
+      giro = mult(girar(eixos[i], -w0 * GIRO[i] * (T - t)), fins[i]);
+      salto = i ? (G / 2) * t * (T - t) : (G / 2) * (T * T - t * t);
+      andou += passos[i] * k; lado = desvio[i] * (1 - k) + desvio[i + 1] * k;
+    } else {
+      const u = Math.min(t, ASSENTA), k = u / ASSENTA;
+      giro = k >= 1 ? pousa : mult(girar(eixoFim, mola(u)), pousa);
+      andou += passos[4] * (1 - (1 - k) ** 3);
+    }
+    const k = andou / soma;
+    return { giro, salto, x: de.x + dx * k + rolando[0] * lado * para.r * 0.6, y: de.y + dy * k + rolando[1] * lado * para.r * 0.6, fim: i < VOOS.length ? 0 : Math.min(1, t / ASSENTA) };
+  };
+}
+
+const rgb = (cor) => { const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); c.fillStyle = cor; c.fillRect(0, 0, 1, 1); return [...c.getImageData(0, 0, 1, 1).data].slice(0, 3); };
+const mistura = (a, b, k) => `rgb(${a.map((e, i) => Math.round(e + (b[i] - e) * k)).join(',')})`;
+/** 41 tons prontos de sombra a brilho; o do meio é a cor do tema, sem mexer no contraste do número */
+const tons = (cor) => Array.from({ length: 41 }, (_, i) => (i <= 20 ? mistura(cor, cor.map((e) => e * 0.32), (20 - i) / 20) : mistura(cor, [255, 255, 255], ((i - 20) / 20) * 0.6)));
+
+class MesaDeDados {
+  /** `cores`: duas duplas [corpo, número], para dado comum e dezena do d100 */
+  constructor(tela, { cores, fonte, claro = false }) {
+    this.tela = tela; this.c = tela.getContext('2d'); this.pecas = []; this.medidas = []; this.velocidade = 1;
+    this.pintar(cores, fonte, claro); this.medir();
+  }
+  pintar(cores, fonte, claro) {
+    this.cores = cores.map(([corpo, num]) => { const b = rgb(corpo), n = rgb(num); return { tons: tons(b), num: `rgb(${n})`, quina: mistura(b, [255, 255, 255], 0.45) }; });
+    this.fonte = fonte; this.figuras = new Map();
+    const s = this.sombra = document.createElement('canvas'); s.width = s.height = 64;
+    const x = s.getContext('2d'), g = x.createRadialGradient(32, 32, 6, 32, 32, 32);
+    const forca = claro ? 0.3 : 0.55;   // no fundo claro, sombra cheia vira mancha
+    g.addColorStop(0, `rgba(0,0,0,${forca})`); g.addColorStop(0.55, `rgba(0,0,0,${forca * 0.6})`); g.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+  }
+  medir() {
+    this.l = this.tela.clientWidth; this.a = this.tela.clientHeight; this.d = Math.min(2, window.devicePixelRatio || 1);
+    this.tela.width = Math.round(this.l * this.d); this.tela.height = Math.round(this.a * this.d);
+  }
+  /** Lugares em grade, do maior tamanho que couber */
+  lugares(n) {
+    let m = { r: 0 };
+    for (let col = 1; col <= n; col++) {
+      const lin = Math.ceil(n / col), r = Math.min(this.l / col, (this.a - 8) / lin) * 0.42;
+      if (r > m.r) m = { r, col, lin };
+    }
+    const r = Math.min(m.r, 74), cx = Math.min(this.l / m.col, r * 2.7), cy = Math.min((this.a - 8) / m.lin, r * 2.6);
+    return Array.from({ length: n }, (_, i) => {
+      const lin = Math.floor(i / m.col), nesta = Math.min(m.col, n - lin * m.col);
+      return { x: this.l / 2 + ((i % m.col) - (nesta - 1) / 2) * cx, y: -(this.a / 2 + (lin - (m.lin - 1) / 2) * cy), r };
+    });
+  }
+  /** Sem giro: já no lugar */
+  mostrar(pecas, lugares = this.lugares(pecas.length)) {
+    this.parar(); const sorte = this.sorte();
+    this.pecas = pecas.map((p, i) => ({ p, r: lugares[i].r, anda: plano(p, { de: { x: 0, y: 0 }, para: lugares[i], sorte }), atraso: 0 }));
+    this.quadro(Infinity);
+  }
+  /** Resolve quando assenta, ou na hora em que alguém pula */
+  rolar(pecas, { lugares = this.lugares(pecas.length), de, solto = 1 } = {}) {
+    this.parar(); this.medidas = [];
+    const sorte = this.sorte(), lado = sorte() < 0.5 ? -1 : 1, n = pecas.length;
+    this.solto = solto;
+    const ordem = lugares.map((_, i) => i).sort((p, q) => lado * (lugares[p].x - lugares[q].x) || p - q);   // quem vai mais longe sai antes
+    this.pecas = pecas.map((p, i) => {
+      const para = lugares[i];
+      const daqui = de ? de(para, sorte) : { x: (lado < 0 ? 0 : this.l) + lado * para.r * (0.3 + sorte() * 1.6), y: para.y * 0.6 - this.a * 0.2 - para.r * (1 + sorte()) };
+      return { p, r: para.r, anda: plano(p, { de: daqui, para, sorte }), atraso: n > 1 ? (0.2 * ordem.indexOf(i)) / (n - 1) : 0 };
+    });
+    const total = (DURACAO + Math.max(...this.pecas.map((x) => x.atraso))) * solto;
+    return new Promise((pronto) => {
+      this.acabar = () => { cancelAnimationFrame(this.raf); this.acabar = null; this.quadro(Infinity); pronto(); };
+      let inicio, antes;
+      const passo = (agora) => {
+        inicio ??= agora;
+        const t = ((agora - inicio) / 1000) * this.velocidade;
+        if (t >= total) return this.acabar?.();
+        const z = performance.now(); this.quadro(t / solto);
+        this.medidas.push([antes ? agora - antes : 0, performance.now() - z]); antes = agora;
+        this.raf = requestAnimationFrame(passo);
+      };
+      this.raf = requestAnimationFrame(passo);
+    });
+  }
+  get rolando() { return !!this.acabar; }
+  pular() { this.acabar?.(); }
+  /** Saiu da tela: quem chamou recebe o fim, nada fica pendurado */
+  parar() { this.acabar?.(); }
+  limpar() { this.parar(); this.pecas = []; this.quadro(Infinity); }
+  redesenhar() { if (!this.rolando) this.quadro(Infinity); }
+  sorte() { return () => (sortear(1000) - 0.5) / 1000; }
+
+  quadro(t) {
+    const { c, d } = this;
+    c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, this.l, this.a);
+    const agora = this.pecas.map((x) => ({ x, e: x.anda(Math.max(0, t - x.atraso)), visivel: t >= x.atraso })).filter((i) => i.visivel);
+    agora.forEach((i) => {
+      i.vs = i.x.p.forma.vs.map((v) => vezes(i.e.giro, v));
+      i.alto = i.e.salto - Math.min(...i.vs.map((v) => v[2]));   // apoia no canto mais baixo
+    });
+    agora.sort((p, q) => q.e.y - p.e.y);
+    for (const { x, e } of agora) {
+      const r = x.r, k = 1 / (1 + e.salto * 0.45), m = r * (1.16 + e.salto * 0.12);
+      c.globalAlpha = k * (x.p.fora ? 0.4 : 1);
+      c.drawImage(this.sombra, e.x - m + r * (0.1 + e.salto * 0.28), -e.y * 1 - m * 0.86 + r * (0.12 + e.salto * 0.1) + r * 0.12, m * 2, m * 1.86);
+    }
+    for (const i of agora) this.dado(i);
+    c.globalAlpha = 1;
+  }
+  escrever(c, nome, corpo, marca) {
+    c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.font = `800 ${corpo.toFixed(1)}px ${this.fonte}`;
+    c.fillText(nome, 0, corpo * 0.33);
+    if (marca && /^[69]+$/.test(nome)) c.fillRect(-corpo * 0.24, corpo * 0.43, corpo * 0.48, corpo * 0.08);
+  }
+  figura(nome, marca, cor) {
+    const chave = `${nome}|${marca}|${cor}`;
+    if (!this.figuras.has(chave)) {
+      const f = document.createElement('canvas'); f.width = 48 + nome.length * 36; f.height = 96;
+      const c = f.getContext('2d'); c.translate(f.width / 2, 48); c.fillStyle = cor; this.escrever(c, nome, 64, marca);
+      this.figuras.set(chave, f);
+    }
+    return this.figuras.get(chave);
+  }
+  dado({ x, e, vs, alto }) {
+    const { c, d } = this, { p, r } = x, cor = this.cores[p.cor], D = 11, meio = 0.8;
+    // Perspectiva em volta do próprio dado: perto da mão, maior
+    const ponto = (v) => {
+      const z = v[2] + alto - meio, s = (D / (D - (z * COS - v[1] * SEN))) * r;
+      return [e.x + v[0] * s, -e.y - (v[1] * COS + z * SEN) * s, s];
+    };
+    const pt = vs.map(ponto);
+    c.globalAlpha = p.fora ? 1 - 0.65 * e.fim : 1;
+    c.lineJoin = 'round'; c.lineWidth = Math.max(0.8, r * 0.028); c.strokeStyle = cor.quina;
+    p.forma.faces.forEach((f, i) => {
+      const [a, b, g] = [pt[f.ids[0]], pt[f.ids[1]], pt[f.ids[2]]];
+      if ((b[0] - a[0]) * (g[1] - a[1]) - (b[1] - a[1]) * (g[0] - a[0]) >= 0) return;   // de costas
+      const n = vezes(e.giro, f.n), brilho = Math.max(0, dot(n, LUZ)) / LUZ[2];
+      let tom = 20 + (brilho - 1) * (brilho > 1 ? 70 : 19);
+      if (i === p.cima) tom += (20 - tom) * e.fim;   // parado, o contraste do número é o do tema
+      tom = Math.round(tom);
+      c.beginPath();
+      f.ids.forEach((id, k) => (k ? c.lineTo(pt[id][0], pt[id][1]) : c.moveTo(pt[id][0], pt[id][1])));
+      c.closePath(); c.fillStyle = cor.tons[Math.max(0, Math.min(40, tom))]; c.fill();
+      if (f.lado) return;
+      c.stroke();
+      const nome = p.nomes[i], frente = n[2] * COS - n[1] * SEN;
+      if (frente < 0.2) return;
+      // O número deita na face: centro e dois passos curtos dão a transformação
+      const o = vezes(e.giro, f.c), u = vezes(e.giro, f.u), w = vezes(e.giro, f.r), h = 0.05;
+      const O = ponto(o), U = ponto([o[0] + u[0] * h, o[1] + u[1] * h, o[2] + u[2] * h]), W = ponto([o[0] + w[0] * h, o[1] + w[1] * h, o[2] + w[2] * h]);
+      const corpo = f.folga * r * [1.45, 1.3, 1, 0.76][nome.length - 1], q = 1 / (h * r);
+      const alfa = c.globalAlpha;
+      c.globalAlpha = alfa * Math.min(1, (frente - 0.2) * 3) * (i === p.cima ? 1 : 1 - 0.45 * e.fim);
+      c.setTransform((W[0] - O[0]) * q * d, (W[1] - O[1]) * q * d, (O[0] - U[0]) * q * d, (O[1] - U[1]) * q * d, O[0] * d, O[1] * d);
+      // Girando, a letra é uma figura pronta: escrever texto torto a cada quadro pesa no celular
+      if (e.fim < 1 && !this.semFigura) {
+        const g = this.figura(nome, p.marca69, cor.num), k = corpo / 64;
+        c.drawImage(g, (-g.width / 2) * k, -48 * k, g.width * k, 96 * k);
+      } else { c.fillStyle = cor.num; this.escrever(c, nome, corpo, p.marca69); }
+      c.setTransform(d, 0, 0, d, 0, 0); c.globalAlpha = alfa;
+    });
+  }
+}

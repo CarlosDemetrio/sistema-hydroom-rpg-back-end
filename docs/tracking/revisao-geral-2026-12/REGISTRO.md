@@ -593,3 +593,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - Suíte do servidor: 28 ambientes de teste não cabem mais em 1 GB (parou de andar); -Xmx1536m em pub/lote-1.
 - FE-152 (Glória com botão e lista próprios) em construção: Builder FE - Láurea, fix/fe-gloria. Correção: a Glória já se anota por Ajustes do Mestre > Tipo, só estava escondida.
 - BE-93 (escada de 5 renascimentos e 5 ascensões, dado da ascensão, número da sorte) em construção: Builder BE - Obelisco, fix/be-escada, sobre ca76a4e9; trazer os ajustes do BE-75 depois. Revisão Opus. BE-88 fica quase todo substituído.
+- BE-94 (anotar etapa e 4 prospecções; depois do BE-93, com o Obelisco) e FE-153 (dado da ascensão e número da sorte na tabela do d20; depois da parte 1 do FE-147) prontos para construir.

@@ -14,6 +14,11 @@ import br.com.hydroom.rpg.fichacontrolador.dto.response.XpLancamentoResponse;
 import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.model.Ficha;
+import br.com.hydroom.rpg.fichacontrolador.model.FichaAtributo;
+import br.com.hydroom.rpg.fichacontrolador.model.FichaVantagem;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.OrigemVantagem;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaXpLancamento;
 import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
@@ -24,6 +29,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.interceptor.TransactionAspectSupport;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -46,6 +52,12 @@ public class FichaXpService {
     private final FichaService fichaService;
     private final XpLancamentos xpLancamentos;
     private final Eventos eventos;
+    private final PontosFichaService pontosFichaService;
+    private final FichaValidationService fichaValidationService;
+    private final PartesDoJogoService partesDoJogoService;
+    private final FichaAtributoRepository fichaAtributoRepository;
+    private final FichaAptidaoRepository fichaAptidaoRepository;
+    private final FichaVantagemRepository fichaVantagemRepository;
 
     /** Do mais novo ao mais velho. Mestre do jogo ou dono da ficha; de NPC, só o Mestre. */
     public XpHistoricoResponse historico(Long fichaId) {
@@ -109,7 +121,7 @@ public class FichaXpService {
         }
         fichaService.recalcularFicha(fichaId);
 
-        List<String> avisos = List.of();
+        List<String> avisos = nivelDepois < nivelAntes ? avisos(ficha, nivelDepois) : List.of();
 
         if (Boolean.TRUE.equals(request.simular())) {
             TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
@@ -119,6 +131,49 @@ public class FichaXpService {
                 nivelAntes, request.motivo(), request.corrigeId());
         eventos.ficha(ficha, Parte.FICHA, "corrigiu o XP");
         return new CorrecaoXpResponse(total, nivelAntes, nivelDepois, avisos, responder(lancamento, false));
+    }
+
+    /**
+     * O que passou a sobrar com o nível que desceu. Nada é retirado sozinho. NPC não valida saldo
+     * nem limite, então só ouve das vantagens.
+     */
+    private List<String> avisos(Ficha ficha, int nivel) {
+        List<String> avisos = new ArrayList<>();
+        Long fichaId = ficha.getId();
+        Long jogoId = ficha.getJogo().getId();
+        List<FichaVantagem> vantagens = fichaVantagemRepository.findByFichaIdWithConfig(fichaId);
+
+        if (!ficha.isNpc()) {
+            PontosFichaService.PontosFicha totais = pontosFichaService.calcularTotais(ficha);
+            List<FichaAtributo> atributos = fichaAtributoRepository.findByFichaIdWithConfig(fichaId);
+            if (totais.temNivelConfigurado()) {
+                avisarSobra(avisos, PontosFichaService.atributosGastos(atributos) - totais.atributo(), "atributo");
+                if (partesDoJogoService.ligada(jogoId, ParteDoJogo.APTIDOES)) {
+                    avisarSobra(avisos, PontosFichaService.aptidoesGastas(
+                            fichaAptidaoRepository.findByFichaIdWithConfig(fichaId)) - totais.aptidao(), "aptidão");
+                }
+            }
+            avisarSobra(avisos, PontosFichaService.vantagensGastas(vantagens) - totais.vantagem(), "vantagem");
+            fichaValidationService.atributosAcimaDoLimitador(atributos,
+                            nivelConfigRepository.findByJogoIdAndNivel(jogoId, nivel).orElse(null))
+                    .forEach(nome -> avisos.add(nome + " passa do limite do nível " + nivel + "."));
+        }
+
+        Map<Long, Integer> perdidas = vantagemAutoConcessaoService.niveisAcimaDoAtual(ficha);
+        vantagens.stream()
+                .filter(v -> v.getOrigem() == OrigemVantagem.SISTEMA
+                        && perdidas.containsKey(v.getVantagemConfig().getId()))
+                .map(FichaVantagem::getVantagemConfig)
+                .forEach(c -> avisos.add((c.getTipoVantagem() == TipoVantagem.TITULO ? "O título " : "A vantagem ")
+                        + c.getNome() + " veio com o nível " + perdidas.get(c.getId()) + " e continua na ficha."));
+        return avisos;
+    }
+
+    private static void avisarSobra(List<String> avisos, int sobra, String tipo) {
+        if (sobra > 0) {
+            avisos.add((sobra == 1 ? "Sobra 1 ponto de " + tipo + " gasto" : "Sobram " + sobra + " pontos de " + tipo
+                    + " gastos") + " a mais.");
+        }
     }
 
     private void exigirCorrigivel(Long fichaId, Long lancamentoId) {

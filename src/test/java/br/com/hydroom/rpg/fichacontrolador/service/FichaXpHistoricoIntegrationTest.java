@@ -26,13 +26,16 @@ import org.springframework.web.context.WebApplicationContext;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.nullValue;
 import static org.mockito.Mockito.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
@@ -64,6 +67,12 @@ class FichaXpHistoricoIntegrationTest {
     @Autowired private JdbcTemplate jdbc;
     @Autowired private ConfiguracaoNivelRepository niveis;
     @Autowired private FichaVidaRepository vidas;
+    @Autowired private ConfiguracaoClasseRepository classes;
+    @Autowired private VantagemConfigRepository vantagens;
+    @Autowired private ClasseVantagemPreDefinidaRepository predefinidas;
+    @Autowired private FichaAtributoRepository atributos;
+    @Autowired private FichaAptidaoRepository aptidoes;
+    @Autowired private FichaVantagemRepository fichaVantagens;
     @MockitoSpyBean private CanalEventos canal;
 
     @BeforeEach
@@ -249,6 +258,53 @@ class FichaXpHistoricoIntegrationTest {
             assertThat(respostas).containsExactlyInAnyOrder(200, 422, 422, 422);
         }
         assertThat(ficha().getXp()).isEqualTo(400L);
+    }
+
+    @Test
+    @DisplayName("ao descer, avisa o que ficou sobrando, igual na simulação, e não retira nada")
+    void avisosAoDescer() throws Exception {
+        ClassePersonagem classe = classes.findByJogoIdOrderByOrdemExibicao(jogo.getId()).getFirst();
+        List<VantagemConfig> cadastradas = vantagens.findByJogoIdOrderByOrdemExibicao(jogo.getId()).stream()
+                .filter(v -> v.getTipoVantagem() == TipoVantagem.VANTAGEM).toList();
+        // Uma que a classe ainda não dá em nível nenhum
+        Set<Long> jaDadas = predefinidas.findAcimaDoNivel(classe.getId(), 0).stream()
+                .map(p -> p.getVantagemConfig().getId()).collect(Collectors.toSet());
+        VantagemConfig daClasse = cadastradas.stream()
+                .filter(v -> !jaDadas.contains(v.getId())).findFirst().orElseThrow();
+        predefinidas.save(ClasseVantagemPreDefinida.builder()
+                .classePersonagem(classe).nivel(3).vantagemConfig(daClasse).build());
+        fichaService.atualizar(fichaId, new UpdateFichaRequest(null, null, classe.getId(),
+                null, null, null, null, null, null));
+        fichaService.concederXp(fichaId, new ConcederXpRequest(xpDoNivel(3), null));
+
+        // No nível 1, um ponto de cada e teto 1; o nível 3 dá mais
+        jdbc.update("UPDATE niveis_config SET pontos_atributo = CASE nivel WHEN 3 THEN 6 ELSE 0 END, "
+                + "pontos_aptidao = CASE nivel WHEN 3 THEN 4 ELSE 0 END, "
+                + "limitador_atributo = CASE nivel WHEN 1 THEN 1 ELSE 50 END WHERE jogo_id = ?", jogo.getId());
+        jdbc.update("DELETE FROM classe_pontos_config WHERE classe_personagem_id = ?", classe.getId());
+        FichaAtributo atributo = atributos.findByFichaIdWithConfig(fichaId).getFirst();
+        fichaService.atualizarAtributos(fichaId,
+                List.of(new AtualizarAtributoRequest(atributo.getAtributoConfig().getId(), 6, null, null)));
+        Long aptidao = aptidoes.findByFichaIdWithConfig(fichaId).getFirst().getAptidaoConfig().getId();
+        fichaService.atualizarAptidoes(fichaId, List.of(new AtualizarAptidaoRequest(aptidao, 1, null, null)));
+        int vantagensAntes = fichaVantagens.findByFichaIdWithConfig(fichaId).size();
+
+        String[] esperados = {
+                "Sobram 6 pontos de atributo gastos a mais.",
+                "Sobra 1 ponto de aptidão gasto a mais.",
+                atributo.getAtributoConfig().getNome() + " passa do limite do nível 1.",
+                "A vantagem " + daClasse.getNome() + " veio com o nível 3 e continua na ficha."};
+        for (boolean simular : new boolean[]{true, false}) {
+            corrigir(mestre, fichaId, -xpDoNivel(3), null, simular).andExpect(status().isOk())
+                    .andExpect(jsonPath("$.avisos", containsInAnyOrder(esperados)));
+        }
+        assertThat(fichaVantagens.findByFichaIdWithConfig(fichaId)).hasSize(vantagensAntes);
+
+        // Ficha ATIVA com pontos a mais continua editável
+        jdbc.update("UPDATE fichas SET status = 'ATIVA' WHERE id = ?", fichaId);
+        autenticar(jogador);
+        fichaService.atualizar(fichaId, edicao("Renomeado", ficha().getXp()));
+        assertThat(ficha().getNome()).isEqualTo("Renomeado");
     }
 
     private long xpDoNivel(int nivel) {

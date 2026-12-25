@@ -1,8 +1,9 @@
 package br.com.hydroom.rpg.fichacontrolador.service.ia;
 
+import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.model.Jogo;
 import br.com.hydroom.rpg.fichacontrolador.model.ia.TipoCadastroIa;
-import br.com.hydroom.rpg.fichacontrolador.service.JogoService;
+import br.com.hydroom.rpg.fichacontrolador.repository.JogoRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
@@ -32,10 +33,12 @@ class ApoioDosExecutores {
 
     private final EntityManager entityManager;
     private final Validator validator;
-    private final JogoService jogoService;
+    private final JogoRepository jogoRepository;
 
+    /** O acesso já foi conferido pela proposta; o administrador passa sem ser participante. */
     Jogo jogo(Long jogoId) {
-        return jogoService.buscarJogo(jogoId);
+        return jogoRepository.findById(jogoId)
+                .orElseThrow(() -> new ResourceNotFoundException("Jogo não encontrado: " + jogoId));
     }
 
     /** Grava o que está pendente e esvazia o contexto: a próxima leitura vem do banco. */

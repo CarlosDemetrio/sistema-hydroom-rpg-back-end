@@ -408,3 +408,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | BE-50 miúdos de erro e registro: e-mail nos logs, actuator só health, endereço do site obrigatório, IP do limite de pedidos, canal fecha ao sair, mensagens fixas, 400/404 certos, app.jwt.* | | | na fila, entra na 4ª publicação ([parecer](achados/REVISAO-BE-48.md)) |
 | FE-30 kit inicial no cadastro da raça | Builder FE - Lamparina | fix/fe-kit-raca (wt-kit-raca, sobre 15f293e) | em construção ([pacote](pacotes/FE-30.md)) |
 | FE-38 títulos nas telas | Builder FE - Pergaminho | fix/fe-titulos (wt-fe-titulos, sobre a junção 7 201dffd) | em construção ([pacote](pacotes/FE-38.md)) |
+| Publicação 3 (telas) | Orquestrador; QA - Vigia | fix/fe-publicacao-3 c59b380, servida na 4211; servidor qa-p3 (13ca1ed0) em banco novo | tsc e build ok, suíte rodando, 3b com o Vigia, reconferências com Alidade e Ônix |

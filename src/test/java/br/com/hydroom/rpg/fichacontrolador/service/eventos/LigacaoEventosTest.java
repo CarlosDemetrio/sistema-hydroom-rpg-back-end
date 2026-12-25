@@ -108,6 +108,28 @@ class LigacaoEventosTest extends LigacaoTestBase {
     }
 
     @Test
+    @DisplayName("habilidades: pôr, mudar, usar e tirar avisam o Mestre e o dono")
+    void habilidades() throws Exception {
+        Long ficha = novaFicha(mestre);
+        jdbc.update("update ficha_essencia set total=10, essencia_atual=10 where ficha_id=?", ficha);
+        String url = "/api/v1/fichas/{f}/habilidades";
+
+        Long habilidade = id(dono, post(url, ficha).content("{\"nome\":\"Giro\",\"custoEssencia\":3}"));
+        assertThat(enviados()).containsExactly("ficha/ficha" + SO_OS_DOIS + "O jogador pôs a habilidade Giro");
+
+        pedir(mestre, put(url + "/{id}", ficha, habilidade).content("{\"nome\":\"Corte\",\"custoEssencia\":3}"));
+        assertThat(enviados()).containsExactly("ficha/ficha" + SO_OS_DOIS + "O Mestre mudou a habilidade Corte");
+
+        pedir(dono, post("/api/v1/fichas/{f}/sessao/acoes", ficha).content(
+                "{\"acoes\":[{\"id\":\"%s\",\"tipo\":\"HABILIDADE\",\"habilidadeId\":%d}]}"
+                        .formatted(UUID.randomUUID(), habilidade)));
+        assertThat(enviados()).containsExactly("ficha/estado" + SO_OS_DOIS + "O jogador gastou 3 de essência");
+
+        pedir(dono, delete(url + "/{id}", ficha, habilidade));
+        assertThat(enviados()).containsExactly("ficha/ficha" + SO_OS_DOIS + "O jogador tirou a habilidade Corte");
+    }
+
+    @Test
     @DisplayName("estado: dano, cura, essência, ações da sessão e restauração dizem o que houve")
     void parteEstado() throws Exception {
         Long ficha = novaFicha(mestre);

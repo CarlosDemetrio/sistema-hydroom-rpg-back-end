@@ -21,14 +21,21 @@ public record AcoesSessaoRequest(
             Integer valor,
             Long membroId,
             String alvo,
-            Long itemId
+            Long itemId,
+            /** Id da habilidade na ficha; o custo quem lê é o servidor. */
+            Long habilidadeId
     ) {
+        public AcaoSessaoRequest(String id, TipoAcaoSessao tipo, Integer valor, Long membroId, String alvo,
+                                 Long itemId) {
+            this(id, tipo, valor, membroId, alvo, itemId, null);
+        }
+
         public AcaoSessaoRequest(String id, TipoAcaoSessao tipo, Integer valor, Long membroId, String alvo) {
             this(id, tipo, valor, membroId, alvo, null);
         }
     }
 
     public enum TipoAcaoSessao {
-        VIDA, MEMBRO, ESSENCIA, DESFAZER, RESTAURAR, ITEM
+        VIDA, MEMBRO, ESSENCIA, DESFAZER, RESTAURAR, ITEM, HABILIDADE
     }
 }

@@ -24,8 +24,13 @@ public record FichaEstadoCombateResponse(
         /** Nulo com Peso e carga desligada. */
         CargaResponse carga,
         /** Consumíveis, munição e itens sem catálogo, inclusive os zerados; vazio em rascunho. */
-        List<ItemEstadoResponse> itens
+        List<ItemEstadoResponse> itens,
+        /** Com os valores do cadastro nas da lista; vazio com Habilidades desligadas. */
+        List<HabilidadeEstadoResponse> habilidades
 ) {
+
+    public record HabilidadeEstadoResponse(Long id, String nome, String danoEfeito, String descricao,
+                                           Integer custoEssencia) {}
 
     public record ItemEstadoResponse(Long id, String nome, int quantidade) {}
 

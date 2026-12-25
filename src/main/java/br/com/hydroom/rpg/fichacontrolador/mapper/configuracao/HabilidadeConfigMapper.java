@@ -27,5 +27,6 @@ public interface HabilidadeConfigMapper {
     @Mapping(target = "jogo", ignore = true)
     @Mapping(target = "descricao", qualifiedByName = "vazioApaga")
     @Mapping(target = "danoEfeito", qualifiedByName = "vazioApaga")
+    @Mapping(target = "custoEssencia", nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.SET_TO_NULL)
     void updateEntity(HabilidadeConfigUpdateRequest request, @MappingTarget HabilidadeConfig entity);
 }

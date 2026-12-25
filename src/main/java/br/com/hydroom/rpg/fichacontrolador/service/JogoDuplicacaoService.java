@@ -652,6 +652,7 @@ public class JogoDuplicacaoService {
                     .nome(original.getNome())
                     .descricao(original.getDescricao())
                     .danoEfeito(original.getDanoEfeito())
+                    .custoEssencia(original.getCustoEssencia())
                     .ordemExibicao(original.getOrdemExibicao())
                     .build()));
     }

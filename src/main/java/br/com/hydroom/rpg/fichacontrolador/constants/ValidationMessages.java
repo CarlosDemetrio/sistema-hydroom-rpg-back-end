@@ -388,6 +388,16 @@ public final class ValidationMessages {
         public static final int RACA_NOME_MAX = 100;
         public static final int RACA_DESCRICAO_MAX = 2000;
 
+        // Habilidade
+        public static final int CUSTO_ESSENCIA_MAX = 999;
+
         private Limites() {}
+    }
+
+    // ===== HABILIDADE =====
+    public static final class Habilidade {
+        public static final String CUSTO_ESSENCIA_FAIXA = "O custo de essência vai de 0 a 999";
+
+        private Habilidade() {}
     }
 }

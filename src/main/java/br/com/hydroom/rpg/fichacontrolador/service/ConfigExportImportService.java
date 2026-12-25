@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.service.configuracao.HabilidadeConfigService;
 import br.com.hydroom.rpg.fichacontrolador.exception.CampoForaDaRegraException;
 import java.util.Comparator;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito;
@@ -368,7 +369,8 @@ public class ConfigExportImportService {
 
         var habilidades = ativos(habilidadeRepository.findByJogoIdOrderByOrdemExibicao(jogoId)).stream()
                 .map(h -> new ConfigExportResponse.HabilidadeExport(
-                        h.getNome(), h.getDescricao(), h.getDanoEfeito(), h.getOrdemExibicao()))
+                        h.getNome(), h.getDescricao(), h.getDanoEfeito(), h.getOrdemExibicao(),
+                        h.getCustoEssencia()))
                 .toList();
 
         var dificuldadesNpc = ativos(npcRepository.findByJogoIdOrderByOrdemExibicao(jogoId)).stream()
@@ -721,6 +723,7 @@ public class ConfigExportImportService {
                     .nome(item.nome())
                     .descricao(item.descricao())
                     .danoEfeito(item.danoEfeito())
+                    .custoEssencia(HabilidadeConfigService.semZero(item.custoEssencia()))
                     .ordemExibicao(ou(item.ordemExibicao(), 0))
                     .build(), habilidadeRepository::save);
         }

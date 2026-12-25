@@ -277,7 +277,10 @@ public record ConfigExportResponse(
 
     public record ItemRequisitoExport(TipoRequisito tipo, String alvo, Integer valorMinimo) {}
 
-    public record HabilidadeExport(String nome, String descricao, String danoEfeito, Integer ordemExibicao) {}
+    public record HabilidadeExport(String nome, String descricao, String danoEfeito, Integer ordemExibicao,
+            @jakarta.validation.constraints.Min(value = 0, message = br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages.Habilidade.CUSTO_ESSENCIA_FAIXA)
+            @jakarta.validation.constraints.Max(value = br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages.Limites.CUSTO_ESSENCIA_MAX, message = br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages.Habilidade.CUSTO_ESSENCIA_FAIXA)
+            Integer custoEssencia) {}
 
     public record DificuldadeNpcExport(
             String nome,

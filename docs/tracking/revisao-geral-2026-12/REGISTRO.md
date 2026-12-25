@@ -665,3 +665,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-124: 2 ajustes com a Dracena. BE-96 aberto (pontosSomamNoAtual no resumo), com o Ferrolheiro depois do BE-95.
 - FE-120 3b (Vigia): passa; 3 melhorias com o Ourives (Sorte com cara de botão, seletor fixo ao rolar no celular, contagem no botão do computador). Voltar na última parte vista fica como está.
 - FE-155 entregue (babde91c, f4ce5951, 610cff0b em fix/fe-escada; 346 verdes): revisão com a Cotovia. Láurea junta a ponta das telas e cobre os testes que faltam. Publica com o BE-94.
+- FE-120 e o conserto do FE-153 APROVADOS (Girassol 3a, Vigia 3b). Integra quando o Ourives entregar os ajustes já com a ponta das telas.

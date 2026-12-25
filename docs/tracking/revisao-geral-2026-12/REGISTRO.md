@@ -511,3 +511,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-110 pronto em fix/fe-jogo-certo (0ea8156), revisão com a Cotovia. FE-95 e FE-96 com o Cabrestante em fix/fe-config-mestre, sobre ele.
 - Dono escolheu a opção A dos dados (@diegesis/dice); material osso por padrão. FE-116 parte 2 liberada, com o Pião.
 - QA-20: rever configuração e velocidade dos testes, com o Relojoeiro (Opus). Segunda vaga na fila só com ok do dono.
+- 25/12 ~16:05, ordem do dono ("pode dar commit e push em tudo"): branches vivas enviadas aos dois repositórios, histórico varrido antes (sem segredo, e-mail ou IP). main intocada, nada publicado. Fora: fix/ops-partida (parada; o GitHub tem versão diferente, sem forçar), worktree-agent-* de abril e trabalho pela metade dos builders.

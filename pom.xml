@@ -33,7 +33,6 @@
              jogo. Tirar so junto com o BE-78. -->
         <hibernate.version>7.2.26.Final</hibernate.version>
         <mapstruct.version>1.7.0</mapstruct.version>
-        <native.maven.plugin.version>0.10.6</native.maven.plugin.version>
         <!-- Vazio por padrao; o JaCoCo (prepare-agent) preenche antes do surefire. -->
         <argLine/>
         <aws-sdk.version>2.61.7</aws-sdk.version>
@@ -307,7 +306,6 @@
                     <plugin>
                         <groupId>org.graalvm.buildtools</groupId>
                         <artifactId>native-maven-plugin</artifactId>
-                        <version>${native.maven.plugin.version}</version>
                         <executions>
                             <execution>
                                 <id>build-native</id>

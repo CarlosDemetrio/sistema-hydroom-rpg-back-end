@@ -24,7 +24,8 @@ import java.math.BigDecimal;
  *   <li>BONUS_VIDA_MEMBRO → membroAlvo obrigatório</li>
  *   <li>BONUS_VIDA, BONUS_ESSENCIA → nenhum alvo FK necessário</li>
  *   <li>DADO_UP → nenhum valor numérico; incremento é sempre +1 face</li>
- *   <li>FORMULA_CUSTOMIZADA → campo formula obrigatório; variável: nivel_vantagem</li>
+ *   <li>FORMULA_CUSTOMIZADA → formula obrigatória; atributoAlvo ou bonusAlvo opcional (sem alvo é só descrição);
+ *       variáveis: siglas dos atributos, nivel (personagem) e nivel_vantagem</li>
  * </ul>
  */
 @Entity

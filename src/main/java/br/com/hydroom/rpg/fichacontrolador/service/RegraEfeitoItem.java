@@ -21,9 +21,12 @@ public class RegraEfeitoItem {
     private final ConfiguracaoAtributoRepository atributoRepository;
     private final FormulaEvaluatorService formulaEvaluatorService;
 
-    /** Fórmula de item: {@code nivel} do personagem e as siglas dos atributos do jogo. */
-    public FormulaValidationResult validar(String formula, Long jogoId) {
-        Set<String> variaveis = Stream.concat(Stream.of("nivel"),
+    /**
+     * Fórmula de item ou de vantagem: {@code nivel} do personagem, as siglas dos atributos do jogo e o
+     * que for próprio de quem chama ({@code nivel_vantagem}).
+     */
+    public FormulaValidationResult validar(String formula, Long jogoId, String... proprias) {
+        Set<String> variaveis = Stream.concat(Stream.concat(Stream.of("nivel"), Stream.of(proprias)),
                         atributoRepository.findByJogoIdOrderByOrdemExibicao(jogoId).stream()
                                 .map(AtributoConfig::getAbreviacao))
                 .filter(Objects::nonNull)

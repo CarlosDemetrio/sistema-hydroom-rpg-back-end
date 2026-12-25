@@ -104,6 +104,26 @@ class VantagemEfeitoFormulaIntegrationTest extends ContratoMvcTestBase {
     }
 
     @Test
+    @DisplayName("Com alvo, fórmula errada ou dois alvos são recusados; sem alvo é só descrição")
+    void validacaoAoSalvar() throws Exception {
+        VantagemConfig vantagem = vantagem("Validada");
+        String forca = "\"atributoAlvoId\":" + atributo("FOR").getId();
+        BonusConfig bonus = bonusRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).get(0);
+
+        efeito(vantagem, "total * 2", forca)
+                .andExpect(status().is4xxClientError())
+                .andExpect(jsonPath("$.message").value("Fórmula usa siglas que não existem: total"));
+        efeito(vantagem, "nivel +", forca).andExpect(status().is4xxClientError());
+        efeito(vantagem, "nivel", forca + ",\"bonusAlvoId\":" + bonus.getId())
+                .andExpect(status().is4xxClientError())
+                .andExpect(jsonPath("$.message").value("Escolha onde a fórmula soma."));
+        var outro = criarJogo(mestre, "Outro " + UUID.randomUUID());
+        Long alheio = atributoRepository.findByJogoIdOrderByOrdemExibicao(outro.getId()).get(0).getId();
+        efeito(vantagem, "nivel", "\"atributoAlvoId\":" + alheio).andExpect(status().isNotFound());
+        efeito(vantagem, "total * 2", "\"descricaoEfeito\":\"só texto\"").andExpect(status().isCreated());
+    }
+
+    @Test
     @DisplayName("Ficha com todos os tipos de efeito e fórmula sem alvo muda exatamente o que já mudava")
     void semAlvoNadaMuda() throws Exception {
         VantagemConfig vantagem = vantagem("Tudo");

@@ -1,6 +1,8 @@
 package br.com.hydroom.rpg.fichacontrolador.service.configuracao;
 
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.configuracao.FormulaValidationResult;
+import br.com.hydroom.rpg.fichacontrolador.service.RegraEfeitoItem;
 import static br.com.hydroom.rpg.fichacontrolador.service.MesmoJogo.doJogo;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.CriarVantagemEfeitoRequest;
 import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
@@ -48,6 +50,7 @@ public class VantagemEfeitoService {
     private final BonusConfigRepository bonusRepository;
     private final MembroCorpoConfigRepository membroRepository;
     private final RecalculoFichasService recalculoFichas;
+    private final RegraEfeitoItem regraEfeitoItem;
     private final Eventos eventos;
 
     /**
@@ -91,7 +94,7 @@ public class VantagemEfeitoService {
 
         preencherDado(efeito, request);
         resolverAlvo(efeito, request, jogoId);
-        validarCamposObrigatorios(efeito);
+        validarCamposObrigatorios(efeito, jogoId);
 
         log.debug("Criando efeito {} para vantagem ID: {}", request.tipoEfeito(), vantagemConfigId);
         VantagemEfeito salvo = efeitoRepository.save(efeito);
@@ -201,12 +204,13 @@ public class VantagemEfeitoService {
     /**
      * Valida campos obrigatórios conforme o tipoEfeito.
      */
-    private void validarCamposObrigatorios(VantagemEfeito efeito) {
+    private void validarCamposObrigatorios(VantagemEfeito efeito, Long jogoId) {
         switch (efeito.getTipoEfeito()) {
             case FORMULA_CUSTOMIZADA -> {
                 if (efeito.getFormula() == null || efeito.getFormula().isBlank()) {
                     throw new ValidationException("formula é obrigatória para FORMULA_CUSTOMIZADA");
                 }
+                validarFormulaComAlvo(efeito, jogoId);
             }
             case DADO_UP -> {
                 // DADO_UP não usa valor numérico — incremento implícito de +1 face
@@ -218,6 +222,21 @@ public class VantagemEfeitoService {
                     );
                 }
             }
+        }
+    }
+
+    /** Só a fórmula que entra na conta é conferida; sem alvo é texto. */
+    private void validarFormulaComAlvo(VantagemEfeito efeito, Long jogoId) {
+        if (efeito.getAtributoAlvo() == null && efeito.getBonusAlvo() == null) {
+            return;
+        }
+        if (efeito.getAtributoAlvo() != null && efeito.getBonusAlvo() != null) {
+            throw new BusinessException("Escolha onde a fórmula soma.");
+        }
+        FormulaValidationResult resultado = regraEfeitoItem.validar(efeito.getFormula(), jogoId, "nivel_vantagem");
+        if (!resultado.valid()) {
+            throw new BusinessException(resultado.erroSintaxe() != null ? resultado.erroSintaxe()
+                    : "Fórmula usa siglas que não existem: " + String.join(", ", resultado.variaveisInvalidas()));
         }
     }
 }

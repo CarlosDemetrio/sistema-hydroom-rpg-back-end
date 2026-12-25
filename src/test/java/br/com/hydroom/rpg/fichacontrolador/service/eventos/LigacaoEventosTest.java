@@ -13,6 +13,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 @DisplayName("Eventos ligados aos services: ficha, participantes e jogo")
 class LigacaoEventosTest extends LigacaoTestBase {
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private br.com.hydroom.rpg.fichacontrolador.service.KitInicialFichaService kitService;
+
     private static final String SO_OS_DOIS = " [dono, mestre] ";
     private static final String SO_MESTRE = " [mestre] ";
     private static final String TODOS = " [dono, mestre, outro]";
@@ -59,6 +62,7 @@ class LigacaoEventosTest extends LigacaoTestBase {
         assertThat(enviados()).containsExactly("ficha/ficha" + SO_OS_DOIS + "O jogador mudou a aparência");
 
         jdbc.update("update ficha_descricao_fisica set fora_da_raca_liberado=true where ficha_id=?", ficha);
+        br.com.hydroom.rpg.fichacontrolador.service.KitDeTeste.escolher(kitService, ficha, mestre.getId());
         pedir(dono, put("/api/v1/fichas/{f}/completar", ficha));
         assertThat(enviados()).containsExactly("ficha/ficha" + SO_OS_DOIS + "O jogador concluiu a ficha");
         // repetir não muda nada, então não avisa ninguém

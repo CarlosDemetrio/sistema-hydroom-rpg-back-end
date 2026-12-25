@@ -25,4 +25,15 @@ public interface ClasseEquipamentoInicialRepository extends JpaRepository<Classe
     List<ClasseEquipamentoInicial> findByClasseIdWithItems(@Param("classeId") Long classeId);
 
     List<ClasseEquipamentoInicial> findByClasseId(Long classeId);
+
+    /** Só as linhas com item que ainda existe: o JOIN esconde a de item excluído. */
+    @Query("""
+        SELECT c FROM ClasseEquipamentoInicial c
+        JOIN FETCH c.itemConfig ic
+        JOIN FETCH ic.raridade
+        JOIN FETCH ic.tipo
+        WHERE c.classe.id = :classeId
+        ORDER BY c.id
+        """)
+    List<ClasseEquipamentoInicial> findDoKit(@Param("classeId") Long classeId);
 }

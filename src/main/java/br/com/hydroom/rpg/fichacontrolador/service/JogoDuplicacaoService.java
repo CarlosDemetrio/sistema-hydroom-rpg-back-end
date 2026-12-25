@@ -59,6 +59,7 @@ public class JogoDuplicacaoService {
     private final ClassePontosConfigRepository classePontosRepository;
     private final ClasseVantagemPreDefinidaRepository classeVantagemRepository;
     private final ClasseEquipamentoInicialRepository equipamentoRepository;
+    private final RacaEquipamentoInicialRepository racaEquipamentoRepository;
     private final RacaBonusAtributoRepository racaBonusRepository;
     private final RacaClassePermitidaRepository racaClasseRepository;
     private final RacaPontosConfigRepository racaPontosRepository;
@@ -137,6 +138,7 @@ public class JogoDuplicacaoService {
         var itens = copiarItens(jogoOrigemId, novoJogo, raridades, tiposItem);
         copiarEfeitosERequisitosDeItens(itens, atributos, aptidoes, bonus);
         copiarEquipamentoInicial(classes, itens);
+        copiarEquipamentoInicialDasRacas(racas, itens);
         copiarHabilidades(jogoOrigemId, novoJogo);
         copiarDificuldadesNpc(jogoOrigemId, novoJogo, atributos);
         copiarRegras(jogoOrigemId, novoJogo, atributos, aptidoes, bonus);
@@ -609,6 +611,23 @@ public class JogoDuplicacaoService {
                 if (item != null) {
                     equipamentoRepository.save(ClasseEquipamentoInicial.builder()
                             .classe(classe)
+                            .itemConfig(item)
+                            .obrigatorio(original.isObrigatorio())
+                            .grupoEscolha(original.getGrupoEscolha())
+                            .quantidade(original.getQuantidade())
+                            .build());
+                }
+            }
+        });
+    }
+
+    private void copiarEquipamentoInicialDasRacas(Map<Long, Raca> racas, Map<Long, ItemConfig> itens) {
+        racas.forEach((antigoId, raca) -> {
+            for (RacaEquipamentoInicial original : ativos(racaEquipamentoRepository.findByRacaId(antigoId))) {
+                ItemConfig item = itens.get(original.getItemConfig().getId());
+                if (item != null) {
+                    racaEquipamentoRepository.save(RacaEquipamentoInicial.builder()
+                            .raca(raca)
                             .itemConfig(item)
                             .obrigatorio(original.isObrigatorio())
                             .grupoEscolha(original.getGrupoEscolha())

@@ -87,6 +87,7 @@ public class ConfigExportImportService {
     private final ClassePontosConfigRepository classePontosRepository;
     private final ClasseVantagemPreDefinidaRepository classeVantagemRepository;
     private final ClasseEquipamentoInicialRepository equipamentoRepository;
+    private final RacaEquipamentoInicialRepository racaEquipamentoRepository;
     private final RacaBonusAtributoRepository racaBonusRepository;
     private final RacaClassePermitidaRepository racaClasseRepository;
     private final RacaPontosConfigRepository racaPontosRepository;
@@ -251,7 +252,13 @@ public class ConfigExportImportService {
                                         v.getNivel(), nome(nomesVantagens, v.getVantagemConfig(), VantagemConfig::getId)))
                                 .filter(v -> v.vantagemNome() != null)
                                 .toList(),
-                        aparenciaDe(r)))
+                        aparenciaDe(r),
+                        ativos(racaEquipamentoRepository.findByRacaId(r.getId())).stream()
+                                .map(e -> new ConfigExportResponse.EquipamentoInicialExport(
+                                        nome(nomesItens, e.getItemConfig(), ItemConfig::getId),
+                                        e.isObrigatorio(), e.getGrupoEscolha(), e.getQuantidade()))
+                                .filter(e -> e.itemNome() != null)
+                                .toList()))
                 .toList();
 
         var vantagens = listaVantagens.stream()
@@ -674,7 +681,7 @@ public class ConfigExportImportService {
                 vantagem, item, atributos, aptidoes, bonus, membros, vantagens, racas, classes));
         classesNovas.forEach((classe, item) -> importarSubRecursosDeClasse(
                 classe, item, bonus, aptidoes, vantagens, itens));
-        racasNovas.forEach((raca, item) -> importarSubRecursosDeRaca(raca, item, atributos, classes, vantagens));
+        racasNovas.forEach((raca, item) -> importarSubRecursosDeRaca(raca, item, atributos, classes, vantagens, itens));
         itensNovos.forEach((novo, item) -> importarSubRecursosDeItem(novo, item, atributos, aptidoes, bonus));
 
         // Habilidades
@@ -777,7 +784,8 @@ public class ConfigExportImportService {
                     "bonusAtributos", "raca_bonus_atributos.raca_id",
                     "classesPermitidas", "raca_classes_permitidas.raca_id",
                     "pontos", "raca_pontos_config.raca_id",
-                    "vantagensPreDefinidas", "raca_vantagem_predefinida.raca_id"),
+                    "vantagensPreDefinidas", "raca_vantagem_predefinida.raca_id",
+                    "equipamentosIniciais", "raca_equipamentos_iniciais.raca_id"),
             ItemConfig.class, Map.of(
                     "efeitos", "item_efeitos.item_config_id",
                     "requisitos", "item_requisitos.item_config_id"),
@@ -1119,7 +1127,19 @@ public class ConfigExportImportService {
 
     private void importarSubRecursosDeRaca(Raca raca, ConfigExportResponse.RacaExport item,
             Map<String, AtributoConfig> atributos, Map<String, ClassePersonagem> classes,
-            Map<String, VantagemConfig> vantagens) {
+            Map<String, VantagemConfig> vantagens, Map<String, ItemConfig> itens) {
+        for (var e : lista(item.equipamentosIniciais())) {
+            ItemConfig alvo = buscar(itens, e.itemNome());
+            if (alvo != null) {
+                racaEquipamentoRepository.save(RacaEquipamentoInicial.builder()
+                        .raca(raca)
+                        .itemConfig(alvo)
+                        .obrigatorio(ou(e.obrigatorio(), false))
+                        .grupoEscolha(e.grupoEscolha())
+                        .quantidade(ou(e.quantidade(), 1))
+                        .build());
+            }
+        }
         for (var b : lista(item.bonusAtributos())) {
             AtributoConfig alvo = buscar(atributos, b.atributoNome());
             if (alvo != null) {

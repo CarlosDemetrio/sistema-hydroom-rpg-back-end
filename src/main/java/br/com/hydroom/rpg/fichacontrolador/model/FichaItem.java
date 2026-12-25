@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.model;
 
+import br.com.hydroom.rpg.fichacontrolador.model.enums.OrigemKit;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.SQLRestriction;
@@ -64,4 +65,13 @@ public class FichaItem extends BaseEntity {
 
     @Column(length = 100)
     private String adicionadoPor;
+
+    /** Nulo em item que não veio do kit inicial: esse o kit nunca toca. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "origem_kit", length = 10)
+    private OrigemKit origemKit;
+
+    /** Id da linha do kit (classe ou raça). Sem FK: a linha pode ser excluída. */
+    @Column(name = "kit_equipamento_id")
+    private Long kitEquipamentoId;
 }

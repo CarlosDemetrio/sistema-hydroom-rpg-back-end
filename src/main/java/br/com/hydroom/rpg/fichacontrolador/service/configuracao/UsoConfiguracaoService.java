@@ -117,6 +117,7 @@ public class UsoConfiguracaoService {
                     ficha("FichaItem", "e.raridade.id = :id"))),
             Map.entry(ItemConfig.class, List.of(
                     classe("ClasseEquipamentoInicial", "classe", "itemConfig"),
+                    raca("RacaEquipamentoInicial", "itemConfig"),
                     ficha("FichaItem", "e.itemConfig.id = :id"))));
 
     private final EntityManager entityManager;

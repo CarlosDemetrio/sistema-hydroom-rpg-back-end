@@ -1,5 +1,10 @@
 package br.com.hydroom.rpg.fichacontrolador.service.configuracao;
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import br.com.hydroom.rpg.fichacontrolador.repository.FichaMoedaRepository;
+import br.com.hydroom.rpg.fichacontrolador.repository.FichaMoedaMovimentoRepository;
+import br.com.hydroom.rpg.fichacontrolador.repository.DinheiroInicialRepository;
 import br.com.hydroom.rpg.fichacontrolador.exception.CampoForaDaRegraException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
 import br.com.hydroom.rpg.fichacontrolador.model.Jogo;
@@ -20,8 +25,20 @@ public class MoedaConfigService extends AbstractConfiguracaoService<MoedaConfig,
     /** Teto de qualquer valor ou saldo em dinheiro. */
     public static final long MAXIMO = 1_000_000_000_000L;
 
-    public MoedaConfigService(MoedaConfigRepository repository) {
+    private final FichaMoedaRepository saldoRepository;
+    private final FichaMoedaMovimentoRepository movimentoRepository;
+    private final DinheiroInicialRepository dinheiroRepository;
+
+    @PersistenceContext
+    private EntityManager entityManager;
+
+    public MoedaConfigService(MoedaConfigRepository repository, FichaMoedaRepository saldoRepository,
+                              FichaMoedaMovimentoRepository movimentoRepository,
+                              DinheiroInicialRepository dinheiroRepository) {
         super(repository, "Moeda");
+        this.saldoRepository = saldoRepository;
+        this.movimentoRepository = movimentoRepository;
+        this.dinheiroRepository = dinheiroRepository;
     }
 
     /** Bronze, Prata (100), Ouro (100, preço do catálogo) e Joia (1000). */
@@ -80,6 +97,45 @@ public class MoedaConfigService extends AbstractConfiguracaoService<MoedaConfig,
         Long jogoId = buscarPorId(id).getJogo().getId();
         super.deletar(id);
         recalcular(jogoId);
+    }
+
+    /**
+     * Na importação: se o jogo só tem as quatro padrão, sem mudança e sem uso (ou não tem moeda), elas
+     * saem para a lista do arquivo entrar no lugar. Roda dentro da transação de quem importa.
+     */
+    public boolean descartarPadraoIntactas(Jogo jogo) {
+        List<MoedaConfig> atuais = listar(jogo.getId());
+        if (atuais.isEmpty()) {
+            return true;
+        }
+        List<MoedaConfig> padrao = padrao(jogo);
+        if (atuais.size() != padrao.size()) {
+            return false;
+        }
+        for (int i = 0; i < padrao.size(); i++) {
+            MoedaConfig atual = atuais.get(i);
+            // Trava antes de conferir o uso, como na exclusão
+            repository.travarParaExcluir(atual.getId());
+            if (!igual(atual, padrao.get(i)) || usada(atual.getId())) {
+                return false;
+            }
+        }
+        atuais.forEach(MoedaConfig::delete);
+        repository.saveAllAndFlush(atuais);
+        // Fora do cache: a de mesmo nome no arquivo é restaurada lendo do banco, sem a marca de excluída
+        atuais.forEach(entityManager::detach);
+        return true;
+    }
+
+    private static boolean igual(MoedaConfig a, MoedaConfig b) {
+        return a.getNome().equals(b.getNome()) && a.getCor().equalsIgnoreCase(b.getCor())
+                && a.getOrdemExibicao() == b.getOrdemExibicao() && Objects.equals(a.getRelacao(), b.getRelacao())
+                && a.isPrecoCatalogo() == b.isPrecoCatalogo();
+    }
+
+    private boolean usada(Long moedaId) {
+        return saldoRepository.existsByMoedaId(moedaId) || movimentoRepository.existsByMoedaId(moedaId)
+                || dinheiroRepository.existsByMoedaId(moedaId);
     }
 
     /** Uma só marcada para o preço do catálogo, e os valores em dia. */

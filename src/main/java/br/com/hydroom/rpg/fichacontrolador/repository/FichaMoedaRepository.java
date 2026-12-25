@@ -11,4 +11,6 @@ public interface FichaMoedaRepository extends JpaRepository<FichaMoeda, Long> {
     List<FichaMoeda> findByFichaId(Long fichaId);
 
     Optional<FichaMoeda> findByFichaIdAndMoedaId(Long fichaId, Long moedaId);
+
+    boolean existsByMoedaId(Long moedaId);
 }

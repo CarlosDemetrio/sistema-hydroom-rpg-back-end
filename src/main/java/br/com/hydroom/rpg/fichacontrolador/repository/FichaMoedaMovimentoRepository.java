@@ -15,4 +15,6 @@ public interface FichaMoedaMovimentoRepository extends JpaRepository<FichaMoedaM
     List<FichaMoedaMovimento> findByFichaIdAndTipoOrderById(Long fichaId, TipoMovimentoMoeda tipo);
 
     Page<FichaMoedaMovimento> findByFichaIdOrderByCriadoEmDescIdDesc(Long fichaId, Pageable pageable);
+
+    boolean existsByMoedaId(Long moedaId);
 }

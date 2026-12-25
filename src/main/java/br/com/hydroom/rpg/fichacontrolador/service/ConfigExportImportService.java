@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.exception.CampoForaDaRegraException;
+import java.util.Comparator;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito;
 import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.FaixasCargaRequest;
@@ -482,23 +484,7 @@ public class ConfigExportImportService {
         }
 
         // Moedas (antes de classes e raças, que as citam no dinheiro inicial)
-        boolean precoMarcado = moedaRepository.findByJogoIdOrderByOrdemExibicaoAscIdAsc(jogoId).stream()
-                .anyMatch(MoedaConfig::isPrecoCatalogo);
-        for (var item : request.moedas()) {
-            if (item.relacao() != null && item.relacao() < 1) {
-                throw new ValidationException("Moeda '" + item.nome() + "': a relação é de 1 para cima");
-            }
-            boolean marcar = !precoMarcado && Boolean.TRUE.equals(item.precoCatalogo());
-            precoMarcado |= marcar;
-            gravar(MoedaConfig.class, jogoId, "nome", item.nome(), item, MoedaConfig.builder()
-                    .jogo(jogo)
-                    .nome(item.nome())
-                    .cor(item.cor())
-                    .ordemExibicao(ou(item.ordemExibicao(), 0))
-                    .relacao(item.relacao())
-                    .precoCatalogo(marcar)
-                    .build(), moedaRepository::save);
-        }
+        importarMoedas(jogo, request.moedas());
         moedaService.recalcular(jogoId);
 
         // Classes
@@ -892,6 +878,58 @@ public class ConfigExportImportService {
             "id", "createdAt", "updatedAt", "createdBy", "updatedBy", "deletedAt",
             "preRequisitos", "efeitos", "requisitos", "bonusConfig", "aptidaoBonus", "pontosConfig",
             "vantagensPreDefinidas", "bonusAtributos", "classesPermitidas", "valoresAtributo"};
+
+    /**
+     * As quatro padrão intactas dão lugar à lista do arquivo. Havendo outra coisa, a de mesmo nome fica
+     * como está e as novas entram no fim, sem valor fixo, para não mudar quanto as outras valem.
+     */
+    private void importarMoedas(Jogo jogo, List<ConfigExportResponse.MoedaExport> arquivo) {
+        conferirMoedas(arquivo);
+        if (arquivo.isEmpty()) {
+            return;
+        }
+        Long jogoId = jogo.getId();
+        boolean substituir = moedaService.descartarPadraoIntactas(jogo);
+        List<MoedaConfig> atuais = moedaRepository.findByJogoIdOrderByOrdemExibicaoAscIdAsc(jogoId);
+        boolean precoMarcado = atuais.stream().anyMatch(MoedaConfig::isPrecoCatalogo);
+        int fim = atuais.stream().mapToInt(MoedaConfig::getOrdemExibicao).max().orElse(0);
+        var emOrdem = arquivo.stream()
+                .sorted(Comparator.comparingInt(m -> ou(m.ordemExibicao(), 0)))
+                .toList();
+        for (var item : emOrdem) {
+            boolean marcar = !precoMarcado && Boolean.TRUE.equals(item.precoCatalogo());
+            precoMarcado |= marcar;
+            gravar(MoedaConfig.class, jogoId, "nome", item.nome(), item, MoedaConfig.builder()
+                    .jogo(jogo)
+                    .nome(item.nome())
+                    .cor(item.cor())
+                    .ordemExibicao(substituir ? ou(item.ordemExibicao(), 0) : ++fim)
+                    .relacao(substituir ? item.relacao() : null)
+                    .precoCatalogo(marcar)
+                    .build(), moedaRepository::save);
+        }
+    }
+
+    /** O arquivo pode ter sido editado à mão: tudo conferido antes de mexer em qualquer moeda. */
+    private static void conferirMoedas(List<ConfigExportResponse.MoedaExport> arquivo) {
+        for (int i = 0; i < arquivo.size(); i++) {
+            var item = arquivo.get(i);
+            String nome = item.nome();
+            if (nome == null || nome.isBlank() || nome.length() > 50) {
+                recusarMoeda(i, "nome", "O nome da moeda tem de 1 a 50 letras");
+            }
+            if (item.cor() == null || !item.cor().matches("#[0-9A-Fa-f]{6}")) {
+                recusarMoeda(i, "cor", "Cor deve ser hexadecimal ex: #9d9d9d");
+            }
+            if (item.relacao() != null && (item.relacao() < 1 || item.relacao() > MoedaConfigService.MAXIMO)) {
+                recusarMoeda(i, "relacao", "A relação é de 1 para cima");
+            }
+        }
+    }
+
+    private static void recusarMoeda(int indice, String campo, String mensagem) {
+        throw new CampoForaDaRegraException(mensagem, Map.of("moedas[" + indice + "]." + campo, mensagem));
+    }
 
     private <T extends BaseEntity> Optional<T> gravar(Class<T> tipo, Long jogoId, String coluna, Object valor,
             Record item, T dados, UnaryOperator<T> criar) {

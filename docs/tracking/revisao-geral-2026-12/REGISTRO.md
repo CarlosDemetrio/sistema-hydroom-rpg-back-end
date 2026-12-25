@@ -358,4 +358,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | 3b da criação de personagem em 33cf8e6 | QA - Vigia | fix/revisao-geral | PASSOU; sobrou "Mais" em segunda linha e foco no passo 3 ([relatório](achados/QA-CRIACAO.md)), no FE-61 |
 | Tempo real, acesso, partes na criação e três temas integrados no front | Orquestrador | fix/revisao-geral (5072a92) | na 4211 com o servidor ca7273bf na 8091; 3b com o Vigia; miúdos de cor (dfd5fa0) ainda com o Caleidoscópio |
 | FE-61 miúdos do celular: "Mais" na Revisão, foco sob a faixa, troca de foto na redução | Builder FE - Azulejo | fix/fe-miudos-celular | em construção |
-| BE-20A reconferência | Lançadeira | fix/be-aparencia | 1 AJUSTE: concluir com raça excluída passava ([parecer](achados/REVISAO-BE-20A-2.md)) |
+| BE-20A reconferência | Lançadeira | fix/be-aparencia | APROVADO em fc49db6e, diff conferido; integra JUNTO com o FE-33 (concluir passa a exigir aparência) ([parecer](achados/REVISAO-BE-20A-2.md)) |

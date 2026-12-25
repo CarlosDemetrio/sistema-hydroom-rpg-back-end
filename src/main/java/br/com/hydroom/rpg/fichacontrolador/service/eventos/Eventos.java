@@ -46,15 +46,21 @@ public class Eventos {
 
     /** Uma parte da ficha mudou. Anotação usa {@link #anotacao}. */
     public void ficha(Ficha ficha, Parte parte, String oQue) {
-        mudancaNaFicha(ficha, parte, true, oQue);
+        mudancaNaFicha(ficha, parte, true, parte == Parte.FICHA || parte == Parte.ESTADO, oQue);
+    }
+
+    /** O avatar foi posto, trocado ou tirado: quem vê o NPC também precisa saber. */
+    public void avatar(Ficha ficha, String oQue) {
+        mudancaNaFicha(ficha, Parte.IMAGENS, true, true, oQue);
     }
 
     /** O dono só fica sabendo se a anotação é (ou era) visível para ele. */
     public void anotacao(Ficha ficha, boolean visivelAoDono, String oQue) {
-        mudancaNaFicha(ficha, Parte.ANOTACOES, visivelAoDono, oQue);
+        mudancaNaFicha(ficha, Parte.ANOTACOES, visivelAoDono, false, oQue);
     }
 
-    private void mudancaNaFicha(Ficha ficha, Parte parte, boolean avisaDono, String oQue) {
+    private void mudancaNaFicha(Ficha ficha, Parte parte, boolean avisaDono, boolean avisaQuemVeONpc,
+                                String oQue) {
         Long jogoId = ficha.getJogo().getId();
         List<Pessoa> aprovados = aprovados(jogoId);
         Evento evento = evento("ficha", jogoId, ficha.getId(), parte.codigo(), agora(), aprovados, oQue);
@@ -68,7 +74,7 @@ public class Eventos {
             return;
         }
         publicar(mestres, evento);
-        if (parte == Parte.FICHA || parte == Parte.ESTADO) {
+        if (avisaQuemVeONpc) {
             Set<String> podemVer = quemVeONpc(ficha, aprovados);
             podemVer.removeAll(mestres);
             publicar(podemVer, evento.semTexto());

@@ -42,7 +42,7 @@ public interface FichaVantagemRepository extends JpaRepository<FichaVantagem, Lo
      * Busca vantagens da ficha com JOIN FETCH no VantagemConfig e LEFT JOIN FETCH na CategoriaVantagem para evitar N+1.
      * LEFT JOIN porque categoriaVantagem é nullable.
      */
-    @Query("SELECT fv FROM FichaVantagem fv JOIN FETCH fv.vantagemConfig vc LEFT JOIN FETCH vc.categoriaVantagem WHERE fv.ficha.id = :fichaId AND fv.deletedAt IS NULL")
+    @Query("SELECT fv FROM FichaVantagem fv JOIN FETCH fv.vantagemConfig vc LEFT JOIN FETCH vc.categoriaVantagem WHERE fv.ficha.id = :fichaId AND fv.deletedAt IS NULL ORDER BY vc.ordemExibicao, vc.nome")
     List<FichaVantagem> findByFichaIdWithConfig(@Param("fichaId") Long fichaId);
 
     /**
@@ -63,6 +63,7 @@ public interface FichaVantagemRepository extends JpaRepository<FichaVantagem, Lo
         LEFT JOIN FETCH e.membroAlvo
         WHERE fv.ficha.id = :fichaId
         AND fv.deletedAt IS NULL
+        ORDER BY vc.ordemExibicao, vc.nome
         """)
     List<FichaVantagem> findByFichaIdWithEfeitos(@Param("fichaId") Long fichaId);
 }

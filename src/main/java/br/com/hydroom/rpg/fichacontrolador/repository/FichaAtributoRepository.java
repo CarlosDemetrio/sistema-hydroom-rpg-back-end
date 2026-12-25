@@ -20,13 +20,13 @@ public interface FichaAtributoRepository extends JpaRepository<FichaAtributo, Lo
      * Busca atributos da ficha com JOIN FETCH no AtributoConfig para evitar N+1.
      * Usar nos cenários de cálculo e resumo onde atributoConfig.abreviacao/formulaImpeto são acessados.
      */
-    @Query("SELECT fa FROM FichaAtributo fa JOIN FETCH fa.atributoConfig WHERE fa.ficha.id = :fichaId AND fa.deletedAt IS NULL")
+    @Query("SELECT fa FROM FichaAtributo fa JOIN FETCH fa.atributoConfig ac WHERE fa.ficha.id = :fichaId AND fa.deletedAt IS NULL ORDER BY ac.ordemExibicao, ac.nome")
     List<FichaAtributo> findByFichaIdWithConfig(@Param("fichaId") Long fichaId);
 
     /**
      * Busca atributos da ficha ordenados por ordemExibicao do AtributoConfig, com JOIN FETCH para evitar N+1.
      * Usar no endpoint GET /fichas/{id}/atributos.
      */
-    @Query("SELECT fa FROM FichaAtributo fa JOIN FETCH fa.atributoConfig ac WHERE fa.ficha.id = :fichaId AND fa.deletedAt IS NULL ORDER BY ac.ordemExibicao ASC")
+    @Query("SELECT fa FROM FichaAtributo fa JOIN FETCH fa.atributoConfig ac WHERE fa.ficha.id = :fichaId AND fa.deletedAt IS NULL ORDER BY ac.ordemExibicao, ac.nome")
     List<FichaAtributo> findByFichaIdWithConfigOrdenado(@Param("fichaId") Long fichaId);
 }

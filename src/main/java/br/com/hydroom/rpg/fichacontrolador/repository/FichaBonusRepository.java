@@ -20,6 +20,6 @@ public interface FichaBonusRepository extends JpaRepository<FichaBonus, Long> {
      * Busca bônus da ficha com JOIN FETCH no BonusConfig para evitar N+1.
      * Usar nos cenários de cálculo e resumo onde bonusConfig.formulaBase/nome/sigla são acessados.
      */
-    @Query("SELECT fb FROM FichaBonus fb JOIN FETCH fb.bonusConfig WHERE fb.ficha.id = :fichaId AND fb.deletedAt IS NULL")
+    @Query("SELECT fb FROM FichaBonus fb JOIN FETCH fb.bonusConfig bc WHERE fb.ficha.id = :fichaId AND fb.deletedAt IS NULL ORDER BY bc.ordemExibicao, bc.nome")
     List<FichaBonus> findByFichaIdWithConfig(@Param("fichaId") Long fichaId);
 }

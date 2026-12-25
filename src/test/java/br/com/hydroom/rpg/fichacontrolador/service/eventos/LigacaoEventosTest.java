@@ -29,6 +29,42 @@ class LigacaoEventosTest extends LigacaoTestBase {
         return id(mestre, post("/api/v1/jogos/{j}/npcs", jogo.getId()).content("{\"nome\":\"Vulto Secreto\"}"));
     }
 
+    @Test
+    @DisplayName("NPC: pôr, trocar ou tirar o avatar avisa quem o vê, sem texto; a galeria, só o Mestre")
+    void avatarDoNpc() throws Exception {
+        Long npc = id(mestre, post("/api/v1/jogos/{j}/npcs", jogo.getId()).content(
+                "{\"jogoId\":%d,\"nome\":\"Vilão\",\"visivelGlobalmente\":true,\"racaId\":%d,\"classeId\":%d,\"generoId\":%d,\"indoleId\":%d,\"presencaId\":%d}"
+                        .formatted(jogo.getId(), umId("racas"), umId("classes_personagem"), umId("generos_config"),
+                                umId("indoles_config"), umId("presencas_config"))));
+        String soMestre = "ficha/imagens [mestre] O Mestre mudou as imagens";
+        String quemVe = "ficha/imagens [dono, outro]";
+
+        Long rosto = novaImagem(npc, "AVATAR");
+        assertThat(enviados()).containsExactly(soMestre, quemVe);
+
+        pedir(mestre, put("/api/v1/fichas/{f}/imagens/{i}", npc, rosto).content("{\"titulo\":\"Retrato\"}"));
+        assertThat(enviados()).containsExactly(soMestre);
+
+        novaImagem(npc, "AVATAR");
+        assertThat(enviados()).containsExactly(soMestre, quemVe);
+
+        Long galeria = novaImagem(npc, "GALERIA");
+        assertThat(enviados()).containsExactly(soMestre);
+        pedir(mestre, delete("/api/v1/fichas/{f}/imagens/{i}", npc, galeria));
+        assertThat(enviados()).containsExactly(soMestre);
+
+        Long ultimo = novaImagem(npc, "AVATAR");
+        pedir(mestre, delete("/api/v1/fichas/{f}/imagens/{i}", npc, ultimo));
+        assertThat(enviados()).containsExactly(soMestre, quemVe);
+    }
+
+    private Long novaImagem(Long ficha, String tipo) throws Exception {
+        return id(mestre, multipart("/api/v1/fichas/{f}/imagens", ficha)
+                .file(new org.springframework.mock.web.MockMultipartFile("arquivo", "a.png", "image/png",
+                        new byte[]{(byte) 0x89, 'P', 'N', 'G', 13, 10, 26, 10, 0}))
+                .param("tipoImagem", tipo));
+    }
+
     private Long vantagem(String nome, String tipo) throws Exception {
         return id(mestre, post("/api/v1/configuracoes/vantagens").content(
                 "{\"jogoId\":%d,\"nome\":\"%s\",\"formulaCusto\":\"0\",\"nivelMaximo\":3,\"tipoVantagem\":\"%s\"}"

@@ -14,6 +14,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoImagem;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarImagemRequest;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaImagemRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaRepository;
+import br.com.hydroom.rpg.fichacontrolador.repository.FichaVisibilidadeRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.JogoParticipanteRepository;
 import br.com.hydroom.rpg.fichacontrolador.service.imagens.ArmazenamentoImagens;
 import br.com.hydroom.rpg.fichacontrolador.service.imagens.ArquivoDeImagem;
@@ -29,6 +30,9 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.BufferedInputStream;
 import java.io.IOException;
+import java.util.stream.Collectors;
+import java.util.Map;
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -61,6 +65,7 @@ public class FichaImagemService {
 
     private final FichaImagemRepository fichaImagemRepository;
     private final FichaRepository fichaRepository;
+    private final FichaVisibilidadeRepository fichaVisibilidadeRepository;
     private final JogoParticipanteRepository jogoParticipanteRepository;
     private final AuthorizationService authorizationService;
     private final ArmazenamentoImagens armazenamento;
@@ -79,6 +84,15 @@ public class FichaImagemService {
         Ficha ficha = buscarFichaOuLancar(fichaId);
         verificarAcesso(ficha, usuarioAtualId);
         return fichaImagemRepository.findByFichaIdOrderByTipoImagemAscOrdemExibicaoAsc(fichaId);
+    }
+
+    /** Avatar de cada ficha, por id de ficha, numa consulta só para a lista inteira. */
+    public Map<Long, Long> avatares(Collection<Long> fichaIds) {
+        if (fichaIds.isEmpty()) {
+            return Map.of();
+        }
+        return fichaImagemRepository.findAvatares(fichaIds).stream()
+                .collect(Collectors.toMap(par -> (Long) par[0], par -> (Long) par[1], (a, b) -> a));
     }
 
     /**
@@ -144,7 +158,7 @@ public class FichaImagemService {
         imagem = fichaImagemRepository.save(imagem);
         log.info("Imagem {} adicionada à ficha {} pelo usuário {} (tipo={})",
                 imagem.getId(), fichaId, usuarioAtualId, tipoImagem);
-        eventos.ficha(ficha, Parte.IMAGENS, "mudou as imagens");
+        avisarImagens(ficha, tipoImagem);
         return imagem;
     }
 
@@ -199,7 +213,7 @@ public class FichaImagemService {
         imagem.delete();
         fichaImagemRepository.save(imagem);
         log.info("Imagem {} deletada da ficha {} pelo usuário {}", imagemId, fichaId, usuarioAtualId);
-        eventos.ficha(imagem.getFicha(), Parte.IMAGENS, "mudou as imagens");
+        avisarImagens(imagem.getFicha(), imagem.getTipoImagem());
     }
 
     /**
@@ -209,7 +223,9 @@ public class FichaImagemService {
         buscarFichaOuLancar(fichaId);
         FichaImagem imagem = buscarImagemOuLancar(imagemId);
         verificarPertencimento(imagem, fichaId);
-        verificarAcesso(imagem.getFicha(), usuarioAtualId);
+        if (!avatarDeNpcVisivel(imagem, usuarioAtualId)) {
+            verificarAcesso(imagem.getFicha(), usuarioAtualId);
+        }
 
         return miniatura && imagem.getChaveMiniatura() != null
                 ? imagem.getChaveMiniatura() : imagem.getChave();
@@ -279,6 +295,15 @@ public class FichaImagemService {
         }
     }
 
+    /** Só o avatar avisa quem vê o NPC: a galeria é do Mestre, e o Jogador não deve saber que mudou. */
+    private void avisarImagens(Ficha ficha, TipoImagem tipo) {
+        if (tipo == TipoImagem.AVATAR) {
+            eventos.avatar(ficha, "mudou as imagens");
+        } else {
+            eventos.ficha(ficha, Parte.IMAGENS, "mudou as imagens");
+        }
+    }
+
     private Ficha buscarFichaOuLancar(Long fichaId) {
         return fichaRepository.findById(fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
@@ -293,6 +318,15 @@ public class FichaImagemService {
         if (!imagem.getFicha().getId().equals(fichaId)) {
             throw new ForbiddenException("Imagem não pertence à ficha informada.");
         }
+    }
+
+    /** O rosto do NPC que o Jogador enxerga na lista; o resto das imagens segue só do Mestre. */
+    private boolean avatarDeNpcVisivel(FichaImagem imagem, Long usuarioId) {
+        Ficha ficha = imagem.getFicha();
+        return imagem.getTipoImagem() == TipoImagem.AVATAR && ficha.isNpc()
+                && (ficha.isVisivelGlobalmente()
+                        || fichaVisibilidadeRepository.existsByFichaIdAndJogadorId(ficha.getId(), usuarioId))
+                && authorizationService.participaDoJogo(ficha.getJogo().getId(), usuarioId);
     }
 
     private void verificarAcesso(Ficha ficha, Long usuarioAtualId) {

@@ -91,7 +91,11 @@ public class RecalculoFichasService {
                 .toList();
     }
 
-    /** Só o que cresce com o número de fichas. Nenhuma delas tem cascata nem coleção. */
+    /**
+     * Só o que cresce com o número de fichas. Nenhuma delas tem cascata. A coleção que existe,
+     * a dos efeitos próprios do {@code FichaItem}, é de entidades que também começam com "Ficha"
+     * e saem do contexto junto.
+     */
     private static boolean daFicha(Object entidade) {
         return entidade instanceof ProspeccaoUso || entidade.getClass().getSimpleName().startsWith("Ficha");
     }

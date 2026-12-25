@@ -71,7 +71,7 @@ Ter sigla não quer dizer entrar em fórmula. Cada fórmula aceita só isto:
 | Efeito de vantagem | siglas dos atributos, `nivel`, `nivel_vantagem` |
 | Efeito de item | siglas dos atributos, `nivel` |
 
-Maiúscula ou minúscula tanto faz.
+Maiúscula ou minúscula tanto faz. As funções e o arredondamento estão em [Fórmulas](Formulas.md).
 
 ## O que protege a conta
 

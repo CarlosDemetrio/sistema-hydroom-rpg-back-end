@@ -373,7 +373,7 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | FE-62 a tela reage sozinha (A, B, D, E, F) | Builder FE - Vigília | bc672cd ([entrega](pacotes/FE-62-ENTREGA.md)) | APROVADO ([parecer](achados/REVISAO-FE-62.md)) |
 | BE-38 canal ao vivo: conta bloqueada e espera longa | Builder BE - Boia | fix/be-canal (wt-canal) | item 1 integrado (1ba949ae, [entrega](pacotes/BE-38-ENTREGA.md)); item 2: sem travamento em carga leve, lentidão vira BE-40 ([ficha](pacotes/BE-38.md)) |
 | 3b aparência e origem (163b577) | QA - Vigia | | PASSOU ([relatório](achados/QA-APARENCIA.md)); miúdos no FE-63 |
-| FE-63 miúdos da aparência | Builder FE - Vigília | fix/fe-aparencia-miudos (wt-reage) | entregue em 1ebf23c ([entrega](pacotes/FE-63-ENTREGA.md)), na junção 6; falta 3a, à espera da renovação do limite do plano |
+| FE-63 miúdos da aparência | Builder FE - Vigília | fix/fe-aparencia-miudos (wt-reage) | entregue em 1ebf23c ([entrega](pacotes/FE-63-ENTREGA.md)), na junção 6; 3a: aprovado, com o ajuste resolvido no servidor (BE-45) ([parecer](achados/REVISAO-FE-63.md)) |
 | Junção 5 na versão de trabalho (38469c0) | Orquestrador | front fix/revisao-geral | 3230 testes, build ok; 3b do peso e do voltar com o Vigia |
 | Junção 6 das telas | Orquestrador | fix/fe-juncao-6: selects 93a8098 APROVADO ([parecer](achados/REVISAO-FE-61-2.md)) ; menos idas ao servidor (3ff9792) APROVADO ([parecer](achados/REVISAO-BE-30-2.md)) ; FE-62 e FE-63 juntados em d30a844 | suíte 3270 ok e build ok; não vai para o F antes do Vigia terminar e do 3a do FE-63 |
 | FE-37 desvantagens na tela | Builder FE - Amuleto | fix/fe-desvantagens (wt-desv, sobre 454134c) | em construção ([pacote](pacotes/FE-37.md)); publica com BE-20C |
@@ -390,3 +390,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | FE-41 usar item, efeito próprio e dado na ficha; FE-42 fórmula e dado no cadastro | Builder FE - Escabelo | fix/fe-itens-uso (wt-fe-itens), sobre a fix/fe-ajuste-dado | em construção ([FE-41](pacotes/FE-41.md), [FE-42](pacotes/FE-42.md)); publica com BE-16A |
 | 3b tempo real corrigido, miúdos da aparência e velocidade (d30a844 + qa-r5) | QA - Vigia | | em teste |
 | FE-66 prévia da distribuição usa vidaBruta e essenciaBruta do resumo | | | na fila, pequeno; depois do BE-44 |
+| BE-45 liberação do Mestre na aparência não cai por outro campo | Builder BE - Alforje | fix/be-liberacao (wt-kit), sobre 79b847b0 | em construção ([ficha](pacotes/BE-45.md)); sai com a leva 6 das telas |

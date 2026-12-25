@@ -40,6 +40,7 @@ class PacoteRegrasIntegrationTest extends ContratoMvcTestBase {
     @Autowired private ClassePontosConfigRepository classePontosRepository;
     @Autowired private RacaPontosConfigRepository racaPontosRepository;
     @Autowired private RacaVantagemPreDefinidaRepository racaVantagemRepository;
+    @Autowired private br.com.hydroom.rpg.fichacontrolador.service.PacotesProntos prontos;
 
     @BeforeEach
     void setUp() {
@@ -186,6 +187,7 @@ class PacoteRegrasIntegrationTest extends ContratoMvcTestBase {
         Statistics idas = entityManager.getEntityManagerFactory().unwrap(SessionFactory.class).getStatistics();
         idas.setStatisticsEnabled(true);
         sincronizar();
+        prontos.limpar();
         idas.clear();
         como(mestre, get(URL, jogo.getId())).andExpect(status().isOk());
         return idas.getPrepareStatementCount();

@@ -1,16 +1,17 @@
 package br.com.hydroom.rpg.fichacontrolador.dto.request;
 
+import br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages;
 import jakarta.validation.constraints.*;
 
 import java.util.List;
 
 public record AvancarRodadaRequest(
         /** Gerado no aparelho: o mesmo toque avança uma vez só. */
-        @NotNull(message = "Informe o identificador da ação")
-        @Pattern(regexp = "[A-Za-z0-9-]{8,24}", message = "Identificador de ação inválido")
+        @NotNull(message = ValidationMessages.Condicao.ACAO_OBRIGATORIA)
+        @Pattern(regexp = "[A-Za-z0-9-]{8,24}", message = ValidationMessages.Condicao.ACAO_INVALIDA)
         String acaoId,
 
-        @NotEmpty(message = "Escolha ao menos um personagem")
-        @Size(max = 100, message = "No máximo 100 personagens por vez")
+        @NotEmpty(message = ValidationMessages.Condicao.PERSONAGENS_OBRIGATORIOS)
+        @Size(max = 100, message = ValidationMessages.Condicao.RODADA_MAXIMO)
         List<@NotNull Long> fichaIds
 ) {}

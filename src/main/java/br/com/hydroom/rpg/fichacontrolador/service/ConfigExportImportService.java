@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.CondicaoConfiguracaoService;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.HabilidadeConfigService;
 import br.com.hydroom.rpg.fichacontrolador.exception.CampoForaDaRegraException;
@@ -789,7 +790,7 @@ public class ConfigExportImportService {
             List<EfeitoAlvo> efeitos = new ArrayList<>();
             for (var efeito : lista(item.efeitos())) {
                 if (efeito.alvo() == null) {
-                    throw new BusinessException("Há um efeito de condição sem alvo no arquivo.");
+                    throw new BusinessException(ValidationMessages.Condicao.ARQUIVO_EFEITO_SEM_ALVO);
                 }
                 Long alvoId = efeito.alvo().temConfig()
                         ? nomes.get(efeito.alvo()).entrySet().stream()

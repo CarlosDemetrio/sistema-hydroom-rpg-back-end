@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages;
 import br.com.hydroom.rpg.fichacontrolador.model.Jogo;
 import br.com.hydroom.rpg.fichacontrolador.config.defaults.DefaultCondicoesProvider;
 import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
@@ -167,25 +168,25 @@ public class CondicaoConfiguracaoService
             c.setEfeitos(new ArrayList<>());
         }
         if (c.getNome() == null || c.getNome().isBlank() || c.getNome().length() > 50) {
-            throw new BusinessException("O nome da condição tem de 1 a 50 caracteres.");
+            throw new BusinessException(ValidationMessages.Condicao.NOME_INVALIDO);
         }
         if (c.getDescricao() != null && c.getDescricao().length() > 500) {
-            throw new BusinessException("A descrição tem no máximo 500 caracteres.");
+            throw new BusinessException(ValidationMessages.Condicao.DESCRICAO_TAMANHO);
         }
         if (c.getCor() == null || !c.getCor().matches("#[0-9A-Fa-f]{6}")) {
-            throw new BusinessException("A cor deve estar no formato #RRGGBB.");
+            throw new BusinessException(ValidationMessages.Condicao.COR_FORMATO);
         }
         if (c.getDuracaoTipo() == null) {
-            throw new BusinessException("Informe quanto a condição dura.");
+            throw new BusinessException(ValidationMessages.Condicao.DURACAO_OBRIGATORIA);
         }
         if (c.getDuracaoTipo() != DuracaoCondicao.RODADAS) {
             c.setDuracaoRodadas(null);
         } else if (c.getDuracaoRodadas() == null || c.getDuracaoRodadas() < 1
                 || c.getDuracaoRodadas() > RODADAS_MAXIMAS) {
-            throw new BusinessException("Informe por quantas rodadas (1 a " + RODADAS_MAXIMAS + ").");
+            throw new BusinessException(ValidationMessages.Condicao.RODADAS_OBRIGATORIAS);
         }
         if (c.getDanoPorRodada() != null && (c.getDanoPorRodada() < 0 || c.getDanoPorRodada() > VALOR_MAXIMO)) {
-            throw new BusinessException("O dano por rodada vai de 0 a " + VALOR_MAXIMO + ".");
+            throw new BusinessException(ValidationMessages.Condicao.DANO_FAIXA);
         }
         if (c.getDanoPorRodada() != null && c.getDanoPorRodada() == 0) {
             c.setDanoPorRodada(null);
@@ -202,7 +203,7 @@ public class CondicaoConfiguracaoService
     private void conferirEfeitos(CondicaoConfig c) {
         List<EfeitoAlvo> efeitos = c.getEfeitos();
         if (efeitos.size() > EFEITOS_MAXIMOS) {
-            throw new BusinessException("Uma condição tem no máximo " + EFEITOS_MAXIMOS + " efeitos.");
+            throw new BusinessException(ValidationMessages.Condicao.EFEITOS_DEMAIS);
         }
         if (efeitos.isEmpty()) {
             return;
@@ -211,20 +212,19 @@ public class CondicaoConfiguracaoService
         Set<String> alvos = new HashSet<>();
         for (EfeitoAlvo efeito : efeitos) {
             if (efeito == null || efeito.getAlvo() == null) {
-                throw new BusinessException("Há um efeito sem alvo.");
+                throw new BusinessException(ValidationMessages.Condicao.EFEITO_SEM_ALVO);
             }
             if (efeito.getValor() == 0 || efeito.getValor() < -VALOR_MAXIMO || efeito.getValor() > VALOR_MAXIMO) {
-                throw new BusinessException("O valor deve ser diferente de zero, entre -"
-                        + VALOR_MAXIMO + " e " + VALOR_MAXIMO + ".");
+                throw new BusinessException(ValidationMessages.Condicao.EFEITO_VALOR_ZERO);
             }
             if (!efeito.getAlvo().temConfig()) {
                 efeito.setAlvoConfigId(null);
             } else if (efeito.getAlvoConfigId() == null
                     || !nomes.get(efeito.getAlvo()).containsKey(efeito.getAlvoConfigId())) {
-                throw new BusinessException("Escolha um alvo que exista neste jogo.");
+                throw new BusinessException(ValidationMessages.Condicao.EFEITO_ALVO_INEXISTENTE);
             }
             if (!alvos.add(efeito.getAlvo() + ":" + efeito.getAlvoConfigId())) {
-                throw new BusinessException("O mesmo alvo aparece duas vezes na condição.");
+                throw new BusinessException(ValidationMessages.Condicao.EFEITO_ALVO_REPETIDO);
             }
         }
     }

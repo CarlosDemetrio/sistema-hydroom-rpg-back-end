@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.DuracaoCondicao;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
@@ -8,28 +9,28 @@ import java.util.List;
 
 public record UpdateCondicaoRequest(
         
-        @Size(max = 50, message = "O nome tem no máximo 50 caracteres")
+        @Size(max = 50, message = ValidationMessages.Condicao.NOME_TAMANHO)
         String nome,
 
-        @Size(max = 500, message = "A descrição tem no máximo 500 caracteres")
+        @Size(max = 500, message = ValidationMessages.Condicao.DESCRICAO_TAMANHO)
         String descricao,
 
-        @Pattern(regexp = "#[0-9A-Fa-f]{6}", message = "A cor deve estar no formato #RRGGBB")
+        @Pattern(regexp = "#[0-9A-Fa-f]{6}", message = ValidationMessages.Condicao.COR_FORMATO)
         String cor,
 
         
         DuracaoCondicao duracaoTipo,
 
-        @Min(value = 1, message = "As rodadas vão de 1 a 99")
-        @Max(value = 99, message = "As rodadas vão de 1 a 99")
+        @Min(value = 1, message = ValidationMessages.Condicao.RODADAS_FAIXA)
+        @Max(value = 99, message = ValidationMessages.Condicao.RODADAS_FAIXA)
         Integer duracaoRodadas,
 
         Boolean acumula,
 
         Boolean jogadorPodeAplicar,
 
-        @Min(value = 0, message = "O dano por rodada vai de 0 a 999")
-        @Max(value = 999, message = "O dano por rodada vai de 0 a 999")
+        @Min(value = 0, message = ValidationMessages.Condicao.DANO_FAIXA)
+        @Max(value = 999, message = ValidationMessages.Condicao.DANO_FAIXA)
         Integer danoPorRodada,
 
         Integer ordemExibicao,

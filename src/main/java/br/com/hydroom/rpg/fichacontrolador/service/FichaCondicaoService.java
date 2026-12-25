@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AplicarCondicaoEmLoteRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AplicarCondicaoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AvancarRodadaRequest;
@@ -52,7 +53,6 @@ public class FichaCondicaoService {
 
     private static final int ACUMULOS_MAXIMOS = 10;
     private static final int DIAS_DE_MEMORIA_DAS_ACOES = 30;
-    private static final String FORA_DE_JOGO = "Só dá para aplicar condição em personagem em jogo.";
     private static final List<FichaStatus> EM_JOGO = CondicoesDaFicha.EM_JOGO;
 
     private final FichaCondicaoRepository fichaCondicaoRepository;
@@ -89,7 +89,7 @@ public class FichaCondicaoService {
         Usuario usuario = usuarioAtual();
         boolean mestre = ehMestre(jogoId, usuario);
         if (!mestre && !condicao.getJogadorPodeAplicar()) {
-            throw new ForbiddenException("Só o Mestre aplica esta condição.");
+            throw new ForbiddenException(ValidationMessages.Condicao.SO_MESTRE_APLICA);
         }
         exigirEmJogo(ficha);
         FichaCondicao aplicada = gravar(ficha, condicao,
@@ -110,7 +110,7 @@ public class FichaCondicaoService {
                 .findFirst()
                 .orElseThrow(() -> new ResourceNotFoundException("Condição não encontrada: " + fichaCondicaoId));
         if (!ehMestre(jogoId, usuarioAtual()) && !aplicada.getCondicao().getJogadorPodeAplicar()) {
-            throw new ForbiddenException("Só o Mestre retira esta condição.");
+            throw new ForbiddenException(ValidationMessages.Condicao.SO_MESTRE_RETIRA);
         }
         exigirEmJogo(ficha);
         aplicada.delete();
@@ -144,12 +144,12 @@ public class FichaCondicaoService {
         List<ResultadoCondicaoEmLoteResponse> resultados = new ArrayList<>();
         for (Long fichaId : emOrdem(request.fichaIds())) {
             if (!doJogo(fichaId, jogoId)) {
-                resultados.add(new ResultadoCondicaoEmLoteResponse(fichaId, "Personagem não encontrado neste jogo."));
+                resultados.add(new ResultadoCondicaoEmLoteResponse(fichaId, ValidationMessages.Condicao.FICHA_DE_OUTRO_JOGO));
                 continue;
             }
             Ficha ficha = travar(fichaId);
             if (!EM_JOGO.contains(ficha.getStatus())) {
-                resultados.add(new ResultadoCondicaoEmLoteResponse(fichaId, FORA_DE_JOGO));
+                resultados.add(new ResultadoCondicaoEmLoteResponse(fichaId, ValidationMessages.Condicao.SO_EM_JOGO));
                 continue;
             }
             gravar(ficha, condicao, duracao, usuario);
@@ -251,7 +251,7 @@ public class FichaCondicaoService {
         }
         Integer quantas = rodadas != null ? rodadas : condicao.getDuracaoRodadas();
         if (quantas == null || quantas < 1 || quantas > 99) {
-            throw new BusinessException("Informe por quantas rodadas (1 a 99).");
+            throw new BusinessException(ValidationMessages.Condicao.RODADAS_OBRIGATORIAS);
         }
         return new Duracao(tipo, quantas);
     }
@@ -279,7 +279,7 @@ public class FichaCondicaoService {
 
     private static void exigirEmJogo(Ficha ficha) {
         if (!EM_JOGO.contains(ficha.getStatus())) {
-            throw new BusinessException(FORA_DE_JOGO);
+            throw new BusinessException(ValidationMessages.Condicao.SO_EM_JOGO);
         }
     }
 

@@ -1,12 +1,14 @@
 package br.com.hydroom.rpg.fichacontrolador.config;
 
+import br.com.hydroom.rpg.fichacontrolador.config.RateLimitProperties.EndpointConfig;
 import io.github.bucket4j.Bandwidth;
 import io.github.bucket4j.Bucket;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Configuration;
 
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Configuração de Rate Limiting usando Bucket4j.
@@ -26,18 +28,31 @@ public class RateLimitConfig {
 
     private final RateLimitProperties rateLimitProperties;
 
+    /** Teto de contadores guardados: um por endereço e tipo de rota. */
+    private static final int MAXIMO = 10_000;
+
+    private record Contador(Bucket balde, long capacidade) {
+        /** Longe de barrar: esquecê-lo quase não muda nada. Quem está barrado fica. */
+        boolean podeSairDaMemoria() {
+            return balde.getAvailableTokens() > capacidade / 2;
+        }
+    }
+
     /**
-     * Cache de buckets por IP.
-     * Em produção, considere usar Redis ou outra solução distribuída.
+     * Contadores por IP, do usado há mais tempo para o mais recente. Todo acesso é sincronizado.
+     * Em produção com mais de um servidor, usar Redis ou outra solução distribuída.
      */
-    private final Map<String, Bucket> bucketCache = new ConcurrentHashMap<>();
+    private final Map<String, Contador> contadores = new LinkedHashMap<>(16, 0.75f, true);
+
+    /** Usados quando o mapa está cheio só de endereços barrados: os novos dividem um por tipo. */
+    private final Map<EndpointConfig, Contador> excedentes = new HashMap<>();
 
     /**
      * Cria bucket de rate limiting para endpoints gerais.
      * Limite em {@code app.rate-limit.general} (a mesa inteira pode usar o mesmo IP).
      */
     public Bucket resolveBucket(String key) {
-        return bucketCache.computeIfAbsent(key, k -> createNewBucket());
+        return resolver(key, rateLimitProperties.getGeneral());
     }
 
     /**
@@ -45,7 +60,7 @@ public class RateLimitConfig {
      * Limite mais restritivo, em {@code app.rate-limit.auth}.
      */
     public Bucket resolveAuthBucket(String key) {
-        return bucketCache.computeIfAbsent(key + ":auth", k -> createAuthBucket());
+        return resolver(key + ":auth", rateLimitProperties.getAuth());
     }
 
     /**
@@ -53,56 +68,61 @@ public class RateLimitConfig {
      * Limite: 200 requisições por minuto por IP.
      */
     public Bucket resolvePublicBucket(String key) {
-        return bucketCache.computeIfAbsent(key + ":public", k -> createPublicBucket());
+        return resolver(key + ":public", rateLimitProperties.getPublicEndpoint());
     }
 
-    private Bucket createNewBucket() {
-        RateLimitProperties.EndpointConfig config = rateLimitProperties.getGeneral();
+    private synchronized Bucket resolver(String chave, EndpointConfig config) {
+        Contador atual = contadores.get(chave);
+        if (atual != null) {
+            return atual.balde();
+        }
+        if (contadores.size() >= MAXIMO && !esquecerUm()) {
+            return excedentes.computeIfAbsent(config, RateLimitConfig::novo).balde();
+        }
+        Contador novo = novo(config);
+        contadores.put(chave, novo);
+        return novo.balde();
+    }
+
+    /** Tira o parado há mais tempo que não esteja perto de ser barrado. */
+    private boolean esquecerUm() {
+        var todos = contadores.values().iterator();
+        while (todos.hasNext()) {
+            if (todos.next().podeSairDaMemoria()) {
+                todos.remove();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static Contador novo(EndpointConfig config) {
         Bandwidth limit = Bandwidth.builder()
                 .capacity(config.getCapacity())
                 .refillGreedy(config.getCapacity(), config.getRefillDuration())
                 .build();
-        return Bucket.builder()
-                .addLimit(limit)
-                .build();
+        return new Contador(Bucket.builder().addLimit(limit).build(), config.getCapacity());
     }
 
-    private Bucket createAuthBucket() {
-        RateLimitProperties.EndpointConfig config = rateLimitProperties.getAuth();
-        Bandwidth limit = Bandwidth.builder()
-                .capacity(config.getCapacity())
-                .refillGreedy(config.getCapacity(), config.getRefillDuration())
-                .build();
-        return Bucket.builder()
-                .addLimit(limit)
-                .build();
-    }
-
-    private Bucket createPublicBucket() {
-        RateLimitProperties.EndpointConfig config = rateLimitProperties.getPublicEndpoint();
-        Bandwidth limit = Bandwidth.builder()
-                .capacity(config.getCapacity())
-                .refillGreedy(config.getCapacity(), config.getRefillDuration())
-                .build();
-        return Bucket.builder()
-                .addLimit(limit)
-                .build();
+    /** Quantos contadores estão guardados. */
+    public synchronized int contadores() {
+        return contadores.size();
     }
 
     /**
-     * Limpa o cache periodicamente (pode ser chamado por scheduled task).
-     * Evita crescimento infinito do cache.
+     * Esquece todos os contadores.
      */
-    public void clearCache() {
-        bucketCache.clear();
+    public synchronized void clearCache() {
+        contadores.clear();
+        excedentes.clear();
     }
 
     /**
      * Remove bucket específico do cache.
      */
-    public void removeBucket(String key) {
-        bucketCache.remove(key);
-        bucketCache.remove(key + ":auth");
-        bucketCache.remove(key + ":public");
+    public synchronized void removeBucket(String key) {
+        contadores.remove(key);
+        contadores.remove(key + ":auth");
+        contadores.remove(key + ":public");
     }
 }

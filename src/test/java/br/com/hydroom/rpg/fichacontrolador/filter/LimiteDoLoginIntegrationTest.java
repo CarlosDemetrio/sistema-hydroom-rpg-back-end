@@ -133,6 +133,18 @@ class LimiteDoLoginIntegrationTest {
         assertThat(chamar("/api/public/health", "203.0.113.6", null).statusCode()).isEqualTo(200);
     }
 
+    @Test
+    @DisplayName("Com o repasse ligado, trocar X-Real-IP não escapa; o endereço é o que o repasse manda")
+    void xRealIpNaoEscapa() throws Exception {
+        HttpResponse<String> ultimo = null;
+        for (int i = 0; i < 4; i++) {
+            ultimo = http.send(HttpRequest.newBuilder(URI.create("http://localhost:" + porta + INICIO))
+                    .header("X-Forwarded-For", "203.0.113.7").header("X-Real-IP", "198.51.100." + i).build(),
+                    HttpResponse.BodyHandlers.ofString());
+        }
+        assertThat(ultimo.headers().firstValue("Location")).hasValue(telas + "/login?error=muitas_tentativas");
+    }
+
     private int sessoes() {
         return jdbc.queryForObject("select count(*) from spring_session", Integer.class);
     }

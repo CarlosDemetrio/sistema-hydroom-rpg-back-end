@@ -88,21 +88,10 @@ public class RateLimitFilter extends OncePerRequestFilter {
     }
 
     /**
-     * Obtém o IP real do cliente, considerando proxies.
+     * Só o endereço da conexão. Atrás do repasse o Spring já o acerta; ler X-Forwarded-For ou
+     * X-Real-IP à mão deixaria qualquer um inventar um endereço e recomeçar o limite.
      */
     static String getClientIP(HttpServletRequest request) {
-        String xForwardedFor = request.getHeader("X-Forwarded-For");
-
-        if (xForwardedFor != null && !xForwardedFor.isEmpty()) {
-            // X-Forwarded-For pode conter múltiplos IPs, pegar o primeiro
-            return xForwardedFor.split(",")[0].trim();
-        }
-
-        String xRealIP = request.getHeader("X-Real-IP");
-        if (xRealIP != null && !xRealIP.isEmpty()) {
-            return xRealIP;
-        }
-
         return request.getRemoteAddr();
     }
 }

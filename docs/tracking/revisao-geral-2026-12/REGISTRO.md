@@ -499,4 +499,5 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - Dados: proposta em ux/PROPOSTA-DADOS.md. FE-116 (aba Dados) em construção com o Pião; FE-117 depois do FE-112; BE-76 (Alento) depois do BE-73.
 - BE-67: o Hibernate 7.4 muda comportamento (2 testes); decidido Boot 4.2.1 com Hibernate 7.2.26 e BE-78 para o 7.4. Dados: dono reprovou o desenho próprio; Joalheiro compara bibliotecas 3D prontas; Pião faz só o que não é visual.
 - Documentação por etapas: DOC-1, com o Cronista (etapa 0 e 1 primeiro). Publicar README e wiki exige ok.
-- OPS-12: ficha no Grafana existente do Coolify, com painéis próprios (Cais, fase 1 agora). BE-79 (métricas em porta interna) depois do BE-67.
+- OPS-12: ficha no Grafana existente do Coolify, com painéis próprios (Cais, fase 1 agora). BE-82 (métricas em porta interna) depois do BE-67.
+- Companheiros: ux/PROPOSTA-COMPANHEIROS.md. Ordem BE-77 (Tratador, agora), 79 (depois do 75), 80 (depois do 76), FE-140 a 143; depois modelos (BE-81, FE-144). Não publicar BE-77 sem BE-79.

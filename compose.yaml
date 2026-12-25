@@ -7,7 +7,7 @@ services:
       - 'POSTGRES_PASSWORD=secret'
       - 'POSTGRES_USER=myuser'
     ports:
-      - '5453:5432'
+      - '127.0.0.1:5453:5432' # senha fixa: só nesta máquina
     volumes:
       - postgres_data:/var/lib/postgresql
     networks:
@@ -25,7 +25,7 @@ services:
       target: development # Use development stage with hot-reload
     container_name: rpg-backend
     ports:
-      - '8081:8081'
+      - '127.0.0.1:8081:8081'
     environment:
       - 'SPRING_PROFILES_ACTIVE=dev'
       - 'SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/rpg_fichas'

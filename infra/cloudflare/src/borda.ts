@@ -49,8 +49,16 @@ export async function comCopia(
 		const headers = new Headers({ "cache-control": TRINTA_DIAS, "x-selo": selo });
 		// Comprimida, o tamanho anunciado não é o do corpo que se guarda
 		levar(["content-type", ...(resposta.headers.has("content-encoding") ? [] : ["content-length"])], resposta.headers, headers);
-		const guardada = new Response(resposta.clone().body, { headers });
-		depois(cache.put(vaga, guardada).catch((erro) => console.error("Cópia não guardada", erro)));
+		const inteira = resposta.clone();
+		const guardar = async () => {
+			const corpo = await inteira.arrayBuffer();
+			// Conexão que cai no meio não dá erro aqui: só o tamanho denuncia. Comprimido, a descompressão falha
+			if (!resposta.headers.has("content-encoding") && resposta.headers.get("content-length") !== String(corpo.byteLength)) {
+				throw new Error("resposta incompleta ou sem tamanho");
+			}
+			await cache.put(vaga, new Response(corpo, { headers }));
+		};
+		depois(guardar().catch((erro) => console.error("Cópia não guardada", erro)));
 	}
 	return limpar(resposta, "servidor");
 }

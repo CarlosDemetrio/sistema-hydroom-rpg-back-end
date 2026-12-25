@@ -626,3 +626,5 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - BE-93 aprovado e integrado (2b135252): nenhuma ficha em produção tem renascimento (contagem do Cais), então a ressalva da Ameaça antiga não se aplica. FE-110: 1 ajuste (conta pendente em outra aba), com o Cabrestante.
 - FE-116 parte 2 entregue (ac412ef4, dados 3D; 239 kB só ao rolar, 56 fps com 12 dados). Falta prazo de cache em /dados/* (_headers), com o Pião; revisão com a Cotovia. Depois Pião no FE-117.
 - FE-101 aprovado e integrado (219a79dd) com imagens e tags (FE-88) e o texto de privacidade; 670 testes dos arquivos da junção. FE-89 parte 1: 4 ajustes, com a Dracena (nova). Os três pontos de dado errado: papel que mudou, erro 4xx depois de salvar, Insólitus revogado na primeira carga.
+- FE-153 entregue (e6c51d84, 164/164): revisão com a Girassol (quem vê o número da sorte). FE-120 começa com o Ourives em fix/fe-ficha-partes (peças do dado já dentro; depois FE-121, FE-113, FE-112 itens 6 e 7).
+- FE-103 aprovado; FE-104 com 1 ajuste (link "outra proposta" não troca a tela), com o Cabrestante em fix/fe-ias-conectadas.

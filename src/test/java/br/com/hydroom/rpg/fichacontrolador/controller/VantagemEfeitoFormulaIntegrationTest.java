@@ -170,6 +170,30 @@ class VantagemEfeitoFormulaIntegrationTest extends ContratoMvcTestBase {
                 .andExpect(jsonPath("$.origens..origens[?(@.formula == 'nivel * 2')]").value(empty()));
     }
 
+    @Test
+    @DisplayName("O alvo conta como uso do atributo e vai na exportação, na importação e na duplicação")
+    void alvoViajaEProtege() throws Exception {
+        VantagemConfig vantagem = vantagem("Levada");
+        AtributoConfig forca = atributo("FOR");
+        efeito(vantagem, "nivel_vantagem", "\"atributoAlvoId\":" + forca.getId()).andExpect(status().isCreated());
+
+        como(mestre, delete("/api/v1/configuracoes/atributos/{id}", forca.getId()))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value(containsString("vantagem")));
+
+        String arquivo = como(mestre, get("/api/v1/jogos/{j}/config/export", jogo.getId()))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        var destino = criarJogo(mestre, "Destino " + UUID.randomUUID());
+        como(mestre, post("/api/v1/jogos/{j}/config/import", destino.getId()).content(arquivo))
+                .andExpect(status().is2xxSuccessful());
+        conferirCopia(destino.getId());
+
+        String copia = como(mestre, post("/api/v1/jogos/{j}/duplicar", jogo.getId())
+                .content("{\"novoNome\":\"Copia %s\"}".formatted(UUID.randomUUID())))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        conferirCopia(((Number) JsonPath.read(copia, "$.jogoId")).longValue());
+    }
+
     private void conferirCopia(Long jogoId) throws Exception {
         sincronizar();
         VantagemConfig copia = vantagemRepository.findByJogoIdOrderByOrdemExibicao(jogoId).stream()

@@ -16,5 +16,6 @@ public record ParticipanteResponse(
     RoleJogo role,
     StatusParticipante status,
     LocalDateTime dataCriacao,
-    LocalDateTime dataUltimaAtualizacao
+    LocalDateTime dataUltimaAtualizacao,
+    String fotoUrl
 ) {}

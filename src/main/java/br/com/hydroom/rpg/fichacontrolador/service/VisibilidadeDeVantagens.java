@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
 /**
@@ -28,17 +29,21 @@ public class VisibilidadeDeVantagens {
     private final VantagemConfigRepository vantagemRepository;
 
     /**
-     * O que está escondido de quem pede. {@code nomes} traz nome e sigla normalizados, para o que
-     * cita a vantagem só por texto.
+     * O que a pessoa pode ver. {@code visiveis} traz nome e sigla normalizados das vantagens que ela
+     * vê, para o que cita a vantagem só por texto.
      */
-    public record Visao(Set<Long> ids, Set<String> nomes) {
+    public record Visao(Set<Long> ids, Set<String> visiveis, BooleanSupplier veTudo) {
 
         public boolean ve(Long vantagemId) {
             return !ids.contains(vantagemId);
         }
 
+        /**
+         * O texto pode ter ficado para trás numa renomeação: quem não é Mestre só lê o que casa com
+         * uma vantagem que vê hoje.
+         */
         public boolean veNomeada(String nomeOuSigla) {
-            return !nomes.contains(AvaliadorRequisitosItem.normalizar(nomeOuSigla));
+            return visiveis.contains(AvaliadorRequisitosItem.normalizar(nomeOuSigla)) || veTudo.getAsBoolean();
         }
 
         /** Tira o pré-requisito que aponta uma vantagem escondida. */
@@ -66,16 +71,19 @@ public class VisibilidadeDeVantagens {
     /** Uma ida ao banco, igual para todos os perfis. */
     public Visao noJogo(Long jogoId) {
         Set<Long> ids = new HashSet<>();
-        Set<String> nomes = new HashSet<>();
-        for (Object[] oculta : vantagemRepository.findOcultas(
+        Set<String> visiveis = new HashSet<>();
+        for (Object[] linha : vantagemRepository.findVisibilidade(
                 jogoId, authorizationService.currentEmail(), authorizationService.isAdmin())) {
-            ids.add(((Number) oculta[0]).longValue());
-            nomes.add(AvaliadorRequisitosItem.normalizar((String) oculta[1]));
-            if (oculta[2] != null) {
-                nomes.add(AvaliadorRequisitosItem.normalizar((String) oculta[2]));
+            if (((Number) linha[3]).intValue() == 1) {
+                ids.add(((Number) linha[0]).longValue());
+            } else if (((Number) linha[4]).intValue() == 0) {
+                visiveis.add(AvaliadorRequisitosItem.normalizar((String) linha[1]));
+                if (linha[2] != null) {
+                    visiveis.add(AvaliadorRequisitosItem.normalizar((String) linha[2]));
+                }
             }
         }
-        return new Visao(ids, nomes);
+        return new Visao(ids, visiveis, () -> authorizationService.isMestreNoJogo(jogoId));
     }
 
     /** Lida só se precisar, e uma vez. */

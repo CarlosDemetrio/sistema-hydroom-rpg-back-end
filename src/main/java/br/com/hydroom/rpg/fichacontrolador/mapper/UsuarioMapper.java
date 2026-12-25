@@ -13,7 +13,9 @@ import org.mapstruct.MappingConstants;
 @Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
 public interface UsuarioMapper {
 
-    @Mapping(target = "fotoPerfil", source = "imagemUrl")
+    @Mapping(target = "imagemUrl", expression = "java(usuario.urlDaFoto())")
+    @Mapping(target = "fotoPerfil", expression = "java(usuario.urlDaFoto())")
+    @Mapping(target = "fotoPropria", expression = "java(usuario.temFotoPropria())")
     @Mapping(target = "dataCriacao", source = "createdAt")
     @Mapping(target = "dataUltimaAtualizacao", source = "updatedAt")
     @Mapping(target = "ativo", expression = "java(usuario.isActive())")

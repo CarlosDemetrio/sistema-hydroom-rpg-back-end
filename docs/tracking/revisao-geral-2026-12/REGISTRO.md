@@ -371,3 +371,5 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | 3b aparência, origem, desvantagens (163b577 + qa-r4) | QA - Vigia | | testando |
 | FE-29 kit inicial na criação | Builder FE - Fivela | fix/fe-kit-inicial (wt-fekit) | em construção ([pacote](pacotes/FE-29.md)); entra junto com BE-14A |
 | Junção 5 das telas | Orquestrador | fix/fe-juncao-5 = 38469c0 (voltar do celular e penalidade por peso) | suíte rodando; falta parecer dos selects |
+| FE-62 a tela reage sozinha (A, B, D, E, F) | Builder FE - Vigília | bc672cd ([entrega](pacotes/FE-62-ENTREGA.md)) | 3a com o Nônio |
+| BE-38 canal ao vivo: conta bloqueada e espera longa | Builder BE - Boia | fix/be-canal (wt-canal) | em construção ([ficha](pacotes/BE-38.md)) |

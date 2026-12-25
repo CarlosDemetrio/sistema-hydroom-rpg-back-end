@@ -22,6 +22,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.OrigemKit;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoLancamentoXp;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
 import br.com.hydroom.rpg.fichacontrolador.repository.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -131,8 +132,8 @@ public class FichaService {
 
         // 2. Verificar acesso do usuário
         Usuario usuarioAtual = getUsuarioAtual();
-        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE);
+        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO);
 
         if (!isMestre) {
             // Jogador: verificar participação aprovada
@@ -345,8 +346,8 @@ public class FichaService {
         }
         Usuario usuarioAtual = getUsuarioAtual();
         Long jogoId = ficha.getJogo().getId();
-        return !jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                        jogoId, usuarioAtual.getId(), RoleJogo.MESTRE)
+        return !jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                        jogoId, usuarioAtual.getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO)
                 && !fichaVisibilidadeRepository.existsByFichaIdAndJogadorId(ficha.getId(), usuarioAtual.getId())
                 && authorizationService.participaDoJogo(jogoId, usuarioAtual.getId());
     }
@@ -360,8 +361,8 @@ public class FichaService {
                 .orElseThrow(() -> new ResourceNotFoundException("Jogo não encontrado: " + jogoId));
 
         Usuario usuarioAtual = getUsuarioAtual();
-        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE);
+        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO);
 
         if (isMestre) {
             return fichaRepository.findByJogoId(jogoId);
@@ -382,8 +383,8 @@ public class FichaService {
                 .orElseThrow(() -> new ResourceNotFoundException("Jogo não encontrado: " + jogoId));
 
         Usuario usuarioAtual = getUsuarioAtual();
-        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE);
+        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO);
         String nomeNormalizado = normalizarFiltroNome(nome);
 
         if (isMestre) {
@@ -437,8 +438,8 @@ public class FichaService {
                 .orElseThrow(() -> new ResourceNotFoundException("Jogo não encontrado: " + jogoId));
 
         Usuario usuarioAtual = getUsuarioAtual();
-        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE);
+        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO);
 
         if (!isMestre) {
             throw new ForbiddenException("Apenas o Mestre pode visualizar NPCs.");
@@ -591,8 +592,8 @@ public class FichaService {
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + id));
 
         Usuario usuarioAtual = getUsuarioAtual();
-        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                ficha.getJogo().getId(), usuarioAtual.getId(), RoleJogo.MESTRE);
+        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                ficha.getJogo().getId(), usuarioAtual.getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO);
 
         if (!isMestre) {
             throw new ForbiddenException("Apenas o Mestre pode deletar fichas.");
@@ -626,8 +627,8 @@ public class FichaService {
         Usuario usuarioAtual = getUsuarioAtual();
         Long jogoId = original.getJogo().getId();
 
-        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE);
+        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO);
 
         // Jogador não pode duplicar fichas de NPC
         if (!isMestre && original.isNpc()) {
@@ -949,8 +950,8 @@ public class FichaService {
         if (!(mudaXp || mudaRenascimentos) || authorizationService.isAdmin()) {
             return;
         }
-        if (!jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                ficha.getJogo().getId(), getUsuarioAtual().getId(), RoleJogo.MESTRE)) {
+        if (!jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                ficha.getJogo().getId(), getUsuarioAtual().getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO)) {
             throw new ForbiddenException("Somente o Mestre pode mudar o XP e os renascimentos da ficha.");
         }
     }
@@ -979,8 +980,8 @@ public class FichaService {
     private void verificarAcessoMestreDoJogo(Ficha ficha, String acao) {
         Usuario usuarioAtual = getUsuarioAtual();
         Long jogoId = ficha.getJogo().getId();
-        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE);
+        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO);
         if (!isMestre) {
             throw new ForbiddenException("Acesso negado: somente o Mestre pode " + acao + ".");
         }
@@ -1072,8 +1073,8 @@ public class FichaService {
         completarSubRegistros(ficha);
         int divida = dividaDeAptidao(ficha);
 
-        boolean mestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                ficha.getJogo().getId(), getUsuarioAtual().getId(), RoleJogo.MESTRE);
+        boolean mestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                ficha.getJogo().getId(), getUsuarioAtual().getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO);
         for (AtualizarAptidaoRequest req : requests) {
             FichaAptidao fichaAptidao = fichaAptidaoRepository
                     .findByFichaIdAndAptidaoConfigId(fichaId, req.aptidaoConfigId())
@@ -1175,8 +1176,8 @@ public class FichaService {
                 - totais.vantagem();
         if (faltam > 0) {
             // Só o Mestre retira vantagem: ao jogador se diz o que ele pode fazer
-            boolean mestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                    ficha.getJogo().getId(), getUsuarioAtual().getId(), RoleJogo.MESTRE);
+            boolean mestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                    ficha.getJogo().getId(), getUsuarioAtual().getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO);
             throw new BusinessException((faltam == 1 ? "Falta 1 ponto" : "Faltam " + faltam + " pontos")
                     + " de vantagem" + (mestre
                             ? ": retire alguma vantagem ou dê mais pontos."
@@ -1494,8 +1495,8 @@ public class FichaService {
         Usuario usuarioAtual = getUsuarioAtual();
         Long jogoId = ficha.getJogo().getId();
 
-        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE);
+        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO);
 
         if (isMestre) {
             return; // Mestre vê tudo
@@ -1526,8 +1527,8 @@ public class FichaService {
         Usuario usuarioAtual = getUsuarioAtual();
         Long jogoId = ficha.getJogo().getId();
 
-        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE);
+        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO);
 
         if (isMestre) {
             return; // Mestre pode editar qualquer ficha

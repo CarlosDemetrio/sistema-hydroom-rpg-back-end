@@ -21,6 +21,7 @@ import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.RacaAparenci
 import br.com.hydroom.rpg.fichacontrolador.model.*;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoItemEfeito;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoPreRequisito;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoVantagem;
@@ -1508,8 +1509,8 @@ public class ConfigExportImportService {
 
     private void verificarAcessoMestre(Long jogoId) {
         Usuario usuarioAtual = getUsuarioAtual();
-        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE);
+        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO);
         if (!isMestre) {
             throw new ForbiddenException("Apenas o Mestre pode exportar/importar configurações.");
         }

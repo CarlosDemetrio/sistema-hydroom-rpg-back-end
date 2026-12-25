@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao;
 
+import jakarta.validation.constraints.Max;
+import br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages;
 import br.com.hydroom.rpg.fichacontrolador.mapper.TextoOpcional;
 import jakarta.validation.constraints.*;
 
@@ -11,5 +13,8 @@ public record HabilidadeConfigUpdateRequest(
     @Size(max = 100) @Pattern(regexp = TextoOpcional.PREENCHIDO, message = "O nome não pode ficar vazio") String nome,
     @Size(max = 1000) String descricao,
     @Size(max = 500) String danoEfeito,
-    @Min(0) Integer ordemExibicao
+    @Min(0) Integer ordemExibicao,
+    @Min(value = 0, message = ValidationMessages.Habilidade.CUSTO_ESSENCIA_FAIXA)
+    @Max(value = ValidationMessages.Limites.CUSTO_ESSENCIA_MAX, message = ValidationMessages.Habilidade.CUSTO_ESSENCIA_FAIXA)
+    Integer custoEssencia
 ) {}

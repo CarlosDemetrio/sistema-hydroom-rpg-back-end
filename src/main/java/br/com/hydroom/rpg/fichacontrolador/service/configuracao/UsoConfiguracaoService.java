@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.service.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages;
+import br.com.hydroom.rpg.fichacontrolador.service.AuthorizationService;
 import br.com.hydroom.rpg.fichacontrolador.model.RegrasJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito;
 import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
@@ -116,6 +118,8 @@ public class UsoConfiguracaoService {
             Map.entry(MembroCorpoConfig.class, List.of(
                     efeitoDeVantagem("membroAlvo"),
                     ficha("FichaVidaMembro", "e.membroCorpoConfig.id = :id and coalesce(e.danoRecebido, 0) <> 0"))),
+            Map.entry(HabilidadeConfig.class, List.of(
+                    ficha("FichaHabilidade", "e.habilidadeConfig.id = :id"))),
             Map.entry(DadoProspeccaoConfig.class, List.of(
                     ficha("FichaProspeccao", "e.dadoProspeccaoConfig.id = :id and coalesce(e.quantidade, 0) <> 0"))),
             Map.entry(MoedaConfig.class, List.of(
@@ -131,6 +135,7 @@ public class UsoConfiguracaoService {
                     ficha("FichaItem", "e.itemConfig.id = :id"))));
 
     private final EntityManager entityManager;
+    private final AuthorizationService authorizationService;
 
     public void exigirSemUso(ConfiguracaoEntity config) {
         List<String> ondeEstaEmUso = new ArrayList<>();
@@ -153,6 +158,11 @@ public class UsoConfiguracaoService {
             ondeEstaEmUso.add("faixas de peso (Regras do jogo)");
         }
         if (!ondeEstaEmUso.isEmpty()) {
+            // Habilidade o Jogador também exclui: nome ou quantidade revelariam um NPC escondido
+            if (config instanceof HabilidadeConfig habilidade
+                    && !authorizationService.isMestreNoJogo(habilidade.getJogo().getId())) {
+                throw new ConflictException(ValidationMessages.Habilidade.EM_USO_SEM_NOMES);
+            }
             throw new ConflictException("Não é possível excluir: está em uso em " + String.join("; ", ondeEstaEmUso)
                     + ". Troque ou remova nesses lugares e exclua de novo.");
         }

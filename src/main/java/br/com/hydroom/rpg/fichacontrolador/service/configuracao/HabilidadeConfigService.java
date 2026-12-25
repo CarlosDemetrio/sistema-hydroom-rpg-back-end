@@ -37,6 +37,7 @@ public class HabilidadeConfigService
     @Override
     @Transactional
     public HabilidadeConfig criar(HabilidadeConfig configuracao) {
+        configuracao.setCustoEssencia(semZero(configuracao.getCustoEssencia()));
         if (configuracao.getOrdemExibicao() == null || configuracao.getOrdemExibicao() == 0) {
             configuracao.setOrdemExibicao(
                 calcularProximaOrdemExibicao(configuracao.getJogo().getId(), "HabilidadeConfig"));
@@ -71,8 +72,14 @@ public class HabilidadeConfigService
         }
         existente.setDescricao(atualizado.getDescricao());
         existente.setDanoEfeito(atualizado.getDanoEfeito());
+        existente.setCustoEssencia(semZero(atualizado.getCustoEssencia()));
         if (atualizado.getOrdemExibicao() != null) {
             existente.setOrdemExibicao(atualizado.getOrdemExibicao());
         }
+    }
+
+    /** Custo zero é o mesmo que não gastar. */
+    public static Integer semZero(Integer custo) {
+        return custo != null && custo == 0 ? null : custo;
     }
 }

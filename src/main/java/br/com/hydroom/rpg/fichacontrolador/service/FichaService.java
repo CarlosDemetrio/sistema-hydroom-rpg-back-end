@@ -116,6 +116,7 @@ public class FichaService {
     private final KitInicialService kitInicialService;
     private final CarteiraLancamentos carteiraLancamentos;
     private final XpLancamentos xpLancamentos;
+    private final RecuperacaoDoNivel recuperacaoDoNivel;
     private final Eventos eventos;
     private final jakarta.persistence.EntityManager entityManager;
 
@@ -578,6 +579,10 @@ public class FichaService {
 
         // Validar e recalcular após salvar campos básicos
         validarERecalcular(fichaAtualizada, dividaAtributo, dividaAptidao);
+        // A tela manda a ficha inteira: o mesmo XP de volta não é passagem de nível
+        if (request.xp() != null && request.xp() != xpAnterior) {
+            recuperacaoDoNivel.aposMudarDeNivel(fichaAtualizada, nivelAnterior);
+        }
 
         eventos.ficha(fichaAtualizada, Parte.FICHA, "mudou a ficha");
         return fichaAtualizada;
@@ -834,7 +839,8 @@ public class FichaService {
      */
     @Transactional
     public Ficha atualizarStatus(Long fichaId, FichaStatus novoStatus) {
-        Ficha ficha = fichaRepository.findById(fichaId)
+        // Trava antes de ler: senão uma concessão de XP ao mesmo tempo enche a ficha que está morrendo
+        Ficha ficha = fichaRepository.findByIdParaAlterar(fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
 
         verificarAcessoMestreDoJogo(ficha, "mudar a situação da ficha");
@@ -935,10 +941,11 @@ public class FichaService {
         } else {
             fichaRepository.save(ficha);
         }
+        boolean recuperou = recuperacaoDoNivel.aposMudarDeNivel(ficha, nivelAnterior);
 
         xpLancamentos.registrar(ficha, TipoLancamentoXp.CONCESSAO, request.xp(), nivelAnterior, request.motivo(), null);
         eventos.ficha(ficha, Parte.FICHA, "deu " + request.xp() + " de XP");
-        return fichaResumoService.getResumo(fichaId);
+        return fichaResumoService.getResumo(fichaId).comSubida(novoNivel > nivelAnterior, recuperou);
     }
 
     /** XP e renascimentos são do Mestre. A tela manda a ficha inteira, então o valor atual passa. */
@@ -999,7 +1006,7 @@ public class FichaService {
      */
     @Transactional
     public List<FichaAtributo> atualizarAtributos(Long fichaId, List<AtualizarAtributoRequest> requests) {
-        Ficha ficha = fichaRepository.findById(fichaId)
+        Ficha ficha = fichaRepository.findByIdParaAlterar(fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
 
         verificarAcessoEscrita(ficha);
@@ -1045,7 +1052,7 @@ public class FichaService {
         }
         fichaAtributoRepository.saveAll(todosAtributos);
 
-        recalcular(ficha);
+        recuperacaoDoNivel.acompanhar(ficha, () -> recalcular(ficha));
 
         log.info("Atributos da ficha {} atualizados em lote ({} itens)", fichaId, requests.size());
         eventos.ficha(ficha, Parte.FICHA, "mudou os atributos");

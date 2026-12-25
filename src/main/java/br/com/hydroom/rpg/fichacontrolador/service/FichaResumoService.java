@@ -160,7 +160,9 @@ public class FichaResumoService {
                 pontosAptidaoDisponiveis,
                 pontosVantagemDisponiveis,
                 origens,
-                fichaTituloService.nomesExibidos(List.of(ficha)).get(ficha.getId())
+                fichaTituloService.nomesExibidos(List.of(ficha)).get(ficha.getId()),
+                null,
+                null
         );
     }
 

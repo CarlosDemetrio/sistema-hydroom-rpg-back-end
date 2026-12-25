@@ -444,6 +444,26 @@ class FichaDesvantagemIntegrationTest {
         assertThat(saldo()).isZero();
     }
 
+    @Test
+    @DisplayName("Desvantagem importada chega sem custo, mesmo com fórmula no arquivo")
+    void importadaChegaSemCusto() {
+        como(mestre);
+        VantagemConfig comFormula = vantagemRepository.save(VantagemConfig.builder().jogo(jogo).nome("Vinda de arquivo")
+                .tipoVantagem(TipoVantagem.DESVANTAGEM).formulaCusto("9").nivelMaximo(2).build());
+        sincronizar();
+        Jogo destino = jogoRepository.save(Jogo.builder().nome("Destino " + UUID.randomUUID()).jogoAtivo(false).build());
+        participanteRepository.save(JogoParticipante.builder().jogo(destino).usuario(mestre)
+                .role(RoleJogo.MESTRE).status(StatusParticipante.APROVADO).build());
+
+        String arquivo = objectMapper.writeValueAsString(exportImport.exportar(jogo.getId()));
+        exportImport.importar(destino.getId(), objectMapper.readValue(arquivo, ConfigImportRequest.class));
+        sincronizar();
+
+        assertThat(vantagemRepository.findByJogoIdOrderByOrdemExibicao(destino.getId()).stream()
+                .filter(v -> v.getNome().equals(comFormula.getNome())).findFirst().orElseThrow().getFormulaCusto())
+                .isEqualTo("0");
+    }
+
     // ==================== apoio ====================
 
     private void sincronizar() {

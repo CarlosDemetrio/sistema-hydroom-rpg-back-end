@@ -575,7 +575,8 @@ public class ConfigExportImportService {
                     .descricao(item.descricao())
                     .sigla(item.sigla())
                     .nivelMaximo(ou(item.nivelMaximo(), 10))
-                    .formulaCusto(item.formulaCusto())
+                    // Desvantagem não tem custo, diga o arquivo o que disser
+                    .formulaCusto(item.tipoVantagem() == TipoVantagem.DESVANTAGEM ? "0" : item.formulaCusto())
                     .descricaoEfeito(item.descricaoEfeito())
                     .tipoVantagem(ou(item.tipoVantagem(), TipoVantagem.VANTAGEM))
                     .permiteEscolhaJogador(item.permiteEscolhaJogador())

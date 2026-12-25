@@ -210,13 +210,13 @@ class JogoParticipanteServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("Mestre não pode se banir do próprio jogo")
+    @DisplayName("O único Mestre não pode se banir do próprio jogo")
     void naoDevePermitirMestreBanirASiMesmo() {
         JogoParticipante mestreParticipante = participanteRepository
             .findByJogoIdAndUsuarioId(jogo.getId(), mestre.getId()).orElseThrow();
 
         setAuth(mestre);
-        assertThrows(BusinessException.class, () ->
+        assertThrows(br.com.hydroom.rpg.fichacontrolador.exception.ConflictException.class, () ->
             participanteService.banir(jogo.getId(), mestreParticipante.getId()));
     }
 

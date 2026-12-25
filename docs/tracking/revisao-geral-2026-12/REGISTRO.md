@@ -388,3 +388,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | BE-43 validador de fórmula aceita "nivel +" (incompleta) nas vantagens | | | na fila, pequeno |
 | BE-44 total cortado em zero: conta vazia e bruto no resumo | Builder BE - Boia | fix/be-total-cortado (wt-canal), sobre a fix/be-itens-uso | em construção ([ficha](pacotes/BE-44.md)) |
 | FE-41 usar item, efeito próprio e dado na ficha; FE-42 fórmula e dado no cadastro | Builder FE - Escabelo | fix/fe-itens-uso (wt-fe-itens), sobre a fix/fe-ajuste-dado | em construção ([FE-41](pacotes/FE-41.md), [FE-42](pacotes/FE-42.md)); publica com BE-16A |
+| 3b tempo real corrigido, miúdos da aparência e velocidade (d30a844 + qa-r5) | QA - Vigia | | em teste |

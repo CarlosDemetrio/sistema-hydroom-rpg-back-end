@@ -197,7 +197,7 @@ public class FichaVantagemService {
 
         // 1. Buscar FichaVantagem
         FichaVantagem fichaVantagem = fichaVantagemRepository.findById(fichaVantagemId)
-                .orElseThrow(() -> new ResourceNotFoundException("FichaVantagem não encontrada: " + fichaVantagemId));
+                .orElseThrow(() -> new ResourceNotFoundException("Vantagem da ficha não encontrada: " + fichaVantagemId));
 
         // 2. Verificar que pertence à ficha correta
         if (!fichaVantagem.getFicha().getId().equals(fichaId)) {
@@ -322,7 +322,7 @@ public class FichaVantagemService {
 
         // 1. Buscar FichaVantagem
         FichaVantagem fichaVantagem = fichaVantagemRepository.findById(fichaVantagemId)
-                .orElseThrow(() -> new ResourceNotFoundException("FichaVantagem não encontrada: " + fichaVantagemId));
+                .orElseThrow(() -> new ResourceNotFoundException("Vantagem da ficha não encontrada: " + fichaVantagemId));
 
         // 2. Verificar que pertence a ficha correta
         if (!fichaVantagem.getFicha().getId().equals(fichaId)) {

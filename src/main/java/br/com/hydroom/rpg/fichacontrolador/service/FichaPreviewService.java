@@ -150,11 +150,11 @@ public class FichaPreviewService {
                 fichaAptidaoRepository.findByFichaIdWithConfig(fichaId),
                 fichaBonusRepository.findByFichaIdWithConfig(fichaId),
                 fichaVidaRepository.findByFichaId(fichaId).orElseThrow(
-                        () -> new ResourceNotFoundException("FichaVida não encontrada para ficha: " + fichaId)),
+                        () -> new ResourceNotFoundException("Dados de vida não encontrados para ficha: " + fichaId)),
                 fichaEssenciaRepository.findByFichaId(fichaId).orElseThrow(
-                        () -> new ResourceNotFoundException("FichaEssencia não encontrada para ficha: " + fichaId)),
+                        () -> new ResourceNotFoundException("Dados de essência não encontrados para ficha: " + fichaId)),
                 fichaAmeacaRepository.findByFichaId(fichaId).orElseThrow(
-                        () -> new ResourceNotFoundException("FichaAmeaca não encontrada para ficha: " + fichaId)));
+                        () -> new ResourceNotFoundException("Dados de ameaça não encontrados para ficha: " + fichaId)));
     }
 
     private Simulacao calcularEmMemoria(Ficha ficha, Gravados gravados, FichaPreviewRequest request) {

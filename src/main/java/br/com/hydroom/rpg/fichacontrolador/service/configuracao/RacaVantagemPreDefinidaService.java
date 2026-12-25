@@ -78,7 +78,7 @@ public class RacaVantagemPreDefinidaService {
             .orElseThrow(() -> new ResourceNotFoundException("RacaVantagemPreDefinida", predefinidaId));
 
         if (!existente.getRaca().getId().equals(racaId)) {
-            throw new ValidationException("RacaVantagemPreDefinida não pertence à raça informada.");
+            throw new ValidationException("Essa vantagem pré-definida não é desta raça.");
         }
 
         existente.delete();

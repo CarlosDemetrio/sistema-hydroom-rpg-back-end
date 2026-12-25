@@ -188,7 +188,7 @@ public class ProspeccaoService {
         DadoProspeccaoConfig dadoConfig = dadoProspeccaoConfigRepository.findById(request.dadoProspeccaoConfigId())
                 .filter(doJogo(ficha.getJogo().getId()))
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "DadoProspeccaoConfig não encontrado: " + request.dadoProspeccaoConfigId()));
+                        "Dado de prospecção não encontrado: " + request.dadoProspeccaoConfigId()));
 
         FichaProspeccao fichaProspeccao = fichaProspeccaoRepository
                 .findByFichaIdAndDadoProspeccaoConfigId(fichaId, request.dadoProspeccaoConfigId())

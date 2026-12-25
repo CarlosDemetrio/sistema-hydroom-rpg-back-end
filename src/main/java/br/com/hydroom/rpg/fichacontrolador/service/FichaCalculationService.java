@@ -12,6 +12,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoEfeito;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoItemEfeito;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoOrigem;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoVantagem;
+import br.com.hydroom.rpg.fichacontrolador.service.metricas.Medidas;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -76,6 +77,7 @@ public class FichaCalculationService {
             atributo.setImpeto(impeto);
             return impeto;
         } catch (Exception e) {
+            Medidas.falhaDeCalculo(Medidas.Calculo.IMPETO);
             log.warn("Erro ao calcular ímpeto para atributo {}: {}", config.getNome(), e.getMessage());
             atributo.setImpeto(0.0);
             return 0.0;
@@ -129,6 +131,7 @@ public class FichaCalculationService {
             fichaBonus.setBase(base);
             return base;
         } catch (Exception e) {
+            Medidas.falhaDeCalculo(Medidas.Calculo.BONUS);
             log.warn("Erro ao calcular base de bônus {}: {}", config.getNome(), e.getMessage());
             fichaBonus.setBase(0);
             return 0;
@@ -1316,8 +1319,10 @@ public class FichaCalculationService {
             if (Double.isFinite(resultado)) {
                 return (int) Math.round(resultado);
             }
+            Medidas.falhaDeCalculo(Medidas.Calculo.EFEITO);
             log.warn("Fórmula sem resultado — {}", formula.referencia());
         } catch (Exception e) {
+            Medidas.falhaDeCalculo(Medidas.Calculo.EFEITO);
             log.warn("Erro na fórmula — {}: {}", formula.referencia(), e.getMessage());
         }
         return 0;

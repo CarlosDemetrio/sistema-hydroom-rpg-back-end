@@ -18,6 +18,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.ItemConfig;
 import br.com.hydroom.rpg.fichacontrolador.model.RaridadeItemConfig;
 import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaAtributoRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaItemRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaRepository;
@@ -372,8 +373,8 @@ public class FichaItemService {
     }
 
     private boolean isMestreDoJogo(Long jogoId, Long usuarioId) {
-        return jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                jogoId, usuarioId, RoleJogo.MESTRE);
+        return jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                jogoId, usuarioId, RoleJogo.MESTRE, StatusParticipante.APROVADO);
     }
 
     void verificarAcessoLeitura(Ficha ficha, Long usuarioAtualId) {

@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.dto.request;
 
+import java.util.List;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
@@ -18,5 +19,6 @@ public record NpcCreateRequest(
     String descricao,
 
     /** Null é interpretado como false no service. */
-    Boolean visivelGlobalmente
+    Boolean visivelGlobalmente,
+    List<String> tags
 ) {}

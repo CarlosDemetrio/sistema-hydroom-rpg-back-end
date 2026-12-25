@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.model;
 
+import org.hibernate.annotations.DynamicUpdate;
 import br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoUsuario;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.UsuarioStatus;
@@ -18,6 +19,8 @@ import lombok.NoArgsConstructor;
  * Estende AuditableEntity para ter campos de auditoria automáticos.
  */
 @Entity
+// Só as colunas mudadas: a entrada pelo Google e a troca de foto não se sobrescrevem
+@DynamicUpdate
 @Table(name = "usuarios")
 @Data
 @EqualsAndHashCode(callSuper = true)
@@ -72,6 +75,31 @@ public class Usuario extends BaseEntity {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private UsuarioStatus status = UsuarioStatus.ATIVO;
+
+    /** Foto que a pessoa enviou; a do Google continua em {@code imagemUrl}. */
+    @Embedded
+    @AttributeOverride(name = "chave", column = @Column(name = "foto_chave", length = 512))
+    @AttributeOverride(name = "chaveMiniatura", column = @Column(name = "foto_chave_miniatura", length = 512))
+    private ImagemDoCadastro foto;
+
+    public boolean temFotoPropria() {
+        return foto != null && foto.getChave() != null;
+    }
+
+    /** A própria, se houver; senão a do Google. */
+    public String urlDaFoto() {
+        if (!temFotoPropria()) {
+            return imagemUrl;
+        }
+        String chave = foto.getChave();
+        // O fim da chave muda a cada troca: o arquivo sai com cache longo
+        return "/api/v1/usuarios/" + id + "/foto/arquivo?v=" + chave.substring(Math.max(0, chave.length() - 12));
+    }
+
+    /** Para listas: a miniatura da própria, quando existe. */
+    public String urlDaFotoPequena() {
+        return temFotoPropria() && foto.getChaveMiniatura() != null ? urlDaFoto() + "&tamanho=miniatura" : urlDaFoto();
+    }
 
     /** Administrador da configuração: entra liberado. */
     public void tornarAdminAtivo() {

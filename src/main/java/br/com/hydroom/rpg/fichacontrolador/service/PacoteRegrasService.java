@@ -3,7 +3,6 @@ package br.com.hydroom.rpg.fichacontrolador.service;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ModoCustoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
-import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.repository.JogoRepository;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.*;
 import lombok.RequiredArgsConstructor;
@@ -73,7 +72,8 @@ public class PacoteRegrasService {
             List<HabilidadeConfig> habilidades,
             ModoCustoVantagem modoCustoVantagem,
             /* Os ids que valem em cada papel */
-            PapeisDeAtributo papeis
+            PapeisDeAtributo papeis,
+            boolean subirNivelRecupera
     ) {}
 
     /**
@@ -94,7 +94,7 @@ public class PacoteRegrasService {
         List<Raca> doJogoRacas = racas.listar(jogoId);
         List<VantagemConfig> doJogoVantagens = vantagens.listar(jogoId);
         Set<Long> visiveis = doJogoVantagens.stream()
-                .filter(v -> v.getTipoVantagem() != TipoVantagem.INSOLITUS)
+                .filter(VisibilidadeDeVantagens::abertaAoJogador)
                 .map(VantagemConfig::getId)
                 .collect(Collectors.toSet());
 
@@ -131,7 +131,8 @@ public class PacoteRegrasService {
                 dados.listar(jogoId),
                 habilidades.listar(jogoId),
                 partes.modoCustoVantagem(),
-                partes.papeis().efetivos(doJogoAtributos)));
+                partes.papeis().efetivos(doJogoAtributos),
+                partes.subirNivelRecupera()));
     }
 
     /** Mesma saída de buscar dono por dono: na ordem dos donos e, em cada um, na ordem recebida. */

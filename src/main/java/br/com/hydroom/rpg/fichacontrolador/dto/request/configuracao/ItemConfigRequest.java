@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao;
 
+import java.util.List;
 import jakarta.validation.constraints.*;
 
 import java.math.BigDecimal;
@@ -18,5 +19,6 @@ public record ItemConfigRequest(
     @NotNull @Min(1) Integer nivelMinimo,
     @Size(max = 1000) String propriedades,
     @Size(max = 2000) String descricao,
-    @NotNull @Min(1) Integer ordemExibicao
+    @NotNull @Min(1) Integer ordemExibicao,
+    List<String> tags
 ) {}

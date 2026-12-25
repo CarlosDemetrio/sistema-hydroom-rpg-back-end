@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao;
 
+import java.util.List;
 import br.com.hydroom.rpg.fichacontrolador.mapper.TextoOpcional;
 import jakarta.validation.constraints.*;
 
@@ -19,5 +20,6 @@ public record ItemConfigUpdateRequest(
     @Min(1) Integer nivelMinimo,
     @Size(max = 1000) String propriedades,
     @Size(max = 2000) String descricao,
-    @Min(1) Integer ordemExibicao
+    @Min(1) Integer ordemExibicao,
+    List<String> tags
 ) {}

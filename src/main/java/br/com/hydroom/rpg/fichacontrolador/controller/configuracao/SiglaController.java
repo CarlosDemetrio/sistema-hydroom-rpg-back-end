@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.controller.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.service.VisibilidadeDeVantagens;
+import br.com.hydroom.rpg.fichacontrolador.service.VisibilidadeDeVantagens.Visao;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.configuracao.SiglaEmUsoResponse;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.SiglaValidationService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -26,6 +28,7 @@ import java.util.List;
 public class SiglaController {
 
     private final SiglaValidationService siglaValidationService;
+    private final VisibilidadeDeVantagens visibilidade;
 
     @GetMapping
     @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('JOGO', #jogoId)")
@@ -35,6 +38,9 @@ public class SiglaController {
                       "Útil para verificar disponibilidade antes de criar configurações."
     )
     public ResponseEntity<List<SiglaEmUsoResponse>> listar(@PathVariable Long jogoId) {
-        return ResponseEntity.ok(siglaValidationService.listarSiglasDoJogo(jogoId));
+        Visao visao = visibilidade.noJogo(jogoId);
+        return ResponseEntity.ok(siglaValidationService.listarSiglasDoJogo(jogoId).stream()
+                .filter(s -> !"VANTAGEM".equals(s.tipo()) || visao.ve(s.entityId()))
+                .toList());
     }
 }

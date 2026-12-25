@@ -4,39 +4,34 @@ import br.com.hydroom.rpg.fichacontrolador.exception.DadosInvalidosException;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Parte;
 import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
-import br.com.hydroom.rpg.fichacontrolador.exception.ExternalServiceException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.mapper.FichaImagemMapper;
 import br.com.hydroom.rpg.fichacontrolador.model.Ficha;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaImagem;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoImagem;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarImagemRequest;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaImagemRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaVisibilidadeRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.JogoParticipanteRepository;
-import br.com.hydroom.rpg.fichacontrolador.service.imagens.ArmazenamentoImagens;
 import br.com.hydroom.rpg.fichacontrolador.service.imagens.ArquivoDeImagem;
+import br.com.hydroom.rpg.fichacontrolador.service.imagens.ArquivosNaTransacao;
 import br.com.hydroom.rpg.fichacontrolador.service.imagens.ImagemAberta;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.support.TransactionSynchronization;
-import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.BufferedInputStream;
-import java.io.IOException;
 import java.util.stream.Collectors;
 import java.util.Map;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
-import java.util.function.Consumer;
 
 /**
  * Service para gerenciamento da galeria de imagens de fichas.
@@ -69,7 +64,7 @@ public class FichaImagemService {
     private final FichaVisibilidadeRepository fichaVisibilidadeRepository;
     private final JogoParticipanteRepository jogoParticipanteRepository;
     private final AuthorizationService authorizationService;
-    private final ArmazenamentoImagens armazenamento;
+    private final ArquivosNaTransacao arquivos;
     private final FichaImagemMapper fichaImagemMapper;
     private final Eventos eventos;
 
@@ -133,9 +128,9 @@ public class FichaImagemService {
 
         String chave = "rpg-fichas/" + ficha.getJogo().getId() + "/fichas/" + fichaId + "/" + UUID.randomUUID();
         String chaveMiniatura = pequena == null ? null : chave + "-mini";
-        guardarAteConfirmar(chave, original);
+        arquivos.guardarAteConfirmar(chave, original);
         if (pequena != null) {
-            guardarAteConfirmar(chaveMiniatura, pequena);
+            arquivos.guardarAteConfirmar(chaveMiniatura, pequena);
         }
 
         if (TipoImagem.AVATAR.equals(tipoImagem)) {
@@ -201,15 +196,7 @@ public class FichaImagemService {
         verificarPertencimento(imagem, fichaId);
         verificarAcesso(imagem.getFicha(), usuarioAtualId);
 
-        // Só depois do commit: se a transação voltar atrás, o registro continua e o arquivo também
-        String chave = imagem.getChave();
-        String chaveMiniatura = imagem.getChaveMiniatura();
-        aoEncerrarATransacao(confirmada -> {
-            if (confirmada) {
-                apagarArquivo(chave);
-                apagarArquivo(chaveMiniatura);
-            }
-        });
+        arquivos.apagarAoConfirmar(imagem.getChave(), imagem.getChaveMiniatura());
 
         imagem.delete();
         fichaImagemRepository.save(imagem);
@@ -238,63 +225,10 @@ public class FichaImagemService {
      */
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public ImagemAberta abrirArquivo(String chave, Long imagemId) {
-        var aberto = armazenamento.abrir(chave)
-                .orElseThrow(() -> new ResourceNotFoundException("Imagem não encontrada: " + imagemId));
-
-        // Espia o começo para saber o tipo e volta, sem carregar a imagem inteira
-        var fluxo = new BufferedInputStream(aberto.fluxo());
-        try {
-            fluxo.mark(16);
-            String tipo = ArquivoDeImagem.tipoDe(fluxo.readNBytes(16));
-            fluxo.reset();
-            return new ImagemAberta(fluxo, aberto.tamanho(),
-                    tipo != null ? tipo : "application/octet-stream");
-        } catch (IOException | RuntimeException e) {
-            try {
-                fluxo.close();
-            } catch (IOException aoFechar) {
-                e.addSuppressed(aoFechar);
-            }
-            log.error("Falha ao ler o arquivo {}", chave, e);
-            throw new ExternalServiceException(ArmazenamentoImagens.FALHA_AO_ABRIR);
-        }
+        return arquivos.abrir(chave, imagemId);
     }
 
     // ==================== PRIVADOS ====================
-
-    /** Guarda o arquivo e o apaga se o registro não chegar a ser gravado. */
-    private void guardarAteConfirmar(String chave, ArquivoDeImagem arquivo) {
-        // Antes de guardar: se a resposta se perder, o R2 pode ter gravado. Apagar o que não existe não faz mal
-        aoEncerrarATransacao(confirmada -> {
-            if (!confirmada) {
-                apagarArquivo(chave);
-            }
-        });
-        armazenamento.guardar(chave, arquivo.conteudo());
-    }
-
-    private void aoEncerrarATransacao(Consumer<Boolean> acao) {
-        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-            @Override
-            public void afterCompletion(int situacao) {
-                // Resultado desconhecido não apaga: um arquivo a mais custa menos que um a menos
-                if (situacao != STATUS_UNKNOWN) {
-                    acao.accept(situacao == STATUS_COMMITTED);
-                }
-            }
-        });
-    }
-
-    private void apagarArquivo(String chave) {
-        if (chave == null) {
-            return;
-        }
-        try {
-            armazenamento.apagar(chave);
-        } catch (Exception e) {
-            log.error("Falha ao apagar o arquivo {}: {}. Soft delete local prossegue.", chave, e.getMessage());
-        }
-    }
 
     /** Só o avatar avisa quem vê o NPC: a galeria é do Mestre, e o Jogador não deve saber que mudou. */
     private void avisarImagens(Ficha ficha, TipoImagem tipo) {
@@ -332,8 +266,8 @@ public class FichaImagemService {
 
     private void verificarAcesso(Ficha ficha, Long usuarioAtualId) {
         Long jogoId = ficha.getJogo().getId();
-        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                jogoId, usuarioAtualId, RoleJogo.MESTRE);
+        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                jogoId, usuarioAtualId, RoleJogo.MESTRE, StatusParticipante.APROVADO);
 
         if (isMestre) {
             return;

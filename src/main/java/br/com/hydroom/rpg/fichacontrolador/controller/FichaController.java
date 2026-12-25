@@ -1,5 +1,10 @@
 package br.com.hydroom.rpg.fichacontrolador.controller;
 
+import java.util.HashMap;
+import br.com.hydroom.rpg.fichacontrolador.service.AuthorizationService;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarCompanheiroRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarTagsRequest;
+import br.com.hydroom.rpg.fichacontrolador.service.Tags;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ModoCustoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AcoesSessaoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarAptidaoRequest;
@@ -66,6 +71,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 /**
  * Controller para gerenciamento de Fichas de personagem.
@@ -91,6 +97,7 @@ public class FichaController {
     private final FichaImagemService fichaImagemService;
     private final FichaVisibilidadeService fichaVisibilidadeService;
     private final ProspeccaoService prospeccaoService;
+    private final AuthorizationService authorizationService;
 
     @GetMapping("/api/v1/jogos/{jogoId}/fichas")
     @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
@@ -198,7 +205,12 @@ public class FichaController {
                 request.presencaId(),
                 true
         );
+        // Antes de criar: tag inválida não pode deixar o NPC pela metade
+        var tags = Tags.limpar(request.tags());
         var ficha = fichaService.criar(createRequest);
+        if (!tags.isEmpty()) {
+            ficha = fichaService.atualizarTags(ficha.getId(), tags);
+        }
         if (request.descricao() != null) {
             ficha = fichaService.atualizarDescricao(ficha.getId(), request.descricao());
         }
@@ -206,6 +218,34 @@ public class FichaController {
             ficha = fichaService.atualizarVisivelGlobalmente(ficha.getId(), true);
         }
         return responder(ficha);
+    }
+
+    @PostMapping("/api/v1/fichas/{id}/companheiros")
+    @PreAuthorize("hasRole('MESTRE')")
+    @Operation(summary = "Criar companheiro (Apenas MESTRE)", description = "Ficha curta ligada a um personagem ou NPC")
+    public ResponseEntity<FichaResponse> criarCompanheiro(
+            @PathVariable Long id,
+            @Valid @RequestBody CriarCompanheiroRequest request) {
+        var ficha = fichaService.criarCompanheiro(id, request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(responder(ficha));
+    }
+
+    @GetMapping("/api/v1/jogos/{jogoId}/companheiros")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @Operation(summary = "Listar companheiros", description = "Mestre vê todos; Jogador, só os dos personagens dele")
+    public ResponseEntity<List<FichaResponse>> listarCompanheiros(
+            @PathVariable Long jogoId,
+            @RequestParam(required = false) Long donoId) {
+        return ResponseEntity.ok(responder(fichaService.listarCompanheiros(jogoId, donoId)));
+    }
+
+    @PutMapping("/api/v1/fichas/{id}/tags")
+    @PreAuthorize("hasRole('MESTRE')")
+    @Operation(summary = "Trocar as tags de um NPC (Apenas MESTRE)", description = "Lista vazia limpa. Só o Mestre vê.")
+    public ResponseEntity<FichaResponse> atualizarTags(
+            @PathVariable Long id,
+            @Valid @RequestBody AtualizarTagsRequest request) {
+        return ResponseEntity.ok(responder(fichaService.atualizarTags(id, request.tags())));
     }
 
     @PostMapping("/api/v1/fichas/{id}/duplicar")
@@ -625,10 +665,26 @@ public class FichaController {
     private List<FichaResponse> responder(List<Ficha> fichas, Function<Ficha, FichaResponse> montar) {
         Map<Long, Long> avatares = fichaImagemService.avatares(fichas.stream().map(Ficha::getId).toList());
         var titulos = fichaTituloService.nomesExibidos(fichas);
+        Map<Long, Boolean> mestreDoJogo = new HashMap<>();
+        Predicate<Ficha> mestre = ficha -> mestreDoJogo.computeIfAbsent(
+                ficha.getJogo().getId(), authorizationService::isMestreNoJogo);
+        // De NPC, só o Mestre sabe que existe um dono
+        Predicate<Ficha> mostraDono = ficha -> ficha.ehCompanheiro() && (!ficha.isNpc() || mestre.test(ficha));
+        Map<Long, String> donos = fichaService.nomesDasFichas(
+                fichas.stream().filter(mostraDono).map(Ficha::getDonoFichaId).distinct().toList());
         return fichas.stream()
-                .map(ficha -> montar.apply(ficha)
-                        .comAvatar(avatares.get(ficha.getId()))
-                        .comTitulo(titulos.get(ficha.getId())))
+                .map(ficha -> {
+                    FichaResponse resposta = montar.apply(ficha)
+                            .comAvatar(avatares.get(ficha.getId()))
+                            .comTitulo(titulos.get(ficha.getId()));
+                    // Tags de NPC só para o Mestre do jogo (e o ADMIN)
+                    boolean veTags = ficha.isNpc() && mestre.test(ficha);
+                    if (mostraDono.test(ficha)) {
+                        resposta = resposta.comDono(ficha.getDonoFichaId(), donos.get(ficha.getDonoFichaId()),
+                                ficha.getTipoCompanheiro());
+                    }
+                    return veTags ? resposta.comTags(ficha.getTags()) : resposta;
+                })
                 .toList();
     }
 

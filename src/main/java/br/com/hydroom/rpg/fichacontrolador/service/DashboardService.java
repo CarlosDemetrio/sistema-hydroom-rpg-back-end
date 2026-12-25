@@ -40,14 +40,14 @@ public class DashboardService {
                 .orElseThrow(() -> new ResourceNotFoundException("Jogo não encontrado: " + jogoId));
 
         Usuario usuarioAtual = getUsuarioAtual();
-        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE);
+        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO);
         if (!isMestre) {
             throw new ForbiddenException("Apenas o Mestre pode acessar o dashboard.");
         }
 
         // Total de fichas de jogadores
-        long totalFichas = fichaRepository.countByJogoIdAndIsNpcFalse(jogoId);
+        long totalFichas = fichaRepository.countByJogoIdAndIsNpcFalseAndDonoFichaIdIsNull(jogoId);
 
         // Total de participantes aprovados
         long totalParticipantes = jogoParticipanteRepository.countByJogoIdAndStatus(jogoId, StatusParticipante.APROVADO);

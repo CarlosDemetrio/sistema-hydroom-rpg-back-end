@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.dto.response.configuracao;
 
+import java.util.List;
 import java.time.LocalDateTime;
 
 /**
@@ -14,5 +15,6 @@ public record HabilidadeConfigResponse(
     Integer ordemExibicao,
     Integer custoEssencia,
     LocalDateTime dataCriacao,
-    LocalDateTime dataUltimaAtualizacao
+    LocalDateTime dataUltimaAtualizacao,
+    List<String> tags
 ) {}

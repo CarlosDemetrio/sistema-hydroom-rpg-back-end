@@ -2,6 +2,7 @@ package br.com.hydroom.rpg.fichacontrolador.model;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.DynamicUpdate;
 import org.hibernate.annotations.SQLRestriction;
 
 import java.math.BigDecimal;
@@ -15,6 +16,8 @@ import java.util.List;
  * nível mínimo, efeitos que concede e requisitos para uso.</p>
  */
 @Entity
+// Só as colunas mudadas: a edição não devolve a chave de uma imagem trocada nesse meio tempo
+@DynamicUpdate
 @Table(name = "item_configs",
     uniqueConstraints = @UniqueConstraint(name = "uk_item_config_jogo_nome", columnNames = {"jogo_id", "nome"}))
 @Data
@@ -24,7 +27,7 @@ import java.util.List;
 @AllArgsConstructor
 @SQLRestriction("deleted_at IS NULL")
 @ToString(exclude = {"efeitos", "requisitos"})
-public class ItemConfig extends BaseEntity implements ConfiguracaoEntity {
+public class ItemConfig extends BaseEntity implements ConfiguracaoEntity, ComImagem {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -66,6 +69,9 @@ public class ItemConfig extends BaseEntity implements ConfiguracaoEntity {
     @Column(nullable = false)
     private int ordemExibicao;
 
+    @Embedded
+    private ImagemDoCadastro imagem;
+
     @OneToMany(mappedBy = "itemConfig", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @Builder.Default
     private List<ItemEfeito> efeitos = new ArrayList<>();
@@ -73,4 +79,9 @@ public class ItemConfig extends BaseEntity implements ConfiguracaoEntity {
     @OneToMany(mappedBy = "itemConfig", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @Builder.Default
     private List<ItemRequisito> requisitos = new ArrayList<>();
+
+    @Builder.Default
+    @Convert(converter = ListaTextoConverter.class)
+    @Column(name = "tags", columnDefinition = "TEXT")
+    private List<String> tags = new ArrayList<>();
 }

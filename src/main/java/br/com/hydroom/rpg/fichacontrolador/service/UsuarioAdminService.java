@@ -123,7 +123,7 @@ public class UsuarioAdminService {
                 u.getId(),
                 u.getNome(),
                 u.getEmail(),
-                u.getImagemUrl(),
+                u.urlDaFoto(),
                 u.getTipoUsuario(),
                 u.getRole(),
                 u.getStatus(),

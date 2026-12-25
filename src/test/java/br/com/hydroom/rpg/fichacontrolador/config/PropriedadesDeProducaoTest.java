@@ -24,10 +24,10 @@ class PropriedadesDeProducaoTest {
     }
 
     @Test
-    @DisplayName("Do actuator, só a saúde fica exposta")
-    void soSaude() throws IOException {
+    @DisplayName("Do actuator, só a saúde e as métricas (que só respondem na porta interna)")
+    void soSaudeEMetricas() throws IOException {
         assertThat(ler("application-prod.properties").getProperty("management.endpoints.web.exposure.include"))
-                .isEqualTo("health");
+                .isEqualTo("health,prometheus");
     }
 
     @Test

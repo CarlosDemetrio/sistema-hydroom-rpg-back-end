@@ -69,15 +69,20 @@ class XpEVantagemAcessoIntegrationTest extends ContratoMvcTestBase {
     }
 
     @Test
-    @DisplayName("Quem participa lê vantagens e efeitos, Insólitus inclusive")
+    @DisplayName("Quem participa lê vantagens e efeitos; o Insólitus que não tem, só o Mestre")
     void participanteLe() throws Exception {
         como(mestre, post(VANTAGENS).content(("{\"jogoId\":%d,\"nome\":\"Dom Antigo\",\"nivelMaximo\":1,"
                 + "\"formulaCusto\":\"0\",\"tipoVantagem\":\"INSOLITUS\"}").formatted(jogo.getId())))
                 .andExpect(status().isCreated());
 
+        como(jogador, get(VANTAGENS).param("jogoId", jogo.getId().toString()))
+                .andExpect(status().isOk()).andExpect(jsonPath("$[?(@.nome == 'Dom Antigo')]").isEmpty());
+        como(mestre, get(VANTAGENS).param("jogoId", jogo.getId().toString()))
+                .andExpect(jsonPath("$[?(@.nome == 'Dom Antigo')]").isNotEmpty());
+
         for (Usuario quem : new Usuario[]{jogador, mestre}) {
             como(quem, get(VANTAGENS).param("jogoId", jogo.getId().toString()))
-                    .andExpect(status().isOk()).andExpect(jsonPath("$[?(@.nome == 'Dom Antigo')]").isNotEmpty());
+                    .andExpect(status().isOk()).andExpect(jsonPath("$[0].nome").exists());
             como(quem, get(VANTAGENS + "/{id}", vantagemId)).andExpect(status().isOk());
             como(quem, get(VANTAGENS + "/{id}/prerequisitos", vantagemId)).andExpect(status().isOk());
             efeitos(quem, jogo.getId(), 200);

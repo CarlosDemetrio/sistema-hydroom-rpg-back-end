@@ -19,6 +19,7 @@ import br.com.hydroom.rpg.fichacontrolador.repository.RacaClassePermitidaReposit
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.RacaAparenciaRequest;
 import br.com.hydroom.rpg.fichacontrolador.exception.CampoForaDaRegraException;
 import br.com.hydroom.rpg.fichacontrolador.service.AvaliadorAparencia;
+import br.com.hydroom.rpg.fichacontrolador.service.ImagemDeCadastroService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -57,6 +58,9 @@ public class RacaConfiguracaoService extends AbstractConfiguracaoService<Raca, C
 
     @Autowired
     private Eventos eventos;
+
+    @Autowired
+    private ImagemDeCadastroService imagens;
 
     public RacaConfiguracaoService(ConfiguracaoRacaRepository repository) {
         super(repository, "Raça");
@@ -112,6 +116,15 @@ public class RacaConfiguracaoService extends AbstractConfiguracaoService<Raca, C
         existente.setNome(atualizado.getNome());
         existente.setDescricao(atualizado.getDescricao());
         existente.setOrdemExibicao(atualizado.getOrdemExibicao());
+    }
+
+    /** Excluído fica sem imagem: recriar com o mesmo nome não traz a antiga. */
+    @Override
+    @Transactional
+    public void deletar(Long id) {
+        Raca registro = imagens.travar(Raca.class, id);
+        super.deletar(id);
+        imagens.soltar(Raca.class, registro);
     }
 
     // ===== APARÊNCIA =====

@@ -67,11 +67,15 @@ public record ConfigExportResponse(
             /* Abreviação do atributo escolhido; nulo sem escolha, e o jogo de destino fica como está */
             String atributoVida,
             String atributoEssencia,
-            String atributoCarga
+            String atributoCarga,
+            /* Nulo em arquivo antigo: a escolha do jogo fica como está */
+            Boolean subirNivelRecupera,
+            /* Nulo em arquivo antigo: o dado do jogo fica como está */
+            Integer dadoTeste
     ) {
         public RegrasExport(List<String> partesDesligadas, Boolean danoMembroAfetaVidaTotal,
                             List<FaixaCargaExport> faixasCarga) {
-            this(partesDesligadas, danoMembroAfetaVidaTotal, faixasCarga, null, null, null, null);
+            this(partesDesligadas, danoMembroAfetaVidaTotal, faixasCarga, null, null, null, null, null, null);
         }
     }
 
@@ -279,7 +283,8 @@ public record ConfigExportResponse(
             String descricao,
             Integer ordemExibicao,
             List<@NotNull @Valid ItemEfeitoExport> efeitos,
-            List<@NotNull @Valid ItemRequisitoExport> requisitos
+            List<@NotNull @Valid ItemRequisitoExport> requisitos,
+            List<String> tags
     ) {}
 
     public record ItemEfeitoExport(
@@ -301,7 +306,8 @@ public record ConfigExportResponse(
     public record HabilidadeExport(String nome, String descricao, String danoEfeito, Integer ordemExibicao,
             @jakarta.validation.constraints.Min(value = 0, message = br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages.Habilidade.CUSTO_ESSENCIA_FAIXA)
             @jakarta.validation.constraints.Max(value = br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages.Limites.CUSTO_ESSENCIA_MAX, message = br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages.Habilidade.CUSTO_ESSENCIA_FAIXA)
-            Integer custoEssencia) {}
+            Integer custoEssencia,
+            List<String> tags) {}
 
     public record DificuldadeNpcExport(
             String nome,

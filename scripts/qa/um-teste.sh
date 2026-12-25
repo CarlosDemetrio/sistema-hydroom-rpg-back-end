@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
 # Fila unica: so um processo de teste ou build por vez na maquina.
 # Uso: scripts/qa/um-teste.sh ./mvnw -q test -Dtest=MinhaClasse
+# Ordem de chegada, com o trabalho curto na frente (regra em fila.pl). Ver a fila: scripts/qa/um-teste.sh --fila
 # Quem passar de MAX_SEG segundos (padrao 900) e encerrado (codigo 124), para nao prender a fila.
 # Build do front leva segundos, mas o ng as vezes termina e nao sai: limite menor.
 # Build dentro de "sh -c" (com pipe ou outro comando junto) esconde o fim do ng e prende a fila de todos.
+TRAVA="${FILA_TRAVA:-${TMPDIR:-/tmp}/ficha-controlador-teste.lock}"
+[ "${1:-}" = --fila ] && exec /usr/bin/perl "$(cd "$(dirname "$0")" && pwd)/fila.pl" "$TRAVA" --ver
 case "$1 ${2:-}" in
   *sh\ -c|*sh\ -lc)
     case "${3:-}" in
@@ -24,5 +27,6 @@ done
 case "$*" in
   *ng.js\ build*|*"npm run build"*|*"ng build"*) : "${MAX_SEG:=300}" ;;
 esac
-exec /usr/bin/lockf -k "${TMPDIR:-/tmp}/ficha-controlador-teste.lock" \
-  /usr/bin/perl "$(cd "$(dirname "$0")" && pwd)/limite.pl" "${MAX_SEG:-900}" "$@"
+source "$(cd "$(dirname "$0")" && pwd)/maven-leve.sh"
+case "$1" in mvn|*mvnw) maven_leve "$@"; set -- "$@" ${LEVE[@]+"${LEVE[@]}"} ;; esac
+exec /usr/bin/perl "$(cd "$(dirname "$0")" && pwd)/fila.pl" "$TRAVA" "${MAX_SEG:-900}" "$@"

@@ -51,7 +51,7 @@ services:
 
   frontend:
     build:
-      context: ../ficha-controlador-front-end/ficha-controlador-front-end
+      context: ${FRONTEND_DIR:-../sistema-hydroom-rpg-front-end}
       dockerfile: Dockerfile
       target: development # Use development stage
     container_name: rpg-frontend
@@ -62,13 +62,13 @@ services:
       - 'NODE_ENV=development'
     volumes:
       # Mount source code for hot reload
-      - ../ficha-controlador-front-end/ficha-controlador-front-end/src:/app/src:rw
-      - ../ficha-controlador-front-end/ficha-controlador-front-end/angular.json:/app/angular.json:ro
-      - ../ficha-controlador-front-end/ficha-controlador-front-end/tsconfig.json:/app/tsconfig.json:ro
-      - ../ficha-controlador-front-end/ficha-controlador-front-end/tsconfig.app.json:/app/tsconfig.app.json:ro
-      - ../ficha-controlador-front-end/ficha-controlador-front-end/package.json:/app/package.json:rw
-      - ../ficha-controlador-front-end/ficha-controlador-front-end/package-lock.json:/app/package-lock.json:rw
-      - ../ficha-controlador-front-end/ficha-controlador-front-end/proxy.conf.json:/app/proxy.conf.json:ro
+      - ${FRONTEND_DIR:-../sistema-hydroom-rpg-front-end}/src:/app/src:rw
+      - ${FRONTEND_DIR:-../sistema-hydroom-rpg-front-end}/angular.json:/app/angular.json:ro
+      - ${FRONTEND_DIR:-../sistema-hydroom-rpg-front-end}/tsconfig.json:/app/tsconfig.json:ro
+      - ${FRONTEND_DIR:-../sistema-hydroom-rpg-front-end}/tsconfig.app.json:/app/tsconfig.app.json:ro
+      - ${FRONTEND_DIR:-../sistema-hydroom-rpg-front-end}/package.json:/app/package.json:rw
+      - ${FRONTEND_DIR:-../sistema-hydroom-rpg-front-end}/package-lock.json:/app/package-lock.json:rw
+      - ${FRONTEND_DIR:-../sistema-hydroom-rpg-front-end}/proxy.conf.json:/app/proxy.conf.json:ro
       # Exclude node_modules from host
       - /app/node_modules
       - /app/.angular

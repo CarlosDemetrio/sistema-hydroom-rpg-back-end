@@ -24,8 +24,8 @@ if [ ! -f ".env" ]; then
     echo "3. Vá para 'APIs & Services' > 'Credentials'"
     echo "4. Crie 'OAuth 2.0 Client ID'"
     echo "5. Configure as URLs de redirecionamento:"
-    echo "   - http://localhost:8080/login/oauth2/code/google"
-    echo "   - http://localhost:8080/oauth2/authorization/google"
+    echo "   - http://localhost:8081/login/oauth2/code/google"
+    echo "   - http://localhost:8081/oauth2/authorization/google"
     echo ""
     read -p "Pressione Enter após configurar o .env para continuar..."
 fi
@@ -88,8 +88,8 @@ case $option in
         echo ""
         echo "🌐 Acesse:"
         echo "  Frontend: http://localhost"
-        echo "  Backend API: http://localhost:8080"
-        echo "  Health Check: http://localhost:8080/api/public/health"
+        echo "  Backend API: http://localhost:8081"
+        echo "  Health Check: http://localhost:8081/api/public/health"
         echo ""
         echo "📋 Para ver logs:"
         echo "  docker-compose logs -f"
@@ -112,7 +112,7 @@ case $option in
         echo ""
         echo "🌐 Acesse:"
         echo "  Frontend: http://localhost"
-        echo "  Backend API: http://localhost:8080"
+        echo "  Backend API: http://localhost:8081"
         ;;
     *)
         echo -e "${RED}Opção inválida!${NC}"

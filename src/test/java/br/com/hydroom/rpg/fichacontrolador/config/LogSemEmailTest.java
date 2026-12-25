@@ -20,6 +20,9 @@ class LogSemEmailTest {
             "log\\.\\w+\\([^;]*(\\bemail\\w*\\b\\s*[,)]|getEmail\\(\\)|\"email\"|\\bsearch\\s*[,)])");
     private static final Pattern NA_EXCECAO = Pattern.compile(
             "new \\w+Exception\\([^;]*(\\+\\s*email|,\\s*email\\w*\\)|getEmail\\(\\))");
+    /** O nome da autenticação é o e-mail. */
+    private static final Pattern NOME_DA_AUTENTICACAO = Pattern.compile(
+            "(log\\.\\w+|new \\w+Exception)\\([^;]*\\b(auth\\w*|principal)(\\(\\))?\\.getName\\(\\)");
 
     @Test
     @DisplayName("Nem nas linhas de log, nem nas mensagens de exceção")
@@ -31,7 +34,7 @@ class LogSemEmailTest {
         }
         for (Path arquivo : arquivos) {
             String fonte = Files.readString(arquivo);
-            for (Pattern padrao : List.of(NO_LOG, NA_EXCECAO)) {
+            for (Pattern padrao : List.of(NO_LOG, NA_EXCECAO, NOME_DA_AUTENTICACAO)) {
                 padrao.matcher(fonte).results()
                         .forEach(r -> achados.add(arquivo.getFileName() + ": " + r.group()));
             }

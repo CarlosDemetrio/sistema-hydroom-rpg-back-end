@@ -1,0 +1,13 @@
+package br.com.hydroom.rpg.fichacontrolador.config.defaults;
+
+import java.util.List;
+
+/** A escada de renascimento e ascensão de quem não gravou a sua. */
+public final class EscadaPadrao {
+
+    /** Faces do dado de cada etapa, na ordem. */
+    public static final List<Integer> FACES = List.of(4, 6, 8, 10, 12);
+
+    private EscadaPadrao() {
+    }
+}

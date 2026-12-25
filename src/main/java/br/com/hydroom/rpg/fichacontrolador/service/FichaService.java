@@ -685,6 +685,8 @@ public class FichaService {
                 .nivel(original.getNivel())
                 .xp(original.getXp())
                 .renascimentos(original.getRenascimentos())
+                .ascensoes(original.getAscensoes())
+                .numeroSorte(original.getNumeroSorte())
                 .isNpc(original.isNpc())
                 .descricao(original.getDescricao())
                 .kitPulado(original.getKitPulado())
@@ -724,6 +726,26 @@ public class FichaService {
         ficha.setDescricao(descricao);
         eventos.ficha(ficha, Parte.FICHA, "mudou a descrição");
         return fichaRepository.save(ficha);
+    }
+
+    /** O número da sorte pode ser trocado a qualquer hora; nulo tira. */
+    @Transactional
+    public void definirNumeroSorte(Long fichaId, Integer numero) {
+        Ficha ficha = fichaRepository.findById(fichaId)
+                .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
+        verificarAcessoEscrita(ficha);
+        Long jogoId = ficha.getJogo().getId();
+        partesDoJogoService.exigir(jogoId, ParteDoJogo.DADO_TESTE);
+        int faces = partesDoJogoService.doJogo(jogoId).dadoTeste();
+        if (numero != null && (numero < 1 || numero > faces)) {
+            throw new BusinessException("Escolha um número de 1 a " + faces + ".");
+        }
+        if (Objects.equals(numero, ficha.getNumeroSorte())) {
+            return;
+        }
+        ficha.setNumeroSorte(numero);
+        fichaRepository.save(ficha);
+        eventos.ficha(ficha, Parte.FICHA, "mudou o número da sorte");
     }
 
     /**

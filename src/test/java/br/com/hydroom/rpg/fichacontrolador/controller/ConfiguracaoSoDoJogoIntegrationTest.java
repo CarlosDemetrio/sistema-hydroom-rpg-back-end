@@ -232,8 +232,9 @@ class ConfiguracaoSoDoJogoIntegrationTest extends ContratoMvcTestBase {
     }
 
     private void recusarAjustes(Usuario quem, List<Rota> lista) throws Exception {
+        // À vista de todos: o NPC escondido responde 404 antes de chegar à permissão do ajuste
         Long ficha = ((Number) ler(como(mestre, post("/api/v1/jogos/{j}/npcs", jogo.getId())
-                .content("{\"jogoId\":%d,\"nome\":\"Alvo %s\"}".formatted(jogo.getId(), UUID.randomUUID())))
+                .content("{\"jogoId\":%d,\"nome\":\"Alvo %s\",\"visivelGlobalmente\":true}".formatted(jogo.getId(), UUID.randomUUID())))
                 .andExpect(status().isCreated()), "$.id")).longValue();
         List<String> erros = new ArrayList<>();
         for (Rota rota : lista) {

@@ -312,6 +312,7 @@ public final class ValidationMessages {
         public static final String DADOS_INVALIDOS = "Dados inválidos";
         public static final String CONFLITO = "Conflito ao processar requisição";
         public static final String INTEGRIDADE_DADOS = "Violação de integridade dos dados";
+        public static final String CHOQUE_DE_MUDANCAS = "Outra mudança aconteceu ao mesmo tempo. Tente de novo.";
 
         private Erro() {}
     }

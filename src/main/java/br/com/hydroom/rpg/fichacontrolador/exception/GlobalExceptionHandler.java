@@ -6,6 +6,7 @@ import br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.NestedExceptionUtils;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -270,6 +271,18 @@ public class GlobalExceptionHandler {
         );
 
         return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+    }
+
+    /**
+     * Impasse ou trava esgotada no banco: ele desfez este pedido inteiro, que pode ser repetido.
+     */
+    @ExceptionHandler(PessimisticLockingFailureException.class)
+    public ResponseEntity<ErrorResponse> handleChoqueDeMudancas(
+            PessimisticLockingFailureException ex, HttpServletRequest request) {
+        log.warn("Choque de travas no banco: {} - {}",
+                request.getRequestURI(), ex.getMostSpecificCause().getMessage());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(new ErrorResponse(LocalDateTime.now(),
+                HttpStatus.CONFLICT.value(), ValidationMessages.Erro.CHOQUE_DE_MUDANCAS, request.getRequestURI()));
     }
 
     /**

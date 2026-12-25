@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -49,11 +50,20 @@ public class CarteiraLancamentos {
                 .collect(Collectors.toMap(FichaMoeda::getMoedaId, FichaMoeda::getInicialRestante));
     }
 
+    /**
+     * Quem vai lançar em mais de uma moeda trava todas antes, em ordem de id, e só depois lê os
+     * valores delas.
+     */
+    public void travar(Collection<Long> moedaIds) {
+        moedaRepository.travarParaLancar(moedaIds);
+    }
+
     public void lancar(Long fichaId, Long moedaId, long delta, TipoMovimentoMoeda tipo, String movimentoId,
                        String motivo, String autor) {
         // Moeda excluída enquanto o pedido esperava não recebe nada
-        moedaRepository.travarParaLancar(moedaId)
-                .orElseThrow(() -> new ResourceNotFoundException("Moeda", moedaId));
+        if (moedaRepository.travarParaLancar(List.of(moedaId)).isEmpty()) {
+            throw new ResourceNotFoundException("Moeda", moedaId);
+        }
         FichaMoeda saldo = saldoRepository.findByFichaIdAndMoedaId(fichaId, moedaId)
                 .orElseGet(() -> FichaMoeda.builder().fichaId(fichaId).moedaId(moedaId).build());
         saldo.setQuantidade(saldo.getQuantidade() + delta);

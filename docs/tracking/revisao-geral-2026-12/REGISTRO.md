@@ -554,3 +554,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - BE-66 revisado (Ferrete): acesso certo; 2 ajustes no servidor com o Sarrafo (avisar toda a mesa; foto de não aprovado) e 1 na tela com a Claraboia (sempre redesenhar, tira a localização). Não publicar BE-66 sem o FE-101.
 - Dono (25/12 ~17:25): fechar o acesso direto ao servidor (com o Cais), contato das páginas = contato@hydroon.com.br, e atualizar o Hibernate já: BE-78 antecipado, builder Opus, branch fix/be-hibernate.
 - FE-103 revisado (Cotovia): 2 ajustes (Esc com a chave na tela; erro fora da vista no celular), com o Telégrafo antes do FE-104. Troca de conta em outra aba: limite do app todo.
+- FE-111 com os ajustes (01b4536f), entra na junção quando o Vigia largar wt-ajuste. BE-84 e BE-87 prontos (64e48810, 66183991); revisão Opus dos dois com o Ferrete. BE-85 segue com a Escora. BE-78 em construção pelo caminho aprovado (persister próprio + teste que varre as associações).

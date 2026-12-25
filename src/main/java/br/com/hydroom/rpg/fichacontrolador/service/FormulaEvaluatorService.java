@@ -294,10 +294,11 @@ public class FormulaEvaluatorService {
     /**
      * Pontos que o próximo nível custa para quem já pagou {@code custoPago} até o nível atual.
      * {@code nivelAtual} zero é quem ainda não tem a vantagem.
+     * Em TOTAL nunca é menos que zero: trocar o modo ou baratear a fórmula não devolve pontos.
      */
     public int custoDoProximoNivel(String formula, int nivelAtual, int custoPago, ModoCustoVantagem modo) {
         int custo = calcularCustoVantagem(formula, 0, nivelAtual + 1);
-        return modo == ModoCustoVantagem.POR_NIVEL || nivelAtual == 0 ? custo : custo - custoPago;
+        return modo == ModoCustoVantagem.POR_NIVEL || nivelAtual == 0 ? custo : Math.max(0, custo - custoPago);
     }
 
     /**

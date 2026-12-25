@@ -77,6 +77,26 @@ class CustoDeVantagemIntegrationTest extends ContratoMvcTestBase {
     }
 
     @Test
+    @DisplayName("12 pagos em POR_NIVEL, volta para TOTAL: subir não devolve pontos e a lista mostra 0")
+    void totalNuncaCobraMenosQueZero() throws Exception {
+        modo("POR_NIVEL");
+        VantagemConfig vantagem = vantagem("Fixa", "4");
+        Long ficha = ficha();
+        Long linha = comprar(ficha, vantagem);
+        subir(ficha, linha);
+        subir(ficha, linha).andExpect(jsonPath("$.custoPago").value(12));
+
+        modo("TOTAL");
+
+        listar(ficha).andExpect(jsonPath("$[0].custoProximoNivel").value(0));
+        disponivel(ficha, vantagem, contains(0));
+        subir(ficha, linha)
+                .andExpect(jsonPath("$.nivelAtual").value(4))
+                .andExpect(jsonPath("$.custoPago").value(12))
+                .andExpect(jsonPath("$.custoProximoNivel").value(0));
+    }
+
+    @Test
     @DisplayName("POR_NIVEL: o saldo confere o preço do nível, e retirar devolve tudo o que foi pago")
     void saldoERetirada() throws Exception {
         modo("POR_NIVEL");

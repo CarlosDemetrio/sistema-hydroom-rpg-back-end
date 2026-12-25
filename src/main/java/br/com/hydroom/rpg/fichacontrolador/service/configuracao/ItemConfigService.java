@@ -48,17 +48,15 @@ public class ItemConfigService extends AbstractConfiguracaoService<ItemConfig, I
         this.tipoRepository = tipoRepository;
     }
 
+    /**
+     * O item do catálogo só mexe nas fichas quando o peso muda, e só onde o excesso penaliza.
+     * Criar não recalcula (ninguém o carrega) nem excluir (o que está em uso não sai).
+     */
     @Override
-    protected boolean afetaCalculo() {
-        return true;
-    }
-
-    /** O item do catálogo só mexe nas fichas pelo peso, e só onde o excesso penaliza. */
-    @Override
-    protected void recalcularFichas(RecalculoFichasService recalculo, Long jogoId) {
-        if (!cargaService.faixas(jogoId).isEmpty()) {
-            super.recalcularFichas(recalculo, jogoId);
-        }
+    protected boolean atualizacaoAfetaCalculo(ItemConfig existente, ItemConfig atualizado) {
+        return atualizado.getPeso() != null
+                && (existente.getPeso() == null || atualizado.getPeso().compareTo(existente.getPeso()) != 0)
+                && cargaService.pesa(existente.getJogo().getId());
     }
 
     @Override

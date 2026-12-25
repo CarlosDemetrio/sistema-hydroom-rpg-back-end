@@ -123,10 +123,14 @@ public abstract class AbstractConfiguracaoService<T extends BaseEntity & Configu
         validarAntesAtualizar(configuracao, configuracaoAtualizada);
         // Antes de copiar os campos: depois, a consulta gravaria a mudança e bateria na chave única
         registrosExcluidos.liberar(configuracaoAtualizada);
+        // Antes de copiar os campos, enquanto os valores antigos ainda estão lá
+        boolean recalcula = atualizacaoAfetaCalculo(configuracao, configuracaoAtualizada);
         atualizarCampos(configuracao, configuracaoAtualizada);
 
         T saved = repository.save(configuracao);
-        recalcularSeAfeta(saved);
+        if (recalcula) {
+            recalcularFichas(recalculoFichas, saved.getJogo().getId());
+        }
         log.info("{} atualizado com sucesso: ID {}", entityName, saved.getId());
         eventos.regras(saved.getJogo().getId());
         return saved;
@@ -155,6 +159,11 @@ public abstract class AbstractConfiguracaoService<T extends BaseEntity & Configu
     /** {@code true} quando mudar esta configuração muda os números das fichas. */
     protected boolean afetaCalculo() {
         return false;
+    }
+
+    /** Para quem só muda os números das fichas quando um campo específico muda. */
+    protected boolean atualizacaoAfetaCalculo(T existente, T atualizado) {
+        return afetaCalculo();
     }
 
     private void recalcularSeAfeta(T configuracao) {

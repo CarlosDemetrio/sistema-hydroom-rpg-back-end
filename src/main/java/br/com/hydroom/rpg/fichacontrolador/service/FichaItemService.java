@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.model.enums.FichaStatus;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Parte;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
@@ -86,9 +87,14 @@ public class FichaItemService {
         return cargaService.situacao(buscarFicha(fichaId));
     }
 
-    /** O peso mudou: só há o que recalcular se o jogo penaliza excesso. */
+    /** O peso mudou: só há o que recalcular se o jogo penaliza excesso e a ficha segue em jogo. */
     private void recalcularPeloPeso(Ficha ficha) {
-        if (!cargaService.faixas(ficha.getJogo().getId()).isEmpty()) {
+        if (ficha.getStatus() == FichaStatus.MORTA || ficha.getStatus() == FichaStatus.ABANDONADA) {
+            return;
+        }
+        // A trava vem antes de ler as faixas: quem as está mudando termina primeiro
+        fichaRepository.findByIdParaAlterar(ficha.getId());
+        if (cargaService.pesa(ficha.getJogo().getId())) {
             fichaService.recalcularFicha(ficha.getId());
         }
     }

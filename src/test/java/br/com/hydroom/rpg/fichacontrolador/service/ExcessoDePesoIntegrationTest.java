@@ -3,6 +3,7 @@ package br.com.hydroom.rpg.fichacontrolador.service;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.*;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ConfigImportRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.CargaResponse;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.ConfigExportResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.FaixaCargaResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.OrigemValorResponse;
 import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
@@ -257,6 +258,69 @@ class ExcessoDePesoIntegrationTest {
         sincronizar();
 
         assertThat(total(agilidade)).isEqualTo(cheia - 2);
+    }
+
+    @Test
+    @DisplayName("Criar item no catálogo ou mudar só a descrição não recalcula as fichas")
+    void catalogoSemMudancaDePeso() {
+        ItemConfig modelo = itemConfigRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).getFirst();
+        marcar();
+
+        itemConfigService.criar(ItemConfig.builder().jogo(modelo.getJogo()).nome("Corda nova")
+                .raridade(modelo.getRaridade()).tipo(modelo.getTipo()).peso(BigDecimal.ONE).nivelMinimo(1).build());
+        sincronizar();
+        assertThat(marca()).isEqualTo(MARCA);
+
+        ItemConfig editado = itemConfigRepository.findById(modelo.getId()).orElseThrow();
+        editado.getRaridade().getNome();
+        entityManager.detach(editado);
+        editado.setDescricao("Outra descrição");
+        itemConfigService.atualizar(modelo.getId(), editado);
+        sincronizar();
+        assertThat(marca()).isEqualTo(MARCA);
+    }
+
+    @Test
+    @DisplayName("Dar item a ficha morta, ou com Peso e carga desligada, não recalcula")
+    void itemSemEfeitoDePeso() {
+        jdbc.update("UPDATE fichas SET status = 'MORTA' WHERE id = ?", fichaId);
+        marcar();
+        carregar(BigDecimal.ONE);
+        assertThat(marca()).isEqualTo(MARCA);
+
+        jdbc.update("UPDATE fichas SET status = 'ATIVA' WHERE id = ?", fichaId);
+        sincronizar();
+        regrasService.atualizar(jogo.getId(), new AtualizarRegrasJogoRequest(
+                java.util.Map.of(ParteDoJogo.PESO_CARGA, false), null));
+        marcar();
+        carregar(BigDecimal.ONE);
+        assertThat(marca()).isEqualTo(MARCA);
+    }
+
+    @Test
+    @DisplayName("Arquivo com penalidade sem alvo é recusado com mensagem")
+    void importarSemAlvo() {
+        var regras = new ConfigExportResponse.RegrasExport(List.of(), null, List.of(
+                new ConfigExportResponse.FaixaCargaExport(100, List.of(
+                        new ConfigExportResponse.PenalidadeCargaExport(null, "Agilidade", 2)))));
+
+        assertThatThrownBy(() -> exportService.importar(jogo.getId(), new ConfigImportRequest(
+                List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(),
+                List.of(), List.of(), List.of(), List.of(), null, null, null, null, null, null, null, regras)))
+                .isInstanceOf(BusinessException.class).hasMessageContaining("sem alvo");
+    }
+
+    /** Um total impossível: só um recálculo o desfaz. */
+    private static final int MARCA = 7777;
+
+    private void marcar() {
+        sincronizar();
+        jdbc.update("UPDATE ficha_vida SET vida_total = ? WHERE ficha_id = ?", MARCA, fichaId);
+        entityManager.clear();
+    }
+
+    private int marca() {
+        return jdbc.queryForObject("SELECT vida_total FROM ficha_vida WHERE ficha_id = ?", Integer.class, fichaId);
     }
 
     private static FaixasCargaRequest.Faixa faixa(int corte, FaixasCargaRequest.Penalidade... penalidades) {

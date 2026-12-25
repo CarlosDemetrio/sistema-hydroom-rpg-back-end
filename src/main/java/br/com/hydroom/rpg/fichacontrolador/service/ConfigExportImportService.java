@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.FaixasCargaRequest;
 import java.util.ArrayList;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
@@ -730,6 +731,9 @@ public class ConfigExportImportService {
         for (var faixa : faixas) {
             List<FaixasCargaRequest.Penalidade> penalidades = new ArrayList<>();
             for (var x : lista(faixa.penalidades())) {
+                if (x.alvo() == null) {
+                    throw new BusinessException("Há uma penalidade de carga sem alvo no arquivo.");
+                }
                 Long id = x.alvo().temConfig()
                         ? alvos.get(x.alvo()).entrySet().stream()
                                 .filter(a -> a.getValue().equalsIgnoreCase(x.alvoNome()))

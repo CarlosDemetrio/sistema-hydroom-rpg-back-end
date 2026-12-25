@@ -39,6 +39,11 @@ public class CargaService {
         return regrasJogoRepository.findByJogoId(jogoId).map(RegrasJogo::getFaixasCarga).orElse(List.of());
     }
 
+    /** O peso mexe nos números das fichas: parte ligada e ao menos uma faixa. */
+    public boolean pesa(Long jogoId) {
+        return !faixas(jogoId).isEmpty() && partesDoJogoService.ligada(jogoId, ParteDoJogo.PESO_CARGA);
+    }
+
     /** As faixas do jogo com o nome de cada alvo; alvo excluído não aparece. */
     public List<FaixaCargaResponse> faixasComNome(Long jogoId) {
         Map<AlvoEfeito, Map<Long, String>> nomes = nomesDosAlvos(jogoId);

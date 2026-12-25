@@ -653,3 +653,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-145: 1 ajuste (aviso de pontos da troca não some depois de gravar), com o Esmeril dentro da fix/fe-criacao-curta. O voltar-fecha já está certo na ponta das telas.
 - FE-125 entregue (29c5a81f, f5a9ff72, cd3a054a em fix/fe-avisos; gate RETRY): revisão com a Cotovia. Painel (7df1e8e2) APROVADO, em junção.
 - Painel (FE-146/147) integrado nas telas (281 verdes). Falta passar [daFicha] à gaveta dele quando entrar a fix/fe-ficha-partes.
+- BE-86 parte 3 APROVADO e integrado (20cbf7c0, varreduras 24 verdes). Nome do Mestre na lista pública com um banido: junto do BE-95.

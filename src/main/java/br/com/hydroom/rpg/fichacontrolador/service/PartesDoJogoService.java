@@ -50,7 +50,8 @@ public class PartesDoJogoService {
                 new PapeisDeAtributo(id(regras.getAtributoVida()), id(regras.getAtributoEssencia()),
                         id(regras.getAtributoCarga())),
                 !Boolean.FALSE.equals(regras.getSubirNivelRecupera()),
-                Objects.requireNonNullElse(regras.getDadoTeste(), 20));
+                Objects.requireNonNullElse(regras.getDadoTeste(), 20),
+                Boolean.TRUE.equals(regras.getEntradaComAprovacao()));
     }
 
     private static Long id(AtributoConfig atributo) {

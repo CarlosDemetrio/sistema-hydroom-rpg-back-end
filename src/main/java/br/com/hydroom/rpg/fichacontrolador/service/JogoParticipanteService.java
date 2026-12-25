@@ -37,9 +37,10 @@ public class JogoParticipanteService {
     private final JogoRepository jogoRepository;
     private final UsuarioRepository usuarioRepository;
     private final Eventos eventos;
+    private final PartesDoJogoService partesDoJogoService;
 
     /**
-     * Jogador solicita entrada em um jogo. Status inicial: PENDENTE.
+     * Jogador entra em um jogo. Nasce APROVADO, ou PENDENTE se o jogo pede a aprovação do Mestre.
      *
      * <p>Implementa a strategy "Reactivate": reutiliza o registro existente (incluindo soft-deleted)
      * em vez de criar um novo, preservando a unique constraint (jogo_id, usuario_id).</p>
@@ -47,7 +48,8 @@ public class JogoParticipanteService {
     @Transactional
     public JogoParticipante solicitar(Long jogoId) {
         Usuario usuario = getUsuarioAtual();
-        Jogo jogo = jogoRepository.findById(jogoId)
+        // Trava o jogo: dois toques juntos não criam duas linhas
+        Jogo jogo = jogoRepository.findByIdParaAlterar(jogoId)
             .orElseThrow(() -> new ResourceNotFoundException("Jogo", jogoId));
 
         // Vale em qualquer situação: a linha de Mestre não pode virar pedido de entrada
@@ -64,6 +66,10 @@ public class JogoParticipanteService {
         // Mestre removido volta como Jogador: só a linha de JOGADOR é reativada
         existente = participanteRepository.findJogadorIncluindoRemovidos(jogoId, usuario.getId());
 
+        boolean comAprovacao = partesDoJogoService.doJogo(jogoId).entradaComAprovacao();
+        StatusParticipante novo = comAprovacao ? StatusParticipante.PENDENTE : StatusParticipante.APROVADO;
+        String aviso = comAprovacao ? "pediu para entrar no jogo" : "entrou no jogo";
+
         if (existente.isPresent()) {
             JogoParticipante p = existente.get();
 
@@ -73,15 +79,15 @@ public class JogoParticipanteService {
             if (StatusParticipante.APROVADO.equals(p.getStatus()) && p.isActive()) {
                 throw new ConflictException("Você já é participante aprovado deste jogo.");
             }
-            if (StatusParticipante.PENDENTE.equals(p.getStatus()) && p.isActive()) {
+            if (comAprovacao && StatusParticipante.PENDENTE.equals(p.getStatus()) && p.isActive()) {
                 throw new ConflictException("Você já possui uma solicitação pendente neste jogo.");
             }
 
-            // REJEITADO ativo ou REMOVIDO (soft-deleted, não-BANIDO) — reativar registro
-            p.setStatus(StatusParticipante.PENDENTE);
+            // Pendente sem a chave, REJEITADO ou REMOVIDO (soft-deleted, não-BANIDO): reativar registro
+            p.setStatus(novo);
             p.restore();
             log.info("Reativando participação {} para usuário {} no jogo {}", p.getId(), usuario.getId(), jogoId);
-            eventos.participantes(jogoId, usuario.getId(), "pediu para entrar no jogo");
+            eventos.participantes(jogoId, usuario.getId(), aviso);
             return participanteRepository.save(p);
         }
 
@@ -89,12 +95,13 @@ public class JogoParticipanteService {
             .jogo(jogo)
             .usuario(usuario)
             .role(RoleJogo.JOGADOR)
-            .status(StatusParticipante.PENDENTE)
+            .status(novo)
             .build();
 
-        log.info("Usuário {} solicitou entrada no jogo {}", usuario.getId(), jogoId);
-        eventos.participantes(jogoId, usuario.getId(), "pediu para entrar no jogo");
-        return participanteRepository.save(participante);
+        log.info("Usuário {} entrou no jogo {} como {}", usuario.getId(), jogoId, novo);
+        participante = participanteRepository.save(participante);
+        eventos.participantes(jogoId, usuario.getId(), aviso);
+        return participante;
     }
 
     /**

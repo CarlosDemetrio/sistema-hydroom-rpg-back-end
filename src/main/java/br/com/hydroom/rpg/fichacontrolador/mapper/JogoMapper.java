@@ -49,5 +49,6 @@ public interface JogoMapper {
     @Mapping(target = "meuRole", ignore = true)
     @Mapping(target = "totalParticipantes", expression = "java(jogo.contarJogadoresAprovados())")
     @Mapping(target = "criadoEm", source = "createdAt")
+    @Mapping(target = "entradaComAprovacao", ignore = true)
     JogoResumoResponse toResumoResponse(Jogo jogo);
 }

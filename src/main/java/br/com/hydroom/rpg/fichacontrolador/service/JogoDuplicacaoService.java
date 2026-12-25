@@ -171,6 +171,7 @@ public class JogoDuplicacaoService {
                         .modoCustoVantagem(origem.getModoCustoVantagem())
                         .subirNivelRecupera(origem.getSubirNivelRecupera())
                         .dadoTeste(origem.getDadoTeste())
+                        .entradaComAprovacao(origem.getEntradaComAprovacao())
                         .etapasRenascimento(religarEtapas(origem.getEtapasRenascimento(), dados))
                         .etapasAscensao(religarEtapas(origem.getEtapasAscensao(), dados))
                         .atributoVida(naCopia(origem.getAtributoVida(), atributos))

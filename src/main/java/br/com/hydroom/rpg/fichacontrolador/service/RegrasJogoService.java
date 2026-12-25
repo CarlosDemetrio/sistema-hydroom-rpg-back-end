@@ -83,7 +83,7 @@ public class RegrasJogoService {
                 partes.danoMembroAfetaVidaTotal(), ligadas,
                 partes.modoCustoVantagem(),
                 efetivos.vida(), efetivos.essencia(), efetivos.carga(), partes.subirNivelRecupera(),
-                partes.dadoTeste());
+                partes.dadoTeste(), partes.entradaComAprovacao());
     }
 
     /** Recalcula as fichas só quando algo mudou de fato. */
@@ -109,6 +109,9 @@ public class RegrasJogoService {
 
         Boolean recupera = request.subirNivelRecupera();
         boolean mudaRecupera = recupera != null && recupera != antes.subirNivelRecupera();
+
+        Boolean aprovacao = request.entradaComAprovacao();
+        boolean mudaEntrada = aprovacao != null && aprovacao != antes.entradaComAprovacao();
 
         ModoCustoVantagem modo = request.modoCustoVantagem();
         boolean mudaModo = modo != null && modo != antes.modoCustoVantagem();
@@ -137,7 +140,8 @@ public class RegrasJogoService {
         boolean mudaCalculo = Stream.concat(ligar.stream(), desligar.stream())
                 .anyMatch(parte -> !SEM_RECALCULO.contains(parte)) || mudaVida || mudaPapel;
 
-        if (mudaCalculo || mudaParte || mudaDado || mudaModo || mudaRecupera || !escolhas.isEmpty()) {
+        if (mudaCalculo || mudaParte || mudaDado || mudaModo || mudaRecupera || mudaEntrada
+                || !escolhas.isEmpty()) {
             if (mudaModo) {
                 esperarCompras(jogoId);
             }
@@ -155,6 +159,9 @@ public class RegrasJogoService {
             }
             if (mudaRecupera) {
                 regras.setSubirNivelRecupera(recupera);
+            }
+            if (mudaEntrada) {
+                regras.setEntradaComAprovacao(aprovacao);
             }
             if (mudaDado) {
                 regras.setDadoTeste(dado);

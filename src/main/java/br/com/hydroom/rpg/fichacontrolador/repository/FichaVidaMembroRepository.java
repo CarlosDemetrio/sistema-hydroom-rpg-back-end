@@ -20,6 +20,6 @@ public interface FichaVidaMembroRepository extends JpaRepository<FichaVidaMembro
      * Busca membros da ficha com JOIN FETCH no MembroCorpoConfig para evitar N+1.
      * Usar nos cenários de cálculo e preview onde membroCorpoConfig.porcentagemVida/nome são acessados.
      */
-    @Query("SELECT fvm FROM FichaVidaMembro fvm JOIN FETCH fvm.membroCorpoConfig WHERE fvm.ficha.id = :fichaId AND fvm.deletedAt IS NULL")
+    @Query("SELECT fvm FROM FichaVidaMembro fvm JOIN FETCH fvm.membroCorpoConfig mc WHERE fvm.ficha.id = :fichaId AND fvm.deletedAt IS NULL ORDER BY mc.ordemExibicao, mc.nome")
     List<FichaVidaMembro> findByFichaIdWithConfig(@Param("fichaId") Long fichaId);
 }

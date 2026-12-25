@@ -33,6 +33,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 
 /** Leitura e troca das regras do jogo pela API. */
 @Service
@@ -41,6 +42,7 @@ import java.util.Set;
 public class RegrasJogoService {
 
     private static final String NINGUEM = "Ninguém usa ainda.";
+    private static final Set<Integer> DADOS = Set.of(4, 6, 8, 10, 12, 20);
 
     private final PartesDoJogoService partesDoJogoService;
     private final RegrasJogoRepository regrasJogoRepository;
@@ -62,13 +64,19 @@ public class RegrasJogoService {
         return new RegrasJogoResponse(partes.ligada(ParteDoJogo.DANO_MEMBRO),
                 partes.danoMembroAfetaVidaTotal(), ligadas,
                 partes.modoCustoVantagem(),
-                efetivos.vida(), efetivos.essencia(), efetivos.carga(), partes.subirNivelRecupera());
+                efetivos.vida(), efetivos.essencia(), efetivos.carga(), partes.subirNivelRecupera(),
+                partes.dadoTeste());
     }
 
     /** Recalcula as fichas só quando algo mudou de fato. */
     @Transactional
     public RegrasJogoResponse atualizar(Long jogoId, AtualizarRegrasJogoRequest request) {
+        Integer dado = request.dadoTeste();
+        if (dado != null && !DADOS.contains(dado)) {
+            throw new BusinessException("Escolha um dado de d4 a d20.");
+        }
         PartesDoJogo antes = partesDoJogoService.doJogo(jogoId);
+        boolean mudaDado = dado != null && dado != antes.dadoTeste();
         Set<ParteDoJogo> ligar = new LinkedHashSet<>();
         Set<ParteDoJogo> desligar = new LinkedHashSet<>();
         if (request.partes() != null) {
@@ -107,9 +115,12 @@ public class RegrasJogoService {
                 mudaPapel |= !id.equals(efetivos.escolhido(papel));
             }
         }
-        boolean mudaCalculo = !ligar.isEmpty() || !desligar.isEmpty() || mudaVida || mudaPapel;
+        // O dado não entra em conta nenhuma
+        boolean mudaParte = !ligar.isEmpty() || !desligar.isEmpty();
+        boolean mudaCalculo = Stream.concat(ligar.stream(), desligar.stream())
+                .anyMatch(parte -> parte != ParteDoJogo.DADO_TESTE) || mudaVida || mudaPapel;
 
-        if (mudaCalculo || mudaModo || mudaRecupera || !escolhas.isEmpty()) {
+        if (mudaCalculo || mudaParte || mudaDado || mudaModo || mudaRecupera || !escolhas.isEmpty()) {
             if (mudaModo) {
                 esperarCompras(jogoId);
             }
@@ -127,6 +138,9 @@ public class RegrasJogoService {
             }
             if (mudaRecupera) {
                 regras.setSubirNivelRecupera(recupera);
+            }
+            if (mudaDado) {
+                regras.setDadoTeste(dado);
             }
             escolhas.forEach((papel, atributo) -> {
                 switch (papel) {
@@ -201,6 +215,9 @@ public class RegrasJogoService {
         if (parte == ParteDoJogo.HABILIDADES) {
             return efeitoDasHabilidades(jogoId);
         }
+        if (parte == ParteDoJogo.DADO_TESTE) {
+            return new EfeitoParteResponse(parte, 0, NINGUEM);
+        }
         long personagens = contarFichas(jogoId, condicaoDeUso(parte), parte);
         if (personagens == 0) {
             return new EfeitoParteResponse(parte, 0, NINGUEM);
@@ -247,7 +264,7 @@ public class RegrasJogoService {
                     + "where u.fichaProspeccao.ficha = f and u.status = :pendente)";
             case APTIDOES -> "exists (select 1 from FichaAptidao a where a.ficha = f and a.base > 0)";
             case CONDICOES -> "exists (select 1 from FichaCondicao c where c.ficha = f)";
-            case HABILIDADES -> throw new IllegalStateException("Habilidades contam o cadastro");
+            case HABILIDADES, DADO_TESTE -> throw new IllegalStateException("A parte não conta fichas");
         };
     }
 
@@ -261,7 +278,7 @@ public class RegrasJogoService {
             case PROSPECCAO -> "Dados e pedidos pendentes ficam guardados.";
             case APTIDOES -> "Os testes de aptidão somem.";
             case CONDICOES -> "As condições deixam de contar e ficam guardadas.";
-            case HABILIDADES -> throw new IllegalStateException("Habilidades contam o cadastro");
+            case HABILIDADES, DADO_TESTE -> throw new IllegalStateException("A parte não conta fichas");
         };
     }
 

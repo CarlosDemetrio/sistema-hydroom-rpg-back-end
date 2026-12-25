@@ -9,21 +9,29 @@ import java.util.Map;
 public record AtualizarRegrasJogoRequest(Map<ParteDoJogo, Boolean> partes, Boolean danoMembroAfetaVidaTotal,
                                          ModoCustoVantagem modoCustoVantagem,
                                          Long atributoVidaId, Long atributoEssenciaId, Long atributoCargaId,
-                                         Boolean subirNivelRecupera) {
+                                         Boolean subirNivelRecupera, Integer dadoTeste) {
+
+    public AtualizarRegrasJogoRequest(Map<ParteDoJogo, Boolean> partes, Boolean danoMembroAfetaVidaTotal,
+                                      ModoCustoVantagem modoCustoVantagem,
+                                      Long atributoVidaId, Long atributoEssenciaId, Long atributoCargaId,
+                                      Boolean subirNivelRecupera) {
+        this(partes, danoMembroAfetaVidaTotal, modoCustoVantagem,
+                atributoVidaId, atributoEssenciaId, atributoCargaId, subirNivelRecupera, null);
+    }
 
     public AtualizarRegrasJogoRequest(Map<ParteDoJogo, Boolean> partes, Boolean danoMembroAfetaVidaTotal,
                                       ModoCustoVantagem modoCustoVantagem,
                                       Long atributoVidaId, Long atributoEssenciaId, Long atributoCargaId) {
         this(partes, danoMembroAfetaVidaTotal, modoCustoVantagem,
-                atributoVidaId, atributoEssenciaId, atributoCargaId, null);
+                atributoVidaId, atributoEssenciaId, atributoCargaId, null, null);
     }
 
     public AtualizarRegrasJogoRequest(Map<ParteDoJogo, Boolean> partes, Boolean danoMembroAfetaVidaTotal,
                                       ModoCustoVantagem modoCustoVantagem) {
-        this(partes, danoMembroAfetaVidaTotal, modoCustoVantagem, null, null, null, null);
+        this(partes, danoMembroAfetaVidaTotal, modoCustoVantagem, null, null, null, null, null);
     }
 
     public AtualizarRegrasJogoRequest(Map<ParteDoJogo, Boolean> partes, Boolean danoMembroAfetaVidaTotal) {
-        this(partes, danoMembroAfetaVidaTotal, null, null, null, null, null);
+        this(partes, danoMembroAfetaVidaTotal, null, null, null, null, null, null);
     }
 }

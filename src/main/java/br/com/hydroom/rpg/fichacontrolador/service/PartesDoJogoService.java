@@ -49,7 +49,8 @@ public class PartesDoJogoService {
                 Objects.requireNonNullElse(regras.getModoCustoVantagem(), ModoCustoVantagem.TOTAL),
                 new PapeisDeAtributo(id(regras.getAtributoVida()), id(regras.getAtributoEssencia()),
                         id(regras.getAtributoCarga())),
-                !Boolean.FALSE.equals(regras.getSubirNivelRecupera()));
+                !Boolean.FALSE.equals(regras.getSubirNivelRecupera()),
+                Objects.requireNonNullElse(regras.getDadoTeste(), 20));
     }
 
     private static Long id(AtributoConfig atributo) {

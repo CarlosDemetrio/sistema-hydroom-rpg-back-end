@@ -402,7 +402,8 @@ public class ConfigExportImportService {
                 abreviacao(jogoId, partes.papeis().vida()),
                 abreviacao(jogoId, partes.papeis().essencia()),
                 abreviacao(jogoId, partes.papeis().carga()),
-                partes.subirNivelRecupera());
+                partes.subirNivelRecupera(),
+                partes.dadoTeste());
 
         log.info("Configurações exportadas do jogo ID={}", jogoId);
         return new ConfigExportResponse(
@@ -848,7 +849,8 @@ public class ConfigExportImportService {
                         atributoId(jogoId, regras.atributoVida()),
                         atributoId(jogoId, regras.atributoEssencia()),
                         atributoId(jogoId, regras.atributoCarga()),
-                        regras.subirNivelRecupera()));
+                        regras.subirNivelRecupera(),
+                        regras.dadoTeste()));
         if (regras.faixasCarga() != null) {
             importarFaixas(jogoId, regras.faixasCarga());
         }

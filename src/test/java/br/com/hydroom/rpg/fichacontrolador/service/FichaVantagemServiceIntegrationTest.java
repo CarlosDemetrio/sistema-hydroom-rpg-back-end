@@ -291,7 +291,7 @@ class FichaVantagemServiceIntegrationTest {
     @DisplayName("Toda vantagem do jogo padrão calcula custo do nível 1 ao máximo, acima de zero")
     void todaVantagemPadraoCalculaCusto() {
         List<VantagemConfig> padrao = vantagemConfigRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).stream()
-                .filter(v -> v.getTipoVantagem() != TipoVantagem.INSOLITUS)
+                .filter(v -> v.getTipoVantagem() == TipoVantagem.VANTAGEM)
                 .toList();
         assertThat(padrao).isNotEmpty();
 

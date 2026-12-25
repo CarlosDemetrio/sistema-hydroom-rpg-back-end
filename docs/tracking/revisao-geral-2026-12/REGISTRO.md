@@ -359,3 +359,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | Tempo real, acesso, partes na criação e três temas integrados no front | Orquestrador | fix/revisao-geral (5072a92) | na 4211 com o servidor ca7273bf na 8091; 3b com o Vigia; miúdos de cor (dfd5fa0) ainda com o Caleidoscópio |
 | FE-61 miúdos do celular: "Mais" na Revisão, foco sob a faixa, troca de foto na redução | Builder FE - Azulejo | fix/fe-miudos-celular | entregue em 208ce7e ([entrega](pacotes/FE-61-ENTREGA.md)), em 3a com o Bisel |
 | BE-20A reconferência | Lançadeira | fix/be-aparencia | APROVADO em fc49db6e, diff conferido; integra JUNTO com o FE-33 (concluir passa a exigir aparência) ([parecer](achados/REVISAO-BE-20A-2.md)) |
+| FE-53B penalidade por peso na tela | Builder FE - Balança | fix/fe-peso (wt-peso) | em construção ([ficha](pacotes/BE-32.md)) |

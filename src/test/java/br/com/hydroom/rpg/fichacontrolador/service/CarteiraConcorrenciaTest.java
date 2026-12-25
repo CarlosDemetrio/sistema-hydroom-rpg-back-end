@@ -1,0 +1,148 @@
+package br.com.hydroom.rpg.fichacontrolador.service;
+
+import br.com.hydroom.rpg.fichacontrolador.dto.request.CreateFichaRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarJogoRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.MovimentoCarteiraRequest;
+import br.com.hydroom.rpg.fichacontrolador.model.Jogo;
+import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
+import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoClasseRepository;
+import br.com.hydroom.rpg.fichacontrolador.repository.MoedaConfigRepository;
+import br.com.hydroom.rpg.fichacontrolador.repository.UsuarioRepository;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.TestPropertySource;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.function.IntFunction;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/**
+ * Transações de verdade: sem {@code @Transactional} no teste. Para rodar no PostgreSQL, informar
+ * {@code DINHEIRO_DB_URL} e, pelas variáveis padrão do Spring, o driver, o dialeto e o acesso.
+ */
+@SpringBootTest
+@ActiveProfiles("test")
+// Banco próprio: o que aqui é gravado de verdade não sobra para as outras classes
+@TestPropertySource(properties = "spring.datasource.url=${DINHEIRO_DB_URL:jdbc:h2:mem:carteiracorrida;"
+        + "DB_CLOSE_DELAY=-1;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE}")
+@DisplayName("Carteira com pedidos ao mesmo tempo")
+class CarteiraConcorrenciaTest {
+
+    @Autowired private CarteiraService carteiraService;
+    @Autowired private FichaService fichaService;
+    @Autowired private JogoService jogoService;
+    @Autowired private UsuarioRepository usuarioRepository;
+    @Autowired private ConfiguracaoClasseRepository classeRepository;
+    @Autowired private MoedaConfigRepository moedaRepository;
+    @Autowired private JdbcTemplate jdbc;
+
+    private Usuario mestre;
+    private Long ficha;
+    private Long moeda;
+
+    @BeforeEach
+    void montar() {
+        String id = UUID.randomUUID().toString();
+        mestre = usuarioRepository.save(Usuario.builder()
+                .nome("Mestre").email(id + "@test.com").provider("google").providerId(id).role("MESTRE").build());
+        autenticar();
+        Jogo jogo = jogoService.criarJogo(CriarJogoRequest.builder().nome("Moedas " + id).build());
+        Long classe = classeRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).getFirst().getId();
+        ficha = fichaService.criar(new CreateFichaRequest(
+                jogo.getId(), "Herói", null, null, classe, null, null, null, false)).getId();
+        moeda = moedaRepository.findByJogoIdOrderByOrdemExibicaoAscIdAsc(jogo.getId()).getFirst().getId();
+    }
+
+    @AfterEach
+    void limpar() {
+        SecurityContextHolder.clearContext();
+        jdbc.update("DELETE FROM ficha_itens");
+    }
+
+    @Test
+    @DisplayName("Dez pedidos com o mesmo id contam um")
+    void mesmoIdContaUmaVez() throws Exception {
+        String id = UUID.randomUUID().toString();
+
+        assertThat(aoMesmoTempo(10, i -> () -> movimentar(id, 5))).isEmpty();
+
+        assertThat(saldo()).isEqualTo(5);
+        assertThat(linhas()).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("Vinte gastos de 1 sobre 7 moedas: sete valem, o saldo não fica negativo")
+    void gastosNaoDeixamNegativo() throws Exception {
+        movimentar(UUID.randomUUID().toString(), 7);
+
+        List<Throwable> recusas = aoMesmoTempo(20, i -> () -> movimentar(UUID.randomUUID().toString(), -1));
+
+        assertThat(recusas).hasSize(13).allSatisfy(e -> assertThat(e)
+                .hasMessage("Você tem 0 de Bronze e precisa de 1."));
+        assertThat(saldo()).isZero();
+        assertThat(linhas()).isEqualTo(8);
+    }
+
+    private List<Throwable> aoMesmoTempo(int quantos, IntFunction<Runnable> pedido) throws Exception {
+        CountDownLatch largada = new CountDownLatch(1);
+        List<Throwable> falhas = new ArrayList<>();
+        try (ExecutorService fila = Executors.newFixedThreadPool(quantos)) {
+            List<Future<?>> pedidos = new ArrayList<>();
+            for (int i = 0; i < quantos; i++) {
+                Runnable acao = pedido.apply(i);
+                pedidos.add(fila.submit(() -> {
+                    autenticar();
+                    largada.await();
+                    acao.run();
+                    return null;
+                }));
+            }
+            largada.countDown();
+            for (Future<?> feito : pedidos) {
+                try {
+                    feito.get(60, TimeUnit.SECONDS);
+                } catch (ExecutionException e) {
+                    falhas.add(e.getCause());
+                }
+            }
+        }
+        return falhas;
+    }
+
+    private void movimentar(String id, long valor) {
+        carteiraService.movimentar(ficha, new MovimentoCarteiraRequest(id, null,
+                List.of(new MovimentoCarteiraRequest.Item(moeda, valor))), mestre.getId());
+    }
+
+    private long saldo() {
+        return jdbc.queryForObject("SELECT quantidade FROM ficha_moedas WHERE ficha_id = ? AND moeda_id = ?",
+                Long.class, ficha, moeda);
+    }
+
+    private long linhas() {
+        return jdbc.queryForObject("SELECT COUNT(*) FROM ficha_moeda_movimentos WHERE ficha_id = ?",
+                Long.class, ficha);
+    }
+
+    private void autenticar() {
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(mestre.getEmail(), null, List.of()));
+    }
+}

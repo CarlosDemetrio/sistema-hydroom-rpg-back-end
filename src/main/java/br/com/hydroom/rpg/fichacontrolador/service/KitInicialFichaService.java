@@ -8,6 +8,7 @@ import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.FichaStatus;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.JogoParticipanteRepository;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
@@ -101,8 +102,8 @@ public class KitInicialFichaService {
     }
 
     private boolean mestre(Ficha ficha, Long usuarioId) {
-        return jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                ficha.getJogo().getId(), usuarioId, RoleJogo.MESTRE);
+        return jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                ficha.getJogo().getId(), usuarioId, RoleJogo.MESTRE, StatusParticipante.APROVADO);
     }
 
     private KitInicialResponse responder(Ficha ficha, AvaliadorRequisitosItem.Situacao situacao, Long usuarioId) {

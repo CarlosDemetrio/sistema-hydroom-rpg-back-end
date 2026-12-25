@@ -113,13 +113,12 @@ public class AuthorizationService {
 
     /**
      * Ter o {@code jogadorId} da ficha só vale enquanto se participa do jogo dela: banido, removido,
-     * rejeitado ou pendente fica de fora. Mestre e administrador não dependem disso.
+     * rejeitado ou pendente fica de fora, o Mestre também. Só o administrador não depende disso.
      */
     public boolean participaDoJogo(Long jogoId, Long usuarioId) {
         return isAdmin()
             || participanteRepository.existsByJogoIdAndUsuarioIdAndStatus(
-                jogoId, usuarioId, StatusParticipante.APROVADO)
-            || participanteRepository.existsByJogoIdAndUsuarioIdAndRole(jogoId, usuarioId, RoleJogo.MESTRE);
+                jogoId, usuarioId, StatusParticipante.APROVADO);
     }
 
     /** Recusa quem não participa do jogo. Chamar depois das outras recusas, que têm mensagem própria. */

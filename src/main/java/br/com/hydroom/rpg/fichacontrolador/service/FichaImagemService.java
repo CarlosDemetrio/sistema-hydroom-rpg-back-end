@@ -11,6 +11,7 @@ import br.com.hydroom.rpg.fichacontrolador.mapper.FichaImagemMapper;
 import br.com.hydroom.rpg.fichacontrolador.model.Ficha;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaImagem;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoImagem;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarImagemRequest;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaImagemRepository;
@@ -332,8 +333,8 @@ public class FichaImagemService {
 
     private void verificarAcesso(Ficha ficha, Long usuarioAtualId) {
         Long jogoId = ficha.getJogo().getId();
-        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                jogoId, usuarioAtualId, RoleJogo.MESTRE);
+        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                jogoId, usuarioAtualId, RoleJogo.MESTRE, StatusParticipante.APROVADO);
 
         if (isMestre) {
             return;

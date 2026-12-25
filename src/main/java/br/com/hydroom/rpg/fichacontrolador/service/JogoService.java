@@ -10,6 +10,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.Jogo;
 import br.com.hydroom.rpg.fichacontrolador.model.JogoParticipante;
 import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.JogoParticipanteRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.JogoRepository;
@@ -211,12 +212,13 @@ public class JogoService {
     public Jogo buscarJogoAtivo() {
         Usuario usuarioAtual = getUsuarioAtual();
         return jogoRepository.findByMestreIdAndJogoAtivoTrue(usuarioAtual.getId())
+                .filter(jogo -> usuarioEhMestreDoJogo(usuarioAtual.getId(), jogo.getId()))
                 .orElseThrow(() -> new ResourceNotFoundException("Nenhum jogo ativo encontrado"));
     }
 
     public boolean usuarioEhMestreDoJogo(Long usuarioId, Long jogoId) {
-        return jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                jogoId, usuarioId, RoleJogo.MESTRE);
+        return jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                jogoId, usuarioId, RoleJogo.MESTRE, StatusParticipante.APROVADO);
     }
 
     public boolean usuarioPertenceAoJogo(Long usuarioId, Long jogoId) {

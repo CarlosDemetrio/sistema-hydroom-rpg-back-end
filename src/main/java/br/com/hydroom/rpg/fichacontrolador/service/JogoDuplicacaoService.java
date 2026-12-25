@@ -93,8 +93,8 @@ public class JogoDuplicacaoService {
         Jogo jogoOrigem = jogoRepository.findById(jogoOrigemId)
                 .orElseThrow(() -> new ResourceNotFoundException("Jogo não encontrado: " + jogoOrigemId));
 
-        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                jogoOrigemId, mestreAtual.getId(), RoleJogo.MESTRE);
+        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                jogoOrigemId, mestreAtual.getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO);
         if (!isMestre) {
             throw new ForbiddenException("Apenas o Mestre do jogo pode duplicá-lo.");
         }

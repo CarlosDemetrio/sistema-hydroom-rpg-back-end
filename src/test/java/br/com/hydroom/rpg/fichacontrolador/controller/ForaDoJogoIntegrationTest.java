@@ -193,6 +193,35 @@ class ForaDoJogoIntegrationTest extends ContratoMvcTestBase {
         assertThat(retrato()).isEqualTo(antes);
     }
 
+    /** BE-86: Mestre do jogo sem participação aprovada não é Mestre dele. */
+    @ParameterizedTest(name = "{0}")
+    @EnumSource(value = Situacao.class, names = {"BANIDO", "REMOVIDO", "PENDENTE"})
+    @DisplayName("Mestre banido, removido ou pendente é recusado em toda rota de ficha e de NPC")
+    void mestreForaDoJogoERecusado(Situacao situacao) throws Exception {
+        JogoParticipante doMestre = participanteRepository
+                .findByJogoIdAndUsuarioIdAndRole(jogo.getId(), mestre.getId(), RoleJogo.MESTRE).orElseThrow();
+        if (situacao == Situacao.REMOVIDO) {
+            doMestre.delete();
+        } else {
+            doMestre.setStatus(StatusParticipante.valueOf(situacao.name()));
+        }
+        participanteRepository.save(doMestre);
+        Map<String, List<String>> antes = retrato();
+        List<String> erros = new ArrayList<>();
+
+        for (Rota rota : rotasDaFicha()) {
+            MvcResult naFicha = chamar(mestre, rota, fichaId, daFicha);
+            // Visibilidade só vale para NPC, e isso é dito antes da permissão
+            if (!(rota.caminho().contains("/visibilidade") && naFicha.getResponse().getStatus() == 400)) {
+                conferir(rota, naFicha, false, erros);
+            }
+            conferir(rota, chamar(mestre, rota, npcId, doNpc), false, erros);
+        }
+
+        assertThat(erros).isEmpty();
+        assertThat(retrato()).isEqualTo(antes);
+    }
+
     @Test
     @DisplayName("Controle: participando, o dono lê a ficha e o NPC revelado; desbanido, volta tudo igual")
     void desbanirDevolveOAcesso() throws Exception {

@@ -85,7 +85,7 @@ class JogoDuplicacaoServiceIntegrationTest {
         Jogo novo = jogoDuplicacaoService.duplicar(jogoOrigem.getId(), "Cópia");
 
         boolean mestreParticipa = jogoParticipanteRepository
-                .existsByJogoIdAndUsuarioIdAndRole(novo.getId(), mestre.getId(), RoleJogo.MESTRE);
+                .existsByJogoIdAndUsuarioIdAndRoleAndStatus(novo.getId(), mestre.getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO);
         assertThat(mestreParticipa).isTrue();
     }
 

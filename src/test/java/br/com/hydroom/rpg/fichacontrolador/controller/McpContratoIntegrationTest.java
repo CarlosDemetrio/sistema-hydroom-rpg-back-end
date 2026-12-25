@@ -26,6 +26,7 @@ import org.springframework.session.SessionRepository;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.io.ByteArrayInputStream;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -342,6 +343,19 @@ class McpContratoIntegrationTest extends PropostaTestBase {
     // ===== LIMITES =====
 
     @Test
+    @DisplayName("Corpo de até 1 MB; acima, 413, com ou sem o tamanho declarado")
+    void corpoGrande() throws Exception {
+        int teto = 1024 * 1024;
+        Map<String, String> cabecalho = Map.of("Authorization", "Bearer " + propoe.chave());
+        assertThat(enviar("/mcp", LISTAR + " ".repeat(teto - LISTAR.length()), cabecalho).statusCode()).isEqualTo(200);
+
+        String passou = LISTAR + " ".repeat(teto + 1 - LISTAR.length());
+        assertThat(enviar("/mcp", passou, cabecalho).statusCode()).isEqualTo(413);
+        assertThat(enviar("/mcp", HttpRequest.BodyPublishers.ofInputStream(
+                () -> new ByteArrayInputStream(passou.getBytes(StandardCharsets.UTF_8))), cabecalho).statusCode()).isEqualTo(413);
+    }
+
+    @Test
     @DisplayName("60 pedidos por minuto por conexão; a outra, no mesmo endereço, segue livre")
     void limitePorConexao() throws Exception {
         ChaveCriada outra = conexoes.criarChave(jogoId, "Outra", NivelConexaoIa.LEITURA, 30);
@@ -421,9 +435,14 @@ class McpContratoIntegrationTest extends PropostaTestBase {
     }
 
     private HttpResponse<String> enviar(String caminho, String corpo, Map<String, String> cabecalhos) throws Exception {
+        return enviar(caminho, HttpRequest.BodyPublishers.ofString(corpo), cabecalhos);
+    }
+
+    private HttpResponse<String> enviar(String caminho, HttpRequest.BodyPublisher corpo, Map<String, String> cabecalhos)
+            throws Exception {
         return http.send(pedido(caminho, cabecalhos).header("Content-Type", "application/json")
                 .header("Accept", "application/json, text/event-stream")
-                .POST(HttpRequest.BodyPublishers.ofString(corpo)).build(), HttpResponse.BodyHandlers.ofString());
+                .POST(corpo).build(), HttpResponse.BodyHandlers.ofString());
     }
 
     private HttpResponse<String> buscar(String caminho, Map<String, String> cabecalhos) throws Exception {

@@ -567,3 +567,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - Desenho dos bônus, aptidões e vantagens na linha aprovado por mim (Miçanga dispensada): `ux/PROPOSTA-BONUS-NA-LINHA.md` e demo enviada ao dono. Parte 2 do FE-147 liberada para o Escudeiro. Novo FE-148 (aba Vantagens no celular).
 - BE-86 parte 1 pronta (6dbef271), em revisão 3a (Vedeta, Opus). A consulta antiga de Mestre foi apagada: as branches abertas que a usam precisam trocar na junção. NÃO enviar esta branch ao GitHub antes de publicar. Fila menor: Mestre não pode sair do jogo se for o único.
 - Pedido do Mestre da mesa (trazido pelo dono): renascimento e ascensão. Análise com Analista - Fênix (Opus), `pacotes/ANALISE-RENASCIMENTO.md`.
+- BE-84/87 revisados (Ferrete, Opus): 1 ajuste (IPv6 pela faixa) com a Escora; depende do Spring 4.2.1, já integrado. Cais confere se o servidor vê o endereço de cada pessoa pelo Worker.

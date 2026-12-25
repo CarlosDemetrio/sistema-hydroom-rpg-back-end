@@ -383,6 +383,9 @@ Valores opcionais: `{atributo}`, `{formula}`, `{unidade}`, se a tela mostrar o �
 `ficha.carteira`
 **Dinheiro.** O que o personagem tem em cada moeda. Toque em + ao ganhar e em − ao gastar. O saldo não fica negativo. *Ex.:* com 10 de Prata, gastar 3 deixa 7.
 
+`mural.tela` · título da tela do mural
+**Mural do grupo.** Avisos do Mestre para todos da mesa. Suas anotações continuam só suas e do Mestre, no Diário. *Ex.:* Próxima sessão sábado, 19h.
+
 ## Aba Sessão
 
 `sessao.vida` · título "Vida"

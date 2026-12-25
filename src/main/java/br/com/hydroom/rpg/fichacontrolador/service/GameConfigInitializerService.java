@@ -1125,7 +1125,11 @@ public class GameConfigInitializerService {
         ItemEfeito.ItemEfeitoBuilder builder = ItemEfeito.builder()
                 .itemConfig(itemConfig)
                 .tipoEfeito(dto.tipoEfeito())
-                .valorFixo(dto.valorFixo());
+                .valorFixo(dto.valorFixo())
+                .alvoFormula(dto.alvoFormula())
+                .dadoNome(dto.dadoNome())
+                .dadoFaces(dto.dadoFaces())
+                .dadoQuantidade(dto.dadoQuantidade());
 
         if (dto.tipoEfeito() == TipoItemEfeito.BONUS_DERIVADO) {
             BonusConfig bonus = bonusMap.get(dto.bonusAlvoNome());

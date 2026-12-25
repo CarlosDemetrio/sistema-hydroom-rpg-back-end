@@ -10,7 +10,7 @@ import br.com.hydroom.rpg.fichacontrolador.dto.request.FichaItemDuracaoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaInventarioResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaItemResponse;
 import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
-import br.com.hydroom.rpg.fichacontrolador.mapper.FichaItemMapper;
+import br.com.hydroom.rpg.fichacontrolador.service.FichaItemDetalhes;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaItem;
 import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
 import br.com.hydroom.rpg.fichacontrolador.repository.UsuarioRepository;
@@ -45,7 +45,7 @@ public class FichaItemController {
     private final CargaService cargaService;
     private final PartesDoJogoService partesDoJogoService;
     private final FichaRepository fichaRepository;
-    private final FichaItemMapper fichaItemMapper;
+    private final FichaItemDetalhes detalhes;
     private final UsuarioRepository usuarioRepository;
 
     @GetMapping
@@ -60,12 +60,8 @@ public class FichaItemController {
         List<FichaItem> inventario = itens.stream().filter(i -> !i.isEquipado()).toList();
 
         PartesDoJogo partes = partesDaFicha(fichaId);
-        List<FichaItemResponse> equipadosResp = equipados.stream()
-                .map(item -> toResponseComPesoEfetivo(item, partes))
-                .toList();
-        List<FichaItemResponse> inventarioResp = inventario.stream()
-                .map(item -> toResponseComPesoEfetivo(item, partes))
-                .toList();
+        List<FichaItemResponse> equipadosResp = detalhes.responder(equipados);
+        List<FichaItemResponse> inventarioResp = detalhes.responder(inventario);
 
         BigDecimal pesoTotal = null;
         BigDecimal capacidadeCarga = null;
@@ -92,7 +88,7 @@ public class FichaItemController {
         Long usuarioAtualId = getUsuarioAtualId();
         FichaItem fichaItem = fichaItemService.adicionarItem(fichaId, request, usuarioAtualId);
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(toResponseComPesoEfetivo(fichaItem));
+                .body(detalhes.responder(fichaItem));
     }
 
     @PostMapping("/customizado")
@@ -105,7 +101,7 @@ public class FichaItemController {
         Long usuarioAtualId = getUsuarioAtualId();
         FichaItem fichaItem = fichaItemService.adicionarItemCustomizado(fichaId, request, usuarioAtualId);
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(toResponseComPesoEfetivo(fichaItem));
+                .body(detalhes.responder(fichaItem));
     }
 
     @PatchMapping("/{itemId}/equipar")
@@ -117,7 +113,7 @@ public class FichaItemController {
             @PathVariable Long itemId) {
         Long usuarioAtualId = getUsuarioAtualId();
         FichaItem fichaItem = fichaItemService.equiparItem(fichaId, itemId, usuarioAtualId);
-        return ResponseEntity.ok(toResponseComPesoEfetivo(fichaItem));
+        return ResponseEntity.ok(detalhes.responder(fichaItem));
     }
 
     @PatchMapping("/{itemId}/desequipar")
@@ -129,7 +125,7 @@ public class FichaItemController {
             @PathVariable Long itemId) {
         Long usuarioAtualId = getUsuarioAtualId();
         FichaItem fichaItem = fichaItemService.desequiparItem(fichaId, itemId, usuarioAtualId);
-        return ResponseEntity.ok(toResponseComPesoEfetivo(fichaItem));
+        return ResponseEntity.ok(detalhes.responder(fichaItem));
     }
 
     @PostMapping("/{itemId}/durabilidade")
@@ -142,7 +138,7 @@ public class FichaItemController {
             @Valid @RequestBody FichaItemDuracaoRequest request) {
         Long usuarioAtualId = getUsuarioAtualId();
         FichaItem fichaItem = fichaItemService.decrementarDurabilidade(fichaId, itemId, request, usuarioAtualId);
-        return ResponseEntity.ok(toResponseComPesoEfetivo(fichaItem));
+        return ResponseEntity.ok(detalhes.responder(fichaItem));
     }
 
     @DeleteMapping("/{itemId}")
@@ -163,35 +159,6 @@ public class FichaItemController {
         return fichaRepository.findJogoIdById(fichaId)
                 .map(partesDoJogoService::doJogo)
                 .orElse(PartesDoJogo.TUDO);
-    }
-
-    private FichaItemResponse toResponseComPesoEfetivo(FichaItem item) {
-        return toResponseComPesoEfetivo(item, partesDaFicha(item.getFicha().getId()));
-    }
-
-    private FichaItemResponse toResponseComPesoEfetivo(FichaItem item, PartesDoJogo partes) {
-        boolean pesa = partes.ligada(ParteDoJogo.PESO_CARGA);
-        boolean desgasta = partes.ligada(ParteDoJogo.DURABILIDADE);
-        FichaItemResponse base = fichaItemMapper.toResponse(item);
-        BigDecimal pesoEfetivo = cargaService.pesoDe(item);
-        return new FichaItemResponse(
-                base.id(),
-                base.fichaId(),
-                base.itemConfigId(),
-                base.nome(),
-                base.equipado(),
-                desgasta ? base.duracaoAtual() : null,
-                desgasta ? base.duracaoPadrao() : null,
-                base.quantidade(),
-                pesa ? base.peso() : null,
-                pesa ? pesoEfetivo : null,
-                base.notas(),
-                base.adicionadoPor(),
-                base.raridadeId(),
-                base.raridadeNome(),
-                base.raridadeCor(),
-                base.dataCriacao()
-        );
     }
 
     private Long getUsuarioAtualId() {

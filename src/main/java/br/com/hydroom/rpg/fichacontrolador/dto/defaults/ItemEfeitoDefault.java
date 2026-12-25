@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.dto.defaults;
 
+import br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoItemEfeito;
 
 /**
@@ -15,5 +16,14 @@ public record ItemEfeitoDefault(
         TipoItemEfeito tipoEfeito,
         String bonusAlvoNome,
         String atributoAlvoNome,
-        Integer valorFixo
-) {}
+        Integer valorFixo,
+        AlvoEfeito alvoFormula,
+        String dadoNome,
+        Integer dadoFaces,
+        Integer dadoQuantidade
+) {
+    public ItemEfeitoDefault(TipoItemEfeito tipoEfeito, String bonusAlvoNome, String atributoAlvoNome,
+                             Integer valorFixo) {
+        this(tipoEfeito, bonusAlvoNome, atributoAlvoNome, valorFixo, null, null, null, null);
+    }
+}

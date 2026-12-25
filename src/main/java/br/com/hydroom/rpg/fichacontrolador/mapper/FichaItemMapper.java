@@ -26,6 +26,10 @@ public interface FichaItemMapper {
     @Mapping(target = "duracaoPadrao", source = "itemConfig.duracaoPadrao")
     @Mapping(target = "dataCriacao", source = "createdAt")
     @Mapping(target = "pesoEfetivo", ignore = true)
+    @Mapping(target = "categoria", source = "itemConfig.tipo.categoria")
+    @Mapping(target = "consumivel", ignore = true)
+    @Mapping(target = "efeitos", ignore = true)
+    @Mapping(target = "dados", ignore = true)
     FichaItemResponse toResponse(FichaItem fichaItem);
 
     /** Item do catálogo não grava a raridade: vale a do catálogo. */

@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.dto.response.DadoVantagemResponse;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Parte;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
@@ -49,6 +50,7 @@ import br.com.hydroom.rpg.fichacontrolador.service.RegrasSessaoService.RegrasSes
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
 
 /**
  * Service responsável por atualizar o estado de vida, essência e prospecção de uma ficha.
@@ -217,10 +219,20 @@ public class FichaVidaService {
                 membrosResponse,
                 podeEscrever(ficha) && !estaEncerrada(ficha),
                 vida.getRestauracoes(),
-                dadosVantagemService.daFicha(fichaId),
+                dados(ficha, partes),
                 cargaService.situacao(ficha),
                 consumiveis(ficha)
         );
+    }
+
+    /** Os de vantagem e depois os dos itens equipados e inteiros. */
+    private List<DadoVantagemResponse> dados(Ficha ficha, PartesDoJogo partes) {
+        boolean desgasta = partes.ligada(ParteDoJogo.DURABILIDADE);
+        Stream<DadoVantagemResponse> dosItens = fichaItemRepository.findEquipadosWithEfeitos(ficha.getId()).stream()
+                .filter(i -> !desgasta || i.getDuracaoAtual() == null || i.getDuracaoAtual() != 0)
+                .flatMap(i -> TextoEfeitoItem.dados(i).stream()
+                        .map(d -> new DadoVantagemResponse(d.nome(), d.dado(), null, null, null, i.getNome())));
+        return Stream.concat(dadosVantagemService.daFicha(ficha.getId()).stream(), dosItens).toList();
     }
 
     private List<FichaEstadoCombateResponse.ItemEstadoResponse> consumiveis(Ficha ficha) {

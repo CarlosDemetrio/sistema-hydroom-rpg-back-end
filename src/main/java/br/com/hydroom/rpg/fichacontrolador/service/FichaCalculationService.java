@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito;
 import java.util.function.Function;
 import java.util.stream.Stream;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
@@ -18,6 +19,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
@@ -444,7 +446,8 @@ public class FichaCalculationService {
 
         // PASSO 5: zerar contribuições de itens e reaplicar efeitos dos itens equipados
         zerarContribuicoesItens(bonus, vida, essencia);
-        aplicarEfeitosItens(ficha, itensEquipados != null ? itensEquipados : List.of(),
+        List<FormulaDeItem> formulas = aplicarEfeitosItens(ficha,
+                itensEquipados != null ? itensEquipados : List.of(),
                 atributos, aptidoes, bonus, vida, essencia, origens,
                 partes.ligada(ParteDoJogo.DURABILIDADE));
 
@@ -458,6 +461,8 @@ public class FichaCalculationService {
 
         // PASSO 6: recalcular totais de atributos (total = base + nivel + outros)
         recalcularAtributos(atributos);
+
+        aplicarFormulasDeItens(ficha, formulas, atributos, aptidoes, bonus, vida, essencia, origens);
 
         // PASSO 7: recalcular totais de aptidões (total = base + sorte + classe + outros + ajuste)
         aptidoes.forEach(FichaAptidao::recalcularTotal);
@@ -1025,7 +1030,7 @@ public class FichaCalculationService {
      *
      * <p>Tipos suportados: BONUS_DERIVADO, BONUS_VIDA, BONUS_ESSENCIA, BONUS_ATRIBUTO, BONUS_APTIDAO.</p>
      */
-    private void aplicarEfeitosItens(
+    private List<FormulaDeItem> aplicarEfeitosItens(
             Ficha ficha,
             List<FichaItem> itensEquipados,
             List<FichaAtributo> atributos,
@@ -1036,7 +1041,8 @@ public class FichaCalculationService {
             OrigensCalculo origens,
             boolean itemQuebra) {
 
-        if (itensEquipados == null || itensEquipados.isEmpty()) return;
+        List<FormulaDeItem> formulas = new ArrayList<>();
+        if (itensEquipados == null || itensEquipados.isEmpty()) return formulas;
 
         Map<Long, FichaBonus> bonusMap = bonus.stream()
                 .filter(b -> b.getBonusConfig() != null)
@@ -1111,10 +1117,111 @@ public class FichaCalculationService {
                             origens.adicionar(alvoAptidao, TipoOrigem.ITEM, fichaItem.getNome(), valor);
                         }
                     }
-                    default -> { /* FORMULA_CUSTOMIZADA, EFEITO_DADO — futuros */ }
+                    case FORMULA_CUSTOMIZADA -> {
+                        if (RegraEfeitoItem.temUmAlvo(efeito)) {
+                            formulas.add(new FormulaDeItem(fichaItem.getNome(), efeito));
+                        } else {
+                            log.warn("Fórmula de item sem alvo — ItemEfeito ID {}", efeito.getId());
+                        }
+                    }
+                    case EFEITO_DADO -> { /* não entra em número nenhum */ }
                 }
             }
         }
+        return formulas;
+    }
+
+    private record FormulaDeItem(String item, ItemEfeito efeito) {}
+
+    /**
+     * Fórmulas de item, depois dos totais dos atributos. As que somam em atributo enxergam todas os
+     * totais de antes delas, para a ordem não mudar o resultado; as demais usam os totais finais.
+     */
+    private void aplicarFormulasDeItens(
+            Ficha ficha,
+            List<FormulaDeItem> formulas,
+            List<FichaAtributo> atributos,
+            List<FichaAptidao> aptidoes,
+            List<FichaBonus> bonus,
+            FichaVida vida,
+            FichaEssencia essencia,
+            OrigensCalculo origens) {
+
+        if (formulas.isEmpty()) return;
+
+        Map<String, Integer> antes = variaveisDeItem(ficha, atributos);
+        List<Runnable> somas = new ArrayList<>();
+        for (FormulaDeItem formula : formulas) {
+            if (formula.efeito().getAtributoAlvo() == null) continue;
+            Long alvoId = formula.efeito().getAtributoAlvo().getId();
+            int valor = avaliar(formula, antes);
+            atributos.stream()
+                    .filter(a -> a.getAtributoConfig() != null && a.getAtributoConfig().getId().equals(alvoId))
+                    .findFirst()
+                    .ifPresent(a -> somas.add(() -> {
+                        a.setOutros(a.getOutros() + valor);
+                        registrarFormula(origens, a, formula, valor);
+                    }));
+        }
+        somas.forEach(Runnable::run);
+        recalcularAtributos(atributos);
+
+        Map<String, Integer> finais = variaveisDeItem(ficha, atributos);
+        for (FormulaDeItem formula : formulas) {
+            ItemEfeito efeito = formula.efeito();
+            if (efeito.getAtributoAlvo() != null) continue;
+            int valor = avaliar(formula, finais);
+            if (efeito.getAptidaoAlvo() != null) {
+                aptidoes.stream()
+                        .filter(a -> a.getAptidaoConfig() != null
+                                && a.getAptidaoConfig().getId().equals(efeito.getAptidaoAlvo().getId()))
+                        .findFirst()
+                        .ifPresent(a -> {
+                            a.setOutros(a.getOutros() + valor);
+                            registrarFormula(origens, a, formula, valor);
+                        });
+            } else if (efeito.getBonusAlvo() != null) {
+                bonus.stream()
+                        .filter(b -> b.getBonusConfig() != null
+                                && b.getBonusConfig().getId().equals(efeito.getBonusAlvo().getId()))
+                        .findFirst()
+                        .ifPresent(b -> {
+                            b.setItens(b.getItens() + valor);
+                            registrarFormula(origens, b, formula, valor);
+                        });
+            } else if (efeito.getAlvoFormula() == AlvoEfeito.VIDA) {
+                vida.setItens(vida.getItens() + valor);
+                registrarFormula(origens, vida, formula, valor);
+            } else if (efeito.getAlvoFormula() == AlvoEfeito.ESSENCIA) {
+                essencia.setItens(essencia.getItens() + valor);
+                registrarFormula(origens, essencia, formula, valor);
+            }
+        }
+    }
+
+    private Map<String, Integer> variaveisDeItem(Ficha ficha, List<FichaAtributo> atributos) {
+        Map<String, Integer> variaveis = buildVariaveisAtributos(atributos);
+        variaveis.put("nivel", ficha.getNivel() != null ? ficha.getNivel() : 1);
+        return variaveis;
+    }
+
+    /** Fórmula que não dá para calcular vale zero: não derruba a ficha. */
+    private int avaliar(FormulaDeItem formula, Map<String, Integer> variaveis) {
+        try {
+            double resultado = formulaEvaluatorService.calcularDerivado(formula.efeito().getFormula(), variaveis);
+            if (Double.isFinite(resultado)) {
+                return (int) Math.round(resultado);
+            }
+            log.warn("Fórmula de item sem resultado — ItemEfeito ID {}", formula.efeito().getId());
+        } catch (Exception e) {
+            log.warn("Erro na fórmula de item — ItemEfeito ID {}: {}", formula.efeito().getId(), e.getMessage());
+        }
+        return 0;
+    }
+
+    private void registrarFormula(OrigensCalculo origens, Object alvo, FormulaDeItem formula, int valor) {
+        origens.adicionar(alvo, new OrigemValorResponse(TipoOrigem.ITEM, formula.item(), valor, false,
+                formula.efeito().getFormula(), null));
     }
 
     /**

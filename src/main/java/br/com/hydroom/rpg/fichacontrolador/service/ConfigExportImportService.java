@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito;
 import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.FaixasCargaRequest;
 import java.util.ArrayList;
@@ -96,6 +97,7 @@ public class ConfigExportImportService {
     private final TipoItemConfigRepository tipoItemRepository;
     private final ItemConfigRepository itemRepository;
     private final ItemEfeitoRepository itemEfeitoRepository;
+    private final RegraEfeitoItem regraEfeitoItem;
     private final ItemRequisitoRepository itemRequisitoRepository;
     private final HabilidadeConfigRepository habilidadeRepository;
     private final NpcDificuldadeConfigRepository npcRepository;
@@ -338,7 +340,8 @@ public class ConfigExportImportService {
                                         nome(nomesAtributos, e.getAtributoAlvo(), AtributoConfig::getId),
                                         nome(nomesAptidoes, e.getAptidaoAlvo(), AptidaoConfig::getId),
                                         nome(nomesBonus, e.getBonusAlvo(), BonusConfig::getId),
-                                        e.getValorFixo(), e.getFormula(), e.getDescricaoEfeito()))
+                                        e.getValorFixo(), e.getFormula(), e.getDescricaoEfeito(), e.getAlvoFormula(),
+                                        e.getDadoNome(), e.getDadoFaces(), e.getDadoQuantidade()))
                                 .toList(),
                         itemRequisitoRepository.findByItemConfigId(i.getId()).stream()
                                 .map(r -> new ConfigExportResponse.ItemRequisitoExport(
@@ -1170,6 +1173,31 @@ public class ConfigExportImportService {
         }
     }
 
+    /**
+     * Arquivo de antes traz fórmula sem alvo e dado sem faces: entra assim, com o problema à vista
+     * e fora da conta. O que declara alvo ou faces segue a regra do cadastro.
+     */
+    private void conferirEfeitoImportado(ItemEfeito efeito) {
+        if (efeito.getTipoEfeito() == TipoItemEfeito.FORMULA_CUSTOMIZADA) {
+            boolean semAlvo = efeito.getAtributoAlvo() == null && efeito.getAptidaoAlvo() == null
+                    && efeito.getBonusAlvo() == null && efeito.getAlvoFormula() == null;
+            boolean valida = semAlvo
+                    ? formulaEvaluatorService.isValid(efeito.getFormula(), "total", "nivel", "base")
+                    : RegraEfeitoItem.temUmAlvo(efeito) && (efeito.getAlvoFormula() == null
+                            || efeito.getAlvoFormula() == AlvoEfeito.VIDA
+                            || efeito.getAlvoFormula() == AlvoEfeito.ESSENCIA)
+                    && regraEfeitoItem.validar(efeito.getFormula(), efeito.getItemConfig().getJogo().getId()).valid();
+            if (!valida) {
+                throw new ValidationException("Fórmula inválida: '" + efeito.getFormula() + "'");
+            }
+        }
+        if (efeito.getTipoEfeito() == TipoItemEfeito.EFEITO_DADO && efeito.getDadoFaces() != null
+                && (efeito.getDadoFaces() < 2 || efeito.getDadoFaces() > 100 || efeito.getDadoQuantidade() != null
+                        && (efeito.getDadoQuantidade() < 1 || efeito.getDadoQuantidade() > 20))) {
+            throw new ValidationException("Dado inválido em efeito de item.");
+        }
+    }
+
     private void importarSubRecursosDeItem(ItemConfig novo, ConfigExportResponse.ItemExport item,
             Map<String, AtributoConfig> atributos, Map<String, AptidaoConfig> aptidoes,
             Map<String, BonusConfig> bonus) {
@@ -1182,11 +1210,7 @@ public class ConfigExportImportService {
                 log.warn("Efeito do item '{}' ignorado: alvo não encontrado.", novo.getNome());
                 continue;
             }
-            if (efeito.tipoEfeito() == TipoItemEfeito.FORMULA_CUSTOMIZADA
-                    && (efeito.formula() == null || !formulaEvaluatorService.isValid(efeito.formula(), "total", "nivel", "base"))) {
-                throw new ValidationException("Fórmula inválida: '" + efeito.formula() + "'");
-            }
-            itemEfeitoRepository.save(ItemEfeito.builder()
+            ItemEfeito copia = ItemEfeito.builder()
                     .itemConfig(novo)
                     .tipoEfeito(efeito.tipoEfeito())
                     .atributoAlvo(atributo)
@@ -1195,7 +1219,13 @@ public class ConfigExportImportService {
                     .valorFixo(efeito.valorFixo())
                     .formula(efeito.formula())
                     .descricaoEfeito(efeito.descricaoEfeito())
-                    .build());
+                    .alvoFormula(efeito.alvoFormula())
+                    .dadoNome(efeito.dadoNome())
+                    .dadoFaces(efeito.dadoFaces())
+                    .dadoQuantidade(efeito.dadoQuantidade())
+                    .build();
+            conferirEfeitoImportado(copia);
+            itemEfeitoRepository.save(copia);
         }
         for (var requisito : lista(item.requisitos())) {
             itemRequisitoRepository.save(ItemRequisito.builder()

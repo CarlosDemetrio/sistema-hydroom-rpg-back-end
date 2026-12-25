@@ -1,7 +1,9 @@
 package br.com.hydroom.rpg.fichacontrolador.dto.response;
 
+import br.com.hydroom.rpg.fichacontrolador.model.enums.CategoriaItem;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * Response de um item do inventário de uma ficha.
@@ -22,5 +24,14 @@ public record FichaItemResponse(
         Long raridadeId,
         String raridadeNome,
         String raridadeCor,
-        LocalDateTime dataCriacao
-) {}
+        LocalDateTime dataCriacao,
+        /** Nulo no item sem catálogo. */
+        CategoriaItem categoria,
+        boolean consumivel,
+        /** Textos dos efeitos do catálogo. */
+        List<String> efeitos,
+        /** Só com o item equipado e inteiro. */
+        List<DadoItem> dados
+) {
+    public record DadoItem(String nome, String dado) {}
+}

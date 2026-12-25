@@ -123,7 +123,7 @@ public class JogoDuplicacaoService {
         var aptidoes = copiarAptidoes(jogoOrigemId, novoJogo, tiposAptidao);
         var bonus = copiarBonus(jogoOrigemId, novoJogo);
         var classes = copiarClasses(jogoOrigemId, novoJogo);
-        copiarDadosProspeccao(jogoOrigemId, novoJogo);
+        var dados = copiarDadosProspeccao(jogoOrigemId, novoJogo);
         copiarGeneros(jogoOrigemId, novoJogo);
         copiarIndoles(jogoOrigemId, novoJogo);
         var membros = copiarMembrosCorpo(jogoOrigemId, novoJogo);
@@ -147,7 +147,7 @@ public class JogoDuplicacaoService {
         var moedas = copiarMoedas(jogoOrigemId, novoJogo);
         copiarDinheiroInicial(classes, racas, moedas, novoJogo);
         copiarDificuldadesNpc(jogoOrigemId, novoJogo, atributos);
-        copiarRegras(jogoOrigemId, novoJogo, atributos, aptidoes, bonus);
+        copiarRegras(jogoOrigemId, novoJogo, atributos, aptidoes, bonus, dados);
         copiarCondicoes(jogoOrigemId, novoJogo, atributos, aptidoes, bonus);
 
         log.info("Jogo duplicado com sucesso: origem={}, novo={}", jogoOrigemId, novoJogo.getId());
@@ -156,7 +156,8 @@ public class JogoDuplicacaoService {
 
     /** Copia os registros não excluídos e devolve o mapa id antigo -> cópia. */
     private void copiarRegras(Long jogoOrigemId, Jogo novoJogo, Map<Long, AtributoConfig> atributos,
-                              Map<Long, AptidaoConfig> aptidoes, Map<Long, BonusConfig> bonus) {
+                              Map<Long, AptidaoConfig> aptidoes, Map<Long, BonusConfig> bonus,
+                              Map<Long, DadoProspeccaoConfig> dados) {
         regrasJogoRepository.findByJogoId(jogoOrigemId).ifPresent(origem ->
                 regrasJogoRepository.save(RegrasJogo.builder()
                         .jogo(novoJogo)
@@ -165,11 +166,23 @@ public class JogoDuplicacaoService {
                         .modoCustoVantagem(origem.getModoCustoVantagem())
                         .subirNivelRecupera(origem.getSubirNivelRecupera())
                         .dadoTeste(origem.getDadoTeste())
+                        .etapasRenascimento(religarEtapas(origem.getEtapasRenascimento(), dados))
+                        .etapasAscensao(religarEtapas(origem.getEtapasAscensao(), dados))
                         .atributoVida(naCopia(origem.getAtributoVida(), atributos))
                         .atributoEssencia(naCopia(origem.getAtributoEssencia(), atributos))
                         .atributoCarga(naCopia(origem.getAtributoCarga(), atributos))
                         .faixasCarga(religarFaixas(origem.getFaixasCarga(), atributos, aptidoes, bonus))
                         .build()));
+    }
+
+    private static List<EtapaRenascimento> religarEtapas(List<EtapaRenascimento> etapas,
+                                                         Map<Long, DadoProspeccaoConfig> dados) {
+        return etapas == null ? null : etapas.stream()
+                .map(e -> {
+                    DadoProspeccaoConfig novo = e.dadoId() == null ? null : dados.get(e.dadoId());
+                    return new EtapaRenascimento(novo == null ? null : novo.getId(), e.maximo());
+                })
+                .toList();
     }
 
     private static AtributoConfig naCopia(AtributoConfig original, Map<Long, AtributoConfig> atributos) {

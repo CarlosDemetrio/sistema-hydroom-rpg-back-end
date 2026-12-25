@@ -87,6 +87,10 @@ public class Ficha extends BaseEntity {
     @Column(name = "renascimentos", nullable = false)
     private Integer renascimentos = 0;
 
+    /** Nulo é 0. */
+    @Column(name = "ascensoes")
+    private Integer ascensoes;
+
     @Builder.Default
     @Column(name = "is_npc", nullable = false)
     private boolean isNpc = false;

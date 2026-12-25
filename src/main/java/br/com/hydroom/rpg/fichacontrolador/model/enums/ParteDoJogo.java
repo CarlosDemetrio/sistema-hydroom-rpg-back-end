@@ -17,7 +17,8 @@ public enum ParteDoJogo {
     HABILIDADES("As habilidades estão desligadas neste jogo."),
     CONDICOES("As condições estão desligadas neste jogo."),
     DADO_TESTE("O dado nos testes está desligado neste jogo."),
-    ROLAR_DADOS("Rolar dados no aplicativo está desligado neste jogo.");
+    ROLAR_DADOS("Rolar dados no aplicativo está desligado neste jogo."),
+    RENASCIMENTO("Renascimento e ascensão estão desligados neste jogo.");
 
     private final String recusa;
 

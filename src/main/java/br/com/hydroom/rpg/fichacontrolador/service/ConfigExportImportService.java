@@ -403,7 +403,8 @@ public class ConfigExportImportService {
                 abreviacao(jogoId, partes.papeis().essencia()),
                 abreviacao(jogoId, partes.papeis().carga()),
                 partes.subirNivelRecupera(),
-                partes.dadoTeste());
+                partes.dadoTeste(),
+                regrasJogoService.exportarEscada(jogoId));
 
         log.info("Configurações exportadas do jogo ID={}", jogoId);
         return new ConfigExportResponse(
@@ -854,6 +855,7 @@ public class ConfigExportImportService {
         if (regras.faixasCarga() != null) {
             importarFaixas(jogoId, regras.faixasCarga());
         }
+        regrasJogoService.importarEscada(jogoId, regras.renascimento());
     }
 
     private String abreviacao(Long jogoId, Long atributoId) {

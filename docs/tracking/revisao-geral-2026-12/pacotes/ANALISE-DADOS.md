@@ -27,3 +27,9 @@ Botão pequeno de dado junto da tabela. Toca, o d20 rola e para no número; a ca
 1. `$S/entregas/demo-dados.html`: abre sozinha, sem rede, com a animação DE VERDADE e o sorteio de verdade, nas duas peças. Medir quadros por segundo com o processador reduzido em 4x e olhar a gravação quadro a quadro.
 2. `ux/PROPOSTA-DADOS.md` curta.
 3. Pacotes: FE-116 (motor de sorteio, dado animado e aba "Dados", que não depende das outras telas e pode começar já) e FE-117 (botão na gaveta do FE-112); BE-76 se precisar do interruptor. Prontos para construir, decidindo o que puder.
+
+## Prioridade do dono (15:20)
+"no geral os dados serão dados reais e muuuuito raramente o dado do sistema vai importar"
+- Na gaveta do bônus, quem manda é a tabela de 1 a 20 para o dado físico. O botão do d20 é pequeno e discreto: não abre sozinho, não empurra a tabela, não pede confirmação e não atrasa quem só quer ler o total.
+- O resultado do app nunca é tratado como oficial: não fica gravado, não avisa a mesa, não mexe na ficha.
+- A aba "Dados" é diversão: fica no fim do menu, sem destaque. Escopo enxuto, com o capricho na animação.

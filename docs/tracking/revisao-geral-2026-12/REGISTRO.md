@@ -662,3 +662,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-160 APROVADO (4c68edcb), em junção; só tem efeito com o BE-95. OPS-11 entregue (a7bc1194 em fix/ops-ia, nada publicado): revisão de segurança com o Ferrete, depois do BE-71. Antes de publicar: BE-71 no ar, porteiro com os 8 endereços, exceção no painel da Cloudflare (dono).
 - FE-124 entregue (5 commits até ea083d30 em fix/fe-subir-nivel): revisão com a Cotovia. Publica com o BE-75.
 - OPS-11: porteiro (9838dcba) e passo a passo do painel prontos; correção do endereço interno proposta por 2 variáveis, em prova local com o Cais. Nada aplicado.
+- FE-124: 2 ajustes com a Dracena. BE-96 aberto (pontosSomamNoAtual no resumo), com o Ferrolheiro depois do BE-95.

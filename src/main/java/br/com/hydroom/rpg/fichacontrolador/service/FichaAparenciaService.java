@@ -62,8 +62,8 @@ public class FichaAparenciaService {
 
     /**
      * Grava o estado inteiro. No rascunho qualquer valor entra; depois dele, quem não é Mestre não
-     * grava valor novo ou alterado fora da raça. A exceção do Mestre cai quando outra pessoa muda a
-     * aparência.
+     * grava valor novo ou alterado fora da raça, nem apaga altura, idade, olhos ou cabelo já
+     * preenchidos. A exceção do Mestre cai quando outra pessoa muda a aparência.
      */
     @Transactional
     public AparenciaResponse salvar(Long fichaId, AparenciaRequest pedido) {
@@ -93,7 +93,7 @@ public class FichaAparenciaService {
 
         List<Violacao> violacoes = AvaliadorAparencia.violacoes(racaDa(ficha), novo);
         if (!mestre && ficha.getStatus() != FichaStatus.RASCUNHO) {
-            recusar(violacoes, mudou);
+            recusar(violacoes, mudou, obrigatoriosApagados(atual, novo));
         }
 
         boolean alterou = atual.getId() == null || !mudou.isEmpty() || liberado != liberadoAntes
@@ -118,13 +118,34 @@ public class FichaAparenciaService {
         return resposta(atual, violacoes);
     }
 
-    private static void recusar(List<Violacao> violacoes, Set<String> mudou) {
-        Map<String, String> erros = new LinkedHashMap<>();
+    /** Os obrigatórios para concluir que estavam preenchidos e o pedido deixa vazios. */
+    private static Map<String, String> obrigatoriosApagados(FichaDescricaoFisica antes, FichaDescricaoFisica depois) {
+        Map<String, String> apagados = new LinkedHashMap<>();
+        if (antes.getAltura() != null && depois.getAltura() == null) {
+            apagados.put("aparencia.altura", "Altura não pode ser apagada depois de concluída a ficha");
+        }
+        if (antes.getIdade() != null && depois.getIdade() == null) {
+            apagados.put("aparencia.idade", "Idade não pode ser apagada depois de concluída a ficha");
+        }
+        if (texto(antes.getDescricaoOlhos()) != null && depois.getDescricaoOlhos() == null) {
+            apagados.put("aparencia.olhos", "Cor dos olhos não pode ser apagada depois de concluída a ficha");
+        }
+        if (texto(antes.getDescricaoCabelos()) != null && depois.getDescricaoCabelos() == null) {
+            apagados.put("aparencia.cabelo", "Cor do cabelo não pode ser apagada depois de concluída a ficha");
+        }
+        return apagados;
+    }
+
+    private static void recusar(List<Violacao> violacoes, Set<String> mudou, Map<String, String> apagados) {
+        Map<String, String> erros = new LinkedHashMap<>(apagados);
         violacoes.stream()
                 .filter(v -> mudou.contains(v.campo()))
                 .forEach(v -> erros.put("aparencia." + v.campo(), v.mensagem()));
         if (!erros.isEmpty()) {
-            throw new CampoForaDaRegraException("Aparência fora do que a raça permite", erros);
+            boolean soApagados = erros.size() == apagados.size();
+            throw new CampoForaDaRegraException(soApagados
+                    ? "Aparência obrigatória não pode ser apagada"
+                    : "Aparência fora do que a raça permite", erros);
         }
     }
 

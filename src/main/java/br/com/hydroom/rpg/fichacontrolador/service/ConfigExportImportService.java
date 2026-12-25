@@ -8,6 +8,7 @@ import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarRegrasJogoRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.RacaAparenciaRequest;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
@@ -17,6 +18,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.repository.*;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.AtributoConfiguracaoService;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.BonusConfiguracaoService;
+import br.com.hydroom.rpg.fichacontrolador.service.configuracao.RacaConfiguracaoService;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.SiglaValidationService;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.SiglaValidationService.TipoSigla;
 import jakarta.persistence.EntityManager;
@@ -534,7 +536,7 @@ public class ConfigExportImportService {
                     .nome(item.nome())
                     .descricao(item.descricao())
                     .ordemExibicao(ou(item.ordemExibicao(), 0))
-                    .build(), item.aparencia()), racaRepository::save)
+                    .build(), aparenciaConferida(item)), racaRepository::save)
                     .ifPresent(gravada -> racasNovas.put(gravada, item));
         }
 
@@ -1031,6 +1033,20 @@ public class ConfigExportImportService {
         return new ConfigExportResponse.AparenciaRacaExport(r.getAlturaMin(), r.getAlturaMax(), r.getIdadeMin(),
                 r.getIdadeMax(), r.getPesoMin(), r.getPesoMax(), r.getCoresOlhos(), r.getCoresCabelo(),
                 r.getCoresPele());
+    }
+
+    /** O arquivo pode ter sido editado à mão: passa pela mesma conferência da tela da raça. */
+    private static ConfigExportResponse.AparenciaRacaExport aparenciaConferida(ConfigExportResponse.RacaExport raca) {
+        var a = raca.aparencia();
+        if (a == null) {
+            return null;
+        }
+        var conferida = RacaConfiguracaoService.conferirAparencia("Aparência da raça " + raca.nome() + " inválida",
+                new RacaAparenciaRequest(a.alturaMin(), a.alturaMax(), a.idadeMin(), a.idadeMax(), a.pesoMin(),
+                        a.pesoMax(), a.coresOlhos(), a.coresCabelo(), a.coresPele()));
+        return new ConfigExportResponse.AparenciaRacaExport(conferida.alturaMin(), conferida.alturaMax(),
+                conferida.idadeMin(), conferida.idadeMax(), conferida.pesoMin(), conferida.pesoMax(),
+                conferida.coresOlhos(), conferida.coresCabelo(), conferida.coresPele());
     }
 
     private static Raca comAparencia(Raca raca, ConfigExportResponse.AparenciaRacaExport aparencia) {

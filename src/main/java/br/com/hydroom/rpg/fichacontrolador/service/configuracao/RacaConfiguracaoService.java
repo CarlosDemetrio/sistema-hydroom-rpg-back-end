@@ -120,6 +120,28 @@ public class RacaConfiguracaoService extends AbstractConfiguracaoService<Raca, C
     @Transactional
     public Raca atualizarAparencia(Long racaId, RacaAparenciaRequest pedido) {
         Raca raca = buscarPorId(racaId);
+        RacaAparenciaRequest conferida = conferirAparencia("Aparência da raça inválida", pedido);
+
+        raca.setAlturaMin(pedido.alturaMin());
+        raca.setAlturaMax(pedido.alturaMax());
+        raca.setIdadeMin(pedido.idadeMin());
+        raca.setIdadeMax(pedido.idadeMax());
+        raca.setPesoMin(pedido.pesoMin());
+        raca.setPesoMax(pedido.pesoMax());
+        raca.setCoresOlhos(conferida.coresOlhos());
+        raca.setCoresCabelo(conferida.coresCabelo());
+        raca.setCoresPele(conferida.coresPele());
+        eventos.regras(raca.getJogo().getId());
+        return repository.save(raca);
+    }
+
+    /**
+     * Confere faixas e cores, para a tela da raça e para a importação.
+     *
+     * @return o mesmo pedido, com as cores limpas
+     * @throws CampoForaDaRegraException com o título dado, se algo estiver fora
+     */
+    public static RacaAparenciaRequest conferirAparencia(String titulo, RacaAparenciaRequest pedido) {
         Map<String, String> erros = new LinkedHashMap<>();
 
         conferirFaixa(erros, "altura", numero(pedido.alturaMin()), numero(pedido.alturaMax()), "1", "2000");
@@ -129,20 +151,10 @@ public class RacaConfiguracaoService extends AbstractConfiguracaoService<Raca, C
         List<String> cabelo = cores(erros, "coresCabelo", pedido.coresCabelo());
         List<String> pele = cores(erros, "coresPele", pedido.coresPele());
         if (!erros.isEmpty()) {
-            throw new CampoForaDaRegraException("Aparência da raça inválida", erros);
+            throw new CampoForaDaRegraException(titulo, erros);
         }
-
-        raca.setAlturaMin(pedido.alturaMin());
-        raca.setAlturaMax(pedido.alturaMax());
-        raca.setIdadeMin(pedido.idadeMin());
-        raca.setIdadeMax(pedido.idadeMax());
-        raca.setPesoMin(pedido.pesoMin());
-        raca.setPesoMax(pedido.pesoMax());
-        raca.setCoresOlhos(olhos);
-        raca.setCoresCabelo(cabelo);
-        raca.setCoresPele(pele);
-        eventos.regras(raca.getJogo().getId());
-        return repository.save(raca);
+        return new RacaAparenciaRequest(pedido.alturaMin(), pedido.alturaMax(), pedido.idadeMin(), pedido.idadeMax(),
+                pedido.pesoMin(), pedido.pesoMax(), olhos, cabelo, pele);
     }
 
     private static BigDecimal numero(Integer valor) {

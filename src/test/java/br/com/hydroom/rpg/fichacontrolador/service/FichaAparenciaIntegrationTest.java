@@ -31,6 +31,7 @@ import tools.jackson.databind.ObjectMapper;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -346,6 +347,89 @@ class FichaAparenciaIntegrationTest {
         sincronizar();
 
         assertThat(aparencias(jogo)).isEqualTo(antes);
+    }
+
+    @Test
+    @DisplayName("depois de concluída, quem não é Mestre não apaga altura, idade, olhos nem cabelo")
+    void naoApagaDepoisDeConcluida() {
+        Long ficha = ficha(raca);
+        autenticar(jogador);
+        aparenciaService.salvar(ficha, new AparenciaRequest(120, new BigDecimal("30"), 40,
+                "cinzentos", "preto", "clara", "Vale", null));
+        sincronizar();
+        fichaService.completar(ficha);
+        sincronizar();
+
+        CampoForaDaRegraException erro = assertThrows(CampoForaDaRegraException.class,
+                () -> aparenciaService.salvar(ficha,
+                        new AparenciaRequest(null, null, null, " ", null, null, null, null)));
+        assertThat(erro.getErrors()).containsOnlyKeys(
+                "aparencia.altura", "aparencia.idade", "aparencia.olhos", "aparencia.cabelo");
+        assertThat(reler(ficha).altura()).isEqualTo(120);
+
+        // peso, pele e origem continuam podendo ser apagados
+        aparenciaService.salvar(ficha, valores(120, "cinzentos"));
+        assertThat(reler(ficha).peso()).isNull();
+
+        autenticar(mestre);
+        aparenciaService.salvar(ficha, new AparenciaRequest(null, null, null, null, null, null, null, null));
+        assertThat(reler(ficha).altura()).isNull();
+    }
+
+    @Test
+    @DisplayName("ficha antiga sem os obrigatórios continua gravando o resto")
+    void fichaAntigaSemObrigatorios() {
+        Long ficha = ficha(raca);
+        entityManager.createNativeQuery("update fichas set status = 'ATIVA' where id = ?1")
+                .setParameter(1, ficha).executeUpdate();
+        sincronizar();
+        autenticar(jogador);
+
+        aparenciaService.salvar(ficha, new AparenciaRequest(null, null, null, null, null, "clara", "Sul", null));
+
+        assertThat(reler(ficha).origem()).isEqualTo("Sul");
+    }
+
+    @Test
+    @DisplayName("importar arquivo com aparência impossível é recusado com o nome da raça")
+    void importacaoConfereAparencia() {
+        autenticar(mestre);
+        sincronizar();
+        String arquivo = objectMapper.writeValueAsString(exportService.exportar(jogo.getId()));
+        String faixa = "\"alturaMin\":100,\"alturaMax\":140";
+        assertThat(arquivo).contains(faixa, "\"Âmbar\"", "\"pesoMin\":25");
+
+        Map<String, String> ruins = Map.of(
+                "alturaMin", arquivo.replace(faixa, "\"alturaMin\":200,\"alturaMax\":100"),
+                "alturaMax", arquivo.replace(faixa, "\"alturaMin\":null,\"alturaMax\":-5"),
+                "pesoMin", arquivo.replace("\"pesoMin\":25", "\"pesoMin\":5000"),
+                "coresOlhos", arquivo.replace("\"Âmbar\"", "\"" + "a".repeat(101) + "\""));
+
+        ruins.forEach((campo, texto) -> {
+            Jogo destino = jogoVazio();
+            CampoForaDaRegraException erro = assertThrows(CampoForaDaRegraException.class,
+                    () -> exportService.importar(destino.getId(),
+                            objectMapper.readValue(texto, ConfigImportRequest.class)), campo);
+            assertThat(erro.getMessage()).contains("Miúdos");
+            assertThat(erro.getErrors()).containsKey(campo);
+        });
+    }
+
+    @Test
+    @DisplayName("importar limpa cores nulas, em branco, repetidas e com quebra de linha")
+    void importacaoLimpaCores() {
+        autenticar(mestre);
+        sincronizar();
+        String arquivo = objectMapper.writeValueAsString(exportService.exportar(jogo.getId()))
+                .replace("\"Âmbar\"", "null,\"  \",\"Âmbar\",\"ambar\",\"azul\\nmarinho\"");
+        Jogo destino = jogoVazio();
+
+        exportService.importar(destino.getId(), objectMapper.readValue(arquivo, ConfigImportRequest.class));
+        sincronizar();
+
+        assertThat(racaRepository.findByJogoIdOrderByOrdemExibicao(destino.getId()).stream()
+                .filter(r -> r.getNome().equals("Miúdos")).findFirst().orElseThrow().getCoresOlhos())
+                .containsExactly("Âmbar", "azul marinho", "cinzentos");
     }
 
     // ==================== APOIO ====================

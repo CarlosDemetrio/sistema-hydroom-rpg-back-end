@@ -642,7 +642,9 @@ public class FichaVantagemService {
                 fichaVantagemRepository.findByFichaIdWithConfig(fichaId).stream().collect(Collectors.toMap(
                         v -> v.getVantagemConfig().getId(), FichaVantagem::getNivelAtual)),
                 fichaAtributoRepository.findByFichaIdWithConfig(fichaId).stream().collect(Collectors.toMap(
-                        a -> a.getAtributoConfig().getId(), FichaAtributo::getBase)),
+                        a -> a.getAtributoConfig().getId(),
+                        // o valor que o jogador vê sem vantagem, item e "outros"
+                        a -> a.getBase() + a.getNivel())),
                 fichaAptidaoRepository.findByFichaIdWithConfig(fichaId).stream().collect(Collectors.toMap(
                         a -> a.getAptidaoConfig().getId(), FichaAptidao::getBase)),
                 partesDoJogoService.ligada(ficha.getJogo().getId(), ParteDoJogo.APTIDOES));

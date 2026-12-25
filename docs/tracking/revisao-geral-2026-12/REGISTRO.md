@@ -459,3 +459,9 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | FE-85 lista do diálogo fecha sozinha no WebKit (popstate do voltar-fecha) | Builder FE - Sabugueiro | fix/fe-voltar-safari (wt-fe-volta, sobre 5953b25) | REAL no Safari 27 (iOS 27); corrigido em 68b0a67, APROVADO ([entrega](pacotes/FE-85-ENTREGA.md)), suíte 3988 ok (a2e1742), Vigia LIBEROU |
 | Telas com os ajustes do teste final | Orquestrador | fix/revisao-geral | bb71301: 3982 testes, build e lint ok |
 | Candidata a publicar: servidor 6da9a77f (1958 testes) e telas a2e1742 (3988 testes) | Orquestrador | fix/revisao-geral | Vigia LIBEROU (10:16); aguarda o ok do dono para push, Redeploy e telas |
+
+## 2026-12-25 13:50 — Publicação e pedidos novos
+- Ok do dono no terminal do Cais: "publica logo e joga na main uai" e "manda tudo pro orquestrador e bota ele pra trabalhar".
+- be56c566 entrou no ar às 13:32; cópia diária do banco no R2 funcionando e restauração testada.
+- Servidor novo enviado para a main: 4e396b01 (mesma árvore de código de 6da9a77f). Redeploy com o Cais. Depois dele saem as telas a2e1742.
+- Pedidos novos: imagens opcionais em itens e raças, com detalhe da raça (BE-61, FE-87); tags para buscar itens, habilidades e NPCs (BE-62, FE-88), os quatro em análise; páginas de privacidade, termos e apresentação para o Google (FE-86), em construção. O texto dessas páginas só sobe com ok do dono.

@@ -543,3 +543,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-111 entregue (2b556ed): 326 testes verdes nos 9 specs. Revisão de código com a Cotovia e teste como jogador com o Vigia. Sugestões aceitas para depois: Painel do Mestre explicar "Vida 0/0".
 - BE-87 (endereço do limite de pedidos) com a Escora, junto do BE-84; revisão Opus dos dois. OPS-13 (acesso ao servidor) anotado fora do repositório; depende de ok do dono.
 - FE-90 com telas conferidas (97d6467b); revisão de código com a Cotovia, depois do FE-111. Quatro acertos visuais do painel foram para o FE-98. Junção com fe-imagens-tags depois dos ajustes da Iluminura.
+- BE-66 entregue (c5b33e20): foto própria; 200 trocas simultâneas em PG sem perda. Revisão de acesso com o Ferrete; Sarrafo segue nos ajustes do BE-65. FE-101 com a Claraboia (contexto limpo), branch fix/fe-foto-propria sobre a junção com o menu.

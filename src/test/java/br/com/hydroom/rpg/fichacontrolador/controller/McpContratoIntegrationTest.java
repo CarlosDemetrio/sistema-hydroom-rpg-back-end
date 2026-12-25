@@ -314,11 +314,14 @@ class McpContratoIntegrationTest extends PropostaTestBase {
         Map<String, String> cabecalho = Map.of("Authorization", "Bearer " + propoe.chave());
         assertThat(enviar("/mcp", marca, cabecalho).statusCode()).isEqualTo(400);
         enviar("/mcp", "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/call\",\"params\":\"" + marca + "\"}", cabecalho);
+        // Passa na conferência das variáveis e só falha na conta
+        JsonNode divisao = ok(propoe, "testar_formula", Map.of("formula", "1/0*987654321", "tipo", "BONUS"));
+        assertThat(divisao.path("valida").asBoolean()).isFalse();
 
         assertThat(respostas).noneMatch(r -> r.toString().contains(mestre.getEmail()));
         assertThat(saida.getAll()).contains("MCP: conexão " + propoe.conexao().getId() + ", pedido recusado com 400")
                 .containsPattern("MCP: conexão " + propoe.conexao().getId() + ", propor_mudancas, ok em \\d+ ms")
-                .doesNotContain(propoe.chave().substring(4), marca);
+                .doesNotContain(propoe.chave().substring(4), marca, "987654321");
     }
 
     @Test

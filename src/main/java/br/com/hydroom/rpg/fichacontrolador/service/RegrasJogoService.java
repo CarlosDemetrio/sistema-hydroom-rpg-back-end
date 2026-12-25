@@ -180,6 +180,7 @@ public class RegrasJogoService {
                     + "or exists (select 1 from ProspeccaoUso u "
                     + "where u.fichaProspeccao.ficha = f and u.status = :pendente)";
             case APTIDOES -> "exists (select 1 from FichaAptidao a where a.ficha = f and a.base > 0)";
+            case CONDICOES -> "exists (select 1 from FichaCondicao c where c.ficha = f)";
             case HABILIDADES -> throw new IllegalStateException("Habilidades contam o cadastro");
         };
     }
@@ -193,6 +194,7 @@ public class RegrasJogoService {
             case AMEACA -> "O número de ameaça some.";
             case PROSPECCAO -> "Dados e pedidos pendentes ficam guardados.";
             case APTIDOES -> "Os testes de aptidão somem.";
+            case CONDICOES -> "As condições deixam de contar e ficam guardadas.";
             case HABILIDADES -> throw new IllegalStateException("Habilidades contam o cadastro");
         };
     }

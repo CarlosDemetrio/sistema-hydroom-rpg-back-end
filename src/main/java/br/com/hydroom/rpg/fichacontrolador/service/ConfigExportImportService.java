@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages;
+import br.com.hydroom.rpg.fichacontrolador.service.configuracao.CondicaoConfiguracaoService;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.HabilidadeConfigService;
 import br.com.hydroom.rpg.fichacontrolador.exception.CampoForaDaRegraException;
 import java.util.Comparator;
@@ -117,6 +119,9 @@ public class ConfigExportImportService {
     private final EntityManager entityManager;
     private final Eventos eventos;
     private final PartesDoJogoService partesDoJogoService;
+    private final CondicaoConfigRepository condicaoRepository;
+    private final CondicaoConfiguracaoService condicaoService;
+    private final NomesDosAlvos nomesDosAlvos;
     private final RegrasJogoService regrasJogoService;
     private final CargaService cargaService;
 
@@ -401,7 +406,7 @@ public class ConfigExportImportService {
                 dadosProspeccao, generos, indoles, membrosCorpo, niveis,
                 presencas, racas, vantagens,
                 categorias, pontosVantagem, raridades, tiposItem, itens, habilidades, dificuldadesNpc,
-                regras, moedas
+                regras, moedas, exportarCondicoes(jogoId)
         );
     }
 
@@ -728,6 +733,8 @@ public class ConfigExportImportService {
                     .build(), habilidadeRepository::save);
         }
 
+        importarCondicoes(jogo, request.condicoes());
+
         // Dificuldades de NPC
         for (var item : request.dificuldadesNpc()) {
             gravar(NpcDificuldadeConfig.class, jogoId, "nome", item.nome(), item, NpcDificuldadeConfig.builder()
@@ -755,6 +762,67 @@ public class ConfigExportImportService {
 
         log.info("Configurações importadas para o jogo ID={}", jogoId);
         eventos.regras(jogoId);
+    }
+
+    private List<ConfigExportResponse.CondicaoExport> exportarCondicoes(Long jogoId) {
+        Map<AlvoEfeito, Map<Long, String>> nomes = nomesDosAlvos.doJogo(jogoId);
+        return condicaoRepository.findByJogoIdOrderByOrdemExibicao(jogoId).stream()
+                .map(c -> new ConfigExportResponse.CondicaoExport(
+                        c.getNome(), c.getDescricao(), c.getCor(), c.getDuracaoTipo(), c.getDuracaoRodadas(),
+                        c.getAcumula(), c.getJogadorPodeAplicar(), c.getDanoPorRodada(), c.getOrdemExibicao(),
+                        c.getEfeitos().stream()
+                                .map(e -> new ConfigExportResponse.EfeitoCondicaoExport(e.getAlvo(),
+                                        e.getAlvo().temConfig()
+                                                ? nomes.get(e.getAlvo()).get(e.getAlvoConfigId()) : null,
+                                        e.getValor()))
+                                .filter(e -> !e.alvo().temConfig() || e.alvoNome() != null)
+                                .toList()))
+                .toList();
+    }
+
+    /** O alvo liga pelo nome; o que não existe no destino fica de fora. */
+    private void importarCondicoes(Jogo jogo, List<ConfigExportResponse.CondicaoExport> arquivo) {
+        if (arquivo.isEmpty()) {
+            return;
+        }
+        Map<AlvoEfeito, Map<Long, String>> nomes = nomesDosAlvos.doJogo(jogo.getId());
+        for (var item : arquivo) {
+            List<EfeitoAlvo> efeitos = new ArrayList<>();
+            for (var efeito : lista(item.efeitos())) {
+                if (efeito.alvo() == null) {
+                    throw new BusinessException(ValidationMessages.Condicao.ARQUIVO_EFEITO_SEM_ALVO);
+                }
+                Long alvoId = efeito.alvo().temConfig()
+                        ? nomes.get(efeito.alvo()).entrySet().stream()
+                                .filter(a -> a.getValue().equalsIgnoreCase(efeito.alvoNome()))
+                                .map(Map.Entry::getKey).findFirst().orElse(null)
+                        : null;
+                if (!efeito.alvo().temConfig() || alvoId != null) {
+                    efeitos.add(new EfeitoAlvo(efeito.alvo(), alvoId, ou(efeito.valor(), 0)));
+                }
+            }
+            CondicaoConfig dados = CondicaoConfig.builder()
+                    .jogo(jogo)
+                    .nome(item.nome())
+                    .descricao(item.descricao())
+                    .cor(item.cor())
+                    .duracaoTipo(item.duracaoTipo())
+                    .duracaoRodadas(item.duracaoRodadas())
+                    .acumula(ou(item.acumula(), false))
+                    .jogadorPodeAplicar(ou(item.jogadorPodeAplicar(), false))
+                    .danoPorRodada(item.danoPorRodada())
+                    .ordemExibicao(ou(item.ordemExibicao(), 0))
+                    .efeitos(efeitos)
+                    .build();
+            condicaoService.conferir(dados);
+            gravar(CondicaoConfig.class, jogo.getId(), "nome", item.nome(), item, dados, condicaoRepository::save)
+                    // Restaurada: só troca os efeitos se o arquivo os traz
+                    .filter(salva -> salva != dados && item.efeitos() != null)
+                    .ifPresent(restaurada -> {
+                        restaurada.getEfeitos().clear();
+                        restaurada.getEfeitos().addAll(dados.getEfeitos());
+                    });
+        }
     }
 
     /** O arquivo manda em todas as partes; sem as regras nele, nada muda. */
@@ -825,7 +893,9 @@ public class ConfigExportImportService {
                     "efeitos", "item_efeitos.item_config_id",
                     "requisitos", "item_requisitos.item_config_id"),
             NpcDificuldadeConfig.class, Map.of(
-                    "valoresAtributo", "npc_dificuldade_atributo.npc_dificuldade_config_id"));
+                    "valoresAtributo", "npc_dificuldade_atributo.npc_dificuldade_config_id"),
+            CondicaoConfig.class, Map.of(
+                    "efeitos", "condicao_efeitos.condicao_config_id"));
 
     /**
      * Condição "alguma ficha do jogo usa o registro :id". Atributo, aptidão, bônus, membro e dado existem
@@ -846,6 +916,7 @@ public class ConfigExportImportService {
                     "x.dado_prospeccao_config_id = :id and x.quantidade <> 0")),
             Map.entry(VantagemConfig.class, usoEm("ficha_vantagens x", "x.vantagem_config_id = :id")),
             Map.entry(HabilidadeConfig.class, usoEm("ficha_habilidades x", "x.habilidade_config_id = :id")),
+            Map.entry(CondicaoConfig.class, usoEm("ficha_condicoes x", "x.condicao_config_id = :id")),
             Map.entry(CategoriaVantagem.class,
                     usoEm("ficha_vantagens x join vantagem_config c on c.id = x.vantagem_config_id",
                             "c.categoria_vantagem_id = :id")),

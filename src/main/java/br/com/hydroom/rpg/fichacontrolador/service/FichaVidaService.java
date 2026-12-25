@@ -85,6 +85,7 @@ public class FichaVidaService {
     private final FichaItemRepository fichaItemRepository;
     private final FichaService fichaService;
     private final FichaHabilidadeRepository fichaHabilidadeRepository;
+    private final CondicoesDaFicha condicoesDaFicha;
 
     private static final int DIAS_DE_MEMORIA_DAS_ACOES = 30;
     private static final int VALOR_MAXIMO_DE_ACAO = 100_000;
@@ -212,6 +213,11 @@ public class FichaVidaService {
                 })
                 .toList();
 
+        Usuario usuario = getUsuarioAtual();
+        boolean mestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
+                ficha.getJogo().getId(), usuario.getId(), RoleJogo.MESTRE);
+        boolean dono = !ficha.isNpc() && usuario.getId().equals(ficha.getJogadorId());
+
         // Com penalidade temporária o gravado pode passar do total: a leitura mostra o corte
         return new FichaEstadoCombateResponse(
                 Math.min(vida.getVidaAtual() != null ? vida.getVidaAtual() : 0,
@@ -228,7 +234,9 @@ public class FichaVidaService {
                 dados(ficha, partes),
                 cargaService.situacao(ficha),
                 consumiveis(ficha),
-                habilidades(ficha, partes)
+                habilidades(ficha, partes),
+                condicoesDaFicha.daFicha(ficha, partes, mestre, dono),
+                condicoesDaFicha.aplicaveis(ficha, partes, mestre, dono)
         );
     }
 
@@ -396,6 +404,7 @@ public class FichaVidaService {
             }
             case RESTAURAR -> {
                 marcarAcoesComoRestauradas(fichaId);
+                encerrarCondicoes(combate.ficha(), combate.partes());
                 encher(combate.vida(), combate.temEssencia() ? combate.essencia() : null, combate.membros());
                 efeito.setRestauracao(true);
             }
@@ -627,6 +636,13 @@ public class FichaVidaService {
     }
 
     /** Grava o total sem as penalidades temporárias: nada falta quando elas saem. */
+    /** Antes de encher: a vida enche com o total já sem as condições que o descanso encerra. */
+    private void encerrarCondicoes(Ficha ficha, PartesDoJogo partes) {
+        if (condicoesDaFicha.encerrarComODescanso(ficha, partes)) {
+            fichaService.recalcularFicha(ficha.getId());
+        }
+    }
+
     private void encher(FichaVida vida, FichaEssencia essencia, List<FichaVidaMembro> membros) {
         vida.setRestauracoes(vida.getRestauracoes() == null ? 1 : vida.getRestauracoes() + 1);
         vida.setVidaAtual(vida.tetoOuTotal());
@@ -728,7 +744,9 @@ public class FichaVidaService {
         List<FichaVidaMembro> membros = fichaVidaMembroRepository.findByFichaId(fichaId);
 
         marcarAcoesComoRestauradas(fichaId);
-        boolean temEssencia = partesDoJogoService.ligada(ficha.getJogo().getId(), ParteDoJogo.ESSENCIA);
+        PartesDoJogo partes = partesDoJogoService.doJogo(ficha.getJogo().getId());
+        encerrarCondicoes(ficha, partes);
+        boolean temEssencia = partes.ligada(ParteDoJogo.ESSENCIA);
         encher(fichaVida, temEssencia ? fichaEssencia : null, membros);
         fichaVidaRepository.save(fichaVida);
         fichaEssenciaRepository.save(fichaEssencia);

@@ -403,6 +403,39 @@ public final class ValidationMessages {
         private Limites() {}
     }
 
+    public static final class Condicao {
+        public static final String NOME_OBRIGATORIO = "Dê um nome à condição";
+        public static final String NOME_TAMANHO = "O nome tem no máximo 50 caracteres";
+        public static final String NOME_INVALIDO = "O nome da condição tem de 1 a 50 caracteres.";
+        public static final String DESCRICAO_TAMANHO = "A descrição tem no máximo 500 caracteres";
+        public static final String COR_OBRIGATORIA = "Informe a cor";
+        public static final String COR_FORMATO = "A cor deve estar no formato #RRGGBB";
+        public static final String DURACAO_OBRIGATORIA = "Informe quanto a condição dura";
+        public static final String RODADAS_FAIXA = "As rodadas vão de 1 a 99";
+        public static final String RODADAS_OBRIGATORIAS = "Informe por quantas rodadas (1 a 99).";
+        public static final String DANO_FAIXA = "O dano por rodada vai de 0 a 999";
+        public static final String JOGO_OBRIGATORIO = "Informe o jogo";
+        public static final String EFEITO_SEM_ALVO = "Há um efeito sem alvo.";
+        public static final String EFEITO_ALVO_OBRIGATORIO = "Escolha o que o efeito muda";
+        public static final String EFEITO_VALOR_OBRIGATORIO = "Informe o valor do efeito";
+        public static final String EFEITO_VALOR_FAIXA = "O valor vai de -999 a 999";
+        public static final String EFEITO_VALOR_ZERO = "O valor deve ser diferente de zero, entre -999 e 999.";
+        public static final String EFEITO_ALVO_INEXISTENTE = "Escolha um alvo que exista neste jogo.";
+        public static final String EFEITO_ALVO_REPETIDO = "O mesmo alvo aparece duas vezes na condição.";
+        public static final String EFEITOS_DEMAIS = "Uma condição tem no máximo 30 efeitos.";
+        public static final String ARQUIVO_EFEITO_SEM_ALVO = "Há um efeito de condição sem alvo no arquivo.";
+        public static final String OBRIGATORIA = "Escolha a condição";
+        public static final String PERSONAGENS_OBRIGATORIOS = "Escolha ao menos um personagem";
+        public static final String LOTE_MAXIMO = "No máximo 50 personagens por vez";
+        public static final String RODADA_MAXIMO = "No máximo 100 personagens por vez";
+        public static final String ACAO_OBRIGATORIA = "Informe o identificador da ação";
+        public static final String ACAO_INVALIDA = "Identificador de ação inválido";
+        public static final String SO_EM_JOGO = "Só dá para aplicar condição em personagem em jogo.";
+        public static final String SO_MESTRE_APLICA = "Só o Mestre aplica esta condição.";
+        public static final String SO_MESTRE_RETIRA = "Só o Mestre retira esta condição.";
+        public static final String FICHA_DE_OUTRO_JOGO = "Personagem não encontrado neste jogo.";
+    }
+
     // ===== HABILIDADE =====
     public static final class Habilidade {
         public static final String CUSTO_ESSENCIA_FAIXA = "O custo de essência vai de 0 a 999";

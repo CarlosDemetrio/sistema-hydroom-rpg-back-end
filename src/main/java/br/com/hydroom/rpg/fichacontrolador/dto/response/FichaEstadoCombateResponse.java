@@ -26,7 +26,9 @@ public record FichaEstadoCombateResponse(
         /** Consumíveis, munição e itens sem catálogo, inclusive os zerados; vazio em rascunho. */
         List<ItemEstadoResponse> itens,
         /** Com os valores do cadastro nas da lista; vazio com Habilidades desligadas. */
-        List<HabilidadeEstadoResponse> habilidades
+        List<HabilidadeEstadoResponse> habilidades,
+        List<FichaCondicaoResponse> condicoes,
+        List<CondicaoAplicavelResponse> aplicaveis
 ) {
 
     public record HabilidadeEstadoResponse(Long id, String nome, String danoEfeito, String descricao,

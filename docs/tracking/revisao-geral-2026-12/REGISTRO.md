@@ -504,3 +504,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - Grafana (Cais, fase 1): dá para ligar sem reiniciar nada, com um bloco no prometheus.yml e recarga a quente. BE-82 depois do BE-67. Esperando o dono: gravar o bloco também no repositório do outro projeto; por onde avisar.
 - DOC-1 etapa 0 aceita; etapa 1 com o Cronista. BE-83 (subir do zero) com a Escora, branch fix/be-subir-do-zero. Dono decide: licença, ligar a wiki do GitHub, registros internos no repositório público.
 - Licença: MIT confirmada pelo dono; LICENSE nos dois repositórios com o Cronista.
+- Wiki do GitHub ligada nos dois repositórios (ordem do dono, 25/12). Vazia: publicar páginas só com ok.

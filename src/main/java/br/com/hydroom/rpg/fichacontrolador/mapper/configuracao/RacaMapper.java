@@ -36,11 +36,29 @@ public interface RacaMapper {
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "jogo", ignore = true)
+    @Mapping(target = "alturaMin", ignore = true)
+    @Mapping(target = "alturaMax", ignore = true)
+    @Mapping(target = "idadeMin", ignore = true)
+    @Mapping(target = "idadeMax", ignore = true)
+    @Mapping(target = "pesoMin", ignore = true)
+    @Mapping(target = "pesoMax", ignore = true)
+    @Mapping(target = "coresOlhos", ignore = true)
+    @Mapping(target = "coresCabelo", ignore = true)
+    @Mapping(target = "coresPele", ignore = true)
     Raca toEntity(CreateRacaRequest request);
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "jogo", ignore = true)
     @Mapping(target = "descricao", qualifiedByName = "vazioApaga")
+    @Mapping(target = "alturaMin", ignore = true)
+    @Mapping(target = "alturaMax", ignore = true)
+    @Mapping(target = "idadeMin", ignore = true)
+    @Mapping(target = "idadeMax", ignore = true)
+    @Mapping(target = "pesoMin", ignore = true)
+    @Mapping(target = "pesoMax", ignore = true)
+    @Mapping(target = "coresOlhos", ignore = true)
+    @Mapping(target = "coresCabelo", ignore = true)
+    @Mapping(target = "coresPele", ignore = true)
     void updateEntity(UpdateRacaRequest request, @MappingTarget Raca entity);
 }

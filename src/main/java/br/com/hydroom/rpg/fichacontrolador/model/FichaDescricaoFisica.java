@@ -62,4 +62,12 @@ public class FichaDescricaoFisica extends BaseEntity {
     @Size(max = 100, message = "Descrição da pele deve ter no máximo 100 caracteres")
     @Column(name = "descricao_pele", length = 100)
     private String descricaoPele;
+
+    @Size(max = 200, message = "Origem deve ter no máximo 200 caracteres")
+    @Column(name = "origem", length = 200)
+    private String origem;
+
+    /** O Mestre aceita valores fora do que a raça permite nesta ficha. */
+    @Column(name = "fora_da_raca_liberado")
+    private Boolean foraDaRacaLiberado;
 }

@@ -132,6 +132,7 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
             grava(delete(base + "/vantagens-predefinidas/{v}", predefinida));
         }
 
+        grava(put(API + "racas/{r}/aparencia", raca).content("{\"alturaMax\":200}"));
         vinculo = cria(post(API + "racas/{r}/bonus-atributos", raca)
                 .content("{\"atributoId\":%d,\"bonus\":1}".formatted(umId("atributo_config"))));
         grava(delete(API + "racas/{r}/bonus-atributos/{v}", raca, vinculo));
@@ -245,6 +246,7 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
                 "MembroCorpoConfiguracaoService.criar",
                 "NpcDificuldadeConfiguracaoService.criar",
                 "PresencaConfiguracaoService.criar",
+                "RacaConfiguracaoService.atualizarAparencia",
                 "RacaConfiguracaoService.adicionarBonusAtributo",
                 "RacaConfiguracaoService.criar",
                 "RacaConfiguracaoService.permitirClasse",

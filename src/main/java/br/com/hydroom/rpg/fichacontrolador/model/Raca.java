@@ -2,7 +2,10 @@ package br.com.hydroom.rpg.fichacontrolador.model;
 
 import br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages;
 import jakarta.persistence.*;
+import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -73,4 +76,39 @@ public class Raca extends BaseEntity implements ConfiguracaoEntity {
     @Builder.Default
     @Column(name = "ordem_exibicao", nullable = false)
     private Integer ordemExibicao = 0;
+
+    // Faixas e cores possíveis. Vazio = livre. Altura em centímetros, peso em quilogramas.
+
+    @Column(name = "altura_min")
+    private Integer alturaMin;
+
+    @Column(name = "altura_max")
+    private Integer alturaMax;
+
+    @Column(name = "idade_min")
+    private Integer idadeMin;
+
+    @Column(name = "idade_max")
+    private Integer idadeMax;
+
+    @Column(name = "peso_min", precision = 5, scale = 2)
+    private BigDecimal pesoMin;
+
+    @Column(name = "peso_max", precision = 5, scale = 2)
+    private BigDecimal pesoMax;
+
+    @Builder.Default
+    @Convert(converter = ListaTextoConverter.class)
+    @Column(name = "cores_olhos", columnDefinition = "TEXT")
+    private List<String> coresOlhos = new ArrayList<>();
+
+    @Builder.Default
+    @Convert(converter = ListaTextoConverter.class)
+    @Column(name = "cores_cabelo", columnDefinition = "TEXT")
+    private List<String> coresCabelo = new ArrayList<>();
+
+    @Builder.Default
+    @Convert(converter = ListaTextoConverter.class)
+    @Column(name = "cores_pele", columnDefinition = "TEXT")
+    private List<String> coresPele = new ArrayList<>();
 }

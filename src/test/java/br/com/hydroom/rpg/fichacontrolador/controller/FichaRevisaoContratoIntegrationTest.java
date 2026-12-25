@@ -150,6 +150,7 @@ class FichaRevisaoContratoIntegrationTest extends ContratoMvcTestBase {
         registro.setCustoPago(saldo + 3);
         fichaVantagemRepository.save(registro);
 
+        preencherAparencia(ficha);
         como(jogador, put("/api/v1/fichas/{f}/completar", ficha))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.message").value("Faltam 3 pontos de vantagem. "

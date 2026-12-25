@@ -16,12 +16,19 @@ import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoClasseReposito
 import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoRacaRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.RacaBonusAtributoRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.RacaClassePermitidaRepository;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.RacaAparenciaRequest;
+import br.com.hydroom.rpg.fichacontrolador.exception.CampoForaDaRegraException;
+import br.com.hydroom.rpg.fichacontrolador.service.AvaliadorAparencia;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Service para gerenciamento de configurações de Raças.
@@ -105,6 +112,87 @@ public class RacaConfiguracaoService extends AbstractConfiguracaoService<Raca, C
         existente.setNome(atualizado.getNome());
         existente.setDescricao(atualizado.getDescricao());
         existente.setOrdemExibicao(atualizado.getOrdemExibicao());
+    }
+
+    // ===== APARÊNCIA =====
+
+    /** Substitui faixas e cores da raça: o que vier nulo fica livre. */
+    @Transactional
+    public Raca atualizarAparencia(Long racaId, RacaAparenciaRequest pedido) {
+        Raca raca = buscarPorId(racaId);
+        RacaAparenciaRequest conferida = conferirAparencia("Aparência da raça inválida", pedido);
+
+        raca.setAlturaMin(pedido.alturaMin());
+        raca.setAlturaMax(pedido.alturaMax());
+        raca.setIdadeMin(pedido.idadeMin());
+        raca.setIdadeMax(pedido.idadeMax());
+        raca.setPesoMin(pedido.pesoMin());
+        raca.setPesoMax(pedido.pesoMax());
+        raca.setCoresOlhos(conferida.coresOlhos());
+        raca.setCoresCabelo(conferida.coresCabelo());
+        raca.setCoresPele(conferida.coresPele());
+        eventos.regras(raca.getJogo().getId());
+        return repository.save(raca);
+    }
+
+    /**
+     * Confere faixas e cores, para a tela da raça e para a importação.
+     *
+     * @return o mesmo pedido, com as cores limpas
+     * @throws CampoForaDaRegraException com o título dado, se algo estiver fora
+     */
+    public static RacaAparenciaRequest conferirAparencia(String titulo, RacaAparenciaRequest pedido) {
+        Map<String, String> erros = new LinkedHashMap<>();
+
+        conferirFaixa(erros, "altura", numero(pedido.alturaMin()), numero(pedido.alturaMax()), "1", "2000");
+        conferirFaixa(erros, "idade", numero(pedido.idadeMin()), numero(pedido.idadeMax()), "0", "100000");
+        conferirFaixa(erros, "peso", pedido.pesoMin(), pedido.pesoMax(), "0.01", "999.99");
+        List<String> olhos = cores(erros, "coresOlhos", pedido.coresOlhos());
+        List<String> cabelo = cores(erros, "coresCabelo", pedido.coresCabelo());
+        List<String> pele = cores(erros, "coresPele", pedido.coresPele());
+        if (!erros.isEmpty()) {
+            throw new CampoForaDaRegraException(titulo, erros);
+        }
+        return new RacaAparenciaRequest(pedido.alturaMin(), pedido.alturaMax(), pedido.idadeMin(), pedido.idadeMax(),
+                pedido.pesoMin(), pedido.pesoMax(), olhos, cabelo, pele);
+    }
+
+    private static BigDecimal numero(Integer valor) {
+        return valor == null ? null : BigDecimal.valueOf(valor);
+    }
+
+    private static void conferirFaixa(Map<String, String> erros, String campo, BigDecimal minimo, BigDecimal maximo,
+                                      String menor, String maior) {
+        conferirLimite(erros, campo + "Min", minimo, menor, maior);
+        conferirLimite(erros, campo + "Max", maximo, menor, maior);
+        if (minimo != null && maximo != null && minimo.compareTo(maximo) > 0) {
+            erros.putIfAbsent(campo + "Min", "O mínimo não pode passar do máximo");
+        }
+    }
+
+    private static void conferirLimite(Map<String, String> erros, String campo, BigDecimal valor,
+                                       String menor, String maior) {
+        if (valor != null && (valor.compareTo(new BigDecimal(menor)) < 0 || valor.compareTo(new BigDecimal(maior)) > 0
+                || valor.stripTrailingZeros().scale() > 2)) {
+            erros.put(campo, "Informe um valor de " + menor.replace('.', ',') + " a " + maior.replace('.', ','));
+        }
+    }
+
+    /** Aparadas, sem vazias nem repetidas (caixa e acento não distinguem). */
+    private static List<String> cores(Map<String, String> erros, String campo, List<String> pedidas) {
+        Map<String, String> unicas = new LinkedHashMap<>();
+        if (pedidas != null) {
+            pedidas.stream()
+                    .filter(c -> c != null && !c.isBlank())
+                    .map(c -> c.replaceAll("\\R", " ").strip())
+                    .forEach(c -> unicas.putIfAbsent(AvaliadorAparencia.comparavel(c), c));
+        }
+        if (unicas.size() > 30) {
+            erros.put(campo, "Informe no máximo 30 cores");
+        } else if (unicas.values().stream().anyMatch(c -> c.length() > 100)) {
+            erros.put(campo, "Cada cor deve ter no máximo 100 caracteres");
+        }
+        return new ArrayList<>(unicas.values());
     }
 
     // ===== BONUS ATRIBUTO =====

@@ -422,4 +422,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | FE-38 títulos na tela (revisão) | Revisor - Ágata; Builder FE - Filigrana | fix/fe-titulos-ajustes (wt-fe-titulos2) | APROVADO com 5 ajustes ([parecer](achados/REVISAO-FE-38.md)); ajustes 04f1500 APROVADOS, na junção da 4ª (ee43be3) |
 | BE-53 cura que não aparece também se desfaz; e-mail em FichaAparenciaService:223; envio de arquivo com falha nossa é 500; item culpado na importação com fórmula ruim | | | na fila ([origem](achados/REVISAO-BE-50.md)) |
 | FE-71 erro de rede aparece em segundos, não em 2 minutos (servidor não dorme mais) | Builder FE - Filigrana | fix/fe-espera (wt-fe-espera, sobre ee43be3) | em construção |
-| BE-54 travas de moeda em ordem de id; impasse no banco responde 409 | Builder BE - Mealheiro | fix/be-juncao-4 | em construção |
+| BE-54 travas de moeda em ordem de id; impasse no banco responde 409 | Builder BE - Mealheiro | fix/be-juncao-4 | entregue em 6a92151c ([entrega](pacotes/BE-54-ENTREGA.md)), lido por mim, na suíte geral |

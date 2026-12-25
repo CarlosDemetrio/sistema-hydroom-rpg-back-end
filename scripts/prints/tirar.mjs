@@ -51,6 +51,11 @@ const PRINTS = [
     espera: 'Treinamento em Combate Ofensivo', antes: abrirVantagem },
   { arquivo: 'vantagem-travada-celular', conta: 'livia', tela: CELULAR, rota: (e) => `/jogador/fichas/${e.fichas.Bram}?aba=vantagens`,
     espera: 'Comprar vantagem', antes: verVantagemTravada },
+  { arquivo: 'nivel-na-ficha-celular', conta: 'livia', tela: CELULAR, rota: (e) => `/jogador/fichas/${e.fichas.Bram}?aba=ficha`, espera: 'Faltam' },
+  { arquivo: 'carga-na-mochila-celular', conta: 'livia', tela: CELULAR, rota: (e) => `/jogador/fichas/${e.fichas.Bram}?aba=mochila`, espera: 'Alivie',
+    prepara: porCotaNaMochila, desfaz: tirarCotaDaMochila },
+  { arquivo: 'condicao-na-sessao-celular', conta: 'livia', tela: CELULAR, rota: (e) => `/jogador/fichas/${e.fichas.Bram}`, espera: 'Envenenado',
+    prepara: envenenarBram, desfaz: curarBram },
   // O Mestre dá o dano pela tela e o celular do jogador, já aberto, muda sozinho
   { arquivo: 'dano-ao-vivo', aoVivo: true },
   { arquivo: 'painel-computador', conta: 'mestre', tela: COMPUTADOR, rota: () => '/mestre/dashboard', quando: 'FE-94' },
@@ -166,6 +171,32 @@ async function escudoDeBram(quem, exemplo, acao) {
   const { equipados, inventario } = await quem.livia.api('GET', rota);
   const escudo = [...equipados, ...inventario].find((i) => i.nome === 'Escudo de Aço');
   if (escudo.equipado !== (acao === 'equipar')) await quem.livia.api('PATCH', `${rota}/${escudo.id}/${acao}`);
+}
+
+/** 27,2 kg a mais: Bram passa do limite de 48 kg. */
+async function porCotaNaMochila(quem, exemplo) {
+  await tirarCotaDaMochila(quem, exemplo);
+  const { content } = await quem.livia.api('GET', `/api/v1/configuracoes/itens?jogoId=${exemplo.jogoId}&size=100`);
+  const cota = content.find((i) => i.nome === 'Cota de Malha');
+  await quem.livia.api('POST', `/api/v1/fichas/${exemplo.fichas.Bram}/itens`, { itemConfigId: cota.id, quantidade: 1 });
+}
+
+async function tirarCotaDaMochila(quem, exemplo) {
+  const rota = `/api/v1/fichas/${exemplo.fichas.Bram}/itens`;
+  const { inventario } = await quem.livia.api('GET', rota);
+  for (const i of inventario.filter((x) => x.nome === 'Cota de Malha')) await quem.livia.api('DELETE', `${rota}/${i.id}`);
+}
+
+async function envenenarBram(quem, exemplo) {
+  await curarBram(quem, exemplo);
+  const condicoes = await quem.mestre.api('GET', `/api/v1/configuracoes/condicoes?jogoId=${exemplo.jogoId}`);
+  await quem.mestre.api('POST', `/api/v1/fichas/${exemplo.fichas.Bram}/condicoes`,
+    { condicaoId: condicoes.find((c) => c.nome === 'Envenenado').id });
+}
+
+async function curarBram(quem, exemplo) {
+  const rota = `/api/v1/fichas/${exemplo.fichas.Bram}/condicoes`;
+  for (const c of await quem.mestre.api('GET', rota)) await quem.mestre.api('DELETE', `${rota}/${c.id}`);
 }
 
 async function abrirVantagem(pagina) {

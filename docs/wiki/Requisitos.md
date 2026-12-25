@@ -77,4 +77,4 @@ Duas proteções ao cadastrar:
 | Raça e classe ao concluir | `FichaValidationService.validarVantagensDoPerfil` |
 | O que cada ficha pode comprar | `GET /api/v1/fichas/{id}/vantagens/disponiveis` |
 
-**Próximo passo:** para ver como a compra muda os números da ficha, volte a [Vantagens e efeitos](Vantagens-e-efeitos.md).
+**Próximo passo:** quando o que falta são pontos, veja de onde eles vêm, em [Níveis e pontos](Niveis-e-pontos.md).

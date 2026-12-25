@@ -33,3 +33,11 @@ Botão pequeno de dado junto da tabela. Toca, o d20 rola e para no número; a ca
 - Na gaveta do bônus, quem manda é a tabela de 1 a 20 para o dado físico. O botão do d20 é pequeno e discreto: não abre sozinho, não empurra a tabela, não pede confirmação e não atrasa quem só quer ler o total.
 - O resultado do app nunca é tratado como oficial: não fica gravado, não avisa a mesa, não mexe na ficha.
 - A aba "Dados" é diversão: fica no fim do menu, sem destaque. Escopo enxuto, com o capricho na animação.
+
+## Dono viu a demonstração (15:35): "achei os dados feios. melhor pegar algum pronto. não?"
+O desenho próprio (FE-116-motor) está REPROVADO. Usar biblioteca pronta de dados 3D, com cara de dado de verdade: material, brilho, sombra, cantos, números bonitos, física.
+- Candidatas a conferir na fonte: `@3d-dice/dice-box` (e temas), `@3d-dice/dice-box-threejs`, `threejs-dice` e outras vivas. Para cada uma: licença do código E dos modelos/texturas/sons, última versão, manutenção, peso baixado, tipos de dado (d4 a d20, d100, moeda), se funciona com Angular, sem rede e sob a nossa CSP (sem `unsafe-eval`; atenção a WebAssembly e workers), celular mediano e iPhone.
+- **O sorteio continua nosso** (`crypto` com rejeição): a biblioteca precisa parar no número pedido, ou então o número sai da física, e aí provar que é justo. Preferir a primeira.
+- Peso maior é aceitável só porque carrega ao abrir a aba ou tocar em "Rolar"; dizer quanto. Sem WebGL: resultado direto.
+- Aparência: 2 ou 3 estilos de dado que combinem com os temas (por exemplo pedra, osso, metal), para o dono escolher olhando.
+- Saída: demonstração que rode a biblioteca de verdade, com as melhores 2 opções lado a lado, vídeo curto ou quadros grandes, e o FE-116 e FE-117 refeitos. O dono olha ANTES de construir a parte visual.

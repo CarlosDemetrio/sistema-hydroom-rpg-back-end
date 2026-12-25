@@ -26,7 +26,8 @@ public class DefaultVantagensProvider {
             CategoriaVantagemDTO.of("Vantagem Histórica",       "#f39c12", 7),
             CategoriaVantagemDTO.of("Vantagem de Renascimento", "#1abc9c", 8),
             CategoriaVantagemDTO.of("Vantagem Racial",          "#7f8c8d", 9),
-            CategoriaVantagemDTO.of("Desvantagem",              "#c0392b", 10)
+            CategoriaVantagemDTO.of("Desvantagem",              "#c0392b", 10),
+            CategoriaVantagemDTO.of("Título",                   "#d4af37", 11)
         );
     }
 
@@ -42,6 +43,7 @@ public class DefaultVantagensProvider {
         result.addAll(buildRenascimento());
         result.addAll(buildRaciais());
         result.addAll(buildDesvantagens());
+        result.addAll(buildTitulos());
         return Collections.unmodifiableList(result);
     }
 
@@ -87,6 +89,21 @@ public class DefaultVantagensProvider {
             desvantagem("DMAL", "Maldição do Vazio",
                 "Uma maldição drena a essência do personagem. Só o Mestre pode impô-la.", 3,
                 "-5 de Essência por nível", false, 70)
+        );
+    }
+
+    private VantagemConfigDTO titulo(String sigla, String nome, String descricao, String efeito, int ordem) {
+        return vantagem(sigla, nome, descricao, 1, "0", efeito, "TITULO", "Título", ordem);
+    }
+
+    private List<VantagemConfigDTO> buildTitulos() {
+        return List.of(
+            titulo("TMDR", "o Matador de Dragões",
+                "Abateu um dragão e carrega a fama disso.", "+1 em Bônus Base de Ataque (B.B.A)", 71),
+            titulo("TAND", "o Andarilho",
+                "Já cruzou mais estradas do que consegue contar.", "Sem efeito", 72),
+            titulo("TPER", "o Perjuro",
+                "Quebrou um juramento, e a culpa pesa na hora de reagir.", "-1 de Reflexo", 73)
         );
     }
 
@@ -335,6 +352,12 @@ public class DefaultVantagensProvider {
             );
             case "DMAL" -> List.of(
                 efeito(TipoEfeito.BONUS_ESSENCIA, null, null, null, null, null, new BigDecimal("-5"), null, "-5 pontos de Essência por nível")
+            );
+            case "TMDR" -> List.of(
+                efeito(TipoEfeito.BONUS_DERIVADO, null, null, "B.B.A", null, null, new BigDecimal("1"), null, "+1 em Bônus Base de Ataque (B.B.A)")
+            );
+            case "TPER" -> List.of(
+                efeito(TipoEfeito.BONUS_DERIVADO, null, null, "Reflexo", null, null, new BigDecimal("-1"), null, "-1 de Reflexo")
             );
             default -> List.of();
         };

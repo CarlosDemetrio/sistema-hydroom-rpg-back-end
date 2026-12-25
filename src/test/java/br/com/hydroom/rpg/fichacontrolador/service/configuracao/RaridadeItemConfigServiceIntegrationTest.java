@@ -224,6 +224,8 @@ class RaridadeItemConfigServiceIntegrationTest extends
             .build();
 
         // Act & Assert
-        assertThrows(ValidationException.class, () -> raridadeService.criar(raridade));
+        var erro = assertThrows(ValidationException.class, () -> raridadeService.criar(raridade));
+        org.assertj.core.api.Assertions.assertThat(erro.getMessage())
+            .isEqualTo("O bônus mínimo de atributo não pode ser maior que o máximo.");
     }
 }

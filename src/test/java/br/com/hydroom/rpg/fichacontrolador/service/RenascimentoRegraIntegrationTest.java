@@ -326,6 +326,29 @@ class RenascimentoRegraIntegrationTest {
         sincronizar();
     }
 
+    @Test
+    @DisplayName("1 renascimento e 2 ascensões somam 3 em vida, essência e ameaça, e as parcelas fecham")
+    void somas() {
+        fichaService.recalcularFicha(ficha.getId());
+        sincronizar();
+        var antes = resumoService.getResumoComOrigens(ficha.getId());
+
+        ficha().setRenascimentos(1);
+        ficha().setAscensoes(2);
+        sincronizar();
+        fichaService.recalcularFicha(ficha.getId());
+        sincronizar();
+        var depois = resumoService.getResumoComOrigens(ficha.getId());
+
+        assertThat(depois.vidaTotal()).isEqualTo(antes.vidaTotal() + 3);
+        assertThat(depois.essenciaTotal()).isEqualTo(antes.essenciaTotal() + 3);
+        assertThat(depois.ameacaTotal()).isEqualTo(antes.ameacaTotal() + 3);
+        for (var numero : List.of(depois.origens().vida(), depois.origens().essencia(), depois.origens().ameaca())) {
+            assertThat(numero.origens().stream().mapToInt(o -> o.valor()).sum()).isEqualTo(numero.total());
+            assertThat(numero.origens()).extracting(o -> o.nome()).containsSubsequence("Renascimentos", "Ascensões");
+        }
+    }
+
     private void importar(String arquivo) {
         exportImportService.importar(jogo.getId(), objectMapper.readValue(arquivo, ConfigImportRequest.class));
         sincronizar();

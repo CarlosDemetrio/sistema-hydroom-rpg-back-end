@@ -471,3 +471,5 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-86: construído e revisado (f9a07cf), com dois textos em ajuste. Falta o contato público e o ok do dono no texto.
 - Em construção: BE-61 (fix/be-imagens-tags) e FE-87 (fix/fe-imagens-tags). Depois BE-62 e FE-88, nas mesmas branches.
 - Tags: escolher duas mostra quem tem as duas; as de NPC só para Mestre e ADMIN; duplicar jogo segue sem copiar NPC.
+- 14:20 BE-61 (ece03d94) e BE-62 (cf8fc2f0) construídos em fix/be-imagens-tags, em revisão Opus com PostgreSQL. FE-87 em construção; FE-88 em seguida.
+- Pedidos novos do dono, em análise: cache em três camadas com testes obrigatórios (ANALISE-CACHE-COMPLETO), detalhar os cadastros (ANALISE-DETALHAR), requisitos "e/ou" para aptidão (ANALISE-REQUISITOS-APTIDAO).

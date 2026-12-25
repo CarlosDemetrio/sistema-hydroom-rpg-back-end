@@ -377,6 +377,6 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | Junção 5 na versão de trabalho (38469c0) | Orquestrador | front fix/revisao-geral | 3230 testes, build ok; 3b do peso e do voltar com o Vigia |
 | Junção 6 das telas | Orquestrador | fix/fe-juncao-6: selects 93a8098 APROVADO ([parecer](achados/REVISAO-FE-61-2.md)) ; menos idas ao servidor (3ff9792) APROVADO ([parecer](achados/REVISAO-BE-30-2.md)) ; FE-62 e FE-63 juntados em d30a844 | suíte 3270 ok e build ok; não vai para o F antes do Vigia terminar e do 3a do FE-63 |
 | FE-37 desvantagens na tela | Builder FE - Amuleto | fix/fe-desvantagens (wt-desv, sobre 454134c) | em construção ([pacote](pacotes/FE-37.md)); publica com BE-20C |
-| BE-39 NPC visível: só nome e imagem para o Jogador | Builder BE - Alforje | fix/be-npc-visivel (wt-npc) | em construção ([ficha](pacotes/BE-39.md)); FE-64 depois |
+| BE-39 NPC visível: só nome e imagem para o Jogador | Builder BE - Alforje | fix/be-npc-visivel (wt-npc) | entregue em 98222229 ([entrega](pacotes/BE-39-ENTREGA.md)); falta 3a (Opus, permissão); publica junto com FE-64 |
 | BE-40 mudança de regra em tempo proporcional ao número de fichas | Builder BE - Boia | fix/be-recalculo (wt-canal) | em construção ([medidas](achados/BE-38-ESPERA.md)) |
 | BE-16A gastar item, fórmula e dado em item, efeito próprio, requisitos | Builder BE - Algibeira | fix/be-itens-uso (wt-itens) | em construção ([pacote](pacotes/BE-16A.md)); publica com FE-41 e FE-42 |

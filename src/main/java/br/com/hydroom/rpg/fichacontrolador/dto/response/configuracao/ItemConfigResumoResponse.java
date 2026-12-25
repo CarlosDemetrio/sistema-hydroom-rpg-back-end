@@ -22,5 +22,7 @@ public record ItemConfigResumoResponse(
     Integer valor,
     int nivelMinimo,
     String propriedades,
-    int ordemExibicao
+    int ordemExibicao,
+    String descricao,
+    ImagemCadastroResponse imagem
 ) {}

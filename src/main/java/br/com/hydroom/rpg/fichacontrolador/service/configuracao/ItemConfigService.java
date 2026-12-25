@@ -20,6 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import br.com.hydroom.rpg.fichacontrolador.service.CargaService;
+import br.com.hydroom.rpg.fichacontrolador.service.ImagemDeCadastroService;
 import java.util.List;
 
 /**
@@ -36,16 +37,19 @@ public class ItemConfigService extends AbstractConfiguracaoService<ItemConfig, I
     private final RaridadeItemConfigRepository raridadeRepository;
     private final TipoItemConfigRepository tipoRepository;
     private final CargaService cargaService;
+    private final ImagemDeCadastroService imagens;
 
     public ItemConfigService(
             ItemConfigRepository repository,
             RaridadeItemConfigRepository raridadeRepository,
             TipoItemConfigRepository tipoRepository,
-            CargaService cargaService) {
+            CargaService cargaService,
+            ImagemDeCadastroService imagens) {
         super(repository, "ItemConfig");
         this.cargaService = cargaService;
         this.raridadeRepository = raridadeRepository;
         this.tipoRepository = tipoRepository;
+        this.imagens = imagens;
     }
 
     /**
@@ -92,6 +96,15 @@ public class ItemConfigService extends AbstractConfiguracaoService<ItemConfig, I
             .orElseThrow(() -> new ResourceNotFoundException("ItemConfig", id));
         Hibernate.initialize(item.getRequisitos());
         return item;
+    }
+
+    /** Excluído fica sem imagem: recriar com o mesmo nome não traz a antiga. */
+    @Override
+    @Transactional
+    public void deletar(Long id) {
+        ItemConfig registro = imagens.travar(ItemConfig.class, id);
+        super.deletar(id);
+        imagens.soltar(ItemConfig.class, registro);
     }
 
     @Override

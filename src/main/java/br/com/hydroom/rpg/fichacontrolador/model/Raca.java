@@ -34,7 +34,7 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class Raca extends BaseEntity implements ConfiguracaoEntity {
+public class Raca extends BaseEntity implements ConfiguracaoEntity, ComImagem {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -111,4 +111,7 @@ public class Raca extends BaseEntity implements ConfiguracaoEntity {
     @Convert(converter = ListaTextoConverter.class)
     @Column(name = "cores_pele", columnDefinition = "TEXT")
     private List<String> coresPele = new ArrayList<>();
+
+    @Embedded
+    private ImagemDoCadastro imagem;
 }

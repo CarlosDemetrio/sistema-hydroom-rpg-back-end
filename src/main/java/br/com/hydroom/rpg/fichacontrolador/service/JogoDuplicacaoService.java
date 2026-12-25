@@ -76,6 +76,7 @@ public class JogoDuplicacaoService {
     private final NpcDificuldadeConfigRepository npcRepository;
     private final RegrasJogoRepository regrasJogoRepository;
     private final CondicaoConfigRepository condicaoRepository;
+    private final ImagemDeCadastroService imagens;
 
     /**
      * Duplica um jogo com todas as suas configurações.
@@ -98,6 +99,10 @@ public class JogoDuplicacaoService {
         if (!isMestre) {
             throw new ForbiddenException("Apenas o Mestre do jogo pode duplicá-lo.");
         }
+
+        // Sem a trava, tirar uma imagem durante a cópia apagaria o arquivo que ela acabou de herdar
+        imagens.travarDoJogo(Raca.class, jogoOrigemId);
+        imagens.travarDoJogo(ItemConfig.class, jogoOrigemId);
 
         // 2. Criar o novo jogo
         Jogo novoJogo = Jogo.builder()
@@ -384,6 +389,7 @@ public class JogoDuplicacaoService {
                     .coresOlhos(new ArrayList<>(original.getCoresOlhos()))
                     .coresCabelo(new ArrayList<>(original.getCoresCabelo()))
                     .coresPele(new ArrayList<>(original.getCoresPele()))
+                    .imagem(mesmaImagem(original.getImagem()))
                     .build()));
     }
 
@@ -613,6 +619,7 @@ public class JogoDuplicacaoService {
                     .propriedades(original.getPropriedades())
                     .descricao(original.getDescricao())
                     .ordemExibicao(original.getOrdemExibicao())
+                    .imagem(mesmaImagem(original.getImagem()))
                     .build()));
         }
         return copias;
@@ -754,6 +761,11 @@ public class JogoDuplicacaoService {
                         .moedaId(moeda.getId()).quantidade(original.getQuantidade()).build());
             }
         }
+    }
+
+    /** Objeto novo com as mesmas chaves: a cópia usa o mesmo arquivo. */
+    private static ImagemDoCadastro mesmaImagem(ImagemDoCadastro original) {
+        return original == null ? null : new ImagemDoCadastro(original.getChave(), original.getChaveMiniatura());
     }
 
     private Usuario getUsuarioAtual() {

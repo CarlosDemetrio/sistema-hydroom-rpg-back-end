@@ -24,7 +24,7 @@ import java.util.List;
 @AllArgsConstructor
 @SQLRestriction("deleted_at IS NULL")
 @ToString(exclude = {"efeitos", "requisitos"})
-public class ItemConfig extends BaseEntity implements ConfiguracaoEntity {
+public class ItemConfig extends BaseEntity implements ConfiguracaoEntity, ComImagem {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -65,6 +65,9 @@ public class ItemConfig extends BaseEntity implements ConfiguracaoEntity {
 
     @Column(nullable = false)
     private int ordemExibicao;
+
+    @Embedded
+    private ImagemDoCadastro imagem;
 
     @OneToMany(mappedBy = "itemConfig", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @Builder.Default

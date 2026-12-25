@@ -82,7 +82,9 @@ public class FichaItemDetalhes {
                                 .toList()
                         : List.of(),
                 motivos.isEmpty(),
-                motivos
+                motivos,
+                base.descricao(),
+                base.imagem()
         );
     }
 }

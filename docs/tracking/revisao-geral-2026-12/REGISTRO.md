@@ -604,3 +604,6 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - BE-66 ajustado (75bedb9e): revisão curta com o Ferrete, junto do IPv6. A TELA da foto (FE-101) só publica se sempre redesenhar a imagem (tira a localização) e recusar a que não abre.
 - Glória explicada: até 10 por ciclo; o que não ganhou se perde ao renascer; na ascensão só avança com os 10. Com o Zodíaco (ANALISE-RENASCIMENTO-3).
 - BE-87 IPv6 aprovado (d177e380). FE-96: 3 ajustes com o Cabrestante. BE-86 parte 2 entregue (6e734a27): revisão com o Ferrete.
+- RETOMADA (25/12, 18:38, limite de uso do Orquestrador): servidor do lote 1 (9e28b2d6) sendo publicado pelo Cais; conferir a entrega cais-*-publicado. Só depois, telas: fix/fe-juncao-7 ed811678 num commit único sobre origin/main do front (f4da0adc) e deploy-cloudflare.yml com front_ref completo.
+- Prontos para revisar ou juntar no lote 2: IPv6 d177e380 (aprovado), BE-73/76 (aprovados), BE-69 7dba3655 (revisar; não enxerga companheiros), foto 75bedb9e e BE-86 parte 2 6e734a27 (Ferrete), FE-96 (ajustes com o Cabrestante). Entregas novas em entregas/ e entregas/lidas.
+- Obelisco no BE-93; BE-94 e telas da ascensão com o Zodíaco; cache com Corisco, Centelha e Cais.

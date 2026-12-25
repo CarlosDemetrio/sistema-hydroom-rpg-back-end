@@ -36,3 +36,25 @@ Telas em entregas/fe79-telas/. Subida de nível e criação provadas só por tes
 - ficha-form/sections/{atributos,vida,pericias}: listas FOR/DES/CON/SAB; não achei quem importe (sugestão: apagar).
 - Exemplos de ajuda e placeholders com "Força"/"FOR"; ícones do tema por sigla (FOR, VIG, SAB):
   atributo renomeado perde o ícone próprio. Folha de impressão: só comentário.
+# FE-79 · acertos (Tarrafa)
+
+fix/fe-papeis, 669ef00..03a0493. Sem push.
+- d48aa96 textos: aviso sem atributo (vida e essência "sem a parte do atributo"); carga:
+  "Os personagens ficam sem limite de carga: podem levar qualquer peso sem penalidade."
+  CargaService: sem atributo o limite é zero, e zero é sem limite (isso corrige a minha entrega
+  anterior, que dizia "carga fica zero"). Exemplos: total * 8, 15 dá 120 kg; o da unidade do
+  ímpeto passou de 45 para 120 kg. Ficaram os exemplos genéricos "total * 3 = 45" (sem kg).
+- 9346480 apagadas ficha-form/sections, ficha-form.component.html (sem componente, era o único
+  que as citava) e o README que as descrevia. Grep em src/app (rotas e specs): nada usa.
+  Sobrou ficha-form.component.ts, um reexport que também não vi ninguém importar; não mexi.
+- 03a0493 Novo NPC: atributos em uma coluna (só classes PrimeFlex).
+  Palavras quebradas antes: 5 a 1024 e 1440 (rótulo 67 px). Depois: nenhuma a 390, 768, 1024
+  e 1440, com o nome "Resistência Sobrenatural Extraordinária" (rótulo 131/490/301/301 px).
+  Uma palavra única maior que o rótulo ainda quebraria, em vez de vazar.
+
+## Checks
+- Textos: teste vermelho (1 falha) e depois 5 specs, 50/50.
+- NPC: vermelho = a medida no navegador; npcs.component.spec passando.
+- tsc app 0, ng build 0. tsc dos specs: os mesmos 36 erros de antes (medido antes do commit do NPC).
+- Prints: entregas/fe79-telas/npc-depois-390.png e -1440.png (tema escuro).
+- Servidor, tela e banco meus derrubados.

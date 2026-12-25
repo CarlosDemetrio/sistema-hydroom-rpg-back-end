@@ -188,7 +188,8 @@ class KitInicialIntegrationTest {
                 .isInstanceOfSatisfying(CampoForaDaRegraException.class, e -> assertThat(e.getErrors())
                         .containsEntry("kit.CLASSE.1", "Escolha um item do grupo 1 da classe Cavaleiro")
                         .containsEntry("kit.RACA.1", "Escolha um item do grupo 1 da raça Gigante")
-                        .hasSize(2));
+                        .hasSize(2))
+                .hasMessage("Falta escolher o kit inicial");
         sincronizar();
 
         salvar(ficha, escolhas(chave(CLASSE, linhaEscudo), chave(RACA, linhaAmuleto)));
@@ -198,6 +199,18 @@ class KitInicialIntegrationTest {
         fichaService.completar(ficha);
         sincronizar();
         assertThat(ids(ficha)).isEqualTo(entregues).hasSize(4);
+    }
+
+    @Test
+    @DisplayName("Concluir junta num erro só o que falta na ficha e no kit, com a mensagem da ficha")
+    void concluirJuntaFichaEKit() {
+        Long ficha = criar(cavaleiro, gigante, false);
+
+        assertThatThrownBy(() -> fichaService.completar(ficha))
+                .isInstanceOfSatisfying(CampoForaDaRegraException.class, e -> assertThat(e.getErrors())
+                        .containsOnlyKeys("genero", "indole", "presenca", "aparencia.altura", "aparencia.idade",
+                                "aparencia.olhos", "aparencia.cabelo", "kit.CLASSE.1", "kit.RACA.1"))
+                .hasMessage("Ficha incompleta: campos obrigatórios ausentes");
     }
 
     @Test

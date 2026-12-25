@@ -595,9 +595,9 @@ public class FichaService {
         Ficha travada = fichaRepository.findByIdParaAlterar(fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
         verificarAcessoEscrita(travada);
-        if (travada.getStatus() == FichaStatus.RASCUNHO) {
-            entregarKit(travada);
-        }
+        Map<String, String> faltaNoKit = travada.getStatus() == FichaStatus.RASCUNHO
+                ? entregarKit(travada)
+                : Map.of();
 
         // Solta a cópia para a leitura seguinte vir inteira do banco
         entityManager.flush();
@@ -609,8 +609,7 @@ public class FichaService {
             return ficha;
         }
 
-        fichaValidationService.validarCompletude(ficha,
-                fichaDescricaoFisicaRepository.findByFichaId(fichaId).orElse(null));
+        conferirCompletude(ficha, faltaNoKit);
         fichaValidationService.validarVantagensDoPerfil(ficha);
         PontosFichaService.PontosFicha totais = pontosFichaService.calcularTotais(ficha);
         validarSaldoDeAtributoEAptidao(ficha, totais);
@@ -621,24 +620,44 @@ public class FichaService {
         return fichaRepository.save(ficha);
     }
 
-    /** Último acerto do kit antes de concluir: sai o que deixou de atender e cobra as escolhas. */
-    private void entregarKit(Ficha ficha) {
+    /** O que falta na ficha e no kit sai num erro só, para o jogador ver tudo de uma vez. */
+    private void conferirCompletude(Ficha ficha, Map<String, String> faltaNoKit) {
+        try {
+            fichaValidationService.validarCompletude(ficha,
+                    fichaDescricaoFisicaRepository.findByFichaId(ficha.getId()).orElse(null));
+        } catch (ValidationException incompleta) {
+            if (faltaNoKit.isEmpty()) {
+                throw incompleta;
+            }
+            Map<String, String> erros = new LinkedHashMap<>(incompleta.getErrors());
+            erros.putAll(faltaNoKit);
+            throw new CampoForaDaRegraException(incompleta.getMessage(), erros);
+        }
+        if (!faltaNoKit.isEmpty()) {
+            throw new CampoForaDaRegraException("Falta escolher o kit inicial", faltaNoKit);
+        }
+    }
+
+    /**
+     * Último acerto do kit antes de concluir: sai o que deixou de atender.
+     *
+     * @return as escolhas que faltam, por campo
+     */
+    private Map<String, String> entregarKit(Ficha ficha) {
         boolean mudou = kitInicialService.reconciliar(ficha);
         if (mudou || !kitInicialService.doKit(ficha.getId()).isEmpty()) {
             kitInicialService.aplicarEquipados(ficha, kitInicialService.equipados(ficha.getId()),
                     () -> recalcular(ficha));
         }
-        if (ficha.isNpc()) {
-            return;
-        }
         Map<String, String> erros = new LinkedHashMap<>();
+        if (ficha.isNpc()) {
+            return erros;
+        }
         kitInicialService.pendencias(ficha).forEach(g -> erros.put(
                 "kit." + g.origem() + "." + g.numero(),
                 "Escolha um item do grupo " + g.numero() + " da "
                         + (g.origem() == OrigemKit.CLASSE ? "classe " : "raça ") + g.origemNome()));
-        if (!erros.isEmpty()) {
-            throw new CampoForaDaRegraException("Falta escolher o kit inicial", erros);
-        }
+        return erros;
     }
 
     /**

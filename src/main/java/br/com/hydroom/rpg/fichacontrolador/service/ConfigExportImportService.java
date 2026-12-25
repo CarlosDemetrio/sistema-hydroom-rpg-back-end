@@ -1293,7 +1293,8 @@ public class ConfigExportImportService {
                             || efeito.getAlvoFormula() == AlvoEfeito.ESSENCIA)
                     && regraEfeitoItem.validar(efeito.getFormula(), efeito.getItemConfig().getJogo().getId()).valid();
             if (!valida) {
-                throw new ValidationException("Fórmula inválida: '" + efeito.getFormula() + "'");
+                throw new ValidationException("Fórmula inválida no item '" + efeito.getItemConfig().getNome()
+                        + "': '" + efeito.getFormula() + "'");
             }
         }
         if (efeito.getTipoEfeito() == TipoItemEfeito.EFEITO_DADO && efeito.getDadoFaces() != null

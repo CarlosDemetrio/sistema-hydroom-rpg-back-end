@@ -52,6 +52,27 @@ class UploadAcimaDoLimiteTest {
     private int porta;
 
     @Test
+    @DisplayName("arquivo cortado no meio continua 400")
+    void cortadoNoMeio() throws Exception {
+        HttpResponse<String> response = enviar("--limite\r\n"
+                + "Content-Disposition: form-data; name=\"arquivo\"; filename=\"foto.png\"\r\n\r\nxx");
+
+        assertThat(response.statusCode()).isEqualTo(400);
+        assertThat(response.body()).doesNotContain("código");
+    }
+
+    private HttpResponse<String> enviar(String corpo) throws Exception {
+        HttpRequest request = HttpRequest.newBuilder(
+                        URI.create("http://localhost:" + porta + "/api/v1/fichas/1/imagens"))
+                .header("Content-Type", "multipart/form-data; boundary=limite")
+                .POST(HttpRequest.BodyPublishers.ofString(corpo))
+                .build();
+        try (HttpClient client = HttpClient.newHttpClient()) {
+            return client.send(request, HttpResponse.BodyHandlers.ofString());
+        }
+    }
+
+    @Test
     @DisplayName("responde 413 com mensagem clara")
     void responde413() throws Exception {
         String corpo = "--limite\r\n"

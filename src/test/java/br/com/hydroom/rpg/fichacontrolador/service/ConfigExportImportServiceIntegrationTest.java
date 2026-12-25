@@ -333,6 +333,31 @@ class ConfigExportImportServiceIntegrationTest {
     }
 
     @Test
+    @DisplayName("fórmula ruim em efeito de item diz o item e a fórmula")
+    void deveDizerOItemDaFormulaRuim() {
+        Jogo jogo = jogoService.criarJogo(CriarJogoRequest.builder().nome("Item com fórmula").build());
+        entityManager.flush();
+        String raridade = primeiroNome("RaridadeItemConfig", jogo.getId());
+        String tipo = primeiroNome("TipoItemConfig", jogo.getId());
+        ConfigImportRequest pedido = objectMapper.readValue("""
+                {"atributos":[],"tiposAptidao":[],"aptidoes":[],"bonus":[],"classes":[],"dadosProspeccao":[],
+                 "generos":[],"indoles":[],"membrosCorpo":[],"niveis":[],"presencas":[],"racas":[],"vantagens":[],
+                 "itens":[{"nome":"Anel torto","raridadeNome":"%s","tipoNome":"%s","peso":1,"requisitos":[],
+                           "efeitos":[{"tipoEfeito":"FORMULA_CUSTOMIZADA","formula":"nivel +"}]}]}
+                """.formatted(raridade, tipo), ConfigImportRequest.class);
+
+        assertThatThrownBy(() -> configExportImportService.importar(jogo.getId(), pedido))
+                .isInstanceOf(ValidationException.class)
+                .hasMessage("Fórmula inválida no item 'Anel torto': 'nivel +'");
+    }
+
+    private String primeiroNome(String entidade, Long jogoId) {
+        return entityManager.createQuery("SELECT e.nome FROM " + entidade
+                        + " e WHERE e.jogo.id = :id ORDER BY e.id", String.class)
+                .setParameter("id", jogoId).setMaxResults(1).getSingleResult();
+    }
+
+    @Test
     @DisplayName("importação que falha não grava nada")
     void naoDeveGravarNadaQuandoAImportacaoFalha() {
         // encerra a transação do teste para a importação abrir e desfazer a própria

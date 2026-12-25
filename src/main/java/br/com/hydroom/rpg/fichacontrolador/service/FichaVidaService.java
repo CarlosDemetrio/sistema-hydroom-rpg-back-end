@@ -536,12 +536,18 @@ public class FichaVidaService {
         return new ResultadoAcaoResponse(efeito.getId(), efeito.getVida(), efeito.getEssencia(),
                 efeito.getMembroId(), efeito.getMembroValor(), efeito.getMotivo(),
                 efeito.getRestauracaoId(), efeito.getItemId(),
-                efeito.getItemValor() != null ? efeito.getItemValor() : 0);
+                efeito.getItemValor() != null ? efeito.getItemValor() : 0,
+                seDiferente(efeito.vidaGravada(), efeito.getVida()),
+                seDiferente(efeito.essenciaGravada(), efeito.getEssencia()));
+    }
+
+    private static Integer seDiferente(int gravado, int mostrado) {
+        return gravado != mostrado ? gravado : null;
     }
 
     private static ResultadoAcaoResponse recusada(AcaoSessaoRequest acao, String motivo, FichaVida vida) {
         return new ResultadoAcaoResponse(acao.id(), 0, 0, null, 0, motivo, vida.getRestauracoes(),
-                acao.itemId(), 0);
+                acao.itemId(), 0, null, null);
     }
 
     private static boolean estaEncerrada(Ficha ficha) {

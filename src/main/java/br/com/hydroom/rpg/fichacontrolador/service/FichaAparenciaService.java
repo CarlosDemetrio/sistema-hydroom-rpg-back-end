@@ -220,6 +220,6 @@ public class FichaAparenciaService {
             throw new ForbiddenException("Usuário não autenticado.");
         }
         return usuarioRepository.findByEmail(authentication.getName())
-                .orElseThrow(() -> new IllegalStateException("Usuário não encontrado: " + authentication.getName()));
+                .orElseThrow(() -> new IllegalStateException("Usuário não encontrado"));
     }
 }

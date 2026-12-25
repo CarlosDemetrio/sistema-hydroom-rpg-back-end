@@ -279,6 +279,47 @@ class FichaTetoSemPenalidadeIntegrationTest {
         assertThat(mostrada()).isEqualTo(v - 8);
     }
 
+    @Test
+    @DisplayName("Cura que não aparece diz quanto guardou, e desfazer devolve exatamente isso")
+    void curaQueNaoApareceSeDesfaz() {
+        int v = vida(ficha), e = essencia(ficha);
+        jdbc.update("UPDATE ficha_vida SET vida_atual = ? WHERE ficha_id = ?", v - 4, ficha);
+        jdbc.update("UPDATE ficha_essencia SET essencia_atual = ? WHERE ficha_id = ?", e - 3, ficha);
+        sinc();
+        ajustar(AlvoEfeito.VIDA, null, -6);
+        ajustar(AlvoEfeito.ESSENCIA, null, -4);
+
+        String idVida = UUID.randomUUID().toString(), idEssencia = UUID.randomUUID().toString();
+        var cura = vidas.aplicarAcoes(ficha, List.of(
+                new AcaoSessaoRequest(idVida, TipoAcaoSessao.VIDA, 2, null, null),
+                new AcaoSessaoRequest(idEssencia, TipoAcaoSessao.ESSENCIA, 1, null, null))).resultados();
+        sinc();
+        assertThat(cura.get(0).vida()).isZero();
+        assertThat(cura.get(0).vidaGuardada()).isEqualTo(2);
+        assertThat(cura.get(1).essencia()).isZero();
+        assertThat(cura.get(1).essenciaGuardada()).isEqualTo(1);
+
+        var volta = vidas.aplicarAcoes(ficha, List.of(
+                new AcaoSessaoRequest(UUID.randomUUID().toString(), TipoAcaoSessao.DESFAZER, null, null, idVida),
+                new AcaoSessaoRequest(UUID.randomUUID().toString(), TipoAcaoSessao.DESFAZER, null, null, idEssencia)))
+                .resultados();
+        sinc();
+        assertThat(volta.get(0).vidaGuardada()).isEqualTo(-2);
+        assertThat(volta.get(1).essenciaGuardada()).isEqualTo(-1);
+        assertThat(vida(ficha)).isEqualTo(v - 4);
+        assertThat(essencia(ficha)).isEqualTo(e - 3);
+    }
+
+    @Test
+    @DisplayName("Sem penalidade o campo do guardado não vem")
+    void semPenalidadeNaoHaGuardado() {
+        var dano = vidas.aplicarAcoes(ficha, List.of(new AcaoSessaoRequest(UUID.randomUUID().toString(),
+                TipoAcaoSessao.VIDA, -2, null, null))).resultados().get(0);
+
+        assertThat(dano.vidaGuardada()).isNull();
+        assertThat(dano.essenciaGuardada()).isNull();
+    }
+
     private int mostrada() { return vidas.getEstadoCombate(ficha).vidaAtual(); }
 
     private void gravar(Integer vida, Integer essencia) {

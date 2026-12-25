@@ -45,7 +45,16 @@ public record ConfigExportResponse(
         List<DificuldadeNpcExport> dificuldadesNpc,
         RegrasExport regras
 ,
-        List<MoedaExport> moedas) {
+        List<MoedaExport> moedas,
+        List<CondicaoExport> condicoes) {
+    public record CondicaoExport(String nome, String descricao, String cor,
+            br.com.hydroom.rpg.fichacontrolador.model.enums.DuracaoCondicao duracaoTipo, Integer duracaoRodadas,
+            Boolean acumula, Boolean jogadorPodeAplicar, Integer danoPorRodada, Integer ordemExibicao,
+            List<@NotNull EfeitoCondicaoExport> efeitos) {}
+
+    public record EfeitoCondicaoExport(
+            br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito alvo, String alvoNome, Integer valor) {}
+
     /** Partes desligadas por nome de ParteDoJogo; nome desconhecido é ignorado. */
     public record RegrasExport(
             List<String> partesDesligadas,

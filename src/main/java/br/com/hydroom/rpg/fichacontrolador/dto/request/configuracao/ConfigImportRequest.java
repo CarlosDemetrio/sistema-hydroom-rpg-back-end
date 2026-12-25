@@ -33,7 +33,8 @@ public record ConfigImportRequest(
         List<ConfigExportResponse.@NotNull @Valid HabilidadeExport> habilidades,
         List<ConfigExportResponse.@NotNull @Valid DificuldadeNpcExport> dificuldadesNpc,
         ConfigExportResponse.RegrasExport regras,
-        List<ConfigExportResponse.@NotNull @Valid MoedaExport> moedas
+        List<ConfigExportResponse.@NotNull @Valid MoedaExport> moedas,
+        List<ConfigExportResponse.@NotNull @Valid CondicaoExport> condicoes
 ) {
     /** Listas novas são opcionais: arquivos exportados antes delas continuam importáveis. */
     public ConfigImportRequest {
@@ -45,6 +46,7 @@ public record ConfigImportRequest(
         habilidades = Objects.requireNonNullElse(habilidades, List.of());
         dificuldadesNpc = Objects.requireNonNullElse(dificuldadesNpc, List.of());
         moedas = Objects.requireNonNullElse(moedas, List.of());
+        condicoes = Objects.requireNonNullElse(condicoes, List.of());
     }
 
     /** Sem moedas: formato de antes do dinheiro. */
@@ -72,7 +74,7 @@ public record ConfigImportRequest(
             ConfigExportResponse.RegrasExport regras) {
         this(atributos, tiposAptidao, aptidoes, bonus, classes, dadosProspeccao, generos, indoles,
                 membrosCorpo, niveis, presencas, racas, vantagens, categoriasVantagem, pontosVantagem,
-                raridades, tiposItem, itens, habilidades, dificuldadesNpc, regras, null);
+                raridades, tiposItem, itens, habilidades, dificuldadesNpc, regras, null, null);
     }
 
     /** Sem regras: as partes do jogo de destino ficam como estão. */
@@ -99,6 +101,6 @@ public record ConfigImportRequest(
             List<ConfigExportResponse.DificuldadeNpcExport> dificuldadesNpc) {
         this(atributos, tiposAptidao, aptidoes, bonus, classes, dadosProspeccao, generos, indoles,
                 membrosCorpo, niveis, presencas, racas, vantagens, categoriasVantagem, pontosVantagem,
-                raridades, tiposItem, itens, habilidades, dificuldadesNpc, null, null);
+                raridades, tiposItem, itens, habilidades, dificuldadesNpc, null, null, null);
     }
 }

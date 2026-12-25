@@ -515,3 +515,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-110 com 2 ajustes (Cotovia): leitura da ficha cancelada ao sair da tela; Voltar ao jogo não guarda ficha de outro jogo; mais o dono da aba. Com o Cabrestante, antes de seguir no FE-95.
 - BE-83 pronto (b13c3222): sobe do zero só com Docker (151 s). Acabamento com a Escora; trava de produção em revisão com o Ferrete. Ao integrar: o dono passa a precisar de FRONTEND_DIR no compose dele.
 - BE-68 revisado (Ferrete): acesso sem furo; 2 ajustes com o Tabelião (desfazer não apaga trabalho posterior do Mestre; ADMIN aplica e desfaz como nos cadastros).
+- BE-70 pronto em fix/be-chaves-ia (8ebc3856), revisão de segurança com o Ferrete. BE-71 (endereço /mcp) com o Tabelião depois dos ajustes do BE-68, sobre be-chaves-ia + be-spring.

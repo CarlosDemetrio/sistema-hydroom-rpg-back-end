@@ -506,3 +506,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - Licença: MIT confirmada pelo dono; LICENSE nos dois repositórios com o Cronista.
 - Wiki do GitHub ligada nos dois repositórios (ordem do dono, 25/12). Vazia: publicar páginas só com ok.
 - BE-67 pronto em fix/be-spring (107e0e47, befc8876): 1961 testes, 0 falhas. Em revisão com o Ferrete (Opus). BE-82 com a Fornalha em fix/be-metricas, sobre ele.
+- BE-68 pronto em fix/be-propostas (1a0bff32); jev-gate RETRY/COMPLETE 0,53, levado mesmo assim à revisão Opus (Ferrete, depois do BE-67). BE-70 com o Tabelião em fix/be-chaves-ia, sobre ele.

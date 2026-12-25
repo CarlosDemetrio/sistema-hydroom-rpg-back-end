@@ -526,3 +526,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - BE-84 aberto: limite de pedidos não vale no login (defeito antigo).
 - Painéis do Grafana prontos (ops/paineis-ficha, 001ed0a3): entram com o BE-82. Ligar depois da publicação: APP_METRICAS_PORTA, bloco no Prometheus, importar os 3 arquivos com o dono logado. Falta medidor da última cópia.
 - FE-90 construído (607304c): falta conferência na tela (Claraboia) e junção com tags (conflito em itens-config e base-config-table). 2 falhas são das tags/imagens (cobertura do voltar; NG0950 ao trocar de jogo em Raças), com a Iluminura.
+- BE-82: segurança aprovada (Ferrete). Ajuste com a Fornalha: teto de 300 rotas e dez faixas fixas no lugar do histograma completo, para não pesar no Prometheus do outro projeto.

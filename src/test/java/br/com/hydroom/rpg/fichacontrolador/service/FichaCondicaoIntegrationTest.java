@@ -372,6 +372,20 @@ class FichaCondicaoIntegrationTest {
         configService.deletar(veneno.getId());
     }
 
+    @Test
+    @DisplayName("Ação da sessão de outra ficha com id parecido não segura a rodada")
+    void idDaRodada() {
+        aplicar(fichaId, veneno);
+        Long outra = novaFicha("Outro", jogador.getId());
+        vidaService.aplicarAcoes(outra, List.of(new AcaoSessaoRequest("toque-01-" + fichaId,
+                TipoAcaoSessao.VIDA, -1, null, null, null, null)));
+        sincronizar();
+
+        avancar("toque-01", fichaId);
+
+        assertThat(condicoes.listar(fichaId).getFirst().rodadasRestantes()).isEqualTo(2);
+    }
+
     private void ligar(boolean ligada) {
         regrasJogoService.atualizar(jogo.getId(),
                 new AtualizarRegrasJogoRequest(Map.of(ParteDoJogo.CONDICOES, ligada), null));

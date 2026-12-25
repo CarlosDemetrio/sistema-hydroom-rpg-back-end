@@ -189,7 +189,8 @@ public class FichaCondicaoService {
         Long fichaId = ficha.getId();
         List<String> sairam = new ArrayList<>();
         List<String> avisos = new ArrayList<>();
-        String toque = acaoId + "-" + fichaId;
+        // ':' não entra em id de ação da sessão: nenhuma se passa por um toque de rodada
+        String toque = acaoId + ":" + fichaId;
         // Com a ficha travada: o toque repetido só lê depois que o primeiro gravou
         if (!EM_JOGO.contains(ficha.getStatus()) || entityManager.find(FichaAcaoSessao.class, toque) != null) {
             return new AvancoRodadaResponse(fichaId, sairam, avisos);

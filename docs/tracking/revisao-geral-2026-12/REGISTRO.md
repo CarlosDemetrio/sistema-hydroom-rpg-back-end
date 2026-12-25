@@ -375,3 +375,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | 3b aparência e origem (163b577) | QA - Vigia | | PASSOU ([relatório](achados/QA-APARENCIA.md)); miúdos no FE-63 |
 | FE-63 miúdos da aparência | Builder FE - Vigília | fix/fe-aparencia-miudos (wt-reage) | em construção ([ficha](pacotes/FE-63.md)) |
 | Junção 5 na versão de trabalho (38469c0) | Orquestrador | front fix/revisao-geral | 3230 testes, build ok; 3b do peso e do voltar com o Vigia |
+| Junção 6 das telas | Orquestrador | fix/fe-juncao-6: selects 93a8098 APROVADO ([parecer](achados/REVISAO-FE-61-2.md)) | espera FE-62 e FE-63 |

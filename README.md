@@ -84,6 +84,7 @@ Quatro coisas que surpreendem quem chega:
 
 ## Onde ler mais
 
+- [Como o sistema funciona](docs/wiki/Home.md): a wiki, com as peças do sistema e as regras do jogo em exemplos calculados.
 - [Endereços da API](http://localhost:8081/swagger-ui.html), com o servidor no ar.
 - [Como escrever um teste](docs/backend/09-testing.md).
 - [Glossário](docs/GLOSSARIO.md): o que quer dizer ímpeto, Insólitus, B.B.A. Os termos valem; algumas quantidades do jogo padrão mudaram desde que ele foi escrito.

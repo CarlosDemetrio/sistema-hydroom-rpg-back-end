@@ -394,4 +394,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 | FE-67 texto preservado ao perder acesso e vida antiga avisada | Builder FE - Ribalta | fix/fe-texto-preservado (wt-texto), sobre d30a844 | em construção ([ficha](pacotes/FE-67.md)) |
 | BE-46 fechamento do NPC visível e ordem do resumo | Builder BE - Almofariz | fix/be-npc-visivel (wt-npc) | em construção ([ficha](pacotes/BE-46.md)) |
 | FE-68 efeito da vantagem aparece duas vezes quando há descrição do efeito | | | na fila, pequeno |
-| Terceira publicação, servidor | Orquestrador | fix/be-publicacao-3 d6742333 (peso, aparência, liberação, conta bloqueada; sem kit nem desvantagens) | suíte verde; espera FE-65 e FE-67 e a prova da troca |
+| Terceira publicação, servidor | Orquestrador | fix/be-publicacao-3 d6742333 (peso, aparência, liberação, conta bloqueada; sem kit nem desvantagens) | suíte verde; troca de versão provada no PostgreSQL 16 (033ab2f2 para d6742333: 20 leituras, jogo novo, aparência gravada, 0 erro); espera FE-65 e FE-67 |

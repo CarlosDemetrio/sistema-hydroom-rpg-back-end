@@ -45,6 +45,8 @@ public class JogoDuplicacaoService {
     private final GeneroConfigRepository generoRepository;
     private final IndoleConfigRepository indoleRepository;
     private final MembroCorpoConfigRepository membroCorpoRepository;
+    private final MoedaConfigRepository moedaRepository;
+    private final DinheiroInicialRepository dinheiroRepository;
     private final ConfiguracaoNivelRepository nivelRepository;
     private final PresencaConfigRepository presencaRepository;
     private final ConfiguracaoRacaRepository racaRepository;
@@ -140,6 +142,8 @@ public class JogoDuplicacaoService {
         copiarEquipamentoInicial(classes, itens);
         copiarEquipamentoInicialDasRacas(racas, itens);
         copiarHabilidades(jogoOrigemId, novoJogo);
+        var moedas = copiarMoedas(jogoOrigemId, novoJogo);
+        copiarDinheiroInicial(classes, racas, moedas, novoJogo);
         copiarDificuldadesNpc(jogoOrigemId, novoJogo, atributos);
         copiarRegras(jogoOrigemId, novoJogo, atributos, aptidoes, bonus);
 
@@ -672,6 +676,39 @@ public class JogoDuplicacaoService {
                 }
             }
             npcRepository.save(copia);
+        }
+    }
+
+    private Map<Long, MoedaConfig> copiarMoedas(Long jogoOrigemId, Jogo novoJogo) {
+        return copiar(moedaRepository.findByJogoIdOrderByOrdemExibicaoAscIdAsc(jogoOrigemId), MoedaConfig::getId,
+                original -> moedaRepository.save(MoedaConfig.builder()
+                        .jogo(novoJogo)
+                        .nome(original.getNome())
+                        .cor(original.getCor())
+                        .ordemExibicao(original.getOrdemExibicao())
+                        .relacao(original.getRelacao())
+                        .valorBase(original.getValorBase())
+                        .precoCatalogo(original.isPrecoCatalogo())
+                        .build()));
+    }
+
+    private void copiarDinheiroInicial(Map<Long, ClassePersonagem> classes, Map<Long, Raca> racas,
+                                       Map<Long, MoedaConfig> moedas, Jogo novoJogo) {
+        classes.forEach((antigoId, classe) -> copiarDinheiro(
+                dinheiroRepository.findByClasseId(antigoId), moedas, novoJogo, classe.getId(), null));
+        racas.forEach((antigoId, raca) -> copiarDinheiro(
+                dinheiroRepository.findByRacaId(antigoId), moedas, novoJogo, null, raca.getId()));
+    }
+
+    private void copiarDinheiro(List<DinheiroInicial> originais, Map<Long, MoedaConfig> moedas, Jogo novoJogo,
+                                Long classeId, Long racaId) {
+        for (DinheiroInicial original : originais) {
+            MoedaConfig moeda = moedas.get(original.getMoedaId());
+            if (moeda != null) {
+                dinheiroRepository.save(DinheiroInicial.builder()
+                        .jogoId(novoJogo.getId()).classeId(classeId).racaId(racaId)
+                        .moedaId(moeda.getId()).quantidade(original.getQuantidade()).build());
+            }
         }
     }
 

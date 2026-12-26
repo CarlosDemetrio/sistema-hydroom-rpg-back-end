@@ -978,3 +978,5 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - Pacotes BE-120, FE-193, BE-121, FE-194 (Baobá) prontos. Decisão (o dono deixou comigo): conflito soma METADE da diferença ao dano; Baobá refaz conta, motor e números esperados.
 - BE-121/FE-194 com metade da diferença (vale sobre o texto do LOTE-11.md); motor em pacotes/BE-121-MotorDeConflito.java.txt. Baobá dispensada.
 - FE-197 integrado em fix/fe-juncao-11. Pendente anotado: converter preço ao importar sem as moedas exige servidor (a tela avisa). Angico no FE-196.
+- BE-119 na junção provado (12 classes, ver junc11b.log).
+- Dono (26/12 16:15): magia tem dano maior que arma; magia de grande porte, saindo a tempo, elimina fácil um grupo de guerreiros. Analista - Jabuticaba refaz números das habilidades e o conflito (preparo que pode ser interrompido).

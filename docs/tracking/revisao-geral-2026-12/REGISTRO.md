@@ -731,3 +731,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - **BE-94 e BE-98 integrados (ad642009, 112 verdes na junção; 322 H2 e 37 PostgreSQL na ponta).** Vedeta confere a diferença. Próximo: jar de QA com a ascensão e o Vigia no ciclo inteiro.
 - QA lote 3 parte 1 (Vigia): Sessão, dados, detalhe em 21 listas e criação passaram. F1: "Recuperamos o que você tinha preenchido" com formulário vazio, com o Esmeril.
 - FE-112 APROVADO e integrado nas telas. QA ligado com a ascensão (qa-lote3.jar) sobre o banco antigo ficha_ux.
+- FE-97 construído (45e178f2). Decisão: lista de até 2 colunas mantém o teto de 720 com o painel aberto; listas do jogo com 40rem; a meta de vão vira "não piorar"; 56% de altura com a escada aceito. Depois 3a Cotovia e FE-98.

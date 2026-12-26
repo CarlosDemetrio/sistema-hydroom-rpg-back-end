@@ -137,7 +137,8 @@ class JogoDuplicacaoServiceIntegrationTest {
     @DisplayName("jogo duplicado nasce com as mesmas partes desligadas")
     void deveCopiarAsPartesDesligadas() {
         regrasJogoRepository.save(RegrasJogo.builder().jogo(jogoOrigem)
-                .partesDesligadas(Set.of("PROSPECCAO")).danoMembroAfetaVidaTotal(false).build());
+                .partesDesligadas(Set.of("PROSPECCAO")).danoMembroAfetaVidaTotal(false)
+                .danoExcedenteContinua(true).build());
 
         Jogo novo = jogoDuplicacaoService.duplicar(jogoOrigem.getId(), "Cópia Com Regras");
         entityManager.flush();
@@ -146,6 +147,7 @@ class JogoDuplicacaoServiceIntegrationTest {
         PartesDoJogo partes = partesDoJogoService.doJogo(novo.getId());
         assertThat(partes.desligadas()).containsExactlyInAnyOrder(ParteDoJogo.PROSPECCAO, ParteDoJogo.INFLUENCIA, ParteDoJogo.BADALARES);
         assertThat(partes.danoMembroAfetaVidaTotal()).isFalse();
+        assertThat(partes.danoExcedenteContinua()).isTrue();
     }
 
     private void setAuthentication(String email, String role) {

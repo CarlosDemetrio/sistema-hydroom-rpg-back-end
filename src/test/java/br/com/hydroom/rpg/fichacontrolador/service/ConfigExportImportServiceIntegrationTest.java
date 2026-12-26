@@ -51,6 +51,8 @@ class ConfigExportImportServiceIntegrationTest {
     @Autowired private ObjectMapper objectMapper;
     @Autowired private RegrasJogoRepository regrasJogoRepository;
     @Autowired private PartesDoJogoService partesDoJogoService;
+    @Autowired private RegrasJogoService regrasJogoService;
+    @Autowired private br.com.hydroom.rpg.fichacontrolador.repository.MembroCorpoConfigRepository membroCorpoRepository;
 
     private static final AtomicInteger counter = new AtomicInteger();
 
@@ -205,7 +207,10 @@ class ConfigExportImportServiceIntegrationTest {
     void deveLevarAsRegrasNoArquivo() {
         regrasJogoRepository.save(RegrasJogo.builder().jogo(jogoA)
                 .partesDesligadas(Set.of("ESSENCIA", "PESO_CARGA"))
-                .danoMembroAfetaVidaTotal(false).build());
+                .danoMembroAfetaVidaTotal(false).danoExcedenteContinua(true).build());
+        membroCorpoRepository.save(br.com.hydroom.rpg.fichacontrolador.model.MembroCorpoConfig.builder()
+                .jogo(jogoA).nome("Cauda").porcentagemVida(new java.math.BigDecimal("0.10"))
+                .posicao(br.com.hydroom.rpg.fichacontrolador.model.enums.PosicaoNoCorpo.PE_DIREITO).build());
 
         String arquivo = objectMapper.writeValueAsString(configExportImportService.exportar(jogoA.getId()));
         configExportImportService.importar(jogoB.getId(), objectMapper.readValue(arquivo, ConfigImportRequest.class));
@@ -216,13 +221,18 @@ class ConfigExportImportServiceIntegrationTest {
         assertThat(partes.desligadas())
                 .containsExactlyInAnyOrder(ParteDoJogo.ESSENCIA, ParteDoJogo.PESO_CARGA, ParteDoJogo.INFLUENCIA, ParteDoJogo.BADALARES);
         assertThat(partes.danoMembroAfetaVidaTotal()).isFalse();
+        assertThat(partes.danoExcedenteContinua()).isTrue();
+        assertThat(regrasJogoService.buscar(jogoB.getId()).danoExcedenteContinua()).isTrue();
+        assertThat(membroCorpoRepository.findByJogoIdOrderByOrdemExibicao(jogoB.getId()))
+                .extracting(br.com.hydroom.rpg.fichacontrolador.model.MembroCorpoConfig::getPosicao)
+                .containsExactly(br.com.hydroom.rpg.fichacontrolador.model.enums.PosicaoNoCorpo.PE_DIREITO);
     }
 
     @Test
     @DisplayName("arquivo sem as regras não mexe nas partes do jogo")
     void arquivoSemRegrasNaoMexe() {
         regrasJogoRepository.save(RegrasJogo.builder().jogo(jogoB)
-                .partesDesligadas(Set.of("AMEACA")).build());
+                .partesDesligadas(Set.of("AMEACA")).danoExcedenteContinua(true).build());
         String antigo = """
                 {"jogoNome":"Antigo","atributos":[],"tiposAptidao":[],"aptidoes":[],"bonus":[],"classes":[],
                  "dadosProspeccao":[],"generos":[],"indoles":[],"membrosCorpo":[],"niveis":[],
@@ -235,6 +245,22 @@ class ConfigExportImportServiceIntegrationTest {
 
         assertThat(partesDoJogoService.doJogo(jogoB.getId()).desligadas())
                 .containsExactlyInAnyOrder(ParteDoJogo.AMEACA, ParteDoJogo.INFLUENCIA, ParteDoJogo.BADALARES);
+        assertThat(partesDoJogoService.doJogo(jogoB.getId()).danoExcedenteContinua()).isTrue();
+    }
+
+    @Test
+    @DisplayName("o excedente nasce desligado, grava e não muda quando vem nulo")
+    void regraDoExcedente() {
+        assertThat(regrasJogoService.buscar(jogoA.getId()).danoExcedenteContinua()).isFalse();
+
+        regrasJogoService.atualizar(jogoA.getId(), new br.com.hydroom.rpg.fichacontrolador.dto.request
+                .AtualizarRegrasJogoRequest(null, null, null, null, null, null, null, null, null, null, null, true));
+        regrasJogoService.atualizar(jogoA.getId(), new br.com.hydroom.rpg.fichacontrolador.dto.request
+                .AtualizarRegrasJogoRequest(null, null));
+        entityManager.flush();
+        entityManager.clear();
+
+        assertThat(regrasJogoService.buscar(jogoA.getId()).danoExcedenteContinua()).isTrue();
     }
 
     @Test

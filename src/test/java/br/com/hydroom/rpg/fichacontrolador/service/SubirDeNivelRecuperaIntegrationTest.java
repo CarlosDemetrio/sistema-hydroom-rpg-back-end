@@ -339,6 +339,23 @@ class SubirDeNivelRecuperaIntegrationTest {
         assertThat(regrasService.buscar(destino).subirNivelRecupera()).isFalse();
     }
 
+    @Test
+    @DisplayName("Curar tudo de antes da subida deixa de ser desfazível")
+    void curarTudoAntesDeSubir() {
+        acao("g1", TipoAcaoSessao.MEMBRO, -5, membroId);
+        jdbc.update("UPDATE ficha_vida SET vida_atual = vida_total WHERE ficha_id = ?", fichaId);
+        vidaService.aplicarAcoes(fichaId, List.of(new AcaoSessaoRequest("cura-" + fichaId,
+                TipoAcaoSessao.CURAR_TUDO, null, null, null, null, null)));
+        sincronizar();
+
+        conceder(NIVEL_2);
+        var resultado = vidaService.aplicarAcoes(fichaId, List.of(new AcaoSessaoRequest("volta-" + fichaId,
+                TipoAcaoSessao.DESFAZER, null, null, "cura-" + fichaId, null, null))).resultados().getFirst();
+
+        assertThat(resultado.motivo()).isEqualTo("A ficha foi restaurada depois disso");
+        assertThat(danoNosMembros()).isZero();
+    }
+
     private long versao() {
         return jdbc.queryForObject("SELECT versao_regras FROM jogos WHERE id = ?", Long.class, jogo.getId());
     }

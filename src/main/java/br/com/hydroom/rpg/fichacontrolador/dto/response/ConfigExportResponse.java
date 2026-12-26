@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.dto.response;
 
+import br.com.hydroom.rpg.fichacontrolador.model.enums.PosicaoNoCorpo;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Max;
@@ -102,11 +103,13 @@ public record ConfigExportResponse(
             /* Nulo em arquivo antigo: a Influência do jogo fica como está */
             InfluenciaExport influencia,
             /* Só vem verdadeiro: ligar os Badalares. Nulo deixa como está */
-            Boolean badalaresLigados
+            Boolean badalaresLigados,
+            /* Nulo em arquivo antigo: a escolha do jogo fica como está */
+            Boolean danoExcedenteContinua
     ) {
         public RegrasExport(List<String> partesDesligadas, Boolean danoMembroAfetaVidaTotal,
                             List<FaixaCargaExport> faixasCarga) {
-            this(partesDesligadas, danoMembroAfetaVidaTotal, faixasCarga, null, null, null, null, null, null, null, null, null, null, null, null);
+            this(partesDesligadas, danoMembroAfetaVidaTotal, faixasCarga, null, null, null, null, null, null, null, null, null, null, null, null, null);
         }
     }
 
@@ -218,8 +221,14 @@ public record ConfigExportResponse(
     public record MembroCorpoExport(
             String nome,
             BigDecimal porcentagemVida,
-            Integer ordemExibicao
-    ) {}
+            Integer ordemExibicao,
+            /* A gravada; nula: vem do nome */
+            PosicaoNoCorpo posicao
+    ) {
+        public MembroCorpoExport(String nome, BigDecimal porcentagemVida, Integer ordemExibicao) {
+            this(nome, porcentagemVida, ordemExibicao, null);
+        }
+    }
 
     public record NivelExport(
             Integer nivel,

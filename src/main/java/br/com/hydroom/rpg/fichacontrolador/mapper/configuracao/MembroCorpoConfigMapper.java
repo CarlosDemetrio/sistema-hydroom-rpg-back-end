@@ -15,6 +15,7 @@ public interface MembroCorpoConfigMapper {
     @Mapping(target = "jogoId", source = "jogo.id")
     @Mapping(target = "dataCriacao", source = "createdAt")
     @Mapping(target = "dataUltimaAtualizacao", source = "updatedAt")
+    @Mapping(target = "posicao", source = "posicaoEfetiva")
     MembroCorpoResponse toResponse(MembroCorpoConfig entity);
 
     @Mapping(target = "id", ignore = true)

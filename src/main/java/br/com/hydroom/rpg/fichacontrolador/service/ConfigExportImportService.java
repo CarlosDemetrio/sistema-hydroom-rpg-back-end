@@ -266,7 +266,7 @@ public class ConfigExportImportService {
 
         var membrosCorpo = listaMembros.stream()
                 .map(m -> new ConfigExportResponse.MembroCorpoExport(
-                        m.getNome(), m.getPorcentagemVida(), m.getOrdemExibicao()))
+                        m.getNome(), m.getPorcentagemVida(), m.getOrdemExibicao(), m.getPosicao()))
                 .toList();
 
         var niveis = ativos(nivelRepository.findByJogoIdOrderByNivel(jogoId)).stream()
@@ -480,7 +480,8 @@ public class ConfigExportImportService {
                 tabelaNpcService.exportar(jogoId),
                 new ConfigExportResponse.InfluenciaExport(partes.ligada(ParteDoJogo.INFLUENCIA),
                         influenciaService.configGravada(jogoId)),
-                partes.ligada(ParteDoJogo.BADALARES) ? true : null);
+                partes.ligada(ParteDoJogo.BADALARES) ? true : null,
+                partes.danoExcedenteContinua());
 
         log.info("Configurações exportadas do jogo ID={}", jogoId);
         return new ConfigExportResponse(
@@ -637,6 +638,7 @@ public class ConfigExportImportService {
                     .jogo(jogo)
                     .nome(item.nome())
                     .porcentagemVida(item.porcentagemVida())
+                    .posicao(item.posicao())
                     .ordemExibicao(ou(item.ordemExibicao(), 0))
                     .build(), membroCorpoRepository::save);
         }
@@ -1007,7 +1009,9 @@ public class ConfigExportImportService {
                         regras.subirNivelRecupera(),
                         regras.dadoTeste(),
                         regras.evolucaoCompanheiro(),
-                        regras.limiteCompanheiros()));
+                        regras.limiteCompanheiros(),
+                        null,
+                        regras.danoExcedenteContinua()));
         if (regras.faixasCarga() != null) {
             importarFaixas(jogoId, regras.faixasCarga());
         }

@@ -106,11 +106,13 @@ public record ConfigExportResponse(
             Boolean badalaresLigados,
             /* Nulo em arquivo antigo: a escolha do jogo fica como está */
             Boolean danoExcedenteContinua,
-            br.com.hydroom.rpg.fichacontrolador.model.enums.EntregaHabilidade entregaHabilidade
+            br.com.hydroom.rpg.fichacontrolador.model.enums.EntregaHabilidade entregaHabilidade,
+            /* Nulo em arquivo antigo e quando o jogo usa o padrão: as regras da luta ficam como estão */
+            br.com.hydroom.rpg.fichacontrolador.model.ConfigConflito conflito
     ) {
         public RegrasExport(List<String> partesDesligadas, Boolean danoMembroAfetaVidaTotal,
                             List<FaixaCargaExport> faixasCarga) {
-            this(partesDesligadas, danoMembroAfetaVidaTotal, faixasCarga, null, null, null, null, null, null, null, null, null, null, null, null, null, null);
+            this(partesDesligadas, danoMembroAfetaVidaTotal, faixasCarga, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null);
         }
     }
 

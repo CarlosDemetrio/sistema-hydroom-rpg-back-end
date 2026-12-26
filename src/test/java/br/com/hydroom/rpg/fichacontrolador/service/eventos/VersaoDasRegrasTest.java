@@ -538,6 +538,8 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
 
     /** Gravam outra coisa (fichas, carteira...): do pacote, só leem. */
     private static final Set<String> SO_LE = Set.of(
+            // Grava em RegrasJogo só o campo da luta, que o pacote não leva
+            "RegrasConflitoService",
             "CarteiraService",
             "FichaAjusteService",
             "FichaAparenciaService",

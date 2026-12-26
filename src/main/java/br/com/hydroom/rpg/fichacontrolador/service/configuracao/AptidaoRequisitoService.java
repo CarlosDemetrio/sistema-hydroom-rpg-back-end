@@ -11,6 +11,7 @@ import br.com.hydroom.rpg.fichacontrolador.repository.*;
 import br.com.hydroom.rpg.fichacontrolador.service.AvaliadorRequisitos;
 import br.com.hydroom.rpg.fichacontrolador.service.MesmoJogo;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -47,6 +48,8 @@ public class AptidaoRequisitoService {
 
     /** Substitui todas as condições da aptidão. */
     public void trocar(AptidaoConfig dona, List<AptidaoRequisitoRequest> pedido) {
+        // Antes de ler as antigas: dois Mestres juntos deixariam as duas listas, como alternativas
+        entityManager.lock(dona, LockModeType.PESSIMISTIC_WRITE);
         Long jogoId = dona.getJogo().getId();
         List<AptidaoRequisito> novos = montar(dona, pedido);
         if (!novos.isEmpty() && !alcancavel(jogoId, dona.getId(), novos)) {

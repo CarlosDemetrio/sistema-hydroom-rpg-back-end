@@ -883,3 +883,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-165 ícones (b6602560, Maracá, dispensado): 156 = 156 do servidor, sem script nem link; 3a do Orquestrador por conferência; juntando em fix/fe-juncao-7.
 - FE-176 entregue (9e8b1843, Pandeiro): 31 -> 9 pedidos em 1280. 3a Revisor - Chocalho.
 - FE-176 APROVADO e integrado (esperado dos kits acertado no teste). Suíte final das telas 5745 verde. Fila: menu mantém contagens quando o jogo vira nulo (preparado.next(null)). Pandeiro e Chocalho dispensados.
+- 26/12 07:15: SERVIDOR NO AR e966fc37 (itens e kits), 36 s fora. Volta: ficha-api-volta:dcc5fa25 com as telas 7e5c78d7; cópia ficha-20261226-101143Z.dump. Telas congeladas 11364fa8 (origem 1797f22c), falta a passada final do Vigia.

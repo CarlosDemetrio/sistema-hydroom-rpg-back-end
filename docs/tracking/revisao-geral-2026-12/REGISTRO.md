@@ -763,3 +763,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-141 APROVADO e integrado em fix/fe-juncao-7.
 - FE-105 integrado em fix/fe-juncao-7 (depende do BE-72, já no ar). Sabiá dispensada.
 - FE-98 entregue (27eb6e19, b8a2ce51; 413 verdes): lista abre com o detalhe no monitor grande. Ocupação de 89% em listas estreitas aceita. 3a Cotovia. Anotado: lista diz "custo 4, 4, 4" e o detalhe "paga 4, 0, 0" em vantagem de custo fixo (ligado ao modo de custo, com o dono).
+- BE-91 (3a Vedeta): 3 ajustes pequenos, com a Escora. Publicar SÓ junto com o FE-149, que passa à frente do FE-99, com a Láurea.

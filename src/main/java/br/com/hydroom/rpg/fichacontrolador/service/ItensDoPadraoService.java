@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Itens do catálogo padrão para um jogo que já existe: o Mestre vê o que falta e escolhe o que entra.
@@ -54,6 +55,10 @@ public class ItensDoPadraoService {
         Map<String, Long> apagados = apagados("item_configs", jogoId);
         MoedaConfig moeda = moedaDosPrecos(jogoId);
         MontagemDeItem.Alvos alvos = alvos(jogoId);
+        Set<String> raridades = nomesComApagados("raridade_item_configs", jogoId,
+                raridadeRepository.findByJogoIdOrderByOrdemExibicao(jogoId).stream().map(RaridadeItemConfig::getNome));
+        Set<String> tipos = nomesComApagados("tipo_item_configs", jogoId,
+                tipoRepository.findByJogoIdOrderByOrdemExibicao(jogoId).stream().map(TipoItemConfig::getNome));
 
         return padrao.getDefaultItens().stream().map(dto -> {
             String chave = chave(dto.nome());
@@ -62,6 +67,12 @@ public class ItensDoPadraoService {
             List<String> avisos = new ArrayList<>();
             Preco preco = preco(dto, moeda);
             if (situacao == Situacao.NOVO) {
+                if (!raridades.contains(chave(dto.raridadeNome()))) {
+                    avisos.add("Cria a raridade " + dto.raridadeNome() + ".");
+                }
+                if (!tipos.contains(chave(dto.tipoNome()))) {
+                    avisos.add("Cria o tipo " + dto.tipoNome() + ".");
+                }
                 // Só para colher os avisos: nada é gravado
                 montagem.item(jogo, dto, null, null, alvos, avisos);
                 if (preco.aviso() != null) {
@@ -106,7 +117,7 @@ public class ItensDoPadraoService {
             if (ativos.contains(chave)) {
                 ignorados++;
             } else if (apagados.containsKey(chave)) {
-                restaurar(apagados.get(chave));
+                restaurar(apagados.get(chave)).forEach(aviso -> avisos.add(dto.nome() + ": " + aviso));
                 restaurados++;
             } else {
                 RaridadeItemConfig raridade = raridades.computeIfAbsent(dto.raridadeNome(), n -> raridade(jogo, n));
@@ -164,6 +175,13 @@ public class ItensDoPadraoService {
                         .collect(Collectors.toMap(AptidaoConfig::getNome, Function.identity(), (a, b) -> a)));
     }
 
+    /** Excluído conta como existente: ele volta em vez de ser criado. */
+    private Set<String> nomesComApagados(String tabela, Long jogoId, Stream<String> ativos) {
+        Set<String> nomes = new HashSet<>(apagados(tabela, jogoId).keySet());
+        ativos.forEach(nome -> nomes.add(chave(nome)));
+        return nomes;
+    }
+
     private Set<String> nomesAtivos(Long jogoId) {
         return itemRepository.findByJogoIdOrderByOrdemExibicao(jogoId).stream()
                 .map(i -> chave(i.getNome())).collect(Collectors.toSet());
@@ -188,12 +206,34 @@ public class ItensDoPadraoService {
                         .filter(t -> t.nome().equals(nome)).findFirst().orElseThrow())));
     }
 
-    /** O item volta como estava, com a raridade e o tipo que ele já tinha. */
-    private void restaurar(Long itemId) {
+    /**
+     * O item volta como estava, com a raridade e o tipo que ele já tinha. O efeito cujo alvo foi excluído
+     * nesse meio-tempo sai, com aviso: apontando para nada, ele derrubaria a mochila de quem tem o item.
+     */
+    private List<String> restaurar(Long itemId) {
+        List<String> avisos = new ArrayList<>();
+        semAlvo("atributo_alvo_id", "atributo_config", itemId, avisos);
+        semAlvo("bonus_alvo_id", "bonus_config", itemId, avisos);
+        semAlvo("aptidao_alvo_id", "aptidao_config", itemId, avisos);
         ativar("raridade_item_configs",
                 "select raridade_id from item_configs where id = :id", itemId);
         ativar("tipo_item_configs", "select tipo_id from item_configs where id = :id", itemId);
         reativar(ItemConfig.class, "item_configs", itemId);
+        return avisos;
+    }
+
+    @SuppressWarnings("unchecked")
+    private void semAlvo(String coluna, String tabela, Long itemId, List<String> avisos) {
+        List<Object[]> efeitos = entityManager.createNativeQuery("select e.id, a.nome from item_efeitos e join "
+                        + tabela + " a on a.id = e." + coluna + " where e.item_config_id = :id and a.deleted_at is not null")
+                .setParameter("id", itemId)
+                .getResultList();
+        for (Object[] efeito : efeitos) {
+            entityManager.createNativeQuery("delete from item_efeitos where id = :id")
+                    .setParameter("id", ((Number) efeito[0]).longValue())
+                    .executeUpdate();
+            avisos.add("Volta sem o bônus em " + efeito[1] + ": o jogo não tem mais esse alvo.");
+        }
     }
 
     private void ativar(String tabela, String consulta, Long itemId) {

@@ -93,6 +93,47 @@ class ItensDoPadraoIntegrationTest {
     }
 
     @Test
+    @DisplayName("Restaurado sem o efeito cujo alvo foi excluído, com aviso, e a mochila abre")
+    void restauraSemAlvo() {
+        jdbc.update("UPDATE item_configs SET deleted_at = CURRENT_TIMESTAMP WHERE jogo_id = ? "
+                + "AND nome = 'Placa Completa'", jogo);
+        jdbc.update("UPDATE aptidao_config SET deleted_at = CURRENT_TIMESTAMP WHERE jogo_id = ? "
+                + "AND nome = 'Furtividade'", jogo);
+        sincronizar();
+
+        assertThat(acrescentar("Placa Completa").avisos()).containsExactly(
+                "Placa Completa: Volta sem o bônus em Furtividade: o jogo não tem mais esse alvo.");
+
+        Long ficha = fichaService.criar(new CreateFichaRequest(
+                jogo, "Herói", null, null, null, null, null, null, false)).getId();
+        itemService.adicionarItem(ficha, new FichaItemAdicionarRequest(item("Placa Completa").getId(), 1, null, null),
+                mestre.getId());
+        sincronizar();
+        assertThat(itemService.listarItens(ficha, mestre.getId())).singleElement().satisfies(linha ->
+                assertThat(linha.getItemConfig().getEfeitos())
+                        .isNotEmpty()
+                        .noneMatch(e -> e.getAptidaoAlvo() != null));
+    }
+
+    @Test
+    @DisplayName("A prévia avisa quando trazer o item cria a raridade ou o tipo")
+    void previaAvisaCriacao() {
+        sumir("Adaga");
+        String raridade = previa("Adaga").raridade();
+        assertThat(previa("Adaga").avisos()).noneMatch(a -> a.startsWith("Cria"));
+
+        jdbc.update("UPDATE raridade_item_configs SET nome = 'Trivial' WHERE jogo_id = ? AND nome = ?",
+                jogo, raridade);
+        jdbc.update("UPDATE tipo_item_configs SET deleted_at = CURRENT_TIMESTAMP WHERE jogo_id = ? AND nome = ?",
+                jogo, previa("Adaga").tipo());
+        sincronizar();
+
+        // O tipo excluído volta em vez de ser criado
+        assertThat(previa("Adaga").avisos()).filteredOn(a -> a.startsWith("Cria"))
+                .containsExactly("Cria a raridade " + raridade + ".");
+    }
+
+    @Test
     @DisplayName("Preço vai para a moeda do jogo, arredondado para cima com aviso")
     void precos() {
         sumir("Placa Completa", "Tocha", "Espada Curta");

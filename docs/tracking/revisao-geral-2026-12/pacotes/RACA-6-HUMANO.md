@@ -1,6 +1,6 @@
 # Humano · o povo que não ganhou nada
 
-*Sem asa, sem garra, sem fogo, sem fresta. Sobrou a manhã seguinte.*
+*Não nasceram com nenhum dom, então aprenderam a copiar o de todos.*
 
 **A lenda.** Na descrição das raças, o Humano é o que aprende qualquer ofício, aguenta o que não devia e constrói cidades. Você ainda não ditou uma lenda para eles, então o que vem a seguir é proposta.
 

@@ -1,6 +1,6 @@
 # Karzarcryer · os dragões que ficaram do lado de cá
 
-*O fogo não é a arma deles. É a casa.*
+*Filhos de dragões, com escamas quentes e um temperamento difícil de segurar.*
 
 **A lenda.** Descendem dos dragões do plano do fogo. Têm escamas quentes, sangue que ferve, um estômago que aceita metal derretido e um temperamento famoso, que chega às cidades antes deles.
 

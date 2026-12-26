@@ -1,6 +1,6 @@
 # Hankráz · os irmãos "do mau"
 
-*Toda porta tem dois lados. Só contaram a história de um.*
+*Andam entre os mundos e carregam uma fama ruim que o irmão espalhou.*
 
 **A lenda.** O primordial dos Hankráz e o dos Ikarúz eram irmãos e tomaram caminhos diferentes. Um ficou com a fama boa. O outro ficou com a outra.
 

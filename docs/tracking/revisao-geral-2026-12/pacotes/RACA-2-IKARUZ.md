@@ -1,12 +1,12 @@
 # Ikarúz · os mensageiros que devolveram a mensagem
 
-*Pequenos demais para brigar no chão. Altos demais para precisar.*
+*Pequenos e frágeis no chão, donos do céu quando abrem as asas.*
 
 **A lenda.** Os Ikarúz foram aliados dos 12 deuses. O primordial deles tinha um irmão, o primordial dos Hankráz, e os dois tomaram caminhos diferentes. Um dia, os Ikarúz também se afastaram dos deuses.
 
 **O que o povo conta (proposta).** O primordial se chamava Ikár e levava os recados dos 12 pelo céu. Foi ele quem leu a sentença ao titã Atlas, e foi ele quem denunciou o próprio irmão, Hankrá, por deixar escapar os filhos do titã. Anos depois, os deuses lhe deram outra ordem parecida. Ikár viu os netos de Atlas ainda pagando a pena, dobrou a carta e a devolveu sem ler. Os 12 não puderam tirar as asas, que não tinham dado. Tiraram o tamanho.
 
-**O que os outros contam.** Que Ikarúz é orgulhoso. Eles respondem que é só o ângulo: tudo parece orgulho quando se olha de baixo.
+**O que os outros contam.** Que Ikarúz é orgulhoso. Um povo que já falou em nome dos deuses não aprende rápido a pedir ajuda, e muita gente tomou isso por desprezo.
 
 | As três classes | Papel | Em uma linha |
 |---|---|---|

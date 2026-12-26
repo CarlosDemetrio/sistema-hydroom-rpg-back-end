@@ -1,6 +1,6 @@
 # Atlas · filhos de quem segurou o céu
 
-*Quatro braços. Nenhum deles nasceu para carregar o mundo dos outros, mas foi isso que mandaram fazer.*
+*Gigantes de quatro braços, descendentes do titã que foi condenado a segurar o céu.*
 
 **A lenda.** Antes dos 12 deuses havia os titãs. Houve guerra, os titãs perderam, e o maior deles recebeu a pena de sustentar o céu nos ombros, para sempre. O nome dele era Atlas, e o povo inteiro leva esse nome.
 

@@ -1,6 +1,6 @@
 # Anakarys · os que chegam antes do barulho
 
-*Eles não caçam por fome. Fome é só quando a caça dá errado.*
+*Caçadores de garras e presas, que acham qualquer um pelo cheiro.*
 
 **A lenda.** Um povo de predadores: garra, presa, faro e um jeito de andar que ignora parede. Você ainda não ditou uma lenda para eles, então o que vem a seguir é proposta.
 

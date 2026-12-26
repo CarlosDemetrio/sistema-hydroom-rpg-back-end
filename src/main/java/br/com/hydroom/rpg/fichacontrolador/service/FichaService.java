@@ -120,6 +120,7 @@ public class FichaService {
     private final FichaValidationService fichaValidationService;
     private final FichaResumoService fichaResumoService;
     private final VantagemAutoConcessaoService vantagemAutoConcessaoService;
+    private final HabilidadeProgressaoService habilidadeProgressaoService;
     private final PontosFichaService pontosFichaService;
     private final KitInicialService kitInicialService;
     private final CarteiraLancamentos carteiraLancamentos;
@@ -244,6 +245,7 @@ public class FichaService {
         // 8. Auto-conceder vantagens pré-definidas para nível 1 (classe + raça)
         List<FichaVantagem> autoVantagens =
                 vantagemAutoConcessaoService.concederVantagensParaNivel(ficha, 1);
+        habilidadeProgressaoService.aoAlcancar(ficha, 0, Objects.requireNonNullElse(ficha.getNivel(), 1));
 
         kitInicialService.reconciliar(ficha);
 
@@ -605,6 +607,12 @@ public class FichaService {
                         fichaAtualizada.getClasse() != null ? fichaAtualizada.getClasse().getId() : null);
         if (trocouDePerfil && fichaAtualizada.getStatus() == FichaStatus.RASCUNHO) {
             vantagemAutoConcessaoService.trocarPreDefinidas(fichaAtualizada);
+            // Trocar de classe nunca tira habilidade; a nova entrega as que o nível já alcançou
+            if (!Objects.equals(classeAnterior,
+                    fichaAtualizada.getClasse() != null ? fichaAtualizada.getClasse().getId() : null)) {
+                habilidadeProgressaoService.aoAlcancar(fichaAtualizada, 0,
+                        Objects.requireNonNullElse(fichaAtualizada.getNivel(), 1));
+            }
         }
 
         kitInicialService.reconciliar(fichaAtualizada);
@@ -1044,6 +1052,7 @@ public class FichaService {
             for (int n = nivelAnterior + 1; n <= novoNivel; n++) {
                 vantagemAutoConcessaoService.concederVantagensParaNivel(ficha, n);
             }
+            habilidadeProgressaoService.aoAlcancar(ficha, nivelAnterior, novoNivel);
 
             companheirosService.crescer(ficha, nivelAnterior);
             recalcular(ficha);
@@ -1620,6 +1629,7 @@ public class FichaService {
                 .map(h -> FichaHabilidade.builder()
                         .ficha(novaFicha)
                         .habilidadeConfig(h.getHabilidadeConfig())
+                        .anteriores(new ArrayList<>(h.getAnteriores()))
                         .nome(h.getNome())
                         .danoEfeito(h.getDanoEfeito())
                         .descricao(h.getDescricao())
@@ -1815,6 +1825,7 @@ public class FichaService {
             for (int n = anterior + 1; n <= novo; n++) {
                 vantagemAutoConcessaoService.concederVantagensParaNivel(ficha, n);
             }
+            habilidadeProgressaoService.aoAlcancar(ficha, anterior, novo);
             companheirosService.crescer(ficha, anterior);
         }
         recalcular(ficha);

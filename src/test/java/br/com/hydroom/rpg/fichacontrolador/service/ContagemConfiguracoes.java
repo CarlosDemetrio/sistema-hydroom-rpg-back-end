@@ -45,6 +45,10 @@ final class ContagemConfiguracoes {
                         "SELECT COUNT(e) FROM " + entidade + " e WHERE " + caminho + " = :jogoId", Long.class)
                 .setParameter("jogoId", jogoId)
                 .getSingleResult()));
+        contagem.put("HabilidadeConfig com anterior", em.createQuery("SELECT COUNT(e) FROM HabilidadeConfig e "
+                        + "WHERE e.jogo.id = :jogoId AND e.evoluiDe IS NOT NULL", Long.class)
+                .setParameter("jogoId", jogoId)
+                .getSingleResult());
         return contagem;
     }
 

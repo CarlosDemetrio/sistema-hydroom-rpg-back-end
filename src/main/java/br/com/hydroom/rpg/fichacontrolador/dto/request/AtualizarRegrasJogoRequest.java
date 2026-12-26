@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.dto.request;
 
+import br.com.hydroom.rpg.fichacontrolador.model.enums.EntregaHabilidade;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.EvolucaoCompanheiro;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ModoCustoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
@@ -14,7 +15,8 @@ public record AtualizarRegrasJogoRequest(Map<ParteDoJogo, Boolean> partes, Boole
                                          EvolucaoCompanheiro evolucaoCompanheiro,
                                          /* 0 tira o limite */
                                          Integer limiteCompanheiros, Boolean entradaComAprovacao,
-                                         Boolean danoExcedenteContinua) {
+                                         Boolean danoExcedenteContinua,
+                                         EntregaHabilidade entregaHabilidade) {
 
     public AtualizarRegrasJogoRequest(Map<ParteDoJogo, Boolean> partes, Boolean danoMembroAfetaVidaTotal,
                                       ModoCustoVantagem modoCustoVantagem,
@@ -24,7 +26,7 @@ public record AtualizarRegrasJogoRequest(Map<ParteDoJogo, Boolean> partes, Boole
                                       Boolean entradaComAprovacao) {
         this(partes, danoMembroAfetaVidaTotal, modoCustoVantagem, atributoVidaId, atributoEssenciaId,
                 atributoCargaId, subirNivelRecupera, dadoTeste, evolucaoCompanheiro, limiteCompanheiros,
-                entradaComAprovacao, null);
+                entradaComAprovacao, null, null);
     }
 
     public AtualizarRegrasJogoRequest(Map<ParteDoJogo, Boolean> partes, Boolean danoMembroAfetaVidaTotal,

@@ -422,11 +422,7 @@ public class ConfigExportImportService {
                         i.getTags(), i.getIcone()))
                 .toList();
 
-        var habilidades = ativos(habilidadeRepository.findByJogoIdOrderByOrdemExibicao(jogoId)).stream()
-                .map(h -> new ConfigExportResponse.HabilidadeExport(
-                        h.getNome(), h.getDescricao(), h.getDanoEfeito(), h.getOrdemExibicao(),
-                        h.getCustoEssencia(), h.getTags(), h.getBadalares()))
-                .toList();
+        var habilidades = exportarHabilidades(jogoId);
 
         var badalares = ativos(badalarRepository.findByJogoIdOrderByOrdemExibicao(jogoId)).stream()
                 .map(b -> new ConfigExportResponse.BadalarExport(
@@ -481,7 +477,8 @@ public class ConfigExportImportService {
                 new ConfigExportResponse.InfluenciaExport(partes.ligada(ParteDoJogo.INFLUENCIA),
                         influenciaService.configGravada(jogoId)),
                 partes.ligada(ParteDoJogo.BADALARES) ? true : null,
-                partes.danoExcedenteContinua());
+                partes.danoExcedenteContinua(),
+                partes.entregaHabilidade());
 
         log.info("Configurações exportadas do jogo ID={}", jogoId);
         return new ConfigExportResponse(
@@ -821,19 +818,7 @@ public class ConfigExportImportService {
         aptidoesNovas.forEach((aptidao, item) -> importarRequisitosDeAptidao(
                 aptidao, item, vantagens, racas, classes, atributos, aptidoes));
 
-        // Habilidades
-        for (var item : request.habilidades()) {
-            gravar(HabilidadeConfig.class, jogoId, "nome", item.nome(), item, HabilidadeConfig.builder()
-                    .jogo(jogo)
-                    .nome(item.nome())
-                    .descricao(item.descricao())
-                    .danoEfeito(item.danoEfeito())
-                    .custoEssencia(HabilidadeConfigService.semZero(item.custoEssencia()))
-                    .ordemExibicao(ou(item.ordemExibicao(), 0))
-                    .tags(Tags.limpar(item.tags()))
-                    .badalares(HabilidadeConfigService.nomes(item.badalares()))
-                    .build(), habilidadeRepository::save);
-        }
+        importarHabilidades(jogo, request.habilidades());
 
         for (var item : lista(request.badalares())) {
             gravar(BadalarConfig.class, jogoId, "nome", item.nome(), item, BadalarConfig.builder()
@@ -1011,7 +996,8 @@ public class ConfigExportImportService {
                         regras.evolucaoCompanheiro(),
                         regras.limiteCompanheiros(),
                         null,
-                        regras.danoExcedenteContinua()));
+                        regras.danoExcedenteContinua(),
+                        regras.entregaHabilidade()));
         if (regras.faixasCarga() != null) {
             importarFaixas(jogoId, regras.faixasCarga());
         }
@@ -1578,6 +1564,72 @@ public class ConfigExportImportService {
         throw new CampoForaDaRegraException(mensagem, Map.of("moedas[" + indice + "]." + campo, mensagem));
     }
 
+    private List<ConfigExportResponse.HabilidadeExport> exportarHabilidades(Long jogoId) {
+        var todas = ativos(habilidadeRepository.findByJogoIdOrderByOrdemExibicao(jogoId));
+        Map<Long, String> classes = classeRepository.findByJogoIdOrderByOrdemExibicao(jogoId).stream()
+                .collect(Collectors.toMap(ClassePersonagem::getId, ClassePersonagem::getNome));
+        Map<Long, String> nomes = todas.stream()
+                .collect(Collectors.toMap(HabilidadeConfig::getId, HabilidadeConfig::getNome));
+        return todas.stream().map(h -> {
+            List<String> delas = h.getClasseIds().stream().map(classes::get).filter(Objects::nonNull).toList();
+            boolean perdeuTodas = delas.isEmpty() && !h.getClasseIds().isEmpty();
+            return new ConfigExportResponse.HabilidadeExport(
+                    h.getNome(), h.getDescricao(), h.getDanoEfeito(), h.getOrdemExibicao(),
+                    h.getCustoEssencia(), h.getTags(), h.getBadalares(), delas,
+                    perdeuTodas ? null : h.getNivelMinimo(),
+                    h.getEvoluiDe() == null ? null : nomes.get(h.getEvoluiDe().getId()));
+        }).toList();
+    }
+
+    private void importarHabilidades(Jogo jogo, List<ConfigExportResponse.HabilidadeExport> habilidades) {
+        Long jogoId = jogo.getId();
+        Map<String, Long> classes = classeRepository.findByJogoIdOrderByOrdemExibicao(jogoId).stream()
+                .collect(Collectors.toMap(c -> c.getNome().toLowerCase(), ClassePersonagem::getId, (a, b) -> a));
+        Map<HabilidadeConfig, String> evolucoes = new LinkedHashMap<>();
+        for (var item : habilidades) {
+            List<Long> delas = new ArrayList<>();
+            for (String classe : lista(item.classes())) {
+                Long id = classes.get(classe.toLowerCase());
+                if (id == null) {
+                    log.warn("Importação no jogo {}: habilidade '{}' sem a classe '{}', que o jogo não tem",
+                            jogoId, item.nome(), classe);
+                } else {
+                    delas.add(id);
+                }
+            }
+            boolean perdeuTodas = delas.isEmpty() && !lista(item.classes()).isEmpty();
+            gravar(HabilidadeConfig.class, jogoId, "nome", item.nome(), item, HabilidadeConfig.builder()
+                    .jogo(jogo)
+                    .nome(item.nome())
+                    .descricao(item.descricao())
+                    .danoEfeito(item.danoEfeito())
+                    .custoEssencia(HabilidadeConfigService.semZero(item.custoEssencia()))
+                    .ordemExibicao(ou(item.ordemExibicao(), 0))
+                    .tags(Tags.limpar(item.tags()))
+                    .badalares(HabilidadeConfigService.nomes(item.badalares()))
+                    .classeIds(delas)
+                    .nivelMinimo(perdeuTodas ? null : HabilidadeConfigService.semZero(item.nivelMinimo()))
+                    .build(), habilidadeRepository::save)
+                    .filter(gravada -> item.evoluiDe() != null)
+                    .ifPresent(gravada -> evolucoes.put(gravada, item.evoluiDe()));
+        }
+        if (evolucoes.isEmpty()) {
+            return;
+        }
+        // Segunda passada: a anterior pode vir adiante no arquivo
+        Map<String, HabilidadeConfig> porNome = habilidadeRepository.findByJogoIdOrderByOrdemExibicao(jogoId).stream()
+                .collect(Collectors.toMap(h -> h.getNome().toLowerCase(), h -> h, (a, b) -> a));
+        evolucoes.forEach((habilidade, nome) -> {
+            HabilidadeConfig anterior = porNome.get(nome.toLowerCase());
+            if (anterior == null) {
+                log.warn("Importação no jogo {}: habilidade '{}' sem a anterior '{}', que o jogo não tem",
+                        jogoId, habilidade.getNome(), nome);
+            } else {
+                habilidade.setEvoluiDe(anterior);
+            }
+        });
+    }
+
     private <T extends BaseEntity> Optional<T> gravar(Class<T> tipo, Long jogoId, String coluna, Object valor,
             Record item, T dados, UnaryOperator<T> criar) {
         return gravar(tipo, jogoId, coluna, valor, item, null, null, dados, criar, id -> { });
@@ -1640,9 +1692,17 @@ public class ConfigExportImportService {
                 && i.tags() == null) {
             ((ItemConfig) dados).setTags(antigo.getTags());
         }
-        if (restaurado instanceof HabilidadeConfig antiga && item instanceof ConfigExportResponse.HabilidadeExport h
-                && h.tags() == null) {
-            ((HabilidadeConfig) dados).setTags(antiga.getTags());
+        if (restaurado instanceof HabilidadeConfig antiga && item instanceof ConfigExportResponse.HabilidadeExport h) {
+            HabilidadeConfig nova = (HabilidadeConfig) dados;
+            if (h.tags() == null) {
+                nova.setTags(antiga.getTags());
+            }
+            if (h.classes() == null) {
+                nova.setClasseIds(antiga.getClasseIds());
+            } else if (nova.getClasseIds().isEmpty() && !h.classes().isEmpty()) {
+                // completar() devolveu o nível antigo
+                nova.setNivelMinimo(null);
+            }
         }
         validarRestauracao.accept(id);
         BeanUtils.copyProperties(dados, restaurado, CAMPOS_PRESERVADOS);

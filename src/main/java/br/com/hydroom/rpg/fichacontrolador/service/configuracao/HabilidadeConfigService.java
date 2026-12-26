@@ -1,7 +1,17 @@
 package br.com.hydroom.rpg.fichacontrolador.service.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.config.defaults.DefaultHabilidadesProvider;
+import br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages;
+import br.com.hydroom.rpg.fichacontrolador.model.ClassePersonagem;
+import br.com.hydroom.rpg.fichacontrolador.model.Jogo;
+import br.com.hydroom.rpg.fichacontrolador.service.AuthorizationService;
+import br.com.hydroom.rpg.fichacontrolador.service.MesmoJogo;
 import br.com.hydroom.rpg.fichacontrolador.service.Tags;
+import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
+import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
+import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
+import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoClasseRepository;
 import br.com.hydroom.rpg.fichacontrolador.model.HabilidadeConfig;
 import br.com.hydroom.rpg.fichacontrolador.repository.HabilidadeConfigRepository;
 import lombok.extern.slf4j.Slf4j;
@@ -9,7 +19,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -23,8 +39,137 @@ import java.util.stream.Collectors;
 public class HabilidadeConfigService
         extends AbstractConfiguracaoService<HabilidadeConfig, HabilidadeConfigRepository> {
 
-    public HabilidadeConfigService(HabilidadeConfigRepository repository) {
+    private final ConfiguracaoClasseRepository classeRepository;
+    private final AuthorizationService authz;
+
+    private final DefaultHabilidadesProvider prontas;
+
+    /** Quantas habilidades prontas há para uma classe do jogo, e quantas ele ainda não tem. */
+    public record PadraoDaClasse(Long classeId, String classe, int total, int faltam) {}
+
+    public HabilidadeConfigService(HabilidadeConfigRepository repository,
+                                   ConfiguracaoClasseRepository classeRepository, AuthorizationService authz,
+                                   DefaultHabilidadesProvider prontas) {
         super(repository, "HabilidadeConfig");
+        this.classeRepository = classeRepository;
+        this.authz = authz;
+        this.prontas = prontas;
+    }
+
+    /**
+     * As prontas destas classes (achadas pelo nome) que o jogo não tem pelo nome, sem gravar e na ordem
+     * do arquivo. A evolução aponta para a nova, também daqui, ou para a homônima que o jogo já tem.
+     */
+    public List<HabilidadeConfig> padraoQueFalta(Jogo jogo, List<ClassePersonagem> classes) {
+        Map<String, Long> idPorClasse = classes.stream().collect(Collectors.toMap(
+                c -> chave(c.getNome()), ClassePersonagem::getId, (a, b) -> a));
+        Map<String, HabilidadeConfig> porNome = repository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).stream()
+                .collect(Collectors.toMap(h -> chave(h.getNome()), h -> h, (a, b) -> a));
+        List<HabilidadeConfig> faltam = new ArrayList<>();
+        for (var pronta : prontas.get()) {
+            List<Long> classeIds = pronta.classes().stream().map(c -> idPorClasse.get(chave(c)))
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.toCollection(ArrayList::new));
+            if (classeIds.isEmpty() || porNome.containsKey(chave(pronta.nome()))) {
+                continue;
+            }
+            HabilidadeConfig nova = HabilidadeConfig.builder()
+                    .jogo(jogo)
+                    .nome(pronta.nome())
+                    .descricao(pronta.descricao())
+                    .danoEfeito(pronta.danoEfeito())
+                    .custoEssencia(semZero(pronta.custoEssencia()))
+                    .tags(Tags.limpar(pronta.tags()))
+                    .classeIds(classeIds)
+                    .nivelMinimo(pronta.nivelMinimo())
+                    .evoluiDe(pronta.evoluiDe() == null ? null : porNome.get(chave(pronta.evoluiDe())))
+                    .build();
+            porNome.put(chave(nova.getNome()), nova);
+            faltam.add(nova);
+        }
+        return faltam;
+    }
+
+    /** O que há para trazer em cada classe do jogo que tem habilidade pronta. */
+    public List<PadraoDaClasse> padraoPorClasse(Jogo jogo) {
+        return classeRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).stream()
+                .map(classe -> {
+                    int total = (int) prontas.get().stream()
+                            .filter(p -> p.classes().stream().anyMatch(c -> chave(c).equals(chave(classe.getNome()))))
+                            .count();
+                    return new PadraoDaClasse(classe.getId(), classe.getNome(), total,
+                            padraoQueFalta(jogo, List.of(classe)).size());
+                })
+                .filter(padrao -> padrao.total() > 0)
+                .toList();
+    }
+
+    /** Para jogo criado antes delas, classe nova ou habilidade excluída. */
+    @Transactional
+    public List<HabilidadeConfig> criarPadrao(Jogo jogo, List<Long> classeIds) {
+        List<ClassePersonagem> doJogo = classeRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId());
+        List<ClassePersonagem> escolhidas = classeIds.stream().distinct()
+                .map(id -> doJogo.stream().filter(c -> c.getId().equals(id)).findFirst()
+                        .orElseThrow(() -> new ResourceNotFoundException("ClassePersonagem", id)))
+                .toList();
+        int ordem = calcularProximaOrdemExibicao(jogo.getId(), "HabilidadeConfig");
+        // criar() pode devolver um registro excluído que voltou: a evolução aponta para o devolvido
+        Map<HabilidadeConfig, HabilidadeConfig> gravadas = new IdentityHashMap<>();
+        List<HabilidadeConfig> criadas = new ArrayList<>();
+        for (HabilidadeConfig nova : padraoQueFalta(jogo, escolhidas)) {
+            nova.setOrdemExibicao(ordem++);
+            nova.setEvoluiDe(gravadas.getOrDefault(nova.getEvoluiDe(), nova.getEvoluiDe()));
+            HabilidadeConfig gravada = criar(nova);
+            gravadas.put(nova, gravada);
+            criadas.add(gravada);
+        }
+        return criadas;
+    }
+
+    private static String chave(String nome) {
+        return nome.toLowerCase(Locale.ROOT);
+    }
+
+    /**
+     * Põe classe, nível e evolução, que o mapper deixa de fora. Nulo mantém o que está; lista vazia e
+     * zero limpam. Só o Mestre muda.
+     */
+    public void ligar(HabilidadeConfig habilidade, Long jogoId, List<Long> classeIds, Integer nivelMinimo,
+                      Long evoluiDeId) {
+        List<Long> classes = classeIds == null ? habilidade.getClasseIds()
+                : classeIds.stream().filter(Objects::nonNull).distinct()
+                        .collect(Collectors.toCollection(ArrayList::new));
+        Integer nivel = nivelMinimo == null ? habilidade.getNivelMinimo() : semZero(nivelMinimo);
+        Long anteriorAtual = habilidade.getEvoluiDe() == null ? null : habilidade.getEvoluiDe().getId();
+        Long anterior = evoluiDeId == null ? anteriorAtual : evoluiDeId == 0 ? null : evoluiDeId;
+
+        boolean mudaAnterior = !Objects.equals(anterior, anteriorAtual);
+        if (!mudaAnterior && Objects.equals(nivel, habilidade.getNivelMinimo())
+                && Set.copyOf(classes).equals(Set.copyOf(habilidade.getClasseIds()))) {
+            return;
+        }
+        if (!authz.isMestreNoJogo(jogoId)) {
+            throw new ForbiddenException(ValidationMessages.Habilidade.SO_O_MESTRE_DEFINE);
+        }
+        classes.stream()
+                .filter(id -> !habilidade.getClasseIds().contains(id))
+                .forEach(id -> classeRepository.findById(id).filter(MesmoJogo.doJogo(jogoId))
+                        .orElseThrow(() -> new ResourceNotFoundException("ClassePersonagem", id)));
+        if (mudaAnterior) {
+            habilidade.setEvoluiDe(anterior == null ? null : semVolta(habilidade, buscarDoJogo(anterior, jogoId)));
+        }
+        habilidade.setClasseIds(classes);
+        habilidade.setNivelMinimo(nivel);
+    }
+
+    private static HabilidadeConfig semVolta(HabilidadeConfig habilidade, HabilidadeConfig anterior) {
+        Set<Long> vistas = new HashSet<>();
+        for (HabilidadeConfig a = anterior; a != null && vistas.add(a.getId()); a = a.getEvoluiDe()) {
+            if (a.getId().equals(habilidade.getId())) {
+                throw new BusinessException(ValidationMessages.Habilidade.EVOLUCAO_EM_CIRCULO);
+            }
+        }
+        return anterior;
     }
 
     @Override
@@ -80,6 +225,7 @@ public class HabilidadeConfigService
         existente.setBadalares(nomes(atualizado.getBadalares()));
         existente.setDanoEfeito(atualizado.getDanoEfeito());
         existente.setCustoEssencia(semZero(atualizado.getCustoEssencia()));
+        copiarProgressao(atualizado, existente);
         if (atualizado.getOrdemExibicao() != null) {
             existente.setOrdemExibicao(atualizado.getOrdemExibicao());
         }
@@ -90,6 +236,13 @@ public class HabilidadeConfigService
     protected void copiarSubRegistros(HabilidadeConfig restaurado, HabilidadeConfig nova) {
         restaurado.setTags(nova.getTags());
         restaurado.setBadalares(nova.getBadalares());
+        copiarProgressao(nova, restaurado);
+    }
+
+    private static void copiarProgressao(HabilidadeConfig de, HabilidadeConfig para) {
+        para.setClasseIds(new ArrayList<>(de.getClasseIds()));
+        para.setNivelMinimo(de.getNivelMinimo());
+        para.setEvoluiDe(de.getEvoluiDe());
     }
 
     /** Um nome por linha na coluna: sem quebra dentro do nome e sem repetido. */

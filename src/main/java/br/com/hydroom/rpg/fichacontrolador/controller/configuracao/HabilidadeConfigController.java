@@ -2,6 +2,7 @@ package br.com.hydroom.rpg.fichacontrolador.controller.configuracao;
 
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.HabilidadeConfigRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.HabilidadeConfigUpdateRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.TrazerHabilidadesPadraoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.configuracao.HabilidadeConfigResponse;
 import br.com.hydroom.rpg.fichacontrolador.mapper.configuracao.HabilidadeConfigMapper;
 import br.com.hydroom.rpg.fichacontrolador.model.HabilidadeConfig;
@@ -46,6 +47,22 @@ public class HabilidadeConfigController {
         return ResponseEntity.ok(service.listar(jogoId).stream().map(mapper::toResponse).toList());
     }
 
+    @GetMapping("/padrao")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('JOGO', #jogoId)")
+    @Operation(summary = "Quantas habilidades prontas faltam em cada classe (apenas o Mestre)")
+    public ResponseEntity<List<HabilidadeConfigService.PadraoDaClasse>> padrao(@PathVariable Long jogoId) {
+        return ResponseEntity.ok(service.padraoPorClasse(jogoService.buscarJogo(jogoId)));
+    }
+
+    @PostMapping("/padrao")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('JOGO', #jogoId)")
+    @Operation(summary = "Criar as habilidades prontas que faltam nas classes (apenas o Mestre)")
+    public ResponseEntity<List<HabilidadeConfigResponse>> criarPadrao(
+            @PathVariable Long jogoId, @Valid @RequestBody TrazerHabilidadesPadraoRequest request) {
+        return ResponseEntity.ok(service.criarPadrao(jogoService.buscarJogo(jogoId), request.classeIds()).stream()
+                .map(mapper::toResponse).toList());
+    }
+
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('HABILIDADE', #id)")
     @Operation(summary = "Buscar habilidade por ID")
@@ -65,6 +82,7 @@ public class HabilidadeConfigController {
         log.info("Criando habilidade '{}' para jogo ID: {}", request.nome(), jogoId);
         HabilidadeConfig habilidade = mapper.toEntity(request);
         habilidade.setJogo(jogoService.buscarJogo(jogoId));
+        service.ligar(habilidade, jogoId, request.classeIds(), request.nivelMinimo(), request.evoluiDeId());
         HabilidadeConfig criada = service.criar(habilidade);
         log.info("Habilidade criada com sucesso. ID: {}", criada.getId());
         return ResponseEntity.status(HttpStatus.CREATED).body(mapper.toResponse(criada));
@@ -80,6 +98,7 @@ public class HabilidadeConfigController {
         log.info("Atualizando habilidade ID: {} do jogo: {}", id, jogoId);
         HabilidadeConfig habilidade = service.buscarPorId(id);
         mapper.updateEntity(request, habilidade);
+        service.ligar(habilidade, jogoId, request.classeIds(), request.nivelMinimo(), request.evoluiDeId());
         HabilidadeConfig atualizada = service.atualizar(id, habilidade);
         log.info("Habilidade ID: {} atualizada com sucesso", id);
         return ResponseEntity.ok(mapper.toResponse(atualizada));

@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.dto.response;
 
+import br.com.hydroom.rpg.fichacontrolador.model.enums.EntregaHabilidade;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.EvolucaoCompanheiro;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ModoCustoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
@@ -17,5 +18,6 @@ public record RegrasJogoResponse(boolean usaDanoPorMembro, boolean danoMembroAfe
                                  /* Nulo é sem limite */
                                  Integer limiteCompanheiros,
                                  boolean entradaComAprovacao,
-                                 boolean danoExcedenteContinua) {
+                                 boolean danoExcedenteContinua,
+                                 EntregaHabilidade entregaHabilidade) {
 }

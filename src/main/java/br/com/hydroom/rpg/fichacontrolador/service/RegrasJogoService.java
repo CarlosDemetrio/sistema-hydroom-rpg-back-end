@@ -27,6 +27,7 @@ import br.com.hydroom.rpg.fichacontrolador.dto.response.RegrasJogoResponse;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.model.Jogo;
 import br.com.hydroom.rpg.fichacontrolador.model.RegrasJogo;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.EntregaHabilidade;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.EvolucaoCompanheiro;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.FichaStatus;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
@@ -101,7 +102,8 @@ public class RegrasJogoService {
                 partes.modoCustoVantagem(),
                 efetivos.vida(), efetivos.essencia(), efetivos.carga(), partes.subirNivelRecupera(),
                 partes.dadoTeste(), partes.evolucaoCompanheiro(), partes.limiteCompanheiros(),
-                partes.entradaComAprovacao(), partes.danoExcedenteContinua());
+                partes.entradaComAprovacao(), partes.danoExcedenteContinua(),
+                partes.entregaHabilidade());
     }
 
     /** Recalcula as fichas só quando algo mudou de fato. */
@@ -140,6 +142,8 @@ public class RegrasJogoService {
         boolean mudaEntrada = aprovacao != null && aprovacao != antes.entradaComAprovacao();
         EvolucaoCompanheiro evolucao = request.evolucaoCompanheiro();
         boolean mudaEvolucao = evolucao != null && evolucao != antes.evolucaoCompanheiro();
+        EntregaHabilidade entrega = request.entregaHabilidade();
+        boolean mudaEntrega = entrega != null && entrega != antes.entregaHabilidade();
         boolean voltaAoNivelDoDono = mudaEvolucao && evolucao == EvolucaoCompanheiro.NIVEL_DO_DONO;
         // 0 é o pedido de tirar o limite
         boolean mudaLimite = limite != null
@@ -173,7 +177,7 @@ public class RegrasJogoService {
                 .anyMatch(parte -> !SEM_RECALCULO.contains(parte)) || mudaVida || mudaPapel;
 
         if (mudaCalculo || mudaParte || mudaDado || mudaModo || mudaRecupera
-                || mudaEvolucao || mudaLimite || mudaEntrada || mudaExcedente
+                || mudaEvolucao || mudaLimite || mudaEntrada || mudaExcedente || mudaEntrega
                 || !escolhas.isEmpty()) {
             // Trocar a evolução espera o XP que está sendo dado, e trava todas, na ordem, antes de gravar a primeira
             if (mudaModo || mudaEvolucao) {
@@ -215,6 +219,9 @@ public class RegrasJogoService {
             }
             if (mudaEvolucao) {
                 regras.setEvolucaoCompanheiro(evolucao);
+            }
+            if (mudaEntrega) {
+                regras.setEntregaHabilidade(entrega);
             }
             if (mudaLimite) {
                 regras.setLimiteCompanheiros(limite == 0 ? null : limite);

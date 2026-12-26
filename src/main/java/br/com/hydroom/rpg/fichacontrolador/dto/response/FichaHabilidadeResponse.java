@@ -8,5 +8,8 @@ public record FichaHabilidadeResponse(
         String nome,
         String danoEfeito,
         String descricao,
-        Integer custoEssencia
+        Integer custoEssencia,
+        /* Nomes do que esta habilidade já foi, do mais antigo ao mais novo */
+        java.util.List<String> anteriores,
+        boolean daClasse
 ) {}

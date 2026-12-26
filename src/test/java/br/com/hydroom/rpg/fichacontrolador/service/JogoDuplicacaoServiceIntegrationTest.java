@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.model.HabilidadeConfig;
+import br.com.hydroom.rpg.fichacontrolador.model.ClassePersonagem;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarJogoRequest;
 import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
@@ -154,5 +156,41 @@ class JogoDuplicacaoServiceIntegrationTest {
         SecurityContextHolder.getContext().setAuthentication(
                 new UsernamePasswordAuthenticationToken(email, null,
                         List.of(new SimpleGrantedAuthority(role))));
+    }
+
+    @Test
+    @DisplayName("habilidades: classe e anterior apontam para as cópias; sem classe que reste, sai o nível")
+    void deveCopiarProgressaoDasHabilidades() {
+        ClassePersonagem guerreiro = ClassePersonagem.builder().jogo(jogoOrigem).nome("Guerreiro").build();
+        ClassePersonagem extinta = ClassePersonagem.builder().jogo(jogoOrigem).nome("Extinta").build();
+        entityManager.persist(guerreiro);
+        entityManager.persist(extinta);
+        // A anterior vem depois na ordem: a ligação não pode depender dela
+        HabilidadeConfig anterior = HabilidadeConfig.builder().jogo(jogoOrigem).nome("Golpe Firme")
+                .classeIds(List.of(guerreiro.getId())).nivelMinimo(1).ordemExibicao(2).build();
+        entityManager.persist(anterior);
+        entityManager.persist(HabilidadeConfig.builder().jogo(jogoOrigem).nome("Golpe Quebra-Guarda")
+                .classeIds(List.of(guerreiro.getId())).nivelMinimo(8).evoluiDe(anterior).ordemExibicao(1).build());
+        entityManager.persist(HabilidadeConfig.builder().jogo(jogoOrigem).nome("Órfã")
+                .classeIds(List.of(extinta.getId())).nivelMinimo(3).ordemExibicao(3).build());
+        extinta.delete();
+        entityManager.flush();
+        entityManager.clear();
+
+        Long novo = jogoDuplicacaoService.duplicar(jogoOrigem.getId(), "Cópia").getId();
+        entityManager.flush();
+        entityManager.clear();
+
+        var copias = entityManager.createQuery(
+                        "SELECT h FROM HabilidadeConfig h WHERE h.jogo.id = :id ORDER BY h.ordemExibicao",
+                        HabilidadeConfig.class)
+                .setParameter("id", novo).getResultList();
+        Long classeCopiada = entityManager.createQuery(
+                        "SELECT c.id FROM ClassePersonagem c WHERE c.jogo.id = :id", Long.class)
+                .setParameter("id", novo).getSingleResult();
+        assertThat(copias).extracting(HabilidadeConfig::getNivelMinimo).containsExactly(8, 1, null);
+        assertThat(copias.get(0).getClasseIds()).containsExactly(classeCopiada);
+        assertThat(copias.get(0).getEvoluiDe().getId()).isEqualTo(copias.get(1).getId());
+        assertThat(copias.get(2).getClasseIds()).isEmpty();
     }
 }

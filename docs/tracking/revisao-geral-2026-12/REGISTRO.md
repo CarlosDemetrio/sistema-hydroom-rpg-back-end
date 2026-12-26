@@ -915,3 +915,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-179 entregue (86f69976, Ganzá, 554 verdes, API simulada): visual volta por atributos escondidos no computador e tabela sem sinal de editável; juntar com fe-juncao-7 (conflito em npcs.component.spec.ts) e provar com servidor real. Caxixi dispensado.
 - FE-181 item 0 APROVADO (3a Triângulo); junta com o 0b.
 - 26/12, dono: "pode fazer só a 1 e a 2". ESCOPO FECHADO: (1) lote 9: FE-177, FE-178, FE-180, voltar de um passo, BE-106, BE-108, BE-109; (2) NPC por nível/etapa/dificuldade (BE-107, FE-179) e FE-181. PARADOS até o dono pedir: FE-130 fase 2 (Optimus/Angular), Grafana, guias com prints, wiki e a fila menor. Achado novo fora disso: só registrar.
+- BE-108 (3a Cajón): 1 ajuste (inverter dois ramos em importarMoedas), correção já testada por ele. Cuíca, junto do BE-109. Prata apagada com relações divergentes: só registrado.

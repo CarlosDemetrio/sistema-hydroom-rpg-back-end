@@ -216,10 +216,10 @@ class DefaultGameConfigProviderImplTest {
     }
 
     @Test
-    @DisplayName("T5-11: getDefaultVantagens() retorna exatamente 73 vantagens")
-    void deveRetornarSetentaVantagens() {
+    @DisplayName("T5-11: getDefaultVantagens() retorna exatamente 83 vantagens")
+    void deveRetornarOitentaETresVantagens() {
         var vantagens = provider.getDefaultVantagens();
-        assertThat(vantagens).hasSize(73);
+        assertThat(vantagens).hasSize(83);
     }
 
     @Test

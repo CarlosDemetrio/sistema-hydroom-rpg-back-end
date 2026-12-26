@@ -811,3 +811,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - BE-103 (novo, Escora): efeito com alvo excluído derruba a mochila com 500 também na linha no ar, só com dado antigo ou arquivo editado. Cais conta casos em produção, só leitura.
 - Contagem do Cais: 0 itens com alvo excluído em produção; BE-103 é proteção. Camada presa (3a Cotovia): 1 ajuste, limpeza num lugar só, sem soltar a rolagem de diálogo aberto.
 - BE-100 APROVADO (74fd46e4). Servidor de itens e kits (BE-99 a BE-102) todo aprovado em feat/be-itens-padrao; suíte completa em curso. Entra na linha principal só com o ok do catálogo.
+- FE-89 parte 2: oito ajustes e o achado a69ba0de entregues, com prova de dois Mestres no navegador; reconferência da Sextilha, incluindo fontes (4a9fba1c). Lote 6.

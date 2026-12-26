@@ -800,3 +800,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - Lote 5 IMPEDIDO pelo Vigia (01:57): FE-99, ir da parcela à configuração deixa a camada da gaveta presa em body e trava a tela. Conserto com a Quimera em fix/fe-gaveta-presa; o commit congelado b2c8e2bc NÃO vale mais.
 - FE-89 parte 2: listas (91162a0d) e dois Mestres (4d24c602) entregues; 3a com a Sextilha (Opus, nova). Aceito: dificuldades de NPC e Regras do jogo seguem sem a conferência. Falta fontes e prova de dois Mestres no navegador (Láurea).
 - BE-100 entregue (4903170d, 1458 verdes): 3a Vedeta, com PostgreSQL. A tela (FE-166) deve dizer que item apagado volta como estava. Escora nos quatro ajustes.
+- Quatro ajustes entregues (38c398f8 kits, 0cafef6c importação; 345 e 36 verdes): reconferência da Vedeta depois do BE-100.

@@ -20,6 +20,10 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.util.AopTestUtils;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
@@ -463,6 +467,89 @@ class PacoteProntoIntegrationTest extends ContratoMvcTestBase {
     void eventosSemGuardar() throws Exception {
         var resposta = como(bia, get("/api/v1/eventos")).andReturn().getResponse();
         assertThat(resposta.getHeader("Cache-Control")).isEqualTo("no-store");
+    }
+
+    private final JsonMapper json = JsonMapper.builder().build();
+
+    private JsonNode rota(Usuario quem, String url, Object... ids) throws Exception {
+        Resposta r = resposta(quem, get(url, ids));
+        assertThat(r.status()).as(url).isEqualTo(200);
+        return json.readTree(r.corpo());
+    }
+
+    private JsonNode todosOsItens(Usuario quem) throws Exception {
+        ArrayNode itens = json.createArrayNode();
+        for (int pagina = 0; ; pagina++) {
+            JsonNode lida = rota(quem, "/api/v1/configuracoes/itens?jogoId={j}&page={p}&size=7",
+                    jogo.getId(), pagina);
+            lida.get("content").forEach(itens::add);
+            if (lida.get("content").size() < 7) {
+                return itens;
+            }
+        }
+    }
+
+    private List<Long> idsDe(JsonNode lista) {
+        List<Long> ids = new ArrayList<>();
+        lista.forEach(i -> ids.add(i.get("id").asLong()));
+        return ids;
+    }
+
+    private void montarKits() throws Exception {
+        List<Long> itens = idsDe(todosOsItens(mestre));
+        Long moeda = idsDe(rota(mestre, "/api/v1/configuracoes/moedas?jogoId={j}", jogo.getId())).getLast();
+        for (String dono : List.of("classes/" + classe.getId(), "racas/" + raca.getId())) {
+            // O opcional entra antes do obrigatório: a ordem de saída não é a de cadastro
+            for (int i = 1; i >= 0; i--) {
+                assertThat(resposta(mestre, post("/api/v1/configuracoes/" + dono + "/equipamentos-iniciais")
+                        .content("{\"itemConfigId\":%d,\"obrigatorio\":%s%s}".formatted(itens.get(i), i == 0,
+                                i == 0 ? "" : ",\"grupoEscolha\":1")))
+                        .status()).isEqualTo(201);
+            }
+            assertThat(resposta(mestre, put("/api/v1/configuracoes/" + dono + "/dinheiro-inicial")
+                    .content("{\"itens\":[{\"moedaId\":%d,\"quantidade\":3}]}".formatted(moeda))).status())
+                    .isEqualTo(200);
+        }
+        // Item excluído por fora, ainda citado no kit: a rota o mostra, o pacote também
+        entityManager.createNativeQuery("update item_configs set deleted_at = current_timestamp where id = ?1")
+                .setParameter(1, itens.get(1)).executeUpdate();
+        prontos.limpar();
+    }
+
+    @Test
+    @DisplayName("Cada lista nova do pacote é o JSON da rota dela, para o Mestre e para o Jogador")
+    void igualAsRotas() throws Exception {
+        montarKits();
+        String config = "/api/v1/configuracoes/";
+        for (Usuario quem : List.of(mestre, bia)) {
+            JsonNode p = rota(quem, URL, jogo.getId());
+            assertThat(p.get("itens")).isNotEmpty().isEqualTo(todosOsItens(quem));
+            for (var lista : Map.of("raridadesItem", "raridades-item", "tiposItem", "tipos-item",
+                    "moedas", "moedas", "condicoes", "condicoes").entrySet()) {
+                assertThat(p.get(lista.getKey())).as(lista.getKey()).isNotEmpty()
+                        .isEqualTo(rota(quem, config + lista.getValue() + "?jogoId={j}", jogo.getId()));
+            }
+            if (quem == mestre) {
+                assertThat(p.get("npcDificuldades")).isNotEmpty()
+                        .isEqualTo(rota(quem, config + "npc-dificuldades?jogoId={j}", jogo.getId()));
+            } else {
+                assertThat(p.get("npcDificuldades").isNull()).isTrue();
+            }
+            for (String[] dono : new String[][]{{"classes", "classe", "classes"}, {"racas", "raca", "racas"}}) {
+                ArrayNode kits = json.createArrayNode();
+                ObjectNode dinheiro = json.createObjectNode();
+                for (Long id : idsDe(p.get(dono[2]))) {
+                    String base = config + dono[0] + "/" + id;
+                    rota(quem, base + "/equipamentos-iniciais").forEach(kits::add);
+                    dinheiro.set(String.valueOf(id), rota(quem, base + "/dinheiro-inicial"));
+                }
+                assertThat(p.get(dono[1] + "Equipamentos")).isNotEmpty().isEqualTo(kits);
+                assertThat(p.get(dono[1] + "Dinheiro")).isEqualTo(dinheiro);
+            }
+            assertThat(p.get("regras")).isEqualTo(rota(quem, "/api/v1/jogos/{j}/regras", jogo.getId()));
+            assertThat(p.get("faixasCarga"))
+                    .isEqualTo(rota(quem, "/api/v1/jogos/{j}/regras/faixas-carga", jogo.getId()));
+        }
     }
 
     @Test

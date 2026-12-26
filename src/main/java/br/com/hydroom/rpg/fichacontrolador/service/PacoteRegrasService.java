@@ -3,10 +3,14 @@ package br.com.hydroom.rpg.fichacontrolador.service;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ModoCustoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.FaixaCargaResponse;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.RegrasJogoResponse;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.configuracao.DinheiroInicialResponse;
 import br.com.hydroom.rpg.fichacontrolador.repository.JogoRepository;
 import br.com.hydroom.rpg.fichacontrolador.service.PacotesProntos.Chave;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.*;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -47,6 +51,16 @@ public class PacoteRegrasService {
     private final PartesDoJogoService partesDoJogoService;
     private final VisibilidadeDeVantagens visibilidade;
     private final AptidaoRequisitoService requisitosDeAptidao;
+    private final ItemConfigService itens;
+    private final RaridadeItemConfigService raridadesItem;
+    private final TipoItemConfigService tiposItem;
+    private final MoedaConfigService moedas;
+    private final CondicaoConfiguracaoService condicoes;
+    private final NpcDificuldadeConfiguracaoService npcDificuldades;
+    private final ClasseEquipamentoInicialService classeEquipamentos;
+    private final RacaEquipamentoInicialService racaEquipamentos;
+    private final DinheiroInicialService dinheiro;
+    private final RegrasJogoService regrasJogo;
 
     public record Pacote(
             Long versao,
@@ -75,6 +89,19 @@ public class PacoteRegrasService {
             ModoCustoVantagem modoCustoVantagem,
             /* Os ids que valem em cada papel */
             PapeisDeAtributo papeis,
+            List<ItemConfig> itens,
+            List<RaridadeItemConfig> raridadesItem,
+            List<TipoItemConfig> tiposItem,
+            List<MoedaConfig> moedas,
+            List<CondicaoConfig> condicoes,
+            /* Nulo para o Jogador, que nem os consulta */
+            List<NpcDificuldadeConfig> npcDificuldades,
+            List<ClasseEquipamentoInicial> classeEquipamentos,
+            List<RacaEquipamentoInicial> racaEquipamentos,
+            Map<Long, List<DinheiroInicialResponse>> classeDinheiro,
+            Map<Long, List<DinheiroInicialResponse>> racaDinheiro,
+            RegrasJogoResponse regras,
+            List<FaixaCargaResponse> faixasCarga,
             /* Por id de aptidão; o segredo é filtrado na resposta */
             Map<Long, List<AptidaoRequisito>> requisitosDeAptidao
     ) {}
@@ -144,6 +171,19 @@ public class PacoteRegrasService {
                 habilidades.listar(jogoId),
                 partes.modoCustoVantagem(),
                 partes.papeis().efetivos(doJogoAtributos),
+                itens.listarComFiltros(jogoId, null, null, null, Pageable.unpaged()).getContent(),
+                raridadesItem.listar(jogoId),
+                tiposItem.listar(jogoId),
+                moedas.listar(jogoId),
+                condicoes.listar(jogoId),
+                mestre ? npcDificuldades.listar(jogoId) : null,
+                naOrdemDosDonos(idsClasses, classeEquipamentos.listarDeVarias(idsClasses),
+                        e -> e.getClasse().getId()),
+                naOrdemDosDonos(idsRacas, racaEquipamentos.listarDeVarias(idsRacas), e -> e.getRaca().getId()),
+                dinheiro.dasClasses(jogoId, idsClasses),
+                dinheiro.dasRacas(jogoId, idsRacas),
+                regrasJogo.buscar(jogoId),
+                regrasJogo.faixasDeCarga(jogoId),
                 requisitosDeAptidao.doJogo(jogoId));
     }
 

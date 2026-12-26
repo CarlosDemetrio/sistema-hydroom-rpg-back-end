@@ -56,6 +56,14 @@ public class PacoteRegrasController {
     private final PresencaConfigMapper presencaConfigMapper;
     private final DadoProspeccaoConfigMapper dadoProspeccaoConfigMapper;
     private final HabilidadeConfigMapper habilidadeConfigMapper;
+    private final ItemConfigMapper itemConfigMapper;
+    private final RaridadeItemConfigMapper raridadeItemConfigMapper;
+    private final TipoItemConfigMapper tipoItemConfigMapper;
+    private final MoedaConfigMapper moedaConfigMapper;
+    private final CondicaoConfigMapper condicaoConfigMapper;
+    private final NpcDificuldadeConfigMapper npcDificuldadeConfigMapper;
+    private final ClasseEquipamentoInicialMapper classeEquipamentoInicialMapper;
+    private final RacaEquipamentoInicialMapper racaEquipamentoInicialMapper;
     private final PacotesProntos prontos;
     private final JsonMapper json;
 
@@ -136,7 +144,17 @@ public class PacoteRegrasController {
                 p.dadosProspeccao().stream().map(dadoProspeccaoConfigMapper::toResponse).toList(),
                 p.habilidades().stream().map(habilidadeConfigMapper::toResponse).toList(),
                 p.modoCustoVantagem(),
-                p.papeis().vida(), p.papeis().essencia(), p.papeis().carga());
+                p.papeis().vida(), p.papeis().essencia(), p.papeis().carga(),
+                p.itens().stream().map(itemConfigMapper::toResumoResponse).toList(),
+                p.raridadesItem().stream().map(raridadeItemConfigMapper::toResponse).toList(),
+                p.tiposItem().stream().map(tipoItemConfigMapper::toResponse).toList(),
+                p.moedas().stream().map(moedaConfigMapper::toResponse).toList(),
+                p.condicoes().stream().map(condicaoConfigMapper::toResponse).toList(),
+                p.npcDificuldades() == null ? null
+                        : p.npcDificuldades().stream().map(npcDificuldadeConfigMapper::toResponse).toList(),
+                p.classeEquipamentos().stream().map(classeEquipamentoInicialMapper::toResponse).toList(),
+                p.racaEquipamentos().stream().map(racaEquipamentoInicialMapper::toResponse).toList(),
+                p.classeDinheiro(), p.racaDinheiro(), p.regras(), p.faixasCarga());
     }
 
     /** Para o Jogador, o pré-requisito que aponta um Insólitus alheio sai, para o nome não vazar. */

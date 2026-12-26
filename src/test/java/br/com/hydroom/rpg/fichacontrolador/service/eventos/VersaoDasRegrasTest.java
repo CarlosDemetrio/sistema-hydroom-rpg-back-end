@@ -271,6 +271,10 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
         grava(put(url, jogo.getId()).content(
                 "{\"renascimento\":[{\"dadoId\":%d,\"maximo\":2}]}".formatted(umId("dado_prospeccao_config"))));
         grava(put(url, jogo.getId()).content("{\"voltarAoPadrao\":true}"));
+        for (String campo : List.of("\"gloriaPorCiclo\":15", "\"gloriaParaAscender\":0",
+                "\"ganhaCom20\":false", "\"perdeNoFim\":false")) {
+            grava(put(url, jogo.getId()).content("{" + campo + "}"));
+        }
     }
 
     @Test
@@ -456,6 +460,7 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
             "FichaVantagemService",
             "FichaXpService",
             "KitInicialService",
+            "SessaoDoJogoService",
             "ProspeccaoService",
             "VantagemAutoConcessaoService");
 

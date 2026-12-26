@@ -1035,6 +1035,11 @@ public class FichaService {
     }
 
     private void aplicarRegrasDeCompanheiro(Ficha ficha, UpdateFichaRequest request) {
+        // A tela manda a ficha inteira: o valor atual passa
+        if (request.renascimentos() != null
+                && request.renascimentos() != Objects.requireNonNullElse(ficha.getRenascimentos(), 0).intValue()) {
+            throw new ValidationException("Um companheiro acompanha o dono e não renasce.");
+        }
         if (request.racaId() != null || request.classeId() != null || request.generoId() != null
                 || request.indoleId() != null || request.presencaId() != null) {
             throw new ValidationException("Companheiro não tem raça nem classe.");
@@ -1399,6 +1404,8 @@ public class FichaService {
                         .valor(a.getValor())
                         .nome(a.getNome())
                         .categoria(a.getCategoria())
+                        .cicloRenascimentos(a.getCicloRenascimentos())
+                        .cicloAscensoes(a.getCicloAscensoes())
                         .build())
                 .toList());
 

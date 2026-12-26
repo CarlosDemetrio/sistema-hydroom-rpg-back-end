@@ -8,6 +8,7 @@ import br.com.hydroom.rpg.fichacontrolador.exception.OperacaoInvalidaException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
 import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
+import br.com.hydroom.rpg.fichacontrolador.model.ia.AcaoIa;
 import br.com.hydroom.rpg.fichacontrolador.model.ia.PropostaIa;
 import br.com.hydroom.rpg.fichacontrolador.model.ia.StatusPropostaIa;
 import br.com.hydroom.rpg.fichacontrolador.model.ia.TipoCadastroIa;
@@ -43,6 +44,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Semaphore;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 /**
  * Propostas de mudança nos cadastros do jogo. A prévia executa tudo pelos serviços de sempre e volta
@@ -79,6 +81,7 @@ public class PropostaService {
     private final UsuarioRepository usuarios;
     private final AuthorizationService autorizacao;
     private final ConfigExportImportService exportacao;
+    private final NpcExecutor npcs;
     private final RecalculoFichasService recalculo;
     private final Eventos eventos;
     private final EntityManager entityManager;
@@ -90,13 +93,15 @@ public class PropostaService {
 
     public PropostaService(PropostaIaRepository propostas, JogoRepository jogos, UsuarioRepository usuarios,
                            AuthorizationService autorizacao, ConfigExportImportService exportacao,
-                           RecalculoFichasService recalculo, Eventos eventos, EntityManager entityManager,
+                           NpcExecutor npcs, RecalculoFichasService recalculo, Eventos eventos,
+                           EntityManager entityManager,
                            PlatformTransactionManager transacoes, List<ExecutorDeCadastro> executores) {
         this.propostas = propostas;
         this.jogos = jogos;
         this.usuarios = usuarios;
         this.autorizacao = autorizacao;
         this.exportacao = exportacao;
+        this.npcs = npcs;
         this.recalculo = recalculo;
         this.eventos = eventos;
         this.entityManager = entityManager;
@@ -126,10 +131,12 @@ public class PropostaService {
         PropostaIa original = propostas
                 .findFirstByJogoIdAndStatusOrderByAplicadaEmDescIdDesc(jogoId, StatusPropostaIa.APLICADA)
                 .orElseThrow(() -> new ResourceNotFoundException("Não há proposta aplicada para desfazer."));
+        exigirSemExclusaoDeNpc(operacoes(original));
         List<Mudanca> mudancas = mudancas(original);
         return comVagaDePrevia(jogoId, () -> {
             exigirSemMudancaPosterior(jogoId, mudancas);
             exigirSemCondicoesDeAptidao(mudancas);
+            exigirNpcCriadoIntocado(jogoId, original);
             Long versao = versaoDasRegras(jogoId);
             RuntimeException primeiraRecusa = null;
             for (List<OperacaoIa> operacoes : OperacoesInversas.ordens(mudancas, operacoes(original))) {
@@ -151,6 +158,22 @@ public class PropostaService {
 
     public PropostaIa proporDesfazer(Long jogoId) {
         return proporDesfazer(jogoId, "Site");
+    }
+
+    /** O serviço de fichas não traz NPC excluído de volta. */
+    private static void exigirSemExclusaoDeNpc(List<OperacaoIa> operacoes) {
+        List<String> excluidos = npcsExcluidos(operacoes);
+        if (!excluidos.isEmpty()) {
+            throw new ConflictException("Não dá para desfazer: ela excluiu NPC, que não tem como voltar: "
+                    + String.join(", ", excluidos) + ".");
+        }
+    }
+
+    public static List<String> npcsExcluidos(List<OperacaoIa> operacoes) {
+        return operacoes.stream()
+                .filter(o -> o.tipo() == TipoCadastroIa.NPC && o.acao() == AcaoIa.EXCLUIR)
+                .map(o -> o.nome().trim())
+                .toList();
     }
 
     private void conferirPedido(String origemNome, String resumo, List<OperacaoIa> operacoes) {
@@ -254,6 +277,27 @@ public class PropostaService {
         }
     }
 
+    /** Desfazer a criação exclui o NPC, e com ele iria o que o Mestre deu a ele depois. */
+    private void exigirNpcCriadoIntocado(Long jogoId, PropostaIa original) {
+        Set<String> criados = npcsCriados(original);
+        if (criados.isEmpty()) {
+            return;
+        }
+        // A hora de aplicação é cortada no milissegundo
+        List<String> mexidos = npcs.mexidos(jogoId, criados, original.getAplicadaEm().plus(1, ChronoUnit.MILLIS));
+        if (!mexidos.isEmpty()) {
+            throw new ConflictException("Não dá para desfazer: estes NPC mudaram depois da proposta: "
+                    + String.join(", ", mexidos) + ".");
+        }
+    }
+
+    private Set<String> npcsCriados(PropostaIa original) {
+        return mudancas(original).stream()
+                .filter(m -> TipoCadastroIa.NPC.name().equals(m.tipo()) && m.antes() == null)
+                .map(Mudanca::nomeDepois)
+                .collect(Collectors.toSet());
+    }
+
     /** Há consequência que nenhuma operação devolve, como o atributo que saiu das dificuldades de NPC. */
     private void exigirVoltaCompleta(List<Mudanca> originais, RetratoDoJogo depois) {
         List<String> diferentes = diferentes(originais, depois, true);
@@ -313,6 +357,12 @@ public class PropostaService {
             throw new JogoMudouException();
         }
 
+        if (desfazDe != null) {
+            PropostaIa original = propostas.findById(desfazDe).orElseThrow(PropostaService::naoEncontrada);
+            // Só ao aplicar: ao propor a transação é de leitura, e o PostgreSQL recusa a trava
+            npcs.travar(jogoId, npcsCriados(original));
+            exigirNpcCriadoIntocado(jogoId, original);
+        }
         RetratoDoJogo atual = retrato(jogoId);
         if (!diferentes(previstas, atual, true).isEmpty()) {
             throw new JogoMudouException();
@@ -329,6 +379,8 @@ public class PropostaService {
             throw new JogoMudouException();
         }
 
+        // Antes de marcar a hora: o que a proposta grava não pode parecer posterior a ela
+        entityManager.flush();
         LocalDateTime agora = agora();
         PropostaIa aplicada = propostas.findById(id).orElseThrow(PropostaService::naoEncontrada);
         aplicada.setStatus(StatusPropostaIa.APLICADA);
@@ -490,7 +542,7 @@ public class PropostaService {
 
     /** Todo caminho até aqui já passou por {@link #exigirMestre} ou {@link #buscar}, que aceitam o administrador. */
     private RetratoDoJogo retrato(Long jogoId) {
-        return RetratoDoJogo.de(exportacao.exportarSemConferirAcesso(jogoId));
+        return RetratoDoJogo.de(exportacao.exportarSemConferirAcesso(jogoId)).comNpcs(npcs.retratos(jogoId));
     }
 
     private RetratoDoJogo lerRetrato(Long jogoId) {

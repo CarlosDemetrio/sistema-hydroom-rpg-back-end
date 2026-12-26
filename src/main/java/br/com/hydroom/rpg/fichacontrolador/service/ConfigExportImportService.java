@@ -208,12 +208,12 @@ public class ConfigExportImportService {
         var classes = listaClasses.stream()
                 .map(c -> new ConfigExportResponse.ClasseExport(
                         c.getNome(), c.getDescricao(), c.getOrdemExibicao(),
-                        ativos(classeBonusRepository.findByClasseId(c.getId())).stream()
+                        porId(classeBonusRepository.findByClasseId(c.getId()), ClasseBonus::getId).stream()
                                 .map(b -> new ConfigExportResponse.ClasseBonusExport(
                                         nome(nomesBonus, b.getBonus(), BonusConfig::getId), b.getValorPorNivel()))
                                 .filter(b -> b.bonusNome() != null)
                                 .toList(),
-                        ativos(classeAptidaoBonusRepository.findByClasseId(c.getId())).stream()
+                        porId(classeAptidaoBonusRepository.findByClasseId(c.getId()), ClasseAptidaoBonus::getId).stream()
                                 .map(b -> new ConfigExportResponse.ClasseAptidaoBonusExport(
                                         nome(nomesAptidoes, b.getAptidao(), AptidaoConfig::getId), b.getBonus()))
                                 .filter(b -> b.aptidaoNome() != null)
@@ -227,7 +227,7 @@ public class ConfigExportImportService {
                                         v.getNivel(), nome(nomesVantagens, v.getVantagemConfig(), VantagemConfig::getId)))
                                 .filter(v -> v.vantagemNome() != null)
                                 .toList(),
-                        ativos(equipamentoRepository.findByClasseId(c.getId())).stream()
+                        porId(equipamentoRepository.findByClasseId(c.getId()), ClasseEquipamentoInicial::getId).stream()
                                 .map(e -> new ConfigExportResponse.EquipamentoInicialExport(
                                         nome(nomesItens, e.getItemConfig(), ItemConfig::getId),
                                         e.isObrigatorio(), e.getGrupoEscolha(), e.getQuantidade()))
@@ -270,12 +270,12 @@ public class ConfigExportImportService {
         var racas = listaRacas.stream()
                 .map(r -> new ConfigExportResponse.RacaExport(
                         r.getNome(), r.getDescricao(), r.getOrdemExibicao(),
-                        ativos(racaBonusRepository.findByRacaId(r.getId())).stream()
+                        porId(racaBonusRepository.findByRacaId(r.getId()), RacaBonusAtributo::getId).stream()
                                 .map(b -> new ConfigExportResponse.RacaBonusExport(
                                         nome(nomesAtributos, b.getAtributo(), AtributoConfig::getId), b.getBonus()))
                                 .filter(b -> b.atributoNome() != null)
                                 .toList(),
-                        ativos(racaClasseRepository.findByRacaId(r.getId())).stream()
+                        porId(racaClasseRepository.findByRacaId(r.getId()), RacaClassePermitida::getId).stream()
                                 .map(c -> nome(nomesClasses, c.getClasse(), ClassePersonagem::getId))
                                 .filter(Objects::nonNull)
                                 .toList(),
@@ -289,7 +289,7 @@ public class ConfigExportImportService {
                                 .filter(v -> v.vantagemNome() != null)
                                 .toList(),
                         aparenciaDe(r),
-                        ativos(racaEquipamentoRepository.findByRacaId(r.getId())).stream()
+                        porId(racaEquipamentoRepository.findByRacaId(r.getId()), RacaEquipamentoInicial::getId).stream()
                                 .map(e -> new ConfigExportResponse.EquipamentoInicialExport(
                                         nome(nomesItens, e.getItemConfig(), ItemConfig::getId),
                                         e.isObrigatorio(), e.getGrupoEscolha(), e.getQuantidade()))
@@ -304,7 +304,7 @@ public class ConfigExportImportService {
                         v.getNivelMaximo(), v.getFormulaCusto(),
                         v.getDescricaoEfeito(), v.getOrdemExibicao(), v.getTipoVantagem(),
                         nome(nomesCategorias, v.getCategoriaVantagem(), CategoriaVantagem::getId),
-                        ativos(efeitoRepository.findByVantagemConfigId(v.getId())).stream()
+                        porId(efeitoRepository.findByVantagemConfigId(v.getId()), VantagemEfeito::getId).stream()
                                 // efeito que aponta para configuração excluída fica de fora
                                 .filter(e -> !perdeuAlvo(e.getAtributoAlvo(), nome(nomesAtributos, e.getAtributoAlvo(), AtributoConfig::getId))
                                         && !perdeuAlvo(e.getAptidaoAlvo(), nome(nomesAptidoes, e.getAptidaoAlvo(), AptidaoConfig::getId))
@@ -319,7 +319,7 @@ public class ConfigExportImportService {
                                         e.getValorFixo(), e.getValorPorNivel(), e.getFormula(), e.getDescricaoEfeito(),
                                         e.getDadoNome(), e.getDadoFaces(), e.getDadoReinicia()))
                                 .toList(),
-                        ativos(preRequisitoRepository.findByVantagemId(v.getId())).stream()
+                        porId(preRequisitoRepository.findByVantagemId(v.getId()), VantagemPreRequisito::getId).stream()
                                 .filter(p -> !perdeuAlvo(p.getRequisito(), nome(nomesVantagens, p.getRequisito(), VantagemConfig::getId))
                                         && !perdeuAlvo(p.getRaca(), nome(nomesRacas, p.getRaca(), Raca::getId))
                                         && !perdeuAlvo(p.getClasse(), nome(nomesClasses, p.getClasse(), ClassePersonagem::getId))
@@ -994,8 +994,14 @@ public class ConfigExportImportService {
                     "x.bonus_config_id = :id and (x.gloria <> 0 or x.outros <> 0)")),
             Map.entry(MembroCorpoConfig.class, usoEm("ficha_vida_membros x",
                     "x.membro_corpo_config_id = :id and x.dano_recebido <> 0")),
-            Map.entry(DadoProspeccaoConfig.class, usoEm("ficha_prospeccao x",
-                    "x.dado_prospeccao_config_id = :id and x.quantidade <> 0")),
+            // Do Mestre ou ganho na sessão que ainda vale (o ganho pode não ter linha em ficha_prospeccao)
+            Map.entry(DadoProspeccaoConfig.class, fichaCom("(exists (select 1 from ficha_prospeccao x "
+                    + "where x.ficha_id = f.id and x.deleted_at is null and x.dado_prospeccao_config_id = :id "
+                    + "and x.quantidade <> 0) or exists (select 1 from ficha_prospeccao_ganhos g "
+                    + "where g.ficha_id = f.id and g.dado_prospeccao_config_id = :id "
+                    + "and coalesce(g.desfeito, false) = false and g.sessao >= (select coalesce(max(s.id), 0) "
+                    + "from sessoes_encerradas s where s.jogo_id = f.jogo_id and s.desfeita = false "
+                    + "and s.perdeu = true)))")),
             Map.entry(VantagemConfig.class, usoEm("ficha_vantagens x", "x.vantagem_config_id = :id")),
             Map.entry(HabilidadeConfig.class, usoEm("ficha_habilidades x", "x.habilidade_config_id = :id")),
             Map.entry(CondicaoConfig.class, usoEm("ficha_condicoes x", "x.condicao_config_id = :id")),
@@ -1386,6 +1392,7 @@ public class ConfigExportImportService {
     private static List<ConfigExportResponse.DinheiroExport> dinheiroDoArquivo(List<DinheiroInicial> linhas,
                                                                                Map<Long, String> nomesMoedas) {
         return linhas.stream()
+                .sorted(Comparator.comparing(DinheiroInicial::getMoedaId))
                 .filter(d -> nomesMoedas.containsKey(d.getMoedaId()))
                 .map(d -> new ConfigExportResponse.DinheiroExport(nomesMoedas.get(d.getMoedaId()), d.getQuantidade()))
                 .toList();
@@ -1549,6 +1556,11 @@ public class ConfigExportImportService {
                     .valorMinimo(requisito.valorMinimo())
                     .build());
         }
+    }
+
+    /** Sublista sem ordem própria: por id, para a mesma configuração sair sempre igual. */
+    private static <T extends BaseEntity> List<T> porId(List<T> registros, Function<T, Long> id) {
+        return ativos(registros).stream().sorted(Comparator.comparing(id)).toList();
     }
 
     private static <T extends BaseEntity> List<T> ativos(List<T> registros) {

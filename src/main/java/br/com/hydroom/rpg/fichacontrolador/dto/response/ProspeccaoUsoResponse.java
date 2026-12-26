@@ -11,5 +11,8 @@ public record ProspeccaoUsoResponse(
         Long fichaId,
         String personagemNome,
         ProspeccaoUsoStatus status,
-        LocalDateTime criadoEm
+        LocalDateTime criadoEm,
+        boolean anulaErro,
+        /** Reverter ainda devolve o dado. */
+        boolean devolve
 ) {}

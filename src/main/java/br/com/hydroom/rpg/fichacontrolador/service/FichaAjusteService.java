@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import java.util.Objects;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.FichaAjusteRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaAjusteResponse;
 import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
@@ -44,6 +45,8 @@ public class FichaAjusteService {
     private final PartesDoJogoService partesDoJogoService;
     private final FichaService fichaService;
     private final Eventos eventos;
+    private final RenascimentoRegra renascimentoRegra;
+    private final GloriaDoCiclo gloriaDoCiclo;
     private final EntityManager entityManager;
 
     public List<FichaAjusteResponse> listar(Long fichaId) {
@@ -138,11 +141,43 @@ public class FichaAjusteService {
         if (alvo.temConfig() && (configId == null || !nomesDosAlvos(jogoId).get(alvo).containsKey(configId))) {
             throw new BusinessException("Escolha um alvo que exista neste jogo.");
         }
+        CategoriaAjuste categoria = request.categoria() != null ? request.categoria() : CategoriaAjuste.OUTROS;
+        // Antes de mexer no ajuste: a consulta da soma gravaria a mudança pela metade
+        Integer cicloRenascimentos = null;
+        Integer cicloAscensoes = null;
+        if (categoria == CategoriaAjuste.GLORIA) {
+            boolean jaEraGloria = ajuste.getCategoria() == CategoriaAjuste.GLORIA;
+            cicloRenascimentos = jaEraGloria ? ajuste.getCicloRenascimentos()
+                    : Objects.requireNonNullElse(ficha.getRenascimentos(), 0);
+            cicloAscensoes = jaEraGloria ? ajuste.getCicloAscensoes()
+                    : Objects.requireNonNullElse(ficha.getAscensoes(), 0);
+            if (cicloAscensoes != null && !Boolean.TRUE.equals(request.passarPorCima())) {
+                conferirMaximo(ficha, ajuste, valor, cicloRenascimentos, cicloAscensoes, jaEraGloria);
+            }
+        }
         ajuste.setAlvo(alvo);
         ajuste.setAlvoConfigId(configId);
         ajuste.setValor(valor);
         ajuste.setNome(request.nome().trim());
-        ajuste.setCategoria(request.categoria() != null ? request.categoria() : CategoriaAjuste.OUTROS);
+        ajuste.setCategoria(categoria);
+        ajuste.setCicloRenascimentos(cicloRenascimentos);
+        ajuste.setCicloAscensoes(cicloAscensoes);
+    }
+
+    /** Só barra o que faz a soma do ciclo crescer: diminuir e retirar sempre pode. */
+    private void conferirMaximo(Ficha ficha, FichaAjuste ajuste, int valor, int renascimentos, int ascensoes,
+                                boolean jaEraGloria) {
+        Long jogoId = ficha.getJogo().getId();
+        if (!partesDoJogoService.ligada(jogoId, ParteDoJogo.RENASCIMENTO)) {
+            return;
+        }
+        int outros = gloriaDoCiclo.noCiclo(ficha.getId(), renascimentos, ascensoes, ajuste.getId());
+        int antes = outros + (jaEraGloria ? ajuste.getValor() : 0);
+        int depois = outros + valor;
+        int maximo = renascimentoRegra.doJogo(jogoId).gloriaPorCiclo();
+        if (depois > antes && depois > maximo) {
+            throw new BusinessException("Este ciclo já tem " + antes + " de " + maximo + " de Glória.");
+        }
     }
 
     private static ParteDoJogo parteDoAlvo(AlvoEfeito alvo) {
@@ -175,7 +210,8 @@ public class FichaAjusteService {
             case ATRIBUTO, APTIDAO, BONUS -> nomes.get(a.getAlvo()).getOrDefault(a.getAlvoConfigId(), "(excluído)");
         };
         return new FichaAjusteResponse(a.getId(), a.getAlvo(), a.getAlvoConfigId(), alvoNome, a.getValor(),
-                a.getNome(), a.getCategoria(), a.getCreatedBy(), a.getCreatedAt());
+                a.getNome(), a.getCategoria(), a.getCreatedBy(), a.getCreatedAt(),
+                a.getCicloRenascimentos(), a.getCicloAscensoes());
     }
 
     /** Mesma regra de leitura do inventário: Mestre, ou o dono de um personagem que segue no jogo. */

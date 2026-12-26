@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { decidirRota, pedidoParaOContainer, pedidoParaOServidor, arquivoSumido, responderTela } from "../src/rotas.ts";
+import { CAMINHOS_DA_IA, decidirRota, pedidoParaOContainer, pedidoParaOServidor, arquivoSumido, responderTela } from "../src/rotas.ts";
 
 const pedido = (caminho: string, headers: Record<string, string> = {}) =>
 	new Request(`https://ficha.example${caminho}`, { headers });
@@ -95,7 +95,7 @@ test("etiqueta do index não transforma arquivo sumido em 304", () => {
 test("o que existe é entregue direto pela Cloudflare, sem passar pelo Worker", () => {
 	const texto = readFileSync(join(import.meta.dirname, "../wrangler.jsonc"), "utf8");
 	assert.match(texto, /"not_found_handling": "none"/);
-	assert.match(texto, /"run_worker_first": \["\/api\/\*", "\/oauth2\/authorization\/\*", "\/login\/oauth2\/\*"\]/);
+	assert.match(texto, /"run_worker_first": \[/);
 });
 
 test("repasse ao servidor próprio mantém caminho, busca e cookie, sem seguir redirecionamento nem trocar de destino", () => {
@@ -104,4 +104,55 @@ test("repasse ao servidor próprio mantém caminho, busca e cookie, sem seguir r
 	assert.equal(saida.headers.get("cookie"), "SESSIONID=abc");
 	assert.equal(saida.redirect, "manual");
 	assert.equal(new URL(pedidoParaOServidor(pedido("//invasor.example/api"), "https://api.example").url).host, "api.example");
+});
+
+const DA_IA = [
+	"/mcp", "/oauth2/authorize", "/oauth2/token", "/oauth2/register", "/oauth2/revoke",
+	"/.well-known/oauth-authorization-server", "/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/mcp",
+];
+
+test("endereços da IA vão ao servidor sem cookie de sessão", () => {
+	for (const caminho of DA_IA) {
+		assert.equal(decidirRota(pedido(caminho)), "api", caminho);
+		assert.equal(decidirRota(pedido(`${caminho}?a=1`)), "api", caminho);
+	}
+});
+
+test("só a igualdade exata: vizinhos e telas continuam telas, e /api sem cookie continua recusado", () => {
+	for (const caminho of ["/mcpx", "/mcp/x", "/mcp/", "/MCP", "/oauth2/callback", "/oauth2/authorizex", "/.well-known/outro", "/ia/autorizar", "/ia/propostas/1"]) {
+		assert.equal(decidirRota(pedido(caminho)), "tela", caminho);
+	}
+	assert.equal(decidirRota(pedido("/api/v1/ia/conexoes")), "sem-sessao");
+});
+
+test("a lista do código é a mesma que o wrangler manda ao Worker", () => {
+	const texto = readFileSync(join(import.meta.dirname, "../wrangler.jsonc"), "utf8").replace(/^\s*\/\/.*$/gm, "");
+	const primeiro: string[] = JSON.parse(texto).assets.run_worker_first;
+	assert.deepEqual(primeiro, ["/api/*", "/oauth2/authorization/*", "/login/oauth2/*", ...CAMINHOS_DA_IA]);
+	assert.deepEqual([...CAMINHOS_DA_IA], DA_IA);
+});
+
+test("repasse ao servidor próprio apaga o endereço de origem que veio de fora", () => {
+	const saida = pedidoParaOServidor(
+		pedido("/mcp", { "x-forwarded-for": "203.0.113.7", forwarded: "for=203.0.113.8", "x-forwarded-host": "outro", "x-forwarded-proto": "http", "x-real-ip": "203.0.113.9", "true-client-ip": "203.0.113.10", "x-original-url": "/outro" }),
+		"https://api.example",
+	);
+	for (const nome of ["x-forwarded-for", "forwarded", "x-forwarded-host", "x-forwarded-proto", "x-real-ip", "true-client-ip", "x-original-url"]) {
+		assert.equal(saida.headers.get(nome), null, nome);
+	}
+});
+
+test("repasse leva a chave da IA, os cabeçalhos Mcp- e o corpo do POST como vieram", async () => {
+	const entrada = new Request("https://ficha.example/mcp", {
+		method: "POST",
+		headers: { authorization: "Bearer teste", "mcp-session-id": "s1", "mcp-protocol-version": "2025-06-18", "content-type": "application/json" },
+		body: '{"jsonrpc":"2.0"}',
+	});
+	const saida = pedidoParaOServidor(entrada, "https://api.example");
+	assert.equal(saida.url, "https://api.example/mcp");
+	assert.equal(saida.redirect, "manual");
+	assert.equal(saida.headers.get("authorization"), "Bearer teste");
+	assert.equal(saida.headers.get("mcp-session-id"), "s1");
+	assert.equal(saida.headers.get("mcp-protocol-version"), "2025-06-18");
+	assert.equal(await saida.text(), '{"jsonrpc":"2.0"}');
 });

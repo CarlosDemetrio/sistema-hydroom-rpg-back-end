@@ -210,3 +210,9 @@ Palavras dele: "tanto que uma das habilidades finais dos atlas é o que se chama
 2. **Sangue Real** é um Insólitus, só o Mestre concede (já existe esse tipo: sem custo, revogável). Quem não tem vê a habilidade com cadeado e o motivo: "Pede Sangue Real. Só o Mestre concede."
 3. Sistema: a habilidade do cadastro ganha "Exige a vantagem" (opcional, uma vantagem do jogo). O servidor recusa ao jogador sem ela; o Mestre pode entregar assim mesmo. Entra em exportar, importar, duplicar e na carga dos jogos existentes. Perder a vantagem não apaga a habilidade: ela aparece bloqueada.
 4. Sem Sangue Real, a classe não fica sem final: há outra habilidade de nível 35 para todos, e o Punho Titânico é uma a mais, mais forte. Se couber na história, outras raças podem ter o seu legado raro, no máximo um por raça; marque como proposta.
+
+### BE-126, Hankráz e Ikarúz (dono, 26/12)
+Palavras dele: "e os hankráz são os irmãos do "mau" o primordial do ikaru e dos hankrz eram irmãos e tomaram caminhos diferentes".
+- O primordial dos Ikarúz e o primordial dos Hankráz eram **irmãos** e tomaram caminhos diferentes. Os Hankráz são vistos como os irmãos "do mau", entre aspas do dono: é a fama deles, não uma regra de que todo Hankráz é mau.
+- É a rivalidade mais íntima do mapa: as classes das duas raças se espelham (mesma origem, uso oposto) e cada uma sabe ferir a outra. Uma classe de cada lado pode lembrar que já foram uma família só.
+- O nome dos primordiais e o motivo da separação o dono não deu: proponha e marque "proposta".

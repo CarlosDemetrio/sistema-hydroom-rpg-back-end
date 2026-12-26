@@ -22,6 +22,7 @@ public enum TipoConfiguracao {
     HABILIDADE(HabilidadeConfig.class, "HabilidadeConfig"),
     INDOLE(IndoleConfig.class, "Índole"),
     ITEM(ItemConfig.class, "ItemConfig"),
+    KIT(KitConfig.class, "KitConfig"),
     MEMBRO_CORPO(MembroCorpoConfig.class, "Membro do corpo"),
     MOEDA(MoedaConfig.class, "Moeda"),
     NIVEL(NivelConfig.class, "Nível"),

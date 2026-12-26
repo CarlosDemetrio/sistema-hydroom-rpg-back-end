@@ -60,7 +60,8 @@ class ConfiguracaoSoDoJogoIntegrationTest extends ContratoMvcTestBase {
             Map.entry("companheiro-modelos", CompanheiroModeloConfig.class),
             Map.entry("raridades-item", RaridadeItemConfig.class), Map.entry("tipos-item", TipoItemConfig.class),
             Map.entry("itens", ItemConfig.class), Map.entry("categorias-vantagem", CategoriaVantagem.class),
-            Map.entry("pontos-vantagem", PontosVantagemConfig.class), Map.entry("habilidades", HabilidadeConfig.class));
+            Map.entry("pontos-vantagem", PontosVantagemConfig.class), Map.entry("habilidades", HabilidadeConfig.class),
+            Map.entry("kits", br.com.hydroom.rpg.fichacontrolador.model.KitConfig.class));
 
     @MockitoBean private ArmazenamentoImagens armazenamento;
     @Autowired @Qualifier("requestMappingHandlerMapping") private RequestMappingHandlerMapping rotas;
@@ -188,7 +189,7 @@ class ConfiguracaoSoDoJogoIntegrationTest extends ContratoMvcTestBase {
     }
 
     @Test
-    @DisplayName("Participante lê tudo, menos dificuldades de NPC e modelos de companheiro; e a conferência custa no máximo uma ida ao banco")
+    @DisplayName("Participante lê tudo, menos dificuldades de NPC, modelos de companheiro e o catálogo padrão; e a conferência custa no máximo uma ida ao banco")
     void participanteLe() throws Exception {
         participar(jogo, jogador, RoleJogo.JOGADOR, StatusParticipante.APROVADO);
         Usuario admin = criarUsuario("Admin", "ADMIN");
@@ -196,7 +197,8 @@ class ConfiguracaoSoDoJogoIntegrationTest extends ContratoMvcTestBase {
         List<String> erros = new ArrayList<>();
         for (Rota rota : rotas(true)) {
             boolean npc = rota.caminho().contains("npc-dificuldades")
-                    || rota.caminho().contains("companheiro-modelos");
+                    || rota.caminho().contains("companheiro-modelos")
+                    || rota.caminho().endsWith("/itens/padrao");
             int codigo = chamar(jogador, rota, jogo.getId());
             if (codigo != (npc ? 403 : 200)) erros.add("Jogador " + rota.nome() + " -> " + codigo);
 
@@ -428,7 +430,8 @@ class ConfiguracaoSoDoJogoIntegrationTest extends ContratoMvcTestBase {
 
     private String valor(String nome, Type tipo) throws NoSuchFieldException {
         if (tipo instanceof ParameterizedType lista) {
-            return "[" + corpo((Class<?>) lista.getActualTypeArguments()[0]) + "]";
+            Class<?> item = (Class<?>) lista.getActualTypeArguments()[0];
+            return "[" + (item == String.class ? "\"Zzz\"" : corpo(item)) + "]";
         }
         Class<?> classe = (Class<?>) tipo;
         if (classe == String.class) return nome.equals("cor") ? "\"#112233\"" : "\"Zzz\"";

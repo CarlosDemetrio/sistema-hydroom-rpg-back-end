@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.mapper.PecasDoKit;
 import br.com.hydroom.rpg.fichacontrolador.repository.CompanheiroModeloConfigRepository;
 import br.com.hydroom.rpg.fichacontrolador.model.CompanheiroModeloConfig;
 import br.com.hydroom.rpg.fichacontrolador.model.CompanheiroModeloAtributo;
@@ -74,6 +75,7 @@ public class JogoDuplicacaoService {
     private final RaridadeItemConfigRepository raridadeRepository;
     private final TipoItemConfigRepository tipoItemRepository;
     private final ItemConfigRepository itemRepository;
+    private final KitConfigRepository kitRepository;
     private final ItemEfeitoRepository itemEfeitoRepository;
     private final ItemRequisitoRepository itemRequisitoRepository;
     private final HabilidadeConfigRepository habilidadeRepository;
@@ -154,6 +156,7 @@ public class JogoDuplicacaoService {
         copiarEfeitosERequisitosDeItens(itens, atributos, aptidoes, bonus);
         copiarEquipamentoInicial(classes, itens);
         copiarEquipamentoInicialDasRacas(racas, itens);
+        copiarKits(jogoOrigemId, novoJogo, itens);
         copiarHabilidades(jogoOrigemId, novoJogo);
         var moedas = copiarMoedas(jogoOrigemId, novoJogo);
         copiarDinheiroInicial(classes, racas, moedas, novoJogo);
@@ -678,12 +681,36 @@ public class JogoDuplicacaoService {
                     .nivelMinimo(original.getNivelMinimo())
                     .propriedades(original.getPropriedades())
                     .descricao(original.getDescricao())
+                    .icone(original.getIcone())
                     .ordemExibicao(original.getOrdemExibicao())
                     .imagem(mesmaImagem(original.getImagem()))
                     .tags(new ArrayList<>(original.getTags()))
                     .build()));
         }
         return copias;
+    }
+
+    private void copiarKits(Long jogoOrigemId, Jogo novoJogo, Map<Long, ItemConfig> itens) {
+        for (KitConfig original : kitRepository.findByJogoIdOrderByOrdemExibicao(jogoOrigemId)) {
+            KitConfig copia = KitConfig.builder()
+                    .jogo(novoJogo)
+                    .nome(original.getNome())
+                    .descricao(original.getDescricao())
+                    .icone(original.getIcone())
+                    .ordemExibicao(original.getOrdemExibicao())
+                    .build();
+            PecasDoKit.comItem(original).stream()
+                    .filter(peca -> itens.containsKey(peca.getItemConfig().getId()))
+                    .forEach(peca -> copia.getPecas().add(KitItem.builder()
+                            .kit(copia)
+                            .itemConfig(itens.get(peca.getItemConfig().getId()))
+                            .quantidade(peca.getQuantidade())
+                            .ordem(peca.getOrdem())
+                            .build()));
+            if (!copia.getPecas().isEmpty()) {
+                kitRepository.save(copia);
+            }
+        }
     }
 
     private void copiarEfeitosERequisitosDeItens(Map<Long, ItemConfig> itens, Map<Long, AtributoConfig> atributos,

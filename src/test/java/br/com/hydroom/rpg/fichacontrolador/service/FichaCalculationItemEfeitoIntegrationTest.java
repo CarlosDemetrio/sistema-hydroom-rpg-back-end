@@ -609,7 +609,7 @@ class FichaCalculationItemEfeitoIntegrationTest {
     void doisItensIguaisSomamUmaVezCada() {
         AtributoConfig forca = atributoConfigRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).get(0);
         ItemConfig anel = itemConfigRepository.save(ItemConfig.builder()
-                .jogo(jogo).nome("Anel da Força").raridade(raridadeComum).tipo(tipoItem)
+                .jogo(jogo).nome("Anel da Força de teste").raridade(raridadeComum).tipo(tipoItem)
                 .peso(new BigDecimal("0.10")).nivelMinimo(1).ordemExibicao(50).build());
         itemEfeitoRepository.save(ItemEfeito.builder()
                 .itemConfig(anel).tipoEfeito(TipoItemEfeito.BONUS_ATRIBUTO).atributoAlvo(forca).valorFixo(1).build());

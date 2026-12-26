@@ -35,7 +35,8 @@ public record ConfigImportRequest(
         ConfigExportResponse.RegrasExport regras,
         List<ConfigExportResponse.@NotNull @Valid MoedaExport> moedas,
         List<ConfigExportResponse.@NotNull @Valid CondicaoExport> condicoes,
-        List<ConfigExportResponse.@NotNull @Valid CompanheiroModeloExport> modelosCompanheiro
+        List<ConfigExportResponse.@NotNull @Valid CompanheiroModeloExport> modelosCompanheiro,
+        List<ConfigExportResponse.@NotNull @Valid KitExport> kits
 ) {
     /** Listas novas são opcionais: arquivos exportados antes delas continuam importáveis. */
     public ConfigImportRequest {
@@ -49,6 +50,37 @@ public record ConfigImportRequest(
         moedas = Objects.requireNonNullElse(moedas, List.of());
         condicoes = Objects.requireNonNullElse(condicoes, List.of());
         modelosCompanheiro = Objects.requireNonNullElse(modelosCompanheiro, List.of());
+        kits = Objects.requireNonNullElse(kits, List.of());
+    }
+
+    /** Sem kits: formato de antes deles. */
+    public ConfigImportRequest(
+            List<ConfigExportResponse.AtributoExport> atributos,
+            List<ConfigExportResponse.TipoAptidaoExport> tiposAptidao,
+            List<ConfigExportResponse.AptidaoExport> aptidoes,
+            List<ConfigExportResponse.BonusExport> bonus,
+            List<ConfigExportResponse.ClasseExport> classes,
+            List<ConfigExportResponse.DadoProspeccaoExport> dadosProspeccao,
+            List<ConfigExportResponse.GeneroExport> generos,
+            List<ConfigExportResponse.IndoleExport> indoles,
+            List<ConfigExportResponse.MembroCorpoExport> membrosCorpo,
+            List<ConfigExportResponse.NivelExport> niveis,
+            List<ConfigExportResponse.PresencaExport> presencas,
+            List<ConfigExportResponse.RacaExport> racas,
+            List<ConfigExportResponse.VantagemExport> vantagens,
+            List<ConfigExportResponse.CategoriaVantagemExport> categoriasVantagem,
+            List<ConfigExportResponse.PontosVantagemExport> pontosVantagem,
+            List<ConfigExportResponse.RaridadeExport> raridades,
+            List<ConfigExportResponse.TipoItemExport> tiposItem,
+            List<ConfigExportResponse.ItemExport> itens,
+            List<ConfigExportResponse.HabilidadeExport> habilidades,
+            List<ConfigExportResponse.DificuldadeNpcExport> dificuldadesNpc,
+            ConfigExportResponse.RegrasExport regras,
+            List<ConfigExportResponse.MoedaExport> moedas,
+            List<ConfigExportResponse.CondicaoExport> condicoes,
+            List<ConfigExportResponse.CompanheiroModeloExport> modelosCompanheiro) {
+        this(atributos, tiposAptidao, aptidoes, bonus, classes, dadosProspeccao, generos, indoles, membrosCorpo, niveis, presencas, racas,
+                vantagens, categoriasVantagem, pontosVantagem, raridades, tiposItem, itens, habilidades, dificuldadesNpc, regras, moedas, condicoes, modelosCompanheiro, null);
     }
 
     /** Sem modelos de companheiro: formato de antes deles. */

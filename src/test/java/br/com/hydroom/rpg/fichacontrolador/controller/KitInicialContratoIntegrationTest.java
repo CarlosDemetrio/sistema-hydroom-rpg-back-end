@@ -5,11 +5,18 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
 import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoClasseRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoRacaRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.ItemConfigRepository;
+import br.com.hydroom.rpg.fichacontrolador.model.ImagemDoCadastro;
+import br.com.hydroom.rpg.fichacontrolador.model.ItemConfig;
+import org.hibernate.SessionFactory;
+import org.hibernate.stat.Statistics;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.ResultActions;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import java.util.List;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -71,6 +78,72 @@ class KitInicialContratoIntegrationTest extends ContratoMvcTestBase {
         gravar("put-422", como(mestre, put(kit, ficha)
                 .content("{\"escolhas\":[{\"origem\":\"RACA\",\"equipamentoId\":999999}]}"))
                 .andExpect(status().isUnprocessableEntity()));
+    }
+
+    @Test
+    @DisplayName("Kit e pacote de regras levam a foto do item, sem consulta a mais")
+    void foto() throws Exception {
+        Long classe = classeRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).stream()
+                .filter(c -> c.getNome().equals("Guerreiro")).findFirst().orElseThrow().getId();
+        Long raca = racaRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).getFirst().getId();
+        List<ItemConfig> itens = itemRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId());
+        Long comFoto = itens.getFirst().getId();
+        Long semFoto = itens.get(1).getId();
+        for (Long item : List.of(comFoto, semFoto)) {
+            como(mestre, post("/api/v1/configuracoes/racas/{r}/equipamentos-iniciais", raca)
+                    .content("{\"itemConfigId\":%d,\"obrigatorio\":true,\"quantidade\":1}".formatted(item)))
+                    .andExpect(status().isCreated());
+        }
+        Long ficha = criarEObterId("/api/v1/jogos/{j}/fichas",
+                "{\"jogoId\":%d,\"nome\":\"Bruna\",\"classeId\":%d,\"racaId\":%d,\"isNpc\":false}"
+                        .formatted(jogo.getId(), classe, raca),
+                jogo.getId());
+        String kit = "/api/v1/fichas/{f}/kit-inicial";
+        String pacote = "/api/v1/jogos/{j}/pacote-regras";
+        long consultasDoKit = consultas(get(kit, ficha));
+        long consultasDoPacote = consultas(get(pacote, jogo.getId()));
+
+        for (ItemConfig item : itemRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId())) {
+            if (!item.getId().equals(semFoto)) {
+                item.setImagem(new ImagemDoCadastro("cadastros/item-" + item.getId() + ".png", null));
+            }
+        }
+        sincronizar();
+        pacotesProntos.limpar();
+
+        assertThat(consultas(get(kit, ficha))).isEqualTo(consultasDoKit);
+        assertThat(consultas(get(pacote, jogo.getId()))).isEqualTo(consultasDoPacote);
+        for (ItemConfig item : itemRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).subList(2, 8)) {
+            como(mestre, post("/api/v1/configuracoes/racas/{r}/equipamentos-iniciais", raca)
+                    .content("{\"itemConfigId\":%d,\"obrigatorio\":true,\"quantidade\":1}".formatted(item.getId())))
+                    .andExpect(status().isCreated());
+        }
+        // Nem com mais itens no kit
+        assertThat(consultas(get(kit, ficha))).isEqualTo(consultasDoKit);
+        assertThat(consultas(get(pacote, jogo.getId()))).isEqualTo(consultasDoPacote);
+
+        String url = "/api/v1/configuracoes/itens/" + comFoto + "/imagem/arquivo?v=";
+        ResultActions doKit = como(mestre, get(kit, ficha)).andExpect(status().isOk());
+        assertThat(this.<List<String>>ler(doKit, "$.fixos[?(@.itemConfigId == " + comFoto + ")].imagem.url"))
+                .isNotEmpty().allMatch(u -> u.startsWith(url));
+        assertThat(this.<List<Object>>ler(doKit, "$.fixos[?(@.itemConfigId == " + semFoto + ")].imagem"))
+                .isNotEmpty().containsOnlyNulls();
+        ResultActions doPacote = como(mestre, get(pacote, jogo.getId())).andExpect(status().isOk());
+        assertThat(this.<List<String>>ler(doPacote, "$.racaEquipamentos[?(@.itemConfigId == " + comFoto + ")].imagem.url"))
+                .singleElement().asString().startsWith(url);
+        assertThat(this.<List<Object>>ler(doPacote, "$.racaEquipamentos[?(@.itemConfigId == " + semFoto + ")].imagem"))
+                .containsExactly((Object) null);
+        assertThat(this.<List<Object>>ler(doPacote, "$.classeEquipamentos[*].imagem.url")).isNotEmpty();
+    }
+
+    private long consultas(MockHttpServletRequestBuilder pedido) throws Exception {
+        Statistics idas = entityManager.getEntityManagerFactory().unwrap(SessionFactory.class).getStatistics();
+        idas.setStatisticsEnabled(true);
+        sincronizar();
+        pacotesProntos.limpar();
+        idas.clear();
+        como(mestre, pedido).andExpect(status().isOk());
+        return idas.getPrepareStatementCount();
     }
 
     private static void gravar(String nome, ResultActions resposta) throws Exception {

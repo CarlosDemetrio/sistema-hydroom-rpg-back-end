@@ -92,7 +92,7 @@ Todas estendem `BaseEntity` + implementam `ConfiguracaoEntity`, têm unique cons
 - `@PreAuthorize("hasRole('MESTRE')")` em writes (POST, PUT, DELETE)
 - `@PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")` em reads
 - CORS via `app.cors.allowed-origins`
-- Rate limit: 100 req/min geral, 10 req/min auth
+- Rate limit: 1500 req/min geral, 60 req/min no login (`app.rate-limit.*`)
 
 ## Testing
 

@@ -92,6 +92,8 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
         criarAtualizarExcluir(API + "itens",
                 comJogo(nomeado + ",\"raridadeId\":%d,\"tipoId\":%d,\"peso\":1,\"nivelMinimo\":1,\"ordemExibicao\":90"
                         .formatted(umId("raridade_item_configs"), umId("tipo_item_configs"))), ordem);
+        criarAtualizarExcluir(API + "kits", comJogo(nomeado + ",\"pecas\":[{\"itemConfigId\":%d,\"quantidade\":1}]"
+                .formatted(umId("item_configs"))), ordem);
         criarAtualizarExcluir(API + "moedas", comJogo("\"nome\":\"Zz\",\"cor\":\"#000000\""), "{\"relacao\":5}");
         criarAtualizarExcluir(API + "npc-dificuldades", comJogo(nomeado + ",\"foco\":\"FISICO\""), ordem);
         criarAtualizarExcluir(API + "companheiro-modelos", comJogo(nomeado), ordem);
@@ -375,6 +377,7 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
                 "IndoleConfiguracaoService.criar",
                 "ItemConfigService.criar",
                 "ItemConfigService.deletar",
+                "KitConfigService.criar",
                 "ItemEfeitoService.adicionarEfeito",
                 "ItemEfeitoService.atualizarEfeito",
                 "ItemEfeitoService.removerEfeito",
@@ -431,6 +434,8 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
             "ReordenacaoService",
             "RenascimentoVantagensService",
             "ConfigExportImportService",
+            "KitConfigService",
+            "ItensDoPadraoService",
             "AptidaoConfiguracaoService",
             "AtributoConfiguracaoService",
             "BonusConfiguracaoService",

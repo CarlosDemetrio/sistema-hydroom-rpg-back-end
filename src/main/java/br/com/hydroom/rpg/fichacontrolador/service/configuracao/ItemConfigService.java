@@ -155,6 +155,7 @@ public class ItemConfigService extends AbstractConfiguracaoService<ItemConfig, I
         }
         existente.setPropriedades(atualizado.getPropriedades());
         existente.setDescricao(atualizado.getDescricao());
+        existente.setIcone(atualizado.getIcone());
         existente.setTags(Tags.limpar(atualizado.getTags()));
         if (atualizado.getOrdemExibicao() > 0) {
             existente.setOrdemExibicao(atualizado.getOrdemExibicao());

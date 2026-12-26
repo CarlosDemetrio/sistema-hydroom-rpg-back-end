@@ -1,5 +1,11 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import java.util.ArrayList;
+import br.com.hydroom.rpg.fichacontrolador.mapper.PecasDoKit;
+import br.com.hydroom.rpg.fichacontrolador.repository.KitConfigRepository;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.CategoriaItem;
+import br.com.hydroom.rpg.fichacontrolador.model.KitItem;
+import br.com.hydroom.rpg.fichacontrolador.model.KitConfig;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.FichaStatus;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Parte;
@@ -67,6 +73,10 @@ public class FichaItemService {
     private final PartesDoJogoService partesDoJogoService;
     private final CargaService cargaService;
     private final AvaliadorRequisitosItem avaliadorRequisitosItem;
+    private final KitConfigRepository kitConfigRepository;
+
+    /** O teto das ações de sessão: a soma do kit não passa dele numa linha. */
+    private static final int QUANTIDADE_MAXIMA = 9999;
 
     /**
      * Lista o inventário completo de uma ficha, separado por equipados e em estoque.
@@ -146,6 +156,76 @@ public class FichaItemService {
         recalcularPeloPeso(ficha);
         eventos.ficha(fichaItem.getFicha(), Parte.ITENS, "adicionou " + fichaItem.getNome());
         return fichaItem;
+    }
+
+    /**
+     * Abre um kit do jogo na mochila: cada peça entra separada, todas ou nenhuma. Consumível soma na
+     * linha que já existe, se ela não tem anotação nem veio do equipamento inicial.
+     *
+     * @return as linhas criadas ou somadas, na ordem das peças do kit
+     */
+    @Transactional
+    public List<FichaItem> adicionarKit(Long fichaId, Long kitId, Long usuarioAtualId) {
+        Ficha ficha = buscarFicha(fichaId);
+        boolean isMestre = isMestreDoJogo(ficha.getJogo().getId(), usuarioAtualId);
+        verificarAcessoEscrita(ficha, usuarioAtualId, isMestre);
+
+        KitConfig kit = kitConfigRepository.findById(kitId)
+                .filter(k -> k.getJogo().getId().equals(ficha.getJogo().getId()))
+                .orElseThrow(() -> new ResourceNotFoundException("Kit não encontrado: " + kitId));
+        List<KitItem> pecas = PecasDoKit.comItem(kit);
+        if (pecas.isEmpty()) {
+            throw new ValidationException("O kit '" + kit.getNome() + "' não tem peças.");
+        }
+        if (!isMestre) {
+            for (KitItem peca : pecas) {
+                ItemConfig item = peca.getItemConfig();
+                if (!item.getRaridade().isPodeJogadorAdicionar()) {
+                    throw new ForbiddenException("Jogadores não podem adicionar itens de raridade '"
+                            + item.getRaridade().getNome() + "' ao inventário: " + item.getNome() + ".");
+                }
+            }
+        }
+
+        // Antes de ler as quantidades: dois pedidos ao mesmo tempo somam os dois
+        fichaRepository.findByIdParaAlterar(fichaId);
+        List<FichaItem> mochila = fichaItemRepository.findByFichaId(fichaId);
+        String quem = buscarUsuario(usuarioAtualId).getNome();
+
+        List<FichaItem> tocados = new ArrayList<>();
+        for (KitItem peca : pecas) {
+            ItemConfig item = peca.getItemConfig();
+            FichaItem linha = item.getTipo().getCategoria() == CategoriaItem.CONSUMIVEL
+                    ? mochila.stream().filter(i -> aceitaSomar(i, peca)).findFirst().orElse(null)
+                    : null;
+            if (linha != null) {
+                linha.setQuantidade(linha.getQuantidade() + peca.getQuantidade());
+            } else {
+                linha = fichaItemRepository.save(FichaItem.builder()
+                        .ficha(ficha)
+                        .itemConfig(item)
+                        .nome(item.getNome())
+                        .quantidade(peca.getQuantidade())
+                        .duracaoAtual(item.getDuracaoPadrao())
+                        .adicionadoPor(quem)
+                        .build());
+            }
+            tocados.add(linha);
+        }
+
+        log.info("Kit '{}' aberto na ficha {} por {}", kit.getNome(), fichaId, usuarioAtualId);
+        recalcularPeloPeso(ficha);
+        eventos.ficha(ficha, Parte.ITENS, "adicionou " + kit.getNome());
+        return tocados;
+    }
+
+    private static boolean aceitaSomar(FichaItem linha, KitItem peca) {
+        return linha.getItemConfig() != null
+                && linha.getItemConfig().getId().equals(peca.getItemConfig().getId())
+                && !linha.isEquipado()
+                // Passaria do teto: a peça entra em outra linha, sem perder nada
+                && linha.getQuantidade() <= QUANTIDADE_MAXIMA - peca.getQuantidade()
+                && linha.getOrigemKit() == null && (linha.getNotas() == null || linha.getNotas().isBlank());
     }
 
     /**

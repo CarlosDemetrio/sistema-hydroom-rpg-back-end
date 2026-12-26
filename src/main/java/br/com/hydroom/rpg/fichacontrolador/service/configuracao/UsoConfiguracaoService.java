@@ -156,6 +156,7 @@ public class UsoConfiguracaoService {
             Map.entry(ItemConfig.class, List.of(
                     classe("ClasseEquipamentoInicial", "classe", "itemConfig"),
                     raca("RacaEquipamentoInicial", "itemConfig"),
+                    uso("kit", "kits", "KitConfig", "select e.kit.id from KitItem e where e.itemConfig.id = :id"),
                     ficha("FichaItem", "e.itemConfig.id = :id"))));
 
     private final EntityManager entityManager;

@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.controller;
 
+import br.com.hydroom.rpg.fichacontrolador.dto.response.ConfigImportResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarJogoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.DuplicarJogoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.EditarJogoRequest;
@@ -147,12 +148,15 @@ public class JogoController {
 
     @PostMapping("/{id}/config/import")
     @PreAuthorize("hasRole('MESTRE')")
-    @Operation(summary = "Importar configurações (Apenas MESTRE)", description = "Importa configurações para o jogo. Itens com nomes já existentes são ignorados.")
-    public ResponseEntity<Void> importarConfig(
+    @Operation(summary = "Importar configurações (Apenas MESTRE)", description = "Importa configurações para o jogo. Itens com nomes já existentes são ignorados. "
+            + "Responde 204, ou 200 com avisos (preços convertidos ou não).")
+    public ResponseEntity<ConfigImportResponse> importarConfig(
             @PathVariable Long id,
             @Valid @RequestBody ConfigImportRequest request) {
-        configExportImportService.importar(id, request);
-        return ResponseEntity.noContent().build();
+        List<String> avisos = configExportImportService.importar(id, request);
+        return avisos.isEmpty()
+                ? ResponseEntity.noContent().build()
+                : ResponseEntity.ok(new ConfigImportResponse(avisos));
     }
 
     private JogoResponse responder(Jogo jogo) {

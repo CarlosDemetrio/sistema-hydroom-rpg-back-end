@@ -35,6 +35,7 @@ public class RegistrosExcluidos {
     private static final Map<Class<?>, List<String>> FILHOS = Map.of(
             AptidaoConfig.class, List.of("aptidao_requisitos.aptidao_config_id"),
             ItemConfig.class, List.of("item_efeitos.item_config_id", "item_requisitos.item_config_id"),
+            KitConfig.class, List.of("kit_item.kit_id"),
             VantagemConfig.class, List.of("vantagem_efeito.vantagem_config_id", "vantagem_pre_requisitos.vantagem_id"),
             ClassePersonagem.class, List.of("classe_bonus.classe_id", "classe_aptidao_bonus.classe_id",
                     "classe_pontos_config.classe_personagem_id", "classe_vantagem_predefinida.classe_personagem_id",

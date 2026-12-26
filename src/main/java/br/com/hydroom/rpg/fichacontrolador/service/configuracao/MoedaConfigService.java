@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.stream.IntStream;
 
 /** Moedas do jogo. Toda mudança recalcula o valor das moedas; nenhuma mexe no que as fichas têm. */
 @Service
@@ -48,6 +49,13 @@ public class MoedaConfigService extends AbstractConfiguracaoService<MoedaConfig,
                 moeda(jogo, "Prata", "#c0c0c0", 2, 100, 100, false),
                 moeda(jogo, "Ouro", "#d4af37", 3, 100, 10_000, true),
                 moeda(jogo, "Joia", "#7b61c9", 4, 1000, 10_000_000, false));
+    }
+
+    /** As quatro de {@link #padrao}, com o preço do catálogo na Prata: é como um jogo novo nasce. */
+    public static List<MoedaConfig> padraoDeJogoNovo(Jogo jogo) {
+        List<MoedaConfig> moedas = padrao(jogo);
+        moedas.forEach(m -> m.setPrecoCatalogo(m.getNome().equals("Prata")));
+        return moedas;
     }
 
     private static MoedaConfig moeda(Jogo jogo, String nome, String cor, int ordem, long relacao,
@@ -102,7 +110,8 @@ public class MoedaConfigService extends AbstractConfiguracaoService<MoedaConfig,
     }
 
     /**
-     * Na importação: se o jogo só tem as quatro padrão, sem mudança e sem uso (ou não tem moeda), elas
+     * Na importação: se o jogo só tem as quatro padrão (preço no Ouro ou na Prata), sem mudança e sem
+     * uso (ou não tem moeda), elas
      * saem para a lista do arquivo entrar no lugar. Roda dentro da transação de quem importa.
      */
     public boolean descartarPadraoIntactas(Jogo jogo) {
@@ -111,21 +120,22 @@ public class MoedaConfigService extends AbstractConfiguracaoService<MoedaConfig,
         if (atuais.isEmpty()) {
             return true;
         }
-        List<MoedaConfig> padrao = padrao(jogo);
-        if (atuais.size() != padrao.size()) {
+        if (!intactas(atuais, padrao(jogo)) && !intactas(atuais, padraoDeJogoNovo(jogo))) {
             return false;
         }
-        for (int i = 0; i < padrao.size(); i++) {
-            MoedaConfig atual = atuais.get(i);
-            if (!igual(atual, padrao.get(i)) || usada(atual.getId())) {
-                return false;
-            }
+        if (atuais.stream().anyMatch(moeda -> usada(moeda.getId()))) {
+            return false;
         }
         atuais.forEach(MoedaConfig::delete);
         repository.saveAllAndFlush(atuais);
         // Fora do cache: a de mesmo nome no arquivo é restaurada lendo do banco, sem a marca de excluída
         atuais.forEach(entityManager::detach);
         return true;
+    }
+
+    private static boolean intactas(List<MoedaConfig> atuais, List<MoedaConfig> padrao) {
+        return atuais.size() == padrao.size()
+                && IntStream.range(0, padrao.size()).allMatch(i -> igual(atuais.get(i), padrao.get(i)));
     }
 
     private static boolean igual(MoedaConfig a, MoedaConfig b) {

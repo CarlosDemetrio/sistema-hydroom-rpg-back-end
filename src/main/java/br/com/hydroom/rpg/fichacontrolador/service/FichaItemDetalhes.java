@@ -84,7 +84,8 @@ public class FichaItemDetalhes {
                 motivos.isEmpty(),
                 motivos,
                 base.descricao(),
-                base.imagem()
+                base.imagem(),
+                base.icone()
         );
     }
 }

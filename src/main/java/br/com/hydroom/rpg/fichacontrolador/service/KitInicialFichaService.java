@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.dto.response.configuracao.ImagemCadastroResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.KitInicialRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.KitInicialResponse;
 import br.com.hydroom.rpg.fichacontrolador.exception.CampoForaDaRegraException;
@@ -150,7 +151,8 @@ public class KitInicialFichaService {
                 config.getRaridade().getNome(), config.getRaridade().getCor(),
                 config.getEfeitos().stream().map(TextoEfeitoItem::descrever).filter(Objects::nonNull).toList(),
                 equipavel, equipavel && motivos.isEmpty(), motivos,
-                entregue != null && entregue.isEquipado());
+                entregue != null && entregue.isEquipado(), config.getIcone(),
+                ImagemCadastroResponse.de("itens", config.getId(), config.getImagem()));
     }
 
 }

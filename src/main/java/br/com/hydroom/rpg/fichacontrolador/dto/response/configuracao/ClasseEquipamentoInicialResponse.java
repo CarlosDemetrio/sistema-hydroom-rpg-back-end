@@ -17,5 +17,6 @@ public record ClasseEquipamentoInicialResponse(
         boolean obrigatorio,
         Integer grupoEscolha,
         int quantidade,
-        LocalDateTime dataCriacao
+        LocalDateTime dataCriacao,
+        ImagemCadastroResponse imagem
 ) {}

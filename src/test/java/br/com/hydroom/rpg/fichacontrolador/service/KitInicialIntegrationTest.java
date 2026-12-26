@@ -1,5 +1,11 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import java.util.ArrayList;
+import java.io.UncheckedIOException;
+import java.io.IOException;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.JsonNode;
+import org.springframework.core.io.ClassPathResource;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.*;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.KitInicialRequest.ItemDoKit;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ClasseEquipamentoInicialRequest;
@@ -415,26 +421,19 @@ class KitInicialIntegrationTest {
     @Test
     @DisplayName("Jogo novo nasce com os 12 kits e todos os nomes da tabela resolvem")
     void kitsPadrao() {
+        // O oráculo é o próprio arquivo de dados, lido à parte do provider
         Map<String, List<String>> esperado = new LinkedHashMap<>();
-        kit(esperado, "Guerreiro", "Couro Batido", "Kit de Aventureiro",
-                "1:Espada Longa", "1:Machado de Batalha", "1:Martelo de Guerra", "2:Escudo de Aço", "2:Lança");
-        kit(esperado, "Arqueiro", "Arco Curto", "Flecha Comum (20)", "Gibão de Couro", "Kit de Aventureiro",
-                "1:Adaga", "1:Espada Curta");
-        kit(esperado, "Monge", "Poção de Cura Menor x2", "Kit de Aventureiro", "1:Cajado de Madeira", "1:Lança");
-        kit(esperado, "Berserker", "Gibão de Couro", "Kit de Aventureiro",
-                "1:Machado de Batalha", "1:Machadinha x2");
-        kit(esperado, "Assassino", "Adaga x2", "Gibão de Couro", "Kit de Aventureiro",
-                "1:Espada Curta", "1:Lança");
-        kit(esperado, "Fauno (Herdeiro)", "Gibão de Couro", "Kit de Aventureiro", "1:Lança", "1:Espada Curta");
-        kit(esperado, "Mago", "Cajado de Madeira", "Tomo Arcano", "Kit de Aventureiro",
-                "1:Adaga", "1:Lanterna Bullseye");
-        kit(esperado, "Feiticeiro", "Cajado de Madeira", "Kit de Aventureiro", "1:Tomo Arcano", "1:Adaga");
-        kit(esperado, "Necromante", "Tomo Arcano", "Kit de Aventureiro", "1:Cajado de Madeira", "1:Adaga");
-        kit(esperado, "Sacerdote", "Kit de Curandeiro", "Gibão de Couro",
-                "1:Martelo de Guerra", "1:Cajado de Madeira");
-        kit(esperado, "Ladrão", "Kit de Ladrão", "Gibão de Couro", "1:Adaga x2", "1:Espada Curta");
-        kit(esperado, "Negociante", "Adaga", "Lanterna Bullseye", "Kit de Aventureiro",
-                "1:Poção de Cura", "1:Lança");
+        for (JsonNode classe : lerCatalogo().get("kitsDeClasse")) {
+            List<String> linhas = new ArrayList<>();
+            classe.get("fixos").forEach(l -> linhas.add(linhaDoKit("", l)));
+            int grupo = 0;
+            for (JsonNode opcoes : classe.get("grupos")) {
+                String prefixo = ++grupo + ":";
+                opcoes.forEach(l -> linhas.add(linhaDoKit(prefixo, l)));
+            }
+            esperado.put(classe.get("classe").asString(), linhas);
+        }
+        assertThat(esperado).hasSize(12);
 
         esperado.forEach((nome, linhas) -> {
             Long classeId = porNome(ClassePersonagem.class, nome).getId();
@@ -534,8 +533,17 @@ class KitInicialIntegrationTest {
 
     // ==================== apoio ====================
 
-    private static void kit(Map<String, List<String>> mapa, String classe, String... linhas) {
-        mapa.put(classe, List.of(linhas));
+    private static JsonNode lerCatalogo() {
+        try (var entrada = new ClassPathResource("defaults/itens-padrao.json").getInputStream()) {
+            return JsonMapper.shared().readTree(entrada);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    private static String linhaDoKit(String prefixo, JsonNode linha) {
+        int quantidade = linha.get("quantidade").asInt();
+        return prefixo + linha.get("item").asString() + (quantidade > 1 ? " x" + quantidade : "");
     }
 
     private Usuario usuario(String nome, String role) {

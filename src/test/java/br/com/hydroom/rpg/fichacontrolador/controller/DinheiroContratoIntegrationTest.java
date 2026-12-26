@@ -62,7 +62,7 @@ class DinheiroContratoIntegrationTest extends ContratoMvcTestBase {
                 .andExpect(jsonPath("$[*].nome").value(org.hamcrest.Matchers.contains("Bronze", "Prata", "Ouro", "Joia")))
                 .andExpect(jsonPath("$[*].valorBase").value(org.hamcrest.Matchers.contains(1, 100, 10000, 10000000)))
                 .andExpect(jsonPath("$[*].cor").value(org.hamcrest.Matchers.contains("#b08d57", "#c0c0c0", "#d4af37", "#7b61c9")))
-                .andExpect(jsonPath("$[2].precoCatalogo").value(true))
+                .andExpect(jsonPath("$[1].precoCatalogo").value(true))
                 .andExpect(jsonPath("$[0].precoCatalogo").value(false));
         Long ficha = ficha(mercador, false);
         ganhar(ficha, ouro, 3);
@@ -109,7 +109,7 @@ class DinheiroContratoIntegrationTest extends ContratoMvcTestBase {
         Long ficha = ficha(mercador, false);
         como(mestre, post(MOEDAS + "/padrao").param("jogoId", jogo.getId().toString()))
                 .andExpect(status().isConflict());
-        for (Long id : List.of(bronze, prata, joia, ouro)) {
+        for (Long id : List.of(bronze, ouro, joia, prata)) {
             como(mestre, delete(MOEDAS + "/{id}", id)).andExpect(status().isNoContent());
         }
         como(jogador, get(CARTEIRA, ficha)).andExpect(status().isOk())
@@ -528,13 +528,13 @@ class DinheiroContratoIntegrationTest extends ContratoMvcTestBase {
     void exclusaoEmUso() throws Exception {
         Long ficha = ficha(mercador, false);
         ganhar(ficha, bronze, 1);
-        como(mestre, put(DA_CLASSE, nobre).content(itens(prata, 2))).andExpect(status().isOk());
+        como(mestre, put(DA_CLASSE, nobre).content(itens(ouro, 2))).andExpect(status().isOk());
 
         como(mestre, delete(MOEDAS + "/{id}", bronze)).andExpect(status().isConflict())
                 .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("1 ficha")));
-        como(mestre, delete(MOEDAS + "/{id}", prata)).andExpect(status().isConflict())
-                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("1 classe (Nobre)")));
         como(mestre, delete(MOEDAS + "/{id}", ouro)).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("1 classe (Nobre)")));
+        como(mestre, delete(MOEDAS + "/{id}", prata)).andExpect(status().isConflict())
                 .andExpect(jsonPath("$.message")
                         .value(org.hamcrest.Matchers.containsString("escolha outra para o preço do catálogo")));
 
@@ -581,8 +581,8 @@ class DinheiroContratoIntegrationTest extends ContratoMvcTestBase {
         List<Number> doDestino = JsonPath.read(como(mestre, get(MOEDAS)
                 .param("jogoId", destino.getId().toString())).andReturn().getResponse().getContentAsString(),
                 "$[*].id");
-        // A do preço do catálogo (Ouro) só sai quando for a última
-        for (int i : new int[]{3, 1, 0, 2}) {
+        // A do preço do catálogo (Prata) só sai quando for a última
+        for (int i : new int[]{3, 2, 0, 1}) {
             como(mestre, delete(MOEDAS + "/{id}", doDestino.get(i))).andExpect(status().isNoContent());
         }
         como(mestre, post("/api/v1/jogos/{j}/config/import", destino.getId()).content(arquivo))
@@ -606,7 +606,7 @@ class DinheiroContratoIntegrationTest extends ContratoMvcTestBase {
         assertThat((List<Integer>) JsonPath.read(moedas, "$[*].valorBase"))
                 .containsExactly(1, 50, 5000, 5000000, null);
         assertThat((List<Boolean>) JsonPath.read(moedas, "$[*].precoCatalogo"))
-                .containsExactly(false, false, true, false, false);
+                .containsExactly(false, true, false, false, false);
         List<Number> classes = JsonPath.read(como(mestre, get("/api/v1/configuracoes/classes")
                         .param("jogoId", jogoId.toString())).andReturn().getResponse().getContentAsString(),
                 "$[?(@.nome == 'Mercador')].id");

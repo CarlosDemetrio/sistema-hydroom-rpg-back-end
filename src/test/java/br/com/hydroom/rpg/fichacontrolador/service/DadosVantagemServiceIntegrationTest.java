@@ -158,7 +158,7 @@ class DadosVantagemServiceIntegrationTest {
         sincronizar();
         assertThat(dadosDoJogo(vazio.getId())).isEqualTo(dadosDoJogo(jogo.getId()));
 
-        String antigo = json.replaceAll(",\"dado(Nome|Faces|Reinicia)\":(\"[^\"]*\"|null|true|false)", "");
+        String antigo = json.replaceAll(",\"dado(Nome|Faces|Reinicia)\":(\"[^\"]*\"|null|true|false|[0-9]+)", "");
         assertThat(antigo).doesNotContain("dadoFaces");
         assertThat(objectMapper.readValue(antigo, ConfigImportRequest.class)).isNotNull();
     }

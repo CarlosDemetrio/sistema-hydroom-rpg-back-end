@@ -1,0 +1,318 @@
+package br.com.hydroom.rpg.fichacontrolador.service;
+
+import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarJogoRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ConfigImportRequest;
+import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
+import br.com.hydroom.rpg.fichacontrolador.model.*;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.CategoriaItem;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
+import br.com.hydroom.rpg.fichacontrolador.repository.ItemConfigRepository;
+import br.com.hydroom.rpg.fichacontrolador.repository.UsuarioRepository;
+import br.com.hydroom.rpg.fichacontrolador.service.configuracao.MoedaConfigService;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.transaction.TestTransaction;
+import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
+@Transactional
+@ActiveProfiles("test")
+@DisplayName("Importar nunca muda quanto um item vale")
+class ImportacaoPrecosIntegrationTest {
+
+    private static final String CONVERTIDOS = "Os preços agora estão em Prata. O valor de cada item continua o mesmo.";
+
+    @Autowired private JogoService jogoService;
+    @Autowired private UsuarioRepository usuarioRepository;
+    @Autowired private ItemConfigRepository itemRepository;
+    @Autowired private MoedaConfigService moedaService;
+    @Autowired private ConfigExportImportService exportacao;
+    @Autowired private JsonMapper json;
+    @Autowired private JdbcTemplate jdbc;
+    @PersistenceContext private EntityManager entityManager;
+
+    private Usuario mestre;
+    private Long novo;
+
+    @BeforeEach
+    void setUp() {
+        String id = UUID.randomUUID().toString();
+        mestre = usuarioRepository.save(Usuario.builder().nome("Mestre").email(id + "@test.com")
+                .provider("google").providerId(id).role("MESTRE").build());
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(mestre.getEmail(), null, List.of()));
+        novo = jogoService.criarJogo(CriarJogoRequest.builder().nome("Novo " + id).build()).getId();
+        sincronizar();
+    }
+
+    @Test
+    @DisplayName("Jogo antigo importa de um novo: passa para a Prata e o que ele tinha é convertido")
+    void antigoImportaDeNovo() throws Exception {
+        Long antigo = jogoAntigo(15);
+
+        assertThat(levar(novo, antigo)).containsExactly(CONVERTIDOS);
+
+        assertThat(marcada(antigo)).isEqualTo("Prata");
+        assertThat(preco(antigo, "Espada do Mestre")).isEqualTo(1500);
+        assertThat(preco(antigo, "Adaga")).isEqualTo(60);
+    }
+
+    @Test
+    @DisplayName("Jogo novo importa de um antigo: continua na Prata e o que entra é convertido")
+    void novoImportaDeAntigo() throws Exception {
+        Long antigo = jogoAntigo(15);
+
+        assertThat(levar(antigo, novo)).containsExactly(CONVERTIDOS);
+
+        assertThat(marcada(novo)).isEqualTo("Prata");
+        assertThat(preco(novo, "Espada do Mestre")).isEqualTo(1500);
+        assertThat(preco(novo, "Adaga")).isEqualTo(60);
+    }
+
+    @Test
+    @DisplayName("Moedas em uso ficam, e mesmo assim o item que entra vale o que valia")
+    void moedaEmUso() throws Exception {
+        Long antigo = jogoAntigo(15);
+        jdbc.update("update moedas_config set relacao = 50 where jogo_id = ? and nome = 'Joia'", antigo);
+        sincronizar();
+
+        assertThat(levar(novo, antigo)).containsExactly(CONVERTIDOS);
+
+        assertThat(moedaService.listar(antigo)).filteredOn(m -> m.getNome().equals("Joia"))
+                .extracting(MoedaConfig::getRelacao).containsExactly(50L);
+        assertThat(marcada(antigo)).isEqualTo("Prata");
+        assertThat(preco(antigo, "Espada do Mestre")).isEqualTo(1500);
+        assertThat(preco(antigo, "Adaga")).isEqualTo(60);
+    }
+
+    @Test
+    @DisplayName("Mesma moeda dos dois lados: nada muda e não há aviso")
+    void mesmaMoeda() throws Exception {
+        Long outro = jogoService.criarJogo(CriarJogoRequest.builder().nome("Outro " + UUID.randomUUID()).build())
+                .getId();
+        sincronizar();
+
+        assertThat(levar(novo, outro)).isEmpty();
+
+        assertThat(preco(outro, "Adaga")).isEqualTo(60);
+    }
+
+    @Test
+    @DisplayName("Arquivo sem moedas: o número fica e há aviso")
+    void arquivoSemMoeda() throws Exception {
+        Long antigo = jogoAntigo(15);
+        ObjectNode arquivo = arquivo(antigo);
+        arquivo.putArray("moedas");
+
+        assertThat(importar(novo, arquivo)).singleElement().asString().startsWith("Não foi possível converter");
+
+        assertThat(preco(novo, "Espada do Mestre")).isEqualTo(15);
+        assertThat(preco(novo, "Adaga")).isEqualTo(60);
+        assertThat(marcada(novo)).isEqualTo("Prata");
+    }
+
+    @Test
+    @DisplayName("Arquivo sem a moeda dos preços do jogo: as moedas do jogo ficam e nada é convertido")
+    void arquivoSemAMoedaDoJogo() throws Exception {
+        Long antigo = jogoAntigo(15);
+        ObjectNode arquivo = arquivo(antigo);
+        ObjectNode cobre = arquivo.putArray("moedas").addObject();
+        cobre.put("nome", "Cobre").put("cor", "#aa5500").put("ordemExibicao", 1).put("relacao", 1)
+                .put("precoCatalogo", true);
+
+        assertThat(importar(novo, arquivo)).singleElement().asString().startsWith("Não foi possível converter");
+
+        assertThat(moedaService.listar(novo)).extracting(MoedaConfig::getNome)
+                .containsExactly("Bronze", "Prata", "Ouro", "Joia", "Cobre");
+        assertThat(marcada(novo)).isEqualTo("Prata");
+        assertThat(preco(novo, "Adaga")).isEqualTo(60);
+        assertThat(preco(novo, "Espada do Mestre")).isEqualTo(15);
+    }
+
+    @Test
+    @DisplayName("Item excluído restaurado pela importação volta ativo e na moeda nova")
+    void excluidoRestaurado() throws Exception {
+        Long antigo = jogoAntigo(15);
+        jdbc.update("update item_configs set deleted_at = current_timestamp, nome = 'Adaga' where jogo_id = ?",
+                antigo);
+        sincronizar();
+
+        levar(novo, antigo);
+
+        assertThat(preco(antigo, "Adaga")).isEqualTo(60);
+    }
+
+    @Test
+    @DirtiesContext
+    @DisplayName("Preço que passa do limite: recusa com o nome do item e não grava nada")
+    void precoAlemDoLimite() throws Exception {
+        Long antigo = jogoAntigo(30_000_000);
+        ObjectNode arquivo = arquivo(novo);
+        TestTransaction.flagForCommit();
+        TestTransaction.end();
+
+        TestTransaction.start();
+        assertThatThrownBy(() -> importar(antigo, arquivo))
+                .isInstanceOf(ValidationException.class).hasMessageContaining("Espada do Mestre");
+        TestTransaction.end();
+
+        TestTransaction.start();
+        assertThat(marcada(antigo)).isEqualTo("Ouro");
+        assertThat(itemRepository.findByJogoIdOrderByOrdemExibicao(antigo)).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("Moeda de mesmo nome com outro valor no arquivo não muda o preço do jogo")
+    void mesmoNomeOutroValor() throws Exception {
+        Long antigo = jogoAntigo(15);
+        long antes = emBase(antigo, "Espada do Mestre");
+        Long outro = jogoAntigo(7);
+        jdbc.update("update item_configs set nome = 'Outra' where jogo_id = ?", outro);
+        sincronizar();
+        ObjectNode arquivo = arquivo(outro);
+        relacao(arquivo, "Ouro", 10);
+
+        importar(antigo, arquivo);
+
+        assertThat(emBase(antigo, "Espada do Mestre")).isEqualTo(antes);
+        // 7 do Ouro do arquivo, que valia 10 Pratas de 100
+        assertThat(emBase(antigo, "Outra")).isEqualTo(7_000);
+    }
+
+    @Test
+    @DisplayName("Jogo em Prata importa Ouro com a Prata valendo menos: a Adaga não muda")
+    void marcaDiferenteOutroValor() throws Exception {
+        Long antigo = jogoAntigo(15);
+        long antes = emBase(novo, "Adaga");
+        ObjectNode arquivo = arquivo(antigo);
+        relacao(arquivo, "Prata", 10);
+
+        importar(novo, arquivo);
+
+        assertThat(emBase(novo, "Adaga")).isEqualTo(antes);
+    }
+
+    @Test
+    @DisplayName("Arquivo sem moeda marcada não apaga a marca do jogo")
+    void arquivoSemMarca() throws Exception {
+        ObjectNode arquivo = arquivo(jogoAntigo(15));
+        arquivo.get("moedas").forEach(m -> ((ObjectNode) m).put("precoCatalogo", false));
+
+        importar(novo, arquivo);
+
+        assertThat(moedaService.listar(novo)).filteredOn(MoedaConfig::isPrecoCatalogo)
+                .extracting(MoedaConfig::getNome).containsExactly("Prata");
+    }
+
+    @Test
+    @DisplayName("Importar duas vezes e voltar o arquivo antigo não converte de novo")
+    void repetirNaoAcumula() throws Exception {
+        Long antigo = jogoAntigo(15);
+        ObjectNode velho = arquivo(antigo);
+
+        levar(novo, antigo);
+        levar(novo, antigo);
+        importar(antigo, velho);
+
+        assertThat(preco(antigo, "Espada do Mestre")).isEqualTo(1500);
+        assertThat(preco(antigo, "Adaga")).isEqualTo(60);
+        assertThat(moedaService.listar(antigo)).filteredOn(MoedaConfig::isPrecoCatalogo)
+                .extracting(MoedaConfig::getNome).containsExactly("Prata");
+    }
+
+    @Test
+    @DisplayName("Relações enormes no arquivo não derrubam a importação nem mudam preço")
+    void relacoesEnormes() throws Exception {
+        Long antigo = jogoAntigo(15);
+        long antes = emBase(antigo, "Espada do Mestre");
+        ObjectNode arquivo = arquivo(novo);
+        for (String moeda : List.of("Prata", "Ouro", "Joia")) {
+            relacao(arquivo, moeda, 1_000_000_000_000L);
+        }
+        arquivo.get("moedas").forEach(m -> ((ObjectNode) m).put("precoCatalogo", false));
+
+        importar(antigo, arquivo);
+
+        assertThat(emBase(antigo, "Espada do Mestre")).isEqualTo(antes);
+    }
+
+    private long emBase(Long jogoId, String nome) {
+        return preco(jogoId, nome) * moedaService.listar(jogoId).stream().filter(MoedaConfig::isPrecoCatalogo)
+                .findFirst().orElseThrow().getValorBase();
+    }
+
+    private void relacao(ObjectNode arquivo, String moeda, long relacao) {
+        arquivo.get("moedas").forEach(m -> {
+            if (m.get("nome").asString().equals(moeda)) {
+                ((ObjectNode) m).put("relacao", relacao);
+            }
+        });
+    }
+
+    /** Como um jogo de antes: Ouro marcado, sem uso, e um item próprio. */
+    private Long jogoAntigo(int valor) {
+        Jogo antigo = Jogo.builder().nome("Antigo " + UUID.randomUUID()).jogoAtivo(false).build();
+        entityManager.persist(antigo);
+        entityManager.persist(JogoParticipante.builder().jogo(antigo).usuario(mestre)
+                .role(RoleJogo.MESTRE).status(StatusParticipante.APROVADO).build());
+        moedaService.criarPadrao(antigo);
+        var raridade = RaridadeItemConfig.builder().jogo(antigo).nome("Comum").cor("#9d9d9d").ordemExibicao(1).build();
+        entityManager.persist(raridade);
+        var tipo = TipoItemConfig.builder().jogo(antigo).nome("Espada Longa").categoria(CategoriaItem.ARMA)
+                .ordemExibicao(1).build();
+        entityManager.persist(tipo);
+        entityManager.persist(ItemConfig.builder().jogo(antigo).nome("Espada do Mestre").raridade(raridade).tipo(tipo)
+                .peso(BigDecimal.ONE).valor(valor).nivelMinimo(1).ordemExibicao(1).build());
+        sincronizar();
+        return antigo.getId();
+    }
+
+    private ObjectNode arquivo(Long jogoId) throws Exception {
+        return (ObjectNode) json.readTree(json.writeValueAsString(exportacao.exportar(jogoId)));
+    }
+
+    private List<String> importar(Long jogoId, ObjectNode arquivo) throws Exception {
+        List<String> avisos = exportacao.importar(jogoId, json.treeToValue(arquivo, ConfigImportRequest.class));
+        sincronizar();
+        return avisos;
+    }
+
+    private List<String> levar(Long de, Long para) throws Exception {
+        return importar(para, arquivo(de));
+    }
+
+    private String marcada(Long jogoId) {
+        return moedaService.listar(jogoId).stream().filter(MoedaConfig::isPrecoCatalogo)
+                .map(MoedaConfig::getNome).findFirst().orElseThrow();
+    }
+
+    private Integer preco(Long jogoId, String nome) {
+        return itemRepository.findByJogoIdOrderByOrdemExibicao(jogoId).stream()
+                .filter(i -> i.getNome().equals(nome)).findFirst().orElseThrow().getValor();
+    }
+
+    private void sincronizar() {
+        entityManager.flush();
+        entityManager.clear();
+    }
+}

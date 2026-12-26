@@ -8,11 +8,10 @@ import tools.jackson.databind.json.JsonMapper;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
-import java.util.stream.Stream;
 
 /**
- * As habilidades prontas de cada classe, de {@code defaults/habilidades-padrao.json} e
- * {@code defaults/habilidades-raciais-padrao.json}, as comuns primeiro. Lidas na subida: arquivo ausente ou inválido derruba, para um jogo nunca nascer sem elas. A anterior de uma evolução
+ * As habilidades prontas de cada classe, de {@code defaults/habilidades-prontas.json}. Lidas na subida:
+ * arquivo ausente ou inválido derruba, para um jogo nunca nascer sem elas. A anterior de uma evolução
  * vem antes dela no arquivo.
  */
 @Component
@@ -21,14 +20,20 @@ public class DefaultHabilidadesProvider {
     public record Arquivo(List<Habilidade> habilidades) {}
 
     public record Habilidade(String nome, List<String> classes, Integer nivelMinimo, String evoluiDe,
-                             Integer custoEssencia, String danoEfeito, String descricao, List<String> tags) {}
+                             Integer custoEssencia, String danoEfeito, String descricao, List<String> tags,
+                             List<String> badalares) {}
 
-    private final List<Habilidade> habilidades = Stream.concat(
-            carregar("defaults/habilidades-padrao.json").stream(),
-            carregar("defaults/habilidades-raciais-padrao.json").stream()).toList();
+    private final List<Habilidade> habilidades = carregar("defaults/habilidades-prontas.json");
+
+    private final List<Habilidade> anteriores = carregar("defaults/habilidades-padrao.json");
 
     public List<Habilidade> get() {
         return habilidades;
+    }
+
+    /** As da primeira versão: a referência de "como saiu de fábrica". */
+    public List<Habilidade> anteriores() {
+        return anteriores;
     }
 
     private static List<Habilidade> carregar(String caminho) {

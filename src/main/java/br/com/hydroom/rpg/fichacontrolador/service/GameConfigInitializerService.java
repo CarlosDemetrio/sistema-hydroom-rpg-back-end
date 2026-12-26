@@ -14,7 +14,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito;
 import br.com.hydroom.rpg.fichacontrolador.repository.RegrasJogoRepository;
 import br.com.hydroom.rpg.fichacontrolador.config.GameDefaultConfigProvider;
 import br.com.hydroom.rpg.fichacontrolador.config.defaults.DefaultKitsProvider;
-import br.com.hydroom.rpg.fichacontrolador.config.defaults.DefaultClassesRaciaisProvider;
+import br.com.hydroom.rpg.fichacontrolador.config.defaults.DefaultClassesProntasProvider;
 import br.com.hydroom.rpg.fichacontrolador.dto.defaults.*;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoItemEfeito;
@@ -33,7 +33,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 import java.util.Objects;
 import java.util.Set;
 
@@ -94,8 +93,7 @@ public class GameConfigInitializerService {
     private final ItemConfigRepository itemConfigRepository;
     private final KitConfigRepository kitRepository;
     private final ClasseEquipamentoInicialRepository classeEquipamentoRepository;
-    private final DefaultKitsProvider kitsProvider;
-    private final DefaultClassesRaciaisProvider classesRaciais;
+    private final DefaultClassesProntasProvider classesProntas;
     private final MoedaConfigRepository moedaRepository;
     private final NpcDificuldadeConfigRepository npcDificuldadeRepository;
 
@@ -189,8 +187,7 @@ public class GameConfigInitializerService {
 
         // 10. Criar classes
         log.debug("Criando classes...");
-        List<ClasseConfigDTO> classesDefault = new ArrayList<>(defaultProvider.getDefaultClasses());
-        classesDefault.addAll(classesRaciais.comoClasses());
+        List<ClasseConfigDTO> classesDefault = classesProntas.comoClasses();
         List<ClassePersonagem> classes = createClasses(jogo, classesDefault);
 
         // 11. Criar raças
@@ -251,8 +248,7 @@ public class GameConfigInitializerService {
                 defaultProvider.getDefaultItens(), moedaDosPrecos);
 
         // 22. Kits iniciais das classes (dependem de classes e itens)
-        createKits(classes, itens, Stream.concat(
-                kitsProvider.getDefaultKits().stream(), classesRaciais.kits().stream()).toList());
+        createKits(classes, itens, classesProntas.kits());
         createKitsDeAventureiro(jogo, itens);
 
         // 23. Badalares (a parte nasce desligada)
@@ -275,15 +271,31 @@ public class GameConfigInitializerService {
      * que aponta para algo que o jogo não tem pelo nome é pulada.
      */
     @Transactional
-    public List<ClassePersonagem> criarClassesProntas(Jogo jogo, List<ClasseConfigDTO> classesProntas,
+    public List<ClassePersonagem> criarClassesProntas(Jogo jogo, List<ClasseConfigDTO> prontas,
                                                       List<DefaultKitsProvider.ItemDeKit> kits) {
-        List<ClassePersonagem> classes = createClasses(jogo, classesProntas);
-        createClasseVantagensPreDefinidas(classes, classesProntas, jogo.getId());
+        List<ClassePersonagem> classes = createClasses(jogo, prontas);
+        createVantagensEKits(jogo, classes, prontas, kits);
+        return classes;
+    }
+
+    /**
+     * Põe em classes que já existem o que vier em cada uma: a parte com lista vazia não é tocada. Os nomes
+     * são os do jogo, e as linhas antigas da parte já saíram do banco.
+     */
+    @Transactional
+    public void completarClasses(Jogo jogo, List<ClassePersonagem> classes, List<ClasseConfigDTO> partes,
+                                 List<DefaultKitsProvider.ItemDeKit> kits) {
+        createPontosEBonus(jogo, classes, partes);
+        createVantagensEKits(jogo, classes, partes, kits);
+    }
+
+    private void createVantagensEKits(Jogo jogo, List<ClassePersonagem> classes, List<ClasseConfigDTO> dtos,
+                                      List<DefaultKitsProvider.ItemDeKit> kits) {
+        createClasseVantagensPreDefinidas(classes, dtos, jogo.getId());
         Map<String, ItemConfig> itens = itemConfigRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).stream()
                 .collect(Collectors.toMap(ItemConfig::getNome, i -> i, (a, b) -> a));
         Set<String> nomes = classes.stream().map(ClassePersonagem::getNome).collect(Collectors.toSet());
         createKits(classes, itens, kits.stream().filter(k -> nomes.contains(k.classe())).toList());
-        return classes;
     }
 
     /**
@@ -529,8 +541,14 @@ public class GameConfigInitializerService {
                 .toList();
 
         List<ClassePersonagem> saved = classeRepository.saveAll(entities);
+        createPontosEBonus(jogo, saved, dtos);
 
-        Map<String, ClassePersonagem> classeMap = saved.stream()
+        log.debug("{} classes criadas", saved.size());
+        return saved;
+    }
+
+    private void createPontosEBonus(Jogo jogo, List<ClassePersonagem> classes, List<ClasseConfigDTO> dtos) {
+        Map<String, ClassePersonagem> classeMap = classes.stream()
                 .collect(Collectors.toMap(ClassePersonagem::getNome, c -> c));
         List<ClassePontosConfig> pontos = new ArrayList<>();
         for (ClasseConfigDTO dto : dtos) {
@@ -610,21 +628,22 @@ public class GameConfigInitializerService {
             classeAptidaoBonusRepository.saveAll(aptidaoBonus);
             log.debug("{} ClasseAptidaoBonus entries criadas", aptidaoBonus.size());
         }
-
-        log.debug("{} classes criadas", saved.size());
-        return saved;
     }
 
-    /** Depois das raças: cada classe racial passa a aceitar só as dela. */
+    /** Depois das raças: cada classe de raça passa a aceitar só as dela, e a insólita é marcada. */
     private void ligarRacasDasClasses(List<ClassePersonagem> classes, List<Raca> racas) {
         Map<String, Long> idPorRaca = racas.stream().collect(Collectors.toMap(Raca::getNome, Raca::getId));
         Map<String, ClassePersonagem> porNome = classes.stream()
                 .collect(Collectors.toMap(ClassePersonagem::getNome, c -> c));
-        for (var racial : classesRaciais.get()) {
-            porNome.get(racial.nome()).setRacaIds(racial.racas().stream()
+        for (var pronta : classesProntas.get()) {
+            ClassePersonagem classe = porNome.get(pronta.nome());
+            classe.setRacaIds(pronta.racas().stream()
                     .map(nome -> Objects.requireNonNull(idPorRaca.get(nome),
-                            "Raça '" + nome + "' da classe '" + racial.nome() + "' não está nas raças padrão"))
+                            "Raça '" + nome + "' da classe '" + pronta.nome() + "' não está nas raças padrão"))
                     .collect(Collectors.toCollection(ArrayList::new)));
+            if (pronta.insolita()) {
+                classe.setInsolita(true);
+            }
         }
     }
 

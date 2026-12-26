@@ -30,5 +30,7 @@ public record CreateClasseRequest(
 
     Integer ordemExibicao,
 
-    List<Long> racaIds
+    List<Long> racaIds,
+
+    Boolean insolita
 ) {}

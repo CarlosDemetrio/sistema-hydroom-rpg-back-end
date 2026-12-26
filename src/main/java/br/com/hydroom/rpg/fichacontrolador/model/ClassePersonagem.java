@@ -64,6 +64,10 @@ public class ClassePersonagem extends BaseEntity implements ConfiguracaoEntity {
     @Column(name = "raca_ids", columnDefinition = "TEXT")
     private List<Long> racaIds = new ArrayList<>();
 
+    /** Só o Mestre a põe numa ficha. Nulo = não. */
+    @Column(name = "insolita")
+    private Boolean insolita;
+
     @OneToMany(mappedBy = "classe", fetch = FetchType.LAZY)
     @Builder.Default
     private Set<ClasseBonus> bonusConfig = new HashSet<>();

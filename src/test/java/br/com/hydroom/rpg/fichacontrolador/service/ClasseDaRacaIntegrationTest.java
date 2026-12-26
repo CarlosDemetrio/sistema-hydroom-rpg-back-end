@@ -1,12 +1,18 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
 import br.com.hydroom.rpg.fichacontrolador.config.defaults.DefaultClassesProvider;
-import br.com.hydroom.rpg.fichacontrolador.config.defaults.DefaultClassesRaciaisProvider;
+import br.com.hydroom.rpg.fichacontrolador.config.defaults.DefaultClassesProntasProvider;
 import br.com.hydroom.rpg.fichacontrolador.config.defaults.DefaultHabilidadesProvider;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CreateFichaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarJogoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.UpdateFichaRequest;
 import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
+import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ConfigImportRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.ConfigExportResponse;
+import br.com.hydroom.rpg.fichacontrolador.model.JogoParticipante;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.model.ClassePersonagem;
 import br.com.hydroom.rpg.fichacontrolador.model.Ficha;
@@ -56,9 +62,12 @@ class ClasseDaRacaIntegrationTest {
     @Autowired private HabilidadeConfigRepository habilidades;
     @Autowired private DefaultHabilidadesProvider prontas;
     @Autowired private DefaultClassesProvider comuns;
-    @Autowired private DefaultClassesRaciaisProvider raciais;
+    @Autowired private DefaultClassesProntasProvider raciais;
     @Autowired private UsuarioRepository usuarioRepository;
     @Autowired private EntityManager entityManager;
+    @Autowired private JogoDuplicacaoService duplicacao;
+    @Autowired private ConfigExportImportService exportacao;
+    @Autowired private org.springframework.jdbc.core.JdbcTemplate jdbc;
 
     private Jogo jogo;
     /** A primeira classe do arquivo, uma raça dela, uma que não é e a primeira classe de todas. */
@@ -77,7 +86,7 @@ class ClasseDaRacaIntegrationTest {
                 new UsernamePasswordAuthenticationToken(mestre.getEmail(), null, List.of()));
         jogo = jogoService.criarJogo(CriarJogoRequest.builder().nome("Raças " + UUID.randomUUID()).build());
         sincronizar();
-        var primeira = raciais.get().get(0);
+        var primeira = raciais.get().stream().filter(c -> !c.racas().isEmpty()).findFirst().orElseThrow();
         exclusiva = primeira.nome();
         daRaca = primeira.racas().get(0);
         deFora = racas.findByJogoIdOrderByOrdemExibicao(jogo.getId()).stream().map(Raca::getNome)
@@ -99,14 +108,16 @@ class ClasseDaRacaIntegrationTest {
                 .collect(Collectors.toMap(ClassePersonagem::getNome, c -> c));
         List<HabilidadeConfig> todas = habilidades.findByJogoIdOrderByOrdemExibicao(jogo.getId());
 
-        assertThat(doJogo).hasSize(comuns.get().size() + raciais.get().size());
+        assertThat(doJogo).hasSize(38);
+        assertThat(todas).hasSize(456);
         assertThat(todas).hasSize(prontas.get().size());
         for (ClassePersonagem classe : doJogo.values()) {
             assertThat(todas).filteredOn(h -> h.getClasseIds().contains(classe.getId()))
                     .as("habilidades de " + classe.getNome())
                     .hasSize((int) prontas.get().stream().filter(p -> p.classes().contains(classe.getNome())).count());
         }
-        assertThat(doJogo.values()).filteredOn(c -> !c.getRacaIds().isEmpty()).hasSize(raciais.get().size());
+        assertThat(doJogo.values()).filteredOn(c -> !c.getRacaIds().isEmpty()).hasSize(18);
+        assertThat(doJogo.values()).filteredOn(c -> Boolean.TRUE.equals(c.getInsolita())).hasSize(10);
         for (var pronta : raciais.get()) {
             ClassePersonagem classe = doJogo.get(pronta.nome());
             assertThat(classe.getRacaIds()).as(pronta.nome())
@@ -176,7 +187,8 @@ class ClasseDaRacaIntegrationTest {
     @Test
     @DisplayName("Excluir as raças da classe não a abre para ninguém e o texto não as cita")
     void racaExcluida() {
-        raciais.get().get(0).racas().forEach(nome -> raca(nome).delete());
+        raciais.get().stream().filter(c -> c.nome().equals(exclusiva)).findFirst().orElseThrow()
+                .racas().forEach(nome -> raca(nome).delete());
         sincronizar();
 
         assertThat(classe(exclusiva).getRacaIds()).isNotEmpty();
@@ -199,6 +211,81 @@ class ClasseDaRacaIntegrationTest {
         assertThat(classe.getRacaIds()).containsExactly(raca);
         cadastro.ligar(classe, jogo.getId(), List.of());
         assertThat(classe.getRacaIds()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("Classe insólita: o jogador leva 403 ao criar e ao trocar; o Mestre a põe e o jogador salva")
+    void insolita() {
+        var mestre = SecurityContextHolder.getContext().getAuthentication();
+        Usuario jogador = usuarioRepository.save(Usuario.builder().nome("Jogador")
+                .email(UUID.randomUUID() + "@test.com").provider("google").providerId(UUID.randomUUID().toString())
+                .role("JOGADOR").build());
+        entityManager.persist(JogoParticipante.builder().jogo(entityManager.getReference(Jogo.class, jogo.getId()))
+                .usuario(jogador).role(RoleJogo.JOGADOR).status(StatusParticipante.APROVADO).build());
+        sincronizar();
+        String recusa = "Classe 'Kyrie' é insólita: só o Mestre a concede.";
+
+        entrar(jogador);
+        assertThatThrownBy(() -> criar(deFora, "Kyrie"))
+                .isInstanceOf(ForbiddenException.class).hasMessage(recusa);
+        Long ficha = criar(deFora, comum).getId();
+        sincronizar();
+        Long kyrie = classe("Kyrie").getId();
+        assertThatThrownBy(() -> fichaService.atualizar(ficha, mudancaDeClasse(kyrie)))
+                .isInstanceOf(ForbiddenException.class).hasMessage(recusa);
+        sincronizar();
+
+        SecurityContextHolder.getContext().setAuthentication(mestre);
+        fichaService.atualizar(ficha, mudancaDeClasse(kyrie));
+        sincronizar();
+
+        entrar(jogador);
+        Ficha salva = fichaService.atualizar(ficha, mudanca("Segue salvando", null));
+        assertThat(salva.getNome()).isEqualTo("Segue salvando");
+        assertThat(salva.getClasse().getId()).isEqualTo(kyrie);
+    }
+
+    @Test
+    @DisplayName("O Atlas aceita as 4 classes dele e as 12 do clã")
+    void atlas() {
+        List<String> aceitas = raciais.get().stream()
+                .filter(c -> !c.insolita() && (c.racas().isEmpty() || c.racas().contains("Atlas")))
+                .map(DefaultClassesProntasProvider.Classe::nome).toList();
+
+        assertThat(aceitas).hasSize(16);
+        aceitas.forEach(nome -> assertThat(criar("Atlas", nome).getId()).isNotNull());
+    }
+
+    @Test
+    @DisplayName("Copiar o jogo e exportar e importar mantêm a insólita")
+    void copiasMantemInsolita() {
+        Jogo copia = duplicacao.duplicar(jogo.getId(), "Cópia " + UUID.randomUUID());
+        sincronizar();
+        assertThat(insolitas(copia.getId())).hasSize(10).contains("Kyrie");
+
+        ConfigExportResponse arquivo = exportacao.exportar(jogo.getId());
+        jdbc.update("update classes_personagem set nome = 'Outra' where jogo_id = ? and nome = 'Kyrie'", copia.getId());
+        sincronizar();
+        exportacao.importar(copia.getId(),
+                new tools.jackson.databind.ObjectMapper().convertValue(arquivo, ConfigImportRequest.class));
+        sincronizar();
+
+        assertThat(insolitas(copia.getId())).contains("Kyrie");
+    }
+
+    private List<String> insolitas(Long jogoId) {
+        return classes.findByJogoIdOrderByOrdemExibicao(jogoId).stream()
+                .filter(c -> Boolean.TRUE.equals(c.getInsolita())).map(ClassePersonagem::getNome).toList();
+    }
+
+    private static void entrar(Usuario usuario) {
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(usuario.getEmail(), null, List.of()));
+    }
+
+    private static UpdateFichaRequest mudancaDeClasse(Long classeId) {
+        return new tools.jackson.databind.ObjectMapper().convertValue(Map.of("classeId", classeId),
+                UpdateFichaRequest.class);
     }
 
     private Ficha criar(String raca, String classe) {

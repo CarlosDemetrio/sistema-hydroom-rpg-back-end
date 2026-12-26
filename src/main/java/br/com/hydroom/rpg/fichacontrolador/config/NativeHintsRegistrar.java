@@ -1,7 +1,8 @@
 package br.com.hydroom.rpg.fichacontrolador.config;
 
 import br.com.hydroom.rpg.fichacontrolador.config.defaults.CatalogoPadraoDeItens;
-import br.com.hydroom.rpg.fichacontrolador.config.defaults.DefaultClassesRaciaisProvider;
+import br.com.hydroom.rpg.fichacontrolador.config.defaults.DefaultClassesProntasProvider;
+import br.com.hydroom.rpg.fichacontrolador.config.defaults.DefaultKitsProvider;
 import br.com.hydroom.rpg.fichacontrolador.config.defaults.DefaultHabilidadesProvider;
 import br.com.hydroom.rpg.fichacontrolador.dto.defaults.ItemRequisitoDefault;
 import org.springframework.aot.hint.MemberCategory;
@@ -53,10 +54,11 @@ public class NativeHintsRegistrar implements RuntimeHintsRegistrar {
                 CatalogoPadraoDeItens.Linha.class, CatalogoPadraoDeItens.KitDeAventureiro.class,
                 CatalogoPadraoDeItens.KitDeAventureiro[].class, ItemRequisitoDefault.class,
                 DefaultHabilidadesProvider.Arquivo.class, DefaultHabilidadesProvider.Habilidade.class,
-                DefaultClassesRaciaisProvider.Arquivo.class, DefaultClassesRaciaisProvider.Classe.class,
-                DefaultClassesRaciaisProvider.Pontos.class, DefaultClassesRaciaisProvider.Bonus.class,
-                DefaultClassesRaciaisProvider.Aptidao.class, DefaultClassesRaciaisProvider.Vantagem.class,
-                DefaultClassesRaciaisProvider.Kit.class, DefaultClassesRaciaisProvider.Linha.class}) {
+                DefaultClassesProntasProvider.Arquivo.class, DefaultClassesProntasProvider.Classe.class,
+                DefaultClassesProntasProvider.Pontos.class, DefaultClassesProntasProvider.Bonus.class,
+                DefaultClassesProntasProvider.Aptidao.class, DefaultClassesProntasProvider.Vantagem.class,
+                DefaultClassesProntasProvider.Kit.class, DefaultClassesProntasProvider.Linha.class,
+                DefaultKitsProvider.ItemDeKit.class, DefaultKitsProvider.ItemDeKit[].class}) {
             hints.reflection().registerType(lido, MemberCategory.values());
         }
 

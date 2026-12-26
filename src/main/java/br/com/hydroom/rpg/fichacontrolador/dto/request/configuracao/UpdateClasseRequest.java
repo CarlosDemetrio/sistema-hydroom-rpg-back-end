@@ -26,5 +26,7 @@ public record UpdateClasseRequest(
 
     Integer ordemExibicao,
 
-    List<Long> racaIds
+    List<Long> racaIds,
+
+    Boolean insolita
 ) {}

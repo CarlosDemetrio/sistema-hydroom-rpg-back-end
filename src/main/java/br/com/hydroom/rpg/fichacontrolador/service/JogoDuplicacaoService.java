@@ -365,6 +365,7 @@ public class JogoDuplicacaoService {
                     .jogo(novoJogo)
                     .nome(original.getNome())
                     .descricao(original.getDescricao())
+                    .insolita(original.getInsolita())
                     .ordemExibicao(original.getOrdemExibicao())
                     .build()));
     }

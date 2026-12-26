@@ -257,7 +257,8 @@ public class ConfigExportImportService {
                                 .filter(e -> e.itemNome() != null)
                                 .toList(),
                         dinheiroDoArquivo(dinheiroRepository.findByClasseId(c.getId()), nomesMoedas),
-                        c.getRacaIds().stream().map(nomesRacas::get).filter(Objects::nonNull).toList()))
+                        c.getRacaIds().stream().map(nomesRacas::get).filter(Objects::nonNull).toList(),
+                        c.getInsolita()))
                 .toList();
 
         var dadosProspeccao = ativos(dadoProspeccaoRepository.findByJogoIdOrderByOrdemExibicao(jogoId)).stream()
@@ -601,6 +602,7 @@ public class ConfigExportImportService {
                     .jogo(jogo)
                     .nome(item.nome())
                     .descricao(item.descricao())
+                    .insolita(item.insolita())
                     .ordemExibicao(ou(item.ordemExibicao(), 0))
                     .build(), classeRepository::save)
                     .ifPresent(gravada -> classesNovas.put(gravada, item));
@@ -1756,10 +1758,14 @@ public class ConfigExportImportService {
                 nova.setNivelMinimo(null);
             }
         }
-        // Arquivo sem o campo mantém as raças da classe restaurada
-        if (restaurado instanceof ClassePersonagem antiga && item instanceof ConfigExportResponse.ClasseExport c
-                && c.racas() == null) {
-            ((ClassePersonagem) dados).setRacaIds(antiga.getRacaIds());
+        // Arquivo sem o campo mantém as raças da classe restaurada, e o mesmo vale para a insólita
+        if (restaurado instanceof ClassePersonagem antiga && item instanceof ConfigExportResponse.ClasseExport c) {
+            if (c.racas() == null) {
+                ((ClassePersonagem) dados).setRacaIds(antiga.getRacaIds());
+            }
+            if (c.insolita() == null) {
+                ((ClassePersonagem) dados).setInsolita(antiga.getInsolita());
+            }
         }
         validarRestauracao.accept(id);
         BeanUtils.copyProperties(dados, restaurado, CAMPOS_PRESERVADOS);

@@ -18,15 +18,15 @@ import java.util.List;
 import java.util.stream.IntStream;
 
 /**
- * As classes só de algumas raças, de {@code defaults/classes-raciais-padrao.json}. Lidas na subida:
- * arquivo ausente ou inválido derruba, para um jogo nunca nascer sem elas.
+ * As classes prontas, de {@code defaults/classes-prontas.json}. Lidas na subida: arquivo ausente ou
+ * inválido derruba, para um jogo nunca nascer sem elas.
  */
 @Component
-public class DefaultClassesRaciaisProvider {
+public class DefaultClassesProntasProvider {
 
     public record Arquivo(List<Classe> classes) {}
 
-    public record Classe(String nome, List<String> racas, String descricao, Integer ordemExibicao, Pontos pontos,
+    public record Classe(String nome, List<String> racas, boolean insolita, String descricao, Integer ordemExibicao, Pontos pontos,
                          List<Bonus> bonus, List<Aptidao> aptidoes, List<Vantagem> vantagens, Kit kit) {}
 
     public record Pontos(List<Integer> niveis, int pontosAtributo, int pontosVantagem) {}
@@ -42,7 +42,8 @@ public class DefaultClassesRaciaisProvider {
 
     public record Linha(String item, int quantidade) {}
 
-    private static final String CAMINHO = "defaults/classes-raciais-padrao.json";
+    private static final String CAMINHO = "defaults/classes-prontas.json";
+    private static final String CAMINHO_DOS_KITS_ANTIGOS = "defaults/kits-da-primeira-versao.json";
 
     private final List<Classe> classes = carregar();
 
@@ -82,6 +83,15 @@ public class DefaultClassesRaciaisProvider {
             }
         }
         return kits;
+    }
+
+    /** Os kits das 12 classes do clã como saíram na primeira versão, para saber se o jogo os mudou. */
+    public List<DefaultKitsProvider.ItemDeKit> kitsDaPrimeiraVersao() {
+        try (InputStream entrada = new ClassPathResource(CAMINHO_DOS_KITS_ANTIGOS).getInputStream()) {
+            return List.of(JsonMapper.builder().build().readValue(entrada, DefaultKitsProvider.ItemDeKit[].class));
+        } catch (IOException e) {
+            throw new IllegalStateException("Não foi possível ler " + CAMINHO_DOS_KITS_ANTIGOS, e);
+        }
     }
 
     private static List<Classe> carregar() {

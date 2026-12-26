@@ -16,5 +16,6 @@ public record ClasseResponse(
     List<ClasseAptidaoBonusResponse> aptidaoBonus,
     LocalDateTime dataCriacao,
     LocalDateTime dataUltimaAtualizacao,
-    List<Long> racaIds
+    List<Long> racaIds,
+    Boolean insolita
 ) {}

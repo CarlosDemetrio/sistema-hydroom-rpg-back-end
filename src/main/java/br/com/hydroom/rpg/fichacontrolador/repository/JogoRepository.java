@@ -94,8 +94,6 @@ public interface JogoRepository extends JpaRepository<Jogo, Long> {
             + "WHERE j.id = :jogoId AND j.habilidadesProntasEm IS NULL")
     int marcarHabilidadesProntas(@Param("jogoId") Long jogoId);
 
-    @Query("SELECT j.id FROM Jogo j WHERE j.habilidadesProntasEm IS NULL AND j.deletedAt IS NULL ORDER BY j.id")
-    java.util.List<Long> findSemHabilidadesProntas();
 
     @Modifying(flushAutomatically = true)
     @Query("UPDATE Jogo j SET j.classesRaciaisProntasEm = local datetime "

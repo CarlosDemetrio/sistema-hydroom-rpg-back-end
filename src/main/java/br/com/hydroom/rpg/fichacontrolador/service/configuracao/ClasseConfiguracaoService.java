@@ -120,6 +120,7 @@ public class ClasseConfiguracaoService extends AbstractConfiguracaoService<Class
         existente.setDescricao(atualizado.getDescricao());
         existente.setOrdemExibicao(atualizado.getOrdemExibicao());
         existente.setRacaIds(new ArrayList<>(atualizado.getRacaIds()));
+        existente.setInsolita(atualizado.getInsolita());
     }
 
     /** O restaurado preserva as coleções: sem isto as raças antigas voltariam. */

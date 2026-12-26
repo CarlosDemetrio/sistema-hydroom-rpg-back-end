@@ -1,0 +1,338 @@
+[
+ {
+  "classe": "Guerreiro",
+  "item": "Couro Batido",
+  "grupo": null,
+  "quantidade": 1
+ },
+ {
+  "classe": "Guerreiro",
+  "item": "Espada Longa",
+  "grupo": 1,
+  "quantidade": 1
+ },
+ {
+  "classe": "Guerreiro",
+  "item": "Machado de Batalha",
+  "grupo": 1,
+  "quantidade": 1
+ },
+ {
+  "classe": "Guerreiro",
+  "item": "Martelo de Guerra",
+  "grupo": 1,
+  "quantidade": 1
+ },
+ {
+  "classe": "Guerreiro",
+  "item": "Escudo de Aço",
+  "grupo": 2,
+  "quantidade": 1
+ },
+ {
+  "classe": "Guerreiro",
+  "item": "Lança",
+  "grupo": 2,
+  "quantidade": 1
+ },
+ {
+  "classe": "Guerreiro",
+  "item": "Kit de Aventureiro",
+  "grupo": null,
+  "quantidade": 1
+ },
+ {
+  "classe": "Arqueiro",
+  "item": "Arco Curto",
+  "grupo": null,
+  "quantidade": 1
+ },
+ {
+  "classe": "Arqueiro",
+  "item": "Flecha Comum (20)",
+  "grupo": null,
+  "quantidade": 1
+ },
+ {
+  "classe": "Arqueiro",
+  "item": "Gibão de Couro",
+  "grupo": null,
+  "quantidade": 1
+ },
+ {
+  "classe": "Arqueiro",
+  "item": "Adaga",
+  "grupo": 1,
+  "quantidade": 1
+ },
+ {
+  "classe": "Arqueiro",
+  "item": "Espada Curta",
+  "grupo": 1,
+  "quantidade": 1
+ },
+ {
+  "classe": "Arqueiro",
+  "item": "Kit de Aventureiro",
+  "grupo": null,
+  "quantidade": 1
+ },
+ {
+  "classe": "Monge",
+  "item": "Poção de Cura Menor",
+  "grupo": null,
+  "quantidade": 2
+ },
+ {
+  "classe": "Monge",
+  "item": "Cajado de Madeira",
+  "grupo": 1,
+  "quantidade": 1
+ },
+ {
+  "classe": "Monge",
+  "item": "Lança",
+  "grupo": 1,
+  "quantidade": 1
+ },
+ {
+  "classe": "Monge",
+  "item": "Kit de Aventureiro",
+  "grupo": null,
+  "quantidade": 1
+ },
+ {
+  "classe": "Berserker",
+  "item": "Gibão de Couro",
+  "grupo": null,
+  "quantidade": 1
+ },
+ {
+  "classe": "Berserker",
+  "item": "Machado de Batalha",
+  "grupo": 1,
+  "quantidade": 1
+ },
+ {
+  "classe": "Berserker",
+  "item": "Machadinha",
+  "grupo": 1,
+  "quantidade": 2
+ },
+ {
+  "classe": "Berserker",
+  "item": "Kit de Aventureiro",
+  "grupo": null,
+  "quantidade": 1
+ },
+ {
+  "classe": "Assassino",
+  "item": "Adaga",
+  "grupo": null,
+  "quantidade": 2
+ },
+ {
+  "classe": "Assassino",
+  "item": "Gibão de Couro",
+  "grupo": null,
+  "quantidade": 1
+ },
+ {
+  "classe": "Assassino",
+  "item": "Espada Curta",
+  "grupo": 1,
+  "quantidade": 1
+ },
+ {
+  "classe": "Assassino",
+  "item": "Lança",
+  "grupo": 1,
+  "quantidade": 1
+ },
+ {
+  "classe": "Assassino",
+  "item": "Kit de Aventureiro",
+  "grupo": null,
+  "quantidade": 1
+ },
+ {
+  "classe": "Fauno (Herdeiro)",
+  "item": "Gibão de Couro",
+  "grupo": null,
+  "quantidade": 1
+ },
+ {
+  "classe": "Fauno (Herdeiro)",
+  "item": "Lança",
+  "grupo": 1,
+  "quantidade": 1
+ },
+ {
+  "classe": "Fauno (Herdeiro)",
+  "item": "Espada Curta",
+  "grupo": 1,
+  "quantidade": 1
+ },
+ {
+  "classe": "Fauno (Herdeiro)",
+  "item": "Kit de Aventureiro",
+  "grupo": null,
+  "quantidade": 1
+ },
+ {
+  "classe": "Mago",
+  "item": "Cajado de Madeira",
+  "grupo": null,
+  "quantidade": 1
+ },
+ {
+  "classe": "Mago",
+  "item": "Tomo Arcano",
+  "grupo": null,
+  "quantidade": 1
+ },
+ {
+  "classe": "Mago",
+  "item": "Adaga",
+  "grupo": 1,
+  "quantidade": 1
+ },
+ {
+  "classe": "Mago",
+  "item": "Lanterna Bullseye",
+  "grupo": 1,
+  "quantidade": 1
+ },
+ {
+  "classe": "Mago",
+  "item": "Kit de Aventureiro",
+  "grupo": null,
+  "quantidade": 1
+ },
+ {
+  "classe": "Feiticeiro",
+  "item": "Cajado de Madeira",
+  "grupo": null,
+  "quantidade": 1
+ },
+ {
+  "classe": "Feiticeiro",
+  "item": "Tomo Arcano",
+  "grupo": 1,
+  "quantidade": 1
+ },
+ {
+  "classe": "Feiticeiro",
+  "item": "Adaga",
+  "grupo": 1,
+  "quantidade": 1
+ },
+ {
+  "classe": "Feiticeiro",
+  "item": "Kit de Aventureiro",
+  "grupo": null,
+  "quantidade": 1
+ },
+ {
+  "classe": "Necromante",
+  "item": "Tomo Arcano",
+  "grupo": null,
+  "quantidade": 1
+ },
+ {
+  "classe": "Necromante",
+  "item": "Cajado de Madeira",
+  "grupo": 1,
+  "quantidade": 1
+ },
+ {
+  "classe": "Necromante",
+  "item": "Adaga",
+  "grupo": 1,
+  "quantidade": 1
+ },
+ {
+  "classe": "Necromante",
+  "item": "Kit de Aventureiro",
+  "grupo": null,
+  "quantidade": 1
+ },
+ {
+  "classe": "Sacerdote",
+  "item": "Kit de Curandeiro",
+  "grupo": null,
+  "quantidade": 1
+ },
+ {
+  "classe": "Sacerdote",
+  "item": "Gibão de Couro",
+  "grupo": null,
+  "quantidade": 1
+ },
+ {
+  "classe": "Sacerdote",
+  "item": "Martelo de Guerra",
+  "grupo": 1,
+  "quantidade": 1
+ },
+ {
+  "classe": "Sacerdote",
+  "item": "Cajado de Madeira",
+  "grupo": 1,
+  "quantidade": 1
+ },
+ {
+  "classe": "Ladrão",
+  "item": "Kit de Ladrão",
+  "grupo": null,
+  "quantidade": 1
+ },
+ {
+  "classe": "Ladrão",
+  "item": "Gibão de Couro",
+  "grupo": null,
+  "quantidade": 1
+ },
+ {
+  "classe": "Ladrão",
+  "item": "Adaga",
+  "grupo": 1,
+  "quantidade": 2
+ },
+ {
+  "classe": "Ladrão",
+  "item": "Espada Curta",
+  "grupo": 1,
+  "quantidade": 1
+ },
+ {
+  "classe": "Negociante",
+  "item": "Adaga",
+  "grupo": null,
+  "quantidade": 1
+ },
+ {
+  "classe": "Negociante",
+  "item": "Lanterna Bullseye",
+  "grupo": null,
+  "quantidade": 1
+ },
+ {
+  "classe": "Negociante",
+  "item": "Poção de Cura",
+  "grupo": 1,
+  "quantidade": 1
+ },
+ {
+  "classe": "Negociante",
+  "item": "Lança",
+  "grupo": 1,
+  "quantidade": 1
+ },
+ {
+  "classe": "Negociante",
+  "item": "Kit de Aventureiro",
+  "grupo": null,
+  "quantidade": 1
+ }
+]

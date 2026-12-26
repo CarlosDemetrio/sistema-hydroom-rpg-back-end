@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.controller;
 
+import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -81,6 +83,37 @@ class BadalarIntegrationTest extends ContratoMvcTestBase {
         como(estranho, post("/api/v1/jogos/{j}/configuracoes/badalares/padrao", jogo.getId()))
                 .andExpect(status().isForbidden());
         como(estranho, get(API).param("jogoId", jogo.getId().toString())).andExpect(status().isForbidden());
+    }
+
+    @Test
+    @DisplayName("jogador não recebe o cadastro: 403 no GET e lista vazia no pacote; a habilidade mostra os nomes")
+    void jogadorNaoRecebeOCadastro() throws Exception {
+        Long id = primeiro(jogo.getId());
+        var jogador = criarUsuario("Jogador", "JOGADOR");
+        participar(jogo, jogador, RoleJogo.JOGADOR, StatusParticipante.APROVADO);
+        como(mestre, post(HABILIDADES, jogo.getId())
+                .content("{\"nome\":\"Golpe\",\"ordemExibicao\":1,\"badalares\":[\"Ryūkanki\"]}"))
+                .andExpect(status().isCreated());
+
+        como(jogador, get(API).param("jogoId", jogo.getId().toString())).andExpect(status().isForbidden());
+        como(jogador, get(API + "/{id}", id)).andExpect(status().isForbidden());
+        String pacote = "/api/v1/jogos/{j}/pacote-regras";
+        como(jogador, get(pacote, jogo.getId())).andExpect(status().isOk())
+                .andExpect(jsonPath("$.badalares").isEmpty());
+        como(mestre, get(pacote, jogo.getId())).andExpect(jsonPath("$.badalares.length()").value(11));
+        como(jogador, get(HABILIDADES, jogo.getId())).andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.nome == 'Golpe')].badalares[0]").value("Ryūkanki"));
+    }
+
+    @Test
+    @DisplayName("arquivo com custo de Badalar fora de 0 a 999 é recusado")
+    void importarComCustoForaDaFaixa() throws Exception {
+        for (String custo : List.of("\"custoAtivacao\":1000", "\"custoTurno\":-1")) {
+            String arquivo = exportar(jogo.getId()).replace("\"badalares\":[{",
+                    "\"badalares\":[{\"nome\":\"Caro\",\"tipo\":\"AVANCADO\"," + custo + "},{");
+            como(mestre, post("/api/v1/jogos/{j}/config/import", jogo.getId()).content(arquivo))
+                    .andExpect(status().isBadRequest());
+        }
     }
 
     @Test

@@ -669,3 +669,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-122, FE-123 e ajuste do FE-145 entregues (até be9caeb4 em fix/fe-criacao-curta; 22 toques, aceito): 3a com a Girassol, 3b com o Vigia. Esmeril ordena o resumo de bônus e junta a ponta das telas.
 - BE-71 APROVADO e integrado (01afdabe + trava em deletarJogo; 105 verdes). Fórmula fora do log em CargaService. FE-103/104 em junção.
 - FE-103/104 integrados nas telas (238 verdes), com Propostas da IA no menu novo.
+- FE-124 APROVADO e integrado (325d69fd). Precisa do BE-96 antes ou junto. Dracena dispensada.

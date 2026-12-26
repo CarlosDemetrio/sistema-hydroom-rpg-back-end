@@ -31,11 +31,11 @@ public class KitConfigMapper {
         BigDecimal peso = pecas.stream()
                 .map(p -> p.getItemConfig().getPeso().multiply(BigDecimal.valueOf(p.getQuantidade())))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
-        Integer valor = pecas.stream().map(p -> p.getItemConfig().getValor()).anyMatch(Objects::isNull) ? null
-                : pecas.stream().mapToInt(p -> p.getItemConfig().getValor() * p.getQuantidade()).sum();
+        Long valor = pecas.stream().map(p -> p.getItemConfig().getValor()).anyMatch(Objects::isNull) ? null
+                : pecas.stream().mapToLong(p -> (long) p.getItemConfig().getValor() * p.getQuantidade()).sum();
         return new KitConfigResponse(kit.getId(), kit.getJogo().getId(), kit.getNome(), kit.getDescricao(),
                 kit.getIcone(), kit.getOrdemExibicao(), peso, valor,
-                pecas.stream().allMatch(p -> p.getItemConfig().getRaridade().isPodeJogadorAdicionar()),
+                !pecas.isEmpty() && pecas.stream().allMatch(p -> p.getItemConfig().getRaridade().isPodeJogadorAdicionar()),
                 pecas.stream().map(this::peca).toList(), kit.getCreatedAt(), kit.getUpdatedAt());
     }
 

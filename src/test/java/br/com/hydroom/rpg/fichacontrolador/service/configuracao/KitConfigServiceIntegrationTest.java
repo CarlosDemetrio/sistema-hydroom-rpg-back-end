@@ -85,12 +85,12 @@ class KitConfigServiceIntegrationTest
 
         KitConfigResponse resposta = mapper.toResponse(kit);
         assertThat(resposta.pesoTotal()).isEqualByComparingTo("4.00");
-        assertThat(resposta.valorTotal()).isEqualTo(25);
+        assertThat(resposta.valorTotal()).isEqualTo(25L);
         assertThat(resposta.jogadorPodeAbrir()).isTrue();
         assertThat(resposta.pecas()).extracting(KitConfigResponse.Peca::nome).containsExactly("Corda", "Tocha");
 
         corda.setValor(100);
-        assertThat(mapper.toResponse(kit).valorTotal()).isEqualTo(205);
+        assertThat(mapper.toResponse(kit).valorTotal()).isEqualTo(205L);
         corda.setValor(null);
         assertThat(mapper.toResponse(kit).valorTotal()).isNull();
         corda.getRaridade().setPodeJogadorAdicionar(false);
@@ -182,6 +182,33 @@ class KitConfigServiceIntegrationTest
         assertThat(kitService.listar(jogo.getId())).extracting(mapper::toResponse).singleElement()
                 .satisfies(k -> assertThat(k.pecas()).extracting(KitConfigResponse.Peca::nome)
                         .containsExactly("Corda"));
+    }
+
+    @Test
+    @DisplayName("Preço total acima do limite do inteiro sai certo")
+    void totalGrande() {
+        ItemConfig coroa = item(jogo, "Coroa", "1.00", 50_000_000);
+
+        KitConfig kit = kitService.criar(kit(jogo, "Tesouro", peca(coroa, 99)));
+
+        assertThat(mapper.toResponse(kit).valorTotal()).isEqualTo(4_950_000_000L);
+    }
+
+    @Test
+    @DisplayName("Kit que ficou sem nenhuma peça não aparece como 'jogador pode abrir'")
+    void semPecaValida() {
+        ItemConfig tocha = item(jogo, "Tocha", "0.20", 1);
+        kitService.criar(kit(jogo, "Luz", peca(tocha, 1)));
+        entityManager.flush();
+        entityManager.createNativeQuery("update item_configs set deleted_at = current_timestamp where id = ?1")
+                .setParameter(1, tocha.getId()).executeUpdate();
+        entityManager.clear();
+
+        assertThat(kitService.listar(jogo.getId())).extracting(mapper::toResponse).singleElement()
+                .satisfies(k -> {
+                    assertThat(k.pecas()).isEmpty();
+                    assertThat(k.jogadorPodeAbrir()).isFalse();
+                });
     }
 
     private KitConfig kit(Jogo dono, String nome, KitItem... pecas) {

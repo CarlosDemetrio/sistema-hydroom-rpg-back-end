@@ -15,7 +15,7 @@ public record KitConfigResponse(
     int ordemExibicao,
     BigDecimal pesoTotal,
     /** Nulo se faltar o preço de alguma peça. */
-    Integer valorTotal,
+    Long valorTotal,
     boolean jogadorPodeAbrir,
     List<Peca> pecas,
     LocalDateTime dataCriacao,

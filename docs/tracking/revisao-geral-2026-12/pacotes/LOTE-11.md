@@ -112,3 +112,14 @@ Tudo em `DefaultVantagensProvider.java`. Mudar aqui só vale para jogo novo.
 - **Capangas:** o efeito diz "+1 por nível", a tabela dá 5 no nível 4 e 8 no 5.
 - **Concentração** (`:219, :519`): fala em "Animus"; a ficha chama de Essência.
 - **"Requer Vigor 3+", "Raciocínio 5+"** e parecidos (`:436-529`): só texto; não estão cadastrados como requisito, e o servidor deixa comprar.
+
+## FICHA FE-197 · Sobras do QA do lote 10 (Vigia, 26/12)
+1. "Usar na habilidade" (Badalares) copia a **contramedida** para o texto que o jogador lê. Não copiar; o Mestre a consulta no cadastro.
+2. Busca de Badalares exige acento (ryusei não acha Ryūsei): ignorar acento, como nas outras.
+3. Já renasceu antes: dizer que "Outros" já inclui raça, itens e efeitos.
+4. Anotação aberta pela busca: voltar do navegador precisa de dois toques.
+5. 390: campo "Atributo" dos pontos para Outros cortado. 1440: botão ao lado de Vida e Essência cortado.
+6. Aviso de subida de nível mostra "24 → 24": só o que mudou.
+7. Botão "Trazer os Badalares prontos" abaixo do título.
+8. Exportar e importar configuração do jogo não tem botão em nenhuma tela (só a rota). Pôr em Jogos ou Configurações; é o caminho de levar vantagens novas a um jogo existente.
+9. Conferir se "Renascimento e ascensão" some do menu depois de renascer.

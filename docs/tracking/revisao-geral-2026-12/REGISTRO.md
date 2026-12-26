@@ -966,3 +966,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - NOVO do dono: habilidades por classe com progressão (BE-124/FE-196 + conteúdo). Ficha em HABILIDADES-POR-CLASSE.md; Analista - Baobá.
 - 3a BE-122/FE-195 (Pequi): AJUSTES, 3 obrigatórios e 4 menores; Cedro (servidor) e Angico (telas) corrigindo.
 - Pacotes BE-119 e FE-192 (Mulungu) aprovados; Builder BE - Cajueiro e Builder FE - Paineira construindo.
+- QA-21 (Vigia): lote 10 sem impedimento, 10 de 10; sobras em FE-197. Main: servidor 08bede5f, telas c2c73f4b. Publicação em curso.

@@ -156,7 +156,7 @@ class DinheiroContratoIntegrationTest extends ContratoMvcTestBase {
     @Test
     @DisplayName("Moeda dos preços sem valor: importa sem 500; sem como converter, o item entra sem preço")
     void importarComMoedaSemValor() throws Exception {
-        como(mestre, put(MOEDAS + "/{id}", bronze).content("{\"precoCatalogo\":true}")).andExpect(status().isOk());
+        como(mestre, put(MOEDAS + "/{id}", bronze).content("{\"precoCatalogo\":true,\"relacao\":null}")).andExpect(status().isOk());
         var origem = criarJogo(mestre, "Origem " + UUID.randomUUID());
         String deOutroJogo = como(mestre, get("/api/v1/jogos/{j}/config/export", origem.getId()))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
@@ -176,6 +176,18 @@ class DinheiroContratoIntegrationTest extends ContratoMvcTestBase {
                 .andExpect(status().is2xxSuccessful());
         sincronizar();
         assertThat(precoDe("Adaga")).isEqualTo(6_000);
+    }
+
+    @Test
+    @DisplayName("PUT sem relacao não mexe nela; nulo explícito tira o valor fixo")
+    void relacaoAusenteNaoApaga() throws Exception {
+        como(mestre, put(MOEDAS + "/{id}", prata).content("{\"cor\":\"#ffffff\"}")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.relacao").value(100));
+        assertThat(valoresBase()).containsExactly(1, 100, 10000, 10000000);
+
+        como(mestre, put(MOEDAS + "/{id}", prata).content("{\"relacao\":null}")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.relacao").doesNotExist());
+        assertThat(valoresBase()).containsExactly(1, null, 100, 100000);
     }
 
     @Test

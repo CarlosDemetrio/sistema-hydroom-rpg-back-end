@@ -911,3 +911,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-177/FE-180 APROVADOS (3a Pife); o voltar de um passo virou o item 0 do FE-181 (já era assim em qualquer ligação). Junção em wt-ajuste.
 - BE-108 ajuste do equipável entregue (39184981, 134 verdes). Decisão minha: foco também fica à parte, e ferramenta com desgaste ou efeito no cadastro também; ferramenta simples soma.
 - FE-177 e FE-180 integrados em fix/fe-juncao-7 (b4c3538d): suíte completa das telas 5827 verdes (4 testes do FE-178 precisaram registrar o campo de preço), tipos verdes.
+- FE-181 item 0 entregue (b2e86347, Viola, 2762 verdes): 3a Revisor - Triângulo. Aceito: o voltar também volta à lista com um item escolhido ou item próprio (item 0b).

@@ -36,6 +36,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -93,6 +94,10 @@ public class ConteudoProntoService {
         criadas.forEach(c -> comHabilidades.add(c.getId()));
         int entraram = habilidades.criarPadrao(jogo, comHabilidades).size();
 
+        // Só agora: o requisito do item de classe ou de raça precisa achar a classe no jogo
+        entityManager.flush();
+        itens += criarItensNovos(jogoId, nome -> true);
+
         recalculoFichas.recalcular(jogoId);
         eventos.regras(jogoId);
         log.info("Jogo {}: classes trocadas {}, criadas {}, puladas {}; habilidades que saíram {}, ficaram {}, "
@@ -101,11 +106,15 @@ public class ConteudoProntoService {
         return trocadas + criadas.size();
     }
 
-    /** Só os que nunca existiram no jogo: o que o Mestre apagou não volta. */
     private int criarItensDosKits(Long jogoId) {
         Set<String> dosKits = classesProntas.kits().stream().map(k -> chave(k.item())).collect(Collectors.toSet());
+        return criarItensNovos(jogoId, nome -> dosKits.contains(chave(nome)));
+    }
+
+    /** Só os que nunca existiram no jogo: o que o Mestre apagou não volta. */
+    private int criarItensNovos(Long jogoId, Predicate<String> quais) {
         List<String> novos = itensDoPadrao.previa(jogoId).stream()
-                .filter(i -> i.situacao() == ItemDoPadraoResponse.Situacao.NOVO && dosKits.contains(chave(i.nome())))
+                .filter(i -> i.situacao() == ItemDoPadraoResponse.Situacao.NOVO && quais.test(i.nome()))
                 .map(ItemDoPadraoResponse::nome)
                 .toList();
         return novos.isEmpty() ? 0 : itensDoPadrao.acrescentar(jogoId, novos).criados();

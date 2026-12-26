@@ -31,6 +31,7 @@ import java.util.Set;
 public class HabilidadeProgressaoService {
 
     static final int MAXIMO_POR_FICHA = 50;
+    private static final int NIVEL_INICIAL = 1;
 
     private final HabilidadeConfigRepository configRepository;
     private final FichaHabilidadeRepository repository;
@@ -52,14 +53,22 @@ public class HabilidadeProgressaoService {
                 .toList();
     }
 
-    /** Com a regra SOZINHA, põe as que chegaram em {@code (de, ate]}. Nunca derruba a subida de nível. */
+    /**
+     * Com a regra SOZINHA, põe as que chegaram em {@code (de, ate]}. Com JOGADOR_ADICIONA só as iniciais, de
+     * nível 1, e só quando parte do nível 0. Nunca derruba a subida de nível.
+     */
     @Transactional
     public void aoAlcancar(Ficha ficha, int de, int ate) {
         Long jogoId = ficha.getJogo().getId();
         PartesDoJogo partes = partesDoJogoService.doJogo(jogoId);
-        if (ate <= de || partes.entregaHabilidade() != EntregaHabilidade.SOZINHA
-                || !partes.ligada(ParteDoJogo.HABILIDADES)) {
+        if (!entraSozinha(partes) || ate <= de) {
             return;
+        }
+        if (partes.entregaHabilidade() == EntregaHabilidade.JOGADOR_ADICIONA) {
+            if (de > 0) {
+                return;
+            }
+            ate = NIVEL_INICIAL;
         }
         List<FichaHabilidade> atuais = repository.findByFichaIdComConfig(ficha.getId());
         for (HabilidadeConfig config : disponiveis(ficha, ate, atuais)) {
@@ -80,6 +89,33 @@ public class HabilidadeProgressaoService {
             atuais.removeAll(trocadas);
             atuais.add(posta);
         }
+    }
+
+    /**
+     * Na troca de classe do rascunho: saem as iniciais da classe anterior em que ninguém mexeu. A que serve
+     * à classe nova fica.
+     */
+    @Transactional
+    public void tirarIniciaisDeOutraClasse(Ficha ficha, Long classeAnterior) {
+        if (classeAnterior == null || !entraSozinha(partesDoJogoService.doJogo(ficha.getJogo().getId()))) {
+            return;
+        }
+        repository.findByFichaIdComConfig(ficha.getId()).stream()
+                .filter(h -> !h.daPropriaFicha() && h.getAnteriores().isEmpty())
+                .filter(h -> {
+                    HabilidadeConfig config = h.getHabilidadeConfig();
+                    return Objects.equals(config.getNivelMinimo(), NIVEL_INICIAL)
+                            && config.getClasseIds().contains(classeAnterior) && !config.serveA(ficha.getClasse());
+                })
+                .forEach(h -> {
+                    h.delete();
+                    repository.save(h);
+                });
+    }
+
+    private static boolean entraSozinha(PartesDoJogo partes) {
+        return partes.entregaHabilidade() != EntregaHabilidade.MESTRE_ENTREGA
+                && partes.ligada(ParteDoJogo.HABILIDADES);
     }
 
     /**

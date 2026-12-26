@@ -617,9 +617,10 @@ public class FichaService {
                         fichaAtualizada.getClasse() != null ? fichaAtualizada.getClasse().getId() : null);
         if (trocouDePerfil && fichaAtualizada.getStatus() == FichaStatus.RASCUNHO) {
             vantagemAutoConcessaoService.trocarPreDefinidas(fichaAtualizada);
-            // Trocar de classe nunca tira habilidade; a nova entrega as que o nível já alcançou
+            // No rascunho saem as iniciais intocadas da classe anterior; a nova entrega as dela
             if (!Objects.equals(classeAnterior,
                     fichaAtualizada.getClasse() != null ? fichaAtualizada.getClasse().getId() : null)) {
+                habilidadeProgressaoService.tirarIniciaisDeOutraClasse(fichaAtualizada, classeAnterior);
                 habilidadeProgressaoService.aoAlcancar(fichaAtualizada, 0,
                         Objects.requireNonNullElse(fichaAtualizada.getNivel(), 1));
             }

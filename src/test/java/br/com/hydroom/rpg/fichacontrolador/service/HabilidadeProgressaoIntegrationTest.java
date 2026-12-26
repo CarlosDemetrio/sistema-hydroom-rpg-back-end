@@ -92,8 +92,8 @@ class HabilidadeProgressaoIntegrationTest {
                 .jogo(jogo).usuario(jogador).role(RoleJogo.JOGADOR).status(StatusParticipante.APROVADO).build());
         // Os casos montam o próprio catálogo, com os nomes que quiserem
         habilidades.deleteAll(habilidades.findByJogoIdOrderByOrdemExibicao(jogo.getId()));
-        guerreiro = classe("Guerreiro");
-        mago = classe("Mago");
+        guerreiro = novaClasse("Guerreiro");
+        mago = novaClasse("Mago");
         ficha = fichaService.criar(new CreateFichaRequest(
                 jogo.getId(), "Herói", jogador.getId(), null, guerreiro.getId(), null, null, null, false));
         sincronizar();
@@ -261,21 +261,65 @@ class HabilidadeProgressaoIntegrationTest {
     }
 
     @Test
-    @DisplayName("Com a regra padrão, subir de nível não põe nada")
-    void padraoNaoEntregaSozinha() {
+    @DisplayName("Com a regra padrão, a ficha nasce com as de nível 1; subir de nível não põe mais nada")
+    void padraoEntregaSoAsIniciais() {
         noCadastro("Golpe Firme", 1, null, guerreiro);
         noCadastro("Entrar na Frente", 3, null, guerreiro);
         sincronizar();
-
         subirPara(8);
-
         assertThat(nomes()).isEmpty();
+
+        ficha = fichaService.criar(new CreateFichaRequest(
+                jogo.getId(), "Novato", jogador.getId(), null, guerreiro.getId(), null, null, null, false));
+        sincronizar();
+        assertThat(nomes()).containsExactly("Golpe Firme");
+        subirPara(8);
+        assertThat(nomes()).containsExactly("Golpe Firme");
     }
 
     @Test
-    @DisplayName("Trocar a classe mantém o que a ficha tem; a classe excluída não é oferecida a ninguém")
-    void trocarEExcluirClasse() {
+    @DisplayName("Regra padrão: a classe escolhida no rascunho entrega as iniciais; trocar não acumula")
+    void padraoTrocaDeClasseNoRascunho() {
+        noCadastro("Golpe Firme", 1, null, guerreiro);
+        noCadastro("Faísca", 1, null, mago);
+        noCadastro("Chama", 3, null, mago);
+        ficha = fichaService.criar(new CreateFichaRequest(
+                jogo.getId(), "Indeciso", jogador.getId(), null, null, null, null, null, false));
+        sincronizar();
+
+        trocarPara(guerreiro);
+        assertThat(nomes()).containsExactly("Golpe Firme");
+        trocarPara(mago);
+        assertThat(nomes()).containsExactly("Faísca");
+    }
+
+    @Test
+    @DisplayName("Entrega pelo Mestre: nada entra sozinho nem sai na troca")
+    void mestreEntregaNadaSozinho() {
         HabilidadeConfig firme = noCadastro("Golpe Firme", 1, null, guerreiro);
+        noCadastro("Faísca", 1, null, mago);
+        entrega(EntregaHabilidade.MESTRE_ENTREGA);
+        ficha = fichaService.criar(new CreateFichaRequest(
+                jogo.getId(), "Aluno", jogador.getId(), null, guerreiro.getId(), null, null, null, false));
+        sincronizar();
+        assertThat(nomes()).isEmpty();
+        naFicha.adicionar(ficha.getId(), daLista(firme));
+
+        trocarPara(mago);
+
+        assertThat(nomes()).containsExactly("Golpe Firme");
+    }
+
+    private void trocarPara(ClassePersonagem classe) {
+        fichaService.atualizar(ficha.getId(), new UpdateFichaRequest(
+                null, null, classe.getId(), null, null, null, null, null, null));
+        sincronizar();
+    }
+
+    @Test
+    @DisplayName("Trocar a classe mantém o que veio depois do nível 1; a classe excluída não é oferecida a ninguém")
+    void trocarEExcluirClasse() {
+        HabilidadeConfig firme = noCadastro("Golpe Firme", 3, null, guerreiro);
         naFicha.adicionar(ficha.getId(), daLista(firme));
         sincronizar();
 
@@ -352,7 +396,7 @@ class HabilidadeProgressaoIntegrationTest {
     }
 
     @Test
-    @DisplayName("SOZINHA: trocar a classe no rascunho entrega as da nova e não tira as da antiga")
+    @DisplayName("SOZINHA: trocar a classe no rascunho entrega as da nova e tira as iniciais da antiga")
     void entraAoTrocarDeClasse() {
         noCadastro("Golpe Firme", 1, null, guerreiro);
         noCadastro("Faísca", 1, null, mago);
@@ -365,7 +409,7 @@ class HabilidadeProgressaoIntegrationTest {
                 null, null, mago.getId(), null, null, null, null, null, null));
         sincronizar();
 
-        assertThat(nomes()).containsExactly("Golpe Firme", "Faísca");
+        assertThat(nomes()).containsExactly("Faísca");
     }
 
     private long xpDoNivel(int nivel) {
@@ -417,9 +461,8 @@ class HabilidadeProgressaoIntegrationTest {
         return cadastro.criar(nova);
     }
 
-    private ClassePersonagem classe(String nome) {
-        return classes.findByJogoIdOrderByOrdemExibicao(jogo.getId()).stream()
-                .filter(c -> c.getNome().equals(nome)).findFirst().orElseThrow();
+    private ClassePersonagem novaClasse(String nome) {
+        return classes.save(ClassePersonagem.builder().jogo(jogo).nome(nome).build());
     }
 
     private void sincronizar() {

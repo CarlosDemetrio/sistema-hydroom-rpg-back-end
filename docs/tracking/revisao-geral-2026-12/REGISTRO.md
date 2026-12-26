@@ -944,3 +944,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - Só registro: companheiro com atributo baixado à mão sobe ao desfazer (já existia ao corrigir XP); teto acumulado vai a 720 na mesa real; quem já pôs os 20 de vantagem na tabela recebe em dobro.
 - BE-90 entregue (d7f7e5bb), 3a com Sucupira.
 - BE-110 e BE-113 APROVADOS (Jacarandá). Ajuste: cadastro de Badalares só para o Mestre; limite de custo ao importar.
+- FE-183 e FE-184 APROVADOS e juntos em fix/fe-juncao-8 (6e5df92c, 54c1a5b3), tipos verdes. Aroeira e Jacarandá dispensados. Máquina dormiu das 12h13 às 14h08.

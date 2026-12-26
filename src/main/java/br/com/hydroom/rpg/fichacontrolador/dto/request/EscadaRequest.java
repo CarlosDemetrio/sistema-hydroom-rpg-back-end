@@ -13,7 +13,21 @@ public record EscadaRequest(
         @Size(max = 20) List<@NotNull @Valid Etapa> renascimento,
         @Size(max = 20) List<@NotNull @Valid Etapa> ascensao,
         /** true: volta à escada padrão, e ignora o resto. */
-        Boolean voltarAoPadrao) {
+        Boolean voltarAoPadrao,
+        /** Nulo: fica como está. */
+        @Min(0) @Max(999) Integer gloriaPorCiclo,
+        @Min(0) @Max(999) Integer gloriaParaAscender,
+        Boolean ganhaCom20,
+        Boolean perdeNoFim) {
+
+    public EscadaRequest(List<Etapa> renascimento, List<Etapa> ascensao, Boolean voltarAoPadrao) {
+        this(renascimento, ascensao, voltarAoPadrao, null, null, null, null);
+    }
+
+    public EscadaRequest(List<Etapa> renascimento, List<Etapa> ascensao, Boolean voltarAoPadrao,
+                         Integer gloriaPorCiclo, Integer gloriaParaAscender) {
+        this(renascimento, ascensao, voltarAoPadrao, gloriaPorCiclo, gloriaParaAscender, null, null);
+    }
 
     public record Etapa(Long dadoId, @Min(0) @Max(100) Integer maximo) {
     }

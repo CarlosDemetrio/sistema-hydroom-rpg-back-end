@@ -77,6 +77,22 @@ public class RegrasJogo extends BaseEntity {
     @Column(name = "etapas_ascensao", columnDefinition = "TEXT")
     private List<EtapaRenascimento> etapasAscensao;
 
+    /** Máximo de Glória de um ciclo. Nulo é 10. */
+    @Column(name = "gloria_por_ciclo")
+    private Integer gloriaPorCiclo;
+
+    /** Glória para passar de uma ascensão à seguinte. Nulo é 10; 0 não exige. */
+    @Column(name = "gloria_para_ascender")
+    private Integer gloriaParaAscender;
+
+    /** Cada 20 natural dá uma prospecção. Nulo é verdadeiro. */
+    @Column(name = "ganha_com_20")
+    private Boolean ganhaCom20;
+
+    /** O que sobrou da sessão se perde quando ela é encerrada. Nulo é verdadeiro. */
+    @Column(name = "perde_no_fim")
+    private Boolean perdeNoFim;
+
     /** Nos três papéis, nulo é o atributo da sigla (VIG, SAB, FOR). */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "atributo_vida_id")

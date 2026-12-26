@@ -966,8 +966,14 @@ public class ConfigExportImportService {
                     "x.bonus_config_id = :id and (x.gloria <> 0 or x.outros <> 0)")),
             Map.entry(MembroCorpoConfig.class, usoEm("ficha_vida_membros x",
                     "x.membro_corpo_config_id = :id and x.dano_recebido <> 0")),
-            Map.entry(DadoProspeccaoConfig.class, usoEm("ficha_prospeccao x",
-                    "x.dado_prospeccao_config_id = :id and x.quantidade <> 0")),
+            // Do Mestre ou ganho na sessão que ainda vale (o ganho pode não ter linha em ficha_prospeccao)
+            Map.entry(DadoProspeccaoConfig.class, fichaCom("(exists (select 1 from ficha_prospeccao x "
+                    + "where x.ficha_id = f.id and x.deleted_at is null and x.dado_prospeccao_config_id = :id "
+                    + "and x.quantidade <> 0) or exists (select 1 from ficha_prospeccao_ganhos g "
+                    + "where g.ficha_id = f.id and g.dado_prospeccao_config_id = :id "
+                    + "and coalesce(g.desfeito, false) = false and g.sessao >= (select coalesce(max(s.id), 0) "
+                    + "from sessoes_encerradas s where s.jogo_id = f.jogo_id and s.desfeita = false "
+                    + "and s.perdeu = true)))")),
             Map.entry(VantagemConfig.class, usoEm("ficha_vantagens x", "x.vantagem_config_id = :id")),
             Map.entry(HabilidadeConfig.class, usoEm("ficha_habilidades x", "x.habilidade_config_id = :id")),
             Map.entry(CondicaoConfig.class, usoEm("ficha_condicoes x", "x.condicao_config_id = :id")),

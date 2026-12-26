@@ -705,3 +705,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - Publicação do corte: main do servidor em 70d408d9, cópia do banco e marca de volta feitas. Parada no Redeploy: a trava da sessão do Cais exige o ok do dono no terminal dele. Telas (f60ce23a) prontas e NÃO enviadas; só depois do servidor.
 - FE-164: 3a com 2 ajustes (tirar a frase do dano, que o servidor nunca produz: erro do pacote; condição sem detalhe não vira botão), com o Ourives. Depois integrar FE-121 e FE-164 e abrir as telas dos companheiros (FE-140 a 144).
 - BE-81 modelos de companheiro entregue (8c9d48a5, 228 verdes): revisão Opus com a Vedeta. Cópia de companheiro morto e recadastro de modelo: aceitos como estão.
+- BE-95 entregue (a4330cc1, 5ec89b70, 07b3b224): a falha do Custo de vantagem já está corrigida na principal (cfc153e8, era só o teste). Revisão Opus com a Vedeta, na frente do BE-81. Ferrolheiro segue no BE-97.

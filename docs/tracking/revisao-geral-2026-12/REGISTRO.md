@@ -898,3 +898,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - BE-107 entregue (ecd85084, Caxixi, 167 verdes): 3a Cajón.
 - FE-178 entregue (3d9d65f0, Agogô, 502 verdes): 3a Pife. Trocar de jogo com a lista aberta deve voltar à página 1: ajuste pedido.
 - FE-178 (3a Pife): 1 ajuste (trava contra laço em usuários). Agogô, junto com a troca de jogo.
+- BE-107 (3a Cajón): ajuste da gravação simultânea; decidido por mim: jogo que excluiu atributo compara só as siglas que ainda tem. Caxixi.

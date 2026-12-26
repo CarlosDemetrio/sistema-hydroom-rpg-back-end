@@ -54,6 +54,10 @@ public class RegrasJogo extends BaseEntity {
     @Column(name = "dado_teste")
     private Integer dadoTeste;
 
+    /** Nulo é falso: conta liberada entra direto. */
+    @Column(name = "entrada_com_aprovacao")
+    private Boolean entradaComAprovacao;
+
     /** Nulo é TOTAL. */
     @Enumerated(EnumType.STRING)
     @Column(name = "modo_custo_vantagem", length = 20)

@@ -10,11 +10,12 @@ import java.util.Set;
 public record PartesDoJogo(Set<ParteDoJogo> desligadas, boolean danoMembroAfetaVidaTotal,
                            ModoCustoVantagem modoCustoVantagem, PapeisDeAtributo papeis,
                            boolean subirNivelRecupera, int dadoTeste,
-                           EvolucaoCompanheiro evolucaoCompanheiro, Integer limiteCompanheiros) {
+                           EvolucaoCompanheiro evolucaoCompanheiro, Integer limiteCompanheiros,
+                           boolean entradaComAprovacao) {
 
     public static final PartesDoJogo TUDO = new PartesDoJogo(Set.of(), true,
             ModoCustoVantagem.TOTAL, PapeisDeAtributo.PELA_SIGLA, true, 20,
-            EvolucaoCompanheiro.NIVEL_DO_DONO, null);
+            EvolucaoCompanheiro.NIVEL_DO_DONO, null, false);
 
     public boolean ligada(ParteDoJogo parte) {
         return !desligadas.contains(parte);

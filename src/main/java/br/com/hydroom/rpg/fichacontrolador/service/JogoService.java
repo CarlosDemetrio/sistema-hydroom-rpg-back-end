@@ -15,6 +15,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.JogoParticipanteRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.JogoRepository;
+import br.com.hydroom.rpg.fichacontrolador.repository.RegrasJogoRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.AccessDeniedException;
@@ -42,6 +43,7 @@ public class JogoService {
     private final UsuarioRepository usuarioRepository;
     private final GameConfigInitializerService configInitializerService;
     private final FichaRepository fichaRepository;
+    private final RegrasJogoRepository regrasJogoRepository;
     private final Eventos eventos;
     private final ConexaoIaService conexoesIa;
 
@@ -50,21 +52,29 @@ public class JogoService {
         return jogoRepository.findByParticipantesUsuarioId(usuarioAtual.getId());
     }
 
+    /** Uma consulta só para a lista inteira. */
+    public Set<Long> comEntradaPorAprovacao(List<Jogo> jogos) {
+        return regrasJogoRepository.jogosComAprovacao(jogos.stream().map(Jogo::getId).toList());
+    }
+
     /**
      * Lista os jogos que o usuário atual ainda pode solicitar para entrar.
      */
     public List<JogoPublicoResponse> listarPublicos() {
-        return jogoRepository.findSemParticipacaoDoUsuario(getUsuarioAtual().getId()).stream()
+        var jogos = jogoRepository.findSemParticipacaoDoUsuario(getUsuarioAtual().getId());
+        var comAprovacao = comEntradaPorAprovacao(jogos);
+        return jogos.stream()
                 .map(jogo -> new JogoPublicoResponse(
                         jogo.getId(),
                         jogo.getNome(),
                         jogo.getDescricao(),
                         jogo.getParticipantes().stream()
-                                .filter(p -> p.isActive() && p.getRole() == RoleJogo.MESTRE)
+                                .filter(p -> p.isActive() && p.isMestre() && p.isAprovado())
                                 .map(p -> p.getUsuario().getNome())
                                 .findFirst()
                                 .orElse(null),
-                        jogo.contarJogadoresAprovados()))
+                        jogo.contarJogadoresAprovados(),
+                        comAprovacao.contains(jogo.getId())))
                 .toList();
     }
 

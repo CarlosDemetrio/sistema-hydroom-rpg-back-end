@@ -49,9 +49,11 @@ public class JogoController {
     public ResponseEntity<List<JogoResumoResponse>> listar() {
         var jogos = jogoService.listarJogosDoUsuario();
         var meusRoles = jogoService.getMeusRoles(jogoService.getUsuarioAtualId());
+        var comAprovacao = jogoService.comEntradaPorAprovacao(jogos);
         var response = jogos.stream().map(jogo -> {
             var resumo = mapper.toResumoResponse(jogo);
             resumo.setMeuRole(meusRoles.get(jogo.getId()));
+            resumo.setEntradaComAprovacao(comAprovacao.contains(jogo.getId()));
             return resumo;
         }).toList();
         return ResponseEntity.ok(response);

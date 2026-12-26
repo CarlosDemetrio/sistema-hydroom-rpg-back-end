@@ -448,6 +448,7 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
             "FichaService",
             "FichaVantagemService",
             "FichaXpService",
+            "JogoService",
             "KitInicialService",
             "SessaoDoJogoService",
             "ProspeccaoService",

@@ -271,6 +271,9 @@ Até o BE-2 integrado, sem a frase do membro perdido.
 `config.regras.carga.penalidade`
 **Excesso de peso.** Quem passa do limite de carga perde os números da faixa mais alta que alcançou; as faixas não somam. Carregar exatamente o limite não tira nada. *Ex.:* com limite de 32 kg, a faixa de 150% vale acima de 48 kg.
 
+`config.regras.entradaComAprovacao`
+**Entrar com aprovação.** Desligado, quem tem a conta liberada toca em Entrar e já joga. Ligado, a pessoa só pede e você aprova ou recusa. Quem foi banido não entra de nenhum jeito. *Ex.:* ligue se o jogo é só do seu grupo.
+
 `config.regras.modoCusto` ⏳
 **Custo de vantagem.** "Total": a fórmula dá o custo de chegar ao nível. "Por nível": cada nível é pago à parte e somado. *Ex.:* "nivel * 2" até o nível 3 custa 6 no total, ou 12 por nível.
 

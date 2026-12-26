@@ -316,6 +316,8 @@ class ForaDoJogoIntegrationTest extends ContratoMvcTestBase {
                     .andExpect(status().isNoContent());
             case PENDENTE -> {
                 sairDoJogo(Situacao.REMOVIDO);
+                como(mestre, put("/api/v1/jogos/{j}/regras", j).content("{\"entradaComAprovacao\":true}"))
+                        .andExpect(status().isOk());
                 como(jogador, post("/api/v1/jogos/{j}/participantes/solicitar", j))
                         .andExpect(status().is2xxSuccessful());
             }

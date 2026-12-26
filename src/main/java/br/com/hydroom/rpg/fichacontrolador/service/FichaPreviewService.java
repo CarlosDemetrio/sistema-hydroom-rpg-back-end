@@ -256,6 +256,9 @@ public class FichaPreviewService {
                 .xp(original.getXp())
                 .renascimentos(original.getRenascimentos())
                 .ascensoes(original.getAscensoes())
+                .pontosAtributoGuardados(original.getPontosAtributoGuardados())
+                .pontosAptidaoGuardados(original.getPontosAptidaoGuardados())
+                .pontosVantagemGuardados(original.getPontosVantagemGuardados())
                 .isNpc(original.isNpc())
                 .donoFichaId(original.getDonoFichaId())
                 .build();
@@ -271,6 +274,7 @@ public class FichaPreviewService {
                 .outros(original.getOutros())
                 .total(original.getTotal())
                 .impeto(original.getImpeto())
+                .outrosGuardados(original.getOutrosGuardados())
                 .build();
     }
 

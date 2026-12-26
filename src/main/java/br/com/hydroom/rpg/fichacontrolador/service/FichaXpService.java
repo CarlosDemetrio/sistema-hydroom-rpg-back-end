@@ -61,6 +61,7 @@ public class FichaXpService {
     private final FichaAtributoRepository fichaAtributoRepository;
     private final FichaAptidaoRepository fichaAptidaoRepository;
     private final FichaVantagemRepository fichaVantagemRepository;
+    private final FichaRenascimentoRepository renascimentoRepository;
 
     /** Do mais novo ao mais velho. Mestre do jogo ou dono da ficha; de NPC, só o Mestre. */
     public XpHistoricoResponse historico(Long fichaId) {
@@ -144,7 +145,7 @@ public class FichaXpService {
      * O que passou a sobrar com o nível que desceu. Nada é retirado sozinho. NPC e companheiro não validam saldo
      * nem limite, então só ouve das vantagens.
      */
-    private List<String> avisos(Ficha ficha, int nivel) {
+    List<String> avisos(Ficha ficha, int nivel) {
         List<String> avisos = new ArrayList<>();
         Long fichaId = ficha.getId();
         Long jogoId = ficha.getJogo().getId();
@@ -161,8 +162,7 @@ public class FichaXpService {
                 }
             }
             avisarSobra(avisos, PontosFichaService.vantagensGastas(vantagens) - totais.vantagem(), "vantagem");
-            fichaValidationService.atributosAcimaDoLimitador(atributos,
-                            nivelConfigRepository.findByJogoIdAndNivel(jogoId, nivel).orElse(null))
+            fichaValidationService.atributosAcimaDoTeto(atributos, fichaValidationService.tetoDeAtributo(ficha))
                     .forEach(nome -> avisos.add(nome + " passa do limite do nível " + nivel + "."));
         }
 
@@ -189,13 +189,18 @@ public class FichaXpService {
         if (original.getTipo() == TipoLancamentoXp.CORRECAO) {
             throw new BusinessException(ValidationMessages.Ficha.XP_CORRECAO_DE_CORRECAO);
         }
+        if (original.getTipo() == TipoLancamentoXp.RENASCIMENTO
+                || renascimentoRepository.findFirstByFichaIdAndDesfeitoEmIsNullOrderByIdDesc(fichaId)
+                .filter(ato -> ato.getLancamentoXpId() != null && lancamentoId <= ato.getLancamentoXpId()).isPresent()) {
+            throw new BusinessException("Este XP é de antes do renascimento.");
+        }
         if (lancamentoRepository.existsByCorrigeId(lancamentoId)) {
             throw new BusinessException(ValidationMessages.Ficha.XP_JA_CORRIGIDO);
         }
     }
 
     /** Mínimo 1; num jogo sem tabela de níveis, o nível fica como está. */
-    private int nivelDoXp(Long jogoId, long xp, int atual) {
+    int nivelDoXp(Long jogoId, long xp, int atual) {
         return nivelConfigRepository.findNivelPorExperiencia(jogoId, xp)
                 .map(n -> Math.max(1, n.getNivel()))
                 .orElseGet(() -> nivelConfigRepository.findByJogoIdOrderByNivel(jogoId).isEmpty() ? atual : 1);
@@ -206,7 +211,7 @@ public class FichaXpService {
                 l.getNivelDepois(), l.getMotivo(), l.getAutorNome(), l.getCreatedAt(), l.getCorrigeId(), corrigido);
     }
 
-    private void exigirLeitura(Ficha ficha) {
+    void exigirLeitura(Ficha ficha) {
         Usuario usuario = usuarioAtual();
         Long jogoId = ficha.getJogo().getId();
         if (ehMestre(jogoId, usuario)) {

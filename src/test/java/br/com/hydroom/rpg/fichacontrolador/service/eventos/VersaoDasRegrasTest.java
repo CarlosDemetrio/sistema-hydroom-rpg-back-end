@@ -286,7 +286,8 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
                 "{\"renascimento\":[{\"dadoId\":%d,\"maximo\":2}]}".formatted(umId("dado_prospeccao_config"))));
         grava(put(url, jogo.getId()).content("{\"voltarAoPadrao\":true}"));
         for (String campo : List.of("\"gloriaPorCiclo\":15", "\"gloriaParaAscender\":0",
-                "\"ganhaCom20\":false", "\"perdeNoFim\":false")) {
+                "\"ganhaCom20\":false", "\"perdeNoFim\":false",
+                "\"renascerDadoBase\":0", "\"renascerPontosVantagem\":5", "\"renascerPontosOutros\":5")) {
             grava(put(url, jogo.getId()).content("{" + campo + "}"));
         }
     }
@@ -498,6 +499,7 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
             "KitInicialService",
             "SessaoDoJogoService",
             "ProspeccaoService",
+            "RenascimentoService",
             "VantagemAutoConcessaoService");
 
     /** Só gravam num jogo que acabou de nascer, que ninguém tem guardado. */

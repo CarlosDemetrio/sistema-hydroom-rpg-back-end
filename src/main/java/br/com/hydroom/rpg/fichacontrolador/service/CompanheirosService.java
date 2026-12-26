@@ -18,6 +18,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 /** Conforme a regra do jogo, o companheiro tem o XP e o nível do dono. Quem chama já travou o dono. */
@@ -35,10 +37,15 @@ public class CompanheirosService {
     private final CompanheiroModeloConfigRepository modeloRepository;
     private final FichaAtributoRepository fichaAtributoRepository;
 
-    /** Depois que o XP do dono já foi gravado e recalculado, com o dono travado. */
-    public void acompanharDono(Ficha dono) {
+    /**
+     * Depois que o XP do dono já foi gravado e recalculado, com o dono travado.
+     *
+     * @return os nomes de quem mudou
+     */
+    public List<String> acompanharDono(Ficha dono) {
+        List<String> mudaram = new ArrayList<>();
         if (dono.ehCompanheiro() || !segueODono(dono)) {
-            return;
+            return mudaram;
         }
         // Dono e depois companheiros, em ordem de id: a mesma ordem do lote de condições
         for (Ficha companheiro : fichaRepository.travarCompanheiros(dono.getId())) {
@@ -61,7 +68,9 @@ public class CompanheirosService {
                 recuperacaoDoNivel.aposMudarDeNivel(companheiro, nivelAnterior);
             }
             eventos.ficha(companheiro, Parte.FICHA, "acompanhou o nível");
+            mudaram.add(companheiro.getNome());
         }
+        return mudaram;
     }
 
     /**

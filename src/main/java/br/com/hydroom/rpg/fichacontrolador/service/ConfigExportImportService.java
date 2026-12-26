@@ -559,7 +559,8 @@ public class ConfigExportImportService {
         }
 
         // Moedas (antes de classes e raças, que as citam no dinheiro inicial)
-        Precos precos = importarMoedas(jogo, request.moedas(), request.itens().stream().anyMatch(i -> i.valor() != null));
+        Precos precos = importarMoedas(jogo, request.moedas(),
+                request.itens().stream().map(ConfigExportResponse.ItemExport::valor).filter(Objects::nonNull).toList());
         moedaService.recalcular(jogoId);
 
         // Classes
@@ -1190,9 +1191,11 @@ public class ConfigExportImportService {
 
     /**
      * Importar nunca muda quanto um item vale: com moedas de preço diferentes nos dois lados, o jogo passa
-     * a usar a menor das duas e todos os preços são convertidos para ela.
+     * a usar a menor das duas e todos os preços são convertidos para ela. Se algum preço não cabe na menor,
+     * o jogo fica na dele e o que entra é arredondado.
      */
-    private Precos importarMoedas(Jogo jogo, List<ConfigExportResponse.MoedaExport> arquivo, boolean arquivoTemPreco) {
+    private Precos importarMoedas(Jogo jogo, List<ConfigExportResponse.MoedaExport> arquivo,
+            List<Integer> precosDoArquivo) {
         conferirMoedas(arquivo);
         Long jogoId = jogo.getId();
         String doJogo = moedaRepository.findByJogoIdOrderByOrdemExibicaoAscIdAsc(jogoId).stream()
@@ -1211,10 +1214,14 @@ public class ConfigExportImportService {
         // A do arquivo medida na moeda básica do jogo, que pode não ser a mesma (o Bronze apagado, por exemplo)
         Razao marcadaNoJogo = naUnidadeDoJogo(arquivo, antes, marcadaNoArquivo);
         Long valorDoArquivo = marcadaNoJogo == null ? null : marcadaNoJogo.inteiro();
-        // A menor das duas vale quando as duas são múltiplas dela
-        boolean pelaMenor = valorNoJogo != null && valorDoArquivo != null
-                && Math.max(valorNoJogo, valorDoArquivo) % Math.min(valorNoJogo, valorDoArquivo) == 0;
         List<ItemConfig> comPreco = itensComPreco(jogoId);
+        boolean arquivoTemPreco = !precosDoArquivo.isEmpty();
+        // A menor das duas vale quando as duas são múltiplas dela e todos os preços cabem nela
+        boolean pelaMenor = valorNoJogo != null && valorDoArquivo != null
+                && Math.max(valorNoJogo, valorDoArquivo) % Math.min(valorNoJogo, valorDoArquivo) == 0
+                && cabem(comPreco.stream().map(ItemConfig::getValor).toList(),
+                        valorNoJogo / Math.min(valorNoJogo, valorDoArquivo))
+                && cabem(precosDoArquivo, valorDoArquivo / Math.min(valorNoJogo, valorDoArquivo));
         if (!arquivo.isEmpty()) {
             Razao propria = naUnidadeDoJogo(arquivo, antes, jogoNoArquivo);
             boolean troca = daParaTrocar(valorNoJogo, jogoNoArquivo, marcadaNoArquivo)
@@ -1247,8 +1254,6 @@ public class ConfigExportImportService {
                 marcarPreco(moedas, menor);
                 long fatorDoJogo = valorNoJogo / menorValor;
                 if (fatorDoJogo != 1) {
-                    // Todos conferidos antes de gravar o primeiro
-                    comPreco.forEach(item -> conferirLimite(item, fatorDoJogo));
                     entityManager.createNativeQuery("update item_configs set valor = valor * :fator "
                                     + "where jogo_id = :jogoId and valor is not null")
                             .setParameter("fator", fatorDoJogo)
@@ -1351,11 +1356,8 @@ public class ConfigExportImportService {
         }
     }
 
-    private static void conferirLimite(ItemConfig item, long fator) {
-        if (item.getValor() > Integer.MAX_VALUE / fator) {
-            throw new ValidationException("O preço do item '" + item.getNome()
-                    + "' passa do limite. Nada foi importado.");
-        }
+    private static boolean cabem(List<Integer> precos, long fator) {
+        return precos.stream().allMatch(valor -> valor <= Integer.MAX_VALUE / fator);
     }
 
     /** {@code manterAsDoJogo}: a lista do arquivo não tem a moeda em que os itens do jogo estão. */

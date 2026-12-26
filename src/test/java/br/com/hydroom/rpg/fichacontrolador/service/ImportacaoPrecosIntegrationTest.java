@@ -2,7 +2,6 @@ package br.com.hydroom.rpg.fichacontrolador.service;
 
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarJogoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ConfigImportRequest;
-import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.CategoriaItem;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
@@ -22,9 +21,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.transaction.TestTransaction;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
@@ -34,7 +31,6 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
 @Transactional
@@ -204,22 +200,30 @@ class ImportacaoPrecosIntegrationTest {
     }
 
     @Test
-    @DirtiesContext
-    @DisplayName("Preço que passa do limite: recusa com o nome do item e não grava nada")
-    void precoAlemDoLimite() throws Exception {
+    @DisplayName("Preço do jogo que não cabe na menor moeda: fica a do jogo, e o que entra é arredondado")
+    void precoDoJogoAlemDoLimite() throws Exception {
         Long antigo = jogoAntigo(30_000_000);
-        ObjectNode arquivo = arquivo(novo);
-        TestTransaction.flagForCommit();
-        TestTransaction.end();
 
-        TestTransaction.start();
-        assertThatThrownBy(() -> importar(antigo, arquivo))
-                .isInstanceOf(ValidationException.class).hasMessageContaining("Espada do Mestre");
-        TestTransaction.end();
+        List<String> avisos = levar(novo, antigo);
 
-        TestTransaction.start();
         assertThat(marcada(antigo)).isEqualTo("Ouro");
-        assertThat(itemRepository.findByJogoIdOrderByOrdemExibicao(antigo)).hasSize(1);
+        assertThat(preco(antigo, "Espada do Mestre")).isEqualTo(30_000_000);
+        assertThat(preco(antigo, "Adaga")).isEqualTo(1);
+        assertThat(preco(antigo, "Passo Entre Mundos")).isEqualTo(125_000);
+        assertThat(avisos).singleElement().asString().contains("arredondados para cima em Ouro");
+    }
+
+    @Test
+    @DisplayName("Preço do arquivo que não cabe na moeda do jogo: entra sem preço, com aviso, e o resto entra")
+    void precoDoArquivoAlemDoLimite() throws Exception {
+        Long antigo = jogoAntigo(30_000_000);
+
+        List<String> avisos = levar(antigo, novo);
+
+        assertThat(marcada(novo)).isEqualTo("Bronze");
+        assertThat(preco(novo, "Adaga")).isEqualTo(6_000);
+        assertThat(preco(novo, "Espada do Mestre")).isNull();
+        assertThat(avisos).singleElement().asString().contains("sem preço", "Espada do Mestre");
     }
 
     @Test

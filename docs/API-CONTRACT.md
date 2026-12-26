@@ -50,7 +50,7 @@ Atualizado: 2026-03-31 | Branch backend: `feature/009-npc-fichas-mestre`
 | POST | `/api/v1/jogos/{id}/ativar` | MESTRE | Reativar jogo inativo |
 | POST | `/api/v1/jogos/{id}/duplicar` | MESTRE | Duplicar jogo (configs, sem fichas) |
 | GET | `/api/v1/jogos/{id}/config/export` | MESTRE | Exportar todas as configs do jogo |
-| POST | `/api/v1/jogos/{id}/config/import` | MESTRE | Importar configs (nomes duplicados ignorados) |
+| POST | `/api/v1/jogos/{id}/config/import` | MESTRE | Importar configs (nomes duplicados ignorados). 204, ou 200 `{avisos: []}` quando os preços são convertidos ou não puderam ser |
 
 ### POST /api/v1/jogos — Body
 ```json

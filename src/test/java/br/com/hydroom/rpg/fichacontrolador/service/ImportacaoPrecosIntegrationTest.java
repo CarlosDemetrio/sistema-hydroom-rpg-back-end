@@ -181,6 +181,94 @@ class ImportacaoPrecosIntegrationTest {
         assertThat(itemRepository.findByJogoIdOrderByOrdemExibicao(antigo)).hasSize(1);
     }
 
+    @Test
+    @DisplayName("Moeda de mesmo nome com outro valor no arquivo não muda o preço do jogo")
+    void mesmoNomeOutroValor() throws Exception {
+        Long antigo = jogoAntigo(15);
+        long antes = emBase(antigo, "Espada do Mestre");
+        Long outro = jogoAntigo(7);
+        jdbc.update("update item_configs set nome = 'Outra' where jogo_id = ?", outro);
+        sincronizar();
+        ObjectNode arquivo = arquivo(outro);
+        relacao(arquivo, "Ouro", 10);
+
+        importar(antigo, arquivo);
+
+        assertThat(emBase(antigo, "Espada do Mestre")).isEqualTo(antes);
+        // 7 do Ouro do arquivo, que valia 10 Pratas de 100
+        assertThat(emBase(antigo, "Outra")).isEqualTo(7_000);
+    }
+
+    @Test
+    @DisplayName("Jogo em Prata importa Ouro com a Prata valendo menos: a Adaga não muda")
+    void marcaDiferenteOutroValor() throws Exception {
+        Long antigo = jogoAntigo(15);
+        long antes = emBase(novo, "Adaga");
+        ObjectNode arquivo = arquivo(antigo);
+        relacao(arquivo, "Prata", 10);
+
+        importar(novo, arquivo);
+
+        assertThat(emBase(novo, "Adaga")).isEqualTo(antes);
+    }
+
+    @Test
+    @DisplayName("Arquivo sem moeda marcada não apaga a marca do jogo")
+    void arquivoSemMarca() throws Exception {
+        ObjectNode arquivo = arquivo(jogoAntigo(15));
+        arquivo.get("moedas").forEach(m -> ((ObjectNode) m).put("precoCatalogo", false));
+
+        importar(novo, arquivo);
+
+        assertThat(moedaService.listar(novo)).filteredOn(MoedaConfig::isPrecoCatalogo)
+                .extracting(MoedaConfig::getNome).containsExactly("Prata");
+    }
+
+    @Test
+    @DisplayName("Importar duas vezes e voltar o arquivo antigo não converte de novo")
+    void repetirNaoAcumula() throws Exception {
+        Long antigo = jogoAntigo(15);
+        ObjectNode velho = arquivo(antigo);
+
+        levar(novo, antigo);
+        levar(novo, antigo);
+        importar(antigo, velho);
+
+        assertThat(preco(antigo, "Espada do Mestre")).isEqualTo(1500);
+        assertThat(preco(antigo, "Adaga")).isEqualTo(60);
+        assertThat(moedaService.listar(antigo)).filteredOn(MoedaConfig::isPrecoCatalogo)
+                .extracting(MoedaConfig::getNome).containsExactly("Prata");
+    }
+
+    @Test
+    @DisplayName("Relações enormes no arquivo não derrubam a importação nem mudam preço")
+    void relacoesEnormes() throws Exception {
+        Long antigo = jogoAntigo(15);
+        long antes = emBase(antigo, "Espada do Mestre");
+        ObjectNode arquivo = arquivo(novo);
+        for (String moeda : List.of("Prata", "Ouro", "Joia")) {
+            relacao(arquivo, moeda, 1_000_000_000_000L);
+        }
+        arquivo.get("moedas").forEach(m -> ((ObjectNode) m).put("precoCatalogo", false));
+
+        importar(antigo, arquivo);
+
+        assertThat(emBase(antigo, "Espada do Mestre")).isEqualTo(antes);
+    }
+
+    private long emBase(Long jogoId, String nome) {
+        return preco(jogoId, nome) * moedaService.listar(jogoId).stream().filter(MoedaConfig::isPrecoCatalogo)
+                .findFirst().orElseThrow().getValorBase();
+    }
+
+    private void relacao(ObjectNode arquivo, String moeda, long relacao) {
+        arquivo.get("moedas").forEach(m -> {
+            if (m.get("nome").asString().equals(moeda)) {
+                ((ObjectNode) m).put("relacao", relacao);
+            }
+        });
+    }
+
     /** Como um jogo de antes: Ouro marcado, sem uso, e um item próprio. */
     private Long jogoAntigo(int valor) {
         Jogo antigo = Jogo.builder().nome("Antigo " + UUID.randomUUID()).jogoAtivo(false).build();

@@ -745,3 +745,5 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-105 final (0f9cfa30, 100 verdes; prova com o inspetor oficial e a política publicada): 3a Opus com o Ferrete. Fora do lote que sai agora, a menos que aprove antes.
 - FE-92 entregue (90c6caa4, 9a4acb1f; 1570 verdes): telas dos requisitos de aptidão. 3a com a Vedeta (muda quem pode pôr pontos).
 - **Suíte inteira do servidor VERDE em bd0bd7de** (2491 testes, 0 falhas, 7 pulados). Falta: FE-169, suíte das telas, varredura, cópia do banco.
+- FE-97: produção aprovada; 1 ajuste só no teste (dublê do toast sem `success`). Fica para o lote seguinte, com QA das telas de computador.
+- FE-169 entregue (43c03532), juntando.

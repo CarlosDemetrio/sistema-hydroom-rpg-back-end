@@ -814,3 +814,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-89 parte 2: oito ajustes e o achado a69ba0de entregues, com prova de dois Mestres no navegador; reconferência da Sextilha, incluindo fontes (4a9fba1c). Lote 6.
 - Suíte do servidor com itens e kits sobre a linha principal: 2589 testes, 0 falhas (ensaio d6e0904b). Tipos dos testes das telas: de 69 para 25 erros (30045b72); Láurea termina os 15 arquivos, base para o Angular 22.
 - Tipos dos testes das telas: 0 erros (3cd758d1; 700 verdes). selects-obrigatorios não provava nada e foi consertado. Entra comando local "tipos".
+- FE-156 (rolar o d20 com o dado da ascensão): Láurea, branch fix/fe-rolar-ascensao, lote 6.

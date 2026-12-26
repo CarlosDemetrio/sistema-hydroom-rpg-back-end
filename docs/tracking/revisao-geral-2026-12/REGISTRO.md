@@ -751,3 +751,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-140 entregue (01c4662e, 20e9efc7, 15dcf89a, 6dabb790; 380 verdes): telas de companheiros, lote seguinte. 3a com a Vedeta depois do FE-92. FE-141 em construção.
 - BE-97 integrado, para o lote seguinte (pede variável no Coolify). Commit de publicação do lote 3 já congelado sem ele. FE-162 APROVADO, para o lote seguinte. Ferrolheiro dispensado.
 - **Suíte das telas VERDE em 86ad6c4b** (4945, 0 falhas). Commits de publicação congelados: servidor c65d5835; telas em `front-lote3.hash`. FE-162 integrado depois, para o lote seguinte. Esmeril dispensado.
+- FE-97 integrado em fix/fe-juncao-7, para o lote seguinte, com QA das telas de computador antes.

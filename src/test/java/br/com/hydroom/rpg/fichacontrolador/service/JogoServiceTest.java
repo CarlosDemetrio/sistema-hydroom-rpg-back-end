@@ -214,7 +214,7 @@ class JogoServiceTest {
         stubUsuarioAtual();
         var jogo = Jogo.builder().id(10L).build();
 
-        when(jogoRepository.findById(10L)).thenReturn(Optional.of(jogo));
+        when(jogoRepository.findByIdParaAlterar(10L)).thenReturn(Optional.of(jogo));
         when(jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(10L, usuario.getId(), RoleJogo.MESTRE, br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante.APROVADO))
             .thenReturn(true);
 

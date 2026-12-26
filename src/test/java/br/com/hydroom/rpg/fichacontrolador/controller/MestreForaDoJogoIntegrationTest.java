@@ -117,6 +117,7 @@ class MestreForaDoJogoIntegrationTest extends ContratoMvcTestBase {
         corpos.put("POST /api/v1/jogos/{id}/config/import", exportado);
         corpos.put("PUT /api/v1/jogos/{id}/regras", "{}");
         corpos.put("PUT /api/v1/jogos/{id}/regras/faixas-carga", "{\"faixas\":[]}");
+        corpos.put("PUT /api/v1/jogos/{id}/regras/escada", "{}");
         corpos.put("POST /api/v1/jogos/{jogoId}/fichas",
                 "{\"jogoId\":%d,\"nome\":\"Do banido\"}".formatted(jogo.getId()));
         corpos.put("POST /api/v1/jogos/{jogoId}/npcs",

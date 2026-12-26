@@ -117,6 +117,17 @@ public class RecuperacaoDoNivel {
         essenciaRepository.save(essencia);
     }
 
+    /** Só leitura: se os próximos pontos distribuídos entram inteiros no atual. */
+    static boolean pontosSomam(Ficha ficha, FichaVida vida, FichaEssencia essencia, PartesDoJogo partes) {
+        return partes.subirNivelRecupera() && !encerrada(ficha) && ficha.getStatus() != FichaStatus.RASCUNHO
+                && vida.getGanhoNivel() != null && semDivida(vida.getDevidoNivel())
+                && (!partes.ligada(ParteDoJogo.ESSENCIA) || semDivida(essencia.getDevidoNivel()));
+    }
+
+    private static boolean semDivida(Integer devido) {
+        return devido == null || devido == 0;
+    }
+
     /** Os pontos distribuídos deixam de somar no atual. */
     private static void fechar(FichaVida vida, FichaEssencia essencia) {
         vida.setGanhoNivel(null);

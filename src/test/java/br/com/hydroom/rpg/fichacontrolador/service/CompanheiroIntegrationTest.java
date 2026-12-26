@@ -129,6 +129,34 @@ class CompanheiroIntegrationTest extends ContratoMvcTestBase {
     }
 
     @Test
+    @DisplayName("Mestre banido ou pendente não lista os companheiros dos outros nem muda os números")
+    void mestreSemAprovacao() throws Exception {
+        Long iris = companheiro(kael, "Íris");
+        Long bruxo = criarEObterId("/api/v1/jogos/{j}/fichas",
+                "{\"jogoId\":" + jogo.getId() + ",\"nome\":\"Bruxo\",\"jogadorId\":" + mestre.getId() + "}",
+                jogo.getId());
+        mudarStatus(bruxo, FichaStatus.ATIVA);
+        Long corvo = companheiro(bruxo, "Corvo");
+        // Continua na mesa como jogador, dono de um companheiro: sobra o que um jogador pode
+        participar(jogo, mestre, RoleJogo.JOGADOR, StatusParticipante.APROVADO);
+        String atributos = "[{\"atributoConfigId\":" + vigor + ",\"base\":9}]";
+
+        for (StatusParticipante situacao : List.of(StatusParticipante.BANIDO, StatusParticipante.PENDENTE)) {
+            entityManager.createQuery("update JogoParticipante p set p.status = :s "
+                            + "where p.jogo.id = :j and p.usuario.id = :u and p.role = :r")
+                    .setParameter("s", situacao).setParameter("j", jogo.getId())
+                    .setParameter("u", mestre.getId()).setParameter("r", RoleJogo.MESTRE).executeUpdate();
+            entityManager.clear();
+
+            assertThat(ids(mestre, "/api/v1/jogos/{j}/companheiros")).containsExactly(corvo);
+            como(mestre, put("/api/v1/fichas/{f}/atributos", iris).content(atributos))
+                    .andExpect(status().isForbidden());
+            como(mestre, put("/api/v1/fichas/{f}/atributos", corvo).content(atributos))
+                    .andExpect(status().isForbidden());
+        }
+    }
+
+    @Test
     @DisplayName("Sem saldo: o Mestre passa dos pontos do nível e o resumo mostra 0 pontos")
     void semSaldo() throws Exception {
         Long iris = companheiro(kael, "Íris");

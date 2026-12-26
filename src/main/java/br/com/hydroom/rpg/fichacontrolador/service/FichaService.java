@@ -1593,6 +1593,7 @@ public class FichaService {
                         .pontosDevolvidos(fv.getPontosDevolvidos())
                         .concedidoPeloMestre(fv.getConcedidoPeloMestre())
                         .origem(fv.getOrigem())
+                        .revogadaPeloMestre(fv.getRevogadaPeloMestre())
                         .build())
                 .toList();
         fichaVantagemRepository.saveAll(copiaVantagens);

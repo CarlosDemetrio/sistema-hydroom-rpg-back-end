@@ -15,6 +15,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.ModoCustoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.OrigemVantagem;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoEfeito;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoPreRequisito;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.repository.*;
@@ -25,6 +26,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -35,6 +38,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -331,6 +335,86 @@ class FichaVantagemCriacaoIntegrationTest {
 
         assertThat(mochila(comKit)).isEqualTo(itens);
         assertThat(carteira.saldos(comKit)).isEqualTo(dinheiro);
+    }
+
+    @Test
+    @DisplayName("O que o Mestre revogou não volta de graça depois de o jogador comprar e retirar")
+    void revogadaPeloMestreNaoVoltaDeGraca() {
+        como(mestre);
+        Jogo atual = entityManager.find(Jogo.class, jogo.getId());
+        ClassePersonagem classe = ClassePersonagem.builder().jogo(atual).nome("Que dá").ordemExibicao(91).build();
+        entityManager.persist(classe);
+        VantagemConfig dada = nova("Dada", "4");
+        entityManager.persist(ClasseVantagemPreDefinida.builder()
+                .classePersonagem(classe).vantagemConfig(dada).nivel(1).build());
+        entityManager.flush();
+        Long id = fichaService.criar(new CreateFichaRequest(jogo.getId(), "Da classe", jogador.getId(),
+                null, classe.getId(), null, null, null, false)).getId();
+        entityManager.flush();
+        entityManager.clear();
+        vantagens.revogarVantagem(id, daConfig(id, dada).orElseThrow().getId());
+        entityManager.flush();
+        entityManager.clear();
+        como(jogador);
+        // Duas voltas: a marca do Mestre não se gasta na primeira
+        for (int volta = 0; volta < 2; volta++) {
+            FichaVantagem comprada = vantagens.comprar(id, dada.getId());
+            assertThat(comprada.getCustoPago()).isEqualTo(4);
+            vantagens.revogarVantagem(id, comprada.getId());
+            entityManager.flush();
+            entityManager.clear();
+            assertThat(daConfig(id, dada).map(FichaVantagem::getOrigem)).isEmpty();
+        }
+    }
+
+    @Test
+    @DisplayName("No custo total, fórmula que diminui com o nível não rende ponto ao baixar")
+    void formulaQueDiminuiNaoRendePontoAoBaixar() {
+        modo(ModoCustoVantagem.TOTAL);
+        FichaVantagem comprada = ateONivel(nova("Desce", "10 - 2 * nivel_vantagem"), 2);
+        int noDois = saldo();
+        vantagens.aumentarNivel(ficha.getId(), comprada.getId());
+
+        FichaVantagem baixada = vantagens.baixarNivel(ficha.getId(), comprada.getId());
+
+        assertThat(baixada.getCustoPago()).isEqualTo(8);
+        assertThat(saldo()).isEqualTo(noDois);
+    }
+
+    @ParameterizedTest(name = "subir de nível recupera: {0}")
+    @ValueSource(booleans = {true, false})
+    @DisplayName("Retirar e recomprar em ficha reaberta não cura o personagem ferido")
+    void retirarERecomprarNaoCura(boolean recupera) {
+        como(mestre);
+        regrasService.atualizar(jogo.getId(),
+                new AtualizarRegrasJogoRequest(null, null, null, null, null, null, recupera));
+        como(jogador);
+        VantagemConfig config = nova("Fôlego", "1");
+        entityManager.persist(VantagemEfeito.builder().vantagemConfig(config)
+                .tipoEfeito(TipoEfeito.BONUS_VIDA).valorFixo(BigDecimal.valueOf(5)).build());
+        entityManager.flush();
+        entityManager.clear();
+        FichaVantagem comprada = vantagens.comprar(ficha.getId(), config.getId());
+        status(FichaStatus.ATIVA);
+        FichaVida vida = vidaRepository.findByFichaId(ficha.getId()).orElseThrow();
+        vida.setVidaAtual(1);
+        vidaRepository.saveAndFlush(vida);
+        como(mestre);
+        fichaService.reabrirCriacao(ficha.getId());
+        como(jogador);
+
+        vantagens.revogarVantagem(ficha.getId(), comprada.getId());
+        assertThat(vidaAtual()).isZero();
+        entityManager.flush();
+        entityManager.clear();
+        vantagens.comprar(ficha.getId(), config.getId());
+
+        assertThat(vidaAtual()).isEqualTo(1);
+    }
+
+    private Optional<FichaVantagem> daConfig(Long fichaId, VantagemConfig config) {
+        return fichaVantagemRepository.findByFichaIdWithConfig(fichaId).stream()
+                .filter(v -> v.getVantagemConfig().getId().equals(config.getId())).findFirst();
     }
 
     /** Classe com item fixo, um grupo de escolha e dinheiro; kit escolhido e ficha finalizada. */

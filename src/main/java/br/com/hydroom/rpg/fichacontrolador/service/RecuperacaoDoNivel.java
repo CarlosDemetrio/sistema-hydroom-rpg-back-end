@@ -157,7 +157,13 @@ public class RecuperacaoDoNivel {
         // Com a regra desligada, mexer nos pontos fecha a janela: religar não devolve o que saiu
         if (vida != null && essencia != null
                 && !partesDoJogoService.doJogo(ficha.getJogo().getId()).subirNivelRecupera()) {
-            fechar(vida, essencia);
+            // Em rascunho o devido é o dano que não coube no máximo: quem cuida dele é o recálculo
+            if (ficha.getStatus() == FichaStatus.RASCUNHO) {
+                vida.setGanhoNivel(null);
+                essencia.setGanhoNivel(null);
+            } else {
+                fechar(vida, essencia);
+            }
         }
         // Rascunho o recálculo já acompanha
         if (vida == null || essencia == null || vida.getGanhoNivel() == null

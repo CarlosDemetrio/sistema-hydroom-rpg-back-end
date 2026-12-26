@@ -343,12 +343,14 @@ public class FichaVantagemService {
             }
         }
 
-        // 4. A do Mestre fica marcada e não volta sozinha. A do jogador sai de vez, para a raça
-        // ou a classe poderem dar a mesma desvantagem
-        if (mestre) {
+        // 4. A que o Mestre tirou fica marcada e não volta sozinha, mesmo recomprada e retirada
+        // pelo jogador. A outra sai de vez, para a raça ou a classe poderem dar a mesma desvantagem
+        if (mestre || Boolean.TRUE.equals(fichaVantagem.getRevogadaPeloMestre())) {
             fichaVantagem.delete();
             fichaVantagemRepository.save(fichaVantagem);
-            fichaTituloService.aoRetirar(ficha, fichaVantagemId);
+            if (mestre) {
+                fichaTituloService.aoRetirar(ficha, fichaVantagemId);
+            }
         } else {
             fichaVantagemRepository.delete(fichaVantagem);
             fichaVantagemRepository.flush();
@@ -434,12 +436,13 @@ public class FichaVantagemService {
         if (nivel < primeiro) {
             return 0;
         }
+        IntStream porNivel = IntStream.rangeClosed(primeiro, nivel)
+                .map(n -> formulaEvaluatorService.calcularCustoVantagem(formula, 0, n));
+        // No total o pago é o maior f(n) até o nível: fórmula que diminui não devolve ponto
         if (modoDeCustoDoJogo(fichaVantagem.getFicha()) == ModoCustoVantagem.TOTAL) {
-            return Math.max(0, formulaEvaluatorService.calcularCustoVantagem(formula, 0, nivel));
+            return Math.max(0, porNivel.max().orElse(0));
         }
-        return IntStream.rangeClosed(primeiro, nivel)
-                .map(n -> formulaEvaluatorService.calcularCustoVantagem(formula, 0, n))
-                .sum();
+        return porNivel.sum();
     }
 
     private FichaVantagem daFicha(Long fichaId, Long fichaVantagemId) {
@@ -707,6 +710,10 @@ public class FichaVantagemService {
                 .ficha(ficha)
                 .vantagemConfig(config)
                 .build());
+        // Só o Mestre deixa linha revogada: a do jogador sai de vez
+        if (revogada.isPresent()) {
+            fichaVantagem.setRevogadaPeloMestre(true);
+        }
         fichaVantagem.restore();
         fichaVantagem.setNivelAtual(1);
         fichaVantagem.setPontosDevolvidos(0);

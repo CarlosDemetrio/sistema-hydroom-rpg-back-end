@@ -1,0 +1,98 @@
+[
+ {
+  "nome": "Frasco de Cola",
+  "classes": [
+   "Phaedrus"
+  ],
+  "nivelMinimo": 1,
+  "evoluiDe": null,
+  "custoEssencia": 1,
+  "danoEfeito": "O alvo não anda por 1 rodada",
+  "descricao": "Você joga um frasco nos pés de 1 alvo, e a cola endurece na hora. Ele não anda até o fim da próxima vez dele, mas ainda pode atacar quem estiver perto. Se gastar 1 Peça, a cola se espalha e pega também um segundo alvo a até 3 metros do primeiro.\nJogada: B.B.M contra Reflexo · Alcance: 12 m · Duração: 1 rodada",
+  "tags": [
+   "controle",
+   "invento"
+  ],
+  "badalares": []
+ },
+ {
+  "nome": "Asa de Luz",
+  "classes": [
+   "Tyler"
+  ],
+  "nivelMinimo": 1,
+  "evoluiDe": null,
+  "custoEssencia": 1,
+  "danoEfeito": "Reduz 1d6 do dano de um golpe",
+  "descricao": "Reação: quando um golpe acertaria você, uma asa de magia se fecha na frente do seu corpo, e o dano cai 1d6. Se gastar 2 pontos de Zayphon, cai 2d6. Sofrer dano ainda atrapalha a sua concentração, a não ser que ele chegue a zero.\nJogada: não precisa · Alcance: você",
+  "tags": [
+   "defesa",
+   "reação",
+   "zayphon"
+  ],
+  "badalares": []
+ },
+ {
+  "nome": "Tinta nos Olhos",
+  "classes": [
+   "Shusai"
+  ],
+  "nivelMinimo": 1,
+  "evoluiDe": null,
+  "custoEssencia": 1,
+  "danoEfeito": "-2 em B.B.A e Percepção",
+  "descricao": "Você sacode o pincel, e a tinta corre pelo rosto do alvo até achar os olhos. Ele tem -2 em B.B.A e Percepção e não enxerga nada a mais de 5 metros. Não pega em rosto de pedra ou metal.\nJogada: B.B.M contra Reflexo · Alcance: 10 m · Duração: 1 rodada",
+  "tags": [
+   "controle",
+   "tinta"
+  ],
+  "badalares": []
+ },
+ {
+  "nome": "Olho de Avaliador",
+  "classes": [
+   "O Coletor"
+  ],
+  "nivelMinimo": 1,
+  "evoluiDe": null,
+  "custoEssencia": null,
+  "danoEfeito": "Descobre o que o alvo guarda",
+  "descricao": "Você olha para 1 pessoa como quem dá preço. O Mestre conta qual é a coisa mais valiosa que ela traz consigo e onde está. Se esvaziar 1 vidro, ele conta também um ponto fraco dela, e você tem +2 na sua próxima jogada contra ela.\nJogada: não precisa · Alcance: 15 m · Limite: 1 vez por pessoa até descansar",
+  "tags": [
+   "saber",
+   "vidro"
+  ],
+  "badalares": []
+ },
+ {
+  "nome": "Aceite, É de Coração",
+  "classes": [
+   "Noel"
+  ],
+  "nivelMinimo": 1,
+  "evoluiDe": null,
+  "custoEssencia": 1,
+  "danoEfeito": "O alvo não ataca você por 1 rodada",
+  "descricao": "Você estende um presente a 1 inimigo, e a mão dele aceita antes da cabeça. Ele vira seu Dependente e não consegue atacar você até o fim da próxima vez dele. Se você o ferir antes disso, ele volta a poder atacar, mas continua Dependente. Não pega em seres sem mente.\nJogada: B.B.M contra Auto Controle · Alcance: 10 m · Duração: 1 rodada",
+  "tags": [
+   "controle"
+  ],
+  "badalares": []
+ },
+ {
+  "nome": "Dardo da Odisseia",
+  "classes": [
+   "Tecnomancer"
+  ],
+  "nivelMinimo": 1,
+  "evoluiDe": null,
+  "custoEssencia": null,
+  "danoEfeito": "2d6 de perfuração",
+  "descricao": "Exige a runa. A engrenagem gira depressa e cospe um dardo de metal, como faziam os arcos mais rápidos que relâmpagos. Ele causa 2d6 em 1 alvo. Se o alvo usar armadura ou escudo de metal, o dardo é puxado para ele, e você tem +2 na jogada.\nJogada: B.B.M · Alcance: 15 m",
+  "tags": [
+   "ataque",
+   "runa"
+  ],
+  "badalares": []
+ }
+]

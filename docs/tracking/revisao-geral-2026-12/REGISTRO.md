@@ -767,3 +767,61 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-117 integrado em fix/fe-juncao-7. Pião dispensado.
 - FE-92 integrado em fix/fe-juncao-7. Iluminura dispensada. Sobra: o servidor mandar o tipo da alternativa (vantagem com nome terminado em número mostra "(tem 0)").
 - BE-91 integrado (sai só com o FE-149). Jar de QA do lote 4 montado.
+- Vigia no QA do lote 4 (telas a73c00a9, jar 06d5c903). FE-98: 3 ajustes com a Láurea depois do FE-149. BE-99 com a Escora em branch à parte; publicar só com o ok do dono.
+- FE-142 entregue (22bf2520, 833a0074): companheiros no Painel. 3a Vedeta. Quimera segue no FE-143, com o alinhamento das barras de vida.
+- FE-149 entregue (6de96caa, f3dc00ef; 200 verdes). 3a Cotovia, urgente: segura a publicação do lote 4.
+- FE-142 (3a Vedeta): 1 ajuste (rodada mexe em companheiro escondido) e 2 sugestões aceitas, com a Quimera, antes do FE-143. Fica para o lote seguinte.
+- FE-149 APROVADO e integrado em fix/fe-juncao-7. QA passa pela compra.
+- Suíte do servidor do lote 4 VERDE em 15787b61 (2518). BE-99 entregue (2827e101, 37e87c3b, branch feat/be-itens-padrao): 3a Vedeta; publicar só com o ok do dono. Escora segue BE-101, BE-102 e BE-100 na mesma branch, mais "ícone vazio apaga".
+- Suíte das telas do lote 4 VERDE em 56568bfe (5193). Falta o Vigia.
+- **QA do lote 4 PASSOU (Vigia, 00:55).** Falta só o passe curto do FE-149 (56568bfe). Commits congelados: servidor cf09eb1e, telas 822c5c4a. Sugestões do QA anotadas: Jogo em 1920 alinhado à esquerda; ordem das etiquetas do NPC muda entre aberturas.
+- BE-99 (3a Vedeta): 1 ajuste. Regra decidida no adendo: importar nunca muda o valor; o jogo fica com a menor das duas moedas e converte. Peso com Força 1 (Arqueiro 8,5, Berserker 11, Guerreiro 14,5 para limite 8) vai para a revisão do dono.
+- FE-98 integrado em fix/fe-juncao-7, para o lote 5. Láurea no FE-99.
+- FE-143 e ajuste do FE-142 entregues (c8b31027, 2c929576, a0e0d398; 1175 verdes): 3a Cotovia. Parte desligada esconde os companheiros (vale o FE-143). Quimera segue no FE-144.
+- FE-99 entregue (942a8c6d, 31ceffed; 1209 verdes): 3a Cotovia. Ligar também as gavetas de Painel, Jogo e NPCs fica para depois.
+- FE-142 e FE-143 APROVADOS e integrados em fix/fe-juncao-7, para o lote 5. QA olha 1024 com XP próprio.
+- **LOTE 4 NO AR, 26/12 01:3x: servidor cf09eb1e, telas 822c5c4a.** Volta: servidor c65d5835 (`ficha-api-volta:c65d5835`), telas 9c947e0e; cópia `ficha-20261226-041949Z.dump`. Cais: 0 erros, 3 fichas, 2 jogos, 5 usuários, IA desligada. BE-97 no ar mas desligado: faltam as duas variáveis (pedido ao dono).
+- FE-99 APROVADO (Cotovia). Entregues: frase de irregular e busca da compra (4819a221, a85de277), 3a Cotovia; BE-101 kits (18072c3b), 3a Vedeta; Escora segue no ajuste do BE-99 e no BE-102.
+- Lote 5 já tem: FE-98, FE-142, FE-143.
+- Frase de irregular e busca da compra APROVADAS (Cotovia): integrar em fix/fe-juncao-7.
+- BE-101 (3a Vedeta): 1 ajuste, valorTotal do kit em Long; sugestão aceita (kit sem peça válida não pode ser aberto).
+- BE-99 final entregue (77056cd0, 339 verdes): 3a Vedeta. Confirmado: arquivo sem a moeda dos preços não troca as moedas do jogo; 200 com avisos. Tela do aviso: FE-170, Láurea.
+- FE-144 entregue (f5e91fef, 44fbbc73; 326 verdes): 3a Cotovia. Falta a chave config.companheiroModelo.tela no AJUDA.md. Última da frente dos companheiros.
+- FE-170 EM ESPERA: a Láurea parou certo, não existe tela de importar; o ajuste de preços do BE-99 só vale para quem chamar a API.
+- FE-89 parte 2 com a Láurea (adendo no pacote): listas, dois Mestres e fontes, para o lote 6. Revisão Opus.
+- FE-99, frase de irregular e busca da compra integrados em fix/fe-juncao-7, para o lote 5.
+- FE-144 APROVADO (Cotovia): na junção. **Lote 5 fechado** (só telas): FE-98, FE-99, FE-142, FE-143, FE-144, frase de irregular e busca da compra. Suíte e QA em curso.
+- FE-171 (do número à regra no Painel, Jogo e NPCs; arestas dos modelos): Quimera, lote 6.
+- BE-101 final (7680c7bb, 47 verdes): conserto provado pela Vedeta, diff conferido. Escora segue no BE-102.
+- Lote 5: FE-144 integrado (905d0c16), suíte 5298 verdes, commit congelado b2c8e2bc505ce71179c17ecc766e4d85ab9d53f5. Falta o QA do Vigia.
+- BE-102 entregue (b958f496, 510 verdes): 3a Vedeta com prova em PostgreSQL. Escora no BE-100, último da frente de itens.
+- BE-102 (3a Vedeta): 2 ajustes: soma acima de 9999 vai para outra linha (hoje perde itens) e não somar em linha equipada. Trava provada em PostgreSQL. Ficha morta aceita kit, igual a adicionar item: fica assim. Anotado: ração nova em linha gasta assume a duração dela.
+- BE-99 final (3a Vedeta): 2 ajustes: converter pelo valor da moeda antes da troca; arquivo sem marca não tira a moeda de preço.
+- Lote 5 IMPEDIDO pelo Vigia (01:57): FE-99, ir da parcela à configuração deixa a camada da gaveta presa em body e trava a tela. Conserto com a Quimera em fix/fe-gaveta-presa; o commit congelado b2c8e2bc NÃO vale mais.
+- FE-89 parte 2: listas (91162a0d) e dois Mestres (4d24c602) entregues; 3a com a Sextilha (Opus, nova). Aceito: dificuldades de NPC e Regras do jogo seguem sem a conferência. Falta fontes e prova de dois Mestres no navegador (Láurea).
+- BE-100 entregue (4903170d, 1458 verdes): 3a Vedeta, com PostgreSQL. A tela (FE-166) deve dizer que item apagado volta como estava. Escora nos quatro ajustes.
+- Quatro ajustes entregues (38c398f8 kits, 0cafef6c importação; 345 e 36 verdes): reconferência da Vedeta depois do BE-100.
+- FE-89 parte 2 (3a Sextilha, Opus): 8 ajustes provados, 4 impedem (resposta atrasada tira a proteção; reabrir não relê; falso conflito quando a resposta se perde; 403 deixa a tela). Todos com a Láurea. Aviso "Sem conexão" com dado guardado: mantém.
+- Kits e importação: quatro ajustes APROVADOS (Vedeta). BE-101 e BE-102 fechados. BE-100: 1 ajuste (item restaurado com efeito de alvo excluído derruba a mochila com 500), conserto provado; sugestão aceita: a prévia avisa quando vai criar raridade ou tipo.
+- Telas de itens e kits começam: FE-165 sem o download (espera o dono), depois FE-166, FE-167, FE-168. Builder nova, Tabuleiro, branch feat/fe-itens-kits em wt-fe-imagens. Só publica com o ok do catálogo.
+- Cópias de trabalho integradas retiradas (branches mantidas).
+- QA do lote 5 terminado (Vigia, 02:12): IMPEDE só pela camada presa (FE-99). Antes de publicar também: barras do Painel somem em 1024 (Quimera, mesma branch). FE-98, 142, 143, 144, irregular e busca passaram. Achados menores no acréscimo do FE-171.
+- Camada presa consertada na diretiva comum das gavetas (d217ad0e): 3a Cotovia. Faltam as barras em 1024.
+- BE-100 APROVÁVEL: ajuste feito (74fd46e4, 104 verdes), reconferência curta da Vedeta. Servidor de itens e kits construído.
+- BE-103 (novo, Escora): efeito com alvo excluído derruba a mochila com 500 também na linha no ar, só com dado antigo ou arquivo editado. Cais conta casos em produção, só leitura.
+- Contagem do Cais: 0 itens com alvo excluído em produção; BE-103 é proteção. Camada presa (3a Cotovia): 1 ajuste, limpeza num lugar só, sem soltar a rolagem de diálogo aberto.
+- BE-100 APROVADO (74fd46e4). Servidor de itens e kits (BE-99 a BE-102) todo aprovado em feat/be-itens-padrao; suíte completa em curso. Entra na linha principal só com o ok do catálogo.
+- FE-89 parte 2: oito ajustes e o achado a69ba0de entregues, com prova de dois Mestres no navegador; reconferência da Sextilha, incluindo fontes (4a9fba1c). Lote 6.
+- Suíte do servidor com itens e kits sobre a linha principal: 2589 testes, 0 falhas (ensaio d6e0904b). Tipos dos testes das telas: de 69 para 25 erros (30045b72); Láurea termina os 15 arquivos, base para o Angular 22.
+- Tipos dos testes das telas: 0 erros (3cd758d1; 700 verdes). selects-obrigatorios não provava nada e foi consertado. Entra comando local "tipos".
+- FE-156 (rolar o d20 com o dado da ascensão): Láurea, branch fix/fe-rolar-ascensao, lote 6.
+- FE-89 parte 2 (reconferência Sextilha): os 8 resolvidos; 4 ajustes pequenos novos (rede ruim e perda de acesso), com patch testado. Láurea faz antes do FE-156.
+- BE-103 entregue (2a699447, 1024 verdes): efeito e pré-requisito com alvo excluído são ignorados na leitura (@SQLRestriction). 3a Vedeta com PostgreSQL. Ao juntar com os itens, usar EfeitosSemAlvo no lugar de ItensDoPadraoService.semAlvo.
+- FE-165 sem o download entregue (5f2700a4, 463 verdes): 3a Cotovia. Tabuleiro segue no FE-167.
+- FE-89 parte 2 APROVADO: patch da Sextilha aplicado sem mudança (4ed27d63), 4 provas viram teste, 2758 verdes. Entra na ponta assim que o lote 5 for congelado. Sextilha dispensada.
+- FE-165 APROVADO sem o download (Cotovia). Pendência: BE-104 (Escora), foto do item no equipamento inicial, e a tela correspondente (Tabuleiro).
+- Lote 5: consertos da gaveta (80920fb0) e das barras (7ff9ae17) na junção; suíte, 3a e QA finais em curso.
+- Lote 5 congelado de novo: a08ba830 (origem 2b04301b, suíte 5308 verdes). FE-89 parte 2 integrado em fix/fe-juncao-7, lote 6. Junções das telas passam a rodar "npm run tipos".
+- BE-103 (3a Vedeta): 3 ajustes; o filtro em vantagem liberava compra bloqueada pelo BE-3. Pacote corrigido, conserto provado, Escora aplica. Build de produção do lote 5 verde; 3a final da Cotovia aprovada; falta o Vigia.
+- BE-104 entregue (cb5b1264, 367 verdes): 3a Vedeta. Tabuleiro avisado do campo imagem.
+- BE-103 integrado em fix/revisao-geral (b1639a48, patch da Vedeta). Escora junta a linha principal na feat/be-itens-padrao, com EfeitosSemAlvo no lugar de semAlvo.

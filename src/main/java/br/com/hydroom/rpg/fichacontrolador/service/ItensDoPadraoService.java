@@ -43,6 +43,7 @@ public class ItensDoPadraoService {
     private final ConfiguracaoAptidaoRepository aptidaoRepository;
     private final GameDefaultConfigProvider padrao;
     private final MontagemDeItem montagem;
+    private final EfeitosSemAlvo efeitosSemAlvo;
     private final Eventos eventos;
 
     @PersistenceContext
@@ -211,29 +212,14 @@ public class ItensDoPadraoService {
      * nesse meio-tempo sai, com aviso: apontando para nada, ele derrubaria a mochila de quem tem o item.
      */
     private List<String> restaurar(Long itemId) {
-        List<String> avisos = new ArrayList<>();
-        semAlvo("atributo_alvo_id", "atributo_config", itemId, avisos);
-        semAlvo("bonus_alvo_id", "bonus_config", itemId, avisos);
-        semAlvo("aptidao_alvo_id", "aptidao_config", itemId, avisos);
+        List<String> avisos = efeitosSemAlvo.tirarDoItem(itemId).stream()
+                .map(nome -> "Volta sem o bônus em " + nome + ": o jogo não tem mais esse alvo.")
+                .toList();
         ativar("raridade_item_configs",
                 "select raridade_id from item_configs where id = :id", itemId);
         ativar("tipo_item_configs", "select tipo_id from item_configs where id = :id", itemId);
         reativar(ItemConfig.class, "item_configs", itemId);
         return avisos;
-    }
-
-    @SuppressWarnings("unchecked")
-    private void semAlvo(String coluna, String tabela, Long itemId, List<String> avisos) {
-        List<Object[]> efeitos = entityManager.createNativeQuery("select e.id, a.nome from item_efeitos e join "
-                        + tabela + " a on a.id = e." + coluna + " where e.item_config_id = :id and a.deleted_at is not null")
-                .setParameter("id", itemId)
-                .getResultList();
-        for (Object[] efeito : efeitos) {
-            entityManager.createNativeQuery("delete from item_efeitos where id = :id")
-                    .setParameter("id", ((Number) efeito[0]).longValue())
-                    .executeUpdate();
-            avisos.add("Volta sem o bônus em " + efeito[1] + ": o jogo não tem mais esse alvo.");
-        }
     }
 
     private void ativar(String tabela, String consulta, Long itemId) {

@@ -29,6 +29,7 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
     private static final String API = "/api/v1/configuracoes/";
 
     @Autowired private ReordenacaoService reordenacao;
+    @Autowired private br.com.hydroom.rpg.fichacontrolador.service.ConteudoProntoService conteudoPronto;
 
     private long versao() {
         return jdbc.queryForObject("select versao_regras from jogos where id = ?", Long.class, jogo.getId());
@@ -125,6 +126,22 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
         grava(post(base + "/padrao").content("{\"classeIds\":[%d]}".formatted(jdbc.queryForObject(
                 "select id from classes_personagem where jogo_id = ? and nome = 'Guerreiro'", Long.class,
                 jogo.getId()))));
+    }
+
+    @Test
+    @DisplayName("entrega das habilidades prontas a um jogo antigo: uma versão e um aviso")
+    void entregaDeConteudoPronto() {
+        jdbc.update("update habilidade_config set evolui_de_id = null where jogo_id = ?", jogo.getId());
+        jdbc.update("delete from habilidade_config where jogo_id = ?", jogo.getId());
+        jdbc.update("update jogos set habilidades_prontas_em = null where id = ?", jogo.getId());
+        long antes = versao();
+
+        assertThat(conteudoPronto.entregarHabilidades(jogo.getId())).isEqualTo(156);
+
+        assertThat(versao()).isEqualTo(antes + 1);
+        assertThat(enviados()).containsExactly("regras [dono, mestre, outro]");
+        assertThat(conteudoPronto.entregarHabilidades(jogo.getId())).isZero();
+        assertThat(versao()).isEqualTo(antes + 1);
     }
 
     @Test
@@ -464,6 +481,7 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
     /** Gravam o que o pacote lê, e cada gravação soma a versão (casos acima). */
     private static final Set<String> SOMA_A_VERSAO = Set.of(
             "RegrasJogoService",
+            "ConteudoProntoService",
             "InfluenciaService",
             "TabelaNpcService",
             "ReordenacaoService",

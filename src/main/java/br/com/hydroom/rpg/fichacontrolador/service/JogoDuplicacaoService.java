@@ -121,6 +121,8 @@ public class JogoDuplicacaoService {
                 .nome(novoNome)
                 .descricao(jogoOrigem.getDescricao())
                 .jogoAtivo(false)
+                // Jogo novo não recebe o conteúdo pronto depois: é a cópia do que o Mestre deixou
+                .habilidadesProntasEm(java.time.LocalDateTime.now())
                 .build();
         novoJogo = jogoRepository.save(novoJogo);
         log.info("Novo jogo criado: ID={}, nome='{}'", novoJogo.getId(), novoJogo.getNome());

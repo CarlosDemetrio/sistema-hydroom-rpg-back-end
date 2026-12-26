@@ -36,3 +36,11 @@ C. **Bônus alto demais para o dado** (dono: "outra preocupação é o bônus mu
    - Medir: o bônus total de B.B.A, B.B.M, Bloqueio, Esquiva, Defesa e Reflexo por nível e na mesa atual, separado por origem (classe por nível, atributo, vantagem, item, renascimento, ascensão, Glória); a DIFERENÇA entre atacante e defensor do mesmo nível, que é o que o dado precisa cobrir; a chance de acerto em lutas iguais, 5 níveis acima e 5 abaixo; em que nível o resultado passa a estar decidido antes do dado (chance acima de 95% ou abaixo de 5%).
    - Comparar soluções simulando os mesmos personagens: (1) baixar o bônus de classe por nível; (2) bônus com rendimento decrescente por faixas; (3) dado que cresce com nível ou ascensão, respeitando os dados que a mesa já usa; (4) jogada pela diferença, com teto; (5) 20 e 1 naturais sempre valem e grau de sucesso; (6) teto por ascensão, com o excedente virando outra coisa (dano, essência, efeito). Pode propor outras e combinações.
    - Para cada uma: chance de acerto antes e depois, o que muda na mesa (conta a mais ou a menos com dado físico), efeito nas fichas atuais, se dá para ser opção do Mestre, ligável e desligável por jogo, e o esforço. Recomendar uma e dizer por quê.
+
+## Saída também para uma página de comparação
+O dono vai olhar e comparar numa página ("se der certo nós aplicamos"). Além do documento, grave /private/tmp/claude-501/s/713755736772/scratchpad/balanco/dados.json, atualizado a cada seção pronta:
+- progressao: por classe e nível, os números de hoje e os propostos (ataque, defesas, vida, dano por rodada, essência), com o papel da classe;
+- ascensao: por renascimento e ascensão, o ganho de hoje e o proposto;
+- dado: por solução e nível, a chance de acerto em luta igual, 5 acima e 5 abaixo, hoje e depois;
+- propostas: id, assunto, título curto, hoje, proposto, motivo, fichas afetadas (por raça, classe e nível, SEM nome de personagem ou jogador), risco, se pode ser opção do Mestre, recomendação.
+Marque em cada número se é conta ou estimativa. Nada de linhagens nem de material privado (docs/.../local) nos dois arquivos.

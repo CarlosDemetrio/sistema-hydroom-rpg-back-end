@@ -968,3 +968,5 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - Pacotes BE-119 e FE-192 (Mulungu) aprovados; Builder BE - Cajueiro e Builder FE - Paineira construindo.
 - QA-21 (Vigia): lote 10 sem impedimento, 10 de 10; sobras em FE-197. Main: servidor 08bede5f, telas c2c73f4b. Publicação em curso.
 - FE-195 ajustes entregues (0f61a323). Angico segue para o FE-197.
+- BE-119 entregue (b66e211a, 358/359; a falha é da base). Revisão: Revisor - Pitangueira.
+- CORREÇÃO: a suíte do lote 10 tinha 3 falhas, não 2. A terceira (VersaoDasRegrasTest, lista sem ItemConfigService.criarCompleto e ItemRequisitoService.atualizarRequisito) foi ao ar sem ser vista. Lista e testes do aviso completados em fix/be-juncao-11.

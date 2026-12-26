@@ -896,3 +896,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - 26/12 07:50: dono cobrou Kits sem detalhar (única das 24 listas). Causa: cobertura só conferia quem já tinha detalhe; regra não estava escrita. FE-180 com a Viola; lista obrigatória em PADROES-UI.
 - FE-177 (3a Pife): 2 ajustes aceitos (moeda relida ao abrir o formulário; divisão em BigInt). Viola, depois do FE-180.
 - BE-107 entregue (ecd85084, Caxixi, 167 verdes): 3a Cajón.
+- FE-178 entregue (3d9d65f0, Agogô, 502 verdes): 3a Pife. Trocar de jogo com a lista aberta deve voltar à página 1: ajuste pedido.

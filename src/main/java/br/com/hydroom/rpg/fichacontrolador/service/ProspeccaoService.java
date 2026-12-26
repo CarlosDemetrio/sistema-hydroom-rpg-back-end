@@ -129,7 +129,7 @@ public class ProspeccaoService {
         eventos.ficha(ficha, Parte.PROSPECCAO, anulaErro
                 ? "gastou 1 " + fichaProspeccao.getDadoProspeccaoConfig().getNome() + " para anular um erro crítico"
                 : "usou um dado de prospecção");
-        return toResponse(uso, ficha, sessao.corte());
+        return toResponse(uso, ficha, sessao.corte(), nomesDosDados(jogoId));
     }
 
     private void conferirAnulacao(Ficha ficha, Long dadoId) {
@@ -312,7 +312,8 @@ public class ProspeccaoService {
         log.info("Uso de prospecção revertido: usoId={}, fichaId={}", usoId, fichaId);
 
         eventos.ficha(ficha, Parte.PROSPECCAO, "desfez o uso de um dado de prospecção");
-        return toResponse(uso, ficha, saldoDaSessao.corte(ficha.getJogo().getId()));
+        return toResponse(uso, ficha, saldoDaSessao.corte(ficha.getJogo().getId()),
+                nomesDosDados(ficha.getJogo().getId()));
     }
 
     /**
@@ -341,7 +342,8 @@ public class ProspeccaoService {
         log.info("Uso de prospecção confirmado: usoId={}, fichaId={}", usoId, fichaId);
 
         eventos.ficha(ficha, Parte.PROSPECCAO, "confirmou o uso de um dado de prospecção");
-        return toResponse(uso, ficha, saldoDaSessao.corte(ficha.getJogo().getId()));
+        return toResponse(uso, ficha, saldoDaSessao.corte(ficha.getJogo().getId()),
+                nomesDosDados(ficha.getJogo().getId()));
     }
 
     /**
@@ -398,9 +400,10 @@ public class ProspeccaoService {
         }
 
         long corte = saldoDaSessao.corte(jogoId);
+        Map<Long, String> nomes = nomesDosDados(jogoId);
         return prospeccaoUsoRepository.findByFichaProspeccaoFichaId(fichaId)
                 .stream()
-                .map(uso -> toResponse(uso, ficha, corte))
+                .map(uso -> toResponse(uso, ficha, corte, nomes))
                 .toList();
     }
 
@@ -422,19 +425,28 @@ public class ProspeccaoService {
         }
 
         long corte = saldoDaSessao.corte(jogoId);
+        Map<Long, String> nomes = nomesDosDados(jogoId);
         return prospeccaoUsoRepository
                 .findByFichaProspeccaoFichaJogoIdAndStatus(jogoId, ProspeccaoUsoStatus.PENDENTE)
                 .stream()
-                .map(uso -> toResponse(uso, uso.getFichaProspeccao().getFicha(), corte))
+                .map(uso -> toResponse(uso, uso.getFichaProspeccao().getFicha(), corte, nomes))
                 .toList();
     }
 
-    private ProspeccaoUsoResponse toResponse(ProspeccaoUso uso, Ficha ficha, long corte) {
+    private Map<Long, String> nomesDosDados(Long jogoId) {
+        Map<Long, String> nomes = new HashMap<>();
+        dadoProspeccaoConfigRepository.nomesComApagados(jogoId)
+                .forEach(linha -> nomes.put(((Number) linha[0]).longValue(), (String) linha[1]));
+        return nomes;
+    }
+
+    /** Do dado só se lê o id: carregar um apagado quebraria a lista. */
+    private ProspeccaoUsoResponse toResponse(ProspeccaoUso uso, Ficha ficha, long corte, Map<Long, String> nomes) {
         FichaProspeccao fp = uso.getFichaProspeccao();
         DadoProspeccaoConfig dado = fp.getDadoProspeccaoConfig();
         return new ProspeccaoUsoResponse(
                 uso.getId(),
-                dado != null ? dado.getNome() : null,
+                dado != null ? nomes.get(dado.getId()) : null,
                 dado != null ? dado.getId() : null,
                 ficha.getId(),
                 ficha.getNome(),

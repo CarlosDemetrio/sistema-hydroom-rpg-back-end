@@ -198,6 +198,42 @@ class ProspeccaoDaSessaoIntegrationTest {
     }
 
     @Test
+    @DisplayName("Dado apagado depois de gasto: listas, confirmar e reverter continuam, com o nome")
+    void dadoApagadoDepoisDeGasto() {
+        service.conceder(fichaId, new ConcederProspeccaoRequest(dado(8), 2));
+        sincronizar();
+        var confirmado = usar(8, null);
+        var pendente = usar(8, null);
+        Long d8 = dado(8);
+        String nome = confirmado.dadoNome();
+        dadoService.deletar(d8);
+        sincronizar();
+
+        assertThat(service.listarUsos(fichaId)).hasSize(2)
+                .allMatch(u -> u.dadoNome().equals(nome) && u.dadoProspeccaoConfigId().equals(d8));
+        assertThat(service.listarPendentesJogo(jogo.getId())).extracting(u -> u.dadoNome()).containsExactly(nome, nome);
+        assertThat(service.listar(fichaId)).noneMatch(p -> p.dadoProspeccaoConfigId().equals(d8));
+        sincronizar();
+        assertThat(service.confirmar(fichaId, confirmado.usoId()).dadoNome()).isEqualTo(nome);
+        sincronizar();
+        assertThat(service.reverter(fichaId, pendente.usoId()).dadoNome()).isEqualTo(nome);
+    }
+
+    @Test
+    @DisplayName("Dado apagado antes do uso: não se usa nem se concede, e a lista abre")
+    void dadoApagadoAntesDoUso() {
+        Long d8 = dado(8);
+        dadoService.deletar(d8);
+        sincronizar();
+
+        assertThatThrownBy(() -> service.usar(fichaId, new UsarProspeccaoRequest(d8)))
+                .isInstanceOf(ValidationException.class);
+        assertThatThrownBy(() -> service.conceder(fichaId, new ConcederProspeccaoRequest(d8, 1)))
+                .isInstanceOf(br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException.class);
+        assertThat(service.listarUsos(fichaId)).isEmpty();
+    }
+
+    @Test
     @DisplayName("Desfazer um ganho: usado recusa, sessão acabada recusa, repetido responde igual")
     void desfazerGanho() {
         ficha(1, 0);

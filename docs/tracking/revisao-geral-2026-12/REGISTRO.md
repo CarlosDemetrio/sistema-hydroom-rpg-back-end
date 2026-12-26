@@ -673,3 +673,5 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - BE-80 APROVADO com 1 conserto pronto (Vedeta): Alento aplica na junção, antes do BE-81. FE-143: avisar antes de voltar ao nível do dono, porque apaga o XP próprio.
 - DECISÃO DO DONO (25/12): dado rolado no aplicativo hoje não impacta nada no jogo. Conferido: aba Dados e FE-117 não gravam. FE-156 perdeu as frases de erro crítico e "Registre em Tirei 20" e foi para o fim da fila. "Tirei 20" continua sendo anotação manual do dado físico.
 - FE-155: 1 ajuste (o "Desfazer" não pode usar lista antiga de ganhos), com a Láurea.
+- Criação 3b (Vigia): passa do zero à ficha, com achados. Abertos FE-161 (retomar no passo certo, peso à vista, etc.) e FE-162 (NPC mostra o que a raça dá), com o Esmeril, nessa ordem. Vigia livre.
+- Para o dono, na revisão dos valores padrão: descrição da raça Karzarcryer diz "+8 Resistência, −3 Percepção", mas os bônus dizem "+24 Vigor". Guerreiro padrão começa com 27,38 kg para um limite de 16.

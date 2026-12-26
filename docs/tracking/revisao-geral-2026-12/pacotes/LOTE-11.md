@@ -124,3 +124,21 @@ Tudo em `DefaultVantagensProvider.java`. Mudar aqui só vale para jogo novo.
 8. Exportar e importar configuração do jogo não tem botão em nenhuma tela (só a rota). Pôr em Jogos ou Configurações; é o caminho de levar vantagens novas a um jogo existente.
 9. Conferir se "Renascimento e ascensão" some do menu depois de renascer.
 10. Ao subir desvantagem de classe ou raça, a confirmação da gaveta diz "Devolve mais N pontos", e não devolve (fazer sobre `feat/fe-criacao-livre`, na junção).
+
+## FICHA BE-125 / FE-198 · Itens prontos com bônus e efeito especial por raridade
+Pedido (dono, 26/12): "já configura esses bônus nos itens também. esses de atributo ou efeito especial, só de incomum pra cima, pode fazer algo que caracterize melhor os efeitos e as raridades".
+Hoje (`itens-padrao.json`, 150): Comum 101, Incomum 21, Raro 14, Muito Raro 7, Épico 4, Lendário 3. Só 3 itens dão atributo; não há efeito especial com nome.
+1. **Comum:** nunca dá atributo nem efeito especial. Fica só o básico da peça (dado, Defesa da armadura, aptidão de ferramenta).
+2. **De Incomum para cima, cada raridade tem uma cara**, igual em todos os itens e escrita na descrição da raridade:
+   - Incomum: um bônus pequeno (atributo ou outro).
+   - Raro: bônus de atributo e um efeito especial simples.
+   - Muito Raro: dois bônus e um efeito especial mais forte.
+   - Épico: bônus altos, efeito especial forte e um preço (algo negativo ou uma exigência).
+   - Lendário: vários bônus, um poder único que muda a luta, e história.
+   Fixar a faixa de cada bônus por raridade e nível mínimo, conferindo contra os atributos típicos do nível. Item mágico segue a regra "magia mais forte": cajado e foco ajudam B.B.M e essência.
+3. **Efeito especial:** nome próprio e uma frase com número, como "Fio Faminto: ao derrubar um inimigo, recupera 1d6 de vida". Tem de caber no que o item é. Onde o sistema já calcula, vira efeito de verdade (atributo, bônus, vida, essência, aptidão, dado); o resto fica escrito para a mesa, com indicação se depois vira vantagem, condição ou habilidade (BE-117).
+4. **Consumível** (poção, munição): o especial é o que ele faz ao usar; sem bônus de atributo permanente.
+5. **Mais itens** nas raridades altas, para nenhuma classe ficar sem: arma, armadura ou foco, e acessório por classe em Raro, Muito Raro e Épico. Nome e texto próprios, sem copiar livro. Preço na faixa da raridade.
+6. **Jogo novo** nasce assim. **Jogo que já existe:** ação do Mestre "Atualizar itens prontos", com prévia do que muda. Só mexe em item pronto que ele não alterou; nunca muda preço nem item criado por ele; item já na ficha do personagem recalcula. Nada muda sozinho.
+7. **Tela:** no catálogo e no detalhe, o efeito especial aparece destacado com o nome, e a cor da raridade continua legível no claro e no escuro.
+

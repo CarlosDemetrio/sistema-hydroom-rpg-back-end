@@ -717,3 +717,5 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - **Autorização permanente do dono (25/12)**: "pode fazer deploy sozinho SEMPRE quando terminar as coisas". Lote terminado, suítes verdes, QA e cópia do banco: publicar e avisar.
 - BE-81: 1 ajuste da Vedeta (cópia de companheiro morto cresce até o nível do dono; aceito, muda a decisão anterior), com o Alento.
 - FE-158 ajustado (5855a08a, 121 verdes): integrar e provar com o BE-94. FE-113 entregue (db0575c6): no celular, 2 aptidões em vez de 4, para a Essência não descer; 3a Cotovia.
+- BE-72 APROVADO na revisão de segurança (Ferrete); 3 reforços com o Caduceu antes de juntar. Tela (FE-105): destaque no endereço de retorno, aviso de quem começou a conexão e botão sem duplo clique.
+- BE-97 entregue (61f8391c, 101 verdes): revisão Opus com o Ferrete. Ferrolheiro livre: aguarda a revisão do BE-95.

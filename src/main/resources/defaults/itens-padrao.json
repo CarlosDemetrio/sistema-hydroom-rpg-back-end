@@ -1587,7 +1587,7 @@
    "duracaoPadrao": null,
    "nivelMinimo": 1,
    "propriedades": "uso único",
-   "descricao": "Linho fervido e bem enrolado.\n\nNa mesa: Uma por ferimento, com alguns minutos de calma. Some a vida na aba Sessão.",
+   "descricao": "Linho fervido e bem enrolado.\n\nNa mesa: Uma por ferimento, com alguns minutos de calma. Some os pontos à vida na aba Sessão.",
    "icone": "delapouite/hand-bandage",
    "ordemExibicao": 73,
    "efeitos": [
@@ -1609,7 +1609,7 @@
    "duracaoPadrao": null,
    "nivelMinimo": 1,
    "propriedades": "fresca por uma semana",
-   "descricao": "Folha miúda de beira de rio. Amarga o suficiente para parecer remédio.\n\nNa mesa: Em chá, durante um descanso. Some a vida na aba Sessão.",
+   "descricao": "Folha miúda de beira de rio. Amarga o suficiente para parecer remédio.\n\nNa mesa: Em chá, durante um descanso. Some os pontos à vida na aba Sessão.",
    "icone": "delapouite/herbs-bundle",
    "ordemExibicao": 74,
    "efeitos": [
@@ -2043,7 +2043,7 @@
    "duracaoPadrao": null,
    "nivelMinimo": 1,
    "propriedades": "beber",
-   "descricao": "Vermelha e rala. Tem gosto de cobre e de pressa.\n\nNa mesa: Some a vida na aba Sessão.",
+   "descricao": "Vermelha e rala. Tem gosto de cobre e de pressa.\n\nNa mesa: Some os pontos à vida na aba Sessão.",
    "icone": "delapouite/health-potion",
    "ordemExibicao": 94,
    "efeitos": [
@@ -2065,7 +2065,7 @@
    "duracaoPadrao": null,
    "nivelMinimo": 1,
    "propriedades": "beber",
-   "descricao": "Vermelho de vinho, morna mesmo no inverno.\n\nNa mesa: Some a vida na aba Sessão.",
+   "descricao": "Vermelho de vinho, morna mesmo no inverno.\n\nNa mesa: Some os pontos à vida na aba Sessão.",
    "icone": "lorc/standing-potion",
    "ordemExibicao": 95,
    "efeitos": [
@@ -2087,7 +2087,7 @@
    "duracaoPadrao": null,
    "nivelMinimo": 5,
    "propriedades": "beber",
-   "descricao": "Brilha um pouco no escuro. A ferida fecha antes de o frasco cair.\n\nNa mesa: Some a vida na aba Sessão.",
+   "descricao": "Brilha um pouco no escuro. A ferida fecha antes de o frasco cair.\n\nNa mesa: Some os pontos à vida na aba Sessão.",
    "icone": "caro-asercion/round-potion",
    "ordemExibicao": 96,
    "efeitos": [
@@ -2109,7 +2109,7 @@
    "duracaoPadrao": null,
    "nivelMinimo": 12,
    "propriedades": "beber",
-   "descricao": "Um gole, um clarão atrás dos olhos e a lembrança de nunca ter caído.\n\nNa mesa: Some a vida na aba Sessão.",
+   "descricao": "Um gole, um clarão atrás dos olhos e a lembrança de nunca ter caído.\n\nNa mesa: Some os pontos à vida na aba Sessão.",
    "icone": "lorc/heart-bottle",
    "ordemExibicao": 97,
    "efeitos": [

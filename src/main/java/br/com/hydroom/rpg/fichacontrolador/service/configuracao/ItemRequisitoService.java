@@ -64,16 +64,28 @@ public class ItemRequisitoService {
     }
 
     /**
+     * Atualiza um requisito existente de um item.
+     */
+    @Transactional
+    public ItemRequisito atualizarRequisito(Long itemConfigId, Long requisitoId, ItemRequisitoRequest request) {
+        ItemRequisito requisito = doItem(itemConfigId, requisitoId);
+        validarCamposRequisito(request);
+
+        requisito.setTipo(request.tipo());
+        requisito.setAlvo(request.alvo());
+        requisito.setValorMinimo(request.valorMinimo());
+
+        log.debug("Atualizando requisito ID: {} do item ID: {}", requisitoId, itemConfigId);
+        eventos.regras(requisito.getItemConfig().getJogo().getId());
+        return requisitoRepository.save(requisito);
+    }
+
+    /**
      * Remove fisicamente um requisito de um item (sem soft delete).
      */
     @Transactional
     public void removerRequisito(Long itemConfigId, Long requisitoId) {
-        ItemRequisito requisito = requisitoRepository.findById(requisitoId)
-            .orElseThrow(() -> new ResourceNotFoundException("ItemRequisito", requisitoId));
-
-        if (!requisito.getItemConfig().getId().equals(itemConfigId)) {
-            throw new ValidationException("O requisito não pertence ao item informado");
-        }
+        ItemRequisito requisito = doItem(itemConfigId, requisitoId);
 
         requisitoRepository.delete(requisito);
         log.debug("Requisito ID: {} removido do item ID: {}", requisitoId, itemConfigId);
@@ -81,6 +93,16 @@ public class ItemRequisitoService {
     }
 
     // ===== HELPERS PRIVADOS =====
+
+    private ItemRequisito doItem(Long itemConfigId, Long requisitoId) {
+        ItemRequisito requisito = requisitoRepository.findById(requisitoId)
+            .orElseThrow(() -> new ResourceNotFoundException("ItemRequisito", requisitoId));
+
+        if (!requisito.getItemConfig().getId().equals(itemConfigId)) {
+            throw new ValidationException("O requisito não pertence ao item informado");
+        }
+        return requisito;
+    }
 
     private void validarCamposRequisito(ItemRequisitoRequest request) {
         if (request.tipo() != TipoRequisito.NIVEL

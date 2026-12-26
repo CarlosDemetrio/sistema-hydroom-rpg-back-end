@@ -12,6 +12,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AcoesSessaoRequest.TipoAcaoSessao;
 import br.com.hydroom.rpg.fichacontrolador.repository.*;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.KitConfigService;
+import br.com.hydroom.rpg.fichacontrolador.model.ItemConfig;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import org.junit.jupiter.api.BeforeEach;
@@ -26,6 +27,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.stream.Stream;
 import java.util.List;
 import java.util.UUID;
 
@@ -257,6 +259,44 @@ class AbrirKitIntegrationTest {
         for (String nome : nomes) {
             assertThat(linhas(nome)).as(nome).extracting(FichaItem::getQuantidade).containsExactly(1, 1);
         }
+    }
+
+    @Test
+    @DisplayName("Foco e ferramenta com desgaste ou efeito ficam à parte; o resto soma")
+    void focoEFerramenta() {
+        ItemConfig escrivaninha = doCatalogo("Escrivaninha de Viagem");
+        String foco = primeiroDoTipo("Foco");
+        autenticar(mestre);
+        itemRepository.save(ItemConfig.builder().jogo(jogo).nome("Foco Liso").raridade(escrivaninha.getRaridade())
+                .tipo(doCatalogo(foco).getTipo()).peso(escrivaninha.getPeso()).build());
+        sincronizar();
+        String consumivelComEfeito = jdbc.queryForObject("SELECT i.nome FROM item_configs i "
+                + "JOIN tipo_item_configs t ON t.id = i.tipo_id WHERE i.jogo_id = ? AND t.categoria = 'CONSUMIVEL' "
+                + "AND EXISTS (SELECT 1 FROM item_efeitos e WHERE e.item_config_id = i.id) "
+                + "ORDER BY i.ordem_exibicao LIMIT 1", String.class, jogo.getId());
+        List<String> aParte = List.of("Foco Liso", foco, "Armadilha de Caça", "Luneta");
+        List<String> somam = List.of("Escrivaninha de Viagem", consumivelComEfeito);
+        List<KitItem> pecas = new ArrayList<>();
+        Stream.concat(aParte.stream(), somam.stream()).forEach(nome ->
+                pecas.add(KitItem.builder().itemConfig(doCatalogo(nome)).quantidade(1).build()));
+        autenticar(mestre);
+        kitService.criar(KitConfig.builder().jogo(jogo).nome("Oficina").pecas(pecas).ordemExibicao(99).build());
+        sincronizar();
+
+        abrir("Oficina", mestre);
+        abrir("Oficina", mestre);
+
+        for (String nome : aParte) {
+            assertThat(linhas(nome)).as(nome).extracting(FichaItem::getQuantidade).containsExactly(1, 1);
+        }
+        for (String nome : somam) {
+            assertThat(linhas(nome)).as(nome).extracting(FichaItem::getQuantidade).containsExactly(2);
+        }
+    }
+
+    private ItemConfig doCatalogo(String nome) {
+        return itemRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).stream()
+                .filter(i -> i.getNome().equals(nome)).findFirst().orElseThrow();
     }
 
     private String primeiroDoTipo(String tipo) {

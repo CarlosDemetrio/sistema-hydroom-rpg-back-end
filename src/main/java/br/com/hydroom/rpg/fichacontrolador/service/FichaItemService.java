@@ -85,6 +85,8 @@ public class FichaItemService {
     private static final Set<CategoriaItem> SEMPRE_A_PARTE =
             EnumSet.of(CategoriaItem.ARMA, CategoriaItem.ARMADURA, CategoriaItem.ACESSORIO);
 
+    private static final String TIPO_FOCO = "Foco";
+
     /**
      * Lista o inventário completo de uma ficha, separado por equipados e em estoque.
      *
@@ -168,7 +170,8 @@ public class FichaItemService {
     /**
      * Abre um kit do jogo na mochila, todas as peças ou nenhuma. A peça soma na linha igual que já existe:
      * fora de uso, sem anotação, desgaste ou efeito próprio, e que o assistente de criação não troque mais.
-     * Arma, armadura e acessório nunca somam: cada peça tem desgaste e botão de equipar próprios.
+     * Arma, armadura, acessório, foco e ferramenta com desgaste ou efeito nunca somam: cada peça tem desgaste e
+     * botão de equipar próprios.
      *
      * @return as linhas criadas ou somadas, na ordem das peças do kit
      */
@@ -206,7 +209,7 @@ public class FichaItemService {
         List<FichaItem> tocados = new ArrayList<>();
         for (KitItem peca : pecas) {
             ItemConfig item = peca.getItemConfig();
-            FichaItem linha = SEMPRE_A_PARTE.contains(item.getTipo().getCategoria()) ? null
+            FichaItem linha = ficaAParte(item) ? null
                     : mochila.stream().filter(i -> aceitaSomar(i, peca, assistenteTroca)).findFirst().orElse(null);
             if (linha != null) {
                 linha.setQuantidade(linha.getQuantidade() + peca.getQuantidade());
@@ -227,6 +230,16 @@ public class FichaItemService {
         recalcularPeloPeso(ficha);
         eventos.ficha(ficha, Parte.ITENS, "adicionou " + kit.getNome());
         return tocados;
+    }
+
+    private static boolean ficaAParte(ItemConfig item) {
+        CategoriaItem categoria = item.getTipo().getCategoria();
+        if (SEMPRE_A_PARTE.contains(categoria)) {
+            return true;
+        }
+        // O foco não tem categoria própria: é um tipo de ferramenta, reconhecido pelo nome
+        return categoria == CategoriaItem.FERRAMENTA && (TIPO_FOCO.equalsIgnoreCase(item.getTipo().getNome())
+                || item.getDuracaoPadrao() != null || !item.getEfeitos().isEmpty());
     }
 
     private static boolean aceitaSomar(FichaItem linha, KitItem peca, boolean assistenteTroca) {

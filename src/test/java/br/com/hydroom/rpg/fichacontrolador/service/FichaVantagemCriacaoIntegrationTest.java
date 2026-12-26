@@ -1,0 +1,310 @@
+package br.com.hydroom.rpg.fichacontrolador.service;
+
+import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarRegrasJogoRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.CreateFichaRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarJogoRequest;
+import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
+import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
+import br.com.hydroom.rpg.fichacontrolador.model.*;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.FichaStatus;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.ModoCustoVantagem;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.OrigemVantagem;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoPreRequisito;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoVantagem;
+import br.com.hydroom.rpg.fichacontrolador.repository.*;
+import jakarta.persistence.EntityManager;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+@SpringBootTest
+@Transactional
+@ActiveProfiles("test")
+@DisplayName("Desfazer vantagem durante a criação")
+class FichaVantagemCriacaoIntegrationTest {
+
+    private static final String FINALIZADA = "A ficha já foi finalizada. Peça ao Mestre.";
+
+    @Autowired private FichaVantagemService vantagens;
+    @Autowired private FichaService fichaService;
+    @Autowired private FichaResumoService resumoService;
+    @Autowired private JogoService jogoService;
+    @Autowired private RegrasJogoService regrasService;
+    @Autowired private VantagemConfigRepository vantagemRepository;
+    @Autowired private VantagemPreRequisitoRepository preRequisitoRepository;
+    @Autowired private PontosVantagemConfigRepository pontosRepository;
+    @Autowired private FichaRepository fichaRepository;
+    @Autowired private FichaVantagemRepository fichaVantagemRepository;
+    @Autowired private FichaVidaRepository vidaRepository;
+    @Autowired private FichaEssenciaRepository essenciaRepository;
+    @Autowired private JogoParticipanteRepository participanteRepository;
+    @Autowired private UsuarioRepository usuarioRepository;
+    @Autowired private EntityManager entityManager;
+
+    private Usuario mestre;
+    private Usuario jogador;
+    private Usuario outro;
+    private Jogo jogo;
+    private Ficha ficha;
+
+    @BeforeEach
+    void setUp() {
+        mestre = usuario("mestre");
+        jogador = usuario("jogador");
+        outro = usuario("outro");
+        como(mestre);
+        jogo = jogoService.criarJogo(CriarJogoRequest.builder().nome("Criação " + UUID.randomUUID()).build());
+        for (Usuario u : List.of(jogador, outro)) {
+            participanteRepository.save(JogoParticipante.builder().jogo(jogo).usuario(u)
+                    .role(RoleJogo.JOGADOR).status(StatusParticipante.APROVADO).build());
+        }
+        ficha = fichaService.criar(new CreateFichaRequest(
+                jogo.getId(), "Personagem", jogador.getId(), null, null, null, null, null, false));
+        PontosVantagemConfig pontos = pontosRepository.findByJogoIdOrderByNivel(jogo.getId()).stream()
+                .filter(p -> p.getNivel() == 1).findFirst()
+                .orElseGet(() -> PontosVantagemConfig.builder().jogo(jogo).nivel(1).build());
+        pontos.setPontosGanhos(30);
+        pontosRepository.save(pontos);
+        entityManager.flush();
+        entityManager.clear();
+        como(jogador);
+    }
+
+    @AfterEach
+    void limpar() {
+        SecurityContextHolder.clearContext();
+    }
+
+    @Test
+    @DisplayName("Jogador compra e retira em rascunho: saldo, vida e essência voltam")
+    void compraERetira() {
+        int saldo = saldo();
+        int vida = vidaAtual();
+        int essencia = essenciaAtual();
+        FichaVantagem comprada = vantagens.comprar(ficha.getId(), nova("Qualquer", "4").getId());
+        assertThat(saldo()).isEqualTo(saldo - 4);
+
+        vantagens.revogarVantagem(ficha.getId(), comprada.getId());
+
+        assertThat(saldo()).isEqualTo(saldo);
+        assertThat(vidaAtual()).isEqualTo(vida);
+        assertThat(essenciaAtual()).isEqualTo(essencia);
+        assertThat(fichaVantagemRepository.findIncluindoRevogada(ficha.getId(),
+                comprada.getVantagemConfig().getId())).isEmpty();
+    }
+
+    @Test
+    @DisplayName("Baixar um de três níveis no custo por nível devolve o que o terceiro custou")
+    void baixaNoCustoPorNivel() {
+        modo(ModoCustoVantagem.POR_NIVEL);
+        FichaVantagem comprada = ateONivel(nova("Degraus", "2 * nivel_vantagem"), 3);
+        assertThat(comprada.getCustoPago()).isEqualTo(12);
+
+        FichaVantagem baixada = vantagens.baixarNivel(ficha.getId(), comprada.getId());
+
+        assertThat(baixada.getNivelAtual()).isEqualTo(2);
+        assertThat(baixada.getCustoPago()).isEqualTo(6);
+        assertThat(saldo()).isEqualTo(24);
+    }
+
+    @Test
+    @DisplayName("Baixar um de três níveis no custo total volta ao total do segundo")
+    void baixaNoCustoTotal() {
+        modo(ModoCustoVantagem.TOTAL);
+        FichaVantagem comprada = ateONivel(nova("Total", "3 * nivel_vantagem"), 3);
+        assertThat(comprada.getCustoPago()).isEqualTo(9);
+
+        FichaVantagem baixada = vantagens.baixarNivel(ficha.getId(), comprada.getId());
+
+        assertThat(baixada.getCustoPago()).isEqualTo(6);
+        assertThat(saldo()).isEqualTo(24);
+    }
+
+    @Test
+    @DisplayName("No nível 1 não se baixa: retira")
+    void naoBaixaDoNivelUm() {
+        FichaVantagem comprada = vantagens.comprar(ficha.getId(), nova("Uma", "1").getId());
+
+        assertThatThrownBy(() -> vantagens.baixarNivel(ficha.getId(), comprada.getId()))
+                .isInstanceOf(ValidationException.class)
+                .hasMessage("'Uma' já está no nível 1. Retire a vantagem.");
+    }
+
+    @Test
+    @DisplayName("A da classe ou raça o jogador não retira, e baixa só o que ele mesmo subiu")
+    void daOrigemBaixaSoOQueSubiu() {
+        VantagemConfig herdada = nova("Herdada", "2 * nivel_vantagem");
+        FichaVantagem daOrigem = fichaVantagemRepository.save(FichaVantagem.builder()
+                .ficha(fichaRepository.findById(ficha.getId()).orElseThrow()).vantagemConfig(herdada)
+                .nivelAtual(1).custoPago(0).origem(OrigemVantagem.SISTEMA).build());
+        int saldo = saldo();
+        vantagens.aumentarNivel(ficha.getId(), daOrigem.getId());
+
+        assertThatThrownBy(() -> vantagens.revogarVantagem(ficha.getId(), daOrigem.getId()))
+                .isInstanceOf(ForbiddenException.class);
+        FichaVantagem baixada = vantagens.baixarNivel(ficha.getId(), daOrigem.getId());
+
+        assertThat(baixada.getNivelAtual()).isEqualTo(1);
+        assertThat(baixada.getCustoPago()).isZero();
+        assertThat(saldo()).isEqualTo(saldo);
+        assertThatThrownBy(() -> vantagens.baixarNivel(ficha.getId(), daOrigem.getId()))
+                .isInstanceOf(ValidationException.class);
+    }
+
+    @Test
+    @DisplayName("Jogador não retira nem baixa a que o Mestre deu")
+    void naoMexeNaDoMestre() {
+        VantagemConfig config = nova("Presente", "1");
+        FichaVantagem dada = fichaVantagemRepository.save(FichaVantagem.builder()
+                .ficha(fichaRepository.findById(ficha.getId()).orElseThrow()).vantagemConfig(config)
+                .nivelAtual(2).custoPago(0).concedidoPeloMestre(true).origem(OrigemVantagem.MESTRE).build());
+
+        assertThatThrownBy(() -> vantagens.revogarVantagem(ficha.getId(), dada.getId()))
+                .isInstanceOf(ForbiddenException.class);
+        assertThatThrownBy(() -> vantagens.baixarNivel(ficha.getId(), dada.getId()))
+                .isInstanceOf(ForbiddenException.class);
+        como(mestre);
+        assertThat(vantagens.baixarNivel(ficha.getId(), dada.getId()).getNivelAtual()).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("O que outra comprada exige não sai nem baixa; o Mestre pode")
+    void dependenteBarra() {
+        VantagemConfig base = nova("Base", "1");
+        VantagemConfig alta = nova("Alta", "1");
+        preRequisitoRepository.save(VantagemPreRequisito.builder().vantagem(alta)
+                .tipo(TipoPreRequisito.VANTAGEM).requisito(base).nivelMinimo(2).build());
+        FichaVantagem daBase = ateONivel(base, 3);
+        vantagens.comprar(ficha.getId(), alta.getId());
+
+        // Do 3 para o 2 o requisito continua atendido
+        vantagens.baixarNivel(ficha.getId(), daBase.getId());
+        assertThatThrownBy(() -> vantagens.baixarNivel(ficha.getId(), daBase.getId()))
+                .isInstanceOf(ValidationException.class).hasMessage("Retire antes: Alta");
+        assertThatThrownBy(() -> vantagens.revogarVantagem(ficha.getId(), daBase.getId()))
+                .isInstanceOf(ValidationException.class).hasMessage("Retire antes: Alta");
+
+        como(mestre);
+        vantagens.revogarVantagem(ficha.getId(), daBase.getId());
+    }
+
+    @Test
+    @DisplayName("Ficha finalizada recusa retirar e baixar")
+    void finalizadaRecusa() {
+        FichaVantagem comprada = ateONivel(nova("Fixa", "1"), 2);
+        status(FichaStatus.ATIVA);
+
+        assertThatThrownBy(() -> vantagens.revogarVantagem(ficha.getId(), comprada.getId()))
+                .isInstanceOf(ForbiddenException.class).hasMessage(FINALIZADA);
+        assertThatThrownBy(() -> vantagens.baixarNivel(ficha.getId(), comprada.getId()))
+                .isInstanceOf(ForbiddenException.class).hasMessage(FINALIZADA);
+    }
+
+    @Test
+    @DisplayName("Jogador não mexe na ficha de outro")
+    void fichaDeOutro() {
+        FichaVantagem comprada = ateONivel(nova("Alheia", "1"), 2);
+        como(outro);
+
+        assertThatThrownBy(() -> vantagens.revogarVantagem(ficha.getId(), comprada.getId()))
+                .isInstanceOf(ForbiddenException.class);
+        assertThatThrownBy(() -> vantagens.baixarNivel(ficha.getId(), comprada.getId()))
+                .isInstanceOf(ForbiddenException.class);
+    }
+
+    @Test
+    @DisplayName("Só o Mestre reabre a criação, e o jogador volta a desfazer")
+    void reabrir() {
+        FichaVantagem comprada = vantagens.comprar(ficha.getId(), nova("Volta", "3").getId());
+        status(FichaStatus.ATIVA);
+
+        assertThatThrownBy(() -> fichaService.reabrirCriacao(ficha.getId()))
+                .isInstanceOf(ForbiddenException.class);
+        como(mestre);
+        assertThat(fichaService.reabrirCriacao(ficha.getId()).getStatus()).isEqualTo(FichaStatus.RASCUNHO);
+        assertThat(fichaService.reabrirCriacao(ficha.getId()).getStatus()).isEqualTo(FichaStatus.RASCUNHO);
+        como(jogador);
+        vantagens.revogarVantagem(ficha.getId(), comprada.getId());
+        assertThat(saldo()).isEqualTo(30);
+    }
+
+    @Test
+    @DisplayName("Não reabre morta, abandonada nem quem já renasceu")
+    void naoReabre() {
+        como(mestre);
+        for (FichaStatus encerrada : List.of(FichaStatus.MORTA, FichaStatus.ABANDONADA)) {
+            status(encerrada);
+            assertThatThrownBy(() -> fichaService.reabrirCriacao(ficha.getId()))
+                    .isInstanceOf(ValidationException.class);
+        }
+        status(FichaStatus.ATIVA);
+        Ficha renascida = fichaRepository.findById(ficha.getId()).orElseThrow();
+        renascida.setRenascimentos(1);
+        fichaRepository.saveAndFlush(renascida);
+        assertThatThrownBy(() -> fichaService.reabrirCriacao(ficha.getId()))
+                .isInstanceOf(ValidationException.class);
+    }
+
+    private FichaVantagem ateONivel(VantagemConfig config, int nivel) {
+        FichaVantagem comprada = vantagens.comprar(ficha.getId(), config.getId());
+        for (int n = 1; n < nivel; n++) {
+            comprada = vantagens.aumentarNivel(ficha.getId(), comprada.getId());
+        }
+        return comprada;
+    }
+
+    private VantagemConfig nova(String nome, String formula) {
+        return vantagemRepository.save(VantagemConfig.builder().jogo(jogo).nome(nome)
+                .tipoVantagem(TipoVantagem.VANTAGEM).formulaCusto(formula).nivelMaximo(5).build());
+    }
+
+    private void modo(ModoCustoVantagem modo) {
+        como(mestre);
+        regrasService.atualizar(jogo.getId(), new AtualizarRegrasJogoRequest(null, null, modo));
+        como(jogador);
+    }
+
+    private void status(FichaStatus status) {
+        Ficha atual = fichaRepository.findById(ficha.getId()).orElseThrow();
+        atual.setStatus(status);
+        fichaRepository.saveAndFlush(atual);
+    }
+
+    private int saldo() {
+        return resumoService.getResumo(ficha.getId()).pontosVantagemDisponiveis();
+    }
+
+    private int vidaAtual() {
+        return vidaRepository.findByFichaId(ficha.getId()).orElseThrow().getVidaAtual();
+    }
+
+    private int essenciaAtual() {
+        return essenciaRepository.findByFichaId(ficha.getId()).orElseThrow().getEssenciaAtual();
+    }
+
+    private Usuario usuario(String papel) {
+        String id = UUID.randomUUID().toString();
+        return usuarioRepository.save(Usuario.builder()
+                .nome(papel).email(papel + id + "@test.com").provider("google").providerId(id).build());
+    }
+
+    private void como(Usuario usuario) {
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(usuario.getEmail(), "n/a", List.of()));
+    }
+}

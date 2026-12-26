@@ -40,12 +40,14 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 /**
  * Service para gerenciamento de vantagens de fichas.
@@ -57,6 +59,7 @@ import java.util.stream.Collectors;
  *   <li>Pre-requisitos devem ser atendidos antes de comprar (exceto Insolitus)</li>
  *   <li>Nivel nao pode ultrapassar o nivelMaximo</li>
  *   <li>Mestre pode revogar qualquer vantagem (soft delete)</li>
+ *   <li>Em rascunho o dono desfaz o que comprou: retira ou baixa o nivel</li>
  * </ul>
  */
 @Slf4j
@@ -312,8 +315,8 @@ public class FichaVantagemService {
 
     /**
      * Revoga uma vantagem de uma ficha (soft delete).
-     * O Mestre revoga qualquer vantagem (inclusive Insolitus). O dono da ficha só retira a
-     * desvantagem que ele escolheu, em rascunho e sem deixar o saldo negativo.
+     * O Mestre revoga qualquer vantagem (inclusive Insolitus). O dono da ficha só retira, em
+     * rascunho, a vantagem ou desvantagem que comprou, sem deixar dependentes nem saldo negativo.
      *
      * @param fichaId ID da ficha
      * @param fichaVantagemId ID da FichaVantagem
@@ -324,24 +327,15 @@ public class FichaVantagemService {
         travarFicha(fichaId);
         fichaRepository.findByIdWithRelationships(fichaId);
 
-        // 1. Buscar FichaVantagem
-        FichaVantagem fichaVantagem = fichaVantagemRepository.findById(fichaVantagemId)
-                .orElseThrow(() -> new ResourceNotFoundException("Vantagem da ficha não encontrada: " + fichaVantagemId));
+        // 1 e 2. Buscar a FichaVantagem, que tem de ser desta ficha
+        FichaVantagem fichaVantagem = daFicha(fichaId, fichaVantagemId);
 
-        // 2. Verificar que pertence a ficha correta
-        if (!fichaVantagem.getFicha().getId().equals(fichaId)) {
-            throw new ForbiddenException("Esta vantagem não pertence à ficha informada.");
-        }
-
-        // 3. Mestre, ou o dono tirando a desvantagem que escolheu
+        // 3. Mestre, ou o dono tirando o que comprou
         Ficha ficha = fichaVantagem.getFicha();
         boolean mestre = ehMestre(ficha);
         if (!mestre) {
-            verificarAcessoEscrita(ficha);
-            if (fichaVantagem.getVantagemConfig().getTipoVantagem() != TipoVantagem.DESVANTAGEM
-                    || !comprada(fichaVantagem) || ficha.getStatus() != FichaStatus.RASCUNHO) {
-                throw new ForbiddenException("Apenas o Mestre pode realizar esta operação.");
-            }
+            exigirDonoQueDesfaz(fichaVantagem, comprada(fichaVantagem));
+            exigirSemDependentes(fichaVantagem, null);
             int devolvidos = Objects.requireNonNullElse(fichaVantagem.getPontosDevolvidos(), 0);
             if (!ficha.semSaldoDePontos() && devolvidos > 0 && saldoDeVantagem(ficha) < devolvidos) {
                 throw new BusinessException(
@@ -372,6 +366,137 @@ public class FichaVantagemService {
         if (fichaVantagem.getVantagemConfig().getTipoVantagem() == TipoVantagem.TITULO) {
             eventos.ficha(fichaVantagem.getFicha(), Parte.FICHA,
                     "retirou " + fichaVantagem.getVantagemConfig().getNome());
+        }
+    }
+
+    /**
+     * Tira um nível e devolve o que ele custou. Mesma permissão de retirar; o dono também baixa o
+     * que ele mesmo subiu numa vantagem da classe ou raça. O Mestre baixa qualquer uma.
+     */
+    @Transactional
+    public FichaVantagem baixarNivel(Long fichaId, Long fichaVantagemId) {
+        travarFicha(fichaId);
+        fichaRepository.findByIdWithRelationships(fichaId);
+
+        FichaVantagem fichaVantagem = daFicha(fichaId, fichaVantagemId);
+        Ficha ficha = fichaVantagem.getFicha();
+        VantagemConfig config = fichaVantagem.getVantagemConfig();
+        boolean desvantagem = config.getTipoVantagem() == TipoVantagem.DESVANTAGEM;
+        boolean mestre = ehMestre(ficha);
+        if (!mestre) {
+            // A desvantagem da classe ou raça só o Mestre sobe, então só ele baixa
+            boolean doPerfil = !desvantagem && fichaVantagem.getOrigem() == OrigemVantagem.SISTEMA
+                    && !Boolean.TRUE.equals(fichaVantagem.getConcedidoPeloMestre());
+            exigirDonoQueDesfaz(fichaVantagem, comprada(fichaVantagem) || doPerfil);
+        }
+        if (fichaVantagem.getNivelAtual() <= 1) {
+            throw new ValidationException("'" + config.getNome() + "' já está no nível 1. "
+                    + (mestre || comprada(fichaVantagem) ? "Retire a vantagem."
+                            : "Ela vem da classe ou raça e não baixa mais."));
+        }
+        int novoNivel = fichaVantagem.getNivelAtual() - 1;
+        if (!mestre) {
+            exigirSemDependentes(fichaVantagem, novoNivel);
+        }
+
+        int pago = fichaVantagem.getCustoPago();
+        int novoCusto = Math.min(pago, custoAte(fichaVantagem, novoNivel));
+        if (desvantagem && fichaVantagem.getOrigem() != OrigemVantagem.SISTEMA) {
+            int antes = Objects.requireNonNullElse(fichaVantagem.getPontosDevolvidos(), 0);
+            int depois = Math.min(antes, pontosDevolvidos(config, novoNivel));
+            if (!mestre && !ficha.semSaldoDePontos() && antes > depois && saldoDeVantagem(ficha) < antes - depois) {
+                throw new BusinessException(
+                        "Você já usou os pontos desta desvantagem. Peça ao Mestre para baixá-la.");
+            }
+            fichaVantagem.setPontosDevolvidos(depois);
+        }
+        fichaVantagem.setNivelAtual(novoNivel);
+        fichaVantagem.setCustoPago(novoCusto);
+        FichaVantagem salva = fichaVantagemRepository.save(fichaVantagem);
+        if (comprada(salva) || pago > 0) {
+            recuperacaoDoNivel.acompanhar(ficha, () -> fichaService.recalcularFicha(fichaId));
+        } else {
+            fichaService.recalcularFicha(fichaId);
+        }
+        log.info("Vantagem '{}' da ficha {} baixou para nível {} (custo: {})",
+                config.getNome(), fichaId, novoNivel, novoCusto);
+        eventos.ficha(ficha, Parte.VANTAGENS, "baixou " + config.getNome() + " para o nível " + novoNivel);
+        return salva;
+    }
+
+    /** Soma dos níveis até {@code nivel} no modo do jogo. O nível 1 que não foi comprado é de graça. */
+    private int custoAte(FichaVantagem fichaVantagem, int nivel) {
+        if (fichaVantagem.getCustoPago() == 0) {
+            return 0;
+        }
+        String formula = fichaVantagem.getVantagemConfig().getFormulaCusto();
+        int primeiro = comprada(fichaVantagem) ? 1 : 2;
+        if (nivel < primeiro) {
+            return 0;
+        }
+        if (modoDeCustoDoJogo(fichaVantagem.getFicha()) == ModoCustoVantagem.TOTAL) {
+            return Math.max(0, formulaEvaluatorService.calcularCustoVantagem(formula, 0, nivel));
+        }
+        return IntStream.rangeClosed(primeiro, nivel)
+                .map(n -> formulaEvaluatorService.calcularCustoVantagem(formula, 0, n))
+                .sum();
+    }
+
+    private FichaVantagem daFicha(Long fichaId, Long fichaVantagemId) {
+        FichaVantagem fichaVantagem = fichaVantagemRepository.findById(fichaVantagemId)
+                .orElseThrow(() -> new ResourceNotFoundException("Vantagem da ficha não encontrada: " + fichaVantagemId));
+        if (!fichaVantagem.getFicha().getId().equals(fichaId)) {
+            throw new ForbiddenException("Esta vantagem não pertence à ficha informada.");
+        }
+        return fichaVantagem;
+    }
+
+    /** O dono só desfaz em rascunho, e nunca título, Insólitus nem o que não é dele. */
+    private void exigirDonoQueDesfaz(FichaVantagem fichaVantagem, boolean dele) {
+        Ficha ficha = fichaVantagem.getFicha();
+        verificarAcessoEscrita(ficha);
+        exigirMestreEmCompanheiro(ficha);
+        TipoVantagem tipo = fichaVantagem.getVantagemConfig().getTipoVantagem();
+        if (!dele || (tipo != TipoVantagem.VANTAGEM && tipo != TipoVantagem.DESVANTAGEM)) {
+            throw new ForbiddenException("Apenas o Mestre pode realizar esta operação.");
+        }
+        if (ficha.getStatus() != FichaStatus.RASCUNHO) {
+            throw new ForbiddenException("A ficha já foi finalizada. Peça ao Mestre.");
+        }
+    }
+
+    /**
+     * Recusa quando outra vantagem comprada deixaria de ter o requisito.
+     *
+     * @param novoNivel nível que a vantagem passa a ter; nulo quando ela sai
+     */
+    private void exigirSemDependentes(FichaVantagem fichaVantagem, Integer novoNivel) {
+        Ficha ficha = fichaVantagem.getFicha();
+        Long configId = fichaVantagem.getVantagemConfig().getId();
+        Situacao agora = avaliador.situacaoDe(ficha);
+        Map<Long, Integer> niveis = new HashMap<>(agora.vantagens());
+        if (novoNivel == null) {
+            niveis.remove(configId);
+        } else {
+            niveis.put(configId, novoNivel);
+        }
+        Situacao depois = new Situacao(niveis, agora.atributos(), agora.aptidoes(), agora.temAptidoes(), agora.visao());
+
+        List<String> dependentes = fichaVantagemRepository.findByFichaIdWithConfig(ficha.getId()).stream()
+                .filter(v -> comprada(v) && !v.getId().equals(fichaVantagem.getId()))
+                .filter(v -> {
+                    List<VantagemPreRequisito> deVantagem = vantagemPreRequisitoRepository
+                            .findByVantagemId(v.getVantagemConfig().getId()).stream()
+                            .filter(p -> p.getTipo() == TipoPreRequisito.VANTAGEM)
+                            .toList();
+                    return deVantagem.stream().anyMatch(p -> avaliador.verificarPreRequisito(ficha, agora, p))
+                            && deVantagem.stream().noneMatch(p -> avaliador.verificarPreRequisito(ficha, depois, p));
+                })
+                .map(v -> v.getVantagemConfig().getNome())
+                .sorted()
+                .toList();
+        if (!dependentes.isEmpty()) {
+            throw new ValidationException("Retire antes: " + String.join(", ", dependentes));
         }
     }
 

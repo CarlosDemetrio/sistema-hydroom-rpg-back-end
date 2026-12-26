@@ -905,6 +905,36 @@ public class FichaService {
     }
 
     /**
+     * O Mestre devolve a ficha ao rascunho, para o jogador refazer as escolhas. Sem efeito em quem
+     * já está em rascunho; morta, abandonada e quem já renasceu não voltam.
+     */
+    @Transactional
+    public Ficha reabrirCriacao(Long fichaId) {
+        Ficha ficha = fichaRepository.findByIdParaAlterar(fichaId)
+                .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
+
+        verificarAcessoMestreDoJogo(ficha, "reabrir a criação da ficha");
+
+        if (ficha.getStatus() == FichaStatus.RASCUNHO) {
+            return ficha;
+        }
+        if (ficha.getStatus() == FichaStatus.MORTA || ficha.getStatus() == FichaStatus.ABANDONADA) {
+            throw new ValidationException("A criação de uma ficha "
+                    + ficha.getStatus().name().toLowerCase(Locale.ROOT) + " não pode ser reaberta.");
+        }
+        if (Objects.requireNonNullElse(ficha.getRenascimentos(), 0) > 0
+                || Objects.requireNonNullElse(ficha.getAscensoes(), 0) > 0) {
+            throw new ValidationException("Este personagem já renasceu: a criação não pode ser reaberta.");
+        }
+
+        ficha.setStatus(FichaStatus.RASCUNHO);
+        // O que se gastar no rascunho não pode sair do atual depois, na conta aberta antes
+        recuperacaoDoNivel.fecharConta(ficha);
+        eventos.ficha(ficha, Parte.FICHA, "reabriu a criação da ficha");
+        return fichaRepository.save(ficha);
+    }
+
+    /**
      * Altera o status de uma ficha (apenas Mestre).
      *
      * <p>Regras de transição:</p>

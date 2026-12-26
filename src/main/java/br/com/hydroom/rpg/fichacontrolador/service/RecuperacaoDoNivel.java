@@ -117,6 +117,17 @@ public class RecuperacaoDoNivel {
         essenciaRepository.save(essencia);
     }
 
+    /** Os pontos já distribuídos deixam de somar no atual; a vida e a essência ficam como estão. */
+    public void fecharConta(Ficha ficha) {
+        FichaVida vida = vidaRepository.findByFichaId(ficha.getId()).orElse(null);
+        FichaEssencia essencia = essenciaRepository.findByFichaId(ficha.getId()).orElse(null);
+        if (vida != null && essencia != null) {
+            fechar(vida, essencia);
+            vidaRepository.save(vida);
+            essenciaRepository.save(essencia);
+        }
+    }
+
     /** Como estão gravados: a penalidade temporária só corta na leitura. */
     public FotoDoRenascimento.Atual atuais(Ficha ficha) {
         FichaVida vida = vidaRepository.findByFichaId(ficha.getId()).orElseThrow();

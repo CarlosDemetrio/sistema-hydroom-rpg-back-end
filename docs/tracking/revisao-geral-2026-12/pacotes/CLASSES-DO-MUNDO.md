@@ -29,3 +29,9 @@ As outras 12, depois Karzarcryer, Anakarys e as 12 classes comuns.
 3. **Quatro classes insólitas**, uma por raça, liberadas só pelo Mestre por um insólito, mais fortes que as normais: **Samurai** (Humano), **Elaya** (Ikarúz), **Horror** (Hankráz), **Nimbuz** (Atlas; magos que controlam nuvens). O dono só explicou os Nimbuz.
 
 **Para a Etapa 1 (Cambuí):** não aumente a entrega. Acrescente só uma proposta de um parágrafo para cada classe insólita (quem são, como se chega a ser um, o que fazem, o preço), marcada como proposta, com o que precisa ser perguntado a ele.
+
+## Sinal verde (dono, 26/12, 17:35)
+"eu vou passar informações com o tempo, pode diexar cadastrado por enquanto e elaboro depois, pode seguir as classes e habilidades e aprogressão dos que já te mandei"
+1. **As 16 classes do documento podem ser feitas inteiras**, com a progressão até o 35, sem esperar aprovação da amostra. Entregar por raça, na ordem Ikarúz, Hankráz, Humanos, Atlas, para ele ler enquanto o resto sai. O resumo do mundo e as 4 primeiras saem antes.
+2. **Insólitas:** Samurai, Elaya, Horror e Nimbuz entram só cadastradas, como insólito que só o Mestre concede, com uma frase neutra ("Classe insólita dos Humanos. Em elaboração.") e sem habilidades. Nada inventado sobre elas no jogo; o parágrafo de proposta fica só na entrega.
+3. O que estiver obscuro no documento não trava: escolha o mais fiel ao texto, marque como proposta e siga.

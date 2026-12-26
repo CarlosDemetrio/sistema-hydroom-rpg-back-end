@@ -96,6 +96,7 @@ public class ProspeccaoService {
         Long dadoId = request.dadoProspeccaoConfigId();
         boolean anulaErro = Boolean.TRUE.equals(request.anulaErro());
         if (anulaErro) {
+            partesDoJogoService.exigir(jogoId, ParteDoJogo.RENASCIMENTO);
             conferirAnulacao(ficha, dadoId);
         }
 

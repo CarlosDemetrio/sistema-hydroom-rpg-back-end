@@ -184,6 +184,20 @@ class ProspeccaoDaSessaoIntegrationTest {
     }
 
     @Test
+    @DisplayName("Renascimento desligado: anular erro recusa, o uso comum segue")
+    void anularComParteDesligada() {
+        ficha(5, 1);
+        service.conceder(fichaId, new ConcederProspeccaoRequest(dado(12), 2));
+        regrasJogoService.atualizar(jogo.getId(), new AtualizarRegrasJogoRequest(
+                Map.of(ParteDoJogo.RENASCIMENTO, false), null));
+        sincronizar();
+
+        assertThatThrownBy(() -> usar(12, true)).hasMessage(ParteDoJogo.RENASCIMENTO.getRecusa());
+        assertThat(usar(12, null).anulaErro()).isFalse();
+        assertThat(item(12).quantidade()).isEqualTo(1);
+    }
+
+    @Test
     @DisplayName("Desfazer um ganho: usado recusa, sessão acabada recusa, repetido responde igual")
     void desfazerGanho() {
         ficha(1, 0);

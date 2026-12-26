@@ -60,6 +60,7 @@ public interface ItemConfigMapper {
     @Mapping(target = "imagem", ignore = true)
     @Mapping(target = "descricao", qualifiedByName = "vazioApaga")
     @Mapping(target = "propriedades", qualifiedByName = "vazioApaga")
+    @Mapping(target = "icone", qualifiedByName = "vazioApaga")
     @Mapping(target = "valor", nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.SET_TO_NULL)
     @Mapping(target = "duracaoPadrao", nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.SET_TO_NULL)
     void updateEntity(ItemConfigUpdateRequest request, @MappingTarget ItemConfig entity);

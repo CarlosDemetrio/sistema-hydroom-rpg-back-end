@@ -22,5 +22,5 @@ public record ItemConfigUpdateRequest(
     @Size(max = 2000) String descricao,
     @Min(1) Integer ordemExibicao,
     List<String> tags,
-    @Size(max = 80) @Pattern(regexp = "^[a-z0-9-]+/[a-z0-9-]+$", message = "Ícone inválido") String icone
+    @Size(max = 80) @Pattern(regexp = "(?s)\\s*|[a-z0-9-]+/[a-z0-9-]+", message = "Ícone inválido") String icone
 ) {}

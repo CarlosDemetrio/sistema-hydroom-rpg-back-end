@@ -43,7 +43,7 @@ class ItemExecutor extends ExecutorComListas<ItemConfig, ItemConfigRequest, Item
                  ItemEfeitoService efeitos, ItemRequisitoService requisitos, PartesDoJogoService partes) {
         super(apoio, itens, new Molde<>(TipoCadastroIa.ITEM, ItemExport.class,
                         ItemConfigRequest.class, mapper::toEntity, ItemConfigUpdateRequest.class, mapper::updateEntity,
-                        Set.of("descricao", "propriedades")),
+                        Set.of("descricao", "propriedades", "icone")),
                 Set.of("efeitos", "requisitos"));
         this.apoio = apoio;
         this.sub = sub;

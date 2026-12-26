@@ -207,6 +207,24 @@ class JogoPadraoCompletoIntegrationTest {
         assertThat(moedaService.descartarPadraoIntactas(comOuro)).isTrue();
     }
 
+    @Test
+    @DisplayName("Na edição, ícone vazio apaga e URL continua recusada")
+    void iconeVazioApaga() {
+        ItemConfig adaga = item(jogo.getId(), "Adaga");
+        assertThat(validator.validate(edicaoDoIcone("https://exemplo.com/x.png"))).isNotEmpty();
+        ItemConfigUpdateRequest vazio = edicaoDoIcone("");
+        assertThat(validator.validate(vazio)).isEmpty();
+
+        itemMapper.updateEntity(vazio, adaga);
+
+        assertThat(adaga.getIcone()).isNull();
+    }
+
+    private static ItemConfigUpdateRequest edicaoDoIcone(String icone) {
+        return new ItemConfigUpdateRequest(
+                null, null, null, null, null, null, null, null, null, null, null, icone);
+    }
+
     private Jogo jogoVazio() {
         Jogo vazio = Jogo.builder().nome("Vazio " + UUID.randomUUID()).jogoAtivo(false).build();
         entityManager.persist(vazio);

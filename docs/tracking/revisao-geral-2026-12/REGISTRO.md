@@ -830,3 +830,5 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - Itens: linha principal junta na feat/be-itens-padrao (26b073ef, 1127 verdes). Falta a 3a do BE-104 (Vedeta) e as telas (Tabuleiro).
 - BE-104 APROVADO (Vedeta). Servidor de itens e kits completo e aprovado em feat/be-itens-padrao (26b073ef). Escora e Vedeta dispensadas.
 - FE-171 entregue (93151751 a 7a1c8009, 508 verdes): 3a Cotovia. FE-166 passa do Tabuleiro para a Quimera, branch feat/fe-itens-trazer saindo de feat/fe-itens-kits.
+- FE-156 entregue (4be33729, a750dcf1; 937 verdes): 3a Cotovia. Aceito: só o d20 em 3D e nenhuma frase que sugira mexer na ficha.
+- FE-172 (arestas da fila): Láurea, lote 6.

@@ -923,3 +923,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-182 (dd9a348a, Viola) revisado pelo Orquestrador e integrado (8cf8829a): 208 testes e tipos verdes. Telas do lote 9 FECHADAS.
 - FE-181 entregue (90ee48f6, 97909be5, 8431a9e7, d2ef8e9c, Viola, 2909 verdes): 3a Revisor - Reco-reco. Decisão minha: nas opções de equipamento o nome continua escolhendo e há botão "Detalhes". Viola dispensada. AJUDA.md atualizado.
 - FE-181 (3a Reco-reco): 1 ajuste de rótulo feito pelo Orquestrador na junção; conflito com FE-178 em npcs.component.spec.ts resolvido mantendo os dois. Suíte completa em curso; entra no lote 9.
+- FE-179 ajustes entregues (9e523f9a, 2ded02a6, f1478570, fe6a0f81, Ganzá, 786 verdes, servidor real: vida 45, ameaça 28, Glória 56): visual aprovado; 3a Revisor - Xequerê. Ver no QA: pontos de atributo disponíveis = -11 na ficha do NPC criado.

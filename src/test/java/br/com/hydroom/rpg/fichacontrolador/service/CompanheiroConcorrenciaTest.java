@@ -14,6 +14,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.Jogo;
 import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.DuracaoCondicao;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.EvolucaoCompanheiro;
 import br.com.hydroom.rpg.fichacontrolador.repository.UsuarioRepository;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.CondicaoConfiguracaoService;
 import org.junit.jupiter.api.AfterEach;
@@ -160,6 +161,23 @@ class CompanheiroConcorrenciaTest {
                 .hasMessage("Este personagem já tem o máximo de companheiros (2).");
 
         assertThat(companheirosVivos()).isEqualTo(2);
+    }
+
+    @Test
+    @DisplayName("Mudar para XP próprio espera o XP do dono, e o XP do companheiro não se perde")
+    void trocaParaXpProprioEsperaOXpDoDono() throws Exception {
+        regrasJogoService.atualizar(jogo.getId(),
+                new AtualizarRegrasJogoRequest(null, null, null, null, null, null, null, null, null, 5));
+
+        assertThat(aoLadoDe(
+                () -> fichaService.concederXp(dono, new ConcederXpRequest(50000L, null)),
+                () -> regrasJogoService.atualizar(jogo.getId(), new AtualizarRegrasJogoRequest(
+                        null, null, null, null, null, null, null, null, EvolucaoCompanheiro.XP_PROPRIO, null))))
+                .isNull();
+        fichaService.concederXp(companheiro, new ConcederXpRequest(700L, null));
+
+        assertThat(jdbc.queryForObject("SELECT xp FROM fichas WHERE id = ?", Long.class, companheiro))
+                .isEqualTo(50700L);
     }
 
     private void criar(String nome) {

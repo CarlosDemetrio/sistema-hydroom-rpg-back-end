@@ -152,8 +152,8 @@ public class RegrasJogoService {
 
         if (mudaCalculo || mudaParte || mudaDado || mudaModo || mudaRecupera
                 || mudaEvolucao || mudaLimite || !escolhas.isEmpty()) {
-            // Voltar ao nível do dono grava em várias fichas: travam todas, na ordem, antes da primeira
-            if (mudaModo || voltaAoNivelDoDono) {
+            // Trocar a evolução espera o XP que está sendo dado, e trava todas, na ordem, antes de gravar a primeira
+            if (mudaModo || mudaEvolucao) {
                 esperarCompras(jogoId);
             }
             RegrasJogo regras = regrasJogoRepository.findByJogoId(jogoId)

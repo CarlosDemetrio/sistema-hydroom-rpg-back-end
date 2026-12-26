@@ -689,3 +689,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - OPS-11 integrado (fbe4a36a; 67 testes da borda e tsc verdes já com a junção; reforços 11516935 conferidos pelo Orquestrador). Nada aplicado no servidor nem na Cloudflare. Falta a prova do endereço interno (Cais). Ordem ao publicar: servidor, porteiro, painel, Worker.
 - FE-121: 3a da Cotovia com 1 ajuste pequeno (observador se refaz quando a barra aparece), com o Ourives junto do rodapé. 3b com o Vigia.
 - FE-121: 3b do Vigia (combate simulado) passou na ordem nova e achou 5 ajustes: viraram o FE-164 (Ourives, antes do FE-113). Rolar direto do bônus já é o FE-117.
+- FE-163: prints do d1000 conferidos e enviados ao dono; faltam commit, testes e gate (Pião).

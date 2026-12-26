@@ -17,5 +17,8 @@ public record ItemConfigDefault(
         int nivelMinimo,
         String propriedades,
         int ordemExibicao,
-        List<ItemEfeitoDefault> efeitos
+        List<ItemEfeitoDefault> efeitos,
+        String descricao,
+        String icone,
+        List<ItemRequisitoDefault> requisitos
 ) {}

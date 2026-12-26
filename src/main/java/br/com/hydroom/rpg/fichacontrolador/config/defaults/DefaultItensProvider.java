@@ -1,15 +1,12 @@
 package br.com.hydroom.rpg.fichacontrolador.config.defaults;
 
 import br.com.hydroom.rpg.fichacontrolador.dto.defaults.ItemConfigDefault;
-import br.com.hydroom.rpg.fichacontrolador.dto.defaults.ItemEfeitoDefault;
 import br.com.hydroom.rpg.fichacontrolador.dto.defaults.RaridadeItemConfigDefault;
 import br.com.hydroom.rpg.fichacontrolador.dto.defaults.TipoItemConfigDefault;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.CategoriaItem;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.SubcategoriaItem;
-import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoItemEfeito;
 import org.springframework.stereotype.Component;
 
-import java.math.BigDecimal;
 import java.util.List;
 
 @Component
@@ -26,6 +23,13 @@ public class DefaultItensProvider {
             new RaridadeItemConfigDefault("Único",      "#e268a8", 7, false, 0, 0, 0, 0, "Criação única do Mestre, sem referência de custo")
         );
     }
+
+    private final List<ItemConfigDefault> itens = CatalogoPadraoDeItens.ler().itens().stream()
+            .map(i -> new ItemConfigDefault(i.nome(), i.raridade(), i.tipo(), i.peso(), i.valorEmPrata(),
+                    i.duracaoPadrao(), i.nivelMinimo(), i.propriedades(), i.ordemExibicao(),
+                    i.efeitos().stream().map(CatalogoPadraoDeItens.Efeito::paraDefault).toList(),
+                    i.descricao(), i.icone(), i.requisitos()))
+            .toList();
 
     public List<TipoItemConfigDefault> getTipos() {
         return List.of(
@@ -48,103 +52,23 @@ public class DefaultItensProvider {
             new TipoItemConfigDefault("Amuleto",                 CategoriaItem.ACESSORIO,  SubcategoriaItem.AMULETO,         false, 17),
             new TipoItemConfigDefault("Poção",                   CategoriaItem.CONSUMIVEL, SubcategoriaItem.POCAO,           false, 18),
             new TipoItemConfigDefault("Munição",                 CategoriaItem.CONSUMIVEL, SubcategoriaItem.MUNICAO,         false, 19),
-            new TipoItemConfigDefault("Equipamento de Aventura", CategoriaItem.AVENTURA,   SubcategoriaItem.OUTROS,          false, 20)
+            new TipoItemConfigDefault("Equipamento de Aventura", CategoriaItem.AVENTURA,   SubcategoriaItem.OUTROS,          false, 20),
+            new TipoItemConfigDefault("Martelo Grande",          CategoriaItem.ARMA,       SubcategoriaItem.MARTELO,         true, 21),
+            new TipoItemConfigDefault("Arma de Haste",           CategoriaItem.ARMA,       SubcategoriaItem.LANCA,           true, 22),
+            new TipoItemConfigDefault("Arma de Punho",           CategoriaItem.ARMA,       SubcategoriaItem.OUTROS,          false, 23),
+            new TipoItemConfigDefault("Besta",                   CategoriaItem.ARMA,       SubcategoriaItem.BESTA,           false, 24),
+            new TipoItemConfigDefault("Arma de Arremesso",       CategoriaItem.ARMA,       SubcategoriaItem.ARREMESSO,       false, 25),
+            new TipoItemConfigDefault("Elmo",                    CategoriaItem.ARMADURA,   SubcategoriaItem.OUTROS,          false, 26),
+            new TipoItemConfigDefault("Botas",                   CategoriaItem.ACESSORIO,  SubcategoriaItem.BOTAS,           false, 27),
+            new TipoItemConfigDefault("Luvas",                   CategoriaItem.ACESSORIO,  SubcategoriaItem.LUVAS,           false, 28),
+            new TipoItemConfigDefault("Capa",                    CategoriaItem.ACESSORIO,  SubcategoriaItem.CAPA,            false, 29),
+            new TipoItemConfigDefault("Foco",                    CategoriaItem.FERRAMENTA, SubcategoriaItem.OUTROS,          false, 30),
+            new TipoItemConfigDefault("Ferramenta",              CategoriaItem.FERRAMENTA, SubcategoriaItem.OUTROS,          false, 31),
+            new TipoItemConfigDefault("Provisão",                CategoriaItem.CONSUMIVEL, SubcategoriaItem.OUTROS,          false, 32)
         );
     }
 
     public List<ItemConfigDefault> getItens() {
-        return List.of(
-            // === ARMAS (15 itens) ===
-            new ItemConfigDefault("Adaga",             "Comum",   "Adaga",             new BigDecimal("0.45"),  2,    null,  1, "finura, arremesso, leve",              1,  List.of()),
-            new ItemConfigDefault("Espada Curta",      "Comum",   "Espada Curta",      new BigDecimal("0.90"),  10,   null,  1, "finura, leve",                         2,  List.of()),
-            new ItemConfigDefault("Espada Longa",      "Comum",   "Espada Longa",      new BigDecimal("1.36"),  15,   null,  1, "versátil",                             3,  List.of()),
-            new ItemConfigDefault("Espada Longa +1",   "Incomum", "Espada Longa",      new BigDecimal("1.36"),  500,  10,    1, "versátil, mágica",                     4,  List.of(
-                new ItemEfeitoDefault(TipoItemEfeito.BONUS_DERIVADO, "B.B.A", null, 1)
-            )),
-            new ItemConfigDefault("Espada Longa +2",   "Raro",    "Espada Longa",      new BigDecimal("1.36"),  5000, 15,    5, "versátil, mágica",                     5,  List.of(
-                new ItemEfeitoDefault(TipoItemEfeito.BONUS_DERIVADO, "B.B.A", null, 2)
-            )),
-            new ItemConfigDefault("Machadinha",        "Comum",   "Machado de Batalha",new BigDecimal("0.90"),  5,    null,  1, "leve, arremesso",                      6,  List.of()),
-            new ItemConfigDefault("Machado de Batalha","Comum",   "Machado de Batalha",new BigDecimal("1.80"),  10,   null,  1, "versátil",                             7,  List.of()),
-            new ItemConfigDefault("Machado Grande",    "Comum",   "Machado Grande",    new BigDecimal("3.17"),  30,   null,  3, "pesado, duas mãos",                    8,  List.of()),
-            new ItemConfigDefault("Martelo de Guerra", "Comum",   "Martelo de Guerra", new BigDecimal("2.27"),  15,   null,  1, "versátil",                             9,  List.of()),
-            new ItemConfigDefault("Arco Curto",        "Comum",   "Arco Curto",        new BigDecimal("0.90"),  25,   null,  1, "duas mãos, munição",                   10, List.of()),
-            new ItemConfigDefault("Arco Longo",        "Comum",   "Arco Longo",        new BigDecimal("1.80"),  50,   null,  2, "duas mãos, munição, pesado",           11, List.of()),
-            new ItemConfigDefault("Arco Longo +1",     "Incomum", "Arco Longo",        new BigDecimal("1.80"),  500,  10,    4, "duas mãos, munição, mágico",           12, List.of(
-                new ItemEfeitoDefault(TipoItemEfeito.BONUS_DERIVADO, "B.B.A", null, 1)
-            )),
-            new ItemConfigDefault("Cajado de Madeira", "Comum",   "Cajado",            new BigDecimal("1.80"),  5,    null,  1, "versátil, duas mãos",                  13, List.of()),
-            new ItemConfigDefault("Cajado Arcano +1",  "Incomum", "Cajado",            new BigDecimal("2.00"),  500,  10,    3, "mágico, foco arcano",                  14, List.of(
-                new ItemEfeitoDefault(TipoItemEfeito.BONUS_DERIVADO, "B.B.M", null, 1)
-            )),
-            new ItemConfigDefault("Lança",             "Comum",   "Lança",             new BigDecimal("1.36"),  1,    null,  1, "arremesso, versátil",                  15, List.of()),
-
-            // === ARMADURAS E ESCUDOS (10 itens) ===
-            new ItemConfigDefault("Gibão de Couro",        "Comum",   "Armadura Leve",   new BigDecimal("4.50"),  10,   null,  1, "armadura leve",                              16, List.of(
-                new ItemEfeitoDefault(TipoItemEfeito.BONUS_DERIVADO, "Defesa", null, 1)
-            )),
-            new ItemConfigDefault("Couro Batido",          "Comum",   "Armadura Leve",   new BigDecimal("11.30"), 45,   null,  1, "armadura leve",                              17, List.of(
-                new ItemEfeitoDefault(TipoItemEfeito.BONUS_DERIVADO, "Defesa", null, 2)
-            )),
-            new ItemConfigDefault("Camisão de Malha",      "Comum",   "Armadura Média",  new BigDecimal("13.60"), 50,   null,  2, "armadura média",                             18, List.of(
-                new ItemEfeitoDefault(TipoItemEfeito.BONUS_DERIVADO, "Defesa", null, 3)
-            )),
-            new ItemConfigDefault("Cota de Escamas",       "Comum",   "Armadura Média",  new BigDecimal("20.40"), 50,   null,  3, "armadura média, desvantagem Furtividade",    19, List.of(
-                new ItemEfeitoDefault(TipoItemEfeito.BONUS_DERIVADO, "Defesa", null, 4)
-            )),
-            new ItemConfigDefault("Cota de Malha",         "Comum",   "Armadura Pesada", new BigDecimal("27.20"), 75,   null,  4, "armadura pesada, Força mínima",              20, List.of(
-                new ItemEfeitoDefault(TipoItemEfeito.BONUS_DERIVADO, "Defesa", null, 5)
-            )),
-            new ItemConfigDefault("Meia Placa",            "Comum",   "Armadura Pesada", new BigDecimal("19.90"), 750,  null,  5, "armadura pesada",                            21, List.of(
-                new ItemEfeitoDefault(TipoItemEfeito.BONUS_DERIVADO, "Defesa",  null, 5),
-                new ItemEfeitoDefault(TipoItemEfeito.BONUS_DERIVADO, "Reflexo", null, 1)
-            )),
-            new ItemConfigDefault("Placa Completa",        "Raro",    "Armadura Pesada", new BigDecimal("29.50"), 1500, 15,   7, "armadura pesada, mágica",                    22, List.of(
-                new ItemEfeitoDefault(TipoItemEfeito.BONUS_DERIVADO, "Defesa", null, 6)
-            )),
-            new ItemConfigDefault("Escudo de Madeira",     "Comum",   "Escudo",          new BigDecimal("2.72"),  10,   null,  1, "escudo",                                     23, List.of(
-                new ItemEfeitoDefault(TipoItemEfeito.BONUS_DERIVADO, "Bloqueio", null, 1)
-            )),
-            new ItemConfigDefault("Escudo de Aço",         "Comum",   "Escudo",          new BigDecimal("2.72"),  20,   null,  1, "escudo",                                     24, List.of(
-                new ItemEfeitoDefault(TipoItemEfeito.BONUS_DERIVADO, "Bloqueio", null, 2)
-            )),
-            new ItemConfigDefault("Escudo Enfeitiçado +1", "Incomum", "Escudo",          new BigDecimal("2.72"),  500,  10,   3, "escudo, mágico",                             25, List.of(
-                new ItemEfeitoDefault(TipoItemEfeito.BONUS_DERIVADO, "Bloqueio", null, 2),
-                new ItemEfeitoDefault(TipoItemEfeito.BONUS_DERIVADO, "Defesa",   null, 1)
-            )),
-
-            // === ACESSORIOS E ITENS MAGICOS (5 itens) ===
-            new ItemConfigDefault("Anel da Força +1",    "Raro",      "Anel",    new BigDecimal("0.01"),  2000, null, 5, "mágico, único", 26, List.of(
-                new ItemEfeitoDefault(TipoItemEfeito.BONUS_ATRIBUTO, null, "FOR", 1)
-            )),
-            new ItemConfigDefault("Anel de Proteção +1", "Raro",      "Anel",    new BigDecimal("0.01"),  2000, null, 5, "mágico",        27, List.of(
-                new ItemEfeitoDefault(TipoItemEfeito.BONUS_DERIVADO, "Defesa",   null, 1),
-                new ItemEfeitoDefault(TipoItemEfeito.BONUS_DERIVADO, "Bloqueio", null, 1)
-            )),
-            new ItemConfigDefault("Amuleto de Saúde",    "Incomum",   "Amuleto", new BigDecimal("0.05"),  500,  null, 3, "mágico",        28, List.of(
-                new ItemEfeitoDefault(TipoItemEfeito.BONUS_VIDA, null, null, 5)
-            )),
-            new ItemConfigDefault("Amuleto da Essência", "Incomum",   "Amuleto", new BigDecimal("0.05"),  500,  null, 3, "mágico",        29, List.of(
-                new ItemEfeitoDefault(TipoItemEfeito.BONUS_ESSENCIA, null, null, 5)
-            )),
-            new ItemConfigDefault("Manto de Elvenkind",  "Muito Raro","Amuleto", new BigDecimal("0.45"),  5000, null, 7, "mágico",        30, List.of(
-                new ItemEfeitoDefault(TipoItemEfeito.BONUS_DERIVADO, "Esquiva",   null, 3),
-                new ItemEfeitoDefault(TipoItemEfeito.BONUS_DERIVADO, "Percepção", null, 2)
-            )),
-
-            // === CONSUMIVEIS (5 itens) ===
-            new ItemConfigDefault("Poção de Cura Menor",    "Comum",   "Poção",   new BigDecimal("0.45"), 25,  1, 1, "consumível, recupera 5 de vida",  31, List.of()),
-            new ItemConfigDefault("Poção de Cura",          "Comum",   "Poção",   new BigDecimal("0.45"), 50,  1, 1, "consumível, recupera 10 de vida", 32, List.of()),
-            new ItemConfigDefault("Poção de Cura Superior", "Incomum", "Poção",   new BigDecimal("0.45"), 200, 1, 3, "consumível, recupera 25 de vida", 33, List.of()),
-            new ItemConfigDefault("Flecha Comum (20)",      "Comum",   "Munição", new BigDecimal("0.45"), 1,   null, 1, "munição para arcos",            34, List.of()),
-            new ItemConfigDefault("Virote (20)",            "Comum",   "Munição", new BigDecimal("0.36"), 1,   null, 1, "munição para bestas",           35, List.of()),
-
-            // === EQUIPAMENTOS DE AVENTURA (5 itens) ===
-            new ItemConfigDefault("Kit de Aventureiro",  "Comum", "Equipamento de Aventura", new BigDecimal("12.00"), 12, null, 1, "mochila, ração 10 dias, corda, archote",                36, List.of()),
-            new ItemConfigDefault("Kit de Curandeiro",   "Comum", "Equipamento de Aventura", new BigDecimal("1.50"),  5,  10,   1, "10 usos de bandagem, 5 usos de antídoto",               37, List.of()),
-            new ItemConfigDefault("Kit de Ladrão",       "Comum", "Equipamento de Aventura", new BigDecimal("0.90"),  25, null, 1, "ferramentas de ladrão, forçado VIG para abrir fechaduras",38, List.of()),
-            new ItemConfigDefault("Lanterna Bullseye",   "Comum", "Equipamento de Aventura", new BigDecimal("1.00"),  10, null, 1, "iluminação direcional 18m, 6h de óleo",                 39, List.of()),
-            new ItemConfigDefault("Tomo Arcano",         "Comum", "Equipamento de Aventura", new BigDecimal("1.50"),  25, null, 1, "livro de feitiços para Magos e Feiticeiros",             40, List.of())
-        );
+        return itens;
     }
 }

@@ -127,7 +127,7 @@ class FichaItemUsoIntegrationTest {
     @DisplayName("Só consumíveis, munição e itens sem catálogo aparecem na sessão; rascunho não lista nada")
     void listaDaSessao() {
         Long pocao = item("Poção", 2, CategoriaItem.CONSUMIVEL, SubcategoriaItem.POCAO);
-        Long flecha = item("Flecha", 20, CategoriaItem.ARMA, SubcategoriaItem.MUNICAO);
+        Long flecha = item("Flecha de teste", 20, CategoriaItem.ARMA, SubcategoriaItem.MUNICAO);
         item("Espada", 1, CategoriaItem.ARMA, SubcategoriaItem.ESPADA);
         Long corda = semCatalogo("Corda", 1, BigDecimal.ONE);
 

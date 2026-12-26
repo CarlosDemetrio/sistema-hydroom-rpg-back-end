@@ -73,6 +73,8 @@ public class LutadoresService {
         linhas("select a.ficha.id, a.atributoConfig.id, a.impeto from FichaAtributo a where a.ficha.id in (:ids)", ids)
                 .forEach(l -> impetos.computeIfAbsent((Long) l[0], k -> new HashMap<>())
                         .put((Long) l[1], l[2] == null ? 0 : ((Double) l[2]).intValue()));
+        // Essência desligada: o número gravado fica escondido e não conta
+        boolean temEssencia = partesDoJogoService.ligada(jogoId, ParteDoJogo.ESSENCIA);
         Map<Long, FichaEssencia> essencias = entityManager.createQuery(
                         "select e from FichaEssencia e where e.ficha.id in (:ids)", FichaEssencia.class)
                 .setParameter("ids", ids).getResultList().stream()
@@ -106,7 +108,7 @@ public class LutadoresService {
                 int reducaoFisica = reducao(alvos.reducaoFisica(), meus, meusImpetos);
                 int reducaoMagica = reducao(alvos.reducaoMagica(), meus, meusImpetos);
                 List<MotorDeConflito.Dado> arma = melhorArma(armas.getOrDefault(id, List.of()));
-                int magias = magico ? magias(essencias.get(id)) : 0;
+                int magias = magico && temEssencia ? magias(essencias.get(id)) : 0;
                 lados.get(lado).add(new MotorDeConflito.Lutador(npc.nome(), vida.atual(), iniciativa, ataque, magico,
                         defesa, reducaoFisica, reducaoMagica, arma, npc.nivel(), magias));
                 participantes.add(new ParticipanteConflito(id, npc.nome(), npc.nivel(), letra, vida.atual(),

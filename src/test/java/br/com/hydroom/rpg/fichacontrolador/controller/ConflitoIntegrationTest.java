@@ -166,6 +166,25 @@ class ConflitoIntegrationTest extends ContratoMvcTestBase {
         assertThat(essenciaAtual(grub)).isEqualTo(9);
     }
 
+    @Test
+    @DisplayName("Essência desligada: o ataque mágico continua, sem a magia tirada da essência gravada")
+    void essenciaDesligada() throws Exception {
+        bonus(grub, "BBM", 9);
+        essencia(grub, 9, 9);
+        previa(umContraUm()).andExpect(jsonPath("$.participantes[0].magias").value(3));
+
+        como(mestre, put("/api/v1/jogos/{j}/regras", jogo.getId()).content("{\"partes\":{\"ESSENCIA\":false}}"))
+                .andExpect(status().isOk());
+        // Desligar recalcula a ficha: repõe o que o teste injetou, com a essência gravada cheia
+        sincronizar();
+        bonus(grub, "BBM", 9);
+        essencia(grub, 9, 9);
+
+        previa(umContraUm()).andExpect(jsonPath("$.participantes[0].magico").value(true))
+                .andExpect(jsonPath("$.participantes[0].ataque").value(9))
+                .andExpect(jsonPath("$.participantes[0].magias").value(0));
+    }
+
     private FichaItem arma(Long fichaId, String nome, String propriedades, int[]... dados) {
         TipoItemConfig tipo = entityManager.createQuery("SELECT t FROM TipoItemConfig t WHERE t.jogo.id = :j "
                         + "AND t.categoria = :c ORDER BY t.id", TipoItemConfig.class)

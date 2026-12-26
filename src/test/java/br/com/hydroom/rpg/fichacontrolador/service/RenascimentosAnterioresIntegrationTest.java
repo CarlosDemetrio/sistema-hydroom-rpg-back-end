@@ -239,6 +239,19 @@ class RenascimentosAnterioresIntegrationTest {
     }
 
     @Test
+    @DisplayName("Informar de novo com a base certa devolve ao jogador os pontos que ele tinha posto nela")
+    void baixarABaseDevolveOsPontos() {
+        var baseCerta = new RenascimentosAnterioresRequest(3, 0, null, null, null,
+                List.of(new Atributo(atributo("VIG"), 2, 0, null)), null, false);
+        assertThat(service.informar(kael, baseCerta).pontosAtributoLivres()).isEqualTo(38);
+        fichaService.atualizarAtributos(kael, List.of(new AtualizarAtributoRequest(atributo("VIG"), 12, 0, null)));
+        assertThat(resumoService.getResumo(kael).pontosAtributoDisponiveis()).isEqualTo(28);
+
+        assertThat(service.informar(kael, baseCerta).pontosAtributoLivres()).isEqualTo(38);
+        assertThat(numero("SELECT pontos_atributo_guardados FROM fichas WHERE id = ?", kael)).isEqualTo(3);
+    }
+
+    @Test
     @DisplayName("A cópia leva o registro do informe: zerar nela devolve o de antes e não mexe na original")
     void zerarACopia() {
         int vigor = resumoService.getResumo(kael).atributosTotais().get("VIG");

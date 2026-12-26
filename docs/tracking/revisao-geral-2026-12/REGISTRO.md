@@ -893,3 +893,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - BE-106 entregue (38b31e05, Cuíca): 38 mágicos arredondados, Bronze em jogo novo. 3a Revisor - Cajón. BE-108 (importar com moeda sem valor; linhas repetidas de kit) com a Cuíca, mesma branch.
 - FE-177 entregue (60efc4af, 1773a205, Viola): preço por moeda e atalho para Kits; prints aprovados pelo Orquestrador. 3a Revisor - Pife.
 - BE-106 (3a Cajón): AJUSTES. Importar com Bronze renomeado inflava preço: BE-108 itens 3 e 4, Cuíca. Menor das duas moedas mantida (decisão minha).
+- 26/12 07:50: dono cobrou Kits sem detalhar (única das 24 listas). Causa: cobertura só conferia quem já tinha detalhe; regra não estava escrita. FE-180 com a Viola; lista obrigatória em PADROES-UI.

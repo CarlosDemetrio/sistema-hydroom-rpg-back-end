@@ -168,3 +168,16 @@ Material e notas: achados/temas/LEIA.md. Vale sobre o texto antigo quando diverg
 Imagens das telas: achados/temas/telas/ (só neste computador, fora do git). Fonte do desenho: achados/temas/fonte-do-desenho/.
 
 **Etiquetas (FE-51):** quatro cores por sentido, vindas do tema: neutro (papel, nível, NPC, tipo), pendente (rascunho, aguardando), positivo (ativa, aprovado, aliado), negativo (morta, banido). Sem azul e sem cor por enfeite. Vida e Essência têm sempre as mesmas cores (`--app-vida`, `--app-essencia`). Vermelho só para perigo. Nas confirmações, Cancelar é secundário com contorno. Detalhe em achados/CORES.md.
+
+## Tela de cadastro nova: o que não pode faltar (26/12, cobrança do dono)
+
+Toda lista de cadastro nasce com tudo o que as outras têm. Falta um item, a entrega volta:
+
+1. **Detalhar:** tocar no nome abre `app-detalhe-gaveta` (painel ao lado no computador, gaveta no celular), com imagem ou ícone, descrição, todos os dados e ligação para os cadastros citados. "Editar" sai de lá.
+2. **Ajuda:** o "?" no título, com texto próprio em `ajuda.textos.ts`.
+3. **Busca** por nome, e por tag onde o cadastro tem tag.
+4. **Aviso de dois Mestres** e texto preservado.
+5. **Vazio** que explica e leva ao próximo passo; erro com "Tentar novamente".
+6. **390 px**, claro e escuro, ação principal fixa no rodapé.
+
+O revisor confere os seis. Os três primeiros também têm teste que falha quando falta.

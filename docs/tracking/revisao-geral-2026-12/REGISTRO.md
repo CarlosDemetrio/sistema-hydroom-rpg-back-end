@@ -873,3 +873,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-175 final entregue (b21d43a3): 3a Cavaquinho.
 - FE-175 (3a Cavaquinho): 2 ajustes pequenos, Zabumba. Foco de mago é FERRAMENTA e fica fora do "Equipar tudo"; equipa-se um a um.
 - FE-175 APROVADO (Cavaquinho, 0a720b23). Falta só o teste da ligação janela-store.
+- FE-174 ajustes entregues (e3a55f1f a 4ce10257, 860 verdes): 3a final Cavaquinho.

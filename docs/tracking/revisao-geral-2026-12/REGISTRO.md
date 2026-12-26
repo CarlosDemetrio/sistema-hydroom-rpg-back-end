@@ -730,3 +730,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-161: 3a com 2 ajustes (Próximo não prende quem o Mestre reduziu; peso relido na Revisão), com o Esmeril junto do FE-162.
 - **BE-94 e BE-98 integrados (ad642009, 112 verdes na junção; 322 H2 e 37 PostgreSQL na ponta).** Vedeta confere a diferença. Próximo: jar de QA com a ascensão e o Vigia no ciclo inteiro.
 - QA lote 3 parte 1 (Vigia): Sessão, dados, detalhe em 21 listas e criação passaram. F1: "Recuperamos o que você tinha preenchido" com formulário vazio, com o Esmeril.
+- FE-112 APROVADO e integrado nas telas. QA ligado com a ascensão (qa-lote3.jar) sobre o banco antigo ficha_ux.

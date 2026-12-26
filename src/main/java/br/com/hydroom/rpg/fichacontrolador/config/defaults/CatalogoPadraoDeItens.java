@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.config.defaults;
 
+import br.com.hydroom.rpg.fichacontrolador.dto.defaults.ItemConfigDefault;
 import br.com.hydroom.rpg.fichacontrolador.dto.defaults.ItemEfeitoDefault;
 import br.com.hydroom.rpg.fichacontrolador.dto.defaults.ItemRequisitoDefault;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoItemEfeito;
@@ -41,12 +42,25 @@ public final class CatalogoPadraoDeItens {
                                    List<Linha> pecas) {}
 
     private static final String CAMINHO = "defaults/itens-padrao.json";
+    private static final String CAMINHO_ANTERIOR = "defaults/itens-padrao-anterior.json";
     private static final String CAMINHO_DOS_KITS = "defaults/kits-padrao.json";
 
     private CatalogoPadraoDeItens() {}
 
     static Arquivo ler() {
         return Lido.ARQUIVO;
+    }
+
+    /** O catálogo da versão anterior: é com ele que se sabe se o Mestre mexeu num item pronto. */
+    public static List<ItemConfigDefault> itensAnteriores() {
+        return AnterioresLidos.ITENS;
+    }
+
+    static ItemConfigDefault paraDefault(Item i) {
+        return new ItemConfigDefault(i.nome(), i.raridade(), i.tipo(), i.peso(), i.valorEmPrata(),
+                i.duracaoPadrao(), i.nivelMinimo(), i.propriedades(), i.ordemExibicao(),
+                i.efeitos().stream().map(Efeito::paraDefault).toList(),
+                i.descricao(), i.icone(), i.requisitos());
     }
 
     /** Os kits de aventureiro de um jogo novo, de {@code defaults/kits-padrao.json}. */
@@ -56,6 +70,11 @@ public final class CatalogoPadraoDeItens {
 
     private static final class Lido {
         static final Arquivo ARQUIVO = carregar();
+    }
+
+    private static final class AnterioresLidos {
+        static final List<ItemConfigDefault> ITENS = ler(CAMINHO_ANTERIOR, Arquivo.class).itens().stream()
+                .map(CatalogoPadraoDeItens::paraDefault).toList();
     }
 
     private static final class KitsLidos {

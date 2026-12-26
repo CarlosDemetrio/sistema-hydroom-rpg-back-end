@@ -1,6 +1,14 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
 import br.com.hydroom.rpg.fichacontrolador.config.GameDefaultConfigProvider;
+import br.com.hydroom.rpg.fichacontrolador.config.defaults.CatalogoPadraoDeItens;
+import br.com.hydroom.rpg.fichacontrolador.config.defaults.DefaultItensProvider;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.AtualizacaoDeItensResponse;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.ItensAtualizadosResultado;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoItemEfeito;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoRequisito;
+import br.com.hydroom.rpg.fichacontrolador.service.configuracao.RecalculoFichasService;
 import br.com.hydroom.rpg.fichacontrolador.dto.defaults.ItemConfigDefault;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.ItemDoPadraoResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.ItemDoPadraoResponse.Situacao;
@@ -24,7 +32,7 @@ import java.util.stream.Stream;
 
 /**
  * Itens do catálogo padrão para um jogo que já existe: o Mestre vê o que falta e escolhe o que entra.
- * Nada que já está no jogo muda.
+ * Trazer não muda nada que já está no jogo; atualizar só mexe no item pronto que o Mestre não alterou.
  */
 @Service
 @Transactional(readOnly = true)
@@ -47,6 +55,7 @@ public class ItensDoPadraoService {
     private final MontagemDeItem montagem;
     private final EfeitosSemAlvo efeitosSemAlvo;
     private final Eventos eventos;
+    private final RecalculoFichasService recalculoFichas;
 
     @PersistenceContext
     private EntityManager entityManager;
@@ -93,12 +102,8 @@ public class ItensDoPadraoService {
         // Dois pedidos ao mesmo tempo: o segundo espera e encontra os itens já criados
         Jogo jogo = jogoRepository.findByIdParaAlterar(jogoId)
                 .orElseThrow(() -> new ResourceNotFoundException("Jogo não encontrado: " + jogoId));
-        Map<String, ItemConfigDefault> catalogo = padrao.getDefaultItens().stream()
-                .collect(Collectors.toMap(ItemConfigDefault::nome, Function.identity()));
-        List<String> desconhecidos = nomes.stream().filter(n -> !catalogo.containsKey(n)).distinct().toList();
-        if (!desconhecidos.isEmpty()) {
-            throw new ValidationException("Item fora do catálogo padrão: " + String.join(", ", desconhecidos));
-        }
+        Map<String, ItemConfigDefault> catalogo = catalogo();
+        recusarDesconhecidos(nomes, catalogo);
         List<ItemConfigDefault> pedidos = nomes.stream().distinct().map(catalogo::get)
                 .sorted(Comparator.comparingInt(ItemConfigDefault::ordemExibicao)).toList();
 
@@ -142,6 +147,189 @@ public class ItensDoPadraoService {
             eventos.regras(jogoId);
         }
         return new ItensDoPadraoResultado(criados, restaurados, ignorados, avisos);
+    }
+
+    public AtualizacaoDeItensResponse previaDaAtualizacao(Long jogoId) {
+        Jogo jogo = jogoRepository.findById(jogoId)
+                .orElseThrow(() -> new ResourceNotFoundException("Jogo não encontrado: " + jogoId));
+        MontagemDeItem.Alvos alvos = alvos(jogoId);
+        Map<String, ItemConfig> doJogo = itensAtivos(jogoId);
+        Map<String, ItemConfigDefault> anteriores = anteriores();
+        Set<String> apagados = apagados("item_configs", jogoId).keySet();
+
+        List<AtualizacaoDeItensResponse.Item> itens = new ArrayList<>();
+        int novos = 0;
+        for (ItemConfigDefault dto : padrao.getDefaultItens()) {
+            ItemConfig item = doJogo.get(chave(dto.nome()));
+            if (item == null) {
+                novos += apagados.contains(chave(dto.nome())) ? 0 : 1;
+                continue;
+            }
+            Comparacao comparacao = comparar(jogo, item, dto, anteriores.get(dto.nome()), alvos);
+            if (comparacao == null) {
+                continue;
+            }
+            List<String> entra = List.of();
+            List<String> sai = List.of();
+            if (comparacao.situacao() == AtualizacaoDeItensResponse.Situacao.ATUALIZA) {
+                entra = soNoPrimeiro(comparacao.novo().getEfeitos(), item.getEfeitos());
+                sai = soNoPrimeiro(item.getEfeitos(), comparacao.novo().getEfeitos());
+            }
+            boolean atualiza = comparacao.situacao() == AtualizacaoDeItensResponse.Situacao.ATUALIZA;
+            itens.add(new AtualizacaoDeItensResponse.Item(item.getId(), dto.nome(), item.getTipo().getNome(),
+                    item.getRaridade().getNome(), item.getIcone(), comparacao.situacao(), entra, sai,
+                    atualiza ? dto.descricao() : null, atualiza ? comparacao.avisos() : List.of()));
+        }
+        return new AtualizacaoDeItensResponse(itens, novos);
+    }
+
+    @Transactional
+    public ItensAtualizadosResultado atualizar(Long jogoId, List<String> nomes) {
+        Jogo jogo = jogoRepository.findByIdParaAlterar(jogoId)
+                .orElseThrow(() -> new ResourceNotFoundException("Jogo não encontrado: " + jogoId));
+        Map<String, ItemConfigDefault> catalogo = catalogo();
+        recusarDesconhecidos(nomes, catalogo);
+        MontagemDeItem.Alvos alvos = alvos(jogoId);
+        Map<String, ItemConfig> doJogo = itensAtivos(jogoId);
+        Map<String, ItemConfigDefault> anteriores = anteriores();
+
+        int atualizados = 0;
+        int ignorados = 0;
+        List<String> avisos = new ArrayList<>();
+        for (String nome : nomes.stream().distinct().toList()) {
+            ItemConfig item = doJogo.get(chave(nome));
+            Comparacao comparacao = item == null ? null
+                    : comparar(jogo, item, catalogo.get(nome), anteriores.get(nome), alvos);
+            if (comparacao == null || comparacao.situacao() != AtualizacaoDeItensResponse.Situacao.ATUALIZA) {
+                ignorados++;
+                continue;
+            }
+            item.setDescricao(comparacao.novo().getDescricao());
+            item.getEfeitos().clear();
+            comparacao.novo().getEfeitos().forEach(e -> {
+                e.setItemConfig(item);
+                item.getEfeitos().add(e);
+            });
+            comparacao.avisos().forEach(aviso -> avisos.add(nome + ": " + aviso));
+            atualizados++;
+        }
+        if (atualizados > 0) {
+            atualizarRaridades(jogoId);
+            recalculoFichas.recalcular(jogoId);
+            eventos.regras(jogoId);
+        }
+        return new ItensAtualizadosResultado(atualizados, ignorados, avisos);
+    }
+
+    private void atualizarRaridades(Long jogoId) {
+        Map<String, String> novas = padrao.getDefaultRaridades().stream()
+                .collect(Collectors.toMap(r -> r.nome(), r -> r.descricao()));
+        raridadeRepository.findByJogoIdOrderByOrdemExibicao(jogoId).forEach(raridade -> {
+            String antiga = DefaultItensProvider.DESCRICOES_ANTERIORES.get(raridade.getNome());
+            if (antiga != null && antiga.equals(raridade.getDescricao())) {
+                raridade.setDescricao(novas.get(raridade.getNome()));
+            }
+        });
+    }
+
+    private record Comparacao(AtualizacaoDeItensResponse.Situacao situacao, ItemConfig novo, List<String> avisos) {}
+
+    /** Nulo quando não há o que mostrar: o catálogo não mudou este item, ou o jogo já está como o novo. */
+    private Comparacao comparar(Jogo jogo, ItemConfig item, ItemConfigDefault novo, ItemConfigDefault anterior,
+                                MontagemDeItem.Alvos alvos) {
+        if (anterior == null || anterior.equals(novo)) {
+            return null;
+        }
+        List<String> avisos = new ArrayList<>();
+        ItemConfig esperado = montagem.item(jogo, novo, null, null, alvos, avisos);
+        if (igual(item, novo, esperado)) {
+            return null;
+        }
+        boolean intacto = igual(item, anterior,
+                montagem.item(jogo, anterior, null, null, alvos, new ArrayList<>()));
+        return new Comparacao(intacto ? AtualizacaoDeItensResponse.Situacao.ATUALIZA
+                : AtualizacaoDeItensResponse.Situacao.ALTERADO, esperado, avisos);
+    }
+
+    /** Preço, ordem, imagem e tags ficam de fora: são do Mestre e a atualização não mexe neles. */
+    private static boolean igual(ItemConfig item, ItemConfigDefault dto, ItemConfig esperado) {
+        return item.getTipo().getNome().equalsIgnoreCase(dto.tipoNome())
+                && item.getRaridade().getNome().equalsIgnoreCase(dto.raridadeNome())
+                && (item.getPeso() == null || esperado.getPeso() == null ? item.getPeso() == esperado.getPeso()
+                        : item.getPeso().compareTo(esperado.getPeso()) == 0)
+                && Objects.equals(item.getDuracaoPadrao(), esperado.getDuracaoPadrao())
+                && item.getNivelMinimo() == esperado.getNivelMinimo()
+                && Objects.equals(item.getPropriedades(), esperado.getPropriedades())
+                && Objects.equals(descricao(item.getDescricao()), descricao(esperado.getDescricao()))
+                && Objects.equals(item.getIcone(), esperado.getIcone())
+                && contar(item.getRequisitos(), Requisito::de).equals(contar(esperado.getRequisitos(), Requisito::de))
+                && contar(item.getEfeitos(), Efeito::de).equals(contar(esperado.getEfeitos(), Efeito::de));
+    }
+
+    /** A primeira versão do catálogo saiu com a frase mais curta. */
+    private static String descricao(String texto) {
+        return texto == null ? null
+                : texto.replace("Some a vida na aba Sessão.", "Some os pontos à vida na aba Sessão.");
+    }
+
+    private record Requisito(TipoRequisito tipo, String alvo, Integer valorMinimo) {
+        static Requisito de(ItemRequisito r) {
+            return new Requisito(r.getTipo(), r.getAlvo(), r.getValorMinimo());
+        }
+    }
+
+    private record Efeito(TipoItemEfeito tipo, Long atributo, Long aptidao, Long bonus, Integer valorFixo,
+                          String formula, String descricaoEfeito, AlvoEfeito alvoFormula, String dadoNome,
+                          Integer dadoFaces, Integer dadoQuantidade) {
+        static Efeito de(ItemEfeito e) {
+            return new Efeito(e.getTipoEfeito(),
+                    e.getAtributoAlvo() == null ? null : e.getAtributoAlvo().getId(),
+                    e.getAptidaoAlvo() == null ? null : e.getAptidaoAlvo().getId(),
+                    e.getBonusAlvo() == null ? null : e.getBonusAlvo().getId(),
+                    e.getValorFixo(), e.getFormula(), e.getDescricaoEfeito(), e.getAlvoFormula(),
+                    e.getDadoNome(), e.getDadoFaces(), e.getDadoQuantidade());
+        }
+    }
+
+    private static <T, R> Map<R, Long> contar(List<T> lista, Function<T, R> chave) {
+        return lista.stream().collect(Collectors.groupingBy(chave, Collectors.counting()));
+    }
+
+    /** O texto dos efeitos de {@code a} que não têm par em {@code b}. */
+    private static List<String> soNoPrimeiro(List<ItemEfeito> a, List<ItemEfeito> b) {
+        Map<Efeito, Long> resto = new HashMap<>(contar(b, Efeito::de));
+        List<String> textos = new ArrayList<>();
+        for (ItemEfeito efeito : a) {
+            Efeito chave = Efeito.de(efeito);
+            if (resto.getOrDefault(chave, 0L) > 0) {
+                resto.merge(chave, -1L, Long::sum);
+            } else {
+                textos.add(TextoEfeitoItem.descrever(efeito));
+            }
+        }
+        return textos;
+    }
+
+    private Map<String, ItemConfig> itensAtivos(Long jogoId) {
+        return itemRepository.findByJogoIdOrderByOrdemExibicao(jogoId).stream()
+                .collect(Collectors.toMap(i -> chave(i.getNome()), Function.identity(), (a, b) -> a));
+    }
+
+    private Map<String, ItemConfigDefault> catalogo() {
+        return padrao.getDefaultItens().stream()
+                .collect(Collectors.toMap(ItemConfigDefault::nome, Function.identity()));
+    }
+
+    private static Map<String, ItemConfigDefault> anteriores() {
+        return CatalogoPadraoDeItens.itensAnteriores().stream()
+                .collect(Collectors.toMap(ItemConfigDefault::nome, Function.identity()));
+    }
+
+    private static void recusarDesconhecidos(List<String> nomes, Map<String, ItemConfigDefault> catalogo) {
+        List<String> desconhecidos = nomes.stream().filter(n -> !catalogo.containsKey(n)).distinct().toList();
+        if (!desconhecidos.isEmpty()) {
+            throw new ValidationException("Item fora do catálogo padrão: " + String.join(", ", desconhecidos));
+        }
     }
 
     record Preco(Integer valor, String aviso) {}

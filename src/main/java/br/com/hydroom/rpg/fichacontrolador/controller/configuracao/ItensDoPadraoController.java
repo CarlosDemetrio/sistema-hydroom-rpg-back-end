@@ -1,6 +1,8 @@
 package br.com.hydroom.rpg.fichacontrolador.controller.configuracao;
 
 import br.com.hydroom.rpg.fichacontrolador.dto.request.ItensDoPadraoRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.AtualizacaoDeItensResponse;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.ItensAtualizadosResultado;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.ItemDoPadraoResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.ItensDoPadraoResultado;
 import br.com.hydroom.rpg.fichacontrolador.service.ItensDoPadraoService;
@@ -36,5 +38,22 @@ public class ItensDoPadraoController {
     public ItensDoPadraoResultado acrescentar(@RequestParam Long jogoId,
                                               @Valid @RequestBody ItensDoPadraoRequest request) {
         return service.acrescentar(jogoId, request.nomes());
+    }
+
+    @GetMapping("/atualizacao")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('JOGO', #jogoId)")
+    @Operation(summary = "Prévia da atualização dos itens prontos (Apenas MESTRE)",
+               description = "Itens que o catálogo mudou: ATUALIZA (intactos) ou ALTERADO (nunca mudam).")
+    public AtualizacaoDeItensResponse previaDaAtualizacao(@RequestParam Long jogoId) {
+        return service.previaDaAtualizacao(jogoId);
+    }
+
+    @PostMapping("/atualizacao")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('JOGO', #jogoId)")
+    @Operation(summary = "Atualizar itens prontos (Apenas MESTRE)",
+               description = "Troca descrição e efeitos dos itens marcados que o Mestre não alterou.")
+    public ItensAtualizadosResultado atualizar(@RequestParam Long jogoId,
+                                               @Valid @RequestBody ItensDoPadraoRequest request) {
+        return service.atualizar(jogoId, request.nomes());
     }
 }

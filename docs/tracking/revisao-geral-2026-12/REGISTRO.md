@@ -712,3 +712,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - 22:12 Redeploy da ficha-api (70d408d9) clicado pelo Orquestrador com o ok escrito do dono neste terminal; Cais confere. FE-121/164 integrados (ffcdecdc, 278 verdes). FE-91 entregue (6276fd53), revisão com a Cotovia.
 - Pedido do dono: catálogo de itens padrão (fichas/ITENS-PADRAO.md). Mascate (Opus) analisa e propõe; construção só depois do ok do dono na lista.
 - Companheiros nas telas: Quimera no FE-140 e depois FE-141 (fix/fe-companheiros, sobre ffcdecdc).
+- Integrados: BE-69 (158c5e33, 58 verdes) e cor dos dados + d1000 (telas 18e54a86, 58 verdes). Kits de aventureiro no pedido do Mascate.

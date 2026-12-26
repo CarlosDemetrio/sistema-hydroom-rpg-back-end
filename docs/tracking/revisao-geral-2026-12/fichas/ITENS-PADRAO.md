@@ -8,3 +8,7 @@ Limites:
 - Imagens: só com licença que permita uso e redistribuição, com crédito registrado. Nada pago, nada gerado em serviço externo sem o ok do dono.
 - Efeito do item só com o que o motor já calcula; o que não calcular fica escrito na descrição, sem prometer que o sistema aplica.
 Decisão pendente com o dono: aprovar a proposta (lista e preços) antes de virar padrão.
+
+Complemento do dono (25/12): "nos itens também quero um padrão que sao os kits de aventuireiro com pederneira, marraca racao para x dias e etc"
+Interpretação: kits prontos (barraca, pederneira, ração para X dias, corda, cantil, saco de dormir, tochas) que o Mestre ou o jogador recebe de uma vez, com conteúdo, peso total e preço à vista.
+- O dono liberou criar outros kits se fizer sentido ("pode criar outros kits se ver necessidade").

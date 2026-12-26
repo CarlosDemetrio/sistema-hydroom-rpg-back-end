@@ -214,7 +214,7 @@ class ConfigExportImportServiceIntegrationTest {
 
         PartesDoJogo partes = partesDoJogoService.doJogo(jogoB.getId());
         assertThat(partes.desligadas())
-                .containsExactlyInAnyOrder(ParteDoJogo.ESSENCIA, ParteDoJogo.PESO_CARGA);
+                .containsExactlyInAnyOrder(ParteDoJogo.ESSENCIA, ParteDoJogo.PESO_CARGA, ParteDoJogo.INFLUENCIA);
         assertThat(partes.danoMembroAfetaVidaTotal()).isFalse();
     }
 
@@ -234,7 +234,7 @@ class ConfigExportImportServiceIntegrationTest {
         entityManager.clear();
 
         assertThat(partesDoJogoService.doJogo(jogoB.getId()).desligadas())
-                .containsExactly(ParteDoJogo.AMEACA);
+                .containsExactly(ParteDoJogo.AMEACA, ParteDoJogo.INFLUENCIA);
     }
 
     @Test

@@ -295,14 +295,16 @@ public class GameConfigInitializerService {
     }
 
     private void criarFaixasDeCarga(Jogo jogo, List<AtributoConfig> atributos) {
+        RegrasJogo regras = RegrasJogo.builder()
+                .jogo(jogo)
+                .influenciaLigada(true)
+                .build();
         atributos.stream()
                 .filter(a -> "AGI".equalsIgnoreCase(a.getAbreviacao()))
                 .findFirst()
-                .ifPresent(agilidade -> regrasJogoRepository.save(RegrasJogo.builder()
-                        .jogo(jogo)
-                        .faixasCarga(new ArrayList<>(List.of(
-                                faixa(100, agilidade.getId(), 2), faixa(150, agilidade.getId(), 5))))
-                        .build()));
+                .ifPresent(agilidade -> regras.setFaixasCarga(new ArrayList<>(List.of(
+                        faixa(100, agilidade.getId(), 2), faixa(150, agilidade.getId(), 5)))));
+        regrasJogoRepository.save(regras);
     }
 
     private static FaixaCarga faixa(int aPartirDe, Long atributoId, int valor) {

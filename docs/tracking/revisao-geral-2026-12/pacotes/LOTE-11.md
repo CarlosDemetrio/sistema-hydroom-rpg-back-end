@@ -186,3 +186,12 @@ Pedido (dono, 26/12): "com base nas descrições das raças crie classes e habil
 4. Habilidades no molde de `habilidades-por-classe.json`: 3 linhas de 4 degraus (níveis 1/8/17/26, 3/11/20/29, 5/14/23/32) e final no 35. Magia mais forte que arma, de grande porte com preparo. Cada linha tem uma ideia que cresce, e a final junta as três.
 5. Mais fortes que as comuns? Não: diferentes. Mesmo custo e mesmos tetos.
 **Sistema:** a classe ganha "Só para as raças" (vazio = todas). A regra de hoje é o contrário (a raça lista as classes que pode) e, vazia, libera tudo: uma classe de Atlas ficaria aberta a todos. Criação: as exclusivas da raça aparecem primeiro, com destaque; as de outras raças não aparecem. Mestre pode liberar. Jogo novo nasce com as 30 classes; jogo existente ganha por ação do Mestre, com prévia.
+
+## FICHA BE-127 · Conteúdo novo entra sozinho nos jogos existentes
+Pedido (dono, 26/12): "e já pode subir nos jogos existentes essas habilidades e classes".
+1. Ao subir o servidor, cada jogo que ainda não recebeu ganha as habilidades prontas das classes dele (`padraoQueFalta`). Uma vez só por jogo e por conteúdo: fica marcado no jogo (coluna opcional), para o que o Mestre apagar depois não voltar.
+2. Só acrescenta. Nada do que existe muda; nome igual fica o do jogo. Nenhuma ficha ganha habilidade nem muda número.
+3. Um jogo por transação; falha em um não derruba o servidor nem os outros, fica no log e tenta na próxima subida. Soma a versão das regras do jogo.
+4. Jogo novo já nasce marcado. Reiniciar não repete. Servidor subindo duas vezes ao mesmo tempo não duplica.
+5. O mesmo caminho serve depois às classes por raça (BE-126), com marca própria.
+Fora daqui: "Atualizar itens prontos" (BE-125) continua por botão, porque muda item que já existe.

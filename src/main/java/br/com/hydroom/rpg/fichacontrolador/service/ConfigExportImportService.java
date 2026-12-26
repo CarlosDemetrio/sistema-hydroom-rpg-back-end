@@ -1360,6 +1360,7 @@ public class ConfigExportImportService {
                 case ATRIBUTO -> atributo != null && r.valorMinimo() != null;
                 case APTIDAO -> alvo != null && r.valorMinimo() != null && !alvo.getId().equals(aptidao.getId());
                 case NIVEL -> r.valorMinimo() != null;
+                case RENASCIMENTO, ASCENSAO -> tipo.recusaDaQuantidade(r.valorMinimo()) == null;
             };
             if (!completa) {
                 log.warn("Requisito da aptidão '{}' ignorado: referência não encontrada.", aptidao.getNome());

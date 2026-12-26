@@ -14,3 +14,5 @@ Palavras dele, ao ler as 390 habilidades: "estão ridiculamente ruins. usa a mer
 
 **Etapa 1, amostra para o dono aprovar:** Guerreiro, Mago e as 3 classes dos Atlas. Só depois do sim, o resto.
 **Etapa 2:** as outras 25 classes. As 156 que já estão nos jogos são trocadas (nenhuma ficha usa ainda); o que o Mestre tiver editado fica como está.
+
+**Referência pedida pelo dono (26/12): "dá olhada no ragnarok também".** Ragnarok Online entra como referência principal, junto de D&D 5e: a árvore de classes (Espadachim → Cavaleiro ou Templário → Lorde ou Paladino; Mago → Bruxo ou Sábio → Arquimago ou Professor; Gatuno, Noviço, Arqueiro, Mercador e as evoluções) e o jeito de uma habilidade abrir a seguinte. Combina com os nossos três caminhos de quatro degraus. Exemplos do que olhar: Golpe Fulminante, Impacto Explosivo, Provocar, Vigor, Perfurar em Espiral; Lanças de Fogo, Nevasca, Chuva de Meteoros, Ira de Thor, Barreira de Fogo, Congelar; Crux Magnum, Redenção. Confirme nomes e efeitos numa base de dados do jogo, na web. A mecânica é adaptada para mesa e o texto é nosso; nome próprio do cenário não entra.

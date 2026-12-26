@@ -88,8 +88,10 @@ class ConfiguracaoSoDoJogoIntegrationTest extends ContratoMvcTestBase {
     void montar() throws Exception {
         outroMestre = criarUsuario("Mestre de fora", "MESTRE");
         outroJogo = criarJogo(outroMestre, "Outro jogo " + UUID.randomUUID());
-        como(mestre, post("/api/jogos/{j}/config/habilidades", jogo.getId())
-                .content("{\"nome\":\"Corte\",\"ordemExibicao\":1}")).andExpect(status().isCreated());
+        // O jogo nasce com as prontas: o registro do teste é o que ele cria, não o primeiro
+        Long corte = ((Number) ler(como(mestre, post("/api/jogos/{j}/config/habilidades", jogo.getId())
+                .content("{\"nome\":\"Corte\",\"ordemExibicao\":1}")).andExpect(status().isCreated()), "$.id"))
+                .longValue();
         como(mestre, post(CONFIG + "/npc-dificuldades")
                 .content("{\"jogoId\":%d,\"nome\":\"Chefe\",\"foco\":\"FISICO\",\"ordemExibicao\":1}".formatted(jogo.getId())))
                 .andExpect(status().isCreated());
@@ -98,6 +100,7 @@ class ConfiguracaoSoDoJogoIntegrationTest extends ContratoMvcTestBase {
                 .andExpect(status().isCreated());
         ids = new HashMap<>();
         DONOS.forEach((parte, tipo) -> ids.put(parte, primeiro(tipo, jogo)));
+        ids.put("habilidades", corte);
         // A leitura do arquivo da imagem só responde 200 se houver imagem
         for (String parte : List.of("racas", "itens")) {
             ((ComImagem) entityManager.find(DONOS.get(parte), ids.get(parte)))
@@ -122,7 +125,9 @@ class ConfiguracaoSoDoJogoIntegrationTest extends ContratoMvcTestBase {
         Usuario participante = criarUsuario("Mestre que joga aqui", "MESTRE");
         participar(jogo, participante, RoleJogo.JOGADOR, StatusParticipante.APROVADO);
 
-        recusar(participante, rotas(false).stream().filter(r -> !r.caminho().contains("/habilidades")).toList());
+        // Trazer as prontas é só do Mestre do jogo
+        recusar(participante, rotas(false).stream().filter(r -> !r.caminho().contains("/habilidades")
+                || r.caminho().endsWith("/habilidades/padrao")).toList());
         escreverHabilidades(participante);
 
         participar(jogo, jogador, RoleJogo.JOGADOR, StatusParticipante.APROVADO);
@@ -190,7 +195,7 @@ class ConfiguracaoSoDoJogoIntegrationTest extends ContratoMvcTestBase {
     }
 
     @Test
-    @DisplayName("Participante lê tudo, menos dificuldades de NPC, modelos de companheiro, Badalares e o catálogo padrão; e a conferência custa no máximo uma ida ao banco")
+    @DisplayName("Participante lê tudo, menos dificuldades de NPC, modelos de companheiro, Badalares e o catálogo e as habilidades do padrão; e a conferência custa no máximo uma ida ao banco")
     void participanteLe() throws Exception {
         participar(jogo, jogador, RoleJogo.JOGADOR, StatusParticipante.APROVADO);
         Usuario admin = criarUsuario("Admin", "ADMIN");
@@ -200,7 +205,8 @@ class ConfiguracaoSoDoJogoIntegrationTest extends ContratoMvcTestBase {
             boolean npc = rota.caminho().contains("npc-dificuldades")
                     || rota.caminho().contains("companheiro-modelos")
                     || rota.caminho().contains("/badalares")
-                    || rota.caminho().endsWith("/itens/padrao");
+                    || rota.caminho().endsWith("/itens/padrao")
+                    || rota.caminho().endsWith("/habilidades/padrao");
             int codigo = chamar(jogador, rota, jogo.getId());
             if (codigo != (npc ? 403 : 200)) erros.add("Jogador " + rota.nome() + " -> " + codigo);
 
@@ -433,7 +439,7 @@ class ConfiguracaoSoDoJogoIntegrationTest extends ContratoMvcTestBase {
     private String valor(String nome, Type tipo) throws NoSuchFieldException {
         if (tipo instanceof ParameterizedType lista) {
             Class<?> item = (Class<?>) lista.getActualTypeArguments()[0];
-            return "[" + (item == String.class ? "\"Zzz\"" : corpo(item)) + "]";
+            return "[" + (item == String.class ? "\"Zzz\"" : item == Long.class ? "1" : corpo(item)) + "]";
         }
         Class<?> classe = (Class<?>) tipo;
         if (classe == String.class) return nome.equals("cor") ? "\"#112233\"" : "\"Zzz\"";

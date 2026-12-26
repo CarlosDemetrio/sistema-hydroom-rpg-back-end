@@ -138,7 +138,10 @@ class RecalculoEmMassaIntegrationTest {
 
     private void compararComFichaPorFicha() {
         tx.executeWithoutResult(t -> {
-            desatualizar();
+            // O recálculo grava o devido do nível e a vida atual: as duas passadas partem dos mesmos valores
+            List<Object[]> vida = jdbc.query("SELECT vida_atual, devido_nivel, ficha_id FROM ficha_vida",
+                    (linha, n) -> new Object[]{linha.getObject(1), linha.getObject(2), linha.getObject(3)});
+            desatualizar(vida);
             for (Long id : fichas) {
                 fichaService.refazerNivelPeloXp(id);
                 entityManager.flush();
@@ -146,7 +149,7 @@ class RecalculoEmMassaIntegrationTest {
             }
             Map<String, List<String>> umaAUma = retrato();
 
-            desatualizar();
+            desatualizar(vida);
             recalculo.recalcularRefazendoNivel(jogoId);
             entityManager.flush();
 
@@ -158,7 +161,7 @@ class RecalculoEmMassaIntegrationTest {
     }
 
     /** Estraga o que o recálculo tem de refazer: nível, vantagens dadas pelo sistema e totais. */
-    private void desatualizar() {
+    private void desatualizar(List<Object[]> vida) {
         entityManager.flush();
         entityManager.clear();
         jdbc.update("UPDATE fichas SET nivel = 1 WHERE jogo_id = ?", jogoId);
@@ -167,6 +170,7 @@ class RecalculoEmMassaIntegrationTest {
         jdbc.update("UPDATE ficha_atributos SET total = 7777 WHERE" + doJogo);
         jdbc.update("UPDATE ficha_bonus SET total = 7777 WHERE" + doJogo);
         jdbc.update("UPDATE ficha_vida SET vida_total = 7777 WHERE" + doJogo);
+        jdbc.batchUpdate("UPDATE ficha_vida SET vida_atual = ?, devido_nivel = ? WHERE ficha_id = ?", vida);
     }
 
     /** Tudo o que está gravado das fichas deste jogo, sem identificador nem data. */

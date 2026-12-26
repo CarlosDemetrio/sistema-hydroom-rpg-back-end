@@ -267,6 +267,7 @@ public class GameConfigInitializerService {
                     .nome(dto.nome())
                     .foco(dto.foco())
                     .ordemExibicao(dto.ordemExibicao())
+                    .percentual(dto.percentual())
                     .build();
             dto.valores().forEach((sigla, valor) -> {
                 AtributoConfig atributo = porSigla.get(sigla);

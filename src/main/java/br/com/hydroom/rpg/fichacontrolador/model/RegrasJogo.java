@@ -42,6 +42,12 @@ public class RegrasJogo extends BaseEntity {
     @Builder.Default
     private List<FaixaCarga> faixasCarga = new ArrayList<>();
 
+    /** Só as células da tabela de NPC que o Mestre mudou. */
+    @Convert(converter = TabelaNpcConverter.class)
+    @Column(name = "tabela_npc", columnDefinition = "TEXT")
+    @Builder.Default
+    private List<CelulaNpc> tabelaNpc = new ArrayList<>();
+
     /** Nulo é verdadeiro. */
     @Column(name = "dano_membro_afeta_vida")
     private Boolean danoMembroAfetaVidaTotal;

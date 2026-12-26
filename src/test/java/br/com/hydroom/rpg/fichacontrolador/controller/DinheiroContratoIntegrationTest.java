@@ -154,26 +154,28 @@ class DinheiroContratoIntegrationTest extends ContratoMvcTestBase {
     }
 
     @Test
-    @DisplayName("Moeda dos preços sem valor: importa, os preços entram como estão e há aviso")
+    @DisplayName("Moeda dos preços sem valor: importa sem 500; sem como converter, o item entra sem preço")
     void importarComMoedaSemValor() throws Exception {
         como(mestre, put(MOEDAS + "/{id}", bronze).content("{\"precoCatalogo\":true}")).andExpect(status().isOk());
         var origem = criarJogo(mestre, "Origem " + UUID.randomUUID());
         String deOutroJogo = como(mestre, get("/api/v1/jogos/{j}/config/export", origem.getId()))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        apagarItem("Adaga");
 
-        for (String arquivo : List.of(ARQUIVO, deOutroJogo)) {
-            como(mestre, post("/api/v1/jogos/{j}/config/import", jogo.getId()).content(arquivo))
-                    .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.avisos[0]").value(org.hamcrest.Matchers
-                            .startsWith("Não foi possível converter os preços")));
-            sincronizar();
-        }
+        como(mestre, post("/api/v1/jogos/{j}/config/import", jogo.getId())
+                .content(ARQUIVO.replace("\"moedas\":[", "\"itens\":[{\"nome\":\"Relíquia\",\"raridadeNome\":"
+                        + "\"Comum\",\"tipoNome\":\"Adaga\",\"peso\":1,\"valor\":7}],\"moedas\":[")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.avisos[0]").value(org.hamcrest.Matchers
+                        .containsString("sem preço")));
+        sincronizar();
+        assertThat(precoDe("Relíquia")).isNull();
 
-        como(mestre, get(MOEDAS).param("jogoId", jogo.getId().toString()))
-                .andExpect(jsonPath("$[?(@.precoCatalogo == true)].nome").value("Bronze"));
-        como(mestre, get("/api/v1/configuracoes/itens").param("jogoId", jogo.getId().toString())
-                .param("nome", "Espada Longa"))
-                .andExpect(status().isOk());
+        // O mesmo nome de moeda dos dois lados: o número quer dizer o mesmo
+        como(mestre, post("/api/v1/jogos/{j}/config/import", jogo.getId()).content(deOutroJogo))
+                .andExpect(status().is2xxSuccessful());
+        sincronizar();
+        assertThat(precoDe("Adaga")).isEqualTo(6_000);
     }
 
     @Test
@@ -622,6 +624,21 @@ class DinheiroContratoIntegrationTest extends ContratoMvcTestBase {
     }
 
     // ==================== apoio ====================
+
+    private void apagarItem(String nome) {
+        entityManager.createNativeQuery("delete from kit_item where item_config_id in "
+                + "(select id from item_configs where jogo_id = ?1 and nome = ?2)")
+                .setParameter(1, jogo.getId()).setParameter(2, nome).executeUpdate();
+        entityManager.createNativeQuery("update item_configs set deleted_at = current_timestamp, "
+                + "nome = 'apagado' where jogo_id = ?1 and nome = ?2")
+                .setParameter(1, jogo.getId()).setParameter(2, nome).executeUpdate();
+        sincronizar();
+    }
+
+    private Object precoDe(String nome) {
+        return entityManager.createNativeQuery("select valor from item_configs where jogo_id = ?1 and nome = ?2 "
+                + "and deleted_at is null").setParameter(1, jogo.getId()).setParameter(2, nome).getSingleResult();
+    }
 
     /** Como os jogos que já nasceram com o preço na Prata. */
     private void precoNaPrata() throws Exception {

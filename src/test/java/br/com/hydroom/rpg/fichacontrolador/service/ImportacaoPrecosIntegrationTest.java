@@ -15,6 +15,8 @@ import jakarta.persistence.PersistenceContext;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -75,6 +77,44 @@ class ImportacaoPrecosIntegrationTest {
         assertThat(marcada(antigo)).isEqualTo("Bronze");
         assertThat(preco(antigo, "Espada do Mestre")).isEqualTo(150_000);
         assertThat(preco(antigo, "Adaga")).isEqualTo(6_000);
+    }
+
+    @ParameterizedTest(name = "Bronze {0}, destino em {1}: Adaga {2}, Espada Longa {3}")
+    @CsvSource({"renomeado, Ouro, 1, 5", "renomeado, Prata, 60, 500", "apagado, Ouro, 1, 5",
+            "apagado, Prata, 60, 500"})
+    @DisplayName("Sem a moeda do arquivo no destino, converte pelos valores do arquivo")
+    void semAMoedaDoArquivo(String bronze, String marca, int adaga, int espada) throws Exception {
+        Long antigo = jogoAntigo(15);
+        marcar(antigo, marca);
+        tirarBronze(antigo, bronze);
+
+        List<String> avisos = levar(novo, antigo);
+
+        assertThat(marcada(antigo)).isEqualTo(marca);
+        assertThat(preco(antigo, "Adaga")).isEqualTo(adaga);
+        assertThat(preco(antigo, "Espada Longa")).isEqualTo(espada);
+        assertThat(preco(antigo, "Espada do Mestre")).isEqualTo(15);
+        if (marca.equals("Ouro")) {
+            assertThat(avisos).singleElement().asString().contains("arredondados para cima em Ouro", "Adaga");
+        } else {
+            assertThat(avisos).isEmpty();
+        }
+    }
+
+    @Test
+    @DisplayName("Arquivo em Prata num jogo sem o Bronze: a Adaga vale o mesmo, não cem vezes mais")
+    void prataSemBronzeNoDestino() throws Exception {
+        marcar(novo, "Prata");
+        jdbc.update("update item_configs set valor = valor / 100 where jogo_id = ?", novo);
+        sincronizar();
+        Long antigo = jogoAntigo(15);
+        tirarBronze(antigo, "apagado");
+
+        levar(novo, antigo);
+
+        assertThat(marcada(antigo)).isEqualTo("Prata");
+        assertThat(preco(antigo, "Adaga")).isEqualTo(60);
+        assertThat(preco(antigo, "Espada do Mestre")).isEqualTo(1500);
     }
 
     @Test
@@ -140,13 +180,14 @@ class ImportacaoPrecosIntegrationTest {
         cobre.put("nome", "Cobre").put("cor", "#aa5500").put("ordemExibicao", 1).put("relacao", 1)
                 .put("precoCatalogo", true);
 
-        assertThat(importar(novo, arquivo)).singleElement().asString().startsWith("Não foi possível converter");
+        assertThat(importar(novo, arquivo)).singleElement().asString()
+                .contains("sem preço", "Espada do Mestre");
 
         assertThat(moedaService.listar(novo)).extracting(MoedaConfig::getNome)
                 .containsExactly("Bronze", "Prata", "Ouro", "Joia", "Cobre");
         assertThat(marcada(novo)).isEqualTo("Bronze");
         assertThat(preco(novo, "Adaga")).isEqualTo(6_000);
-        assertThat(preco(novo, "Espada do Mestre")).isEqualTo(15);
+        assertThat(preco(novo, "Espada do Mestre")).isNull();
     }
 
     @Test
@@ -256,8 +297,24 @@ class ImportacaoPrecosIntegrationTest {
         assertThat(emBase(antigo, "Espada do Mestre")).isEqualTo(antes);
     }
 
+    private void marcar(Long jogoId, String moeda) {
+        jdbc.update("update moedas_config set preco_catalogo = (nome = ?) where jogo_id = ?", moeda, jogoId);
+        sincronizar();
+    }
+
+    private void tirarBronze(Long jogoId, String como) {
+        if (como.equals("renomeado")) {
+            jdbc.update("update moedas_config set nome = 'Cobre' where jogo_id = ? and nome = 'Bronze'", jogoId);
+            sincronizar();
+        } else {
+            moedaService.deletar(jdbc.queryForObject(
+                    "select id from moedas_config where jogo_id = ? and nome = 'Bronze'", Long.class, jogoId));
+            sincronizar();
+        }
+    }
+
     private long emBase(Long jogoId, String nome) {
-        return preco(jogoId, nome) * moedaService.listar(jogoId).stream().filter(MoedaConfig::isPrecoCatalogo)
+        return (long) preco(jogoId, nome) * moedaService.listar(jogoId).stream().filter(MoedaConfig::isPrecoCatalogo)
                 .findFirst().orElseThrow().getValorBase();
     }
 

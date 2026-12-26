@@ -10,6 +10,7 @@ import br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.CondicaoConfiguracaoService;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.HabilidadeConfigService;
 import br.com.hydroom.rpg.fichacontrolador.exception.CampoForaDaRegraException;
+import java.math.BigInteger;
 import java.util.Comparator;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito;
 import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
@@ -742,6 +743,7 @@ public class ConfigExportImportService {
         }
         var tiposItem = porNome(tipoItemRepository.findByJogoIdOrderByOrdemExibicao(jogoId), TipoItemConfig::getNome);
         Map<ItemConfig, ConfigExportResponse.ItemExport> itensNovos = new LinkedHashMap<>();
+        PrecosDosItens precosDosItens = new PrecosDosItens(precos);
         for (var item : request.itens()) {
             RaridadeItemConfig raridade = buscar(raridades, item.raridadeNome());
             TipoItemConfig tipo = buscar(tiposItem, item.tipoNome());
@@ -756,7 +758,7 @@ public class ConfigExportImportService {
                     .raridade(raridade)
                     .tipo(tipo)
                     .peso(item.peso())
-                    .valor(converter(item.valor(), precos.fatorDoArquivo(), item.nome()))
+                    .valor(precosDosItens.converter(item.valor()))
                     .duracaoPadrao(item.duracaoPadrao())
                     .nivelMinimo(ou(item.nivelMinimo(), 1))
                     .propriedades(item.propriedades())
@@ -765,7 +767,10 @@ public class ConfigExportImportService {
                     .ordemExibicao(ou(item.ordemExibicao(), 0))
                     .tags(Tags.limpar(item.tags()))
                     .build(), itemRepository::save)
-                    .ifPresent(gravado -> itensNovos.put(gravado, item));
+                    .ifPresent(gravado -> {
+                        itensNovos.put(gravado, item);
+                        precosDosItens.anotar(gravado, item.valor());
+                    });
         }
         var itens = porNome(itemRepository.findByJogoIdOrderByOrdemExibicao(jogoId), ItemConfig::getNome);
         importarKits(jogo, request.kits(), itens);
@@ -858,7 +863,7 @@ public class ConfigExportImportService {
         log.info("Configurações importadas para o jogo ID={}", jogoId);
         eventos.regras(jogoId);
 
-        return precos.avisos();
+        return precosDosItens.avisos();
     }
 
     private List<ConfigExportResponse.CondicaoExport> exportarCondicoes(Long jogoId) {
@@ -1093,12 +1098,94 @@ public class ConfigExportImportService {
      * As quatro padrão intactas dão lugar à lista do arquivo. Havendo outra coisa, a de mesmo nome fica
      * como está e as novas entram no fim, sem valor fixo, para não mudar quanto as outras valem.
      */
-    /** O que fazer com o número dos itens do arquivo, e o que dizer ao Mestre. */
-    private record Precos(long fatorDoArquivo, List<String> avisos) {
-        static final Precos IGUAIS = new Precos(1, List.of());
-        static final Precos SEM_CONVERSAO = new Precos(1, List.of("Não foi possível converter os preços: "
-                + "os itens do jogo continuam como estavam e os que entraram mantêm o número do arquivo. "
+    /** Quanto o número do arquivo vale na moeda dos preços do jogo: {@code vezes / por}. */
+    private record Razao(BigInteger vezes, BigInteger por) {
+        static final Razao IGUAL = de(1, 1);
+
+        static Razao de(long vezes, long por) {
+            return new Razao(BigInteger.valueOf(vezes), BigInteger.valueOf(por));
+        }
+
+        /** Para cima e nunca abaixo de 1, como em "Trazer itens do padrão". */
+        BigInteger converter(int valor) {
+            BigInteger[] parte = BigInteger.valueOf(valor).multiply(vezes).divideAndRemainder(por);
+            BigInteger teto = parte[1].signum() == 0 ? parte[0] : parte[0].add(BigInteger.ONE);
+            return valor > 0 ? teto.max(BigInteger.ONE) : teto;
+        }
+
+        /** A própria razão como número, quando é um inteiro positivo que cabe. */
+        Long inteiro() {
+            BigInteger[] conta = vezes.divideAndRemainder(por);
+            return conta[1].signum() == 0 && conta[0].signum() > 0 && conta[0].bitLength() < Long.SIZE
+                    ? conta[0].longValue() : null;
+        }
+
+        Razao dividirPor(long divisor) {
+            return new Razao(vezes, por.multiply(BigInteger.valueOf(divisor)));
+        }
+
+        boolean exato(int valor) {
+            return BigInteger.valueOf(valor).multiply(vezes).remainder(por).signum() == 0;
+        }
+    }
+
+    /**
+     * O que fazer com o número dos itens do arquivo, e o que dizer ao Mestre. Sem razão não há como
+     * converter: o item entra sem preço. {@code moeda} é a dos preços do jogo, para os avisos.
+     */
+    private record Precos(Razao razao, String moeda, List<String> avisos) {
+        static final Precos IGUAIS = new Precos(Razao.IGUAL, null, List.of());
+        static final Precos SEM_CONVERSAO = new Precos(Razao.IGUAL, null, List.of("Não foi possível converter os "
+                + "preços: os itens do jogo continuam como estavam e os que entraram mantêm o número do arquivo. "
                 + "Confira os preços."));
+    }
+
+    /** Itens que entraram com preço arredondado ou sem preço, para um aviso só de cada. */
+    private static final class PrecosDosItens {
+        private final Precos precos;
+        private final List<String> arredondados = new ArrayList<>();
+        private final List<String> semPreco = new ArrayList<>();
+
+        PrecosDosItens(Precos precos) {
+            this.precos = precos;
+        }
+
+        Integer converter(Integer valor) {
+            if (valor == null || precos.razao() == null) {
+                return null;
+            }
+            BigInteger novo = precos.razao().converter(valor);
+            return novo.bitLength() < Integer.SIZE ? novo.intValue() : null;
+        }
+
+        void anotar(ItemConfig item, Integer doArquivo) {
+            if (doArquivo == null) {
+                return;
+            }
+            if (item.getValor() == null) {
+                semPreco.add(item.getNome());
+            } else if (precos.razao() != null && !precos.razao().exato(doArquivo)) {
+                arredondados.add(item.getNome());
+            }
+        }
+
+        List<String> avisos() {
+            List<String> avisos = new ArrayList<>(precos.avisos());
+            if (!arredondados.isEmpty()) {
+                avisos.add("Preços convertidos e arredondados para cima em %s: %s."
+                        .formatted(precos.moeda(), nomes(arredondados)));
+            }
+            if (!semPreco.isEmpty()) {
+                avisos.add("Itens que entraram sem preço, porque não há como converter o número do arquivo "
+                        + "para a moeda deste jogo: %s. Informe o preço deles.".formatted(nomes(semPreco)));
+            }
+            return avisos;
+        }
+
+        private static String nomes(List<String> todos) {
+            return todos.size() <= 5 ? String.join(", ", todos)
+                    : String.join(", ", todos.subList(0, 5)) + " e mais " + (todos.size() - 5);
+        }
     }
 
     /**
@@ -1113,15 +1200,26 @@ public class ConfigExportImportService {
         String doArquivo = arquivo.stream().filter(m -> Boolean.TRUE.equals(m.precoCatalogo()))
                 .sorted(Comparator.comparingInt(m -> ou(m.ordemExibicao(), 0)))
                 .map(ConfigExportResponse.MoedaExport::nome).findFirst().orElse(null);
-        // Quanto vale cada moeda de preço antes de a lista mudar: o mesmo nome pode valer outra coisa no arquivo
-        Long valorNoJogo = moedaRepository.findByJogoIdOrderByOrdemExibicaoAscIdAsc(jogoId).stream()
-                // Moeda sem relação não tem valor: findFirst antes do map, que aceita o nulo
-                .filter(MoedaConfig::isPrecoCatalogo).findFirst().map(MoedaConfig::getValorBase).orElse(null);
-        Long valorNoArquivo = valorNoArquivo(arquivo, doArquivo);
+        // Quanto vale cada moeda antes de a lista mudar: o mesmo nome pode valer outra coisa no arquivo
+        Map<String, Long> antes = new LinkedHashMap<>();
+        moedaRepository.findByJogoIdOrderByOrdemExibicaoAscIdAsc(jogoId).stream()
+                .filter(m -> m.getValorBase() != null)
+                .forEach(m -> antes.put(m.getNome(), m.getValorBase()));
+        Long valorNoJogo = valorDe(antes, doJogo);
+        Long marcadaNoArquivo = valorNoArquivo(arquivo, doArquivo);
+        Long jogoNoArquivo = valorNoArquivo(arquivo, doJogo);
+        // A do arquivo medida na moeda básica do jogo, que pode não ser a mesma (o Bronze apagado, por exemplo)
+        Razao marcadaNoJogo = naUnidadeDoJogo(arquivo, antes, marcadaNoArquivo);
+        Long valorDoArquivo = marcadaNoJogo == null ? null : marcadaNoJogo.inteiro();
+        // A menor das duas vale quando as duas são múltiplas dela
+        boolean pelaMenor = valorNoJogo != null && valorDoArquivo != null
+                && Math.max(valorNoJogo, valorDoArquivo) % Math.min(valorNoJogo, valorDoArquivo) == 0;
         List<ItemConfig> comPreco = itensComPreco(jogoId);
         if (!arquivo.isEmpty()) {
-            gravarMoedas(jogo, arquivo, doJogo != null && !comPreco.isEmpty()
-                    && !daParaTrocar(valorNoJogo, valorNoArquivo(arquivo, doJogo), valorNoArquivo));
+            Razao propria = naUnidadeDoJogo(arquivo, antes, jogoNoArquivo);
+            boolean troca = daParaTrocar(valorNoJogo, jogoNoArquivo, marcadaNoArquivo)
+                    && (pelaMenor || propria != null && Objects.equals(propria.inteiro(), valorNoJogo));
+            gravarMoedas(jogo, arquivo, doJogo != null && !comPreco.isEmpty() && !troca);
         }
         if (doArquivo == null || doJogo == null) {
             if (doJogo != null) {
@@ -1136,35 +1234,71 @@ public class ConfigExportImportService {
         List<MoedaConfig> moedas = moedaRepository.findByJogoIdOrderByOrdemExibicaoAscIdAsc(jogoId);
         MoedaConfig antiga = moedaDeNome(moedas, doJogo);
         MoedaConfig nova = moedaDeNome(moedas, doArquivo);
+        if (antiga == null) {
+            // A lista do arquivo tomou o lugar, sem preço no jogo para converter: vale a marca dele
+            marcarPreco(moedas, nova);
+            return Precos.IGUAIS;
+        }
         boolean haPreco = arquivoTemPreco || !comPreco.isEmpty();
-        if (antiga == null || nova == null || antiga.getValorBase() == null || nova.getValorBase() == null
-                || valorNoJogo == null || valorNoArquivo == null) {
-            marcarPreco(moedas, antiga);
-            // Sem valor só no jogo: o mesmo nome no arquivo não garante que o número quer dizer o mesmo
-            boolean duvida = !doJogo.equalsIgnoreCase(doArquivo) || (valorNoJogo == null && valorNoArquivo != null);
-            return haPreco && duvida ? Precos.SEM_CONVERSAO : Precos.IGUAIS;
+        if (pelaMenor) {
+            long menorValor = Math.min(valorNoJogo, valorDoArquivo);
+            MoedaConfig menor = valorDoArquivo < valorNoJogo ? nova : antiga;
+            if (menor != null && Objects.equals(menor.getValorBase(), menorValor)) {
+                marcarPreco(moedas, menor);
+                long fatorDoJogo = valorNoJogo / menorValor;
+                if (fatorDoJogo != 1) {
+                    // Todos conferidos antes de gravar o primeiro
+                    comPreco.forEach(item -> conferirLimite(item, fatorDoJogo));
+                    entityManager.createNativeQuery("update item_configs set valor = valor * :fator "
+                                    + "where jogo_id = :jogoId and valor is not null")
+                            .setParameter("fator", fatorDoJogo)
+                            .setParameter("jogoId", jogoId)
+                            .executeUpdate();
+                }
+                long fatorDoArquivo = valorDoArquivo / menorValor;
+                boolean mudou = fatorDoJogo != 1 || fatorDoArquivo != 1;
+                return new Precos(Razao.de(fatorDoArquivo, 1), menor.getNome(), haPreco && mudou
+                        ? List.of("Os preços agora estão em %s. O valor de cada item continua o mesmo."
+                                .formatted(menor.getNome()))
+                        : List.of());
+            }
         }
-        MoedaConfig menor = nova.getValorBase() < antiga.getValorBase() ? nova : antiga;
-        if (valorNoJogo % menor.getValorBase() != 0 || valorNoArquivo % menor.getValorBase() != 0) {
-            marcarPreco(moedas, antiga);
-            return haPreco ? Precos.SEM_CONVERSAO : Precos.IGUAIS;
+        // Os itens do jogo ficam como estão, na moeda deles; quem converte é o que entra
+        marcarPreco(moedas, antiga);
+        Razao razao;
+        boolean semADoArquivo = nova == null || nova.getValorBase() == null;
+        if (semADoArquivo && marcadaNoArquivo != null && jogoNoArquivo != null) {
+            razao = Razao.de(marcadaNoArquivo, jogoNoArquivo);
+        } else if (valorNoJogo != null && marcadaNoJogo != null) {
+            razao = marcadaNoJogo.dividirPor(valorNoJogo);
+        } else {
+            razao = doJogo.equalsIgnoreCase(doArquivo) ? Razao.IGUAL : null;
         }
-        marcarPreco(moedas, menor);
-        long fatorDoJogo = valorNoJogo / menor.getValorBase();
-        if (fatorDoJogo != 1) {
-            // Todos conferidos antes de gravar o primeiro
-            comPreco.forEach(item -> converter(item.getValor(), fatorDoJogo, item.getNome()));
-            entityManager.createNativeQuery(
-                            "update item_configs set valor = valor * :fator where jogo_id = :jogoId and valor is not null")
-                    .setParameter("fator", fatorDoJogo)
-                    .setParameter("jogoId", jogoId)
-                    .executeUpdate();
+        return new Precos(razao, antiga.getNome(), List.of());
+    }
+
+    private static Long valorDe(Map<String, Long> moedas, String nome) {
+        return moedas.entrySet().stream().filter(m -> m.getKey().equalsIgnoreCase(nome))
+                .map(Map.Entry::getValue).findFirst().orElse(null);
+    }
+
+    /**
+     * Um valor do arquivo na moeda básica do jogo, ancorado na menor moeda que os dois lados têm. Nulo sem
+     * moeda em comum.
+     */
+    private static Razao naUnidadeDoJogo(List<ConfigExportResponse.MoedaExport> arquivo, Map<String, Long> antes,
+            Long valor) {
+        if (valor == null) {
+            return null;
         }
-        long fatorDoArquivo = valorNoArquivo / menor.getValorBase();
-        boolean mudou = fatorDoJogo != 1 || fatorDoArquivo != 1;
-        return new Precos(fatorDoArquivo, haPreco && mudou
-                ? List.of("Os preços agora estão em %s. O valor de cada item continua o mesmo.".formatted(menor.getNome()))
-                : List.of());
+        for (var moeda : antes.entrySet()) {
+            Long noArquivo = valorNoArquivo(arquivo, moeda.getKey());
+            if (noArquivo != null) {
+                return new Razao(BigInteger.valueOf(valor).multiply(BigInteger.valueOf(moeda.getValue())),
+                        BigInteger.valueOf(noArquivo));
+            }
+        }
+        return null;
     }
 
     /** Inclui os excluídos: restaurados depois, voltam na moeda certa. */
@@ -1217,14 +1351,11 @@ public class ConfigExportImportService {
         }
     }
 
-    private static Integer converter(Integer valor, long fator, String item) {
-        if (valor == null || fator == 1) {
-            return valor;
+    private static void conferirLimite(ItemConfig item, long fator) {
+        if (item.getValor() > Integer.MAX_VALUE / fator) {
+            throw new ValidationException("O preço do item '" + item.getNome()
+                    + "' passa do limite. Nada foi importado.");
         }
-        if (valor > Integer.MAX_VALUE / fator) {
-            throw new ValidationException("O preço do item '" + item + "' passa do limite. Nada foi importado.");
-        }
-        return (int) (valor * fator);
     }
 
     /** {@code manterAsDoJogo}: a lista do arquivo não tem a moeda em que os itens do jogo estão. */

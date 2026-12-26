@@ -843,3 +843,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-172 entregue (c8c7445d, 7e360559, 5a05877f, a5253b5e; 127 verdes): 3a Cotovia depois do BE-105. Item 5 sem mudança: quem rola é a página. Complemento com a Láurea: contorno preso em botões com [outlined] condicional.
 - FE-172 contorno: defeito só em ficha-item-detalhe-drawer (branch de itens), passado ao Tabuleiro. Láurea dispensada; ajustes do FE-172, se houver, em wt-escada (fix/fe-arestas-6).
 - BE-105 (3a Cotovia): PostgreSQL ok; 1 bloqueante, 10 rotas filhas ainda dão 500 para o administrador. Tamborim conserta.
+- FE-172 APROVADO (Cotovia) e integrado. Telas do lote 6 completas em fix/fe-juncao-7, suíte inteira verde. Falta BE-105.

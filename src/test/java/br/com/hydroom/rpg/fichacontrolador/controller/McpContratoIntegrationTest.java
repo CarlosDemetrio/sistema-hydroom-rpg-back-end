@@ -168,7 +168,7 @@ class McpContratoIntegrationTest extends PropostaTestBase {
     void portasSeparadas() throws Exception {
         HttpResponse<String> semChave = enviar("/mcp", LISTAR, Map.of());
         assertThat(semChave.statusCode()).isEqualTo(401);
-        assertThat(semChave.headers().firstValue("WWW-Authenticate")).contains("Bearer");
+        assertThat(semChave.headers().firstValue("WWW-Authenticate").orElseThrow()).startsWith("Bearer ");
         assertThat(enviar("/mcp?api_key=" + propoe.chave() + "&access_token=" + propoe.chave(), LISTAR, Map.of())
                 .statusCode()).isEqualTo(401);
         assertThat(enviar("/mcp", LISTAR, Map.of("x-api-key", propoe.chave())).statusCode()).isEqualTo(200);
@@ -181,7 +181,6 @@ class McpContratoIntegrationTest extends PropostaTestBase {
         String cookie = sessaoDoSite(sessoes);
         assertThat(buscar("/api/v1/jogos", Map.of("Cookie", cookie)).statusCode()).isEqualTo(200);
         assertThat(enviar("/mcp", LISTAR, Map.of("Cookie", cookie)).statusCode()).isEqualTo(401);
-        assertThat(buscar("/.well-known/oauth-protected-resource/mcp", Map.of()).statusCode()).isEqualTo(404);
     }
 
     @Test

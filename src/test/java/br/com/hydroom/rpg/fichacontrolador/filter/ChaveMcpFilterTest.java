@@ -2,6 +2,7 @@ package br.com.hydroom.rpg.fichacontrolador.filter;
 
 import br.com.hydroom.rpg.fichacontrolador.config.RateLimitConfig;
 import br.com.hydroom.rpg.fichacontrolador.config.RateLimitProperties;
+import br.com.hydroom.rpg.fichacontrolador.service.ia.AutorizacoesIa;
 import br.com.hydroom.rpg.fichacontrolador.service.ia.ConexaoIaService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -22,7 +23,7 @@ class ChaveMcpFilterTest {
 
     private final ConexaoIaService conexoes = mock(ConexaoIaService.class);
     private final ChaveMcpFilter filtro = new ChaveMcpFilter(
-            conexoes, new RateLimitConfig(new RateLimitProperties()), "https://site.example");
+            conexoes, mock(AutorizacoesIa.class), new RateLimitConfig(new RateLimitProperties()), "https://site.example");
 
     @BeforeEach
     void ligar() {

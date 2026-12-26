@@ -49,6 +49,9 @@ class RenascimentoHttpIntegrationTest extends ContratoMvcTestBase {
         como(jogador, post("/api/v1/fichas/{f}/prospeccao/vinte", ficha).content("{\"chave\":\"http-2\"}"))
                 .andExpect(status().isOk());
 
+        String quantidade = "{\"dadoProspeccaoConfigId\":" + dado + ",\"quantidade\":3}";
+        como(jogador, put("/api/v1/fichas/{f}/prospeccao", ficha).content(quantidade))
+                .andExpect(status().isForbidden());
         como(jogador, get("/api/v1/jogos/{j}/sessao", jogo.getId())).andExpect(status().isForbidden());
         como(jogador, post("/api/v1/jogos/{j}/sessao/encerrar", jogo.getId()).content("{\"atual\":0}"))
                 .andExpect(status().isForbidden());
@@ -57,7 +60,11 @@ class RenascimentoHttpIntegrationTest extends ContratoMvcTestBase {
         como(mestre, get("/api/v1/jogos/{j}/sessao", jogo.getId()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.atual").value(0))
+                .andExpect(jsonPath("$.temRenascido").value(true))
                 .andExpect(jsonPath("$.sobras[0].quantidade").value(1));
+        como(mestre, put("/api/v1/fichas/{f}/prospeccao", ficha)
+                .content("{\"dadoProspeccaoConfigId\":" + dado + ",\"quantidade\":0}"))
+                .andExpect(status().isOk());
         var encerrada = como(mestre, post("/api/v1/jogos/{j}/sessao/encerrar", jogo.getId()).content("{\"atual\":0}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.sobras").isEmpty());

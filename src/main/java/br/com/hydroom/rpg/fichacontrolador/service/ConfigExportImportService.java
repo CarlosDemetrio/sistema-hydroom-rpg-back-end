@@ -139,6 +139,7 @@ public class ConfigExportImportService {
     private final NomesDosAlvos nomesDosAlvos;
     private final RegrasJogoService regrasJogoService;
     private final InfluenciaService influenciaService;
+    private final br.com.hydroom.rpg.fichacontrolador.service.conflito.RegrasConflitoService regrasConflitoService;
     private final CargaService cargaService;
     private final TabelaNpcService tabelaNpcService;
     private final PercentualNpc percentualNpc;
@@ -481,7 +482,8 @@ public class ConfigExportImportService {
                 new ConfigExportResponse.InfluenciaExport(partes.ligada(ParteDoJogo.INFLUENCIA),
                         influenciaService.configGravada(jogoId)),
                 partes.ligada(ParteDoJogo.BADALARES) ? true : null,
-                partes.danoExcedenteContinua());
+                partes.danoExcedenteContinua(),
+                regrasConflitoService.configGravada(jogoId));
 
         log.info("Configurações exportadas do jogo ID={}", jogoId);
         return new ConfigExportResponse(
@@ -993,6 +995,9 @@ public class ConfigExportImportService {
             if (regras.influencia().config() != null) {
                 influenciaService.gravarConfig(jogoId, regras.influencia().config());
             }
+        }
+        if (regras.conflito() != null) {
+            regrasConflitoService.importar(jogoId, regras.conflito());
         }
         if (Boolean.TRUE.equals(regras.badalaresLigados())) {
             if (partes == null) {

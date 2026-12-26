@@ -86,7 +86,7 @@ public class BuscaAnotacoesService {
     }
 
     /** Sem acento e em minúsculas, letra por letra: as posições continuam as do texto. */
-    private static String comparavel(String texto) {
+    public static String comparavel(String texto) {
         char[] letras = Normalizer.normalize(texto, Normalizer.Form.NFC).toCharArray();
         for (int i = 0; i < letras.length; i++) {
             char c = letras[i];

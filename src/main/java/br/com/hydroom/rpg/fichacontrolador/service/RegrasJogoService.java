@@ -56,7 +56,7 @@ public class RegrasJogoService {
     private static final Set<Integer> DADOS = Set.of(4, 6, 8, 10, 12, 20);
     /** Só mudam a tela: não entram em conta nenhuma nem guardam nada na ficha. */
     private static final Set<ParteDoJogo> SO_DE_TELA = Set.of(ParteDoJogo.DADO_TESTE, ParteDoJogo.ROLAR_DADOS,
-            ParteDoJogo.BADALARES);
+            ParteDoJogo.BADALARES, ParteDoJogo.CONFLITO);
 
     /** Ligar ou desligar não recalcula ficha nenhuma. */
     private static final Set<ParteDoJogo> SEM_RECALCULO = Stream
@@ -560,7 +560,7 @@ public class RegrasJogoService {
             case RENASCIMENTO -> "f.renascimentos > 0 or coalesce(f.ascensoes, 0) > 0";
             case INFLUENCIA -> "exists (select 1 from InfluenciaLancamento l "
                     + "where l.fichaId = f.id and l.desfeito = false)";
-            case HABILIDADES, DADO_TESTE, ROLAR_DADOS, COMPANHEIROS, BADALARES ->
+            case HABILIDADES, DADO_TESTE, ROLAR_DADOS, COMPANHEIROS, BADALARES, CONFLITO ->
                     throw new IllegalStateException("A parte não conta fichas");
         };
     }
@@ -577,7 +577,7 @@ public class RegrasJogoService {
             case CONDICOES -> "As condições deixam de contar e ficam guardadas.";
             case RENASCIMENTO -> "Os dados da escada somem. O que já conta na ficha fica.";
             case INFLUENCIA -> "Os níveis somem das telas. Os lançamentos ficam guardados.";
-            case HABILIDADES, DADO_TESTE, ROLAR_DADOS, COMPANHEIROS, BADALARES ->
+            case HABILIDADES, DADO_TESTE, ROLAR_DADOS, COMPANHEIROS, BADALARES, CONFLITO ->
                     throw new IllegalStateException("A parte não conta fichas");
         };
     }

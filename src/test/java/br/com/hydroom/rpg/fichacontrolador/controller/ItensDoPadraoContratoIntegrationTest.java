@@ -43,7 +43,7 @@ class ItensDoPadraoContratoIntegrationTest extends ContratoMvcTestBase {
         String id = jogo.getId().toString();
 
         como(mestre, get(ROTA).param("jogoId", id)).andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(194)))
+                .andExpect(jsonPath("$", hasSize(338)))
                 .andExpect(jsonPath("$[0].situacao").value("JA_EXISTE"));
         como(mestre, post(ROTA).param("jogoId", id).content(TOCHA)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.ignorados").value(1))

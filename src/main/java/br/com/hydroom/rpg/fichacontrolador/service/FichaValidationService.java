@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import java.util.stream.Collectors;
 import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
@@ -7,6 +8,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.OrigemVantagem;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoPreRequisito;
 import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoNivelRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.RacaClassePermitidaRepository;
+import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoRacaRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.VantagemPreRequisitoRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaVantagemRepository;
 import lombok.RequiredArgsConstructor;
@@ -35,6 +37,7 @@ public class FichaValidationService {
     private final FichaVantagemRepository fichaVantagemRepository;
     private final RacaClassePermitidaRepository racaClassePermitidaRepository;
     private final ConfiguracaoNivelRepository nivelConfigRepository;
+    private final ConfiguracaoRacaRepository racaRepository;
 
     /**
      * Valida se os pontos de atributo distribuídos não excedem o total acumulado da ficha.
@@ -139,6 +142,22 @@ public class FichaValidationService {
                     "Classe '" + ficha.getClasse().getNome()
                             + "' não é permitida para a raça '" + ficha.getRaca().getNome() + "'");
         }
+    }
+
+    /**
+     * A outra metade da regra: a classe também precisa aceitar a raça. Só na criação e na troca de raça
+     * ou classe; fora de {@link #validarTudo}, para a ficha já montada continuar salvando.
+     */
+    public void validarRacaAceitaPelaClasse(Ficha ficha) {
+        if (ficha.getRaca() == null || ficha.getClasse() == null) return;
+
+        List<Long> racaIds = ficha.getClasse().getRacaIds();
+        if (racaIds.isEmpty() || racaIds.contains(ficha.getRaca().getId())) return;
+
+        String nomes = racaRepository.findAllById(racaIds).stream()
+                .map(Raca::getNome).sorted().collect(Collectors.joining(", "));
+        throw new BusinessException("Classe '" + ficha.getClasse().getNome() + "' é só para: "
+                + (nomes.isEmpty() ? "nenhuma raça deste jogo" : nomes));
     }
 
     /** Falso quando a vantagem é restrita a raças ou classes e a ficha não é uma delas. */

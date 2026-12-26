@@ -17,13 +17,17 @@ import br.com.hydroom.rpg.fichacontrolador.repository.ClasseBonusRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoAptidaoRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoClasseRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.BonusConfigRepository;
+import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoRacaRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 /**
  * Service para gerenciamento de configurações de Classes de Personagem.
@@ -55,6 +59,9 @@ public class ClasseConfiguracaoService extends AbstractConfiguracaoService<Class
 
     @Autowired
     private Eventos eventos;
+
+    @Autowired
+    private ConfiguracaoRacaRepository racaRepository;
 
     public ClasseConfiguracaoService(ConfiguracaoClasseRepository repository) {
         super(repository, "Classe");
@@ -112,6 +119,31 @@ public class ClasseConfiguracaoService extends AbstractConfiguracaoService<Class
         existente.setNome(atualizado.getNome());
         existente.setDescricao(atualizado.getDescricao());
         existente.setOrdemExibicao(atualizado.getOrdemExibicao());
+        existente.setRacaIds(new ArrayList<>(atualizado.getRacaIds()));
+        existente.setInsolita(atualizado.getInsolita());
+    }
+
+    /** O restaurado preserva as coleções: sem isto as raças antigas voltariam. */
+    @Override
+    protected void copiarSubRegistros(ClassePersonagem restaurado, ClassePersonagem nova) {
+        restaurado.setRacaIds(new ArrayList<>(nova.getRacaIds()));
+    }
+
+    /**
+     * Põe as raças, que o mapper deixa de fora. Nulo mantém o que está; lista vazia limpa. Id que a classe
+     * já tinha passa, mesmo com a raça excluída.
+     */
+    public void ligar(ClassePersonagem classe, Long jogoId, List<Long> racaIds) {
+        if (racaIds == null) {
+            return;
+        }
+        List<Long> racas = racaIds.stream().filter(Objects::nonNull).distinct()
+                .collect(Collectors.toCollection(ArrayList::new));
+        racas.stream()
+                .filter(id -> !classe.getRacaIds().contains(id))
+                .forEach(id -> racaRepository.findById(id).filter(doJogo(jogoId))
+                        .orElseThrow(() -> new ResourceNotFoundException("Raca", id)));
+        classe.setRacaIds(racas);
     }
 
     // ===== CLASSE BONUS =====

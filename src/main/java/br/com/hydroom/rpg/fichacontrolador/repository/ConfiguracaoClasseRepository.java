@@ -62,4 +62,9 @@ public interface ConfiguracaoClasseRepository extends JpaRepository<ClassePerson
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT c FROM ClassePersonagem c WHERE c.id = :id")
     Optional<ClassePersonagem> travar(@Param("id") Long id);
+
+    /** Inclui as excluídas: o nome delas continua ocupado pela chave única. */
+    @org.springframework.data.jpa.repository.Query(
+            value = "SELECT LOWER(nome) FROM classes_personagem WHERE jogo_id = :jogoId", nativeQuery = true)
+    List<String> nomesUsadosNoJogo(@org.springframework.data.repository.query.Param("jogoId") Long jogoId);
 }

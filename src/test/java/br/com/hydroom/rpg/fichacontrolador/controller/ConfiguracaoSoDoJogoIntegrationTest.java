@@ -181,8 +181,11 @@ class ConfiguracaoSoDoJogoIntegrationTest extends ContratoMvcTestBase {
     @Test
     @DisplayName("ADMIN fora do jogo continua editando")
     void adminEdita() throws Exception {
-        como(criarUsuario("Admin", "ADMIN"), put(CONFIG + "/generos/{id}", ids.get("generos"))
+        Usuario admin = criarUsuario("Admin", "ADMIN");
+        como(admin, put(CONFIG + "/generos/{id}", ids.get("generos"))
                 .content("{\"nome\":\"Do admin\"}")).andExpect(status().isOk());
+        como(admin, post("/api/jogos/{j}/config/habilidades/padrao", jogo.getId())
+                .content("{\"classeIds\":[%d]}".formatted(ids.get("classes")))).andExpect(status().isOk());
     }
 
     // ==================== LEITURA ====================

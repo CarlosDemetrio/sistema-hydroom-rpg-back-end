@@ -220,6 +220,15 @@ public class ConfigExportImportService {
                 .toList();
 
         var classes = listaClasses.stream()
+                // Restrita só a raças excluídas não vai no arquivo: chegaria aberta a todos
+                .filter(c -> {
+                    boolean fica = c.getRacaIds().isEmpty() || c.getRacaIds().stream().anyMatch(nomesRacas::containsKey);
+                    if (!fica) {
+                        log.warn("Exportação do jogo {}: classe '{}' fica de fora, nenhuma raça dela existe mais",
+                                jogoId, c.getNome());
+                    }
+                    return fica;
+                })
                 .map(c -> new ConfigExportResponse.ClasseExport(
                         c.getNome(), c.getDescricao(), c.getOrdemExibicao(),
                         porId(classeBonusRepository.findByClasseId(c.getId()), ClasseBonus::getId).stream()
@@ -247,7 +256,9 @@ public class ConfigExportImportService {
                                         e.isObrigatorio(), e.getGrupoEscolha(), e.getQuantidade()))
                                 .filter(e -> e.itemNome() != null)
                                 .toList(),
-                        dinheiroDoArquivo(dinheiroRepository.findByClasseId(c.getId()), nomesMoedas)))
+                        dinheiroDoArquivo(dinheiroRepository.findByClasseId(c.getId()), nomesMoedas),
+                        c.getRacaIds().stream().map(nomesRacas::get).filter(Objects::nonNull).toList(),
+                        c.getInsolita()))
                 .toList();
 
         var dadosProspeccao = ativos(dadoProspeccaoRepository.findByJogoIdOrderByOrdemExibicao(jogoId)).stream()
@@ -591,6 +602,7 @@ public class ConfigExportImportService {
                     .jogo(jogo)
                     .nome(item.nome())
                     .descricao(item.descricao())
+                    .insolita(item.insolita())
                     .ordemExibicao(ou(item.ordemExibicao(), 0))
                     .build(), classeRepository::save)
                     .ifPresent(gravada -> classesNovas.put(gravada, item));
@@ -679,6 +691,8 @@ public class ConfigExportImportService {
                     .build(), aparenciaConferida(item)), racaRepository::save)
                     .ifPresent(gravada -> racasNovas.put(gravada, item));
         }
+
+        ligarRacasDasClasses(jogoId, classesNovas);
 
         // Categorias de vantagem
         for (var item : request.categoriasVantagem()) {
@@ -1635,6 +1649,41 @@ public class ConfigExportImportService {
         });
     }
 
+    /** Segunda passada, depois das raças e só nas classes gravadas agora. */
+    private void ligarRacasDasClasses(Long jogoId,
+            Map<ClassePersonagem, ConfigExportResponse.ClasseExport> classesNovas) {
+        Map<String, Long> racas = racaRepository.findByJogoIdOrderByOrdemExibicao(jogoId).stream()
+                .collect(Collectors.toMap(r -> r.getNome().toLowerCase(), Raca::getId, (a, b) -> a));
+        var semRaca = new ArrayList<ClassePersonagem>();
+        classesNovas.forEach((classe, item) -> {
+            if (lista(item.racas()).isEmpty()) {
+                return;
+            }
+            List<Long> delas = new ArrayList<>();
+            for (String raca : item.racas()) {
+                Long id = racas.get(String.valueOf(raca).toLowerCase());
+                if (id == null) {
+                    log.warn("Importação no jogo {}: classe '{}' sem a raça '{}', que o jogo não tem",
+                            jogoId, classe.getNome(), raca);
+                } else if (!delas.contains(id)) {
+                    delas.add(id);
+                }
+            }
+            if (delas.isEmpty()) {
+                log.warn("Importação no jogo {}: classe '{}' fica de fora, o jogo não tem nenhuma raça dela",
+                        jogoId, classe.getNome());
+                semRaca.add(classe);
+            } else {
+                classe.setRacaIds(delas);
+            }
+        });
+        semRaca.forEach(classe -> {
+            classesNovas.remove(classe);
+            // A que voltou de excluída volta a ficar excluída; a criada agora sai
+            classe.delete();
+        });
+    }
+
     private <T extends BaseEntity> Optional<T> gravar(Class<T> tipo, Long jogoId, String coluna, Object valor,
             Record item, T dados, UnaryOperator<T> criar) {
         return gravar(tipo, jogoId, coluna, valor, item, null, null, dados, criar, id -> { });
@@ -1707,6 +1756,15 @@ public class ConfigExportImportService {
             } else if (nova.getClasseIds().isEmpty() && !h.classes().isEmpty()) {
                 // completar() devolveu o nível antigo
                 nova.setNivelMinimo(null);
+            }
+        }
+        // Arquivo sem o campo mantém as raças da classe restaurada, e o mesmo vale para a insólita
+        if (restaurado instanceof ClassePersonagem antiga && item instanceof ConfigExportResponse.ClasseExport c) {
+            if (c.racas() == null) {
+                ((ClassePersonagem) dados).setRacaIds(antiga.getRacaIds());
+            }
+            if (c.insolita() == null) {
+                ((ClassePersonagem) dados).setInsolita(antiga.getInsolita());
             }
         }
         validarRestauracao.accept(id);

@@ -975,3 +975,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - fix/be-juncao-11: criação livre + VersaoDasRegras completo; 180/0 nas 12 classes da área.
 - BE-119 aprovado (Pitangueira) e integrado em fix/be-juncao-11. Anotado, sem corrigir: desfazer o desfazer de um CURAR_TUDO não refaz o dano das partes (só por chamada direta).
 - FE-197 itens 1 a 9 entregues; importar ganha a opção de não trazer regras nem moedas.
+- Pacotes BE-120, FE-193, BE-121, FE-194 (Baobá) prontos. Decisão (o dono deixou comigo): conflito soma METADE da diferença ao dano; Baobá refaz conta, motor e números esperados.

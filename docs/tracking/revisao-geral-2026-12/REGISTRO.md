@@ -855,3 +855,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - Telas de itens: 6 ajustes entregues (0bc9d795, 657 verdes): 3a final Marimba. FE-173 (dois Mestres nos modelos de companheiro): Tabuleiro, branch fix/fe-modelos-conferencia.
 - Lote 6 congelado: suíte do servidor 2533 e das telas 5527, 0 falhas; varredura limpa. Falta o Vigia.
 - Telas de itens e kits APROVADAS (Marimba, 0bc9d795). Itens e kits completos nos dois lados, esperando o ok do dono (catálogo e ícones; preço dividido em jogo antigo). Fila: identificador por pedido no servidor para não duplicar item. Complemento pequeno com o Tabuleiro: "Fechar" liberado após 20 s em Trazer itens.
+- FE-173 entregue (4f62763d, 146 verdes): 3a Cotovia. Entra depois do lote 6, já congelado.

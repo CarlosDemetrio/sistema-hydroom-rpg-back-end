@@ -75,7 +75,7 @@ O item não conta a favor dele mesmo. E, depois de equipado, não sai sozinho se
 
 ## O catálogo de um jogo novo
 
-Um jogo novo nasce com 150 itens, o equipamento inicial das 12 classes e os preços em Prata: a Adaga vale 60. O Mestre muda, apaga e cria à vontade. Jogos que já existiam continuam como estavam.
+Um jogo novo nasce com 194 itens, o equipamento inicial das 12 classes e os preços em Prata: a Adaga vale 60. O Mestre muda, apaga e cria à vontade. Jogos que já existiam continuam como estavam. Em "Atualizar itens prontos", o Mestre vê o que o catálogo mudou e atualiza os itens que não alterou; os alterados ficam como estão. Um item equipado também pode aumentar ou diminuir a carga máxima, em kg.
 
 ## Quem pode pôr um item na mochila
 

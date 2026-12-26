@@ -30,6 +30,10 @@ class ItensDoPadraoContratoIntegrationTest extends ContratoMvcTestBase {
             como(quem, get(ROTA).param("jogoId", jogo.getId().toString())).andExpect(status().isForbidden());
             como(quem, post(ROTA).param("jogoId", jogo.getId().toString()).content(TOCHA))
                     .andExpect(status().isForbidden());
+            como(quem, get(ROTA + "/atualizacao").param("jogoId", jogo.getId().toString()))
+                    .andExpect(status().isForbidden());
+            como(quem, post(ROTA + "/atualizacao").param("jogoId", jogo.getId().toString()).content(TOCHA))
+                    .andExpect(status().isForbidden());
         }
     }
 
@@ -39,7 +43,7 @@ class ItensDoPadraoContratoIntegrationTest extends ContratoMvcTestBase {
         String id = jogo.getId().toString();
 
         como(mestre, get(ROTA).param("jogoId", id)).andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(150)))
+                .andExpect(jsonPath("$", hasSize(194)))
                 .andExpect(jsonPath("$[0].situacao").value("JA_EXISTE"));
         como(mestre, post(ROTA).param("jogoId", id).content(TOCHA)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.ignorados").value(1))
@@ -50,6 +54,21 @@ class ItensDoPadraoContratoIntegrationTest extends ContratoMvcTestBase {
                     .andExpect(status().isBadRequest());
         }
         como(mestre, post(ROTA).param("jogoId", id).content("{\"nomes\":[\"Sabre de Luz\"]}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("Jogo novo não tem o que atualizar; nome fora do catálogo é recusado")
+    void atualizacao() throws Exception {
+        String id = jogo.getId().toString();
+
+        como(mestre, get(ROTA + "/atualizacao").param("jogoId", id)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.itens", hasSize(0)))
+                .andExpect(jsonPath("$.novos").value(0));
+        como(mestre, post(ROTA + "/atualizacao").param("jogoId", id).content(TOCHA)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.atualizados").value(0))
+                .andExpect(jsonPath("$.ignorados").value(1));
+        como(mestre, post(ROTA + "/atualizacao").param("jogoId", id).content("{\"nomes\":[\"Sabre de Luz\"]}"))
                 .andExpect(status().isBadRequest());
     }
 }

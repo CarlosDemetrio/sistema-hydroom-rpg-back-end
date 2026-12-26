@@ -8,28 +8,35 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.SubcategoriaItem;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Map;
 
 @Component
 public class DefaultItensProvider {
 
+    /** Descrições de fábrica de antes: a que o jogo ainda tiver igual a uma destas pode ser trocada. */
+    public static final Map<String, String> DESCRICOES_ANTERIORES = Map.of(
+            "Comum", "Itens mundanos sem encantamento",
+            "Incomum", "Levemente encantado ou de qualidade excepcional",
+            "Raro", "Encantamento moderado, raramente encontrado",
+            "Muito Raro", "Encantamento poderoso, obra de artesão mestre",
+            "Épico", "Artefato de grande poder, história própria",
+            "Lendário", "Um dos poucos existentes no mundo",
+            "Único", "Criação única do Mestre, sem referência de custo");
+
     public List<RaridadeItemConfigDefault> getRaridades() {
         return List.of(
-            new RaridadeItemConfigDefault("Comum",      "#9d9d9d", 1, true,  0, 0, 0, 0, "Itens mundanos sem encantamento"),
-            new RaridadeItemConfigDefault("Incomum",    "#1eff00", 2, false, 1, 1, 1, 1, "Levemente encantado ou de qualidade excepcional"),
-            new RaridadeItemConfigDefault("Raro",       "#0070dd", 3, false, 1, 2, 1, 2, "Encantamento moderado, raramente encontrado"),
-            new RaridadeItemConfigDefault("Muito Raro", "#a335ee", 4, false, 2, 3, 2, 3, "Encantamento poderoso, obra de artesão mestre"),
-            new RaridadeItemConfigDefault("Épico",      "#ff8000", 5, false, 3, 4, 3, 4, "Artefato de grande poder, história própria"),
-            new RaridadeItemConfigDefault("Lendário",   "#e6cc80", 6, false, 4, 5, 4, 5, "Um dos poucos existentes no mundo"),
+            new RaridadeItemConfigDefault("Comum",      "#9d9d9d", 1, true,  0, 0, 0, 0, "Peça sem magia. Faz só o básico: o dado da arma, a defesa da armadura, a ajuda da ferramenta."),
+            new RaridadeItemConfigDefault("Incomum",    "#1eff00", 2, false, 1, 1, 1, 1, "Um toque de magia: um bônus pequeno."),
+            new RaridadeItemConfigDefault("Raro",       "#0070dd", 3, false, 1, 2, 1, 2, "Magia de verdade: bônus de até +2 e um efeito especial simples."),
+            new RaridadeItemConfigDefault("Muito Raro", "#a335ee", 4, false, 2, 3, 2, 3, "Obra de mestre: bônus de até +3 e um efeito especial forte."),
+            new RaridadeItemConfigDefault("Épico",      "#ff8000", 5, false, 3, 4, 3, 4, "Poder com preço: bônus de até +4, um efeito especial que decide lutas e uma contrapartida."),
+            new RaridadeItemConfigDefault("Lendário",   "#e6cc80", 6, false, 4, 5, 4, 5, "Um dos poucos do mundo: vários bônus de até +5 e um poder só dele."),
             new RaridadeItemConfigDefault("Único",      "#e268a8", 7, false, 0, 0, 0, 0, "Criação única do Mestre, sem referência de custo")
         );
     }
 
     private final List<ItemConfigDefault> itens = CatalogoPadraoDeItens.ler().itens().stream()
-            .map(i -> new ItemConfigDefault(i.nome(), i.raridade(), i.tipo(), i.peso(), i.valorEmPrata(),
-                    i.duracaoPadrao(), i.nivelMinimo(), i.propriedades(), i.ordemExibicao(),
-                    i.efeitos().stream().map(CatalogoPadraoDeItens.Efeito::paraDefault).toList(),
-                    i.descricao(), i.icone(), i.requisitos()))
-            .toList();
+            .map(CatalogoPadraoDeItens::paraDefault).toList();
 
     public List<TipoItemConfigDefault> getTipos() {
         return List.of(

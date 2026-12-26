@@ -5,6 +5,7 @@ import br.com.hydroom.rpg.fichacontrolador.dto.response.FaixaCargaResponse;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoItemEfeito;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoOrigem;
 import br.com.hydroom.rpg.fichacontrolador.repository.*;
 import br.com.hydroom.rpg.fichacontrolador.service.metricas.Medidas;
@@ -73,10 +74,11 @@ public class CargaService {
 
     /**
      * Limite em kg: a fórmula de ímpeto do atributo de carga, que o Mestre edita, sobre o total sem a
-     * penalidade de peso, para não haver laço. Zero é sem limite.
+     * penalidade de peso, para não haver laço, mais os {@code BONUS_CARGA} dos itens equipados.
+     * Zero é sem limite: sem limite fica sem limite, e o bônus negativo nunca passa de 1 kg.
      */
     public BigDecimal limite(Long fichaId, List<FichaAtributo> atributos) {
-        return atributos.stream()
+        BigDecimal daFormula = atributos.stream()
                 .map(FichaAtributo::getAtributoConfig)
                 .filter(Objects::nonNull)
                 .findFirst()
@@ -84,6 +86,23 @@ public class CargaService {
                         .daFicha(PapeisDeAtributo.Papel.CARGA, atributos))
                 .map(a -> pela(a.getAtributoConfig().getFormulaImpeto(), totalSemPenalidadeDePeso(fichaId, a)))
                 .orElse(BigDecimal.ZERO);
+        if (daFormula.signum() <= 0) {
+            return daFormula;
+        }
+        int dosItens = cargaDosItens(fichaId, atributos.getFirst().getAtributoConfig().getJogo().getId());
+        return dosItens == 0 ? daFormula : daFormula.add(BigDecimal.valueOf(dosItens)).max(BigDecimal.ONE);
+    }
+
+    /** Mesma regra dos outros efeitos de item: equipado, e não quebrado com a durabilidade ligada. */
+    private int cargaDosItens(Long fichaId, Long jogoId) {
+        boolean itemQuebra = partesDoJogoService.ligada(jogoId, ParteDoJogo.DURABILIDADE);
+        return fichaItemRepository.findByFichaIdWithDetails(fichaId).stream()
+                .filter(i -> i.isEquipado() && i.getItemConfig() != null)
+                .filter(i -> !(itemQuebra && Integer.valueOf(0).equals(i.getDuracaoAtual())))
+                .flatMap(i -> i.getItemConfig().getEfeitos().stream())
+                .filter(e -> e.getTipoEfeito() == TipoItemEfeito.BONUS_CARGA)
+                .mapToInt(e -> ouZero(e.getValorFixo()))
+                .sum();
     }
 
     public BigDecimal limite(Long fichaId) {

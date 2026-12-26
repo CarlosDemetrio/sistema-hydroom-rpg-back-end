@@ -206,6 +206,7 @@ class ConfiguracaoSoDoJogoIntegrationTest extends ContratoMvcTestBase {
                     || rota.caminho().contains("companheiro-modelos")
                     || rota.caminho().contains("/badalares")
                     || rota.caminho().endsWith("/itens/padrao")
+                    || rota.caminho().endsWith("/itens/padrao/atualizacao")
                     || rota.caminho().endsWith("/habilidades/padrao");
             int codigo = chamar(jogador, rota, jogo.getId());
             if (codigo != (npc ? 403 : 200)) erros.add("Jogador " + rota.nome() + " -> " + codigo);

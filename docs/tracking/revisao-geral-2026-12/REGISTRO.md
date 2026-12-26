@@ -761,3 +761,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - 00:25: agentes retomados. FE-140 integrado em fix/fe-juncao-7. BE-91 em 3a (Vedeta); FE-117 e FE-141 em 3a (Cotovia).
 - FE-105 pronto (b1130bdf); último toque das aspas com a Sabiá. FE-117: 1 ajuste com o Pião.
 - FE-141 APROVADO e integrado em fix/fe-juncao-7.
+- FE-105 integrado em fix/fe-juncao-7 (depende do BE-72, já no ar). Sabiá dispensada.

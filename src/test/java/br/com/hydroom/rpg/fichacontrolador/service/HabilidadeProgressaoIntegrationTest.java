@@ -20,6 +20,10 @@ import br.com.hydroom.rpg.fichacontrolador.repository.JogoParticipanteRepository
 import br.com.hydroom.rpg.fichacontrolador.repository.UsuarioRepository;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.HabilidadeConfigService;
 import jakarta.persistence.EntityManager;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarRegrasJogoRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ConfigImportRequest;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.EntregaHabilidade;
+import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -52,6 +56,10 @@ class HabilidadeProgressaoIntegrationTest {
     @Autowired private JogoParticipanteRepository participanteRepository;
     @Autowired private UsuarioRepository usuarioRepository;
     @Autowired private EntityManager entityManager;
+    @Autowired private RegrasJogoService regras;
+    @Autowired private JogoDuplicacaoService duplicacao;
+    @Autowired private ConfigExportImportService arquivo;
+    @Autowired private ObjectMapper json;
 
     private Usuario mestre;
     private Usuario jogador;
@@ -129,6 +137,29 @@ class HabilidadeProgressaoIntegrationTest {
         assertThatThrownBy(() -> cadastro.deletar(primeira.getId()))
                 .isInstanceOf(ConflictException.class)
                 .hasMessageContaining("Golpe Quebra-Guarda");
+    }
+
+    @Test
+    @DisplayName("Quem entrega a habilidade: nasce com o jogador e a troca vai na duplicação e no arquivo")
+    void regraDeEntrega() {
+        assertThat(regras.buscar(jogo.getId()).entregaHabilidade()).isEqualTo(EntregaHabilidade.JOGADOR_ADICIONA);
+
+        entrega(EntregaHabilidade.MESTRE_ENTREGA);
+        sincronizar();
+        Long copia = duplicacao.duplicar(jogo.getId(), "Cópia " + UUID.randomUUID()).getId();
+        Long destino = jogoService.criarJogo(CriarJogoRequest.builder().nome("Destino " + UUID.randomUUID()).build())
+                .getId();
+        sincronizar();
+        arquivo.importar(destino, json.convertValue(arquivo.exportar(jogo.getId()), ConfigImportRequest.class));
+        sincronizar();
+
+        assertThat(regras.buscar(copia).entregaHabilidade()).isEqualTo(EntregaHabilidade.MESTRE_ENTREGA);
+        assertThat(regras.buscar(destino).entregaHabilidade()).isEqualTo(EntregaHabilidade.MESTRE_ENTREGA);
+    }
+
+    private void entrega(EntregaHabilidade entrega) {
+        regras.atualizar(jogo.getId(), new AtualizarRegrasJogoRequest(
+                null, null, null, null, null, null, null, null, null, null, null, entrega));
     }
 
     private void mudar(Long id, List<Long> classeIds, Integer nivel, Long evoluiDeId) {

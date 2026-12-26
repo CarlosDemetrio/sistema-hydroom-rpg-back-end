@@ -476,7 +476,8 @@ public class ConfigExportImportService {
                 tabelaNpcService.exportar(jogoId),
                 new ConfigExportResponse.InfluenciaExport(partes.ligada(ParteDoJogo.INFLUENCIA),
                         influenciaService.configGravada(jogoId)),
-                partes.ligada(ParteDoJogo.BADALARES) ? true : null);
+                partes.ligada(ParteDoJogo.BADALARES) ? true : null,
+                partes.entregaHabilidade());
 
         log.info("Configurações exportadas do jogo ID={}", jogoId);
         return new ConfigExportResponse(
@@ -991,7 +992,9 @@ public class ConfigExportImportService {
                         regras.subirNivelRecupera(),
                         regras.dadoTeste(),
                         regras.evolucaoCompanheiro(),
-                        regras.limiteCompanheiros()));
+                        regras.limiteCompanheiros(),
+                        null,
+                        regras.entregaHabilidade()));
         if (regras.faixasCarga() != null) {
             importarFaixas(jogoId, regras.faixasCarga());
         }

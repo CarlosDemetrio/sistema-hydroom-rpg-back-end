@@ -190,6 +190,7 @@ public class JogoDuplicacaoService {
                         .entradaComAprovacao(origem.getEntradaComAprovacao())
                         .evolucaoCompanheiro(origem.getEvolucaoCompanheiro())
                         .limiteCompanheiros(origem.getLimiteCompanheiros())
+                        .entregaHabilidade(origem.getEntregaHabilidade())
                         .influenciaLigada(origem.getInfluenciaLigada())
                         .influencia(origem.getInfluencia())
                         .badalaresLigados(origem.getBadalaresLigados())

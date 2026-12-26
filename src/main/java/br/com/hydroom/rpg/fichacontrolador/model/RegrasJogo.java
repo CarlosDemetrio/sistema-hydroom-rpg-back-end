@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.model;
 
+import br.com.hydroom.rpg.fichacontrolador.model.enums.EntregaHabilidade;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.EvolucaoCompanheiro;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ModoCustoVantagem;
 import jakarta.persistence.*;
@@ -86,6 +87,11 @@ public class RegrasJogo extends BaseEntity {
     @Enumerated(EnumType.STRING)
     @Column(name = "evolucao_companheiro", length = 20)
     private EvolucaoCompanheiro evolucaoCompanheiro;
+
+    /** Nulo é JOGADOR_ADICIONA. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "entrega_habilidade", length = 20)
+    private EntregaHabilidade entregaHabilidade;
 
     /** Companheiros em jogo por ficha. Nulo é sem limite. */
     @Column(name = "limite_companheiros")

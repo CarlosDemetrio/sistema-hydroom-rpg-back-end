@@ -102,11 +102,13 @@ public record ConfigExportResponse(
             /* Nulo em arquivo antigo: a Influência do jogo fica como está */
             InfluenciaExport influencia,
             /* Só vem verdadeiro: ligar os Badalares. Nulo deixa como está */
-            Boolean badalaresLigados
+            Boolean badalaresLigados,
+            /* Nulo em arquivo antigo: a escolha do jogo fica como está */
+            br.com.hydroom.rpg.fichacontrolador.model.enums.EntregaHabilidade entregaHabilidade
     ) {
         public RegrasExport(List<String> partesDesligadas, Boolean danoMembroAfetaVidaTotal,
                             List<FaixaCargaExport> faixasCarga) {
-            this(partesDesligadas, danoMembroAfetaVidaTotal, faixasCarga, null, null, null, null, null, null, null, null, null, null, null, null);
+            this(partesDesligadas, danoMembroAfetaVidaTotal, faixasCarga, null, null, null, null, null, null, null, null, null, null, null, null, null);
         }
     }
 

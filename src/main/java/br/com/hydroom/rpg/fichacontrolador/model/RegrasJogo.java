@@ -52,6 +52,10 @@ public class RegrasJogo extends BaseEntity {
     @Column(name = "dano_membro_afeta_vida")
     private Boolean danoMembroAfetaVidaTotal;
 
+    /** O dano que passa do membro continua na vida. Nulo é falso: se perde. */
+    @Column(name = "dano_excedente_continua")
+    private Boolean danoExcedenteContinua;
+
     /** Subir de nível recupera vida e essência. Nulo é verdadeiro. */
     @Column(name = "subir_nivel_recupera")
     private Boolean subirNivelRecupera;

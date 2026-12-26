@@ -101,7 +101,7 @@ public class RegrasJogoService {
                 partes.modoCustoVantagem(),
                 efetivos.vida(), efetivos.essencia(), efetivos.carga(), partes.subirNivelRecupera(),
                 partes.dadoTeste(), partes.evolucaoCompanheiro(), partes.limiteCompanheiros(),
-                partes.entradaComAprovacao());
+                partes.entradaComAprovacao(), partes.danoExcedenteContinua());
     }
 
     /** Recalcula as fichas só quando algo mudou de fato. */
@@ -128,6 +128,10 @@ public class RegrasJogoService {
         }
         Boolean afetaVida = request.danoMembroAfetaVidaTotal();
         boolean mudaVida = afetaVida != null && afetaVida != antes.danoMembroAfetaVidaTotal();
+
+        // Só vale para o próximo golpe: não recalcula ficha
+        Boolean excedente = request.danoExcedenteContinua();
+        boolean mudaExcedente = excedente != null && excedente != antes.danoExcedenteContinua();
 
         Boolean recupera = request.subirNivelRecupera();
         boolean mudaRecupera = recupera != null && recupera != antes.subirNivelRecupera();
@@ -169,7 +173,7 @@ public class RegrasJogoService {
                 .anyMatch(parte -> !SEM_RECALCULO.contains(parte)) || mudaVida || mudaPapel;
 
         if (mudaCalculo || mudaParte || mudaDado || mudaModo || mudaRecupera
-                || mudaEvolucao || mudaLimite || mudaEntrada
+                || mudaEvolucao || mudaLimite || mudaEntrada || mudaExcedente
                 || !escolhas.isEmpty()) {
             // Trocar a evolução espera o XP que está sendo dado, e trava todas, na ordem, antes de gravar a primeira
             if (mudaModo || mudaEvolucao) {
@@ -196,6 +200,9 @@ public class RegrasJogoService {
             }
             if (mudaModo) {
                 regras.setModoCustoVantagem(modo);
+            }
+            if (mudaExcedente) {
+                regras.setDanoExcedenteContinua(excedente);
             }
             if (mudaRecupera) {
                 regras.setSubirNivelRecupera(recupera);

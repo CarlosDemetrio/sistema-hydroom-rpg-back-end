@@ -129,7 +129,8 @@ public class RecuperacaoDoNivel {
         List<FichaVidaMembro> membros = membroRepository.findByFichaId(ficha.getId());
         // Como no restaurar: o que veio antes não se desfaz por cima da vida cheia. Item fica de fora.
         acaoRepository.findByFichaIdAndRestauradaIsNull(ficha.getId()).stream()
-                .filter(a -> a.vidaGravada() != 0 || a.essenciaGravada() != 0 || a.getMembroId() != null)
+                .filter(a -> a.vidaGravada() != 0 || a.essenciaGravada() != 0 || a.getMembroId() != null
+                        || a.getMembrosCurados() != null)
                 .forEach(a -> a.setRestaurada(true));
         // As condições continuam: só o descanso as encerra
         FichaVidaService.encher(vida, partes.ligada(ParteDoJogo.ESSENCIA) ? essencia : null, membros);

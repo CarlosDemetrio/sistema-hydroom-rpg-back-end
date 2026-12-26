@@ -174,6 +174,20 @@ public class FichaCalculationService {
         return atualAposGravar(total, teto, gravada, de - danoNovo);
     }
 
+    /** Efeito de um golpe (negativo) ou cura (positivo) numa parte: o que mudou nela, o dano a gravar e o que vai para a vida. */
+    public record GolpeNoMembro(int membro, int danoNovo, int naVida) {}
+
+    public static GolpeNoMembro golpeNoMembro(int vida, int dano, int valor, boolean excedenteContinua) {
+        int cheia = Math.max(0, vida);
+        int efetivo = Math.min(Math.max(0, dano), cheia); // golpes antigos passavam da vida da parte
+        if (valor < 0) {
+            int entra = Math.min(-valor, cheia - efetivo);
+            return new GolpeNoMembro(-entra, dano + entra, excedenteContinua ? valor : -entra);
+        }
+        int volta = Math.min(valor, efetivo);
+        return new GolpeNoMembro(volta, volta == 0 ? dano : efetivo - volta, volta);
+    }
+
     /**
      * Vida ou essência a guardar quando se pede um valor. Com penalidade temporária o teto passa do
      * total, e a tela só mostra até o total: pedir o total ou mais nunca diminui o que está guardado.

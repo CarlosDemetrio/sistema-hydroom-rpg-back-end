@@ -180,6 +180,7 @@ public class JogoDuplicacaoService {
                         .jogo(novoJogo)
                         .partesDesligadas(new LinkedHashSet<>(origem.getPartesDesligadas()))
                         .danoMembroAfetaVidaTotal(origem.getDanoMembroAfetaVidaTotal())
+                        .danoExcedenteContinua(origem.getDanoExcedenteContinua())
                         .modoCustoVantagem(origem.getModoCustoVantagem())
                         .subirNivelRecupera(origem.getSubirNivelRecupera())
                         .dadoTeste(origem.getDadoTeste())
@@ -391,6 +392,7 @@ public class JogoDuplicacaoService {
                     .jogo(novoJogo)
                     .nome(original.getNome())
                     .porcentagemVida(original.getPorcentagemVida())
+                    .posicao(original.getPosicao())
                     .ordemExibicao(original.getOrdemExibicao())
                     .build()));
     }

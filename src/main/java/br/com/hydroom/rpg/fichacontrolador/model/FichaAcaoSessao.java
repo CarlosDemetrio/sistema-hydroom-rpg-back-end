@@ -63,6 +63,14 @@ public class FichaAcaoSessao {
     @Column(name = "membro_id")
     private Long membroId;
 
+    /** Como o {@code vidaCorte}: quanto o efeito mostrado na parte difere do dano gravado. */
+    @Column(name = "membro_corte")
+    private Integer membroCorte;
+
+    /** Só no "curar tudo": {@code membroId:dano} de cada parte curada, separados por vírgula. */
+    @Column(name = "membros_curados", columnDefinition = "TEXT")
+    private String membrosCurados;
+
     @Column(name = "item_id")
     private Long itemId;
 
@@ -96,6 +104,10 @@ public class FichaAcaoSessao {
     /** O que a ação mudou de fato na vida gravada. */
     public int vidaGravada() {
         return vida - (vidaCorte != null ? vidaCorte : 0);
+    }
+
+    public int membroGravado() {
+        return membroValor - (membroCorte != null ? membroCorte : 0);
     }
 
     public int essenciaGravada() {

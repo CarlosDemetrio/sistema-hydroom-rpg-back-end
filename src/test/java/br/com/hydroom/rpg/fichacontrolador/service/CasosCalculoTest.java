@@ -92,8 +92,17 @@ class CasosCalculoTest {
             case "membroPerdido" -> FichaVidaMembro.builder().vida(i(e, "vida")).danoRecebido(i(e, "dano")).build()
                     .isPerdido() ? 1 : 0;
 
+            case "golpeMembro" -> golpe(e).membro();
+            case "golpeDano" -> golpe(e).danoNovo();
+            case "golpeVida" -> golpe(e).naVida();
+
             default -> throw new IllegalArgumentException("Tipo de caso desconhecido: " + tipo);
         };
+    }
+
+    private static FichaCalculationService.GolpeNoMembro golpe(JsonNode e) {
+        return FichaCalculationService.golpeNoMembro(i(e, "vida"), i(e, "dano"), i(e, "valor"),
+                e.get("continua").asBoolean());
     }
 
     private static Ficha ficha(JsonNode e) {

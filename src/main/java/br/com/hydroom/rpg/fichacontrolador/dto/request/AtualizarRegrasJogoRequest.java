@@ -13,7 +13,19 @@ public record AtualizarRegrasJogoRequest(Map<ParteDoJogo, Boolean> partes, Boole
                                          Boolean subirNivelRecupera, Integer dadoTeste,
                                          EvolucaoCompanheiro evolucaoCompanheiro,
                                          /* 0 tira o limite */
-                                         Integer limiteCompanheiros, Boolean entradaComAprovacao) {
+                                         Integer limiteCompanheiros, Boolean entradaComAprovacao,
+                                         Boolean danoExcedenteContinua) {
+
+    public AtualizarRegrasJogoRequest(Map<ParteDoJogo, Boolean> partes, Boolean danoMembroAfetaVidaTotal,
+                                      ModoCustoVantagem modoCustoVantagem,
+                                      Long atributoVidaId, Long atributoEssenciaId, Long atributoCargaId,
+                                      Boolean subirNivelRecupera, Integer dadoTeste,
+                                      EvolucaoCompanheiro evolucaoCompanheiro, Integer limiteCompanheiros,
+                                      Boolean entradaComAprovacao) {
+        this(partes, danoMembroAfetaVidaTotal, modoCustoVantagem, atributoVidaId, atributoEssenciaId,
+                atributoCargaId, subirNivelRecupera, dadoTeste, evolucaoCompanheiro, limiteCompanheiros,
+                entradaComAprovacao, null);
+    }
 
     public AtualizarRegrasJogoRequest(Map<ParteDoJogo, Boolean> partes, Boolean danoMembroAfetaVidaTotal,
                                       ModoCustoVantagem modoCustoVantagem,

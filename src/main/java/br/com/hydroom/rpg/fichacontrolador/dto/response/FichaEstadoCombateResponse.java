@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.dto.response;
 
+import br.com.hydroom.rpg.fichacontrolador.model.enums.PosicaoNoCorpo;
 import java.util.List;
 
 /**
@@ -42,6 +43,8 @@ public record FichaEstadoCombateResponse(
             int vida,
             int danoRecebido,
             int vidaRestante,
-            boolean perdido
+            boolean perdido,
+            /* A efetiva: a gravada ou a do nome */
+            PosicaoNoCorpo posicao
     ) {}
 }

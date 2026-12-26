@@ -360,9 +360,6 @@ public class DefaultVantagensProvider {
             case "TPER" -> List.of(
                 efeito(TipoEfeito.BONUS_DERIVADO, null, null, "Reflexo", null, null, new BigDecimal("-1"), null, "-1 de Reflexo")
             );
-            case "VPCR" -> List.of(
-                efeito(TipoEfeito.FORMULA_CUSTOMIZADA, null, null, null, null, null, null, null, "Excedente do teste de Percepção vira bônus de reação")
-            );
             case "VCCO" -> List.of(
                 efeito(TipoEfeito.FORMULA_CUSTOMIZADA, null, null, null, null, null, null, null, "Estima o bônus principal do alvo; cada nível reduz o erro em 10")
             );
@@ -405,7 +402,7 @@ public class DefaultVantagensProvider {
             case "VAEC" -> List.of(prerequisito("VAA", 1), renascimentos(1));
             case "VPCO" -> List.of(renascimentos(2));
             case "VCDA", "VUSI", "VESC", "VAI", "VDNL", "VATD", "VSNM", "VPBF", "VMEI",
-                    "VPCR", "VCCO", "VAMO", "VIGU", "VPRF",
+                    "VCCO", "VAMO", "VIGU", "VPRF",
                     "VFOL", "VHAD", "VHSI", "VIAH", "VCFO" -> List.of(renascimentos(1));
             default -> List.of();
         };
@@ -556,7 +553,7 @@ public class DefaultVantagensProvider {
                 "Influência e contatos em uma organização. Posição por nível: 1 associado, 2 membro, 3 respeitado, 4 oficial, 5 líder local, 6 conselho, 7 alto comando, 8 líder regional, 9 líder supremo, 10 controlador oculto.",
                 3, "7", "Influência em organização com dezenas de membros por nível", "VANTAGEM", CAT, 35),
             vantagem("VCAP", "Capangas",
-                "Seguidores leais. Por nível (máximo, força): 1: 1 fraco; 2: 2 fracos; 3: 3 regulares; 4: 5 regulares; 5: 8 treinados; 6: 2 treinados; 7: 20 veteranos; 8: 30 veteranos; 9: 50 de elite; 10: 100+ de elite superior. Manutenção mensal por indivíduo, na moeda da mesa: fraco 5 Bronze, regular 1 Prata, treinado 3 Prata, veterano 1 Ouro, elite 3 Ouro, elite superior 5 Ouro.",
+                "Seguidores leais. Por nível (máximo, força): 1: 1 fraco; 2: 2 fracos; 3: 3 regulares; 4: 5 regulares; 5: 8 treinados; 6: 12 treinados; 7: 20 veteranos; 8: 30 veteranos; 9: 50 de elite; 10: 100+ de elite superior. Manutenção mensal por indivíduo, na moeda da mesa: fraco 5 Bronze, regular 1 Prata, treinado 3 Prata, veterano 1 Ouro, elite 3 Ouro, elite superior 5 Ouro.",
                 5, "5", "+1 aliado ou capanga leal por nível", "VANTAGEM", CAT, 36)
         );
     }
@@ -597,36 +594,33 @@ public class DefaultVantagensProvider {
             vantagem("VMEI", "Memória Eidética",
                 "Lembra de experiências com detalhes completos de todos os sentidos. Requer 1 Renascimento.",
                 1,  "10", "Memória completa e precisa com todos os sentidos", "VANTAGEM", CAT, 47),
-            vantagem("VPCR", "Previsão de Combate Reativo",
-                "Um teste de Percepção mágica lê as ações do inimigo. Se passar, o excedente da soma vira bônus em Instinto Heroico, Interceptação e Contra-Ataque. Requer 1 Renascimento.",
-                1, "5", "Excedente do teste de Percepção vira bônus de reação", "VANTAGEM", CAT, 74),
             vantagem("VCCO", "Consciência de Combate",
                 "Teste de destino (CD 10, com Glória ou Renascimentos) para estimar o bônus principal do alvo. O Mestre rola em segredo 1d100 e 1d6, que diz se o desvio é para cima ou para baixo. Cada nível reduz o desvio em 10. Requer 1 Renascimento.",
-                5, "5", "Estima o bônus principal do alvo; cada nível reduz o erro em 10", "VANTAGEM", CAT, 75),
+                5, "5", "Estima o bônus principal do alvo; cada nível reduz o erro em 10", "VANTAGEM", CAT, 74),
             vantagem("VAMO", "Ameaça Ofensiva",
                 "Usa parte da Ameaça (25%) para o alvo perceber um ataque mais forte: com bônus final 100 e Ameaça 100, ele percebe 125 e pode ter de mudar a reação. Requer 1 Renascimento.",
-                1, "5", "Soma 25% da Ameaça à força percebida do ataque", "VANTAGEM", CAT, 76),
+                1, "5", "Soma 25% da Ameaça à força percebida do ataque", "VANTAGEM", CAT, 75),
             vantagem("VIGU", "Instintos de Guerra",
                 "Uma vez por nível, usa a soma já rolada em outra ação (rolar para contra-atacar e decidir bloquear no fim), desde que caiba na cena. Requer 1 Renascimento.",
-                3, "5", "1 troca de ação por nível, aproveitando a mesma soma", "VANTAGEM", CAT, 77),
+                3, "5", "1 troca de ação por nível, aproveitando a mesma soma", "VANTAGEM", CAT, 76),
             vantagem("VPRF", "Propriocepção Física",
                 "Com um teste de Resistência, o personagem se concentra nos ferimentos e estanca sangramentos. Requer 1 Renascimento.",
-                1, "5", "Estanca sangramentos com teste de Resistência", "VANTAGEM", CAT, 78),
+                1, "5", "Estanca sangramentos com teste de Resistência", "VANTAGEM", CAT, 77),
             vantagem("VFOL", "Foco Lendário",
                 "Quem domina o bônus principal escolhe, por nível, uma aptidão para somar a ele, se a narração justificar. Requer 1 Renascimento.",
-                3, "5", "Por nível: 1 aptidão escolhida soma ao bônus principal", "VANTAGEM", CAT, 79),
+                3, "5", "Por nível: 1 aptidão escolhida soma ao bônus principal", "VANTAGEM", CAT, 78),
             vantagem("VHAD", "Herdeiro de Adônis",
                 "Quem domina os bônus secundários físicos escolhe, por nível, uma aptidão para somar a eles, se a narração justificar. Requer 1 Renascimento.",
-                3, "5", "Por nível: 1 aptidão escolhida soma aos bônus secundários físicos", "VANTAGEM", CAT, 80),
+                3, "5", "Por nível: 1 aptidão escolhida soma aos bônus secundários físicos", "VANTAGEM", CAT, 79),
             vantagem("VHSI", "Herdeiro de Sísifo",
                 "Quem domina os bônus secundários mentais escolhe, por nível, uma aptidão para somar a eles, se a narração justificar. Requer 1 Renascimento.",
-                3, "5", "Por nível: 1 aptidão escolhida soma aos bônus secundários mentais", "VANTAGEM", CAT, 81),
+                3, "5", "Por nível: 1 aptidão escolhida soma aos bônus secundários mentais", "VANTAGEM", CAT, 80),
             vantagem("VIAH", "Instinto Anti-Heroico",
                 "Ataca o inimigo no meio do ataque dele, forçando um teste de percepção. O objetivo continua sendo salvar o aliado que seria acertado. Requer 1 Renascimento.",
-                1, "5", "Ataca durante o ataque inimigo para salvar um aliado", "VANTAGEM", CAT, 82),
+                1, "5", "Ataca durante o ataque inimigo para salvar um aliado", "VANTAGEM", CAT, 81),
             vantagem("VCFO", "Corpo Forjado",
                 "Aprendendo com as armas, os golpes físicos de contusão podem assumir outra natureza: corte, perfuração, esmagamento, cisalhamento ou laceração. Requer 1 Renascimento.",
-                1, "10", "Golpes de contusão podem mudar a natureza do dano", "VANTAGEM", CAT, 83)
+                1, "10", "Golpes de contusão podem mudar a natureza do dano", "VANTAGEM", CAT, 82)
         );
     }
 

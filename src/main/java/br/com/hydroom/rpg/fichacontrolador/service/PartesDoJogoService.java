@@ -1,6 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
 import java.util.Objects;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.EvolucaoCompanheiro;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ModoCustoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
 import br.com.hydroom.rpg.fichacontrolador.model.AtributoConfig;
@@ -50,7 +51,9 @@ public class PartesDoJogoService {
                 new PapeisDeAtributo(id(regras.getAtributoVida()), id(regras.getAtributoEssencia()),
                         id(regras.getAtributoCarga())),
                 !Boolean.FALSE.equals(regras.getSubirNivelRecupera()),
-                Objects.requireNonNullElse(regras.getDadoTeste(), 20));
+                Objects.requireNonNullElse(regras.getDadoTeste(), 20),
+                Objects.requireNonNullElse(regras.getEvolucaoCompanheiro(), EvolucaoCompanheiro.NIVEL_DO_DONO),
+                regras.getLimiteCompanheiros());
     }
 
     private static Long id(AtributoConfig atributo) {

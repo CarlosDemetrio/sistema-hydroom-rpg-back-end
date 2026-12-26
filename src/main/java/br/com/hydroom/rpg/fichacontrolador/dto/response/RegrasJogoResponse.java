@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.dto.response;
 
+import br.com.hydroom.rpg.fichacontrolador.model.enums.EvolucaoCompanheiro;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ModoCustoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 
@@ -11,5 +12,8 @@ public record RegrasJogoResponse(boolean usaDanoPorMembro, boolean danoMembroAfe
                                  ModoCustoVantagem modoCustoVantagem,
                                  /* Os ids que valem; nulo se o jogo não tem escolha nem a sigla */
                                  Long atributoVidaId, Long atributoEssenciaId, Long atributoCargaId,
-                                 boolean subirNivelRecupera, int dadoTeste) {
+                                 boolean subirNivelRecupera, int dadoTeste,
+                                 EvolucaoCompanheiro evolucaoCompanheiro,
+                                 /* Nulo é sem limite */
+                                 Integer limiteCompanheiros) {
 }

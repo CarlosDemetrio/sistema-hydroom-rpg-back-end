@@ -939,3 +939,6 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - BE-112 APROVADO (1ae7fa53 + 12359366; 3a Jacarandá, ajustes lidos pelo Orquestrador). BE-113 entregue (003ab119), na fila do Jacarandá com o BE-110. Falta juntar: esperar o BE-111.
 - FE-184 entregue (feat/fe-influencia), na fila do Jacarandá.
 - Dono respondeu: +10% por renascimento é XP a mais para subir. BE-114/FE-186 no lote 10.
+- BE-111 APROVADO (3a Opus, Sucupira). Vida e essência voltam ao desfazer: com o Carrilhão, no BE-114. FE-183 e FE-184: AJUSTES (Jacarandá), com os autores. FE-151 e FE-186 entregues.
+- Junções em curso: servidor fix/be-juncao-10 (53e33fa1: Influência, renascer, Badalares, conteúdo); telas fix/fe-juncao-8 (725a1fa7: renascer, já renasceu, XP, Influência).
+- Só registro: companheiro com atributo baixado à mão sobe ao desfazer (já existia ao corrigir XP); teto acumulado vai a 720 na mesa real; quem já pôs os 20 de vantagem na tabela recebe em dobro.

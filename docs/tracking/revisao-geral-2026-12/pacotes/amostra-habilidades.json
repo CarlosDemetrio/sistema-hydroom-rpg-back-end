@@ -1,0 +1,1059 @@
+{
+  "habilidades": [
+    {
+      "nome": "Golpe Fulminante",
+      "classes": [
+        "Guerreiro"
+      ],
+      "nivelMinimo": 1,
+      "evoluiDe": null,
+      "custoEssencia": null,
+      "danoEfeito": "Dano da arma e guarda aberta",
+      "descricao": "Ataque corpo a corpo contra 1 alvo. Se acertar, causa o dano da arma e deixa o alvo de guarda aberta: ele tem -2 em Bloqueio.\nJogada: B.B.A · Alcance: arma · Duração: até a sua próxima vez",
+      "tags": [
+        "ataque"
+      ],
+      "referencia": "RO: Golpe Fulminante (Bash) e a queda de defesa de Provocar (Provoke)"
+    },
+    {
+      "nome": "Aparar Golpe",
+      "classes": [
+        "Guerreiro"
+      ],
+      "nivelMinimo": 3,
+      "evoluiDe": null,
+      "custoEssencia": 1,
+      "danoEfeito": "Reduz 1d4 do dano",
+      "descricao": "Reação: quando um ataque corpo a corpo acerta você, sua arma ou seu escudo desvia parte da força. O dano cai 1d4.\nJogada: não precisa · Alcance: você",
+      "tags": [
+        "defesa",
+        "reação"
+      ],
+      "referencia": "D&D 5e, Mestre de Batalha: Parry. RO, Lorde: Parry"
+    },
+    {
+      "nome": "Provocar",
+      "classes": [
+        "Guerreiro"
+      ],
+      "nivelMinimo": 5,
+      "evoluiDe": null,
+      "custoEssencia": 2,
+      "danoEfeito": "-2 em B.B.A contra os outros",
+      "descricao": "Você desafia 1 inimigo que possa ver ou ouvir você. Se vencer a disputa, ele tem -2 em B.B.A ao atacar qualquer pessoa que não seja você e fica de guarda aberta (-2 em Bloqueio).\nJogada: Atuação contra Auto Controle · Alcance: 10 m · Duração: 2 rodadas",
+      "tags": [
+        "tática",
+        "controle"
+      ],
+      "referencia": "RO: Provocar (Provoke). D&D 5e, Mestre de Batalha: Goading Attack"
+    },
+    {
+      "nome": "Impacto Explosivo",
+      "classes": [
+        "Guerreiro"
+      ],
+      "nivelMinimo": 8,
+      "evoluiDe": "Golpe Fulminante",
+      "custoEssencia": 3,
+      "danoEfeito": "Dano da arma em até 3 alvos",
+      "descricao": "Você golpeia o chão, e a onda de choque atinge até 3 inimigos próximos, com uma jogada para todos. Quem for atingido sofre o dano da arma, recua 2 metros e fica de guarda aberta (-2 em Bloqueio).\nJogada: B.B.A · Alcance: 2 m em volta · Duração: até a sua próxima vez",
+      "tags": [
+        "ataque",
+        "área"
+      ],
+      "referencia": "RO: Impacto Explosivo (Magnum Break), área em volta que empurra"
+    },
+    {
+      "nome": "Contragolpe",
+      "classes": [
+        "Guerreiro"
+      ],
+      "nivelMinimo": 11,
+      "evoluiDe": "Aparar Golpe",
+      "custoEssencia": 3,
+      "danoEfeito": "Dano da arma e guarda aberta",
+      "descricao": "Reação: quando um inimigo erra um ataque corpo a corpo contra você, ataque-o na hora. Se acertar, causa o dano da arma e o deixa de guarda aberta (-2 em Bloqueio).\nJogada: B.B.A · Alcance: arma · Duração: até a sua próxima vez",
+      "tags": [
+        "defesa",
+        "reação"
+      ],
+      "referencia": "RO, Cavaleiro: Counter Attack. D&D 5e, Mestre de Batalha: Riposte"
+    },
+    {
+      "nome": "Ordem de Ataque",
+      "classes": [
+        "Guerreiro"
+      ],
+      "nivelMinimo": 14,
+      "evoluiDe": "Provocar",
+      "custoEssencia": 5,
+      "danoEfeito": "Ataque do aliado + 1d8",
+      "descricao": "Escolha 1 aliado que ouça você e 1 inimigo ao alcance dele. O aliado ataca na hora, fora da vez dele, e soma 1d8 ao dano. Se o alvo estiver de guarda aberta, o aliado rola o d20 duas vezes e fica com o melhor.\nJogada: a do aliado · Alcance: 15 m",
+      "tags": [
+        "tática",
+        "apoio"
+      ],
+      "referencia": "D&D 5e, Mestre de Batalha: Commander's Strike e Distracting Strike"
+    },
+    {
+      "nome": "Perfurar em Espiral",
+      "classes": [
+        "Guerreiro"
+      ],
+      "nivelMinimo": 17,
+      "evoluiDe": "Impacto Explosivo",
+      "custoEssencia": 6,
+      "danoEfeito": "Dano da arma + 2d6",
+      "descricao": "Você avança até 3 metros e gira a arma numa estocada contra 1 alvo. Se ele já estiver de guarda aberta, o golpe também ignora a Defesa dele.\nJogada: B.B.A · Alcance: 5 m",
+      "tags": [
+        "ataque"
+      ],
+      "referencia": "RO, Lorde: Perfurar em Espiral (Spiral Pierce), alcance maior que o da arma"
+    },
+    {
+      "nome": "Formação Cerrada",
+      "classes": [
+        "Guerreiro"
+      ],
+      "nivelMinimo": 20,
+      "evoluiDe": "Contragolpe",
+      "custoEssencia": 6,
+      "danoEfeito": "+3 em Bloqueio para o grupo",
+      "descricao": "Você e os aliados próximos fecham a formação. Todos têm +3 em Bloqueio e não podem ser empurrados nem ficar Caídos. O aliado que sair do alcance perde o efeito até voltar.\nJogada: não precisa · Alcance: 3 m em volta · Duração: 3 rodadas",
+      "tags": [
+        "defesa",
+        "apoio"
+      ],
+      "referencia": "RO, Guardião Real: Banding, defesa por aliado perto"
+    },
+    {
+      "nome": "Grito de Guerra",
+      "classes": [
+        "Guerreiro"
+      ],
+      "nivelMinimo": 23,
+      "evoluiDe": "Ordem de Ataque",
+      "custoEssencia": 8,
+      "danoEfeito": "+3 em B.B.A para até 4 aliados",
+      "descricao": "Até 4 aliados que ouçam você têm +3 em B.B.A. Quem estiver Amedrontado deixa de estar, e cada um pode andar 3 metros na hora, sem gastar a vez.\nJogada: não precisa · Alcance: 15 m · Duração: 3 rodadas",
+      "tags": [
+        "tática",
+        "apoio"
+      ],
+      "referencia": "WoW: Rallying Cry, grito para o grupo inteiro. D&D 5e, Mestre de Batalha: Maneuvering Attack"
+    },
+    {
+      "nome": "Tempestade de Lâminas",
+      "classes": [
+        "Guerreiro"
+      ],
+      "nivelMinimo": 26,
+      "evoluiDe": "Perfurar em Espiral",
+      "custoEssencia": 9,
+      "danoEfeito": "Dano da arma + 3d8 em área",
+      "descricao": "Você anda até 6 metros girando a arma e atinge cada inimigo que ficar a até 2 metros do caminho, uma vez cada. Uma jogada vale para todos. Durante o movimento, nada prende, empurra ou derruba você.\nJogada: B.B.A · Alcance: 6 m de caminho",
+      "tags": [
+        "ataque",
+        "área"
+      ],
+      "referencia": "WoW: Bladestorm, giro em movimento, imune a controle"
+    },
+    {
+      "nome": "Indomável",
+      "classes": [
+        "Guerreiro"
+      ],
+      "nivelMinimo": 29,
+      "evoluiDe": "Formação Cerrada",
+      "custoEssencia": 9,
+      "danoEfeito": "Recupera 3d6 de vida",
+      "descricao": "Reação: quando um dano deixaria você com 0 de vida ou menos, você fica com 1 e recupera 3d6. Os efeitos de Atordoado e Amedrontado em você terminam.\nJogada: não precisa · Alcance: você · Limite: 1 vez por combate",
+      "tags": [
+        "defesa",
+        "reação",
+        "cura"
+      ],
+      "referencia": "D&D 5e: Second Wind e Indomitable. WoW: Last Stand"
+    },
+    {
+      "nome": "Surto de Ação",
+      "classes": [
+        "Guerreiro"
+      ],
+      "nivelMinimo": 32,
+      "evoluiDe": "Grito de Guerra",
+      "custoEssencia": 11,
+      "danoEfeito": "1 ação a mais nesta vez",
+      "descricao": "Você age duas vezes nesta vez. A segunda ação pode ser um ataque ou outra habilidade sua, pagando o custo dela.\nJogada: não precisa · Alcance: você · Limite: 1 vez por combate",
+      "tags": [
+        "tática"
+      ],
+      "referencia": "D&D 5e: Action Surge"
+    },
+    {
+      "nome": "Mestre das Armas",
+      "classes": [
+        "Guerreiro"
+      ],
+      "nivelMinimo": 35,
+      "evoluiDe": null,
+      "custoEssencia": 20,
+      "danoEfeito": "4 ataques, dano da arma + 1d4 cada",
+      "descricao": "Você faz 4 ataques, em um alvo ou divididos entre vários, cada um com a própria jogada. Quem for atingido fica de guarda aberta (-2 em Bloqueio) para os ataques seguintes. O alvo que receber os quatro fica Atordoado.\nJogada: B.B.A, uma por ataque · Alcance: arma · Limite: 1 vez por combate",
+      "tags": [
+        "ataque",
+        "final"
+      ],
+      "referencia": "D&D 5e: Extra Attack do guerreiro de nível 20 (4 ataques)"
+    },
+    {
+      "nome": "Lança Elemental",
+      "classes": [
+        "Mago"
+      ],
+      "nivelMinimo": 1,
+      "evoluiDe": null,
+      "custoEssencia": null,
+      "danoEfeito": "2d8 de fogo, frio ou raio",
+      "descricao": "Magia contra 1 alvo. Escolha o elemento ao lançar: fogo incendeia o que for seco, frio reduz o movimento do alvo à metade e raio impede que ele use reação.\nJogada: B.B.M · Alcance: 15 m · Duração: até a sua próxima vez",
+      "tags": [
+        "ataque",
+        "arcano"
+      ],
+      "referencia": "RO: Lanças de Fogo, Lanças de Gelo e Relâmpago (Fire, Cold e Lightning Bolt), a base do Mago"
+    },
+    {
+      "nome": "Escudo Arcano",
+      "classes": [
+        "Mago"
+      ],
+      "nivelMinimo": 3,
+      "evoluiDe": null,
+      "custoEssencia": 1,
+      "danoEfeito": "+2 em Esquiva e Bloqueio",
+      "descricao": "Reação: quando você é alvo de um ataque, um escudo de energia aparece à sua frente. Você tem +2 em Esquiva e Bloqueio, já contra esse ataque.\nJogada: não precisa · Alcance: você · Duração: até a sua próxima vez",
+      "tags": [
+        "defesa",
+        "reação",
+        "arcano"
+      ],
+      "referencia": "D&D 5e: Shield, reação que vale até a próxima vez"
+    },
+    {
+      "nome": "Dissipar Magia",
+      "classes": [
+        "Mago"
+      ],
+      "nivelMinimo": 5,
+      "evoluiDe": null,
+      "custoEssencia": 2,
+      "danoEfeito": "Encerra 1 magia",
+      "descricao": "Escolha 1 magia ativa em uma pessoa, um objeto ou um lugar. Se você vencer a disputa contra quem a lançou, ela termina. Vencendo ou não, você descobre o que ela faz.\nJogada: B.B.M contra B.B.M · Alcance: 20 m",
+      "tags": [
+        "controle",
+        "arcano"
+      ],
+      "referencia": "D&D 5e: Dispel Magic. RO: Ganbantein, que limpa magia do chão, e Sense, que revela o alvo"
+    },
+    {
+      "nome": "Relâmpago em Cadeia",
+      "classes": [
+        "Mago"
+      ],
+      "nivelMinimo": 8,
+      "evoluiDe": "Lança Elemental",
+      "custoEssencia": 4,
+      "danoEfeito": "4d6 de raio e 2d6 no segundo alvo",
+      "descricao": "Um raio atinge 1 alvo e salta para outro inimigo a até 5 metros dele, com a mesma jogada. O primeiro alvo atingido recua 3 metros.\nJogada: B.B.M · Alcance: 20 m · Sem gastar essência: 2d8 em 1 alvo",
+      "tags": [
+        "ataque",
+        "raio"
+      ],
+      "referencia": "D&D 5e: Chain Lightning. RO, Bruxo: Trovão de Júpiter (Jupitel Thunder), que empurra"
+    },
+    {
+      "nome": "Barreira de Gelo",
+      "classes": [
+        "Mago"
+      ],
+      "nivelMinimo": 11,
+      "evoluiDe": "Escudo Arcano",
+      "custoEssencia": 4,
+      "danoEfeito": "1 barreira com 20 de vida",
+      "descricao": "Uma parede de gelo de 6 metros de largura por 3 de altura surge no chão. Ela impede passagem, projétil e visão até perder toda a vida. Dano de fogo contra ela vale o dobro.\nJogada: não precisa · Alcance: 10 m · Duração: 3 rodadas",
+      "tags": [
+        "defesa",
+        "frio"
+      ],
+      "referencia": "RO, Bruxo: Barreira de Gelo (Ice Wall), parede com durabilidade"
+    },
+    {
+      "nome": "Contramágica",
+      "classes": [
+        "Mago"
+      ],
+      "nivelMinimo": 14,
+      "evoluiDe": "Dissipar Magia",
+      "custoEssencia": 5,
+      "danoEfeito": "Anula 1 magia",
+      "descricao": "Reação: quando alguém que você vê lança ou prepara uma magia, você tenta interrompê-la. Se vencer a disputa, a magia não acontece, e o autor perde a essência que gastou.\nJogada: B.B.M contra B.B.M · Alcance: 20 m",
+      "tags": [
+        "controle",
+        "reação",
+        "arcano"
+      ],
+      "referencia": "D&D 5e: Counterspell"
+    },
+    {
+      "nome": "Bola de Fogo",
+      "classes": [
+        "Mago"
+      ],
+      "nivelMinimo": 17,
+      "evoluiDe": "Relâmpago em Cadeia",
+      "custoEssencia": 11,
+      "danoEfeito": "9d10 de fogo em área",
+      "descricao": "Uma explosão enche um círculo de 4 metros de raio e atinge todos ali dentro, inclusive aliados. O fogo contorna quinas e incendeia o que for seco e não estiver sendo carregado.\nJogada: não precisa · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: 25 m · Sem gastar essência: 3d8 em 1 alvo, com B.B.M e sem preparo",
+      "tags": [
+        "ataque",
+        "fogo",
+        "área"
+      ],
+      "referencia": "D&D 5e: Fireball. RO: Bola de Fogo (Fire Ball)"
+    },
+    {
+      "nome": "Globo Protetor",
+      "classes": [
+        "Mago"
+      ],
+      "nivelMinimo": 20,
+      "evoluiDe": "Barreira de Gelo",
+      "custoEssencia": 7,
+      "danoEfeito": "Cada golpe perde 6, ou barra magia",
+      "descricao": "Uma esfera imóvel de 3 metros de raio cobre você e os aliados. Escolha ao lançar: cada golpe físico vindo de fora perde 6 de dano, ou cada magia vinda de fora só entra se o autor vencer você em B.B.M.\nJogada: não precisa · Alcance: 3 m em volta · Duração: 3 rodadas",
+      "tags": [
+        "defesa",
+        "arcano"
+      ],
+      "referencia": "D&D 5e: Globe of Invulnerability (barra magia). RO: Escudo Mágico (Safety Wall), que barra golpe"
+    },
+    {
+      "nome": "Amplificar Magia",
+      "classes": [
+        "Mago"
+      ],
+      "nivelMinimo": 23,
+      "evoluiDe": "Contramágica",
+      "custoEssencia": 9,
+      "danoEfeito": "Melhora a próxima magia de área",
+      "descricao": "Você altera a sua próxima magia de área. Escolha um efeito: ela não atinge seus aliados, o raio ou a largura dela aumenta 2 metros, ou o dano sofrido não interrompe o preparo.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas",
+      "tags": [
+        "controle",
+        "arcano"
+      ],
+      "referencia": "RO, Arquimago: Amplificação Mística (Mystical Amplification). D&D 5e, Escola de Evocação: Sculpt Spells"
+    },
+    {
+      "nome": "Nevasca",
+      "classes": [
+        "Mago"
+      ],
+      "nivelMinimo": 26,
+      "evoluiDe": "Bola de Fogo",
+      "custoEssencia": 17,
+      "danoEfeito": "13d10 de frio em área",
+      "descricao": "Uma tempestade de gelo cobre um círculo de 5 metros de raio e atinge todos ali dentro. Os atingidos não andam até a sua próxima vez. O chão fica congelado por 2 rodadas, e quem se move sobre ele anda só a metade.\nJogada: não precisa · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: 25 m · Duração: 2 rodadas · Sem gastar essência: 4d8 em 1 alvo, com B.B.M e sem preparo",
+      "tags": [
+        "ataque",
+        "frio",
+        "área"
+      ],
+      "referencia": "RO, Bruxo: Nevasca (Storm Gust), que congela. D&D 5e: Ice Storm, chão difícil"
+    },
+    {
+      "nome": "Muralha de Força",
+      "classes": [
+        "Mago"
+      ],
+      "nivelMinimo": 29,
+      "evoluiDe": "Globo Protetor",
+      "custoEssencia": 10,
+      "danoEfeito": "1 barreira que não quebra",
+      "descricao": "Uma parede invisível surge como muro reto de 10 metros ou como cúpula de 3 metros de raio. Nada físico a atravessa e nenhum dano a quebra, mas Dissipar Magia a encerra. Um inimigo que ficaria preso na cúpula escapa se vencer a disputa.\nJogada: B.B.M contra Reflexo, só para prender · Alcance: 20 m · Duração: 3 rodadas",
+      "tags": [
+        "defesa",
+        "controle",
+        "arcano"
+      ],
+      "referencia": "D&D 5e: Wall of Force, painel ou cúpula"
+    },
+    {
+      "nome": "Parar o Tempo",
+      "classes": [
+        "Mago"
+      ],
+      "nivelMinimo": 32,
+      "evoluiDe": "Amplificar Magia",
+      "custoEssencia": 13,
+      "danoEfeito": "2 vezes seguidas só suas",
+      "descricao": "O tempo para para todos, menos para você, e você joga 2 vezes seguidas. Nelas pode andar, usar itens e cumprir o preparo de uma magia. O efeito termina assim que algo seu atingir outra criatura.\nJogada: não precisa · Alcance: você · Limite: 1 vez por combate",
+      "tags": [
+        "controle",
+        "arcano"
+      ],
+      "referencia": "D&D 5e: Time Stop"
+    },
+    {
+      "nome": "Chuva de Meteoros",
+      "classes": [
+        "Mago"
+      ],
+      "nivelMinimo": 35,
+      "evoluiDe": null,
+      "custoEssencia": 22,
+      "danoEfeito": "18d10 de fogo em área",
+      "descricao": "Meteoros caem num círculo de 8 metros de raio e atingem todos ali dentro, inclusive aliados. Os inimigos atingidos ficam Caídos, e construções comuns na área desabam.\nJogada: não precisa · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: 50 m · Limite: 1 vez por combate",
+      "tags": [
+        "ataque",
+        "fogo",
+        "área",
+        "final"
+      ],
+      "referencia": "D&D 5e: Meteor Swarm. RO, Bruxo: Chuva de Meteoros (Meteor Storm)"
+    },
+    {
+      "nome": "Agarrão",
+      "classes": [
+        "Lutador Titânico"
+      ],
+      "nivelMinimo": 1,
+      "evoluiDe": null,
+      "custoEssencia": null,
+      "danoEfeito": "Dano da arma e agarra o alvo",
+      "descricao": "Ataque corpo a corpo contra 1 alvo. Se acertar, dispute Atletismo contra Atletismo ou Arte da Fuga: vencendo, você o agarra com um par de braços. O alvo agarrado não anda e repete a disputa na vez dele para se soltar. Cada par de braços segura 1 alvo.\nJogada: B.B.A · Alcance: corpo a corpo",
+      "tags": [
+        "ataque",
+        "agarrar"
+      ],
+      "referencia": "D&D 5e: regra de agarrar e talento Grappler. Pathfinder 2e: arquétipo Wrestler"
+    },
+    {
+      "nome": "Aparar com as Mãos",
+      "classes": [
+        "Lutador Titânico"
+      ],
+      "nivelMinimo": 3,
+      "evoluiDe": null,
+      "custoEssencia": 1,
+      "danoEfeito": "Reduz 1d4 do dano",
+      "descricao": "Reação: uma mão livre desvia ou apanha a arma que atinge você, corpo a corpo ou à distância. O dano cai 1d4. Se um projétil perder todo o dano, você fica com ele na mão.\nJogada: não precisa · Alcance: você",
+      "tags": [
+        "defesa",
+        "reação",
+        "desarmado"
+      ],
+      "referencia": "D&D 5e, Monge: Deflect Missiles"
+    },
+    {
+      "nome": "Arremessar Oponente",
+      "classes": [
+        "Lutador Titânico"
+      ],
+      "nivelMinimo": 5,
+      "evoluiDe": null,
+      "custoEssencia": 2,
+      "danoEfeito": "1d10 de contusão e Caído",
+      "descricao": "Você arremessa a até 6 metros um alvo que esteja agarrando. Se vencer a disputa, ele sofre 1d10 e fica Caído. O agarrão termina.\nJogada: Atletismo contra Atletismo · Alcance: corpo a corpo",
+      "tags": [
+        "controle",
+        "arremesso"
+      ],
+      "referencia": "Pathfinder 2e: Whirling Throw"
+    },
+    {
+      "nome": "Sequência de Golpes",
+      "classes": [
+        "Lutador Titânico"
+      ],
+      "nivelMinimo": 8,
+      "evoluiDe": "Agarrão",
+      "custoEssencia": 3,
+      "danoEfeito": "2 golpes, dano da arma cada",
+      "descricao": "Você dá 2 golpes, no mesmo alvo ou em dois vizinhos, cada um com a própria jogada. Contra um alvo agarrado por você, os dois têm +2 em B.B.A.\nJogada: B.B.A, uma por golpe · Alcance: corpo a corpo",
+      "tags": [
+        "ataque",
+        "desarmado"
+      ],
+      "referencia": "D&D 5e, Monge: Flurry of Blows. RO, Monge: Triple Attack"
+    },
+    {
+      "nome": "Desarmar",
+      "classes": [
+        "Lutador Titânico"
+      ],
+      "nivelMinimo": 11,
+      "evoluiDe": "Aparar com as Mãos",
+      "custoEssencia": 3,
+      "danoEfeito": "Reduz 1d8 do dano e tira a arma",
+      "descricao": "Reação: quando um inimigo acerta você corpo a corpo, o dano cai 1d8 e você tenta tomar a arma dele. Se vencer a disputa, ela fica na sua mão ou cai a até 3 metros. Garras e presas não podem ser tomadas.\nJogada: Atletismo contra Atletismo · Alcance: corpo a corpo",
+      "tags": [
+        "defesa",
+        "reação",
+        "desarmar"
+      ],
+      "referencia": "D&D 5e, Mestre de Batalha: Disarming Attack. RO, Monge: Blade Stop, que segura o golpe do inimigo"
+    },
+    {
+      "nome": "Investida Derrubadora",
+      "classes": [
+        "Lutador Titânico"
+      ],
+      "nivelMinimo": 14,
+      "evoluiDe": "Arremessar Oponente",
+      "custoEssencia": 5,
+      "danoEfeito": "Dano da arma + 1d8",
+      "descricao": "Você corre até 8 metros em linha reta e atinge 1 alvo no fim do caminho. Se acertar, ele fica Caído ou agarrado, à sua escolha.\nJogada: B.B.A · Alcance: 8 m",
+      "tags": [
+        "controle",
+        "movimento"
+      ],
+      "referencia": "Pathfinder 2e, Wrestler: Running Tackle. D&D 5e, Cavaleiro: Ferocious Charger"
+    },
+    {
+      "nome": "Suplex",
+      "classes": [
+        "Lutador Titânico"
+      ],
+      "nivelMinimo": 17,
+      "evoluiDe": "Sequência de Golpes",
+      "custoEssencia": 6,
+      "danoEfeito": "Dano da arma + 2d6",
+      "descricao": "Você ergue um alvo agarrado e o joga de cabeça contra o chão. Ele fica Caído e continua agarrado. Se o alvo tiver mais que o dobro da sua altura, sofre só o dano da arma.\nJogada: B.B.A · Alcance: corpo a corpo",
+      "tags": [
+        "ataque",
+        "agarrar"
+      ],
+      "referencia": "Pathfinder 2e, Wrestler: Suplex"
+    },
+    {
+      "nome": "Imobilização",
+      "classes": [
+        "Lutador Titânico"
+      ],
+      "nivelMinimo": 20,
+      "evoluiDe": "Desarmar",
+      "custoEssencia": 6,
+      "danoEfeito": "O alvo não ataca nem conjura",
+      "descricao": "Você prende os braços e as pernas de um alvo agarrado. Se vencer a disputa, ele não anda, não ataca e não lança magia. Enquanto isso, um par dos seus braços fica ocupado, e ele repete a disputa a cada vez dele.\nJogada: Atletismo contra Atletismo ou Arte da Fuga · Alcance: corpo a corpo · Duração: 3 rodadas",
+      "tags": [
+        "defesa",
+        "agarrar"
+      ],
+      "referencia": "D&D 5e: talento Grappler, imobilizar. Pathfinder 2e, Wrestler: Submission Hold"
+    },
+    {
+      "nome": "Colisão",
+      "classes": [
+        "Lutador Titânico"
+      ],
+      "nivelMinimo": 23,
+      "evoluiDe": "Investida Derrubadora",
+      "custoEssencia": 8,
+      "danoEfeito": "3d6 de contusão em 2 alvos",
+      "descricao": "Você lança um alvo agarrado contra outro inimigo a até 10 metros. Se vencer a disputa contra o segundo, os dois sofrem 3d6 e ficam Caídos. Se perder, só o arremessado sofre o efeito.\nJogada: Atletismo contra Reflexo do segundo alvo · Alcance: 10 m",
+      "tags": [
+        "controle",
+        "arremesso"
+      ],
+      "referencia": "RO, Cavaleiro: Impacto de Tyr (Bowling Bash), inimigo lançado contra os outros"
+    },
+    {
+      "nome": "Punho Perfurante",
+      "classes": [
+        "Lutador Titânico"
+      ],
+      "nivelMinimo": 26,
+      "evoluiDe": "Suplex",
+      "custoEssencia": 9,
+      "danoEfeito": "Dano da arma + 3d8",
+      "descricao": "Você concentra a força num só golpe, que atravessa a armadura e ignora a Defesa do alvo. Se ele estiver agarrado ou Caído, também fica Atordoado.\nJogada: B.B.A · Alcance: corpo a corpo",
+      "tags": [
+        "ataque",
+        "desarmado"
+      ],
+      "referencia": "RO, Monge: Occult Impaction, que fere por dentro da armadura. D&D 5e, Monge: Stunning Strike"
+    },
+    {
+      "nome": "Corpo de Ferro",
+      "classes": [
+        "Lutador Titânico"
+      ],
+      "nivelMinimo": 29,
+      "evoluiDe": "Imobilização",
+      "custoEssencia": 9,
+      "danoEfeito": "Cada golpe contra você perde 8",
+      "descricao": "Você enrijece o corpo inteiro. Cada golpe contra você perde 8 de dano, e nada empurra ou derruba você. Em troca, você anda só a metade e não usa outras habilidades, mas ainda ataca e mantém quem já agarrou.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas",
+      "tags": [
+        "defesa"
+      ],
+      "referencia": "RO, Monge: Corpo Fechado (Steel Body), quase imune, porém lento e sem habilidades"
+    },
+    {
+      "nome": "Terremoto",
+      "classes": [
+        "Lutador Titânico"
+      ],
+      "nivelMinimo": 32,
+      "evoluiDe": "Colisão",
+      "custoEssencia": 11,
+      "danoEfeito": "5d8 de contusão em área",
+      "descricao": "Você bate os quatro punhos no chão, e o tremor atinge todos os inimigos que estiverem no solo a até 6 metros. Uma jogada vale para todos. Os atingidos ficam Caídos, e quem preparava uma magia precisa testar para mantê-la.\nJogada: B.B.A · Alcance: 6 m em volta",
+      "tags": [
+        "controle",
+        "área"
+      ],
+      "referencia": "RO, Shura: Earth Shaker. D&D 5e: Earthquake, que derruba e quebra a concentração"
+    },
+    {
+      "nome": "Punho do Titã",
+      "classes": [
+        "Lutador Titânico"
+      ],
+      "nivelMinimo": 35,
+      "evoluiDe": null,
+      "custoEssencia": 20,
+      "danoEfeito": "8d8 de contusão",
+      "descricao": "Você junta a força dos quatro braços num único soco contra 1 alvo. O golpe ignora a Defesa, lança o alvo a até 10 metros e o deixa Caído e Atordoado. Se o alvo estiver agarrado por você, role o d20 duas vezes e fique com o melhor.\nJogada: B.B.A · Alcance: corpo a corpo · Limite: 1 vez por combate",
+      "tags": [
+        "ataque",
+        "desarmado",
+        "final"
+      ],
+      "referencia": "RO, Monge: Punho Supremo de Asura (Asura Strike), um golpe que gasta tudo"
+    },
+    {
+      "nome": "Golpe de Escudo",
+      "classes": [
+        "Guardião Titânico"
+      ],
+      "nivelMinimo": 1,
+      "evoluiDe": null,
+      "custoEssencia": null,
+      "danoEfeito": "Dano da arma e marca o alvo",
+      "descricao": "Ataque corpo a corpo com o escudo contra 1 alvo. Se acertar, causa o dano da arma e marca o alvo: ele tem -2 em B.B.A e B.B.M ao atacar qualquer pessoa que não seja você.\nJogada: B.B.A · Alcance: corpo a corpo · Duração: até a sua próxima vez",
+      "tags": [
+        "ataque",
+        "marca"
+      ],
+      "referencia": "D&D 5e, Cavaleiro: Unwavering Mark. RO, Templário: Smite. WoW: Shield Slam"
+    },
+    {
+      "nome": "Interceptar",
+      "classes": [
+        "Guardião Titânico"
+      ],
+      "nivelMinimo": 3,
+      "evoluiDe": null,
+      "custoEssencia": 1,
+      "danoEfeito": "+2 em Bloqueio",
+      "descricao": "Reação: quando um aliado próximo é atacado, você anda até ele e recebe o ataque no lugar dele. Você se defende com +2 em Bloqueio.\nJogada: Bloqueio · Alcance: 3 m",
+      "tags": [
+        "defesa",
+        "reação"
+      ],
+      "referencia": "WoW: Intervene. D&D 5e: estilo de luta Protection"
+    },
+    {
+      "nome": "Redenção",
+      "classes": [
+        "Guardião Titânico"
+      ],
+      "nivelMinimo": 5,
+      "evoluiDe": null,
+      "custoEssencia": 2,
+      "danoEfeito": "Metade do dano do aliado vem para você",
+      "descricao": "Escolha 1 aliado. Sempre que ele sofrer dano, ele recebe metade, e você recebe a outra metade, sem redução. O vínculo acaba se ele sair do alcance.\nJogada: não precisa · Alcance: 10 m · Duração: 3 rodadas",
+      "tags": [
+        "apoio"
+      ],
+      "referencia": "RO, Templário: Redenção (Devotion), que transfere o dano do aliado"
+    },
+    {
+      "nome": "Escudo Bumerangue",
+      "classes": [
+        "Guardião Titânico"
+      ],
+      "nivelMinimo": 8,
+      "evoluiDe": "Golpe de Escudo",
+      "custoEssencia": 3,
+      "danoEfeito": "Dano da arma + 1d6",
+      "descricao": "Você arremessa um escudo contra 1 alvo, e ele volta para a sua mão. Se acertar, o alvo fica marcado: -2 em B.B.A e B.B.M ao atacar qualquer pessoa que não seja você.\nJogada: B.B.A · Alcance: 15 m · Duração: até a sua próxima vez",
+      "tags": [
+        "ataque",
+        "arremesso",
+        "marca"
+      ],
+      "referencia": "RO, Templário: Escudo Bumerangue (Shield Boomerang)"
+    },
+    {
+      "nome": "Bloqueio Protetor",
+      "classes": [
+        "Guardião Titânico"
+      ],
+      "nivelMinimo": 11,
+      "evoluiDe": "Interceptar",
+      "custoEssencia": 3,
+      "danoEfeito": "Reduz 2d6 do dano",
+      "descricao": "Reação: quando você ou um aliado próximo é atingido por um ataque, seu escudo entra na frente. O dano cai 2d6. Se o atacante estiver marcado por você e ao seu alcance, ele também recua 3 metros.\nJogada: não precisa · Alcance: 3 m",
+      "tags": [
+        "defesa",
+        "reação"
+      ],
+      "referencia": "D&D 5e, Cavaleiro: Warding Maneuver. Pathfinder 2e: Shield Warden e Aggressive Block"
+    },
+    {
+      "nome": "Escudo Refletor",
+      "classes": [
+        "Guardião Titânico"
+      ],
+      "nivelMinimo": 14,
+      "evoluiDe": "Redenção",
+      "custoEssencia": 5,
+      "danoEfeito": "1d8 de dano em quem acerta você",
+      "descricao": "Enquanto durar, cada inimigo que acertar você corpo a corpo sofre 1d8 de dano, uma vez por ataque. Vale também para o dano que você recebe por Interceptar.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas",
+      "tags": [
+        "apoio",
+        "defesa"
+      ],
+      "referencia": "RO, Templário: Escudo Refletor (Reflect Shield)"
+    },
+    {
+      "nome": "Impacto Sísmico",
+      "classes": [
+        "Guardião Titânico"
+      ],
+      "nivelMinimo": 17,
+      "evoluiDe": "Escudo Bumerangue",
+      "custoEssencia": 6,
+      "danoEfeito": "Dano da arma + 1d8 em área",
+      "descricao": "Você bate os escudos no chão e atinge todos os inimigos a até 3 metros, com uma jogada para todos. Os atingidos ficam marcados (-2 em B.B.A e B.B.M contra os outros) e andam só a metade.\nJogada: B.B.A · Alcance: 3 m em volta · Duração: até a sua próxima vez",
+      "tags": [
+        "ataque",
+        "área",
+        "marca"
+      ],
+      "referencia": "WoW: Thunder Clap, dano em volta e lentidão"
+    },
+    {
+      "nome": "Muralha de Escudos",
+      "classes": [
+        "Guardião Titânico"
+      ],
+      "nivelMinimo": 20,
+      "evoluiDe": "Bloqueio Protetor",
+      "custoEssencia": 6,
+      "danoEfeito": "+3 em Bloqueio e Esquiva para o grupo",
+      "descricao": "Você ergue os escudos e abriga até 4 aliados. Eles têm +3 em Bloqueio e Esquiva enquanto ficarem ao alcance, e projéteis comuns não os atingem. Você anda só a metade.\nJogada: não precisa · Alcance: 3 m em volta · Duração: 3 rodadas",
+      "tags": [
+        "defesa",
+        "apoio"
+      ],
+      "referencia": "RO, Templário: Defending Aura, defesa contra ataque à distância que custa movimento"
+    },
+    {
+      "nome": "Zona de Controle",
+      "classes": [
+        "Guardião Titânico"
+      ],
+      "nivelMinimo": 23,
+      "evoluiDe": "Escudo Refletor",
+      "custoEssencia": 8,
+      "danoEfeito": "Dano da arma em quem tenta passar",
+      "descricao": "Você domina o espaço ao seu redor. O primeiro inimigo que entrar nele ou tentar sair a cada rodada sofre um ataque seu, fora da sua vez. Se acertar, ele perde o resto do movimento. Quem voa acima de 5 metros não é afetado.\nJogada: B.B.A · Alcance: 5 m em volta · Duração: 3 rodadas",
+      "tags": [
+        "apoio",
+        "território"
+      ],
+      "referencia": "D&D 5e, Cavaleiro: Hold the Line e Vigilant Defender"
+    },
+    {
+      "nome": "Investida Implacável",
+      "classes": [
+        "Guardião Titânico"
+      ],
+      "nivelMinimo": 26,
+      "evoluiDe": "Impacto Sísmico",
+      "custoEssencia": 9,
+      "danoEfeito": "Dano da arma + 3d8 em linha",
+      "descricao": "Você avança 8 metros em linha reta com os escudos à frente e atinge todos no caminho, com uma jogada para todos. Os atingidos ficam Caídos e marcados (-2 em B.B.A e B.B.M contra os outros). Um aliado ao seu lado pode avançar junto.\nJogada: B.B.A · Alcance: linha de 8 m · Duração: até a sua próxima vez",
+      "tags": [
+        "ataque",
+        "movimento",
+        "marca"
+      ],
+      "referencia": "D&D 5e, Cavaleiro: Ferocious Charger. RO, Templário: Smite, que empurra e atordoa"
+    },
+    {
+      "nome": "Fortaleza",
+      "classes": [
+        "Guardião Titânico"
+      ],
+      "nivelMinimo": 29,
+      "evoluiDe": "Muralha de Escudos",
+      "custoEssencia": 9,
+      "danoEfeito": "Cada golpe perde 8",
+      "descricao": "Cada golpe contra você perde 8 de dano. Ao receber um ataque destinado a um aliado, por Interceptar ou Redenção, o dano também perde 8. Nada empurra, derruba ou agarra você.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas",
+      "tags": [
+        "defesa"
+      ],
+      "referencia": "WoW: Shield Wall, grande redução por pouco tempo"
+    },
+    {
+      "nome": "Sacrifício do Guardião",
+      "classes": [
+        "Guardião Titânico"
+      ],
+      "nivelMinimo": 32,
+      "evoluiDe": "Zona de Controle",
+      "custoEssencia": 11,
+      "danoEfeito": "Só você sofre, e só metade do dano",
+      "descricao": "Reação: quando uma magia, uma explosão ou um sopro em área atinge o grupo, você cobre todos os aliados ao alcance. Eles não sofrem dano nem efeito. Você recebe metade do dano, uma única vez.\nJogada: não precisa · Alcance: 5 m em volta",
+      "tags": [
+        "apoio",
+        "reação"
+      ],
+      "referencia": "RO, Templário: Redenção (Devotion), estendida do aliado único ao grupo"
+    },
+    {
+      "nome": "Último Bastião",
+      "classes": [
+        "Guardião Titânico"
+      ],
+      "nivelMinimo": 35,
+      "evoluiDe": null,
+      "custoEssencia": 20,
+      "danoEfeito": "A vida dos aliados não desce de 1",
+      "descricao": "Você finca os escudos no chão e não sai do lugar. Enquanto você estiver de pé, a vida dos aliados ao alcance não desce abaixo de 1. Todo inimigo ao alcance fica marcado: -2 em B.B.A e B.B.M ao atacar qualquer pessoa que não seja você.\nJogada: não precisa · Alcance: 5 m em volta · Duração: 3 rodadas · Limite: 1 vez por combate",
+      "tags": [
+        "defesa",
+        "apoio",
+        "final"
+      ],
+      "referencia": "D&D 5e: Death Ward, para o grupo inteiro"
+    },
+    {
+      "nome": "Esfera de Água",
+      "classes": [
+        "Senhor das Nuvens"
+      ],
+      "nivelMinimo": 1,
+      "evoluiDe": null,
+      "custoEssencia": null,
+      "danoEfeito": "2d8 de contusão e encharca",
+      "descricao": "Magia contra 1 alvo. Se acertar, uma massa de água causa 2d8 e o deixa encharcado: ele voa e salta só a metade.\nJogada: B.B.M · Alcance: 15 m · Duração: até a sua próxima vez",
+      "tags": [
+        "ataque",
+        "nuvem"
+      ],
+      "referencia": "RO, Bruxo: Esfera d’Água (Water Ball)"
+    },
+    {
+      "nome": "Névoa Protetora",
+      "classes": [
+        "Senhor das Nuvens"
+      ],
+      "nivelMinimo": 3,
+      "evoluiDe": null,
+      "custoEssencia": 1,
+      "danoEfeito": "+2 em Esquiva",
+      "descricao": "Reação: quando você é alvo de um ataque, uma névoa densa cobre o seu corpo. Você tem +2 em Esquiva, já contra esse ataque. Usar esta reação não interrompe um preparo.\nJogada: não precisa · Alcance: você · Duração: até a sua próxima vez",
+      "tags": [
+        "defesa",
+        "reação",
+        "nuvem"
+      ],
+      "referencia": "D&D 5e: Fog Cloud, no ritmo de reação de Shield"
+    },
+    {
+      "nome": "Prender ao Solo",
+      "classes": [
+        "Senhor das Nuvens"
+      ],
+      "nivelMinimo": 5,
+      "evoluiDe": null,
+      "custoEssencia": 2,
+      "danoEfeito": "O alvo não voa",
+      "descricao": "Correntes de ar pesado puxam 1 alvo para baixo. Se você vencer a disputa, ele não pode voar nem saltar e, se estiver no ar, desce até o chão sem sofrer dano. Um alvo encharcado tem -2 na disputa.\nJogada: B.B.M contra Atletismo · Alcance: 20 m · Duração: 2 rodadas",
+      "tags": [
+        "controle",
+        "nuvem"
+      ],
+      "referencia": "D&D 5e: Earthbind, que tira o voo e faz descer"
+    },
+    {
+      "nome": "Chamar Relâmpago",
+      "classes": [
+        "Senhor das Nuvens"
+      ],
+      "nivelMinimo": 8,
+      "evoluiDe": "Esfera de Água",
+      "custoEssencia": 4,
+      "danoEfeito": "4d6 de raio",
+      "descricao": "Um raio desce da nuvem mais próxima sobre 1 alvo. Se ele estiver encharcado ou no ar, também perde a reação até a próxima vez dele e, se voava, desce 10 metros.\nJogada: B.B.M · Alcance: 20 m · Sem gastar essência: 2d8",
+      "tags": [
+        "ataque",
+        "raio"
+      ],
+      "referencia": "D&D 5e: Call Lightning"
+    },
+    {
+      "nome": "Muralha de Vento",
+      "classes": [
+        "Senhor das Nuvens"
+      ],
+      "nivelMinimo": 11,
+      "evoluiDe": "Névoa Protetora",
+      "custoEssencia": 4,
+      "danoEfeito": "1 barreira contra projéteis e voo",
+      "descricao": "Uma parede de vento de 8 metros de largura por 5 de altura surge no chão. Flechas e outros projéteis comuns não a atravessam, e gás e fumaça se desfazem nela. Quem voa só passa se vencer a disputa.\nJogada: B.B.M contra Atletismo, só para quem voa · Alcance: 15 m · Duração: 3 rodadas",
+      "tags": [
+        "defesa",
+        "vento"
+      ],
+      "referencia": "D&D 5e: Wind Wall"
+    },
+    {
+      "nome": "Teto de Nuvens",
+      "classes": [
+        "Senhor das Nuvens"
+      ],
+      "nivelMinimo": 14,
+      "evoluiDe": "Prender ao Solo",
+      "custoEssencia": 5,
+      "danoEfeito": "Ninguém voa acima de 3 m",
+      "descricao": "Nuvens pesadas descem e cobrem uma área de 15 metros ao seu redor. Quem estiver acima de 3 metros de altura é trazido até ela, sem dano, e não sobe enquanto continuar na área. Os inimigos ali não enxergam nada acima do teto.\nJogada: não precisa · Alcance: 15 m em volta · Duração: 3 rodadas",
+      "tags": [
+        "controle",
+        "nuvem"
+      ],
+      "referencia": "D&D 5e: Control Weather, reduzida a um combate, e Earthbind em área"
+    },
+    {
+      "nome": "Tempestade de Granizo",
+      "classes": [
+        "Senhor das Nuvens"
+      ],
+      "nivelMinimo": 17,
+      "evoluiDe": "Chamar Relâmpago",
+      "custoEssencia": 11,
+      "danoEfeito": "8d10 de frio em área",
+      "descricao": "Granizo pesado cai num círculo de 4 metros de raio e atinge todos ali dentro. Quem estiver no ar cai e fica Caído. Todos os atingidos ficam encharcados: voam e saltam só a metade até a sua próxima vez.\nJogada: não precisa · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: 25 m · Sem gastar essência: 3d8 em 1 alvo, com B.B.M e sem preparo",
+      "tags": [
+        "ataque",
+        "frio",
+        "área"
+      ],
+      "referencia": "D&D 5e: Ice Storm, com chão e queda de Sleet Storm"
+    },
+    {
+      "nome": "Manto da Tempestade",
+      "classes": [
+        "Senhor das Nuvens"
+      ],
+      "nivelMinimo": 20,
+      "evoluiDe": "Muralha de Vento",
+      "custoEssencia": 7,
+      "danoEfeito": "Cada golpe perde 5 e devolve 1d8 de raio",
+      "descricao": "Nuvens carregadas envolvem o seu corpo. Cada golpe contra você perde 5 de dano, e quem acertar você corpo a corpo sofre 1d8 de raio.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas",
+      "tags": [
+        "defesa",
+        "raio"
+      ],
+      "referencia": "RO, Mago: Energy Coat, que reduz o dano. D&D 5e, Arauto da Tempestade: aura de tormenta"
+    },
+    {
+      "nome": "Pântano",
+      "classes": [
+        "Senhor das Nuvens"
+      ],
+      "nivelMinimo": 23,
+      "evoluiDe": "Teto de Nuvens",
+      "custoEssencia": 9,
+      "danoEfeito": "-3 em Esquiva e Reflexo em área",
+      "descricao": "Chuva forte transforma um círculo de 5 metros de raio em lama. Os inimigos ali têm -3 em Esquiva e Reflexo, andam só a metade e ficam encharcados. Quem voa sobre a área desce ao chão se perder a disputa.\nJogada: B.B.M contra Atletismo, só para quem voa · Alcance: 20 m · Duração: 3 rodadas",
+      "tags": [
+        "controle",
+        "área"
+      ],
+      "referencia": "RO, Bruxo: Pântano dos Mortos (Quagmire), que tira agilidade e movimento"
+    },
+    {
+      "nome": "Ira da Tempestade",
+      "classes": [
+        "Senhor das Nuvens"
+      ],
+      "nivelMinimo": 26,
+      "evoluiDe": "Tempestade de Granizo",
+      "custoEssencia": 17,
+      "danoEfeito": "12d10 de raio em área",
+      "descricao": "Raios caem sem parar num círculo de 5 metros de raio e atingem todos ali dentro. Os atingidos ficam Cegos até a sua próxima vez, e os encharcados também perdem a reação. Ninguém levanta voo na área por 2 rodadas.\nJogada: não precisa · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: 25 m · Duração: 2 rodadas · Sem gastar essência: 4d8 em 1 alvo, com B.B.M e sem preparo",
+      "tags": [
+        "ataque",
+        "raio",
+        "área"
+      ],
+      "referencia": "RO, Bruxo: Ira de Thor (Lord of Vermilion), raios em área que cegam"
+    },
+    {
+      "nome": "Olho da Tempestade",
+      "classes": [
+        "Senhor das Nuvens"
+      ],
+      "nivelMinimo": 29,
+      "evoluiDe": "Manto da Tempestade",
+      "custoEssencia": 10,
+      "danoEfeito": "Preparo garantido e abrigo de 3 m",
+      "descricao": "Você fica no centro calmo de uma tempestade. Sofrer dano não interrompe os seus preparos, e projéteis comuns não atingem você nem os aliados ao alcance. O inimigo que entrar na área é empurrado 5 metros para fora, se perder a disputa.\nJogada: B.B.M contra Atletismo · Alcance: 3 m em volta · Duração: 3 rodadas",
+      "tags": [
+        "defesa",
+        "vento",
+        "apoio"
+      ],
+      "referencia": "D&D 5e: Gust of Wind, que empurra, e Wind Wall, em círculo"
+    },
+    {
+      "nome": "Campo Gravitacional",
+      "classes": [
+        "Senhor das Nuvens"
+      ],
+      "nivelMinimo": 32,
+      "evoluiDe": "Pântano",
+      "custoEssencia": 13,
+      "danoEfeito": "2d6 por rodada e -3 em B.B.A",
+      "descricao": "O ar pesa sobre os inimigos num círculo de 6 metros de raio. No começo da vez deles, os que estiverem ali sofrem 2d6 de contusão. Enquanto ficarem na área, têm -3 em B.B.A e não voam, não saltam e não correm.\nJogada: não precisa · Alcance: 20 m · Duração: 3 rodadas",
+      "tags": [
+        "controle",
+        "área"
+      ],
+      "referencia": "RO, Arquimago: Campo Gravitacional (Gravitation Field)"
+    },
+    {
+      "nome": "Queda do Céu",
+      "classes": [
+        "Senhor das Nuvens"
+      ],
+      "nivelMinimo": 35,
+      "evoluiDe": null,
+      "custoEssencia": 22,
+      "danoEfeito": "16d10 de contusão em área",
+      "descricao": "Uma massa de nuvens cai inteira sobre um círculo de 8 metros de raio e atinge todos os inimigos ali, a qualquer altura. Os atingidos ficam Caídos, e ninguém voa nesse lugar por 3 rodadas.\nJogada: não precisa · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: 40 m · Duração: 3 rodadas · Limite: 1 vez por combate",
+      "tags": [
+        "ataque",
+        "nuvem",
+        "área",
+        "final"
+      ],
+      "referencia": "D&D 5e: Storm of Vengeance. RO, Arquimago: Comet (impacto enorme em área)"
+    }
+  ]
+}

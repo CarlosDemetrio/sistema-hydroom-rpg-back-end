@@ -470,6 +470,50 @@ class ExcessoDePesoIntegrationTest {
         }
     }
 
+    @Test
+    @DisplayName("Item de carga máxima soma só equipado, leva a penalidade junto e para em 1 kg")
+    void cargaDeItem() {
+        int cheia = total(agilidade);
+        Long anel = equiparCarga(20);
+        assertThat(carga().limite()).isEqualByComparingTo(limite.add(BigDecimal.valueOf(20)));
+
+        carregar(limite.add(BigDecimal.ONE));
+        assertThat(total(agilidade)).isEqualTo(cheia);
+
+        itemService.desequiparItem(fichaId, anel, mestre.getId());
+        sincronizar();
+        assertThat(carga().limite()).isEqualByComparingTo(limite);
+        assertThat(total(agilidade)).isEqualTo(cheia - 2);
+
+        itemService.equiparItem(fichaId, anel, mestre.getId());
+        sincronizar();
+        assertThat(total(agilidade)).isEqualTo(cheia);
+
+        equiparCarga(-10_000);
+        assertThat(carga().limite()).isEqualByComparingTo(BigDecimal.ONE);
+
+        jdbc.update("UPDATE atributo_config SET formula_impeto = '0' WHERE id = ?", forca.getId());
+        entityManager.clear();
+        assertThat(cargaService.limite(fichaId)).isEqualByComparingTo(BigDecimal.ZERO);
+    }
+
+    private Long equiparCarga(int quilos) {
+        ItemConfig modelo = itemConfigRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).getFirst();
+        ItemConfig config = ItemConfig.builder().jogo(modelo.getJogo()).nome("Alça " + quilos)
+                .raridade(modelo.getRaridade()).tipo(modelo.getTipo()).peso(BigDecimal.ZERO).nivelMinimo(1)
+                .ordemExibicao(90).build();
+        entityManager.persist(config);
+        entityManager.persist(ItemEfeito.builder().itemConfig(config)
+                .tipoEfeito(TipoItemEfeito.BONUS_CARGA).valorFixo(quilos).build());
+        sincronizar();
+        Long item = itemService.adicionarItem(fichaId,
+                new FichaItemAdicionarRequest(config.getId(), 1, null, true), mestre.getId()).getId();
+        sincronizar();
+        itemService.equiparItem(fichaId, item, mestre.getId());
+        sincronizar();
+        return item;
+    }
+
     private Long ajustar(AtributoConfig alvo, int valor) {
         Long id = ajusteService.criar(fichaId,
                 new FichaAjusteRequest(AlvoEfeito.ATRIBUTO, alvo.getId(), valor, "x", null)).id();

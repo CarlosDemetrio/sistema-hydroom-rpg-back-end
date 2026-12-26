@@ -198,6 +198,7 @@ public class JogoDuplicacaoService {
                         .entregaHabilidade(origem.getEntregaHabilidade())
                         .influenciaLigada(origem.getInfluenciaLigada())
                         .influencia(origem.getInfluencia())
+                        .conflito(origem.getConflito())
                         .badalaresLigados(origem.getBadalaresLigados())
                         .etapasRenascimento(religarEtapas(origem.getEtapasRenascimento(), dados))
                         .etapasAscensao(religarEtapas(origem.getEtapasAscensao(), dados))

@@ -62,3 +62,34 @@ A mesa em andamento está na ascensão do d10: 5 renascimentos e 4 ascensões. O
 2. O calculado soma os pontos de vantagem do renascimento (`renascerPontosVantagem` × renascimentos). Outros e Glória dos ciclos passados são digitados pelo Mestre, com o esperado ao lado. Glória acima do esperado: aviso, não barra. Conferir com o que o BE-94 já grava de Glória, sem contar em dobro.
 3. Teto de atributo pela regra do limitador acumulado do BE-111; atributo acima dele avisa, não barra.
 Quem faz: servidor, Carrilhão, depois do BE-111; telas, Jequitibá, depois do FE-183.
+
+## BE-114 e FE-186 · Subir fica mais difícil a cada renascimento
+Resposta do dono (26/12) sobre o "+10% de experiência por renascimento": **o personagem precisa de mais XP**.
+1. `RegrasJogo.renascerXpAMais`, por cento, anulável, junto dos outros três ganhos da escada, exportar e duplicar. Jogo novo: 10. **Jogo existente: vazio, que vale 0**; o Mestre liga. Zero desliga.
+2. XP necessário de cada nível = tabela × (1 + por cento × renascimentos ÷ 100), arredondado para cima. Soma simples: 5 renascimentos = +50%. Ascensão não soma. NPC e companheiro: sem mudança.
+3. Uma função só no servidor, usada em todo lugar que compara XP com a tabela: dar, corrigir, desfazer renascimento, criar, prévia, promessa de nível e resumo. O resumo devolve o XP do nível atual e do próximo já ajustados; a tela não refaz a conta.
+4. Ninguém perde nível por causa da regra: ligar, mudar o valor ou anotar renascimento não recalcula nível de ficha pronta, e ganhar XP nunca abaixa o nível. Provar com ficha no nível 20 e 5 renascimentos, ligando a regra depois.
+5. O renascimento novo começa no nível 1 já com a tabela mais cara; a prévia diz "Cada nível pede 10% a mais de XP".
+6. Telas: o campo nas Regras do jogo, com ajuda; barra e texto de XP usando o valor do servidor; a tabela de Níveis continua mostrando o valor de base, com uma linha explicando.
+Servidor: Carrilhão, depois do BE-90. Telas: Jequitibá.
+
+## BE-115 / FE-187 · Item: cadastrar tudo de uma vez, com listas de escolha
+Pedido do dono (26/12): "tentei criar um requisito de que só 1 raça mas não apareceu o select das raças para eu escolher; toda seleção deveria abrir o select correspondente SEMPRE" e "não consegui editar o efeito e as outras coisas dos itens enquanto cadastrava".
+Não mudar: como o requisito é avaliado (`AvaliadorRequisitosItem`), o alvo continua guardado como texto; efeitos, preços, ícones e o resto do cadastro.
+
+### Contrato (vale para os dois lados)
+- `POST /configuracoes/itens` aceita, opcionais, `efeitos: ItemEfeitoRequest[]` e `requisitos: ItemRequisitoRequest[]` (os mesmos corpos de hoje). Tudo numa transação: um inválido recusa o item inteiro, com a mensagem de hoje. Ausentes = como hoje. A resposta traz os dois já gravados.
+- `PUT /configuracoes/itens/{id}/requisitos/{reqId}`, só o Mestre do jogo, corpo `ItemRequisitoRequest`, resposta `ItemRequisitoResponse`. `PUT /{id}/efeitos/{efeitoId}` já existe.
+- O PUT do item não mexe em efeitos nem requisitos.
+
+### BE-115
+Base `fix/be-juncao-10`. Reaproveitar as validações de `ItemEfeitoService` e `ItemRequisitoService`, sem copiar. Uma única versão de regras por criação. Testes: criar com 2 efeitos e 2 requisitos; efeito inválido não deixa item gravado; sem as chaves, igual a hoje; PUT do requisito (Mestre, jogador 403, requisito de outro item).
+
+### FE-187
+Base `fix/fe-juncao-8`. Em `itens-config.component.ts`:
+1. Requisito: ao escolher o tipo, aparece a lista daquele cadastro (raça, classe, atributo, bônus, aptidão, vantagem), com o nome do tipo no rótulo, filtro acima de 8 opções e "Falta cadastrar..." quando vazia, como já é nos efeitos. Vai o nome no `alvo`. Nível só pede o valor; raça e classe não pedem valor; os outros pedem valor mínimo a partir de 1. "Adicionar" só liga com tudo escolhido, e diz o que falta. Vantagem com nome acima de 50 letras vai pela sigla; sem sigla, aparece desligada com o motivo.
+2. Várias raças (ou classes) já valem como "uma destas": dizer isso na tela em uma frase.
+3. Item novo: abas Efeitos e Requisitos abertas desde o início. O que for posto fica no diálogo e vai junto no Salvar. Trocar de aba não perde nada; o aviso de descartar conta também esses dois. Recusa do servidor mantém tudo o que foi preenchido e mostra o motivo.
+4. Editar efeito e requisito já adicionados, no item novo e no salvo: abre os mesmos campos preenchidos, com Salvar e Cancelar. Alvo que não existe mais aparece como excluído e pede troca.
+5. Varrer as outras telas de cadastro atrás de texto livre que deveria ser lista de algo cadastrado, e de aba ou seção bloqueada até salvar. Corrigir as pequenas; listar as outras na entrega.
+390 px: alvos de 44 px, campos um embaixo do outro. Testes dos itens 1, 3 e 4.

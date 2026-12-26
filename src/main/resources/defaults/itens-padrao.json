@@ -2109,7 +2109,7 @@
    "duracaoPadrao": null,
    "nivelMinimo": 12,
    "propriedades": "beber",
-   "descricao": "Um gole, um clarão atrás dos olhos e a lembrança de nunca ter caído.\n\nNa mesa: Some os pontos à vida na aba Sessão.",
+   "descricao": "Um gole, um clarão atrás dos olhos e a lembrança de nunca ter caído.\n\nNa mesa: Some os pontos à vida na aba Sessão.\n\nEfeito especial · Nunca Ter Caído: quem bebe recupera os 6d12 de vida e deixa de estar Envenenado ou Sangrando.",
    "icone": "lorc/heart-bottle",
    "ordemExibicao": 97,
    "efeitos": [
@@ -2242,7 +2242,7 @@
    "duracaoPadrao": null,
    "nivelMinimo": 7,
    "propriedades": "beber, dez minutos",
-   "descricao": "O frasco parece vazio. É assim que se sabe que é verdadeira.\n\nNa mesa: Quem bebe some da vista até atacar; o Mestre decide quem percebe.",
+   "descricao": "O frasco parece vazio. É assim que se sabe que é verdadeira.\n\nNa mesa: O Mestre decide quem percebe.\n\nEfeito especial · Sem Sombra: quem bebe fica invisível por 10 minutos ou até atacar.",
    "icone": "delapouite/bottled-shadow",
    "ordemExibicao": 104,
    "efeitos": [],
@@ -2524,6 +2524,12 @@
     {
      "tipoEfeito": "BONUS_ESSENCIA",
      "valorFixo": 1
+    },
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Somado ao dano de magia",
+     "dadoFaces": 4,
+     "dadoQuantidade": 1
     }
    ],
    "requisitos": []
@@ -2790,14 +2796,18 @@
    "duracaoPadrao": null,
    "nivelMinimo": 7,
    "propriedades": "mágico",
-   "descricao": "Largo, de ferro escuro. Ajusta-se ao dedo com um aperto de mão firme demais.",
+   "descricao": "Largo, de ferro escuro. Ajusta-se ao dedo com um aperto de mão firme demais.\n\nEfeito especial · Aperto de Ferro: uma vez por cena, some 1d6 a um teste de Atletismo.",
    "icone": "delapouite/ring-mould",
    "ordemExibicao": 125,
    "efeitos": [
     {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "FOR",
-     "valorFixo": 2
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "B.B.A",
+     "valorFixo": 1
+    },
+    {
+     "tipoEfeito": "BONUS_CARGA",
+     "valorFixo": 20
     },
     {
      "tipoEfeito": "BONUS_APTIDAO",
@@ -2816,7 +2826,7 @@
    "duracaoPadrao": null,
    "nivelMinimo": 7,
    "propriedades": "mágico",
-   "descricao": "Uma pedra leitosa que racha no lugar do dono e se refaz ao amanhecer.",
+   "descricao": "Uma pedra leitosa que racha no lugar do dono e se refaz ao amanhecer.\n\nEfeito especial · Pedra que Racha: uma vez por dia, reduza em 2d6 o dano de um golpe.",
    "icone": "lorc/fire-ring",
    "ordemExibicao": 126,
    "efeitos": [
@@ -2842,7 +2852,7 @@
    "duracaoPadrao": 30,
    "nivelMinimo": 7,
    "propriedades": "mágica",
-   "descricao": "Pinga água salgada mesmo no deserto.",
+   "descricao": "Pinga água salgada mesmo no deserto.\n\nEfeito especial · Ressaca: uma vez por cena, ao acertar, empurre o alvo 3 metros e deixe-o Caído.",
    "icone": "lorc/dripping-sword",
    "ordemExibicao": 127,
    "efeitos": [
@@ -2875,7 +2885,7 @@
    "duracaoPadrao": 35,
    "nivelMinimo": 7,
    "propriedades": "mágico, duas mãos",
-   "descricao": "Tem nove riscos no cabo, um por portão. Há espaço para mais.",
+   "descricao": "Tem nove riscos no cabo, um por portão. Há espaço para mais.\n\nEfeito especial · Décimo Risco: contra porta, muro ou escudo, o golpe causa mais 2d6 de dano.",
    "icone": "lorc/hammer-drop",
    "ordemExibicao": 128,
    "efeitos": [
@@ -2914,7 +2924,7 @@
    "duracaoPadrao": 30,
    "nivelMinimo": 7,
    "propriedades": "mágica",
-   "descricao": "O veneno volta a brotar do canal da lâmina a cada noite.",
+   "descricao": "O veneno volta a brotar do canal da lâmina a cada noite.\n\nEfeito especial · Canal Cheio: uma vez por cena, ao acertar, o alvo fica Envenenado por 3 rodadas.",
    "icone": "lorc/dripping-knife",
    "ordemExibicao": 129,
    "efeitos": [
@@ -2947,7 +2957,7 @@
    "duracaoPadrao": 30,
    "nivelMinimo": 7,
    "propriedades": "mágico, alcance 90 m",
-   "descricao": "Quem olha pela corda enxerga um pouco além do que devia.",
+   "descricao": "Quem olha pela corda enxerga um pouco além do que devia.\n\nEfeito especial · Olho Longe: a primeira flecha de cada luta causa mais 1d8 de dano.",
    "icone": "lorc/arrow-flights",
    "ordemExibicao": 130,
    "efeitos": [
@@ -2985,7 +2995,7 @@
    "duracaoPadrao": 30,
    "nivelMinimo": 7,
    "propriedades": "mágico, foco",
-   "descricao": "Quatro discos de prata giram no topo. O quarto só aparece para quem usa.",
+   "descricao": "Quatro discos de prata giram no topo. O quarto só aparece para quem usa.\n\nEfeito especial · Quarta Lua: uma vez por cena, uma magia sua causa mais 2d8 de dano.",
    "icone": "delapouite/crescent-staff",
    "ordemExibicao": 131,
    "efeitos": [
@@ -3003,6 +3013,12 @@
     {
      "tipoEfeito": "BONUS_ESSENCIA",
      "valorFixo": 2
+    },
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Somado ao dano de magia",
+     "dadoFaces": 8,
+     "dadoQuantidade": 1
     }
    ],
    "requisitos": []
@@ -3016,7 +3032,7 @@
    "duracaoPadrao": 30,
    "nivelMinimo": 7,
    "propriedades": "mágico, foco",
-   "descricao": "As páginas viram sozinhas e sempre param no capítulo que você queria evitar.",
+   "descricao": "As páginas viram sozinhas e sempre param no capítulo que você queria evitar.\n\nEfeito especial · Capítulo Proibido: uma vez por cena, ao derrubar um inimigo, recupere 1d8 de essência.",
    "icone": "lorc/evil-book",
    "ordemExibicao": 132,
    "efeitos": [
@@ -3043,6 +3059,12 @@
     {
      "tipoEfeito": "BONUS_ESSENCIA",
      "valorFixo": 2
+    },
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Somado ao dano de magia",
+     "dadoFaces": 8,
+     "dadoQuantidade": 1
     }
    ],
    "requisitos": []
@@ -3056,7 +3078,7 @@
    "duracaoPadrao": 40,
    "nivelMinimo": 7,
    "propriedades": "mágica",
-   "descricao": "Os anéis esquentam minutos antes de um ataque. O dono dorme melhor assim.",
+   "descricao": "Os anéis esquentam minutos antes de um ataque. O dono dorme melhor assim.\n\nEfeito especial · Sono Leve: você não é surpreendido e soma 1d6 à iniciativa na primeira rodada.",
    "icone": "delapouite/heart-armor",
    "ordemExibicao": 133,
    "efeitos": [
@@ -3092,7 +3114,7 @@
    "duracaoPadrao": 30,
    "nivelMinimo": 7,
    "propriedades": "mágica",
-   "descricao": "O tecido escorre do golpe como água de pedra.",
+   "descricao": "O tecido escorre do golpe como água de pedra.\n\nEfeito especial · Água na Pedra: uma vez por cena, reduza em 1d10 o dano de um golpe.",
    "icone": "delapouite/travel-dress",
    "ordemExibicao": 134,
    "efeitos": [
@@ -3128,7 +3150,7 @@
    "duracaoPadrao": 30,
    "nivelMinimo": 7,
    "propriedades": "mágicas",
-   "descricao": "Na lama, deixam pegada nenhuma. No gelo, deixam inveja.",
+   "descricao": "Na lama, deixam pegada nenhuma. No gelo, deixam inveja.\n\nEfeito especial · Pé no Ar: uma vez por cena, salte até 10 metros em qualquer direção.",
    "icone": "lorc/wingfoot",
    "ordemExibicao": 135,
    "efeitos": [
@@ -3136,11 +3158,6 @@
      "tipoEfeito": "BONUS_DERIVADO",
      "bonusNome": "Esquiva",
      "valorFixo": 1
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "AGI",
-     "valorFixo": 2
     },
     {
      "tipoEfeito": "BONUS_APTIDAO",
@@ -3159,7 +3176,7 @@
    "duracaoPadrao": null,
    "nivelMinimo": 7,
    "propriedades": "mágico",
-   "descricao": "Aperta de leve quando você está prestes a dizer uma bobagem.",
+   "descricao": "Aperta de leve quando você está prestes a dizer uma bobagem.\n\nEfeito especial · Três Lances à Frente: uma vez por cena, some 1d6 ao teste de um aliado que ouve você.",
    "icone": "delapouite/jewel-crown",
    "ordemExibicao": 136,
    "efeitos": [
@@ -3185,7 +3202,7 @@
    "duracaoPadrao": 40,
    "nivelMinimo": 12,
    "propriedades": "mágica, duas mãos",
-   "descricao": "Não projeta sombra. A sombra é que projeta a foice.",
+   "descricao": "Não projeta sombra. A sombra é que projeta a foice.\n\nEfeito especial · Colheita: ao derrubar um inimigo, recupere 1d10 de vida e 1d6 de essência.",
    "icone": "lorc/reaper-scythe",
    "ordemExibicao": 137,
    "efeitos": [
@@ -3210,6 +3227,10 @@
      "dadoNome": "Essência sombria",
      "dadoFaces": 4,
      "dadoQuantidade": 1
+    },
+    {
+     "tipoEfeito": "BONUS_ESSENCIA",
+     "valorFixo": 4
     }
    ],
    "requisitos": []
@@ -3223,7 +3244,7 @@
    "duracaoPadrao": 40,
    "nivelMinimo": 12,
    "propriedades": "mágico, duas mãos",
-   "descricao": "O fio nunca esfria. Serve para acender a fogueira depois.",
+   "descricao": "O fio nunca esfria. Serve para acender a fogueira depois.\n\nEfeito especial · Erupção: uma vez por cena, ao acertar, o fogo causa 2d8 de dano em todos os inimigos a até 3 metros do alvo.",
    "icone": "lorc/fire-axe",
    "ordemExibicao": 138,
    "efeitos": [
@@ -3262,7 +3283,7 @@
    "duracaoPadrao": 40,
    "nivelMinimo": 12,
    "propriedades": "mágica, foco",
-   "descricao": "Há uma tempestade ali dentro, e ela conta os dias.",
+   "descricao": "Há uma tempestade ali dentro, e ela conta os dias.\n\nEfeito especial · Tempestade Solta: uma vez por dia, uma magia sua causa mais 4d10 de dano de raio.",
    "icone": "willdabeast/orb-wand",
    "ordemExibicao": 139,
    "efeitos": [
@@ -3280,8 +3301,12 @@
     {
      "tipoEfeito": "EFEITO_DADO",
      "dadoNome": "Raio",
-     "dadoFaces": 8,
+     "dadoFaces": 10,
      "dadoQuantidade": 1
+    },
+    {
+     "tipoEfeito": "BONUS_ESSENCIA",
+     "valorFixo": 5
     }
    ],
    "requisitos": []
@@ -3295,7 +3320,7 @@
    "duracaoPadrao": 40,
    "nivelMinimo": 12,
    "propriedades": "mágico, foco",
-   "descricao": "Ao nascer do sol, esquenta. Mesmo debaixo da terra.",
+   "descricao": "Ao nascer do sol, esquenta. Mesmo debaixo da terra.\n\nEfeito especial · Primeira Luz: uma vez por cena, até 3 aliados à vista recuperam 2d10 de vida cada um.",
    "icone": "delapouite/winged-scepter",
    "ordemExibicao": 140,
    "efeitos": [
@@ -3318,6 +3343,16 @@
     {
      "tipoEfeito": "BONUS_VIDA",
      "valorFixo": 4
+    },
+    {
+     "tipoEfeito": "BONUS_ESSENCIA",
+     "valorFixo": 4
+    },
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Somado ao dano de magia",
+     "dadoFaces": 10,
+     "dadoQuantidade": 1
     }
    ],
    "requisitos": []
@@ -3331,7 +3366,7 @@
    "duracaoPadrao": 45,
    "nivelMinimo": 12,
    "propriedades": "mágico",
-   "descricao": "A cabeça de bronze ruge quando apara um golpe mortal. Só ruge, mas ajuda.",
+   "descricao": "A cabeça de bronze ruge quando apara um golpe mortal. Só ruge, mas ajuda.\n\nEfeito especial · Rugido de Bronze: uma vez por cena, ao bloquear um golpe, quem atacou fica Amedrontado por 2 rodadas.",
    "icone": "delapouite/griffin-shield",
    "ordemExibicao": 141,
    "efeitos": [
@@ -3357,7 +3392,7 @@
    "duracaoPadrao": 40,
    "nivelMinimo": 12,
    "propriedades": "mágico",
-   "descricao": "Forrado de céu sem lua. Coisas guardadas no bolso às vezes demoram a voltar.",
+   "descricao": "Forrado de céu sem lua. Coisas guardadas no bolso às vezes demoram a voltar.\n\nEfeito especial · Noite de Bolso: uma vez por dia, fique invisível por 3 rodadas ou até atacar.",
    "icone": "delapouite/vampire-cape",
    "ordemExibicao": 142,
    "efeitos": [
@@ -3383,7 +3418,7 @@
    "duracaoPadrao": null,
    "nivelMinimo": 12,
    "propriedades": "mágico",
-   "descricao": "Todo contrato lacrado com ele é lembrado palavra por palavra pelos dois lados.",
+   "descricao": "Todo contrato lacrado com ele é lembrado palavra por palavra pelos dois lados.\n\nEfeito especial · Contrato Lacrado: uma vez por dia, quem der a palavra diante do selo não consegue mentir por 10 minutos.",
    "icone": "delapouite/diamond-ring",
    "ordemExibicao": 143,
    "efeitos": [
@@ -3414,7 +3449,7 @@
    "duracaoPadrao": 50,
    "nivelMinimo": 20,
    "propriedades": "mágica",
-   "descricao": "Forjada com as espadas de um exército que se rendeu inteiro no mesmo dia.",
+   "descricao": "Forjada com as espadas de um exército que se rendeu inteiro no mesmo dia.\n\nEfeito especial · Rendição: uma vez por cena, durante 3 rodadas, cada golpe que você recebe causa 10 a menos de dano.\n\nContrapartida: vestir ou tirar leva 10 minutos, e com ela ninguém nada.",
    "icone": "lorc/spiked-armor",
    "ordemExibicao": 144,
    "efeitos": [
@@ -3460,7 +3495,7 @@
    "duracaoPadrao": 50,
    "nivelMinimo": 20,
    "propriedades": "mágico, alcance 120 m",
-   "descricao": "A corda é um fio de luz antiga. A estrela de onde veio já não está lá.",
+   "descricao": "A corda é um fio de luz antiga. A estrela de onde veio já não está lá.\n\nEfeito especial · Estrela Cadente: uma vez por cena, uma flecha acerta sem rolar o ataque e causa mais 4d10 de dano.\n\nContrapartida: o arco nunca para de brilhar, e quem o carrega é fácil de achar (Furtividade -3).",
    "icone": "lorc/winged-arrow",
    "ordemExibicao": 145,
    "efeitos": [
@@ -3480,6 +3515,11 @@
      "dadoNome": "Luz",
      "dadoFaces": 10,
      "dadoQuantidade": 1
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Furtividade",
+     "valorFixo": -3
     }
    ],
    "requisitos": [
@@ -3499,7 +3539,7 @@
    "duracaoPadrao": 50,
    "nivelMinimo": 20,
    "propriedades": "mágicos, luta desarmada",
-   "descricao": "Pedra viva moldada em luva. Move-se devagar até o último palmo.",
+   "descricao": "Pedra viva moldada em luva. Move-se devagar até o último palmo.\n\nEfeito especial · Desabamento: uma vez por cena, ao acertar, cause mais 3d10 de dano e deixe o alvo Caído.\n\nContrapartida: dedos de pedra não fazem trabalho fino (Prestidigitação -4).",
    "icone": "lorc/mailed-fist",
    "ordemExibicao": 146,
    "efeitos": [
@@ -3524,6 +3564,11 @@
      "dadoNome": "Impacto",
      "dadoFaces": 10,
      "dadoQuantidade": 1
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Prestidigitação",
+     "valorFixo": -4
     }
    ],
    "requisitos": []
@@ -3537,7 +3582,7 @@
    "duracaoPadrao": null,
    "nivelMinimo": 20,
    "propriedades": "mágico",
-   "descricao": "Uma pedra que troveja baixinho quando o dono se irrita.",
+   "descricao": "Uma pedra que troveja baixinho quando o dono se irrita.\n\nEfeito especial · Trovão Guardado: uma vez por dia, uma magia sua causa mais 6d10 de dano de raio.\n\nContrapartida: a pedra responde a cada irritação (Auto Controle -4).",
    "icone": "lorc/crystal-shine",
    "ordemExibicao": 147,
    "efeitos": [
@@ -3548,12 +3593,17 @@
     },
     {
      "tipoEfeito": "BONUS_ESSENCIA",
-     "valorFixo": 3
+     "valorFixo": 7
     },
     {
      "tipoEfeito": "BONUS_DERIVADO",
      "bonusNome": "Iniciativa",
      "valorFixo": 1
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Auto Controle",
+     "valorFixo": -4
     }
    ],
    "requisitos": []
@@ -3567,7 +3617,7 @@
    "duracaoPadrao": null,
    "nivelMinimo": 28,
    "propriedades": "mágica, duas mãos",
-   "descricao": "Já foi enterrada com quatro reis e saiu de quatro tumbas. Escolhe a mão que quer.",
+   "descricao": "Já foi enterrada com quatro reis e saiu de quatro tumbas. Escolhe a mão que quer. Os quatro reis venceram a guerra e perderam o reino no ano seguinte. O quinto dono ainda não apareceu.\n\nEfeito especial · Amanhecer: uma vez por dia, a lâmina acende: todos os inimigos a até 10 metros sofrem 6d10 de dano e ficam Cegos por 1 rodada.",
    "icone": "delapouite/sword-brandish",
    "ordemExibicao": 148,
    "efeitos": [
@@ -3587,6 +3637,15 @@
      "dadoNome": "Luz",
      "dadoFaces": 8,
      "dadoQuantidade": 2
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Bloqueio",
+     "valorFixo": 4
+    },
+    {
+     "tipoEfeito": "BONUS_VIDA",
+     "valorFixo": 15
     }
    ],
    "requisitos": [
@@ -3606,7 +3665,7 @@
    "duracaoPadrao": null,
    "nivelMinimo": 28,
    "propriedades": "mágico, foco",
-   "descricao": "Dizem que o mundo começou com uma palavra. A última sílaba ainda ecoa na madeira.",
+   "descricao": "Dizem que o mundo começou com uma palavra. A última sílaba ainda ecoa na madeira. Três escolas de magia nasceram em volta dele, e as três acabaram brigando pela mesma sala vazia.\n\nEfeito especial · Última Sílaba: uma vez por dia, uma magia de grande porte sai sem preparo e causa mais 8d10 de dano em cada atingido.",
    "icone": "delapouite/lunar-wand",
    "ordemExibicao": 149,
    "efeitos": [
@@ -3623,7 +3682,18 @@
     },
     {
      "tipoEfeito": "BONUS_ESSENCIA",
-     "valorFixo": 5
+     "valorFixo": 10
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Raciocínio",
+     "valorFixo": 4
+    },
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Somado ao dano de magia",
+     "dadoFaces": 10,
+     "dadoQuantidade": 3
     }
    ],
    "requisitos": []
@@ -3637,7 +3707,7 @@
    "duracaoPadrao": null,
    "nivelMinimo": 28,
    "propriedades": "mágicas",
-   "descricao": "Quem calça chega um instante antes de ter saído.",
+   "descricao": "Quem calça chega um instante antes de ter saído. Foram feitas para um mensageiro que precisava entregar duas cartas ao mesmo tempo. As duas chegaram.\n\nEfeito especial · Chegar Antes: uma vez por cena, aja duas vezes na mesma rodada, com até 30 metros entre uma ação e a outra.",
    "icone": "lorc/boots",
    "ordemExibicao": 150,
    "efeitos": [
@@ -3647,9 +3717,1595 @@
      "valorFixo": 4
     },
     {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "AGI",
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Iniciativa",
      "valorFixo": 5
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Reflexo",
+     "valorFixo": 4
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Punhos do Eco",
+   "raridade": "Raro",
+   "tipo": "Arma de Punho",
+   "peso": 0.6,
+   "valorEmPrata": 65000,
+   "duracaoPadrao": 30,
+   "nivelMinimo": 7,
+   "propriedades": "mágicos, luta desarmada",
+   "descricao": "Batem uma vez. O som bate a segunda.\n\nEfeito especial · Segundo Toque: uma vez por rodada, ao acertar, gaste 1 de essência e cause mais 1d6 de dano.",
+   "icone": "delapouite/brass-knuckles",
+   "ordemExibicao": 151,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Contusão",
+     "dadoFaces": 4,
+     "dadoQuantidade": 1
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "B.B.A",
+     "valorFixo": 2
+    },
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Impacto",
+     "dadoFaces": 6,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Machado da Cicatriz",
+   "raridade": "Raro",
+   "tipo": "Machado de Batalha",
+   "peso": 1.9,
+   "valorEmPrata": 65000,
+   "duracaoPadrao": 30,
+   "nivelMinimo": 7,
+   "propriedades": "mágico",
+   "descricao": "Cada dente no fio tem uma história. O dono só conta as que ganhou.\n\nEfeito especial · Sangue Quente: com metade da vida ou menos, seus golpes com ele causam mais 1d6 de dano.",
+   "icone": "lorc/battle-axe",
+   "ordemExibicao": 152,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Corte",
+     "dadoFaces": 6,
+     "dadoQuantidade": 1
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "B.B.A",
+     "valorFixo": 2
+    },
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Fúria",
+     "dadoFaces": 6,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Lira do Primeiro Bosque",
+   "raridade": "Raro",
+   "tipo": "Foco",
+   "peso": 0.9,
+   "valorEmPrata": 75000,
+   "duracaoPadrao": 30,
+   "nivelMinimo": 7,
+   "propriedades": "mágica, foco, precisa das duas mãos para tocar",
+   "descricao": "As cordas crescem de volta na primavera, já afinadas.\n\nEfeito especial · Acorde Amigo: uma vez por cena, um aliado que ouve a lira recupera 2d6 de vida.",
+   "icone": "lorc/lyre",
+   "ordemExibicao": 153,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "B.B.M",
+     "valorFixo": 2
+    },
+    {
+     "tipoEfeito": "BONUS_ESSENCIA",
+     "valorFixo": 3
+    },
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Somado ao dano de magia",
+     "dadoFaces": 8,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Varinha da Brasa Viva",
+   "raridade": "Raro",
+   "tipo": "Foco",
+   "peso": 0.2,
+   "valorEmPrata": 75000,
+   "duracaoPadrao": 30,
+   "nivelMinimo": 7,
+   "propriedades": "mágica, foco",
+   "descricao": "Foi galho de uma árvore atingida por raio. Ainda não esqueceu.\n\nEfeito especial · Faísca Teimosa: uma vez por cena, role de novo o dano de uma magia sua e fique com o melhor dos 2 resultados.",
+   "icone": "lorc/fairy-wand",
+   "ordemExibicao": 154,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "B.B.M",
+     "valorFixo": 2
+    },
+    {
+     "tipoEfeito": "BONUS_ESSENCIA",
+     "valorFixo": 3
+    },
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Somado ao dano de magia",
+     "dadoFaces": 8,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Maça do Perdão",
+   "raridade": "Raro",
+   "tipo": "Martelo de Guerra",
+   "peso": 1.6,
+   "valorEmPrata": 75000,
+   "duracaoPadrao": 30,
+   "nivelMinimo": 7,
+   "propriedades": "mágica, foco",
+   "descricao": "Tem uma oração gravada no cabo e outra, bem mais curta, na cabeça.\n\nEfeito especial · Mão Estendida: uma vez por cena, uma cura feita por você recupera mais 2d6 de vida.",
+   "icone": "delapouite/flanged-mace",
+   "ordemExibicao": 155,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Contusão",
+     "dadoFaces": 6,
+     "dadoQuantidade": 1
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "B.B.M",
+     "valorFixo": 2
+    },
+    {
+     "tipoEfeito": "BONUS_ESSENCIA",
+     "valorFixo": 2
+    },
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Somado ao dano de magia",
+     "dadoFaces": 8,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Lâmina do Beco",
+   "raridade": "Raro",
+   "tipo": "Espada Curta",
+   "peso": 0.8,
+   "valorEmPrata": 65000,
+   "duracaoPadrao": 30,
+   "nivelMinimo": 7,
+   "propriedades": "mágica, leve",
+   "descricao": "Nunca foi vendida. Só trocou de cinto, sempre de noite.\n\nEfeito especial · Pelas Costas: ao acertar quem não viu você chegar, cause mais 2d6 de dano.",
+   "icone": "lorc/pointy-sword",
+   "ordemExibicao": 156,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Corte",
+     "dadoFaces": 4,
+     "dadoQuantidade": 1
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Aparar",
+     "valorFixo": 1
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "B.B.A",
+     "valorFixo": 2
+    },
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Perfuração",
+     "dadoFaces": 6,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Besta do Cobrador",
+   "raridade": "Raro",
+   "tipo": "Besta",
+   "peso": 1.1,
+   "valorEmPrata": 65000,
+   "duracaoPadrao": 30,
+   "nivelMinimo": 7,
+   "propriedades": "mágica, uma mão, alcance 20 m",
+   "descricao": "Pequena o bastante para caber embaixo do balcão. Era onde ela ficava.\n\nEfeito especial · Última Oferta: uma vez por cena, faça uma exigência antes de atirar; se o alvo recusar, o tiro causa mais 2d6 de dano.",
+   "icone": "delapouite/bow-string",
+   "ordemExibicao": 157,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Perfuração",
+     "dadoFaces": 4,
+     "dadoQuantidade": 1
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "B.B.A",
+     "valorFixo": 2
+    },
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Impacto",
+     "dadoFaces": 6,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Peles do Urso Velho",
+   "raridade": "Raro",
+   "tipo": "Armadura Média",
+   "peso": 8.0,
+   "valorEmPrata": 75000,
+   "duracaoPadrao": 30,
+   "nivelMinimo": 7,
+   "propriedades": "mágica",
+   "descricao": "O urso morreu de velho e de bom humor. As peles guardaram as duas coisas.\n\nEfeito especial · Casca Grossa: uma vez por cena, reduza em 1d10 o dano de um golpe.",
+   "icone": "delapouite/fur-shirt",
+   "ordemExibicao": 158,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Defesa",
+     "valorFixo": 5
+    },
+    {
+     "tipoEfeito": "BONUS_VIDA",
+     "valorFixo": 5
+    }
+   ],
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "FOR",
+     "valorMinimo": 5
+    }
+   ]
+  },
+  {
+   "nome": "Couro do Gato Preto",
+   "raridade": "Raro",
+   "tipo": "Armadura Leve",
+   "peso": 2.4,
+   "valorEmPrata": 75000,
+   "duracaoPadrao": 30,
+   "nivelMinimo": 7,
+   "propriedades": "mágica",
+   "descricao": "Dizem que dá azar. Para quem está do outro lado, dá mesmo.\n\nEfeito especial · Queda de Gato: você não sofre dano em quedas de até 10 metros e sempre cai de pé.",
+   "icone": "delapouite/ninja-armor",
+   "ordemExibicao": 159,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Defesa",
+     "valorFixo": 3
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Furtividade",
+     "valorFixo": 3
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Vestes das Linhas Vivas",
+   "raridade": "Raro",
+   "tipo": "Armadura Leve",
+   "peso": 1.4,
+   "valorEmPrata": 80000,
+   "duracaoPadrao": 30,
+   "nivelMinimo": 7,
+   "propriedades": "mágicas",
+   "descricao": "O bordado refaz o próprio desenho enquanto você pensa.\n\nEfeito especial · Bordado Atento: no teste para não perder uma magia em preparo, some 1d6.",
+   "icone": "lorc/robe",
+   "ordemExibicao": 160,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Defesa",
+     "valorFixo": 2
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "B.B.M",
+     "valorFixo": 1
+    },
+    {
+     "tipoEfeito": "BONUS_ESSENCIA",
+     "valorFixo": 4
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Amuleto do Poço Azul",
+   "raridade": "Raro",
+   "tipo": "Amuleto",
+   "peso": 0.05,
+   "valorEmPrata": 75000,
+   "duracaoPadrao": null,
+   "nivelMinimo": 7,
+   "propriedades": "mágico",
+   "descricao": "Encoste no ouvido: dá para ouvir água, muito embaixo.\n\nEfeito especial · Gole Guardado: uma vez por dia, recupere 2d4 de essência.",
+   "icone": "lorc/gem-pendant",
+   "ordemExibicao": 161,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_ESSENCIA",
+     "valorFixo": 4
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Auto Controle",
+     "valorFixo": 3
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Luvas do Dedo Leve",
+   "raridade": "Raro",
+   "tipo": "Luvas",
+   "peso": 0.1,
+   "valorEmPrata": 65000,
+   "duracaoPadrao": 30,
+   "nivelMinimo": 7,
+   "propriedades": "mágicas",
+   "descricao": "Serviram em todos os donos, inclusive nos que não sabiam que eram donos.\n\nEfeito especial · Mão que Volta: uma vez por cena, refaça 1 teste de Prestidigitação ou de Operação de Mecanismos.",
+   "icone": "delapouite/gloves",
+   "ordemExibicao": 162,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Reflexo",
+     "valorFixo": 1
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Prestidigitação",
+     "valorFixo": 4
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Operação de Mecanismos",
+     "valorFixo": 4
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Anel da Palavra Dada",
+   "raridade": "Raro",
+   "tipo": "Anel",
+   "peso": 0.01,
+   "valorEmPrata": 65000,
+   "duracaoPadrao": null,
+   "nivelMinimo": 7,
+   "propriedades": "mágico",
+   "descricao": "Aperta quando a conversa vai mal. Costuma apertar cedo.\n\nEfeito especial · Preço Justo: uma vez por cena, some 1d6 a um teste de Diplomacia ou de Blefar.",
+   "icone": "delapouite/ring",
+   "ordemExibicao": 163,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Raciocínio",
+     "valorFixo": 1
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Diplomacia",
+     "valorFixo": 4
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Sentir Motivação",
+     "valorFixo": 4
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Guarda-Portão",
+   "raridade": "Muito Raro",
+   "tipo": "Espada Longa",
+   "peso": 1.5,
+   "valorEmPrata": 400000,
+   "duracaoPadrao": 40,
+   "nivelMinimo": 12,
+   "propriedades": "mágica",
+   "descricao": "Defendeu a mesma porta por cem anos. A casa caiu; a porta, não.\n\nEfeito especial · Daqui Ninguém Passa: uma vez por rodada, quando um inimigo tentar passar por você, ataque antes; se acertar, ele para e sofre mais 2d8 de dano.",
+   "icone": "lorc/broadsword",
+   "ordemExibicao": 164,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Corte",
+     "dadoFaces": 6,
+     "dadoQuantidade": 1
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "B.B.A",
+     "valorFixo": 3
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Bloqueio",
+     "valorFixo": 2
+    },
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Impacto",
+     "dadoFaces": 8,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Arco Caça-Tempestade",
+   "raridade": "Muito Raro",
+   "tipo": "Arco Longo",
+   "peso": 1.5,
+   "valorEmPrata": 420000,
+   "duracaoPadrao": 40,
+   "nivelMinimo": 12,
+   "propriedades": "mágico, alcance 90 m",
+   "descricao": "Arrepia o cabelo de quem mira. O de quem é mirado, também.\n\nEfeito especial · Flecha Bifurcada: uma vez por cena, a flecha também atinge um segundo alvo a até 6 metros e causa 2d8 de dano nele.",
+   "icone": "lorc/pocket-bow",
+   "ordemExibicao": 165,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Perfuração",
+     "dadoFaces": 8,
+     "dadoQuantidade": 1
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "B.B.A",
+     "valorFixo": 3
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Percepção",
+     "valorFixo": 2
+    },
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Raio",
+     "dadoFaces": 8,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "FOR",
+     "valorMinimo": 4
+    }
+   ]
+  },
+  {
+   "nome": "Mãos do Trovão Manso",
+   "raridade": "Muito Raro",
+   "tipo": "Arma de Punho",
+   "peso": 0.3,
+   "valorEmPrata": 360000,
+   "duracaoPadrao": 40,
+   "nivelMinimo": 12,
+   "propriedades": "mágicas, luta desarmada",
+   "descricao": "O golpe chega em silêncio. O barulho vem depois, educado, pedindo licença.\n\nEfeito especial · Palma Muda: uma vez por cena, ao acertar, o alvo fica Atordoado por 1 rodada.",
+   "icone": "lorc/bandage-roll",
+   "ordemExibicao": 166,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Contusão",
+     "dadoFaces": 4,
+     "dadoQuantidade": 1
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "B.B.A",
+     "valorFixo": 3
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Reflexo",
+     "valorFixo": 2
+    },
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Trovão",
+     "dadoFaces": 8,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Espinho da Meia-Noite",
+   "raridade": "Muito Raro",
+   "tipo": "Adaga",
+   "peso": 0.4,
+   "valorEmPrata": 400000,
+   "duracaoPadrao": 40,
+   "nivelMinimo": 12,
+   "propriedades": "mágica, leve",
+   "descricao": "Só aparece no espelho. Quase ninguém olha a tempo.\n\nEfeito especial · Sem Testemunha: ao acertar quem não viu você chegar, cause mais 3d8 de dano.",
+   "icone": "lorc/sacrificial-dagger",
+   "ordemExibicao": 167,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Perfuração",
+     "dadoFaces": 4,
+     "dadoQuantidade": 1
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "B.B.A",
+     "valorFixo": 3
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Furtividade",
+     "valorFixo": 5
+    },
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Sombra",
+     "dadoFaces": 8,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Chifre da Mata Antiga",
+   "raridade": "Muito Raro",
+   "tipo": "Foco",
+   "peso": 0.6,
+   "valorEmPrata": 420000,
+   "duracaoPadrao": 40,
+   "nivelMinimo": 12,
+   "propriedades": "mágico, foco",
+   "descricao": "Um sopro, e o bosque mais próximo vira a cabeça para olhar.\n\nEfeito especial · Chamado da Mata: uma vez por cena, raízes causam 4d8 de dano em um inimigo à vista, que não anda por 1 rodada.",
+   "icone": "delapouite/whistle",
+   "ordemExibicao": 168,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "B.B.M",
+     "valorFixo": 3
+    },
+    {
+     "tipoEfeito": "BONUS_ESSENCIA",
+     "valorFixo": 5
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Percepção",
+     "valorFixo": 2
+    },
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Somado ao dano de magia",
+     "dadoFaces": 10,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Cajado do Observatório",
+   "raridade": "Muito Raro",
+   "tipo": "Cajado",
+   "peso": 1.6,
+   "valorEmPrata": 450000,
+   "duracaoPadrao": 40,
+   "nivelMinimo": 12,
+   "propriedades": "mágico, foco",
+   "descricao": "Aponta sozinho para a estrela que vai cair. Ainda não errou nenhuma.\n\nEfeito especial · Céu Aberto: uma vez por dia, uma magia sua com preparo causa mais 4d10 de dano em cada atingido.",
+   "icone": "lorc/wizard-staff",
+   "ordemExibicao": 169,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Contusão",
+     "dadoFaces": 4,
+     "dadoQuantidade": 1
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "B.B.M",
+     "valorFixo": 3
+    },
+    {
+     "tipoEfeito": "BONUS_ESSENCIA",
+     "valorFixo": 5
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Raciocínio",
+     "valorFixo": 2
+    },
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Somado ao dano de magia",
+     "dadoFaces": 10,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Dente de Rato",
+   "raridade": "Muito Raro",
+   "tipo": "Espada Curta",
+   "peso": 0.7,
+   "valorEmPrata": 360000,
+   "duracaoPadrao": 40,
+   "nivelMinimo": 12,
+   "propriedades": "mágica, leve",
+   "descricao": "Rói couro, corda e reputação.\n\nEfeito especial · Roer a Corda: uma vez por cena, ao acertar, tire um objeto da mão do alvo e cause mais 2d8 de dano.",
+   "icone": "lorc/curvy-knife",
+   "ordemExibicao": 170,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Corte",
+     "dadoFaces": 4,
+     "dadoQuantidade": 1
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Aparar",
+     "valorFixo": 1
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "B.B.A",
+     "valorFixo": 3
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Reflexo",
+     "valorFixo": 2
+    },
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Perfuração",
+     "dadoFaces": 8,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Besta do Último Aviso",
+   "raridade": "Muito Raro",
+   "tipo": "Besta",
+   "peso": 2.6,
+   "valorEmPrata": 400000,
+   "duracaoPadrao": 40,
+   "nivelMinimo": 12,
+   "propriedades": "mágica, alcance 60 m",
+   "descricao": "Tem um recibo gravado na coronha. O campo do nome está em branco.\n\nEfeito especial · Juros: cada acerto seguido no mesmo alvo causa mais 1d4 de dano, até 3d4.",
+   "icone": "carl-olsen/crossbow",
+   "ordemExibicao": 171,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Perfuração",
+     "dadoFaces": 8,
+     "dadoQuantidade": 1
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "B.B.A",
+     "valorFixo": 3
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Raciocínio",
+     "valorFixo": 2
+    },
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Trovão",
+     "dadoFaces": 8,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Armadura do Sino Partido",
+   "raridade": "Muito Raro",
+   "tipo": "Armadura Pesada",
+   "peso": 23.0,
+   "valorEmPrata": 450000,
+   "duracaoPadrao": 40,
+   "nivelMinimo": 12,
+   "propriedades": "mágica",
+   "descricao": "Fundida do sino de uma cidade que não existe mais. Ainda dá as horas de lá.\n\nEfeito especial · Badalada: uma vez por cena, reduza em 2d10 o dano de um golpe, e quem bateu fica Atordoado por 1 rodada.",
+   "icone": "delapouite/abdominal-armor",
+   "ordemExibicao": 172,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Defesa",
+     "valorFixo": 8
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Bloqueio",
+     "valorFixo": 4
+    },
+    {
+     "tipoEfeito": "BONUS_VIDA",
+     "valorFixo": 6
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Furtividade",
+     "valorFixo": -3
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Esquiva",
+     "valorFixo": -1
+    }
+   ],
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "FOR",
+     "valorMinimo": 10
+    }
+   ]
+  },
+  {
+   "nome": "Couraça da Matilha",
+   "raridade": "Muito Raro",
+   "tipo": "Armadura Média",
+   "peso": 12.0,
+   "valorEmPrata": 400000,
+   "duracaoPadrao": 40,
+   "nivelMinimo": 12,
+   "propriedades": "mágica",
+   "descricao": "Cada escama veio de um lobo diferente. Eles continuam caçando juntos.\n\nEfeito especial · Uivo de Guerra: uma vez por cena, você e até 3 aliados têm +2 em B.B.A por 3 rodadas.",
+   "icone": "lorc/scale-mail",
+   "ordemExibicao": 173,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Defesa",
+     "valorFixo": 6
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Reflexo",
+     "valorFixo": 1
+    },
+    {
+     "tipoEfeito": "BONUS_VIDA",
+     "valorFixo": 8
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Furtividade",
+     "valorFixo": -1
+    }
+   ],
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "FOR",
+     "valorMinimo": 6
+    }
+   ]
+  },
+  {
+   "nome": "Pele de Fumaça",
+   "raridade": "Muito Raro",
+   "tipo": "Armadura Leve",
+   "peso": 2.0,
+   "valorEmPrata": 420000,
+   "duracaoPadrao": 40,
+   "nivelMinimo": 12,
+   "propriedades": "mágica",
+   "descricao": "Lave com cuidado. Uma vez o vento levou, e foi difícil convencer a voltar.\n\nEfeito especial · Onde Eu Estava: uma vez por cena, 1 golpe que acertou você passa a errar.",
+   "icone": "lorc/armor-vest",
+   "ordemExibicao": 174,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Defesa",
+     "valorFixo": 4
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Esquiva",
+     "valorFixo": 2
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Furtividade",
+     "valorFixo": 4
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Vestes do Eclipse",
+   "raridade": "Muito Raro",
+   "tipo": "Armadura Leve",
+   "peso": 1.6,
+   "valorEmPrata": 450000,
+   "duracaoPadrao": 40,
+   "nivelMinimo": 12,
+   "propriedades": "mágicas",
+   "descricao": "Escuras no meio, claras na borda. Quem encara muito tempo precisa piscar.\n\nEfeito especial · Hora Escura: uma vez por dia, durante 1 preparo, o dano sofrido não pede teste: a magia continua.",
+   "icone": "delapouite/travel-dress",
+   "ordemExibicao": 175,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Defesa",
+     "valorFixo": 3
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "B.B.M",
+     "valorFixo": 1
+    },
+    {
+     "tipoEfeito": "BONUS_ESSENCIA",
+     "valorFixo": 6
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Elmo do Javali",
+   "raridade": "Muito Raro",
+   "tipo": "Elmo",
+   "peso": 1.8,
+   "valorEmPrata": 360000,
+   "duracaoPadrao": 40,
+   "nivelMinimo": 12,
+   "propriedades": "mágico",
+   "descricao": "Não ensina a pensar antes de correr. Só garante que você chega.\n\nEfeito especial · Cabeça Dura: você não fica Atordoado, e o primeiro golpe na sua cabeça em cada luta causa 10 a menos de dano.",
+   "icone": "lorc/visored-helm",
+   "ordemExibicao": 176,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Defesa",
+     "valorFixo": 2
+    },
+    {
+     "tipoEfeito": "BONUS_VIDA",
+     "valorFixo": 8
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Resistência",
+     "valorFixo": 4
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Botas do Telhado",
+   "raridade": "Muito Raro",
+   "tipo": "Botas",
+   "peso": 0.7,
+   "valorEmPrata": 400000,
+   "duracaoPadrao": 40,
+   "nivelMinimo": 12,
+   "propriedades": "mágicas",
+   "descricao": "A sola não gasta. O telhado dos vizinhos, sim.\n\nEfeito especial · Parede é Chão: uma vez por cena, ande por paredes e tetos durante 3 rodadas.",
+   "icone": "lorc/walking-boot",
+   "ordemExibicao": 177,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Esquiva",
+     "valorFixo": 2
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Iniciativa",
+     "valorFixo": 2
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Acrobacia",
+     "valorFixo": 5
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Colar das Três Marés",
+   "raridade": "Muito Raro",
+   "tipo": "Amuleto",
+   "peso": 0.08,
+   "valorEmPrata": 420000,
+   "duracaoPadrao": null,
+   "nivelMinimo": 12,
+   "propriedades": "mágico",
+   "descricao": "Três gotas que sobem e descem. Nunca as três ao mesmo tempo.\n\nEfeito especial · Maré Cheia: uma vez por dia, recupere 3d6 de essência.",
+   "icone": "delapouite/heart-necklace",
+   "ordemExibicao": 178,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "B.B.M",
+     "valorFixo": 1
+    },
+    {
+     "tipoEfeito": "BONUS_ESSENCIA",
+     "valorFixo": 6
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Quebra-Cerco",
+   "raridade": "Épico",
+   "tipo": "Espada Dupla",
+   "peso": 2.8,
+   "valorEmPrata": 1500000,
+   "duracaoPadrao": 50,
+   "nivelMinimo": 20,
+   "propriedades": "mágica, duas mãos",
+   "descricao": "Forjada do portão que ninguém conseguiu derrubar, por quem acabou derrubando.\n\nEfeito especial · Linha de Frente: uma vez por cena, um golpe seu atinge todos os inimigos ao alcance e causa mais 3d10 de dano em cada um.\n\nContrapartida: depois da Linha de Frente, você fica 1 rodada sem agir.",
+   "icone": "delapouite/two-handed-sword",
+   "ordemExibicao": 179,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Corte",
+     "dadoFaces": 10,
+     "dadoQuantidade": 1
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "B.B.A",
+     "valorFixo": 4
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Bloqueio",
+     "valorFixo": 3
+    },
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Impacto",
+     "dadoFaces": 10,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "FOR",
+     "valorMinimo": 14
+    }
+   ]
+  },
+  {
+   "nome": "Fome do Inverno",
+   "raridade": "Épico",
+   "tipo": "Machado Grande",
+   "peso": 3.4,
+   "valorEmPrata": 1500000,
+   "duracaoPadrao": 50,
+   "nivelMinimo": 20,
+   "propriedades": "mágico, duas mãos",
+   "descricao": "O cabo está sempre gelado, menos durante a luta.\n\nEfeito especial · Fio Faminto: ao derrubar um inimigo, recupere 3d6 de vida.\n\nContrapartida: se ninguém cair pela lâmina até o fim da luta, você perde 1d10 de vida.",
+   "icone": "delapouite/sharp-axe",
+   "ordemExibicao": 180,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Corte",
+     "dadoFaces": 10,
+     "dadoQuantidade": 1
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "B.B.A",
+     "valorFixo": 4
+    },
+    {
+     "tipoEfeito": "BONUS_VIDA",
+     "valorFixo": 10
+    },
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Frio",
+     "dadoFaces": 10,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "FOR",
+     "valorMinimo": 14
+    }
+   ]
+  },
+  {
+   "nome": "Silêncio, a Última Palavra",
+   "raridade": "Épico",
+   "tipo": "Adaga",
+   "peso": 0.4,
+   "valorEmPrata": 1500000,
+   "duracaoPadrao": 50,
+   "nivelMinimo": 20,
+   "propriedades": "mágica, leve",
+   "descricao": "Uma cidade inteira jura que ela não existe. Jura rápido demais.\n\nEfeito especial · Ponto Final: uma vez por cena, ao acertar quem não viu você chegar, cause mais 4d10 de dano.\n\nContrapartida: com ela na mão, você não consegue falar.",
+   "icone": "lorc/plain-dagger",
+   "ordemExibicao": 181,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Perfuração",
+     "dadoFaces": 4,
+     "dadoQuantidade": 1
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "B.B.A",
+     "valorFixo": 4
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Furtividade",
+     "valorFixo": 8
+    },
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Sombra",
+     "dadoFaces": 10,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Harpa da Linhagem Perdida",
+   "raridade": "Épico",
+   "tipo": "Foco",
+   "peso": 1.2,
+   "valorEmPrata": 2000000,
+   "duracaoPadrao": 50,
+   "nivelMinimo": 20,
+   "propriedades": "mágica, foco, precisa das duas mãos para tocar",
+   "descricao": "Cada corda tem a voz de um avô. Eles discordam sobre quase tudo, menos sobre você.\n\nEfeito especial · Coro dos Antepassados: uma vez por dia, a música causa 6d10 de dano de som em todos os inimigos a até 8 metros.\n\nContrapartida: cada uso do Coro custa 2d6 da sua própria vida.",
+   "icone": "lorc/lyre",
+   "ordemExibicao": 182,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "B.B.M",
+     "valorFixo": 4
+    },
+    {
+     "tipoEfeito": "BONUS_ESSENCIA",
+     "valorFixo": 8
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Percepção",
+     "valorFixo": 3
+    },
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Somado ao dano de magia",
+     "dadoFaces": 12,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Cajado do Último Céu",
+   "raridade": "Épico",
+   "tipo": "Cajado",
+   "peso": 1.8,
+   "valorEmPrata": 2000000,
+   "duracaoPadrao": 50,
+   "nivelMinimo": 20,
+   "propriedades": "mágico, foco",
+   "descricao": "No topo gira um céu com uma estrela a menos a cada ano. Ninguém gosta de contar.\n\nEfeito especial · Céu em Queda: uma vez por dia, uma magia de área sua causa mais 7d10 de dano em cada atingido.\n\nContrapartida: o céu cobra de quem o carrega: sua vida máxima cai 5.",
+   "icone": "delapouite/crescent-staff",
+   "ordemExibicao": 183,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Contusão",
+     "dadoFaces": 4,
+     "dadoQuantidade": 1
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "B.B.M",
+     "valorFixo": 4
+    },
+    {
+     "tipoEfeito": "BONUS_ESSENCIA",
+     "valorFixo": 9
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Raciocínio",
+     "valorFixo": 3
+    },
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Somado ao dano de magia",
+     "dadoFaces": 12,
+     "dadoQuantidade": 1
+    },
+    {
+     "tipoEfeito": "BONUS_VIDA",
+     "valorFixo": -5
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Coração de Fornalha",
+   "raridade": "Épico",
+   "tipo": "Foco",
+   "peso": 0.4,
+   "valorEmPrata": 2000000,
+   "duracaoPadrao": 50,
+   "nivelMinimo": 20,
+   "propriedades": "mágico, foco",
+   "descricao": "Não aceita ordens. Aceita convites, desde que sejam feitos em voz alta.\n\nEfeito especial · Sem Esperar: uma vez por dia, solte sem preparo 1 magia que pediria preparo.\n\nContrapartida: depois disso, você fica Atordoado por 1 rodada.",
+   "icone": "willdabeast/orb-wand",
+   "ordemExibicao": 184,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "B.B.M",
+     "valorFixo": 4
+    },
+    {
+     "tipoEfeito": "BONUS_ESSENCIA",
+     "valorFixo": 8
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Iniciativa",
+     "valorFixo": 3
+    },
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Somado ao dano de magia",
+     "dadoFaces": 12,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Livro dos Nomes Apagados",
+   "raridade": "Épico",
+   "tipo": "Foco",
+   "peso": 1.3,
+   "valorEmPrata": 2000000,
+   "duracaoPadrao": 50,
+   "nivelMinimo": 20,
+   "propriedades": "mágico, foco",
+   "descricao": "Só tem páginas riscadas. A tinta ainda está fresca em algumas.\n\nEfeito especial · Nome Riscado: uma vez por dia, um inimigo à vista sofre 5d10 de dano e você recupera metade disso em vida.\n\nContrapartida: quem conversa com você sente frio e quer ir embora (Diplomacia -4).",
+   "icone": "delapouite/spell-book",
+   "ordemExibicao": 185,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "B.B.M",
+     "valorFixo": 4
+    },
+    {
+     "tipoEfeito": "BONUS_ESSENCIA",
+     "valorFixo": 8
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Raciocínio",
+     "valorFixo": 3
+    },
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Somado ao dano de magia",
+     "dadoFaces": 12,
+     "dadoQuantidade": 1
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Diplomacia",
+     "valorFixo": -4
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Martelo do Amanhecer",
+   "raridade": "Épico",
+   "tipo": "Martelo de Guerra",
+   "peso": 2.2,
+   "valorEmPrata": 2000000,
+   "duracaoPadrao": 50,
+   "nivelMinimo": 20,
+   "propriedades": "mágico, foco",
+   "descricao": "Construiu um hospital antes de entrar em qualquer guerra. Prefere o primeiro serviço.\n\nEfeito especial · Levanta: uma vez por dia, um aliado com 0 de vida volta com 6d10 de vida.\n\nContrapartida: quem abandona um ferido perde este efeito até salvar outra pessoa.",
+   "icone": "delapouite/warhammer",
+   "ordemExibicao": 186,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Contusão",
+     "dadoFaces": 6,
+     "dadoQuantidade": 1
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "B.B.M",
+     "valorFixo": 4
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Defesa",
+     "valorFixo": 3
+    },
+    {
+     "tipoEfeito": "BONUS_ESSENCIA",
+     "valorFixo": 6
+    },
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Somado ao dano de magia",
+     "dadoFaces": 12,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Chave-Mestra, a Lâmina que Abre",
+   "raridade": "Épico",
+   "tipo": "Espada Curta",
+   "peso": 0.8,
+   "valorEmPrata": 1500000,
+   "duracaoPadrao": 50,
+   "nivelMinimo": 20,
+   "propriedades": "mágica, leve",
+   "descricao": "Nenhum cofre a prende. Foi roubada onze vezes, e nove delas foi ela que saiu.\n\nEfeito especial · Toda Porta Abre: uma vez por cena, corte uma fechadura ou corrente num só golpe ou, contra um inimigo, cause mais 4d10 de dano.\n\nContrapartida: ela tilinta perto de ouro, e sempre há ouro por perto (Furtividade -3).",
+   "icone": "lorc/shining-sword",
+   "ordemExibicao": 187,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Corte",
+     "dadoFaces": 4,
+     "dadoQuantidade": 1
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Aparar",
+     "valorFixo": 1
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "B.B.A",
+     "valorFixo": 4
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Operação de Mecanismos",
+     "valorFixo": 8
+    },
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Fio invisível",
+     "dadoFaces": 10,
+     "dadoQuantidade": 1
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Furtividade",
+     "valorFixo": -3
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Voz do Leiloeiro",
+   "raridade": "Épico",
+   "tipo": "Besta",
+   "peso": 2.4,
+   "valorEmPrata": 1500000,
+   "duracaoPadrao": 50,
+   "nivelMinimo": 20,
+   "propriedades": "mágica, alcance 80 m",
+   "descricao": "O gatilho faz o barulho de um martelo batendo na mesa.\n\nEfeito especial · Vendido!: uma vez por cena, escolha um alvo: até o fim da luta, o primeiro acerto de cada aliado nele causa mais 2d10 de dano.\n\nContrapartida: cada uso custa 100 moedas de Prata, que somem do bolso.",
+   "icone": "delapouite/bow-string",
+   "ordemExibicao": 188,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Perfuração",
+     "dadoFaces": 8,
+     "dadoQuantidade": 1
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "B.B.A",
+     "valorFixo": 4
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Raciocínio",
+     "valorFixo": 3
+    },
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Trovão",
+     "dadoFaces": 10,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Carapaça do Monte que Anda",
+   "raridade": "Épico",
+   "tipo": "Armadura Média",
+   "peso": 18.0,
+   "valorEmPrata": 2000000,
+   "duracaoPadrao": 50,
+   "nivelMinimo": 20,
+   "propriedades": "mágica",
+   "descricao": "Um pedaço de serra que resolveu ver o mundo. Você é a carona.\n\nEfeito especial · Raiz Funda: uma vez por cena, fique 1 rodada sem andar e reduza em 4d10 o dano que sofrer nela.\n\nContrapartida: pesa como um morro (Esquiva -2).",
+   "icone": "delapouite/heart-armor",
+   "ordemExibicao": 189,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Defesa",
+     "valorFixo": 8
+    },
+    {
+     "tipoEfeito": "BONUS_VIDA",
+     "valorFixo": 15
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Esquiva",
+     "valorFixo": -2
+    }
+   ],
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "FOR",
+     "valorMinimo": 12
+    }
+   ]
+  },
+  {
+   "nome": "Segunda Pele da Serpente",
+   "raridade": "Épico",
+   "tipo": "Armadura Leve",
+   "peso": 1.8,
+   "valorEmPrata": 2000000,
+   "duracaoPadrao": 50,
+   "nivelMinimo": 20,
+   "propriedades": "mágica",
+   "descricao": "A serpente saiu dela há mil anos. Volta de vez em quando para conferir.\n\nEfeito especial · Troca de Pele: uma vez por dia, o golpe que derrubaria você causa 0 de dano.\n\nContrapartida: aperta o peito a cada respiração: sua vida máxima cai 5.",
+   "icone": "delapouite/leather-armor",
+   "ordemExibicao": 190,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Defesa",
+     "valorFixo": 5
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Esquiva",
+     "valorFixo": 4
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Reflexo",
+     "valorFixo": 3
+    },
+    {
+     "tipoEfeito": "BONUS_VIDA",
+     "valorFixo": -5
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Vestes do Fim da Página",
+   "raridade": "Épico",
+   "tipo": "Armadura Leve",
+   "peso": 1.5,
+   "valorEmPrata": 2000000,
+   "duracaoPadrao": 50,
+   "nivelMinimo": 20,
+   "propriedades": "mágicas",
+   "descricao": "Costuradas com o último parágrafo de um livro que ninguém terminou de escrever.\n\nEfeito especial · Página em Branco: uma vez por dia, uma magia que atingiria você causa 0 de dano e devolve 3d6 de essência.\n\nContrapartida: as mangas são longas demais para qualquer esforço (Atletismo -4).",
+   "icone": "lucasms/cloak",
+   "ordemExibicao": 191,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Defesa",
+     "valorFixo": 4
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "B.B.M",
+     "valorFixo": 2
+    },
+    {
+     "tipoEfeito": "BONUS_ESSENCIA",
+     "valorFixo": 7
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Atletismo",
+     "valorFixo": -4
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Coroa do Rei Vencido",
+   "raridade": "Épico",
+   "tipo": "Elmo",
+   "peso": 1.2,
+   "valorEmPrata": 1500000,
+   "duracaoPadrao": 50,
+   "nivelMinimo": 20,
+   "propriedades": "mágica",
+   "descricao": "Ele perdeu a guerra e a cabeça, nessa ordem. A coroa ficou com a lição.\n\nEfeito especial · De Joelhos: uma vez por cena, até 3 inimigos à vista ficam Amedrontados por 3 rodadas.\n\nContrapartida: ela brilha até no escuro (Furtividade -4).",
+   "icone": "lorc/crown",
+   "ordemExibicao": 192,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Defesa",
+     "valorFixo": 3
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "B.B.A",
+     "valorFixo": 3
+    },
+    {
+     "tipoEfeito": "BONUS_VIDA",
+     "valorFixo": 12
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Furtividade",
+     "valorFixo": -4
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Capa da Quarta Sombra",
+   "raridade": "Épico",
+   "tipo": "Capa",
+   "peso": 0.5,
+   "valorEmPrata": 2000000,
+   "duracaoPadrao": 50,
+   "nivelMinimo": 20,
+   "propriedades": "mágica",
+   "descricao": "Você tem uma sombra. Ela trouxe as amigas.\n\nEfeito especial · Troca de Lugar: uma vez por cena, apareça atrás de um inimigo a até 15 metros; seu próximo acerto nele causa mais 3d10 de dano.\n\nContrapartida: as sombras passam na frente dos seus olhos (Percepção -2).",
+   "icone": "delapouite/cape",
+   "ordemExibicao": 193,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Esquiva",
+     "valorFixo": 4
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Iniciativa",
+     "valorFixo": 3
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Furtividade",
+     "valorFixo": 8
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Percepção",
+     "valorFixo": -2
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Anel das Duas Caras",
+   "raridade": "Épico",
+   "tipo": "Anel",
+   "peso": 0.02,
+   "valorEmPrata": 1500000,
+   "duracaoPadrao": null,
+   "nivelMinimo": 20,
+   "propriedades": "mágico",
+   "descricao": "Um lado diz a verdade. O outro também, só que para outra pessoa.\n\nEfeito especial · Cara ou Coroa: uma vez por cena, refaça 1 teste seu com +5.\n\nContrapartida: vale o segundo resultado, mesmo que seja pior.",
+   "icone": "delapouite/power-ring",
+   "ordemExibicao": 194,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Raciocínio",
+     "valorFixo": 4
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Percepção",
+     "valorFixo": 3
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Blefar",
+     "valorFixo": 8
     }
    ],
    "requisitos": []

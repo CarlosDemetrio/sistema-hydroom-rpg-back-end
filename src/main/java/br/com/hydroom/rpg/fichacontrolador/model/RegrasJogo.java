@@ -83,6 +83,11 @@ public class RegrasJogo extends BaseEntity {
     @Column(name = "influencia", columnDefinition = "TEXT")
     private ConfigInfluencia influencia;
 
+    /** Regras da luta; nulo é o padrão. */
+    @Convert(converter = ConfigConflitoConverter.class)
+    @Column(name = "conflito", columnDefinition = "TEXT")
+    private ConfigConflito conflito;
+
     /** Nulo é falso: ferramenta opcional. */
     @Column(name = "badalares_ligados")
     private Boolean badalaresLigados;

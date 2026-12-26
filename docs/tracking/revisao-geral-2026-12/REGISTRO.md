@@ -938,3 +938,81 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - BE-112: AJUSTES (Jacarandá). Itens 1 a 4 com a Aroeira; item 5 (sobra no teto) aceito como está.
 - BE-112 APROVADO (1ae7fa53 + 12359366; 3a Jacarandá, ajustes lidos pelo Orquestrador). BE-113 entregue (003ab119), na fila do Jacarandá com o BE-110. Falta juntar: esperar o BE-111.
 - FE-184 entregue (feat/fe-influencia), na fila do Jacarandá.
+- Dono respondeu: +10% por renascimento é XP a mais para subir. BE-114/FE-186 no lote 10.
+- BE-111 APROVADO (3a Opus, Sucupira). Vida e essência voltam ao desfazer: com o Carrilhão, no BE-114. FE-183 e FE-184: AJUSTES (Jacarandá), com os autores. FE-151 e FE-186 entregues.
+- Junções em curso: servidor fix/be-juncao-10 (53e33fa1: Influência, renascer, Badalares, conteúdo); telas fix/fe-juncao-8 (725a1fa7: renascer, já renasceu, XP, Influência).
+- Só registro: companheiro com atributo baixado à mão sobe ao desfazer (já existia ao corrigir XP); teto acumulado vai a 720 na mesa real; quem já pôs os 20 de vantagem na tabela recebe em dobro.
+- BE-90 entregue (d7f7e5bb), 3a com Sucupira.
+- BE-110 e BE-113 APROVADOS (Jacarandá). Ajuste: cadastro de Badalares só para o Mestre; limite de custo ao importar.
+- FE-183 e FE-184 APROVADOS e juntos em fix/fe-juncao-8 (6e5df92c, 54c1a5b3), tipos verdes. Aroeira e Jacarandá dispensados. Máquina dormiu das 12h13 às 14h08.
+- BE-114 entregue (e8533622), 3a curta com Sucupira. Junto com o BE-90 em fix/be-juncao-10 (2a535313, compila). FE-151 com o contrato (46147ac1) lido, aprovado e junto nas telas. Pendentes: revisão do BE-90 e ajustes, BE-113 ajustes, FE-185.
+- BE-90 AJUSTES (Sucupira): zerar com Outros no pedido, informar de novo cria ponto, zerar ficha copiada. Com o Carrilhão.
+- BE-114 AJUSTES (Sucupira): corrigir XP dado por engano derrubava o nível protegido; companheiro passava do dono ao refazer níveis. Com o Carrilhão. Barra de XP do companheiro com o Jequitibá.
+- BE-114 ajustes entregues (97dabb23), 3a final com Sucupira. FE-185 junto nas telas (2c7418ac), com correção de texto repetido. NOVO do dono: BE-115/FE-187 (item: listas nos requisitos, cadastrar e editar efeitos e requisitos já na criação), com Samaúma e Jequitibá. Só registro: renomear raça/classe deixa requisito de item "não reconhecido".
+- BE-90 ajustes conferidos (Sucupira): falta uma linha (baixar a base some com pontos), com o Carrilhão; depois disso, APROVADO.
+- FE-187 entregue, lido e junto nas telas (c7224767). LOTE 11, primeiro da fila: transferir item entre personagens (BE-116/FE-188: jogador passa o dele direto, Mestre qualquer um; parte da quantidade; vai com desgaste, notas e efeitos próprios; registro dos dois lados; desligável) e liberar seções travadas até salvar em Vantagens, Classes, Raças e imagem do item.
+- LOTE 11 fichado (pacotes/LOTE-11.md): transferir item, inclusive NPC para NPC; item que dá vantagem ou condição enquanto equipado e vantagem exclusiva de item; cadastros sem seção travada.
+- BE-114 APROVADO (Sucupira, dispensado). BE-90 aprovado com a última linha. Só registro: o piso da correção vale mesmo tirando mais do que o lançamento deu; cópia de quem renasceu aqui depois do informe guarda o Outros ao zerar. Suíte das telas 5974/0; servidor junto em 2805af22.
+- BE-90 APROVADO com a última linha (6d2af445). Novo pedido do Mestre: busca em todas as anotações (BE-118/FE-191), em construção.
+- BE-115 (64c353f6) e BE-118 (2c21533a) lidos, aprovados e juntos; varredura de quem está fora do jogo conhece as rotas do renascer (19/0). Suíte do servidor em curso.
+- NOVO do dono: dano por parte do corpo limitado ao membro, corpo desenhado e dano/cura no corpo todo (BE-119/FE-192), primeiro do lote 11.
+- NOVOS do dono: NPC em cena e grupos (BE-120/FE-193) e conflito entre grupos (BE-121/FE-194, regras respondidas pelo dono em 26/12). Lote 11.
+- NOVO do dono: na criação o jogador desfaz vantagens; Finalizar torna definitivo; progressão mostra o que muda (BE-122/FE-195), primeiro do lote 11.
+- FE-195 (Cumaru) aprovado: pacote pronto. Achado: no modo de custo TOTAL, nível 2+ de vantagem de custo fixo sai de graça (BE-123, decisão do dono).
+- FE-191 (d2f0bd07) lido e junto. Suíte do servidor cortada em 30 min com 2.365 testes e só 2 falhas de contagem, corrigidas (05d18f3f); os 41 arquivos restantes em curso. Envio de imagem no ar falha com 401 do R2: chave nova com o dono.
+- Imagens no ar: chave do R2 trocada pelo dono; ler, gravar e apagar conferidos no container. `scripts/qa/conferir-imagens.sh` entra na conferência de toda publicação.
+- BE-122 entregue (Ipê, 86bb898b em feat/be-criacao-livre): 14/14 na classe nova; ficha reaberta fecha o kit. Falta 3a (Opus, permissão) junto com o FE-195. Lote 10: suíte das telas 5990/0; ensaio e QA em curso.
+- FE-195 entregue (Angico, 1b7cffa4 em feat/fe-criacao-livre): 654/0, sem prints. Revisão 3a do BE-122 + FE-195 com Revisor - Pequi (Opus).
+- NOVO do dono: habilidades por classe com progressão (BE-124/FE-196 + conteúdo). Ficha em HABILIDADES-POR-CLASSE.md; Analista - Baobá.
+- 3a BE-122/FE-195 (Pequi): AJUSTES, 3 obrigatórios e 4 menores; Cedro (servidor) e Angico (telas) corrigindo.
+- Pacotes BE-119 e FE-192 (Mulungu) aprovados; Builder BE - Cajueiro e Builder FE - Paineira construindo.
+- QA-21 (Vigia): lote 10 sem impedimento, 10 de 10; sobras em FE-197. Main: servidor 08bede5f, telas c2c73f4b. Publicação em curso.
+- FE-195 ajustes entregues (0f61a323). Angico segue para o FE-197.
+- BE-119 entregue (b66e211a, 358/359; a falha é da base). Revisão: Revisor - Pitangueira.
+- CORREÇÃO: a suíte do lote 10 tinha 3 falhas, não 2. A terceira (VersaoDasRegrasTest, lista sem ItemConfigService.criarCompleto e ItemRequisitoService.atualizarRequisito) foi ao ar sem ser vista. Lista e testes do aviso completados em fix/be-juncao-11.
+- Pacotes BE-124, FE-196 e as 156 habilidades (Baobá) aprovados. Builder BE - Umbuzeiro no BE-124. Baobá segue para o pacote de cena, grupos e conflito (BE-120, BE-121, FE-193, FE-194).
+- LOTE 10 NO AR: servidor 08bede5f, telas c2c73f4b. Conferido pelo Cais (0 ERROR, dados e preços iguais, imagens OK) e pelos textos no site.
+- fix/be-juncao-11: criação livre + VersaoDasRegras completo; 180/0 nas 12 classes da área.
+- BE-119 aprovado (Pitangueira) e integrado em fix/be-juncao-11. Anotado, sem corrigir: desfazer o desfazer de um CURAR_TUDO não refaz o dano das partes (só por chamada direta).
+- FE-197 itens 1 a 9 entregues; importar ganha a opção de não trazer regras nem moedas.
+- Pacotes BE-120, FE-193, BE-121, FE-194 (Baobá) prontos. Decisão (o dono deixou comigo): conflito soma METADE da diferença ao dano; Baobá refaz conta, motor e números esperados.
+- BE-121/FE-194 com metade da diferença (vale sobre o texto do LOTE-11.md); motor em pacotes/BE-121-MotorDeConflito.java.txt. Baobá dispensada.
+- FE-197 integrado em fix/fe-juncao-11. Pendente anotado: converter preço ao importar sem as moedas exige servidor (a tela avisa). Angico no FE-196.
+- BE-119 na junção provado (12 classes, ver junc11b.log).
+- Dono (26/12 16:15): magia tem dano maior que arma; magia de grande porte, saindo a tempo, elimina fácil um grupo de guerreiros. Analista - Jabuticaba refaz números das habilidades e o conflito (preparo que pode ser interrompido).
+- Pedido do dono: bônus e efeito especial por raridade nos itens prontos (BE-125/FE-198 em LOTE-11.md). Jabuticaba pega depois das magias.
+- FE-199 (Glória à vista) anotado; Paineira pega depois do FE-192.
+- FE-192 integrado em fix/fe-juncao-11 (ca6cb577), 638/638 nos specs. Revisão: Cajazeira. Paineira no FE-199.
+- Magias mais fortes entregues (24 das 156 mudaram; conflito com preparo, 1 rodada, D10 por 2 níveis). Umbuzeiro avisado para copiar de novo. Jabuticaba no BE-125/FE-198.
+- 156 habilidades lidas por inteiro; 6 textos acertados (preparo x Costurar/Roubar/Transbordar/Flor da Pele, 1 no d20 em Comprar o Destino, Presa Sem Abrigo 2d6).
+- FE-200 (imprimir a ficha / PDF): UX - Marupiara (Opus) desenha e constrói.
+- Habilidades: leitura integral feita.
+- Dono (26/12 16:25): publicar logo o que está pronto; prioridade para itens, conflito e habilidades. Gameleira no BE-120 e BE-121. FE-192 aprovado (Cajazeira).
+- BE-125/FE-198 e catálogo de 194 itens (Jabuticaba, dispensada). Builder BE - Juazeiro no BE-125.
+- Dono: tirar bônus de atributo dos itens prontos, deixar só os outros bônus. Catálogo, pacote e lista ajustados; Juazeiro avisado.
+- Dono: Anel da Força com +1 B.B.A e +20 kg de carga. Efeito novo BONUS_CARGA em BE-125/FE-198.
+- FE-200: desenho aprovado; dono pediu também a ficha em branco.
+- FE-200: ficha vazia é um modelo pronto, sem personagem nem configuração de jogo (correção do dono).
+- BE-124 integrado em fix/be-juncao-11. Dono pediu 3 classes exclusivas por raça (BE-126/FE-201): Analista - Copaíba (Opus), em lotes de 2 raças.
+- FE-199 (Glória no alto da ficha) entregue: 41470c3b, 246/246. BE-120 (cena e grupos) entregue: a2cca38b, 34/0. BE-124 junto em fix/be-juncao-11: b879510a.
+- Dono, classes por raça: uma raça por vez, rivalidades e contrapontos, Atlas = titãs, Ikarúz = ex-aliados dos 12 deuses.
+- Sangue Real: rodada separada depois das classes por raça, um para cada raça, classe a mais (BE-128/FE-202).
+- FE-200 (ficha preenchida para imprimir) integrada em fix/fe-juncao-11: vai na 1ª publicação. Vazias em construção.
+- BE-127 integrado (2b2ed016): lote11.jar montado. Ensaio com o Cais, suíte das telas e QA em paralelo. Telas: 3ec97417.
+- 6 raças escritas (18 classes, 234 habilidades, validadas): RACA-1 a RACA-6. BE-126: Gameleira. FE-194: Angico. BE-121 entregue: 7f68a4da (152/0). Copaíba dispensada.
+- Ensaio do lote 11 PASSOU (Cais 16:54). Dono pediu para publicar logo: a suíte completa do servidor roda depois de publicar; antes, só as classes juntadas.
+- Lote 11 no servidor desde 17:06 (4f610080), conferido pelo Cais. Dono RECUSOU as habilidades e classes escritas: refazer com base em outros sistemas (HABILIDADES-REFEITAS.md). Amostra: Analista - Pitombeira (Opus). BE-126 segue só como sistema; o conteúdo troca.
+- Lote 11 no ar inteiro às 17:11 (servidor 4f610080, telas d4641612): site 200, rotas certas, textos presentes, 0 erro. Suíte do servidor rodando depois da publicação: 12 falhas até aqui, todas em ConfiguracaoSoDoJogoIntegrationTest (teste desatualizado; sem brecha de acesso) → BE-129 parte A com a Gameleira. Parte B do BE-129 (trocar as 156 recusadas) espera o conteúdo aprovado.
+- Amostra das classes (Guerreiro, Mago, 3 Atlas; 65 habilidades, base D&D 5e e Ragnarok) entregue pela Pitombeira e posta na página de revisão às 17:17; esperando o sim do dono. AMOSTRA-CLASSES.md, amostra-*.json.
+- Dono mandou o sistema antigo dele e pediu classes e habilidades a partir dali, sem Ragnarok → CLASSES-DO-MUNDO.md; amostra anterior descartada como conteúdo. Analista - Cambuí (Opus).
+- Dono: 12 classes comuns saem (padrão e jogos existentes); Karzarcryer e Anakarys sem classe por ora; insólitas Samurai, Elaya, Horror e Nimbuz.
+- Dono deu sinal verde para as 16 classes inteiras; insólitas só cadastradas. Uso das classes antigas em produção: 5 fichas (Guerreiro 3, Necromante 1, Fauno 1); recomendado manter nelas e esconder das escolhas, aguardando resposta.
+- Ikarúz completos (Phaedrus, Tyler, Dialteruz, Kaymer) na página de revisão às 17:38; o dono deixou a página pública.
+- 17:43: Hankráz e Humanos (com Tecnomancer e Samurai) na página. Spiritia com Tarumã. CLASSES.pdf (12 classes) registrado em CLASSES-DO-CLA.md, na fila depois de Spiritia.
+- 17:46: Atlas na página; 16 classes e 2 insólitas escritas (Cambuí dispensada). Linhagens dos três códices com Imbuia (A) e Peroba (B), saída em local/.
+- 17:49: Spiritia parte 1 (Enirah, Lignus, Venumbra, Warlock) na página pública. Linhagens: 8 conjuntos, 69 habilidades, em página separada e privada (slug 8220c951-6be5-47df-ae72-f185469e17cd, script linhagens-montar.py); dados só em local/. Imbuia e Peroba dispensadas. Tarumã segue com Spiritia 2 e as 12 classes.
+- 17:50: Spiritia completa na página: 8 classes, 66 habilidades, 60 livres e 6 exclusivas. Tarumã segue para as 12 classes do CLASSES.pdf.
+- 17:55: a suíte do servidor (código do lote 11, já no ar) parou por falta de memória com 1536 MB: 221 grupos rodaram, 54 não. Falhas dos que rodaram: só as 13 conhecidas (12 de ConfiguracaoSoDoJogo, 1 de RecalculoEmMassa). Os 54 rodam à parte com 3 GB. Conferir o motivo do consumo antes da próxima suíte inteira (BE-130).
+- 17:58: 12 classes do CLASSES.pdf escritas como clã (nome A DEFINIR): 156 habilidades, 38 do documento e 118 propostas pela receita dos Badalares. Na página. Tarumã dispensada. Conteúdo completo; falta a resposta do dono para programar.
+- 18:02: os 54 grupos que faltavam da suíte do servidor passaram (599 testes, 0 falhas, 4 min 35 s). Com isso os 275 grupos do lote 11 rodaram: só as 13 falhas conhecidas (BE-129 A). `fix/be-juncao-11` e `fix/fe-juncao-11` juntadas em `fix/revisao-geral`.
+- 18:03: FE-200 fichas vazias entregue (fbae58f5), PDFs mandados ao dono. Goiabeira revisa BE-120/121 e FE-199/200.

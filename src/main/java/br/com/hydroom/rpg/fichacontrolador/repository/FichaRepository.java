@@ -361,4 +361,14 @@ public interface FichaRepository extends JpaRepository<Ficha, Long> {
             + "br.com.hydroom.rpg.fichacontrolador.model.enums.FichaStatus.COMPLETA) "
             + "AND (COALESCE(f.renascimentos, 0) > 0 OR COALESCE(f.ascensoes, 0) > 0)")
     boolean existeRenascidoEmJogo(@org.springframework.data.repository.query.Param("jogoId") Long jogoId);
+
+    /**
+     * [id, nome, status, vidaAtual, vidaTotal] de todos os NPCs do jogo (o corte de {@code listarNpcs},
+     * sem companheiros), numa consulta só.
+     */
+    @Query("SELECT f.id, f.nome, f.status, v.vidaAtual, v.vidaTotal FROM Ficha f "
+            + "LEFT JOIN FichaVida v ON v.ficha = f "
+            + "WHERE f.jogo.id = :jogoId AND f.isNpc = true AND f.donoFichaId IS NULL AND f.deletedAt IS NULL "
+            + "ORDER BY f.nome, f.id")
+    List<Object[]> findNpcsComVida(@Param("jogoId") Long jogoId);
 }

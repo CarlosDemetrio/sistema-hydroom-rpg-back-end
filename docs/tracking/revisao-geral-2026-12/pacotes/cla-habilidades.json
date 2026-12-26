@@ -1,0 +1,3886 @@
+{
+ "habilidades": [
+  {
+   "nome": "Resvalar",
+   "classes": [
+    "Guerreiro"
+   ],
+   "nivelMinimo": 1,
+   "evoluiDe": null,
+   "custoEssencia": 1,
+   "danoEfeito": "Reduz 1d6 do dano de um projétil",
+   "descricao": "Reação: uma flecha, pedra ou lança ia acertar você. Você inclina o escudo ou a lâmina, e ela escorrega: o dano cai 1d6. Se chegar a zero, o projétil segue na direção que você quiser, sem ferir ninguém.\nJogada: não precisa · Alcance: você",
+   "tags": [
+    "defesa",
+    "reação"
+   ],
+   "referencia": "D&D 5e, Monge: Deflect Missiles",
+   "origem": "documento",
+   "energia": "estatica",
+   "badalar": null
+  },
+  {
+   "nome": "Atordoar",
+   "classes": [
+    "Guerreiro"
+   ],
+   "nivelMinimo": 3,
+   "evoluiDe": null,
+   "custoEssencia": 2,
+   "danoEfeito": "+1d4 de dano e -2 na próxima ação do alvo",
+   "descricao": "Você bate com o escudo no rosto ou no peito do alvo. O golpe causa o dano da arma + 1d4, e ele tem -2 na jogada da próxima ação.\nJogada: B.B.A · Alcance: corpo a corpo",
+   "tags": [
+    "ataque",
+    "controle"
+   ],
+   "referencia": "D&D 5e, talento Shield Master",
+   "origem": "documento",
+   "energia": "estatica",
+   "badalar": null
+  },
+  {
+   "nome": "Corte Máximo",
+   "classes": [
+    "Guerreiro"
+   ],
+   "nivelMinimo": 5,
+   "evoluiDe": null,
+   "custoEssencia": 2,
+   "danoEfeito": "O dado da arma vale o máximo",
+   "descricao": "Um corte só, com o corpo inteiro. Se acertar, não role o dano da arma: ele vale o máximo. Os outros dados que você somar são rolados como sempre.\nJogada: B.B.A · Alcance: arma",
+   "tags": [
+    "ataque"
+   ],
+   "referencia": "D&D 5e, magia Heroism e Clérigo da Tempestade: Destructive Wrath",
+   "origem": "documento",
+   "energia": "estatica",
+   "badalar": null
+  },
+  {
+   "nome": "Guarda da Alma",
+   "classes": [
+    "Guerreiro"
+   ],
+   "nivelMinimo": 8,
+   "evoluiDe": null,
+   "custoEssencia": 3,
+   "danoEfeito": "+2 em Bloqueio e contra efeitos na mente",
+   "descricao": "Você segura a essência rente ao corpo, como quem prende o ar. Tem +2 em Bloqueio e +2 para resistir a medo, drenagem e tudo o que mexa com a mente.\nJogada: não precisa · Alcance: você · Duração: 1 rodada; cada rodada a mais custa 3",
+   "tags": [
+    "defesa"
+   ],
+   "referencia": "Molde: Ryūkanki, o véu que contém. D&D 5e, Paladino: Aura of Protection",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūkanki",
+     "custo": "3 por rodada"
+    }
+   ]
+  },
+  {
+   "nome": "Fio Desperto",
+   "classes": [
+    "Guerreiro"
+   ],
+   "nivelMinimo": 11,
+   "evoluiDe": null,
+   "custoEssencia": 3,
+   "danoEfeito": "+1d4 de dano e a arma fere espíritos",
+   "descricao": "A sua essência corre pela lâmina até ela parecer parte do braço. Cada golpe soma 1d4 e fere também o que não tem corpo.\nJogada: não precisa · Alcance: você · Duração: 1 rodada; cada rodada a mais custa 1",
+   "tags": [
+    "ataque",
+    "equipamento"
+   ],
+   "referencia": "Molde: Ryūnozan e Ataque de Chi. D&D 5e, magia Magic Weapon",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūnozan",
+     "custo": "3, e 1 por rodada para manter"
+    }
+   ]
+  },
+  {
+   "nome": "Peso no Pé de Trás",
+   "classes": [
+    "Guerreiro"
+   ],
+   "nivelMinimo": 14,
+   "evoluiDe": null,
+   "custoEssencia": 3,
+   "danoEfeito": "+2 em B.B.A ou +2 em Bloqueio, trocando",
+   "descricao": "Você escolhe onde pôr a força: +2 em B.B.A ou +2 em Bloqueio. Pode trocar uma vez por rodada, até no meio do golpe do inimigo, pagando 1 de essência.\nJogada: não precisa · Alcance: você · Duração: 1 rodada; cada rodada a mais custa 3",
+   "tags": [
+    "tática",
+    "defesa"
+   ],
+   "referencia": "Molde: Ryūtensei, a alternância entre ataque e defesa",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūtensei",
+     "custo": "3, e 1 por troca"
+    }
+   ]
+  },
+  {
+   "nome": "Sentença de Honra",
+   "classes": [
+    "Guerreiro"
+   ],
+   "nivelMinimo": 17,
+   "evoluiDe": null,
+   "custoEssencia": 6,
+   "danoEfeito": "+2d6 de dano e ignora o escudo",
+   "descricao": "Você diz por que vai bater, e bate. O golpe soma 2d6 e ignora o Bloqueio que vier de escudo. Se o alvo feriu um aliado seu neste combate, o dado da arma vale o máximo.\nJogada: B.B.A · Alcance: arma",
+   "tags": [
+    "ataque"
+   ],
+   "referencia": "Molde: Corte Máximo e Ryūkyoku. D&D 5e, Paladino: Divine Smite",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūkyoku",
+     "custo": "6"
+    }
+   ]
+  },
+  {
+   "nome": "Não Ceder",
+   "classes": [
+    "Guerreiro"
+   ],
+   "nivelMinimo": 20,
+   "evoluiDe": null,
+   "custoEssencia": 3,
+   "danoEfeito": "Cada golpe perde 4 e você não se move",
+   "descricao": "Você firma os pés, e nada o derruba, empurra ou deixa exausto. Cada golpe contra você perde 4 de dano. Se andar, acaba.\nJogada: não precisa · Alcance: você · Duração: 1 rodada; cada rodada a mais custa 3",
+   "tags": [
+    "defesa",
+    "postura"
+   ],
+   "referencia": "Molde: Corpo de Diamante e Ryūseiken. D&D 5e, Guerreiro: Indomitable",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūseiken",
+     "custo": "3 por rodada"
+    }
+   ]
+  },
+  {
+   "nome": "Nome Dito em Voz Alta",
+   "classes": [
+    "Guerreiro"
+   ],
+   "nivelMinimo": 23,
+   "evoluiDe": null,
+   "custoEssencia": 8,
+   "danoEfeito": "+1d8 por golpe e 1 inimigo Amedrontado",
+   "descricao": "Você diz o nome do adversário, ou aponta para ele, e a sua essência se acende. Seus golpes nele somam 1d8. Se falhar, ele fica Amedrontado. Enquanto durar, você tem -2 contra qualquer outro.\nJogada: B.B.A contra Auto Controle · Alcance: 10 m · Duração: 1 rodada; cada rodada a mais custa 2",
+   "tags": [
+    "ataque",
+    "duelo"
+   ],
+   "referencia": "Molde: Ryūenken, a presença imposta. D&D 5e, Paladino: Vow of Enmity",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūenken",
+     "custo": "5, e 2 por rodada para manter"
+    },
+    {
+     "nome": "Ryūnozan",
+     "custo": "3, e 1 por rodada para manter"
+    }
+   ]
+  },
+  {
+   "nome": "Largar o Escudo",
+   "classes": [
+    "Guerreiro"
+   ],
+   "nivelMinimo": 26,
+   "evoluiDe": null,
+   "custoEssencia": 9,
+   "danoEfeito": "+3d8 de dano, com -2 em Bloqueio",
+   "descricao": "Você solta o escudo e põe as duas mãos na espada. O golpe soma 3d8. Até o fim da próxima rodada, você tem -2 em Bloqueio, porque quem dá tudo num corte não guarda nada.\nJogada: B.B.A · Alcance: arma",
+   "tags": [
+    "ataque",
+    "preço"
+   ],
+   "referencia": "Molde: Ryūkyoku, o corpo que se esvazia num gesto. D&D 5e, talento Great Weapon Master",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūkyoku",
+     "custo": "6"
+    },
+    {
+     "nome": "Ryūnozan",
+     "custo": "3, e 1 por rodada para manter"
+    }
+   ]
+  },
+  {
+   "nome": "No Lugar Dele",
+   "classes": [
+    "Guerreiro"
+   ],
+   "nivelMinimo": 29,
+   "evoluiDe": null,
+   "custoEssencia": 9,
+   "danoEfeito": "O golpe vem para você e perde 4d8",
+   "descricao": "Reação: um golpe ia acertar um aliado. Você chega antes, recebe no lugar dele, e o dano cai 4d8. Se nada sobrar, quem atacou fica Atordoado.\nJogada: não precisa · Alcance: 5 m",
+   "tags": [
+    "defesa",
+    "reação",
+    "apoio"
+   ],
+   "referencia": "Molde: Sacramento da Penitência e Ryūkyoku na defesa. D&D 5e, estilo Interception",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūkanki",
+     "custo": "3 por rodada"
+    },
+    {
+     "nome": "Ryūkyoku",
+     "custo": "6"
+    }
+   ]
+  },
+  {
+   "nome": "O Código Inteiro",
+   "classes": [
+    "Guerreiro"
+   ],
+   "nivelMinimo": 32,
+   "evoluiDe": null,
+   "custoEssencia": 11,
+   "danoEfeito": "+2d8 por golpe e +2 em Bloqueio",
+   "descricao": "Você faz uma promessa em voz alta, com começo e fim: proteger alguém, segurar uma porta, derrubar um inimigo. Enquanto a cumprir, soma 2d8 em cada golpe e tem +2 em Bloqueio. Se quebrar a promessa, o efeito acaba, e você sofre 2d6.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas · Limite: 1 vez por combate",
+   "tags": [
+    "ataque",
+    "defesa",
+    "honra"
+   ],
+   "referencia": "Molde: Ryūenken e o código do documento. D&D 5e, Paladino: juramentos",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūenken",
+     "custo": "5, e 2 por rodada para manter"
+    },
+    {
+     "nome": "Ryūkyoku",
+     "custo": "6"
+    }
+   ]
+  },
+  {
+   "nome": "Voz do Aço",
+   "classes": [
+    "Guerreiro"
+   ],
+   "nivelMinimo": 35,
+   "evoluiDe": null,
+   "custoEssencia": 20,
+   "danoEfeito": "+5d10 de dano",
+   "descricao": "Um único golpe que só você sabe dar, feito de todos os que treinou. Diga ao Mestre que lembrança o sustenta. O alvo sofre o dano da arma + 5d10 e não pode reagir. Ao fim do golpe, você fica com -2 em B.B.A até descansar.\nJogada: B.B.A · Alcance: arma · Limite: 1 vez por combate",
+   "tags": [
+    "ataque",
+    "preço"
+   ],
+   "referencia": "Molde: Ryūseiritsu, a técnica que é só sua",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūseiritsu",
+     "custo": "6 ou mais, conforme o efeito"
+    }
+   ]
+  },
+  {
+   "nome": "Mirar (Arqueiro)",
+   "classes": [
+    "Arqueiro"
+   ],
+   "nivelMinimo": 1,
+   "evoluiDe": null,
+   "custoEssencia": null,
+   "danoEfeito": "+1 em B.B.A por rodada mirando, até +2",
+   "descricao": "Gaste a sua vez mirando 1 alvo que consiga ver. Cada rodada assim dá +1 em B.B.A no próximo tiro contra ele, até +2. No nível 12, o limite sobe para +3; no nível 24, para +4. Sofrer dano ou andar desfaz a mira.\nJogada: não precisa · Alcance: você · Passiva: vale sempre e não gasta essência",
+   "tags": [
+    "passiva",
+    "tática"
+   ],
+   "referencia": "D&D 5e, opção Aim do Ladino",
+   "origem": "documento",
+   "energia": null,
+   "badalar": null
+  },
+  {
+   "nome": "Tiro Poderoso",
+   "classes": [
+    "Arqueiro"
+   ],
+   "nivelMinimo": 3,
+   "evoluiDe": null,
+   "custoEssencia": 2,
+   "danoEfeito": "O dado da arma vale o máximo",
+   "descricao": "Você puxa a corda até o limite do arco. Se acertar, não role o dano da arma: ele vale o máximo. Os outros dados que você somar são rolados como sempre.\nJogada: B.B.A · Alcance: arma",
+   "tags": [
+    "ataque"
+   ],
+   "referencia": "D&D 5e, talento Sharpshooter",
+   "origem": "documento",
+   "energia": "estatica",
+   "badalar": null
+  },
+  {
+   "nome": "Tiro Duplo",
+   "classes": [
+    "Arqueiro"
+   ],
+   "nivelMinimo": 5,
+   "evoluiDe": null,
+   "custoEssencia": 2,
+   "danoEfeito": "2 flechas; a segunda causa metade",
+   "descricao": "Você solta duas flechas da mesma corda, no mesmo alvo ou em dois alvos vizinhos. Jogue uma vez para cada uma. A primeira causa o dano da arma, e a segunda, metade.\nJogada: B.B.A, uma por flecha · Alcance: arma",
+   "tags": [
+    "ataque"
+   ],
+   "referencia": "Pathfinder: Rapid Shot e Manyshot",
+   "origem": "documento",
+   "energia": "estatica",
+   "badalar": null
+  },
+  {
+   "nome": "Sentir o Campo",
+   "classes": [
+    "Arqueiro"
+   ],
+   "nivelMinimo": 8,
+   "evoluiDe": null,
+   "custoEssencia": 4,
+   "danoEfeito": "Sabe onde está cada ser a até 20 m",
+   "descricao": "Você solta a essência em volta como uma teia. Por uma rodada, sabe onde está cada ser vivo e cada armadilha na área, mesmo atrás de paredes, e as suas flechas ignoram cobertura leve contra eles.\nJogada: não precisa · Alcance: 20 m em volta de você · Duração: 1 rodada",
+   "tags": [
+    "vigia",
+    "exploração"
+   ],
+   "referencia": "Molde: Ryūen’no’Kai, o alcance da alma. D&D 5e, Patrulheiro: Primeval Awareness",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūen’no’Kai",
+     "custo": "4"
+    }
+   ]
+  },
+  {
+   "nome": "Sem Presença",
+   "classes": [
+    "Arqueiro"
+   ],
+   "nivelMinimo": 11,
+   "evoluiDe": null,
+   "custoEssencia": 3,
+   "danoEfeito": "+4 em Furtividade e não perde a mira",
+   "descricao": "Você apaga a presença até parecer parte do galho. Tem +4 em Furtividade, nenhuma magia de busca o encontra, e mudar de lugar devagar não desfaz a mira. Atirar encerra o efeito.\nJogada: não precisa · Alcance: você · Duração: 1 rodada; cada rodada a mais custa 3",
+   "tags": [
+    "furtivo"
+   ],
+   "referencia": "Molde: Ryūkage-nin. D&D 5e, Patrulheiro: Hide in Plain Sight",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūkage-nin",
+     "custo": "3 por rodada"
+    }
+   ]
+  },
+  {
+   "nome": "Ponta Acesa",
+   "classes": [
+    "Arqueiro"
+   ],
+   "nivelMinimo": 14,
+   "evoluiDe": null,
+   "custoEssencia": 3,
+   "danoEfeito": "+1d6 de dano e a ponta brilha",
+   "descricao": "Você passa essência para uma flecha antes de soltá-la. Ela soma 1d6 e fere espíritos. O alvo atingido brilha até a sua próxima vez: não consegue se esconder nem ficar invisível.\nJogada: B.B.A · Alcance: arma",
+   "tags": [
+    "ataque"
+   ],
+   "referencia": "Molde: Ryūnozan. D&D 5e, Patrulheiro: Seeking Arrow e magia Faerie Fire",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūnozan",
+     "custo": "3, e 1 por rodada para manter"
+    }
+   ]
+  },
+  {
+   "nome": "Achar a Brecha",
+   "classes": [
+    "Arqueiro"
+   ],
+   "nivelMinimo": 17,
+   "evoluiDe": null,
+   "custoEssencia": 6,
+   "danoEfeito": "+2d6 de dano e ignora 4 de Bloqueio",
+   "descricao": "Você olha até o mundo ficar mudo e vê onde a defesa falha: uma fivela, uma escama, um gesto repetido. O tiro soma 2d6 e ignora 4 de Bloqueio.\nJogada: B.B.A · Alcance: arma",
+   "tags": [
+    "ataque"
+   ],
+   "referencia": "Molde: Ryūshikan e Intentio Sagitta. D&D 5e, Ladino: Steady Aim",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūshikan",
+     "custo": "3"
+    },
+    {
+     "nome": "Ryūkanki",
+     "custo": "3 por rodada"
+    }
+   ]
+  },
+  {
+   "nome": "Recuo de Vento",
+   "classes": [
+    "Arqueiro"
+   ],
+   "nivelMinimo": 20,
+   "evoluiDe": null,
+   "custoEssencia": 6,
+   "danoEfeito": "+3 em Esquiva, recua 10 m e atira",
+   "descricao": "Reação: alguém tenta alcançar você. Você tem +3 em Esquiva contra o ataque, anda até 10 metros para trás e atira nele sem usar a mira.\nJogada: B.B.A para o tiro · Alcance: arma",
+   "tags": [
+    "reação",
+    "movimento"
+   ],
+   "referencia": "Molde: Ryūtensei. D&D 5e, Patrulheiro: Escape the Horde",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūtensei",
+     "custo": "3, e 1 por troca"
+    },
+    {
+     "nome": "Ryūkanki",
+     "custo": "3 por rodada"
+    }
+   ]
+  },
+  {
+   "nome": "Flecha Muda",
+   "classes": [
+    "Arqueiro"
+   ],
+   "nivelMinimo": 23,
+   "evoluiDe": null,
+   "custoEssencia": 8,
+   "danoEfeito": "+2d6 de dano, e ninguém sabe de onde veio",
+   "descricao": "A essência da flecha não aparece nem para quem sente magia. Ela soma 2d6, voa sem som, e o tiro não revela onde você está. Se o alvo não sabia de você, some mais 1d6.\nJogada: B.B.A · Alcance: arma",
+   "tags": [
+    "ataque",
+    "furtivo"
+   ],
+   "referencia": "Molde: Ryūmeinin, que esconde o próprio golpe, e Lacera Insilentium",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūmeinin",
+     "custo": "3 por rodada"
+    },
+    {
+     "nome": "Ryūenken",
+     "custo": "5, e 2 por rodada para manter"
+    }
+   ]
+  },
+  {
+   "nome": "Hora Certa",
+   "classes": [
+    "Arqueiro"
+   ],
+   "nivelMinimo": 26,
+   "evoluiDe": null,
+   "custoEssencia": 9,
+   "danoEfeito": "+3d8 de dano, só com a mira cheia",
+   "descricao": "Exige a mira no limite. Você espera o instante em que o alvo põe o peso no pé errado. O tiro soma 3d8, e ele cai no chão se for do seu tamanho ou menor.\nJogada: B.B.A · Alcance: arma",
+   "tags": [
+    "ataque",
+    "controle"
+   ],
+   "referencia": "Molde: Mirar e Ryūkyoku. D&D 5e, Guerreiro: Trip Attack",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūkyoku",
+     "custo": "6"
+    },
+    {
+     "nome": "Ryūshikan",
+     "custo": "3"
+    }
+   ]
+  },
+  {
+   "nome": "Ponto Cego",
+   "classes": [
+    "Arqueiro"
+   ],
+   "nivelMinimo": 29,
+   "evoluiDe": null,
+   "custoEssencia": 9,
+   "danoEfeito": "Nenhum ataque acha você por 1 rodada",
+   "descricao": "Reação: um ataque ia acertar você. A sua presença some, e ele erra. Até a sua próxima vez, só quem vencer você em Percepção consegue mirá-lo.\nJogada: Percepção contra Percepção, só depois do primeiro ataque · Alcance: você · Limite: 1 vez por combate",
+   "tags": [
+    "defesa",
+    "reação"
+   ],
+   "referencia": "Molde: Ryūkage-nin. D&D 5e, Monge: Empty Body",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūkage-nin",
+     "custo": "3 por rodada"
+    },
+    {
+     "nome": "Ryūkyoku",
+     "custo": "6"
+    }
+   ]
+  },
+  {
+   "nome": "O Campo É Meu",
+   "classes": [
+    "Arqueiro"
+   ],
+   "nivelMinimo": 32,
+   "evoluiDe": null,
+   "custoEssencia": 10,
+   "danoEfeito": "+2d8 por tiro e mira sempre cheia",
+   "descricao": "Você sente cada passo no campo inteiro. Os seus tiros somam 2d8, contam como se a mira estivesse cheia e não precisam que você veja o alvo, só que ele se mexa.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas · Limite: 1 vez por combate",
+   "tags": [
+    "ataque",
+    "vigia"
+   ],
+   "referencia": "Molde: Ryūen’no’Kai em área de caça",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūen’no’Kai",
+     "custo": "4"
+    },
+    {
+     "nome": "Ryūkyoku",
+     "custo": "6"
+    }
+   ]
+  },
+  {
+   "nome": "A Decisão",
+   "classes": [
+    "Arqueiro"
+   ],
+   "nivelMinimo": 35,
+   "evoluiDe": null,
+   "custoEssencia": 20,
+   "danoEfeito": "+6d8 de dano a qualquer distância",
+   "descricao": "Você solta a flecha que vinha guardando desde o primeiro dia de treino. Ela alcança quem você conseguir ver, por mais longe que esteja, ignora cobertura e soma 6d8. O arco não aguenta: a corda arrebenta, e você precisa trocá-la.\nJogada: B.B.A · Alcance: até onde você vê · Limite: 1 vez por combate",
+   "tags": [
+    "ataque",
+    "preço"
+   ],
+   "referencia": "Molde: Ryūseiritsu",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūseiritsu",
+     "custo": "6 ou mais, conforme o efeito"
+    }
+   ]
+  },
+  {
+   "nome": "Rajada de Golpes",
+   "classes": [
+    "Monge"
+   ],
+   "nivelMinimo": 1,
+   "evoluiDe": null,
+   "custoEssencia": null,
+   "danoEfeito": "Mais 1 golpe de 1d4 a cada acerto",
+   "descricao": "Quando acerta um golpe com as mãos, você emenda outro na hora, com -2 na jogada, que causa 1d4. Pode emendar 1 golpe por rodada; no nível 12, 2 golpes, o último com -4; no nível 24, 3 golpes, o último com -6. Errar encerra a rajada.\nJogada: não precisa · Alcance: você · Passiva: vale sempre e não gasta essência",
+   "tags": [
+    "passiva",
+    "ataque"
+   ],
+   "referencia": "D&D 5e, Monge: Flurry of Blows. Pathfinder: ataques seguidos com penalidade",
+   "origem": "documento",
+   "energia": null,
+   "badalar": null
+  },
+  {
+   "nome": "Ataque de Chi",
+   "classes": [
+    "Monge"
+   ],
+   "nivelMinimo": 3,
+   "evoluiDe": null,
+   "custoEssencia": 2,
+   "danoEfeito": "+1d4 de dano e fere espíritos",
+   "descricao": "O punho leva o que você acredita. O golpe soma 1d4 e acerta criaturas mágicas e espirituais como se tivessem carne.\nJogada: B.B.A · Alcance: corpo a corpo",
+   "tags": [
+    "ataque"
+   ],
+   "referencia": "D&D 5e, Monge: Ki-Empowered Strikes",
+   "origem": "documento",
+   "energia": "estatica",
+   "badalar": null
+  },
+  {
+   "nome": "Corpo de Diamante",
+   "classes": [
+    "Monge"
+   ],
+   "nivelMinimo": 5,
+   "evoluiDe": null,
+   "custoEssencia": 2,
+   "danoEfeito": "Cada golpe perde 2",
+   "descricao": "Você prende o ar, e a pele endurece. Cada golpe contra você perde 2 de dano. No nível 14, perde 3; no nível 26, perde 5.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas",
+   "tags": [
+    "defesa"
+   ],
+   "referencia": "D&D 5e, magia Stoneskin e Monge: Diamond Soul",
+   "origem": "documento",
+   "energia": "estatica",
+   "badalar": null
+  },
+  {
+   "nome": "Silêncio por Dentro",
+   "classes": [
+    "Monge"
+   ],
+   "nivelMinimo": 8,
+   "evoluiDe": null,
+   "custoEssencia": 3,
+   "danoEfeito": "+4 contra medo, dor e domínio da mente",
+   "descricao": "Você cala a própria cabeça. Tem +4 para resistir a tudo o que mexa com a mente e recupera 1 de essência no fim do efeito se ninguém tiver ferido você.\nJogada: não precisa · Alcance: você · Duração: 1 rodada; cada rodada a mais custa 3",
+   "tags": [
+    "defesa",
+    "moral"
+   ],
+   "referencia": "Molde: Ryūkanki, a âncora. D&D 5e, Monge: Stillness of Mind",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūkanki",
+     "custo": "3 por rodada"
+    }
+   ]
+  },
+  {
+   "nome": "Mão que Empurra",
+   "classes": [
+    "Monge"
+   ],
+   "nivelMinimo": 11,
+   "evoluiDe": null,
+   "custoEssencia": 5,
+   "danoEfeito": "+1d8 de dano e joga o alvo a 5 m",
+   "descricao": "A palma aberta toca o peito do alvo, e a sua essência sai toda por ali. O golpe soma 1d8, e quem falhar é jogado 5 metros para trás e fica Caído.\nJogada: B.B.A; B.B.A contra Atletismo para empurrar · Alcance: corpo a corpo",
+   "tags": [
+    "ataque",
+    "controle"
+   ],
+   "referencia": "Molde: Ryūenken. D&D 5e, Monge da Mão Aberta: Open Hand Technique",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūenken",
+     "custo": "5, e 2 por rodada para manter"
+    }
+   ]
+  },
+  {
+   "nome": "Água e Pedra",
+   "classes": [
+    "Monge"
+   ],
+   "nivelMinimo": 14,
+   "evoluiDe": null,
+   "custoEssencia": 3,
+   "danoEfeito": "+2 em Esquiva ou +2 em B.B.A, trocando",
+   "descricao": "Você muda de peso como quem respira. Escolha +2 em Esquiva ou +2 em B.B.A. Pode trocar uma vez por rodada, pagando 1 de essência; se trocar para Esquiva e o ataque errar, recupera esse 1.\nJogada: não precisa · Alcance: você · Duração: 1 rodada; cada rodada a mais custa 3",
+   "tags": [
+    "tática",
+    "defesa"
+   ],
+   "referencia": "Molde: Ryūtensei",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūtensei",
+     "custo": "3, e 1 por troca"
+    }
+   ]
+  },
+  {
+   "nome": "Dedo de Trovão",
+   "classes": [
+    "Monge"
+   ],
+   "nivelMinimo": 17,
+   "evoluiDe": null,
+   "custoEssencia": 6,
+   "danoEfeito": "+2d6 de dano e trava 1 membro",
+   "descricao": "Tudo num ponto só, na ponta de um dedo. O golpe soma 2d6. Quem falhar fica com o braço ou a perna que você tocou sem resposta até o fim da próxima vez dele: não usa a arma dessa mão ou anda metade.\nJogada: B.B.A; B.B.A contra Resistência para travar · Alcance: corpo a corpo",
+   "tags": [
+    "ataque",
+    "controle"
+   ],
+   "referencia": "Molde: Ryūkyoku. D&D 5e, Monge: Stunning Strike",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūkyoku",
+     "custo": "6"
+    }
+   ]
+  },
+  {
+   "nome": "Fôlego Longo",
+   "classes": [
+    "Monge"
+   ],
+   "nivelMinimo": 20,
+   "evoluiDe": null,
+   "custoEssencia": 3,
+   "danoEfeito": "Recupera 1d4 por rodada lutando",
+   "descricao": "Enquanto estiver a até 2 metros de um inimigo, você recupera 1d4 de vida no começo da sua vez e não sofre Exaustão. Funciona por até 5 rodadas em cada combate.\nJogada: não precisa · Alcance: você · Duração: 1 rodada; cada rodada a mais custa 3",
+   "tags": [
+    "cura",
+    "postura"
+   ],
+   "referencia": "Molde: Ryūseiken, que cura quem se mantém em combate",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūseiken",
+     "custo": "3 por rodada"
+    }
+   ]
+  },
+  {
+   "nome": "Punho que Lembra",
+   "classes": [
+    "Monge"
+   ],
+   "nivelMinimo": 23,
+   "evoluiDe": null,
+   "custoEssencia": 8,
+   "danoEfeito": "+1d8 em cada golpe da rajada",
+   "descricao": "A sua essência fica acesa nas mãos. Cada golpe com elas, os da rajada também, soma 1d8 nesta rodada, e o primeiro não pode ser bloqueado com arma comum.\nJogada: B.B.A · Alcance: corpo a corpo · Duração: 1 rodada",
+   "tags": [
+    "ataque"
+   ],
+   "referencia": "Molde: Ryūnozan nas próprias mãos e Rajada de Golpes",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūnozan",
+     "custo": "3, e 1 por rodada para manter"
+    },
+    {
+     "nome": "Ryūenken",
+     "custo": "5, e 2 por rodada para manter"
+    }
+   ]
+  },
+  {
+   "nome": "Cem Passos num Só",
+   "classes": [
+    "Monge"
+   ],
+   "nivelMinimo": 26,
+   "evoluiDe": null,
+   "custoEssencia": 9,
+   "danoEfeito": "+3d6 de dano em até 3 alvos",
+   "descricao": "Você passa por até 3 inimigos em linha, a no máximo 10 metros, e bate uma vez em cada um. Cada golpe soma 3d6. Ninguém reage antes de você parar.\nJogada: B.B.A, uma por alvo · Alcance: 10 m",
+   "tags": [
+    "ataque",
+    "movimento"
+   ],
+   "referencia": "Molde: Falso Teleporte e Ryūtensei. D&D 5e, magia Steel Wind Strike",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūkyoku",
+     "custo": "6"
+    },
+    {
+     "nome": "Ryūtensei",
+     "custo": "3, e 1 por troca"
+    }
+   ]
+  },
+  {
+   "nome": "Diamante Inteiro",
+   "classes": [
+    "Monge"
+   ],
+   "nivelMinimo": 29,
+   "evoluiDe": null,
+   "custoEssencia": 9,
+   "danoEfeito": "Cada golpe perde 8",
+   "descricao": "Você fecha os olhos, e por um instante não há brecha em você. Cada golpe físico ou mágico perde 8 de dano. Se sair do lugar, perde só 4.\nJogada: não precisa · Alcance: você · Duração: 2 rodadas",
+   "tags": [
+    "defesa",
+    "postura"
+   ],
+   "referencia": "Molde: Corpo de Diamante, no limite do Ryūkyoku",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūseiken",
+     "custo": "3 por rodada"
+    },
+    {
+     "nome": "Ryūkyoku",
+     "custo": "6"
+    }
+   ]
+  },
+  {
+   "nome": "Convicção",
+   "classes": [
+    "Monge"
+   ],
+   "nivelMinimo": 32,
+   "evoluiDe": null,
+   "custoEssencia": 11,
+   "danoEfeito": "+2d8 por golpe, e errar não encerra a rajada",
+   "descricao": "Você para de pensar no próximo golpe. Cada um soma 2d8 ao dano no primeiro acerto da rodada e 1d8 nos outros, e errar não encerra a Rajada de Golpes. Quando acaba, você ganha 1 de Exaustão.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas · Limite: 1 vez por combate",
+   "tags": [
+    "ataque",
+    "preço"
+   ],
+   "referencia": "Molde: Rajada de Golpes e Ryūenken",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūenken",
+     "custo": "5, e 2 por rodada para manter"
+    },
+    {
+     "nome": "Ryūkyoku",
+     "custo": "6"
+    }
+   ]
+  },
+  {
+   "nome": "A Resposta",
+   "classes": [
+    "Monge"
+   ],
+   "nivelMinimo": 35,
+   "evoluiDe": null,
+   "custoEssencia": 20,
+   "danoEfeito": "+5d10 de dano, até em quem não tem corpo",
+   "descricao": "Você faz ao inimigo a pergunta que passou a vida treinando para responder, e responde com um soco. Ele soma 5d10, fere qualquer ser e atravessa toda proteção mágica do alvo. Depois você não usa a Rajada até descansar.\nJogada: B.B.A · Alcance: corpo a corpo · Limite: 1 vez por combate",
+   "tags": [
+    "ataque",
+    "preço"
+   ],
+   "referencia": "Molde: Ryūseiritsu e Ataque de Chi",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūseiritsu",
+     "custo": "6 ou mais, conforme o efeito"
+    }
+   ]
+  },
+  {
+   "nome": "Golpe Impetuoso",
+   "classes": [
+    "Berserker"
+   ],
+   "nivelMinimo": 1,
+   "evoluiDe": null,
+   "custoEssencia": 1,
+   "danoEfeito": "1d4 em volta do alvo, até 3 m",
+   "descricao": "Você bate com tanta força que o ar estoura. O alvo sofre o dano da arma, e a onda de choque causa 1d4 em todos os outros a até 3 metros dele. Aliados também sentem.\nJogada: B.B.A · Alcance: arma",
+   "tags": [
+    "ataque",
+    "área"
+   ],
+   "referencia": "D&D 5e, magia Thunderclap e Bárbaro: Reckless Attack",
+   "origem": "documento",
+   "energia": "estatica",
+   "badalar": null
+  },
+  {
+   "nome": "Investida",
+   "classes": [
+    "Berserker"
+   ],
+   "nivelMinimo": 3,
+   "evoluiDe": null,
+   "custoEssencia": 2,
+   "danoEfeito": "+1d4 de dano e Atordoado",
+   "descricao": "Corra pelo menos 3 metros em linha reta e jogue o corpo contra o alvo. Ele sofre o dano da arma + 1d4 e, se falhar, fica Atordoado.\nJogada: B.B.A; B.B.A contra Atletismo para atordoar · Alcance: o seu deslocamento",
+   "tags": [
+    "ataque",
+    "movimento"
+   ],
+   "referencia": "D&D 5e, talento Charger. Tormenta20: Investida",
+   "origem": "documento",
+   "energia": "estatica",
+   "badalar": null
+  },
+  {
+   "nome": "Fúria",
+   "classes": [
+    "Berserker"
+   ],
+   "nivelMinimo": 5,
+   "evoluiDe": null,
+   "custoEssencia": 3,
+   "danoEfeito": "Penalidades viram bônus e você não desmaia",
+   "descricao": "Durante a fúria, cada penalidade sua em B.B.A, Bloqueio ou Esquiva vira bônus de mesmo valor em B.B.A, até +3 no total. Com 0 de vida, você continua de pé e lutando. Quando acabar, tudo volta: se estiver com 0, cai na hora.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas · Limite: 1 vez por combate",
+   "tags": [
+    "transformação",
+    "preço"
+   ],
+   "referencia": "D&D 5e, Bárbaro: Rage e Relentless Rage",
+   "origem": "documento",
+   "energia": "estatica",
+   "badalar": null
+  },
+  {
+   "nome": "Berro",
+   "classes": [
+    "Berserker"
+   ],
+   "nivelMinimo": 8,
+   "evoluiDe": null,
+   "custoEssencia": 5,
+   "danoEfeito": "Amedronta quem estiver a até 5 m",
+   "descricao": "Você grita com a alma, não com a garganta. Os inimigos que falharem ficam Amedrontados até o fim da próxima vez deles, e ilusões simples na área se desfazem. Seu próximo golpe soma 1d6.\nJogada: B.B.A contra Auto Controle · Alcance: 5 m em volta de você",
+   "tags": [
+    "área",
+    "moral"
+   ],
+   "referencia": "Molde: Ryūenken, que intimida e quebra ilusões. D&D 5e, Bárbaro: Intimidating Presence",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūenken",
+     "custo": "5, e 2 por rodada para manter"
+    }
+   ]
+  },
+  {
+   "nome": "Sangue na Arma",
+   "classes": [
+    "Berserker"
+   ],
+   "nivelMinimo": 11,
+   "evoluiDe": null,
+   "custoEssencia": 3,
+   "danoEfeito": "+1d4 de dano, ou +1d8 se estiver ferido",
+   "descricao": "Você passa o próprio sangue na arma, e ela responde. Cada golpe soma 1d4; com metade da vida ou menos, soma 1d8.\nJogada: não precisa · Alcance: você · Duração: 1 rodada; cada rodada a mais custa 1",
+   "tags": [
+    "ataque",
+    "sangue"
+   ],
+   "referencia": "Molde: Ryūnozan e Runas por Sangue. D&D 5e, Blood Hunter: Crimson Rite",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūnozan",
+     "custo": "3, e 1 por rodada para manter"
+    }
+   ]
+  },
+  {
+   "nome": "Dor Guardada",
+   "classes": [
+    "Berserker"
+   ],
+   "nivelMinimo": 14,
+   "evoluiDe": null,
+   "custoEssencia": 3,
+   "danoEfeito": "O dano desta rodada só chega na próxima",
+   "descricao": "Reação: você prende o golpe dentro do corpo. O dano que sofrer até a sua próxima vez só é descontado no fim dela. Se acender a Fúria antes disso, um quarto dele some.\nJogada: não precisa · Alcance: você · Duração: até o fim da sua próxima vez",
+   "tags": [
+    "defesa",
+    "reação"
+   ],
+   "referencia": "Molde: Ryūkanki, que segura o fluxo. Pathfinder, Bárbaro: Renewed Vigor",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūkanki",
+     "custo": "3 por rodada"
+    }
+   ]
+  },
+  {
+   "nome": "Arrancar o Chão",
+   "classes": [
+    "Berserker"
+   ],
+   "nivelMinimo": 17,
+   "evoluiDe": null,
+   "custoEssencia": 6,
+   "danoEfeito": "+2d6 de dano e derruba em volta",
+   "descricao": "Você acerta o alvo e o chão com o mesmo golpe. Ele sofre mais 2d6, e todos a até 3 metros que falharem ficam Caídos, menos você.\nJogada: B.B.A; B.B.A contra Acrobacia para derrubar · Alcance: arma",
+   "tags": [
+    "ataque",
+    "área"
+   ],
+   "referencia": "Molde: Golpe Impetuoso e Ryūkyoku",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūkyoku",
+     "custo": "6"
+    }
+   ]
+  },
+  {
+   "nome": "Não Paro",
+   "classes": [
+    "Berserker"
+   ],
+   "nivelMinimo": 20,
+   "evoluiDe": null,
+   "custoEssencia": 6,
+   "danoEfeito": "Ignora lentidão, prisão e dor",
+   "descricao": "Nada segura você: correntes, teias, lama ou magia que prenda soltam no começo da sua vez. Cada golpe contra você perde 4 de dano, e você precisa andar na direção de um inimigo em toda vez sua.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas",
+   "tags": [
+    "movimento",
+    "defesa"
+   ],
+   "referencia": "Molde: Ryūseiken. D&D 5e, magia Freedom of Movement",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūseiken",
+     "custo": "3 por rodada"
+    },
+    {
+     "nome": "Ryūkanki",
+     "custo": "3 por rodada"
+    }
+   ]
+  },
+  {
+   "nome": "Cada Ferida Conta",
+   "classes": [
+    "Berserker"
+   ],
+   "nivelMinimo": 23,
+   "evoluiDe": null,
+   "custoEssencia": 8,
+   "danoEfeito": "+1d6 por condição ou ferida grave, até 3d6",
+   "descricao": "Some 1d6 ao golpe para cada uma destas: você está com metade da vida ou menos; está Sangrando, Envenenado ou Amedrontado; tem 2 ou mais inimigos a até 2 metros.\nJogada: B.B.A · Alcance: arma",
+   "tags": [
+    "ataque"
+   ],
+   "referencia": "Molde: Fúria e Pulso de Oblivion, que cresce com os feridos",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūenken",
+     "custo": "5, e 2 por rodada para manter"
+    },
+    {
+     "nome": "Ryūkanki",
+     "custo": "3 por rodada"
+    }
+   ]
+  },
+  {
+   "nome": "Passar por Cima",
+   "classes": [
+    "Berserker"
+   ],
+   "nivelMinimo": 26,
+   "evoluiDe": null,
+   "custoEssencia": 9,
+   "danoEfeito": "+3d8 de dano no primeiro e 2d6 no caminho",
+   "descricao": "Você corre até o dobro do deslocamento em linha reta. Quem estiver no caminho sofre 2d6 e sai da frente; o último alvo sofre o dano da arma + 3d8.\nJogada: B.B.A, uma jogada para todos · Alcance: o dobro do deslocamento",
+   "tags": [
+    "ataque",
+    "movimento"
+   ],
+   "referencia": "Molde: Investida. Pathfinder: Trample",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūkyoku",
+     "custo": "6"
+    },
+    {
+     "nome": "Ryūtensei",
+     "custo": "3, e 1 por troca"
+    }
+   ]
+  },
+  {
+   "nome": "Carne Teimosa",
+   "classes": [
+    "Berserker"
+   ],
+   "nivelMinimo": 29,
+   "evoluiDe": null,
+   "custoEssencia": 9,
+   "danoEfeito": "Recupera 3d6 de vida",
+   "descricao": "Você arranca a flecha, cospe e respira fundo. Recupera 3d6 de vida e para de Sangrar. Se a Fúria estiver acesa, ela dura mais 1 rodada.\nJogada: não precisa · Alcance: você · Limite: 1 vez por combate",
+   "tags": [
+    "cura"
+   ],
+   "referencia": "Molde: Ryūseiken e Resurrectio Radialis. D&D 5e, Guerreiro: Second Wind",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūseiken",
+     "custo": "3 por rodada"
+    },
+    {
+     "nome": "Ryūkyoku",
+     "custo": "6"
+    }
+   ]
+  },
+  {
+   "nome": "Fúria sem Fundo",
+   "classes": [
+    "Berserker"
+   ],
+   "nivelMinimo": 32,
+   "evoluiDe": null,
+   "custoEssencia": 11,
+   "danoEfeito": "+2d8 por golpe, e a Fúria não acaba",
+   "descricao": "Exige a Fúria acesa. Ela dura até o fim do combate, e cada golpe seu soma 2d8. Você ataca o ser mais próximo em toda vez sua; se for um aliado, pode resistir com Auto Controle. No fim, ganha 2 de Exaustão.\nJogada: não precisa · Alcance: você · Limite: 1 vez por combate",
+   "tags": [
+    "transformação",
+    "preço"
+   ],
+   "referencia": "Molde: Fúria. D&D 5e, Bárbaro Berserker: Frenzy",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūenken",
+     "custo": "5, e 2 por rodada para manter"
+    },
+    {
+     "nome": "Ryūkyoku",
+     "custo": "6"
+    }
+   ]
+  },
+  {
+   "nome": "O Que Sobrou de Mim",
+   "classes": [
+    "Berserker"
+   ],
+   "nivelMinimo": 35,
+   "evoluiDe": null,
+   "custoEssencia": 20,
+   "danoEfeito": "+5d10 de dano, e mais se estiver caindo",
+   "descricao": "Você põe no golpe tudo o que ainda não perdeu. Ele soma 5d10. Se estiver com 0 de vida, mantido só pela Fúria, o dado da arma e 2 dos d10 valem o máximo. Depois dele, a Fúria acaba.\nJogada: B.B.A · Alcance: arma · Limite: 1 vez por combate",
+   "tags": [
+    "ataque",
+    "preço"
+   ],
+   "referencia": "Molde: Ryūseiritsu e Fúria",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūseiritsu",
+     "custo": "6 ou mais, conforme o efeito"
+    }
+   ]
+  },
+  {
+   "nome": "Precisão",
+   "classes": [
+    "Assassino"
+   ],
+   "nivelMinimo": 1,
+   "evoluiDe": null,
+   "custoEssencia": null,
+   "danoEfeito": "-1 na penalidade de mirar em um ponto",
+   "descricao": "Mirar no pescoço, na mão ou na fresta da armadura é mais fácil para você. A penalidade que o Mestre der por mirar em um ponto do corpo cai 1. No nível 12, cai 2; no nível 24, cai 3.\nJogada: não precisa · Alcance: você · Passiva: vale sempre e não gasta essência",
+   "tags": [
+    "passiva",
+    "ataque"
+   ],
+   "referencia": "Pathfinder, talento Called Shot",
+   "origem": "documento",
+   "energia": null,
+   "badalar": null
+  },
+  {
+   "nome": "Falso Teleporte",
+   "classes": [
+    "Assassino"
+   ],
+   "nivelMinimo": 3,
+   "evoluiDe": null,
+   "custoEssencia": 1,
+   "danoEfeito": "Anda sem ser visto e ganha +1 em B.B.A",
+   "descricao": "Você se move tão rápido que parece ter sumido. Ande até o seu deslocamento. Quem não vencer você em Percepção perde você de vista, não reage, e o seu próximo ataque nele nesta vez tem +1 em B.B.A.\nJogada: Percepção contra Percepção · Alcance: o seu deslocamento",
+   "tags": [
+    "movimento",
+    "furtivo"
+   ],
+   "referencia": "D&D 5e, Ladino: Cunning Action",
+   "origem": "documento",
+   "energia": "estatica",
+   "badalar": null
+  },
+  {
+   "nome": "Desarmar Furtivo",
+   "classes": [
+    "Assassino"
+   ],
+   "nivelMinimo": 5,
+   "evoluiDe": null,
+   "custoEssencia": 2,
+   "danoEfeito": "O alvo perde a arma",
+   "descricao": "Um toque no pulso, e a arma do alvo está no chão ou na sua mão. Se ele não o tinha visto, só percebe quando for usá-la, e perde a ação.\nJogada: Prestidigitação contra Percepção · Alcance: corpo a corpo",
+   "tags": [
+    "controle",
+    "furtivo"
+   ],
+   "referencia": "D&D 5e, Guerreiro: Disarming Attack",
+   "origem": "documento",
+   "energia": "estatica",
+   "badalar": null
+  },
+  {
+   "nome": "Morte Renascente (Assassino)",
+   "classes": [
+    "Assassino"
+   ],
+   "nivelMinimo": 8,
+   "evoluiDe": null,
+   "custoEssencia": 3,
+   "danoEfeito": "Desmaia o alvo por até 3 rodadas",
+   "descricao": "Você toca um ponto do pescoço, e o alvo apaga por 3 rodadas, como morto. Ele acorda se sofrer dano ou se alguém o sacudir. Só funciona em quem ainda não percebeu você ou está com metade da vida ou menos.\nJogada: B.B.A contra Resistência · Alcance: toque · Limite: 1 vez por alvo em cada combate",
+   "tags": [
+    "controle",
+    "furtivo"
+   ],
+   "referencia": "D&D 5e, Monge: Stunning Strike e magia Sleep",
+   "origem": "documento",
+   "energia": "estatica",
+   "badalar": null
+  },
+  {
+   "nome": "Vela Apagada",
+   "classes": [
+    "Assassino"
+   ],
+   "nivelMinimo": 11,
+   "evoluiDe": null,
+   "custoEssencia": 3,
+   "danoEfeito": "+4 em Furtividade e some da magia",
+   "descricao": "Você apaga a presença como quem aperta um pavio. Tem +4 em Furtividade, e sensores, buscas e leituras mágicas não encontram nada onde você está.\nJogada: não precisa · Alcance: você · Duração: 1 rodada; cada rodada a mais custa 3",
+   "tags": [
+    "furtivo"
+   ],
+   "referencia": "Molde: Ryūkage-nin. D&D 5e, magia Nondetection",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūkage-nin",
+     "custo": "3 por rodada"
+    }
+   ]
+  },
+  {
+   "nome": "Intenção Escondida",
+   "classes": [
+    "Assassino"
+   ],
+   "nivelMinimo": 14,
+   "evoluiDe": null,
+   "custoEssencia": 3,
+   "danoEfeito": "+1d8 de dano e o alvo não reage",
+   "descricao": "Você ataca sem querer atacar. Nem quem sente intenções percebe. O golpe soma 1d8, e o alvo não pode usar reação contra ele.\nJogada: B.B.A · Alcance: arma",
+   "tags": [
+    "ataque",
+    "furtivo"
+   ],
+   "referencia": "Molde: Ryūmeinin, o contrário do Sensus Praescientia",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūmeinin",
+     "custo": "3 por rodada"
+    }
+   ]
+  },
+  {
+   "nome": "Um Ponto Só",
+   "classes": [
+    "Assassino"
+   ],
+   "nivelMinimo": 17,
+   "evoluiDe": null,
+   "custoEssencia": 6,
+   "danoEfeito": "+2d6 de dano e Sangrando",
+   "descricao": "Você escolhe um ponto e põe nele tudo o que tem. O golpe soma 2d6 e deixa o alvo Sangrando. Se mirou em um ponto do corpo usando Precisão, some mais 1d6.\nJogada: B.B.A · Alcance: arma",
+   "tags": [
+    "ataque"
+   ],
+   "referencia": "Molde: Precisão e Ryūkyoku. D&D 5e, Ladino: Sneak Attack",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūkyoku",
+     "custo": "6"
+    }
+   ]
+  },
+  {
+   "nome": "Vulto Trocado",
+   "classes": [
+    "Assassino"
+   ],
+   "nivelMinimo": 20,
+   "evoluiDe": null,
+   "custoEssencia": 6,
+   "danoEfeito": "O golpe acerta o ar e você sai a 5 m",
+   "descricao": "Reação: o ataque atravessa o lugar onde você estava. Ele erra, e você aparece a até 5 metros, fora da vista de quem atacou se houver onde se esconder.\nJogada: Furtividade contra Percepção · Alcance: 5 m · Limite: 1 vez por rodada",
+   "tags": [
+    "reação",
+    "defesa"
+   ],
+   "referencia": "Molde: Falso Teleporte e Ryūtensei. D&D 5e, magia Misty Step",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūkage-nin",
+     "custo": "3 por rodada"
+    },
+    {
+     "nome": "Ryūtensei",
+     "custo": "3, e 1 por troca"
+    }
+   ]
+  },
+  {
+   "nome": "Abrir o Olho para a Falha",
+   "classes": [
+    "Assassino"
+   ],
+   "nivelMinimo": 23,
+   "evoluiDe": null,
+   "custoEssencia": 8,
+   "danoEfeito": "Vê o ponto fraco: +2d6 e ignora armadura",
+   "descricao": "Você olha para 1 alvo e enxerga onde a vida corre mais perto da pele. O seu próximo golpe nele, em até 2 rodadas, soma 2d6 e ignora 5 de Bloqueio e toda redução de dano.\nJogada: B.B.A · Alcance: arma",
+   "tags": [
+    "ataque",
+    "saber"
+   ],
+   "referencia": "Molde: Ryūshikan, que revela fraquezas",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūshikan",
+     "custo": "3"
+    },
+    {
+     "nome": "Ryūenken",
+     "custo": "5, e 2 por rodada para manter"
+    }
+   ]
+  },
+  {
+   "nome": "Serviço Limpo",
+   "classes": [
+    "Assassino"
+   ],
+   "nivelMinimo": 26,
+   "evoluiDe": null,
+   "custoEssencia": 9,
+   "danoEfeito": "+3d8 de dano, sem som nem sangue",
+   "descricao": "O golpe soma 3d8. Se derrubar o alvo, ninguém percebe por 1 rodada: ele continua de pé, de olhos abertos, até você sair.\nJogada: B.B.A · Alcance: arma",
+   "tags": [
+    "ataque",
+    "furtivo"
+   ],
+   "referencia": "Molde: Ryūmeinin e Ryūkyoku. D&D 5e, Assassino: Death Strike",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūkyoku",
+     "custo": "6"
+    },
+    {
+     "nome": "Ryūmeinin",
+     "custo": "3 por rodada"
+    }
+   ]
+  },
+  {
+   "nome": "Coração Parado",
+   "classes": [
+    "Assassino"
+   ],
+   "nivelMinimo": 29,
+   "evoluiDe": null,
+   "custoEssencia": 9,
+   "danoEfeito": "Finge a própria morte e recupera 3d6",
+   "descricao": "Reação: um golpe o derruba, e o seu coração para. Todos, até a magia, acham que você morreu. Você recupera 3d6 de vida e pode se levantar quando quiser em até 3 rodadas, com +3 em B.B.A no primeiro ataque.\nJogada: não precisa · Alcance: você · Limite: 1 vez por combate",
+   "tags": [
+    "defesa",
+    "reação",
+    "cura"
+   ],
+   "referencia": "Molde: Morte Renascente em si mesmo. D&D 5e, magia Feign Death",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūkage-nin",
+     "custo": "3 por rodada"
+    },
+    {
+     "nome": "Ryūkyoku",
+     "custo": "6"
+    }
+   ]
+  },
+  {
+   "nome": "Ninguém na Sala",
+   "classes": [
+    "Assassino"
+   ],
+   "nivelMinimo": 32,
+   "evoluiDe": null,
+   "custoEssencia": 11,
+   "danoEfeito": "Invisível por 3 rodadas, +2d8 por golpe",
+   "descricao": "Ninguém vê, ouve nem lembra que você está ali. Você continua invisível mesmo atacando, e cada golpe soma 2d8. Ferido por magia em área, você aparece até a sua próxima vez.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas · Limite: 1 vez por combate",
+   "tags": [
+    "furtivo",
+    "ataque"
+   ],
+   "referencia": "Molde: Ryūkage-nin e Ryūmeinin juntos. D&D 5e, magia Greater Invisibility",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūkage-nin",
+     "custo": "3 por rodada"
+    },
+    {
+     "nome": "Ryūmeinin",
+     "custo": "3 por rodada"
+    },
+    {
+     "nome": "Ryūenken",
+     "custo": "5, e 2 por rodada para manter"
+    }
+   ]
+  },
+  {
+   "nome": "Fim do Contrato",
+   "classes": [
+    "Assassino"
+   ],
+   "nivelMinimo": 35,
+   "evoluiDe": null,
+   "custoEssencia": 20,
+   "danoEfeito": "+5d10 de dano, ou +6d10 sem ser visto",
+   "descricao": "Só o alvo escuta o que você diz antes do golpe. Ele sofre o dano da arma + 5d10, ou + 6d10 se não sabia de você. Se ele sobreviver, nunca mais esquece a sua presença: você não consegue mais se esconder dele.\nJogada: B.B.A · Alcance: arma · Limite: 1 vez por combate",
+   "tags": [
+    "ataque",
+    "preço"
+   ],
+   "referencia": "Molde: Ryūseiritsu. D&D 5e, Assassino: Assassinate",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūseiritsu",
+     "custo": "6 ou mais, conforme o efeito"
+    }
+   ]
+  },
+  {
+   "nome": "Domínio da Fauna Ofensivo",
+   "classes": [
+    "Fauno (Herdeiro)"
+   ],
+   "nivelMinimo": 1,
+   "evoluiDe": null,
+   "custoEssencia": 2,
+   "danoEfeito": "3d8 de dano da fauna",
+   "descricao": "Um enxame, uma presa ou um cipó sai de onde você apontar e fere 1 alvo. Diga que bicho ou planta atende ao pedido; o Mestre decide se há outro efeito pequeno que combine.\nJogada: B.B.M · Alcance: 15 m · Sem gastar essência: 2d6",
+   "tags": [
+    "ataque",
+    "natureza"
+   ],
+   "referencia": "D&D 5e, truque Thorn Whip e magia Conjure Animals",
+   "origem": "documento",
+   "energia": "espiritual",
+   "badalar": null
+  },
+  {
+   "nome": "Domínio da Fauna Defensivo",
+   "classes": [
+    "Fauno (Herdeiro)"
+   ],
+   "nivelMinimo": 3,
+   "evoluiDe": null,
+   "custoEssencia": 1,
+   "danoEfeito": "Golpe físico perde 1; magia perde 2",
+   "descricao": "Casca, pelo e asa cobrem você e até 2 aliados. Cada golpe físico contra vocês perde 1 de dano, e cada magia perde 2. No nível 14, 2 e 3, em até 4 aliados. No nível 26, 4 e 6.\nJogada: não precisa · Alcance: 10 m · Duração: 3 rodadas",
+   "tags": [
+    "defesa",
+    "apoio",
+    "natureza"
+   ],
+   "referencia": "D&D 5e, magia Barkskin",
+   "origem": "documento",
+   "energia": "espiritual",
+   "badalar": null
+  },
+  {
+   "nome": "Domínio da Fauna de Suporte",
+   "classes": [
+    "Fauno (Herdeiro)"
+   ],
+   "nivelMinimo": 5,
+   "evoluiDe": null,
+   "custoEssencia": 1,
+   "danoEfeito": "1d8 de dano e metade da defesa",
+   "descricao": "Você pede as duas coisas ao mesmo tempo, e cada uma vem pela metade: 1 inimigo sofre 1d8, e 1 aliado recebe metade do que o seu Domínio Defensivo dá hoje, no mínimo 1. No nível 14, o dano é 2d8; no nível 26, 3d8.\nJogada: B.B.M · Alcance: 15 m · Duração da defesa: 3 rodadas",
+   "tags": [
+    "ataque",
+    "apoio",
+    "natureza"
+   ],
+   "referencia": "Regra do documento. D&D 5e, Druida: Wild Companion",
+   "origem": "documento",
+   "energia": "espiritual",
+   "badalar": null
+  },
+  {
+   "nome": "Ouvir a Mata",
+   "classes": [
+    "Fauno (Herdeiro)"
+   ],
+   "nivelMinimo": 8,
+   "evoluiDe": null,
+   "custoEssencia": 4,
+   "danoEfeito": "Sente tudo o que vive a até 30 m",
+   "descricao": "Os bichos e as plantas contam o que sentem. Por uma rodada, você sabe quantos seres há na área, onde estão e se têm medo, fome ou raiva. Animais respondem a 1 pergunta simples.\nJogada: não precisa · Alcance: 30 m em volta de você · Duração: 1 rodada",
+   "tags": [
+    "exploração",
+    "saber",
+    "natureza"
+   ],
+   "referencia": "Molde: Ryūen’no’Kai e a vantagem de falar com os irracionais. D&D 5e, magia Commune with Nature",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūen’no’Kai",
+     "custo": "4"
+    }
+   ]
+  },
+  {
+   "nome": "Dar Alma ao Galho",
+   "classes": [
+    "Fauno (Herdeiro)"
+   ],
+   "nivelMinimo": 11,
+   "evoluiDe": null,
+   "custoEssencia": 3,
+   "danoEfeito": "1 planta ou objeto luta por você: 1d8",
+   "descricao": "Você passa essência para uma raiz, um galho ou uma cerca. Ela ganha 10 de vida e, uma vez por rodada, ataca com o seu B.B.M e causa 1d8, ou segura quem falhar.\nJogada: B.B.M; contra Atletismo para segurar · Alcance: 10 m · Duração: 1 rodada; cada rodada a mais custa 1",
+   "tags": [
+    "invocação",
+    "natureza"
+   ],
+   "referencia": "Molde: Ryūnozan e Elun Efemerun. D&D 5e, magia Animate Objects",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūnozan",
+     "custo": "3, e 1 por rodada para manter"
+    }
+   ]
+  },
+  {
+   "nome": "Parte do Bando",
+   "classes": [
+    "Fauno (Herdeiro)"
+   ],
+   "nivelMinimo": 14,
+   "evoluiDe": null,
+   "custoEssencia": 6,
+   "danoEfeito": "+3 em Furtividade e Esquiva para o grupo",
+   "descricao": "A mata adota o seu grupo. Você e até 4 aliados têm +3 em Furtividade e, no primeiro ataque que cada um sofrer, +3 em Esquiva. Nenhum animal comum os denuncia.\nJogada: não precisa · Alcance: 10 m · Duração: 1 hora, ou 3 rodadas de combate",
+   "tags": [
+    "furtivo",
+    "apoio",
+    "natureza"
+   ],
+   "referencia": "Molde: Ryūkage-nin, que se mescla à natureza. D&D 5e, magia Pass without Trace",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūkanki",
+     "custo": "3 por rodada"
+    },
+    {
+     "nome": "Ryūkage-nin",
+     "custo": "3 por rodada"
+    }
+   ]
+  },
+  {
+   "nome": "Estouro da Manada",
+   "classes": [
+    "Fauno (Herdeiro)"
+   ],
+   "nivelMinimo": 17,
+   "evoluiDe": null,
+   "custoEssencia": 11,
+   "danoEfeito": "8d10 de dano em linha",
+   "descricao": "O chão treme antes. Uma manada que ninguém viu chegar passa por uma faixa de 5 metros de largura e 20 de comprimento. Todos na faixa sofrem 8d10 e ficam Caídos se falharem.\nJogada: B.B.M contra Atletismo para derrubar · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: 20 m · Sem gastar essência: 3d8 em 1 alvo, com B.B.M e sem preparo",
+   "tags": [
+    "ataque",
+    "área",
+    "natureza"
+   ],
+   "referencia": "Molde: Domínio da Fauna Ofensivo. D&D 5e, magia Conjure Animals",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūenken",
+     "custo": "5, e 2 por rodada para manter"
+    },
+    {
+     "nome": "Ryūkyoku",
+     "custo": "6"
+    }
+   ]
+  },
+  {
+   "nome": "Seiva",
+   "classes": [
+    "Fauno (Herdeiro)"
+   ],
+   "nivelMinimo": 20,
+   "evoluiDe": null,
+   "custoEssencia": 7,
+   "danoEfeito": "Recupera 2d8 e fecha o Sangramento",
+   "descricao": "Você encosta a mão no peito do ferido, e o corpo dele fecha como casca de árvore. Ele recupera 2d8 de vida e deixa de estar Sangrando e Envenenado. Em mata viva, recupera 3d8.\nJogada: não precisa · Alcance: toque · Limite: 1 vez por pessoa em cada combate",
+   "tags": [
+    "cura",
+    "natureza"
+   ],
+   "referencia": "Molde: Ryūnozan num corpo vivo. D&D 5e, magia Cure Wounds",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūnozan",
+     "custo": "3, e 1 por rodada para manter"
+    },
+    {
+     "nome": "Ryūen’no’Kai",
+     "custo": "4"
+    }
+   ]
+  },
+  {
+   "nome": "Os Três ao Mesmo Tempo",
+   "classes": [
+    "Fauno (Herdeiro)"
+   ],
+   "nivelMinimo": 23,
+   "evoluiDe": null,
+   "custoEssencia": 9,
+   "danoEfeito": "Defesa do grupo, 1d8 por rodada e troca livre",
+   "descricao": "O Domínio Defensivo fica ativo sem custo, e no começo de cada vez a fauna causa 1d8 a 1 inimigo, sem jogada. Uma vez por rodada, você pode abrir mão da defesa para fazer esse dano ser 3d8.\nJogada: não precisa · Alcance: 15 m · Duração: 3 rodadas",
+   "tags": [
+    "tática",
+    "apoio",
+    "natureza"
+   ],
+   "referencia": "Molde: os três Domínios e Ryūtensei",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūtensei",
+     "custo": "3, e 1 por troca"
+    },
+    {
+     "nome": "Ryūkanki",
+     "custo": "3 por rodada"
+    }
+   ]
+  },
+  {
+   "nome": "Mata Fechada",
+   "classes": [
+    "Fauno (Herdeiro)"
+   ],
+   "nivelMinimo": 26,
+   "evoluiDe": null,
+   "custoEssencia": 17,
+   "danoEfeito": "12d10 de dano em área",
+   "descricao": "Onde havia chão nasce floresta, toda de uma vez. Todos na área sofrem 12d10 e ficam presos entre os troncos até gastar uma vez para sair. As árvores ficam.\nJogada: não precisa · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: 6 m em volta de um ponto a até 25 m · Sem gastar essência: 4d8 em 1 alvo, com B.B.M e sem preparo",
+   "tags": [
+    "ataque",
+    "área",
+    "controle",
+    "natureza"
+   ],
+   "referencia": "Molde: Ryūseiritsu. D&D 5e, magias Wall of Thorns e Entangle",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūseiritsu",
+     "custo": "6 ou mais, conforme o efeito"
+    }
+   ]
+  },
+  {
+   "nome": "O Velho da Floresta",
+   "classes": [
+    "Fauno (Herdeiro)"
+   ],
+   "nivelMinimo": 29,
+   "evoluiDe": null,
+   "custoEssencia": 10,
+   "danoEfeito": "1 guardião de 40 de vida: 3d6 por rodada",
+   "descricao": "Um bicho antigo, do tamanho de uma casa, sai de trás de você. Tem 40 de vida, ataca 1 vez por rodada com o seu B.B.M, causa 3d6 e, uma vez, recebe no seu lugar um golpe inteiro.\nJogada: B.B.M, uma por rodada · Alcance: 15 m · Duração: 3 rodadas · Limite: 1 vez por combate",
+   "tags": [
+    "invocação",
+    "natureza"
+   ],
+   "referencia": "Molde: Acua Resonantia e Ryūnozan. D&D 5e, magia Summon Fey",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūnozan",
+     "custo": "3, e 1 por rodada para manter"
+    },
+    {
+     "nome": "Ryūen’no’Kai",
+     "custo": "4"
+    }
+   ]
+  },
+  {
+   "nome": "Tudo o que Respira",
+   "classes": [
+    "Fauno (Herdeiro)"
+   ],
+   "nivelMinimo": 32,
+   "evoluiDe": null,
+   "custoEssencia": 13,
+   "danoEfeito": "+3d6 no dano e defesa em dobro",
+   "descricao": "Você e o lugar respiram juntos. As suas habilidades de dano somam 3d6, e o seu Domínio Defensivo vale o dobro. Se alguém queimar ou envenenar a mata enquanto durar, você sofre 2d6.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas · Limite: 1 vez por combate",
+   "tags": [
+    "transformação",
+    "natureza",
+    "preço"
+   ],
+   "referencia": "Molde: Ryūen’no’Kai e Ryūenken. D&D 5e, Druida: Archdruid",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūen’no’Kai",
+     "custo": "4"
+    },
+    {
+     "nome": "Ryūenken",
+     "custo": "5, e 2 por rodada para manter"
+    }
+   ]
+  },
+  {
+   "nome": "A Criação se Levanta",
+   "classes": [
+    "Fauno (Herdeiro)"
+   ],
+   "nivelMinimo": 35,
+   "evoluiDe": null,
+   "custoEssencia": 22,
+   "danoEfeito": "18d10 de dano em área",
+   "descricao": "Você pede aos deuses, em nome do que eles criaram, e a terra inteira responde. Os inimigos na área sofrem 18d10; aliados e animais não são tocados. Por um ano, nada que você plantar ali deixa de crescer, e até descansar você não usa os Domínios.\nJogada: não precisa · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: 8 m em volta de um ponto a até 30 m · Limite: 1 vez por combate",
+   "tags": [
+    "ataque",
+    "área",
+    "natureza",
+    "preço"
+   ],
+   "referencia": "Molde: Ryūseiritsu. D&D 5e, magias Earthquake e Storm of Vengeance",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūseiritsu",
+     "custo": "6 ou mais, conforme o efeito"
+    }
+   ]
+  },
+  {
+   "nome": "Domínio Elemental Ofensivo",
+   "classes": [
+    "Mago"
+   ],
+   "nivelMinimo": 1,
+   "evoluiDe": null,
+   "custoEssencia": 2,
+   "danoEfeito": "3d8 de dano do seu elemento",
+   "descricao": "Você lança 1 dos seus elementos contra 1 alvo. Antes de fazer o Pacto Elemental, escolha um elemento só, sempre o mesmo. O elemento muda o que acontece em volta: o fogo acende, a água apaga, a terra suja, o ar empurra coisas leves.\nJogada: B.B.M · Alcance: 20 m · Sem gastar essência: 2d8",
+   "tags": [
+    "ataque",
+    "elemento"
+   ],
+   "referencia": "D&D 5e, magia Chromatic Orb",
+   "origem": "documento",
+   "energia": "espiritual",
+   "badalar": null
+  },
+  {
+   "nome": "Pacto Elemental",
+   "classes": [
+    "Mago"
+   ],
+   "nivelMinimo": 3,
+   "evoluiDe": null,
+   "custoEssencia": null,
+   "danoEfeito": "2 elementos patronos",
+   "descricao": "Você escolhe dois elementos entre fogo, água, terra e ar, e um espírito aceita cada um. Os seus Domínios usam qualquer dos dois. Cada golpe desses elementos contra você perde 1 de dano; no nível 14, perde 2; no nível 26, perde 4. A escolha não muda.\nJogada: não precisa · Alcance: você · Passiva: vale sempre e não gasta essência",
+   "tags": [
+    "passiva",
+    "elemento"
+   ],
+   "referencia": "D&D 5e, Feiticeiro Dracônico: Elemental Affinity",
+   "origem": "documento",
+   "energia": null,
+   "badalar": null
+  },
+  {
+   "nome": "Domínio Elemental Defensivo",
+   "classes": [
+    "Mago"
+   ],
+   "nivelMinimo": 5,
+   "evoluiDe": null,
+   "custoEssencia": 1,
+   "danoEfeito": "Golpe físico perde 1; magia perde 2",
+   "descricao": "O seu elemento gira em volta de você e de até 2 aliados. Cada golpe físico contra vocês perde 1 de dano, e cada magia perde 2. No nível 14, 2 e 3, em até 4 aliados. No nível 26, 4 e 6.\nJogada: não precisa · Alcance: 10 m · Duração: 3 rodadas",
+   "tags": [
+    "defesa",
+    "apoio",
+    "elemento"
+   ],
+   "referencia": "D&D 5e, magias Fire Shield e Protection from Energy",
+   "origem": "documento",
+   "energia": "espiritual",
+   "badalar": null
+  },
+  {
+   "nome": "Domínio Elemental de Suporte",
+   "classes": [
+    "Mago"
+   ],
+   "nivelMinimo": 8,
+   "evoluiDe": null,
+   "custoEssencia": 1,
+   "danoEfeito": "1d8 de dano e metade da defesa",
+   "descricao": "O elemento vai e volta. 1 inimigo sofre 1d8, e 1 aliado recebe metade do que o seu Domínio Defensivo dá hoje, no mínimo 1. No nível 14, o dano é 2d8; no nível 26, 3d8.\nJogada: B.B.M · Alcance: 20 m · Duração da defesa: 3 rodadas",
+   "tags": [
+    "ataque",
+    "apoio",
+    "elemento"
+   ],
+   "referencia": "Regra do documento",
+   "origem": "documento",
+   "energia": "espiritual",
+   "badalar": null
+  },
+  {
+   "nome": "Ler o Elemento",
+   "classes": [
+    "Mago"
+   ],
+   "nivelMinimo": 11,
+   "evoluiDe": null,
+   "custoEssencia": 3,
+   "danoEfeito": "Descobre fraqueza e +1d6 contra ela",
+   "descricao": "Você olha com a essência nos olhos e vê de que 1 alvo é feito: a que elemento é fraco, a qual resiste e que magias carrega. Se for fraco a um dos seus, as suas magias somam 1d6 contra ele até o fim do combate.\nJogada: B.B.M contra Auto Controle · Alcance: 20 m",
+   "tags": [
+    "saber",
+    "elemento"
+   ],
+   "referencia": "Molde: Ryūshikan. D&D 5e, Patrulheiro: Hunter’s Sense",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūshikan",
+     "custo": "3"
+    }
+   ]
+  },
+  {
+   "nome": "Pôr o Elemento na Arma",
+   "classes": [
+    "Mago"
+   ],
+   "nivelMinimo": 14,
+   "evoluiDe": null,
+   "custoEssencia": 3,
+   "danoEfeito": "+1d6 do elemento na arma de 1 aliado",
+   "descricao": "Você sopra um dos seus elementos na arma de alguém. Cada golpe soma 1d6 desse elemento e fere o que só magia fere.\nJogada: não precisa · Alcance: toque · Duração: 1 rodada; cada rodada a mais custa 1",
+   "tags": [
+    "apoio",
+    "equipamento",
+    "elemento"
+   ],
+   "referencia": "Molde: Ryūnozan e Incantatio Dominium. D&D 5e, magia Elemental Weapon",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūnozan",
+     "custo": "3, e 1 por rodada para manter"
+    }
+   ]
+  },
+  {
+   "nome": "Elemento Solto",
+   "classes": [
+    "Mago"
+   ],
+   "nivelMinimo": 17,
+   "evoluiDe": null,
+   "custoEssencia": 11,
+   "danoEfeito": "8d10 de dano em área",
+   "descricao": "Você abre a mão e deixa de segurar. Todos na área sofrem 8d10 de um dos seus elementos. Quem estiver no centro sofre também o efeito dele: queima, congela, afunda ou voa 5 metros.\nJogada: não precisa · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: 5 m em volta de um ponto a até 25 m · Sem gastar essência: 3d8 em 1 alvo, com B.B.M e sem preparo",
+   "tags": [
+    "ataque",
+    "área",
+    "elemento"
+   ],
+   "referencia": "Molde: Domínio Ofensivo e Ryūenken. D&D 5e, magia Fireball",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūenken",
+     "custo": "5, e 2 por rodada para manter"
+    },
+    {
+     "nome": "Ryūkyoku",
+     "custo": "6"
+    }
+   ]
+  },
+  {
+   "nome": "Troca de Maré",
+   "classes": [
+    "Mago"
+   ],
+   "nivelMinimo": 20,
+   "evoluiDe": null,
+   "custoEssencia": 7,
+   "danoEfeito": "Vira 1 magia inimiga em defesa",
+   "descricao": "Reação: uma magia vem na sua direção. Se vencer, ela perde metade do dano, e a força que faltou vira o seu Domínio Defensivo, sem custo, por 1 rodada.\nJogada: B.B.M contra B.B.M · Alcance: você e aliados a até 5 m",
+   "tags": [
+    "reação",
+    "defesa",
+    "elemento"
+   ],
+   "referencia": "Molde: Ryūtensei. D&D 5e, magias Counterspell e Absorb Elements",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūtensei",
+     "custo": "3, e 1 por troca"
+    },
+    {
+     "nome": "Ryūen’no’Kai",
+     "custo": "4"
+    }
+   ]
+  },
+  {
+   "nome": "Dois Patronos",
+   "classes": [
+    "Mago"
+   ],
+   "nivelMinimo": 23,
+   "evoluiDe": null,
+   "custoEssencia": 9,
+   "danoEfeito": "Os 2 elementos juntos: 7d8 e 1 efeito",
+   "descricao": "Você chama os dois espíritos ao mesmo tempo, e eles se misturam: vapor, lama, tempestade, vidro. 1 alvo sofre 7d8, e você escolhe: ele fica Cego, Caído ou Atordoado se falhar.\nJogada: B.B.M; contra Resistência para o efeito · Alcance: 20 m",
+   "tags": [
+    "ataque",
+    "controle",
+    "elemento"
+   ],
+   "referencia": "Molde: Pacto Elemental e Ryūenken",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūenken",
+     "custo": "5, e 2 por rodada para manter"
+    },
+    {
+     "nome": "Ryūen’no’Kai",
+     "custo": "4"
+    }
+   ]
+  },
+  {
+   "nome": "O Céu Escolhe um Lado",
+   "classes": [
+    "Mago"
+   ],
+   "nivelMinimo": 26,
+   "evoluiDe": null,
+   "custoEssencia": 17,
+   "danoEfeito": "12d10 de dano em área",
+   "descricao": "O tempo muda. Um dos seus elementos cobre a área inteira, e todos sofrem 12d10. Se o elemento for o mesmo que já domina o lugar, como água na chuva ou fogo no deserto, some 2d10.\nJogada: não precisa · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: 7 m em volta de um ponto a até 30 m · Sem gastar essência: 4d8 em 1 alvo, com B.B.M e sem preparo",
+   "tags": [
+    "ataque",
+    "área",
+    "elemento"
+   ],
+   "referencia": "Molde: Ryūseiritsu. D&D 5e, magias Ice Storm e Flame Strike",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūseiritsu",
+     "custo": "6 ou mais, conforme o efeito"
+    }
+   ]
+  },
+  {
+   "nome": "Corpo Emprestado",
+   "classes": [
+    "Mago"
+   ],
+   "nivelMinimo": 29,
+   "evoluiDe": null,
+   "custoEssencia": 10,
+   "danoEfeito": "Vira elemento: cada golpe perde 6",
+   "descricao": "O espírito ocupa o seu lugar por um instante. Cada golpe físico contra você perde 6 de dano, golpes do seu elemento não ferem, e quem encostar em você sofre 1d10.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas",
+   "tags": [
+    "transformação",
+    "defesa",
+    "elemento"
+   ],
+   "referencia": "Molde: Ryūseiken. D&D 5e, magias Investiture of Flame e Stoneskin",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūseiken",
+     "custo": "3 por rodada"
+    },
+    {
+     "nome": "Ryūnozan",
+     "custo": "3, e 1 por rodada para manter"
+    },
+    {
+     "nome": "Ryūen’no’Kai",
+     "custo": "4"
+    }
+   ]
+  },
+  {
+   "nome": "Voz do Espírito",
+   "classes": [
+    "Mago"
+   ],
+   "nivelMinimo": 32,
+   "evoluiDe": null,
+   "custoEssencia": 13,
+   "danoEfeito": "+3d6 no dano e preparo na mesma rodada",
+   "descricao": "O espírito fala pela sua boca. As suas magias de dano somam 3d6, e as que pedem preparo saem na mesma rodada, uma única vez. No fim, você passa 1 hora sem conseguir falar.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas · Limite: 1 vez por combate",
+   "tags": [
+    "transformação",
+    "elemento",
+    "preço"
+   ],
+   "referencia": "Molde: Ryūenken. D&D 5e, Feiticeiro: Quickened Spell",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūenken",
+     "custo": "5, e 2 por rodada para manter"
+    },
+    {
+     "nome": "Ryūen’no’Kai",
+     "custo": "4"
+    }
+   ]
+  },
+  {
+   "nome": "O Quinto Elemento",
+   "classes": [
+    "Mago"
+   ],
+   "nivelMinimo": 35,
+   "evoluiDe": null,
+   "custoEssencia": 22,
+   "danoEfeito": "18d10 de dano em área, sem resistência",
+   "descricao": "Você junta os dois patronos até deixarem de ser dois. O que nasce não tem nome, e o jogador diz como é. Todos na área sofrem 18d10, que nenhuma resistência a elemento reduz. Os espíritos se calam: você fica sem o Pacto Elemental até descansar.\nJogada: não precisa · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: 8 m em volta de um ponto a até 30 m · Limite: 1 vez por combate",
+   "tags": [
+    "ataque",
+    "área",
+    "elemento",
+    "preço"
+   ],
+   "referencia": "Molde: Ryūseiritsu, que só existe por ser seu. D&D 5e, magia Meteor Swarm",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūseiritsu",
+     "custo": "6 ou mais, conforme o efeito"
+    }
+   ]
+  },
+  {
+   "nome": "Maldição Menor",
+   "classes": [
+    "Feiticeiro"
+   ],
+   "nivelMinimo": 1,
+   "evoluiDe": null,
+   "custoEssencia": 1,
+   "danoEfeito": "2d4 de dano e -1 em um valor",
+   "descricao": "Uma runa escura aparece onde você apontar. Em alguém: 2d4 de dano e -1 em B.B.A, B.B.M ou Esquiva, à sua escolha. Num lugar ou objeto: o próximo que o tocar sofre isso. No nível 14, a penalidade é -2.\nJogada: B.B.M contra Auto Controle · Alcance: 15 m · Duração: 3 rodadas; 1 hora em lugar ou objeto",
+   "tags": [
+    "maldição",
+    "runa"
+   ],
+   "referencia": "D&D 5e, magias Bestow Curse e Hex",
+   "origem": "documento",
+   "energia": "espiritual",
+   "badalar": null
+  },
+  {
+   "nome": "Pacto do Submundo",
+   "classes": [
+    "Feiticeiro"
+   ],
+   "nivelMinimo": 3,
+   "evoluiDe": null,
+   "custoEssencia": null,
+   "danoEfeito": "1 espírito servo",
+   "descricao": "Um espírito caído aceita servir você. É pequeno, só você o vê, e ele atravessa paredes, escuta, traz recados e carrega coisas leves. Uma vez por combate, ele leva uma maldição sua até um alvo que você não esteja vendo, a até 30 metros. Exorcizado, volta quando você descansar.\nJogada: não precisa · Alcance: você · Passiva: vale sempre e não gasta essência",
+   "tags": [
+    "passiva",
+    "companheiro"
+   ],
+   "referencia": "D&D 5e, Bruxo: Pact of the Chain",
+   "origem": "documento",
+   "energia": null,
+   "badalar": null
+  },
+  {
+   "nome": "Espectro do Caos",
+   "classes": [
+    "Feiticeiro"
+   ],
+   "nivelMinimo": 5,
+   "evoluiDe": null,
+   "custoEssencia": 2,
+   "danoEfeito": "-2 em ações e pode errar de alvo",
+   "descricao": "Um espectro entra pelos olhos de 1 alvo e embaralha o que ele vê. Ele tem -2 em todas as ações. Sempre que atacar, role 1d6: com 1, o golpe vai para quem estiver mais perto.\nJogada: B.B.M contra Auto Controle · Alcance: 15 m · Duração: 3 rodadas",
+   "tags": [
+    "controle",
+    "maldição"
+   ],
+   "referencia": "D&D 5e, magia Confusion",
+   "origem": "documento",
+   "energia": "espiritual",
+   "badalar": null
+  },
+  {
+   "nome": "Comandos Obscuros",
+   "classes": [
+    "Feiticeiro"
+   ],
+   "nivelMinimo": 8,
+   "evoluiDe": null,
+   "custoEssencia": 2,
+   "danoEfeito": "O lugar obedece a 1 ordem por rodada",
+   "descricao": "A sua vontade possui o que está em volta. Dê 1 ordem curta por rodada a algo sem mente: porta, corrente, sombra, vela, chão. Ordem de ferir causa 1d8; ordem de atrapalhar dá -1 em Esquiva a 1 alvo até a sua próxima vez.\nJogada: B.B.M contra Reflexo · Alcance: 10 m · Duração: 3 rodadas",
+   "tags": [
+    "controle",
+    "sombra"
+   ],
+   "referencia": "D&D 5e, magias Command e Animate Objects",
+   "origem": "documento",
+   "energia": "espiritual",
+   "badalar": null
+  },
+  {
+   "nome": "Olhar que Pesa",
+   "classes": [
+    "Feiticeiro"
+   ],
+   "nivelMinimo": 11,
+   "evoluiDe": null,
+   "custoEssencia": 5,
+   "danoEfeito": "4d6 de dano e Amedrontado",
+   "descricao": "Você deixa o espírito olhar por você. 1 alvo sofre 4d6 na mente e, se falhar, fica Amedrontado. Quem já estiver com uma maldição sua falha se empatar.\nJogada: B.B.M contra Auto Controle · Alcance: 15 m · Sem gastar essência: 2d8",
+   "tags": [
+    "ataque",
+    "moral"
+   ],
+   "referencia": "Molde: Ryūenken, a pressão da presença. D&D 5e, magia Dissonant Whispers",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūenken",
+     "custo": "5, e 2 por rodada para manter"
+    }
+   ]
+  },
+  {
+   "nome": "Praga Encoberta",
+   "classes": [
+    "Feiticeiro"
+   ],
+   "nivelMinimo": 14,
+   "evoluiDe": null,
+   "custoEssencia": 3,
+   "danoEfeito": "A próxima maldição ninguém percebe",
+   "descricao": "A sua próxima maldição não deixa sinal: o alvo não sabe que foi amaldiçoado nem por quem, e quem procura magia precisa vencer você. Ela dura até o alvo descansar, e a penalidade aumenta 1.\nJogada: B.B.M contra Percepção, só de quem procurar · Alcance: o da maldição",
+   "tags": [
+    "maldição",
+    "furtivo"
+   ],
+   "referencia": "Molde: Ryūmeinin e Maldição Menor. D&D 5e, Feiticeiro: Subtle Spell",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūmeinin",
+     "custo": "3 por rodada"
+    }
+   ]
+  },
+  {
+   "nome": "Vésperas Negras",
+   "classes": [
+    "Feiticeiro"
+   ],
+   "nivelMinimo": 17,
+   "evoluiDe": null,
+   "custoEssencia": 11,
+   "danoEfeito": "8d10 de trevas em área",
+   "descricao": "O espírito chama os irmãos dele, e a luz some da área. Todos sofrem 8d10. Quem carregar uma maldição sua fica Cego até o fim da próxima rodada.\nJogada: não precisa · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: 5 m em volta de um ponto a até 25 m · Sem gastar essência: 3d8 em 1 alvo, com B.B.M e sem preparo",
+   "tags": [
+    "ataque",
+    "área",
+    "sombra"
+   ],
+   "referencia": "Molde: Ryūenken. D&D 5e, magia Hunger of Hadar",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūenken",
+     "custo": "5, e 2 por rodada para manter"
+    },
+    {
+     "nome": "Ryūkyoku",
+     "custo": "6"
+    }
+   ]
+  },
+  {
+   "nome": "Ler o Desejo",
+   "classes": [
+    "Feiticeiro"
+   ],
+   "nivelMinimo": 20,
+   "evoluiDe": null,
+   "custoEssencia": 7,
+   "danoEfeito": "Sabe o que 1 alvo mais quer",
+   "descricao": "Você vê a ambição do alvo como se fosse uma vela dentro dele. Sabe o que ele mais quer e o que faria para ter. Até o fim da cena, tem +4 em Blefar e Diplomacia com ele, e as suas maldições nele têm +2 na jogada.\nJogada: B.B.M contra Auto Controle · Alcance: 15 m",
+   "tags": [
+    "saber",
+    "controle"
+   ],
+   "referencia": "Molde: Ryūshikan, que revela segredos. D&D 5e, magia Detect Thoughts",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūshikan",
+     "custo": "3"
+    },
+    {
+     "nome": "Ryūen’no’Kai",
+     "custo": "4"
+    }
+   ]
+  },
+  {
+   "nome": "Vestir o Servo",
+   "classes": [
+    "Feiticeiro"
+   ],
+   "nivelMinimo": 23,
+   "evoluiDe": null,
+   "custoEssencia": 9,
+   "danoEfeito": "O espírito entra em 1 alvo por 2 rodadas",
+   "descricao": "Você manda o espírito para dentro de alguém. Se ele falhar, você diz o que ele faz na próxima vez dele: andar, atacar, falar. Ele resiste de novo a cada vez, e nunca faz o que o mataria com certeza.\nJogada: B.B.M contra Auto Controle · Alcance: 15 m · Duração: até 2 rodadas · Limite: 1 vez por combate",
+   "tags": [
+    "controle",
+    "companheiro"
+   ],
+   "referencia": "Molde: Comandos Obscuros, agora sobre quem tem mente. D&D 5e, magia Dominate Person",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūkanki",
+     "custo": "3 por rodada"
+    },
+    {
+     "nome": "Ryūkyoku",
+     "custo": "6"
+    }
+   ]
+  },
+  {
+   "nome": "Maldição Maior",
+   "classes": [
+    "Feiticeiro"
+   ],
+   "nivelMinimo": 26,
+   "evoluiDe": null,
+   "custoEssencia": 17,
+   "danoEfeito": "12d10 de dano em área e -2 em ações",
+   "descricao": "Você escreve uma runa só, enorme, sobre a área. Todos sofrem 12d10, e quem falhar tem -2 em todas as ações por 2 rodadas. A runa fica no chão: a próxima pessoa que dormir ali terá pesadelos com você.\nJogada: B.B.M contra Auto Controle para a penalidade · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: 6 m em volta de um ponto a até 25 m · Sem gastar essência: 4d8 em 1 alvo, com B.B.M e sem preparo",
+   "tags": [
+    "ataque",
+    "área",
+    "maldição"
+   ],
+   "referencia": "Molde: Maldição Menor levada ao limite. D&D 5e, magia Circle of Death",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūseiritsu",
+     "custo": "6 ou mais, conforme o efeito"
+    }
+   ]
+  },
+  {
+   "nome": "Pagar com o Servo",
+   "classes": [
+    "Feiticeiro"
+   ],
+   "nivelMinimo": 29,
+   "evoluiDe": null,
+   "custoEssencia": 10,
+   "danoEfeito": "O espírito recebe o golpe por você",
+   "descricao": "Reação: um golpe ia deixá-lo com 0 de vida. O espírito se põe na frente, e você não sofre nada. Ele fica dias sem falar com você: o Pacto do Submundo não funciona até você descansar duas vezes.\nJogada: não precisa · Alcance: você · Limite: 1 vez por combate",
+   "tags": [
+    "defesa",
+    "reação",
+    "preço"
+   ],
+   "referencia": "Molde: Pacto do Submundo. D&D 5e, Bruxo: Dark One’s Own Luck",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūkanki",
+     "custo": "3 por rodada"
+    },
+    {
+     "nome": "Ryūen’no’Kai",
+     "custo": "4"
+    },
+    {
+     "nome": "Ryūkage-nin",
+     "custo": "3 por rodada"
+    }
+   ]
+  },
+  {
+   "nome": "Este Lugar É Meu",
+   "classes": [
+    "Feiticeiro"
+   ],
+   "nivelMinimo": 32,
+   "evoluiDe": null,
+   "custoEssencia": 13,
+   "danoEfeito": "+3d6 no dano e 2 ordens por rodada",
+   "descricao": "A área de 15 metros em volta de você deixa de obedecer às regras dos outros. As suas magias de dano somam 3d6, e Comandos Obscuros funciona sem custo, com 2 ordens por rodada. Ao fim, o espírito escolhe um pequeno favor, e você deve cumpri-lo.\nJogada: não precisa · Alcance: 15 m em volta de você · Duração: 3 rodadas · Limite: 1 vez por combate",
+   "tags": [
+    "transformação",
+    "controle",
+    "preço"
+   ],
+   "referencia": "Molde: Comandos Obscuros e o território do Ryūenken",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūenken",
+     "custo": "5, e 2 por rodada para manter"
+    },
+    {
+     "nome": "Ryūen’no’Kai",
+     "custo": "4"
+    }
+   ]
+  },
+  {
+   "nome": "Nome Verdadeiro do Caído",
+   "classes": [
+    "Feiticeiro"
+   ],
+   "nivelMinimo": 35,
+   "evoluiDe": null,
+   "custoEssencia": 22,
+   "danoEfeito": "18d10 de dano em 1 alvo",
+   "descricao": "Você diz o nome que o seu espírito tinha antes de cair, e por um instante ele volta a ser o que era. O alvo sofre 18d10. Se morrer, a alma dele fica com o espírito, e o Mestre decide o que ele faz com ela. Depois, você não amaldiçoa ninguém até descansar.\nJogada: B.B.M contra Auto Controle · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: 20 m · Limite: 1 vez por combate",
+   "tags": [
+    "ataque",
+    "preço"
+   ],
+   "referencia": "Molde: Ryūseiritsu. D&D 5e, magia Power Word Kill",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūseiritsu",
+     "custo": "6 ou mais, conforme o efeito"
+    }
+   ]
+  },
+  {
+   "nome": "Toque da Podridão",
+   "classes": [
+    "Necromance"
+   ],
+   "nivelMinimo": 1,
+   "evoluiDe": null,
+   "custoEssencia": 1,
+   "danoEfeito": "2d6 de dano e estraga o equipamento",
+   "descricao": "O tempo passa depressa debaixo da sua mão. O que é orgânico apodrece: 1 alvo sofre 2d6. O que é objeto envelhece: perde 1d4 de durabilidade. Comida, corda e porta de madeira não resistem.\nJogada: B.B.M · Alcance: toque · Sem gastar essência: 1d8, sem estragar equipamento",
+   "tags": [
+    "ataque",
+    "quebra",
+    "morte"
+   ],
+   "referencia": "D&D 5e, magias Inflict Wounds e Blight",
+   "origem": "documento",
+   "energia": "espiritual",
+   "badalar": null
+  },
+  {
+   "nome": "Invocar Mortos-Vivos",
+   "classes": [
+    "Necromance"
+   ],
+   "nivelMinimo": 3,
+   "evoluiDe": null,
+   "custoEssencia": 2,
+   "danoEfeito": "1 morto-vivo: 1d6 por rodada",
+   "descricao": "Um morto sai do chão e luta por você. Tem 10 de vida e ataca 1 vez por rodada com o seu B.B.M, causando 1d6. No nível 12 vêm 2, no nível 22 vêm 3 e no nível 32 vêm 4, todos com a mesma jogada e o mesmo alvo.\nJogada: B.B.M, uma para todos · Alcance: 10 m · Duração: 3 rodadas",
+   "tags": [
+    "invocação",
+    "morte"
+   ],
+   "referencia": "D&D 5e, magia Animate Dead",
+   "origem": "documento",
+   "energia": "espiritual",
+   "badalar": null
+  },
+  {
+   "nome": "Raio Litch",
+   "classes": [
+    "Necromance"
+   ],
+   "nivelMinimo": 5,
+   "evoluiDe": null,
+   "custoEssencia": 3,
+   "danoEfeito": "3d6 de dano e recupera metade, até 6",
+   "descricao": "Um raio pálido liga você a 1 alvo e puxa a vida dele. Ele sofre 3d6, e você recupera metade do que ele perdeu, até 6. No nível 14, são 5d6 e até 10; no nível 26, 7d6 e até 14.\nJogada: B.B.M · Alcance: 15 m",
+   "tags": [
+    "ataque",
+    "cura",
+    "morte"
+   ],
+   "referencia": "D&D 5e, magias Vampiric Touch e Enervation",
+   "origem": "documento",
+   "energia": "espiritual",
+   "badalar": null
+  },
+  {
+   "nome": "Transferir Ferimentos",
+   "classes": [
+    "Necromance"
+   ],
+   "nivelMinimo": 8,
+   "evoluiDe": null,
+   "custoEssencia": 3,
+   "danoEfeito": "Passa 2d6 de ferida de um corpo a outro",
+   "descricao": "Toque quem está ferido e aponte para outro. O primeiro recupera 2d6 de vida, e o segundo perde o mesmo tanto. Se quem recebe não quiser e vencer, a ferida volta para você. No nível 20, são 4d6.\nJogada: B.B.M contra Resistência de quem recebe · Alcance: toque em um; 15 m até o outro · Limite: 2 vezes por combate",
+   "tags": [
+    "cura",
+    "ataque",
+    "morte"
+   ],
+   "referencia": "D&D 5e, magia Life Transference",
+   "origem": "documento",
+   "energia": "espiritual",
+   "badalar": null
+  },
+  {
+   "nome": "Rondar os Vivos",
+   "classes": [
+    "Necromance"
+   ],
+   "nivelMinimo": 11,
+   "evoluiDe": null,
+   "custoEssencia": 4,
+   "danoEfeito": "Sente vida e morte a até 20 m",
+   "descricao": "Você sente cada coração em volta e cada lugar onde um parou. Sabe onde estão os vivos, quem está com metade da vida ou menos, e pode fazer 1 pergunta de sim ou não a um morto da área.\nJogada: não precisa · Alcance: 20 m em volta de você · Duração: 1 rodada",
+   "tags": [
+    "saber",
+    "exploração",
+    "morte"
+   ],
+   "referencia": "Molde: Ryūen’no’Kai e Rastro de Umbra. D&D 5e, magias Detect Evil and Good e Speak with Dead",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūen’no’Kai",
+     "custo": "4"
+    }
+   ]
+  },
+  {
+   "nome": "Osso Bem Guardado",
+   "classes": [
+    "Necromance"
+   ],
+   "nivelMinimo": 14,
+   "evoluiDe": null,
+   "custoEssencia": 3,
+   "danoEfeito": "Seus mortos têm +10 de vida e +1d6",
+   "descricao": "Você passa essência para os ossos dos seus mortos, e eles ficam negros e duros. Todos os que estiverem de pé ganham 10 de vida, e o ataque deles soma 1d6.\nJogada: não precisa · Alcance: 15 m · Duração: 1 rodada; cada rodada a mais custa 1",
+   "tags": [
+    "apoio",
+    "invocação",
+    "morte"
+   ],
+   "referencia": "Molde: Ryūnozan. D&D 5e, Mago Necromante: Undead Thralls",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūnozan",
+     "custo": "3, e 1 por rodada para manter"
+    }
+   ]
+  },
+  {
+   "nome": "Cova Aberta",
+   "classes": [
+    "Necromance"
+   ],
+   "nivelMinimo": 17,
+   "evoluiDe": null,
+   "custoEssencia": 11,
+   "danoEfeito": "8d10 de dano em área e 1 morto por queda",
+   "descricao": "A terra se abre, e mãos puxam para baixo. Todos na área sofrem 8d10. Quem morrer ali se levanta na hora como mais um dos seus mortos-vivos, até o fim do combate.\nJogada: não precisa · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: 5 m em volta de um ponto a até 25 m · Sem gastar essência: 3d8 em 1 alvo, com B.B.M e sem preparo",
+   "tags": [
+    "ataque",
+    "área",
+    "morte"
+   ],
+   "referencia": "Molde: Invocar Mortos-Vivos e Ryūenken. D&D 5e, magia Finger of Death",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūenken",
+     "custo": "5, e 2 por rodada para manter"
+    },
+    {
+     "nome": "Ryūkyoku",
+     "custo": "6"
+    }
+   ]
+  },
+  {
+   "nome": "Corpo Frio",
+   "classes": [
+    "Necromance"
+   ],
+   "nivelMinimo": 20,
+   "evoluiDe": null,
+   "custoEssencia": 7,
+   "danoEfeito": "Cada golpe perde 5, e nada o envenena",
+   "descricao": "Você para o próprio coração sem morrer. Cada golpe físico perde 5 de dano, veneno, sangramento e medo não pegam, e mortos sem dono não o veem. Curas em você rendem metade.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas",
+   "tags": [
+    "defesa",
+    "morte",
+    "preço"
+   ],
+   "referencia": "Molde: Ryūkanki. D&D 5e, Bruxo Undead: Form of Dread",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūkanki",
+     "custo": "3 por rodada"
+    },
+    {
+     "nome": "Ryūen’no’Kai",
+     "custo": "4"
+    }
+   ]
+  },
+  {
+   "nome": "Epidemia",
+   "classes": [
+    "Necromance"
+   ],
+   "nivelMinimo": 23,
+   "evoluiDe": null,
+   "custoEssencia": 9,
+   "danoEfeito": "3d6 por rodada, e passa de um para outro",
+   "descricao": "1 alvo adoece e sofre 3d6 no começo de cada vez dele. Se terminar a vez a até 2 metros de outro inimigo, a doença passa também para ele, com 2d6. Ela não passa pela terceira vez.\nJogada: B.B.M contra Resistência · Alcance: 15 m · Duração: 3 rodadas",
+   "tags": [
+    "ataque",
+    "maldição",
+    "morte"
+   ],
+   "referencia": "Molde: Toque da Podridão e Mácula Érebo. D&D 5e, magia Contagion",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūenken",
+     "custo": "5, e 2 por rodada para manter"
+    },
+    {
+     "nome": "Ryūen’no’Kai",
+     "custo": "4"
+    }
+   ]
+  },
+  {
+   "nome": "Noite dos Sem Nome",
+   "classes": [
+    "Necromance"
+   ],
+   "nivelMinimo": 26,
+   "evoluiDe": null,
+   "custoEssencia": 17,
+   "danoEfeito": "12d10 de dano em área e recupera 2d8",
+   "descricao": "Todos os que já morreram naquele lugar passam por ele ao mesmo tempo. Os inimigos na área sofrem 12d10, e você recupera 2d8. Num campo de batalha antigo ou cemitério, some 2d10.\nJogada: não precisa · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: 6 m em volta de um ponto a até 25 m · Sem gastar essência: 4d8 em 1 alvo, com B.B.M e sem preparo",
+   "tags": [
+    "ataque",
+    "área",
+    "cura",
+    "morte"
+   ],
+   "referencia": "Molde: Pulso de Oblivion. D&D 5e, magia Circle of Death",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūseiritsu",
+     "custo": "6 ou mais, conforme o efeito"
+    }
+   ]
+  },
+  {
+   "nome": "Morrer em Outro",
+   "classes": [
+    "Necromance"
+   ],
+   "nivelMinimo": 29,
+   "evoluiDe": null,
+   "custoEssencia": 10,
+   "danoEfeito": "Passa todo o golpe para 1 morto seu",
+   "descricao": "Reação: um golpe ia deixá-lo com 0 de vida. Um dos seus mortos-vivos cai no seu lugar, você não sofre nada e recupera 2d8. Sem nenhum morto de pé, não funciona.\nJogada: não precisa · Alcance: 30 m · Limite: 1 vez por combate",
+   "tags": [
+    "defesa",
+    "reação",
+    "cura",
+    "morte"
+   ],
+   "referencia": "Molde: Transferir Ferimentos. D&D 5e, magia Death Ward",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūkyoku",
+     "custo": "6"
+    },
+    {
+     "nome": "Ryūen’no’Kai",
+     "custo": "4"
+    }
+   ]
+  },
+  {
+   "nome": "Trono de Ossos",
+   "classes": [
+    "Necromance"
+   ],
+   "nivelMinimo": 32,
+   "evoluiDe": null,
+   "custoEssencia": 12,
+   "danoEfeito": "Mortos sem custo e +3d6 no dano",
+   "descricao": "Os mortos fazem um trono, e você governa dele. Invocar Mortos-Vivos funciona sem custo e já vale como feito, e as suas magias de dano somam 3d6. Você não anda enquanto durar; os mortos carregam o trono 5 metros por rodada.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas · Limite: 1 vez por combate",
+   "tags": [
+    "transformação",
+    "invocação",
+    "morte"
+   ],
+   "referencia": "Molde: Abjuração dos Mortos. D&D 5e, Mago Necromante: Command Undead",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūenken",
+     "custo": "5, e 2 por rodada para manter"
+    },
+    {
+     "nome": "Ryūen’no’Kai",
+     "custo": "4"
+    },
+    {
+     "nome": "Ryūnozan",
+     "custo": "3, e 1 por rodada para manter"
+    }
+   ]
+  },
+  {
+   "nome": "A Morte me Deve",
+   "classes": [
+    "Necromance"
+   ],
+   "nivelMinimo": 35,
+   "evoluiDe": null,
+   "custoEssencia": 22,
+   "danoEfeito": "18d10 de dano em 1 alvo",
+   "descricao": "Você cobra da morte um favor. Ela vem em pessoa e toca 1 alvo, que sofre 18d10. Se ele morrer, nenhuma magia o traz de volta. Se sobreviver, ela leva o que veio buscar em você: 5 da sua vida máxima, até o Mestre dizer que a conta foi paga.\nJogada: B.B.M contra Resistência · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: 20 m · Limite: 1 vez por combate",
+   "tags": [
+    "ataque",
+    "morte",
+    "preço"
+   ],
+   "referencia": "Molde: Ryūseiritsu e Desafio da Morte. D&D 5e, magia Power Word Kill",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūseiritsu",
+     "custo": "6 ou mais, conforme o efeito"
+    }
+   ]
+  },
+  {
+   "nome": "Benção Divina",
+   "classes": [
+    "Sacerdote"
+   ],
+   "nivelMinimo": 1,
+   "evoluiDe": null,
+   "custoEssencia": 1,
+   "danoEfeito": "+1 em um bônus de 1 aliado",
+   "descricao": "Você toca a testa de alguém e pede por ele. Escolha B.B.A, B.B.M, Bloqueio, Esquiva ou Percepção: ele tem +1 nesse valor. No nível 12, +2; no nível 24, +3. Uma pessoa só carrega uma bênção sua por vez.\nJogada: não precisa · Alcance: 10 m · Duração: 3 rodadas",
+   "tags": [
+    "apoio",
+    "fé"
+   ],
+   "referencia": "D&D 5e, magias Bless e Guidance",
+   "origem": "documento",
+   "energia": "espiritual",
+   "badalar": null
+  },
+  {
+   "nome": "Cura",
+   "classes": [
+    "Sacerdote"
+   ],
+   "nivelMinimo": 3,
+   "evoluiDe": null,
+   "custoEssencia": 2,
+   "danoEfeito": "Recupera 1d8 de vida",
+   "descricao": "Você põe as mãos na ferida e reza até ela fechar. 1 pessoa recupera 1d8 de vida. No nível 11, 2d8; no nível 20, 3d8; no nível 29, 4d8.\nJogada: não precisa · Alcance: toque · Limite: 2 vezes por pessoa em cada combate",
+   "tags": [
+    "cura",
+    "fé"
+   ],
+   "referencia": "D&D 5e, magia Cure Wounds",
+   "origem": "documento",
+   "energia": "espiritual",
+   "badalar": null
+  },
+  {
+   "nome": "Santuário",
+   "classes": [
+    "Sacerdote"
+   ],
+   "nivelMinimo": 5,
+   "evoluiDe": null,
+   "custoEssencia": 2,
+   "danoEfeito": "Ninguém entra nem sai por 3 rodadas",
+   "descricao": "Uma barreira de luz se fecha em volta de você. Nada passa por ela, para dentro ou para fora: gente, flecha ou magia. Você precisa de foco: enquanto durar, não ataca nem anda, e quem estiver dentro também não alcança quem está fora.\nJogada: não precisa · Alcance: 3 m em volta de você · Duração: até 3 rodadas · Limite: 1 vez por combate",
+   "tags": [
+    "defesa",
+    "área",
+    "fé"
+   ],
+   "referencia": "D&D 5e, magias Sanctuary e Wall of Force",
+   "origem": "documento",
+   "energia": "espiritual",
+   "badalar": null
+  },
+  {
+   "nome": "Luz no Punho",
+   "classes": [
+    "Sacerdote"
+   ],
+   "nivelMinimo": 8,
+   "evoluiDe": null,
+   "custoEssencia": 5,
+   "danoEfeito": "4d6 de luz, 5d6 contra profanos",
+   "descricao": "A sua fé fica visível por um instante, e queima. 1 alvo sofre 4d6 de luz; mortos-vivos, espíritos caídos e amaldiçoados por vontade própria sofrem 5d6. Se quiser, o golpe não mata.\nJogada: B.B.M · Alcance: 15 m · Sem gastar essência: 2d6",
+   "tags": [
+    "ataque",
+    "fé"
+   ],
+   "referencia": "Molde: Ryūenken e o pulso não letal do báculo. D&D 5e, magia Guiding Bolt",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūenken",
+     "custo": "5, e 2 por rodada para manter"
+    }
+   ]
+  },
+  {
+   "nome": "Coração Quieto",
+   "classes": [
+    "Sacerdote"
+   ],
+   "nivelMinimo": 11,
+   "evoluiDe": null,
+   "custoEssencia": 3,
+   "danoEfeito": "+3 contra medo, posse e maldição no grupo",
+   "descricao": "Você reza baixo, e os aliados em volta lembram quem são. Todos têm +3 para resistir a medo, possessão e maldição, e quem já estiver Amedrontado deixa de estar.\nJogada: não precisa · Alcance: 5 m em volta de você · Duração: 1 rodada; cada rodada a mais custa 3",
+   "tags": [
+    "defesa",
+    "apoio",
+    "fé"
+   ],
+   "referencia": "Molde: Ryūkanki, contra possessão e leitura. D&D 5e, Paladino: Aura of Courage",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūkanki",
+     "custo": "3 por rodada"
+    }
+   ]
+  },
+  {
+   "nome": "Ver a Culpa",
+   "classes": [
+    "Sacerdote"
+   ],
+   "nivelMinimo": 14,
+   "evoluiDe": null,
+   "custoEssencia": 3,
+   "danoEfeito": "Descobre 1 mentira, maldição ou disfarce",
+   "descricao": "Você olha nos olhos do alvo. Se vencer, sabe se ele mentiu na última frase, se carrega maldição e se é mesmo quem parece. Ele sente vergonha e tem -1 em tudo contra você até o fim da cena.\nJogada: B.B.M contra Auto Controle · Alcance: 10 m",
+   "tags": [
+    "saber",
+    "fé"
+   ],
+   "referencia": "Molde: Ryūshikan. D&D 5e, magias Zone of Truth e Detect Evil and Good",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūshikan",
+     "custo": "3"
+    }
+   ]
+  },
+  {
+   "nome": "Expulsar",
+   "classes": [
+    "Sacerdote"
+   ],
+   "nivelMinimo": 17,
+   "evoluiDe": null,
+   "custoEssencia": 8,
+   "danoEfeito": "Tira 1 maldição, ou 6d6 em mortos-vivos",
+   "descricao": "Você ordena que saia. Uma maldição, um veneno ou um espírito deixa a pessoa que você tocar. Se preferir apontar para fora, todos os mortos-vivos e profanos a até 8 metros sofrem 6d6 e fogem por 1 rodada se falharem.\nJogada: B.B.M contra B.B.M de quem amaldiçoou, ou contra Auto Controle · Alcance: toque, ou 8 m em volta",
+   "tags": [
+    "cura",
+    "ataque",
+    "área",
+    "fé"
+   ],
+   "referencia": "Molde: Kyrie Guadius, que expurga o profano. D&D 5e, Clérigo: Turn Undead e magia Remove Curse",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūenken",
+     "custo": "5, e 2 por rodada para manter"
+    },
+    {
+     "nome": "Ryūkanki",
+     "custo": "3 por rodada"
+    }
+   ]
+  },
+  {
+   "nome": "Mesa Farta",
+   "classes": [
+    "Sacerdote"
+   ],
+   "nivelMinimo": 20,
+   "evoluiDe": null,
+   "custoEssencia": 7,
+   "danoEfeito": "Até 5 pessoas recuperam 2d8",
+   "descricao": "Você parte um pão, um pano ou o que houver, e cada pedaço leva um pouco da sua essência. Você e até 4 aliados recuperam 2d8 de vida. Fora do combate, o grupo inteiro come e dorme como se estivesse em casa.\nJogada: não precisa · Alcance: 8 m em volta de você · Limite: 1 vez por combate",
+   "tags": [
+    "cura",
+    "área",
+    "fé"
+   ],
+   "referencia": "Molde: Ryūnozan e Cura. D&D 5e, magias Prayer of Healing e Heroes’ Feast",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūnozan",
+     "custo": "3, e 1 por rodada para manter"
+    },
+    {
+     "nome": "Ryūen’no’Kai",
+     "custo": "4"
+    }
+   ]
+  },
+  {
+   "nome": "Carregar o Fardo",
+   "classes": [
+    "Sacerdote"
+   ],
+   "nivelMinimo": 23,
+   "evoluiDe": null,
+   "custoEssencia": 9,
+   "danoEfeito": "Leva para si os males de 1 aliado",
+   "descricao": "Você tira de um aliado todas as condições e penalidades e até 3d8 do dano que ele sofreu no combate, e fica com metade delas: metade do dano e 1 das condições, à sua escolha.\nJogada: não precisa · Alcance: 10 m · Limite: 1 vez por combate",
+   "tags": [
+    "cura",
+    "apoio",
+    "preço",
+    "fé"
+   ],
+   "referencia": "Molde: Sacramento da Penitência e Transferir Ferimentos. Pathfinder, Paladino: Mercy",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūseiken",
+     "custo": "3 por rodada"
+    },
+    {
+     "nome": "Ryūkyoku",
+     "custo": "6"
+    }
+   ]
+  },
+  {
+   "nome": "Juízo",
+   "classes": [
+    "Sacerdote"
+   ],
+   "nivelMinimo": 26,
+   "evoluiDe": null,
+   "custoEssencia": 17,
+   "danoEfeito": "12d10 de luz em área; aliados não sofrem",
+   "descricao": "O céu se abre só um pouco. Os inimigos na área sofrem 12d10 de luz. Quem largar a arma antes de a magia cair, durante o preparo, não sofre nada, e você sabe quem foi sincero.\nJogada: não precisa · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: 6 m em volta de um ponto a até 25 m · Sem gastar essência: 4d8 em 1 alvo, com B.B.M e sem preparo",
+   "tags": [
+    "ataque",
+    "área",
+    "fé"
+   ],
+   "referencia": "Molde: Ryūseiritsu e o perdão do Kyrie. D&D 5e, magia Flame Strike",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūseiritsu",
+     "custo": "6 ou mais, conforme o efeito"
+    }
+   ]
+  },
+  {
+   "nome": "Ainda Não",
+   "classes": [
+    "Sacerdote"
+   ],
+   "nivelMinimo": 29,
+   "evoluiDe": null,
+   "custoEssencia": 10,
+   "danoEfeito": "Quem ia morrer fica com 4d8 de vida",
+   "descricao": "Reação: alguém a até 15 metros ia chegar a 0 de vida, você inclusive. Você diz que não é a hora, e a pessoa fica com 4d8 de vida no lugar do 0. Ela se lembra do que quase viu.\nJogada: não precisa · Alcance: 15 m · Limite: 1 vez por combate",
+   "tags": [
+    "cura",
+    "reação",
+    "fé"
+   ],
+   "referencia": "Molde: Ryūkyoku na defesa. D&D 5e, magias Death Ward e Revivify",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūkyoku",
+     "custo": "6"
+    },
+    {
+     "nome": "Ryūen’no’Kai",
+     "custo": "4"
+    }
+   ]
+  },
+  {
+   "nome": "Casa dos Deuses",
+   "classes": [
+    "Sacerdote"
+   ],
+   "nivelMinimo": 32,
+   "evoluiDe": null,
+   "custoEssencia": 13,
+   "danoEfeito": "Santuário de 8 m que se move com você",
+   "descricao": "O Santuário cresce para 8 metros, anda com você e deixa os aliados entrar, sair e atacar. Dentro dele, cada um recupera 1d8 no começo da vez. Os inimigos continuam do lado de fora.\nJogada: não precisa · Alcance: 8 m em volta de você · Duração: 3 rodadas · Limite: 1 vez por combate",
+   "tags": [
+    "defesa",
+    "cura",
+    "área",
+    "fé"
+   ],
+   "referencia": "Molde: Santuário. D&D 5e, magia Holy Aura",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūkanki",
+     "custo": "3 por rodada"
+    },
+    {
+     "nome": "Ryūen’no’Kai",
+     "custo": "4"
+    },
+    {
+     "nome": "Ryūkyoku",
+     "custo": "6"
+    }
+   ]
+  },
+  {
+   "nome": "Palavra que Sustenta o Mundo",
+   "classes": [
+    "Sacerdote"
+   ],
+   "nivelMinimo": 35,
+   "evoluiDe": null,
+   "custoEssencia": 22,
+   "danoEfeito": "Todos os aliados voltam com vida cheia",
+   "descricao": "Você diz a oração que nunca ensinou a ninguém. Todos os aliados que você vê, até os que caíram neste combate, levantam com a vida cheia e sem nenhuma condição. O preço é a sua voz: você não usa habilidades desta classe até descansar 3 vezes.\nJogada: não precisa · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: até onde você vê · Limite: 1 vez por combate",
+   "tags": [
+    "cura",
+    "área",
+    "fé",
+    "preço"
+   ],
+   "referencia": "Molde: Ryūseiritsu e Ressurrectio Nexus. D&D 5e, magias Mass Heal e Wish",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūseiritsu",
+     "custo": "6 ou mais, conforme o efeito"
+    }
+   ]
+  },
+  {
+   "nome": "Pungar",
+   "classes": [
+    "Ladrão"
+   ],
+   "nivelMinimo": 1,
+   "evoluiDe": null,
+   "custoEssencia": null,
+   "danoEfeito": "O alvo só percebe se vencer por 5",
+   "descricao": "Quando você tira algo de alguém, a pessoa só nota se o resultado dela passar o seu por 5 ou mais. Em combate, pode pungar no lugar de atacar: pega 1 coisa presa ao cinto ou no bolso, e o alvo tem -1 em Esquiva até a sua próxima vez, por ter se distraído.\nJogada: Prestidigitação contra Percepção · Alcance: toque · Passiva: vale sempre e não gasta essência",
+   "tags": [
+    "passiva",
+    "furtivo"
+   ],
+   "referencia": "D&D 5e, Ladino Ladrão: Fast Hands",
+   "origem": "documento",
+   "energia": null,
+   "badalar": null
+  },
+  {
+   "nome": "Fisionomia Comum",
+   "classes": [
+    "Ladrão"
+   ],
+   "nivelMinimo": 3,
+   "evoluiDe": null,
+   "custoEssencia": null,
+   "danoEfeito": "Ninguém se lembra do seu rosto",
+   "descricao": "O seu rosto é igual ao de todo mundo. Quem quiser se lembrar dele depois precisa passar num teste de Raciocínio contra 20 + o seu bônus de Blefar. Amigos e quem conviveu com você por mais de 1 mês lembram sem teste.\nJogada: não precisa · Alcance: você · Passiva: vale sempre e não gasta essência",
+   "tags": [
+    "passiva",
+    "furtivo"
+   ],
+   "referencia": "Regra do documento. D&D 5e, Ladino Mastermind",
+   "origem": "documento",
+   "energia": null,
+   "badalar": null
+  },
+  {
+   "nome": "Instintos de Fortuna",
+   "classes": [
+    "Ladrão"
+   ],
+   "nivelMinimo": 5,
+   "evoluiDe": null,
+   "custoEssencia": null,
+   "danoEfeito": "Sabe o que vale a pena levar",
+   "descricao": "Você bate o olho e sabe quanto uma coisa vale e qual é a mais valiosa do lugar, mesmo que o dono não saiba. Se houver passagem, fundo falso ou cofre escondido no cômodo, o Mestre avisa que há algo, sem dizer onde.\nJogada: não precisa · Alcance: você · Passiva: vale sempre e não gasta essência",
+   "tags": [
+    "passiva",
+    "exploração"
+   ],
+   "referencia": "D&D 5e, Bardo: perícia em avaliar; Pathfinder: Trap Spotter",
+   "origem": "documento",
+   "energia": null,
+   "badalar": null
+  },
+  {
+   "nome": "Um de Cada Lado",
+   "classes": [
+    "Ladrão"
+   ],
+   "nivelMinimo": 8,
+   "evoluiDe": null,
+   "custoEssencia": 3,
+   "danoEfeito": "2 ataques: arma e 1d6 com a outra mão",
+   "descricao": "Você ataca com as duas mãos, no mesmo alvo ou em dois. O segundo golpe causa 1d6. Se só um acertar, você pode trocar o outro por 3 metros de movimento sem reação.\nJogada: B.B.A, uma por ataque · Alcance: arma",
+   "tags": [
+    "ataque",
+    "movimento"
+   ],
+   "referencia": "Molde: Ryūtensei, duas ações leves. D&D 5e, Ladino: Cunning Action",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūtensei",
+     "custo": "3, e 1 por troca"
+    }
+   ]
+  },
+  {
+   "nome": "Passar por Ninguém",
+   "classes": [
+    "Ladrão"
+   ],
+   "nivelMinimo": 11,
+   "evoluiDe": null,
+   "custoEssencia": 3,
+   "danoEfeito": "+4 em Furtividade, até no meio de gente",
+   "descricao": "Você apaga a presença sem precisar de esconderijo. Tem +4 em Furtividade e pode se esconder numa multidão ou atrás de alguém. Alarmes de magia não tocam para você.\nJogada: não precisa · Alcance: você · Duração: 1 rodada; cada rodada a mais custa 3",
+   "tags": [
+    "furtivo"
+   ],
+   "referencia": "Molde: Ryūkage-nin e Fisionomia Comum. D&D 5e, Halfling: Naturally Stealthy",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūkage-nin",
+     "custo": "3 por rodada"
+    }
+   ]
+  },
+  {
+   "nome": "Saber Onde Está",
+   "classes": [
+    "Ladrão"
+   ],
+   "nivelMinimo": 14,
+   "evoluiDe": null,
+   "custoEssencia": 4,
+   "danoEfeito": "Sente objetos e armadilhas a até 15 m",
+   "descricao": "Você toca tudo sem encostar em nada. Sabe onde estão armadilhas, chaves, moedas e objetos mágicos na área, e quem carrega cada um. Tem +3 para abrir ou desarmar qualquer um deles até o fim da cena.\nJogada: não precisa · Alcance: 15 m em volta de você · Duração: 1 rodada",
+   "tags": [
+    "exploração",
+    "saber"
+   ],
+   "referencia": "Molde: Ryūen’no’Kai e Instintos de Fortuna. D&D 5e, magia Find Traps",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūen’no’Kai",
+     "custo": "4"
+    }
+   ]
+  },
+  {
+   "nome": "Roubar a Força",
+   "classes": [
+    "Ladrão"
+   ],
+   "nivelMinimo": 17,
+   "evoluiDe": null,
+   "custoEssencia": 6,
+   "danoEfeito": "Tira 2 de um bônus do alvo e fica com ele",
+   "descricao": "O golpe causa o dano da arma + 1d6. Escolha B.B.A, Esquiva ou Bloqueio: o alvo tem -2 nele, e você tem +2 no mesmo valor.\nJogada: B.B.A · Alcance: arma · Duração: 2 rodadas",
+   "tags": [
+    "ataque",
+    "controle"
+   ],
+   "referencia": "Molde: Ryūtensei, tirar de um lado para pôr no outro. D&D 5e, Ladino Trapaceiro Arcano: Spell Thief",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūtensei",
+     "custo": "3, e 1 por troca"
+    },
+    {
+     "nome": "Ryūkanki",
+     "custo": "3 por rodada"
+    }
+   ]
+  },
+  {
+   "nome": "Nunca Estive no Cadeado",
+   "classes": [
+    "Ladrão"
+   ],
+   "nivelMinimo": 20,
+   "evoluiDe": null,
+   "custoEssencia": 6,
+   "danoEfeito": "Sai de qualquer prisão e anda 10 m",
+   "descricao": "Reação: algo prende, agarra ou cerca você. Corda, corrente, mão ou magia ficam segurando o seu casaco. Você aparece a até 10 metros, com +2 em Esquiva até a sua próxima vez.\nJogada: não precisa; contra magia, B.B.M contra B.B.M · Alcance: 10 m",
+   "tags": [
+    "movimento",
+    "reação",
+    "defesa"
+   ],
+   "referencia": "Molde: a vantagem Escapismo do documento e Falso Teleporte. D&D 5e, magia Freedom of Movement",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūkage-nin",
+     "custo": "3 por rodada"
+    },
+    {
+     "nome": "Ryūtensei",
+     "custo": "3, e 1 por troca"
+    }
+   ]
+  },
+  {
+   "nome": "Bolso dos Outros",
+   "classes": [
+    "Ladrão"
+   ],
+   "nivelMinimo": 23,
+   "evoluiDe": null,
+   "custoEssencia": 8,
+   "danoEfeito": "+2d6 de dano e leva 1 objeto em uso",
+   "descricao": "O golpe soma 2d6. Enquanto o alvo sente a dor, você tira dele 1 objeto que ele esteja usando ou segurando: escudo, anel, cajado. Item preso ao corpo por magia só sai se você vencer.\nJogada: B.B.A; Prestidigitação contra Percepção para levar · Alcance: arma",
+   "tags": [
+    "ataque",
+    "controle"
+   ],
+   "referencia": "Molde: Pungar e Desarmar Furtivo, com Ryūmeinin. D&D 5e, Guerreiro: Disarming Attack",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūmeinin",
+     "custo": "3 por rodada"
+    },
+    {
+     "nome": "Ryūenken",
+     "custo": "5, e 2 por rodada para manter"
+    }
+   ]
+  },
+  {
+   "nome": "A Sua Vez Agora É Minha",
+   "classes": [
+    "Ladrão"
+   ],
+   "nivelMinimo": 26,
+   "evoluiDe": null,
+   "custoEssencia": 9,
+   "danoEfeito": "O alvo perde a vez, e você ganha outra",
+   "descricao": "Você olha para alguém que ainda não agiu nesta rodada e passa na frente. Se vencer, ele perde a vez, e você tem uma agora. Ele sabe que algo sumiu, mas não o quê.\nJogada: Prestidigitação contra Percepção · Alcance: 10 m · Limite: 1 vez por combate",
+   "tags": [
+    "tempo",
+    "controle"
+   ],
+   "referencia": "Molde: Ryūtensei. D&D 5e, Ladino: Thief’s Reflexes",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūtensei",
+     "custo": "3, e 1 por troca"
+    },
+    {
+     "nome": "Ryūkyoku",
+     "custo": "6"
+    }
+   ]
+  },
+  {
+   "nome": "Levaram o Golpe",
+   "classes": [
+    "Ladrão"
+   ],
+   "nivelMinimo": 29,
+   "evoluiDe": null,
+   "custoEssencia": 9,
+   "danoEfeito": "O golpe some e volta quando você quiser",
+   "descricao": "Reação: um golpe acerta você, e o dano não chega: você o guardou. Em até 3 rodadas, pode soltá-lo no seu próximo acerto, com até 25 de dano a mais. Se não soltar, você sofre metade.\nJogada: não precisa · Alcance: você · Limite: 1 vez por combate",
+   "tags": [
+    "defesa",
+    "reação",
+    "ataque"
+   ],
+   "referencia": "Molde: Retribuição Divina e Pungar. D&D 5e, magia Absorb Elements",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūkage-nin",
+     "custo": "3 por rodada"
+    },
+    {
+     "nome": "Ryūkyoku",
+     "custo": "6"
+    }
+   ]
+  },
+  {
+   "nome": "A Cidade Inteira Dorme",
+   "classes": [
+    "Ladrão"
+   ],
+   "nivelMinimo": 32,
+   "evoluiDe": null,
+   "custoEssencia": 11,
+   "danoEfeito": "Invisível, +2d8 por golpe e 1 furto por rodada",
+   "descricao": "Por alguns instantes, ninguém repara em nada. Você fica invisível mesmo atacando, soma 2d8 em cada golpe e pode pungar 1 vez por rodada sem gastar a sua vez.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas · Limite: 1 vez por combate",
+   "tags": [
+    "furtivo",
+    "ataque"
+   ],
+   "referencia": "Molde: Ryūkage-nin, Ryūmeinin e Pungar",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūkage-nin",
+     "custo": "3 por rodada"
+    },
+    {
+     "nome": "Ryūmeinin",
+     "custo": "3 por rodada"
+    },
+    {
+     "nome": "Ryūenken",
+     "custo": "5, e 2 por rodada para manter"
+    }
+   ]
+  },
+  {
+   "nome": "Roubo do Século",
+   "classes": [
+    "Ladrão"
+   ],
+   "nivelMinimo": 35,
+   "evoluiDe": null,
+   "custoEssencia": 20,
+   "danoEfeito": "Rouba 1 coisa que não se pode roubar",
+   "descricao": "Diga o que quer levar: uma lembrança, um nome, a coragem, uma magia, o lugar no trono. O alvo sofre o dano da arma + 5d10 e, se falhar, fica sem aquilo, e você com ele, até que alguém o roube de volta. O Mestre diz o que muda, e quem perdeu vai procurar por você.\nJogada: B.B.A; Prestidigitação contra Percepção para levar · Alcance: arma · Limite: 1 vez por combate",
+   "tags": [
+    "ataque",
+    "controle",
+    "preço"
+   ],
+   "referencia": "Molde: Ryūseiritsu, que passa por cima das regras comuns",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūseiritsu",
+     "custo": "6 ou mais, conforme o efeito"
+    }
+   ]
+  },
+  {
+   "nome": "Palavra com Peso",
+   "classes": [
+    "Negociante"
+   ],
+   "nivelMinimo": 1,
+   "evoluiDe": null,
+   "custoEssencia": 5,
+   "danoEfeito": "2d8 na mente, ou +2 para convencer",
+   "descricao": "Você põe essência na voz. Num combate, 1 alvo que entenda você sofre 2d8 na mente. Numa conversa, você tem +2 em Blefar e Diplomacia com 1 pessoa até o fim da cena.\nJogada: B.B.M contra Auto Controle · Alcance: 10 m · Sem gastar essência: 1d8, só em combate",
+   "tags": [
+    "ataque",
+    "conversa"
+   ],
+   "referencia": "Molde: Ryūenken, a presença imposta. D&D 5e, Bardo: Vicious Mockery",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūenken",
+     "custo": "5, e 2 por rodada para manter"
+    }
+   ]
+  },
+  {
+   "nome": "Rosto de Jogador",
+   "classes": [
+    "Negociante"
+   ],
+   "nivelMinimo": 3,
+   "evoluiDe": null,
+   "custoEssencia": 3,
+   "danoEfeito": "Ninguém lê você: +3 em Blefar",
+   "descricao": "Você segura tudo do lado de dentro. Tem +3 em Blefar e +3 contra quem tentar ler a sua mente, a sua intenção ou o seu rosto.\nJogada: não precisa · Alcance: você · Duração: 1 cena, ou 3 rodadas de combate",
+   "tags": [
+    "defesa",
+    "conversa"
+   ],
+   "referencia": "Molde: Ryūkanki, que impede a leitura. D&D 5e, Ladino Mastermind: Soul of Deceit",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūkanki",
+     "custo": "3 por rodada"
+    }
+   ]
+  },
+  {
+   "nome": "Aliado Devoto",
+   "classes": [
+    "Negociante"
+   ],
+   "nivelMinimo": 5,
+   "evoluiDe": null,
+   "custoEssencia": null,
+   "danoEfeito": "1 aliado que não o abandona",
+   "descricao": "Uma pessoa decidiu seguir você, e não foi por dinheiro. Dê um nome a ela. Tem 15 de vida, mais 2 por nível seu acima do 5, ataca 1 vez por rodada na sua vez com o seu B.B.M e causa 1d6. No nível 14, causa 1d10; no nível 26, 2d8. Se morrer por sua causa, não há outra até o Mestre dizer que há.\nJogada: não precisa · Alcance: você · Passiva: vale sempre e não gasta essência",
+   "tags": [
+    "passiva",
+    "companheiro"
+   ],
+   "referencia": "D&D 5e, Patrulheiro: Ranger’s Companion. Pathfinder, talento Leadership",
+   "origem": "documento",
+   "energia": null,
+   "badalar": null
+  },
+  {
+   "nome": "Quanto Você Quer?",
+   "classes": [
+    "Negociante"
+   ],
+   "nivelMinimo": 8,
+   "evoluiDe": null,
+   "custoEssencia": 3,
+   "danoEfeito": "Descobre o que 1 pessoa quer e teme",
+   "descricao": "Você olha para alguém enquanto fala de outra coisa. Se vencer, sabe o que ela mais quer agora, o que teme perder e até onde aceita ceder. O próximo teste seu ou do grupo para convencê-la tem +3.\nJogada: Sentir Motivação contra Blefar · Alcance: 10 m",
+   "tags": [
+    "saber",
+    "conversa"
+   ],
+   "referencia": "Molde: Ryūshikan. D&D 5e, Bardo da Eloquência",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūshikan",
+     "custo": "3"
+    }
+   ]
+  },
+  {
+   "nome": "Pagamento Adiantado",
+   "classes": [
+    "Negociante"
+   ],
+   "nivelMinimo": 11,
+   "evoluiDe": null,
+   "custoEssencia": 3,
+   "danoEfeito": "1 aliado soma 1d6 em cada golpe",
+   "descricao": "Você dá a alguém uma moeda com um pouco da sua essência. Enquanto a carregar, ele soma 1d6 em cada golpe. Se ele não atacar numa rodada, a moeda esfria, e o efeito acaba.\nJogada: não precisa · Alcance: 10 m · Duração: 1 rodada; cada rodada a mais custa 1",
+   "tags": [
+    "apoio",
+    "ouro"
+   ],
+   "referencia": "Molde: Ryūnozan e Benção Divina. D&D 5e, Bardo: Bardic Inspiration",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūnozan",
+     "custo": "3, e 1 por rodada para manter"
+    }
+   ]
+  },
+  {
+   "nome": "Acordo de Cavalheiros",
+   "classes": [
+    "Negociante"
+   ],
+   "nivelMinimo": 14,
+   "evoluiDe": null,
+   "custoEssencia": 6,
+   "danoEfeito": "Contrato que fere quem o quebra",
+   "descricao": "Você e outra pessoa aceitam um acordo em voz alta, com termos claros, por até 1 mês. Quem o quebrar sofre 4d8 na hora, e a outra parte sabe. Ninguém pode ser forçado a aceitar, mas você não precisa explicar o que acontece.\nJogada: não precisa · Alcance: 3 m · Limite: 1 acordo ativo por vez; 3 a partir do nível 26",
+   "tags": [
+    "conversa",
+    "controle"
+   ],
+   "referencia": "Molde: os pactos dos Manipuladores nos Badalares. D&D 5e, magia Geas",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūkanki",
+     "custo": "3 por rodada"
+    },
+    {
+     "nome": "Ryūshikan",
+     "custo": "3"
+    }
+   ]
+  },
+  {
+   "nome": "Vamos Conversar",
+   "classes": [
+    "Negociante"
+   ],
+   "nivelMinimo": 17,
+   "evoluiDe": null,
+   "custoEssencia": 8,
+   "danoEfeito": "Ninguém ataca por 1 rodada",
+   "descricao": "Você levanta as mãos e fala. Quem ouvir e falhar não ataca até o fim da próxima rodada, ou até alguém do seu grupo atacar. Dá tempo de fugir, curar ou fechar um negócio.\nJogada: B.B.M contra Auto Controle · Alcance: 15 m em volta de você · Limite: 1 vez por combate",
+   "tags": [
+    "controle",
+    "área",
+    "conversa"
+   ],
+   "referencia": "Molde: Ryūenken sem ameaça. D&D 5e, magia Calm Emotions",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūenken",
+     "custo": "5, e 2 por rodada para manter"
+    },
+    {
+     "nome": "Ryūkanki",
+     "custo": "3 por rodada"
+    }
+   ]
+  },
+  {
+   "nome": "Homens de Confiança",
+   "classes": [
+    "Negociante"
+   ],
+   "nivelMinimo": 20,
+   "evoluiDe": null,
+   "custoEssencia": 7,
+   "danoEfeito": "3 capangas por 3 rodadas: 2d8 no total",
+   "descricao": "Você assobia, e gente que lhe deve aparece. São 3, com 10 de vida cada um. Agem juntos, com o seu B.B.M, e causam 2d8 no total, ou protegem 1 pessoa: enquanto houver um de pé, ela tem +2 em Bloqueio.\nJogada: B.B.M, uma para todos · Alcance: 15 m · Duração: 3 rodadas · Limite: 1 vez por combate",
+   "tags": [
+    "invocação",
+    "apoio"
+   ],
+   "referencia": "Molde: a vantagem Servos do documento e Invocar Mortos-Vivos. D&D 5e, Nobre: Retainers",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūen’no’Kai",
+     "custo": "4"
+    },
+    {
+     "nome": "Ryūkanki",
+     "custo": "3 por rodada"
+    }
+   ]
+  },
+  {
+   "nome": "Cobrir a Oferta",
+   "classes": [
+    "Negociante"
+   ],
+   "nivelMinimo": 23,
+   "evoluiDe": null,
+   "custoEssencia": 8,
+   "danoEfeito": "1 inimigo troca de lado por 1 rodada",
+   "descricao": "Você oferece mais do que pagam a ele, e a sua essência faz a oferta parecer verdadeira. Se falhar, ele luta do seu lado até o fim da próxima vez dele. Só funciona em quem luta por ganho ou por ordem; por amor ou por fé, não.\nJogada: B.B.M contra Auto Controle · Alcance: 15 m · Limite: 1 vez por alvo em cada combate",
+   "tags": [
+    "controle",
+    "conversa"
+   ],
+   "referencia": "Molde: Manipulati Animarum. D&D 5e, magia Dominate Person",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūtensei",
+     "custo": "3, e 1 por troca"
+    },
+    {
+     "nome": "Ryūenken",
+     "custo": "5, e 2 por rodada para manter"
+    }
+   ]
+  },
+  {
+   "nome": "Todos Têm um Preço Hoje",
+   "classes": [
+    "Negociante"
+   ],
+   "nivelMinimo": 26,
+   "evoluiDe": null,
+   "custoEssencia": 9,
+   "danoEfeito": "Até 4 aliados: +2 em B.B.A e B.B.M, +1d6",
+   "descricao": "Você promete a cada aliado aquilo que ele mais quer, e por um momento eles acreditam. Até 4 têm +2 em B.B.A e B.B.M e somam 1d6 ao dano. Se você não cumprir a promessa até o próximo descanso, a sua próxima bênção neles não funciona.\nJogada: não precisa · Alcance: 15 m · Duração: 3 rodadas · Limite: 1 vez por combate",
+   "tags": [
+    "apoio",
+    "conversa"
+   ],
+   "referencia": "Molde: Benção Divina e Ryūen’no’Kai. D&D 5e, magia Heroism",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūen’no’Kai",
+     "custo": "4"
+    },
+    {
+     "nome": "Ryūenken",
+     "custo": "5, e 2 por rodada para manter"
+    }
+   ]
+  },
+  {
+   "nome": "Seguro de Vida",
+   "classes": [
+    "Negociante"
+   ],
+   "nivelMinimo": 29,
+   "evoluiDe": null,
+   "custoEssencia": 9,
+   "danoEfeito": "O Aliado Devoto sofre o golpe por você",
+   "descricao": "Reação: um golpe ia deixá-lo com 0 de vida. O seu Aliado Devoto, ou outro que aceite, sofre no seu lugar, e o dano nele cai pela metade. Você recupera 2d8 e passa a dever a essa pessoa.\nJogada: não precisa · Alcance: 10 m · Limite: 1 vez por combate",
+   "tags": [
+    "defesa",
+    "reação",
+    "cura"
+   ],
+   "referencia": "Molde: Aliado Devoto e Sacramento da Penitência. D&D 5e, magia Warding Bond",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūkanki",
+     "custo": "3 por rodada"
+    },
+    {
+     "nome": "Ryūkyoku",
+     "custo": "6"
+    }
+   ]
+  },
+  {
+   "nome": "Mesa de Negócios",
+   "classes": [
+    "Negociante"
+   ],
+   "nivelMinimo": 32,
+   "evoluiDe": null,
+   "custoEssencia": 12,
+   "danoEfeito": "O lugar segue as suas 2 regras",
+   "descricao": "Você declara 2 regras curtas para todos na área, iguais para os dois lados: ninguém voa, só um fala por vez, ninguém ataca quem está desarmado. Quem quebrar uma sofre 5d8. Vale também para você e o seu grupo.\nJogada: não precisa · Alcance: 15 m em volta de você · Duração: 3 rodadas · Limite: 1 vez por combate",
+   "tags": [
+    "controle",
+    "área",
+    "conversa"
+   ],
+   "referencia": "Molde: o território do Ryūenken e Este Lugar É Meu. D&D 5e, magia Antimagic Field, na forma",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūenken",
+     "custo": "5, e 2 por rodada para manter"
+    },
+    {
+     "nome": "Ryūen’no’Kai",
+     "custo": "4"
+    },
+    {
+     "nome": "Ryūkanki",
+     "custo": "3 por rodada"
+    }
+   ]
+  },
+  {
+   "nome": "A Última Oferta",
+   "classes": [
+    "Negociante"
+   ],
+   "nivelMinimo": 35,
+   "evoluiDe": null,
+   "custoEssencia": 20,
+   "danoEfeito": "1 proposta que o alvo não recusa",
+   "descricao": "Você faz uma proposta a 1 inimigo, e ela é justa de verdade: diga o que dá e o que quer. Se ele falhar, aceita, e a luta com ele acaba. Se vencer, sofre 14d8 na mente por ter pensado nela. O que você prometeu precisa ser entregue; se não for, perde a sua voz de Negociante até pagar.\nJogada: B.B.M contra Auto Controle · Alcance: 10 m · Limite: 1 vez por combate",
+   "tags": [
+    "controle",
+    "ataque",
+    "conversa",
+    "preço"
+   ],
+   "referencia": "Molde: Ryūseiritsu. D&D 5e, magias Mass Suggestion e Wish",
+   "origem": "proposta",
+   "energia": null,
+   "badalar": [
+    {
+     "nome": "Ryūseiritsu",
+     "custo": "6 ou mais, conforme o efeito"
+    }
+   ]
+  }
+ ]
+}

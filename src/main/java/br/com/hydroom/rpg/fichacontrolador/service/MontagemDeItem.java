@@ -111,7 +111,7 @@ public class MontagemDeItem {
                 .dadoFaces(dto.dadoFaces())
                 .dadoQuantidade(dto.dadoQuantidade());
 
-        // BONUS_VIDA, BONUS_ESSENCIA e dado não têm alvo
+        // BONUS_VIDA, BONUS_ESSENCIA, BONUS_CARGA e dado não têm alvo
         String alvo = null;
         boolean achou = true;
         switch (dto.tipoEfeito()) {

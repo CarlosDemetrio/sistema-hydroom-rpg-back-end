@@ -868,3 +868,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - Itens e kits: QA do Vigia PRONTO, sem impedimentos. Texto das poções acertado na feat/be-itens-padrao. FE-175 (retoques): Builder FE - Zabumba, branch fix/fe-itens-retoques.
 - Decisão que falta ao dono: em jogo antigo com preço em Ouro, "Trazer" arredonda para cima (Tocha e Flecha, 1 Prata, viram 1 Ouro; 44 dos 150 itens).
 - FE-174 entregue (08d8d095 a 1d0eb3d4, 794 verdes): 3a Revisor - Cavaquinho (Opus). Aceito: texto do Diário copiável na ficha excluída; faixas de carga conferem pela rota própria. Complemento: aviso repetido sobre "Ficha indisponível".
+- FE-175 entregue (da5fc141 a ebec9e67, 359 verdes): item 3 desfeito (limite 0 = sem limite no servidor); depois 3a Cavaquinho.

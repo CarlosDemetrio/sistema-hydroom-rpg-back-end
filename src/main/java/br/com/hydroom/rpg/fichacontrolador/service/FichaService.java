@@ -1038,7 +1038,7 @@ public class FichaService {
         boolean mudaRenascimentos = request.renascimentos() != null
                 && request.renascimentos() != Objects.requireNonNullElse(ficha.getRenascimentos(), 0).intValue();
         if (mudaRenascimentos && renascimentoRepository
-                .findFirstByFichaIdAndDesfeitoEmIsNullOrderByIdDesc(ficha.getId()).isPresent()) {
+                .findFirstByFichaIdAndInformadoIsNullAndDesfeitoEmIsNullOrderByIdDesc(ficha.getId()).isPresent()) {
             throw new ConflictException("Este personagem já renasceu aqui. Use Renascer ou desfaça antes.");
         }
         if (!(mudaXp || mudaRenascimentos) || authorizationService.isAdmin()) {

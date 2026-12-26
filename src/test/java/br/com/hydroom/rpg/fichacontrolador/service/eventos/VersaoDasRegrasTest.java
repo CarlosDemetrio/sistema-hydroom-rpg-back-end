@@ -500,6 +500,7 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
             "SessaoDoJogoService",
             "ProspeccaoService",
             "RenascimentoService",
+            "RenascimentosAnterioresService",
             "VantagemAutoConcessaoService");
 
     /** Só gravam num jogo que acabou de nascer, que ninguém tem guardado. */

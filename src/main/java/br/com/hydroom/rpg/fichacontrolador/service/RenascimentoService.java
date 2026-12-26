@@ -93,18 +93,7 @@ public class RenascimentoService {
         }
 
         RenascimentoRegra.Escada escada = renascimentoRegra.doJogo(ficha.getJogo().getId());
-        int limite = escada.renascimento().size();
-        if (renascimentos != tinhaRenascimentos && renascimentos > limite) {
-            throw new BusinessException("Este jogo tem " + limite + " renascimentos.");
-        }
-        if (ascensoes != tinhaAscensoes && ascensoes > escada.ascensao().size()) {
-            throw new BusinessException("Este jogo tem " + escada.ascensao().size() + " ascensões.");
-        }
-        // Só ao avançar: corrigir para menos passa mesmo que a escada tenha crescido
-        if (ascensoes > 0 && renascimentos < limite
-                && (ascensoes > tinhaAscensoes || renascimentos < tinhaRenascimentos)) {
-            throw new BusinessException("A ascensão vem depois do " + limite + "º renascimento.");
-        }
+        conferirContadores(ficha, escada, renascimentos, ascensoes);
         if (!Boolean.TRUE.equals(request.passarPorCima()) && escada.gloriaParaAscender() > 0) {
             for (int etapa = Math.max(1, tinhaAscensoes); etapa < ascensoes; etapa++) {
                 int gloria = gloriaDoCiclo.noCiclo(fichaId, renascimentos, etapa, null);
@@ -127,6 +116,24 @@ public class RenascimentoService {
         return fichaResumoService.getResumo(fichaId);
     }
 
+    /** Só confere o que muda: a escada pode ter encolhido depois. */
+    static void conferirContadores(Ficha ficha, RenascimentoRegra.Escada escada, int renascimentos, int ascensoes) {
+        int tinhaRenascimentos = valor(ficha.getRenascimentos());
+        int tinhaAscensoes = valor(ficha.getAscensoes());
+        int limite = escada.renascimento().size();
+        if (renascimentos != tinhaRenascimentos && renascimentos > limite) {
+            throw new BusinessException("Este jogo tem " + limite + " renascimentos.");
+        }
+        if (ascensoes != tinhaAscensoes && ascensoes > escada.ascensao().size()) {
+            throw new BusinessException("Este jogo tem " + escada.ascensao().size() + " ascensões.");
+        }
+        // Só ao avançar: corrigir para menos passa mesmo que a escada tenha crescido
+        if (ascensoes > 0 && renascimentos < limite
+                && (ascensoes > tinhaAscensoes || renascimentos < tinhaRenascimentos)) {
+            throw new BusinessException("A ascensão vem depois do " + limite + "º renascimento.");
+        }
+    }
+
     /** Do mais novo ao mais velho. Mestre do jogo ou dono da ficha; de NPC, só o Mestre. */
     @Transactional(readOnly = true)
     public List<RenascimentoAtoResponse> listar(Long fichaId) {
@@ -138,7 +145,7 @@ public class RenascimentoService {
                 .map(a -> new RenascimentoAtoResponse(a.getId(), a.getTipo(), a.getNumero(), a.getNivelAntes(),
                         a.getXpAntes(), a.getMotivo(), a.getAutorNome(), a.getCreatedAt(), a.getLancamentoXpId(),
                         a.getDesfeitoEm(), a.getDesfeitoPorNome(), a.getLancamentoXpDesfeitoId(),
-                        a.getId().equals(ultimo)))
+                        a.getId().equals(ultimo), Boolean.TRUE.equals(a.getInformado())))
                 .toList();
     }
 
@@ -309,8 +316,9 @@ public class RenascimentoService {
         return ficha.getStatus() == FichaStatus.ATIVA || ficha.getStatus() == FichaStatus.COMPLETA;
     }
 
-    private Optional<FichaRenascimento> ultimoAto(Long fichaId) {
-        return atoRepository.findFirstByFichaIdAndDesfeitoEmIsNullOrderByIdDesc(fichaId);
+    /** Feito no aplicativo: o informado se corrige informando de novo. */
+    Optional<FichaRenascimento> ultimoAto(Long fichaId) {
+        return atoRepository.findFirstByFichaIdAndInformadoIsNullAndDesfeitoEmIsNullOrderByIdDesc(fichaId);
     }
 
     /** Tudo o que recusa, já com a ficha travada. */
@@ -529,7 +537,7 @@ public class RenascimentoService {
     }
 
     /** A trava vem antes de qualquer outra leitura, como nos ajustes. */
-    private Ficha trancar(Long fichaId, String recusa) {
+    Ficha trancar(Long fichaId, String recusa) {
         Ficha ficha = fichaRepository.findByIdParaAlterar(fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
         entityManager.refresh(ficha);

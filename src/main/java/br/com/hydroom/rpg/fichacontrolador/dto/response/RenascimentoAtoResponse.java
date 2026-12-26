@@ -4,7 +4,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoRenascimento;
 
 import java.time.LocalDateTime;
 
-/** Um renascimento ou ascensão feito no aplicativo. O anotado à mão não aparece. */
+/** Um renascimento ou ascensão feito no aplicativo. O anotado à mão não aparece; o informado, sim. */
 public record RenascimentoAtoResponse(
         Long id,
         TipoRenascimento tipo,
@@ -21,5 +21,7 @@ public record RenascimentoAtoResponse(
         String desfeitoPorNome,
         Long lancamentoXpDesfeitoId,
         /** É o último não desfeito. Só o Mestre desfaz. */
-        boolean podeDesfazer) {
+        boolean podeDesfazer,
+        /** Ciclos feitos fora do aplicativo: {@code numero} é o total daquele tipo. */
+        boolean informado) {
 }

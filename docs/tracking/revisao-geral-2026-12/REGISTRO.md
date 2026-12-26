@@ -954,3 +954,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - LOTE 11 fichado (pacotes/LOTE-11.md): transferir item, inclusive NPC para NPC; item que dá vantagem ou condição enquanto equipado e vantagem exclusiva de item; cadastros sem seção travada.
 - BE-114 APROVADO (Sucupira, dispensado). BE-90 aprovado com a última linha. Só registro: o piso da correção vale mesmo tirando mais do que o lançamento deu; cópia de quem renasceu aqui depois do informe guarda o Outros ao zerar. Suíte das telas 5974/0; servidor junto em 2805af22.
 - BE-90 APROVADO com a última linha (6d2af445). Novo pedido do Mestre: busca em todas as anotações (BE-118/FE-191), em construção.
+- BE-115 (64c353f6) e BE-118 (2c21533a) lidos, aprovados e juntos; varredura de quem está fora do jogo conhece as rotas do renascer (19/0). Suíte do servidor em curso.

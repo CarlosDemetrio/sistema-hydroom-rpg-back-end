@@ -1,0 +1,2354 @@
+{
+  "habilidades": [
+    {
+      "nome": "Golpe Firme",
+      "classes": [
+        "Guerreiro"
+      ],
+      "nivelMinimo": 1,
+      "evoluiDe": null,
+      "custoEssencia": null,
+      "danoEfeito": "Dano da arma e empurra 2 m",
+      "descricao": "Você põe o peso do corpo no golpe. Se acertar, o alvo é empurrado 2 metros.\nJogada: B.B.A · Alcance: arma",
+      "tags": [
+        "ataque"
+      ]
+    },
+    {
+      "nome": "Entrar na Frente",
+      "classes": [
+        "Guerreiro"
+      ],
+      "nivelMinimo": 3,
+      "evoluiDe": null,
+      "custoEssencia": 1,
+      "danoEfeito": "+2 em Bloqueio",
+      "descricao": "Reação: quando um aliado ao seu lado é atacado, você toma o lugar dele. Você se defende com +2 em Bloqueio.\nJogada: Bloqueio · Alcance: 2 m",
+      "tags": [
+        "defesa",
+        "reação"
+      ]
+    },
+    {
+      "nome": "Ler o Adversário",
+      "classes": [
+        "Guerreiro"
+      ],
+      "nivelMinimo": 5,
+      "evoluiDe": null,
+      "custoEssencia": 2,
+      "danoEfeito": "Rola 2 vezes, vale o melhor",
+      "descricao": "Você aponta a falha na postura de um inimigo. O próximo ataque contra ele, seu ou de um aliado, rola o d20 duas vezes e fica com o melhor.\nJogada: não precisa · Alcance: 10 m · Duração: até a sua próxima vez",
+      "tags": [
+        "tática",
+        "apoio"
+      ]
+    },
+    {
+      "nome": "Golpe Quebra-Guarda",
+      "classes": [
+        "Guerreiro"
+      ],
+      "nivelMinimo": 8,
+      "evoluiDe": "Golpe Firme",
+      "custoEssencia": 3,
+      "danoEfeito": "Dano da arma + 1d6",
+      "descricao": "O golpe abre a defesa do alvo. Até a sua próxima vez, ele não pode usar Bloqueio.\nJogada: B.B.A · Alcance: arma · Duração: até a sua próxima vez",
+      "tags": [
+        "ataque"
+      ]
+    },
+    {
+      "nome": "Muralha Viva",
+      "classes": [
+        "Guerreiro"
+      ],
+      "nivelMinimo": 11,
+      "evoluiDe": "Entrar na Frente",
+      "custoEssencia": 3,
+      "danoEfeito": "Reduz 2d6 do dano",
+      "descricao": "Reação: você apara com o corpo inteiro um golpe contra você ou um aliado próximo. O dano cai 2d6 depois da redução normal.\nJogada: não precisa · Alcance: 3 m",
+      "tags": [
+        "defesa",
+        "reação"
+      ]
+    },
+    {
+      "nome": "Voz de Comando",
+      "classes": [
+        "Guerreiro"
+      ],
+      "nivelMinimo": 14,
+      "evoluiDe": "Ler o Adversário",
+      "custoEssencia": 5,
+      "danoEfeito": "Ataque do aliado + 1d8",
+      "descricao": "Um aliado que ouça você ataca na hora, fora da vez dele. Se acertar, soma 1d8 ao dano.\nJogada: a do aliado · Alcance: 15 m",
+      "tags": [
+        "tática",
+        "apoio"
+      ]
+    },
+    {
+      "nome": "Arco de Aço",
+      "classes": [
+        "Guerreiro"
+      ],
+      "nivelMinimo": 17,
+      "evoluiDe": "Golpe Quebra-Guarda",
+      "custoEssencia": 6,
+      "danoEfeito": "Dano da arma + 1d8 em até 3 alvos",
+      "descricao": "Um giro só alcança até 3 inimigos próximos, com uma jogada para todos. Quem for atingido fica sem Bloqueio até a sua próxima vez.\nJogada: B.B.A · Alcance: arma · Duração: até a sua próxima vez",
+      "tags": [
+        "ataque",
+        "área"
+      ]
+    },
+    {
+      "nome": "Linha que Não Cede",
+      "classes": [
+        "Guerreiro"
+      ],
+      "nivelMinimo": 20,
+      "evoluiDe": "Muralha Viva",
+      "custoEssencia": 6,
+      "danoEfeito": "+3 em Bloqueio para o grupo",
+      "descricao": "Você e os aliados próximos fecham a formação. Todos ganham +3 em Bloqueio e não podem ser empurrados nem ficar Caídos.\nJogada: não precisa · Alcance: 3 m · Duração: 3 rodadas",
+      "tags": [
+        "defesa",
+        "apoio"
+      ]
+    },
+    {
+      "nome": "Formação de Guerra",
+      "classes": [
+        "Guerreiro"
+      ],
+      "nivelMinimo": 23,
+      "evoluiDe": "Voz de Comando",
+      "custoEssencia": 8,
+      "danoEfeito": "+3 em B.B.A para até 4",
+      "descricao": "Até 4 aliados andam 3 metros na hora e tomam posição. Enquanto durar, eles têm +3 em B.B.A.\nJogada: não precisa · Alcance: 15 m · Duração: 3 rodadas",
+      "tags": [
+        "tática",
+        "apoio"
+      ]
+    },
+    {
+      "nome": "Abrir Caminho",
+      "classes": [
+        "Guerreiro"
+      ],
+      "nivelMinimo": 26,
+      "evoluiDe": "Arco de Aço",
+      "custoEssencia": 9,
+      "danoEfeito": "Dano da arma + 3d8",
+      "descricao": "Você avança até 6 metros em linha reta e golpeia quem estiver na frente, com uma jogada para todos. Os atingidos ficam Caídos.\nJogada: B.B.A · Alcance: linha de 6 m",
+      "tags": [
+        "ataque",
+        "área",
+        "movimento"
+      ]
+    },
+    {
+      "nome": "Fortaleza de Um Só",
+      "classes": [
+        "Guerreiro"
+      ],
+      "nivelMinimo": 29,
+      "evoluiDe": "Linha que Não Cede",
+      "custoEssencia": 9,
+      "danoEfeito": "Reduz 8 de cada golpe",
+      "descricao": "Você finca os pés e vira a defesa do grupo. Cada golpe contra você ou um aliado próximo perde 8 de dano.\nJogada: não precisa · Alcance: 3 m · Duração: 3 rodadas",
+      "tags": [
+        "defesa",
+        "apoio"
+      ]
+    },
+    {
+      "nome": "Virar a Batalha",
+      "classes": [
+        "Guerreiro"
+      ],
+      "nivelMinimo": 32,
+      "evoluiDe": "Formação de Guerra",
+      "custoEssencia": 11,
+      "danoEfeito": "Até 4 ataques + 1d8 cada",
+      "descricao": "Seu grito põe o grupo de pé: até 4 aliados deixam de estar Amedrontados, Atordoados ou Caídos. Cada um ataca na hora, com +1d8 de dano.\nJogada: a de cada aliado · Alcance: 20 m",
+      "tags": [
+        "tática",
+        "apoio"
+      ]
+    },
+    {
+      "nome": "O Último de Pé",
+      "classes": [
+        "Guerreiro"
+      ],
+      "nivelMinimo": 35,
+      "evoluiDe": null,
+      "custoEssencia": 20,
+      "danoEfeito": "Dano da arma + 3d8 por ataque",
+      "descricao": "Nada derruba você: a vida não desce abaixo de 1. Seus ataques somam 3d8 ao dano.\nJogada: B.B.A · Alcance: você · Duração: 3 rodadas · Limite: 1 vez por combate",
+      "tags": [
+        "ataque",
+        "defesa",
+        "final"
+      ]
+    },
+    {
+      "nome": "Tiro com Calma",
+      "classes": [
+        "Arqueiro"
+      ],
+      "nivelMinimo": 1,
+      "evoluiDe": null,
+      "custoEssencia": null,
+      "danoEfeito": "Dano da arma, +2 em B.B.A",
+      "descricao": "Se você não andou nesta vez, o tiro sai com +2 em B.B.A.\nJogada: B.B.A · Alcance: arma",
+      "tags": [
+        "ataque"
+      ]
+    },
+    {
+      "nome": "Passo de Recuo",
+      "classes": [
+        "Arqueiro"
+      ],
+      "nivelMinimo": 3,
+      "evoluiDe": null,
+      "custoEssencia": 1,
+      "danoEfeito": "+2 em Esquiva e recua 3 m",
+      "descricao": "Reação: quando alguém chega perto para atacar, você salta para trás. Você se defende com +2 em Esquiva.\nJogada: Esquiva · Alcance: você",
+      "tags": [
+        "defesa",
+        "movimento",
+        "reação"
+      ]
+    },
+    {
+      "nome": "Marcar a Presa",
+      "classes": [
+        "Arqueiro"
+      ],
+      "nivelMinimo": 5,
+      "evoluiDe": null,
+      "custoEssencia": 2,
+      "danoEfeito": "+1d4 de dano contra o alvo",
+      "descricao": "Você escolhe um inimigo que consegue ver. Seus ataques contra ele somam 1d4 de dano.\nJogada: não precisa · Alcance: 30 m · Duração: 3 rodadas",
+      "tags": [
+        "marca"
+      ]
+    },
+    {
+      "nome": "Duas na Corda",
+      "classes": [
+        "Arqueiro"
+      ],
+      "nivelMinimo": 8,
+      "evoluiDe": "Tiro com Calma",
+      "custoEssencia": 3,
+      "danoEfeito": "2 flechas, dano da arma cada",
+      "descricao": "Você solta duas flechas de uma vez, no mesmo alvo ou em dois. Cada uma tem a própria jogada.\nJogada: B.B.A, uma por flecha · Alcance: arma",
+      "tags": [
+        "ataque"
+      ]
+    },
+    {
+      "nome": "Recuar Atirando",
+      "classes": [
+        "Arqueiro"
+      ],
+      "nivelMinimo": 11,
+      "evoluiDe": "Passo de Recuo",
+      "custoEssencia": 3,
+      "danoEfeito": "Recua 4 m e atira",
+      "descricao": "Reação: você sai do alcance de quem atacou corpo a corpo e responde com um tiro. O tiro causa o dano normal da arma.\nJogada: B.B.A · Alcance: arma",
+      "tags": [
+        "defesa",
+        "movimento",
+        "reação"
+      ]
+    },
+    {
+      "nome": "Olho de Falcão",
+      "classes": [
+        "Arqueiro"
+      ],
+      "nivelMinimo": 14,
+      "evoluiDe": "Marcar a Presa",
+      "custoEssencia": 5,
+      "danoEfeito": "+1d6 de dano contra o alvo",
+      "descricao": "O alvo marcado não se esconde de você, nem no escuro nem atrás de cobertura. Seus ataques contra ele somam 1d6 de dano.\nJogada: não precisa · Alcance: 60 m · Duração: 3 rodadas",
+      "tags": [
+        "marca",
+        "percepção"
+      ]
+    },
+    {
+      "nome": "Chuva de Hastes",
+      "classes": [
+        "Arqueiro"
+      ],
+      "nivelMinimo": 17,
+      "evoluiDe": "Duas na Corda",
+      "custoEssencia": 6,
+      "danoEfeito": "Dano da arma + 1d6 em área",
+      "descricao": "As flechas caem sobre um círculo de 3 metros de raio. Uma jogada vale para todos os inimigos ali dentro.\nJogada: B.B.A · Alcance: arma",
+      "tags": [
+        "ataque",
+        "área"
+      ]
+    },
+    {
+      "nome": "Terreno do Caçador",
+      "classes": [
+        "Arqueiro"
+      ],
+      "nivelMinimo": 20,
+      "evoluiDe": "Recuar Atirando",
+      "custoEssencia": 6,
+      "danoEfeito": "Dano da arma + 1d6 em quem entrar",
+      "descricao": "Você vigia o chão à sua volta. O primeiro inimigo que entrar nele, a cada rodada, leva um tiro fora da sua vez.\nJogada: B.B.A · Alcance: 6 m · Duração: 3 rodadas",
+      "tags": [
+        "defesa",
+        "controle"
+      ]
+    },
+    {
+      "nome": "Presa Sem Abrigo",
+      "classes": [
+        "Arqueiro"
+      ],
+      "nivelMinimo": 23,
+      "evoluiDe": "Olho de Falcão",
+      "custoEssencia": 8,
+      "danoEfeito": "+1d6 de dano, para o grupo todo",
+      "descricao": "Você mostra a brecha do alvo ao grupo. Os ataques de todos os aliados contra ele somam 1d6 de dano, e ele não consegue se esconder.\nJogada: não precisa · Alcance: 60 m · Duração: 3 rodadas",
+      "tags": [
+        "marca",
+        "apoio"
+      ]
+    },
+    {
+      "nome": "Flecha que Atravessa",
+      "classes": [
+        "Arqueiro"
+      ],
+      "nivelMinimo": 26,
+      "evoluiDe": "Chuva de Hastes",
+      "custoEssencia": 9,
+      "danoEfeito": "Dano da arma + 3d8 em linha",
+      "descricao": "A flecha passa por todos numa linha reta e só para na parede. O dano ignora a redução por Vigor.\nJogada: B.B.A · Alcance: linha de 20 m",
+      "tags": [
+        "ataque",
+        "área"
+      ]
+    },
+    {
+      "nome": "Distância Intocável",
+      "classes": [
+        "Arqueiro"
+      ],
+      "nivelMinimo": 29,
+      "evoluiDe": "Terreno do Caçador",
+      "custoEssencia": 9,
+      "danoEfeito": "Dano da arma + 2d6 em quem entrar",
+      "descricao": "Cada inimigo que tenta chegar perto leva um tiro fora da sua vez. Se o tiro acertar, ele para onde está e perde o resto do movimento.\nJogada: B.B.A, uma por inimigo · Alcance: 9 m · Duração: 3 rodadas",
+      "tags": [
+        "defesa",
+        "controle"
+      ]
+    },
+    {
+      "nome": "Sentença do Caçador",
+      "classes": [
+        "Arqueiro"
+      ],
+      "nivelMinimo": 32,
+      "evoluiDe": "Presa Sem Abrigo",
+      "custoEssencia": 11,
+      "danoEfeito": "+2d8 de dano, crítico com 19 ou 20",
+      "descricao": "O alvo marcado está condenado. Seus ataques contra ele somam 2d8 de dano e são acerto crítico com 19 ou 20 no d20.\nJogada: não precisa · Alcance: 100 m · Duração: 3 rodadas",
+      "tags": [
+        "marca"
+      ]
+    },
+    {
+      "nome": "A Flecha que Já Chegou",
+      "classes": [
+        "Arqueiro"
+      ],
+      "nivelMinimo": 35,
+      "evoluiDe": null,
+      "custoEssencia": 20,
+      "danoEfeito": "Dano da arma + 6d8, sem jogada",
+      "descricao": "Quando o alvo ouve a corda, a flecha já o atingiu: o tiro acerta sem jogada e ninguém reage a ele.\nJogada: não precisa · Alcance: 100 m · Limite: 1 vez por combate",
+      "tags": [
+        "ataque",
+        "final"
+      ]
+    },
+    {
+      "nome": "Punho Aberto",
+      "classes": [
+        "Monge"
+      ],
+      "nivelMinimo": 1,
+      "evoluiDe": null,
+      "custoEssencia": null,
+      "danoEfeito": "1d4 de contusão",
+      "descricao": "Você ataca de mãos vazias. Se usar arma de punho, vale o dado dela quando for maior.\nJogada: B.B.A · Alcance: corpo a corpo",
+      "tags": [
+        "ataque",
+        "desarmado"
+      ]
+    },
+    {
+      "nome": "Desvio Suave",
+      "classes": [
+        "Monge"
+      ],
+      "nivelMinimo": 3,
+      "evoluiDe": null,
+      "custoEssencia": 1,
+      "danoEfeito": "+3 em Esquiva",
+      "descricao": "Reação: você gira junto com o golpe que vem. Sua defesa contra ele tem +3 em Esquiva.\nJogada: Esquiva · Alcance: você",
+      "tags": [
+        "defesa",
+        "reação"
+      ]
+    },
+    {
+      "nome": "Respiração Contada",
+      "classes": [
+        "Monge"
+      ],
+      "nivelMinimo": 5,
+      "evoluiDe": null,
+      "custoEssencia": 2,
+      "danoEfeito": "Recupera 1d4 de vida",
+      "descricao": "Você controla o fôlego e a dor. Recupera 1d4 de vida e deixa de estar Amedrontado ou Atordoado.\nJogada: não precisa · Alcance: você",
+      "tags": [
+        "cura",
+        "fôlego"
+      ]
+    },
+    {
+      "nome": "Três Toques",
+      "classes": [
+        "Monge"
+      ],
+      "nivelMinimo": 8,
+      "evoluiDe": "Punho Aberto",
+      "custoEssencia": 3,
+      "danoEfeito": "3d4 de contusão",
+      "descricao": "Três golpes rápidos com uma jogada só. Você pode dividir os dados entre alvos ao seu lado.\nJogada: B.B.A · Alcance: corpo a corpo",
+      "tags": [
+        "ataque",
+        "desarmado"
+      ]
+    },
+    {
+      "nome": "Devolver a Força",
+      "classes": [
+        "Monge"
+      ],
+      "nivelMinimo": 11,
+      "evoluiDe": "Desvio Suave",
+      "custoEssencia": 3,
+      "danoEfeito": "+3 em Esquiva e 1d8 de contusão",
+      "descricao": "Reação: você desvia com +3 em Esquiva. Se o golpe errar, quem atacou corpo a corpo sofre 1d8 e fica Caído.\nJogada: Esquiva · Alcance: corpo a corpo",
+      "tags": [
+        "defesa",
+        "reação"
+      ]
+    },
+    {
+      "nome": "Respiração que Limpa",
+      "classes": [
+        "Monge"
+      ],
+      "nivelMinimo": 14,
+      "evoluiDe": "Respiração Contada",
+      "custoEssencia": 5,
+      "danoEfeito": "Recupera 2d6 de vida",
+      "descricao": "O ar leva embora o que faz mal. Você recupera 2d6 de vida e tira de si o Envenenado, o Sangrando ou o Cego.\nJogada: não precisa · Alcance: você",
+      "tags": [
+        "cura",
+        "fôlego"
+      ]
+    },
+    {
+      "nome": "Palma que Ecoa",
+      "classes": [
+        "Monge"
+      ],
+      "nivelMinimo": 17,
+      "evoluiDe": "Três Toques",
+      "custoEssencia": 6,
+      "danoEfeito": "4d6 de contusão",
+      "descricao": "O impacto continua por dentro depois do toque. O alvo fica Atordoado.\nJogada: B.B.A · Alcance: corpo a corpo · Duração: 1 rodada",
+      "tags": [
+        "ataque",
+        "desarmado"
+      ]
+    },
+    {
+      "nome": "Corpo de Folha",
+      "classes": [
+        "Monge"
+      ],
+      "nivelMinimo": 20,
+      "evoluiDe": "Devolver a Força",
+      "custoEssencia": 6,
+      "danoEfeito": "+3 em Esquiva e Reflexo",
+      "descricao": "Seu corpo fica leve como folha no vento. Você tem +3 em Esquiva e Reflexo e anda sobre água e paredes.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas",
+      "tags": [
+        "defesa",
+        "movimento"
+      ]
+    },
+    {
+      "nome": "Sopro Partilhado",
+      "classes": [
+        "Monge"
+      ],
+      "nivelMinimo": 23,
+      "evoluiDe": "Respiração que Limpa",
+      "custoEssencia": 8,
+      "danoEfeito": "Recupera 3d6 de vida, você e outro",
+      "descricao": "Com a mão no peito de um aliado, você respira pelos dois. Cada um recupera 3d6 de vida e se livra de uma condição ruim.\nJogada: não precisa · Alcance: toque",
+      "tags": [
+        "cura",
+        "apoio",
+        "fôlego"
+      ]
+    },
+    {
+      "nome": "Trovão Mudo",
+      "classes": [
+        "Monge"
+      ],
+      "nivelMinimo": 26,
+      "evoluiDe": "Palma que Ecoa",
+      "custoEssencia": 9,
+      "danoEfeito": "5d8 de contusão",
+      "descricao": "Um soco sem som, que ignora a redução por Vigor. O alvo fica Caído e Atordoado.\nJogada: B.B.A · Alcance: corpo a corpo · Duração: 1 rodada",
+      "tags": [
+        "ataque",
+        "desarmado"
+      ]
+    },
+    {
+      "nome": "Vazio no Meio do Golpe",
+      "classes": [
+        "Monge"
+      ],
+      "nivelMinimo": 29,
+      "evoluiDe": "Corpo de Folha",
+      "custoEssencia": 9,
+      "danoEfeito": "O 1º golpe de cada rodada erra",
+      "descricao": "Você já não está onde o golpe passa. O primeiro ataque contra você em cada rodada erra, sem jogada.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas",
+      "tags": [
+        "defesa"
+      ]
+    },
+    {
+      "nome": "Maré Interior",
+      "classes": [
+        "Monge"
+      ],
+      "nivelMinimo": 32,
+      "evoluiDe": "Sopro Partilhado",
+      "custoEssencia": 11,
+      "danoEfeito": "Recupera 2d6 de vida por rodada",
+      "descricao": "O fôlego vira maré e não para. No começo de cada vez sua, você recupera 2d6 de vida e se livra de uma condição ruim.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas",
+      "tags": [
+        "cura",
+        "fôlego"
+      ]
+    },
+    {
+      "nome": "Um Só Instante",
+      "classes": [
+        "Monge"
+      ],
+      "nivelMinimo": 35,
+      "evoluiDe": null,
+      "custoEssencia": 20,
+      "danoEfeito": "4 golpes de 2d8 de contusão",
+      "descricao": "Entre um piscar e outro, você dá quatro golpes, em um alvo ou em vários até 6 metros. Cada golpe tem a própria jogada.\nJogada: B.B.A, uma por golpe · Alcance: 6 m · Limite: 1 vez por combate",
+      "tags": [
+        "ataque",
+        "desarmado",
+        "final"
+      ]
+    },
+    {
+      "nome": "Pancada Bruta",
+      "classes": [
+        "Berserker"
+      ],
+      "nivelMinimo": 1,
+      "evoluiDe": null,
+      "custoEssencia": null,
+      "danoEfeito": "Dano da arma + 1d4",
+      "descricao": "Você troca mira por força. O ataque sai com -2 em B.B.A.\nJogada: B.B.A · Alcance: arma",
+      "tags": [
+        "ataque"
+      ]
+    },
+    {
+      "nome": "Couro Grosso",
+      "classes": [
+        "Berserker"
+      ],
+      "nivelMinimo": 3,
+      "evoluiDe": null,
+      "custoEssencia": 1,
+      "danoEfeito": "Reduz 1d4 do dano",
+      "descricao": "Reação: você recebe o golpe de peito aberto. O dano cai 1d4 depois da redução normal.\nJogada: não precisa · Alcance: você",
+      "tags": [
+        "defesa",
+        "reação"
+      ]
+    },
+    {
+      "nome": "Sangue Quente",
+      "classes": [
+        "Berserker"
+      ],
+      "nivelMinimo": 5,
+      "evoluiDe": null,
+      "custoEssencia": 2,
+      "danoEfeito": "+1d4 de dano, +2 em B.B.A",
+      "descricao": "A raiva toma conta. Seus ataques têm +2 em B.B.A e somam 1d4 de dano, mas você fica com -2 em Esquiva.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas",
+      "tags": [
+        "fúria"
+      ]
+    },
+    {
+      "nome": "Golpe Desmedido",
+      "classes": [
+        "Berserker"
+      ],
+      "nivelMinimo": 8,
+      "evoluiDe": "Pancada Bruta",
+      "custoEssencia": 3,
+      "danoEfeito": "Dano da arma + 1d10",
+      "descricao": "Você põe tudo num golpe só. Até a sua próxima vez, você fica com -2 em Esquiva.\nJogada: B.B.A · Alcance: arma · Duração: até a sua próxima vez",
+      "tags": [
+        "ataque"
+      ]
+    },
+    {
+      "nome": "Dor é Lenha",
+      "classes": [
+        "Berserker"
+      ],
+      "nivelMinimo": 11,
+      "evoluiDe": "Couro Grosso",
+      "custoEssencia": 3,
+      "danoEfeito": "Reduz 1d8 do dano",
+      "descricao": "Reação: o dano cai 1d8 e a dor vira força. Seu próximo ataque soma 1d8 ao dano.\nJogada: não precisa · Alcance: você · Duração: até a sua próxima vez",
+      "tags": [
+        "defesa",
+        "reação"
+      ]
+    },
+    {
+      "nome": "Olhos Vermelhos",
+      "classes": [
+        "Berserker"
+      ],
+      "nivelMinimo": 14,
+      "evoluiDe": "Sangue Quente",
+      "custoEssencia": 5,
+      "danoEfeito": "+1d8 de dano, +2 em B.B.A",
+      "descricao": "Seus ataques têm +2 em B.B.A e somam 1d8 de dano, com -2 em Esquiva. Você não pode ficar Amedrontado.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas",
+      "tags": [
+        "fúria"
+      ]
+    },
+    {
+      "nome": "Moinho de Aço",
+      "classes": [
+        "Berserker"
+      ],
+      "nivelMinimo": 17,
+      "evoluiDe": "Golpe Desmedido",
+      "custoEssencia": 6,
+      "danoEfeito": "Dano da arma + 1d10 em volta",
+      "descricao": "Você gira a arma e atinge todos os inimigos próximos, com uma jogada para todos. Até a sua próxima vez, você fica com -2 em Esquiva.\nJogada: B.B.A · Alcance: 2 m em volta · Duração: até a sua próxima vez",
+      "tags": [
+        "ataque",
+        "área"
+      ]
+    },
+    {
+      "nome": "Cicatriz que Ensina",
+      "classes": [
+        "Berserker"
+      ],
+      "nivelMinimo": 20,
+      "evoluiDe": "Dor é Lenha",
+      "custoEssencia": 6,
+      "danoEfeito": "Reduz 2d8 do dano",
+      "descricao": "Reação: o dano cai 2d8. Até o fim do combate, golpes daquele mesmo inimigo perdem 3 de dano em você.\nJogada: não precisa · Alcance: você · Duração: combate",
+      "tags": [
+        "defesa",
+        "reação"
+      ]
+    },
+    {
+      "nome": "Fera Solta",
+      "classes": [
+        "Berserker"
+      ],
+      "nivelMinimo": 23,
+      "evoluiDe": "Olhos Vermelhos",
+      "custoEssencia": 8,
+      "danoEfeito": "+1d10 de dano e golpe extra",
+      "descricao": "Seus ataques somam 1d10 de dano, com -2 em Esquiva. Uma vez por rodada, ao derrubar um inimigo, você ataca outro na hora.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas",
+      "tags": [
+        "fúria"
+      ]
+    },
+    {
+      "nome": "Rachar a Terra",
+      "classes": [
+        "Berserker"
+      ],
+      "nivelMinimo": 26,
+      "evoluiDe": "Moinho de Aço",
+      "custoEssencia": 9,
+      "danoEfeito": "Dano da arma + 3d8 em volta",
+      "descricao": "A arma desce no chão e o chão se parte. Todos os inimigos próximos levam o dano e ficam Caídos.\nJogada: B.B.A · Alcance: 4 m em volta",
+      "tags": [
+        "ataque",
+        "área"
+      ]
+    },
+    {
+      "nome": "Carne de Pedra",
+      "classes": [
+        "Berserker"
+      ],
+      "nivelMinimo": 29,
+      "evoluiDe": "Cicatriz que Ensina",
+      "custoEssencia": 9,
+      "danoEfeito": "Reduz 10 de cada golpe",
+      "descricao": "Seu corpo endurece e as lâminas escorregam. Cada golpe físico contra você perde 10 de dano.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas",
+      "tags": [
+        "defesa"
+      ]
+    },
+    {
+      "nome": "Raiva dos Ancestrais",
+      "classes": [
+        "Berserker"
+      ],
+      "nivelMinimo": 32,
+      "evoluiDe": "Fera Solta",
+      "custoEssencia": 11,
+      "danoEfeito": "+2d8 de dano, imune a condições",
+      "descricao": "Seus ataques somam 2d8 de dano e derrubar um inimigo dá um ataque extra por rodada. Nenhuma condição nova pega em você.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas",
+      "tags": [
+        "fúria"
+      ]
+    },
+    {
+      "nome": "Avalanche",
+      "classes": [
+        "Berserker"
+      ],
+      "nivelMinimo": 35,
+      "evoluiDe": null,
+      "custoEssencia": 20,
+      "danoEfeito": "Dano da arma + 5d8 em linha",
+      "descricao": "Você atravessa o campo de batalha e passa por cima de tudo, com uma jogada para todos. Os atingidos ficam Caídos e Amedrontados.\nJogada: B.B.A · Alcance: linha de 15 m · Limite: 1 vez por combate",
+      "tags": [
+        "ataque",
+        "área",
+        "movimento",
+        "final"
+      ]
+    },
+    {
+      "nome": "Estocada nas Costas",
+      "classes": [
+        "Assassino"
+      ],
+      "nivelMinimo": 1,
+      "evoluiDe": null,
+      "custoEssencia": null,
+      "danoEfeito": "Dano da arma + 1d4",
+      "descricao": "O dado extra vale contra quem não viu você ou está lutando com um aliado seu.\nJogada: B.B.A · Alcance: arma",
+      "tags": [
+        "ataque",
+        "furtivo"
+      ]
+    },
+    {
+      "nome": "Sumir na Sombra",
+      "classes": [
+        "Assassino"
+      ],
+      "nivelMinimo": 3,
+      "evoluiDe": null,
+      "custoEssencia": 1,
+      "danoEfeito": "+3 em Furtividade",
+      "descricao": "Basta uma sombra para você se esconder, mesmo no meio da luta. O teste tem +3.\nJogada: Furtividade contra Percepção · Alcance: você · Duração: até a sua próxima vez",
+      "tags": [
+        "furtivo",
+        "truque"
+      ]
+    },
+    {
+      "nome": "Lâmina Untada",
+      "classes": [
+        "Assassino"
+      ],
+      "nivelMinimo": 5,
+      "evoluiDe": null,
+      "custoEssencia": 2,
+      "danoEfeito": "+1d6 de veneno no próximo golpe",
+      "descricao": "Você passa veneno na arma sem perder a vez. O próximo ataque que acertar soma 1d6.\nJogada: não precisa · Alcance: arma · Duração: 1 golpe",
+      "tags": [
+        "veneno"
+      ]
+    },
+    {
+      "nome": "Lâmina na Fresta",
+      "classes": [
+        "Assassino"
+      ],
+      "nivelMinimo": 8,
+      "evoluiDe": "Estocada nas Costas",
+      "custoEssencia": 3,
+      "danoEfeito": "Dano da arma + 1d6",
+      "descricao": "Você acha o vão da armadura. Se o alvo não viu você, ele também fica Sangrando.\nJogada: B.B.A · Alcance: arma",
+      "tags": [
+        "ataque",
+        "furtivo"
+      ]
+    },
+    {
+      "nome": "Cortina de Fumaça",
+      "classes": [
+        "Assassino"
+      ],
+      "nivelMinimo": 11,
+      "evoluiDe": "Sumir na Sombra",
+      "custoEssencia": 3,
+      "danoEfeito": "Inimigos na fumaça ficam Cegos",
+      "descricao": "Você quebra um frasco no chão e a fumaça toma 3 metros de raio. Os inimigos ali ficam Cegos enquanto não saírem, e você pode se esconder dentro dela.\nJogada: não precisa · Alcance: 10 m · Duração: 2 rodadas",
+      "tags": [
+        "furtivo",
+        "controle"
+      ]
+    },
+    {
+      "nome": "Toxina Lenta",
+      "classes": [
+        "Assassino"
+      ],
+      "nivelMinimo": 14,
+      "evoluiDe": "Lâmina Untada",
+      "custoEssencia": 5,
+      "danoEfeito": "+1d6 de veneno e Envenenado",
+      "descricao": "Você passa a toxina na arma sem perder a vez. O próximo ataque que acertar soma 1d6 e deixa o alvo Envenenado.\nJogada: não precisa · Alcance: arma · Duração: 1 golpe",
+      "tags": [
+        "veneno"
+      ]
+    },
+    {
+      "nome": "Corte Sem Som",
+      "classes": [
+        "Assassino"
+      ],
+      "nivelMinimo": 17,
+      "evoluiDe": "Lâmina na Fresta",
+      "custoEssencia": 6,
+      "danoEfeito": "Dano da arma + 2d6",
+      "descricao": "O golpe não faz barulho e o alvo fica Sangrando. Atacar assim não revela onde você está.\nJogada: B.B.A · Alcance: arma",
+      "tags": [
+        "ataque",
+        "furtivo"
+      ]
+    },
+    {
+      "nome": "Atalho das Sombras",
+      "classes": [
+        "Assassino"
+      ],
+      "nivelMinimo": 20,
+      "evoluiDe": "Cortina de Fumaça",
+      "custoEssencia": 6,
+      "danoEfeito": "Aparece em outra sombra",
+      "descricao": "Você entra numa sombra e sai em outra, já escondido. Seu próximo ataque conta como feito por quem não foi visto.\nJogada: não precisa · Alcance: 15 m · Duração: até a sua próxima vez",
+      "tags": [
+        "furtivo",
+        "movimento"
+      ]
+    },
+    {
+      "nome": "Veneno de Sangue Frio",
+      "classes": [
+        "Assassino"
+      ],
+      "nivelMinimo": 23,
+      "evoluiDe": "Toxina Lenta",
+      "custoEssencia": 8,
+      "danoEfeito": "+2d6 de veneno e Envenenado 2 vezes",
+      "descricao": "O próximo ataque que acertar soma 2d6. O alvo recebe Envenenado duas vezes, e os efeitos se acumulam.\nJogada: não precisa · Alcance: arma · Duração: 1 golpe",
+      "tags": [
+        "veneno"
+      ]
+    },
+    {
+      "nome": "Ponto Final",
+      "classes": [
+        "Assassino"
+      ],
+      "nivelMinimo": 26,
+      "evoluiDe": "Corte Sem Som",
+      "custoEssencia": 9,
+      "danoEfeito": "Dano da arma + 3d10",
+      "descricao": "Um golpe só, no lugar exato. Contra quem não viu você, é acerto crítico com 18, 19 ou 20 no d20.\nJogada: B.B.A · Alcance: arma",
+      "tags": [
+        "ataque",
+        "furtivo"
+      ]
+    },
+    {
+      "nome": "Ninguém Esteve Aqui",
+      "classes": [
+        "Assassino"
+      ],
+      "nivelMinimo": 29,
+      "evoluiDe": "Atalho das Sombras",
+      "custoEssencia": 9,
+      "danoEfeito": "Invisível, mesmo atacando",
+      "descricao": "Você some por completo e continua invisível quando ataca. Quem tenta achar você precisa vencer sua Furtividade a cada rodada.\nJogada: Furtividade contra Percepção · Alcance: você · Duração: 3 rodadas",
+      "tags": [
+        "furtivo"
+      ]
+    },
+    {
+      "nome": "Frasco Sem Antídoto",
+      "classes": [
+        "Assassino"
+      ],
+      "nivelMinimo": 32,
+      "evoluiDe": "Veneno de Sangue Frio",
+      "custoEssencia": 11,
+      "danoEfeito": "+3d6 de veneno e Envenenado 3 vezes",
+      "descricao": "O próximo ataque que acertar soma 3d6 e aplica Envenenado três vezes. Enquanto durar, o alvo não recupera vida.\nJogada: não precisa · Alcance: arma · Duração: 1 golpe",
+      "tags": [
+        "veneno"
+      ]
+    },
+    {
+      "nome": "Morte Anunciada",
+      "classes": [
+        "Assassino"
+      ],
+      "nivelMinimo": 35,
+      "evoluiDe": null,
+      "custoEssencia": 20,
+      "danoEfeito": "Dano da arma + 5d10",
+      "descricao": "Você escolhe um alvo e espera a hora. Seu próximo ataque contra ele rola o d20 duas vezes, fica com o melhor e não permite reação.\nJogada: B.B.A · Alcance: arma · Duração: 3 rodadas · Limite: 1 vez por combate",
+      "tags": [
+        "ataque",
+        "furtivo",
+        "final"
+      ]
+    },
+    {
+      "nome": "Nota Cortante",
+      "classes": [
+        "Fauno (Herdeiro)"
+      ],
+      "nivelMinimo": 1,
+      "evoluiDe": null,
+      "custoEssencia": null,
+      "danoEfeito": "1d4 de som",
+      "descricao": "Um assobio agudo que fere como lâmina. O alvo precisa estar ao alcance da sua voz.\nJogada: B.B.M · Alcance: 15 m",
+      "tags": [
+        "ataque",
+        "música"
+      ]
+    },
+    {
+      "nome": "Melodia de Alento",
+      "classes": [
+        "Fauno (Herdeiro)"
+      ],
+      "nivelMinimo": 3,
+      "evoluiDe": null,
+      "custoEssencia": 1,
+      "danoEfeito": "+2 no próximo teste",
+      "descricao": "Um aliado que ouve sua música deixa de estar Amedrontado. O próximo teste dele tem +2.\nJogada: não precisa · Alcance: 15 m · Duração: até a sua próxima vez",
+      "tags": [
+        "apoio",
+        "música"
+      ]
+    },
+    {
+      "nome": "Memória do Sangue",
+      "classes": [
+        "Fauno (Herdeiro)"
+      ],
+      "nivelMinimo": 5,
+      "evoluiDe": null,
+      "custoEssencia": 2,
+      "danoEfeito": "1 resposta de sim ou não",
+      "descricao": "Você toca um lugar ou objeto e pergunta aos seus antepassados. Eles respondem sim ou não sobre o que já aconteceu ali.\nJogada: não precisa · Alcance: toque",
+      "tags": [
+        "herança",
+        "conhecimento"
+      ]
+    },
+    {
+      "nome": "Acorde de Espinhos",
+      "classes": [
+        "Fauno (Herdeiro)"
+      ],
+      "nivelMinimo": 8,
+      "evoluiDe": "Nota Cortante",
+      "custoEssencia": 4,
+      "danoEfeito": "2d6 de perfuração",
+      "descricao": "Espinhos brotam do chão no ritmo da música. O alvo não anda até a sua próxima vez.\nJogada: B.B.M · Alcance: 15 m · Duração: até a sua próxima vez · Sem gastar essência: 1d6",
+      "tags": [
+        "ataque",
+        "música",
+        "natureza"
+      ]
+    },
+    {
+      "nome": "Compasso da Caçada",
+      "classes": [
+        "Fauno (Herdeiro)"
+      ],
+      "nivelMinimo": 11,
+      "evoluiDe": "Melodia de Alento",
+      "custoEssencia": 4,
+      "danoEfeito": "+2 em B.B.A e B.B.M para até 3",
+      "descricao": "Sua música marca o ritmo da luta. Até 3 aliados têm +2 em B.B.A e B.B.M.\nJogada: não precisa · Alcance: 15 m · Duração: 3 rodadas",
+      "tags": [
+        "apoio",
+        "música"
+      ]
+    },
+    {
+      "nome": "Espelho dos Avós",
+      "classes": [
+        "Fauno (Herdeiro)"
+      ],
+      "nivelMinimo": 14,
+      "evoluiDe": "Memória do Sangue",
+      "custoEssencia": 5,
+      "danoEfeito": "+5 em uma aptidão",
+      "descricao": "Um antepassado empresta o que sabia fazer. Escolha uma aptidão: seus testes com ela têm +5.\nJogada: não precisa · Alcance: você · Duração: 1 cena",
+      "tags": [
+        "herança"
+      ]
+    },
+    {
+      "nome": "Dança dos Cipós",
+      "classes": [
+        "Fauno (Herdeiro)"
+      ],
+      "nivelMinimo": 17,
+      "evoluiDe": "Acorde de Espinhos",
+      "custoEssencia": 8,
+      "danoEfeito": "3d6 de contusão em área",
+      "descricao": "Cipós chicoteiam um círculo de 4 metros de raio. Os inimigos atingidos não andam até a sua próxima vez.\nJogada: B.B.M · Alcance: 20 m · Duração: até a sua próxima vez · Sem gastar essência: 1d8",
+      "tags": [
+        "ataque",
+        "área",
+        "natureza"
+      ]
+    },
+    {
+      "nome": "Festa no Bosque",
+      "classes": [
+        "Fauno (Herdeiro)"
+      ],
+      "nivelMinimo": 20,
+      "evoluiDe": "Compasso da Caçada",
+      "custoEssencia": 7,
+      "danoEfeito": "Recupera 2d6 de vida, até 4 aliados",
+      "descricao": "Ninguém resiste à alegria da canção. Até 4 aliados recuperam 2d6 de vida e ficam Inspirados.\nJogada: não precisa · Alcance: 15 m",
+      "tags": [
+        "apoio",
+        "cura",
+        "música"
+      ]
+    },
+    {
+      "nome": "Chamar o Antepassado",
+      "classes": [
+        "Fauno (Herdeiro)"
+      ],
+      "nivelMinimo": 23,
+      "evoluiDe": "Espelho dos Avós",
+      "custoEssencia": 9,
+      "danoEfeito": "3d6 de dano por rodada",
+      "descricao": "O espírito de um antepassado luta ao seu lado. Na sua vez, sem gastar sua ação, ele ataca um inimigo.\nJogada: B.B.M · Alcance: 10 m · Duração: 3 rodadas",
+      "tags": [
+        "herança",
+        "invocação"
+      ]
+    },
+    {
+      "nome": "Coro da Mata",
+      "classes": [
+        "Fauno (Herdeiro)"
+      ],
+      "nivelMinimo": 26,
+      "evoluiDe": "Dança dos Cipós",
+      "custoEssencia": 12,
+      "danoEfeito": "5d6 de som em área",
+      "descricao": "Cada árvore, bicho e pedra canta com você num círculo de 5 metros de raio. Os inimigos atingidos ficam Atordoados.\nJogada: B.B.M · Alcance: 25 m · Duração: 1 rodada · Sem gastar essência: 2d6",
+      "tags": [
+        "ataque",
+        "área",
+        "música",
+        "natureza"
+      ]
+    },
+    {
+      "nome": "Ciranda Sem Fim",
+      "classes": [
+        "Fauno (Herdeiro)"
+      ],
+      "nivelMinimo": 29,
+      "evoluiDe": "Festa no Bosque",
+      "custoEssencia": 10,
+      "danoEfeito": "+3 em todos os testes do grupo",
+      "descricao": "Você e todos os aliados que ouvem têm +3 em todos os testes. Na hora em que ela começa, cada um recupera 2d8 de vida.\nJogada: não precisa · Alcance: 20 m · Duração: 3 rodadas",
+      "tags": [
+        "apoio",
+        "cura",
+        "música"
+      ]
+    },
+    {
+      "nome": "Conselho da Linhagem",
+      "classes": [
+        "Fauno (Herdeiro)"
+      ],
+      "nivelMinimo": 32,
+      "evoluiDe": "Chamar o Antepassado",
+      "custoEssencia": 13,
+      "danoEfeito": "4d6 de dano por rodada, -8 no dano recebido",
+      "descricao": "Três antepassados respondem ao chamado. A cada rodada, um ataca por você sem gastar sua ação, e os outros tiram 8 do dano do primeiro golpe contra você.\nJogada: B.B.M · Alcance: 10 m · Duração: 3 rodadas",
+      "tags": [
+        "herança",
+        "invocação",
+        "defesa"
+      ]
+    },
+    {
+      "nome": "Coroa do Bosque",
+      "classes": [
+        "Fauno (Herdeiro)"
+      ],
+      "nivelMinimo": 35,
+      "evoluiDe": null,
+      "custoEssencia": 22,
+      "danoEfeito": "3d6 por rodada em área",
+      "descricao": "A terra reconhece o herdeiro e obedece, num círculo de 10 metros em volta de você. A cada rodada, os inimigos ali levam 3d6 e os aliados recuperam 1d8 de vida.\nJogada: B.B.M · Alcance: 10 m em volta · Duração: 3 rodadas · Limite: 1 vez por combate",
+      "tags": [
+        "área",
+        "natureza",
+        "herança",
+        "final"
+      ]
+    },
+    {
+      "nome": "Centelha Arcana",
+      "classes": [
+        "Mago"
+      ],
+      "nivelMinimo": 1,
+      "evoluiDe": null,
+      "custoEssencia": null,
+      "danoEfeito": "1d4 de energia",
+      "descricao": "Um ponto de luz sai da ponta dos seus dedos e acerta o alvo.\nJogada: B.B.M · Alcance: 15 m",
+      "tags": [
+        "ataque",
+        "arcano"
+      ]
+    },
+    {
+      "nome": "Véu Translúcido",
+      "classes": [
+        "Mago"
+      ],
+      "nivelMinimo": 3,
+      "evoluiDe": null,
+      "custoEssencia": 1,
+      "danoEfeito": "Reduz 1d4 do dano",
+      "descricao": "Reação: uma lâmina de ar endurece entre você e o golpe. O dano cai 1d4.\nJogada: não precisa · Alcance: você",
+      "tags": [
+        "defesa",
+        "reação"
+      ]
+    },
+    {
+      "nome": "Ler a Trama",
+      "classes": [
+        "Mago"
+      ],
+      "nivelMinimo": 5,
+      "evoluiDe": null,
+      "custoEssencia": 2,
+      "danoEfeito": "Revela a magia",
+      "descricao": "Você enxerga os fios de uma magia, item ou lugar encantado. Descobre o que ela faz, há quanto tempo está ali e se é perigosa.\nJogada: Raciocínio · Alcance: 10 m",
+      "tags": [
+        "arcano",
+        "conhecimento"
+      ]
+    },
+    {
+      "nome": "Lança de Fogo",
+      "classes": [
+        "Mago"
+      ],
+      "nivelMinimo": 8,
+      "evoluiDe": "Centelha Arcana",
+      "custoEssencia": 4,
+      "danoEfeito": "2d6 de fogo",
+      "descricao": "Uma lança de chamas voa em linha reta até o alvo. Ela acende o que for de palha, pano ou madeira seca.\nJogada: B.B.M · Alcance: 20 m · Sem gastar essência: 1d6",
+      "tags": [
+        "ataque",
+        "fogo"
+      ]
+    },
+    {
+      "nome": "Parede de Vidro",
+      "classes": [
+        "Mago"
+      ],
+      "nivelMinimo": 11,
+      "evoluiDe": "Véu Translúcido",
+      "custoEssencia": 4,
+      "danoEfeito": "Reduz 2d6 do dano",
+      "descricao": "Reação: o véu protege você ou um aliado próximo. O dano de um ataque físico ou mágico cai 2d6.\nJogada: não precisa · Alcance: 10 m",
+      "tags": [
+        "defesa",
+        "reação"
+      ]
+    },
+    {
+      "nome": "Desatar o Nó",
+      "classes": [
+        "Mago"
+      ],
+      "nivelMinimo": 14,
+      "evoluiDe": "Ler a Trama",
+      "custoEssencia": 5,
+      "danoEfeito": "Encerra 1 magia",
+      "descricao": "Você puxa o fio certo e a magia se desfaz. Vale para efeito em pessoa, objeto ou lugar.\nJogada: B.B.M contra B.B.M · Alcance: 20 m",
+      "tags": [
+        "arcano",
+        "controle"
+      ]
+    },
+    {
+      "nome": "Esfera Ardente",
+      "classes": [
+        "Mago"
+      ],
+      "nivelMinimo": 17,
+      "evoluiDe": "Lança de Fogo",
+      "custoEssencia": 8,
+      "danoEfeito": "3d6 de fogo em área",
+      "descricao": "A esfera estoura num círculo de 4 metros de raio. Uma jogada vale para todos ali dentro, amigos também.\nJogada: B.B.M · Alcance: 25 m · Sem gastar essência: 1d8",
+      "tags": [
+        "ataque",
+        "área",
+        "fogo"
+      ]
+    },
+    {
+      "nome": "Redoma",
+      "classes": [
+        "Mago"
+      ],
+      "nivelMinimo": 20,
+      "evoluiDe": "Parede de Vidro",
+      "custoEssencia": 7,
+      "danoEfeito": "Reduz 6 de cada golpe",
+      "descricao": "Uma cúpula cobre você e os aliados num raio de 3 metros. Cada golpe que vem de fora perde 6 de dano.\nJogada: não precisa · Alcance: 3 m em volta · Duração: 3 rodadas",
+      "tags": [
+        "defesa",
+        "apoio"
+      ]
+    },
+    {
+      "nome": "Costurar Magias",
+      "classes": [
+        "Mago"
+      ],
+      "nivelMinimo": 23,
+      "evoluiDe": "Desatar o Nó",
+      "custoEssencia": 9,
+      "danoEfeito": "2 habilidades na mesma vez",
+      "descricao": "Você amarra uma magia na outra. Nesta vez, use duas outras habilidades suas, pagando o custo de cada uma.\nJogada: não precisa · Alcance: você",
+      "tags": [
+        "arcano"
+      ]
+    },
+    {
+      "nome": "Rio de Brasas",
+      "classes": [
+        "Mago"
+      ],
+      "nivelMinimo": 26,
+      "evoluiDe": "Esfera Ardente",
+      "custoEssencia": 12,
+      "danoEfeito": "5d6 de fogo em linha",
+      "descricao": "Uma faixa de fogo corta o chão. Ela continua acesa por 2 rodadas, e quem pisar nela leva 2d6.\nJogada: B.B.M · Alcance: linha de 15 m · Duração: 2 rodadas · Sem gastar essência: 2d6",
+      "tags": [
+        "ataque",
+        "área",
+        "fogo"
+      ]
+    },
+    {
+      "nome": "Devolver ao Remetente",
+      "classes": [
+        "Mago"
+      ],
+      "nivelMinimo": 29,
+      "evoluiDe": "Redoma",
+      "custoEssencia": 10,
+      "danoEfeito": "Anula e devolve 4d6",
+      "descricao": "Reação: você vira uma magia contra quem a lançou. Se vencer a disputa, ela não faz efeito e o autor leva 4d6.\nJogada: B.B.M contra B.B.M · Alcance: 25 m",
+      "tags": [
+        "defesa",
+        "reação"
+      ]
+    },
+    {
+      "nome": "Reescrever a Regra",
+      "classes": [
+        "Mago"
+      ],
+      "nivelMinimo": 32,
+      "evoluiDe": "Costurar Magias",
+      "custoEssencia": 13,
+      "danoEfeito": "Refaz 1 dado",
+      "descricao": "Reação: depois de ver um d20 de qualquer pessoa, você manda rolar de novo. Você escolhe qual dos dois resultados vale.\nJogada: não precisa · Alcance: 30 m",
+      "tags": [
+        "arcano",
+        "reação"
+      ]
+    },
+    {
+      "nome": "Queda da Estrela",
+      "classes": [
+        "Mago"
+      ],
+      "nivelMinimo": 35,
+      "evoluiDe": null,
+      "custoEssencia": 22,
+      "danoEfeito": "8d6 de fogo em área",
+      "descricao": "Você chama uma estrela pelo nome e ela cai, num círculo de 8 metros de raio. Os inimigos atingidos ficam Caídos.\nJogada: B.B.M · Alcance: 50 m · Limite: 1 vez por combate",
+      "tags": [
+        "ataque",
+        "área",
+        "fogo",
+        "final"
+      ]
+    },
+    {
+      "nome": "Faísca Nervosa",
+      "classes": [
+        "Feiticeiro"
+      ],
+      "nivelMinimo": 1,
+      "evoluiDe": null,
+      "custoEssencia": null,
+      "danoEfeito": "1d4 de raio",
+      "descricao": "A energia escapa da sua mão antes de você pensar. Ela acerta um alvo que você vê.\nJogada: B.B.M · Alcance: 12 m",
+      "tags": [
+        "ataque",
+        "raio"
+      ]
+    },
+    {
+      "nome": "Pele Elétrica",
+      "classes": [
+        "Feiticeiro"
+      ],
+      "nivelMinimo": 3,
+      "evoluiDe": null,
+      "custoEssencia": 1,
+      "danoEfeito": "1d4 de raio em quem tocar",
+      "descricao": "Reação: quem acerta você corpo a corpo leva um choque. O choque não precisa de jogada.\nJogada: não precisa · Alcance: você",
+      "tags": [
+        "defesa",
+        "raio",
+        "reação"
+      ]
+    },
+    {
+      "nome": "Magia à Flor da Pele",
+      "classes": [
+        "Feiticeiro"
+      ],
+      "nivelMinimo": 5,
+      "evoluiDe": null,
+      "custoEssencia": 2,
+      "danoEfeito": "+1d6 na próxima habilidade",
+      "descricao": "Você deixa a energia subir sem gastar a vez. Sua próxima habilidade de dano soma 1d6.\nJogada: não precisa · Alcance: você · Duração: até a sua próxima vez",
+      "tags": [
+        "descontrole"
+      ]
+    },
+    {
+      "nome": "Raio Bifurcado",
+      "classes": [
+        "Feiticeiro"
+      ],
+      "nivelMinimo": 8,
+      "evoluiDe": "Faísca Nervosa",
+      "custoEssencia": 4,
+      "danoEfeito": "2d6 de raio e 1d6 no segundo",
+      "descricao": "O raio acerta um alvo e salta para outro a até 5 metros dele. Uma jogada vale para os dois.\nJogada: B.B.M · Alcance: 15 m · Sem gastar essência: 1d6",
+      "tags": [
+        "ataque",
+        "raio"
+      ]
+    },
+    {
+      "nome": "Passo de Relâmpago",
+      "classes": [
+        "Feiticeiro"
+      ],
+      "nivelMinimo": 11,
+      "evoluiDe": "Pele Elétrica",
+      "custoEssencia": 4,
+      "danoEfeito": "Desvia, anda 5 m e causa 1d8",
+      "descricao": "Reação: você vira raio e sai de onde o golpe vinha, com +3 em Reflexo. Se escapar, quem atacou corpo a corpo leva 1d8.\nJogada: Reflexo · Alcance: 5 m",
+      "tags": [
+        "defesa",
+        "movimento",
+        "reação"
+      ]
+    },
+    {
+      "nome": "Empurrar a Sorte",
+      "classes": [
+        "Feiticeiro"
+      ],
+      "nivelMinimo": 14,
+      "evoluiDe": "Magia à Flor da Pele",
+      "custoEssencia": 5,
+      "danoEfeito": "Rola o B.B.M de novo",
+      "descricao": "Depois de errar um teste de B.B.M, role outra vez e fique com o segundo resultado. Se acertar assim, some 1d6 ao dano.\nJogada: B.B.M · Alcance: você",
+      "tags": [
+        "descontrole"
+      ]
+    },
+    {
+      "nome": "Corrente Viva",
+      "classes": [
+        "Feiticeiro"
+      ],
+      "nivelMinimo": 17,
+      "evoluiDe": "Raio Bifurcado",
+      "custoEssencia": 8,
+      "danoEfeito": "4d6, 3d6, 2d6 e 1d6 de raio",
+      "descricao": "O raio salta por até 4 inimigos, cada um a até 5 metros do anterior, e enfraquece a cada salto. Uma jogada vale para todos.\nJogada: B.B.M · Alcance: 20 m · Sem gastar essência: 1d8",
+      "tags": [
+        "ataque",
+        "raio"
+      ]
+    },
+    {
+      "nome": "Corpo de Tempestade",
+      "classes": [
+        "Feiticeiro"
+      ],
+      "nivelMinimo": 20,
+      "evoluiDe": "Passo de Relâmpago",
+      "custoEssencia": 7,
+      "danoEfeito": "+3 em Reflexo e 2d6 em quem tocar",
+      "descricao": "Raios correm pela sua pele. Você tem +3 em Reflexo, e quem acerta você corpo a corpo leva 2d6.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas",
+      "tags": [
+        "defesa",
+        "raio"
+      ]
+    },
+    {
+      "nome": "Transbordar",
+      "classes": [
+        "Feiticeiro"
+      ],
+      "nivelMinimo": 23,
+      "evoluiDe": "Empurrar a Sorte",
+      "custoEssencia": 9,
+      "danoEfeito": "+2d6 e mais 1 alvo",
+      "descricao": "A magia não cabe em você. Sua próxima habilidade de dano soma 2d6 e atinge mais um inimigo à sua escolha, ao alcance dela.\nJogada: não precisa · Alcance: você · Duração: até a sua próxima vez",
+      "tags": [
+        "descontrole"
+      ]
+    },
+    {
+      "nome": "Tempestade na Palma",
+      "classes": [
+        "Feiticeiro"
+      ],
+      "nivelMinimo": 26,
+      "evoluiDe": "Corrente Viva",
+      "custoEssencia": 12,
+      "danoEfeito": "7d6 de raio",
+      "descricao": "Você segura um temporal inteiro e o descarrega num alvo só. Ele fica Atordoado.\nJogada: B.B.M · Alcance: 20 m · Duração: 1 rodada · Sem gastar essência: 2d6",
+      "tags": [
+        "ataque",
+        "raio"
+      ]
+    },
+    {
+      "nome": "Dois Clarões",
+      "classes": [
+        "Feiticeiro"
+      ],
+      "nivelMinimo": 29,
+      "evoluiDe": "Corpo de Tempestade",
+      "custoEssencia": 10,
+      "danoEfeito": "Metade dos golpes erra",
+      "descricao": "Um clarão igual a você luta ao seu lado. A cada golpe contra você, role 1d6: com 4, 5 ou 6, ele acerta o clarão.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas",
+      "tags": [
+        "defesa"
+      ]
+    },
+    {
+      "nome": "Dique Rompido",
+      "classes": [
+        "Feiticeiro"
+      ],
+      "nivelMinimo": 32,
+      "evoluiDe": "Transbordar",
+      "custoEssencia": 13,
+      "danoEfeito": "+3d6 em cada habilidade de dano",
+      "descricao": "Você para de segurar. Suas habilidades de dano somam 3d6, mas cada uma também tira 1d6 da sua vida.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas",
+      "tags": [
+        "descontrole"
+      ]
+    },
+    {
+      "nome": "Coração do Trovão",
+      "classes": [
+        "Feiticeiro"
+      ],
+      "nivelMinimo": 35,
+      "evoluiDe": null,
+      "custoEssencia": 22,
+      "danoEfeito": "10d6 de raio e 4d6 em volta",
+      "descricao": "Por um instante, você é o próprio trovão. O alvo leva 10d6, e os outros inimigos a até 5 metros dele levam 4d6.\nJogada: B.B.M · Alcance: 30 m · Limite: 1 vez por combate",
+      "tags": [
+        "ataque",
+        "área",
+        "raio",
+        "final"
+      ]
+    },
+    {
+      "nome": "Toque Gelado",
+      "classes": [
+        "Necromante"
+      ],
+      "nivelMinimo": 1,
+      "evoluiDe": null,
+      "custoEssencia": null,
+      "danoEfeito": "1d4 de frio",
+      "descricao": "Uma mão pálida aparece ao lado do alvo e encosta nele.\nJogada: B.B.M · Alcance: 12 m",
+      "tags": [
+        "ataque",
+        "frio"
+      ]
+    },
+    {
+      "nome": "Sussurro da Cova",
+      "classes": [
+        "Necromante"
+      ],
+      "nivelMinimo": 3,
+      "evoluiDe": null,
+      "custoEssencia": 1,
+      "danoEfeito": "1 alvo fica Amedrontado",
+      "descricao": "Você fala com a voz de alguém que o alvo perdeu. Se vencer a disputa, ele fica Amedrontado.\nJogada: B.B.M contra Raciocínio · Alcance: 10 m · Duração: 3 rodadas",
+      "tags": [
+        "controle",
+        "medo"
+      ]
+    },
+    {
+      "nome": "Ossos Obedientes",
+      "classes": [
+        "Necromante"
+      ],
+      "nivelMinimo": 5,
+      "evoluiDe": null,
+      "custoEssencia": 2,
+      "danoEfeito": "1 ajudante de ossos",
+      "descricao": "Ossos pequenos se juntam num bicho do tamanho de um gato. Ele carrega, espia e abre portas, e você vê pelos olhos dele, mas não luta.\nJogada: não precisa · Alcance: 5 m · Duração: 1 cena",
+      "tags": [
+        "invocação",
+        "ossos"
+      ]
+    },
+    {
+      "nome": "Sede de Vida",
+      "classes": [
+        "Necromante"
+      ],
+      "nivelMinimo": 8,
+      "evoluiDe": "Toque Gelado",
+      "custoEssencia": 4,
+      "danoEfeito": "2d6 de frio, recupera 1d6",
+      "descricao": "Você puxa o calor do alvo para si. Se acertar, recupera 1d6 de vida.\nJogada: B.B.M · Alcance: 12 m · Sem gastar essência: 1d6",
+      "tags": [
+        "ataque",
+        "frio",
+        "cura"
+      ]
+    },
+    {
+      "nome": "Cheiro de Terra",
+      "classes": [
+        "Necromante"
+      ],
+      "nivelMinimo": 11,
+      "evoluiDe": "Sussurro da Cova",
+      "custoEssencia": 4,
+      "danoEfeito": "Até 3 alvos Amedrontados",
+      "descricao": "O ar cheira a sepultura aberta. Até 3 inimigos que perderem a disputa ficam Amedrontados e não chegam perto de você.\nJogada: B.B.M contra Raciocínio · Alcance: 15 m · Duração: 3 rodadas",
+      "tags": [
+        "controle",
+        "medo"
+      ]
+    },
+    {
+      "nome": "Servo de Ossos",
+      "classes": [
+        "Necromante"
+      ],
+      "nivelMinimo": 14,
+      "evoluiDe": "Ossos Obedientes",
+      "custoEssencia": 5,
+      "danoEfeito": "1d8 de dano por rodada",
+      "descricao": "Um esqueleto se levanta e luta por você, com 10 de vida. Na sua vez, sem gastar sua ação, ele ataca.\nJogada: B.B.M · Alcance: 5 m · Duração: 5 rodadas",
+      "tags": [
+        "invocação",
+        "ossos"
+      ]
+    },
+    {
+      "nome": "Mão da Cova",
+      "classes": [
+        "Necromante"
+      ],
+      "nivelMinimo": 17,
+      "evoluiDe": "Sede de Vida",
+      "custoEssencia": 8,
+      "danoEfeito": "4d6 de frio, recupera 1d8",
+      "descricao": "Braços gelados saem do chão e seguram o alvo, que não anda até a sua próxima vez. Se acertar, você recupera 1d8 de vida.\nJogada: B.B.M · Alcance: 20 m · Duração: até a sua próxima vez · Sem gastar essência: 1d8",
+      "tags": [
+        "ataque",
+        "frio",
+        "controle"
+      ]
+    },
+    {
+      "nome": "Vigília dos Mortos",
+      "classes": [
+        "Necromante"
+      ],
+      "nivelMinimo": 20,
+      "evoluiDe": "Cheiro de Terra",
+      "custoEssencia": 7,
+      "danoEfeito": "-3 em Bloqueio e Esquiva em área",
+      "descricao": "Rostos sem corpo cercam os inimigos num raio de 5 metros de você. Eles têm -3 em Bloqueio e Esquiva e não recuperam vida.\nJogada: não precisa · Alcance: 5 m em volta · Duração: 3 rodadas",
+      "tags": [
+        "controle",
+        "medo"
+      ]
+    },
+    {
+      "nome": "Guarda Sepulcral",
+      "classes": [
+        "Necromante"
+      ],
+      "nivelMinimo": 23,
+      "evoluiDe": "Servo de Ossos",
+      "custoEssencia": 9,
+      "danoEfeito": "2 ataques de 1d10 por rodada",
+      "descricao": "Dois guerreiros mortos obedecem, com 20 de vida cada. Na sua vez, sem gastar sua ação, cada um ataca ou protege alguém.\nJogada: B.B.M · Alcance: 5 m · Duração: 5 rodadas",
+      "tags": [
+        "invocação",
+        "ossos"
+      ]
+    },
+    {
+      "nome": "Colheita Pálida",
+      "classes": [
+        "Necromante"
+      ],
+      "nivelMinimo": 26,
+      "evoluiDe": "Mão da Cova",
+      "custoEssencia": 12,
+      "danoEfeito": "4d6 de frio em área, recupera 2d8",
+      "descricao": "O frio varre um círculo de 5 metros de raio. Se acertar ao menos um inimigo, você recupera 2d8 de vida.\nJogada: B.B.M · Alcance: 25 m · Sem gastar essência: 2d6",
+      "tags": [
+        "ataque",
+        "área",
+        "frio",
+        "cura"
+      ]
+    },
+    {
+      "nome": "Um Pé do Outro Lado",
+      "classes": [
+        "Necromante"
+      ],
+      "nivelMinimo": 29,
+      "evoluiDe": "Vigília dos Mortos",
+      "custoEssencia": 10,
+      "danoEfeito": "Fica com 1 de vida, sem sofrer dano",
+      "descricao": "Reação: quando um golpe levaria sua vida a zero, você fica com 1. Até a sua próxima vez, nenhum dano atinge você.\nJogada: não precisa · Alcance: você · Duração: até a sua próxima vez",
+      "tags": [
+        "defesa",
+        "reação"
+      ]
+    },
+    {
+      "nome": "Procissão dos Caídos",
+      "classes": [
+        "Necromante"
+      ],
+      "nivelMinimo": 32,
+      "evoluiDe": "Guarda Sepulcral",
+      "custoEssencia": 13,
+      "danoEfeito": "4d6 de dano por rodada em área",
+      "descricao": "Uma fila de mortos anda à sua frente e conta como um só, com 50 de vida. Na sua vez, sem gastar sua ação, ela ataca todos num raio de 3 metros.\nJogada: B.B.M · Alcance: 10 m · Duração: 5 rodadas",
+      "tags": [
+        "invocação",
+        "ossos",
+        "área"
+      ]
+    },
+    {
+      "nome": "Abrir o Portão",
+      "classes": [
+        "Necromante"
+      ],
+      "nivelMinimo": 35,
+      "evoluiDe": null,
+      "custoEssencia": 22,
+      "danoEfeito": "7d6 de frio em área",
+      "descricao": "O portão se abre num círculo de 8 metros de raio. Quem cair ali levanta como servo seu por 3 rodadas e ataca com 2d6.\nJogada: B.B.M · Alcance: 30 m · Duração: 3 rodadas · Limite: 1 vez por combate",
+      "tags": [
+        "ataque",
+        "área",
+        "frio",
+        "invocação",
+        "final"
+      ]
+    },
+    {
+      "nome": "Palavra de Luz",
+      "classes": [
+        "Sacerdote"
+      ],
+      "nivelMinimo": 1,
+      "evoluiDe": null,
+      "custoEssencia": null,
+      "danoEfeito": "1d4 de luz",
+      "descricao": "Você diz uma palavra sagrada e ela queima. Contra mortos-vivos, use 1d6.\nJogada: B.B.M · Alcance: 12 m",
+      "tags": [
+        "ataque",
+        "luz"
+      ]
+    },
+    {
+      "nome": "Fechar Feridas",
+      "classes": [
+        "Sacerdote"
+      ],
+      "nivelMinimo": 3,
+      "evoluiDe": null,
+      "custoEssencia": 1,
+      "danoEfeito": "Recupera 1d6 de vida",
+      "descricao": "Você toca alguém e a ferida se fecha. A pessoa deixa de estar Sangrando.\nJogada: não precisa · Alcance: toque",
+      "tags": [
+        "cura"
+      ]
+    },
+    {
+      "nome": "Selo da Bênção",
+      "classes": [
+        "Sacerdote"
+      ],
+      "nivelMinimo": 5,
+      "evoluiDe": null,
+      "custoEssencia": 2,
+      "danoEfeito": "Abençoado",
+      "descricao": "Você marca a testa de um aliado. Ele fica Abençoado.\nJogada: não precisa · Alcance: toque · Duração: até descansar",
+      "tags": [
+        "fé",
+        "apoio"
+      ]
+    },
+    {
+      "nome": "Martelo de Luz",
+      "classes": [
+        "Sacerdote"
+      ],
+      "nivelMinimo": 8,
+      "evoluiDe": "Palavra de Luz",
+      "custoEssencia": 4,
+      "danoEfeito": "2d6 de luz",
+      "descricao": "Um martelo feito de luz desce sobre o alvo. Ele fica Cego até a sua próxima vez.\nJogada: B.B.M · Alcance: 15 m · Duração: até a sua próxima vez · Sem gastar essência: 1d6",
+      "tags": [
+        "ataque",
+        "luz"
+      ]
+    },
+    {
+      "nome": "Bálsamo da Fé",
+      "classes": [
+        "Sacerdote"
+      ],
+      "nivelMinimo": 11,
+      "evoluiDe": "Fechar Feridas",
+      "custoEssencia": 4,
+      "danoEfeito": "Recupera 2d8 de vida",
+      "descricao": "Sua oração alcança um aliado à distância. Ele deixa de estar Sangrando ou Envenenado.\nJogada: não precisa · Alcance: 10 m",
+      "tags": [
+        "cura"
+      ]
+    },
+    {
+      "nome": "Juramento Partilhado",
+      "classes": [
+        "Sacerdote"
+      ],
+      "nivelMinimo": 14,
+      "evoluiDe": "Selo da Bênção",
+      "custoEssencia": 5,
+      "danoEfeito": "Divide o dano ao meio",
+      "descricao": "Você e um aliado juram proteger um ao outro. O dano que um dos dois sofrer é dividido em partes iguais.\nJogada: não precisa · Alcance: 10 m · Duração: 3 rodadas",
+      "tags": [
+        "fé",
+        "defesa"
+      ]
+    },
+    {
+      "nome": "Julgamento",
+      "classes": [
+        "Sacerdote"
+      ],
+      "nivelMinimo": 17,
+      "evoluiDe": "Martelo de Luz",
+      "custoEssencia": 8,
+      "danoEfeito": "4d6 de luz",
+      "descricao": "A luz pesa mais sobre quem feriu os seus. Se o alvo causou dano a um aliado desde a sua última vez, some 1d6.\nJogada: B.B.M · Alcance: 20 m · Sem gastar essência: 1d8",
+      "tags": [
+        "ataque",
+        "luz"
+      ]
+    },
+    {
+      "nome": "Círculo de Cura",
+      "classes": [
+        "Sacerdote"
+      ],
+      "nivelMinimo": 20,
+      "evoluiDe": "Bálsamo da Fé",
+      "custoEssencia": 7,
+      "danoEfeito": "Recupera 2d8 de vida, até 4 aliados",
+      "descricao": "Até 4 aliados à sua volta recuperam vida ao mesmo tempo. Cada um se livra de uma condição ruim.\nJogada: não precisa · Alcance: 6 m em volta",
+      "tags": [
+        "cura",
+        "apoio"
+      ]
+    },
+    {
+      "nome": "Solo Sagrado",
+      "classes": [
+        "Sacerdote"
+      ],
+      "nivelMinimo": 23,
+      "evoluiDe": "Juramento Partilhado",
+      "custoEssencia": 9,
+      "danoEfeito": "Reduz 6 de cada golpe",
+      "descricao": "O chão num raio de 5 metros vira templo. Cada golpe contra um aliado ali dentro perde 6 de dano, e mortos-vivos não entram.\nJogada: não precisa · Alcance: 5 m em volta · Duração: 3 rodadas",
+      "tags": [
+        "fé",
+        "defesa",
+        "apoio"
+      ]
+    },
+    {
+      "nome": "Aurora Sem Sombra",
+      "classes": [
+        "Sacerdote"
+      ],
+      "nivelMinimo": 26,
+      "evoluiDe": "Julgamento",
+      "custoEssencia": 12,
+      "danoEfeito": "5d6 de luz em área",
+      "descricao": "O dia nasce num círculo de 6 metros de raio e só queima seus inimigos. Os atingidos ficam Cegos até a sua próxima vez.\nJogada: B.B.M · Alcance: 25 m · Duração: até a sua próxima vez · Sem gastar essência: 2d6",
+      "tags": [
+        "ataque",
+        "área",
+        "luz"
+      ]
+    },
+    {
+      "nome": "Levantar o Caído",
+      "classes": [
+        "Sacerdote"
+      ],
+      "nivelMinimo": 29,
+      "evoluiDe": "Círculo de Cura",
+      "custoEssencia": 10,
+      "danoEfeito": "Recupera 6d8 de vida",
+      "descricao": "Um aliado recupera 6d8 de vida, mesmo que tenha chegado a zero nas últimas 3 rodadas. Ele se levanta na hora e se livra de todas as condições ruins.\nJogada: não precisa · Alcance: 10 m",
+      "tags": [
+        "cura"
+      ]
+    },
+    {
+      "nome": "Uma Só Ordem",
+      "classes": [
+        "Sacerdote"
+      ],
+      "nivelMinimo": 32,
+      "evoluiDe": "Solo Sagrado",
+      "custoEssencia": 13,
+      "danoEfeito": "Inimigos obedecem 1 ordem",
+      "descricao": "Você diz \"larguem\", \"ajoelhem\" ou \"saiam\", com a voz de quem você serve. Cada inimigo que perder a disputa gasta a próxima vez obedecendo.\nJogada: B.B.M contra Raciocínio · Alcance: 15 m · Duração: até a sua próxima vez",
+      "tags": [
+        "fé",
+        "controle"
+      ]
+    },
+    {
+      "nome": "Intercessão",
+      "classes": [
+        "Sacerdote"
+      ],
+      "nivelMinimo": 35,
+      "evoluiDe": null,
+      "custoEssencia": 22,
+      "danoEfeito": "Recupera 6d8 de vida, grupo todo",
+      "descricao": "Você pede, e alguém responde. Você e todos os aliados recuperam 6d8 de vida, se livram das condições ruins e ficam Abençoados.\nJogada: não precisa · Alcance: 20 m · Limite: 1 vez por combate",
+      "tags": [
+        "cura",
+        "fé",
+        "final"
+      ]
+    },
+    {
+      "nome": "Corte e Sai",
+      "classes": [
+        "Ladrão"
+      ],
+      "nivelMinimo": 1,
+      "evoluiDe": null,
+      "custoEssencia": null,
+      "danoEfeito": "Dano da arma e anda 2 m",
+      "descricao": "Você corta e já está saindo. Depois do ataque, anda 2 metros sem que o alvo possa reagir.\nJogada: Reflexo · Alcance: arma",
+      "tags": [
+        "ataque",
+        "movimento"
+      ]
+    },
+    {
+      "nome": "Pés Leves",
+      "classes": [
+        "Ladrão"
+      ],
+      "nivelMinimo": 3,
+      "evoluiDe": null,
+      "custoEssencia": 1,
+      "danoEfeito": "+3 em Furtividade e Acrobacia",
+      "descricao": "Você pisa onde ninguém pisaria. Tem +3 em Furtividade e Acrobacia e não se machuca em quedas de até 6 metros.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas",
+      "tags": [
+        "movimento",
+        "truque"
+      ]
+    },
+    {
+      "nome": "Dedos de Seda",
+      "classes": [
+        "Ladrão"
+      ],
+      "nivelMinimo": 5,
+      "evoluiDe": null,
+      "custoEssencia": 2,
+      "danoEfeito": "Pega 1 objeto, +5 no teste",
+      "descricao": "Você tira algo do bolso ou do cinto de alguém, até no meio da luta. O teste de Prestidigitação tem +5.\nJogada: Prestidigitação contra Percepção · Alcance: toque",
+      "tags": [
+        "furto"
+      ]
+    },
+    {
+      "nome": "Golpe Baixo",
+      "classes": [
+        "Ladrão"
+      ],
+      "nivelMinimo": 8,
+      "evoluiDe": "Corte e Sai",
+      "custoEssencia": 3,
+      "danoEfeito": "Dano da arma + 1d6",
+      "descricao": "Areia nos olhos, chute no joelho: vale tudo. O alvo fica Caído.\nJogada: Reflexo · Alcance: arma",
+      "tags": [
+        "ataque",
+        "truque"
+      ]
+    },
+    {
+      "nome": "Liso como Peixe",
+      "classes": [
+        "Ladrão"
+      ],
+      "nivelMinimo": 11,
+      "evoluiDe": "Pés Leves",
+      "custoEssencia": 3,
+      "danoEfeito": "+3 em Esquiva e sai 3 m",
+      "descricao": "Reação: você escorrega de um golpe ou de quem segura você, com +3 em Esquiva. Se escapar, anda 3 metros.\nJogada: Esquiva · Alcance: você",
+      "tags": [
+        "defesa",
+        "movimento",
+        "reação"
+      ]
+    },
+    {
+      "nome": "Troca de Mãos",
+      "classes": [
+        "Ladrão"
+      ],
+      "nivelMinimo": 14,
+      "evoluiDe": "Dedos de Seda",
+      "custoEssencia": 5,
+      "danoEfeito": "Toma o que o alvo segura",
+      "descricao": "A arma ou o objeto que estava na mão do alvo passa para a sua. Outra coisa que você carrega pode ficar no lugar.\nJogada: Prestidigitação contra Percepção · Alcance: 2 m",
+      "tags": [
+        "furto"
+      ]
+    },
+    {
+      "nome": "Distração e Faca",
+      "classes": [
+        "Ladrão"
+      ],
+      "nivelMinimo": 17,
+      "evoluiDe": "Golpe Baixo",
+      "custoEssencia": 6,
+      "danoEfeito": "2 ataques, dano da arma + 1d6 cada",
+      "descricao": "Uma mão chama a atenção e a outra ataca. São dois ataques, no mesmo alvo ou em dois, cada um com a própria jogada.\nJogada: Reflexo, uma por ataque · Alcance: arma",
+      "tags": [
+        "ataque",
+        "truque"
+      ]
+    },
+    {
+      "nome": "Saída dos Fundos",
+      "classes": [
+        "Ladrão"
+      ],
+      "nivelMinimo": 20,
+      "evoluiDe": "Liso como Peixe",
+      "custoEssencia": 6,
+      "danoEfeito": "Tira o grupo do perigo",
+      "descricao": "Você sempre soube por onde sair. Você e até 2 aliados andam 10 metros na hora, passam por inimigos e ninguém reage.\nJogada: não precisa · Alcance: 5 m",
+      "tags": [
+        "movimento",
+        "apoio"
+      ]
+    },
+    {
+      "nome": "Furtar a Vez",
+      "classes": [
+        "Ladrão"
+      ],
+      "nivelMinimo": 23,
+      "evoluiDe": "Troca de Mãos",
+      "custoEssencia": 8,
+      "danoEfeito": "Age na hora; o alvo age por último",
+      "descricao": "Reação: você rouba o momento de um inimigo que ia agir. Você age no lugar dele, e ele só age no fim da rodada.\nJogada: Prestidigitação contra Percepção · Alcance: 10 m · Duração: 1 rodada",
+      "tags": [
+        "furto",
+        "reação"
+      ]
+    },
+    {
+      "nome": "Golpe de Mestre",
+      "classes": [
+        "Ladrão"
+      ],
+      "nivelMinimo": 26,
+      "evoluiDe": "Distração e Faca",
+      "custoEssencia": 9,
+      "danoEfeito": "Dano da arma + 3d8",
+      "descricao": "Você acerta e leva algo junto. Se quiser, fica com um objeto que estava na mão ou no cinto do alvo.\nJogada: Reflexo · Alcance: arma",
+      "tags": [
+        "ataque",
+        "furto"
+      ]
+    },
+    {
+      "nome": "Já Estava Longe",
+      "classes": [
+        "Ladrão"
+      ],
+      "nivelMinimo": 29,
+      "evoluiDe": "Saída dos Fundos",
+      "custoEssencia": 9,
+      "danoEfeito": "Anula 1 golpe",
+      "descricao": "Reação: o golpe acerta só a sua capa e não causa dano. Você aparece a até 15 metros dali, já escondido.\nJogada: não precisa · Alcance: 15 m",
+      "tags": [
+        "defesa",
+        "movimento",
+        "reação"
+      ]
+    },
+    {
+      "nome": "Roubar o Impossível",
+      "classes": [
+        "Ladrão"
+      ],
+      "nivelMinimo": 32,
+      "evoluiDe": "Furtar a Vez",
+      "custoEssencia": 11,
+      "danoEfeito": "Usa a habilidade de outro",
+      "descricao": "Você copia uma habilidade que viu nas últimas 3 rodadas, menos as de uso limitado. Use-a agora, uma vez, com a sua jogada e sem pagar o custo dela.\nJogada: Reflexo · Alcance: 30 m",
+      "tags": [
+        "furto"
+      ]
+    },
+    {
+      "nome": "O Grande Golpe",
+      "classes": [
+        "Ladrão"
+      ],
+      "nivelMinimo": 35,
+      "evoluiDe": null,
+      "custoEssencia": 20,
+      "danoEfeito": "1 preparo que já estava pronto",
+      "descricao": "Você revela que tinha planejado isto. Diga uma coisa possível que deixou pronta antes, como uma porta aberta, uma arma escondida ou um guarda comprado: agora é verdade.\nJogada: não precisa · Alcance: a cena · Limite: 1 vez por sessão",
+      "tags": [
+        "furto",
+        "truque",
+        "final"
+      ]
+    },
+    {
+      "nome": "Oferta Tentadora",
+      "classes": [
+        "Negociante"
+      ],
+      "nivelMinimo": 1,
+      "evoluiDe": null,
+      "custoEssencia": null,
+      "danoEfeito": "-2 no próximo ataque do alvo",
+      "descricao": "Você faz uma oferta no meio da confusão. Se vencer a disputa, o alvo hesita e o próximo ataque dele tem -2.\nJogada: Raciocínio contra Raciocínio · Alcance: 10 m · Duração: até a sua próxima vez",
+      "tags": [
+        "social",
+        "controle"
+      ]
+    },
+    {
+      "nome": "Bolsa Sem Fundo",
+      "classes": [
+        "Negociante"
+      ],
+      "nivelMinimo": 3,
+      "evoluiDe": null,
+      "custoEssencia": 1,
+      "danoEfeito": "1 objeto comum",
+      "descricao": "Você tinha um desses guardado. Tira da bolsa um objeto comum e pequeno, que se desfaz no fim da cena.\nJogada: não precisa · Alcance: você · Duração: 1 cena",
+      "tags": [
+        "estoque",
+        "truque"
+      ]
+    },
+    {
+      "nome": "Avaliar de Relance",
+      "classes": [
+        "Negociante"
+      ],
+      "nivelMinimo": 5,
+      "evoluiDe": null,
+      "custoEssencia": 2,
+      "danoEfeito": "Revela valor ou desejo",
+      "descricao": "Basta um olhar. Você sabe quanto vale um objeto e se é falso, ou o que uma pessoa mais quer agora.\nJogada: Percepção · Alcance: 10 m",
+      "tags": [
+        "negócio",
+        "conhecimento"
+      ]
+    },
+    {
+      "nome": "Preço pela Cabeça",
+      "classes": [
+        "Negociante"
+      ],
+      "nivelMinimo": 8,
+      "evoluiDe": "Oferta Tentadora",
+      "custoEssencia": 3,
+      "danoEfeito": "+1d6 de dano contra o alvo",
+      "descricao": "Você promete pagar por um inimigo. Os ataques de todos os aliados contra ele somam 1d6 de dano.\nJogada: não precisa · Alcance: 20 m · Duração: 2 rodadas",
+      "tags": [
+        "social",
+        "apoio"
+      ]
+    },
+    {
+      "nome": "Estoque de Emergência",
+      "classes": [
+        "Negociante"
+      ],
+      "nivelMinimo": 11,
+      "evoluiDe": "Bolsa Sem Fundo",
+      "custoEssencia": 3,
+      "danoEfeito": "2d6 de fogo ou 2d6 de cura",
+      "descricao": "Você joga o frasco certo na hora certa. Escolha: 2d6 de fogo num raio de 2 metros ou 2d6 de vida para um aliado.\nJogada: Raciocínio para atacar · Alcance: 10 m",
+      "tags": [
+        "estoque",
+        "cura"
+      ]
+    },
+    {
+      "nome": "Contrato de Palavra",
+      "classes": [
+        "Negociante"
+      ],
+      "nivelMinimo": 14,
+      "evoluiDe": "Avaliar de Relance",
+      "custoEssencia": 5,
+      "danoEfeito": "3d6 em quem quebrar",
+      "descricao": "Você e outra pessoa fecham um acordo de livre vontade. Quem quebrar leva 3d6 de dano, sem redução, e fica Amedrontado.\nJogada: não precisa · Alcance: toque · Duração: 1 semana",
+      "tags": [
+        "negócio",
+        "pacto"
+      ]
+    },
+    {
+      "nome": "Comprar a Briga",
+      "classes": [
+        "Negociante"
+      ],
+      "nivelMinimo": 17,
+      "evoluiDe": "Preço pela Cabeça",
+      "custoEssencia": 6,
+      "danoEfeito": "1 inimigo para de lutar",
+      "descricao": "Você acha o preço de um inimigo. Se vencer a disputa, ele sai da luta enquanto ninguém do seu grupo o atacar.\nJogada: Raciocínio contra Raciocínio · Alcance: 15 m · Duração: 3 rodadas",
+      "tags": [
+        "social",
+        "controle"
+      ]
+    },
+    {
+      "nome": "Encomenda Expressa",
+      "classes": [
+        "Negociante"
+      ],
+      "nivelMinimo": 20,
+      "evoluiDe": "Estoque de Emergência",
+      "custoEssencia": 6,
+      "danoEfeito": "+1d8 de dano ou -5 no dano recebido",
+      "descricao": "Você entrega a um aliado o equipamento que faltava. Escolha: os ataques dele somam 1d8, ou cada golpe contra ele perde 5 de dano.\nJogada: não precisa · Alcance: 10 m · Duração: 3 rodadas",
+      "tags": [
+        "estoque",
+        "apoio"
+      ]
+    },
+    {
+      "nome": "Cláusula Escondida",
+      "classes": [
+        "Negociante"
+      ],
+      "nivelMinimo": 23,
+      "evoluiDe": "Contrato de Palavra",
+      "custoEssencia": 8,
+      "danoEfeito": "Passa metade do dano a um inimigo",
+      "descricao": "Você lê em voz alta a letra miúda. Se vencer a disputa, metade do dano que um aliado à sua escolha sofrer vai para esse inimigo.\nJogada: Raciocínio contra Raciocínio · Alcance: 15 m · Duração: 3 rodadas",
+      "tags": [
+        "negócio",
+        "pacto"
+      ]
+    },
+    {
+      "nome": "Trocar de Lado",
+      "classes": [
+        "Negociante"
+      ],
+      "nivelMinimo": 26,
+      "evoluiDe": "Comprar a Briga",
+      "custoEssencia": 9,
+      "danoEfeito": "1 inimigo luta por você",
+      "descricao": "Todo mundo tem um preço melhor. Se vencer a disputa, o inimigo muda de lado e ataca quem você indicar.\nJogada: Raciocínio contra Raciocínio · Alcance: 15 m · Duração: 3 rodadas",
+      "tags": [
+        "social",
+        "controle"
+      ]
+    },
+    {
+      "nome": "Arsenal da Caravana",
+      "classes": [
+        "Negociante"
+      ],
+      "nivelMinimo": 29,
+      "evoluiDe": "Encomenda Expressa",
+      "custoEssencia": 9,
+      "danoEfeito": "+1d10 de dano ou -8 no dano recebido",
+      "descricao": "Você equipa até 4 aliados de uma vez. Cada um escolhe: seus ataques somam 1d10, ou cada golpe contra ele perde 8 de dano.\nJogada: não precisa · Alcance: 10 m · Duração: 3 rodadas",
+      "tags": [
+        "estoque",
+        "apoio"
+      ]
+    },
+    {
+      "nome": "Comprar o Destino",
+      "classes": [
+        "Negociante"
+      ],
+      "nivelMinimo": 32,
+      "evoluiDe": "Cláusula Escondida",
+      "custoEssencia": 11,
+      "danoEfeito": "+10 em 1 teste já rolado",
+      "descricao": "Reação: depois de ver o d20 de um aliado, você paga a diferença. O teste ganha +10, mesmo que o dado tenha dado 1.\nJogada: não precisa · Alcance: 20 m",
+      "tags": [
+        "negócio",
+        "apoio",
+        "reação"
+      ]
+    },
+    {
+      "nome": "Tudo Tem Preço",
+      "classes": [
+        "Negociante"
+      ],
+      "nivelMinimo": 35,
+      "evoluiDe": null,
+      "custoEssencia": 20,
+      "danoEfeito": "Encerra a luta para quem aceitar",
+      "descricao": "Você para a luta e faz uma proposta que o Mestre considere justa. Cada inimigo que perder a disputa aceita e vai embora; os outros têm -3 em todos os testes por 3 rodadas.\nJogada: Raciocínio contra Raciocínio · Alcance: 30 m · Duração: 3 rodadas · Limite: 1 vez por combate",
+      "tags": [
+        "social",
+        "negócio",
+        "final"
+      ]
+    }
+  ]
+}

@@ -56,7 +56,8 @@ public record ConfigExportResponse(
         List<MoedaExport> moedas,
         List<CondicaoExport> condicoes,
         List<CompanheiroModeloExport> modelosCompanheiro,
-        List<KitExport> kits) {
+        List<KitExport> kits,
+        List<BadalarExport> badalares) {
     public record KitExport(
             @NotBlank @Size(max = 100) String nome,
             @Size(max = 500) String descricao,
@@ -97,13 +98,20 @@ public record ConfigExportResponse(
             br.com.hydroom.rpg.fichacontrolador.model.enums.EvolucaoCompanheiro evolucaoCompanheiro,
             Integer limiteCompanheiros,
             /* Só as células mudadas; nulo em arquivo antigo e sem mudança: a tabela do jogo fica como está */
-            List<@NotNull CelulaNpc> tabelaNpc
+            List<@NotNull CelulaNpc> tabelaNpc,
+            /* Nulo em arquivo antigo: a Influência do jogo fica como está */
+            InfluenciaExport influencia,
+            /* Só vem verdadeiro: ligar os Badalares. Nulo deixa como está */
+            Boolean badalaresLigados
     ) {
         public RegrasExport(List<String> partesDesligadas, Boolean danoMembroAfetaVidaTotal,
                             List<FaixaCargaExport> faixasCarga) {
-            this(partesDesligadas, danoMembroAfetaVidaTotal, faixasCarga, null, null, null, null, null, null, null, null, null, null);
+            this(partesDesligadas, danoMembroAfetaVidaTotal, faixasCarga, null, null, null, null, null, null, null, null, null, null, null, null);
         }
     }
+
+    /** Config nula: o jogo usa a tabela de fábrica. */
+    public record InfluenciaExport(boolean ligada, br.com.hydroom.rpg.fichacontrolador.model.ConfigInfluencia config) {}
 
     /** Lista nula: a do jogo de destino fica como está. */
     public record RenascimentoExport(
@@ -112,7 +120,18 @@ public record ConfigExportResponse(
             @Min(0) @Max(999) Integer gloriaPorCiclo,
             @Min(0) @Max(999) Integer gloriaParaAscender,
             Boolean ganhaCom20,
-            Boolean perdeNoFim) {}
+            Boolean perdeNoFim,
+            /* Nulos em arquivo antigo: os do jogo ficam como estão */
+            @Min(0) @Max(100) Integer renascerDadoBase,
+            @Min(0) @Max(999) Integer renascerPontosVantagem,
+            @Min(0) @Max(999) Integer renascerPontosOutros,
+            @Min(0) @Max(999) Integer renascerXpAMais) {
+
+        public RenascimentoExport(List<EtapaExport> renascimento, List<EtapaExport> ascensao, Integer gloriaPorCiclo,
+                                  Integer gloriaParaAscender, Boolean ganhaCom20, Boolean perdeNoFim) {
+            this(renascimento, ascensao, gloriaPorCiclo, gloriaParaAscender, ganhaCom20, perdeNoFim, null, null, null, null);
+        }
+    }
 
     public record EtapaExport(String dadoNome, @Min(0) @Max(100) Integer maximo) {}
 
@@ -358,7 +377,15 @@ public record ConfigExportResponse(
             @jakarta.validation.constraints.Min(value = 0, message = br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages.Habilidade.CUSTO_ESSENCIA_FAIXA)
             @jakarta.validation.constraints.Max(value = br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages.Limites.CUSTO_ESSENCIA_MAX, message = br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages.Habilidade.CUSTO_ESSENCIA_FAIXA)
             Integer custoEssencia,
-            List<String> tags) {}
+            List<String> tags,
+            List<String> badalares) {}
+
+    public record BadalarExport(
+            String nome, String descricao, br.com.hydroom.rpg.fichacontrolador.model.enums.TipoBadalar tipo,
+            @jakarta.validation.constraints.Min(0) @jakarta.validation.constraints.Max(999) Integer custoAtivacao,
+            @jakarta.validation.constraints.Min(0) @jakarta.validation.constraints.Max(999) Integer custoTurno,
+            String bonusUsados, String bonusConcedido,
+            String efeitoEscala, String contramedida, String treino, Integer ordemExibicao) {}
 
     public record DificuldadeNpcExport(
             String nome,

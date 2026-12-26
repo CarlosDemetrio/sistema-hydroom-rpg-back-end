@@ -49,6 +49,7 @@ class ConfiguracaoSoDoJogoIntegrationTest extends ContratoMvcTestBase {
     /** Dono do registro, pela parte do endereço que vem antes do id. */
     private static final Map<String, Class<?>> DONOS = Map.ofEntries(
             Map.entry("condicoes", CondicaoConfig.class),
+            Map.entry("badalares", br.com.hydroom.rpg.fichacontrolador.model.BadalarConfig.class),
             Map.entry("atributos", AtributoConfig.class), Map.entry("aptidoes", AptidaoConfig.class),
             Map.entry("bonus", BonusConfig.class), Map.entry("classes", ClassePersonagem.class),
             Map.entry("dados-prospeccao", DadoProspeccaoConfig.class), Map.entry("generos", GeneroConfig.class),
@@ -189,7 +190,7 @@ class ConfiguracaoSoDoJogoIntegrationTest extends ContratoMvcTestBase {
     }
 
     @Test
-    @DisplayName("Participante lê tudo, menos dificuldades de NPC, modelos de companheiro e o catálogo padrão; e a conferência custa no máximo uma ida ao banco")
+    @DisplayName("Participante lê tudo, menos dificuldades de NPC, modelos de companheiro, Badalares e o catálogo padrão; e a conferência custa no máximo uma ida ao banco")
     void participanteLe() throws Exception {
         participar(jogo, jogador, RoleJogo.JOGADOR, StatusParticipante.APROVADO);
         Usuario admin = criarUsuario("Admin", "ADMIN");
@@ -198,6 +199,7 @@ class ConfiguracaoSoDoJogoIntegrationTest extends ContratoMvcTestBase {
         for (Rota rota : rotas(true)) {
             boolean npc = rota.caminho().contains("npc-dificuldades")
                     || rota.caminho().contains("companheiro-modelos")
+                    || rota.caminho().contains("/badalares")
                     || rota.caminho().endsWith("/itens/padrao");
             int codigo = chamar(jogador, rota, jogo.getId());
             if (codigo != (npc ? 403 : 200)) erros.add("Jogador " + rota.nome() + " -> " + codigo);

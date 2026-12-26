@@ -16,5 +16,6 @@ public record HabilidadeConfigResponse(
     Integer custoEssencia,
     LocalDateTime dataCriacao,
     LocalDateTime dataUltimaAtualizacao,
-    List<String> tags
+    List<String> tags,
+    List<String> badalares
 ) {}

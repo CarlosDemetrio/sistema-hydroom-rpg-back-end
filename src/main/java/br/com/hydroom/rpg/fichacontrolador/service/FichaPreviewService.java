@@ -20,7 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
@@ -49,7 +49,7 @@ public class FichaPreviewService {
     private final FichaVidaMembroRepository fichaVidaMembroRepository;
     private final FichaEssenciaRepository fichaEssenciaRepository;
     private final FichaAmeacaRepository fichaAmeacaRepository;
-    private final ConfiguracaoNivelRepository nivelConfigRepository;
+    private final XpDoNivel xpDoNivel;
     private final JogoParticipanteRepository jogoParticipanteRepository;
     private final UsuarioRepository usuarioRepository;
     private final AuthorizationService authorizationService;
@@ -219,9 +219,8 @@ public class FichaPreviewService {
             if (request.xp() != null) {
                 fichaSimulada.setXp(request.xp());
                 // Recalcular nível com base na nova XP
-                Optional<NivelConfig> nivelConfig = nivelConfigRepository.findNivelPorExperiencia(
-                        ficha.getJogo().getId(), request.xp());
-                nivelConfig.ifPresent(nc -> fichaSimulada.setNivel(nc.getNivel()));
+                xpDoNivel.aoMudar(ficha, Objects.requireNonNullElse(ficha.getXp(), 0L), request.xp(),
+                        Objects.requireNonNullElse(ficha.getNivel(), 1)).ifPresent(fichaSimulada::setNivel);
             }
         }
 
@@ -256,6 +255,9 @@ public class FichaPreviewService {
                 .xp(original.getXp())
                 .renascimentos(original.getRenascimentos())
                 .ascensoes(original.getAscensoes())
+                .pontosAtributoGuardados(original.getPontosAtributoGuardados())
+                .pontosAptidaoGuardados(original.getPontosAptidaoGuardados())
+                .pontosVantagemGuardados(original.getPontosVantagemGuardados())
                 .isNpc(original.isNpc())
                 .donoFichaId(original.getDonoFichaId())
                 .build();
@@ -271,6 +273,7 @@ public class FichaPreviewService {
                 .outros(original.getOutros())
                 .total(original.getTotal())
                 .impeto(original.getImpeto())
+                .outrosGuardados(original.getOutrosGuardados())
                 .build();
     }
 

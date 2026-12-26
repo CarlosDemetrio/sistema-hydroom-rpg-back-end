@@ -2,6 +2,8 @@ package br.com.hydroom.rpg.fichacontrolador.dto.response;
 
 import br.com.hydroom.rpg.fichacontrolador.service.RenascimentoRegra;
 
+import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoRenascimento;
+
 import java.util.Map;
 
 /**
@@ -55,7 +57,19 @@ public record FichaResumoResponse(
          */
         Boolean pontosSomamNoAtual,
         /** Nulo nos mesmos casos de {@code renascimento}. */
-        Gloria gloria
+        Gloria gloria,
+        /**
+         * Até onde base mais nível de um atributo podem ir nesta ficha, já com o que cada renascimento
+         * acumula. Nulo sem limite: NPC, companheiro e jogo sem o nível atual na tabela.
+         */
+        Integer limitadorAtributo,
+        /**
+         * XP total que o nível atual pede, já com o acréscimo por renascimento. Pode passar do XP da ficha: a
+         * regra ligada depois não abaixa ninguém. Nulo se o nível não está na tabela.
+         */
+        Long xpNivelAtual,
+        /** O mesmo do próximo nível; nulo no último. */
+        Long xpProximoNivel
 ) {
     /** {@code total}: tudo que já soma. {@code paraAscender}: 0 se não exige. */
     public record Gloria(int noCiclo, int maximo, int paraAscender, int total) {
@@ -69,13 +83,20 @@ public record FichaResumoResponse(
             /** O das prospecções da etapa atual; nulo sem renascimento ou em etapa sem dado. */
             RenascimentoRegra.Dado dadoProspeccao,
             /** O que rola junto do d20; nulo sem ascensão. */
-            RenascimentoRegra.Dado dadoAscensao) {
+            RenascimentoRegra.Dado dadoAscensao,
+            /** Nulo no fim da escada e em companheiro. */
+            TipoRenascimento proximo,
+            /** Menor nível que permite, se o atual não permite; nulo se já permite, sem próximo ou se nenhum permite. */
+            Integer abreNoNivel,
+            /** Há próximo, a ficha está em jogo e o nível atual permite. */
+            boolean pode) {
     }
 
     public FichaResumoResponse comSubida(boolean subiu, boolean recuperado) {
         return new FichaResumoResponse(id, nome, nivel, xp, racaNome, classeNome, atributosTotais, bonusTotais,
                 vidaAtual, vidaTotal, vidaBruta, essenciaAtual, essenciaTotal, essenciaBruta, ameacaTotal,
                 pontosAtributoDisponiveis, pontosAptidaoDisponiveis, pontosVantagemDisponiveis, origens, titulo,
-                subiu, recuperado, renascimento, numeroSorte, pontosSomamNoAtual, gloria);
+                subiu, recuperado, renascimento, numeroSorte, pontosSomamNoAtual, gloria, limitadorAtributo,
+                xpNivelAtual, xpProximoNivel);
     }
 }

@@ -8,7 +8,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Service para gerenciamento de configurações de habilidades.
@@ -44,6 +46,7 @@ public class HabilidadeConfigService
                 calcularProximaOrdemExibicao(configuracao.getJogo().getId(), "HabilidadeConfig"));
         }
         configuracao.setTags(Tags.limpar(configuracao.getTags()));
+        configuracao.setBadalares(nomes(configuracao.getBadalares()));
         return super.criar(configuracao);
     }
 
@@ -74,6 +77,7 @@ public class HabilidadeConfigService
         }
         existente.setDescricao(atualizado.getDescricao());
         existente.setTags(Tags.limpar(atualizado.getTags()));
+        existente.setBadalares(nomes(atualizado.getBadalares()));
         existente.setDanoEfeito(atualizado.getDanoEfeito());
         existente.setCustoEssencia(semZero(atualizado.getCustoEssencia()));
         if (atualizado.getOrdemExibicao() != null) {
@@ -85,6 +89,16 @@ public class HabilidadeConfigService
     @Override
     protected void copiarSubRegistros(HabilidadeConfig restaurado, HabilidadeConfig nova) {
         restaurado.setTags(nova.getTags());
+        restaurado.setBadalares(nova.getBadalares());
+    }
+
+    /** Um nome por linha na coluna: sem quebra dentro do nome e sem repetido. */
+    public static List<String> nomes(List<String> nomes) {
+        return nomes == null ? new ArrayList<>() : nomes.stream()
+                .filter(n -> n != null && !n.isBlank())
+                .map(n -> n.replaceAll("\\s+", " ").strip())
+                .distinct()
+                .collect(Collectors.toCollection(ArrayList::new));
     }
 
     /** Custo zero é o mesmo que não gastar. */

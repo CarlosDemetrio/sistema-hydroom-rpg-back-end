@@ -108,7 +108,8 @@ class PartesDoJogoIntegrationTest {
     @DisplayName("Jogo novo: tudo ligado, a linha das regras só traz as faixas de peso")
     void jogoNovoTudoLigado() {
         for (ParteDoJogo parte : ParteDoJogo.values()) {
-            assertThat(partes.ligada(jogo.getId(), parte)).as(parte.name()).isTrue();
+            // Os Badalares são ferramenta opcional: nascem desligados
+            assertThat(partes.ligada(jogo.getId(), parte)).as(parte.name()).isEqualTo(parte != ParteDoJogo.BADALARES);
         }
         assertThat(partes.doJogo(jogo.getId()).danoMembroAfetaVidaTotal()).isTrue();
         assertThat(regrasRepository.findByJogoId(jogo.getId()))

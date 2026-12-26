@@ -6,14 +6,14 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 
 import java.util.Set;
 
-/** Retrato das partes de um jogo. */
+/** Retrato das partes de um jogo. {@code TUDO} é o jogo sem nenhuma escolha gravada. */
 public record PartesDoJogo(Set<ParteDoJogo> desligadas, boolean danoMembroAfetaVidaTotal,
                            ModoCustoVantagem modoCustoVantagem, PapeisDeAtributo papeis,
                            boolean subirNivelRecupera, int dadoTeste,
                            EvolucaoCompanheiro evolucaoCompanheiro, Integer limiteCompanheiros,
                            boolean entradaComAprovacao) {
 
-    public static final PartesDoJogo TUDO = new PartesDoJogo(Set.of(), true,
+    public static final PartesDoJogo TUDO = new PartesDoJogo(Set.of(ParteDoJogo.INFLUENCIA, ParteDoJogo.BADALARES), true,
             ModoCustoVantagem.TOTAL, PapeisDeAtributo.PELA_SIGLA, true, 20,
             EvolucaoCompanheiro.NIVEL_DO_DONO, null, false);
 

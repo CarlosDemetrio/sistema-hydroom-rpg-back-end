@@ -5,6 +5,7 @@ import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.OrigemVantagem;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoPreRequisito;
+import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoNivelRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.RacaClassePermitidaRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.VantagemPreRequisitoRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaVantagemRepository;
@@ -16,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * Service responsável pelas validações de regras de negócio da Ficha.
@@ -32,6 +34,7 @@ public class FichaValidationService {
     private final VantagemPreRequisitoRepository vantagemPreRequisitoRepository;
     private final FichaVantagemRepository fichaVantagemRepository;
     private final RacaClassePermitidaRepository racaClassePermitidaRepository;
+    private final ConfiguracaoNivelRepository nivelConfigRepository;
 
     /**
      * Valida se os pontos de atributo distribuídos não excedem o total acumulado da ficha.
@@ -64,11 +67,32 @@ public class FichaValidationService {
      * @return nomes dos atributos acima do teto; vazio sem limitador configurado
      */
     public List<String> atributosAcimaDoLimitador(List<FichaAtributo> atributos, NivelConfig nivel) {
-        if (nivel == null || nivel.getLimitadorAtributo() == null) return List.of();
+        return atributosAcimaDoTeto(atributos, nivel == null ? null : nivel.getLimitadorAtributo());
+    }
+
+    /**
+     * O limitador do nível atual mais, para cada renascimento, o maior da tabela. Nulo sem limite:
+     * NPC, companheiro e nível fora da tabela.
+     */
+    public Integer tetoDeAtributo(Ficha ficha) {
+        if (ficha.semSaldoDePontos()) return null;
+        List<NivelConfig> niveis = nivelConfigRepository.findByJogoIdOrderByNivel(ficha.getJogo().getId());
+        int maior = niveis.stream().map(NivelConfig::getLimitadorAtributo).filter(Objects::nonNull)
+                .mapToInt(Integer::intValue).max().orElse(0);
+        long acumulado = (long) maior * Objects.requireNonNullElse(ficha.getRenascimentos(), 0);
+        return niveis.stream()
+                .filter(n -> Objects.equals(n.getNivel(), ficha.getNivel()) && n.getLimitadorAtributo() != null)
+                .findFirst()
+                .map(n -> (int) Math.min(Integer.MAX_VALUE, n.getLimitadorAtributo() + acumulado))
+                .orElse(null);
+    }
+
+    public List<String> atributosAcimaDoTeto(List<FichaAtributo> atributos, Integer teto) {
+        if (teto == null) return List.of();
 
         return atributos.stream()
                 .filter(a -> (a.getBase() != null ? a.getBase() : 0)
-                        + (a.getNivel() != null ? a.getNivel() : 0) > nivel.getLimitadorAtributo())
+                        + (a.getNivel() != null ? a.getNivel() : 0) > teto)
                 .map(a -> a.getAtributoConfig() != null ? a.getAtributoConfig().getNome() : "Desconhecido")
                 .toList();
     }

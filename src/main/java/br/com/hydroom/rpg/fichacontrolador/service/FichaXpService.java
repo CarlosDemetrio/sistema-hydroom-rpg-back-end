@@ -34,6 +34,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -49,6 +50,7 @@ public class FichaXpService {
     private final UsuarioRepository usuarioRepository;
     private final AuthorizationService authorizationService;
     private final ConfiguracaoNivelRepository nivelConfigRepository;
+    private final XpDoNivel xpDoNivel;
     private final VantagemAutoConcessaoService vantagemAutoConcessaoService;
     private final FichaService fichaService;
     private final XpLancamentos xpLancamentos;
@@ -61,6 +63,7 @@ public class FichaXpService {
     private final FichaAtributoRepository fichaAtributoRepository;
     private final FichaAptidaoRepository fichaAptidaoRepository;
     private final FichaVantagemRepository fichaVantagemRepository;
+    private final FichaRenascimentoRepository renascimentoRepository;
 
     /** Do mais novo ao mais velho. Mestre do jogo ou dono da ficha; de NPC, só o Mestre. */
     public XpHistoricoResponse historico(Long fichaId) {
@@ -102,9 +105,8 @@ public class FichaXpService {
         if (ficha.getStatus() == FichaStatus.MORTA || ficha.getStatus() == FichaStatus.ABANDONADA) {
             throw new BusinessException(ValidationMessages.Ficha.XP_DE_FICHA_ENCERRADA);
         }
-        if (request.corrigeId() != null) {
-            exigirCorrigivel(fichaId, request.corrigeId());
-        }
+        FichaXpLancamento corrigido = request.corrigeId() == null ? null
+                : exigirCorrigivel(fichaId, request.corrigeId());
         long antes = Objects.requireNonNullElse(ficha.getXp(), 0L);
         // Só quem sobe tem teto: um XP antigo acima dele ainda se corrige para baixo
         if (delta > 0) {
@@ -116,7 +118,14 @@ public class FichaXpService {
         }
 
         int nivelAntes = Objects.requireNonNullElse(ficha.getNivel(), 1);
-        int nivelDepois = nivelDoXp(jogoId, total, nivelAntes);
+        Optional<Integer> alcancado = xpDoNivel.aoMudar(ficha, antes, total, nivelAntes);
+        if (corrigido != null) {
+            // Desfaz o engano: o nível de antes dele volta, mesmo que o XP a mais por renascimento peça mais
+            int piso = delta < 0 ? Math.min(corrigido.getNivelAntes(), nivelAntes) : corrigido.getNivelAntes();
+            Optional<Integer> comPiso = xpDoNivel.semPerder(ficha, total, piso);
+            alcancado = alcancado.map(n -> Math.max(n, comPiso.orElse(n))).or(() -> comPiso);
+        }
+        int nivelDepois = nivelDoXp(ficha, alcancado, nivelAntes);
         ficha.setXp(total);
         ficha.setNivel(nivelDepois);
         fichaRepository.save(ficha);
@@ -128,6 +137,11 @@ public class FichaXpService {
         boolean recuperou = recuperacaoDoNivel.aposMudarDeNivel(ficha, nivelAntes);
 
         List<String> avisos = nivelDepois < nivelAntes ? avisos(ficha, nivelDepois) : List.of();
+        if (corrigido == null && nivelDepois < nivelAntes
+                && xpDoNivel.semPerder(ficha, total, nivelAntes).orElse(nivelDepois) > nivelDepois) {
+            avisos.addFirst("O nível cai de " + nivelAntes + " para " + nivelDepois
+                    + ", porque cada renascimento pede mais XP.");
+        }
 
         if (Boolean.TRUE.equals(request.simular())) {
             TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
@@ -144,11 +158,23 @@ public class FichaXpService {
      * O que passou a sobrar com o nível que desceu. Nada é retirado sozinho. NPC e companheiro não validam saldo
      * nem limite, então só ouve das vantagens.
      */
-    private List<String> avisos(Ficha ficha, int nivel) {
+    List<String> avisos(Ficha ficha, int nivel) {
+        List<String> avisos = avisosDeSaldo(ficha, nivel);
+        Map<Long, Integer> perdidas = vantagemAutoConcessaoService.niveisAcimaDoAtual(ficha);
+        fichaVantagemRepository.findByFichaIdWithConfig(ficha.getId()).stream()
+                .filter(v -> v.getOrigem() == OrigemVantagem.SISTEMA
+                        && perdidas.containsKey(v.getVantagemConfig().getId()))
+                .map(FichaVantagem::getVantagemConfig)
+                .forEach(c -> avisos.add((c.getTipoVantagem() == TipoVantagem.TITULO ? "O título " : "A vantagem ")
+                        + c.getNome() + " veio com o nível " + perdidas.get(c.getId()) + " e continua na ficha."));
+        return avisos;
+    }
+
+    /** Ponto gasto a mais e atributo acima do teto. */
+    List<String> avisosDeSaldo(Ficha ficha, int nivel) {
         List<String> avisos = new ArrayList<>();
         Long fichaId = ficha.getId();
         Long jogoId = ficha.getJogo().getId();
-        List<FichaVantagem> vantagens = fichaVantagemRepository.findByFichaIdWithConfig(fichaId);
 
         if (!ficha.semSaldoDePontos()) {
             PontosFichaService.PontosFicha totais = pontosFichaService.calcularTotais(ficha);
@@ -160,19 +186,11 @@ public class FichaXpService {
                             fichaAptidaoRepository.findByFichaIdWithConfig(fichaId)) - totais.aptidao(), "aptidão");
                 }
             }
-            avisarSobra(avisos, PontosFichaService.vantagensGastas(vantagens) - totais.vantagem(), "vantagem");
-            fichaValidationService.atributosAcimaDoLimitador(atributos,
-                            nivelConfigRepository.findByJogoIdAndNivel(jogoId, nivel).orElse(null))
+            avisarSobra(avisos, PontosFichaService.vantagensGastas(
+                    fichaVantagemRepository.findByFichaIdWithConfig(fichaId)) - totais.vantagem(), "vantagem");
+            fichaValidationService.atributosAcimaDoTeto(atributos, fichaValidationService.tetoDeAtributo(ficha))
                     .forEach(nome -> avisos.add(nome + " passa do limite do nível " + nivel + "."));
         }
-
-        Map<Long, Integer> perdidas = vantagemAutoConcessaoService.niveisAcimaDoAtual(ficha);
-        vantagens.stream()
-                .filter(v -> v.getOrigem() == OrigemVantagem.SISTEMA
-                        && perdidas.containsKey(v.getVantagemConfig().getId()))
-                .map(FichaVantagem::getVantagemConfig)
-                .forEach(c -> avisos.add((c.getTipoVantagem() == TipoVantagem.TITULO ? "O título " : "A vantagem ")
-                        + c.getNome() + " veio com o nível " + perdidas.get(c.getId()) + " e continua na ficha."));
         return avisos;
     }
 
@@ -183,22 +201,27 @@ public class FichaXpService {
         }
     }
 
-    private void exigirCorrigivel(Long fichaId, Long lancamentoId) {
+    private FichaXpLancamento exigirCorrigivel(Long fichaId, Long lancamentoId) {
         FichaXpLancamento original = lancamentoRepository.findByIdAndFichaId(lancamentoId, fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Lançamento de XP não encontrado: " + lancamentoId));
         if (original.getTipo() == TipoLancamentoXp.CORRECAO) {
             throw new BusinessException(ValidationMessages.Ficha.XP_CORRECAO_DE_CORRECAO);
         }
+        if (original.getTipo() == TipoLancamentoXp.RENASCIMENTO
+                || renascimentoRepository.findFirstByFichaIdAndInformadoIsNullAndDesfeitoEmIsNullOrderByIdDesc(fichaId)
+                .filter(ato -> ato.getLancamentoXpId() != null && lancamentoId <= ato.getLancamentoXpId()).isPresent()) {
+            throw new BusinessException("Este XP é de antes do renascimento.");
+        }
         if (lancamentoRepository.existsByCorrigeId(lancamentoId)) {
             throw new BusinessException(ValidationMessages.Ficha.XP_JA_CORRIGIDO);
         }
+        return original;
     }
 
     /** Mínimo 1; num jogo sem tabela de níveis, o nível fica como está. */
-    private int nivelDoXp(Long jogoId, long xp, int atual) {
-        return nivelConfigRepository.findNivelPorExperiencia(jogoId, xp)
-                .map(n -> Math.max(1, n.getNivel()))
-                .orElseGet(() -> nivelConfigRepository.findByJogoIdOrderByNivel(jogoId).isEmpty() ? atual : 1);
+    int nivelDoXp(Ficha ficha, Optional<Integer> alcancado, int atual) {
+        return alcancado.map(n -> Math.max(1, n)).orElseGet(() -> nivelConfigRepository
+                .findByJogoIdOrderByNivel(ficha.getJogo().getId()).isEmpty() ? atual : 1);
     }
 
     private static XpLancamentoResponse responder(FichaXpLancamento l, boolean corrigido) {
@@ -206,7 +229,7 @@ public class FichaXpService {
                 l.getNivelDepois(), l.getMotivo(), l.getAutorNome(), l.getCreatedAt(), l.getCorrigeId(), corrigido);
     }
 
-    private void exigirLeitura(Ficha ficha) {
+    void exigirLeitura(Ficha ficha) {
         Usuario usuario = usuarioAtual();
         Long jogoId = ficha.getJogo().getId();
         if (ehMestre(jogoId, usuario)) {

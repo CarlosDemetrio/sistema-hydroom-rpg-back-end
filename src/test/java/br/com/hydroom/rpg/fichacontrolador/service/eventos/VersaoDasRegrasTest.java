@@ -107,6 +107,7 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
         criarAtualizarExcluir(doJogo + "categorias-vantagem", comJogo(nomeado), ordem);
         criarAtualizarExcluir(doJogo + "pontos-vantagem", comJogo("\"nivel\":90,\"pontosGanhos\":1"),
                 "{\"pontosGanhos\":2}");
+        criarAtualizarExcluir(API + "badalares", comJogo("\"nome\":\"Zz\",\"tipo\":\"AVANCADO\""), "{\"treino\":\"x\"}");
         criarAtualizarExcluir(doJogo + "habilidades", "{\"nome\":\"Zz\",\"ordemExibicao\":90}", ordem);
     }
 
@@ -286,7 +287,8 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
                 "{\"renascimento\":[{\"dadoId\":%d,\"maximo\":2}]}".formatted(umId("dado_prospeccao_config"))));
         grava(put(url, jogo.getId()).content("{\"voltarAoPadrao\":true}"));
         for (String campo : List.of("\"gloriaPorCiclo\":15", "\"gloriaParaAscender\":0",
-                "\"ganhaCom20\":false", "\"perdeNoFim\":false")) {
+                "\"ganhaCom20\":false", "\"perdeNoFim\":false",
+                "\"renascerDadoBase\":0", "\"renascerPontosVantagem\":5", "\"renascerPontosOutros\":5", "\"renascerXpAMais\":5")) {
             grava(put(url, jogo.getId()).content("{" + campo + "}"));
         }
     }
@@ -348,6 +350,8 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
                 "AptidaoConfiguracaoService.criar",
                 "AtributoConfiguracaoService.criar",
                 "AtributoConfiguracaoService.deletar",
+                "BadalarConfigService.criar",
+                "BadalarConfigService.criarPadrao",
                 "ConfigExportImportService.importar",
                 "ImagemDeCadastroService.por",
                 "ImagemDeCadastroService.soltar",
@@ -438,11 +442,12 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
             "IndoleConfig", "PresencaConfig", "DadoProspeccaoConfig", "HabilidadeConfig", "ItemConfig",
             "ItemEfeito", "ItemRequisito", "RaridadeItemConfig", "TipoItemConfig", "MoedaConfig",
             "CondicaoConfig", "NpcDificuldadeConfig", "ClasseEquipamentoInicial", "RacaEquipamentoInicial",
-            "DinheiroInicial", "RegrasJogo");
+            "DinheiroInicial", "RegrasJogo", "BadalarConfig");
 
     /** Gravam o que o pacote lê, e cada gravação soma a versão (casos acima). */
     private static final Set<String> SOMA_A_VERSAO = Set.of(
             "RegrasJogoService",
+            "InfluenciaService",
             "TabelaNpcService",
             "ReordenacaoService",
             "RenascimentoVantagensService",
@@ -451,6 +456,7 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
             "ItensDoPadraoService",
             "AptidaoConfiguracaoService",
             "AtributoConfiguracaoService",
+            "BadalarConfigService",
             "BonusConfiguracaoService",
             "CategoriaVantagemService",
             "ClasseConfiguracaoService",
@@ -498,6 +504,8 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
             "KitInicialService",
             "SessaoDoJogoService",
             "ProspeccaoService",
+            "RenascimentoService",
+            "RenascimentosAnterioresService",
             "VantagemAutoConcessaoService");
 
     /** Só gravam num jogo que acabou de nascer, que ninguém tem guardado. */

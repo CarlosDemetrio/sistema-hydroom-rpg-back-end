@@ -4,6 +4,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.Ficha;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaEssencia;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaVida;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaVidaMembro;
+import br.com.hydroom.rpg.fichacontrolador.model.FotoDoRenascimento;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.FichaStatus;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaAcaoSessaoRepository;
@@ -60,13 +61,7 @@ public class RecuperacaoDoNivel {
         if (!partes.subirNivelRecupera() || encerrada(ficha)) {
             return false;
         }
-        List<FichaVidaMembro> membros = membroRepository.findByFichaId(ficha.getId());
-        // Como no restaurar: o que veio antes não se desfaz por cima da vida cheia. Item fica de fora.
-        acaoRepository.findByFichaIdAndRestauradaIsNull(ficha.getId()).stream()
-                .filter(a -> a.vidaGravada() != 0 || a.essenciaGravada() != 0 || a.getMembroId() != null)
-                .forEach(a -> a.setRestaurada(true));
-        // As condições continuam: só o descanso as encerra
-        FichaVidaService.encher(vida, partes.ligada(ParteDoJogo.ESSENCIA) ? essencia : null, membros);
+        encherTudo(ficha, vida, essencia, partes);
         // Uma subida em cima de outra mantém o que já foi somado
         vida.setGanhoNivel(Objects.requireNonNullElse(vida.getGanhoNivel(), 0));
         vida.setDevidoNivel(0);
@@ -74,9 +69,71 @@ public class RecuperacaoDoNivel {
         essencia.setDevidoNivel(0);
         vidaRepository.save(vida);
         essenciaRepository.save(essencia);
-        membroRepository.saveAll(membros);
         eventos.ficha(ficha, Parte.ESTADO, "recuperou vida e essência ao subir de nível");
         return true;
+    }
+
+    /**
+     * Depois do recálculo de quem renasceu: enche como ao subir de nível, com a conta dos pontos
+     * começando do zero. Com a regra desligada, o atual só respeita o máximo novo.
+     *
+     * @return se a ficha saiu cheia
+     */
+    public boolean aoRenascer(Ficha ficha) {
+        FichaVida vida = vidaRepository.findByFichaId(ficha.getId()).orElseThrow();
+        FichaEssencia essencia = essenciaRepository.findByFichaId(ficha.getId()).orElseThrow();
+        PartesDoJogo partes = partesDoJogoService.doJogo(ficha.getJogo().getId());
+        boolean enche = partes.subirNivelRecupera();
+        if (enche) {
+            encherTudo(ficha, vida, essencia, partes);
+            vida.setGanhoNivel(0);
+            vida.setDevidoNivel(0);
+            essencia.setGanhoNivel(0);
+            essencia.setDevidoNivel(0);
+            eventos.ficha(ficha, Parte.ESTADO, null);
+        } else {
+            fechar(vida, essencia);
+        }
+        vidaRepository.save(vida);
+        essenciaRepository.save(essencia);
+        return enche;
+    }
+
+    /**
+     * Nada enche; os pontos distribuídos no ciclo desfeito deixam de contar.
+     *
+     * @param voltar os atuais de antes do ato; nulo deixa os de agora
+     */
+    public void aoDesfazerRenascimento(Ficha ficha, FotoDoRenascimento.Atual voltar) {
+        FichaVida vida = vidaRepository.findByFichaId(ficha.getId()).orElseThrow();
+        FichaEssencia essencia = essenciaRepository.findByFichaId(ficha.getId()).orElseThrow();
+        fechar(vida, essencia);
+        if (voltar != null) {
+            vida.setVidaAtual(Math.min(voltar.vida(), vida.tetoOuTotal()));
+            essencia.setEssenciaAtual(Math.min(voltar.essencia(), essencia.tetoOuTotal()));
+            eventos.ficha(ficha, Parte.ESTADO, null);
+        }
+        vidaRepository.save(vida);
+        essenciaRepository.save(essencia);
+    }
+
+    /** Como estão gravados: a penalidade temporária só corta na leitura. */
+    public FotoDoRenascimento.Atual atuais(Ficha ficha) {
+        FichaVida vida = vidaRepository.findByFichaId(ficha.getId()).orElseThrow();
+        FichaEssencia essencia = essenciaRepository.findByFichaId(ficha.getId()).orElseThrow();
+        return new FotoDoRenascimento.Atual(Objects.requireNonNullElse(vida.getVidaAtual(), vida.tetoOuTotal()),
+                Objects.requireNonNullElse(essencia.getEssenciaAtual(), essencia.tetoOuTotal()));
+    }
+
+    private void encherTudo(Ficha ficha, FichaVida vida, FichaEssencia essencia, PartesDoJogo partes) {
+        List<FichaVidaMembro> membros = membroRepository.findByFichaId(ficha.getId());
+        // Como no restaurar: o que veio antes não se desfaz por cima da vida cheia. Item fica de fora.
+        acaoRepository.findByFichaIdAndRestauradaIsNull(ficha.getId()).stream()
+                .filter(a -> a.vidaGravada() != 0 || a.essenciaGravada() != 0 || a.getMembroId() != null)
+                .forEach(a -> a.setRestaurada(true));
+        // As condições continuam: só o descanso as encerra
+        FichaVidaService.encher(vida, partes.ligada(ParteDoJogo.ESSENCIA) ? essencia : null, membros);
+        membroRepository.saveAll(membros);
     }
 
     /**

@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoBadalar;
 import br.com.hydroom.rpg.fichacontrolador.mapper.PecasDoKit;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.AptidaoRequisitoRequest;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.AptidaoRequisitoService;
@@ -123,6 +124,7 @@ public class ConfigExportImportService {
     private final RegraEfeitoItem regraEfeitoItem;
     private final ItemRequisitoRepository itemRequisitoRepository;
     private final HabilidadeConfigRepository habilidadeRepository;
+    private final BadalarConfigRepository badalarRepository;
     private final NpcDificuldadeConfigRepository npcRepository;
     private final CompanheiroModeloConfigRepository companheiroModeloRepository;
     private final AtributoConfiguracaoService atributoService;
@@ -136,6 +138,7 @@ public class ConfigExportImportService {
     private final CondicaoConfiguracaoService condicaoService;
     private final NomesDosAlvos nomesDosAlvos;
     private final RegrasJogoService regrasJogoService;
+    private final InfluenciaService influenciaService;
     private final CargaService cargaService;
     private final TabelaNpcService tabelaNpcService;
     private final PercentualNpc percentualNpc;
@@ -422,7 +425,14 @@ public class ConfigExportImportService {
         var habilidades = ativos(habilidadeRepository.findByJogoIdOrderByOrdemExibicao(jogoId)).stream()
                 .map(h -> new ConfigExportResponse.HabilidadeExport(
                         h.getNome(), h.getDescricao(), h.getDanoEfeito(), h.getOrdemExibicao(),
-                        h.getCustoEssencia(), h.getTags()))
+                        h.getCustoEssencia(), h.getTags(), h.getBadalares()))
+                .toList();
+
+        var badalares = ativos(badalarRepository.findByJogoIdOrderByOrdemExibicao(jogoId)).stream()
+                .map(b -> new ConfigExportResponse.BadalarExport(
+                        b.getNome(), b.getDescricao(), b.getTipo(), b.getCustoAtivacao(), b.getCustoTurno(),
+                        b.getBonusUsados(), b.getBonusConcedido(), b.getEfeitoEscala(), b.getContramedida(),
+                        b.getTreino(), b.getOrdemExibicao()))
                 .toList();
 
         var dificuldadesNpc = ativos(npcRepository.findByJogoIdOrderByOrdemExibicao(jogoId)).stream()
@@ -449,7 +459,8 @@ public class ConfigExportImportService {
 
         PartesDoJogo partes = partesDoJogoService.doJogo(jogoId);
         var regras = new ConfigExportResponse.RegrasExport(
-                partes.desligadas().stream().map(Enum::name).sorted().toList(),
+                partes.desligadas().stream().filter(p -> p != ParteDoJogo.INFLUENCIA && p != ParteDoJogo.BADALARES)
+                        .map(Enum::name).sorted().toList(),
                 partes.danoMembroAfetaVidaTotal(),
                 regrasJogoService.faixasDeCarga(jogoId).stream()
                         .map(f -> new ConfigExportResponse.FaixaCargaExport(f.aPartirDe(), f.penalidades().stream()
@@ -466,7 +477,10 @@ public class ConfigExportImportService {
                 regrasJogoService.exportarEscada(jogoId),
                 partes.evolucaoCompanheiro(),
                 Objects.requireNonNullElse(partes.limiteCompanheiros(), 0),
-                tabelaNpcService.exportar(jogoId));
+                tabelaNpcService.exportar(jogoId),
+                new ConfigExportResponse.InfluenciaExport(partes.ligada(ParteDoJogo.INFLUENCIA),
+                        influenciaService.configGravada(jogoId)),
+                partes.ligada(ParteDoJogo.BADALARES) ? true : null);
 
         log.info("Configurações exportadas do jogo ID={}", jogoId);
         return new ConfigExportResponse(
@@ -475,7 +489,7 @@ public class ConfigExportImportService {
                 dadosProspeccao, generos, indoles, membrosCorpo, niveis,
                 presencas, racas, vantagens,
                 categorias, pontosVantagem, raridades, tiposItem, itens, habilidades, dificuldadesNpc,
-                regras, moedas, exportarCondicoes(jogoId), modelosCompanheiro, exportarKits(jogoId)
+                regras, moedas, exportarCondicoes(jogoId), modelosCompanheiro, exportarKits(jogoId), badalares
         );
     }
 
@@ -815,7 +829,25 @@ public class ConfigExportImportService {
                     .custoEssencia(HabilidadeConfigService.semZero(item.custoEssencia()))
                     .ordemExibicao(ou(item.ordemExibicao(), 0))
                     .tags(Tags.limpar(item.tags()))
+                    .badalares(HabilidadeConfigService.nomes(item.badalares()))
                     .build(), habilidadeRepository::save);
+        }
+
+        for (var item : lista(request.badalares())) {
+            gravar(BadalarConfig.class, jogoId, "nome", item.nome(), item, BadalarConfig.builder()
+                    .jogo(jogo)
+                    .nome(item.nome())
+                    .descricao(item.descricao())
+                    .tipo(ou(item.tipo(), TipoBadalar.FUNDAMENTAL))
+                    .custoAtivacao(HabilidadeConfigService.semZero(item.custoAtivacao()))
+                    .custoTurno(HabilidadeConfigService.semZero(item.custoTurno()))
+                    .bonusUsados(item.bonusUsados())
+                    .bonusConcedido(item.bonusConcedido())
+                    .efeitoEscala(item.efeitoEscala())
+                    .contramedida(item.contramedida())
+                    .treino(item.treino())
+                    .ordemExibicao(ou(item.ordemExibicao(), 0))
+                    .build(), badalarRepository::save);
         }
 
         importarCondicoes(jogo, request.condicoes());
@@ -947,6 +979,24 @@ public class ConfigExportImportService {
             for (ParteDoJogo parte : ParteDoJogo.values()) {
                 partes.put(parte, !regras.partesDesligadas().contains(parte.name()));
             }
+            // Opcionais: arquivo antigo não as cita entre as desligadas e não pode ligá-las
+            partes.remove(ParteDoJogo.INFLUENCIA);
+            partes.remove(ParteDoJogo.BADALARES);
+        }
+        if (regras.influencia() != null) {
+            if (partes == null) {
+                partes = new EnumMap<>(ParteDoJogo.class);
+            }
+            partes.put(ParteDoJogo.INFLUENCIA, regras.influencia().ligada());
+            if (regras.influencia().config() != null) {
+                influenciaService.gravarConfig(jogoId, regras.influencia().config());
+            }
+        }
+        if (Boolean.TRUE.equals(regras.badalaresLigados())) {
+            if (partes == null) {
+                partes = new EnumMap<>(ParteDoJogo.class);
+            }
+            partes.put(ParteDoJogo.BADALARES, true);
         }
         regrasJogoService.atualizar(jogoId,
                 new AtualizarRegrasJogoRequest(partes, regras.danoMembroAfetaVidaTotal(),

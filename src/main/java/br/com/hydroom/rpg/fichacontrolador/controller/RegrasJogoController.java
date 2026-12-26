@@ -6,6 +6,7 @@ import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarRegrasJogoReques
 import br.com.hydroom.rpg.fichacontrolador.dto.response.EfeitoParteResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.RegrasJogoResponse;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
+import br.com.hydroom.rpg.fichacontrolador.service.AuthorizationService;
 import br.com.hydroom.rpg.fichacontrolador.service.RegrasJogoService;
 import br.com.hydroom.rpg.fichacontrolador.service.RenascimentoVantagensService;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.ExigirRenascimentoRequest;
@@ -35,6 +36,7 @@ import org.springframework.web.bind.annotation.*;
 public class RegrasJogoController {
 
     private final RegrasJogoService regrasJogoService;
+    private final AuthorizationService authorizationService;
     private final TabelaNpcService tabelaNpcService;
     private final RenascimentoVantagensService renascimentoVantagensService;
 
@@ -42,7 +44,7 @@ public class RegrasJogoController {
     @PreAuthorize("@authz.isParticipanteNoJogo(#id)")
     @Operation(summary = "Regras do jogo")
     public ResponseEntity<RegrasJogoResponse> buscar(@PathVariable Long id) {
-        return ResponseEntity.ok(regrasJogoService.buscar(id));
+        return ResponseEntity.ok(regrasJogoService.buscar(id, authorizationService.isMestreNoJogo(id)));
     }
 
     @PutMapping

@@ -69,6 +69,19 @@ public class RegrasJogo extends BaseEntity {
     @Column(name = "modo_custo_vantagem", length = 20)
     private ModoCustoVantagem modoCustoVantagem;
 
+    /** Nulo é falso: jogo que já existia não ganha a Influência sozinho. */
+    @Column(name = "influencia_ligada")
+    private Boolean influenciaLigada;
+
+    /** Nulo é a tabela de fábrica. */
+    @Convert(converter = ConfigInfluenciaConverter.class)
+    @Column(name = "influencia", columnDefinition = "TEXT")
+    private ConfigInfluencia influencia;
+
+    /** Nulo é falso: ferramenta opcional. */
+    @Column(name = "badalares_ligados")
+    private Boolean badalaresLigados;
+
     /** Nulo é NIVEL_DO_DONO. */
     @Enumerated(EnumType.STRING)
     @Column(name = "evolucao_companheiro", length = 20)
@@ -94,6 +107,22 @@ public class RegrasJogo extends BaseEntity {
     /** Glória para passar de uma ascensão à seguinte. Nulo é 10; 0 não exige. */
     @Column(name = "gloria_para_ascender")
     private Integer gloriaParaAscender;
+
+    /** Faces do dado que cada atributo ganha na base ao renascer. Nulo é 6; 0 não dá. */
+    @Column(name = "renascer_dado_base")
+    private Integer renascerDadoBase;
+
+    /** Pontos de vantagem a mais ao renascer. Nulo é 20. */
+    @Column(name = "renascer_pontos_vantagem")
+    private Integer renascerPontosVantagem;
+
+    /** Pontos para distribuir em Outros ao renascer. Nulo é 20. */
+    @Column(name = "renascer_pontos_outros")
+    private Integer renascerPontosOutros;
+
+    /** Por cento a mais de XP que cada nível pede, por renascimento. Nulo é 0. */
+    @Column(name = "renascer_xp_a_mais")
+    private Integer renascerXpAMais;
 
     /** Cada 20 natural dá uma prospecção. Nulo é verdadeiro. */
     @Column(name = "ganha_com_20")

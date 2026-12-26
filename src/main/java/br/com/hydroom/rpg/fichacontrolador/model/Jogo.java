@@ -83,6 +83,10 @@ public class Jogo extends BaseEntity {
     @Column(name = "classes_raciais_prontas_em", updatable = false)
     private java.time.LocalDateTime classesRaciaisProntasEm;
 
+    /** Quando saíram do jogo as 12 classes comuns; mesmas regras de {@link #habilidadesProntasEm}. */
+    @Column(name = "classes_comuns_retiradas_em", updatable = false)
+    private java.time.LocalDateTime classesComunsRetiradasEm;
+
     /**
      * Participantes do jogo (Mestre + Jogadores).
      */

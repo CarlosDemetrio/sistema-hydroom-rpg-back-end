@@ -329,7 +329,7 @@ class FichaCalculationServiceBugsIntegrationTest {
     @DisplayName("T0-05: Recalcular duas vezes não deve acumular bônus (idempotência garantida pelo reset)")
     void t005_recalcular_duasVezes_naoDeveAcumularBonus() {
         // Arrange: mesma configuração do T0-01
-        ClassePersonagem guerreiro = classeRepository.findByJogoIdAndNomeIgnoreCase(jogo.getId(), "Guerreiro");
+        ClassePersonagem guerreiro = classeRepository.findByJogoIdAndNomeIgnoreCase(jogo.getId(), "Guerreiro Atlas");
         assertThat(guerreiro).isNotNull();
 
         BonusConfig bba = bonusConfigRepository.save(BonusConfig.builder()

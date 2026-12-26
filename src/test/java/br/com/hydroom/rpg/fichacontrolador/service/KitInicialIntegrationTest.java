@@ -419,11 +419,13 @@ class KitInicialIntegrationTest {
     }
 
     @Test
-    @DisplayName("Jogo novo nasce com os 12 kits e todos os nomes da tabela resolvem")
+    @DisplayName("Jogo novo nasce com os 26 kits e todos os nomes da tabela resolvem")
     void kitsPadrao() {
         // O oráculo é o próprio arquivo de dados, lido à parte do provider
         Map<String, List<String>> esperado = new LinkedHashMap<>();
-        for (JsonNode classe : lerCatalogo().get("kitsDeClasse")) {
+        JsonNode prontas = lerJson("defaults/classes-prontas.json").get("classes");
+        for (JsonNode pronta : prontas) {
+            JsonNode classe = pronta.get("kit");
             List<String> linhas = new ArrayList<>();
             classe.get("fixos").forEach(l -> linhas.add(linhaDoKit("", l)));
             int grupo = 0;
@@ -431,9 +433,9 @@ class KitInicialIntegrationTest {
                 String prefixo = ++grupo + ":";
                 opcoes.forEach(l -> linhas.add(linhaDoKit(prefixo, l)));
             }
-            esperado.put(classe.get("classe").asString(), linhas);
+            esperado.put(pronta.get("nome").asString(), linhas);
         }
-        assertThat(esperado).hasSize(12);
+        assertThat(esperado).hasSize(26);
 
         esperado.forEach((nome, linhas) -> {
             Long classeId = porNome(ClassePersonagem.class, nome).getId();
@@ -533,8 +535,8 @@ class KitInicialIntegrationTest {
 
     // ==================== apoio ====================
 
-    private static JsonNode lerCatalogo() {
-        try (var entrada = new ClassPathResource("defaults/itens-padrao.json").getInputStream()) {
+    private static JsonNode lerJson(String caminho) {
+        try (var entrada = new ClassPathResource(caminho).getInputStream()) {
             return JsonMapper.shared().readTree(entrada);
         } catch (IOException e) {
             throw new UncheckedIOException(e);

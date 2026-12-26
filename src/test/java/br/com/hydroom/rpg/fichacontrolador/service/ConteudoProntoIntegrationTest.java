@@ -86,17 +86,16 @@ class ConteudoProntoIntegrationTest {
     }
 
     @Test
-    @DisplayName("Jogo antigo fica com as 38 classes e as 456 habilidades, com os mesmos ids nas 12")
+    @DisplayName("Jogo antigo fica com as 26 classes e as 314 habilidades; as 12 comuns saem")
     void jogoAntigo() {
         Long jogo = jogoAntigo(kitsDeFabrica.getDefaultKits());
-        Map<String, Long> antes = idsDasClasses(jogo);
         long versao = versao(jogo);
 
         subir();
 
-        assertThat(classes(jogo)).hasSize(38);
-        assertThat(idsDasClasses(jogo)).containsAllEntriesOf(antes);
-        assertThat(nomesDasHabilidades(jogo)).hasSize(456).containsExactlyInAnyOrderElementsOf(
+        assertThat(classes(jogo)).containsExactlyInAnyOrderElementsOf(
+                prontas.get().stream().map(DefaultClassesProntasProvider.Classe::nome).toList()).hasSize(26);
+        assertThat(nomesDasHabilidades(jogo)).hasSize(314).containsExactlyInAnyOrderElementsOf(
                 habilidadesProntas.get().stream().map(DefaultHabilidadesProvider.Habilidade::nome).toList());
         assertThat(versao(jogo)).isGreaterThan(versao);
         for (var pronta : prontas.get()) {
@@ -107,7 +106,7 @@ class ConteudoProntoIntegrationTest {
     }
 
     @Test
-    @DisplayName("Ficha ativa fica igual: só os bônus e aptidões da classe mudam, e o digitado pelo Mestre fica")
+    @DisplayName("Ficha sem troca prevista segura a classe, que fica como estava")
     void fichaAtiva() {
         Long jogo = jogoAntigo(kitsDeFabrica.getDefaultKits());
         entrar();
@@ -115,39 +114,34 @@ class ConteudoProntoIntegrationTest {
                 jdbc.queryForObject("select id from racas where jogo_id = ? and nome = 'Humano'", Long.class, jogo),
                 idsDasClasses(jogo).get("Guerreiro"), null, null, null, true)).getId();
         fichaService.recalcularFicha(ficha);
-        assertThat(daClasse(ficha, "Guarda")).isEqualTo(3);
         jdbc.update("update ficha_aptidoes set classe = 5 where ficha_id = ? and aptidao_config_id = "
-                + "(select id from aptidao_configs where jogo_id = ? and nome = 'Diplomacia')", ficha, jogo);
+                + "(select id from aptidao_config where jogo_id = ? and nome = 'Diplomacia')", ficha, jogo);
         String antes = retrato(ficha);
 
         subir();
 
         assertThat(retrato(ficha)).isEqualTo(antes);
-        assertThat(daClasse(ficha, "Guarda")).isZero();
-        assertThat(daClasse(ficha, "Atletismo")).isEqualTo(4);
+        assertThat(daClasse(ficha, "Guarda")).isEqualTo(3);
         assertThat(daClasse(ficha, "Diplomacia")).isEqualTo(5);
+        assertThat(classes(jogo)).hasSize(27).contains("Guerreiro");
     }
 
     @Test
-    @DisplayName("Bônus que o Mestre mudou fica; descrição e kit trocam; a classe apagada não volta")
+    @DisplayName("Classe comum que o Mestre mudou sai assim mesmo; a que ele apagou não volta")
     void parteAlteradaEClasseApagada() {
         Long jogo = jogoAntigo(kitsDeFabrica.getDefaultKits());
-        Long mago = idsDasClasses(jogo).get("Mago");
-        jdbc.update("update classe_bonus set valor_por_nivel = 9 where classe_id = ?", mago);
+        jdbc.update("update classe_bonus set valor_por_nivel = 9 where classe_id = ?",
+                idsDasClasses(jogo).get("Mago"));
         jdbc.update("update classes_personagem set deleted_at = current_timestamp where jogo_id = ? and nome = 'Monge'",
                 jogo);
 
         subir();
 
-        assertThat(jdbc.queryForList("select distinct valor_por_nivel from classe_bonus where classe_id = ?",
-                Integer.class, mago)).containsExactly(9);
-        assertThat(descricao(jogo, "Mago")).isEqualTo(pronta("Mago").descricao());
-        assertThat(kit(jogo, "Mago")).containsExactlyInAnyOrderElementsOf(linhas(prontas.kits(), "Mago"));
-        assertThat(classes(jogo)).hasSize(37).doesNotContain("Monge");
+        assertThat(classes(jogo)).hasSize(26).doesNotContain("Mago", "Monge");
     }
 
     @Test
-    @DisplayName("Habilidade antiga editada e outra em uso por ficha ficam, com a corrente delas")
+    @DisplayName("Habilidade antiga em uso por ficha fica, com a corrente; a editada sem uso sai com a classe")
     void habilidadeEditadaEEmUso() {
         Long jogo = jogoAntigo(kitsDeFabrica.getDefaultKits());
         var antigas = habilidadesProntas.anteriores();
@@ -166,8 +160,8 @@ class ConteudoProntoIntegrationTest {
 
         subir();
 
-        assertThat(nomesDasHabilidades(jogo)).contains(editada.nome(), evolucao.nome(), evolucao.evoluiDe())
-                .hasSize(456 + 3);
+        assertThat(nomesDasHabilidades(jogo)).contains(evolucao.nome(), evolucao.evoluiDe())
+                .doesNotContain(editada.nome()).hasSize(314 + 2);
     }
 
     @Test
@@ -210,8 +204,10 @@ class ConteudoProntoIntegrationTest {
 
         assertThat(jdbc.queryForList("select nome from item_configs where jogo_id = ? and deleted_at is null",
                 String.class, jogo)).contains(nuncaExistiu).doesNotContain(apagado);
-        assertThat(kit(jogo, "Guerreiro")).containsExactlyInAnyOrderElementsOf(
-                linhas(prontas.kits(), "Guerreiro").stream().filter(l -> !l.startsWith(apagado + "|")).toList());
+        String classe = prontas.kits().stream().filter(k -> k.item().equals(apagado)).findFirst().orElseThrow()
+                .classe();
+        assertThat(kit(jogo, classe)).containsExactlyInAnyOrderElementsOf(
+                linhas(prontas.kits(), classe).stream().filter(l -> !l.startsWith(apagado + "|")).toList());
     }
 
     @Test
@@ -228,13 +224,13 @@ class ConteudoProntoIntegrationTest {
         subir();
 
         assertThat(conteudoDoJogo(comFalha)).isEqualTo(antes);
-        assertThat(classes(outro)).hasSize(38);
+        assertThat(classes(outro)).hasSize(26);
 
         reset(habilidades);
         subir();
 
-        assertThat(classes(comFalha)).hasSize(38);
-        assertThat(nomesDasHabilidades(comFalha)).hasSize(456);
+        assertThat(classes(comFalha)).hasSize(26);
+        assertThat(nomesDasHabilidades(comFalha)).hasSize(314);
     }
 
     /** Como o jogo estava antes: as 12 classes de fábrica, o kit dado e as 156 habilidades, sem as marcas. */
@@ -270,7 +266,8 @@ class ConteudoProntoIntegrationTest {
                     .ordemExibicao(++ordem)
                     .build()));
         }
-        jdbc.update("update jogos set habilidades_prontas_em = null, classes_raciais_prontas_em = null where id = ?",
+        jdbc.update("update jogos set habilidades_prontas_em = null, classes_raciais_prontas_em = null, "
+                + "classes_comuns_retiradas_em = null where id = ?",
                 jogo);
         return jogo;
     }
@@ -334,7 +331,7 @@ class ConteudoProntoIntegrationTest {
     }
 
     private int daClasse(Long ficha, String aptidao) {
-        return jdbc.queryForObject("select a.classe from ficha_aptidoes a join aptidao_configs c "
+        return jdbc.queryForObject("select a.classe from ficha_aptidoes a join aptidao_config c "
                 + "on c.id = a.aptidao_config_id where a.ficha_id = ? and c.nome = ?", Integer.class, ficha, aptidao);
     }
 

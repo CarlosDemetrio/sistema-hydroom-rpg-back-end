@@ -204,6 +204,10 @@ class FichaServiceIntegrationTest {
                 .status(StatusParticipante.APROVADO)
                 .build();
         jogoParticipanteRepository.save(participante);
+        // Toda classe pronta é de uma raça ou insólita: os casos usam a primeira como se fosse de qualquer uma
+        ClassePersonagem primeira = classeRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).get(0);
+        primeira.setRacaIds(new java.util.ArrayList<>());
+        classeRepository.save(primeira);
     }
 
     // =========================================================

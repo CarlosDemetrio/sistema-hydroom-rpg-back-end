@@ -262,6 +262,7 @@ public class GameConfigInitializerService {
         habilidadeRepository.saveAll(habilidades);
         jogoRepository.marcarHabilidadesProntas(jogoId);
         jogoRepository.marcarClassesRaciaisProntas(jogoId);
+        jogoRepository.marcarClassesComunsRetiradas(jogoId);
 
         log.info("Configuracoes padrao criadas com sucesso para jogo '{}'", jogo.getNome());
     }

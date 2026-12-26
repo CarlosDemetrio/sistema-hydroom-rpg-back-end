@@ -117,20 +117,30 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
     void habilidadesPadrao() throws Exception {
         // Jogo novo já as tem: saem duas, a evolução e de quem ela evoluiu
         String base = "/api/jogos/" + jogo.getId() + "/config/habilidades";
-        for (String nome : List.of("Golpe Quebra-Guarda", "Entrar na Frente")) {
+        for (String nome : List.of("A Grande Migração", "Machado de Pedra")) {
             jdbc.update("update habilidade_config set deleted_at = current_timestamp, evolui_de_id = null "
                     + "where jogo_id = ? and (nome = ? or evolui_de_id in "
                     + "(select id from habilidade_config where jogo_id = ? and nome = ?))",
                     jogo.getId(), nome, jogo.getId(), nome);
         }
         grava(post(base + "/padrao").content("{\"classeIds\":[%d]}".formatted(jdbc.queryForObject(
-                "select id from classes_personagem where jogo_id = ? and nome = 'Guerreiro'", Long.class,
+                "select id from classes_personagem where jogo_id = ? and nome = 'Caçador'", Long.class,
                 jogo.getId()))));
     }
 
     @Test
     @DisplayName("entrega das habilidades prontas a um jogo antigo: uma versão e um aviso")
     void entregaDeConteudoPronto() {
+        // Jogo antigo: ainda sem uma das classes prontas
+        Long tenart = jdbc.queryForObject(
+                "select id from classes_personagem where jogo_id = ? and nome = 'Tenart'", Long.class, jogo.getId());
+        for (String tabela : List.of("classe_bonus", "classe_aptidao_bonus", "classe_equipamentos_iniciais")) {
+            jdbc.update("delete from " + tabela + " where classe_id = ?", tenart);
+        }
+        for (String tabela : List.of("classe_pontos_config", "classe_vantagem_predefinida")) {
+            jdbc.update("delete from " + tabela + " where classe_personagem_id = ?", tenart);
+        }
+        jdbc.update("delete from classes_personagem where id = ?", tenart);
         int quantas = jdbc.queryForObject("select count(*) from habilidade_config where jogo_id = ?", Integer.class,
                 jogo.getId());
         jdbc.update("update habilidade_config set evolui_de_id = null where jogo_id = ?", jogo.getId());
@@ -140,7 +150,7 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
         long antes = versao();
 
         assertThat(conteudoPronto.entregarClasses(jogo.getId())).isPositive();
-        // Aqui só as classes do clã voltam a receber: as de raça e as insólitas já estavam no jogo
+        // Só a classe que faltava recebe: as outras já estavam no jogo
         assertThat(jdbc.queryForObject("select count(*) from habilidade_config where jogo_id = ?", Integer.class,
                 jogo.getId())).isPositive().isLessThan(quantas);
 

@@ -795,3 +795,5 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - BE-101 final (7680c7bb, 47 verdes): conserto provado pela Vedeta, diff conferido. Escora segue no BE-102.
 - Lote 5: FE-144 integrado (905d0c16), suíte 5298 verdes, commit congelado b2c8e2bc505ce71179c17ecc766e4d85ab9d53f5. Falta o QA do Vigia.
 - BE-102 entregue (b958f496, 510 verdes): 3a Vedeta com prova em PostgreSQL. Escora no BE-100, último da frente de itens.
+- BE-102 (3a Vedeta): 2 ajustes: soma acima de 9999 vai para outra linha (hoje perde itens) e não somar em linha equipada. Trava provada em PostgreSQL. Ficha morta aceita kit, igual a adicionar item: fica assim. Anotado: ração nova em linha gasta assume a duração dela.
+- BE-99 final (3a Vedeta): 2 ajustes: converter pelo valor da moeda antes da troca; arquivo sem marca não tira a moeda de preço.

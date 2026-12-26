@@ -14,6 +14,10 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import br.com.hydroom.rpg.fichacontrolador.service.TabelaNpcService;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarTabelaNpcRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.TabelaNpcResponse;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.ValoresNpcResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.FaixasCargaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.FaixaCargaResponse;
 import jakarta.validation.Valid;
@@ -31,6 +35,7 @@ import org.springframework.web.bind.annotation.*;
 public class RegrasJogoController {
 
     private final RegrasJogoService regrasJogoService;
+    private final TabelaNpcService tabelaNpcService;
     private final RenascimentoVantagensService renascimentoVantagensService;
 
     @GetMapping
@@ -76,6 +81,31 @@ public class RegrasJogoController {
     public ResponseEntity<RenascimentoRegra.Escada> salvarEscada(
             @PathVariable Long id, @Valid @RequestBody EscadaRequest request) {
         return ResponseEntity.ok(regrasJogoService.salvarEscada(id, request));
+    }
+
+    @GetMapping("/npc-tabela")
+    @PreAuthorize("@authz.isMestreNoJogo(#id)")
+    @Operation(summary = "Tabela de NPC por nível e etapa (Mestre)")
+    public ResponseEntity<TabelaNpcResponse> tabelaNpc(@PathVariable Long id) {
+        return ResponseEntity.ok(tabelaNpcService.tabela(id));
+    }
+
+    @PutMapping("/npc-tabela")
+    @PreAuthorize("@authz.isMestreNoJogo(#id)")
+    @Operation(summary = "Mudar células da tabela de NPC (Mestre)",
+            description = "Troca só as células enviadas; nenhuma ficha é recalculada.")
+    public ResponseEntity<TabelaNpcResponse> salvarTabelaNpc(
+            @PathVariable Long id, @RequestBody AtualizarTabelaNpcRequest request) {
+        return ResponseEntity.ok(tabelaNpcService.salvar(id, request));
+    }
+
+    @GetMapping("/npc-valores")
+    @PreAuthorize("@authz.isMestreNoJogo(#id)")
+    @Operation(summary = "Valores sugeridos para um NPC (Mestre)", description = "Não cria nem altera ficha.")
+    public ResponseEntity<ValoresNpcResponse> valoresNpc(
+            @PathVariable Long id, @RequestParam int nivel, @RequestParam int renascimentos,
+            @RequestParam int ascensoes, @RequestParam Long dificuldadeId) {
+        return ResponseEntity.ok(tabelaNpcService.valores(id, nivel, renascimentos, ascensoes, dificuldadeId));
     }
 
     @PostMapping("/renascimento/vantagens")

@@ -137,6 +137,8 @@ public class ConfigExportImportService {
     private final NomesDosAlvos nomesDosAlvos;
     private final RegrasJogoService regrasJogoService;
     private final CargaService cargaService;
+    private final TabelaNpcService tabelaNpcService;
+    private final PercentualNpc percentualNpc;
     private final AuthorizationService autorizacao;
 
     /**
@@ -430,7 +432,8 @@ public class ConfigExportImportService {
                                 .map(v -> new ConfigExportResponse.ValorAtributoExport(
                                         nome(nomesAtributos, v.getAtributoConfig(), AtributoConfig::getId), v.getValorBase()))
                                 .filter(v -> v.atributoNome() != null)
-                                .toList()))
+                                .toList(),
+                        percentualNpc.efetivo(n)))
                 .toList();
 
         var modelosCompanheiro = ativos(companheiroModeloRepository.findByJogoIdOrderByOrdemExibicao(jogoId)).stream()
@@ -462,7 +465,8 @@ public class ConfigExportImportService {
                 partes.dadoTeste(),
                 regrasJogoService.exportarEscada(jogoId),
                 partes.evolucaoCompanheiro(),
-                Objects.requireNonNullElse(partes.limiteCompanheiros(), 0));
+                Objects.requireNonNullElse(partes.limiteCompanheiros(), 0),
+                tabelaNpcService.exportar(jogoId));
 
         log.info("Configurações exportadas do jogo ID={}", jogoId);
         return new ConfigExportResponse(
@@ -824,6 +828,7 @@ public class ConfigExportImportService {
                     .descricao(item.descricao())
                     .foco(item.foco())
                     .ordemExibicao(ou(item.ordemExibicao(), 0))
+                    .percentual(item.percentual())
                     .build(), npcRepository::save)
                     .ifPresent(dificuldade -> {
                         for (var valor : lista(item.valoresAtributo())) {
@@ -957,6 +962,7 @@ public class ConfigExportImportService {
             importarFaixas(jogoId, regras.faixasCarga());
         }
         regrasJogoService.importarEscada(jogoId, regras.renascimento());
+        tabelaNpcService.importar(jogoId, regras.tabelaNpc());
     }
 
     private String abreviacao(Long jogoId, Long atributoId) {

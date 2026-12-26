@@ -19,13 +19,13 @@ import org.mapstruct.MappingConstants;
 public interface VantagemEfeitoMapper {
 
     @Mapping(target = "vantagemConfigId", source = "vantagemConfig.id")
-    @Mapping(target = "atributoAlvoId", source = "atributoAlvo.id")
+    @Mapping(target = "atributoAlvoId", expression = "java(ReferenciaExcluida.id(entity.getAtributoAlvo(), AtributoConfig::getId))")
     @Mapping(target = "atributoAlvoNome", expression = "java(ReferenciaExcluida.ler(entity.getAtributoAlvo(), AtributoConfig::getNome))")
-    @Mapping(target = "aptidaoAlvoId", source = "aptidaoAlvo.id")
+    @Mapping(target = "aptidaoAlvoId", expression = "java(ReferenciaExcluida.id(entity.getAptidaoAlvo(), AptidaoConfig::getId))")
     @Mapping(target = "aptidaoAlvoNome", expression = "java(ReferenciaExcluida.ler(entity.getAptidaoAlvo(), AptidaoConfig::getNome))")
-    @Mapping(target = "bonusAlvoId", source = "bonusAlvo.id")
+    @Mapping(target = "bonusAlvoId", expression = "java(ReferenciaExcluida.id(entity.getBonusAlvo(), BonusConfig::getId))")
     @Mapping(target = "bonusAlvoNome", expression = "java(ReferenciaExcluida.ler(entity.getBonusAlvo(), BonusConfig::getNome))")
-    @Mapping(target = "membroAlvoId", source = "membroAlvo.id")
+    @Mapping(target = "membroAlvoId", expression = "java(ReferenciaExcluida.id(entity.getMembroAlvo(), MembroCorpoConfig::getId))")
     @Mapping(target = "membroAlvoNome", expression = "java(ReferenciaExcluida.ler(entity.getMembroAlvo(), MembroCorpoConfig::getNome))")
     @Mapping(target = "dataCriacao", source = "createdAt")
     VantagemEfeitoResponse toResponse(VantagemEfeito entity);

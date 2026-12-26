@@ -15,6 +15,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
  * Dado antigo: antes da trava de exclusão, um alvo podia ser excluído com efeitos apontando para ele.
@@ -110,12 +111,81 @@ class AlvoExcluidoIntegrationTest extends ContratoMvcTestBase {
         String detalhe = exigir("item", get(API + "itens/{i}", item));
         assertThat(JsonPath.<List<String>>read(detalhe, "$.efeitos[*].tipoEfeito")).containsExactly("BONUS_VIDA");
         String daVantagem = exigir("efeitos", get(efeitosVantagem));
-        assertThat(JsonPath.<List<String>>read(daVantagem, "$[*].tipoEfeito")).containsExactly("BONUS_VIDA");
+        // Na vantagem o Mestre continua vendo o efeito quebrado, para poder tirar
+        assertThat(JsonPath.<List<String>>read(daVantagem, "$[*].tipoEfeito"))
+                .containsExactlyInAnyOrder(efeitoItem, "BONUS_VIDA");
+        assertThat(JsonPath.<List<String>>read(daVantagem,
+                "$[?(@.tipoEfeito=='" + efeitoItem + "')]." + campo.replace("Id", "Nome")))
+                .containsExactly("(excluído)");
         // Nada é apagado do banco
         assertThat(jdbc.queryForObject("select count(*) from item_efeitos where item_config_id = ?",
                 Long.class, item)).isEqualTo(2);
         assertThat(jdbc.queryForObject("select count(*) from vantagem_efeito where vantagem_config_id = ? "
                 + "and deleted_at is null", Long.class, vantagem)).isEqualTo(2);
+        List<Number> quebrado = JsonPath.read(daVantagem, "$[?(@.tipoEfeito=='" + efeitoItem + "')].id");
+        exigir("tirar o efeito quebrado", delete(efeitosVantagem + "/" + quebrado.getFirst()));
+        assertThat(falhas).isEmpty();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"ATRIBUTO", "APTIDAO"})
+    @DisplayName("Requisito com alvo excluído conta como não atendido e bloqueia a compra")
+    void requisitoExcluidoBloqueia(String tipo) throws Exception {
+        String j = "\"jogoId\":" + jogo.getId();
+        String chave = tipo.equals("APTIDAO") ? "aptidaoId" : "atributoId";
+        long alvo = tipo.equals("APTIDAO")
+                ? criar(API + "aptidoes", "{" + j + ",\"nome\":\"Zarpar\",\"tipoAptidaoId\":" + primeiro("tipo_aptidao") + "}")
+                : criar(API + "atributos", "{" + j + ",\"nome\":\"Zarpar\",\"abreviacao\":\"ZAR\"}");
+        long vantagem = criar(API + "vantagens", "{" + j + ",\"nome\":\"Ofício\",\"nivelMaximo\":3,\"formulaCusto\":\"0\"}");
+        criar(API + "vantagens/" + vantagem + "/prerequisitos",
+                "{\"tipo\":\"" + tipo + "\",\"" + chave + "\":" + alvo + ",\"valorMinimo\":50}");
+        long ficha = criar("/api/v1/jogos/" + jogo.getId() + "/fichas", "{" + j + ",\"nome\":\"Herói\"}");
+        jdbc.update("update " + (tipo.equals("APTIDAO") ? "aptidao_config" : "atributo_config")
+                + " set deleted_at = current_timestamp where id = ?", alvo);
+        sincronizar();
+
+        String disponiveis = exigir("disponíveis", get("/api/v1/fichas/{f}/vantagens/disponiveis", ficha));
+        String desta = "$[?(@.vantagemConfigId==" + vantagem + ")]";
+        assertThat(JsonPath.<List<Boolean>>read(disponiveis, desta + ".podeComprar")).containsExactly(false);
+        assertThat(JsonPath.<List<String>>read(disponiveis, desta + ".motivos[*]"))
+                .contains("Tem um requisito excluído pelo Mestre");
+        como(mestre, post("/api/v1/fichas/{f}/vantagens", ficha).content("{\"vantagemConfigId\":" + vantagem + "}"))
+                .andExpect(status().isBadRequest());
+        sincronizar();
+        String cadastro = exigir("requisitos", get(API + "vantagens/{v}/prerequisitos", vantagem));
+        assertThat(JsonPath.<List<String>>read(cadastro, "$[*]." + chave.replace("Id", "Nome")))
+                .containsExactly("(excluído)");
+        assertThat(falhas).isEmpty();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"RACA", "CLASSE", "MEMBRO"})
+    @DisplayName("Duas vantagens apontando para a mesma raça, classe ou membro excluído não derrubam o cadastro")
+    void duasVantagensMesmoAlvo(String tipo) throws Exception {
+        String j = "\"jogoId\":" + jogo.getId();
+        boolean membro = tipo.equals("MEMBRO");
+        long alvo = membro
+                ? criar(API + "membros-corpo", "{" + j + ",\"nome\":\"Cauda\",\"porcentagemVida\":0.1}")
+                : criar(API + (tipo.equals("RACA") ? "racas" : "classes"), "{" + j + ",\"nome\":\"Sumida\"}");
+        for (String nome : List.of("Dupla um", "Dupla dois")) {
+            long vantagem = criar(API + "vantagens", "{" + j + ",\"nome\":\"" + nome
+                    + "\",\"nivelMaximo\":3,\"formulaCusto\":\"0\"}");
+            if (membro) {
+                criar("/api/v1/jogos/" + jogo.getId() + "/configuracoes/vantagens/" + vantagem + "/efeitos",
+                        "{\"tipoEfeito\":\"BONUS_VIDA_MEMBRO\",\"membroAlvoId\":" + alvo + ",\"valorFixo\":1}");
+            } else {
+                criar(API + "vantagens/" + vantagem + "/prerequisitos", "{\"tipo\":\"" + tipo + "\",\""
+                        + (tipo.equals("RACA") ? "racaId" : "classeId") + "\":" + alvo + "}");
+            }
+        }
+        jdbc.update("update " + (membro ? "membro_corpo_config" : tipo.equals("RACA") ? "racas" : "classes_personagem")
+                + " set deleted_at = current_timestamp where id = ?", alvo);
+        sincronizar();
+        pacotesProntos.limpar();
+
+        exigir("lista", get(API + "vantagens").param("jogoId", jogo.getId().toString()).param("size", "500"));
+        exigir("pacote", get("/api/v1/jogos/{j}/pacote-regras", jogo.getId()));
+        assertThat(falhas).isEmpty();
     }
 
     @ParameterizedTest

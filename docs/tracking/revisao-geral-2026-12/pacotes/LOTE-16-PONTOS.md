@@ -34,3 +34,9 @@ Vale na criação (passos Atributos, Aptidões, Vantagens), na ficha e no subir 
 - Entrega em `$S/entregas/<codinome>-<HHMM>-lote16.md`, até 15 linhas: hashes, diff --stat, testes, o que ficou de fora. Dúvida de regra: PARE e pergunte por lá.
 
 `$S` = /private/tmp/claude-501/s/713755736772/scratchpad
+
+## Acréscimo do dono: quanto o NPC tem A MAIS
+"precisa explicar quantos pontos A MAIS aquele npc tem na hora de fazer a ficha de npc pro mestre ter noção."
+- Servidor (item 9): no resumo de pontos de NPC e companheiro, por atributo, aptidão e vantagem, mandar também `doJogador` (o que um jogador com o mesmo nível, raça, classe, renascimentos e ascensões teria) e `aMais` (gastos menos doJogador; negativo quando tem menos). Vale também com `semLimiteDePontos` ligado. Pontos em bônus que a dificuldade dá entram à parte, com a origem (dificuldade, renascimentos).
+- A prévia de criar NPC pela dificuldade devolve os mesmos números antes de salvar, usando a mesma conta.
+- Tela (item 8): ao criar e ao editar NPC, um quadro curto junto do placar: "Um jogador de nível 15 teria 300 pontos de atributo. Este NPC tem 353: 53 a mais." Uma linha por tipo de ponto, muda na hora em que o Mestre mexe em nível, dificuldade, renascimentos ou pontos. Ajuda explica de onde vem o a mais. O jogador nunca recebe nem vê isso.

@@ -80,6 +80,25 @@ class KitConfigContratoIntegrationTest extends ContratoMvcTestBase {
     }
 
     @Test
+    @DisplayName("Abrir pela API devolve as linhas; kit inexistente é 404 e pedido sem kit é 400")
+    void abrirNaFicha() throws Exception {
+        Long kit = ((Number) JsonPath.<List<Number>>read(listar(jogo.getId()),
+                "$[?(@.nome == 'Kit de Aventureiro')].id").getFirst()).longValue();
+        Long ficha = criarEObterId("/api/v1/jogos/{j}/fichas",
+                "{\"jogoId\":%d,\"nome\":\"Herói\"}".formatted(jogo.getId()), jogo.getId());
+        String rota = "/api/v1/fichas/{f}/itens/kit";
+
+        como(mestre, post(rota, ficha).content("{\"kitId\":%d}".formatted(kit)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$", hasSize(6)))
+                .andExpect(jsonPath("$[0].nome").isNotEmpty());
+        como(jogador, post(rota, ficha).content("{\"kitId\":%d}".formatted(kit)))
+                .andExpect(status().isForbidden());
+        como(mestre, post(rota, ficha).content("{\"kitId\":999999}")).andExpect(status().isNotFound());
+        como(mestre, post(rota, ficha).content("{}")).andExpect(status().isBadRequest());
+    }
+
+    @Test
     @DisplayName("Jogador lê e não escreve; quem é de outro jogo não faz nada")
     void permissoes() throws Exception {
         Long id = ((Number) JsonPath.<List<Number>>read(listar(jogo.getId()), "$[*].id").getFirst()).longValue();

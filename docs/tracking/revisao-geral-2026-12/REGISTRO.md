@@ -798,3 +798,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - BE-102 (3a Vedeta): 2 ajustes: soma acima de 9999 vai para outra linha (hoje perde itens) e não somar em linha equipada. Trava provada em PostgreSQL. Ficha morta aceita kit, igual a adicionar item: fica assim. Anotado: ração nova em linha gasta assume a duração dela.
 - BE-99 final (3a Vedeta): 2 ajustes: converter pelo valor da moeda antes da troca; arquivo sem marca não tira a moeda de preço.
 - Lote 5 IMPEDIDO pelo Vigia (01:57): FE-99, ir da parcela à configuração deixa a camada da gaveta presa em body e trava a tela. Conserto com a Quimera em fix/fe-gaveta-presa; o commit congelado b2c8e2bc NÃO vale mais.
+- FE-89 parte 2: listas (91162a0d) e dois Mestres (4d24c602) entregues; 3a com a Sextilha (Opus, nova). Aceito: dificuldades de NPC e Regras do jogo seguem sem a conferência. Falta fontes e prova de dois Mestres no navegador (Láurea).

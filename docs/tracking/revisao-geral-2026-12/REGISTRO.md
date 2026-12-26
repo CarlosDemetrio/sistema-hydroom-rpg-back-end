@@ -905,3 +905,5 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-178 integrado em fix/fe-juncao-7 (3e741852): 281 testes e tipos verdes.
 - BE-108 entregue (9706c7e7, 5463c1ae, fdc257f2, 329d60ee, Cuíca, 960 verdes): 3a Cajón. Decisão minha: item que se equipa NÃO soma ao abrir kit (duas adagas ficam em duas linhas, cada uma com desgaste e botão próprios). Cuíca ajusta.
 - BE-109 (fila): moeda apagada e restaurada pela importação volta no fim da lista com relação errada (Bronze valendo como Joia). PUT de moeda sem relação apaga a relação: mesmo pacote.
+- FE-180 e ajustes do FE-177 entregues (4932d33e, 4bce823f, c32576a2, e74815ca, a73f97b3, Viola, 2570 verdes): 3a Pife.
+- FE-181 (fila): ver o detalhe em NPCs (nome tocável e "?"), Conceder Insólitus/Dar desvantagem, modelo de companheiro e equipamentos da criação.

@@ -112,6 +112,11 @@ public class RenascimentosAnterioresService {
             ficha.setPontosVantagemGuardados(Objects.requireNonNullElse(request.pontosVantagem(), vantagem));
         }
         fichaRepository.saveAndFlush(ficha);
+        // Zerado, nada mais foi informado
+        FotoDoRenascimento.Digitados digitados = zerou ? null
+                : new FotoDoRenascimento.Digitados(request.pontosAptidao(), request.pontosVantagem());
+        FotoDoRenascimento.Digitados gravados = !Boolean.TRUE.equals(request.simular()) ? digitados
+                : anterior == null ? null : anterior.getFoto().digitados();
         if (anterior != null) {
             anterior.setDesfeitoEm(LocalDateTime.now());
             anterior.setDesfeitoPorNome(carteiraLancamentos.autor());
@@ -119,7 +124,7 @@ public class RenascimentosAnterioresService {
         }
         if (!zerou) {
             atoRepository.save(FichaRenascimento.builder()
-                    .ficha(ficha).informado(true).foto(new FotoDoRenascimento(List.of(), nosBonus))
+                    .ficha(ficha).informado(true).foto(new FotoDoRenascimento(List.of(), nosBonus, null, digitados))
                     .tipo(ascensoes > 0 ? TipoRenascimento.ASCENSAO : TipoRenascimento.RENASCIMENTO)
                     .numero(ascensoes > 0 ? ascensoes : renascimentos)
                     .nivelAntes(Objects.requireNonNullElse(ficha.getNivel(), 1))
@@ -130,7 +135,8 @@ public class RenascimentosAnterioresService {
         fichaService.recalcularFicha(fichaId);
         eventos.ficha(ficha, Parte.FICHA, "informou os renascimentos");
 
-        RenascimentosAnterioresResponse resposta = responder(ficha, escada, atributos, bonus, aptidao, vantagem);
+        RenascimentosAnterioresResponse resposta = responder(ficha, escada, atributos, bonus, aptidao, vantagem,
+                gravados);
         if (Boolean.TRUE.equals(request.simular())) {
             TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
         }
@@ -197,7 +203,8 @@ public class RenascimentosAnterioresService {
 
     private RenascimentosAnterioresResponse responder(Ficha ficha, RenascimentoRegra.Escada escada,
                                                       Map<Long, FichaAtributo> atributos, Map<Long, FichaBonus> bonus,
-                                                      int aptidao, int vantagem) {
+                                                      int aptidao, int vantagem,
+                                                      FotoDoRenascimento.Digitados gravados) {
         int renascimentos = ficha.getRenascimentos();
         int ascensoes = ficha.getAscensoes();
         FichaResumoResponse resumo = fichaResumoService.getResumo(ficha.getId());
@@ -222,6 +229,7 @@ public class RenascimentosAnterioresService {
         boolean npc = ficha.isNpc();
         return new RenascimentosAnterioresResponse(renascimentos, ascensoes,
                 valor(ficha.getPontosAptidaoGuardados()), valor(ficha.getPontosVantagemGuardados()),
+                gravados == null ? null : gravados.aptidao(), gravados == null ? null : gravados.vantagem(),
                 aptidao, vantagem,
                 npc ? 0 : resumo.pontosAtributoDisponiveis(), npc ? 0 : resumo.pontosAptidaoDisponiveis(),
                 npc ? 0 : resumo.pontosVantagemDisponiveis(),

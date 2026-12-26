@@ -15,6 +15,9 @@ public final class EscadaPadrao {
     public static final int RENASCER_PONTOS_VANTAGEM = 20;
     public static final int RENASCER_PONTOS_OUTROS = 20;
 
+    /** Por cento a mais de XP por renascimento. Só em jogo novo: vazio num jogo que já existia é 0. */
+    public static final int RENASCER_XP_A_MAIS_JOGO_NOVO = 10;
+
     private EscadaPadrao() {
     }
 }

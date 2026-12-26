@@ -169,6 +169,35 @@ class RenascimentosAnterioresIntegrationTest {
     }
 
     @Test
+    @DisplayName("A resposta traz o digitado no último informe gravado, também ao simular; em branco vem nulo")
+    void digitados() {
+        assertThat(digitadosAoSimular()).containsExactly(null, null);
+        var r = service.informar(kael, new RenascimentosAnterioresRequest(3, 0, null, 150, null, null, null, false));
+        assertThat(java.util.Arrays.asList(r.pontosAptidaoDigitados(), r.pontosVantagemDigitados()))
+                .containsExactly(150, null);
+        assertThat(digitadosAoSimular()).containsExactly(150, null);
+        service.informar(kael, pedido(3, 0, false));
+        assertThat(digitadosAoSimular()).containsExactly(null, null);
+    }
+
+    private List<Integer> digitadosAoSimular() {
+        var r = service.informar(kael, new RenascimentosAnterioresRequest(3, 0, null, 7, 7, null, null, true));
+        return java.util.Arrays.asList(r.pontosAptidaoDigitados(), r.pontosVantagemDigitados());
+    }
+
+    @Test
+    @DisplayName("Com ciclos informados, só anotar a etapa é 409; zerado o informe, volta a poder")
+    void anotarDepoisDeInformar() {
+        service.informar(kael, pedido(3, 0, false));
+        assertThatThrownBy(() -> renascimentoService.anotar(kael, new AnotarRenascimentosRequest(4, 0, null)))
+                .isInstanceOf(ConflictException.class)
+                .hasMessage("Este personagem tem ciclos passados informados. Acerte por Já renasceu antes.");
+        service.informar(kael, pedido(0, 0, false));
+        renascimentoService.anotar(kael, new AnotarRenascimentosRequest(1, 0, null));
+        assertThat(resumoService.getResumo(kael).renascimento().renascimentos()).isEqualTo(1);
+    }
+
+    @Test
     @DisplayName("Simular não grava, e o atual não enche mas respeita o máximo novo")
     void simular() {
         var antes = estado();
@@ -289,7 +318,7 @@ class RenascimentosAnterioresIntegrationTest {
 
     private void ganhos(int dado, int vantagem, int outros) {
         regrasJogoService.salvarEscada(jogo.getId(),
-                new EscadaRequest(null, null, null, null, null, null, null, dado, vantagem, outros));
+                new EscadaRequest(null, null, null, null, null, null, null, dado, vantagem, outros, 0));
     }
 
     /** Nível 20, bases 2/1/0 e níveis 38/20/2, sem aptidão nem vantagem gasta. */

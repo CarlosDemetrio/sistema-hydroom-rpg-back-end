@@ -101,7 +101,7 @@ public class FichaService {
     private final RacaBonusAtributoRepository racaBonusAtributoRepository;
 
     // Repositories de configuração de nível
-    private final ConfiguracaoNivelRepository nivelConfigRepository;
+    private final XpDoNivel xpDoNivel;
 
     // Outros
     private final JogoRepository jogoRepository;
@@ -523,17 +523,15 @@ public class FichaService {
         }
         long xpAnterior = Objects.requireNonNullElse(ficha.getXp(), 0L);
         int nivelAnterior = Objects.requireNonNullElse(ficha.getNivel(), 1);
-        if (request.xp() != null) {
-            ficha.setXp(request.xp());
-            // Auto-nível: encontrar nível baseado na XP (mínimo nível 1)
-            Optional<NivelConfig> nivelConfig = nivelConfigRepository.findNivelPorExperiencia(jogoId, request.xp());
-            if (nivelConfig.isPresent() && nivelConfig.get().getNivel() >= 1) {
-                ficha.setNivel(nivelConfig.get().getNivel());
-            }
-            // Se não encontrou NivelConfig ou nivel é 0, mantém o nível atual (não rebaixa abaixo de 1)
-        }
+        // Antes do XP: o que cada nível pede depende deles
         if (request.renascimentos() != null) {
             ficha.setRenascimentos(request.renascimentos());
+        }
+        if (request.xp() != null) {
+            ficha.setXp(request.xp());
+            // Auto-nível pelo XP. Nível 0 ou nenhum: mantém o atual (não rebaixa abaixo de 1)
+            xpDoNivel.aoMudar(ficha, xpAnterior, request.xp(), nivelAnterior)
+                    .filter(n -> n >= 1).ifPresent(ficha::setNivel);
         }
 
         if (request.descricao() != null) {
@@ -1000,12 +998,8 @@ public class FichaService {
         long novoXp = xpAnterior + request.xp();
         ficha.setXp(novoXp);
 
-        Long jogoId = ficha.getJogo().getId();
-        Optional<NivelConfig> nivelAlcancado = nivelConfigRepository.findNivelPorExperiencia(jogoId, novoXp);
-        int novoNivel = nivelAlcancado
-                .filter(n -> n.getNivel() >= 1)
-                .map(NivelConfig::getNivel)
-                .orElse(nivelAnterior);
+        int novoNivel = xpDoNivel.aoMudar(ficha, xpAnterior, novoXp, nivelAnterior)
+                .filter(n -> n >= 1).orElse(nivelAnterior);
 
         if (novoNivel > nivelAnterior) {
             ficha.setNivel(novoNivel);
@@ -1037,9 +1031,11 @@ public class FichaService {
                 && request.xp() != Objects.requireNonNullElse(ficha.getXp(), 0L).longValue();
         boolean mudaRenascimentos = request.renascimentos() != null
                 && request.renascimentos() != Objects.requireNonNullElse(ficha.getRenascimentos(), 0).intValue();
-        if (mudaRenascimentos && renascimentoRepository
+        if ((mudaXp || mudaRenascimentos) && renascimentoRepository
                 .findFirstByFichaIdAndInformadoIsNullAndDesfeitoEmIsNullOrderByIdDesc(ficha.getId()).isPresent()) {
-            throw new ConflictException("Este personagem já renasceu aqui. Use Renascer ou desfaça antes.");
+            throw new ConflictException(mudaRenascimentos
+                    ? "Este personagem já renasceu aqui. Use Renascer ou desfaça antes."
+                    : "Este personagem já renasceu aqui. Para mudar o XP, use Conceder XP.");
         }
         if (!(mudaXp || mudaRenascimentos) || authorizationService.isAdmin()) {
             return;
@@ -1758,9 +1754,8 @@ public class FichaService {
         Ficha ficha = fichaRepository.findByIdParaAlterar(fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
         int anterior = ficha.getNivel() != null ? ficha.getNivel() : 1;
-        int novo = nivelConfigRepository
-                .findNivelPorExperiencia(ficha.getJogo().getId(), ficha.getXp() != null ? ficha.getXp() : 0L)
-                .map(nivel -> Math.max(1, nivel.getNivel()))
+        int novo = xpDoNivel.semPerder(ficha, ficha.getXp() != null ? ficha.getXp() : 0L, anterior)
+                .map(nivel -> Math.max(1, nivel))
                 .orElse(anterior);
         if (novo != anterior) {
             ficha.setNivel(novo);

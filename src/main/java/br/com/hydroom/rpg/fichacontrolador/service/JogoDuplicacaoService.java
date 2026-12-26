@@ -193,6 +193,7 @@ public class JogoDuplicacaoService {
                         .renascerDadoBase(origem.getRenascerDadoBase())
                         .renascerPontosVantagem(origem.getRenascerPontosVantagem())
                         .renascerPontosOutros(origem.getRenascerPontosOutros())
+                        .renascerXpAMais(origem.getRenascerXpAMais())
                         .tabelaNpc(new ArrayList<>(origem.getTabelaNpc()))
                         .atributoVida(naCopia(origem.getAtributoVida(), atributos))
                         .atributoEssencia(naCopia(origem.getAtributoEssencia(), atributos))

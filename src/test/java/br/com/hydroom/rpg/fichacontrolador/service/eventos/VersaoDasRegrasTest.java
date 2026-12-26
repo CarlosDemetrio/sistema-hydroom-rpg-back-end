@@ -287,7 +287,7 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
         grava(put(url, jogo.getId()).content("{\"voltarAoPadrao\":true}"));
         for (String campo : List.of("\"gloriaPorCiclo\":15", "\"gloriaParaAscender\":0",
                 "\"ganhaCom20\":false", "\"perdeNoFim\":false",
-                "\"renascerDadoBase\":0", "\"renascerPontosVantagem\":5", "\"renascerPontosOutros\":5")) {
+                "\"renascerDadoBase\":0", "\"renascerPontosVantagem\":5", "\"renascerPontosOutros\":5", "\"renascerXpAMais\":5")) {
             grava(put(url, jogo.getId()).content("{" + campo + "}"));
         }
     }

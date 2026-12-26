@@ -4,6 +4,7 @@ import br.com.hydroom.rpg.fichacontrolador.dto.request.*;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.RenascerRequest.BaseMantida;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.RenascerRequest.GanhoBase;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.RenascerRequest.PontoOutros;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.ConfigExportResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.RenascimentoPreviaResponse;
 import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
@@ -364,6 +365,50 @@ class RenascimentoIntegrationTest {
     }
 
     @Test
+    @DisplayName("Desfazer logo em seguida devolve a vida e a essência atuais; se uma mudou, ficam as de agora, com aviso")
+    void desfazerDevolveAtuais() {
+        String mudou = "A vida ou a essência mudou depois do renascimento: as atuais não voltam ao que eram.";
+        jdbc.update("UPDATE ficha_vida SET vida_atual = 80 WHERE ficha_id = ?", kael);
+        jdbc.update("UPDATE ficha_essencia SET essencia_atual = 60 WHERE ficha_id = ?", kael);
+        Long ato = service.renascer(kael, pedido(1, false)).atoId();
+        assertThat(atuais()).containsExactly(16, 4);
+
+        assertThat(service.desfazer(kael, ato, true).avisos()).doesNotContain(mudou);
+        assertThat(atuais()).containsExactly(16, 4);
+        service.desfazer(kael, ato, false);
+        assertThat(atuais()).containsExactly(80, 60);
+
+        ato = service.renascer(kael, pedido(1, false)).atoId();
+        jdbc.update("UPDATE ficha_essencia SET essencia_atual = 3 WHERE ficha_id = ?", kael);
+        assertThat(service.desfazer(kael, ato, true).avisos()).contains(mudou);
+        service.desfazer(kael, ato, false);
+        assertThat(atuais()).containsExactly(16, 3);
+    }
+
+    @Test
+    @DisplayName("Editar a ficha com outro XP depois do ato é 409; o XP igual passa, e desfeito volta a poder")
+    void editarXpDepoisDoAto() {
+        service.anotar(kael, new AnotarRenascimentosRequest(5, 0, null));
+        Long ato = service.renascer(kael, ascensao(1, null, false)).atoId();
+        assertThatThrownBy(() -> fichaService.atualizar(kael, comXp(640_000L))).isInstanceOf(ConflictException.class)
+                .hasMessage("Este personagem já renasceu aqui. Para mudar o XP, use Conceder XP.");
+        assertThat(nivel()).isEqualTo(1);
+        fichaService.atualizar(kael, comXp(0L));
+        service.desfazer(kael, ato, false);
+        fichaService.atualizar(kael, comXp(640_001L));
+        assertThat(resumoService.getResumo(kael).xp()).isEqualTo(640_001);
+    }
+
+    private static UpdateFichaRequest comXp(long xp) {
+        return new UpdateFichaRequest(null, null, null, null, null, null, xp, null, null);
+    }
+
+    private List<Integer> atuais() {
+        var r = resumoService.getResumo(kael);
+        return List.of(r.vidaAtual(), r.essenciaAtual());
+    }
+
+    @Test
     @DisplayName("Companheiro acompanha na ida e na volta e não renasce; NPC renasce sem pontos")
     void companheiroENpc() {
         Long aguia = fichaService.criar(new CreateFichaRequest(
@@ -408,7 +453,9 @@ class RenascimentoIntegrationTest {
     @DisplayName("Os três ganhos gravam zero, exportam, importam, duplicam e voltam ao padrão")
     void regrasDoGanho() {
         regrasJogoService.salvarEscada(jogo.getId(), new EscadaRequest(null, null, true));
-        assertThat(regrasJogoService.exportarEscada(jogo.getId())).isNull();
+        // Só o 0 de XP a mais, que difere do jogo novo
+        assertThat(regrasJogoService.exportarEscada(jogo.getId())).isEqualTo(new ConfigExportResponse.RenascimentoExport(
+                null, null, null, null, null, null, null, null, null, 0));
         var padrao = regrasJogoService.escada(jogo.getId());
         assertThat(List.of(padrao.renascerDadoBase(), padrao.renascerPontosVantagem(), padrao.renascerPontosOutros()))
                 .containsExactly(6, 20, 20);
@@ -461,7 +508,7 @@ class RenascimentoIntegrationTest {
 
     private void ganhos(int dado, int vantagem, int outros) {
         regrasJogoService.salvarEscada(jogo.getId(),
-                new EscadaRequest(null, null, null, null, null, null, null, dado, vantagem, outros));
+                new EscadaRequest(null, null, null, null, null, null, null, dado, vantagem, outros, 0));
     }
 
     /** Nível 35, bases 2/1/0 e níveis 40/20/42, 30 aptidões e 50 de vantagem gastos. */

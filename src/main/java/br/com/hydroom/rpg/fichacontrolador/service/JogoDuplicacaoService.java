@@ -1,5 +1,8 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.repository.CompanheiroModeloConfigRepository;
+import br.com.hydroom.rpg.fichacontrolador.model.CompanheiroModeloConfig;
+import br.com.hydroom.rpg.fichacontrolador.model.CompanheiroModeloAtributo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito;
 import br.com.hydroom.rpg.fichacontrolador.model.FaixaCarga;
 import java.util.ArrayList;
@@ -75,6 +78,7 @@ public class JogoDuplicacaoService {
     private final HabilidadeConfigRepository habilidadeRepository;
     private final NpcDificuldadeConfigRepository npcRepository;
     private final RegrasJogoRepository regrasJogoRepository;
+    private final CompanheiroModeloConfigRepository companheiroModeloRepository;
     private final CondicaoConfigRepository condicaoRepository;
     private final ImagemDeCadastroService imagens;
 
@@ -152,6 +156,7 @@ public class JogoDuplicacaoService {
         var moedas = copiarMoedas(jogoOrigemId, novoJogo);
         copiarDinheiroInicial(classes, racas, moedas, novoJogo);
         copiarDificuldadesNpc(jogoOrigemId, novoJogo, atributos);
+        copiarModelosDeCompanheiro(jogoOrigemId, novoJogo, atributos);
         copiarRegras(jogoOrigemId, novoJogo, atributos, aptidoes, bonus, dados);
         copiarCondicoes(jogoOrigemId, novoJogo, atributos, aptidoes, bonus);
 
@@ -746,6 +751,30 @@ public class JogoDuplicacaoService {
                 }
             }
             npcRepository.save(copia);
+        }
+    }
+
+    private void copiarModelosDeCompanheiro(Long jogoOrigemId, Jogo novoJogo, Map<Long, AtributoConfig> atributos) {
+        for (CompanheiroModeloConfig original : ativos(
+                companheiroModeloRepository.findByJogoIdOrderByOrdemExibicao(jogoOrigemId))) {
+            CompanheiroModeloConfig copia = CompanheiroModeloConfig.builder()
+                    .jogo(novoJogo)
+                    .nome(original.getNome())
+                    .descricao(original.getDescricao())
+                    .ordemExibicao(original.getOrdemExibicao())
+                    .build();
+            for (CompanheiroModeloAtributo valor : ativos(original.getValoresAtributo())) {
+                AtributoConfig atributo = atributos.get(valor.getAtributoConfig().getId());
+                if (atributo != null) {
+                    copia.getValoresAtributo().add(CompanheiroModeloAtributo.builder()
+                            .companheiroModeloConfig(copia)
+                            .atributoConfig(atributo)
+                            .valorBase(valor.getValorBase())
+                            .porNivel(valor.getPorNivel())
+                            .build());
+                }
+            }
+            companheiroModeloRepository.save(copia);
         }
     }
 

@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.repository.CompanheiroModeloConfigRepository;
 import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
 import br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.configuracao.FormulaValidationResult;
@@ -40,6 +41,9 @@ public class AtributoConfiguracaoService extends AbstractConfiguracaoService<Atr
     @Autowired
     private NpcDificuldadeConfigRepository npcDificuldadeRepository;
 
+    @Autowired
+    private CompanheiroModeloConfigRepository companheiroModeloRepository;
+
     public AtributoConfiguracaoService(ConfiguracaoAtributoRepository repository) {
         super(repository, "Atributo");
     }
@@ -77,6 +81,7 @@ public class AtributoConfiguracaoService extends AbstractConfiguracaoService<Atr
     public void deletar(Long id) {
         super.deletar(id);
         npcDificuldadeRepository.removerAtributo(id);
+        companheiroModeloRepository.removerAtributo(id);
     }
 
     @Override

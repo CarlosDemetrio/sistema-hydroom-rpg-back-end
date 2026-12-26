@@ -50,7 +50,8 @@ public record ConfigExportResponse(
         RegrasExport regras
 ,
         List<MoedaExport> moedas,
-        List<CondicaoExport> condicoes) {
+        List<CondicaoExport> condicoes,
+        List<CompanheiroModeloExport> modelosCompanheiro) {
     public record CondicaoExport(String nome, String descricao, String cor,
             br.com.hydroom.rpg.fichacontrolador.model.enums.DuracaoCondicao duracaoTipo, Integer duracaoRodadas,
             Boolean acumula, Boolean jogadorPodeAplicar, Integer danoPorRodada, Integer ordemExibicao,
@@ -333,6 +334,18 @@ public record ConfigExportResponse(
     ) {}
 
     public record ValorAtributoExport(String atributoNome, Integer valorBase) {}
+
+    public record CompanheiroModeloExport(
+            @Size(max = 40, message = "O nome do modelo de companheiro tem no máximo 40 caracteres") String nome,
+            @Size(max = 500, message = "A descrição do modelo de companheiro tem no máximo 500 caracteres") String descricao,
+            Integer ordemExibicao,
+            List<@NotNull @Valid ModeloAtributoExport> valoresAtributo) {}
+
+    public record ModeloAtributoExport(
+            String atributoNome,
+            @Min(value = 0, message = "O valor base não pode ser negativo") Integer valorBase,
+            @Min(value = 0, message = "O crescimento por nível vai de 0 a 20")
+            @Max(value = 20, message = "O crescimento por nível vai de 0 a 20") Integer porNivel) {}
 
     public record MoedaExport(String nome, String cor, Integer ordemExibicao, @JsonDeserialize(using = QuantiaInteira.class) Long relacao, Boolean precoCatalogo) {}
 

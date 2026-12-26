@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.model.CompanheiroModeloConfig;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaItemEfeitoRepository;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaItemEfeito;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
@@ -271,6 +272,10 @@ public class FichaService {
         partesDoJogoService.exigir(dono.getJogo().getId(), ParteDoJogo.COMPANHEIROS);
         exigirVagaDeCompanheiro(dono);
 
+        CompanheiroModeloConfig modelo = request.modeloId() == null ? null
+                : companheirosService.modeloDoJogo(request.modeloId(), dono.getJogo().getId());
+        String tipo = request.tipo() == null || request.tipo().isBlank() ? modelo.getNome() : request.tipo();
+
         Ficha ficha = fichaRepository.save(Ficha.builder()
                 .jogo(dono.getJogo())
                 .nome(request.nome())
@@ -280,11 +285,16 @@ public class FichaService {
                 .nivel(dono.getNivel())
                 .xp(dono.getXp())
                 .donoFichaId(donoId)
-                .tipoCompanheiro(request.tipo())
+                .tipoCompanheiro(tipo)
+                .modeloCompanheiroId(request.modeloId())
                 .kitFechado(true)
                 .build());
         completarSubRegistros(ficha);
 
+        if (modelo != null) {
+            companheirosService.aplicarModelo(ficha, modelo);
+        }
+        // O atributo enviado vale no lugar do modelo
         Long fichaId = ficha.getId();
         for (AtributoDoCompanheiro pedido : Objects.requireNonNullElse(
                 request.atributos(), List.<AtributoDoCompanheiro>of())) {
@@ -600,6 +610,7 @@ public class FichaService {
         }
 
         // Validar e recalcular após salvar campos básicos
+        companheirosService.crescer(fichaAtualizada, nivelAnterior);
         validarERecalcular(fichaAtualizada, dividaAtributo, dividaAptidao);
         // A tela manda a ficha inteira: o mesmo XP de volta não é passagem de nível
         if (request.xp() != null && request.xp() != xpAnterior) {
@@ -713,6 +724,7 @@ public class FichaService {
                 .kitFechado(kitFechado)
                 .donoFichaId(original.getDonoFichaId())
                 .tipoCompanheiro(original.getTipoCompanheiro())
+                .modeloCompanheiroId(original.getModeloCompanheiroId())
                 .build();
 
         copia = fichaRepository.save(copia);
@@ -994,6 +1006,7 @@ public class FichaService {
                 vantagemAutoConcessaoService.concederVantagensParaNivel(ficha, n);
             }
 
+            companheirosService.crescer(ficha, nivelAnterior);
             recalcular(ficha);
         } else {
             fichaRepository.save(ficha);
@@ -1685,6 +1698,7 @@ public class FichaService {
             for (int n = anterior + 1; n <= novo; n++) {
                 vantagemAutoConcessaoService.concederVantagensParaNivel(ficha, n);
             }
+            companheirosService.crescer(ficha, anterior);
         }
         recalcular(ficha);
     }

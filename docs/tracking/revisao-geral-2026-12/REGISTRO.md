@@ -835,3 +835,5 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-166 já feito pelo Tabuleiro (c74b276f). Quimera dispensada; ajuste do FE-171, se houver, fica com a Láurea (branch fix/fe-numero-regra, wt-companheiros).
 - FE-171 (3a Cotovia): 1 ajuste, ligação só quando o jogo da ficha é o jogo atual; vale também para a ficha (FE-99, no ar, só com jogo inativo). Láurea.
 - FE-156 APROVADO (Cotovia) e integrado em fix/fe-juncao-7 (a750dcf1), lote 6.
+- FE-171 ajuste final entregue (9a6a0c26, 1269 verdes): 3a Cotovia. Aceito: administrador liga quando o jogo da ficha é o do seletor.
+- BE-105 (ficha de jogo excluído dá 500): Builder BE - Tamborim, branch fix/be-jogo-excluido, lote 6.

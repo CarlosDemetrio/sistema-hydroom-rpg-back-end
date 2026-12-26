@@ -920,3 +920,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - BE-107 APROVADO (3a Cajón, 5d21ea67). Vai no servidor do lote 9, para a tela de NPC (FE-179) depois subir sem reiniciar o servidor. Cantos registrados: valor órfão e jogo sem nenhuma sigla de fábrica.
 - FE-182 (pedido do dono, 26/12): exemplos de tags no campo. Viola, commit próprio e prioridade, para ir no lote 9.
 - Voltar de um passo integrado (3ace493a): suíte completa das telas verde ( Tests 5833 passed (5833)).
+- FE-182 (dd9a348a, Viola) revisado pelo Orquestrador e integrado (8cf8829a): 208 testes e tipos verdes. Telas do lote 9 FECHADAS.

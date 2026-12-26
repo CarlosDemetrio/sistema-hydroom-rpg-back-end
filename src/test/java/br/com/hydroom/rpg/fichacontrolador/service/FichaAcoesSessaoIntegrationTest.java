@@ -21,6 +21,8 @@ import br.com.hydroom.rpg.fichacontrolador.repository.FichaRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.JogoParticipanteRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.UsuarioRepository;
 import br.com.hydroom.rpg.fichacontrolador.service.RegrasSessaoService.RegrasSessao;
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Parte;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -34,6 +36,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
@@ -43,6 +46,9 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.clearInvocations;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @SpringBootTest
@@ -62,6 +68,7 @@ class FichaAcoesSessaoIntegrationTest {
     @Autowired private JdbcTemplate jdbc;
 
     @MockitoBean private RegrasSessaoService regrasSessaoService;
+    @MockitoSpyBean private Eventos eventos;
 
     private Usuario mestre;
     private Usuario jogador;
@@ -576,6 +583,301 @@ class FichaAcoesSessaoIntegrationTest {
         assertThat(vidaAtual()).isEqualTo(18);
     }
 
+    // ==================== Dano por parte do corpo ====================
+
+    @Test
+    @DisplayName("100 no braço tira só o que o braço tinha, e desfazer devolve")
+    void golpeQuePassaDoBraco() {
+        corpoDe100();
+        AcaoSessaoRequest golpe = membro(parte("Braço Direito"), -100);
+
+        var resultado = unico(golpe);
+
+        assertThat(resultado.membro()).isEqualTo(-10);
+        assertThat(resultado.vida()).isEqualTo(-10);
+        assertThat(resultado.membroGuardado()).isNull();
+        assertThat(vidaAtual()).isEqualTo(90);
+        assertThat(dano(parte("Braço Direito"))).isEqualTo(10);
+
+        unico(desfazer(golpe.id()));
+
+        assertThat(vidaAtual()).isEqualTo(100);
+        assertThat(dano(parte("Braço Direito"))).isZero();
+    }
+
+    @Test
+    @DisplayName("Golpe em parte perdida é recusado sem gravar; a repetição do que entrou devolve o mesmo")
+    void golpeEmPartePerdida() {
+        corpoDe100();
+        AcaoSessaoRequest entrou = membro(parte("Braço Direito"), -100);
+        unico(entrou);
+        AcaoSessaoRequest outro = membro(parte("Braço Direito"), -5);
+
+        var recusado = unico(outro);
+
+        assertThat(recusado.motivo())
+                .isEqualTo("Braço Direito: parte já perdida, o golpe não entrou. Use Corpo todo.");
+        assertThat(vidaAtual()).isEqualTo(90);
+        assertThat(acaoRepository.findById(outro.id())).isEmpty();
+        var repetido = unico(entrou);
+        assertThat(repetido.membro()).isEqualTo(-10);
+        assertThat(repetido.vida()).isEqualTo(-10);
+    }
+
+    @Test
+    @DisplayName("Parte sem vida própria recusa com o outro motivo")
+    void golpeEmParteSemVida() {
+        corpoDe100();
+        Long braco = parte("Braço Direito");
+        sincronizar();
+        jdbc.update("UPDATE ficha_vida_membros SET vida = 0 WHERE ficha_id = ? AND membro_corpo_config_id = ?",
+                ficha.getId(), braco);
+
+        assertThat(unico(membro(braco, -5)).motivo()).isEqualTo(
+                "Braço Direito: não tem vida própria com esta vida máxima. Use Corpo todo.");
+        assertThat(vidaAtual()).isEqualTo(100);
+    }
+
+    @Test
+    @DisplayName("Partes que somam mais de 100%: a vida para em zero e desfazer volta tudo")
+    void cabecaETronco() {
+        corpoDe100();
+        AcaoSessaoRequest cabeca = membro(parte("Cabeça"), -75);
+        AcaoSessaoRequest tronco = membro(parte("Tronco"), -35);
+
+        assertThat(unico(cabeca).vida()).isEqualTo(-75);
+        var segundo = unico(tronco);
+
+        assertThat(segundo.vida()).isEqualTo(-25);
+        assertThat(segundo.membro()).isEqualTo(-35);
+        assertThat(vidaAtual()).isZero();
+
+        aplicar(desfazer(tronco.id()), desfazer(cabeca.id()));
+
+        assertThat(vidaAtual()).isEqualTo(100);
+        assertThat(dano(parte("Cabeça"))).isZero();
+        assertThat(dano(parte("Tronco"))).isZero();
+    }
+
+    @Test
+    @DisplayName("Com a vida já baixa, a cabeça perde tudo e a vida só o que tinha")
+    void sangueDepoisCabeca() {
+        corpoDe100();
+        unico(membro(parte("Sangue"), -60));
+
+        var resultado = unico(membro(parte("Cabeça"), -75));
+
+        assertThat(resultado.membro()).isEqualTo(-75);
+        assertThat(resultado.vida()).isEqualTo(-40);
+        assertThat(vidaAtual()).isZero();
+    }
+
+    @Test
+    @DisplayName("Golpe antigo, gravado inteiro, desfaz inteiro")
+    void desfazerGolpeAntigo() {
+        corpoDe100();
+        Long braco = parte("Braço Direito");
+        sincronizar();
+        entityManager.persist(FichaAcaoSessao.builder().id("golpe-antigo-1").fichaId(ficha.getId())
+                .vida(-100).membroId(braco).membroValor(-100).build());
+        definirVida(0);
+        definirDano(braco, 100);
+
+        unico(desfazer("golpe-antigo-1"));
+
+        assertThat(vidaAtual()).isEqualTo(100);
+        assertThat(dano(braco)).isZero();
+    }
+
+    @Test
+    @DisplayName("Cura em braço com dano antigo acima dele, e desfazer a cura volta ao que estava")
+    void curaDeDanoAntigo() {
+        corpoDe100();
+        Long braco = parte("Braço Direito");
+        definirDano(braco, 100);
+        definirVida(50);
+        AcaoSessaoRequest cura = membro(braco, 5);
+
+        var resultado = unico(cura);
+
+        assertThat(resultado.membro()).isEqualTo(5);
+        assertThat(resultado.membroGuardado()).isEqualTo(95);
+        assertThat(dano(braco)).isEqualTo(5);
+        assertThat(vidaAtual()).isEqualTo(55);
+
+        unico(desfazer(cura.id()));
+
+        assertThat(dano(braco)).isEqualTo(100);
+        assertThat(vidaAtual()).isEqualTo(50);
+    }
+
+    @Test
+    @DisplayName("Com o excedente continuando, o golpe inteiro vai para a vida")
+    void excedenteContinua() {
+        regras(true, true, true);
+        corpoDe100();
+        AcaoSessaoRequest golpe = membro(parte("Braço Direito"), -100);
+
+        var resultado = unico(golpe);
+
+        assertThat(resultado.membro()).isEqualTo(-10);
+        assertThat(resultado.vida()).isEqualTo(-100);
+        assertThat(vidaAtual()).isZero();
+
+        unico(desfazer(golpe.id()));
+
+        assertThat(vidaAtual()).isEqualTo(100);
+        assertThat(dano(parte("Braço Direito"))).isZero();
+    }
+
+    @Test
+    @DisplayName("Excedente continuando em parte já perdida ainda fere a vida")
+    void excedenteContinuaEmPartePerdida() {
+        regras(true, true, true);
+        corpoDe100();
+        definirDano(parte("Braço Direito"), 10);
+        AcaoSessaoRequest golpe = membro(parte("Braço Direito"), -5);
+
+        var resultado = unico(golpe);
+
+        assertThat(resultado.motivo()).isNull();
+        assertThat(resultado.vida()).isEqualTo(-5);
+        unico(desfazer(golpe.id()));
+        assertThat(vidaAtual()).isEqualTo(100);
+    }
+
+    @Test
+    @DisplayName("Sem desconto na vida, o excedente não age")
+    void excedenteSemDesconto() {
+        regras(true, false, true);
+        corpoDe100();
+        AcaoSessaoRequest golpe = membro(parte("Braço Direito"), -100);
+
+        assertThat(unico(golpe).vida()).isZero();
+        assertThat(vidaAtual()).isEqualTo(100);
+        assertThat(unico(membro(parte("Braço Direito"), -5)).motivo()).isNotNull();
+        unico(desfazer(golpe.id()));
+        assertThat(vidaAtual()).isEqualTo(100);
+    }
+
+    @Test
+    @DisplayName("Curar tudo enche vida e partes sem mexer no resto, e desfazer devolve")
+    void curarTudo() {
+        corpoDe100();
+        Long braco = parte("Braço Direito");
+        AcaoSessaoRequest golpe = membro(braco, -100);
+        aplicar(golpe, vida(-20), essenciaDe(-3));
+        autenticarComo(jogador);
+        AcaoSessaoRequest curar = curarTudoAcao();
+
+        var resposta = aplicar(curar);
+        var resultado = resposta.resultados().getFirst();
+
+        assertThat(resultado.vida()).isEqualTo(30);
+        assertThat(resultado.membros()).containsExactly(new AcoesSessaoResponse.MembroCurado(braco, 10));
+        assertThat(resposta.estado().restauracaoId()).isNull();
+        assertThat(vidaAtual()).isEqualTo(100);
+        assertThat(dano(braco)).isZero();
+        assertThat(essenciaAtual()).isEqualTo(1);
+        assertThat(unico(curar).membros()).isEqualTo(resultado.membros());
+
+        unico(desfazer(curar.id()));
+        assertThat(vidaAtual()).isEqualTo(70);
+        assertThat(dano(braco)).isEqualTo(10);
+
+        assertThat(unico(desfazer(golpe.id())).motivo()).isNull();
+        assertThat(vidaAtual()).isEqualTo(80);
+        assertThat(dano(braco)).isZero();
+    }
+
+    @Test
+    @DisplayName("Curar tudo só com partes feridas avisa as outras telas, e desfazer também")
+    void curarTudoSoNasPartes() {
+        corpoDe100();
+        definirDano(parte("Braço Direito"), 10);
+        AcaoSessaoRequest curar = curarTudoAcao();
+        clearInvocations(eventos);
+
+        var resultado = unico(curar);
+
+        assertThat(resultado.vida()).isZero();
+        verify(eventos).ficha(any(), eq(Parte.ESTADO), eq("mudou o dano no corpo"));
+
+        clearInvocations(eventos);
+        unico(desfazer(curar.id()));
+
+        assertThat(dano(parte("Braço Direito"))).isEqualTo(10);
+        verify(eventos).ficha(any(), eq(Parte.ESTADO), eq("mudou o dano no corpo"));
+    }
+
+    @Test
+    @DisplayName("Desfazer o curar tudo com uma parte que saiu: a vida volta, com o motivo")
+    void desfazerCurarTudoSemAParte() {
+        corpoDe100();
+        Long braco = parte("Braço Direito");
+        unico(membro(braco, -10));
+        AcaoSessaoRequest curar = curarTudoAcao();
+        unico(curar);
+        sincronizar();
+        jdbc.update("UPDATE membro_corpo_config SET deleted_at = CURRENT_TIMESTAMP WHERE id = ?", braco);
+
+        var resultado = unico(desfazer(curar.id()));
+
+        assertThat(resultado.vida()).isEqualTo(-10);
+        assertThat(resultado.motivo()).isEqualTo("O membro não existe mais; só a vida voltou.");
+    }
+
+    @Test
+    @DisplayName("Sem dano por membro, curar tudo e desfazer mexem só na vida")
+    void curarTudoSemDanoPorMembro() {
+        corpoDe100();
+        definirDano(parte("Braço Direito"), 10);
+        definirVida(60);
+        regras(false, true);
+        AcaoSessaoRequest curar = curarTudoAcao();
+
+        var resultado = unico(curar);
+
+        assertThat(resultado.vida()).isEqualTo(40);
+        assertThat(resultado.membros()).isNull();
+        unico(desfazer(curar.id()));
+        assertThat(vidaAtual()).isEqualTo(60);
+        assertThat(dano(parte("Braço Direito"))).isEqualTo(10);
+    }
+
+    @Test
+    @DisplayName("Curar tudo em NPC é só do Mestre")
+    void curarTudoNoNpc() {
+        jdbc.update("UPDATE fichas SET is_npc = TRUE, jogador_id = NULL WHERE id = ?", ficha.getId());
+        corpoDe100();
+        AcaoSessaoRequest golpe = membro(parte("Braço Direito"), -100);
+        assertThat(unico(golpe).vida()).isEqualTo(-10);
+        assertThat(vidaAtual()).isEqualTo(90);
+        autenticarComo(jogador);
+        assertThatThrownBy(() -> aplicar(curarTudoAcao())).isInstanceOf(ForbiddenException.class);
+
+        autenticarComo(mestre);
+        unico(curarTudoAcao());
+
+        assertThat(vidaAtual()).isEqualTo(100);
+    }
+
+    @Test
+    @DisplayName("Penalidade temporária: golpe e desfazer na parte não perdem a vida guardada")
+    void golpeComPenalidade() {
+        corpoDe100();
+        sincronizar();
+        jdbc.update("UPDATE ficha_vida SET vida_total = 80, teto = 100 WHERE ficha_id = ?", ficha.getId());
+        AcaoSessaoRequest golpe = membro(parte("Braço Direito"), -100);
+
+        var resultado = unico(golpe);
+
+        assertThat(resultado.vida()).isEqualTo(-10);
+        assertThat(vidaAtual()).isEqualTo(70);
+        unico(desfazer(golpe.id()));
+        assertThat(vidaAtual()).isEqualTo(100);
+    }
+
     // ==================== HELPERS ====================
 
     private AcoesSessaoResponse aplicar(AcaoSessaoRequest... acoes) {
@@ -587,6 +889,35 @@ class FichaAcoesSessaoIntegrationTest {
 
     private ResultadoAcaoResponse unico(AcaoSessaoRequest acao) {
         return aplicar(acao).resultados().getFirst();
+    }
+
+    /** Vida 100: cabeça 75, tronco 35, braço 10, sangue 100. */
+    private void corpoDe100() {
+        sincronizar();
+        jdbc.update("UPDATE ficha_vida SET vida_atual = 100, vida_total = 100 WHERE ficha_id = ?", ficha.getId());
+        for (var parte : java.util.Map.of("Cabeça", 75, "Tronco", 35, "Braço Direito", 10, "Sangue", 100).entrySet()) {
+            jdbc.update("UPDATE ficha_vida_membros SET vida = ? WHERE ficha_id = ? AND membro_corpo_config_id = ?",
+                    parte.getValue(), ficha.getId(), parte(parte.getKey()));
+        }
+    }
+
+    private Long parte(String nome) {
+        return jdbc.queryForObject("SELECT id FROM membro_corpo_config WHERE jogo_id = ? AND nome = ?",
+                Long.class, jogo.getId(), nome);
+    }
+
+    private void definirDano(Long membroId, int valor) {
+        sincronizar();
+        jdbc.update("UPDATE ficha_vida_membros SET dano_recebido = ? WHERE ficha_id = ? AND membro_corpo_config_id = ?",
+                valor, ficha.getId(), membroId);
+    }
+
+    private AcaoSessaoRequest curarTudoAcao() {
+        return acao(TipoAcaoSessao.CURAR_TUDO, null, null, null);
+    }
+
+    private void regras(boolean porMembro, boolean afetaTotal, boolean continua) {
+        when(regrasSessaoService.doJogo(any())).thenReturn(new RegrasSessao(porMembro, afetaTotal, continua));
     }
 
     private void sincronizar() {

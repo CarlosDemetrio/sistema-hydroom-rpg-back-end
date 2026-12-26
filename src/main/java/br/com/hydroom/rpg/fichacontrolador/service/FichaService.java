@@ -120,6 +120,7 @@ public class FichaService {
     private final FichaValidationService fichaValidationService;
     private final FichaResumoService fichaResumoService;
     private final VantagemAutoConcessaoService vantagemAutoConcessaoService;
+    private final HabilidadeProgressaoService habilidadeProgressaoService;
     private final PontosFichaService pontosFichaService;
     private final KitInicialService kitInicialService;
     private final CarteiraLancamentos carteiraLancamentos;
@@ -244,6 +245,7 @@ public class FichaService {
         // 8. Auto-conceder vantagens pré-definidas para nível 1 (classe + raça)
         List<FichaVantagem> autoVantagens =
                 vantagemAutoConcessaoService.concederVantagensParaNivel(ficha, 1);
+        habilidadeProgressaoService.aoAlcancar(ficha, 0, Objects.requireNonNullElse(ficha.getNivel(), 1));
 
         kitInicialService.reconciliar(ficha);
 
@@ -605,6 +607,12 @@ public class FichaService {
                         fichaAtualizada.getClasse() != null ? fichaAtualizada.getClasse().getId() : null);
         if (trocouDePerfil && fichaAtualizada.getStatus() == FichaStatus.RASCUNHO) {
             vantagemAutoConcessaoService.trocarPreDefinidas(fichaAtualizada);
+            // Trocar de classe nunca tira habilidade; a nova entrega as que o nível já alcançou
+            if (!Objects.equals(classeAnterior,
+                    fichaAtualizada.getClasse() != null ? fichaAtualizada.getClasse().getId() : null)) {
+                habilidadeProgressaoService.aoAlcancar(fichaAtualizada, 0,
+                        Objects.requireNonNullElse(fichaAtualizada.getNivel(), 1));
+            }
         }
 
         kitInicialService.reconciliar(fichaAtualizada);
@@ -905,6 +913,38 @@ public class FichaService {
     }
 
     /**
+     * O Mestre devolve a ficha ao rascunho, para o jogador refazer as escolhas. Sem efeito em quem
+     * já está em rascunho; morta, abandonada e quem já renasceu não voltam.
+     */
+    @Transactional
+    public Ficha reabrirCriacao(Long fichaId) {
+        Ficha ficha = fichaRepository.findByIdParaAlterar(fichaId)
+                .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
+
+        verificarAcessoMestreDoJogo(ficha, "reabrir a criação da ficha");
+
+        if (ficha.getStatus() == FichaStatus.RASCUNHO) {
+            return ficha;
+        }
+        if (ficha.getStatus() == FichaStatus.MORTA || ficha.getStatus() == FichaStatus.ABANDONADA) {
+            throw new ValidationException("A criação de uma ficha "
+                    + ficha.getStatus().name().toLowerCase(Locale.ROOT) + " não pode ser reaberta.");
+        }
+        if (Objects.requireNonNullElse(ficha.getRenascimentos(), 0) > 0
+                || Objects.requireNonNullElse(ficha.getAscensoes(), 0) > 0) {
+            throw new ValidationException("Este personagem já renasceu: a criação não pode ser reaberta.");
+        }
+
+        ficha.setStatus(FichaStatus.RASCUNHO);
+        // O kit já foi entregue: o que se usou em jogo não volta nem é pedido de novo
+        ficha.setKitFechado(true);
+        // O que se gastar no rascunho não pode sair do atual depois, na conta aberta antes
+        recuperacaoDoNivel.fecharConta(ficha);
+        eventos.ficha(ficha, Parte.FICHA, "reabriu a criação da ficha");
+        return fichaRepository.save(ficha);
+    }
+
+    /**
      * Altera o status de uma ficha (apenas Mestre).
      *
      * <p>Regras de transição:</p>
@@ -1012,6 +1052,7 @@ public class FichaService {
             for (int n = nivelAnterior + 1; n <= novoNivel; n++) {
                 vantagemAutoConcessaoService.concederVantagensParaNivel(ficha, n);
             }
+            habilidadeProgressaoService.aoAlcancar(ficha, nivelAnterior, novoNivel);
 
             companheirosService.crescer(ficha, nivelAnterior);
             recalcular(ficha);
@@ -1561,6 +1602,7 @@ public class FichaService {
                         .pontosDevolvidos(fv.getPontosDevolvidos())
                         .concedidoPeloMestre(fv.getConcedidoPeloMestre())
                         .origem(fv.getOrigem())
+                        .revogadaPeloMestre(fv.getRevogadaPeloMestre())
                         .build())
                 .toList();
         fichaVantagemRepository.saveAll(copiaVantagens);
@@ -1587,6 +1629,7 @@ public class FichaService {
                 .map(h -> FichaHabilidade.builder()
                         .ficha(novaFicha)
                         .habilidadeConfig(h.getHabilidadeConfig())
+                        .anteriores(new ArrayList<>(h.getAnteriores()))
                         .nome(h.getNome())
                         .danoEfeito(h.getDanoEfeito())
                         .descricao(h.getDescricao())
@@ -1782,6 +1825,7 @@ public class FichaService {
             for (int n = anterior + 1; n <= novo; n++) {
                 vantagemAutoConcessaoService.concederVantagensParaNivel(ficha, n);
             }
+            habilidadeProgressaoService.aoAlcancar(ficha, anterior, novo);
             companheirosService.crescer(ficha, anterior);
         }
         recalcular(ficha);

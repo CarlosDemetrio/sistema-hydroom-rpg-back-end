@@ -174,6 +174,20 @@ public class FichaCalculationService {
         return atualAposGravar(total, teto, gravada, de - danoNovo);
     }
 
+    /** Efeito de um golpe (negativo) ou cura (positivo) numa parte: o que mudou nela, o dano a gravar e o que vai para a vida. */
+    public record GolpeNoMembro(int membro, int danoNovo, int naVida) {}
+
+    public static GolpeNoMembro golpeNoMembro(int vida, int dano, int valor, boolean excedenteContinua) {
+        int cheia = Math.max(0, vida);
+        int efetivo = Math.min(Math.max(0, dano), cheia); // golpes antigos passavam da vida da parte
+        if (valor < 0) {
+            int entra = Math.min(-valor, cheia - efetivo);
+            return new GolpeNoMembro(-entra, dano + entra, excedenteContinua ? valor : -entra);
+        }
+        int volta = Math.min(valor, efetivo);
+        return new GolpeNoMembro(volta, volta == 0 ? dano : efetivo - volta, volta);
+    }
+
     /**
      * Vida ou essência a guardar quando se pede um valor. Com penalidade temporária o teto passa do
      * total, e a tela só mostra até o total: pedir o total ou mais nunca diminui o que está guardado.
@@ -214,7 +228,9 @@ public class FichaCalculationService {
         int vidaTotal = Math.max(0, bruto);
         // Penalidade temporária não tira vida atual: o teto é o total sem ela
         int teto = Math.max(vidaTotal, semPenalidade);
-        vida.setVidaAtual(ajustarAtual(ficha, vida.getVidaAtual(), vida.tetoOuTotal(), teto));
+        Atual atual = ajustarAtual(ficha, vida.getVidaAtual(), vida.tetoOuTotal(), teto, vida.getDevidoNivel());
+        vida.setVidaAtual(atual.valor());
+        vida.setDevidoNivel(atual.devido());
         vida.setVidaTotal(vidaTotal);
         vida.setTeto(teto);
 
@@ -252,7 +268,10 @@ public class FichaCalculationService {
         int bruto = essenciaBruta(ficha, essencia, vigorTotal, sabedoriaTotal);
         int total = Math.max(0, bruto);
         int teto = Math.max(total, semPenalidade);
-        essencia.setEssenciaAtual(ajustarAtual(ficha, essencia.getEssenciaAtual(), essencia.tetoOuTotal(), teto));
+        Atual atual = ajustarAtual(ficha, essencia.getEssenciaAtual(), essencia.tetoOuTotal(), teto,
+                essencia.getDevidoNivel());
+        essencia.setEssenciaAtual(atual.valor());
+        essencia.setDevidoNivel(atual.devido());
         essencia.setTotal(total);
         essencia.setTeto(teto);
 
@@ -263,17 +282,24 @@ public class FichaCalculationService {
      * Valor atual de vida ou essência depois que o total é recalculado.
      * Só {@code null} é "não inicializado": zero é um personagem sem nada sobrando.
      * O teto é o total sem as penalidades temporárias. Em rascunho o atual acompanha o teto,
-     * mantendo o que já foi perdido; fora do rascunho fica como está, sem passar dele.
+     * mantendo o que já foi perdido: a perda que não cabe no teto fica em {@code devido} enquanto
+     * o atual é zero. Fora do rascunho atual e devido ficam como estão, o atual sem passar do teto.
      * A leitura é que mostra o corte.
      */
-    private int ajustarAtual(Ficha ficha, Integer atual, int tetoAnterior, int teto) {
+    private Atual ajustarAtual(Ficha ficha, Integer atual, int tetoAnterior, int teto, Integer devido) {
         if (atual == null) {
-            return teto;
+            return new Atual(teto, devido);
         }
-        if (ficha.getStatus() == FichaStatus.RASCUNHO) {
-            return Math.max(0, teto - Math.max(0, tetoAnterior - atual));
+        if (ficha.getStatus() != FichaStatus.RASCUNHO) {
+            return new Atual(Math.min(atual, teto), devido);
         }
-        return Math.min(atual, teto);
+        // Curado depois de zerar, o que ficou devendo não vale mais
+        int perdido = Math.max(0, tetoAnterior - atual) + (atual == 0 ? zeroSeNulo(devido) : 0);
+        int sobra = teto - perdido;
+        return new Atual(Math.max(0, sobra), sobra < 0 ? Integer.valueOf(-sobra) : null);
+    }
+
+    private record Atual(int valor, Integer devido) {
     }
 
     /**

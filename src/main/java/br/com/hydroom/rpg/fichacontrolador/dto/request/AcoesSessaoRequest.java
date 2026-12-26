@@ -36,6 +36,6 @@ public record AcoesSessaoRequest(
     }
 
     public enum TipoAcaoSessao {
-        VIDA, MEMBRO, ESSENCIA, DESFAZER, RESTAURAR, ITEM, HABILIDADE
+        VIDA, MEMBRO, ESSENCIA, DESFAZER, RESTAURAR, ITEM, HABILIDADE, CURAR_TUDO
     }
 }

@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.dto.request;
 
+import br.com.hydroom.rpg.fichacontrolador.model.enums.EntregaHabilidade;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.EvolucaoCompanheiro;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ModoCustoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
@@ -13,7 +14,20 @@ public record AtualizarRegrasJogoRequest(Map<ParteDoJogo, Boolean> partes, Boole
                                          Boolean subirNivelRecupera, Integer dadoTeste,
                                          EvolucaoCompanheiro evolucaoCompanheiro,
                                          /* 0 tira o limite */
-                                         Integer limiteCompanheiros, Boolean entradaComAprovacao) {
+                                         Integer limiteCompanheiros, Boolean entradaComAprovacao,
+                                         Boolean danoExcedenteContinua,
+                                         EntregaHabilidade entregaHabilidade) {
+
+    public AtualizarRegrasJogoRequest(Map<ParteDoJogo, Boolean> partes, Boolean danoMembroAfetaVidaTotal,
+                                      ModoCustoVantagem modoCustoVantagem,
+                                      Long atributoVidaId, Long atributoEssenciaId, Long atributoCargaId,
+                                      Boolean subirNivelRecupera, Integer dadoTeste,
+                                      EvolucaoCompanheiro evolucaoCompanheiro, Integer limiteCompanheiros,
+                                      Boolean entradaComAprovacao) {
+        this(partes, danoMembroAfetaVidaTotal, modoCustoVantagem, atributoVidaId, atributoEssenciaId,
+                atributoCargaId, subirNivelRecupera, dadoTeste, evolucaoCompanheiro, limiteCompanheiros,
+                entradaComAprovacao, null, null);
+    }
 
     public AtualizarRegrasJogoRequest(Map<ParteDoJogo, Boolean> partes, Boolean danoMembroAfetaVidaTotal,
                                       ModoCustoVantagem modoCustoVantagem,

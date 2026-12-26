@@ -78,6 +78,7 @@ public class RenascimentoService {
     private final RecuperacaoDoNivel recuperacaoDoNivel;
     private final CompanheirosService companheirosService;
     private final VantagemAutoConcessaoService vantagemAutoConcessaoService;
+    private final HabilidadeProgressaoService habilidadeProgressaoService;
 
     @Transactional
     public FichaResumoResponse anotar(Long fichaId, AnotarRenascimentosRequest request) {
@@ -309,6 +310,7 @@ public class RenascimentoService {
         for (int n = ato.getNivelAntes() + 1; n <= nivel; n++) {
             vantagemAutoConcessaoService.concederVantagensParaNivel(ficha, n);
         }
+        habilidadeProgressaoService.aoAlcancar(ficha, ato.getNivelAntes(), nivel);
         FichaXpLancamento lancamento = xpLancamentos.registrar(ficha, TipoLancamentoXp.RENASCIMENTO,
                 ato.getXpAntes(), nivelAgora, renascimento ? "Renascimento desfeito" : "Ascensão desfeita", null);
         ato.setLancamentoXpDesfeitoId(lancamento.getId());

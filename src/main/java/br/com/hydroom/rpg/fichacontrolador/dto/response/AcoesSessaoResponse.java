@@ -27,6 +27,12 @@ public record AcoesSessaoResponse(
             int item,
             /** Quanto o valor guardado mudou, só quando difere de {@code vida} (penalidade temporária). */
             @JsonInclude(JsonInclude.Include.NON_NULL) Integer vidaGuardada,
-            @JsonInclude(JsonInclude.Include.NON_NULL) Integer essenciaGuardada
+            @JsonInclude(JsonInclude.Include.NON_NULL) Integer essenciaGuardada,
+            /* Quanto o dano da parte mudou, só quando difere de {@code membro} */
+            @JsonInclude(JsonInclude.Include.NON_NULL) Integer membroGuardado,
+            /* Só no "curar tudo" que curou alguma parte */
+            @JsonInclude(JsonInclude.Include.NON_NULL) List<MembroCurado> membros
     ) {}
+
+    public record MembroCurado(Long membroId, int valor) {}
 }

@@ -1,9 +1,17 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import java.util.stream.Collectors;
+import java.util.Comparator;
+import java.util.ArrayList;
+import br.com.hydroom.rpg.fichacontrolador.service.configuracao.HabilidadeConfigService;
+import br.com.hydroom.rpg.fichacontrolador.repository.HabilidadeConfigRepository;
+import br.com.hydroom.rpg.fichacontrolador.model.HabilidadeConfig;
+import br.com.hydroom.rpg.fichacontrolador.config.defaults.DefaultHabilidadesProvider;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CreateFichaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ConfigImportRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ItemConfigUpdateRequest;
 import br.com.hydroom.rpg.fichacontrolador.mapper.configuracao.ItemConfigMapper;
+import br.com.hydroom.rpg.fichacontrolador.model.ClassePersonagem;
 import br.com.hydroom.rpg.fichacontrolador.model.Ficha;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaItem;
 import br.com.hydroom.rpg.fichacontrolador.model.ItemConfig;
@@ -70,6 +78,9 @@ class JogoPadraoCompletoIntegrationTest {
     @Autowired private Validator validator;
     @Autowired private JdbcTemplate jdbc;
     @PersistenceContext private EntityManager entityManager;
+    @Autowired private HabilidadeConfigRepository habilidadeRepository;
+    @Autowired private HabilidadeConfigService habilidades;
+    @Autowired private DefaultHabilidadesProvider habilidadesProvider;
 
     private Usuario mestre;
 
@@ -101,6 +112,56 @@ class JogoPadraoCompletoIntegrationTest {
                     .as(dto.getNome())
                     .hasSize(dto.getVantagemPreDefinidaDefaults().size());
         }
+    }
+
+    @Test
+    @DisplayName("Jogo novo tem as 156 habilidades, 13 por classe, com as evoluções ligadas")
+    void habilidadesProntas() {
+        Map<Long, Long> porClasse = habilidadeRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).stream()
+                .collect(Collectors.groupingBy(h -> h.getClasseIds().getFirst(), Collectors.counting()));
+        assertThat(porClasse).hasSize(12).allSatisfy((classe, quantas) -> assertThat(quantas).isEqualTo(13));
+        assertThat(habilidadesProvider.get()).hasSize(156);
+
+        var todas = habilidadeRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId());
+        long evolucoes = habilidadesProvider.get().stream().filter(h -> h.evoluiDe() != null).count();
+        assertThat(todas.stream().filter(h -> h.getEvoluiDe() != null).count()).isEqualTo(evolucoes).isPositive();
+    }
+
+    @Test
+    @org.springframework.transaction.annotation.Transactional
+    @DisplayName("Trazer as prontas duas vezes não duplica; a homônima do Mestre fica igual e é a anterior")
+    void trazerHabilidades() {
+        ClassePersonagem guerreiro = classeRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).stream()
+                .filter(c -> c.getNome().equals("Guerreiro")).findFirst().orElseThrow();
+        var doJogo = habilidadeRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId());
+        HabilidadeConfig firme = doJogo.stream().filter(h -> h.getNome().equals("Golpe Firme")).findFirst()
+                .orElseThrow();
+        HabilidadeConfig quebra = doJogo.stream().filter(h -> h.getNome().equals("Golpe Quebra-Guarda")).findFirst()
+                .orElseThrow();
+        habilidadeRepository.deleteAll(doJogo.stream()
+                .filter(h -> h.getClasseIds().contains(guerreiro.getId()) && h != firme)
+                .sorted(Comparator.comparing(HabilidadeConfig::getNivelMinimo).reversed()).toList());
+        // A do Mestre: mesmo nome, sem classe
+        firme.setClasseIds(new ArrayList<>());
+        firme.setNivelMinimo(null);
+        firme.setDanoEfeito("do Mestre");
+        entityManager.flush();
+        entityManager.clear();
+        assertThat(habilidades.padraoPorClasse(jogo)).filteredOn(p -> p.classe().equals("Guerreiro"))
+                .singleElement().satisfies(p -> assertThat(p).extracting("total", "faltam").containsExactly(13, 12));
+
+        assertThat(habilidades.criarPadrao(jogo, List.of(guerreiro.getId()))).hasSize(12);
+        entityManager.flush();
+        entityManager.clear();
+
+        assertThat(habilidades.criarPadrao(jogo, List.of(guerreiro.getId()))).isEmpty();
+        assertThat(habilidadeRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId())).hasSize(156);
+        HabilidadeConfig mestreFirme = habilidadeRepository.findById(firme.getId()).orElseThrow();
+        assertThat(mestreFirme.getDanoEfeito()).isEqualTo("do Mestre");
+        assertThat(mestreFirme.getClasseIds()).isEmpty();
+        assertThat(habilidadeRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).stream()
+                .filter(h -> h.getNome().equals(quebra.getNome())).findFirst().orElseThrow().getEvoluiDe().getId())
+                .isEqualTo(firme.getId());
     }
 
     @Test

@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.model;
 
+import br.com.hydroom.rpg.fichacontrolador.model.enums.EntregaHabilidade;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.EvolucaoCompanheiro;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ModoCustoVantagem;
 import jakarta.persistence.*;
@@ -52,6 +53,10 @@ public class RegrasJogo extends BaseEntity {
     @Column(name = "dano_membro_afeta_vida")
     private Boolean danoMembroAfetaVidaTotal;
 
+    /** O dano que passa do membro continua na vida. Nulo é falso: se perde. */
+    @Column(name = "dano_excedente_continua")
+    private Boolean danoExcedenteContinua;
+
     /** Subir de nível recupera vida e essência. Nulo é verdadeiro. */
     @Column(name = "subir_nivel_recupera")
     private Boolean subirNivelRecupera;
@@ -86,6 +91,11 @@ public class RegrasJogo extends BaseEntity {
     @Enumerated(EnumType.STRING)
     @Column(name = "evolucao_companheiro", length = 20)
     private EvolucaoCompanheiro evolucaoCompanheiro;
+
+    /** Nulo é JOGADOR_ADICIONA. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "entrega_habilidade", length = 20)
+    private EntregaHabilidade entregaHabilidade;
 
     /** Companheiros em jogo por ficha. Nulo é sem limite. */
     @Column(name = "limite_companheiros")

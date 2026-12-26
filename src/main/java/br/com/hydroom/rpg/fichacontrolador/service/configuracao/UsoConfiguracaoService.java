@@ -139,7 +139,8 @@ public class UsoConfiguracaoService {
                     efeitoDeVantagem("membroAlvo"),
                     ficha("FichaVidaMembro", "e.membroCorpoConfig.id = :id and coalesce(e.danoRecebido, 0) <> 0"))),
             Map.entry(HabilidadeConfig.class, List.of(
-                    ficha("FichaHabilidade", "e.habilidadeConfig.id = :id"))),
+                    ficha("FichaHabilidade", "e.habilidadeConfig.id = :id"),
+                    doJogo("habilidade", "habilidades", "HabilidadeConfig", "evoluiDe"))),
             Map.entry(DadoProspeccaoConfig.class, List.of(
                     ficha("FichaProspeccao", "e.dadoProspeccaoConfig.id = :id and coalesce(e.quantidade, 0) <> 0"),
                     uso("ficha", "fichas", "Ficha", "select g.ficha.id from FichaProspeccaoGanho g "

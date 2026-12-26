@@ -52,7 +52,8 @@ class ForaDoJogoIntegrationTest extends ContratoMvcTestBase {
             "GET /api/v1/fichas/{fichaId}/condicoes", "GET /api/v1/fichas/{id}", "GET /api/v1/fichas/{id}/resumo", "GET /api/v1/fichas/{id}/atributos",
             "GET /api/v1/fichas/{id}/aptidoes", "GET /api/v1/fichas/{id}/estado-combate",
             "GET /api/v1/fichas/{id}/prospeccao",
-            "GET /api/v1/fichas/{fichaId}/habilidades");
+            "GET /api/v1/fichas/{fichaId}/habilidades",
+            "GET /api/v1/fichas/{fichaId}/habilidades/progressao");
 
     /** Se a regra falhar, o teste acusa sem tentar enviar imagem para fora. */
     @MockitoBean private ArmazenamentoImagens armazenamento;

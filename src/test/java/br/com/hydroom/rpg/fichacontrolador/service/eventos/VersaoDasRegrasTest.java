@@ -29,6 +29,7 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
     private static final String API = "/api/v1/configuracoes/";
 
     @Autowired private ReordenacaoService reordenacao;
+    @Autowired private br.com.hydroom.rpg.fichacontrolador.service.ConteudoProntoService conteudoPronto;
 
     private long versao() {
         return jdbc.queryForObject("select versao_regras from jogos where id = ?", Long.class, jogo.getId());
@@ -112,6 +113,38 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
     }
 
     @Test
+    @DisplayName("habilidades prontas: um pedido, uma versão")
+    void habilidadesPadrao() throws Exception {
+        // Jogo novo já as tem: saem duas, a evolução e de quem ela evoluiu
+        String base = "/api/jogos/" + jogo.getId() + "/config/habilidades";
+        for (String nome : List.of("Golpe Quebra-Guarda", "Entrar na Frente")) {
+            jdbc.update("update habilidade_config set deleted_at = current_timestamp, evolui_de_id = null "
+                    + "where jogo_id = ? and (nome = ? or evolui_de_id in "
+                    + "(select id from habilidade_config where jogo_id = ? and nome = ?))",
+                    jogo.getId(), nome, jogo.getId(), nome);
+        }
+        grava(post(base + "/padrao").content("{\"classeIds\":[%d]}".formatted(jdbc.queryForObject(
+                "select id from classes_personagem where jogo_id = ? and nome = 'Guerreiro'", Long.class,
+                jogo.getId()))));
+    }
+
+    @Test
+    @DisplayName("entrega das habilidades prontas a um jogo antigo: uma versão e um aviso")
+    void entregaDeConteudoPronto() {
+        jdbc.update("update habilidade_config set evolui_de_id = null where jogo_id = ?", jogo.getId());
+        jdbc.update("delete from habilidade_config where jogo_id = ?", jogo.getId());
+        jdbc.update("update jogos set habilidades_prontas_em = null where id = ?", jogo.getId());
+        long antes = versao();
+
+        assertThat(conteudoPronto.entregarHabilidades(jogo.getId())).isEqualTo(156);
+
+        assertThat(versao()).isEqualTo(antes + 1);
+        assertThat(enviados()).containsExactly("regras [dono, mestre, outro]");
+        assertThat(conteudoPronto.entregarHabilidades(jogo.getId())).isZero();
+        assertThat(versao()).isEqualTo(antes + 1);
+    }
+
+    @Test
     @DisplayName("aptidão com condições: criar, trocar e limpar somam uma versão cada")
     void aptidaoComCondicoes() throws Exception {
         String condicao = "[{\"grupo\":0,\"tipo\":\"NIVEL\",\"valorMinimo\":%d}]";
@@ -186,7 +219,17 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
         grava(put(API + "itens/{i}/efeitos/{e}", item, vinculo).content(efeitoDeItem.formatted(2)));
         grava(delete(API + "itens/{i}/efeitos/{e}", item, vinculo));
         vinculo = cria(post(API + "itens/{i}/requisitos", item).content("{\"tipo\":\"NIVEL\",\"valorMinimo\":2}"));
+        grava(put(API + "itens/{i}/requisitos/{v}", item, vinculo).content("{\"tipo\":\"NIVEL\",\"valorMinimo\":3}"));
         grava(delete(API + "itens/{i}/requisitos/{v}", item, vinculo));
+    }
+
+    @Test
+    @DisplayName("item criado já com efeitos e requisitos: um pedido, uma versão")
+    void itemCompleto() throws Exception {
+        novo("itens", ("\"nome\":\"Zz\",\"raridadeId\":%d,\"tipoId\":%d,\"peso\":1,\"nivelMinimo\":1,\"ordemExibicao\":90,"
+                + "\"efeitos\":[{\"tipoEfeito\":\"BONUS_VIDA\",\"valorFixo\":1},{\"tipoEfeito\":\"BONUS_VIDA\",\"valorFixo\":2}],"
+                + "\"requisitos\":[{\"tipo\":\"NIVEL\",\"valorMinimo\":2}]")
+                .formatted(umId("raridade_item_configs"), umId("tipo_item_configs")));
     }
 
     @Test
@@ -390,14 +433,17 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
                 "DinheiroInicialService.trocarDaRaca",
                 "GeneroConfiguracaoService.criar",
                 "HabilidadeConfigService.criar",
+                "HabilidadeConfigService.criarPadrao",
                 "IndoleConfiguracaoService.criar",
                 "ItemConfigService.criar",
+                "ItemConfigService.criarCompleto",
                 "ItemConfigService.deletar",
                 "KitConfigService.criar",
                 "ItemEfeitoService.adicionarEfeito",
                 "ItemEfeitoService.atualizarEfeito",
                 "ItemEfeitoService.removerEfeito",
                 "ItemRequisitoService.adicionarRequisito",
+                "ItemRequisitoService.atualizarRequisito",
                 "ItemRequisitoService.removerRequisito",
                 "MembroCorpoConfiguracaoService.criar",
                 "MoedaConfigService.atualizar",
@@ -447,6 +493,7 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
     /** Gravam o que o pacote lê, e cada gravação soma a versão (casos acima). */
     private static final Set<String> SOMA_A_VERSAO = Set.of(
             "RegrasJogoService",
+            "ConteudoProntoService",
             "InfluenciaService",
             "TabelaNpcService",
             "ReordenacaoService",
@@ -496,6 +543,7 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
             "FichaAparenciaService",
             "FichaCondicaoService",
             "FichaHabilidadeService",
+            "HabilidadeProgressaoService",
             "FichaItemService",
             "FichaService",
             "FichaVantagemService",

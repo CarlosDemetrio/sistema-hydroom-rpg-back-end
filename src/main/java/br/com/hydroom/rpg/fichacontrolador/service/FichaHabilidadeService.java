@@ -7,6 +7,7 @@ import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.model.Ficha;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaHabilidade;
 import br.com.hydroom.rpg.fichacontrolador.model.HabilidadeConfig;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.EntregaHabilidade;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaHabilidadeRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaRepository;
@@ -19,6 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Objects;
 
 /** Habilidades do personagem. Quem lê e escreve segue as regras do estado de combate. */
 @Service
@@ -26,7 +28,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class FichaHabilidadeService {
 
-    private static final int MAXIMO_POR_FICHA = 50;
+    private static final int MAXIMO_POR_FICHA = HabilidadeProgressaoService.MAXIMO_POR_FICHA;
 
     private final FichaHabilidadeRepository repository;
     private final HabilidadeConfigRepository configRepository;
@@ -34,6 +36,25 @@ public class FichaHabilidadeService {
     private final FichaVidaService fichaVidaService;
     private final PartesDoJogoService partesDoJogoService;
     private final Eventos eventos;
+    private final HabilidadeProgressaoService progressao;
+    private final AuthorizationService authz;
+
+    /** {@code podeAdicionar} vale para a lista do jogo. */
+    public record Progressao(EntregaHabilidade entrega, boolean podeAdicionar,
+                             List<HabilidadeConfig> disponiveis, List<HabilidadeConfig> proximas) {}
+
+    public Progressao progressao(Long fichaId) {
+        Ficha ficha = fichaRepository.findById(fichaId)
+                .orElseThrow(() -> fichaNaoEncontrada(fichaId));
+        fichaVidaService.verificarAcessoLeitura(ficha);
+        PartesDoJogo partes = partesDoJogoService.doJogo(ficha.getJogo().getId());
+        boolean pode = authz.isMestreNoJogo(ficha.getJogo().getId())
+                || authz.isDonoDaFicha(fichaId) && partes.entregaHabilidade() != EntregaHabilidade.MESTRE_ENTREGA;
+        boolean ligada = partes.ligada(ParteDoJogo.HABILIDADES);
+        return new Progressao(partes.entregaHabilidade(), pode,
+                ligada ? progressao.disponiveis(ficha) : List.of(),
+                ligada ? progressao.proximas(ficha) : List.of());
+    }
 
     public List<FichaHabilidade> listar(Long fichaId) {
         Ficha ficha = fichaRepository.findById(fichaId)
@@ -56,28 +77,73 @@ public class FichaHabilidadeService {
         }
 
         List<FichaHabilidade> atuais = repository.findByFichaIdComConfig(fichaId);
+        FichaHabilidade gravada = daLista
+                ? porDaLista(ficha, request.habilidadeConfigId(), atuais)
+                : criarPropria(ficha, request, atuais);
+        eventos.ficha(ficha, Parte.FICHA, "pôs a habilidade " + gravada.nomeVigente());
+        return gravada;
+    }
+
+    private FichaHabilidade criarPropria(Ficha ficha, FichaHabilidadeRequest request, List<FichaHabilidade> atuais) {
+        recusarFichaCheia(atuais);
+        FichaHabilidade nova = FichaHabilidade.builder().ficha(ficha).build();
+        preencher(nova, request, atuais);
+        return repository.save(nova);
+    }
+
+    private FichaHabilidade porDaLista(Ficha ficha, Long configId, List<FichaHabilidade> atuais) {
+        HabilidadeConfig config = configRepository.findById(configId)
+                .filter(c -> c.getJogo().getId().equals(ficha.getJogo().getId()))
+                .orElseThrow(() -> new BusinessException(ValidationMessages.Habilidade.DE_OUTRO_JOGO));
+        if (atuais.stream().anyMatch(h -> !h.daPropriaFicha()
+                && h.getHabilidadeConfig().getId().equals(config.getId()))) {
+            throw new BusinessException(ValidationMessages.Habilidade.REPETIDA);
+        }
+        recusarPassada(atuais, config);
+        if (!authz.isMestreNoJogo(ficha.getJogo().getId())) {
+            recusarAoJogador(ficha, config);
+        }
+        List<FichaHabilidade> trocadas = HabilidadeProgressaoService.anterioresNaFicha(atuais, config);
+        // Trocar pela evolução não ocupa linha nova
+        if (trocadas.isEmpty()) {
+            recusarFichaCheia(atuais);
+        }
+        recusarNomeRepetido(atuais.stream().filter(h -> !trocadas.contains(h)).toList(), config.getNome(), null);
+        return progressao.por(ficha, config, atuais);
+    }
+
+    private static void recusarPassada(List<FichaHabilidade> atuais, HabilidadeConfig config) {
+        atuais.stream()
+                .filter(h -> !h.daPropriaFicha() && HabilidadeProgressaoService.corrente(h.getHabilidadeConfig())
+                        .stream().anyMatch(c -> c.getId().equals(config.getId())))
+                .findFirst()
+                .ifPresent(h -> {
+                    throw new BusinessException(
+                            ValidationMessages.Habilidade.JA_TEM_POSTERIOR.formatted(h.nomeVigente()));
+                });
+    }
+
+    private void recusarAoJogador(Ficha ficha, HabilidadeConfig config) {
+        if (!config.serveA(ficha.getClasse())) {
+            throw new BusinessException(ValidationMessages.Habilidade.DE_OUTRA_CLASSE);
+        }
+        Integer nivel = config.getNivelMinimo();
+        if (nivel == null) {
+            return;
+        }
+        if (Objects.requireNonNullElse(ficha.getNivel(), 1) < nivel) {
+            throw new BusinessException(ValidationMessages.Habilidade.CHEGA_NO_NIVEL.formatted(nivel));
+        }
+        if (partesDoJogoService.doJogo(ficha.getJogo().getId()).entregaHabilidade()
+                == EntregaHabilidade.MESTRE_ENTREGA) {
+            throw new BusinessException(ValidationMessages.Habilidade.SO_O_MESTRE_ENTREGA);
+        }
+    }
+
+    private static void recusarFichaCheia(List<FichaHabilidade> atuais) {
         if (atuais.size() >= MAXIMO_POR_FICHA) {
             throw new BusinessException(ValidationMessages.Habilidade.LIMITE_DA_FICHA);
         }
-
-        FichaHabilidade nova = FichaHabilidade.builder().ficha(ficha).build();
-        if (daLista) {
-            HabilidadeConfig config = configRepository.findById(request.habilidadeConfigId())
-                    .filter(c -> c.getJogo().getId().equals(ficha.getJogo().getId()))
-                    .orElseThrow(() -> new BusinessException(ValidationMessages.Habilidade.DE_OUTRO_JOGO));
-            if (atuais.stream().anyMatch(h -> !h.daPropriaFicha()
-                    && h.getHabilidadeConfig().getId().equals(config.getId()))) {
-                throw new BusinessException(ValidationMessages.Habilidade.REPETIDA);
-            }
-            recusarNomeRepetido(atuais, config.getNome(), null);
-            nova.setHabilidadeConfig(config);
-        } else {
-            preencher(nova, request, atuais);
-        }
-
-        FichaHabilidade gravada = repository.save(nova);
-        eventos.ficha(ficha, Parte.FICHA, "pôs a habilidade " + gravada.nomeVigente());
-        return gravada;
     }
 
     @Transactional

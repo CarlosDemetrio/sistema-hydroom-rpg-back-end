@@ -73,6 +73,13 @@ public class Jogo extends BaseEntity {
     private Long versaoRegras = 0L;
 
     /**
+     * Quando o jogo recebeu as habilidades prontas; nulo é ainda não. Jogo novo já nasce com ela; depois,
+     * só o {@code JogoRepository.marcarHabilidadesProntas} grava. Outro conteúdo pronto ganha a própria marca.
+     */
+    @Column(name = "habilidades_prontas_em", updatable = false)
+    private java.time.LocalDateTime habilidadesProntasEm;
+
+    /**
      * Participantes do jogo (Mestre + Jogadores).
      */
     @OneToMany(mappedBy = "jogo", cascade = CascadeType.ALL, orphanRemoval = true,fetch = FetchType.LAZY)

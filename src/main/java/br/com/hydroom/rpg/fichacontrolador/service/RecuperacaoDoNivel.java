@@ -117,6 +117,17 @@ public class RecuperacaoDoNivel {
         essenciaRepository.save(essencia);
     }
 
+    /** Os pontos já distribuídos deixam de somar no atual; a vida e a essência ficam como estão. */
+    public void fecharConta(Ficha ficha) {
+        FichaVida vida = vidaRepository.findByFichaId(ficha.getId()).orElse(null);
+        FichaEssencia essencia = essenciaRepository.findByFichaId(ficha.getId()).orElse(null);
+        if (vida != null && essencia != null) {
+            fechar(vida, essencia);
+            vidaRepository.save(vida);
+            essenciaRepository.save(essencia);
+        }
+    }
+
     /** Como estão gravados: a penalidade temporária só corta na leitura. */
     public FotoDoRenascimento.Atual atuais(Ficha ficha) {
         FichaVida vida = vidaRepository.findByFichaId(ficha.getId()).orElseThrow();
@@ -129,7 +140,8 @@ public class RecuperacaoDoNivel {
         List<FichaVidaMembro> membros = membroRepository.findByFichaId(ficha.getId());
         // Como no restaurar: o que veio antes não se desfaz por cima da vida cheia. Item fica de fora.
         acaoRepository.findByFichaIdAndRestauradaIsNull(ficha.getId()).stream()
-                .filter(a -> a.vidaGravada() != 0 || a.essenciaGravada() != 0 || a.getMembroId() != null)
+                .filter(a -> a.vidaGravada() != 0 || a.essenciaGravada() != 0 || a.getMembroId() != null
+                        || a.getMembrosCurados() != null)
                 .forEach(a -> a.setRestaurada(true));
         // As condições continuam: só o descanso as encerra
         FichaVidaService.encher(vida, partes.ligada(ParteDoJogo.ESSENCIA) ? essencia : null, membros);
@@ -146,7 +158,13 @@ public class RecuperacaoDoNivel {
         // Com a regra desligada, mexer nos pontos fecha a janela: religar não devolve o que saiu
         if (vida != null && essencia != null
                 && !partesDoJogoService.doJogo(ficha.getJogo().getId()).subirNivelRecupera()) {
-            fechar(vida, essencia);
+            // Em rascunho o devido é o dano que não coube no máximo: quem cuida dele é o recálculo
+            if (ficha.getStatus() == FichaStatus.RASCUNHO) {
+                vida.setGanhoNivel(null);
+                essencia.setGanhoNivel(null);
+            } else {
+                fechar(vida, essencia);
+            }
         }
         // Rascunho o recálculo já acompanha
         if (vida == null || essencia == null || vida.getGanhoNivel() == null

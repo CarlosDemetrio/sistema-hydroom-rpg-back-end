@@ -62,3 +62,13 @@ A mesa em andamento está na ascensão do d10: 5 renascimentos e 4 ascensões. O
 2. O calculado soma os pontos de vantagem do renascimento (`renascerPontosVantagem` × renascimentos). Outros e Glória dos ciclos passados são digitados pelo Mestre, com o esperado ao lado. Glória acima do esperado: aviso, não barra. Conferir com o que o BE-94 já grava de Glória, sem contar em dobro.
 3. Teto de atributo pela regra do limitador acumulado do BE-111; atributo acima dele avisa, não barra.
 Quem faz: servidor, Carrilhão, depois do BE-111; telas, Jequitibá, depois do FE-183.
+
+## BE-114 e FE-186 · Subir fica mais difícil a cada renascimento
+Resposta do dono (26/12) sobre o "+10% de experiência por renascimento": **o personagem precisa de mais XP**.
+1. `RegrasJogo.renascerXpAMais`, por cento, anulável, junto dos outros três ganhos da escada, exportar e duplicar. Jogo novo: 10. **Jogo existente: vazio, que vale 0**; o Mestre liga. Zero desliga.
+2. XP necessário de cada nível = tabela × (1 + por cento × renascimentos ÷ 100), arredondado para cima. Soma simples: 5 renascimentos = +50%. Ascensão não soma. NPC e companheiro: sem mudança.
+3. Uma função só no servidor, usada em todo lugar que compara XP com a tabela: dar, corrigir, desfazer renascimento, criar, prévia, promessa de nível e resumo. O resumo devolve o XP do nível atual e do próximo já ajustados; a tela não refaz a conta.
+4. Ninguém perde nível por causa da regra: ligar, mudar o valor ou anotar renascimento não recalcula nível de ficha pronta, e ganhar XP nunca abaixa o nível. Provar com ficha no nível 20 e 5 renascimentos, ligando a regra depois.
+5. O renascimento novo começa no nível 1 já com a tabela mais cara; a prévia diz "Cada nível pede 10% a mais de XP".
+6. Telas: o campo nas Regras do jogo, com ajuda; barra e texto de XP usando o valor do servidor; a tabela de Níveis continua mostrando o valor de base, com uma linha explicando.
+Servidor: Carrilhão, depois do BE-90. Telas: Jequitibá.

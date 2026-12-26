@@ -964,3 +964,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - BE-122 entregue (Ipê, 86bb898b em feat/be-criacao-livre): 14/14 na classe nova; ficha reaberta fecha o kit. Falta 3a (Opus, permissão) junto com o FE-195. Lote 10: suíte das telas 5990/0; ensaio e QA em curso.
 - FE-195 entregue (Angico, 1b7cffa4 em feat/fe-criacao-livre): 654/0, sem prints. Revisão 3a do BE-122 + FE-195 com Revisor - Pequi (Opus).
 - NOVO do dono: habilidades por classe com progressão (BE-124/FE-196 + conteúdo). Ficha em HABILIDADES-POR-CLASSE.md; Analista - Baobá.
+- 3a BE-122/FE-195 (Pequi): AJUSTES, 3 obrigatórios e 4 menores; Cedro (servidor) e Angico (telas) corrigindo.

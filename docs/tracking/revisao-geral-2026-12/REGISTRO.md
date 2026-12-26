@@ -1017,3 +1017,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - 18:02: os 54 grupos que faltavam da suíte do servidor passaram (599 testes, 0 falhas, 4 min 35 s). Com isso os 275 grupos do lote 11 rodaram: só as 13 falhas conhecidas (BE-129 A). `fix/be-juncao-11` e `fix/fe-juncao-11` juntadas em `fix/revisao-geral`.
 - 18:03: FE-200 fichas vazias entregue (fbae58f5), PDFs mandados ao dono. Goiabeira revisa BE-120/121 e FE-199/200.
 - 18:05: BE-129 A (9802805a) revisto e junto em `fix/be-juncao-12` (wt-be-juncao), base do lote 12. As 13 falhas conhecidas da suíte ficam resolvidas (101 testes verdes). Falta teste do POST para ADMIN, vem no BE-126.
+- 18:07: Goiabeira aprovou BE-120/121, juntos em `fix/be-juncao-12`. FE-200: 1 ajuste (opção de anotações secretas fica lembrada entre fichas; já no ar pelo lote 11) com a Marupiara. Decidido: com Essência desligada, o conflito não conta magia de grande porte (Gameleira). Goiabeira dispensada.

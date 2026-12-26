@@ -24,3 +24,20 @@ Já existe: atributo, aptidão, bônus, vida, essência (positivo ou negativo), 
 
 ## FICHA FE-190 · Cadastro sem seção travada
 Vantagens (efeitos e pré-requisitos), Classes, Raças e imagem do item só abrem depois de salvar. Abrir desde o início, como o item (FE-187).
+
+## BE-118 / FE-191 · Buscar em todas as anotações do jogo (pronto para construir)
+Pedido (Mestre da mesa, pelo dono, 26/12): "busca global em todas anotações de todos NPCs. Por exemplo, tal NPC enterrou alguém e o local está na anotação, mas ele esqueceu qual NPC é, e quer buscar".
+Não mudar: quem vê o quê hoje. O Mestre já lê toda anotação de toda ficha do jogo; a busca não dá acesso novo a ninguém. Jogador não tem esta busca.
+
+### Contrato
+`GET /api/v1/jogos/{jogoId}/anotacoes/busca?texto=&tipo=TODOS|NPC|PERSONAGEM|COMPANHEIRO`, só o Mestre do jogo.
+- `texto` de 2 a 100 letras; fora disso, 400 com mensagem. Várias palavras: todas têm de aparecer, em qualquer ordem, somando nome da ficha, título e texto.
+- Sem diferença de maiúscula nem de acento ("cemiterio" acha "Cemitério").
+- Procura em título e texto das anotações e na descrição da ficha. Ficha, anotação e jogo excluídos ficam fora.
+- Resposta: `{ total, resultados: [{ fichaId, fichaNome, tipoFicha, anotacaoId (nulo quando é a descrição), titulo, trecho, pasta, atualizadaEm }] }`, no máximo 50, mais recentes primeiro. `trecho`: até 160 letras em volta do primeiro achado, sem marcação de Markdown.
+
+### BE-118
+Comparar sem acento no Java (o PostgreSQL daqui não tem `unaccent`), lendo só os campos usados, sem uma ida ao banco por ficha. O texto procurado não vai para o log. Testes: acento e maiúscula; palavras separadas; descrição; filtro por tipo; jogador, Mestre de outro jogo e Mestre banido recebem 403; excluídos fora.
+
+### FE-191
+Item "Buscar anotações" no menu do Mestre, abaixo de NPCs, e um atalho na lista de NPCs. Tela com campo de busca em foco e filtro Todos / NPCs / Personagens / Companheiros, começando em NPCs. Procura ao parar de digitar; a resposta velha não sobrepõe a nova. Cada resultado: nome da ficha, título, trecho com o achado destacado (sem `innerHTML`), pasta e data. Tocar abre a ficha na aba Anotações com aquela anotação à vista; Voltar retorna à busca como estava. Vazio, erro e "mostrando 50 de N" ditos em uma frase. Padrão do PADROES-UI, ajuda inclusa; 390 px, alvos de 44 px.

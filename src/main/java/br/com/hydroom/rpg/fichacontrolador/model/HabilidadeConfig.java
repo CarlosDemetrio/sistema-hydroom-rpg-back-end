@@ -92,4 +92,9 @@ public class HabilidadeConfig extends BaseEntity implements ConfiguracaoEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "evolui_de_id")
     private HabilidadeConfig evoluiDe;
+
+    /** Sem classe, serve a todas. */
+    public boolean serveA(ClassePersonagem classe) {
+        return classeIds.isEmpty() || classe != null && classeIds.contains(classe.getId());
+    }
 }

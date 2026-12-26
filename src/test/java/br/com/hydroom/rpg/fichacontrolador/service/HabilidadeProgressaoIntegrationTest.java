@@ -24,6 +24,11 @@ import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarRegrasJogoReques
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ConfigImportRequest;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.EntregaHabilidade;
 import tools.jackson.databind.ObjectMapper;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.ConcederXpRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.FichaHabilidadeRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.UpdateFichaRequest;
+import br.com.hydroom.rpg.fichacontrolador.model.FichaHabilidade;
+import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoNivelRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -60,6 +65,8 @@ class HabilidadeProgressaoIntegrationTest {
     @Autowired private JogoDuplicacaoService duplicacao;
     @Autowired private ConfigExportImportService arquivo;
     @Autowired private ObjectMapper json;
+    @Autowired private FichaHabilidadeService naFicha;
+    @Autowired private ConfiguracaoNivelRepository niveis;
 
     private Usuario mestre;
     private Usuario jogador;
@@ -155,6 +162,156 @@ class HabilidadeProgressaoIntegrationTest {
 
         assertThat(regras.buscar(copia).entregaHabilidade()).isEqualTo(EntregaHabilidade.MESTRE_ENTREGA);
         assertThat(regras.buscar(destino).entregaHabilidade()).isEqualTo(EntregaHabilidade.MESTRE_ENTREGA);
+    }
+
+    @Test
+    @DisplayName("Ao pôr a evolução, a linha é a mesma e guarda o nome antigo")
+    void evolucaoNaMesmaLinha() {
+        HabilidadeConfig firme = noCadastro("Golpe Firme", 1, null, guerreiro);
+        HabilidadeConfig quebra = noCadastro("Golpe Quebra-Guarda", 8, firme, guerreiro);
+        noNivel(8);
+        Long linha = naFicha.adicionar(ficha.getId(), daLista(firme)).getId();
+        autenticarComo(jogador);
+        sincronizar();
+        assertThat(naFicha.progressao(ficha.getId()).disponiveis())
+                .extracting(HabilidadeConfig::getNome).containsExactly("Golpe Quebra-Guarda");
+
+        naFicha.adicionar(ficha.getId(), daLista(quebra));
+        sincronizar();
+
+        assertThat(naFicha.listar(ficha.getId())).singleElement().satisfies(h -> {
+            assertThat(h.getId()).isEqualTo(linha);
+            assertThat(h.nomeVigente()).isEqualTo("Golpe Quebra-Guarda");
+            assertThat(h.getAnteriores()).containsExactly("Golpe Firme");
+        });
+        assertThatThrownBy(() -> naFicha.adicionar(ficha.getId(), daLista(firme)))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage("A ficha já tem Golpe Quebra-Guarda, que vem depois desta.");
+    }
+
+    @Test
+    @DisplayName("Sem nenhuma da corrente, só a mais alta alcançada é oferecida; a de baixo ainda entra")
+    void soAMaisAltaDaCorrente() {
+        HabilidadeConfig firme = noCadastro("Golpe Firme", 1, null, guerreiro);
+        HabilidadeConfig quebra = noCadastro("Golpe Quebra-Guarda", 8, firme, guerreiro);
+        noCadastro("Arco de Aço", 17, quebra, guerreiro);
+        noCadastro("Tempestade", 20, null);
+        noNivel(17);
+        autenticarComo(jogador);
+
+        var progressao = naFicha.progressao(ficha.getId());
+        assertThat(progressao.podeAdicionar()).isTrue();
+        assertThat(progressao.disponiveis()).extracting(HabilidadeConfig::getNome).containsExactly("Arco de Aço");
+        assertThat(progressao.proximas()).extracting(HabilidadeConfig::getNome).containsExactly("Tempestade");
+        naFicha.adicionar(ficha.getId(), daLista(firme));
+    }
+
+    @Test
+    @DisplayName("Outra classe, nível abaixo e entrega do Mestre barram o jogador, não o Mestre")
+    void recusasSoDoJogador() {
+        HabilidadeConfig deMago = noCadastro("Faísca", 1, null, mago);
+        HabilidadeConfig alta = noCadastro("Arco de Aço", 17, null, guerreiro);
+        HabilidadeConfig entregue = noCadastro("Golpe Firme", 1, null, guerreiro);
+        HabilidadeConfig livre = noCadastro("Assobio", null, null);
+        entrega(EntregaHabilidade.MESTRE_ENTREGA);
+        sincronizar();
+        autenticarComo(jogador);
+
+        assertThat(naFicha.progressao(ficha.getId()).podeAdicionar()).isFalse();
+        recusa(deMago, "Essa habilidade é de outra classe.");
+        recusa(alta, "Essa habilidade chega no nível 17.");
+        recusa(entregue, "Neste jogo, quem entrega as habilidades é o Mestre.");
+        naFicha.adicionar(ficha.getId(), daLista(livre));
+
+        autenticarComo(mestre);
+        naFicha.adicionar(ficha.getId(), daLista(deMago));
+        naFicha.adicionar(ficha.getId(), daLista(alta));
+        naFicha.adicionar(ficha.getId(), daLista(entregue));
+    }
+
+    @Test
+    @DisplayName("SOZINHA: o salto de nível entrega as alcançadas e evolui; a que o Mestre tirou não volta")
+    void entraSozinha() {
+        HabilidadeConfig firme = noCadastro("Golpe Firme", 1, null, guerreiro);
+        noCadastro("Entrar na Frente", 3, null, guerreiro);
+        noCadastro("Ler o Adversário", 5, null, guerreiro);
+        noCadastro("Golpe Quebra-Guarda", 8, firme, guerreiro);
+        noCadastro("Muralha", 9, null, guerreiro);
+        entrega(EntregaHabilidade.SOZINHA);
+        ficha = fichaService.criar(new CreateFichaRequest(
+                jogo.getId(), "Novato", jogador.getId(), null, guerreiro.getId(), null, null, null, false));
+        sincronizar();
+        assertThat(nomes()).containsExactly("Golpe Firme");
+
+        subirPara(8);
+        assertThat(nomes()).containsExactly("Golpe Quebra-Guarda", "Entrar na Frente", "Ler o Adversário");
+        assertThat(naFicha.listar(ficha.getId()).getFirst().getAnteriores()).containsExactly("Golpe Firme");
+
+        naFicha.remover(ficha.getId(), naFicha.listar(ficha.getId()).get(1).getId());
+        sincronizar();
+        subirPara(9);
+        assertThat(nomes()).containsExactly("Golpe Quebra-Guarda", "Ler o Adversário", "Muralha");
+    }
+
+    @Test
+    @DisplayName("Com a regra padrão, subir de nível não põe nada")
+    void padraoNaoEntregaSozinha() {
+        noCadastro("Golpe Firme", 1, null, guerreiro);
+        noCadastro("Entrar na Frente", 3, null, guerreiro);
+        sincronizar();
+
+        subirPara(8);
+
+        assertThat(nomes()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("Trocar a classe mantém o que a ficha tem; a classe excluída não é oferecida a ninguém")
+    void trocarEExcluirClasse() {
+        HabilidadeConfig firme = noCadastro("Golpe Firme", 1, null, guerreiro);
+        naFicha.adicionar(ficha.getId(), daLista(firme));
+        sincronizar();
+
+        fichaService.atualizar(ficha.getId(), new UpdateFichaRequest(
+                null, null, mago.getId(), null, null, null, null, null, null));
+        sincronizar();
+
+        assertThat(naFicha.listar(ficha.getId())).singleElement()
+                .satisfies(h -> assertThat(h.daClasse()).isFalse());
+
+        HabilidadeConfig orfa = noCadastro("Faísca", 1, null, mago);
+        classes.findById(mago.getId()).orElseThrow().delete();
+        ficha = fichaService.criar(new CreateFichaRequest(
+                jogo.getId(), "Outro", jogador.getId(), null, guerreiro.getId(), null, null, null, false));
+        sincronizar();
+        assertThat(naFicha.progressao(ficha.getId()).disponiveis())
+                .extracting(HabilidadeConfig::getNome).doesNotContain(orfa.getNome());
+    }
+
+    private List<String> nomes() {
+        return naFicha.listar(ficha.getId()).stream().map(FichaHabilidade::nomeVigente).toList();
+    }
+
+    private void recusa(HabilidadeConfig habilidade, String mensagem) {
+        assertThatThrownBy(() -> naFicha.adicionar(ficha.getId(), daLista(habilidade)))
+                .isInstanceOf(BusinessException.class).hasMessage(mensagem);
+    }
+
+    private static FichaHabilidadeRequest daLista(HabilidadeConfig habilidade) {
+        return new FichaHabilidadeRequest(habilidade.getId(), null, null, null, null);
+    }
+
+    private void noNivel(int nivel) {
+        entityManager.find(Ficha.class, ficha.getId()).setNivel(nivel);
+        sincronizar();
+    }
+
+    private void subirPara(int nivel) {
+        long xp = niveis.findByJogoIdOrderByNivel(jogo.getId()).stream()
+                .filter(n -> n.getNivel() == nivel).findFirst().orElseThrow().getXpNecessaria();
+        long atual = entityManager.find(Ficha.class, ficha.getId()).getXp();
+        fichaService.concederXp(ficha.getId(), new ConcederXpRequest(xp - atual, null));
+        sincronizar();
     }
 
     private void entrega(EntregaHabilidade entrega) {

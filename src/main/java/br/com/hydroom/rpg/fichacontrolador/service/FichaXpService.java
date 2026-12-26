@@ -52,6 +52,7 @@ public class FichaXpService {
     private final ConfiguracaoNivelRepository nivelConfigRepository;
     private final XpDoNivel xpDoNivel;
     private final VantagemAutoConcessaoService vantagemAutoConcessaoService;
+    private final HabilidadeProgressaoService habilidadeProgressaoService;
     private final FichaService fichaService;
     private final XpLancamentos xpLancamentos;
     private final RecuperacaoDoNivel recuperacaoDoNivel;
@@ -132,6 +133,7 @@ public class FichaXpService {
         for (int n = nivelAntes + 1; n <= nivelDepois; n++) {
             vantagemAutoConcessaoService.concederVantagensParaNivel(ficha, n);
         }
+        habilidadeProgressaoService.aoAlcancar(ficha, nivelAntes, nivelDepois);
         companheirosService.crescer(ficha, nivelAntes);
         fichaService.recalcularFicha(fichaId);
         boolean recuperou = recuperacaoDoNivel.aposMudarDeNivel(ficha, nivelAntes);

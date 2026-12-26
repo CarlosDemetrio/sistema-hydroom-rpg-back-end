@@ -142,3 +142,12 @@ Hoje (`itens-padrao.json`, 150): Comum 101, Incomum 21, Raro 14, Muito Raro 7, �
 6. **Jogo novo** nasce assim. **Jogo que já existe:** ação do Mestre "Atualizar itens prontos", com prévia do que muda. Só mexe em item pronto que ele não alterou; nunca muda preço nem item criado por ele; item já na ficha do personagem recalcula. Nada muda sozinho.
 7. **Tela:** no catálogo e no detalhe, o efeito especial aparece destacado com o nome, e a cor da raridade continua legível no claro e no escuro.
 
+
+## FICHA FE-199 · Glória à vista na ficha
+Pedido (dono, 26/12): "e a glória? ficou feito? não vi na ficha".
+Hoje: `ficha-ajustes` no fim da aba Resumo; o cartão só existe com `mostrarGloria()` (depois da primeira anotação); "Anotar Glória" fica dentro de "Ajustes do Mestre".
+1. No alto da ficha, junto de nível e XP: "Glória 7 de 10" (`resumo.gloria`), também com 0. Jogador e Mestre veem. Companheiro não tem. NPC como a ficha já trata.
+2. Some só se o jogo não usa renascimento/ascensão, pela regra que já existe.
+3. Tocar abre a lista dos feitos do ciclo (quanto, em que bônus, quando) e, para o Mestre, "Anotar Glória" ali mesmo, reusando o diálogo de `ficha-ajustes`.
+4. Ciclo completo: diz "completa", sem depender só de cor. 390 px: não empurra vida e essência para fora da primeira tela.
+Só telas; o servidor já entrega tudo.

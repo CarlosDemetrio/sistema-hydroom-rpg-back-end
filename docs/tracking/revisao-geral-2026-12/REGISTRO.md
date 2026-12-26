@@ -981,3 +981,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - BE-119 na junção provado (12 classes, ver junc11b.log).
 - Dono (26/12 16:15): magia tem dano maior que arma; magia de grande porte, saindo a tempo, elimina fácil um grupo de guerreiros. Analista - Jabuticaba refaz números das habilidades e o conflito (preparo que pode ser interrompido).
 - Pedido do dono: bônus e efeito especial por raridade nos itens prontos (BE-125/FE-198 em LOTE-11.md). Jabuticaba pega depois das magias.
+- FE-199 (Glória à vista) anotado; Paineira pega depois do FE-192.

@@ -11,6 +11,7 @@ Tamanhos: 390 px primeiro, depois 1440. Escuro e claro: ao menos uma tela de cad
 6. **Badalares.** Ligar a parte, trazer os 11 prontos, detalhar, editar, buscar; em Habilidades, montar com dois: soma e texto; reabrir e montar de novo não repete; jogador vê só os nomes e não abre o cadastro.
 7. **Conteúdo de jogo novo.** As 9 vantagens de quem renasceu, só com renascimento; textos de Riqueza, Herança, Treino de Ofício, Vínculo e Capangas.
 8. **Ficou do lote 9.** Preços em Joia/Ouro/Prata/Bronze e NPC por nível em 390 px; modelo de companheiro; ícones na escolha de equipamento da criação; tags em habilidade.
-9. **Fumaça.** Mudar vida na ficha, criar personagem até a revisão, exportar e importar regras em outro jogo.
+9. **Buscar anotações.** Mestre: palavra sem acento acha a anotação de um NPC e a descrição de outro; filtros; tocar abre a ficha com a anotação aberta e Voltar devolve a busca; companheiro. Jogador não tem o menu nem abre `/mestre/anotacoes`.
+10. **Fumaça.** Mudar vida na ficha, criar personagem até a revisão, exportar e importar regras em outro jogo.
 
 Entrega: por item, passou / não passou, com print do que falhar; impedimentos primeiro.

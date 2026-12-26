@@ -754,3 +754,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-97 integrado em fix/fe-juncao-7, para o lote seguinte, com QA das telas de computador antes.
 - FE-105 APROVADO (Ferrete) com 2 reforços de leitura e 2 sugestões aceitas; com a Sabiá. Ferrete dispensado.
 - FE-92 (3a Vedeta): 2 ajustes, com a Iluminura. FE-140 APROVADO; aptidões do companheiro entram no FE-141.
+- FE-117 entregue (78dbe243, 550 verdes): rolar o dado na gaveta. Opção A mantida. Pião junta a ponta; 3a Cotovia.

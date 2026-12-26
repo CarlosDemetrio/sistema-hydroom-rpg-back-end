@@ -362,6 +362,10 @@ public interface FichaRepository extends JpaRepository<Ficha, Long> {
             + "AND (COALESCE(f.renascimentos, 0) > 0 OR COALESCE(f.ascensoes, 0) > 0)")
     boolean existeRenascidoEmJogo(@org.springframework.data.repository.query.Param("jogoId") Long jogoId);
 
+    /** Todas as fichas do jogo que podem estar numa cena: personagens, companheiros e NPCs. */
+    @Query("SELECT f.id FROM Ficha f WHERE f.jogo.id = :jogoId AND f.deletedAt IS NULL")
+    List<Long> findIdsDoJogo(@Param("jogoId") Long jogoId);
+
     /**
      * [id, nome, status, vidaAtual, vidaTotal] de todos os NPCs do jogo (o corte de {@code listarNpcs},
      * sem companheiros), numa consulta só.

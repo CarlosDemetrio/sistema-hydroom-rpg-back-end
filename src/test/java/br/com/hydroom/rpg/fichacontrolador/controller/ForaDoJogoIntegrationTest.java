@@ -165,6 +165,9 @@ class ForaDoJogoIntegrationTest extends ContratoMvcTestBase {
         corpos.put("POST " + cena + "npc-grupos", grupo);
         corpos.put("PUT " + cena + "npc-grupos/{grupoId}", grupo);
         corpos.put("PUT " + cena + "npc-grupos/{grupoId}/cena", "{\"emCena\":true}");
+        corpos.put("POST " + cena + "cenas", "{\"nome\":\"Zz\"}");
+        corpos.put("PUT " + cena + "cenas/{cenaId}", "{\"nome\":\"Zz\"}");
+        corpos.put("PUT " + cena + "cenas/mover", "{\"fichaIds\":[%d]}".formatted(npcId));
         String lados = "{\"ladoA\":{\"fichaIds\":[%d]},\"ladoB\":{\"fichaIds\":[%d]}}".formatted(npcId, npcId);
         corpos.put("POST " + cena + "conflitos", lados);
         corpos.put("POST " + cena + "conflitos/previa", lados);

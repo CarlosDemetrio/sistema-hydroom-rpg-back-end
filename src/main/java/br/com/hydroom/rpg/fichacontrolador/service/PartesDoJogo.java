@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.model.enums.EntregaHabilidade;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.EvolucaoCompanheiro;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ModoCustoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
@@ -11,11 +12,13 @@ public record PartesDoJogo(Set<ParteDoJogo> desligadas, boolean danoMembroAfetaV
                            ModoCustoVantagem modoCustoVantagem, PapeisDeAtributo papeis,
                            boolean subirNivelRecupera, int dadoTeste,
                            EvolucaoCompanheiro evolucaoCompanheiro, Integer limiteCompanheiros,
-                           boolean entradaComAprovacao) {
+                           boolean entradaComAprovacao, boolean danoExcedenteContinua,
+                           EntregaHabilidade entregaHabilidade) {
 
     public static final PartesDoJogo TUDO = new PartesDoJogo(Set.of(ParteDoJogo.INFLUENCIA, ParteDoJogo.BADALARES), true,
             ModoCustoVantagem.TOTAL, PapeisDeAtributo.PELA_SIGLA, true, 20,
-            EvolucaoCompanheiro.NIVEL_DO_DONO, null, false);
+            EvolucaoCompanheiro.NIVEL_DO_DONO, null, false, false,
+            EntregaHabilidade.JOGADOR_ADICIONA);
 
     public boolean ligada(ParteDoJogo parte) {
         return !desligadas.contains(parte);

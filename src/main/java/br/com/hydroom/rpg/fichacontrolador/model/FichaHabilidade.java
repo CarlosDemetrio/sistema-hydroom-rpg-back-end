@@ -5,6 +5,9 @@ import jakarta.validation.constraints.*;
 import lombok.*;
 import org.hibernate.annotations.SQLRestriction;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Habilidade de um personagem. A da lista do jogo é referência, não cópia: nome, dano, descrição e
  * custo vêm do cadastro. A própria guarda os quatro aqui.
@@ -51,8 +54,19 @@ public class FichaHabilidade extends BaseEntity {
     @Column(name = "custo_essencia")
     private Integer custoEssencia;
 
+    /** Nomes das habilidades que esta linha já foi, do mais antigo ao mais novo. */
+    @Builder.Default
+    @Convert(converter = ListaTextoConverter.class)
+    @Column(name = "anteriores", columnDefinition = "TEXT")
+    private List<String> anteriores = new ArrayList<>();
+
     public boolean daPropriaFicha() {
         return habilidadeConfig == null;
+    }
+
+    /** Falso só quando a habilidade tem classes e a da ficha não está entre elas. */
+    public boolean daClasse() {
+        return daPropriaFicha() || habilidadeConfig.serveA(ficha.getClasse());
     }
 
     public String nomeVigente() {

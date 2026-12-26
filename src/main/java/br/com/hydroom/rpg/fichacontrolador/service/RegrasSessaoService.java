@@ -11,12 +11,18 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class RegrasSessaoService {
 
-    public record RegrasSessao(boolean usaDanoPorMembro, boolean danoMembroAfetaVidaTotal) {}
+    public record RegrasSessao(boolean usaDanoPorMembro, boolean danoMembroAfetaVidaTotal,
+                               boolean danoExcedenteContinua) {
+        public RegrasSessao(boolean usaDanoPorMembro, boolean danoMembroAfetaVidaTotal) {
+            this(usaDanoPorMembro, danoMembroAfetaVidaTotal, false);
+        }
+    }
 
     private final PartesDoJogoService partesDoJogoService;
 
     public RegrasSessao doJogo(Long jogoId) {
         PartesDoJogo partes = partesDoJogoService.doJogo(jogoId);
-        return new RegrasSessao(partes.ligada(ParteDoJogo.DANO_MEMBRO), partes.danoMembroAfetaVidaTotal());
+        return new RegrasSessao(partes.ligada(ParteDoJogo.DANO_MEMBRO), partes.danoMembroAfetaVidaTotal(),
+                partes.danoExcedenteContinua());
     }
 }

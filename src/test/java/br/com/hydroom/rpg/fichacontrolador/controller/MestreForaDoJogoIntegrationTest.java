@@ -113,6 +113,7 @@ class MestreForaDoJogoIntegrationTest extends ContratoMvcTestBase {
 
     private Map<String, String> corpos(Long ficha, String exportado) {
         Map<String, String> corpos = new HashMap<>();
+        corpos.put("POST /api/jogos/{jogoId}/config/habilidades/padrao", "{\"classeIds\":[1]}");
         corpos.put("PUT /api/v1/jogos/{id}", "{\"nome\":\"Tomado\"}");
         corpos.put("POST /api/v1/jogos/{id}/duplicar", "{\"novoNome\":\"Cópia do banido\"}");
         corpos.put("POST /api/v1/jogos/{id}/config/import", exportado);

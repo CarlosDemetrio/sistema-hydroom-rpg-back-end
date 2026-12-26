@@ -1,6 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
 import java.util.Objects;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.EntregaHabilidade;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.EvolucaoCompanheiro;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ModoCustoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
@@ -58,7 +59,9 @@ public class PartesDoJogoService {
                 Objects.requireNonNullElse(regras.getDadoTeste(), 20),
                 Objects.requireNonNullElse(regras.getEvolucaoCompanheiro(), EvolucaoCompanheiro.NIVEL_DO_DONO),
                 regras.getLimiteCompanheiros(),
-                Boolean.TRUE.equals(regras.getEntradaComAprovacao()));
+                Boolean.TRUE.equals(regras.getEntradaComAprovacao()),
+                Boolean.TRUE.equals(regras.getDanoExcedenteContinua()),
+                Objects.requireNonNullElse(regras.getEntregaHabilidade(), EntregaHabilidade.JOGADOR_ADICIONA));
     }
 
     private static Long id(AtributoConfig atributo) {

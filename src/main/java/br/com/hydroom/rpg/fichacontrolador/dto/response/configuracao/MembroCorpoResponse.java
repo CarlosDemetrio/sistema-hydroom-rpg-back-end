@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.dto.response.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.model.enums.PosicaoNoCorpo;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
@@ -22,5 +23,6 @@ public record MembroCorpoResponse(
     BigDecimal porcentagemVida,
     Integer ordemExibicao,
     LocalDateTime dataCriacao,
-    LocalDateTime dataUltimaAtualizacao
+    LocalDateTime dataUltimaAtualizacao,
+    PosicaoNoCorpo posicao
 ) {}

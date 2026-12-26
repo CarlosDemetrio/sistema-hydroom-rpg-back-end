@@ -20,6 +20,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoItemEfeito;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.repository.*;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.BadalarConfigService;
+import br.com.hydroom.rpg.fichacontrolador.service.configuracao.HabilidadeConfigService;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.MoedaConfigService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -96,6 +97,8 @@ public class GameConfigInitializerService {
     // Provider de dados default
     private final GameDefaultConfigProvider defaultProvider;
     private final MontagemDeItem montagemDeItem;
+    private final HabilidadeConfigService habilidadeService;
+    private final HabilidadeConfigRepository habilidadeRepository;
 
     /**
      * Inicializa todas as configurações padrão para um jogo.
@@ -246,6 +249,14 @@ public class GameConfigInitializerService {
 
         // 23. Badalares (a parte nasce desligada)
         badalarRepository.saveAll(badalarService.padraoQueFalta(jogo));
+
+        // 24. Habilidades prontas das classes (a anterior de cada evolução vem antes dela)
+        List<HabilidadeConfig> habilidades = habilidadeService.padraoQueFalta(jogo, classes);
+        for (int i = 0; i < habilidades.size(); i++) {
+            habilidades.get(i).setOrdemExibicao(i + 1);
+        }
+        habilidadeRepository.saveAll(habilidades);
+        jogoRepository.marcarHabilidadesProntas(jogoId);
 
         log.info("Configuracoes padrao criadas com sucesso para jogo '{}'", jogo.getNome());
     }

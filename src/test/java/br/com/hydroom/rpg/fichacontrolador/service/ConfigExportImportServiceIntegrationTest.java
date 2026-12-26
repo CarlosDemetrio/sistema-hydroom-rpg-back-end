@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.model.ClassePersonagem;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CreateFichaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarJogoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ConfigImportRequest;
@@ -51,6 +52,8 @@ class ConfigExportImportServiceIntegrationTest {
     @Autowired private ObjectMapper objectMapper;
     @Autowired private RegrasJogoRepository regrasJogoRepository;
     @Autowired private PartesDoJogoService partesDoJogoService;
+    @Autowired private RegrasJogoService regrasJogoService;
+    @Autowired private br.com.hydroom.rpg.fichacontrolador.repository.MembroCorpoConfigRepository membroCorpoRepository;
 
     private static final AtomicInteger counter = new AtomicInteger();
 
@@ -205,7 +208,10 @@ class ConfigExportImportServiceIntegrationTest {
     void deveLevarAsRegrasNoArquivo() {
         regrasJogoRepository.save(RegrasJogo.builder().jogo(jogoA)
                 .partesDesligadas(Set.of("ESSENCIA", "PESO_CARGA"))
-                .danoMembroAfetaVidaTotal(false).build());
+                .danoMembroAfetaVidaTotal(false).danoExcedenteContinua(true).build());
+        membroCorpoRepository.save(br.com.hydroom.rpg.fichacontrolador.model.MembroCorpoConfig.builder()
+                .jogo(jogoA).nome("Cauda").porcentagemVida(new java.math.BigDecimal("0.10"))
+                .posicao(br.com.hydroom.rpg.fichacontrolador.model.enums.PosicaoNoCorpo.PE_DIREITO).build());
 
         String arquivo = objectMapper.writeValueAsString(configExportImportService.exportar(jogoA.getId()));
         configExportImportService.importar(jogoB.getId(), objectMapper.readValue(arquivo, ConfigImportRequest.class));
@@ -216,13 +222,18 @@ class ConfigExportImportServiceIntegrationTest {
         assertThat(partes.desligadas())
                 .containsExactlyInAnyOrder(ParteDoJogo.ESSENCIA, ParteDoJogo.PESO_CARGA, ParteDoJogo.INFLUENCIA, ParteDoJogo.BADALARES);
         assertThat(partes.danoMembroAfetaVidaTotal()).isFalse();
+        assertThat(partes.danoExcedenteContinua()).isTrue();
+        assertThat(regrasJogoService.buscar(jogoB.getId()).danoExcedenteContinua()).isTrue();
+        assertThat(membroCorpoRepository.findByJogoIdOrderByOrdemExibicao(jogoB.getId()))
+                .extracting(br.com.hydroom.rpg.fichacontrolador.model.MembroCorpoConfig::getPosicao)
+                .containsExactly(br.com.hydroom.rpg.fichacontrolador.model.enums.PosicaoNoCorpo.PE_DIREITO);
     }
 
     @Test
     @DisplayName("arquivo sem as regras não mexe nas partes do jogo")
     void arquivoSemRegrasNaoMexe() {
         regrasJogoRepository.save(RegrasJogo.builder().jogo(jogoB)
-                .partesDesligadas(Set.of("AMEACA")).build());
+                .partesDesligadas(Set.of("AMEACA")).danoExcedenteContinua(true).build());
         String antigo = """
                 {"jogoNome":"Antigo","atributos":[],"tiposAptidao":[],"aptidoes":[],"bonus":[],"classes":[],
                  "dadosProspeccao":[],"generos":[],"indoles":[],"membrosCorpo":[],"niveis":[],
@@ -235,6 +246,22 @@ class ConfigExportImportServiceIntegrationTest {
 
         assertThat(partesDoJogoService.doJogo(jogoB.getId()).desligadas())
                 .containsExactlyInAnyOrder(ParteDoJogo.AMEACA, ParteDoJogo.INFLUENCIA, ParteDoJogo.BADALARES);
+        assertThat(partesDoJogoService.doJogo(jogoB.getId()).danoExcedenteContinua()).isTrue();
+    }
+
+    @Test
+    @DisplayName("o excedente nasce desligado, grava e não muda quando vem nulo")
+    void regraDoExcedente() {
+        assertThat(regrasJogoService.buscar(jogoA.getId()).danoExcedenteContinua()).isFalse();
+
+        regrasJogoService.atualizar(jogoA.getId(), new br.com.hydroom.rpg.fichacontrolador.dto.request
+                .AtualizarRegrasJogoRequest(null, null, null, null, null, null, null, null, null, null, null, true, null));
+        regrasJogoService.atualizar(jogoA.getId(), new br.com.hydroom.rpg.fichacontrolador.dto.request
+                .AtualizarRegrasJogoRequest(null, null));
+        entityManager.flush();
+        entityManager.clear();
+
+        assertThat(regrasJogoService.buscar(jogoA.getId()).danoExcedenteContinua()).isTrue();
     }
 
     @Test
@@ -664,5 +691,58 @@ class ConfigExportImportServiceIntegrationTest {
         SecurityContextHolder.getContext().setAuthentication(
                 new UsernamePasswordAuthenticationToken(email, null,
                         List.of(new SimpleGrantedAuthority(role))));
+    }
+
+    @Test
+    @DisplayName("habilidades vão com classe, nível e anterior por nome; arquivo antigo não limpa a restaurada")
+    void deveLevarProgressaoDasHabilidades() {
+        Jogo origem = jogoService.criarJogo(CriarJogoRequest.builder().nome("Com progressão").build());
+        Jogo destino = jogoService.criarJogo(CriarJogoRequest.builder().nome("Recebe progressão").build());
+        ClassePersonagem guerreiro = porNome(ClassePersonagem.class, origem.getId(), "Guerreiro");
+        ClassePersonagem extinta = ClassePersonagem.builder().jogo(origem).nome("Zz Extinta").build();
+        entityManager.persist(extinta);
+        HabilidadeConfig anterior = HabilidadeConfig.builder().jogo(origem).nome("Zz Firme")
+                .classeIds(List.of(guerreiro.getId())).nivelMinimo(1).ordemExibicao(902).build();
+        entityManager.persist(anterior);
+        entityManager.persist(HabilidadeConfig.builder().jogo(origem).nome("Zz Quebra")
+                .classeIds(List.of(guerreiro.getId())).nivelMinimo(8).evoluiDe(anterior).ordemExibicao(901).build());
+        entityManager.persist(HabilidadeConfig.builder().jogo(origem).nome("Zz Órfã")
+                .classeIds(List.of(extinta.getId())).nivelMinimo(3).ordemExibicao(903).build());
+        extinta.delete();
+        entityManager.flush();
+        entityManager.clear();
+
+        configExportImportService.importar(destino.getId(),
+                comoArquivo(configExportImportService.exportar(origem.getId())));
+        entityManager.flush();
+        entityManager.clear();
+
+        Long classeDoDestino = porNome(ClassePersonagem.class, destino.getId(), "Guerreiro").getId();
+        HabilidadeConfig quebra = porNome(HabilidadeConfig.class, destino.getId(), "Zz Quebra");
+        assertThat(quebra.getClasseIds()).containsExactly(classeDoDestino);
+        assertThat(quebra.getNivelMinimo()).isEqualTo(8);
+        assertThat(quebra.getEvoluiDe().getNome()).isEqualTo("Zz Firme");
+        HabilidadeConfig orfa = porNome(HabilidadeConfig.class, destino.getId(), "Zz Órfã");
+        assertThat(orfa.getClasseIds()).isEmpty();
+        assertThat(orfa.getNivelMinimo()).isNull();
+
+        excluir(quebra);
+        entityManager.flush();
+        entityManager.clear();
+        @SuppressWarnings("unchecked")
+        Map<String, Object> antigo = objectMapper.convertValue(
+                configExportImportService.exportar(origem.getId()), Map.class);
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> semProgressao = (List<Map<String, Object>>) antigo.get("habilidades");
+        semProgressao.forEach(h -> h.keySet().removeAll(List.of("classes", "nivelMinimo", "evoluiDe")));
+        configExportImportService.importar(destino.getId(),
+                objectMapper.convertValue(antigo, ConfigImportRequest.class));
+        entityManager.flush();
+        entityManager.clear();
+
+        HabilidadeConfig voltou = porNome(HabilidadeConfig.class, destino.getId(), "Zz Quebra");
+        assertThat(voltou.getClasseIds()).containsExactly(classeDoDestino);
+        assertThat(voltou.getNivelMinimo()).isEqualTo(8);
+        assertThat(voltou.getEvoluiDe().getNome()).isEqualTo("Zz Firme");
     }
 }

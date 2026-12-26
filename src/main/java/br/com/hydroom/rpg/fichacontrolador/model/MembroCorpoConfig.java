@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.model;
 
+import br.com.hydroom.rpg.fichacontrolador.model.enums.PosicaoNoCorpo;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
@@ -49,4 +50,14 @@ public class MembroCorpoConfig extends BaseEntity implements ConfiguracaoEntity 
     @Builder.Default
     @Column(name = "ordem_exibicao")
     private Integer ordemExibicao = 0;
+
+    /** Onde fica no corpo. Nula: vem do nome, sem gravar. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "posicao", length = 20)
+    private PosicaoNoCorpo posicao;
+
+    @Transient
+    public PosicaoNoCorpo getPosicaoEfetiva() {
+        return posicao != null ? posicao : PosicaoNoCorpo.peloNome(nome);
+    }
 }

@@ -74,4 +74,27 @@ public class HabilidadeConfig extends BaseEntity implements ConfiguracaoEntity {
     @Convert(converter = ListaTextoConverter.class)
     @Column(name = "tags", columnDefinition = "TEXT")
     private List<String> tags = new ArrayList<>();
+
+    /** Vazio: qualquer classe. Classe excluída continua aqui: a habilidade não vira de todos. */
+    @Builder.Default
+    @Convert(converter = ListaDeIdsConverter.class)
+    @Column(name = "classe_ids", columnDefinition = "TEXT")
+    private List<Long> classeIds = new ArrayList<>();
+
+    /** Nulo: fora da progressão. */
+    @Min(1)
+    @Max(100)
+    @Column(name = "nivel_minimo")
+    private Integer nivelMinimo;
+
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "evolui_de_id")
+    private HabilidadeConfig evoluiDe;
+
+    /** Sem classe, serve a todas. */
+    public boolean serveA(ClassePersonagem classe) {
+        return classeIds.isEmpty() || classe != null && classeIds.contains(classe.getId());
+    }
 }

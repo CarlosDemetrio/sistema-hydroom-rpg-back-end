@@ -952,7 +952,7 @@ class FichaVantagemServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("Deve rejeitar revogacao de vantagem por Jogador")
+    @DisplayName("Deve rejeitar revogacao de vantagem por Jogador depois de finalizada")
     void deveRejeitarRevogacaoPorJogador() {
         // Arrange
         VantagemConfig vantagem = criarVantagem("Vantagem Protegida", "1", 5);
@@ -960,6 +960,8 @@ class FichaVantagemServiceIntegrationTest {
         FichaVantagem comprada = fichaVantagemService.comprar(ficha.getId(), vantagem.getId());
 
         // Act & Assert
+        ficha.setStatus(br.com.hydroom.rpg.fichacontrolador.model.enums.FichaStatus.ATIVA);
+        fichaRepository.saveAndFlush(ficha);
         autenticarComo(jogador);
         assertThrows(ForbiddenException.class,
                 () -> fichaVantagemService.revogarVantagem(ficha.getId(), comprada.getId()));

@@ -6,6 +6,7 @@ import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Size;
 
+import br.com.hydroom.rpg.fichacontrolador.model.enums.PosicaoNoCorpo;
 import java.math.BigDecimal;
 
 /**
@@ -23,5 +24,7 @@ public record UpdateMembroCorpoRequest(
     @DecimalMax(value = "1.00", message = "Porcentagem de vida deve ser no máximo 1.00")
     BigDecimal porcentagemVida,
 
-    Integer ordemExibicao
+    Integer ordemExibicao,
+
+    PosicaoNoCorpo posicao
 ) {}

@@ -1,6 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.config;
 
 import br.com.hydroom.rpg.fichacontrolador.config.defaults.CatalogoPadraoDeItens;
+import br.com.hydroom.rpg.fichacontrolador.config.defaults.DefaultHabilidadesProvider;
 import br.com.hydroom.rpg.fichacontrolador.dto.defaults.ItemRequisitoDefault;
 import org.springframework.aot.hint.MemberCategory;
 import org.springframework.aot.hint.RuntimeHints;
@@ -49,7 +50,8 @@ public class NativeHintsRegistrar implements RuntimeHintsRegistrar {
                 CatalogoPadraoDeItens.Arquivo.class, CatalogoPadraoDeItens.Item.class,
                 CatalogoPadraoDeItens.Efeito.class, CatalogoPadraoDeItens.Kit.class,
                 CatalogoPadraoDeItens.Linha.class, CatalogoPadraoDeItens.KitDeAventureiro.class,
-                CatalogoPadraoDeItens.KitDeAventureiro[].class, ItemRequisitoDefault.class}) {
+                CatalogoPadraoDeItens.KitDeAventureiro[].class, ItemRequisitoDefault.class,
+                DefaultHabilidadesProvider.Arquivo.class, DefaultHabilidadesProvider.Habilidade.class}) {
             hints.reflection().registerType(lido, MemberCategory.values());
         }
 

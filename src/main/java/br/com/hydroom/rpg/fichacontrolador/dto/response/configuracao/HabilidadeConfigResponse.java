@@ -17,5 +17,8 @@ public record HabilidadeConfigResponse(
     LocalDateTime dataCriacao,
     LocalDateTime dataUltimaAtualizacao,
     List<String> tags,
-    List<String> badalares
+    List<String> badalares,
+    List<Long> classeIds,
+    Integer nivelMinimo,
+    Long evoluiDeId
 ) {}

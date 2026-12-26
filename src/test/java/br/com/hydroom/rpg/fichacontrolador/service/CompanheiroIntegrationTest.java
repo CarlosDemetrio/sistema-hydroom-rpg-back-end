@@ -283,6 +283,29 @@ class CompanheiroIntegrationTest extends ContratoMvcTestBase {
         assertThat((Integer) resumo(mestre, iris).get("vidaTotal")).isEqualTo(antes);
     }
 
+    @Test
+    @DisplayName("No companheiro, o golpe numa parte também para no que ela tem")
+    void golpeNaParteDoCompanheiro() throws Exception {
+        Long iris = companheiro(kael, "Íris");
+        sincronizar();
+        Long braco = primeiro("select m.id from MembroCorpoConfig m where m.jogo.id = :j and m.nome = 'Braço Direito'");
+        entityManager.createNativeQuery("UPDATE ficha_vida SET vida_atual = 100, vida_total = 100 WHERE ficha_id = ?1")
+                .setParameter(1, iris).executeUpdate();
+        entityManager.createNativeQuery(
+                        "UPDATE ficha_vida_membros SET vida = 10 WHERE ficha_id = ?1 AND membro_corpo_config_id = ?2")
+                .setParameter(1, iris).setParameter(2, braco).executeUpdate();
+        sincronizar();
+
+        como(mestre, post("/api/v1/fichas/{f}/sessao/acoes", iris).content(
+                "{\"acoes\":[{\"id\":\"golpe-" + iris + "-parte\",\"tipo\":\"MEMBRO\",\"valor\":-100,\"membroId\":"
+                        + braco + "}]}"))
+                .andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers
+                        .jsonPath("$.resultados[0].vida").value(-10))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers
+                        .jsonPath("$.estado.vidaAtual").value(90));
+    }
+
     // ==================== apoio ====================
 
     @org.springframework.beans.factory.annotation.Autowired

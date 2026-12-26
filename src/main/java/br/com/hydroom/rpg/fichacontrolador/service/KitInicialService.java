@@ -133,13 +133,14 @@ public class KitInicialService {
     }
 
     /**
-     * Deixa o rascunho com os fixos e as escolhas, sem duplicar. Fora do rascunho não faz nada.
+     * Deixa o rascunho com os fixos e as escolhas, sem duplicar. Fora do rascunho, ou com o kit
+     * fechado, não faz nada.
      *
      * @param escolhas uma por grupo; nulo mantém as que já foram feitas
      * @return se algum item entrou, saiu ou mudou de quantidade
      */
     public boolean reconciliar(Ficha ficha, Set<Chave> escolhas) {
-        if (ficha.getStatus() != FichaStatus.RASCUNHO) {
+        if (ficha.getStatus() != FichaStatus.RASCUNHO || Boolean.TRUE.equals(ficha.getKitFechado())) {
             return false;
         }
         Map<Chave, Linha> certos = new LinkedHashMap<>();

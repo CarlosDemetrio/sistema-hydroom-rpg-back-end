@@ -9,6 +9,7 @@ import br.com.hydroom.rpg.fichacontrolador.dto.request.AcoesSessaoRequest.TipoAc
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarProspeccaoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarVidaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.AcoesSessaoResponse;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.AcoesSessaoResponse.MembroCurado;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.AcoesSessaoResponse.ResultadoAcaoResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaEstadoCombateResponse;
 import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
@@ -92,6 +93,8 @@ public class FichaVidaService {
     private static final int VALOR_MAXIMO_DE_ACAO = 100_000;
     private static final int VALOR_MAXIMO_DE_ITEM = 999;
     private static final int QUANTIDADE_MAXIMA = 9999;
+    /** Maior que qualquer vida: o corte no total faz o resto. */
+    private static final int CURA_TOTAL = 1_000_000_000;
 
     private static final String ITEM_REMOVIDO = "Esse item não está mais na mochila.";
     private static final String RASCUNHO = "Este personagem ainda é rascunho.";
@@ -209,7 +212,8 @@ public class FichaVidaService {
                             m.getVida() != null ? m.getVida() : 0,
                             m.getDanoRecebido() != null ? m.getDanoRecebido() : 0,
                             m.calcularVidaRestante(),
-                            m.isPerdido()
+                            m.isPerdido(),
+                            config.getPosicaoEfetiva()
                     );
                 })
                 .toList();
@@ -317,7 +321,11 @@ public class FichaVidaService {
 
         // Lote só de itens não é dano nem cura, ainda que o peso mude os totais: o aviso é o de itens
         boolean restaurando = acoes.stream().anyMatch(a -> a.tipo() == TipoAcaoSessao.RESTAURAR);
-        if (restaurando || resultados.stream().anyMatch(r -> r.vida() != 0 || r.essencia() != 0 || r.membro() != 0)) {
+        // Desfazer um "curar tudo" devolve dano às partes sem passar por nenhum campo do resultado
+        boolean desfezNoCorpo = acoes.stream().anyMatch(a -> a.tipo() == TipoAcaoSessao.DESFAZER)
+                && retrato(vida, essencia, membros).danoNosMembros() != antes.danoNosMembros();
+        if (restaurando || desfezNoCorpo || resultados.stream()
+                .anyMatch(r -> r.vida() != 0 || r.essencia() != 0 || r.membro() != 0 || r.membros() != null)) {
             avisarEstado(ficha, antes, retrato(vida, essencia, membros), 0, restaurando);
         }
         return new AcoesSessaoResponse(montarEstado(ficha), resultados);
@@ -357,13 +365,13 @@ public class FichaVidaService {
                     if (membro == null) {
                         return recusada(acao, "Esse membro do corpo não existe mais nesta ficha.", combate.vida());
                     }
-                    efeito.setMembroId(acao.membroId());
-                    efeito.setMembroValor(somarNoMembro(membro, acao.valor()));
-                    if (combate.regras().danoMembroAfetaVidaTotal()) {
-                        somarVida(combate.vida(), efeito.getMembroValor(), efeito);
+                    String recusa = golpear(membro, acao.valor(), combate, efeito);
+                    if (recusa != null) {
+                        return recusada(acao, recusa, combate.vida());
                     }
                 }
             }
+            case CURAR_TUDO -> curarTudo(combate, efeito);
             case DESFAZER -> {
                 FichaAcaoSessao alvo = entityManager.find(FichaAcaoSessao.class, acao.alvo());
                 if (alvo == null || !alvo.getFichaId().equals(fichaId)) {
@@ -414,6 +422,62 @@ public class FichaVidaService {
         efeito.setRestauracaoId(combate.vida().getRestauracoes());
         entityManager.persist(efeito);
         return resultado(efeito);
+    }
+
+    /**
+     * O golpe numa parte tira no máximo o que resta nela; o excedente só chega à vida se o jogo pedir.
+     *
+     * @return o motivo da recusa, ou nulo se valeu
+     */
+    private String golpear(FichaVidaMembro membro, int valor, CombateEmCurso combate, FichaAcaoSessao efeito) {
+        boolean afetaVida = combate.regras().danoMembroAfetaVidaTotal();
+        boolean continua = combate.regras().danoExcedenteContinua() && afetaVida;
+        int vidaDaParte = ouZero(membro.getVida());
+        int danoAntes = ouZero(membro.getDanoRecebido());
+        var golpe = FichaCalculationService.golpeNoMembro(vidaDaParte, danoAntes, valor, continua);
+        if (valor < 0 && golpe.membro() == 0 && !continua) {
+            String nome = membro.getMembroCorpoConfig().getNome();
+            return nome + (vidaDaParte > 0
+                    ? ": parte já perdida, o golpe não entrou. Use Corpo todo."
+                    : ": não tem vida própria com esta vida máxima. Use Corpo todo.");
+        }
+        membro.setDanoRecebido(golpe.danoNovo());
+        efeito.setMembroId(membro.getMembroCorpoConfig().getId());
+        efeito.setMembroValor(golpe.membro());
+        efeito.setMembroCorte(golpe.membro() - (danoAntes - golpe.danoNovo()));
+        if (afetaVida) {
+            somarVida(combate.vida(), golpe.naVida(), efeito);
+        }
+        return null;
+    }
+
+    /** Enche vida e partes. Não é o restaurar: essência, condições e o desfazer do que veio antes ficam. */
+    private void curarTudo(CombateEmCurso combate, FichaAcaoSessao efeito) {
+        somarVida(combate.vida(), CURA_TOTAL, efeito);
+        if (!combate.regras().usaDanoPorMembro()) {
+            return;
+        }
+        List<String> curados = new ArrayList<>();
+        for (FichaVidaMembro membro : combate.membros()) {
+            int dano = ouZero(membro.getDanoRecebido());
+            if (dano > 0) {
+                curados.add(membro.getMembroCorpoConfig().getId() + ":" + dano);
+                membro.setDanoRecebido(0);
+            }
+        }
+        if (!curados.isEmpty()) {
+            efeito.setMembrosCurados(String.join(",", curados));
+        }
+    }
+
+    private static List<MembroCurado> curados(String gravados) {
+        if (gravados == null) {
+            return null;
+        }
+        return Stream.of(gravados.split(","))
+                .map(par -> par.split(":"))
+                .map(par -> new MembroCurado(Long.valueOf(par[0]), Integer.parseInt(par[1])))
+                .toList();
     }
 
     /**
@@ -489,6 +553,16 @@ public class FichaVidaService {
         if (alvo.essenciaGravada() != 0) {
             reverterEssencia(combate.essencia(), alvo.essenciaGravada(), efeito);
         }
+        if (alvo.getMembrosCurados() != null && combate.regras().usaDanoPorMembro()) {
+            for (MembroCurado curado : curados(alvo.getMembrosCurados())) {
+                FichaVidaMembro parte = combate.membro(curado.membroId());
+                if (parte == null) {
+                    efeito.setMotivo("O membro não existe mais; só a vida voltou.");
+                } else {
+                    somarNoMembro(parte, -curado.valor());
+                }
+            }
+        }
         if (alvo.getMembroId() == null || !combate.regras().usaDanoPorMembro()) {
             return;
         }
@@ -498,7 +572,7 @@ public class FichaVidaService {
             return;
         }
         efeito.setMembroId(alvo.getMembroId());
-        efeito.setMembroValor(somarNoMembro(membro, -alvo.getMembroValor()));
+        efeito.setMembroValor(somarNoMembro(membro, -alvo.membroGravado()));
     }
 
     /** Anota o quanto a vida mostrada mudou, entre zero e o total (total negativo vale zero). */
@@ -594,7 +668,7 @@ public class FichaVidaService {
                     throw new BusinessException("Informe a habilidade.");
                 }
             }
-            case RESTAURAR -> { }
+            case RESTAURAR, CURAR_TUDO -> { }
         }
     }
 
@@ -604,7 +678,9 @@ public class FichaVidaService {
                 efeito.getRestauracaoId(), efeito.getItemId(),
                 efeito.getItemValor() != null ? efeito.getItemValor() : 0,
                 seDiferente(efeito.vidaGravada(), efeito.getVida()),
-                seDiferente(efeito.essenciaGravada(), efeito.getEssencia()));
+                seDiferente(efeito.essenciaGravada(), efeito.getEssencia()),
+                seDiferente(efeito.membroGravado(), efeito.getMembroValor()),
+                curados(efeito.getMembrosCurados()));
     }
 
     private static Integer seDiferente(int gravado, int mostrado) {
@@ -613,7 +689,7 @@ public class FichaVidaService {
 
     private static ResultadoAcaoResponse recusada(AcaoSessaoRequest acao, String motivo, FichaVida vida) {
         return new ResultadoAcaoResponse(acao.id(), 0, 0, null, 0, motivo, vida.getRestauracoes(),
-                acao.itemId(), 0, null, null);
+                acao.itemId(), 0, null, null, null, null);
     }
 
     private static boolean estaEncerrada(Ficha ficha) {

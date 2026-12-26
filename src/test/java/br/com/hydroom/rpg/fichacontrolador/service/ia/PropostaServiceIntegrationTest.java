@@ -550,4 +550,32 @@ class PropostaServiceIntegrationTest extends PropostaTestBase {
     private static String texto(String valor) {
         return valor == null ? "" : valor;
     }
+
+    @Test
+    @DisplayName("Habilidade com classe, nível e evolução: criar, mudar e desfazer")
+    void progressaoDeHabilidade() {
+        ConfigExportResponse antes = exportar();
+        aplicar(propor(op(CRIAR, HABILIDADE, "Zz Firme", "classes", List.of("Guerreiro"), "nivelMinimo", 1, "ordemExibicao", 901),
+                op(CRIAR, HABILIDADE, "Zz Quebra", "classes", List.of("Guerreiro"), "nivelMinimo", 8,
+                        "evoluiDe", "Zz Firme", "ordemExibicao", 902)));
+        // Desfazer a criação tira a evolução antes da anterior
+        aplicar(service.proporDesfazer(jogoId));
+        assertThat(exportar()).isEqualTo(antes);
+        aplicar(propor(op(CRIAR, HABILIDADE, "Zz Firme", "classes", List.of("Guerreiro"), "nivelMinimo", 1, "ordemExibicao", 911),
+                op(CRIAR, HABILIDADE, "Zz Quebra", "classes", List.of("Guerreiro"), "nivelMinimo", 8,
+                        "evoluiDe", "Zz Firme", "ordemExibicao", 912)));
+        assertThat(habilidade("Zz Quebra").evoluiDe()).isEqualTo("Zz Firme");
+        ConfigExportResponse criadas = exportar();
+
+        aplicar(propor(op(ALTERAR, HABILIDADE, "Zz Quebra", "classes", null, "nivelMinimo", null, "evoluiDe", null)));
+        assertThat(habilidade("Zz Quebra")).extracting("classes", "nivelMinimo", "evoluiDe")
+                .containsExactly(List.of(), null, null);
+
+        aplicar(service.proporDesfazer(jogoId));
+        assertThat(exportar()).isEqualTo(criadas);
+    }
+
+    private br.com.hydroom.rpg.fichacontrolador.dto.response.ConfigExportResponse.HabilidadeExport habilidade(String nome) {
+        return exportar().habilidades().stream().filter(h -> h.nome().equals(nome)).findFirst().orElseThrow();
+    }
 }

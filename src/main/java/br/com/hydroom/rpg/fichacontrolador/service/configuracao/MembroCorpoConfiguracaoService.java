@@ -79,6 +79,10 @@ public class MembroCorpoConfiguracaoService extends AbstractConfiguracaoService<
         existente.setNome(atualizado.getNome());
         existente.setPorcentagemVida(atualizado.getPorcentagemVida());
         existente.setOrdemExibicao(atualizado.getOrdemExibicao());
+        // Nula não muda
+        if (atualizado.getPosicao() != null) {
+            existente.setPosicao(atualizado.getPosicao());
+        }
     }
 
     @Override

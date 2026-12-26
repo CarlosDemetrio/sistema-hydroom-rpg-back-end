@@ -386,6 +386,19 @@ class FichaCondicaoIntegrationTest {
         assertThat(condicoes.listar(fichaId).getFirst().rodadasRestantes()).isEqualTo(2);
     }
 
+    @Test
+    @DisplayName("Curar tudo não encerra condições")
+    void curarTudoMantemAsCondicoes() {
+        aplicar(fichaId, veneno);
+        sincronizar();
+
+        vidaService.aplicarAcoes(fichaId, List.of(new AcaoSessaoRequest("curar-tudo-" + fichaId,
+                TipoAcaoSessao.CURAR_TUDO, null, null, null, null, null)));
+        sincronizar();
+
+        assertThat(condicoes.listar(fichaId)).hasSize(1);
+    }
+
     private void ligar(boolean ligada) {
         regrasJogoService.atualizar(jogo.getId(),
                 new AtualizarRegrasJogoRequest(Map.of(ParteDoJogo.CONDICOES, ligada), null));

@@ -88,6 +88,15 @@ public interface JogoRepository extends JpaRepository<Jogo, Long> {
     @Query("UPDATE Jogo j SET j.versaoRegras = j.versaoRegras + 1 WHERE j.id = :jogoId")
     void somarVersaoRegras(@Param("jogoId") Long jogoId);
 
+    /** Zero quando já tinha: quem chega segundo espera a trava da linha e não entrega de novo. */
+    @Modifying(flushAutomatically = true)
+    @Query("UPDATE Jogo j SET j.habilidadesProntasEm = local datetime "
+            + "WHERE j.id = :jogoId AND j.habilidadesProntasEm IS NULL")
+    int marcarHabilidadesProntas(@Param("jogoId") Long jogoId);
+
+    @Query("SELECT j.id FROM Jogo j WHERE j.habilidadesProntasEm IS NULL AND j.deletedAt IS NULL ORDER BY j.id")
+    java.util.List<Long> findSemHabilidadesProntas();
+
     @Query("SELECT j.versaoRegras FROM Jogo j WHERE j.id = :jogoId AND j.deletedAt IS NULL")
     Optional<Long> findVersaoRegras(@Param("jogoId") Long jogoId);
 }

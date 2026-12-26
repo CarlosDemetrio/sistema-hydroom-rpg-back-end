@@ -40,3 +40,18 @@ Nome na tela: **Influência**, porque "Ameaça" já é outro número da ficha. U
 6. Textos por faixa individual (1 a 3, 4 a 7, 8 a 10) e os privilégios de 7, 9 e 10, só informativos.
 7. **Fora:** pontos de ameaça em grupo, faixas negativas do grupo e empréstimo.
 8. Segurança: escrita só do Mestre aprovado; provar 403 para jogador e para Mestre de outro jogo. Tela pelo PADROES-UI, 390 px primeiro, com ajuda, vazio e erro que não apaga.
+
+## Correção do Mestre (26/12) · vence o que está acima
+**Influência** é instrumento do Mestre: em geral o jogador não vê.
+- Regra do jogo "Jogador vê o próprio nível", **desligada** de fábrica. Desligada, a API não devolve nada disso ao jogador, nem em evento em tempo real; provar em teste.
+- Texto das três faixas, para o Mestre: **alta**, o mundo colabora, muitas vezes sem pedir teste, e o que der errado vem fraco; **neutra**, joga o teste e a sorte decide; **baixa**, o mundo tenta tirar o personagem de cena, e quem aparece é o pior possível.
+- O Mestre consulta o nível de cada um durante a sessão em um toque, na tela da mesa.
+
+**Badalares não são habilidades nem classe.** São fundamentos: ingredientes para criar um poder. O item 2 do BE-110 está cancelado; nada de Badalar em `HabilidadeConfig` de fábrica.
+
+## BE-113 e FE-185 · Badalares como receita de habilidade
+1. Cadastro novo `BadalarConfig`, pelo roteiro do CLAUDE.md: nome, descrição, tipo (fundamental ou avançado), custo de ativação, custo por turno, bônus usados, bônus concedido, efeito que escala, contramedida, treino, ordem. Entra em exportar, duplicar, pacote de regras e trazer.
+2. Parte do jogo que liga e desliga, **desligada em todo jogo**, novo ou existente: é ferramenta opcional. Os 11 do PDF vêm preenchidos em jogo novo; jogo existente os recebe pelo caminho de trazer. O Mestre disse que são uns 19: o resto será cadastro, sem mudar código.
+3. Na tela de Habilidade, com a parte ligada: "Montar com Badalares". O Mestre escolhe os Badalares e vê a soma dos custos e os efeitos juntos; "Usar na habilidade" preenche o custo de essência e o texto, tudo editável. A habilidade guarda quais usou, para mostrar no detalhar.
+4. Sugestão, nunca trava: criar habilidade livre continua igual. Sem IA. Apagar um Badalar não muda habilidade pronta.
+5. Tela pela seção "Tela de cadastro nova" do PADROES-UI: detalhar, ajuda, busca, vazio e 390 px.

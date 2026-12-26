@@ -150,11 +150,14 @@ class JogoPadraoCompletoIntegrationTest {
     }
 
     @Test
-    @DisplayName("A Prata é a moeda do catálogo e a Adaga vale 60")
-    void precoEmPrata() {
+    @DisplayName("O Bronze é a moeda do catálogo e nenhum mágico tem preço quebrado")
+    void precoEmBronze() {
         assertThat(moedaService.listar(jogo.getId())).filteredOn(MoedaConfig::isPrecoCatalogo)
-                .extracting(MoedaConfig::getNome).containsExactly("Prata");
-        assertThat(item(jogo.getId(), "Adaga").getValor()).isEqualTo(60);
+                .extracting(MoedaConfig::getNome).containsExactly("Bronze");
+        assertThat(item(jogo.getId(), "Adaga").getValor()).isEqualTo(6_000);
+        assertThat(item(jogo.getId(), "Espada Longa").getValor()).isEqualTo(50_000);
+        assertThat(item(jogo.getId(), "Flecha").getValor()).isEqualTo(100);
+        assertThat(item(jogo.getId(), "Passo Entre Mundos").getValor()).isEqualTo(1_250_000_000);
     }
 
     @Test
@@ -195,14 +198,19 @@ class JogoPadraoCompletoIntegrationTest {
     }
 
     @Test
-    @DisplayName("Importar moedas substitui as padrão intactas, com Ouro ou com Prata no catálogo")
+    @DisplayName("Importar moedas substitui as padrão intactas, com Bronze, Ouro ou Prata no catálogo")
     void importarMoedas() {
+        Jogo comBronze = jogoVazio();
+        moedaRepository.saveAll(MoedaConfigService.padraoDeJogoNovo(comBronze));
         Jogo comPrata = jogoVazio();
-        moedaRepository.saveAll(MoedaConfigService.padraoDeJogoNovo(comPrata));
+        List<MoedaConfig> naPrata = MoedaConfigService.padrao(comPrata);
+        naPrata.forEach(m -> m.setPrecoCatalogo(m.getNome().equals("Prata")));
+        moedaRepository.saveAll(naPrata);
         Jogo comOuro = jogoVazio();
         moedaService.criarPadrao(comOuro);
         sincronizar();
 
+        assertThat(moedaService.descartarPadraoIntactas(comBronze)).isTrue();
         assertThat(moedaService.descartarPadraoIntactas(comPrata)).isTrue();
         assertThat(moedaService.descartarPadraoIntactas(comOuro)).isTrue();
     }

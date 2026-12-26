@@ -49,6 +49,21 @@ class DefaultItensProviderTest {
     }
 
     @Test
+    @DisplayName("Item mágico, fora poção e munição, não tem preço quebrado")
+    void precoDosMagicos() {
+        Map<String, List<Integer>> escada = Map.of("Incomum", List.of(80, 85, 100, 105, 110),
+                "Raro", List.of(400, 650, 750, 800, 850), "Muito Raro", List.of(3600, 4000, 4200, 4500),
+                "Épico", List.of(15_000, 20_000), "Lendário", List.of(100_000, 125_000));
+
+        assertThat(itens.getItens())
+                .filteredOn(i -> !i.raridadeNome().equals("Comum")
+                        && !List.of("Poção", "Munição").contains(i.tipoNome()))
+                .isNotEmpty()
+                .allSatisfy(i -> assertThat(escada.get(i.raridadeNome()).stream().map(ouro -> ouro * 100))
+                        .as(i.nome()).contains(i.valor()));
+    }
+
+    @Test
     @DisplayName("Todo item tem descrição, ícone, peso e valor")
     void itensCompletos() {
         assertThat(itens.getItens()).allSatisfy(item -> {

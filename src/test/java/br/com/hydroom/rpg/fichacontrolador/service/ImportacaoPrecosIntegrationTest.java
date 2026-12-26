@@ -40,7 +40,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @DisplayName("Importar nunca muda quanto um item vale")
 class ImportacaoPrecosIntegrationTest {
 
-    private static final String CONVERTIDOS = "Os preços agora estão em Prata. O valor de cada item continua o mesmo.";
+    private static final String CONVERTIDOS = "Os preços agora estão em Bronze. O valor de cada item continua o mesmo.";
 
     @Autowired private JogoService jogoService;
     @Autowired private UsuarioRepository usuarioRepository;
@@ -66,27 +66,27 @@ class ImportacaoPrecosIntegrationTest {
     }
 
     @Test
-    @DisplayName("Jogo antigo importa de um novo: passa para a Prata e o que ele tinha é convertido")
+    @DisplayName("Jogo antigo importa de um novo: passa para o Bronze e o que ele tinha é convertido")
     void antigoImportaDeNovo() throws Exception {
         Long antigo = jogoAntigo(15);
 
         assertThat(levar(novo, antigo)).containsExactly(CONVERTIDOS);
 
-        assertThat(marcada(antigo)).isEqualTo("Prata");
-        assertThat(preco(antigo, "Espada do Mestre")).isEqualTo(1500);
-        assertThat(preco(antigo, "Adaga")).isEqualTo(60);
+        assertThat(marcada(antigo)).isEqualTo("Bronze");
+        assertThat(preco(antigo, "Espada do Mestre")).isEqualTo(150_000);
+        assertThat(preco(antigo, "Adaga")).isEqualTo(6_000);
     }
 
     @Test
-    @DisplayName("Jogo novo importa de um antigo: continua na Prata e o que entra é convertido")
+    @DisplayName("Jogo novo importa de um antigo: continua no Bronze e o que entra é convertido")
     void novoImportaDeAntigo() throws Exception {
         Long antigo = jogoAntigo(15);
 
         assertThat(levar(antigo, novo)).containsExactly(CONVERTIDOS);
 
-        assertThat(marcada(novo)).isEqualTo("Prata");
-        assertThat(preco(novo, "Espada do Mestre")).isEqualTo(1500);
-        assertThat(preco(novo, "Adaga")).isEqualTo(60);
+        assertThat(marcada(novo)).isEqualTo("Bronze");
+        assertThat(preco(novo, "Espada do Mestre")).isEqualTo(150_000);
+        assertThat(preco(novo, "Adaga")).isEqualTo(6_000);
     }
 
     @Test
@@ -100,9 +100,9 @@ class ImportacaoPrecosIntegrationTest {
 
         assertThat(moedaService.listar(antigo)).filteredOn(m -> m.getNome().equals("Joia"))
                 .extracting(MoedaConfig::getRelacao).containsExactly(50L);
-        assertThat(marcada(antigo)).isEqualTo("Prata");
-        assertThat(preco(antigo, "Espada do Mestre")).isEqualTo(1500);
-        assertThat(preco(antigo, "Adaga")).isEqualTo(60);
+        assertThat(marcada(antigo)).isEqualTo("Bronze");
+        assertThat(preco(antigo, "Espada do Mestre")).isEqualTo(150_000);
+        assertThat(preco(antigo, "Adaga")).isEqualTo(6_000);
     }
 
     @Test
@@ -114,7 +114,7 @@ class ImportacaoPrecosIntegrationTest {
 
         assertThat(levar(novo, outro)).isEmpty();
 
-        assertThat(preco(outro, "Adaga")).isEqualTo(60);
+        assertThat(preco(outro, "Adaga")).isEqualTo(6_000);
     }
 
     @Test
@@ -127,8 +127,8 @@ class ImportacaoPrecosIntegrationTest {
         assertThat(importar(novo, arquivo)).singleElement().asString().startsWith("Não foi possível converter");
 
         assertThat(preco(novo, "Espada do Mestre")).isEqualTo(15);
-        assertThat(preco(novo, "Adaga")).isEqualTo(60);
-        assertThat(marcada(novo)).isEqualTo("Prata");
+        assertThat(preco(novo, "Adaga")).isEqualTo(6_000);
+        assertThat(marcada(novo)).isEqualTo("Bronze");
     }
 
     @Test
@@ -144,8 +144,8 @@ class ImportacaoPrecosIntegrationTest {
 
         assertThat(moedaService.listar(novo)).extracting(MoedaConfig::getNome)
                 .containsExactly("Bronze", "Prata", "Ouro", "Joia", "Cobre");
-        assertThat(marcada(novo)).isEqualTo("Prata");
-        assertThat(preco(novo, "Adaga")).isEqualTo(60);
+        assertThat(marcada(novo)).isEqualTo("Bronze");
+        assertThat(preco(novo, "Adaga")).isEqualTo(6_000);
         assertThat(preco(novo, "Espada do Mestre")).isEqualTo(15);
     }
 
@@ -159,7 +159,7 @@ class ImportacaoPrecosIntegrationTest {
 
         levar(novo, antigo);
 
-        assertThat(preco(antigo, "Adaga")).isEqualTo(60);
+        assertThat(preco(antigo, "Adaga")).isEqualTo(6_000);
     }
 
     @Test
@@ -200,7 +200,7 @@ class ImportacaoPrecosIntegrationTest {
     }
 
     @Test
-    @DisplayName("Jogo em Prata importa Ouro com a Prata valendo menos: a Adaga não muda")
+    @DisplayName("Jogo em Bronze importa Ouro com a Prata valendo menos: a Adaga não muda")
     void marcaDiferenteOutroValor() throws Exception {
         Long antigo = jogoAntigo(15);
         long antes = emBase(novo, "Adaga");
@@ -221,7 +221,7 @@ class ImportacaoPrecosIntegrationTest {
         importar(novo, arquivo);
 
         assertThat(moedaService.listar(novo)).filteredOn(MoedaConfig::isPrecoCatalogo)
-                .extracting(MoedaConfig::getNome).containsExactly("Prata");
+                .extracting(MoedaConfig::getNome).containsExactly("Bronze");
     }
 
     @Test
@@ -234,10 +234,10 @@ class ImportacaoPrecosIntegrationTest {
         levar(novo, antigo);
         importar(antigo, velho);
 
-        assertThat(preco(antigo, "Espada do Mestre")).isEqualTo(1500);
-        assertThat(preco(antigo, "Adaga")).isEqualTo(60);
+        assertThat(preco(antigo, "Espada do Mestre")).isEqualTo(150_000);
+        assertThat(preco(antigo, "Adaga")).isEqualTo(6_000);
         assertThat(moedaService.listar(antigo)).filteredOn(MoedaConfig::isPrecoCatalogo)
-                .extracting(MoedaConfig::getNome).containsExactly("Prata");
+                .extracting(MoedaConfig::getNome).containsExactly("Bronze");
     }
 
     @Test

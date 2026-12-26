@@ -62,8 +62,8 @@ class DinheiroContratoIntegrationTest extends ContratoMvcTestBase {
                 .andExpect(jsonPath("$[*].nome").value(org.hamcrest.Matchers.contains("Bronze", "Prata", "Ouro", "Joia")))
                 .andExpect(jsonPath("$[*].valorBase").value(org.hamcrest.Matchers.contains(1, 100, 10000, 10000000)))
                 .andExpect(jsonPath("$[*].cor").value(org.hamcrest.Matchers.contains("#b08d57", "#c0c0c0", "#d4af37", "#7b61c9")))
-                .andExpect(jsonPath("$[1].precoCatalogo").value(true))
-                .andExpect(jsonPath("$[0].precoCatalogo").value(false));
+                .andExpect(jsonPath("$[0].precoCatalogo").value(true))
+                .andExpect(jsonPath("$[1].precoCatalogo").value(false));
         Long ficha = ficha(mercador, false);
         ganhar(ficha, ouro, 3);
 
@@ -109,7 +109,7 @@ class DinheiroContratoIntegrationTest extends ContratoMvcTestBase {
         Long ficha = ficha(mercador, false);
         como(mestre, post(MOEDAS + "/padrao").param("jogoId", jogo.getId().toString()))
                 .andExpect(status().isConflict());
-        for (Long id : List.of(bronze, ouro, joia, prata)) {
+        for (Long id : List.of(ouro, joia, prata, bronze)) {
             como(mestre, delete(MOEDAS + "/{id}", id)).andExpect(status().isNoContent());
         }
         como(jogador, get(CARTEIRA, ficha)).andExpect(status().isOk())
@@ -145,6 +145,8 @@ class DinheiroContratoIntegrationTest extends ContratoMvcTestBase {
     @Test
     @DisplayName("Importar em jogo com as quatro padrão intactas troca a lista pela do arquivo")
     void importarSubstituiAsPadrao() throws Exception {
+        precoNaPrata();
+
         importar(ARQUIVO);
 
         assertThat(nomesMoedas()).containsExactly("Cobre", "Prata", "Tostão");
@@ -529,6 +531,7 @@ class DinheiroContratoIntegrationTest extends ContratoMvcTestBase {
         Long ficha = ficha(mercador, false);
         ganhar(ficha, bronze, 1);
         como(mestre, put(DA_CLASSE, nobre).content(itens(ouro, 2))).andExpect(status().isOk());
+        precoNaPrata();
 
         como(mestre, delete(MOEDAS + "/{id}", bronze)).andExpect(status().isConflict())
                 .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("1 ficha")));
@@ -581,8 +584,8 @@ class DinheiroContratoIntegrationTest extends ContratoMvcTestBase {
         List<Number> doDestino = JsonPath.read(como(mestre, get(MOEDAS)
                 .param("jogoId", destino.getId().toString())).andReturn().getResponse().getContentAsString(),
                 "$[*].id");
-        // A do preço do catálogo (Prata) só sai quando for a última
-        for (int i : new int[]{3, 2, 0, 1}) {
+        // A do preço do catálogo (Bronze) só sai quando for a última
+        for (int i : new int[]{3, 2, 1, 0}) {
             como(mestre, delete(MOEDAS + "/{id}", doDestino.get(i))).andExpect(status().isNoContent());
         }
         como(mestre, post("/api/v1/jogos/{j}/config/import", destino.getId()).content(arquivo))
@@ -597,6 +600,14 @@ class DinheiroContratoIntegrationTest extends ContratoMvcTestBase {
 
     // ==================== apoio ====================
 
+    /** Como os jogos que já nasceram com o preço na Prata. */
+    private void precoNaPrata() throws Exception {
+        como(mestre, put(MOEDAS + "/{id}", prata).content("{\"precoCatalogo\":true,\"relacao\":100}")).andExpect(status().isOk());
+        entityManager.createNativeQuery("update item_configs set valor = valor / 100 where jogo_id = ?1")
+                .setParameter(1, jogo.getId()).executeUpdate();
+        sincronizar();
+    }
+
     /** As classes novas do destino importado e do duplicado levam o dinheiro; raça que já existe fica como está. */
     private void conferirCopia(Long jogoId, String nomeDaRaca) throws Exception {
         String moedas = como(mestre, get(MOEDAS).param("jogoId", jogoId.toString()))
@@ -606,7 +617,7 @@ class DinheiroContratoIntegrationTest extends ContratoMvcTestBase {
         assertThat((List<Integer>) JsonPath.read(moedas, "$[*].valorBase"))
                 .containsExactly(1, 50, 5000, 5000000, null);
         assertThat((List<Boolean>) JsonPath.read(moedas, "$[*].precoCatalogo"))
-                .containsExactly(false, true, false, false, false);
+                .containsExactly(true, false, false, false, false);
         List<Number> classes = JsonPath.read(como(mestre, get("/api/v1/configuracoes/classes")
                         .param("jogoId", jogoId.toString())).andReturn().getResponse().getContentAsString(),
                 "$[?(@.nome == 'Mercador')].id");

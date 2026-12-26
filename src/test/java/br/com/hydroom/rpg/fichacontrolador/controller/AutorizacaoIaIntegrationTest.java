@@ -190,6 +190,16 @@ class AutorizacaoIaIntegrationTest extends PropostaTestBase {
         assertThat(pedirRegistro("n".repeat(80), VOLTA).statusCode()).isEqualTo(201);
     }
 
+    @ParameterizedTest
+    @ValueSource(ints = {0x200B, 0x200D, 0x202E, 0x2066, 0xFEFF, 0x00AD, 0xE0001, 0x0A, 0x7F})
+    @DisplayName("Nome com caractere invisível ou de inversão de texto é recusado")
+    void nomeInvisivel(int caractere) throws Exception {
+        HttpResponse<String> resposta = pedirRegistro("Clau" + Character.toString(caractere) + "de", VOLTA);
+        assertThat(resposta.statusCode()).isEqualTo(400);
+        assertThat(resposta.body()).contains("invalid_client_metadata");
+        registrar("Cláudio 助手 🤖", VOLTA);
+    }
+
     @Test
     @DisplayName("Registro acima de 64 KB: 413 sem ler o resto, com ou sem o tamanho declarado")
     void registroGrande() throws Exception {

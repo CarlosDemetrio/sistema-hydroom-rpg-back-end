@@ -48,8 +48,8 @@ final class RegrasDoClienteDeIa {
         OAuth2ClientRegistration pedido = contexto
                 .<OAuth2ClientRegistrationAuthenticationToken>getAuthentication().getClientRegistration();
         String nome = pedido.getClientName();
-        if (nome != null && (nome.length() > NOME_MAX || nome.chars().anyMatch(Character::isISOControl))) {
-            throw recusa("invalid_client_metadata", "client_name: at most " + NOME_MAX + " characters");
+        if (nome != null && (nome.length() > NOME_MAX || nome.codePoints().anyMatch(RegrasDoClienteDeIa::invisivel))) {
+            throw recusa("invalid_client_metadata", "client_name: at most " + NOME_MAX + " visible characters");
         }
         List<String> retornos = pedido.getRedirectUris();
         if (retornos == null || retornos.isEmpty() || retornos.size() > RETORNOS_MAX
@@ -57,6 +57,11 @@ final class RegrasDoClienteDeIa {
                 || !retornos.stream().allMatch(RegrasDoClienteDeIa::retornoPermitido)) {
             throw recusa(OAuth2ErrorCodes.INVALID_REDIRECT_URI, "redirect_uris: https, or http on localhost");
         }
+    }
+
+    /** Controle ou formato (espaço de largura zero, inversão de texto): serviria para imitar o nome de outro. */
+    private static boolean invisivel(int caractere) {
+        return Character.isISOControl(caractere) || Character.getType(caractere) == Character.FORMAT;
     }
 
     /** https em qualquer endereço; http só na máquina da própria pessoa. */

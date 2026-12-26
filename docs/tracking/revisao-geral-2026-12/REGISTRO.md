@@ -833,3 +833,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-156 entregue (4be33729, a750dcf1; 937 verdes): 3a Cotovia. Aceito: só o d20 em 3D e nenhuma frase que sugira mexer na ficha.
 - FE-172 (arestas da fila): Láurea, lote 6.
 - FE-166 já feito pelo Tabuleiro (c74b276f). Quimera dispensada; ajuste do FE-171, se houver, fica com a Láurea (branch fix/fe-numero-regra, wt-companheiros).
+- FE-171 (3a Cotovia): 1 ajuste, ligação só quando o jogo da ficha é o jogo atual; vale também para a ficha (FE-99, no ar, só com jogo inativo). Láurea.

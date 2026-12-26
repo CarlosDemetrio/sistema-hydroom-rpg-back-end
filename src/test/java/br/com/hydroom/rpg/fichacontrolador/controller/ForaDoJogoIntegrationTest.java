@@ -158,6 +158,12 @@ class ForaDoJogoIntegrationTest extends ContratoMvcTestBase {
         corpos.put("PUT /api/v1/fichas/{id}/numero-sorte", "{\"numero\":7}");
         corpos.put("POST /api/v1/fichas/{fichaId}/titulos", "{\"nome\":\"Guardião\"}");
         corpos.put("PUT /api/v1/fichas/{fichaId}/titulos/exibido", "{}");
+        String cena = "/api/v1/jogos/{jogoId}/";
+        corpos.put("PUT " + cena + "cena/npcs", "{\"fichaIds\":[%d],\"emCena\":true}".formatted(npcId));
+        String grupo = "{\"nome\":\"Zz\",\"cor\":\"#000000\",\"fichaIds\":[]}";
+        corpos.put("POST " + cena + "npc-grupos", grupo);
+        corpos.put("PUT " + cena + "npc-grupos/{grupoId}", grupo);
+        corpos.put("PUT " + cena + "npc-grupos/{grupoId}/cena", "{\"emCena\":true}");
         sincronizar();
     }
 

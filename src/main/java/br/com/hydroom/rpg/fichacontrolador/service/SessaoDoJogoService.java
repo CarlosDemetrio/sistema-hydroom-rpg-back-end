@@ -59,7 +59,8 @@ public class SessaoDoJogoService {
                         .thenComparing(SessaoDoJogoResponse.Sobra::fichaId)
                         .thenComparing(SessaoDoJogoResponse.Sobra::dadoNome))
                 .toList();
-        return new SessaoDoJogoResponse(sessao.atual(), renascimentoRegra.doJogo(jogoId).perdeNoFim(), ultima, sobras);
+        return new SessaoDoJogoResponse(sessao.atual(), renascimentoRegra.doJogo(jogoId).perdeNoFim(), ultima, sobras,
+                fichaRepository.existeRenascidoEmJogo(jogoId));
     }
 
     @Transactional

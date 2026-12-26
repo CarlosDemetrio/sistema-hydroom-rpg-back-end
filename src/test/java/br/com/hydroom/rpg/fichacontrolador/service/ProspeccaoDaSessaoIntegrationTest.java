@@ -319,6 +319,33 @@ class ProspeccaoDaSessaoIntegrationTest {
     }
 
     @Test
+    @DisplayName("temRenascido: só personagem ativo que não é NPC nem companheiro")
+    void temRenascido() {
+        ficha(0, 0);
+        assertThat(sessaoService.buscar(jogo.getId()).temRenascido()).isFalse();
+
+        Long npc = fichaService.criar(new CreateFichaRequest(
+                jogo.getId(), "Guarda", null, null, null, null, null, null, true)).getId();
+        Ficha outra = fichaRepository.findById(npc).orElseThrow();
+        outra.setRenascimentos(1);
+        outra.setStatus(FichaStatus.ATIVA);
+        sincronizar();
+        assertThat(sessaoService.buscar(jogo.getId()).temRenascido()).isFalse();
+
+        ficha(1, 0);
+        fichaRepository.findById(fichaId).orElseThrow().setStatus(FichaStatus.MORTA);
+        sincronizar();
+        assertThat(sessaoService.buscar(jogo.getId()).temRenascido()).isFalse();
+
+        ficha(1, 0);
+        assertThat(sessaoService.buscar(jogo.getId()).temRenascido()).isTrue();
+
+        fichaRepository.findById(fichaId).orElseThrow().setDonoFichaId(npc);
+        sincronizar();
+        assertThat(sessaoService.buscar(jogo.getId()).temRenascido()).isFalse();
+    }
+
+    @Test
     @DisplayName("O GET da sessão faz o mesmo número de consultas com 1 e com 10 fichas")
     void consultasDaSessao() {
         ficha(1, 0);

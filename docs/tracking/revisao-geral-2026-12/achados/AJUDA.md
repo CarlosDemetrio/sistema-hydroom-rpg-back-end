@@ -292,6 +292,9 @@ Até o BE-2 integrado, sem a frase do membro perdido.
 `jogo.avisos` ⏳(FE-15)
 **Avisos do jogo.** Mostram o que falta ou não bate na configuração. "Resolver" leva à tela certa. *Ex.:* 2 itens impedem criar fichas.
 
+`painel.encerrarSessao`
+**Encerrar a sessão.** Toque aqui quando o jogo do dia acabar. As prospecções ganhas com o 20 valem só até lá.
+
 `painel.xp` · diálogo "Dar XP"
 **Experiência.** O XP soma ao que o personagem já tem e o nível sobe sozinho. Os pontos novos ficam esperando o jogador distribuir. *Ex.:* 2500 + 500 = 3000 XP.
 

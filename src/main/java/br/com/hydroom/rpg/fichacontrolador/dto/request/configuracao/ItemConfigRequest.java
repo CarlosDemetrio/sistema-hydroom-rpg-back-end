@@ -1,6 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao;
 
 import java.util.List;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 
 import java.math.BigDecimal;
@@ -22,5 +23,8 @@ public record ItemConfigRequest(
     @Size(max = 2000) String descricao,
     @NotNull @Min(1) Integer ordemExibicao,
     List<String> tags,
-    @Size(max = 80) @Pattern(regexp = "^[a-z0-9-]+/[a-z0-9-]+$", message = "Ícone inválido") String icone
+    @Size(max = 80) @Pattern(regexp = "^[a-z0-9-]+/[a-z0-9-]+$", message = "Ícone inválido") String icone,
+    /** Opcionais: gravados junto do item; um inválido recusa tudo. */
+    List<@NotNull @Valid ItemEfeitoRequest> efeitos,
+    List<@NotNull @Valid ItemRequisitoRequest> requisitos
 ) {}

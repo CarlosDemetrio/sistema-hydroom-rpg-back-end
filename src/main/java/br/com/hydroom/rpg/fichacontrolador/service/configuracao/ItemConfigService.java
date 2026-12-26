@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.service.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ItemEfeitoRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ItemRequisitoRequest;
 import br.com.hydroom.rpg.fichacontrolador.service.Tags;
 import static br.com.hydroom.rpg.fichacontrolador.service.MesmoJogo.doJogo;
 
@@ -39,18 +41,27 @@ public class ItemConfigService extends AbstractConfiguracaoService<ItemConfig, I
     private final TipoItemConfigRepository tipoRepository;
     private final CargaService cargaService;
     private final ImagemDeCadastroService imagens;
+    private final ItemEfeitoService efeitoService;
+    private final ItemRequisitoService requisitoService;
+    private final RecalculoFichasService recalculoDoItem;
 
     public ItemConfigService(
             ItemConfigRepository repository,
             RaridadeItemConfigRepository raridadeRepository,
             TipoItemConfigRepository tipoRepository,
             CargaService cargaService,
-            ImagemDeCadastroService imagens) {
+            ImagemDeCadastroService imagens,
+            ItemEfeitoService efeitoService,
+            ItemRequisitoService requisitoService,
+            RecalculoFichasService recalculoDoItem) {
         super(repository, "ItemConfig");
         this.cargaService = cargaService;
         this.raridadeRepository = raridadeRepository;
         this.tipoRepository = tipoRepository;
         this.imagens = imagens;
+        this.efeitoService = efeitoService;
+        this.requisitoService = requisitoService;
+        this.recalculoDoItem = recalculoDoItem;
     }
 
     /**
@@ -83,6 +94,31 @@ public class ItemConfigService extends AbstractConfiguracaoService<ItemConfig, I
         }
         configuracao.setTags(Tags.limpar(configuracao.getTags()));
         return super.criar(configuracao);
+    }
+
+    /**
+     * Cria o item já com efeitos e requisitos, numa transação só: um inválido desfaz tudo.
+     * Lista nula fica como na criação simples. Lista informada é a do item, mesmo quando o
+     * nome traz de volta um excluído.
+     */
+    @Transactional
+    public ItemConfig criarCompleto(ItemConfig configuracao, List<ItemEfeitoRequest> efeitos,
+                                    List<ItemRequisitoRequest> requisitos) {
+        ItemConfig item = criar(configuracao);
+        if (efeitos != null) {
+            item.getEfeitos().clear();
+            // Um recálculo só, no fim, e não um por efeito
+            recalculoDoItem.umaVezSo(() -> efeitos.forEach(
+                    efeito -> item.getEfeitos().add(efeitoService.adicionarEfeito(item.getId(), efeito))));
+        }
+        if (requisitos != null) {
+            item.getRequisitos().clear();
+            requisitos.forEach(requisito ->
+                    item.getRequisitos().add(requisitoService.adicionarRequisito(item.getId(), requisito)));
+        }
+        Hibernate.initialize(item.getEfeitos());
+        Hibernate.initialize(item.getRequisitos());
+        return item;
     }
 
     /**

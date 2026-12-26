@@ -121,6 +121,9 @@ class ForaDoJogoIntegrationTest extends ContratoMvcTestBase {
                 "{\"dadoProspeccaoConfigId\":%d}".formatted(dados.getFirst()));
         corpos.put("PUT /api/v1/fichas/{id}/numero-sorte", "{\"numero\":8}");
         corpos.put("PUT /api/v1/fichas/{id}/renascimentos", "{\"renascimentos\":1,\"ascensoes\":0}");
+        corpos.put("POST /api/v1/fichas/{id}/renascimentos", "{\"tipo\":\"RENASCIMENTO\",\"numero\":1}");
+        corpos.put("POST /api/v1/fichas/{id}/renascimentos/{ato}/desfazer", "{}");
+        corpos.put("PUT /api/v1/fichas/{id}/renascimentos/anteriores", "{\"renascimentos\":1,\"ascensoes\":0}");
         corpos.put("POST /api/v1/fichas/{id}/prospeccao/vinte", "{\"chave\":\"varredura-vinte\"}");
         corpos.put("PUT /api/v1/fichas/{id}/status", "{\"status\":\"MORTA\"}");
         corpos.put("POST /api/v1/fichas/{id}/xp/correcoes", "{\"xp\":10,\"motivo\":\"Acerto\"}");
@@ -442,13 +445,16 @@ class ForaDoJogoIntegrationTest extends ContratoMvcTestBase {
                 .setParameter("jogo", jogo.getId()).setMaxResults(1).getSingleResult();
         FichaCondicao condicao = FichaCondicao.builder().ficha(ficha).condicao(caido).acumulos(1)
                 .duracaoTipo(caido.getDuracaoTipo()).build();
+        FichaRenascimento ato = FichaRenascimento.builder().ficha(ficha).tipo(TipoRenascimento.RENASCIMENTO).numero(1)
+                .nivelAntes(35).xpAntes(0).foto(new FotoDoRenascimento(List.of(), List.of())).autorNome("Mestre").build();
         for (Object filho : List.of(vantagem, item, efeito, imagem, pasta, anotacao, uso, ajusteDaFicha, titulo,
-                habilidade, condicao)) {
+                habilidade, condicao, ato)) {
             entityManager.persist(filho);
         }
         sincronizar();
         return Map.ofEntries(
                 Map.entry("condicoes", condicao.getId()),
+                Map.entry("renascimentos", ato.getId()),
                 Map.entry("habilidades", habilidade.getId()),
                 Map.entry("titulos", titulo.getId()),
                 Map.entry("efeitos", efeito.getId()),

@@ -100,7 +100,7 @@ public class ItemConfigController {
         item.setRaridade(itemConfigService.buscarRaridade(request.raridadeId(), item.getJogo().getId()));
         item.setTipo(itemConfigService.buscarTipo(request.tipoId(), item.getJogo().getId()));
 
-        ItemConfig criado = itemConfigService.criar(item);
+        ItemConfig criado = itemConfigService.criarCompleto(item, request.efeitos(), request.requisitos());
         log.info("Item criado com sucesso. ID: {}", criado.getId());
 
         return ResponseEntity.status(HttpStatus.CREATED).body(mapper.toResponse(criado));
@@ -210,6 +210,18 @@ public class ItemConfigController {
             @Valid @RequestBody ItemRequisitoRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(
             requisitoMapper.toResponse(requisitoService.adicionarRequisito(id, request))
+        );
+    }
+
+    @PutMapping("/{id}/requisitos/{reqId}")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('ITEM', #id)")
+    @Operation(summary = "Atualizar requisito de um item (Apenas MESTRE)")
+    public ResponseEntity<ItemRequisitoResponse> atualizarRequisito(
+            @PathVariable Long id,
+            @PathVariable Long reqId,
+            @Valid @RequestBody ItemRequisitoRequest request) {
+        return ResponseEntity.ok(
+            requisitoMapper.toResponse(requisitoService.atualizarRequisito(id, reqId, request))
         );
     }
 

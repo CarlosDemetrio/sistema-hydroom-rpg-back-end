@@ -178,13 +178,8 @@ class FichaDesvantagemIntegrationTest {
         assertThatThrownBy(() -> vantagens.revogarVantagem(ficha.getId(), escolhida.getId()))
                 .isInstanceOf(BusinessException.class)
                 .hasMessage("Você já usou os pontos desta desvantagem. Peça ao Mestre para retirá-la.");
-        // Vantagem comum continua só do Mestre
-        assertThatThrownBy(() -> vantagens.revogarVantagem(ficha.getId(), gasta.getId()))
-                .isInstanceOf(ForbiddenException.class);
-
-        como(mestre);
+        // Em rascunho ele desfaz a compra que usou os pontos e aí retira a desvantagem
         vantagens.revogarVantagem(ficha.getId(), gasta.getId());
-        como(jogador);
         vantagens.revogarVantagem(ficha.getId(), escolhida.getId());
         assertThat(saldo()).isZero();
         assertThat(atributo("VIG")).isZero();

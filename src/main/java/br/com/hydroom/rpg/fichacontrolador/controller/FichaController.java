@@ -420,12 +420,23 @@ public class FichaController {
     @DeleteMapping("/api/v1/fichas/{id}/vantagens/{vid}")
     @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
     @Operation(summary = "Revogar vantagem da ficha",
-               description = "Mestre revoga qualquer vantagem. O dono só retira, em rascunho, a desvantagem que escolheu.")
+               description = "Mestre revoga qualquer vantagem. O dono só retira, em rascunho, a vantagem ou desvantagem que comprou.")
     public ResponseEntity<Void> revogarVantagem(
             @PathVariable Long id,
             @PathVariable Long vid) {
         fichaVantagemService.revogarVantagem(id, vid);
         return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/api/v1/fichas/{id}/vantagens/{vid}/baixar")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @Operation(summary = "Baixar um nível da vantagem",
+               description = "Tira um nível e devolve o que ele custou. O dono só em rascunho; o Mestre sempre.")
+    public ResponseEntity<FichaVantagemResponse> baixarNivelVantagem(
+            @PathVariable Long id,
+            @PathVariable Long vid) {
+        var fichaVantagem = fichaVantagemService.baixarNivel(id, vid);
+        return ResponseEntity.ok(responder(fichaVantagem));
     }
 
     // ==================== ATRIBUTOS ====================
@@ -634,6 +645,15 @@ public class FichaController {
         var ficha = fichaService.completar(id);
         var response = responder(ficha);
         return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/api/v1/fichas/{id}/reabrir-criacao")
+    @PreAuthorize("hasRole('MESTRE')")
+    @Operation(summary = "Reabrir a criação da ficha (Apenas MESTRE)",
+               description = "Volta a ficha ativa para rascunho. Recusa morta, abandonada e quem já renasceu.")
+    public ResponseEntity<FichaResponse> reabrirCriacao(@PathVariable Long id) {
+        var ficha = fichaService.reabrirCriacao(id);
+        return ResponseEntity.ok(responder(ficha));
     }
 
     @PutMapping("/api/v1/fichas/{id}/status")

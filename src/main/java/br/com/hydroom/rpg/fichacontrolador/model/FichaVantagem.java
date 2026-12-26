@@ -75,6 +75,13 @@ public class FichaVantagem extends BaseEntity {
     private Integer pontosDevolvidos;
 
     /**
+     * O Mestre já revogou esta vantagem da ficha e o jogador a comprou de volta: ao retirar, ela
+     * volta a ficar revogada. Nulo: nunca foi revogada.
+     */
+    @Column(name = "revogada_pelo_mestre")
+    private Boolean revogadaPeloMestre;
+
+    /**
      * Calcula se pode subir de nível.
      */
     public boolean podeSubirNivel() {

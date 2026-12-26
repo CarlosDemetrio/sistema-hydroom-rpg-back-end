@@ -3,7 +3,8 @@
 	"name": "ficha",
 	"main": "src/worker.ts",
 	"compatibility_date": "2026-12-24",
-	"observability": { "enabled": true },
+	// a busca do endereço pode levar código de login: não vai para os registros
+	"observability": { "enabled": true, "redact_query_string": true },
 	// Um endereço só, o definitivo: não há endereço provisório.
 	"routes": [{ "pattern": "hydroon.com.br", "custom_domain": true }],
 	"workers_dev": false,

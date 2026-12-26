@@ -1,4 +1,4 @@
-export type Rota = "tela" | "api" | "sem-sessao";
+export type Rota = "tela" | "api" | "sem-sessao" | "nao-existe";
 
 /** Endereços da IA (MCP e OAuth): vão ao servidor sem cookie, só por igualdade exata. A mesma lista está no wrangler.jsonc. */
 export const CAMINHOS_DA_IA: readonly string[] = [
@@ -16,6 +16,8 @@ export function decidirRota(pedido: Request): Rota {
 	const { pathname } = new URL(pedido.url);
 	if (pathname.startsWith("/oauth2/authorization/") || pathname.startsWith("/login/oauth2/")) return "api";
 	if (CAMINHOS_DA_IA.includes(pathname)) return "api";
+	// Não há OpenID aqui: a tela em HTML no lugar confundiria o cliente de IA
+	if (pathname === "/.well-known/openid-configuration") return "nao-existe";
 	if (!pathname.startsWith("/api/")) return "tela";
 	// Robô e aba deslogada não acordam o servidor
 	if (pathname.startsWith("/api/public/")) return "api";
@@ -25,9 +27,11 @@ export function decidirRota(pedido: Request): Rota {
 /** O que o aparelho diz sobre a própria origem não vale: o limite por endereço depende disso. */
 function apagarOrigemDeFora(headers: Headers): void {
 	for (const nome of [...headers.keys()]) {
-		if (nome === "forwarded" || nome.startsWith("x-forwarded-")) headers.delete(nome);
+		if (DE_ORIGEM.includes(nome) || nome.startsWith("x-forwarded-")) headers.delete(nome);
 	}
 }
+
+const DE_ORIGEM = ["forwarded", "x-real-ip", "true-client-ip", "x-original-url"];
 
 /** O container fala http; o endereço verdadeiro vai nos cabeçalhos, que o Spring já respeita. */
 export function pedidoParaOContainer(pedido: Request) {

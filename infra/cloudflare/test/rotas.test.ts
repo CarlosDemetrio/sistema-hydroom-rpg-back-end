@@ -134,10 +134,10 @@ test("a lista do código é a mesma que o wrangler manda ao Worker", () => {
 
 test("repasse ao servidor próprio apaga o endereço de origem que veio de fora", () => {
 	const saida = pedidoParaOServidor(
-		pedido("/mcp", { "x-forwarded-for": "203.0.113.7", forwarded: "for=203.0.113.8", "x-forwarded-host": "outro", "x-forwarded-proto": "http" }),
+		pedido("/mcp", { "x-forwarded-for": "203.0.113.7", forwarded: "for=203.0.113.8", "x-forwarded-host": "outro", "x-forwarded-proto": "http", "x-real-ip": "203.0.113.9", "true-client-ip": "203.0.113.10", "x-original-url": "/outro" }),
 		"https://api.example",
 	);
-	for (const nome of ["x-forwarded-for", "forwarded", "x-forwarded-host", "x-forwarded-proto"]) {
+	for (const nome of ["x-forwarded-for", "forwarded", "x-forwarded-host", "x-forwarded-proto", "x-real-ip", "true-client-ip", "x-original-url"]) {
 		assert.equal(saida.headers.get(nome), null, nome);
 	}
 });

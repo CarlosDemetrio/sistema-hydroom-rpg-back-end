@@ -909,3 +909,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-181 (fila): ver o detalhe em NPCs (nome tocável e "?"), Conceder Insólitus/Dar desvantagem, modelo de companheiro e equipamentos da criação.
 - BE-107 ajustes entregues (19d34273, 8c5bcf29, 60053d78, 5d21ea67, Caxixi, 169 verdes): conferência final do Cajón, depois do BE-108.
 - FE-177/FE-180 APROVADOS (3a Pife); o voltar de um passo virou o item 0 do FE-181 (já era assim em qualquer ligação). Junção em wt-ajuste.
+- BE-108 ajuste do equipável entregue (39184981, 134 verdes). Decisão minha: foco também fica à parte, e ferramenta com desgaste ou efeito no cadastro também; ferramenta simples soma.

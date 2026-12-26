@@ -69,6 +69,10 @@ public class RegrasJogo extends BaseEntity {
     @Column(name = "modo_custo_vantagem", length = 20)
     private ModoCustoVantagem modoCustoVantagem;
 
+    /** Nulo é falso: ferramenta opcional. */
+    @Column(name = "badalares_ligados")
+    private Boolean badalaresLigados;
+
     /** Nulo é NIVEL_DO_DONO. */
     @Enumerated(EnumType.STRING)
     @Column(name = "evolucao_companheiro", length = 20)

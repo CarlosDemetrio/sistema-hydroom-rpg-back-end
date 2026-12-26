@@ -107,6 +107,7 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
         criarAtualizarExcluir(doJogo + "categorias-vantagem", comJogo(nomeado), ordem);
         criarAtualizarExcluir(doJogo + "pontos-vantagem", comJogo("\"nivel\":90,\"pontosGanhos\":1"),
                 "{\"pontosGanhos\":2}");
+        criarAtualizarExcluir(API + "badalares", comJogo("\"nome\":\"Zz\",\"tipo\":\"AVANCADO\""), "{\"treino\":\"x\"}");
         criarAtualizarExcluir(doJogo + "habilidades", "{\"nome\":\"Zz\",\"ordemExibicao\":90}", ordem);
     }
 
@@ -348,6 +349,8 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
                 "AptidaoConfiguracaoService.criar",
                 "AtributoConfiguracaoService.criar",
                 "AtributoConfiguracaoService.deletar",
+                "BadalarConfigService.criar",
+                "BadalarConfigService.criarPadrao",
                 "ConfigExportImportService.importar",
                 "ImagemDeCadastroService.por",
                 "ImagemDeCadastroService.soltar",
@@ -438,7 +441,7 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
             "IndoleConfig", "PresencaConfig", "DadoProspeccaoConfig", "HabilidadeConfig", "ItemConfig",
             "ItemEfeito", "ItemRequisito", "RaridadeItemConfig", "TipoItemConfig", "MoedaConfig",
             "CondicaoConfig", "NpcDificuldadeConfig", "ClasseEquipamentoInicial", "RacaEquipamentoInicial",
-            "DinheiroInicial", "RegrasJogo");
+            "DinheiroInicial", "RegrasJogo", "BadalarConfig");
 
     /** Gravam o que o pacote lê, e cada gravação soma a versão (casos acima). */
     private static final Set<String> SOMA_A_VERSAO = Set.of(
@@ -451,6 +454,7 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
             "ItensDoPadraoService",
             "AptidaoConfiguracaoService",
             "AtributoConfiguracaoService",
+            "BadalarConfigService",
             "BonusConfiguracaoService",
             "CategoriaVantagemService",
             "ClasseConfiguracaoService",

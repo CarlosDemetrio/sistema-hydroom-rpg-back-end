@@ -56,7 +56,8 @@ public record ConfigExportResponse(
         List<MoedaExport> moedas,
         List<CondicaoExport> condicoes,
         List<CompanheiroModeloExport> modelosCompanheiro,
-        List<KitExport> kits) {
+        List<KitExport> kits,
+        List<BadalarExport> badalares) {
     public record KitExport(
             @NotBlank @Size(max = 100) String nome,
             @Size(max = 500) String descricao,
@@ -97,11 +98,13 @@ public record ConfigExportResponse(
             br.com.hydroom.rpg.fichacontrolador.model.enums.EvolucaoCompanheiro evolucaoCompanheiro,
             Integer limiteCompanheiros,
             /* Só as células mudadas; nulo em arquivo antigo e sem mudança: a tabela do jogo fica como está */
-            List<@NotNull CelulaNpc> tabelaNpc
+            List<@NotNull CelulaNpc> tabelaNpc,
+            /* Só vem verdadeiro: ligar os Badalares. Nulo deixa como está */
+            Boolean badalaresLigados
     ) {
         public RegrasExport(List<String> partesDesligadas, Boolean danoMembroAfetaVidaTotal,
                             List<FaixaCargaExport> faixasCarga) {
-            this(partesDesligadas, danoMembroAfetaVidaTotal, faixasCarga, null, null, null, null, null, null, null, null, null, null);
+            this(partesDesligadas, danoMembroAfetaVidaTotal, faixasCarga, null, null, null, null, null, null, null, null, null, null, null);
         }
     }
 
@@ -358,7 +361,13 @@ public record ConfigExportResponse(
             @jakarta.validation.constraints.Min(value = 0, message = br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages.Habilidade.CUSTO_ESSENCIA_FAIXA)
             @jakarta.validation.constraints.Max(value = br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages.Limites.CUSTO_ESSENCIA_MAX, message = br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages.Habilidade.CUSTO_ESSENCIA_FAIXA)
             Integer custoEssencia,
-            List<String> tags) {}
+            List<String> tags,
+            List<String> badalares) {}
+
+    public record BadalarExport(
+            String nome, String descricao, br.com.hydroom.rpg.fichacontrolador.model.enums.TipoBadalar tipo,
+            Integer custoAtivacao, Integer custoTurno, String bonusUsados, String bonusConcedido,
+            String efeitoEscala, String contramedida, String treino, Integer ordemExibicao) {}
 
     public record DificuldadeNpcExport(
             String nome,

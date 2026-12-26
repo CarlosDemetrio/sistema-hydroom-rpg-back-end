@@ -18,6 +18,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.*;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoItemEfeito;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.repository.*;
+import br.com.hydroom.rpg.fichacontrolador.service.configuracao.BadalarConfigService;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.MoedaConfigService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -73,6 +74,8 @@ public class GameConfigInitializerService {
     private final GeneroConfigRepository generoRepository;
     private final IndoleConfigRepository indoleRepository;
     private final PresencaConfigRepository presencaRepository;
+    private final BadalarConfigService badalarService;
+    private final BadalarConfigRepository badalarRepository;
     private final MembroCorpoConfigRepository membroCorpoRepository;
     private final VantagemConfigRepository vantagemRepository;
     private final VantagemEfeitoRepository vantagemEfeitoRepository;
@@ -239,6 +242,9 @@ public class GameConfigInitializerService {
         // 22. Kits iniciais das classes (dependem de classes e itens)
         createKits(classes, itens);
         createKitsDeAventureiro(jogo, itens);
+
+        // 23. Badalares (a parte nasce desligada)
+        badalarRepository.saveAll(badalarService.padraoQueFalta(jogo));
 
         log.info("Configuracoes padrao criadas com sucesso para jogo '{}'", jogo.getNome());
     }

@@ -79,6 +79,7 @@ public class JogoDuplicacaoService {
     private final ItemEfeitoRepository itemEfeitoRepository;
     private final ItemRequisitoRepository itemRequisitoRepository;
     private final HabilidadeConfigRepository habilidadeRepository;
+    private final BadalarConfigRepository badalarRepository;
     private final NpcDificuldadeConfigRepository npcRepository;
     private final RegrasJogoRepository regrasJogoRepository;
     private final CompanheiroModeloConfigRepository companheiroModeloRepository;
@@ -158,6 +159,7 @@ public class JogoDuplicacaoService {
         copiarEquipamentoInicialDasRacas(racas, itens);
         copiarKits(jogoOrigemId, novoJogo, itens);
         copiarHabilidades(jogoOrigemId, novoJogo);
+        copiarBadalares(jogoOrigemId, novoJogo);
         var moedas = copiarMoedas(jogoOrigemId, novoJogo);
         copiarDinheiroInicial(classes, racas, moedas, novoJogo);
         copiarDificuldadesNpc(jogoOrigemId, novoJogo, atributos);
@@ -184,6 +186,7 @@ public class JogoDuplicacaoService {
                         .entradaComAprovacao(origem.getEntradaComAprovacao())
                         .evolucaoCompanheiro(origem.getEvolucaoCompanheiro())
                         .limiteCompanheiros(origem.getLimiteCompanheiros())
+                        .badalaresLigados(origem.getBadalaresLigados())
                         .etapasRenascimento(religarEtapas(origem.getEtapasRenascimento(), dados))
                         .etapasAscensao(religarEtapas(origem.getEtapasAscensao(), dados))
                         .gloriaPorCiclo(origem.getGloriaPorCiclo())
@@ -794,7 +797,27 @@ public class JogoDuplicacaoService {
                     .custoEssencia(original.getCustoEssencia())
                     .ordemExibicao(original.getOrdemExibicao())
                     .tags(new ArrayList<>(original.getTags()))
+                    .badalares(new ArrayList<>(original.getBadalares()))
                     .build()));
+    }
+
+    private void copiarBadalares(Long jogoOrigemId, Jogo novoJogo) {
+        for (BadalarConfig original : badalarRepository.findByJogoIdOrderByOrdemExibicao(jogoOrigemId)) {
+            badalarRepository.save(BadalarConfig.builder()
+                    .jogo(novoJogo)
+                    .nome(original.getNome())
+                    .descricao(original.getDescricao())
+                    .tipo(original.getTipo())
+                    .custoAtivacao(original.getCustoAtivacao())
+                    .custoTurno(original.getCustoTurno())
+                    .bonusUsados(original.getBonusUsados())
+                    .bonusConcedido(original.getBonusConcedido())
+                    .efeitoEscala(original.getEfeitoEscala())
+                    .contramedida(original.getContramedida())
+                    .treino(original.getTreino())
+                    .ordemExibicao(original.getOrdemExibicao())
+                    .build());
+        }
     }
 
     private void copiarDificuldadesNpc(Long jogoOrigemId, Jogo novoJogo, Map<Long, AtributoConfig> atributos) {

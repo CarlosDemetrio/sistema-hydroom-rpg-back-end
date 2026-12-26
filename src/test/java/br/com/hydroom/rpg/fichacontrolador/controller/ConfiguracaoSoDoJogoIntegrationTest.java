@@ -49,6 +49,7 @@ class ConfiguracaoSoDoJogoIntegrationTest extends ContratoMvcTestBase {
     /** Dono do registro, pela parte do endereço que vem antes do id. */
     private static final Map<String, Class<?>> DONOS = Map.ofEntries(
             Map.entry("condicoes", CondicaoConfig.class),
+            Map.entry("badalares", br.com.hydroom.rpg.fichacontrolador.model.BadalarConfig.class),
             Map.entry("atributos", AtributoConfig.class), Map.entry("aptidoes", AptidaoConfig.class),
             Map.entry("bonus", BonusConfig.class), Map.entry("classes", ClassePersonagem.class),
             Map.entry("dados-prospeccao", DadoProspeccaoConfig.class), Map.entry("generos", GeneroConfig.class),

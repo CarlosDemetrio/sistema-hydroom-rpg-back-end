@@ -55,7 +55,8 @@ public class RegrasJogoService {
     private static final String NINGUEM = "Ninguém usa ainda.";
     private static final Set<Integer> DADOS = Set.of(4, 6, 8, 10, 12, 20);
     /** Só mudam a tela: não entram em conta nenhuma nem guardam nada na ficha. */
-    private static final Set<ParteDoJogo> SO_DE_TELA = Set.of(ParteDoJogo.DADO_TESTE, ParteDoJogo.ROLAR_DADOS);
+    private static final Set<ParteDoJogo> SO_DE_TELA = Set.of(ParteDoJogo.DADO_TESTE, ParteDoJogo.ROLAR_DADOS,
+            ParteDoJogo.BADALARES);
 
     /** Ligar ou desligar não recalcula ficha nenhuma. */
     private static final Set<ParteDoJogo> SEM_RECALCULO = Stream
@@ -166,6 +167,11 @@ public class RegrasJogoService {
             Set<String> desligadas = new LinkedHashSet<>(regras.getPartesDesligadas());
             ligar.forEach(parte -> desligadas.remove(parte.name()));
             desligar.forEach(parte -> desligadas.add(parte.name()));
+            // Os Badalares têm coluna própria, porque sem escolha estão desligados
+            desligadas.remove(ParteDoJogo.BADALARES.name());
+            if (ligar.contains(ParteDoJogo.BADALARES) || desligar.contains(ParteDoJogo.BADALARES)) {
+                regras.setBadalaresLigados(ligar.contains(ParteDoJogo.BADALARES));
+            }
             regras.setPartesDesligadas(desligadas);
             if (mudaVida) {
                 regras.setDanoMembroAfetaVidaTotal(afetaVida);
@@ -484,7 +490,7 @@ public class RegrasJogoService {
             case APTIDOES -> "exists (select 1 from FichaAptidao a where a.ficha = f and a.base > 0)";
             case CONDICOES -> "exists (select 1 from FichaCondicao c where c.ficha = f)";
             case RENASCIMENTO -> "f.renascimentos > 0 or coalesce(f.ascensoes, 0) > 0";
-            case HABILIDADES, DADO_TESTE, ROLAR_DADOS, COMPANHEIROS ->
+            case HABILIDADES, DADO_TESTE, ROLAR_DADOS, COMPANHEIROS, BADALARES ->
                     throw new IllegalStateException("A parte não conta fichas");
         };
     }
@@ -500,7 +506,7 @@ public class RegrasJogoService {
             case APTIDOES -> "Os testes de aptidão somem.";
             case CONDICOES -> "As condições deixam de contar e ficam guardadas.";
             case RENASCIMENTO -> "Os dados da escada somem. O que já conta na ficha fica.";
-            case HABILIDADES, DADO_TESTE, ROLAR_DADOS, COMPANHEIROS ->
+            case HABILIDADES, DADO_TESTE, ROLAR_DADOS, COMPANHEIROS, BADALARES ->
                     throw new IllegalStateException("A parte não conta fichas");
         };
     }

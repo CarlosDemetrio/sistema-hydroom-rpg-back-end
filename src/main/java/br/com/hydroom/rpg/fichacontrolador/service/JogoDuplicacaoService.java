@@ -678,6 +678,7 @@ public class JogoDuplicacaoService {
                     .nivelMinimo(original.getNivelMinimo())
                     .propriedades(original.getPropriedades())
                     .descricao(original.getDescricao())
+                    .icone(original.getIcone())
                     .ordemExibicao(original.getOrdemExibicao())
                     .imagem(mesmaImagem(original.getImagem()))
                     .tags(new ArrayList<>(original.getTags()))

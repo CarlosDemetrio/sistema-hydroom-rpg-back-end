@@ -26,5 +26,6 @@ public record ItemConfigResumoResponse(
     int ordemExibicao,
     String descricao,
     ImagemCadastroResponse imagem,
-    List<String> tags
+    List<String> tags,
+    String icone
 ) {}

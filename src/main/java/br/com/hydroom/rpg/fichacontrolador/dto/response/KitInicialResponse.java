@@ -41,6 +41,7 @@ public record KitInicialResponse(
             boolean equipavel,
             boolean podeEquipar,
             List<String> motivos,
-            boolean equipado
+            boolean equipado,
+            String icone
     ) {}
 }

@@ -150,7 +150,7 @@ public class KitInicialFichaService {
                 config.getRaridade().getNome(), config.getRaridade().getCor(),
                 config.getEfeitos().stream().map(TextoEfeitoItem::descrever).filter(Objects::nonNull).toList(),
                 equipavel, equipavel && motivos.isEmpty(), motivos,
-                entregue != null && entregue.isEquipado());
+                entregue != null && entregue.isEquipado(), config.getIcone());
     }
 
 }

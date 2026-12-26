@@ -410,7 +410,7 @@ public class ConfigExportImportService {
                                 .map(r -> new ConfigExportResponse.ItemRequisitoExport(
                                         r.getTipo(), r.getAlvo(), r.getValorMinimo()))
                                 .toList(),
-                        i.getTags()))
+                        i.getTags(), i.getIcone()))
                 .toList();
 
         var habilidades = ativos(habilidadeRepository.findByJogoIdOrderByOrdemExibicao(jogoId)).stream()
@@ -758,6 +758,7 @@ public class ConfigExportImportService {
                     .nivelMinimo(ou(item.nivelMinimo(), 1))
                     .propriedades(item.propriedades())
                     .descricao(item.descricao())
+                    .icone(item.icone())
                     .ordemExibicao(ou(item.ordemExibicao(), 0))
                     .tags(Tags.limpar(item.tags()))
                     .build(), itemRepository::save)

@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.dto.response;
 
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Size;
@@ -317,7 +318,8 @@ public record ConfigExportResponse(
             Integer ordemExibicao,
             List<@NotNull @Valid ItemEfeitoExport> efeitos,
             List<@NotNull @Valid ItemRequisitoExport> requisitos,
-            List<String> tags
+            List<String> tags,
+            @Size(max = 80) @Pattern(regexp = "^[a-z0-9-]+/[a-z0-9-]+$", message = "Ícone inválido") String icone
     ) {}
 
     public record ItemEfeitoExport(

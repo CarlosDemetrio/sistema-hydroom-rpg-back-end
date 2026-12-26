@@ -69,6 +69,10 @@ public class ItemConfig extends BaseEntity implements ConfiguracaoEntity, ComIma
     @Column(nullable = false)
     private int ordemExibicao;
 
+    /** Caminho relativo do ícone (autor/nome); nunca uma URL. */
+    @Column(length = 80)
+    private String icone;
+
     @Embedded
     private ImagemDoCadastro imagem;
 

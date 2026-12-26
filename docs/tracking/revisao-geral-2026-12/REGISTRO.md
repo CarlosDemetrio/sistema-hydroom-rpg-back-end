@@ -988,3 +988,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-200 (imprimir a ficha / PDF): UX - Marupiara (Opus) desenha e constrói.
 - Habilidades: leitura integral feita.
 - Dono (26/12 16:25): publicar logo o que está pronto; prioridade para itens, conflito e habilidades. Gameleira no BE-120 e BE-121. FE-192 aprovado (Cajazeira).
+- BE-125/FE-198 e catálogo de 194 itens (Jabuticaba, dispensada). Builder BE - Juazeiro no BE-125.

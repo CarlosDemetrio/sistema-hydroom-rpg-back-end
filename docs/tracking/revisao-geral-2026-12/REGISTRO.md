@@ -780,3 +780,6 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-143 e ajuste do FE-142 entregues (c8b31027, 2c929576, a0e0d398; 1175 verdes): 3a Cotovia. Parte desligada esconde os companheiros (vale o FE-143). Quimera segue no FE-144.
 - FE-99 entregue (942a8c6d, 31ceffed; 1209 verdes): 3a Cotovia. Ligar também as gavetas de Painel, Jogo e NPCs fica para depois.
 - FE-142 e FE-143 APROVADOS e integrados em fix/fe-juncao-7, para o lote 5. QA olha 1024 com XP próprio.
+- **LOTE 4 NO AR, 26/12 01:3x: servidor cf09eb1e, telas 822c5c4a.** Volta: servidor c65d5835 (`ficha-api-volta:c65d5835`), telas 9c947e0e; cópia `ficha-20261226-041949Z.dump`. Cais: 0 erros, 3 fichas, 2 jogos, 5 usuários, IA desligada. BE-97 no ar mas desligado: faltam as duas variáveis (pedido ao dono).
+- FE-99 APROVADO (Cotovia). Entregues: frase de irregular e busca da compra (4819a221, a85de277), 3a Cotovia; BE-101 kits (18072c3b), 3a Vedeta; Escora segue no ajuste do BE-99 e no BE-102.
+- Lote 5 já tem: FE-98, FE-142, FE-143.

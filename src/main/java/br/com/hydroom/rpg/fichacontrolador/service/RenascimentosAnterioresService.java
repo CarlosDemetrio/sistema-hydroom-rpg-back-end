@@ -111,10 +111,12 @@ public class RenascimentosAnterioresService {
             ficha.setPontosAptidaoGuardados(null);
             ficha.setPontosVantagemGuardados(null);
         } else {
-            // Já guardados: só o que este pedido mudou, senão o ponto que o jogador pôs na base voltaria de graça
+            // Já guardados: só o que este pedido mudou, senão o ponto que o jogador pôs na base voltaria de graça.
+            // Baixar a base que o jogador aumentou devolve o ponto a ele, sem tirar dos guardados
             Integer guardados = ficha.getPontosAtributoGuardados();
             int bases = somaDasBases(atributos);
-            ficha.setPontosAtributoGuardados(guardados == null ? bases : guardados + bases - basesAntes);
+            ficha.setPontosAtributoGuardados(guardados == null ? bases
+                    : Math.max(guardados + bases - basesAntes, Math.min(guardados, bases)));
             ficha.setPontosAptidaoGuardados(Objects.requireNonNullElse(request.pontosAptidao(), aptidao));
             ficha.setPontosVantagemGuardados(Objects.requireNonNullElse(request.pontosVantagem(), vantagem));
         }

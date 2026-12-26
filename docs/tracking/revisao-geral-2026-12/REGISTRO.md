@@ -958,3 +958,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - NOVO do dono: dano por parte do corpo limitado ao membro, corpo desenhado e dano/cura no corpo todo (BE-119/FE-192), primeiro do lote 11.
 - NOVOS do dono: NPC em cena e grupos (BE-120/FE-193) e conflito entre grupos (BE-121/FE-194, regras respondidas pelo dono em 26/12). Lote 11.
 - NOVO do dono: na criação o jogador desfaz vantagens; Finalizar torna definitivo; progressão mostra o que muda (BE-122/FE-195), primeiro do lote 11.
+- FE-195 (Cumaru) aprovado: pacote pronto. Achado: no modo de custo TOTAL, nível 2+ de vantagem de custo fixo sai de graça (BE-123, decisão do dono).

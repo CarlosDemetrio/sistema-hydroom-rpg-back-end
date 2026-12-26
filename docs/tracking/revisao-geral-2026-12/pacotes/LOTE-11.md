@@ -90,3 +90,17 @@ Comparar sem acento no Java (o PostgreSQL daqui não tem `unaccent`), lendo só 
 
 ### FE-191
 Item "Buscar anotações" no menu do Mestre, abaixo de NPCs, e um atalho na lista de NPCs. Tela com campo de busca em foco e filtro Todos / NPCs / Personagens / Companheiros, começando em NPCs. Procura ao parar de digitar; a resposta velha não sobrepõe a nova. Cada resultado: nome da ficha, título, trecho com o achado destacado (sem `innerHTML`), pasta e data. Tocar abre a ficha na aba Anotações com aquela anotação à vista; Voltar retorna à busca como estava. Vazio, erro e "mostrando 50 de N" ditos em uma frase. Padrão do PADROES-UI, ajuda inclusa; 390 px, alvos de 44 px.
+
+## FICHA BE-123 · Custo por nível e textos padrão das vantagens
+A) **Decisão do dono pendente:** jogo novo nasce cobrando cada nível (POR_NIVEL)? Hoje nasce em TOTAL e 32 vantagens de custo fixo saem de graça do nível 2 em diante. Jogos atuais não mudam sozinhos: aviso ao Mestre com botão.
+B) Corrigir no padrão (só jogo novo), depois de confirmar cada um no texto do Mestre:
+
+### Errado nos textos e efeitos padrão (servidor, sem pacote)
+Tudo em `DefaultVantagensProvider.java`. Mudar aqui só vale para jogo novo.
+- **"1 dado por nível"** (`:416, :419, :431, :578`): o efeito é um dado só, que sobe de tipo.
+- **Bônus de situação que soma sempre:** Armas Improvisadas (`:265`), Combate Alado (`:301-303`) e Armas Naturais (`:332-333`) entram no B.B.A de qualquer ataque.
+- **Combate Alado** (`:649-651`): vai até o nível 3, mas é Insólitus, e a tela não deixa subir Insólitus. Fica no 1.
+- **Limite diferente do texto:** Herança tem 1 nível e descreve 5 (`:537-539`); Riqueza 3 e descreve 10 (`:540-542`); Vínculo 3 e descreve 10 (`:552-554`); Capangas 5 e descreve 10 (`:555-557`).
+- **Capangas:** o efeito diz "+1 por nível", a tabela dá 5 no nível 4 e 8 no 5.
+- **Concentração** (`:219, :519`): fala em "Animus"; a ficha chama de Essência.
+- **"Requer Vigor 3+", "Raciocínio 5+"** e parecidos (`:436-529`): só texto; não estão cadastrados como requisito, e o servidor deixa comprar.

@@ -7,8 +7,11 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.UsuarioStatus;
 import br.com.hydroom.rpg.fichacontrolador.repository.UsuarioRepository;
 import br.com.hydroom.rpg.fichacontrolador.service.ia.ConexaoIaService;
 import jakarta.servlet.FilterChain;
+import jakarta.servlet.ReadListener;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.ServletInputStream;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequestWrapper;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -18,7 +21,11 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+import java.io.BufferedReader;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 
 /**
  * Antes do servidor de autorização: limites, interruptor geral e conta pendente ou banida. O
@@ -28,6 +35,9 @@ import java.io.IOException;
 @Slf4j
 @RequiredArgsConstructor
 public class PortaDaAutorizacaoFilter extends OncePerRequestFilter {
+
+    /** Registro de verdade tem menos de 2 KB. */
+    private static final int MAXIMO_DO_REGISTRO = 64 * 1024;
 
     private final String site;
     private final ConexaoIaService conexoes;
@@ -59,6 +69,18 @@ public class PortaDaAutorizacaoFilter extends OncePerRequestFilter {
             recusar(response, HttpStatus.SERVICE_UNAVAILABLE, "temporarily_unavailable");
             return;
         }
+        if (registro) {
+            // Um byte além do teto basta para saber; o tamanho declarado pode faltar ou mentir
+            byte[] corpo = request.getContentLengthLong() > MAXIMO_DO_REGISTRO ? null
+                    : request.getInputStream().readNBytes(MAXIMO_DO_REGISTRO + 1);
+            if (corpo == null || corpo.length > MAXIMO_DO_REGISTRO) {
+                log.warn("Registro de IA grande demais, do IP: {}", ip);
+                recusar(response, HttpStatus.CONTENT_TOO_LARGE, "invalid_client_metadata");
+                return;
+            }
+            chain.doFilter(new CorpoLido(request, corpo), response);
+            return;
+        }
         if (naTela && !contaLiberada(request, response)) {
             return;
         }
@@ -86,6 +108,48 @@ public class PortaDaAutorizacaoFilter extends OncePerRequestFilter {
             response.sendRedirect(site);
         }
         return false;
+    }
+
+    /** O corpo já saiu da conexão para ser medido: devolve a cópia a quem vier depois. */
+    private static final class CorpoLido extends HttpServletRequestWrapper {
+
+        private final byte[] corpo;
+
+        CorpoLido(HttpServletRequest request, byte[] corpo) {
+            super(request);
+            this.corpo = corpo;
+        }
+
+        @Override
+        public ServletInputStream getInputStream() {
+            ByteArrayInputStream copia = new ByteArrayInputStream(corpo);
+            return new ServletInputStream() {
+                @Override
+                public int read() {
+                    return copia.read();
+                }
+
+                @Override
+                public boolean isFinished() {
+                    return copia.available() == 0;
+                }
+
+                @Override
+                public boolean isReady() {
+                    return true;
+                }
+
+                @Override
+                public void setReadListener(ReadListener ouvinte) {
+                    throw new UnsupportedOperationException("O corpo já foi lido");
+                }
+            };
+        }
+
+        @Override
+        public BufferedReader getReader() {
+            return new BufferedReader(new InputStreamReader(getInputStream(), StandardCharsets.UTF_8));
+        }
     }
 
     private static void recusar(HttpServletResponse response, HttpStatus status, String erro) throws IOException {

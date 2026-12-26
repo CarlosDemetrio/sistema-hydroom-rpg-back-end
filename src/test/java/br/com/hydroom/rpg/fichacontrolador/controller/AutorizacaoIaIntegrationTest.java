@@ -36,6 +36,8 @@ import org.springframework.web.util.UriComponentsBuilder;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.io.ByteArrayInputStream;
+import java.net.Socket;
 import java.net.URI;
 import java.net.URLDecoder;
 import java.net.URLEncoder;
@@ -186,6 +188,40 @@ class AutorizacaoIaIntegrationTest extends PropostaTestBase {
 
         assertThat(pedirRegistro("n".repeat(81), VOLTA).statusCode()).isEqualTo(400);
         assertThat(pedirRegistro("n".repeat(80), VOLTA).statusCode()).isEqualTo(201);
+    }
+
+    @Test
+    @DisplayName("Registro acima de 64 KB: 413 sem ler o resto, com ou sem o tamanho declarado")
+    void registroGrande() throws Exception {
+        String registro = JSON.writeValueAsString(Map.of("client_name", "Ação", "redirect_uris", List.of(VOLTA)));
+        int teto = 64 * 1024;
+        int bytes = registro.getBytes(StandardCharsets.UTF_8).length;
+        String noTeto = registro + " ".repeat(teto - bytes);
+        for (boolean declarado : new boolean[]{true, false}) {
+            HttpResponse<String> aceito = registrarCorpo(noTeto, declarado);
+            assertThat(aceito.statusCode()).as(aceito.body()).isEqualTo(201);
+            assertThat(JSON.readTree(aceito.body()).path("client_name").asString()).isEqualTo("Ação");
+            assertThat(registrarCorpo(noTeto + " ", declarado).statusCode()).isEqualTo(413);
+        }
+        assertThat(contar("oauth2_registered_client")).isEqualTo(2);
+
+        // A resposta chega com o envio ainda aberto: ninguém esperou o fim do corpo
+        try (Socket tomada = new Socket("127.0.0.1", porta)) {
+            tomada.setSoTimeout(5000);
+            tomada.getOutputStream().write(("POST /oauth2/register HTTP/1.1\r\nHost: 127.0.0.1\r\n"
+                    + "Content-Type: application/json\r\nTransfer-Encoding: chunked\r\n\r\n"
+                    + Integer.toHexString(teto + 1) + "\r\n" + noTeto + " \r\n").getBytes(StandardCharsets.UTF_8));
+            tomada.getOutputStream().flush();
+            assertThat(new String(tomada.getInputStream().readNBytes(12), StandardCharsets.UTF_8)).isEqualTo("HTTP/1.1 413");
+        }
+    }
+
+    private HttpResponse<String> registrarCorpo(String corpo, boolean declarado) throws Exception {
+        byte[] bytes = corpo.getBytes(StandardCharsets.UTF_8);
+        return http.send(HttpRequest.newBuilder(uri("/oauth2/register")).header("Content-Type", "application/json")
+                .header("Accept", "application/json").POST(declarado ? HttpRequest.BodyPublishers.ofByteArray(bytes)
+                        : HttpRequest.BodyPublishers.ofInputStream(() -> new ByteArrayInputStream(bytes))).build(),
+                HttpResponse.BodyHandlers.ofString());
     }
 
     @Test

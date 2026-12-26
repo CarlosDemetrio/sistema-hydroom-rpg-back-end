@@ -85,11 +85,8 @@ public class TabelaNpcService {
         // Antes de qualquer leitura: a coluna é regravada inteira, e duas gravações juntas perderiam células
         jogoRepository.findByIdParaAlterar(jogoId);
         Calculo calculo = calculo(jogoId);
-        Set<Integer> niveis = new HashSet<>();
-        calculo.niveis().forEach(n -> niveis.add(n.getNivel()));
         for (CelulaNpc celula : enviadas) {
-            if (!niveis.contains(celula.nivel()) || !calculo.etapas().contains(
-                    new TabelaNpcResponse.Etapa(celula.renascimentos(), celula.ascensoes()))) {
+            if (!calculo.tem(celula)) {
                 throw new ValidationException("Essa etapa ou esse nível não existe neste jogo.");
             }
         }
@@ -97,14 +94,11 @@ public class TabelaNpcService {
                 ? new HashMap<>() : mudadas(jogoId);
         for (CelulaNpc celula : enviadas) {
             Chave chave = Chave.de(celula);
-            Numeros padrao = calculo.padrao(chave);
-            Integer atributos = Objects.equals(celula.atributos(), padrao.atributos()) ? null : celula.atributos();
-            Integer gloria = Objects.equals(celula.gloria(), padrao.gloria()) ? null : celula.gloria();
-            if (atributos == null && gloria == null) {
+            CelulaNpc mudada = semOPadrao(celula, calculo.padrao(chave));
+            if (mudada == null) {
                 mudadas.remove(chave);
             } else {
-                mudadas.put(chave, new CelulaNpc(chave.renascimentos(), chave.ascensoes(), chave.nivel(),
-                        atributos, gloria));
+                mudadas.put(chave, mudada);
             }
         }
         gravar(jogoId, mudadas.values().stream().toList());
@@ -123,7 +117,13 @@ public class TabelaNpcService {
     public void importar(Long jogoId, List<CelulaNpc> celulas) {
         if (celulas != null) {
             validar(celulas);
-            gravar(jogoId, celulas.stream().filter(c -> c.atributos() != null || c.gloria() != null).toList());
+            Calculo calculo = calculo(jogoId);
+            gravar(jogoId, celulas.stream()
+                    .map(c -> calculo.tem(c)
+                            ? semOPadrao(c, calculo.padrao(Chave.de(c)))
+                            : c.atributos() == null && c.gloria() == null ? null : c)
+                    .filter(Objects::nonNull)
+                    .toList());
         }
     }
 
@@ -216,6 +216,14 @@ public class TabelaNpcService {
         return partes;
     }
 
+    /** Guarda só o que difere do padrão; nada difere, nulo. */
+    private static CelulaNpc semOPadrao(CelulaNpc celula, Numeros padrao) {
+        Integer atributos = Objects.equals(celula.atributos(), padrao.atributos()) ? null : celula.atributos();
+        Integer gloria = Objects.equals(celula.gloria(), padrao.gloria()) ? null : celula.gloria();
+        return atributos == null && gloria == null ? null : new CelulaNpc(celula.renascimentos(),
+                celula.ascensoes(), celula.nivel(), atributos, gloria);
+    }
+
     private static void validar(List<CelulaNpc> celulas) {
         Set<Chave> vistas = new HashSet<>();
         for (CelulaNpc celula : celulas) {
@@ -291,6 +299,12 @@ public class TabelaNpcService {
     /** O que é preciso para o padrão de qualquer célula. Glória por ciclo 0: renascimento desligado. */
     private record Calculo(List<TabelaNpcResponse.Etapa> etapas, List<NivelConfig> niveis, int renascimentosDaEscada,
                            int gloriaPorCiclo, int gloriaParaAscender) {
+
+        /** A etapa e o nível existem neste jogo. */
+        boolean tem(CelulaNpc celula) {
+            return niveis.stream().anyMatch(n -> n.getNivel() == celula.nivel()) && etapas.contains(
+                    new TabelaNpcResponse.Etapa(celula.renascimentos(), celula.ascensoes()));
+        }
 
         Numeros padrao(Chave chave) {
             return new Numeros(atributos(chave), gloria(chave));

@@ -230,6 +230,23 @@ class TabelaNpcServiceIntegrationTest extends ContratoMvcTestBase {
         celula(tabela(destino.getId()), 20, 0, 500, 3);
     }
 
+    @Test
+    @DisplayName("Na importação, o que é igual ao padrão do destino não é guardado")
+    void importarIgualAoPadrao() throws Exception {
+        var arquivo = JsonPath.parse(como(mestre, get("/api/v1/jogos/{j}/config/export", jogo.getId()))
+                .andReturn().getResponse().getContentAsString());
+        arquivo.put("$.regras", "tabelaNpc", JsonPath.read("[" + celulaJson(0, 0, 10, "30", "1") + ","
+                + celulaJson(0, 0, 20, "60", "90") + "," + celulaJson(0, 0, 99, "5", "null") + "]", "$"));
+
+        como(mestre, post("/api/v1/jogos/{j}/config/import", jogo.getId()).content(arquivo.jsonString()))
+                .andExpect(status().is2xxSuccessful());
+
+        String guardado = String.valueOf(guardadas());
+        assertThat(JsonPath.<List<Integer>>read(guardado, "$[*].nivel")).containsExactly(20, 99);
+        assertThat(JsonPath.<Object>read(guardado, "$[0].atributos")).isNull();
+        assertThat(JsonPath.<Integer>read(guardado, "$[0].gloria")).isEqualTo(90);
+    }
+
     private String tabela(Long jogoId) throws Exception {
         return como(mestre, get(TABELA, jogoId)).andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();

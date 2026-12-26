@@ -57,6 +57,10 @@ public class FichaAtributo extends BaseEntity {
     @Column(name = "outros", nullable = false)
     private Integer outros = 0;
 
+    /** A parte de {@code outros} distribuída ao renascer, que o recálculo não refaz. Nulo é 0. */
+    @Column(name = "outros_guardados")
+    private Integer outrosGuardados;
+
     /**
      * Total calculado: base + nivel + outros.
      */

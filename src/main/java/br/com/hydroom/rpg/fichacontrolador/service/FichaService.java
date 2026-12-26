@@ -18,6 +18,7 @@ import br.com.hydroom.rpg.fichacontrolador.dto.request.CreateFichaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.UpdateFichaRequest;
 import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
 import br.com.hydroom.rpg.fichacontrolador.exception.CampoForaDaRegraException;
+import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
@@ -76,6 +77,7 @@ public class FichaService {
     private final FichaEssenciaRepository fichaEssenciaRepository;
     private final FichaAmeacaRepository fichaAmeacaRepository;
     private final FichaProspeccaoRepository fichaProspeccaoRepository;
+    private final FichaRenascimentoRepository renascimentoRepository;
     private final FichaDescricaoFisicaRepository fichaDescricaoFisicaRepository;
     private final FichaVantagemRepository fichaVantagemRepository;
     private final FichaVisibilidadeRepository fichaVisibilidadeRepository;
@@ -722,6 +724,9 @@ public class FichaService {
                 .xp(original.getXp())
                 .renascimentos(original.getRenascimentos())
                 .ascensoes(original.getAscensoes())
+                .pontosAtributoGuardados(original.getPontosAtributoGuardados())
+                .pontosAptidaoGuardados(original.getPontosAptidaoGuardados())
+                .pontosVantagemGuardados(original.getPontosVantagemGuardados())
                 .numeroSorte(original.getNumeroSorte())
                 .isNpc(original.isNpc())
                 .descricao(original.getDescricao())
@@ -1032,6 +1037,10 @@ public class FichaService {
                 && request.xp() != Objects.requireNonNullElse(ficha.getXp(), 0L).longValue();
         boolean mudaRenascimentos = request.renascimentos() != null
                 && request.renascimentos() != Objects.requireNonNullElse(ficha.getRenascimentos(), 0).intValue();
+        if (mudaRenascimentos && renascimentoRepository
+                .findFirstByFichaIdAndDesfeitoEmIsNullOrderByIdDesc(ficha.getId()).isPresent()) {
+            throw new ConflictException("Este personagem já renasceu aqui. Use Renascer ou desfaça antes.");
+        }
         if (!(mudaXp || mudaRenascimentos) || authorizationService.isAdmin()) {
             return;
         }
@@ -1095,12 +1104,7 @@ public class FichaService {
         verificarAcessoEscrita(ficha);
         exigirMestreEmCompanheiro(ficha);
 
-        Long jogoId = ficha.getJogo().getId();
-
-        // Buscar NivelConfig atual para validar limitador (NPC e companheiro não têm)
-        NivelConfig nivelConfig = ficha.semSaldoDePontos() ? null : nivelConfigRepository
-                .findByJogoIdAndNivel(jogoId, ficha.getNivel())
-                .orElse(null);
+        Integer teto = fichaValidationService.tetoDeAtributo(ficha);
 
         completarSubRegistros(ficha);
         int divida = dividaDeAtributo(ficha);
@@ -1122,10 +1126,10 @@ public class FichaService {
         }
 
         // Com os pontos já aplicados; a exceção desfaz a transação
-        List<String> excedidos = fichaValidationService.atributosAcimaDoLimitador(alterados, nivelConfig);
+        List<String> excedidos = fichaValidationService.atributosAcimaDoTeto(alterados, teto);
         if (!excedidos.isEmpty()) {
             throw new ValidationException("Atributos acima do limitador do nível " + ficha.getNivel()
-                    + " (" + nivelConfig.getLimitadorAtributo() + "): " + String.join(", ", excedidos));
+                    + " (" + teto + "): " + String.join(", ", excedidos));
         }
 
         List<FichaAtributo> todosAtributos = fichaAtributoRepository.findByFichaIdWithConfig(fichaId);
@@ -1435,6 +1439,7 @@ public class FichaService {
                         .outros(a.getOutros())
                         .total(a.getTotal())
                         .impeto(a.getImpeto())
+                        .outrosGuardados(a.getOutrosGuardados())
                         .build())
                 .toList();
         fichaAtributoRepository.saveAll(copiaAtributos);

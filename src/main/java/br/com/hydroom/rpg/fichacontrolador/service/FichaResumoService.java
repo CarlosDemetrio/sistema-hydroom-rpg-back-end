@@ -9,6 +9,7 @@ import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoRenascimento;
 import br.com.hydroom.rpg.fichacontrolador.repository.*;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaVisibilidadeRepository;
 import lombok.RequiredArgsConstructor;
@@ -48,6 +49,8 @@ public class FichaResumoService {
     private final PartesDoJogoService partesDoJogoService;
     private final RenascimentoRegra renascimentoRegra;
     private final GloriaDoCiclo gloriaDoCiclo;
+    private final FichaValidationService fichaValidationService;
+    private final ConfiguracaoNivelRepository nivelConfigRepository;
 
     /** Sem origens: é a resposta das gravações, que não precisam do cálculo de novo. */
     public FichaResumoResponse getResumo(Long fichaId) {
@@ -170,7 +173,8 @@ public class FichaResumoService {
                 veCorte && partes.ligada(ParteDoJogo.DADO_TESTE) ? numeroSorte(ficha, partes.dadoTeste()) : null,
                 veCorte && vida != null && essencia != null
                         ? RecuperacaoDoNivel.pontosSomam(ficha, vida, essencia, partes) : null,
-                veCorte && partes.ligada(ParteDoJogo.RENASCIMENTO) ? gloria(ficha) : null
+                veCorte && partes.ligada(ParteDoJogo.RENASCIMENTO) ? gloria(ficha) : null,
+                fichaValidationService.tetoDeAtributo(ficha)
         );
     }
 
@@ -186,9 +190,20 @@ public class FichaResumoService {
         RenascimentoRegra.Escada escada = renascimentoRegra.doJogo(ficha.getJogo().getId());
         int renascimentos = Objects.requireNonNullElse(ficha.getRenascimentos(), 0);
         int ascensoes = Objects.requireNonNullElse(ficha.getAscensoes(), 0);
+        TipoRenascimento proximo = ficha.ehCompanheiro() ? null
+                : RenascimentoRegra.proximo(escada, renascimentos, ascensoes);
+        boolean nivelPermite = false;
+        Integer abre = null;
+        if (proximo != null) {
+            List<Integer> abrem = nivelConfigRepository.findByJogoIdOrderByNivel(ficha.getJogo().getId()).stream()
+                    .filter(n -> Boolean.TRUE.equals(n.getPermitirRenascimento())).map(NivelConfig::getNivel).toList();
+            nivelPermite = abrem.contains(Objects.requireNonNullElse(ficha.getNivel(), 1));
+            abre = nivelPermite || abrem.isEmpty() ? null : abrem.getFirst();
+        }
         return new FichaResumoResponse.Renascimento(renascimentos, ascensoes,
                 escada.renascimento().size(), escada.ascensao().size(),
-                dadoDaEtapa(escada.renascimento(), renascimentos), dadoDaEtapa(escada.ascensao(), ascensoes));
+                dadoDaEtapa(escada.renascimento(), renascimentos), dadoDaEtapa(escada.ascensao(), ascensoes),
+                proximo, abre, nivelPermite && RenascimentoService.emJogo(ficha));
     }
 
     private static RenascimentoRegra.Dado dadoDaEtapa(List<RenascimentoRegra.Etapa> etapas, int n) {

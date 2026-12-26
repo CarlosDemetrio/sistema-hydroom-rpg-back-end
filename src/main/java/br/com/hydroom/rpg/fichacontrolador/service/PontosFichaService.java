@@ -15,7 +15,8 @@ import java.util.List;
 /**
  * Único cálculo dos pontos que uma ficha tem para distribuir.
  *
- * <p>Os pontos são por nível e se acumulam: somam tudo até o nível atual da ficha.</p>
+ * <p>Os pontos são por nível e se acumulam: somam tudo até o nível atual da ficha,
+ * mais o que ela guardou de ciclos anteriores.</p>
  */
 @Service
 @Transactional(readOnly = true)
@@ -67,6 +68,10 @@ public class PontosFichaService {
         if (ficha.getId() != null) {
             vantagem += fichaVantagemRepository.somarPontosDevolvidos(ficha.getId());
         }
+
+        atributo += valor(ficha.getPontosAtributoGuardados());
+        aptidao += valor(ficha.getPontosAptidaoGuardados());
+        vantagem += valor(ficha.getPontosVantagemGuardados());
 
         return new PontosFicha(atributo, aptidao, vantagem, !niveis.isEmpty());
     }

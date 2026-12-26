@@ -555,6 +555,7 @@ public class FichaCalculationService {
         for (FichaAtributo atributo : atributos) {
             origens.adicionar(atributo, TipoOrigem.PONTOS, "Pontos", atributo.getBase());
             origens.adicionar(atributo, TipoOrigem.NIVEL, "Nível", atributo.getNivel());
+            origens.adicionar(atributo, TipoOrigem.OUTROS, "Outros", atributo.getOutrosGuardados());
         }
 
         for (FichaAptidao aptidao : aptidoes) {
@@ -1056,7 +1057,7 @@ public class FichaCalculationService {
             List<FichaVidaMembro> membros,
             FichaEssencia essencia) {
 
-        atributos.forEach(a -> a.setOutros(0));
+        atributos.forEach(a -> a.setOutros(zeroSeNulo(a.getOutrosGuardados())));
         aptidoes.forEach(a -> a.setOutros(0));
         bonus.forEach(b -> b.setVantagens(0));
         vida.setVt(0);

@@ -998,3 +998,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - Dono, classes por raça: uma raça por vez, rivalidades e contrapontos, Atlas = titãs, Ikarúz = ex-aliados dos 12 deuses.
 - Sangue Real: rodada separada depois das classes por raça, um para cada raça, classe a mais (BE-128/FE-202).
 - FE-200 (ficha preenchida para imprimir) integrada em fix/fe-juncao-11: vai na 1ª publicação. Vazias em construção.
+- BE-127 integrado (2b2ed016): lote11.jar montado. Ensaio com o Cais, suíte das telas e QA em paralelo. Telas: 3ec97417.

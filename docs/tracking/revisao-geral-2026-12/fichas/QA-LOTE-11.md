@@ -15,3 +15,6 @@ Entrega: por item, passou / não passou, com print do que falhar; impedimentos p
 
 ## Acrescentado: ficha para imprimir (FE-200)
 Com uma ficha real de nível alto e outra de nível 1, em 390 e 1440, 2 temas: "Imprimir ou salvar em PDF" abre as folhas já preenchidas; números iguais aos da tela; nada cortado nem folha em branco; "Economizar tinta" e a escolha das partes ficam guardadas; anotação que o jogador não vê só sai se o Mestre marcar, e o jogador nunca a recebe.
+
+## Acrescentado: habilidades nos jogos existentes (BE-127)
+O servidor de teste já subiu com a carga. Num jogo que existia antes: as habilidades das classes aparecem no cadastro, com nível e evolução; as antigas continuam iguais; nenhuma ficha ganhou habilidade sozinha; a ficha mostra as próximas e deixa adicionar as do nível; apagar uma no cadastro não a traz de volta.

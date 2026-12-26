@@ -1,0 +1,1202 @@
+{
+ "habilidades": [
+  {
+   "nome": "Par de Cima, Par de Baixo",
+   "classes": [
+    "Punho de Titã"
+   ],
+   "nivelMinimo": 1,
+   "evoluiDe": null,
+   "custoEssencia": null,
+   "danoEfeito": "Dano da arma, +2 em B.B.A",
+   "descricao": "Os braços de cima ameaçam e os de baixo acertam. O alvo vigia dois punhos e apanha dos outros dois.\nJogada: B.B.A · Alcance: corpo a corpo",
+   "tags": [
+    "ataque"
+   ]
+  },
+  {
+   "nome": "Pegar a Lâmina no Ar",
+   "classes": [
+    "Punho de Titã"
+   ],
+   "nivelMinimo": 3,
+   "evoluiDe": null,
+   "custoEssencia": 1,
+   "danoEfeito": "Reduz 1d4 do dano",
+   "descricao": "Reação: uma mão livre fecha em volta da arma no meio do golpe. O dano cai 1d4. Arde, mas menos do que a cara de quem atacou.\nJogada: não precisa · Alcance: você",
+   "tags": [
+    "defesa",
+    "reação"
+   ]
+  },
+  {
+   "nome": "Jogar o que Tiver",
+   "classes": [
+    "Punho de Titã"
+   ],
+   "nivelMinimo": 5,
+   "evoluiDe": null,
+   "custoEssencia": 2,
+   "danoEfeito": "1d10 de contusão à distância",
+   "descricao": "Barril, banco ou pedra: um par de braços levanta e atira, e o outro continua em guarda. Toda sala tem munição.\nJogada: B.B.A · Alcance: 15 m",
+   "tags": [
+    "ataque",
+    "arremesso"
+   ]
+  },
+  {
+   "nome": "Martelo Dobrado",
+   "classes": [
+    "Punho de Titã"
+   ],
+   "nivelMinimo": 8,
+   "evoluiDe": "Par de Cima, Par de Baixo",
+   "custoEssencia": 3,
+   "danoEfeito": "2 golpes, dano da arma cada",
+   "descricao": "Cada par de braços dá o próprio golpe, no mesmo alvo ou em dois vizinhos. Quem apara o primeiro descobre que era só o primeiro.\nJogada: B.B.A, uma por golpe · Alcance: corpo a corpo",
+   "tags": [
+    "ataque"
+   ]
+  },
+  {
+   "nome": "Aperto de Pedra",
+   "classes": [
+    "Punho de Titã"
+   ],
+   "nivelMinimo": 11,
+   "evoluiDe": "Pegar a Lâmina no Ar",
+   "custoEssencia": 3,
+   "danoEfeito": "Reduz 1d8 do dano e prende o alvo",
+   "descricao": "Reação: você apara o golpe corpo a corpo e agarra quem o deu. O dano cai 1d8, e ele não anda até a sua próxima vez. Para se soltar antes, ele precisa vencer Atletismo ou Arte da Fuga contra o seu Atletismo.\nJogada: não precisa · Alcance: corpo a corpo · Duração: até a sua próxima vez",
+   "tags": [
+    "defesa",
+    "reação",
+    "agarrar"
+   ]
+  },
+  {
+   "nome": "Arremesso de Aliado",
+   "classes": [
+    "Punho de Titã"
+   ],
+   "nivelMinimo": 14,
+   "evoluiDe": "Jogar o que Tiver",
+   "custoEssencia": 5,
+   "danoEfeito": "Ataque do aliado + 1d8",
+   "descricao": "Você joga um aliado que concorde a até 10 metros, e ele cai atacando, fora da vez dele. Se acertar, soma 1d8 ao dano. Combinem antes quem grita.\nJogada: a do aliado · Alcance: 10 m",
+   "tags": [
+    "arremesso",
+    "apoio"
+   ]
+  },
+  {
+   "nome": "Bate-Estaca",
+   "classes": [
+    "Punho de Titã"
+   ],
+   "nivelMinimo": 17,
+   "evoluiDe": "Martelo Dobrado",
+   "custoEssencia": 6,
+   "danoEfeito": "Dano da arma + 2d6",
+   "descricao": "Os quatro punhos descem juntos na cabeça de um só. O alvo fica Caído, um pouco abaixo do chão onde estava.\nJogada: B.B.A · Alcance: corpo a corpo",
+   "tags": [
+    "ataque"
+   ]
+  },
+  {
+   "nome": "Escudo que Reclama",
+   "classes": [
+    "Punho de Titã"
+   ],
+   "nivelMinimo": 20,
+   "evoluiDe": "Aperto de Pedra",
+   "custoEssencia": 6,
+   "danoEfeito": "Cada golpe contra você perde 5",
+   "descricao": "Você ergue um inimigo do seu tamanho ou menor e luta atrás dele. Cada golpe contra você perde 5 de dano, e quem está na sua mão leva esses 5. A cada vez dele, ele pode repetir a disputa para se soltar.\nJogada: Atletismo contra Atletismo ou Arte da Fuga · Alcance: corpo a corpo · Duração: 3 rodadas",
+   "tags": [
+    "defesa",
+    "agarrar"
+   ]
+  },
+  {
+   "nome": "Um Contra o Outro",
+   "classes": [
+    "Punho de Titã"
+   ],
+   "nivelMinimo": 23,
+   "evoluiDe": "Arremesso de Aliado",
+   "custoEssencia": 8,
+   "danoEfeito": "3d6 de contusão em 2 alvos",
+   "descricao": "Você pega um inimigo menor do que você e o usa como pedra contra outro. Se vencer a disputa, os dois levam o dano e ficam Caídos.\nJogada: Atletismo contra Reflexo · Alcance: 10 m",
+   "tags": [
+    "ataque",
+    "arremesso"
+   ]
+  },
+  {
+   "nome": "Quatro de Uma Vez",
+   "classes": [
+    "Punho de Titã"
+   ],
+   "nivelMinimo": 26,
+   "evoluiDe": "Bate-Estaca",
+   "custoEssencia": 9,
+   "danoEfeito": "4 golpes de 1d10 de contusão",
+   "descricao": "Cada braço escolhe a própria briga. São quatro golpes, em um alvo ou em até quatro, cada um com a própria jogada.\nJogada: B.B.A, uma por golpe · Alcance: 3 m",
+   "tags": [
+    "ataque"
+   ]
+  },
+  {
+   "nome": "Parar na Palma",
+   "classes": [
+    "Punho de Titã"
+   ],
+   "nivelMinimo": 29,
+   "evoluiDe": "Escudo que Reclama",
+   "custoEssencia": 9,
+   "danoEfeito": "O 1º golpe corpo a corpo de cada rodada não fere",
+   "descricao": "Você larga tudo e luta de mãos abertas. O primeiro golpe corpo a corpo de cada rodada para na sua palma, e quem o deu solta a arma. Garra, presa e punho não caem, mas também param.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas",
+   "tags": [
+    "defesa",
+    "desarmar"
+   ]
+  },
+  {
+   "nome": "Arrancar a Torre",
+   "classes": [
+    "Punho de Titã"
+   ],
+   "nivelMinimo": 32,
+   "evoluiDe": "Um Contra o Outro",
+   "custoEssencia": 11,
+   "danoEfeito": "5d8 de contusão em área",
+   "descricao": "Você arranca o que o lugar tem de mais pesado, um tronco, uma carroça, um pedaço de muro, e atira num círculo de 4 metros de raio. Uma jogada vale para todos, e os atingidos ficam Caídos.\nJogada: B.B.A · Alcance: 20 m",
+   "tags": [
+    "ataque",
+    "área",
+    "arremesso"
+   ]
+  },
+  {
+   "nome": "Quatro Braços, Uma Guerra",
+   "classes": [
+    "Punho de Titã"
+   ],
+   "nivelMinimo": 35,
+   "evoluiDe": null,
+   "custoEssencia": 20,
+   "danoEfeito": "4 golpes de 2d8 de contusão",
+   "descricao": "Você anda até 6 metros e dá quatro golpes no caminho, cada um com a própria jogada. Quem for atingido pode ser segurado ou jogado sobre outro inimigo próximo: os dois ficam Caídos.\nJogada: B.B.A, uma por golpe · Alcance: 6 m · Limite: 1 vez por combate",
+   "tags": [
+    "ataque",
+    "agarrar",
+    "arremesso",
+    "final"
+   ]
+  },
+  {
+   "nome": "Bater o Portão",
+   "classes": [
+    "Ombro do Mundo"
+   ],
+   "nivelMinimo": 1,
+   "evoluiDe": null,
+   "custoEssencia": null,
+   "danoEfeito": "Dano da arma, -2 no próximo ataque do alvo",
+   "descricao": "Um braço bate e os escudos se fecham na cara do alvo como folhas de portão. O próximo ataque dele tem -2.\nJogada: B.B.A · Alcance: arma · Duração: até a sua próxima vez",
+   "tags": [
+    "ataque"
+   ]
+  },
+  {
+   "nome": "Sobe Aí",
+   "classes": [
+    "Ombro do Mundo"
+   ],
+   "nivelMinimo": 3,
+   "evoluiDe": null,
+   "custoEssencia": 1,
+   "danoEfeito": "+2 em Esquiva para 1 aliado",
+   "descricao": "Um aliado menor do que você sobe nos seus ombros sem gastar a vez. Ele anda com você, luta de lá de cima e tem +2 em Esquiva. A vista é ótima; o cheiro, nem tanto.\nJogada: não precisa · Alcance: toque · Duração: 1 cena",
+   "tags": [
+    "apoio",
+    "carregar"
+   ]
+  },
+  {
+   "nome": "Escora",
+   "classes": [
+    "Ombro do Mundo"
+   ],
+   "nivelMinimo": 5,
+   "evoluiDe": null,
+   "custoEssencia": 2,
+   "danoEfeito": "+3 em Atletismo para sustentar peso",
+   "descricao": "Dois braços viram coluna e seguram um teto, um portão ou uma ponte, e os outros dois continuam livres. O teste de Atletismo para sustentar tem +3. Dá tempo de todo mundo sair.\nJogada: Atletismo · Alcance: toque · Duração: 1 cena",
+   "tags": [
+    "escorar"
+   ]
+  },
+  {
+   "nome": "Golpe de Dois Andares",
+   "classes": [
+    "Ombro do Mundo"
+   ],
+   "nivelMinimo": 8,
+   "evoluiDe": "Bater o Portão",
+   "custoEssencia": 3,
+   "danoEfeito": "Dano da arma + 1d6",
+   "descricao": "Você bate embaixo e quem está nos seus ombros cutuca em cima. Com um aliado montado, o dado extra vira 1d8.\nJogada: B.B.A · Alcance: arma",
+   "tags": [
+    "ataque",
+    "carregar"
+   ]
+  },
+  {
+   "nome": "Tirar do Caminho",
+   "classes": [
+    "Ombro do Mundo"
+   ],
+   "nivelMinimo": 11,
+   "evoluiDe": "Sobe Aí",
+   "custoEssencia": 3,
+   "danoEfeito": "Reduz 2d6 do dano",
+   "descricao": "Reação: um braço comprido puxa um aliado para longe do golpe e o põe nos seus ombros. O dano cai 2d6. Ele reclama depois, vivo.\nJogada: não precisa · Alcance: 4 m",
+   "tags": [
+    "defesa",
+    "reação",
+    "carregar"
+   ]
+  },
+  {
+   "nome": "Porta Fechada",
+   "classes": [
+    "Ombro do Mundo"
+   ],
+   "nivelMinimo": 14,
+   "evoluiDe": "Escora",
+   "custoEssencia": 5,
+   "danoEfeito": "Ninguém passa por você",
+   "descricao": "Você abre os quatro braços e tampa uma passagem de até 5 metros. Inimigo que tenta passar para e perde o resto do movimento, a menos que vença a disputa. Quem voa por cima ou some de um lado e aparece do outro não esbarra em você.\nJogada: Atletismo contra Atletismo ou Acrobacia · Alcance: 5 m · Duração: 3 rodadas",
+   "tags": [
+    "escorar",
+    "controle"
+   ]
+  },
+  {
+   "nome": "Pancada em Coro",
+   "classes": [
+    "Ombro do Mundo"
+   ],
+   "nivelMinimo": 17,
+   "evoluiDe": "Golpe de Dois Andares",
+   "custoEssencia": 6,
+   "danoEfeito": "Dano da arma + 1d8 e 1 ataque de aliado",
+   "descricao": "Seu golpe abre a guarda do alvo. Se acertar, um aliado montado em você, ou ao seu lado, ataca o mesmo alvo na hora, com o dano normal dele.\nJogada: B.B.A; depois, a do aliado · Alcance: arma",
+   "tags": [
+    "ataque",
+    "carregar"
+   ]
+  },
+  {
+   "nome": "Casa nas Costas",
+   "classes": [
+    "Ombro do Mundo"
+   ],
+   "nivelMinimo": 20,
+   "evoluiDe": "Tirar do Caminho",
+   "custoEssencia": 6,
+   "danoEfeito": "+3 em Bloqueio e Esquiva para até 4 aliados",
+   "descricao": "Até quatro aliados sobem ou se encostam em você, e os escudos fecham em volta. Todos ganham +3 em Bloqueio e Esquiva, e ninguém pode ser empurrado, puxado ou levado dali.\nJogada: não precisa · Alcance: 2 m · Duração: 3 rodadas",
+   "tags": [
+    "defesa",
+    "carregar"
+   ]
+  },
+  {
+   "nome": "Muro de Chão",
+   "classes": [
+    "Ombro do Mundo"
+   ],
+   "nivelMinimo": 23,
+   "evoluiDe": "Porta Fechada",
+   "custoEssencia": 8,
+   "danoEfeito": "1 barreira com 40 de vida",
+   "descricao": "Você arranca uma placa do chão e a põe de pé: 6 metros de largura por 3 de altura. Ela tampa tiro, fogo e vista até quebrar. Pode ser contornada ou sobrevoada, mas não ignorada.\nJogada: não precisa · Alcance: 5 m · Duração: 1 cena",
+   "tags": [
+    "escorar",
+    "defesa"
+   ]
+  },
+  {
+   "nome": "Marcha do Gigante",
+   "classes": [
+    "Ombro do Mundo"
+   ],
+   "nivelMinimo": 26,
+   "evoluiDe": "Pancada em Coro",
+   "custoEssencia": 9,
+   "danoEfeito": "Dano da arma + 3d8 em linha",
+   "descricao": "Você avança 8 metros com o grupo nos ombros e passa por cima de quem estiver na frente, com uma jogada para todos. Cada aliado montado desce onde quiser no caminho.\nJogada: B.B.A · Alcance: linha de 8 m",
+   "tags": [
+    "ataque",
+    "área",
+    "movimento"
+   ]
+  },
+  {
+   "nome": "Atravessar com Todos",
+   "classes": [
+    "Ombro do Mundo"
+   ],
+   "nivelMinimo": 29,
+   "evoluiDe": "Casa nas Costas",
+   "custoEssencia": 9,
+   "danoEfeito": "Cada golpe perde 8, você e quem você leva",
+   "descricao": "Cada golpe contra você ou contra quem está nos seus ombros perde 8 de dano. Rio, lama, buraco e muro de até 4 metros não atrasam o seu passo.\nJogada: não precisa · Alcance: você e até 4 aliados · Duração: 3 rodadas",
+   "tags": [
+    "defesa",
+    "carregar",
+    "movimento"
+   ]
+  },
+  {
+   "nome": "Eu Seguro Essa",
+   "classes": [
+    "Ombro do Mundo"
+   ],
+   "nivelMinimo": 32,
+   "evoluiDe": "Muro de Chão",
+   "custoEssencia": 11,
+   "danoEfeito": "Só você sofre, e só metade do dano",
+   "descricao": "Reação: quando fogo, explosão, pedra ou magia em área cai sobre o grupo, você ergue os quatro braços. Quem estiver a até 5 metros não sofre nada, e você leva metade do dano, uma vez só.\nJogada: não precisa · Alcance: 5 m em volta",
+   "tags": [
+    "defesa",
+    "reação",
+    "escorar"
+   ]
+  },
+  {
+   "nome": "Sustentar o Céu",
+   "classes": [
+    "Ombro do Mundo"
+   ],
+   "nivelMinimo": 35,
+   "evoluiDe": null,
+   "custoEssencia": 20,
+   "danoEfeito": "+2d8 de dano para o grupo, e ninguém cai",
+   "descricao": "Você finca os pés como o primeiro Atlas, mas desta vez por quem quis. Enquanto você estiver de pé, a vida dos aliados a até 5 metros não desce abaixo de 1. Os ataques deles somam 2d8 de dano, e você não sai do lugar.\nJogada: não precisa · Alcance: 5 m em volta · Duração: 3 rodadas · Limite: 1 vez por combate",
+   "tags": [
+    "defesa",
+    "apoio",
+    "final"
+   ]
+  },
+  {
+   "nome": "Pingo de Chumbo",
+   "classes": [
+    "Puxa-Céu"
+   ],
+   "nivelMinimo": 1,
+   "evoluiDe": null,
+   "custoEssencia": null,
+   "danoEfeito": "2d8 de contusão",
+   "descricao": "Uma gota cai do alto com o peso de uma pedra. Dentro de casa, ela cai do teto, e ninguém sabe explicar.\nJogada: B.B.M · Alcance: 15 m",
+   "tags": [
+    "ataque",
+    "nuvem"
+   ]
+  },
+  {
+   "nome": "Mãos que Sobram",
+   "classes": [
+    "Puxa-Céu"
+   ],
+   "nivelMinimo": 3,
+   "evoluiDe": null,
+   "custoEssencia": 1,
+   "danoEfeito": "+2 em Bloqueio, mesmo preparando",
+   "descricao": "Reação: um par de braços conjura e o outro apara. Você se defende com +2 em Bloqueio, até no meio de um preparo.\nJogada: Bloqueio · Alcance: você",
+   "tags": [
+    "defesa",
+    "reação"
+   ]
+  },
+  {
+   "nome": "Orvalho Pesado",
+   "classes": [
+    "Puxa-Céu"
+   ],
+   "nivelMinimo": 5,
+   "evoluiDe": null,
+   "custoEssencia": 2,
+   "danoEfeito": "Voo, salto e corrida pela metade",
+   "descricao": "Uma nuvem do tamanho de um chapéu encharca o alvo. Se você vencer a disputa, ele voa, salta e anda só a metade. Quem passar uma vez perto de fogo se seca e se livra.\nJogada: B.B.M contra Reflexo · Alcance: 20 m · Duração: 3 rodadas",
+   "tags": [
+    "controle",
+    "nuvem"
+   ]
+  },
+  {
+   "nome": "Punhado de Granizo",
+   "classes": [
+    "Puxa-Céu"
+   ],
+   "nivelMinimo": 8,
+   "evoluiDe": "Pingo de Chumbo",
+   "custoEssencia": 4,
+   "danoEfeito": "4d6 de frio",
+   "descricao": "Você aperta a nuvem na mão e joga o gelo. Se o alvo estiver no ar, desce 5 metros, sem se ferir na descida.\nJogada: B.B.M · Alcance: 20 m · Sem gastar essência: 2d8",
+   "tags": [
+    "ataque",
+    "frio",
+    "nuvem"
+   ]
+  },
+  {
+   "nome": "Não Solta a Nuvem",
+   "classes": [
+    "Puxa-Céu"
+   ],
+   "nivelMinimo": 11,
+   "evoluiDe": "Mãos que Sobram",
+   "custoEssencia": 4,
+   "danoEfeito": "Reduz 1d8 do dano, +3 para manter o preparo",
+   "descricao": "Reação: dois braços seguram a magia enquanto os outros recebem a pancada. O dano cai 1d8. Se você estava preparando algo, o teste para não perder tem +3.\nJogada: não precisa · Alcance: você",
+   "tags": [
+    "defesa",
+    "reação"
+   ]
+  },
+  {
+   "nome": "Baixar o Teto",
+   "classes": [
+    "Puxa-Céu"
+   ],
+   "nivelMinimo": 14,
+   "evoluiDe": "Orvalho Pesado",
+   "custoEssencia": 5,
+   "danoEfeito": "Ninguém voa acima de 3 m",
+   "descricao": "As nuvens descem até a altura de um telhado, num raio de 15 metros. Quem estava alto é empurrado para baixo, sem dano, e fica ao alcance de uma lança. Quem sair desse espaço volta a subir.\nJogada: não precisa · Alcance: 15 m em volta · Duração: 3 rodadas",
+   "tags": [
+    "controle",
+    "nuvem"
+   ]
+  },
+  {
+   "nome": "A Nuvem Cai Inteira",
+   "classes": [
+    "Puxa-Céu"
+   ],
+   "nivelMinimo": 17,
+   "evoluiDe": "Punhado de Granizo",
+   "custoEssencia": 11,
+   "danoEfeito": "8d10 de contusão em área",
+   "descricao": "Uma nuvem despenca como um telhado, num círculo de 4 metros de raio. Quem estiver no ar vai junto até o chão e fica Caído. A sombra aparece uma rodada antes: dá tempo de correr.\nJogada: não precisa · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: 25 m · Sem gastar essência: 3d8 em 1 alvo, com B.B.M e sem preparo",
+   "tags": [
+    "ataque",
+    "área",
+    "nuvem"
+   ]
+  },
+  {
+   "nome": "Serviço Dobrado",
+   "classes": [
+    "Puxa-Céu"
+   ],
+   "nivelMinimo": 20,
+   "evoluiDe": "Não Solta a Nuvem",
+   "custoEssencia": 7,
+   "danoEfeito": "1 habilidade durante o preparo",
+   "descricao": "Dois braços puxam o céu e dois cuidam do resto. Na mesma vez em que começa a preparar uma magia, use outra habilidade sua que não peça preparo, pagando o custo das duas.\nJogada: a da outra habilidade · Alcance: você",
+   "tags": [
+    "defesa",
+    "arcano"
+   ]
+  },
+  {
+   "nome": "Nevoeiro de Chumbo",
+   "classes": [
+    "Puxa-Céu"
+   ],
+   "nivelMinimo": 23,
+   "evoluiDe": "Baixar o Teto",
+   "custoEssencia": 9,
+   "danoEfeito": "-3 em Esquiva e Reflexo em área",
+   "descricao": "Um nevoeiro grosso ocupa um círculo de 5 metros de raio e pesa nas costas dos inimigos. Eles têm -3 em Esquiva e Reflexo. Quem estiver no ar ali dentro desce ao chão, a menos que vença a disputa a cada vez.\nJogada: B.B.M contra Atletismo, só para quem voa · Alcance: 20 m · Duração: 3 rodadas",
+   "tags": [
+    "controle",
+    "área",
+    "nuvem"
+   ]
+  },
+  {
+   "nome": "Desabamento do Céu",
+   "classes": [
+    "Puxa-Céu"
+   ],
+   "nivelMinimo": 26,
+   "evoluiDe": "A Nuvem Cai Inteira",
+   "custoEssencia": 17,
+   "danoEfeito": "12d10 de contusão em área",
+   "descricao": "O céu inteiro desce um palmo, num círculo de 5 metros de raio, e um palmo de céu é muito. Durante 2 rodadas, ninguém levanta voo dali. Vista de longe, parece chuva.\nJogada: não precisa · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: 25 m · Duração: 2 rodadas · Sem gastar essência: 4d8 em 1 alvo, com B.B.M e sem preparo",
+   "tags": [
+    "ataque",
+    "área",
+    "nuvem"
+   ]
+  },
+  {
+   "nome": "Ombros de Quem Já Segurou",
+   "classes": [
+    "Puxa-Céu"
+   ],
+   "nivelMinimo": 29,
+   "evoluiDe": "Serviço Dobrado",
+   "custoEssencia": 10,
+   "danoEfeito": "Cada golpe perde 5, e o preparo não se perde",
+   "descricao": "Você trava os joelhos e vira coluna. Cada golpe contra você perde 5 de dano, e sofrer dano não desfaz a sua magia. Em troca, você não anda.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas",
+   "tags": [
+    "defesa"
+   ]
+  },
+  {
+   "nome": "Um Pedaço para Cada Um",
+   "classes": [
+    "Puxa-Céu"
+   ],
+   "nivelMinimo": 32,
+   "evoluiDe": "Nevoeiro de Chumbo",
+   "custoEssencia": 13,
+   "danoEfeito": "-3 em B.B.A e Reflexo, sem voar nem correr",
+   "descricao": "Você divide o peso do céu entre os inimigos num raio de 8 metros. Eles têm -3 em B.B.A e Reflexo e não voam, não saltam e não correm. A cada vez, quem vencer a disputa larga o seu pedaço.\nJogada: B.B.M contra Atletismo · Alcance: 8 m em volta · Duração: 3 rodadas",
+   "tags": [
+    "controle",
+    "área"
+   ]
+  },
+  {
+   "nome": "Devolver o Céu",
+   "classes": [
+    "Puxa-Céu"
+   ],
+   "nivelMinimo": 35,
+   "evoluiDe": null,
+   "custoEssencia": 22,
+   "danoEfeito": "16d10 de contusão em área",
+   "descricao": "Por uma rodada, você segura o céu sozinho, como o titã segurou. Depois devolve, num círculo de 8 metros de raio. Todos os inimigos ali ficam Caídos, e ninguém voa naquele lugar por 3 rodadas.\nJogada: não precisa · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: 40 m · Duração: 3 rodadas · Limite: 1 vez por combate",
+   "tags": [
+    "ataque",
+    "área",
+    "nuvem",
+    "final"
+   ]
+  },
+  {
+   "nome": "Cair em Cima",
+   "classes": [
+    "Rasante"
+   ],
+   "nivelMinimo": 1,
+   "evoluiDe": null,
+   "custoEssencia": null,
+   "danoEfeito": "Dano da arma + 1d4",
+   "descricao": "Você despenca sobre o alvo com a arma na frente. O dado extra vale se você começou a vez a pelo menos 3 metros de altura.\nJogada: B.B.A · Alcance: arma",
+   "tags": [
+    "ataque",
+    "voo"
+   ]
+  },
+  {
+   "nome": "Virar no Vento",
+   "classes": [
+    "Rasante"
+   ],
+   "nivelMinimo": 3,
+   "evoluiDe": null,
+   "custoEssencia": 1,
+   "danoEfeito": "+2 em Esquiva e sobe 3 m",
+   "descricao": "Reação: você inclina uma asa só e o golpe corta o ar. Você se defende com +2 em Esquiva e ganha 3 metros de altura.\nJogada: Esquiva · Alcance: você",
+   "tags": [
+    "defesa",
+    "voo",
+    "reação"
+   ]
+  },
+  {
+   "nome": "Deixar Cair",
+   "classes": [
+    "Rasante"
+   ],
+   "nivelMinimo": 5,
+   "evoluiDe": null,
+   "custoEssencia": 2,
+   "danoEfeito": "1d8 de contusão, sem revelar você",
+   "descricao": "Você solta uma pedra, um frasco vazio ou uma bota. De bem alto, até uma maçã dói, e o alvo não sabe de onde veio.\nJogada: B.B.A · Alcance: 30 m, de cima para baixo",
+   "tags": [
+    "ataque",
+    "truque"
+   ]
+  },
+  {
+   "nome": "Tocar e Subir",
+   "classes": [
+    "Rasante"
+   ],
+   "nivelMinimo": 8,
+   "evoluiDe": "Cair em Cima",
+   "custoEssencia": 3,
+   "danoEfeito": "Dano da arma + 1d6",
+   "descricao": "Você desce até 10 metros, acerta e volta para o alto, tudo na mesma vez. O alvo não reage à sua saída.\nJogada: B.B.A · Alcance: 10 m",
+   "tags": [
+    "ataque",
+    "voo"
+   ]
+  },
+  {
+   "nome": "Fora do Alcance",
+   "classes": [
+    "Rasante"
+   ],
+   "nivelMinimo": 11,
+   "evoluiDe": "Virar no Vento",
+   "custoEssencia": 3,
+   "danoEfeito": "+3 em Esquiva e sobe 10 m",
+   "descricao": "Reação: você se defende com +3 em Esquiva. Se o golpe errar, você sobe 10 metros. Lá de cima, acenar é opcional.\nJogada: Esquiva · Alcance: você",
+   "tags": [
+    "defesa",
+    "voo",
+    "reação"
+   ]
+  },
+  {
+   "nome": "Tomar da Mão",
+   "classes": [
+    "Rasante"
+   ],
+   "nivelMinimo": 14,
+   "evoluiDe": "Deixar Cair",
+   "custoEssencia": 5,
+   "danoEfeito": "Tira 1 objeto da mão do alvo",
+   "descricao": "Você passa voando e leva o cajado, a arma ou a lanterna que o alvo segura. O objeto não pode pesar mais do que você.\nJogada: Reflexo contra Reflexo · Alcance: 10 m",
+   "tags": [
+    "truque",
+    "voo"
+   ]
+  },
+  {
+   "nome": "Queda de Falcão",
+   "classes": [
+    "Rasante"
+   ],
+   "nivelMinimo": 17,
+   "evoluiDe": "Tocar e Subir",
+   "custoEssencia": 6,
+   "danoEfeito": "Dano da arma + 2d6",
+   "descricao": "Você cai em silêncio sobre um alvo só. Se ele estiver preparando uma magia, o teste para não perdê-la tem -3.\nJogada: B.B.A · Alcance: 20 m",
+   "tags": [
+    "ataque",
+    "voo"
+   ]
+  },
+  {
+   "nome": "Céu Não Guarda Pegada",
+   "classes": [
+    "Rasante"
+   ],
+   "nivelMinimo": 20,
+   "evoluiDe": "Fora do Alcance",
+   "custoEssencia": 6,
+   "danoEfeito": "+3 em Esquiva, sem rastro, cheiro nem som",
+   "descricao": "No alto não há chão para marcar, e o vento leva o resto. Enquanto você voar, ninguém acha você por rastro, cheiro ou som, só pela vista. Você tem +3 em Esquiva.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas",
+   "tags": [
+    "defesa",
+    "voo"
+   ]
+  },
+  {
+   "nome": "Lição de Voo",
+   "classes": [
+    "Rasante"
+   ],
+   "nivelMinimo": 23,
+   "evoluiDe": "Tomar da Mão",
+   "custoEssencia": 8,
+   "danoEfeito": "4d6 de queda e fica Caído",
+   "descricao": "Você agarra o alvo, sobe com ele por um instante e solta. Serve para quem tem até o dobro da sua altura. Aprender a voar é fácil; pousar é outra aula.\nJogada: B.B.A contra Atletismo · Alcance: 10 m",
+   "tags": [
+    "ataque",
+    "voo"
+   ]
+  },
+  {
+   "nome": "Risco no Céu",
+   "classes": [
+    "Rasante"
+   ],
+   "nivelMinimo": 26,
+   "evoluiDe": "Queda de Falcão",
+   "custoEssencia": 9,
+   "danoEfeito": "Dano da arma + 3d8 em linha",
+   "descricao": "Você cruza o campo a um palmo do chão, rápido como uma risca de giz. Uma jogada vale para todos na linha, e você termina a vez no alto.\nJogada: B.B.A · Alcance: linha de 20 m",
+   "tags": [
+    "ataque",
+    "área",
+    "voo"
+   ]
+  },
+  {
+   "nome": "Dono da Altura",
+   "classes": [
+    "Rasante"
+   ],
+   "nivelMinimo": 29,
+   "evoluiDe": "Céu Não Guarda Pegada",
+   "custoEssencia": 9,
+   "danoEfeito": "Golpe corpo a corpo não alcança você",
+   "descricao": "Você desce, bate e sobe antes que a resposta chegue. Golpe corpo a corpo não alcança você, a não ser de quem também voa. Flecha, magia e pedra continuam chegando.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas",
+   "tags": [
+    "defesa",
+    "voo"
+   ]
+  },
+  {
+   "nome": "Chuva Escolhida",
+   "classes": [
+    "Rasante"
+   ],
+   "nivelMinimo": 32,
+   "evoluiDe": "Lição de Voo",
+   "custoEssencia": 11,
+   "danoEfeito": "5d8 de contusão em área",
+   "descricao": "Você vira uma bolsa inteira de pedras e pregos lá de cima, num círculo de 4 metros de raio. Uma jogada vale para todos, e você sabe exatamente onde não acertar: seus aliados não levam nada.\nJogada: B.B.A · Alcance: 30 m, de cima para baixo",
+   "tags": [
+    "ataque",
+    "área"
+   ]
+  },
+  {
+   "nome": "O Sol nas Costas",
+   "classes": [
+    "Rasante"
+   ],
+   "nivelMinimo": 35,
+   "evoluiDe": null,
+   "custoEssencia": 20,
+   "danoEfeito": "Dano da arma + 6d8",
+   "descricao": "Nesta vez você sobe até sumir na luz, e nada alcança você lá. Na próxima, cai sobre um alvo: role o d20 duas vezes e fique com o melhor. Quem estiver a até 3 metros dele fica Caído com o estrondo.\nJogada: B.B.A · Alcance: 100 m · Duração: até a sua próxima vez · Limite: 1 vez por combate",
+   "tags": [
+    "ataque",
+    "voo",
+    "final"
+   ]
+  },
+  {
+   "nome": "Lâmina de Vento",
+   "classes": [
+    "Colhedor de Ar"
+   ],
+   "nivelMinimo": 1,
+   "evoluiDe": null,
+   "custoEssencia": null,
+   "danoEfeito": "2d8 de vento",
+   "descricao": "Você estica o ar entre dois dedos e solta. Corta sem deixar marca na roupa.\nJogada: B.B.M · Alcance: 15 m",
+   "tags": [
+    "ataque",
+    "vento"
+   ]
+  },
+  {
+   "nome": "Travesseiro de Ar",
+   "classes": [
+    "Colhedor de Ar"
+   ],
+   "nivelMinimo": 3,
+   "evoluiDe": null,
+   "custoEssencia": 1,
+   "danoEfeito": "Reduz 1d4 do dano",
+   "descricao": "Reação: o ar engrossa na frente do golpe. O dano cai 1d4, e quedas de até 10 metros não machucam você nem quem estiver ao seu lado.\nJogada: não precisa · Alcance: 2 m",
+   "tags": [
+    "defesa",
+    "vento",
+    "reação"
+   ]
+  },
+  {
+   "nome": "Roubar a Palavra",
+   "classes": [
+    "Colhedor de Ar"
+   ],
+   "nivelMinimo": 5,
+   "evoluiDe": null,
+   "custoEssencia": 2,
+   "danoEfeito": "1 alvo sem voz e sem sopro",
+   "descricao": "Você puxa o ar da garganta de alguém. Se vencer a disputa, ele não fala, não canta, não ruge e não sopra nada até a sua próxima vez.\nJogada: B.B.M contra Resistência · Alcance: 15 m · Duração: até a sua próxima vez",
+   "tags": [
+    "controle",
+    "fôlego"
+   ]
+  },
+  {
+   "nome": "Tapa do Vazio",
+   "classes": [
+    "Colhedor de Ar"
+   ],
+   "nivelMinimo": 8,
+   "evoluiDe": "Lâmina de Vento",
+   "custoEssencia": 4,
+   "danoEfeito": "4d6 de vento e empurra 5 m",
+   "descricao": "Você tira o ar de um lado do alvo, e o ar do outro lado corre para ocupar o lugar. O alvo está no caminho.\nJogada: B.B.M · Alcance: 15 m · Sem gastar essência: 2d8",
+   "tags": [
+    "ataque",
+    "vento"
+   ]
+  },
+  {
+   "nome": "Mudar o Vento",
+   "classes": [
+    "Colhedor de Ar"
+   ],
+   "nivelMinimo": 11,
+   "evoluiDe": "Travesseiro de Ar",
+   "custoEssencia": 4,
+   "danoEfeito": "Reduz 2d6 do dano",
+   "descricao": "Reação: uma rajada pega de lado a flecha, o sopro ou o golpe que vinha para você ou para um aliado. O dano cai 2d6.\nJogada: não precisa · Alcance: 10 m",
+   "tags": [
+    "defesa",
+    "vento",
+    "reação"
+   ]
+  },
+  {
+   "nome": "Apagar Tudo",
+   "classes": [
+    "Colhedor de Ar"
+   ],
+   "nivelMinimo": 14,
+   "evoluiDe": "Roubar a Palavra",
+   "custoEssencia": 5,
+   "danoEfeito": "Todo fogo num raio de 10 m apaga",
+   "descricao": "Sem ar, chama nenhuma vive. Tochas, incêndios e corpos em chamas se apagam, e nada acende ali enquanto durar. Se o fogo for de alguém, você precisa vencer a disputa contra ele.\nJogada: B.B.M contra B.B.M ou Resistência · Alcance: 10 m em volta · Duração: 2 rodadas",
+   "tags": [
+    "controle",
+    "fôlego"
+   ]
+  },
+  {
+   "nome": "Bolha Vazia",
+   "classes": [
+    "Colhedor de Ar"
+   ],
+   "nivelMinimo": 17,
+   "evoluiDe": "Tapa do Vazio",
+   "custoEssencia": 11,
+   "danoEfeito": "8d10 de sufoco em área",
+   "descricao": "Uma bolha sem ar se fecha num círculo de 4 metros de raio e estoura para dentro. Apaga todo fogo ali. Os ouvidos percebem antes dos olhos: dá para correr.\nJogada: não precisa · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: 20 m · Sem gastar essência: 3d8 em 1 alvo, com B.B.M e sem preparo",
+   "tags": [
+    "ataque",
+    "área",
+    "vento"
+   ]
+  },
+  {
+   "nome": "Fôlego Emprestado",
+   "classes": [
+    "Colhedor de Ar"
+   ],
+   "nivelMinimo": 20,
+   "evoluiDe": "Mudar o Vento",
+   "custoEssencia": 7,
+   "danoEfeito": "Cada golpe à distância perde 6",
+   "descricao": "Você e os aliados respiram do seu ar: gás, fumaça e água não sufocam ninguém. O vento gira em volta de vocês, e cada flecha, pedra ou sopro perde 6 de dano.\nJogada: não precisa · Alcance: 5 m em volta · Duração: 3 rodadas",
+   "tags": [
+    "defesa",
+    "apoio",
+    "vento"
+   ]
+  },
+  {
+   "nome": "Ar de Montanha",
+   "classes": [
+    "Colhedor de Ar"
+   ],
+   "nivelMinimo": 23,
+   "evoluiDe": "Apagar Tudo",
+   "custoEssencia": 9,
+   "danoEfeito": "-3 em B.B.A e B.B.M em área",
+   "descricao": "O lugar passa a ter o ar do pico mais alto. Os inimigos num raio de 5 metros têm -3 em B.B.A e B.B.M e não correm. Quem vencer Resistência contra o seu B.B.M na própria vez se acostuma.\nJogada: B.B.M contra Resistência · Alcance: 20 m · Duração: 3 rodadas",
+   "tags": [
+    "controle",
+    "área",
+    "fôlego"
+   ]
+  },
+  {
+   "nome": "Alto Demais",
+   "classes": [
+    "Colhedor de Ar"
+   ],
+   "nivelMinimo": 26,
+   "evoluiDe": "Bolha Vazia",
+   "custoEssencia": 17,
+   "danoEfeito": "12d10 de sufoco em área",
+   "descricao": "Por um instante, um círculo de 5 metros de raio vai parar acima das nuvens, sem sair do lugar. Os inimigos ali ficam Atordoados. O frio que sobra dura até a noite.\nJogada: não precisa · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: 25 m · Duração: 1 rodada · Sem gastar essência: 4d8 em 1 alvo, com B.B.M e sem preparo",
+   "tags": [
+    "ataque",
+    "área",
+    "vento"
+   ]
+  },
+  {
+   "nome": "Carona no Vento",
+   "classes": [
+    "Colhedor de Ar"
+   ],
+   "nivelMinimo": 29,
+   "evoluiDe": "Fôlego Emprestado",
+   "custoEssencia": 10,
+   "danoEfeito": "Até 4 aliados voam",
+   "descricao": "O vento pega o grupo pela gola. Até 4 aliados voam com a metade do seu deslocamento e descem devagar quando acaba. Atlas incluídos, com alguma reclamação do vento.\nJogada: não precisa · Alcance: 10 m · Duração: 3 rodadas",
+   "tags": [
+    "apoio",
+    "voo",
+    "vento"
+   ]
+  },
+  {
+   "nome": "Onde Nada Respira",
+   "classes": [
+    "Colhedor de Ar"
+   ],
+   "nivelMinimo": 32,
+   "evoluiDe": "Ar de Montanha",
+   "custoEssencia": 13,
+   "danoEfeito": "-3 em todos os testes, sem fogo e sem voz",
+   "descricao": "Num raio de 8 metros, só você respira por direito, e empresta aos aliados. Os inimigos ali têm -3 em todos os testes, não falam e não acendem nada. Basta sair do círculo para respirar.\nJogada: não precisa · Alcance: 8 m em volta · Duração: 3 rodadas",
+   "tags": [
+    "controle",
+    "área",
+    "fôlego"
+   ]
+  },
+  {
+   "nome": "Um Só Suspiro",
+   "classes": [
+    "Colhedor de Ar"
+   ],
+   "nivelMinimo": 35,
+   "evoluiDe": null,
+   "custoEssencia": 22,
+   "danoEfeito": "16d10 de sufoco em área",
+   "descricao": "Você inspira, e o ar de um círculo de 8 metros de raio vem todo para você. Os inimigos ali ficam Atordoados, e nenhum fogo sobra aceso. Depois você solta o ar, e seus aliados num raio de 10 metros se livram do Atordoado e do Amedrontado.\nJogada: não precisa · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: 40 m · Duração: 1 rodada · Limite: 1 vez por combate",
+   "tags": [
+    "ataque",
+    "área",
+    "fôlego",
+    "final"
+   ]
+  },
+  {
+   "nome": "Tapa de Asa",
+   "classes": [
+    "Asa-Abrigo"
+   ],
+   "nivelMinimo": 1,
+   "evoluiDe": null,
+   "custoEssencia": null,
+   "danoEfeito": "Dano da arma e empurra 3 m",
+   "descricao": "A asa chega antes da arma. Se acertar, o alvo vai parar 3 metros mais longe de quem você protege.\nJogada: B.B.A · Alcance: arma",
+   "tags": [
+    "ataque"
+   ]
+  },
+  {
+   "nome": "Asa na Frente",
+   "classes": [
+    "Asa-Abrigo"
+   ],
+   "nivelMinimo": 3,
+   "evoluiDe": null,
+   "custoEssencia": 1,
+   "danoEfeito": "+2 em Esquiva para 1 aliado",
+   "descricao": "Reação: você abre a asa diante do rosto de quem ia atacar. O aliado ao seu lado se defende com +2 em Esquiva. O inimigo cospe penas.\nJogada: a defesa do aliado · Alcance: 2 m",
+   "tags": [
+    "defesa",
+    "reação"
+   ]
+  },
+  {
+   "nome": "Dar uma Pena",
+   "classes": [
+    "Asa-Abrigo"
+   ],
+   "nivelMinimo": 5,
+   "evoluiDe": null,
+   "custoEssencia": 2,
+   "danoEfeito": "Você sente onde e como está 1 aliado",
+   "descricao": "Você tira uma pena e dá a alguém. Enquanto ele a guardar, você sabe para que lado ele está e se corre perigo, mesmo longe ou em outro plano.\nJogada: não precisa · Alcance: toque · Duração: até descansar",
+   "tags": [
+    "pena",
+    "apoio"
+   ]
+  },
+  {
+   "nome": "Rajada Curta",
+   "classes": [
+    "Asa-Abrigo"
+   ],
+   "nivelMinimo": 8,
+   "evoluiDe": "Tapa de Asa",
+   "custoEssencia": 3,
+   "danoEfeito": "Dano da arma + 1d6, empurra 5 m",
+   "descricao": "Duas batidas de asa e um golpe no meio. O alvo é empurrado 5 metros, e fumaça ou gás em volta de você se espalham.\nJogada: B.B.A · Alcance: arma",
+   "tags": [
+    "ataque",
+    "vento"
+   ]
+  },
+  {
+   "nome": "Pena por Pena",
+   "classes": [
+    "Asa-Abrigo"
+   ],
+   "nivelMinimo": 11,
+   "evoluiDe": "Asa na Frente",
+   "custoEssencia": 3,
+   "danoEfeito": "Reduz 2d6 do dano",
+   "descricao": "Reação: suas penas pegam o que vinha pelo ar contra um aliado, seja flecha, faísca ou estilhaço, e ainda o golpe que vinha junto. O dano cai 2d6. Elas crescem de novo.\nJogada: não precisa · Alcance: 5 m",
+   "tags": [
+    "defesa",
+    "reação"
+   ]
+  },
+  {
+   "nome": "Chegar Primeiro",
+   "classes": [
+    "Asa-Abrigo"
+   ],
+   "nivelMinimo": 14,
+   "evoluiDe": "Dar uma Pena",
+   "custoEssencia": 5,
+   "danoEfeito": "+3 em Reflexo e troca de lugar",
+   "descricao": "Reação: quando alguém com a sua pena vai ser atingido, você voa até 20 metros e chega antes. O golpe passa a ser contra você, e você se defende com +3 em Reflexo.\nJogada: Reflexo · Alcance: 20 m",
+   "tags": [
+    "pena",
+    "movimento",
+    "reação"
+   ]
+  },
+  {
+   "nome": "Vendaval de Duas Asas",
+   "classes": [
+    "Asa-Abrigo"
+   ],
+   "nivelMinimo": 17,
+   "evoluiDe": "Rajada Curta",
+   "custoEssencia": 6,
+   "danoEfeito": "Dano da arma + 1d8 em até 3 alvos",
+   "descricao": "Você gira no lugar com as asas abertas. Até 3 inimigos próximos levam o golpe, com uma jogada para todos, e são empurrados 5 metros.\nJogada: B.B.A · Alcance: 3 m",
+   "tags": [
+    "ataque",
+    "área",
+    "vento"
+   ]
+  },
+  {
+   "nome": "Ninho Fechado",
+   "classes": [
+    "Asa-Abrigo"
+   ],
+   "nivelMinimo": 20,
+   "evoluiDe": "Pena por Pena",
+   "custoEssencia": 6,
+   "danoEfeito": "Cada golpe perde 4, e ninguém é levado dali",
+   "descricao": "Suas asas se fecham em volta de até 4 aliados. Cada golpe contra eles perde 4 de dano, e ninguém pode ser puxado, trocado de lugar ou levado para outro plano. Quem tenta aparecer dentro do ninho aparece do lado de fora.\nJogada: não precisa · Alcance: 3 m em volta · Duração: 3 rodadas",
+   "tags": [
+    "defesa",
+    "apoio"
+   ]
+  },
+  {
+   "nome": "Vem Comigo",
+   "classes": [
+    "Asa-Abrigo"
+   ],
+   "nivelMinimo": 23,
+   "evoluiDe": "Chegar Primeiro",
+   "custoEssencia": 8,
+   "danoEfeito": "Traz 1 aliado para perto de você",
+   "descricao": "Você puxa a pena de longe, como quem puxa uma linha. O aliado que a guarda aparece ao seu lado, solto de corda, mão ou grade, mesmo que estivesse em outro plano.\nJogada: não precisa · Alcance: 50 m",
+   "tags": [
+    "pena",
+    "movimento",
+    "apoio"
+   ]
+  },
+  {
+   "nome": "Ninguém Toca no Ninho",
+   "classes": [
+    "Asa-Abrigo"
+   ],
+   "nivelMinimo": 26,
+   "evoluiDe": "Vendaval de Duas Asas",
+   "custoEssencia": 9,
+   "danoEfeito": "Dano da arma + 3d8 em área",
+   "descricao": "Você passa como um raio em volta do grupo. Todo inimigo ao lado de um aliado seu leva o golpe, com uma jogada para todos, e é empurrado 5 metros.\nJogada: B.B.A · Alcance: 8 m em volta",
+   "tags": [
+    "ataque",
+    "área"
+   ]
+  },
+  {
+   "nome": "Devolver o Sopro",
+   "classes": [
+    "Asa-Abrigo"
+   ],
+   "nivelMinimo": 29,
+   "evoluiDe": "Ninho Fechado",
+   "custoEssencia": 9,
+   "danoEfeito": "Anula e devolve 4d6",
+   "descricao": "Reação: você bate as asas contra um sopro, uma nuvem ou um projétil lançado em alguém a até 10 metros. Ele não fere ninguém, e quem o lançou leva 4d6. Magia pede disputa.\nJogada: não precisa; contra magia, Reflexo contra B.B.M · Alcance: 10 m",
+   "tags": [
+    "defesa",
+    "vento",
+    "reação"
+   ]
+  },
+  {
+   "nome": "Uma Pena para Cada Um",
+   "classes": [
+    "Asa-Abrigo"
+   ],
+   "nivelMinimo": 32,
+   "evoluiDe": "Vem Comigo",
+   "custoEssencia": 11,
+   "danoEfeito": "Anula 1 golpe de cada aliado",
+   "descricao": "Até 4 aliados recebem uma pena que brilha. O primeiro golpe que acertar cada um não causa dano: a pena se parte no lugar dele.\nJogada: não precisa · Alcance: 20 m · Duração: 3 rodadas",
+   "tags": [
+    "pena",
+    "defesa",
+    "apoio"
+   ]
+  },
+  {
+   "nome": "As Asas de Antes",
+   "classes": [
+    "Asa-Abrigo"
+   ],
+   "nivelMinimo": 35,
+   "evoluiDe": null,
+   "custoEssencia": 20,
+   "danoEfeito": "Cada golpe contra o grupo perde 8",
+   "descricao": "Suas asas voltam ao tamanho que tinham antes do castigo e cobrem um círculo de 10 metros de raio. Cada golpe contra um aliado ali perde 8 de dano, e ninguém é levado embora. Uma vez por rodada, quem atacar um deles leva dano da arma + 3d8 e é empurrado 10 metros.\nJogada: B.B.A · Alcance: 10 m em volta · Duração: 3 rodadas · Limite: 1 vez por combate",
+   "tags": [
+    "defesa",
+    "apoio",
+    "ataque",
+    "final"
+   ]
+  }
+ ]
+}

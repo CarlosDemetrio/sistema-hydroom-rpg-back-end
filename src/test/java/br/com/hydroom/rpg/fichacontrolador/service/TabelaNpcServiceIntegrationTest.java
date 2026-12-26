@@ -133,6 +133,26 @@ class TabelaNpcServiceIntegrationTest extends ContratoMvcTestBase {
     }
 
     @Test
+    @DisplayName("Excluir um atributo não tira as de fábrica da tabela; a mudada pelo Mestre continua personalizada")
+    void atributoExcluido() throws Exception {
+        semPercentual();
+        atualizar("Elite (Físico)", "{\"valoresAtributo\":[{\"atributoId\":%d,\"valorBase\":9}]}"
+                .formatted(atributo("FOR"))).andExpect(status().isOk());
+        como(mestre, delete("/api/v1/configuracoes/atributos/{id}", atributo("AST")))
+                .andExpect(status().isNoContent());
+
+        assertThat(JsonPath.<List<Integer>>read(dificuldades(jogo.getId()), "$[*].percentual"))
+                .containsExactly(70, 100, 130, 0, 200, 70, 100, 130, 160, 200);
+
+        String medio = dificuldades(jogo.getId());
+        List<Number> agi = JsonPath.read(medio, "$[1].valoresAtributo[?(@.atributoAbreviacao != 'AGI')].atributoId");
+        String valores = agi.stream().map(id -> "{\"atributoId\":%d,\"valorBase\":4}".formatted(id.longValue()))
+                .collect(java.util.stream.Collectors.joining(","));
+        atualizar("Médio (Físico)", "{\"valoresAtributo\":[" + valores + "]}").andExpect(status().isOk())
+                .andExpect(jsonPath("$.percentual").value(0));
+    }
+
+    @Test
     @DisplayName("Atributo para no máximo; com tudo zero a divisão é igual")
     void maximoETudoZero() throws Exception {
         salvar(celulaJson(0, 0, 1, "9999", "null")).andExpect(status().isOk());

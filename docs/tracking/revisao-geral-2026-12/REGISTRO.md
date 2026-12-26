@@ -854,3 +854,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - BE-105 integrado em fix/revisao-geral (8b7f9edf); nenhum consumidor dependia da ficha de jogo apagado. Tamborim dispensado. Suíte inteira de novo.
 - Telas de itens: 6 ajustes entregues (0bc9d795, 657 verdes): 3a final Marimba. FE-173 (dois Mestres nos modelos de companheiro): Tabuleiro, branch fix/fe-modelos-conferencia.
 - Lote 6 congelado: suíte do servidor 2533 e das telas 5527, 0 falhas; varredura limpa. Falta o Vigia.
+- Telas de itens e kits APROVADAS (Marimba, 0bc9d795). Itens e kits completos nos dois lados, esperando o ok do dono (catálogo e ícones; preço dividido em jogo antigo). Fila: identificador por pedido no servidor para não duplicar item. Complemento pequeno com o Tabuleiro: "Fechar" liberado após 20 s em Trazer itens.

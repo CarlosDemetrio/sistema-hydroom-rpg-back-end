@@ -13,14 +13,23 @@ public record AtualizarRegrasJogoRequest(Map<ParteDoJogo, Boolean> partes, Boole
                                          Boolean subirNivelRecupera, Integer dadoTeste,
                                          EvolucaoCompanheiro evolucaoCompanheiro,
                                          /* 0 tira o limite */
-                                         Integer limiteCompanheiros) {
+                                         Integer limiteCompanheiros, Boolean entradaComAprovacao) {
+
+    public AtualizarRegrasJogoRequest(Map<ParteDoJogo, Boolean> partes, Boolean danoMembroAfetaVidaTotal,
+                                      ModoCustoVantagem modoCustoVantagem,
+                                      Long atributoVidaId, Long atributoEssenciaId, Long atributoCargaId,
+                                      Boolean subirNivelRecupera, Integer dadoTeste,
+                                      EvolucaoCompanheiro evolucaoCompanheiro, Integer limiteCompanheiros) {
+        this(partes, danoMembroAfetaVidaTotal, modoCustoVantagem, atributoVidaId, atributoEssenciaId,
+                atributoCargaId, subirNivelRecupera, dadoTeste, evolucaoCompanheiro, limiteCompanheiros, null);
+    }
 
     public AtualizarRegrasJogoRequest(Map<ParteDoJogo, Boolean> partes, Boolean danoMembroAfetaVidaTotal,
                                       ModoCustoVantagem modoCustoVantagem,
                                       Long atributoVidaId, Long atributoEssenciaId, Long atributoCargaId,
                                       Boolean subirNivelRecupera, Integer dadoTeste) {
         this(partes, danoMembroAfetaVidaTotal, modoCustoVantagem,
-                atributoVidaId, atributoEssenciaId, atributoCargaId, subirNivelRecupera, dadoTeste, null, null);
+                atributoVidaId, atributoEssenciaId, atributoCargaId, subirNivelRecupera, dadoTeste, null, null, null);
     }
 
     public AtualizarRegrasJogoRequest(Map<ParteDoJogo, Boolean> partes, Boolean danoMembroAfetaVidaTotal,
@@ -28,22 +37,22 @@ public record AtualizarRegrasJogoRequest(Map<ParteDoJogo, Boolean> partes, Boole
                                       Long atributoVidaId, Long atributoEssenciaId, Long atributoCargaId,
                                       Boolean subirNivelRecupera) {
         this(partes, danoMembroAfetaVidaTotal, modoCustoVantagem,
-                atributoVidaId, atributoEssenciaId, atributoCargaId, subirNivelRecupera, null, null, null);
+                atributoVidaId, atributoEssenciaId, atributoCargaId, subirNivelRecupera, null, null, null, null);
     }
 
     public AtualizarRegrasJogoRequest(Map<ParteDoJogo, Boolean> partes, Boolean danoMembroAfetaVidaTotal,
                                       ModoCustoVantagem modoCustoVantagem,
                                       Long atributoVidaId, Long atributoEssenciaId, Long atributoCargaId) {
         this(partes, danoMembroAfetaVidaTotal, modoCustoVantagem,
-                atributoVidaId, atributoEssenciaId, atributoCargaId, null, null, null, null);
+                atributoVidaId, atributoEssenciaId, atributoCargaId, null, null, null, null, null);
     }
 
     public AtualizarRegrasJogoRequest(Map<ParteDoJogo, Boolean> partes, Boolean danoMembroAfetaVidaTotal,
                                       ModoCustoVantagem modoCustoVantagem) {
-        this(partes, danoMembroAfetaVidaTotal, modoCustoVantagem, null, null, null, null, null, null, null);
+        this(partes, danoMembroAfetaVidaTotal, modoCustoVantagem, null, null, null, null, null, null, null, null);
     }
 
     public AtualizarRegrasJogoRequest(Map<ParteDoJogo, Boolean> partes, Boolean danoMembroAfetaVidaTotal) {
-        this(partes, danoMembroAfetaVidaTotal, null, null, null, null, null, null, null, null);
+        this(partes, danoMembroAfetaVidaTotal, null, null, null, null, null, null, null, null, null);
     }
 }

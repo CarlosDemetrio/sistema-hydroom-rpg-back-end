@@ -53,7 +53,8 @@ public class PartesDoJogoService {
                 !Boolean.FALSE.equals(regras.getSubirNivelRecupera()),
                 Objects.requireNonNullElse(regras.getDadoTeste(), 20),
                 Objects.requireNonNullElse(regras.getEvolucaoCompanheiro(), EvolucaoCompanheiro.NIVEL_DO_DONO),
-                regras.getLimiteCompanheiros());
+                regras.getLimiteCompanheiros(),
+                Boolean.TRUE.equals(regras.getEntradaComAprovacao()));
     }
 
     private static Long id(AtributoConfig atributo) {

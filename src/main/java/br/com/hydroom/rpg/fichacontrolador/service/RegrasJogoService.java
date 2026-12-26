@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.config.defaults.EscadaPadrao;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.EscadaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.ConfigExportResponse.EtapaExport;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.ConfigExportResponse.RenascimentoExport;
@@ -85,7 +86,8 @@ public class RegrasJogoService {
                 partes.danoMembroAfetaVidaTotal(), ligadas,
                 partes.modoCustoVantagem(),
                 efetivos.vida(), efetivos.essencia(), efetivos.carga(), partes.subirNivelRecupera(),
-                partes.dadoTeste(), partes.evolucaoCompanheiro(), partes.limiteCompanheiros());
+                partes.dadoTeste(), partes.evolucaoCompanheiro(), partes.limiteCompanheiros(),
+                partes.entradaComAprovacao());
     }
 
     /** Recalcula as fichas só quando algo mudou de fato. */
@@ -116,6 +118,8 @@ public class RegrasJogoService {
         Boolean recupera = request.subirNivelRecupera();
         boolean mudaRecupera = recupera != null && recupera != antes.subirNivelRecupera();
 
+        Boolean aprovacao = request.entradaComAprovacao();
+        boolean mudaEntrada = aprovacao != null && aprovacao != antes.entradaComAprovacao();
         EvolucaoCompanheiro evolucao = request.evolucaoCompanheiro();
         boolean mudaEvolucao = evolucao != null && evolucao != antes.evolucaoCompanheiro();
         boolean voltaAoNivelDoDono = mudaEvolucao && evolucao == EvolucaoCompanheiro.NIVEL_DO_DONO;
@@ -151,7 +155,8 @@ public class RegrasJogoService {
                 .anyMatch(parte -> !SEM_RECALCULO.contains(parte)) || mudaVida || mudaPapel;
 
         if (mudaCalculo || mudaParte || mudaDado || mudaModo || mudaRecupera
-                || mudaEvolucao || mudaLimite || !escolhas.isEmpty()) {
+                || mudaEvolucao || mudaLimite || mudaEntrada
+                || !escolhas.isEmpty()) {
             // Trocar a evolução espera o XP que está sendo dado, e trava todas, na ordem, antes de gravar a primeira
             if (mudaModo || mudaEvolucao) {
                 esperarCompras(jogoId);
@@ -170,6 +175,9 @@ public class RegrasJogoService {
             }
             if (mudaRecupera) {
                 regras.setSubirNivelRecupera(recupera);
+            }
+            if (mudaEntrada) {
+                regras.setEntradaComAprovacao(aprovacao);
             }
             if (mudaDado) {
                 regras.setDadoTeste(dado);
@@ -283,14 +291,22 @@ public class RegrasJogoService {
     }
 
     private static boolean voltarEscadaAoPadrao(RegrasJogo regras) {
-        boolean tinha = regras.getEtapasRenascimento() != null || regras.getEtapasAscensao() != null;
+        boolean tinha = regras.getEtapasRenascimento() != null || regras.getEtapasAscensao() != null
+                || regras.getGloriaPorCiclo() != null || regras.getGloriaParaAscender() != null
+                || regras.getGanhaCom20() != null || regras.getPerdeNoFim() != null;
         regras.setEtapasRenascimento(null);
         regras.setEtapasAscensao(null);
+        regras.setGloriaPorCiclo(null);
+        regras.setGloriaParaAscender(null);
+        regras.setGanhaCom20(null);
+        regras.setPerdeNoFim(null);
         return tinha;
     }
 
     private boolean trocarEscada(Long jogoId, RegrasJogo regras, EscadaRequest request) {
-        // Confere as duas listas antes de mexer em qualquer campo
+        // Confere tudo antes de mexer em qualquer campo
+        gloria(request.gloriaPorCiclo());
+        gloria(request.gloriaParaAscender());
         Set<Long> dados = dadoRepository.findByJogoIdOrderByOrdemExibicao(jogoId).stream()
                 .map(DadoProspeccaoConfig::getId).collect(Collectors.toSet());
         List<EtapaRenascimento> renascimento = etapas(request.renascimento(), dados);
@@ -304,7 +320,36 @@ public class RegrasJogoService {
             regras.setEtapasAscensao(ascensao);
             mudou = true;
         }
+        Integer porCiclo = gloria(request.gloriaPorCiclo());
+        if (porCiclo != null && porCiclo != Objects.requireNonNullElse(
+                regras.getGloriaPorCiclo(), EscadaPadrao.GLORIA_POR_CICLO).intValue()) {
+            regras.setGloriaPorCiclo(porCiclo);
+            mudou = true;
+        }
+        Integer paraAscender = gloria(request.gloriaParaAscender());
+        if (paraAscender != null && paraAscender != Objects.requireNonNullElse(
+                regras.getGloriaParaAscender(), EscadaPadrao.GLORIA_PARA_ASCENDER).intValue()) {
+            regras.setGloriaParaAscender(paraAscender);
+            mudou = true;
+        }
+        Boolean ganha = request.ganhaCom20();
+        if (ganha != null && ganha == Boolean.FALSE.equals(regras.getGanhaCom20())) {
+            regras.setGanhaCom20(ganha);
+            mudou = true;
+        }
+        Boolean perde = request.perdeNoFim();
+        if (perde != null && perde == Boolean.FALSE.equals(regras.getPerdeNoFim())) {
+            regras.setPerdeNoFim(perde);
+            mudou = true;
+        }
         return mudou;
+    }
+
+    private static Integer gloria(Integer pedida) {
+        if (pedida != null && (pedida < 0 || pedida > 999)) {
+            throw new BusinessException("A Glória vai de 0 a 999.");
+        }
+        return pedida;
     }
 
     /** O arquivo de importação não passa pela validação do pedido: os limites se repetem aqui. */
@@ -333,7 +378,9 @@ public class RegrasJogoService {
         Map<Long, String> nomes = dadoRepository.findByJogoIdOrderByOrdemExibicao(jogoId).stream()
                 .collect(Collectors.toMap(DadoProspeccaoConfig::getId, DadoProspeccaoConfig::getNome));
         return new RenascimentoExport(exportar(regras.getEtapasRenascimento(), nomes),
-                exportar(regras.getEtapasAscensao(), nomes));
+                exportar(regras.getEtapasAscensao(), nomes),
+                regras.getGloriaPorCiclo(), regras.getGloriaParaAscender(),
+                regras.getGanhaCom20(), regras.getPerdeNoFim());
     }
 
     private static List<EtapaExport> exportar(List<EtapaRenascimento> etapas, Map<Long, String> nomes) {
@@ -352,10 +399,16 @@ public class RegrasJogoService {
                 .collect(Collectors.toMap(d -> d.getNome().toLowerCase(Locale.ROOT), DadoProspeccaoConfig::getId,
                         (primeiro, outro) -> primeiro));
         salvarEscada(jogoId, new EscadaRequest(importar(arquivo.renascimento(), ids),
-                importar(arquivo.ascensao(), ids), false));
+                importar(arquivo.ascensao(), ids), false,
+                arquivo.gloriaPorCiclo(), arquivo.gloriaParaAscender(),
+                arquivo.ganhaCom20(), arquivo.perdeNoFim()));
     }
 
     private static List<EscadaRequest.Etapa> importar(List<EtapaExport> etapas, Map<String, Long> ids) {
+        // O arquivo não passa pela validação dos campos: a etapa vazia é recusada aqui
+        if (etapas != null && etapas.stream().anyMatch(Objects::isNull)) {
+            throw new BusinessException("O arquivo tem uma etapa vazia na escada.");
+        }
         return etapas == null ? null : etapas.stream()
                 .map(e -> new EscadaRequest.Etapa(
                         e.dadoNome() == null ? null : ids.get(e.dadoNome().toLowerCase(Locale.ROOT)),
@@ -425,7 +478,9 @@ public class RegrasJogoService {
             case AMEACA -> "exists (select 1 from FichaAmeaca a where a.ficha = f and a.total > 0)";
             case PROSPECCAO -> "exists (select 1 from FichaProspeccao p where p.ficha = f and p.quantidade > 0) "
                     + "or exists (select 1 from ProspeccaoUso u "
-                    + "where u.fichaProspeccao.ficha = f and u.status = :pendente)";
+                    + "where u.fichaProspeccao.ficha = f and u.status = :pendente) "
+                    + "or exists (select 1 from FichaProspeccaoGanho g where g.ficha = f and "
+                    + SaldoDaSessao.GANHO_COM_SALDO + ")";
             case APTIDOES -> "exists (select 1 from FichaAptidao a where a.ficha = f and a.base > 0)";
             case CONDICOES -> "exists (select 1 from FichaCondicao c where c.ficha = f)";
             case RENASCIMENTO -> "f.renascimentos > 0 or coalesce(f.ascensoes, 0) > 0";

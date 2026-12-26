@@ -46,4 +46,12 @@ public class ProspeccaoUso extends BaseEntity {
     @Column(name = "status", nullable = false, length = 20)
     @Builder.Default
     private ProspeccaoUsoStatus status = ProspeccaoUsoStatus.PENDENTE;
+
+    /** Sessão do dado gasto; nulo quando era do Mestre. */
+    @Column(name = "sessao")
+    private Long sessao;
+
+    /** Gasto para anular um erro crítico. Nulo é falso. */
+    @Column(name = "anula_erro")
+    private Boolean anulaErro;
 }

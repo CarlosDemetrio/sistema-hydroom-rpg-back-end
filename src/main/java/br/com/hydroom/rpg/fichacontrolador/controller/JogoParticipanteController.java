@@ -76,10 +76,10 @@ public class JogoParticipanteController {
     @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
     @Operation(
         summary = "Solicitar entrada no jogo",
-        description = "Cria participação com status PENDENTE aguardando aprovação do Mestre."
+        description = "Entra no jogo como Jogador, já APROVADO. Se o jogo pede aprovação, fica PENDENTE até o Mestre decidir."
     )
     @ApiResponses({
-        @ApiResponse(responseCode = "201", description = "Solicitação criada com sucesso"),
+        @ApiResponse(responseCode = "201", description = "Entrada feita ou pedido criado, conforme o status da resposta"),
         @ApiResponse(responseCode = "400", description = "Mestre não pode solicitar entrada no próprio jogo"),
         @ApiResponse(responseCode = "401", description = "Não autenticado"),
         @ApiResponse(responseCode = "404", description = "Jogo não encontrado"),

@@ -21,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 /** Conforme a regra do jogo, o companheiro tem o XP e o nível do dono. Quem chama já travou o dono. */
 @Service
@@ -83,6 +84,16 @@ public class CompanheirosService {
         }
         companheiro.setXp(dono.getXp());
         companheiro.setNivel(Objects.requireNonNullElse(dono.getNivel(), 1));
+    }
+
+    /** Copia de novo o XP e o nível do dono. Falso para quem não segue um dono, ou se ele foi excluído. */
+    public boolean refazerPeloDono(Ficha ficha) {
+        if (!ficha.ehCompanheiro() || !segueODono(ficha)) {
+            return false;
+        }
+        Optional<Ficha> dono = fichaRepository.findById(ficha.getDonoFichaId());
+        dono.ifPresent(d -> copiarDoDono(ficha, d));
+        return dono.isPresent();
     }
 
     /** O de outro jogo é o mesmo 404 do inexistente. */

@@ -37,6 +37,7 @@ class XpPorRenascimentoIntegrationTest {
     @Autowired private FichaXpService xpService;
     @Autowired private FichaResumoService resumoService;
     @Autowired private JogoService jogoService;
+    @Autowired private br.com.hydroom.rpg.fichacontrolador.service.configuracao.RecalculoFichasService recalculoService;
     @Autowired private RegrasJogoService regrasJogoService;
     @Autowired private UsuarioRepository usuarioRepository;
     @Autowired private JogoParticipanteRepository participanteRepository;
@@ -155,6 +156,46 @@ class XpPorRenascimentoIntegrationTest {
         assertThat(resumo().nivel()).isEqualTo(6);
         xpService.corrigir(kael, new CorrigirXpRequest(-1L, "Erro", null, null));
         assertThat(resumo().nivel()).isEqualTo(5);
+    }
+
+    @Test
+    @DisplayName("Corrigir o lançamento dado por engano volta ao nível de antes dele; na correção solta, a prévia avisa a queda")
+    void corrigirOEngano() {
+        long xp = tabela(20) + 200;
+        ficha(20, xp, 5, 0);
+        long engano = tabela(21) * 3 / 2 - xp;
+        fichaService.concederXp(kael, new ConcederXpRequest(engano, null));
+        assertThat(resumo().nivel()).isEqualTo(21);
+        Long lancamento = jdbc.queryForObject(
+                "SELECT max(id) FROM ficha_xp_lancamentos WHERE ficha_id = ?", Long.class, kael);
+
+        var solta = xpService.corrigir(kael, new CorrigirXpRequest(-engano, "Erro", null, true));
+        assertThat(solta.nivelDepois()).isEqualTo(16);
+        assertThat(solta.avisos()).contains("O nível cai de 21 para 16, porque cada renascimento pede mais XP.");
+
+        // Tirar além do engano desce até onde a tabela sem o acréscimo desceria
+        assertThat(xpService.corrigir(kael, new CorrigirXpRequest(-engano - 300, "Erro", lancamento, true))
+                .nivelDepois()).isEqualTo(19);
+
+        var pelaLinha = xpService.corrigir(kael, new CorrigirXpRequest(-engano, "Erro", lancamento, null));
+        assertThat(pelaLinha.nivelDepois()).isEqualTo(20);
+        assertThat(pelaLinha.avisos()).noneMatch(a -> a.contains("O nível cai"));
+        assertThat(resumo().xp()).isEqualTo(xp);
+        fichaService.refazerNivelPeloXp(kael);
+        assertThat(resumo().nivel()).isEqualTo(20);
+    }
+
+    @Test
+    @DisplayName("Refazer os níveis pela tabela: o companheiro que segue o dono fica no nível dele")
+    void companheiroNaoPassaDoDono() {
+        ficha(20, tabela(24), 5, 0);
+        Long iris = personagem("Íris", false);
+        jdbc.update("UPDATE fichas SET dono_ficha_id = ?, nivel = 20, xp = ? WHERE id = ?", kael, tabela(24), iris);
+
+        recalculoService.recalcularRefazendoNivel(jogo.getId());
+
+        assertThat(resumo().nivel()).isEqualTo(20);
+        assertThat(resumoService.getResumo(iris).nivel()).isEqualTo(20);
     }
 
     @Test

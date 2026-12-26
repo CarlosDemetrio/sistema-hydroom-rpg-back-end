@@ -1771,7 +1771,9 @@ public class FichaService {
         Ficha ficha = fichaRepository.findByIdParaAlterar(fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
         int anterior = ficha.getNivel() != null ? ficha.getNivel() : 1;
-        int novo = xpDoNivel.semPerder(ficha, ficha.getXp() != null ? ficha.getXp() : 0L, anterior)
+        // O dono tem id menor e já foi refeito. Pelo XP copiado, sem o acréscimo dele, o companheiro o passaria
+        int novo = companheirosService.refazerPeloDono(ficha) ? ficha.getNivel()
+                : xpDoNivel.semPerder(ficha, ficha.getXp() != null ? ficha.getXp() : 0L, anterior)
                 .map(nivel -> Math.max(1, nivel))
                 .orElse(anterior);
         if (novo != anterior) {

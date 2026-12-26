@@ -144,6 +144,19 @@ class AutorizacaoIaIntegrationTest extends PropostaTestBase {
     }
 
     @Test
+    @DisplayName("Depois de o Google falhar, o login seguinte na mesma sessão vai para o site, não para a autorização antiga")
+    void falhaDoGoogleEsqueceOPedido() throws Exception {
+        HttpResponse<String> semSessao = buscar(enderecoDoPedido(registrar("Claude", VOLTA), Map.of()), null);
+        String sessao = cookieDe(semSessao);
+        HttpResponse<String> inicio = buscar("/oauth2/authorization/google", sessao);
+        HttpResponse<String> negado = buscar("/login/oauth2/code/google?" + codificar(Map.of("error", "access_denied",
+                "state", parametro(local(inicio), "state"))), sessao);
+        assertThat(local(negado)).isEqualTo(SITE + "/login?error=true");
+
+        assertThat(local(entrarPeloGoogle(sessao))).isEqualTo(SITE);
+    }
+
+    @Test
     @DisplayName("O endereço guardado para depois do login é sempre o nosso")
     void voltaNuncaSaiDoSite() throws Exception {
         for (String consulta : List.of("?x=https://mal.example", "?//mal.example/", "?continue=//mal.example")) {

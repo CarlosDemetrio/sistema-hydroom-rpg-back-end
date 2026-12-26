@@ -32,5 +32,6 @@ public record ItemConfigResponse(
     LocalDateTime dataCriacao,
     LocalDateTime dataUltimaAtualizacao,
     ImagemCadastroResponse imagem,
-    List<String> tags
+    List<String> tags,
+    String icone
 ) {}

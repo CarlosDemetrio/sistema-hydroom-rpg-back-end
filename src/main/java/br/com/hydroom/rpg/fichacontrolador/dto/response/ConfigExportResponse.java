@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.dto.response;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Size;
@@ -51,7 +53,18 @@ public record ConfigExportResponse(
 ,
         List<MoedaExport> moedas,
         List<CondicaoExport> condicoes,
-        List<CompanheiroModeloExport> modelosCompanheiro) {
+        List<CompanheiroModeloExport> modelosCompanheiro,
+        List<KitExport> kits) {
+    public record KitExport(
+            @NotBlank @Size(max = 100) String nome,
+            @Size(max = 500) String descricao,
+            @Size(max = 80) @Pattern(regexp = "^[a-z0-9-]+/[a-z0-9-]+$", message = "Ícone inválido") String icone,
+            Integer ordemExibicao,
+            @Size(max = 40) List<@NotNull @Valid KitItemExport> pecas
+    ) {}
+
+    public record KitItemExport(@NotBlank String itemNome, @NotNull @Min(1) @Max(99) Integer quantidade) {}
+
     public record CondicaoExport(String nome, String descricao, String cor,
             br.com.hydroom.rpg.fichacontrolador.model.enums.DuracaoCondicao duracaoTipo, Integer duracaoRodadas,
             Boolean acumula, Boolean jogadorPodeAplicar, Integer danoPorRodada, Integer ordemExibicao,
@@ -317,7 +330,8 @@ public record ConfigExportResponse(
             Integer ordemExibicao,
             List<@NotNull @Valid ItemEfeitoExport> efeitos,
             List<@NotNull @Valid ItemRequisitoExport> requisitos,
-            List<String> tags
+            List<String> tags,
+            @Size(max = 80) @Pattern(regexp = "^[a-z0-9-]+/[a-z0-9-]+$", message = "Ícone inválido") String icone
     ) {}
 
     public record ItemEfeitoExport(

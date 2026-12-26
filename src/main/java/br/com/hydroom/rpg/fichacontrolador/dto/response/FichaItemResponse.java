@@ -40,7 +40,9 @@ public record FichaItemResponse(
         List<String> motivos,
         /** A do item do catálogo; nula em item próprio da ficha. */
         String descricao,
-        ImagemCadastroResponse imagem
+        ImagemCadastroResponse imagem,
+        /** O do item do catálogo; nulo em item próprio da ficha. */
+        String icone
 ) {
     public record DadoItem(String nome, String dado) {}
 

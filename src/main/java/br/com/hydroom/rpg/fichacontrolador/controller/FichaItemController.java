@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.controller;
 
+import br.com.hydroom.rpg.fichacontrolador.dto.request.FichaItemKitRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.FichaItemEfeitoRequest;
 import br.com.hydroom.rpg.fichacontrolador.service.FichaItemEfeitoService;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
@@ -92,6 +93,19 @@ public class FichaItemController {
         FichaItem fichaItem = fichaItemService.adicionarItem(fichaId, request, usuarioAtualId);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(detalhes.responder(fichaItem));
+    }
+
+    @PostMapping("/kit")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @Operation(summary = "Abrir um kit na mochila",
+               description = "Adiciona cada peça do kit separada, de uma vez só, sem cobrar. Devolve as linhas "
+                       + "criadas ou somadas. Jogador não abre kit com peça de raridade que não pode adicionar.")
+    public ResponseEntity<List<FichaItemResponse>> adicionarKit(
+            @PathVariable Long fichaId,
+            @Valid @RequestBody FichaItemKitRequest request) {
+        List<FichaItem> linhas = fichaItemService.adicionarKit(fichaId, request.kitId(), getUsuarioAtualId());
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(detalhes.responder(linhas));
     }
 
     @PostMapping("/customizado")

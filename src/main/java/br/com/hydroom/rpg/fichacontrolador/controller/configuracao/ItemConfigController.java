@@ -86,7 +86,7 @@ public class ItemConfigController {
                 r.raridadeNome(), r.raridadeCor(), r.tipoId(), r.tipoNome(), r.categoria(), r.peso(), r.valor(),
                 r.duracaoPadrao(), r.nivelMinimo(), r.propriedades(), r.descricao(), r.ordemExibicao(), r.efeitos(),
                 requisitosVisiveis(r.jogoId(), r.requisitos()), r.dataCriacao(), r.dataUltimaAtualizacao(),
-                r.imagem(), r.tags()));
+                r.imagem(), r.tags(), r.icone()));
     }
 
     @PostMapping

@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.config.defaults.CatalogoPadraoDeItens;
 import br.com.hydroom.rpg.fichacontrolador.dto.defaults.NpcDificuldadeConfigDTO;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.CondicaoConfiguracaoService;
 import br.com.hydroom.rpg.fichacontrolador.repository.CondicaoConfigRepository;
@@ -82,6 +83,7 @@ public class GameConfigInitializerService {
     private final RaridadeItemConfigRepository raridadeItemConfigRepository;
     private final TipoItemConfigRepository tipoItemConfigRepository;
     private final ItemConfigRepository itemConfigRepository;
+    private final KitConfigRepository kitRepository;
     private final ClasseEquipamentoInicialRepository classeEquipamentoRepository;
     private final DefaultKitsProvider kitsProvider;
     private final MoedaConfigRepository moedaRepository;
@@ -89,6 +91,7 @@ public class GameConfigInitializerService {
 
     // Provider de dados default
     private final GameDefaultConfigProvider defaultProvider;
+    private final MontagemDeItem montagemDeItem;
 
     /**
      * Inicializa todas as configurações padrão para um jogo.
@@ -141,7 +144,7 @@ public class GameConfigInitializerService {
         List<AtributoConfig> atributos = createAtributos(jogo, defaultProvider.getDefaultAtributos());
         criarFaixasDeCarga(jogo, atributos);
         createNpcDificuldades(jogo, atributos, defaultProvider.getDefaultNpcDificuldades());
-        moedaRepository.saveAll(MoedaConfigService.padrao(jogo));
+        moedaRepository.saveAll(MoedaConfigService.padraoDeJogoNovo(jogo));
 
         // 4. Criar tipos de aptidão (FISICA e MENTAL)
         log.debug("Criando tipos de aptidão...");
@@ -149,7 +152,8 @@ public class GameConfigInitializerService {
 
         // 5. Criar aptidões
         log.debug("Criando aptidões...");
-        createAptidoes(jogo, tiposAptidao, defaultProvider.getDefaultAptidoes());
+        Map<String, AptidaoConfig> aptidoes =
+                createAptidoes(jogo, tiposAptidao, defaultProvider.getDefaultAptidoes());
 
         // 6. Criar bônus calculados (antes de ClasseBonus para que ClasseBonus possa referenciar)
         log.debug("Criando bônus calculados...");
@@ -228,10 +232,12 @@ public class GameConfigInitializerService {
         Map<String, AtributoConfig> atributoMap = atributos.stream()
                 .collect(Collectors.toMap(AtributoConfig::getAbreviacao, a -> a));
         Map<String, ItemConfig> itens = createItens(
-                jogo, raridadeMap, tipoMap, bonusMap, atributoMap, defaultProvider.getDefaultItens());
+                jogo, raridadeMap, tipoMap, bonusMap, atributoMap, aptidoes,
+                defaultProvider.getDefaultItens());
 
         // 22. Kits iniciais das classes (dependem de classes e itens)
         createKits(classes, itens);
+        createKitsDeAventureiro(jogo, itens);
 
         log.info("Configuracoes padrao criadas com sucesso para jogo '{}'", jogo.getNome());
     }
@@ -353,7 +359,7 @@ public class GameConfigInitializerService {
     /**
      * Cria aptidões padrão para o jogo.
      */
-    private void createAptidoes(Jogo jogo, Map<String, TipoAptidao> tiposAptidao, List<AptidaoConfigDTO> dtos) {
+    private Map<String, AptidaoConfig> createAptidoes(Jogo jogo, Map<String, TipoAptidao> tiposAptidao, List<AptidaoConfigDTO> dtos) {
         List<AptidaoConfig> entities = dtos.stream()
                 .map(dto -> {
                     TipoAptidao tipo = tiposAptidao.get(dto.getTipo());
@@ -369,6 +375,7 @@ public class GameConfigInitializerService {
 
         List<AptidaoConfig> saved = aptidaoRepository.saveAll(entities);
         log.debug("{} aptidões criadas", saved.size());
+        return saved.stream().collect(Collectors.toMap(AptidaoConfig::getNome, a -> a));
     }
 
     /**
@@ -1046,18 +1053,7 @@ public class GameConfigInitializerService {
      */
     private Map<String, RaridadeItemConfig> createRaridades(Jogo jogo, List<RaridadeItemConfigDefault> dtos) {
         List<RaridadeItemConfig> entities = dtos.stream()
-                .map(dto -> RaridadeItemConfig.builder()
-                        .jogo(jogo)
-                        .nome(dto.nome())
-                        .cor(dto.cor())
-                        .ordemExibicao(dto.ordemExibicao())
-                        .podeJogadorAdicionar(dto.podeJogadorAdicionar())
-                        .bonusAtributoMin(dto.bonusAtributoMin())
-                        .bonusAtributoMax(dto.bonusAtributoMax())
-                        .bonusDerivadoMin(dto.bonusDerivadoMin())
-                        .bonusDerivadoMax(dto.bonusDerivadoMax())
-                        .descricao(dto.descricao())
-                        .build())
+                .map(dto -> montagemDeItem.raridade(jogo, dto))
                 .toList();
 
         List<RaridadeItemConfig> saved = raridadeItemConfigRepository.saveAll(entities);
@@ -1072,14 +1068,7 @@ public class GameConfigInitializerService {
      */
     private Map<String, TipoItemConfig> createTipos(Jogo jogo, List<TipoItemConfigDefault> dtos) {
         List<TipoItemConfig> entities = dtos.stream()
-                .map(dto -> TipoItemConfig.builder()
-                        .jogo(jogo)
-                        .nome(dto.nome())
-                        .categoria(dto.categoria())
-                        .subcategoria(dto.subcategoria())
-                        .requerDuasMaos(dto.requerDuasMaos())
-                        .ordemExibicao(dto.ordemExibicao())
-                        .build())
+                .map(dto -> montagemDeItem.tipo(jogo, dto))
                 .toList();
 
         List<TipoItemConfig> saved = tipoItemConfigRepository.saveAll(entities);
@@ -1098,12 +1087,14 @@ public class GameConfigInitializerService {
      * @param tipoMap      Mapa nome → TipoItemConfig (criado por createTipos)
      * @param bonusMap     Mapa nome → BonusConfig (criado por createBonus)
      * @param atributoMap  Mapa abreviação → AtributoConfig (construído de createAtributos)
+     * @param aptidaoMap   Mapa nome → AptidaoConfig (criado por createAptidoes)
      */
     private Map<String, ItemConfig> createItens(Jogo jogo,
                               Map<String, RaridadeItemConfig> raridadeMap,
                               Map<String, TipoItemConfig> tipoMap,
                               Map<String, BonusConfig> bonusMap,
                               Map<String, AtributoConfig> atributoMap,
+                              Map<String, AptidaoConfig> aptidaoMap,
                               List<ItemConfigDefault> dtos) {
         List<ItemConfig> items = new ArrayList<>();
 
@@ -1120,33 +1111,33 @@ public class GameConfigInitializerService {
                 continue;
             }
 
-            ItemConfig item = ItemConfig.builder()
-                    .jogo(jogo)
-                    .nome(dto.nome())
-                    .raridade(raridade)
-                    .tipo(tipo)
-                    .peso(dto.peso())
-                    .valor(dto.valor())
-                    .duracaoPadrao(dto.duracaoPadrao())
-                    .nivelMinimo(dto.nivelMinimo())
-                    .propriedades(dto.propriedades())
-                    .ordemExibicao(dto.ordemExibicao())
-                    .build();
-
-            List<ItemEfeito> efeitos = new ArrayList<>();
-            for (ItemEfeitoDefault efDto : dto.efeitos()) {
-                ItemEfeito efeito = buildItemEfeito(efDto, item, bonusMap, atributoMap);
-                if (efeito != null) {
-                    efeitos.add(efeito);
-                }
-            }
-            item.setEfeitos(efeitos);
-            items.add(item);
+            List<String> avisos = new ArrayList<>();
+            items.add(montagemDeItem.item(jogo, dto, raridade, tipo,
+                    new MontagemDeItem.Alvos(bonusMap, atributoMap, aptidaoMap), avisos));
+            avisos.forEach(aviso -> log.warn("Item '{}': {}", dto.nome(), aviso));
         }
 
         List<ItemConfig> saved = itemConfigRepository.saveAll(items);
         log.debug("{} itens criados", saved.size());
         return saved.stream().collect(Collectors.toMap(ItemConfig::getNome, item -> item));
+    }
+
+    private void createKitsDeAventureiro(Jogo jogo, Map<String, ItemConfig> itens) {
+        List<KitConfig> kits = CatalogoPadraoDeItens.kitsDeAventureiro().stream().map(dto -> {
+            KitConfig kit = KitConfig.builder().jogo(jogo).nome(dto.nome()).descricao(dto.descricao())
+                    .icone(dto.icone()).ordemExibicao(dto.ordemExibicao()).build();
+            for (CatalogoPadraoDeItens.Linha linha : dto.pecas()) {
+                ItemConfig item = itens.get(linha.item());
+                if (item == null) {
+                    log.warn("Kit '{}': item '{}' não encontrado. Pulando a peça.", dto.nome(), linha.item());
+                    continue;
+                }
+                kit.getPecas().add(KitItem.builder().kit(kit).itemConfig(item).quantidade(linha.quantidade())
+                        .ordem(kit.getPecas().size() + 1).build());
+            }
+            return kit;
+        }).toList();
+        kitRepository.saveAll(kits);
     }
 
     private void createKits(List<ClassePersonagem> classes, Map<String, ItemConfig> itens) {
@@ -1169,46 +1160,5 @@ public class GameConfigInitializerService {
                     .build());
         }
         classeEquipamentoRepository.saveAll(linhas);
-    }
-
-    /**
-     * Constrói um ItemEfeito resolvendo as FKs de alvo por nome/abreviação.
-     *
-     * @return ItemEfeito construído, ou null se o alvo obrigatório não for encontrado
-     */
-    private ItemEfeito buildItemEfeito(ItemEfeitoDefault dto,
-                                        ItemConfig itemConfig,
-                                        Map<String, BonusConfig> bonusMap,
-                                        Map<String, AtributoConfig> atributoMap) {
-        ItemEfeito.ItemEfeitoBuilder builder = ItemEfeito.builder()
-                .itemConfig(itemConfig)
-                .tipoEfeito(dto.tipoEfeito())
-                .valorFixo(dto.valorFixo())
-                .alvoFormula(dto.alvoFormula())
-                .dadoNome(dto.dadoNome())
-                .dadoFaces(dto.dadoFaces())
-                .dadoQuantidade(dto.dadoQuantidade());
-
-        if (dto.tipoEfeito() == TipoItemEfeito.BONUS_DERIVADO) {
-            BonusConfig bonus = bonusMap.get(dto.bonusAlvoNome());
-            if (bonus == null) {
-                log.warn("BonusConfig '{}' não encontrado para efeito de '{}'. Pulando efeito.",
-                         dto.bonusAlvoNome(), itemConfig.getNome());
-                return null;
-            }
-            builder.bonusAlvo(bonus);
-
-        } else if (dto.tipoEfeito() == TipoItemEfeito.BONUS_ATRIBUTO) {
-            AtributoConfig atributo = atributoMap.get(dto.atributoAlvoNome());
-            if (atributo == null) {
-                log.warn("AtributoConfig com abreviação '{}' não encontrado para efeito de '{}'. Pulando efeito.",
-                         dto.atributoAlvoNome(), itemConfig.getNome());
-                return null;
-            }
-            builder.atributoAlvo(atributo);
-        }
-        // BONUS_VIDA e BONUS_ESSENCIA não têm FK de alvo — apenas valorFixo já setado
-
-        return builder.build();
     }
 }

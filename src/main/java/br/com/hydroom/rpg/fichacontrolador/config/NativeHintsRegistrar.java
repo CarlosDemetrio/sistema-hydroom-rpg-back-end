@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.config;
 
+import br.com.hydroom.rpg.fichacontrolador.config.defaults.CatalogoPadraoDeItens;
+import br.com.hydroom.rpg.fichacontrolador.dto.defaults.ItemRequisitoDefault;
 import org.springframework.aot.hint.MemberCategory;
 import org.springframework.aot.hint.RuntimeHints;
 import org.springframework.aot.hint.RuntimeHintsRegistrar;
@@ -40,6 +42,16 @@ public class NativeHintsRegistrar implements RuntimeHintsRegistrar {
             RestricaoSemJuncaoConfig.PersisterSemJuncao.class,
             MemberCategory.INVOKE_PUBLIC_CONSTRUCTORS
         );
+
+        // Catálogo padrão de itens: o arquivo e os records que o Jackson monta por reflexão
+        hints.resources().registerPattern("defaults/*.json");
+        for (Class<?> lido : new Class<?>[] {
+                CatalogoPadraoDeItens.Arquivo.class, CatalogoPadraoDeItens.Item.class,
+                CatalogoPadraoDeItens.Efeito.class, CatalogoPadraoDeItens.Kit.class,
+                CatalogoPadraoDeItens.Linha.class, CatalogoPadraoDeItens.KitDeAventureiro.class,
+                CatalogoPadraoDeItens.KitDeAventureiro[].class, ItemRequisitoDefault.class}) {
+            hints.reflection().registerType(lido, MemberCategory.values());
+        }
 
         // exp4j: uses reflection to parse mathematical expressions
         hints.reflection().registerType(

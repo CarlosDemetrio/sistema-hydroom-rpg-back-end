@@ -79,7 +79,7 @@ class ImagemDeCadastroTransacaoTest {
         raca = racas.findByJogoIdOrderByOrdemExibicao(jogo.getId()).getFirst();
         // Item novo: os do jogo padrão estão no kit das classes e não podem ser excluídos
         ItemConfig modelo = itens.findByJogoIdOrderByOrdemExibicao(jogo.getId()).getFirst();
-        item = itemService.criar(ItemConfig.builder().jogo(jogo).nome("Lanterna").raridade(modelo.getRaridade())
+        item = itemService.criar(ItemConfig.builder().jogo(jogo).nome("Lanterna de teste").raridade(modelo.getRaridade())
                 .tipo(modelo.getTipo()).peso(modelo.getPeso()).nivelMinimo(1).build());
     }
 

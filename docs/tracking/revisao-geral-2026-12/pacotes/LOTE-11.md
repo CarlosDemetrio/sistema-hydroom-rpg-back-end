@@ -123,3 +123,4 @@ Tudo em `DefaultVantagensProvider.java`. Mudar aqui só vale para jogo novo.
 7. Botão "Trazer os Badalares prontos" abaixo do título.
 8. Exportar e importar configuração do jogo não tem botão em nenhuma tela (só a rota). Pôr em Jogos ou Configurações; é o caminho de levar vantagens novas a um jogo existente.
 9. Conferir se "Renascimento e ascensão" some do menu depois de renascer.
+10. Ao subir desvantagem de classe ou raça, a confirmação da gaveta diz "Devolve mais N pontos", e não devolve (fazer sobre `feat/fe-criacao-livre`, na junção).

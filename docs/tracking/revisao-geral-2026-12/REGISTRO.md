@@ -774,3 +774,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-149 APROVADO e integrado em fix/fe-juncao-7. QA passa pela compra.
 - Suíte do servidor do lote 4 VERDE em 15787b61 (2518). BE-99 entregue (2827e101, 37e87c3b, branch feat/be-itens-padrao): 3a Vedeta; publicar só com o ok do dono. Escora segue BE-101, BE-102 e BE-100 na mesma branch, mais "ícone vazio apaga".
 - Suíte das telas do lote 4 VERDE em 56568bfe (5193). Falta o Vigia.
+- **QA do lote 4 PASSOU (Vigia, 00:55).** Falta só o passe curto do FE-149 (56568bfe). Commits congelados: servidor cf09eb1e, telas 822c5c4a. Sugestões do QA anotadas: Jogo em 1920 alinhado à esquerda; ordem das etiquetas do NPC muda entre aberturas.

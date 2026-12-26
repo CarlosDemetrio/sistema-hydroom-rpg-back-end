@@ -828,3 +828,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - **LOTE 5 NO AR, 26/12 02:5x: telas a08ba830** (origem 2b04301b, QA final do Vigia PODE PUBLICAR). Servidor segue cf09eb1e. Volta: telas 822c5c4a.
 - Lote 6 já tem: FE-89 parte 2 (telas) e BE-103 (servidor). Em construção: FE-156, FE-171. Itens e kits à parte, com o ok do dono.
 - Itens: linha principal junta na feat/be-itens-padrao (26b073ef, 1127 verdes). Falta a 3a do BE-104 (Vedeta) e as telas (Tabuleiro).
+- BE-104 APROVADO (Vedeta). Servidor de itens e kits completo e aprovado em feat/be-itens-padrao (26b073ef). Escora e Vedeta dispensadas.

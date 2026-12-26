@@ -129,6 +129,7 @@ public class PropostaService {
         List<Mudanca> mudancas = mudancas(original);
         return comVagaDePrevia(jogoId, () -> {
             exigirSemMudancaPosterior(jogoId, mudancas);
+            exigirSemCondicoesDeAptidao(mudancas);
             Long versao = versaoDasRegras(jogoId);
             RuntimeException primeiraRecusa = null;
             for (List<OperacaoIa> operacoes : OperacoesInversas.ordens(mudancas, operacoes(original))) {
@@ -233,6 +234,14 @@ public class PropostaService {
             }
         } finally {
             jogosEmPrevia.remove(jogoId);
+        }
+    }
+
+    /** A proposta não grava condições: recriar a aptidão sem elas seria desfazer pela metade. */
+    private static void exigirSemCondicoesDeAptidao(List<Mudanca> mudancas) {
+        if (mudancas.stream().anyMatch(m -> m.tipo().equals(TipoCadastroIa.APTIDAO.name())
+                && m.depois() == null && m.antes().has("requisitos"))) {
+            throw new ConflictException("Esta aptidão tinha requisitos. Cadastre de novo na tela de Aptidões.");
         }
     }
 

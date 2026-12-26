@@ -861,3 +861,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - afb16f37 APROVADO (Cotovia, dispensada). Itens e kits: telas em afb16f37, servidor em 26b073ef.
 - **LOTE 6 NO AR, 26/12 04:1x: servidor dcc5fa25, telas 7e5c78d7** (origem f0eaf756). QA do Vigia PODE PUBLICAR, 41 s fora, conferido pelo Cais. Volta: servidor cf09eb1e (`ficha-api-volta:cf09eb1e`), telas a08ba830; cópia ficha-20261226-070925Z.dump.
 - Fila do QA: só reordenar com outro Mestre editando repete a ordem; aviso "Não foi salvo" cobre o Nome em 390; "Ficha não encontrada: 64" mostra número interno; pacote-regras pedido duas vezes ao abrir configuração.
+- OPS-14 (ajuste no Worker, detalhes em local/): Builder BE - Berimbau; 3a e prova no ar com o Cais.

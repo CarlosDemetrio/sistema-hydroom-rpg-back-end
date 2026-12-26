@@ -104,6 +104,10 @@ final class RetratoDoJogo {
                 dados.putNull(campo);
             }
         }
+        // Sem condição, a aptidão fica como antes delas: a operação de desfazer não as leva
+        if (tipo.equals("APTIDAO") && dados.path("requisitos").isEmpty()) {
+            dados.remove("requisitos");
+        }
         if (tipo.equals("VANTAGEM")) {
             if (dados.path("permiteEscolhaJogador").isNull()) {
                 dados.put("permiteEscolhaJogador", false);

@@ -59,6 +59,7 @@ public class JogoDuplicacaoService {
     private final CategoriaVantagemRepository categoriaRepository;
     private final VantagemEfeitoRepository efeitoRepository;
     private final VantagemPreRequisitoRepository preRequisitoRepository;
+    private final AptidaoRequisitoRepository aptidaoRequisitoRepository;
     private final PontosVantagemConfigRepository pontosVantagemRepository;
     private final ClasseBonusRepository classeBonusRepository;
     private final ClasseAptidaoBonusRepository classeAptidaoBonusRepository;
@@ -143,6 +144,7 @@ public class JogoDuplicacaoService {
         var vantagens = copiarVantagens(jogoOrigemId, novoJogo, categorias);
         copiarEfeitos(vantagens, atributos, aptidoes, bonus, membros);
         copiarPreRequisitos(vantagens, racas, classes, atributos, aptidoes);
+        copiarRequisitosDeAptidao(vantagens, racas, classes, atributos, aptidoes);
         copiarPontosVantagem(jogoOrigemId, novoJogo);
         copiarSubRecursosDeClasse(classes, bonus, aptidoes, vantagens);
         copiarSubRecursosDeRaca(racas, atributos, classes, vantagens);
@@ -504,6 +506,37 @@ public class JogoDuplicacaoService {
                 }
                 preRequisitoRepository.save(VantagemPreRequisito.builder()
                         .vantagem(vantagem)
+                        .tipo(original.getTipo())
+                        .requisito(requisito)
+                        .nivelMinimo(original.getNivelMinimo())
+                        .raca(raca)
+                        .classe(classe)
+                        .atributo(atributo)
+                        .aptidao(aptidao)
+                        .valorMinimo(original.getValorMinimo())
+                        .build());
+            }
+        });
+    }
+
+    private void copiarRequisitosDeAptidao(Map<Long, VantagemConfig> vantagens, Map<Long, Raca> racas,
+                                           Map<Long, ClassePersonagem> classes, Map<Long, AtributoConfig> atributos,
+                                           Map<Long, AptidaoConfig> aptidoes) {
+        aptidoes.forEach((antigoId, dona) -> {
+            for (AptidaoRequisito original : ativos(aptidaoRequisitoRepository.findByAptidaoConfigId(antigoId))) {
+                VantagemConfig requisito = original.getRequisito() == null ? null : vantagens.get(original.getRequisito().getId());
+                Raca raca = original.getRaca() == null ? null : racas.get(original.getRaca().getId());
+                ClassePersonagem classe = original.getClasse() == null ? null : classes.get(original.getClasse().getId());
+                AtributoConfig atributo = original.getAtributo() == null ? null : atributos.get(original.getAtributo().getId());
+                AptidaoConfig aptidao = original.getAptidao() == null ? null : aptidoes.get(original.getAptidao().getId());
+                if (perdeuAlvo(original.getRequisito(), requisito) || perdeuAlvo(original.getRaca(), raca)
+                        || perdeuAlvo(original.getClasse(), classe) || perdeuAlvo(original.getAtributo(), atributo)
+                        || perdeuAlvo(original.getAptidao(), aptidao)) {
+                    continue;
+                }
+                aptidaoRequisitoRepository.save(AptidaoRequisito.builder()
+                        .aptidaoConfig(dona)
+                        .grupo(original.getGrupo())
                         .tipo(original.getTipo())
                         .requisito(requisito)
                         .nivelMinimo(original.getNivelMinimo())

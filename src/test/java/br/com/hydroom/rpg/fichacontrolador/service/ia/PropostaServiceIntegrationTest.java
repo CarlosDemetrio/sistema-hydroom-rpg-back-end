@@ -1,5 +1,10 @@
 package br.com.hydroom.rpg.fichacontrolador.service.ia;
 
+import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.AptidaoRequisitoRequest;
+import br.com.hydroom.rpg.fichacontrolador.model.AptidaoConfig;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoPreRequisito;
+import br.com.hydroom.rpg.fichacontrolador.repository.TipoAptidaoRepository;
+import br.com.hydroom.rpg.fichacontrolador.service.configuracao.AptidaoConfiguracaoService;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.ConfigExportResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.ConfigExportResponse.VantagemExport;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.ia.OperacaoIa;
@@ -35,6 +40,9 @@ import static org.assertj.core.api.Assertions.catchThrowableOfType;
 
 @DisplayName("Propostas da IA: prévia, aplicar e desfazer")
 class PropostaServiceIntegrationTest extends PropostaTestBase {
+
+    @Autowired private AptidaoConfiguracaoService aptidoes;
+    @Autowired private TipoAptidaoRepository tiposDeAptidao;
 
     private static final String JOGO_MUDOU = "O jogo mudou depois da prévia. Peça uma nova proposta.";
 
@@ -387,6 +395,52 @@ class PropostaServiceIntegrationTest extends PropostaTestBase {
 
         assertThatThrownBy(() -> service.proporDesfazer(jogoId))
                 .isInstanceOf(ConflictException.class).hasMessageContaining("não voltariam");
+    }
+
+    @Test
+    @DisplayName("Desfazer a exclusão de uma aptidão sem condição a recria como antes")
+    void desfazerExclusaoDeAptidao() {
+        aptidao("Malabares X");
+        ConfigExportResponse antes = exportar();
+
+        aplicar(propor(op(EXCLUIR, APTIDAO, "Malabares X")));
+        aplicar(service.proporDesfazer(jogoId));
+
+        assertThat(exportar()).isEqualTo(antes);
+    }
+
+    @Test
+    @DisplayName("Desfazer a exclusão de uma aptidão que tinha condições é recusado com o caminho")
+    void desfazerExclusaoDeAptidaoComCondicoes() {
+        aptidao("Malabares X", new AptidaoRequisitoRequest(0, TipoPreRequisito.NIVEL,
+                null, null, null, null, null, null, 5));
+
+        aplicar(propor(op(EXCLUIR, APTIDAO, "Malabares X")));
+
+        assertThatThrownBy(() -> service.proporDesfazer(jogoId)).isInstanceOf(ConflictException.class)
+                .hasMessage("Esta aptidão tinha requisitos. Cadastre de novo na tela de Aptidões.");
+    }
+
+    @Test
+    @DisplayName("Renomear o que uma condição de aptidão cita continua se desfazendo")
+    void desfazerRenomearCitadoEmCondicao() {
+        aplicar(propor(op(CRIAR, ATRIBUTO, "Zelo", "abreviacao", "ZEL")));
+        Long zelo = jdbc.queryForObject("SELECT id FROM atributo_config WHERE jogo_id = ? AND nome = 'Zelo'",
+                Long.class, jogoId);
+        aptidao("Malabares X", new AptidaoRequisitoRequest(0, TipoPreRequisito.ATRIBUTO,
+                null, null, null, null, zelo, null, 3));
+        ConfigExportResponse antes = exportar();
+
+        aplicar(propor(op(ALTERAR, ATRIBUTO, "Zelo", "nome", "Afinco")));
+        aplicar(service.proporDesfazer(jogoId));
+
+        assertThat(exportar()).isEqualTo(antes);
+    }
+
+    private void aptidao(String nome, AptidaoRequisitoRequest... requisitos) {
+        Long tipo = jdbc.queryForObject("SELECT MIN(id) FROM tipo_aptidao WHERE jogo_id = ?", Long.class, jogoId);
+        aptidoes.criar(AptidaoConfig.builder().jogo(jogoRepository.findById(jogoId).orElseThrow())
+                .tipoAptidao(tiposDeAptidao.findById(tipo).orElseThrow()).nome(nome).build(), List.of(requisitos));
     }
 
     @Test

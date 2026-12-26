@@ -25,6 +25,7 @@ final class ContagemConfiguracoes {
         }
         caminhos.put("VantagemEfeito", "e.vantagemConfig.jogo.id");
         caminhos.put("VantagemPreRequisito", "e.vantagem.jogo.id");
+        caminhos.put("AptidaoRequisito", "e.aptidaoConfig.jogo.id");
         caminhos.put("ClasseBonus", "e.classe.jogo.id");
         caminhos.put("ClasseAptidaoBonus", "e.classe.jogo.id");
         caminhos.put("ClasseEquipamentoInicial", "e.classe.jogo.id");
@@ -70,6 +71,10 @@ final class ContagemConfiguracoes {
                 .atributoAlvo(atributo).valorPorNivel(BigDecimal.ONE).build());
         em.persist(VantagemPreRequisito.builder().vantagem(vantagem).tipo(TipoPreRequisito.VANTAGEM)
                 .requisito(requisito).nivelMinimo(2).build());
+        em.persist(AptidaoRequisito.builder().aptidaoConfig(aptidao).grupo(0).tipo(TipoPreRequisito.VANTAGEM)
+                .requisito(vantagem).nivelMinimo(1).build());
+        em.persist(AptidaoRequisito.builder().aptidaoConfig(aptidao).grupo(0).tipo(TipoPreRequisito.ATRIBUTO)
+                .atributo(atributo).valorMinimo(3).build());
         em.persist(ClasseBonus.builder().classe(classe).bonus(bonus).valorPorNivel(BigDecimal.ONE).build());
         em.persist(ClasseAptidaoBonus.builder().classe(classe).aptidao(aptidao).bonus(2).build());
         em.persist(ClasseEquipamentoInicial.builder().classe(classe).itemConfig(item).obrigatorio(true).build());

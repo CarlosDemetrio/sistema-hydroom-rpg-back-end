@@ -1,6 +1,9 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
 import br.com.hydroom.rpg.fichacontrolador.model.CompanheiroModeloConfig;
+import java.util.HashMap;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.RequisitoDaFichaResponse;
+import br.com.hydroom.rpg.fichacontrolador.service.configuracao.AptidaoRequisitoService;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaItemEfeitoRepository;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaItemEfeito;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
@@ -107,6 +110,8 @@ public class FichaService {
     // Services de cálculo e validação
     private final FichaCalculationService fichaCalculationService;
     private final PartesDoJogoService partesDoJogoService;
+    private final AptidaoRequisitoService aptidaoRequisitoService;
+    private final AvaliadorRequisitos avaliadorRequisitos;
     private final EfeitosTemporariosService efeitosTemporariosService;
     private final CargaService cargaService;
     private final FichaAjusteRepository fichaAjusteRepository;
@@ -1160,13 +1165,17 @@ public class FichaService {
 
         boolean mestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
                 ficha.getJogo().getId(), getUsuarioAtual().getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO);
+        Map<Long, Integer> antes = new HashMap<>();   // só do que o pedido manda com base
         for (AtualizarAptidaoRequest req : requests) {
             FichaAptidao fichaAptidao = fichaAptidaoRepository
                     .findByFichaIdAndAptidaoConfigId(fichaId, req.aptidaoConfigId())
                     .orElseThrow(() -> new ResourceNotFoundException(
                             "Esta aptidão não existe nesta ficha: " + req.aptidaoConfigId()));
 
-            if (req.base() != null) fichaAptidao.setBase(req.base());
+            if (req.base() != null) {
+                antes.putIfAbsent(req.aptidaoConfigId(), Objects.requireNonNullElse(fichaAptidao.getBase(), 0));
+                fichaAptidao.setBase(req.base());
+            }
             // "classe" é calculada e nunca vem do cliente; "sorte" é do Mestre
             if (req.sorte() != null && mestre) fichaAptidao.setSorte(req.sorte());
         }
@@ -1176,6 +1185,9 @@ public class FichaService {
         if (!ficha.semSaldoDePontos()) {
             fichaValidationService.validarPontosAptidao(
                     todasAptidoes, pontosFichaService.calcularTotais(ficha), divida);
+        }
+        if (!mestre) {
+            exigirRequisitosDeQuemSobe(ficha, todasAptidoes, antes);
         }
         fichaAptidaoRepository.saveAll(todasAptidoes);
 
@@ -1219,7 +1231,51 @@ public class FichaService {
         return fichaAptidaoRepository.findByFichaIdWithConfigOrdenado(fichaId);
     }
 
+    /**
+     * Condições das aptidões da ficha, por id de configuração. Jogo sem condição não lê a ficha.
+     */
+    public Map<Long, List<RequisitoDaFichaResponse>> requisitosDasAptidoes(Long fichaId) {
+        Ficha ficha = fichaRepository.findById(fichaId)
+                .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
+
+        verificarAcessoLeitura(ficha);
+
+        var porAptidao = aptidaoRequisitoService.doJogo(ficha.getJogo().getId());
+        if (porAptidao.isEmpty()) {
+            return Map.of();
+        }
+        var situacao = avaliadorRequisitos.situacaoDe(ficha);
+        Map<Long, List<RequisitoDaFichaResponse>> resposta = new HashMap<>();
+        porAptidao.forEach((aptidaoId, requisitos) ->
+                resposta.put(aptidaoId, avaliadorRequisitos.conferir(ficha, situacao, requisitos)));
+        return resposta;
+    }
+
     // ==================== PRIVADOS ====================
+
+    /** Só quem sobe é conferido, com a ficha como fica depois do pedido inteiro. */
+    private void exigirRequisitosDeQuemSobe(Ficha ficha, List<FichaAptidao> aptidoes, Map<Long, Integer> antes) {
+        List<FichaAptidao> subiram = aptidoes.stream()
+                .filter(a -> antes.containsKey(a.getAptidaoConfig().getId())
+                        && a.getBase() > antes.get(a.getAptidaoConfig().getId()))
+                .toList();
+        if (subiram.isEmpty()) {
+            return;
+        }
+        var porAptidao = aptidaoRequisitoService.doJogo(ficha.getJogo().getId());
+        if (porAptidao.isEmpty()) {
+            return;
+        }
+        var situacao = avaliadorRequisitos.situacaoDe(ficha);
+        String faltas = subiram.stream()
+                .map(a -> avaliadorRequisitos.recusa(ficha, situacao, a.getAptidaoConfig().getNome(),
+                        porAptidao.getOrDefault(a.getAptidaoConfig().getId(), List.of())))
+                .filter(Objects::nonNull)
+                .collect(Collectors.joining(" "));
+        if (!faltas.isEmpty()) {
+            throw new ValidationException(faltas);
+        }
+    }
 
     private static int baseMaisNivel(FichaAtributo atributo) {
         return Objects.requireNonNullElse(atributo.getBase(), 0)

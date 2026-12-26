@@ -33,6 +33,7 @@ public class RegistrosExcluidos {
 
     /** Sub-registros que pertencem à configuração, como {@code tabela.coluna_do_dono}. */
     private static final Map<Class<?>, List<String>> FILHOS = Map.of(
+            AptidaoConfig.class, List.of("aptidao_requisitos.aptidao_config_id"),
             ItemConfig.class, List.of("item_efeitos.item_config_id", "item_requisitos.item_config_id"),
             VantagemConfig.class, List.of("vantagem_efeito.vantagem_config_id", "vantagem_pre_requisitos.vantagem_id"),
             ClassePersonagem.class, List.of("classe_bonus.classe_id", "classe_aptidao_bonus.classe_id",

@@ -942,3 +942,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - BE-111 APROVADO (3a Opus, Sucupira). Vida e essência voltam ao desfazer: com o Carrilhão, no BE-114. FE-183 e FE-184: AJUSTES (Jacarandá), com os autores. FE-151 e FE-186 entregues.
 - Junções em curso: servidor fix/be-juncao-10 (53e33fa1: Influência, renascer, Badalares, conteúdo); telas fix/fe-juncao-8 (725a1fa7: renascer, já renasceu, XP, Influência).
 - Só registro: companheiro com atributo baixado à mão sobe ao desfazer (já existia ao corrigir XP); teto acumulado vai a 720 na mesa real; quem já pôs os 20 de vantagem na tabela recebe em dobro.
+- BE-90 entregue (d7f7e5bb), 3a com Sucupira.

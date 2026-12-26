@@ -973,3 +973,5 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - Pacotes BE-124, FE-196 e as 156 habilidades (Baobá) aprovados. Builder BE - Umbuzeiro no BE-124. Baobá segue para o pacote de cena, grupos e conflito (BE-120, BE-121, FE-193, FE-194).
 - LOTE 10 NO AR: servidor 08bede5f, telas c2c73f4b. Conferido pelo Cais (0 ERROR, dados e preços iguais, imagens OK) e pelos textos no site.
 - fix/be-juncao-11: criação livre + VersaoDasRegras completo; 180/0 nas 12 classes da área.
+- BE-119 aprovado (Pitangueira) e integrado em fix/be-juncao-11. Anotado, sem corrigir: desfazer o desfazer de um CURAR_TUDO não refaz o dano das partes (só por chamada direta).
+- FE-197 itens 1 a 9 entregues; importar ganha a opção de não trazer regras nem moedas.

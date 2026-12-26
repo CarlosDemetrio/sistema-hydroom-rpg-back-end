@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import br.com.hydroom.rpg.fichacontrolador.mapper.PecasDoKit;
 import br.com.hydroom.rpg.fichacontrolador.repository.KitConfigRepository;
 import br.com.hydroom.rpg.fichacontrolador.model.KitItem;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.CategoriaItem;
 import br.com.hydroom.rpg.fichacontrolador.model.KitConfig;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.FichaStatus;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
@@ -39,8 +40,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 /**
  * Service para gerenciamento do inventário de itens de uma ficha.
@@ -77,6 +80,10 @@ public class FichaItemService {
 
     /** O teto das ações de sessão: a soma do kit não passa dele numa linha. */
     private static final int QUANTIDADE_MAXIMA = 9999;
+
+    /** O escudo é do tipo armadura. */
+    private static final Set<CategoriaItem> SEMPRE_A_PARTE =
+            EnumSet.of(CategoriaItem.ARMA, CategoriaItem.ARMADURA, CategoriaItem.ACESSORIO);
 
     /**
      * Lista o inventário completo de uma ficha, separado por equipados e em estoque.
@@ -161,6 +168,7 @@ public class FichaItemService {
     /**
      * Abre um kit do jogo na mochila, todas as peças ou nenhuma. A peça soma na linha igual que já existe:
      * fora de uso, sem anotação, desgaste ou efeito próprio, e que o assistente de criação não troque mais.
+     * Arma, armadura e acessório nunca somam: cada peça tem desgaste e botão de equipar próprios.
      *
      * @return as linhas criadas ou somadas, na ordem das peças do kit
      */
@@ -198,8 +206,8 @@ public class FichaItemService {
         List<FichaItem> tocados = new ArrayList<>();
         for (KitItem peca : pecas) {
             ItemConfig item = peca.getItemConfig();
-            FichaItem linha = mochila.stream().filter(i -> aceitaSomar(i, peca, assistenteTroca))
-                    .findFirst().orElse(null);
+            FichaItem linha = SEMPRE_A_PARTE.contains(item.getTipo().getCategoria()) ? null
+                    : mochila.stream().filter(i -> aceitaSomar(i, peca, assistenteTroca)).findFirst().orElse(null);
             if (linha != null) {
                 linha.setQuantidade(linha.getQuantidade() + peca.getQuantidade());
             } else {

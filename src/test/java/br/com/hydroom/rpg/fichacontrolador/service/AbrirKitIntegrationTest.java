@@ -238,6 +238,34 @@ class AbrirKitIntegrationTest {
     }
 
     @Test
+    @DisplayName("Arma, armadura, escudo e acessório não somam: cada peça tem desgaste e botão próprios")
+    void pecaQueSeEquipa() {
+        List<String> nomes = List.of("Adaga", primeiroDoTipo("Armadura Leve"), primeiroDoTipo("Escudo"),
+                primeiroDoTipo("Anel"));
+        List<KitItem> pecas = new ArrayList<>();
+        for (String nome : nomes) {
+            pecas.add(KitItem.builder().itemConfig(itemRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).stream()
+                    .filter(i -> i.getNome().equals(nome)).findFirst().orElseThrow()).quantidade(1).build());
+        }
+        autenticar(mestre);
+        kitService.criar(KitConfig.builder().jogo(jogo).nome("Arsenal").pecas(pecas).ordemExibicao(99).build());
+        sincronizar();
+
+        abrir("Arsenal", mestre);
+        abrir("Arsenal", mestre);
+
+        for (String nome : nomes) {
+            assertThat(linhas(nome)).as(nome).extracting(FichaItem::getQuantidade).containsExactly(1, 1);
+        }
+    }
+
+    private String primeiroDoTipo(String tipo) {
+        return jdbc.queryForObject("SELECT i.nome FROM item_configs i JOIN tipo_item_configs t ON t.id = i.tipo_id "
+                + "WHERE i.jogo_id = ? AND t.nome = ? ORDER BY i.ordem_exibicao LIMIT 1", String.class,
+                jogo.getId(), tipo);
+    }
+
+    @Test
     @DisplayName("Linha com desgaste não recebe soma")
     void linhaGasta() {
         dar(RACAO, 2, null);

@@ -103,7 +103,7 @@ public class RegrasJogoService {
                 efetivos.vida(), efetivos.essencia(), efetivos.carga(), partes.subirNivelRecupera(),
                 partes.dadoTeste(), partes.evolucaoCompanheiro(), partes.limiteCompanheiros(),
                 partes.entradaComAprovacao(), partes.danoExcedenteContinua(),
-                partes.entregaHabilidade());
+                partes.entregaHabilidade(), partes.jogadoresPassamItens());
     }
 
     /** Recalcula as fichas só quando algo mudou de fato. */
@@ -134,6 +134,9 @@ public class RegrasJogoService {
         // Só vale para o próximo golpe: não recalcula ficha
         Boolean excedente = request.danoExcedenteContinua();
         boolean mudaExcedente = excedente != null && excedente != antes.danoExcedenteContinua();
+
+        Boolean passam = request.jogadoresPassamItens();
+        boolean mudaPassar = passam != null && passam != antes.jogadoresPassamItens();
 
         Boolean recupera = request.subirNivelRecupera();
         boolean mudaRecupera = recupera != null && recupera != antes.subirNivelRecupera();
@@ -177,7 +180,7 @@ public class RegrasJogoService {
                 .anyMatch(parte -> !SEM_RECALCULO.contains(parte)) || mudaVida || mudaPapel;
 
         if (mudaCalculo || mudaParte || mudaDado || mudaModo || mudaRecupera
-                || mudaEvolucao || mudaLimite || mudaEntrada || mudaExcedente || mudaEntrega
+                || mudaEvolucao || mudaLimite || mudaEntrada || mudaExcedente || mudaEntrega || mudaPassar
                 || !escolhas.isEmpty()) {
             // Trocar a evolução espera o XP que está sendo dado, e trava todas, na ordem, antes de gravar a primeira
             if (mudaModo || mudaEvolucao) {
@@ -207,6 +210,9 @@ public class RegrasJogoService {
             }
             if (mudaExcedente) {
                 regras.setDanoExcedenteContinua(excedente);
+            }
+            if (mudaPassar) {
+                regras.setJogadoresPassamItens(passam);
             }
             if (mudaRecupera) {
                 regras.setSubirNivelRecupera(recupera);

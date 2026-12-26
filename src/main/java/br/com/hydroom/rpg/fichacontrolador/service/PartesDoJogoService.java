@@ -61,7 +61,8 @@ public class PartesDoJogoService {
                 regras.getLimiteCompanheiros(),
                 Boolean.TRUE.equals(regras.getEntradaComAprovacao()),
                 Boolean.TRUE.equals(regras.getDanoExcedenteContinua()),
-                Objects.requireNonNullElse(regras.getEntregaHabilidade(), EntregaHabilidade.JOGADOR_ADICIONA));
+                Objects.requireNonNullElse(regras.getEntregaHabilidade(), EntregaHabilidade.JOGADOR_ADICIONA),
+                !Boolean.FALSE.equals(regras.getJogadoresPassamItens()));
     }
 
     private static Long id(AtributoConfig atributo) {

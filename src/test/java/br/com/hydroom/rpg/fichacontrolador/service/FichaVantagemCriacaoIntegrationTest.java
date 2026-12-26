@@ -3,6 +3,7 @@ package br.com.hydroom.rpg.fichacontrolador.service;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarRegrasJogoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CreateFichaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarJogoRequest;
+import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
@@ -143,6 +144,23 @@ class FichaVantagemCriacaoIntegrationTest {
         assertThatThrownBy(() -> vantagens.baixarNivel(ficha.getId(), comprada.getId()))
                 .isInstanceOf(ValidationException.class)
                 .hasMessage("'Uma' já está no nível 1. Retire a vantagem.");
+    }
+
+    @Test
+    @DisplayName("Baixar desvantagem tira o que devolvia, se os pontos não foram gastos")
+    void baixaDesvantagem() {
+        VantagemConfig fraqueza = vantagemRepository.save(VantagemConfig.builder().jogo(jogo)
+                .nome("Fraqueza").tipoVantagem(TipoVantagem.DESVANTAGEM).formulaCusto("0")
+                .pontosDevolvidos(4).permiteEscolhaJogador(true).nivelMaximo(3).build());
+        FichaVantagem escolhida = ateONivel(fraqueza, 2);
+        FichaVantagem gasto = vantagens.comprar(ficha.getId(), nova("Cara", "36").getId());
+
+        assertThatThrownBy(() -> vantagens.baixarNivel(ficha.getId(), escolhida.getId()))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage("Você já usou os pontos desta desvantagem. Peça ao Mestre para baixá-la.");
+        vantagens.revogarVantagem(ficha.getId(), gasto.getId());
+        assertThat(vantagens.baixarNivel(ficha.getId(), escolhida.getId()).getPontosDevolvidos()).isEqualTo(4);
+        assertThat(saldo()).isEqualTo(34);
     }
 
     @Test

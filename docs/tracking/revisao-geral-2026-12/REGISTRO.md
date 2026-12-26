@@ -719,3 +719,7 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-158 ajustado (5855a08a, 121 verdes): integrar e provar com o BE-94. FE-113 entregue (db0575c6): no celular, 2 aptidões em vez de 4, para a Essência não descer; 3a Cotovia.
 - BE-72 APROVADO na revisão de segurança (Ferrete); 3 reforços com o Caduceu antes de juntar. Tela (FE-105): destaque no endereço de retorno, aviso de quem começou a conexão e botão sem duplo clique.
 - BE-97 entregue (61f8391c, 101 verdes): revisão Opus com o Ferrete. Ferrolheiro livre: aguarda a revisão do BE-95.
+- Catálogo de itens: proposta da Mascate enviada ao dono (150 itens, 13 kits, preço em pratas nos jogos novos). BE-99 a 102 e FE-165 a 168 escritos; BE-99 espera o ok na lista e nos preços. Livres: BE-103, FE-169.
+- FE-91, FE-113 e FE-158 APROVADOS (Cotovia); junção em andamento. FE-97 com a Láurea, depois o FE-98.
+- BE-95: 2 ajustes da Vedeta (trava em aprovar, recusar e cancelar; texto da rota) e fechar a saída do banido que é Mestre, com o Ferrolheiro.
+- FE-105 pronto (54aa4196). Decisão: NÃO afrouxar form-action. O aceite vai por fetch e o servidor devolve o destino em JSON (Caduceu); a tela navega (Sabiá).

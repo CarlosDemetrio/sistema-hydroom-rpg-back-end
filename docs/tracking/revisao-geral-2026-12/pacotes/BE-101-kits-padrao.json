@@ -1,0 +1,446 @@
+[
+ {
+  "nome": "Kit de Aventureiro",
+  "descricao": "O mínimo para dormir fora e voltar. É o que todo personagem recebe ao começar.",
+  "icone": "delapouite/light-backpack",
+  "ordemExibicao": 1,
+  "pecas": [
+   {
+    "item": "Mochila",
+    "quantidade": 1
+   },
+   {
+    "item": "Saco de Dormir",
+    "quantidade": 1
+   },
+   {
+    "item": "Pederneira",
+    "quantidade": 1
+   },
+   {
+    "item": "Cantil",
+    "quantidade": 1
+   },
+   {
+    "item": "Ração de Viagem",
+    "quantidade": 3
+   },
+   {
+    "item": "Tocha",
+    "quantidade": 2
+   }
+  ]
+ },
+ {
+  "nome": "Kit do Viajante",
+  "descricao": "Uma semana de estrada com teto próprio.",
+  "icone": "delapouite/camping-tent",
+  "ordemExibicao": 2,
+  "pecas": [
+   {
+    "item": "Mochila",
+    "quantidade": 1
+   },
+   {
+    "item": "Saco de Dormir",
+    "quantidade": 1
+   },
+   {
+    "item": "Barraca",
+    "quantidade": 1
+   },
+   {
+    "item": "Pederneira",
+    "quantidade": 1
+   },
+   {
+    "item": "Cantil",
+    "quantidade": 1
+   },
+   {
+    "item": "Ração de Viagem",
+    "quantidade": 7
+   },
+   {
+    "item": "Panela e Talheres",
+    "quantidade": 1
+   }
+  ]
+ },
+ {
+  "nome": "Kit do Explorador de Masmorra",
+  "descricao": "Para descer, enxergar, marcar o caminho e subir de novo.",
+  "icone": "delapouite/old-lantern",
+  "ordemExibicao": 3,
+  "pecas": [
+   {
+    "item": "Mochila",
+    "quantidade": 1
+   },
+   {
+    "item": "Corda (15 m)",
+    "quantidade": 1
+   },
+   {
+    "item": "Arpéu",
+    "quantidade": 1
+   },
+   {
+    "item": "Pitão de Ferro",
+    "quantidade": 6
+   },
+   {
+    "item": "Lanterna",
+    "quantidade": 1
+   },
+   {
+    "item": "Frasco de Óleo",
+    "quantidade": 2
+   },
+   {
+    "item": "Giz",
+    "quantidade": 3
+   },
+   {
+    "item": "Pederneira",
+    "quantidade": 1
+   },
+   {
+    "item": "Cantil",
+    "quantidade": 1
+   },
+   {
+    "item": "Ração de Viagem",
+    "quantidade": 3
+   }
+  ]
+ },
+ {
+  "nome": "Kit do Caçador",
+  "descricao": "Vive do que encontra e leva pouca comida de casa.",
+  "icone": "lorc/wolf-trap",
+  "ordemExibicao": 4,
+  "pecas": [
+   {
+    "item": "Mochila",
+    "quantidade": 1
+   },
+   {
+    "item": "Saco de Dormir",
+    "quantidade": 1
+   },
+   {
+    "item": "Armadilha de Caça",
+    "quantidade": 1
+   },
+   {
+    "item": "Vara e Linha de Pesca",
+    "quantidade": 1
+   },
+   {
+    "item": "Pederneira",
+    "quantidade": 1
+   },
+   {
+    "item": "Cantil",
+    "quantidade": 1
+   },
+   {
+    "item": "Ração de Viagem",
+    "quantidade": 3
+   }
+  ]
+ },
+ {
+  "nome": "Kit do Curandeiro",
+  "descricao": "Dez curativos, ervas e remédio para o azar.",
+  "icone": "delapouite/first-aid-kit",
+  "ordemExibicao": 5,
+  "pecas": [
+   {
+    "item": "Estojo de Curandeiro",
+    "quantidade": 1
+   },
+   {
+    "item": "Bandagem",
+    "quantidade": 10
+   },
+   {
+    "item": "Erva Curativa",
+    "quantidade": 3
+   },
+   {
+    "item": "Poção de Cura Menor",
+    "quantidade": 1
+   },
+   {
+    "item": "Antídoto",
+    "quantidade": 1
+   }
+  ]
+ },
+ {
+  "nome": "Kit do Infiltrador",
+  "descricao": "Entrar, olhar, sair. De preferência sem ninguém saber da primeira parte.",
+  "icone": "delapouite/robber-mask",
+  "ordemExibicao": 6,
+  "pecas": [
+   {
+    "item": "Ferramentas de Ladrão",
+    "quantidade": 1
+   },
+   {
+    "item": "Corda (15 m)",
+    "quantidade": 1
+   },
+   {
+    "item": "Arpéu",
+    "quantidade": 1
+   },
+   {
+    "item": "Espelho de Aço",
+    "quantidade": 1
+   },
+   {
+    "item": "Bomba de Fumaça",
+    "quantidade": 1
+   },
+   {
+    "item": "Abrolho",
+    "quantidade": 10
+   }
+  ]
+ },
+ {
+  "nome": "Kit do Estudioso",
+  "descricao": "Luz para ler, papel para anotar e giz para o círculo.",
+  "icone": "lorc/open-book",
+  "ordemExibicao": 7,
+  "pecas": [
+   {
+    "item": "Mochila",
+    "quantidade": 1
+   },
+   {
+    "item": "Escrivaninha de Viagem",
+    "quantidade": 1
+   },
+   {
+    "item": "Vela",
+    "quantidade": 5
+   },
+   {
+    "item": "Giz",
+    "quantidade": 3
+   },
+   {
+    "item": "Pederneira",
+    "quantidade": 1
+   },
+   {
+    "item": "Cantil",
+    "quantidade": 1
+   },
+   {
+    "item": "Ração de Viagem",
+    "quantidade": 3
+   }
+  ]
+ },
+ {
+  "nome": "Kit do Peregrino",
+  "descricao": "Para quem caminha por fé e dorme onde o deixarem.",
+  "icone": "delapouite/prayer-beads",
+  "ordemExibicao": 8,
+  "pecas": [
+   {
+    "item": "Mochila",
+    "quantidade": 1
+   },
+   {
+    "item": "Cobertor de Lã",
+    "quantidade": 1
+   },
+   {
+    "item": "Contas de Oração",
+    "quantidade": 1
+   },
+   {
+    "item": "Incenso Ritual",
+    "quantidade": 3
+   },
+   {
+    "item": "Vela",
+    "quantidade": 3
+   },
+   {
+    "item": "Pederneira",
+    "quantidade": 1
+   },
+   {
+    "item": "Cantil",
+    "quantidade": 1
+   },
+   {
+    "item": "Ração de Viagem",
+    "quantidade": 5
+   }
+  ]
+ },
+ {
+  "nome": "Kit do Mercador",
+  "descricao": "Pesar, anotar e lacrar antes que mudem de ideia.",
+  "icone": "lorc/scales",
+  "ordemExibicao": 9,
+  "pecas": [
+   {
+    "item": "Mochila",
+    "quantidade": 1
+   },
+   {
+    "item": "Balança de Mercador",
+    "quantidade": 1
+   },
+   {
+    "item": "Escrivaninha de Viagem",
+    "quantidade": 1
+   },
+   {
+    "item": "Pederneira",
+    "quantidade": 1
+   },
+   {
+    "item": "Cantil",
+    "quantidade": 1
+   },
+   {
+    "item": "Ração de Viagem",
+    "quantidade": 3
+   }
+  ]
+ },
+ {
+  "nome": "Kit do Nobre",
+  "descricao": "Para ser recebido pela porta da frente.",
+  "icone": "lorc/crown",
+  "ordemExibicao": 10,
+  "pecas": [
+   {
+    "item": "Traje de Corte",
+    "quantidade": 1
+   },
+   {
+    "item": "Anel de Sinete",
+    "quantidade": 1
+   },
+   {
+    "item": "Escrivaninha de Viagem",
+    "quantidade": 1
+   },
+   {
+    "item": "Espelho de Aço",
+    "quantidade": 1
+   }
+  ]
+ },
+ {
+  "nome": "Kit da Montanha Gelada",
+  "descricao": "Para passo de neve e parede de pedra.",
+  "icone": "caro-asercion/mountain-climbing",
+  "ordemExibicao": 11,
+  "pecas": [
+   {
+    "item": "Mochila",
+    "quantidade": 1
+   },
+   {
+    "item": "Roupa de Frio",
+    "quantidade": 1
+   },
+   {
+    "item": "Cobertor de Lã",
+    "quantidade": 1
+   },
+   {
+    "item": "Corda (15 m)",
+    "quantidade": 1
+   },
+   {
+    "item": "Pitão de Ferro",
+    "quantidade": 5
+   },
+   {
+    "item": "Pederneira",
+    "quantidade": 1
+   },
+   {
+    "item": "Cantil",
+    "quantidade": 1
+   },
+   {
+    "item": "Ração de Viagem",
+    "quantidade": 5
+   }
+  ]
+ },
+ {
+  "nome": "Acampamento do Grupo",
+  "descricao": "Carga da montaria ou dividida: abrigo e comida de quatro pessoas por três dias.",
+  "icone": "lorc/campfire",
+  "ordemExibicao": 12,
+  "pecas": [
+   {
+    "item": "Barraca de Campanha",
+    "quantidade": 1
+   },
+   {
+    "item": "Panela e Talheres",
+    "quantidade": 2
+   },
+   {
+    "item": "Pederneira",
+    "quantidade": 1
+   },
+   {
+    "item": "Lanterna",
+    "quantidade": 1
+   },
+   {
+    "item": "Frasco de Óleo",
+    "quantidade": 2
+   },
+   {
+    "item": "Cobertor de Lã",
+    "quantidade": 4
+   },
+   {
+    "item": "Ração de Viagem",
+    "quantidade": 12
+   }
+  ]
+ },
+ {
+  "nome": "Reabastecimento da Semana",
+  "descricao": "Sem repetir a mochila: só o que acabou.",
+  "icone": "lorc/meat",
+  "ordemExibicao": 13,
+  "pecas": [
+   {
+    "item": "Ração de Viagem",
+    "quantidade": 7
+   },
+   {
+    "item": "Tocha",
+    "quantidade": 3
+   },
+   {
+    "item": "Frasco de Óleo",
+    "quantidade": 1
+   },
+   {
+    "item": "Bandagem",
+    "quantidade": 3
+   }
+  ]
+ }
+]

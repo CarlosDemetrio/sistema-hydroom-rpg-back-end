@@ -661,7 +661,7 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - BE-80 entregue (466bd78b em fix/be-companheiro-nivel; 3 falhas da base já corrigidas na principal): revisão com a Vedeta. Alento junta a principal e segue no BE-81.
 - FE-160 APROVADO (4c68edcb), em junção; só tem efeito com o BE-95. OPS-11 entregue (a7bc1194 em fix/ops-ia, nada publicado): revisão de segurança com o Ferrete, depois do BE-71. Antes de publicar: BE-71 no ar, porteiro com os 8 endereços, exceção no painel da Cloudflare (dono).
 - FE-124 entregue (5 commits até ea083d30 em fix/fe-subir-nivel): revisão com a Cotovia. Publica com o BE-75.
-- OPS-11: porteiro (9838dcba) e passo a passo do painel prontos; correção do endereço interno proposta por 2 variáveis, em prova local com o Cais. Nada aplicado.
+- OPS-11: porteiro (9838dcba) e passo a passo do painel prontos. Nada aplicado.
 - FE-124: 2 ajustes com a Dracena. BE-96 aberto (pontosSomamNoAtual no resumo), com o Ferrolheiro depois do BE-95.
 - FE-120 3b (Vigia): passa; 3 melhorias com o Ourives (Sorte com cara de botão, seletor fixo ao rolar no celular, contagem no botão do computador). Voltar na última parte vista fica como está.
 - FE-155 entregue (babde91c, f4ce5951, 610cff0b em fix/fe-escada; 346 verdes): revisão com a Cotovia. Láurea junta a ponta das telas e cobre os testes que faltam. Publica com o BE-94.
@@ -683,3 +683,29 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-163 aberto (d1000 como três d10, ok do dono), com o Pião depois do FE-117.
 - FE-121 entregue (até b26ff48d em fix/fe-ficha-partes): 3a Cotovia, 3b Vigia. Ourives faz o rodapé observar o número da vida e segue no FE-113.
 - BE-64 entregue (até f1fa5258 em fix/be-requisitos-aptidao, PRONTO): revisão com o Ferrete (Opus). Escora junta a principal e depois pega o BE-91.
+- BE-94 entregue (46241141, e1c6b85b, 64fb9863, c5fa0047 em fix/be-escada): revisão de segurança com a Vedeta (Opus); Obelisco junta a principal. FE-155 com o ajuste (f704c351) em junção. Láurea segue no FE-158.
+- FE-159: 3 ajustes com o Pião (contraste medido no dado desenhado, conta do aviso em Minha cor, mesa vazia ao fechar a gaveta). Osso com número preto, decisão do Orquestrador.
+- FE-154, FE-155 e FE-157 integrados nas telas (89567b18, 466 verdes). Só publicar com o BE-94.
+- OPS-11 integrado (fbe4a36a; 67 testes da borda e tsc verdes já com a junção; reforços 11516935 conferidos pelo Orquestrador). Nada aplicado no servidor nem na Cloudflare. Ordem ao publicar: servidor, porteiro, painel, Worker.
+- FE-121: 3a da Cotovia com 1 ajuste pequeno (observador se refaz quando a barra aparece), com o Ourives junto do rodapé. 3b com o Vigia.
+- FE-121: 3b do Vigia (combate simulado) passou na ordem nova e achou 5 ajustes: viraram o FE-164 (Ourives, antes do FE-113). Rolar direto do bônus já é o FE-117.
+- FE-163: prints do d1000 conferidos e enviados ao dono; faltam commit, testes e gate (Pião).
+- BE-72 entregue (b4434c88, 4486b9eb, dc2eef7c em fix/be-oauth-ia; 272 H2, 76 PostgreSQL, inspetor oficial ok). Devolvido ao Caduceu por um ponto: códigos e tokens não podem ficar legíveis no banco nem nas cópias; depois, revisão de segurança com o Ferrete. Gate 0,89 aceito com revisão obrigatória. Renovações simultâneas derrubarem a conexão: aceito. FE-105 aberto com o Sabiá.
+- BE-97 aberto com o Ferrolheiro, depois do BE-95 (pacote na pasta local). Próximos livres: BE-98, FE-165.
+- FE-158 entregue (5b7b1fb0 em fix/fe-escada, 94 verdes): 3a Cotovia. Ajuste meu: a ação não pode depender de rolar a lista; GET da sessão passa a dizer temRenascido (Obelisco no BE-94, Láurea na tela). QA da ascensão inteira com o Vigia quando sair a junção do BE-94.
+- Corte para publicar agora (ok do dono, 25/12): servidor aaa6fe51, telas 3c0b7335, sem ascensão, sem BE-97 e sem passos da IA. Suíte inteira e QA em andamento; Cais sem impedimento.
+- Limpeza (pedido do dono): 52 worktrees já integradas ou paradas removidas, branches mantidas; Girassol dispensada. Ficou `small-config-tests` (Copilot), aguardando ok.
+- Aviso de CSP do beacon da Cloudflare: inofensivo; não afrouxar a CSP. O dono desliga o Web Analytics automático no painel.
+- FE-164 entregue (674e5a7c, d4d5b4ea): decidido "Para rolar" antes da Essência no celular e frase do item "O efeito não é aplicado sozinho."; 3a Cotovia depois do FE-158. Entra no próximo lote.
+- Corte: suíte das telas 4616 verdes (3c0b7335); servidor 2316 verdes (cfc153e8, só testes mudaram desde aaa6fe51). Falta o QA do Vigia para publicar.
+- Corte: QA do Vigia sem impedimento (banco antigo sobe igual, jogador em 390, Mestre em 390 e 1440). Pode esperar: avisos patchState no console, telas da IA sem entrada de menu, Poção de Cura do padrão sem efeito cadastrado; companheiros ainda sem tela. Publicando.
+- BE-94: 3a da Vedeta com 3 ajustes pequenos (Obelisco); BE-98 (pacote na pasta local) vai junto. Aviso na tela quando a Glória máxima for menor que a exigida: Láurea. Próximos livres: BE-99, FE-165.
+- Criação curta (FE-122, 123 e 145) integrada nas telas (2f83f059, 2023 verdes na própria ponta). Esmeril segue no FE-161 e FE-162. Próximo lote.
+- FE-158: 3a da Cotovia com 1 ajuste (não dizer que encerrou quando o servidor não encerrou), com a Láurea junto do temRenascido.
+- Publicação do corte: main do servidor em 70d408d9, cópia do banco e marca de volta feitas. Parada no Redeploy: a trava da sessão do Cais exige o ok do dono no terminal dele. Telas (f60ce23a) prontas e NÃO enviadas; só depois do servidor.
+- FE-164: 3a com 2 ajustes (tirar a frase do dano, que o servidor nunca produz: erro do pacote; condição sem detalhe não vira botão), com o Ourives. Depois integrar FE-121 e FE-164 e abrir as telas dos companheiros (FE-140 a 144).
+- BE-81 modelos de companheiro entregue (8c9d48a5, 228 verdes): revisão Opus com a Vedeta. Cópia de companheiro morto e recadastro de modelo: aceitos como estão.
+- BE-95 entregue (a4330cc1, 5ec89b70, 07b3b224): a falha do Custo de vantagem já está corrigida na principal (cfc153e8, era só o teste). Revisão Opus com a Vedeta, na frente do BE-81. Ferrolheiro segue no BE-97.
+- FE-163 (d1000) APROVADO (Cotovia, 74d48ff8); integra junto dos ajustes de cor do FE-159. Conferir na junção o pacote inicial das telas (317,6 → 346,1 kB).
+- BE-72: códigos, tokens e state só em resumo no banco (5f692a11; 125 H2 e 78 PostgreSQL; teste lê todas as tabelas). Revisão de segurança com o Ferrete, depois do BE-64. Sabiá pode provar a tela do FE-105 contra esse servidor.
+- BE-64: 3a do Ferrete com 2 ajustes (desfazer exclusão de aptidão pela IA; trava ao trocar condições), com a Escora. Desfazer com condição: recusa com frase clara, decisão do Orquestrador. Segredo não vaza em nenhuma leitura.

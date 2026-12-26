@@ -48,6 +48,7 @@ public abstract class ContratoMvcTestBase {
     @Autowired protected JogoParticipanteRepository participanteRepository;
     @Autowired protected JogoService jogoService;
     @Autowired protected EntityManager entityManager;
+    @Autowired protected br.com.hydroom.rpg.fichacontrolador.service.PacotesProntos pacotesProntos;
 
     protected MockMvc mockMvc;
     protected Usuario mestre;
@@ -56,6 +57,8 @@ public abstract class ContratoMvcTestBase {
 
     @BeforeEach
     void montarCenarioBase() {
+        // O teste desfaz a gravação e a versão das regras só soma ao confirmar: o guardado não pode passar de um teste a outro
+        pacotesProntos.limpar();
         mockMvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
         mestre = criarUsuario("Mestre Contrato", "MESTRE");
         jogador = criarUsuario("Jogador Contrato", "JOGADOR");

@@ -163,9 +163,10 @@ Pedido (dono, 26/12): "criar um pdf ou algo para impressão de ficha, para poder
 7. No celular: funciona no iPhone (Safari e aplicativo instalado) e no Android; onde a impressão do sistema não abrir, dizer o que fazer.
 8. Sem biblioteca nova, se a impressão do navegador bastar.
 
-### FE-200, acrescentado (dono, 26/12): "quero também com ficha vazia para preencher manualmente"
-1. "Ficha em branco": mesmo desenho e tema, sem valores, para escrever à mão. Usa a configuração do jogo: nomes e siglas dos atributos, bônus, partes do corpo, aptidões e moedas de lá; parte desligada não aparece.
-2. Espaço de verdade para caneta: linhas de 8 mm ou mais, campos vazios em nome, raça, classe, nível, atributos (total e ímpeto), vida, essência e bônus; linhas em branco para armas, vantagens, habilidades, itens e anotações. Aptidões já vêm com o nome e o quadro vazio.
-3. Fórmula à vista quando ajuda a preencher à mão (como "B.B.A = (FOR + AGI) / 3"), vinda do cadastro.
-4. Cabe em 3 ou 4 folhas; a pessoa escolhe as partes e quantas folhas extras de habilidades, itens e anotações quer.
-5. Onde: na prévia de impressão da ficha, a escolha "Preenchida / Em branco"; e no jogo, para jogador e Mestre, sem precisar ter personagem.
+### FE-200, acrescentado (dono, 26/12): modelo de ficha vazia
+Palavras dele: "quero também com ficha vazia para preencher manualmente"; depois, corrigindo a primeira interpretação: "quero um template de ficha vazia para o usuário preencher do zero".
+1. Um **modelo pronto, todo em branco**, igual para todo mundo: não parte de um personagem nem da configuração de um jogo, e não pede escolha nenhuma. Um toque: "Baixar ficha vazia".
+2. Mesmo desenho da preenchida, no tema da pessoa, com "Economizar tinta". Só os títulos e rótulos do sistema padrão (os 7 atributos, os bônus padrão, partes do corpo, vida, essência, moedas); todo valor vazio. Sem fórmula e sem texto explicativo.
+3. Espaço de verdade para caneta: linhas de 8 mm ou mais; nome, jogador, raça, classe, nível, XP, título, aparência; atributos com total e ímpeto; armas, aptidões (nome e valor em branco), vantagens, habilidades, itens com peso, dinheiro, história e anotações.
+4. 4 folhas no máximo, a primeira é a de jogar.
+5. Onde: na tela de personagens do jogador e do Mestre, ao lado de criar personagem, e na prévia de impressão.

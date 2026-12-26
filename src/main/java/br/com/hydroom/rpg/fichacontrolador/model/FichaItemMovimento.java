@@ -45,6 +45,10 @@ public class FichaItemMovimento extends BaseEntity {
     @Column(name = "outra_ficha_id")
     private Long outraFichaId;
 
+    /** Só no gasto: a chave do toque. */
+    @Column(name = "chave", length = 40)
+    private String chave;
+
     @Column(name = "quem", length = 100)
     private String quem;
 

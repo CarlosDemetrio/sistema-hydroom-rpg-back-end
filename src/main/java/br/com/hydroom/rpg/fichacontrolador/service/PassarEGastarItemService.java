@@ -145,8 +145,17 @@ public class PassarEGastarItemService {
 
     /** Só tira unidades: não cura nem muda a ficha, a não ser que a linha equipada acabe. */
     @Transactional
-    public GastoDeItemResponse gastar(Long fichaId, Long itemId, int quantidade, Long usuarioId) {
+    public GastoDeItemResponse gastar(Long fichaId, Long itemId, int quantidade, String chave, Long usuarioId) {
         Ficha ficha = travarParaGastar(fichaId, usuarioId);
+        FichaItemMovimento repetido = chave == null ? null
+                : movimentoRepository.findFirstByFichaIdAndChave(fichaId, chave).orElse(null);
+        if (repetido != null) {
+            int sobrou = fichaItemRepository.findById(repetido.getItemId())
+                    .filter(i -> i.getDeletedAt() == null)
+                    .map(FichaItem::getQuantidade)
+                    .orElse(0);
+            return new GastoDeItemResponse(repetido.getId(), repetido.getItemId(), repetido.getItemNome(), sobrou);
+        }
         FichaItem item = buscarItem(fichaId, itemId);
         exigirQuantidade(item, quantidade);
 
@@ -166,6 +175,7 @@ public class PassarEGastarItemService {
                 .quantidade(quantidade)
                 .quem(buscarUsuario(usuarioId).getNome())
                 .zerou(restante == 0)
+                .chave(chave)
                 .build());
 
         if (restante == 0 && estavaEquipado) {

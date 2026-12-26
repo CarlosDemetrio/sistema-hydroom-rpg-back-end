@@ -199,7 +199,8 @@ public class FichaItemController {
     @Operation(summary = "Gastar unidades do item")
     public ResponseEntity<GastoDeItemResponse> gastar(@PathVariable Long fichaId, @PathVariable Long itemId,
                                                       @Valid @RequestBody GastarItemRequest request) {
-        return ResponseEntity.ok(passarEGastar.gastar(fichaId, itemId, request.quantidade(), getUsuarioAtualId()));
+        return ResponseEntity.ok(passarEGastar.gastar(fichaId, itemId, request.quantidade(), request.chave(),
+                getUsuarioAtualId()));
     }
 
     @PostMapping("/gastos/{movimentoId}/desfazer")

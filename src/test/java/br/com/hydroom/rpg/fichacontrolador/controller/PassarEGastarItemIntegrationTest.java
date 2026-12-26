@@ -122,6 +122,16 @@ class PassarEGastarItemIntegrationTest extends ContratoMvcTestBase {
     }
 
     @Test
+    @DisplayName("O mesmo toque repetido gasta uma vez só")
+    void chaveRepetida() throws Exception {
+        for (int i = 0; i < 2; i++) {
+            como(jogador, post("/api/v1/fichas/{f}/itens/{i}/gastar", minha, item)
+                    .content("{\"quantidade\":3,\"chave\":\"toque-0001\"}"))
+                    .andExpect(jsonPath("$.restante").value(7));
+        }
+    }
+
+    @Test
     @DisplayName("Gastar até zerar tira da mochila, e o desfazer traz de volta uma vez só")
     void gastaEDesfaz() throws Exception {
         gastar(1).andExpect(jsonPath("$.restante").value(9));

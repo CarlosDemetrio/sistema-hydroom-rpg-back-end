@@ -21,3 +21,11 @@ Substitui `HABILIDADES-REFEITAS.md` onde discordar. O documento dele está em `l
 **c) Quatro classes completas, uma por raça:** Batedor, Kaymer, Shusai e Espadart.
 ## Etapa 2, só com o sim do dono
 As outras 12, depois Karzarcryer, Anakarys e as 12 classes comuns.
+
+## Decisões do dono (26/12, 17:35)
+"pode deixar as racas sem nada por enquanto. quanto as essas outras classes, pode excluir elas, dos autais também. quero criar classes insolitus para cada uma das racas, o do humano seria o samurai, do ikaruz seriam os elayas, Hankráz seriam os horrores, Atlas seriam o dos nimbuz, que são os magos que controlam nuvens"
+1. **Karzarcryer e Anakarys ficam sem classe própria por enquanto.** Não escrever nada para elas.
+2. **As 12 classes comuns saem**, do padrão e dos jogos que já existem. Não escrever nada para elas. A troca acontece na mesma subida em que entram as 16, para nenhum jogo ficar sem classe; classe em uso por personagem espera resposta dele.
+3. **Quatro classes insólitas**, uma por raça, liberadas só pelo Mestre por um insólito, mais fortes que as normais: **Samurai** (Humano), **Elaya** (Ikarúz), **Horror** (Hankráz), **Nimbuz** (Atlas; magos que controlam nuvens). O dono só explicou os Nimbuz.
+
+**Para a Etapa 1 (Cambuí):** não aumente a entrega. Acrescente só uma proposta de um parágrafo para cada classe insólita (quem são, como se chega a ser um, o que fazem, o preço), marcada como proposta, com o que precisa ser perguntado a ele.

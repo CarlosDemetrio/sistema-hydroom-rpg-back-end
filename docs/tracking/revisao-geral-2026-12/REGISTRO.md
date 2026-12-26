@@ -943,3 +943,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - Junções em curso: servidor fix/be-juncao-10 (53e33fa1: Influência, renascer, Badalares, conteúdo); telas fix/fe-juncao-8 (725a1fa7: renascer, já renasceu, XP, Influência).
 - Só registro: companheiro com atributo baixado à mão sobe ao desfazer (já existia ao corrigir XP); teto acumulado vai a 720 na mesa real; quem já pôs os 20 de vantagem na tabela recebe em dobro.
 - BE-90 entregue (d7f7e5bb), 3a com Sucupira.
+- BE-110 e BE-113 APROVADOS (Jacarandá). Ajuste: cadastro de Badalares só para o Mestre; limite de custo ao importar.

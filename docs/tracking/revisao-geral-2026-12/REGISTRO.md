@@ -892,3 +892,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - NPC-DIFICULDADE: proposta do Afoxé aceita (dispensado), com piso nos valores da dificuldade. Pergunta da mesa já coberta (nº 8 da ANALISE-RENASCIMENTO-2); Glória média por renascimento = 5, a confirmar. BE-107: Builder BE - Caxixi (feat/be-npc-tabela, wt-be-renascimento). FE-179: Builder FE - Ganzá (feat/fe-npc-tabela, wt-fe-npc).
 - BE-106 entregue (38b31e05, Cuíca): 38 mágicos arredondados, Bronze em jogo novo. 3a Revisor - Cajón. BE-108 (importar com moeda sem valor; linhas repetidas de kit) com a Cuíca, mesma branch.
 - FE-177 entregue (60efc4af, 1773a205, Viola): preço por moeda e atalho para Kits; prints aprovados pelo Orquestrador. 3a Revisor - Pife.
+- BE-106 (3a Cajón): AJUSTES. Importar com Bronze renomeado inflava preço: BE-108 itens 3 e 4, Cuíca. Menor das duas moedas mantida (decisão minha).

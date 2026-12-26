@@ -847,3 +847,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - Suíte das telas do lote 6: 5527 testes, 289 arquivos, 0 falhas (f0eaf756).
 - Telas de itens (3a Marimba): 6 ajustes, todos aceitos, mais o mesmo conserto no item avulso. "Dias de ração" sai do pacote. Fila: FE-173, conferência de dois Mestres nos modelos de companheiro.
 - Publicação dos itens: servidor antes das telas; preço dividido em moedas também em jogo antigo ainda espera o dono.
+- Tabuleiro: 4 pontos visuais prontos (cd9c1a1b, 220 verdes); preço "—" era do banco de teste, todo kit do padrão tem preço. Seguem os 6 ajustes da Marimba, mais o título de Tipos de item.

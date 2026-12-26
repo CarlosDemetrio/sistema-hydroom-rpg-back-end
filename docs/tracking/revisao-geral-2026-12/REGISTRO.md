@@ -888,3 +888,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - 26/12 07:20: dono relatou lista parada em página inexistente ao filtrar: FE-178, Builder FE - Agogô, fix/fe-filtro-pagina (wt-fe-filtro).
 - 26/12 07:21: telas 11364fa8 em publicação (esteira 51933878307). Dono pediu dificuldade de NPC pela força do grupo: ficha NPC-DIFICULDADE, Analista - Afoxé (Opus).
 - 26/12: TELAS NO AR 11364fa8 (lote 7 + itens, kits e ícones; origem 1797f22c), servidor e966fc37. Volta: telas 7e5c78d7 + servidor dcc5fa25, juntos.
+- Vigia completou o conjunto no ar: sem achado grave. Fila: dois kits na mesma ficha deixam linhas repetidas do mesmo item (Cantil x1 duas vezes); avaliar juntar quando iguais e não equipados.

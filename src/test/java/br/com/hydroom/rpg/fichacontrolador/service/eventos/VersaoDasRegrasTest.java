@@ -186,7 +186,17 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
         grava(put(API + "itens/{i}/efeitos/{e}", item, vinculo).content(efeitoDeItem.formatted(2)));
         grava(delete(API + "itens/{i}/efeitos/{e}", item, vinculo));
         vinculo = cria(post(API + "itens/{i}/requisitos", item).content("{\"tipo\":\"NIVEL\",\"valorMinimo\":2}"));
+        grava(put(API + "itens/{i}/requisitos/{v}", item, vinculo).content("{\"tipo\":\"NIVEL\",\"valorMinimo\":3}"));
         grava(delete(API + "itens/{i}/requisitos/{v}", item, vinculo));
+    }
+
+    @Test
+    @DisplayName("item criado já com efeitos e requisitos: um pedido, uma versão")
+    void itemCompleto() throws Exception {
+        novo("itens", ("\"nome\":\"Zz\",\"raridadeId\":%d,\"tipoId\":%d,\"peso\":1,\"nivelMinimo\":1,\"ordemExibicao\":90,"
+                + "\"efeitos\":[{\"tipoEfeito\":\"BONUS_VIDA\",\"valorFixo\":1},{\"tipoEfeito\":\"BONUS_VIDA\",\"valorFixo\":2}],"
+                + "\"requisitos\":[{\"tipo\":\"NIVEL\",\"valorMinimo\":2}]")
+                .formatted(umId("raridade_item_configs"), umId("tipo_item_configs")));
     }
 
     @Test
@@ -392,12 +402,14 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
                 "HabilidadeConfigService.criar",
                 "IndoleConfiguracaoService.criar",
                 "ItemConfigService.criar",
+                "ItemConfigService.criarCompleto",
                 "ItemConfigService.deletar",
                 "KitConfigService.criar",
                 "ItemEfeitoService.adicionarEfeito",
                 "ItemEfeitoService.atualizarEfeito",
                 "ItemEfeitoService.removerEfeito",
                 "ItemRequisitoService.adicionarRequisito",
+                "ItemRequisitoService.atualizarRequisito",
                 "ItemRequisitoService.removerRequisito",
                 "MembroCorpoConfiguracaoService.criar",
                 "MoedaConfigService.atualizar",

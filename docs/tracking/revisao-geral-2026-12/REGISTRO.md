@@ -690,3 +690,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-121: 3a da Cotovia com 1 ajuste pequeno (observador se refaz quando a barra aparece), com o Ourives junto do rodapé. 3b com o Vigia.
 - FE-121: 3b do Vigia (combate simulado) passou na ordem nova e achou 5 ajustes: viraram o FE-164 (Ourives, antes do FE-113). Rolar direto do bônus já é o FE-117.
 - FE-163: prints do d1000 conferidos e enviados ao dono; faltam commit, testes e gate (Pião).
+- BE-72 entregue (b4434c88, 4486b9eb, dc2eef7c em fix/be-oauth-ia; 272 H2, 76 PostgreSQL, inspetor oficial ok). Devolvido ao Caduceu por um ponto: códigos e tokens não podem ficar legíveis no banco nem nas cópias; depois, revisão de segurança com o Ferrete. Gate 0,89 aceito com revisão obrigatória. Renovações simultâneas derrubarem a conexão: aceito. FE-105 aberto com o Sabiá.

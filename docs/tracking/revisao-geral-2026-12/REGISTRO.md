@@ -824,3 +824,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - Lote 5 congelado de novo: a08ba830 (origem 2b04301b, suíte 5308 verdes). FE-89 parte 2 integrado em fix/fe-juncao-7, lote 6. Junções das telas passam a rodar "npm run tipos".
 - BE-103 (3a Vedeta): 3 ajustes; o filtro em vantagem liberava compra bloqueada pelo BE-3. Pacote corrigido, conserto provado, Escora aplica. Build de produção do lote 5 verde; 3a final da Cotovia aprovada; falta o Vigia.
 - BE-104 entregue (cb5b1264, 367 verdes): 3a Vedeta. Tabuleiro avisado do campo imagem.
+- BE-103 integrado em fix/revisao-geral (b1639a48, patch da Vedeta). Escora junta a linha principal na feat/be-itens-padrao, com EfeitosSemAlvo no lugar de semAlvo.

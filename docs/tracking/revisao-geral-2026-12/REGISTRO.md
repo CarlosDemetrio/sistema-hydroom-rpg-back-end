@@ -679,3 +679,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - BE-80 integrado (b537ac85).
 - OPS-11 APROVADO (a7bc1194, Ferrete: 84 conferências, 64/64). Cais faz 4 reforços pequenos antes de eu juntar. Nada publicado.
 - Criação 3a (Girassol): APROVADA com 1 ajuste de uma linha, com o Esmeril, antes do FE-161. Pergunta ao dono: arma de duas mãos impede escudo? Hoje nada confere (requerDuasMaos só é guardado); Atlas tem quatro braços.
+- FE-159 entregue (b50188e3 em fix/fe-dados, PRONTO): revisão com a Girassol. Sem desenho simples: decisão do pacote estava errada, aceito como está. Pião segue no FE-117.

@@ -859,3 +859,5 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-173 APROVADO (Cotovia) e integrado em fix/fe-juncao-7, depois do lote 6 (F só avança quando o Vigia terminar).
 - Trazer itens: fechar após 20 s entregue (afb16f37): 3a Cotovia. Tabuleiro dispensado. Depois do lote 6, o Vigia testa itens e kits para ficarem prontos à espera do ok.
 - afb16f37 APROVADO (Cotovia, dispensada). Itens e kits: telas em afb16f37, servidor em 26b073ef.
+- **LOTE 6 NO AR, 26/12 04:1x: servidor dcc5fa25, telas 7e5c78d7** (origem f0eaf756). QA do Vigia PODE PUBLICAR, 41 s fora, conferido pelo Cais. Volta: servidor cf09eb1e (`ficha-api-volta:cf09eb1e`), telas a08ba830; cópia ficha-20261226-070925Z.dump.
+- Fila do QA: só reordenar com outro Mestre editando repete a ordem; aviso "Não foi salvo" cobre o Nome em 390; "Ficha não encontrada: 64" mostra número interno; pacote-regras pedido duas vezes ao abrir configuração.

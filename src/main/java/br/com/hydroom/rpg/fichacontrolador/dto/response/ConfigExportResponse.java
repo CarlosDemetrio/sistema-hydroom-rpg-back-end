@@ -200,7 +200,19 @@ public record ConfigExportResponse(
             List<@NotNull @Valid PontosNivelExport> pontos,
             List<@NotNull @Valid VantagemPreDefinidaExport> vantagensPreDefinidas,
             List<@NotNull @Valid EquipamentoInicialExport> equipamentosIniciais,
-            List<@NotNull @Valid DinheiroExport> dinheiroInicial) {}
+            List<@NotNull @Valid DinheiroExport> dinheiroInicial,
+            List<String> racas,
+            Boolean insolita) {
+
+        /** Arquivo de antes das raças da classe. */
+        public ClasseExport(String nome, String descricao, Integer ordemExibicao, List<ClasseBonusExport> bonus,
+                            List<ClasseAptidaoBonusExport> aptidaoBonus, List<PontosNivelExport> pontos,
+                            List<VantagemPreDefinidaExport> vantagensPreDefinidas,
+                            List<EquipamentoInicialExport> equipamentosIniciais, List<DinheiroExport> dinheiroInicial) {
+            this(nome, descricao, ordemExibicao, bonus, aptidaoBonus, pontos, vantagensPreDefinidas,
+                    equipamentosIniciais, dinheiroInicial, null, null);
+        }
+    }
 
     public record DadoProspeccaoExport(
             String nome,

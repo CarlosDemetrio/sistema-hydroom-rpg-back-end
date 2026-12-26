@@ -79,6 +79,10 @@ public class Jogo extends BaseEntity {
     @Column(name = "habilidades_prontas_em", updatable = false)
     private java.time.LocalDateTime habilidadesProntasEm;
 
+    /** Quando o jogo recebeu as classes de raça prontas; mesmas regras de {@link #habilidadesProntasEm}. */
+    @Column(name = "classes_raciais_prontas_em", updatable = false)
+    private java.time.LocalDateTime classesRaciaisProntasEm;
+
     /**
      * Participantes do jogo (Mestre + Jogadores).
      */

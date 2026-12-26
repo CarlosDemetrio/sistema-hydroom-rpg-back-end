@@ -36,13 +36,13 @@ public interface ClassePersonagemMapper {
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "jogo", ignore = true)
-
+    @Mapping(target = "racaIds", ignore = true)
     ClassePersonagem toEntity(CreateClasseRequest request);
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "jogo", ignore = true)
-
+    @Mapping(target = "racaIds", ignore = true)
     @Mapping(target = "descricao", qualifiedByName = "vazioApaga")
     void updateEntity(UpdateClasseRequest request, @MappingTarget ClassePersonagem entity);
 }

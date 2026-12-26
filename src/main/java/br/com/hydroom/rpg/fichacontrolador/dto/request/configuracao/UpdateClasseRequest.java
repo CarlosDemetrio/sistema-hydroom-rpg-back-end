@@ -4,6 +4,7 @@ import jakarta.validation.constraints.Pattern;
 import br.com.hydroom.rpg.fichacontrolador.mapper.TextoOpcional;
 import br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages;
 import jakarta.validation.constraints.Size;
+import java.util.List;
 
 /**
  * Request DTO para atualizar uma classe existente.
@@ -23,5 +24,9 @@ public record UpdateClasseRequest(
           message = ValidationMessages.ClassePersonagem.DESCRICAO_TAMANHO)
     String descricao,
 
-    Integer ordemExibicao
+    Integer ordemExibicao,
+
+    List<Long> racaIds,
+
+    Boolean insolita
 ) {}

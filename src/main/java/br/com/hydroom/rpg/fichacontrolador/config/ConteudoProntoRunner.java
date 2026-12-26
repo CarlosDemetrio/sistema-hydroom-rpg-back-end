@@ -9,8 +9,8 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
 
 /**
- * Na subida, entrega aos jogos que faltam as habilidades prontas. Um jogo por transação: a falha de um
- * fica no log, não derruba o servidor nem os outros, e ele é tentado na próxima subida.
+ * Na subida, entrega aos jogos que faltam as classes e habilidades prontas. Um jogo por transação: a falha
+ * de um fica no log, não derruba o servidor nem os outros, e ele é tentado na próxima subida.
  */
 @Slf4j
 @Component
@@ -23,16 +23,16 @@ public class ConteudoProntoRunner implements ApplicationRunner {
     @Override
     public void run(ApplicationArguments args) {
         try {
-            for (Long jogoId : jogoRepository.findSemHabilidadesProntas()) {
+            for (Long jogoId : jogoRepository.findSemClassesRaciaisProntas()) {
                 try {
-                    log.info("Jogo {}: {} habilidade(s) pronta(s) entregue(s)", jogoId,
-                            conteudo.entregarHabilidades(jogoId));
+                    log.info("Jogo {}: {} classe(s) pronta(s) entregue(s)", jogoId,
+                            conteudo.entregarClasses(jogoId));
                 } catch (Exception e) {
-                    log.error("Jogo {}: habilidades prontas NÃO entregues, tenta na próxima subida", jogoId, e);
+                    log.error("Jogo {}: classes prontas NÃO entregues, tenta na próxima subida", jogoId, e);
                 }
             }
         } catch (Exception e) {
-            log.error("Habilidades prontas NÃO entregues a nenhum jogo, tenta na próxima subida", e);
+            log.error("Classes prontas NÃO entregues a nenhum jogo, tenta na próxima subida", e);
         }
     }
 }

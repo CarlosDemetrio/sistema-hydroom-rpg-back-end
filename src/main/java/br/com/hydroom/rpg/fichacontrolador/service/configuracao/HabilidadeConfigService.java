@@ -98,6 +98,7 @@ public class HabilidadeConfigService
                     .danoEfeito(pronta.danoEfeito())
                     .custoEssencia(semZero(pronta.custoEssencia()))
                     .tags(Tags.limpar(pronta.tags()))
+                    .badalares(nomes(pronta.badalares()))
                     .classeIds(classeIds)
                     .nivelMinimo(pronta.nivelMinimo())
                     .evoluiDe(pronta.evoluiDe() == null ? null : porNome.get(chave(pronta.evoluiDe())))

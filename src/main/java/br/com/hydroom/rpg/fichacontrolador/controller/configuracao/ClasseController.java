@@ -151,6 +151,7 @@ public class ClasseController {
         ClassePersonagem classe = mapper.toEntity(request);
         Jogo jogo = jogoService.buscarJogo(request.jogoId());
         classe.setJogo(jogo);
+        configuracaoService.ligar(classe, jogo.getId(), request.racaIds());
 
         ClassePersonagem criada = configuracaoService.criar(classe);
         log.info("Classe criada com sucesso. ID: {}, Nome: {}", criada.getId(), criada.getNome());
@@ -187,6 +188,7 @@ public class ClasseController {
 
         ClassePersonagem classe = configuracaoService.buscarPorId(id);
         mapper.updateEntity(request, classe);
+        configuracaoService.ligar(classe, classe.getJogo().getId(), request.racaIds());
 
         ClassePersonagem atualizada = configuracaoService.atualizar(id, classe);
         log.info("Classe ID: {} atualizada com sucesso", id);

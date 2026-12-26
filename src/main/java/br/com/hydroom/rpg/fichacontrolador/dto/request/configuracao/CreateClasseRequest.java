@@ -4,6 +4,7 @@ import br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import java.util.List;
 
 /**
  * Request DTO para criar uma nova classe de personagem.
@@ -27,5 +28,9 @@ public record CreateClasseRequest(
           message = ValidationMessages.ClassePersonagem.DESCRICAO_TAMANHO)
     String descricao,
 
-    Integer ordemExibicao
+    Integer ordemExibicao,
+
+    List<Long> racaIds,
+
+    Boolean insolita
 ) {}

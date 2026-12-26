@@ -111,8 +111,9 @@ final class Comparacao {
         if (no instanceof ObjectNode objeto) {
             for (String campo : List.copyOf(objeto.propertyNames())) {
                 JsonNode valor = objeto.get(campo);
-                // A única referência que vem como lista de nomes soltos
-                if (troca.tipo() == TipoCadastroIa.CLASSE && campo.equals("classesPermitidas")
+                // As referências que vêm como lista de nomes soltos
+                if ((troca.tipo() == TipoCadastroIa.CLASSE && campo.equals("classesPermitidas")
+                        || troca.tipo() == TipoCadastroIa.RACA && campo.equals("racas"))
                         && valor instanceof ArrayNode nomes) {
                     for (int i = 0; i < nomes.size(); i++) {
                         if (nomes.get(i).asString("").equals(troca.nomeDe())) {

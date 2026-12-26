@@ -864,3 +864,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - OPS-14 (ajuste no Worker, detalhes em local/): Builder BE - Berimbau; 3a e prova no ar com o Cais.
 - Itens e kits sobre a linha principal: servidor 30f00ff0 (2605 verdes), telas 582d0080 (5599 verdes). QA com o Vigia (qa-itens.jar). Publicar só com o ok do dono.
 - **OPS-14 NO AR, 26/12 04:4x** (main do back 304addcc, telas 7e5c78d7 sem mudança; servidor segue dcc5fa25, igual em código). Os limites voltaram a contar por pessoa também pelo endereço principal; provado com pedido marcado e pelo contador. Volta: republicar o Worker a partir de dcc5fa25.
+- FE-174 (observações do QA do lote 6): Builder FE - Bandolim, branch fix/fe-observacoes-lote6. Cópias de trabalho integradas do back retiradas, branches mantidas.

@@ -32,7 +32,8 @@ import org.hibernate.annotations.SQLRestriction;
  */
 @Entity
 @Table(name = "vantagem_pre_requisitos")
-@SQLRestriction("deleted_at IS NULL")
+@SQLRestriction("deleted_at IS NULL and " + AlvoAtivo.ATRIBUTO + "atributo_id) and "
+        + AlvoAtivo.APTIDAO + "aptidao_id)")
 @Data
 @EqualsAndHashCode(callSuper = true)
 @Builder

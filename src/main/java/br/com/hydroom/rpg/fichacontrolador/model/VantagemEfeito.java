@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.model;
 
+import org.hibernate.annotations.SQLRestriction;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoEfeito;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -29,6 +30,8 @@ import java.math.BigDecimal;
  * </ul>
  */
 @Entity
+@SQLRestriction("deleted_at IS NULL and " + AlvoAtivo.ATRIBUTO + "atributo_config_id) and "
+        + AlvoAtivo.APTIDAO + "aptidao_config_id) and " + AlvoAtivo.BONUS + "bonus_config_id)")
 @Table(name = "vantagem_efeito", indexes = {
     @Index(name = "idx_vantagem_efeito_vantagem", columnList = "vantagem_config_id")
 })

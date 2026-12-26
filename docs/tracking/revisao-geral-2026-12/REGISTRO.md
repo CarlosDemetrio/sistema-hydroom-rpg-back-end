@@ -807,3 +807,5 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - Cópias de trabalho integradas retiradas (branches mantidas).
 - QA do lote 5 terminado (Vigia, 02:12): IMPEDE só pela camada presa (FE-99). Antes de publicar também: barras do Painel somem em 1024 (Quimera, mesma branch). FE-98, 142, 143, 144, irregular e busca passaram. Achados menores no acréscimo do FE-171.
 - Camada presa consertada na diretiva comum das gavetas (d217ad0e): 3a Cotovia. Faltam as barras em 1024.
+- BE-100 APROVÁVEL: ajuste feito (74fd46e4, 104 verdes), reconferência curta da Vedeta. Servidor de itens e kits construído.
+- BE-103 (novo, Escora): efeito com alvo excluído derruba a mochila com 500 também na linha no ar, só com dado antigo ou arquivo editado. Cais conta casos em produção, só leitura.

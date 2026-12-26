@@ -2619,11 +2619,6 @@
      "tipoEfeito": "BONUS_DERIVADO",
      "bonusNome": "Defesa",
      "valorFixo": 1
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "INT",
-     "valorFixo": 1
     }
    ],
    "requisitos": []
@@ -2675,11 +2670,6 @@
      "tipoEfeito": "BONUS_APTIDAO",
      "aptidaoNome": "Resistência",
      "valorFixo": 2
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "VIG",
-     "valorFixo": 1
     }
    ],
    "requisitos": []
@@ -2727,11 +2717,6 @@
      "tipoEfeito": "BONUS_APTIDAO",
      "aptidaoNome": "Furtividade",
      "valorFixo": 4
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "AGI",
-     "valorFixo": 1
     }
    ],
    "requisitos": []
@@ -2772,11 +2757,6 @@
     {
      "tipoEfeito": "BONUS_ESSENCIA",
      "valorFixo": 2
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "SAB",
-     "valorFixo": 1
     }
    ],
    "requisitos": []
@@ -2803,11 +2783,6 @@
      "tipoEfeito": "BONUS_APTIDAO",
      "aptidaoNome": "Atuação",
      "valorFixo": 2
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "AST",
-     "valorFixo": 1
     }
    ],
    "requisitos": []
@@ -2826,9 +2801,9 @@
    "ordemExibicao": 125,
    "efeitos": [
     {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "FOR",
-     "valorFixo": 2
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "B.B.A",
+     "valorFixo": 1
     },
     {
      "tipoEfeito": "BONUS_APTIDAO",
@@ -2859,11 +2834,6 @@
     {
      "tipoEfeito": "BONUS_DERIVADO",
      "bonusNome": "Bloqueio",
-     "valorFixo": 1
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "VIG",
      "valorFixo": 1
     }
    ],
@@ -2898,11 +2868,6 @@
      "dadoNome": "Frio",
      "dadoFaces": 6,
      "dadoQuantidade": 1
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "FOR",
-     "valorFixo": 1
     }
    ],
    "requisitos": []
@@ -2936,11 +2901,6 @@
      "dadoNome": "Trovão",
      "dadoFaces": 6,
      "dadoQuantidade": 1
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "FOR",
-     "valorFixo": 2
     }
    ],
    "requisitos": [
@@ -2980,11 +2940,6 @@
      "dadoNome": "Veneno",
      "dadoFaces": 6,
      "dadoQuantidade": 1
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "AGI",
-     "valorFixo": 1
     }
    ],
    "requisitos": []
@@ -3016,11 +2971,6 @@
     {
      "tipoEfeito": "BONUS_DERIVADO",
      "bonusNome": "Percepção",
-     "valorFixo": 1
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "AGI",
      "valorFixo": 1
     }
    ],
@@ -3058,11 +3008,6 @@
     },
     {
      "tipoEfeito": "BONUS_ESSENCIA",
-     "valorFixo": 2
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "INT",
      "valorFixo": 2
     },
     {
@@ -3112,11 +3057,6 @@
      "valorFixo": 2
     },
     {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "INT",
-     "valorFixo": 2
-    },
-    {
      "tipoEfeito": "EFEITO_DADO",
      "dadoNome": "Somado ao dano de magia",
      "dadoFaces": 8,
@@ -3151,11 +3091,6 @@
     {
      "tipoEfeito": "BONUS_VIDA",
      "valorFixo": 5
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "VIG",
-     "valorFixo": 2
     }
    ],
    "requisitos": [
@@ -3198,11 +3133,6 @@
      "tipoEfeito": "BONUS_APTIDAO",
      "aptidaoNome": "Acrobacia",
      "valorFixo": 2
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "AGI",
-     "valorFixo": 2
     }
    ],
    "requisitos": []
@@ -3224,11 +3154,6 @@
      "tipoEfeito": "BONUS_DERIVADO",
      "bonusNome": "Esquiva",
      "valorFixo": 1
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "AGI",
-     "valorFixo": 2
     },
     {
      "tipoEfeito": "BONUS_APTIDAO",
@@ -3260,11 +3185,6 @@
      "tipoEfeito": "BONUS_APTIDAO",
      "aptidaoNome": "Prontidão",
      "valorFixo": 4
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "AST",
-     "valorFixo": 2
     }
    ],
    "requisitos": []
@@ -3305,11 +3225,6 @@
      "dadoQuantidade": 1
     },
     {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "INT",
-     "valorFixo": 3
-    },
-    {
      "tipoEfeito": "BONUS_ESSENCIA",
      "valorFixo": 4
     }
@@ -3345,11 +3260,6 @@
      "dadoNome": "Fogo",
      "dadoFaces": 8,
      "dadoQuantidade": 1
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "FOR",
-     "valorFixo": 3
     }
    ],
    "requisitos": [
@@ -3389,11 +3299,6 @@
      "dadoNome": "Raio",
      "dadoFaces": 10,
      "dadoQuantidade": 1
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "SAB",
-     "valorFixo": 3
     },
     {
      "tipoEfeito": "BONUS_ESSENCIA",
@@ -3436,11 +3341,6 @@
      "valorFixo": 4
     },
     {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "SAB",
-     "valorFixo": 3
-    },
-    {
      "tipoEfeito": "BONUS_ESSENCIA",
      "valorFixo": 4
     },
@@ -3475,11 +3375,6 @@
      "tipoEfeito": "BONUS_DERIVADO",
      "bonusNome": "Defesa",
      "valorFixo": 1
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "VIG",
-     "valorFixo": 3
     }
    ],
    "requisitos": []
@@ -3506,11 +3401,6 @@
      "tipoEfeito": "BONUS_APTIDAO",
      "aptidaoNome": "Furtividade",
      "valorFixo": 5
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "AGI",
-     "valorFixo": 3
     }
    ],
    "requisitos": []
@@ -3541,11 +3431,6 @@
     {
      "tipoEfeito": "BONUS_APTIDAO",
      "aptidaoNome": "Diplomacia",
-     "valorFixo": 3
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "AST",
      "valorFixo": 3
     }
    ],
@@ -3587,11 +3472,6 @@
     {
      "tipoEfeito": "BONUS_VIDA",
      "valorFixo": 5
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "VIG",
-     "valorFixo": 4
     }
    ],
    "requisitos": [
@@ -3631,11 +3511,6 @@
      "dadoNome": "Luz",
      "dadoFaces": 10,
      "dadoQuantidade": 1
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "AGI",
-     "valorFixo": 4
     },
     {
      "tipoEfeito": "BONUS_APTIDAO",
@@ -3687,11 +3562,6 @@
      "dadoQuantidade": 1
     },
     {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "FOR",
-     "valorFixo": 4
-    },
-    {
      "tipoEfeito": "BONUS_APTIDAO",
      "aptidaoNome": "Prestidigitação",
      "valorFixo": -4
@@ -3725,11 +3595,6 @@
      "tipoEfeito": "BONUS_DERIVADO",
      "bonusNome": "Iniciativa",
      "valorFixo": 1
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "INT",
-     "valorFixo": 4
     },
     {
      "tipoEfeito": "BONUS_APTIDAO",
@@ -3768,11 +3633,6 @@
      "dadoNome": "Luz",
      "dadoFaces": 8,
      "dadoQuantidade": 2
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "FOR",
-     "valorFixo": 5
     },
     {
      "tipoEfeito": "BONUS_DERIVADO",
@@ -3821,16 +3681,6 @@
      "valorFixo": 10
     },
     {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "INT",
-     "valorFixo": 5
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "SAB",
-     "valorFixo": 4
-    },
-    {
      "tipoEfeito": "BONUS_DERIVADO",
      "bonusNome": "Raciocínio",
      "valorFixo": 4
@@ -3861,11 +3711,6 @@
      "tipoEfeito": "BONUS_DERIVADO",
      "bonusNome": "Esquiva",
      "valorFixo": 4
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "AGI",
-     "valorFixo": 5
     },
     {
      "tipoEfeito": "BONUS_DERIVADO",
@@ -3905,11 +3750,6 @@
      "valorFixo": 2
     },
     {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "AGI",
-     "valorFixo": 2
-    },
-    {
      "tipoEfeito": "EFEITO_DADO",
      "dadoNome": "Impacto",
      "dadoFaces": 6,
@@ -3940,11 +3780,6 @@
     {
      "tipoEfeito": "BONUS_DERIVADO",
      "bonusNome": "B.B.A",
-     "valorFixo": 2
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "FOR",
      "valorFixo": 2
     },
     {
@@ -3979,11 +3814,6 @@
      "valorFixo": 3
     },
     {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "SAB",
-     "valorFixo": 2
-    },
-    {
      "tipoEfeito": "EFEITO_DADO",
      "dadoNome": "Somado ao dano de magia",
      "dadoFaces": 8,
@@ -4013,11 +3843,6 @@
     {
      "tipoEfeito": "BONUS_ESSENCIA",
      "valorFixo": 3
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "INT",
-     "valorFixo": 2
     },
     {
      "tipoEfeito": "EFEITO_DADO",
@@ -4054,11 +3879,6 @@
     },
     {
      "tipoEfeito": "BONUS_ESSENCIA",
-     "valorFixo": 2
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "SAB",
      "valorFixo": 2
     },
     {
@@ -4100,11 +3920,6 @@
      "valorFixo": 2
     },
     {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "AGI",
-     "valorFixo": 2
-    },
-    {
      "tipoEfeito": "EFEITO_DADO",
      "dadoNome": "Perfuração",
      "dadoFaces": 6,
@@ -4138,11 +3953,6 @@
      "valorFixo": 2
     },
     {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "AST",
-     "valorFixo": 2
-    },
-    {
      "tipoEfeito": "EFEITO_DADO",
      "dadoNome": "Impacto",
      "dadoFaces": 6,
@@ -4172,11 +3982,6 @@
     {
      "tipoEfeito": "BONUS_VIDA",
      "valorFixo": 5
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "VIG",
-     "valorFixo": 2
     }
    ],
    "requisitos": [
@@ -4204,11 +4009,6 @@
      "tipoEfeito": "BONUS_DERIVADO",
      "bonusNome": "Defesa",
      "valorFixo": 3
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "AGI",
-     "valorFixo": 2
     },
     {
      "tipoEfeito": "BONUS_APTIDAO",
@@ -4244,11 +4044,6 @@
     {
      "tipoEfeito": "BONUS_ESSENCIA",
      "valorFixo": 4
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "INT",
-     "valorFixo": 2
     }
    ],
    "requisitos": []
@@ -4269,11 +4064,6 @@
     {
      "tipoEfeito": "BONUS_ESSENCIA",
      "valorFixo": 4
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "SAB",
-     "valorFixo": 2
     },
     {
      "tipoEfeito": "BONUS_APTIDAO",
@@ -4300,11 +4090,6 @@
      "tipoEfeito": "BONUS_DERIVADO",
      "bonusNome": "Reflexo",
      "valorFixo": 1
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "AGI",
-     "valorFixo": 2
     },
     {
      "tipoEfeito": "BONUS_APTIDAO",
@@ -4336,11 +4121,6 @@
      "tipoEfeito": "BONUS_DERIVADO",
      "bonusNome": "Raciocínio",
      "valorFixo": 1
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "AST",
-     "valorFixo": 2
     },
     {
      "tipoEfeito": "BONUS_APTIDAO",
@@ -4385,11 +4165,6 @@
      "valorFixo": 2
     },
     {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "FOR",
-     "valorFixo": 3
-    },
-    {
      "tipoEfeito": "EFEITO_DADO",
      "dadoNome": "Impacto",
      "dadoFaces": 8,
@@ -4426,11 +4201,6 @@
      "tipoEfeito": "BONUS_DERIVADO",
      "bonusNome": "Percepção",
      "valorFixo": 2
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "AGI",
-     "valorFixo": 3
     },
     {
      "tipoEfeito": "EFEITO_DADO",
@@ -4477,11 +4247,6 @@
      "valorFixo": 2
     },
     {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "AGI",
-     "valorFixo": 3
-    },
-    {
      "tipoEfeito": "EFEITO_DADO",
      "dadoNome": "Trovão",
      "dadoFaces": 8,
@@ -4512,11 +4277,6 @@
     {
      "tipoEfeito": "BONUS_DERIVADO",
      "bonusNome": "B.B.A",
-     "valorFixo": 3
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "AGI",
      "valorFixo": 3
     },
     {
@@ -4561,11 +4321,6 @@
      "valorFixo": 2
     },
     {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "SAB",
-     "valorFixo": 3
-    },
-    {
      "tipoEfeito": "EFEITO_DADO",
      "dadoNome": "Somado ao dano de magia",
      "dadoFaces": 10,
@@ -4606,11 +4361,6 @@
      "tipoEfeito": "BONUS_DERIVADO",
      "bonusNome": "Raciocínio",
      "valorFixo": 2
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "INT",
-     "valorFixo": 3
     },
     {
      "tipoEfeito": "EFEITO_DADO",
@@ -4656,11 +4406,6 @@
      "valorFixo": 2
     },
     {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "AGI",
-     "valorFixo": 3
-    },
-    {
      "tipoEfeito": "EFEITO_DADO",
      "dadoNome": "Perfuração",
      "dadoFaces": 8,
@@ -4699,11 +4444,6 @@
      "valorFixo": 2
     },
     {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "AST",
-     "valorFixo": 3
-    },
-    {
      "tipoEfeito": "EFEITO_DADO",
      "dadoNome": "Trovão",
      "dadoFaces": 8,
@@ -4738,11 +4478,6 @@
     {
      "tipoEfeito": "BONUS_VIDA",
      "valorFixo": 6
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "VIG",
-     "valorFixo": 3
     },
     {
      "tipoEfeito": "BONUS_APTIDAO",
@@ -4791,11 +4526,6 @@
      "valorFixo": 8
     },
     {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "VIG",
-     "valorFixo": 3
-    },
-    {
      "tipoEfeito": "BONUS_APTIDAO",
      "aptidaoNome": "Furtividade",
      "valorFixo": -1
@@ -4833,11 +4563,6 @@
      "valorFixo": 2
     },
     {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "AGI",
-     "valorFixo": 3
-    },
-    {
      "tipoEfeito": "BONUS_APTIDAO",
      "aptidaoNome": "Furtividade",
      "valorFixo": 4
@@ -4871,11 +4596,6 @@
     {
      "tipoEfeito": "BONUS_ESSENCIA",
      "valorFixo": 6
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "INT",
-     "valorFixo": 3
     }
    ],
    "requisitos": []
@@ -4901,11 +4621,6 @@
     {
      "tipoEfeito": "BONUS_VIDA",
      "valorFixo": 8
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "FOR",
-     "valorFixo": 3
     },
     {
      "tipoEfeito": "BONUS_APTIDAO",
@@ -4939,11 +4654,6 @@
      "valorFixo": 2
     },
     {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "AGI",
-     "valorFixo": 3
-    },
-    {
      "tipoEfeito": "BONUS_APTIDAO",
      "aptidaoNome": "Acrobacia",
      "valorFixo": 5
@@ -4972,11 +4682,6 @@
     {
      "tipoEfeito": "BONUS_ESSENCIA",
      "valorFixo": 6
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "SAB",
-     "valorFixo": 3
     }
    ],
    "requisitos": []
@@ -5008,16 +4713,6 @@
     {
      "tipoEfeito": "BONUS_DERIVADO",
      "bonusNome": "Bloqueio",
-     "valorFixo": 3
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "FOR",
-     "valorFixo": 4
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "VIG",
      "valorFixo": 3
     },
     {
@@ -5064,11 +4759,6 @@
      "valorFixo": 10
     },
     {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "FOR",
-     "valorFixo": 4
-    },
-    {
      "tipoEfeito": "EFEITO_DADO",
      "dadoNome": "Frio",
      "dadoFaces": 10,
@@ -5105,11 +4795,6 @@
     {
      "tipoEfeito": "BONUS_DERIVADO",
      "bonusNome": "B.B.A",
-     "valorFixo": 4
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "AGI",
      "valorFixo": 4
     },
     {
@@ -5151,16 +4836,6 @@
     {
      "tipoEfeito": "BONUS_DERIVADO",
      "bonusNome": "Percepção",
-     "valorFixo": 3
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "SAB",
-     "valorFixo": 4
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "INT",
      "valorFixo": 3
     },
     {
@@ -5206,11 +4881,6 @@
      "valorFixo": 3
     },
     {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "INT",
-     "valorFixo": 4
-    },
-    {
      "tipoEfeito": "EFEITO_DADO",
      "dadoNome": "Somado ao dano de magia",
      "dadoFaces": 12,
@@ -5251,16 +4921,6 @@
      "valorFixo": 3
     },
     {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "INT",
-     "valorFixo": 4
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "SAB",
-     "valorFixo": 3
-    },
-    {
      "tipoEfeito": "EFEITO_DADO",
      "dadoNome": "Somado ao dano de magia",
      "dadoFaces": 12,
@@ -5295,11 +4955,6 @@
      "tipoEfeito": "BONUS_DERIVADO",
      "bonusNome": "Raciocínio",
      "valorFixo": 3
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "INT",
-     "valorFixo": 4
     },
     {
      "tipoEfeito": "EFEITO_DADO",
@@ -5349,11 +5004,6 @@
      "valorFixo": 6
     },
     {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "SAB",
-     "valorFixo": 4
-    },
-    {
      "tipoEfeito": "EFEITO_DADO",
      "dadoNome": "Somado ao dano de magia",
      "dadoFaces": 12,
@@ -5390,16 +5040,6 @@
      "tipoEfeito": "BONUS_DERIVADO",
      "bonusNome": "B.B.A",
      "valorFixo": 4
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "AGI",
-     "valorFixo": 4
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "AST",
-     "valorFixo": 3
     },
     {
      "tipoEfeito": "BONUS_APTIDAO",
@@ -5450,11 +5090,6 @@
      "valorFixo": 3
     },
     {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "AST",
-     "valorFixo": 4
-    },
-    {
      "tipoEfeito": "EFEITO_DADO",
      "dadoNome": "Trovão",
      "dadoFaces": 10,
@@ -5484,16 +5119,6 @@
     {
      "tipoEfeito": "BONUS_VIDA",
      "valorFixo": 15
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "VIG",
-     "valorFixo": 4
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "FOR",
-     "valorFixo": 3
     },
     {
      "tipoEfeito": "BONUS_DERIVADO",
@@ -5538,16 +5163,6 @@
      "valorFixo": 3
     },
     {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "AGI",
-     "valorFixo": 4
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "INTU",
-     "valorFixo": 3
-    },
-    {
      "tipoEfeito": "BONUS_VIDA",
      "valorFixo": -5
     }
@@ -5580,11 +5195,6 @@
     {
      "tipoEfeito": "BONUS_ESSENCIA",
      "valorFixo": 7
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "SAB",
-     "valorFixo": 4
     },
     {
      "tipoEfeito": "BONUS_APTIDAO",
@@ -5622,16 +5232,6 @@
      "valorFixo": 12
     },
     {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "FOR",
-     "valorFixo": 4
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "VIG",
-     "valorFixo": 3
-    },
-    {
      "tipoEfeito": "BONUS_APTIDAO",
      "aptidaoNome": "Furtividade",
      "valorFixo": -4
@@ -5661,11 +5261,6 @@
      "tipoEfeito": "BONUS_DERIVADO",
      "bonusNome": "Iniciativa",
      "valorFixo": 3
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "AGI",
-     "valorFixo": 4
     },
     {
      "tipoEfeito": "BONUS_APTIDAO",
@@ -5701,16 +5296,6 @@
     {
      "tipoEfeito": "BONUS_DERIVADO",
      "bonusNome": "Percepção",
-     "valorFixo": 3
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "AST",
-     "valorFixo": 4
-    },
-    {
-     "tipoEfeito": "BONUS_ATRIBUTO",
-     "atributoSigla": "INTU",
      "valorFixo": 3
     },
     {

@@ -35,3 +35,13 @@ As outras 12, depois Karzarcryer, Anakarys e as 12 classes comuns.
 1. **As 16 classes do documento podem ser feitas inteiras**, com a progressão até o 35, sem esperar aprovação da amostra. Entregar por raça, na ordem Ikarúz, Hankráz, Humanos, Atlas, para ele ler enquanto o resto sai. O resumo do mundo e as 4 primeiras saem antes.
 2. **Insólitas:** Samurai, Elaya, Horror e Nimbuz entram só cadastradas, como insólito que só o Mestre concede, com uma frase neutra ("Classe insólita dos Humanos. Em elaboração.") e sem habilidades. Nada inventado sobre elas no jogo; o parágrafo de proposta fica só na entrega.
 3. O que estiver obscuro no documento não trava: escolha o mais fiel ao texto, marque como proposta e siga.
+
+## Classes insólitas dos Humanos (dono, 26/12, 17:32)
+Documento novo: `local/CLASSES-HUMANAS.txt` (e o PDF ao lado). **Ler inteiro.** Palavras dele: "aqui 2 classes insolitus dos humanos, são classes incomuns/raros. não chega ao nivel de insolitus de sangue real, então ela é um pouquinho mais forte, mas nada muuuito gritante".
+1. **Tecnomancer** e **Samurai** entram completas, até o 35, com as habilidades, os nomes e a história do documento. O PDF termina no começo das habilidades B do Samurai: o que falta é proposta marcada, e a pergunta vai para ele.
+2. **Duas faixas de insólito.** Incomum ou raro (Tecnomancer, Samurai e, pelo que se entende, Elaya, Horror e Nimbuz): um pouco acima das comuns, cerca de 10% a mais nos tetos e uma mecânica que as outras não têm. **Sangue Real** fica bem acima e é outra rodada.
+3. **Fatos do mundo que o documento traz e valem para todas:** a odisseia humana, a tecnologia banida pelos deuses e presa em urnas nas dimensões de Hydroon, o trono branco, o clã Di'Arcan e Lufernion. Confira se Tenart, Phaedrus e o ouro dos magos combinam com isso.
+4. **É o melhor retrato do estilo dele:** o que cada habilidade é vem contado em poucas frases, dentro do mundo, e uma habilidade serve de requisito para as outras (a Engrenagem Entrópica). Há efeitos passivos e de fora do combate, não só dano. Siga isso nas 16.
+
+## Ajuste do dono na amostra
+Sobre um golpe que só causava o dano da arma: "poderia ser -2 em esquiva. e o dano da arma já é qualquer ataque normal que ele fizer....". **Regra para todas as classes:** nenhuma habilidade pode valer só um ataque comum. O texto do efeito diz o que ela **acrescenta** ao ataque ("+1d4 e -2 em Esquiva"), nunca "Dano da arma" sozinho como se fosse ganho. Rever Briga, Mirar, Tiro em Movimento, Ricochetear e Extensão dos Ossos.

@@ -816,3 +816,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - Tipos dos testes das telas: 0 erros (3cd758d1; 700 verdes). selects-obrigatorios não provava nada e foi consertado. Entra comando local "tipos".
 - FE-156 (rolar o d20 com o dado da ascensão): Láurea, branch fix/fe-rolar-ascensao, lote 6.
 - FE-89 parte 2 (reconferência Sextilha): os 8 resolvidos; 4 ajustes pequenos novos (rede ruim e perda de acesso), com patch testado. Láurea faz antes do FE-156.
+- BE-103 entregue (2a699447, 1024 verdes): efeito e pré-requisito com alvo excluído são ignorados na leitura (@SQLRestriction). 3a Vedeta com PostgreSQL. Ao juntar com os itens, usar EfeitosSemAlvo no lugar de ItensDoPadraoService.semAlvo.

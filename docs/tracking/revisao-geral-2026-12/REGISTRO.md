@@ -771,3 +771,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-142 entregue (22bf2520, 833a0074): companheiros no Painel. 3a Vedeta. Quimera segue no FE-143, com o alinhamento das barras de vida.
 - FE-149 entregue (6de96caa, f3dc00ef; 200 verdes). 3a Cotovia, urgente: segura a publicação do lote 4.
 - FE-142 (3a Vedeta): 1 ajuste (rodada mexe em companheiro escondido) e 2 sugestões aceitas, com a Quimera, antes do FE-143. Fica para o lote seguinte.
+- FE-149 APROVADO e integrado em fix/fe-juncao-7. QA passa pela compra.

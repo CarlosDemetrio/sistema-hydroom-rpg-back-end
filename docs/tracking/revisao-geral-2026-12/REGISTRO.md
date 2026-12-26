@@ -792,3 +792,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-99, frase de irregular e busca da compra integrados em fix/fe-juncao-7, para o lote 5.
 - FE-144 APROVADO (Cotovia): na junção. **Lote 5 fechado** (só telas): FE-98, FE-99, FE-142, FE-143, FE-144, frase de irregular e busca da compra. Suíte e QA em curso.
 - FE-171 (do número à regra no Painel, Jogo e NPCs; arestas dos modelos): Quimera, lote 6.
+- BE-101 final (7680c7bb, 47 verdes): conserto provado pela Vedeta, diff conferido. Escora segue no BE-102.

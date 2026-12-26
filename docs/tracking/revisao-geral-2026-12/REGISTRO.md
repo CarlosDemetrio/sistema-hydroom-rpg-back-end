@@ -994,3 +994,5 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-200: desenho aprovado; dono pediu também a ficha em branco.
 - FE-200: ficha vazia é um modelo pronto, sem personagem nem configuração de jogo (correção do dono).
 - BE-124 integrado em fix/be-juncao-11. Dono pediu 3 classes exclusivas por raça (BE-126/FE-201): Analista - Copaíba (Opus), em lotes de 2 raças.
+- FE-199 (Glória no alto da ficha) entregue: 41470c3b, 246/246. BE-120 (cena e grupos) entregue: a2cca38b, 34/0. BE-124 junto em fix/be-juncao-11: b879510a.
+- Dono, classes por raça: uma raça por vez, rivalidades e contrapontos, Atlas = titãs, Ikarúz = ex-aliados dos 12 deuses.

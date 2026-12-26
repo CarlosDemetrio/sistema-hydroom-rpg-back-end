@@ -195,3 +195,11 @@ Pedido (dono, 26/12): "e já pode subir nos jogos existentes essas habilidades e
 4. Jogo novo já nasce marcado. Reiniciar não repete. Servidor subindo duas vezes ao mesmo tempo não duplica.
 5. O mesmo caminho serve depois às classes por raça (BE-126), com marca própria.
 Fora daqui: "Atualizar itens prontos" (BE-125) continua por botão, porque muda item que já existe.
+
+### BE-126, direção do dono (26/12) — vale sobre o texto acima
+Palavras dele: "quero bem descrito cada uma delas, faz uma raca por vez, direitinho tudo bonitinho, umas classes que são perfeitas contras as outras e counter de outras. isso para dar histórias para as racas, tipo atlas especializados em magias de nuvem para abater ikarus. e um detalhe importante, os atlas vem da referencia do ATLAS tita da mitologia, eles são baseados nos titas mesmo. e na história e lendas, os ikarus são aliados dos 12 deuses, mas se afastaram."
+1. **Uma raça por vez**, não duas: uma entrega por raça. Ordem: Atlas, Ikarúz, Karzarcryer, Hankráz, Anakarys, Humano.
+2. **Antes da primeira, o mapa das rivalidades** (1 página): as 6 raças, quem é forte contra quem e por quê na história, com as 18 classes em uma linha. Toda classe tem ao menos uma presa e um algoz; nenhuma raça ganha de todas. O mapa pode ser ajustado conforme as raças saem.
+3. **Lendas dadas pelo dono:** os Atlas descendem dos titãs (o Atlas que sustenta o céu). Os Ikarúz foram aliados dos 12 deuses e se afastaram. Exemplo dele: classe de Atlas com magia de nuvem para derrubar Ikarúz. O que mais for criado (por que se afastaram, etc.) é proposta: marque "proposta" na entrega, para o dono e o Mestre decidirem, e não contradiga a descrição atual das raças.
+4. **Vantagem na mecânica, não só no texto.** O contraponto funciona pelo que o alvo faz (voar, usar fogo, sumir entre planos, lutar com vários braços, depender de garra ou faro), nunca por "+dano contra a raça X": assim serve contra qualquer inimigo parecido e não estraga a mesa. É vantagem, não vitória automática: o alvo sempre tem uma saída (teste, alcance, tempo).
+5. **Bem descrito:** cada classe com história (quem são, de onde vieram, o que os outros contam deles), como joga, ponto forte, ponto fraco, "forte contra" e "cuidado com". Cada habilidade com efeito claro e uma frase com sabor. O texto que o jogador lê cabe no limite do campo de descrição.

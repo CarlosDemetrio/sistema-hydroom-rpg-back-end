@@ -192,6 +192,40 @@ class AbrirKitIntegrationTest {
         assertThat(racoes()).extracting(FichaItem::getQuantidade).containsExactly(3);
     }
 
+    @Test
+    @DisplayName("Passando de 9999 a peça entra em outra linha: nada se perde")
+    void acimaDoTeto() {
+        dar(RACAO, 9998, null);
+
+        abrir(AVENTUREIRO, jogador);
+
+        assertThat(racoes()).extracting(FichaItem::getQuantidade).containsExactlyInAnyOrder(9998, 3);
+    }
+
+    @Test
+    @DisplayName("Linha que já passa do teto, até a maior possível, não diminui nem estoura")
+    void linhaEnorme() {
+        dar(RACAO, Integer.MAX_VALUE, null);
+
+        abrir(AVENTUREIRO, jogador);
+
+        assertThat(racoes()).extracting(FichaItem::getQuantidade)
+                .containsExactlyInAnyOrder(Integer.MAX_VALUE, 3);
+    }
+
+    @Test
+    @DisplayName("Consumível equipado não recebe soma")
+    void equipado() {
+        dar(RACAO, 2, null);
+        jdbc.update("UPDATE ficha_itens SET equipado = TRUE WHERE ficha_id = ?", ficha);
+        sincronizar();
+
+        abrir(AVENTUREIRO, jogador);
+
+        assertThat(racoes()).extracting(FichaItem::getQuantidade, FichaItem::isEquipado)
+                .containsExactlyInAnyOrder(tuple(2, true), tuple(3, false));
+    }
+
     private List<FichaItem> abrir(String nome, Usuario quem) {
         autenticar(quem);
         List<FichaItem> tocados = itemService.adicionarKit(ficha, kit(jogo, nome), quem.getId());

@@ -75,7 +75,7 @@ public class FichaItemService {
     private final AvaliadorRequisitosItem avaliadorRequisitosItem;
     private final KitConfigRepository kitConfigRepository;
 
-    /** O mesmo teto das ações de sessão. */
+    /** O teto das ações de sessão: a soma do kit não passa dele numa linha. */
     private static final int QUANTIDADE_MAXIMA = 9999;
 
     /**
@@ -196,10 +196,10 @@ public class FichaItemService {
         for (KitItem peca : pecas) {
             ItemConfig item = peca.getItemConfig();
             FichaItem linha = item.getTipo().getCategoria() == CategoriaItem.CONSUMIVEL
-                    ? mochila.stream().filter(i -> aceitaSomar(i, item)).findFirst().orElse(null)
+                    ? mochila.stream().filter(i -> aceitaSomar(i, peca)).findFirst().orElse(null)
                     : null;
             if (linha != null) {
-                linha.setQuantidade(Math.min(QUANTIDADE_MAXIMA, linha.getQuantidade() + peca.getQuantidade()));
+                linha.setQuantidade(linha.getQuantidade() + peca.getQuantidade());
             } else {
                 linha = fichaItemRepository.save(FichaItem.builder()
                         .ficha(ficha)
@@ -219,8 +219,12 @@ public class FichaItemService {
         return tocados;
     }
 
-    private static boolean aceitaSomar(FichaItem linha, ItemConfig item) {
-        return linha.getItemConfig() != null && linha.getItemConfig().getId().equals(item.getId())
+    private static boolean aceitaSomar(FichaItem linha, KitItem peca) {
+        return linha.getItemConfig() != null
+                && linha.getItemConfig().getId().equals(peca.getItemConfig().getId())
+                && !linha.isEquipado()
+                // Passaria do teto: a peça entra em outra linha, sem perder nada
+                && linha.getQuantidade() <= QUANTIDADE_MAXIMA - peca.getQuantidade()
                 && linha.getOrigemKit() == null && (linha.getNotas() == null || linha.getNotas().isBlank());
     }
 

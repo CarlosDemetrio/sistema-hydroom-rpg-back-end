@@ -176,7 +176,7 @@ Toda lista de cadastro nasce com tudo o que as outras têm. Falta um item, a ent
 1. **Detalhar:** tocar no nome abre `app-detalhe-gaveta` (painel ao lado no computador, gaveta no celular), com imagem ou ícone, descrição, todos os dados e ligação para os cadastros citados. "Editar" sai de lá.
 2. **Ajuda:** o "?" no título, com texto próprio em `ajuda.textos.ts`.
 3. **Busca** por nome, e por tag onde o cadastro tem tag.
-4. **Aviso de dois Mestres** e texto preservado.
+4. **Erro ao salvar** não apaga o que foi digitado. (Dois Mestres ao mesmo tempo não é caso a tratar: dono, 26/12.)
 5. **Vazio** que explica e leva ao próximo passo; erro com "Tentar novamente".
 6. **390 px**, claro e escuro, ação principal fixa no rodapé.
 

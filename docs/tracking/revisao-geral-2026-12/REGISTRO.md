@@ -887,3 +887,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - 26/12 07:18: dono achou os preços estranhos (jogo novo criado com o servidor novo e as telas antigas: "12500150 Prata"). Aceitou arredondar os mágicos e pediu preço separado em Joia, Ouro, Prata e Bronze: BE-106 (Builder BE - Cuíca, fix/be-precos-moedas, wt-suite) e FE-177 (Builder FE - Viola, Opus, feat/fe-preco-moedas, wt-fe-imagens).
 - 26/12 07:20: dono relatou lista parada em página inexistente ao filtrar: FE-178, Builder FE - Agogô, fix/fe-filtro-pagina (wt-fe-filtro).
 - 26/12 07:21: telas 11364fa8 em publicação (esteira 51933878307). Dono pediu dificuldade de NPC pela força do grupo: ficha NPC-DIFICULDADE, Analista - Afoxé (Opus).
+- 26/12: TELAS NO AR 11364fa8 (lote 7 + itens, kits e ícones; origem 1797f22c), servidor e966fc37. Volta: telas 7e5c78d7 + servidor dcc5fa25, juntos.

@@ -124,7 +124,7 @@ public class JogoService {
         Usuario usuarioAtual = getUsuarioAtual();
 
         // Verificar se já existe algum jogo ativo para este mestre
-        boolean temJogoAtivo = jogoRepository.findByMestreIdAndJogoAtivoTrue(usuarioAtual.getId()).isPresent();
+        boolean temJogoAtivo = !jogoRepository.findByMestreIdAndJogoAtivoTrue(usuarioAtual.getId()).isEmpty();
 
         Jogo novoJogo = new Jogo();
         novoJogo.setNome(request.getNome());
@@ -234,7 +234,7 @@ public class JogoService {
      */
     public Jogo buscarJogoAtivo() {
         Usuario usuarioAtual = getUsuarioAtual();
-        return jogoRepository.findByMestreIdAndJogoAtivoTrue(usuarioAtual.getId())
+        return jogoRepository.findByMestreIdAndJogoAtivoTrue(usuarioAtual.getId()).stream().findFirst()
                 .orElseThrow(() -> new ResourceNotFoundException("Nenhum jogo ativo encontrado"));
     }
 

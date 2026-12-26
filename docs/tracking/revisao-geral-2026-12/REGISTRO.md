@@ -917,3 +917,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - 26/12, dono: "pode fazer só a 1 e a 2". ESCOPO FECHADO: (1) lote 9: FE-177, FE-178, FE-180, voltar de um passo, BE-106, BE-108, BE-109; (2) NPC por nível/etapa/dificuldade (BE-107, FE-179) e FE-181. PARADOS até o dono pedir: FE-130 fase 2 (Optimus/Angular), Grafana, guias com prints, wiki e a fila menor. Achado novo fora disso: só registrar.
 - BE-108 (3a Cajón): 1 ajuste (inverter dois ramos em importarMoedas), correção já testada por ele. Cuíca, junto do BE-109. Prata apagada com relações divergentes: só registrado.
 - FE-181 0b (7e6e05e1, Viola): diff de 5 linhas revisado pelo Orquestrador, aprovado; junção com suíte completa em curso. Triângulo dispensado.
+- BE-107 APROVADO (3a Cajón, 5d21ea67). Vai no servidor do lote 9, para a tela de NPC (FE-179) depois subir sem reiniciar o servidor. Cantos registrados: valor órfão e jogo sem nenhuma sigla de fábrica.

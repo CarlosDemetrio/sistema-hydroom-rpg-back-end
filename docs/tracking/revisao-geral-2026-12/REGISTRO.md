@@ -682,3 +682,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-159 entregue (b50188e3 em fix/fe-dados, PRONTO): revisão com a Girassol. Sem desenho simples: decisão do pacote estava errada, aceito como está. Pião segue no FE-117.
 - FE-163 aberto (d1000 como três d10, ok do dono), com o Pião depois do FE-117.
 - FE-121 entregue (até b26ff48d em fix/fe-ficha-partes): 3a Cotovia, 3b Vigia. Ourives faz o rodapé observar o número da vida e segue no FE-113.
+- BE-64 entregue (até f1fa5258 em fix/be-requisitos-aptidao, PRONTO): revisão com o Ferrete (Opus). Escora junta a principal e depois pega o BE-91.

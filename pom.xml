@@ -71,6 +71,12 @@
             <artifactId>spring-boot-starter-oauth2-resource-server</artifactId>
         </dependency>
 
+        <!-- Servidor de autorização: a IA conectada entra com o login do site, sem chave copiada -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security-oauth2-authorization-server</artifactId>
+        </dependency>
+
         <!-- Sessão HTTP guardada no banco -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

@@ -62,6 +62,24 @@ public interface ConexaoIaRepository extends JpaRepository<ConexaoIa, Long> {
     @Query("UPDATE ConexaoIa c SET c.revogadaEm = :agora WHERE c.jogo.id = :jogoId AND c.revogadaEm IS NULL")
     int revogarDoJogo(@Param("jogoId") Long jogoId, @Param("agora") LocalDateTime agora);
 
+    Optional<ConexaoIa> findByAutorizacaoId(String autorizacaoId);
+
+    @Modifying(flushAutomatically = true)
+    @Query("UPDATE ConexaoIa c SET c.revogadaEm = :agora WHERE c.autorizacaoId = :autorizacaoId AND c.revogadaEm IS NULL")
+    int revogarDaAutorizacao(@Param("autorizacaoId") String autorizacaoId, @Param("agora") LocalDateTime agora);
+
+    @Modifying(flushAutomatically = true)
+    @Query("UPDATE ConexaoIa c SET c.expiraEm = :ate WHERE c.id = :id AND c.revogadaEm IS NULL")
+    int estender(@Param("id") Long id, @Param("ate") LocalDateTime ate);
+
+    /** Os tokens de toda conexão revogada, seja qual for o caminho da revogação. */
+    @Modifying(flushAutomatically = true)
+    @Query(value = """
+            DELETE FROM oauth2_authorization
+            WHERE id IN (SELECT autorizacao_id FROM conexoes_ia WHERE revogada_em IS NOT NULL AND autorizacao_id IS NOT NULL)
+            """, nativeQuery = true)
+    void apagarAutorizacoesRevogadas();
+
     /** Só esta coluna: gravar a entidade inteira poderia desfazer uma revogação feita ao mesmo tempo. */
     @Modifying
     @Query("""

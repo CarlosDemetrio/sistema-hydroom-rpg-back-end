@@ -2,6 +2,7 @@ package br.com.hydroom.rpg.fichacontrolador.config;
 
 import br.com.hydroom.rpg.fichacontrolador.service.CustomOAuth2UserService;
 import jakarta.servlet.DispatcherType;
+import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -79,8 +80,14 @@ public class SecurityConfig {
                         // Só redireciona. O tratamento padrão guardaria a exceção na sessão, e ela
                         // carrega o registro do cliente Google, com o segredo, para o banco.
                         // No endereço vai só um valor fixo, nunca o texto da exceção
-                        .failureHandler((request, response, exception) ->
-                                response.sendRedirect(frontendUrl + "/login?error=" + motivoDaFalha(exception)))
+                        .failureHandler((request, response, exception) -> {
+                            // O próximo login é outro: não pode abrir a autorização de IA que ficou para trás
+                            HttpSession sessao = request.getSession(false);
+                            if (sessao != null) {
+                                sessao.removeAttribute("REDIRECT_URL");
+                            }
+                            response.sendRedirect(frontendUrl + "/login?error=" + motivoDaFalha(exception));
+                        })
                 )
                 // Ninguém volta ao pedido recusado depois do login, e guardá-lo criava uma sessão no banco a
                 // cada 401. Desligar o configurador não basta: o filtro de erros voltaria ao cache de sessão.

@@ -702,3 +702,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - BE-94: 3a da Vedeta com 3 ajustes pequenos (Obelisco); BE-98 (pacote na pasta local) vai junto. Aviso na tela quando a Glória máxima for menor que a exigida: Láurea. Próximos livres: BE-99, FE-165.
 - Criação curta (FE-122, 123 e 145) integrada nas telas (2f83f059, 2023 verdes na própria ponta). Esmeril segue no FE-161 e FE-162. Próximo lote.
 - FE-158: 3a da Cotovia com 1 ajuste (não dizer que encerrou quando o servidor não encerrou), com a Láurea junto do temRenascido.
+- Publicação do corte: main do servidor em 70d408d9, cópia do banco e marca de volta feitas. Parada no Redeploy: a trava da sessão do Cais exige o ok do dono no terminal dele. Telas (f60ce23a) prontas e NÃO enviadas; só depois do servidor.

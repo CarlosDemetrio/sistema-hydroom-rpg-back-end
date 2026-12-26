@@ -67,7 +67,7 @@ class KitInicialConcorrenciaTest {
         autenticar(mestre);
         Jogo jogo = jogoService.criarJogo(CriarJogoRequest.builder().nome("Corrida " + id).build());
         Long classe = classeRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).stream()
-                .filter(c -> c.getNome().equals("Guerreiro")).findFirst().orElseThrow().getId();
+                .filter(c -> c.getNome().equals("Warlock")).findFirst().orElseThrow().getId();
         Long ficha = fichaService.criar(new CreateFichaRequest(
                 jogo.getId(), "Herói", null, null, classe, null, null, null, false)).getId();
 

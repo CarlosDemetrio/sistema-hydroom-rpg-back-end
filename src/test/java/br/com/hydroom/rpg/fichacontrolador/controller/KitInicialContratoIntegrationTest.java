@@ -37,7 +37,7 @@ class KitInicialContratoIntegrationTest extends ContratoMvcTestBase {
     void contrato() throws Exception {
         participar(jogo, jogador, RoleJogo.JOGADOR, StatusParticipante.APROVADO);
         Long classe = classeRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).stream()
-                .filter(c -> c.getNome().equals("Guerreiro")).findFirst().orElseThrow().getId();
+                .filter(c -> c.getNome().equals("Warlock")).findFirst().orElseThrow().getId();
         Long raca = racaRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).getFirst().getId();
         Long item = itemRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).getFirst().getId();
         String linha = "{\"itemConfigId\":%d,\"obrigatorio\":true,\"quantidade\":1}".formatted(item);
@@ -50,6 +50,13 @@ class KitInicialContratoIntegrationTest extends ContratoMvcTestBase {
         gravar("raca-post", como(mestre, post(racas, raca).content(linha)).andExpect(status().isCreated()));
         como(jogador, get(racas, raca)).andExpect(status().isOk()).andExpect(jsonPath("$[0].racaId").value(raca));
 
+        // O kit da classe pronta tem um grupo só: o contrato mostra dois
+        for (ItemConfig opcao : itemRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).subList(1, 3)) {
+            como(mestre, post("/api/v1/configuracoes/classes/{c}/equipamentos-iniciais", classe)
+                    .content("{\"itemConfigId\":%d,\"obrigatorio\":false,\"grupoEscolha\":2,\"quantidade\":1}"
+                            .formatted(opcao.getId())))
+                    .andExpect(status().isCreated());
+        }
         Long ficha = criarEObterId("/api/v1/jogos/{j}/fichas",
                 "{\"jogoId\":%d,\"nome\":\"Bruna\",\"classeId\":%d,\"racaId\":%d,\"isNpc\":false}"
                         .formatted(jogo.getId(), classe, raca),
@@ -84,7 +91,7 @@ class KitInicialContratoIntegrationTest extends ContratoMvcTestBase {
     @DisplayName("Kit e pacote de regras levam a foto do item, sem consulta a mais")
     void foto() throws Exception {
         Long classe = classeRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).stream()
-                .filter(c -> c.getNome().equals("Guerreiro")).findFirst().orElseThrow().getId();
+                .filter(c -> c.getNome().equals("Warlock")).findFirst().orElseThrow().getId();
         Long raca = racaRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).getFirst().getId();
         List<ItemConfig> itens = itemRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId());
         Long comFoto = itens.getFirst().getId();

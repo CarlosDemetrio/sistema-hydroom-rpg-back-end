@@ -35,7 +35,9 @@ class LigacaoEventosTest extends LigacaoTestBase {
     void avatarDoNpc() throws Exception {
         Long npc = id(mestre, post("/api/v1/jogos/{j}/npcs", jogo.getId()).content(
                 "{\"jogoId\":%d,\"nome\":\"Vilão\",\"visivelGlobalmente\":true,\"racaId\":%d,\"classeId\":%d,\"generoId\":%d,\"indoleId\":%d,\"presencaId\":%d}"
-                        .formatted(jogo.getId(), umId("racas"), umId("classes_personagem"), umId("generos_config"),
+                        .formatted(jogo.getId(), umId("racas"), jdbc.queryForObject(
+                                "select id from classes_personagem where jogo_id = ? and nome = 'Warlock'",
+                                Long.class, jogo.getId()), umId("generos_config"),
                                 umId("indoles_config"), umId("presencas_config"))));
         String soMestre = "ficha/imagens [mestre] O Mestre mudou as imagens";
         String quemVe = "ficha/imagens [dono, outro]";
@@ -214,7 +216,7 @@ class LigacaoEventosTest extends LigacaoTestBase {
     void retiradaNaoVoltaNaCopia() throws Exception {
         Long daClasse = vantagem("Faro", "VANTAGEM");
         Long classe = id(mestre, post("/api/v1/configuracoes/classes")
-                .content("{\"jogoId\":%d,\"nome\":\"Batedor\"}".formatted(jogo.getId())));
+                .content("{\"jogoId\":%d,\"nome\":\"Farejador\"}".formatted(jogo.getId())));
         Long outraClasse = id(mestre, post("/api/v1/configuracoes/classes")
                 .content("{\"jogoId\":%d,\"nome\":\"Escriba\"}".formatted(jogo.getId())));
         pedir(mestre, post("/api/v1/configuracoes/classes/{c}/vantagens-predefinidas", classe)

@@ -441,10 +441,10 @@ class JogoServiceIntegrationTest {
             .as("Deve criar vantagens (quantidade pode variar)")
             .isNotEmpty();
 
-        // Assert - Pontos por classe (2 classes×35 níveis + 2 classes×7 marcos + 8 classes×35 níveis = 364)
+        // Assert - Pontos por classe (26 classes×35 níveis = 910)
         assertThat(classePontosConfigRepository.findAll())
-            .as("Deve criar 364 entradas de ClassePontosConfig")
-            .hasSize(364);
+            .as("Deve criar 910 entradas de ClassePontosConfig")
+            .hasSize(910);
 
         // Assert - Pontos por raça (4 raças × 8 marcos [1,5,10,15,20,25,30,35] = 32; Karzarcryer e Atlas sem pontos)
         assertThat(racaPontosConfigRepository.findAll())
@@ -558,16 +558,16 @@ class JogoServiceIntegrationTest {
 
         // Assert
         var guerreiro = classeRepository.findByJogoIdOrderByOrdemExibicao(result.getId()).stream()
-            .filter(classe -> classe.getNome().equals("Guerreiro"))
+            .filter(classe -> classe.getNome().equals("Guerreiro Atlas"))
             .findFirst()
-            .orElseThrow(() -> new AssertionError("Classe default 'Guerreiro' não encontrada"));
+            .orElseThrow(() -> new AssertionError("Classe default 'Guerreiro Atlas' não encontrada"));
 
         var bonusGuerreiro = classeBonusRepository.findByClasseIdWithBonusConfig(guerreiro.getId());
         assertThat(bonusGuerreiro)
             .as("Guerreiro deve persistir bônus derivados default")
             .anySatisfy(bonus -> {
                 assertThat(bonus.getBonus().getNome()).isEqualTo("B.B.A");
-                assertThat(bonus.getValorPorNivel()).isEqualByComparingTo("2");
+                assertThat(bonus.getValorPorNivel()).isEqualByComparingTo("3");
             });
 
         var aptidoesBonusGuerreiro = classeAptidaoBonusRepository.findByClasseIdWithAptidao(guerreiro.getId());
@@ -582,7 +582,7 @@ class JogoServiceIntegrationTest {
         assertThat(vantagensGuerreiro)
             .as("Guerreiro deve persistir vantagens predefinidas default")
             .extracting(vantagem -> vantagem.getVantagemConfig().getNome())
-            .contains("Treinamento em Combate Ofensivo");
+            .contains("Treinamento em Combate Defensivo");
 
         var atlas = racaRepository.findByJogoIdOrderByOrdemExibicao(result.getId()).stream()
             .filter(raca -> raca.getNome().equals("Atlas"))

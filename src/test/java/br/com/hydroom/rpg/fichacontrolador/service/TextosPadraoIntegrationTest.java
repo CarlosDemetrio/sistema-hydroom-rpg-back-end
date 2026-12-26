@@ -1,6 +1,5 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
-import br.com.hydroom.rpg.fichacontrolador.config.defaults.DefaultClassesProvider;
 import br.com.hydroom.rpg.fichacontrolador.config.defaults.DefaultItensProvider;
 import br.com.hydroom.rpg.fichacontrolador.config.defaults.DefaultRacasProvider;
 import br.com.hydroom.rpg.fichacontrolador.config.defaults.DefaultVantagensProvider;
@@ -70,7 +69,7 @@ class TextosPadraoIntegrationTest {
     @Autowired private VantagemConfigRepository vantagemRepository;
     @Autowired private ConfiguracaoAtributoRepository atributoRepository;
     @Autowired private DefaultVantagensProvider vantagens;
-    @Autowired private DefaultClassesProvider classes;
+    @Autowired private br.com.hydroom.rpg.fichacontrolador.config.defaults.DefaultClassesProntasProvider classes;
     @Autowired private DefaultRacasProvider racas;
     @Autowired private DefaultItensProvider itens;
     @Autowired private br.com.hydroom.rpg.fichacontrolador.config.defaults.DefaultProspeccoesProvider prospeccoes;
@@ -101,7 +100,7 @@ class TextosPadraoIntegrationTest {
             assertThat(v.getDescricaoEfeito()).as(v.getSigla()).isNotBlank();
         });
         assertThat(ligacoes("classe_vantagem_predefinida", "classe_personagem_id", "classes_personagem"))
-                .isEqualTo(classes.get().stream().mapToInt(c -> c.getVantagemPreDefinidaDefaults().size()).sum());
+                .isEqualTo(classes.comoClasses().stream().mapToInt(c -> c.getVantagemPreDefinidaDefaults().size()).sum());
         assertThat(ligacoes("raca_vantagem_predefinida", "raca_id", "racas"))
                 .isEqualTo(racas.getRacas().stream().mapToInt(r -> r.getVantagemPreDefinidaDefaults().size()).sum());
     }

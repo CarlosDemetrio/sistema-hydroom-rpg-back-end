@@ -555,14 +555,14 @@ class PropostaServiceIntegrationTest extends PropostaTestBase {
     @DisplayName("Habilidade com classe, nível e evolução: criar, mudar e desfazer")
     void progressaoDeHabilidade() {
         ConfigExportResponse antes = exportar();
-        aplicar(propor(op(CRIAR, HABILIDADE, "Zz Firme", "classes", List.of("Guerreiro"), "nivelMinimo", 1, "ordemExibicao", 901),
-                op(CRIAR, HABILIDADE, "Zz Quebra", "classes", List.of("Guerreiro"), "nivelMinimo", 8,
+        aplicar(propor(op(CRIAR, HABILIDADE, "Zz Firme", "classes", List.of("Caçador"), "nivelMinimo", 1, "ordemExibicao", 901),
+                op(CRIAR, HABILIDADE, "Zz Quebra", "classes", List.of("Caçador"), "nivelMinimo", 8,
                         "evoluiDe", "Zz Firme", "ordemExibicao", 902)));
         // Desfazer a criação tira a evolução antes da anterior
         aplicar(service.proporDesfazer(jogoId));
         assertThat(exportar()).isEqualTo(antes);
-        aplicar(propor(op(CRIAR, HABILIDADE, "Zz Firme", "classes", List.of("Guerreiro"), "nivelMinimo", 1, "ordemExibicao", 911),
-                op(CRIAR, HABILIDADE, "Zz Quebra", "classes", List.of("Guerreiro"), "nivelMinimo", 8,
+        aplicar(propor(op(CRIAR, HABILIDADE, "Zz Firme", "classes", List.of("Caçador"), "nivelMinimo", 1, "ordemExibicao", 911),
+                op(CRIAR, HABILIDADE, "Zz Quebra", "classes", List.of("Caçador"), "nivelMinimo", 8,
                         "evoluiDe", "Zz Firme", "ordemExibicao", 912)));
         assertThat(habilidade("Zz Quebra").evoluiDe()).isEqualTo("Zz Firme");
         ConfigExportResponse criadas = exportar();

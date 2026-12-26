@@ -698,7 +698,7 @@ class ConfigExportImportServiceIntegrationTest {
     void deveLevarProgressaoDasHabilidades() {
         Jogo origem = jogoService.criarJogo(CriarJogoRequest.builder().nome("Com progressão").build());
         Jogo destino = jogoService.criarJogo(CriarJogoRequest.builder().nome("Recebe progressão").build());
-        ClassePersonagem guerreiro = porNome(ClassePersonagem.class, origem.getId(), "Guerreiro");
+        ClassePersonagem guerreiro = porNome(ClassePersonagem.class, origem.getId(), "Caçador");
         ClassePersonagem extinta = ClassePersonagem.builder().jogo(origem).nome("Zz Extinta").build();
         entityManager.persist(extinta);
         HabilidadeConfig anterior = HabilidadeConfig.builder().jogo(origem).nome("Zz Firme")
@@ -717,7 +717,7 @@ class ConfigExportImportServiceIntegrationTest {
         entityManager.flush();
         entityManager.clear();
 
-        Long classeDoDestino = porNome(ClassePersonagem.class, destino.getId(), "Guerreiro").getId();
+        Long classeDoDestino = porNome(ClassePersonagem.class, destino.getId(), "Caçador").getId();
         HabilidadeConfig quebra = porNome(HabilidadeConfig.class, destino.getId(), "Zz Quebra");
         assertThat(quebra.getClasseIds()).containsExactly(classeDoDestino);
         assertThat(quebra.getNivelMinimo()).isEqualTo(8);

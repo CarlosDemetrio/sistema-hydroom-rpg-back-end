@@ -319,10 +319,10 @@ class DefaultGameConfigProviderImplTest {
     }
 
     @Test
-    @DisplayName("T5-19: 338 itens com raridade e tipo existentes")
+    @DisplayName("T5-19: 302 itens com raridade e tipo existentes")
     void deveRetornar194ItensComRaridadeETipoValidos() {
         var itens = provider.getDefaultItens();
-        assertThat(itens).hasSize(338);
+        assertThat(itens).hasSize(302);
         var raridadeNomes = provider.getDefaultRaridades().stream()
                 .map(RaridadeItemConfigDefault::nome).collect(Collectors.toSet());
         var tipoNomes = provider.getDefaultTipos().stream()

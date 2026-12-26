@@ -31,7 +31,6 @@ import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 import java.util.Map;
 import java.util.TreeMap;
-import br.com.hydroom.rpg.fichacontrolador.config.defaults.DefaultClassesProvider;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarJogoRequest;
 import br.com.hydroom.rpg.fichacontrolador.model.Jogo;
 import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
@@ -66,7 +65,7 @@ class JogoPadraoCompletoIntegrationTest {
     @Autowired private ConfiguracaoClasseRepository classeRepository;
     @Autowired private ClasseVantagemPreDefinidaRepository classeVantagemRepository;
     @Autowired private ItemConfigRepository itemRepository;
-    @Autowired private DefaultClassesProvider classesProvider;
+    @Autowired private br.com.hydroom.rpg.fichacontrolador.config.defaults.DefaultClassesProntasProvider classesProntas;
     @Autowired private FichaService fichaService;
     @Autowired private FichaItemService itemService;
     @Autowired private MoedaConfigService moedaService;
@@ -106,7 +105,7 @@ class JogoPadraoCompletoIntegrationTest {
     void vantagensPreDefinidasDeClasse_saoCriadas() {
         var classes = classeRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId());
 
-        for (var dto : classesProvider.get()) {
+        for (var dto : classesProntas.comoClasses()) {
             var classe = classes.stream().filter(c -> c.getNome().equals(dto.getNome())).findFirst().orElseThrow();
             assertThat(classeVantagemRepository.findByClassePersonagemIdOrderByNivelAscIdAsc(classe.getId()))
                     .as(dto.getNome())
@@ -133,15 +132,15 @@ class JogoPadraoCompletoIntegrationTest {
     @org.springframework.transaction.annotation.Transactional
     @DisplayName("Trazer as prontas duas vezes não duplica; a homônima do Mestre fica igual e é a anterior")
     void trazerHabilidades() {
-        ClassePersonagem guerreiro = classeRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).stream()
-                .filter(c -> c.getNome().equals("Guerreiro")).findFirst().orElseThrow();
+        ClassePersonagem cacador = classeRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).stream()
+                .filter(c -> c.getNome().equals("Caçador")).findFirst().orElseThrow();
         var doJogo = habilidadeRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId());
-        HabilidadeConfig firme = doJogo.stream().filter(h -> h.getNome().equals("Golpe Firme")).findFirst()
+        HabilidadeConfig firme = doJogo.stream().filter(h -> h.getNome().equals("Caçador Migrante")).findFirst()
                 .orElseThrow();
-        HabilidadeConfig quebra = doJogo.stream().filter(h -> h.getNome().equals("Golpe Quebra-Guarda")).findFirst()
+        HabilidadeConfig quebra = doJogo.stream().filter(h -> h.getNome().equals("A Grande Migração")).findFirst()
                 .orElseThrow();
         habilidadeRepository.deleteAll(doJogo.stream()
-                .filter(h -> h.getClasseIds().contains(guerreiro.getId()) && h != firme)
+                .filter(h -> h.getClasseIds().contains(cacador.getId()) && h != firme)
                 .sorted(Comparator.comparing(HabilidadeConfig::getNivelMinimo).reversed()).toList());
         // A do Mestre: mesmo nome, sem classe
         firme.setClasseIds(new ArrayList<>());
@@ -149,14 +148,14 @@ class JogoPadraoCompletoIntegrationTest {
         firme.setDanoEfeito("do Mestre");
         entityManager.flush();
         entityManager.clear();
-        assertThat(habilidades.padraoPorClasse(jogo)).filteredOn(p -> p.classe().equals("Guerreiro"))
+        assertThat(habilidades.padraoPorClasse(jogo)).filteredOn(p -> p.classe().equals("Caçador"))
                 .singleElement().satisfies(p -> assertThat(p).extracting("total", "faltam").containsExactly(13, 12));
 
-        assertThat(habilidades.criarPadrao(jogo, List.of(guerreiro.getId()))).hasSize(12);
+        assertThat(habilidades.criarPadrao(jogo, List.of(cacador.getId()))).hasSize(12);
         entityManager.flush();
         entityManager.clear();
 
-        assertThat(habilidades.criarPadrao(jogo, List.of(guerreiro.getId()))).isEmpty();
+        assertThat(habilidades.criarPadrao(jogo, List.of(cacador.getId()))).isEmpty();
         assertThat(habilidadeRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId())).hasSize(habilidadesProvider.get().size());
         HabilidadeConfig mestreFirme = habilidadeRepository.findById(firme.getId()).orElseThrow();
         assertThat(mestreFirme.getDanoEfeito()).isEqualTo("do Mestre");
@@ -167,7 +166,7 @@ class JogoPadraoCompletoIntegrationTest {
     }
 
     @Test
-    @DisplayName("Jogo novo tem os 338 itens e nenhum efeito ou requisito se perde")
+    @DisplayName("Jogo novo tem os 302 itens e nenhum efeito ou requisito se perde")
     void catalogoCompleto() throws Exception {
         JsonNode itens;
         try (var entrada = new ClassPathResource("defaults/itens-padrao.json").getInputStream()) {
@@ -182,7 +181,7 @@ class JogoPadraoCompletoIntegrationTest {
         itemRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).forEach(i -> gravado.put(i.getNome(),
                 List.of(i.getEfeitos().size(), i.getRequisitos().size())));
 
-        assertThat(gravado).hasSize(338).isEqualTo(esperado);
+        assertThat(gravado).hasSize(302).isEqualTo(esperado);
         assertThat(entityManager.createQuery("select count(e) from ItemEfeito e where e.itemConfig.jogo.id = :j "
                         + "and e.tipoEfeito = :t and e.aptidaoAlvo is null", Long.class)
                 .setParameter("j", jogo.getId()).setParameter("t", TipoItemEfeito.BONUS_APTIDAO)

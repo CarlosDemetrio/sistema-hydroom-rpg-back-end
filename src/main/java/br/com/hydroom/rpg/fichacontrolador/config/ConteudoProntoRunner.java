@@ -34,5 +34,17 @@ public class ConteudoProntoRunner implements ApplicationRunner {
         } catch (Exception e) {
             log.error("Classes prontas NÃO entregues a nenhum jogo, tenta na próxima subida", e);
         }
+        try {
+            for (Long jogoId : jogoRepository.findSemClassesComunsRetiradas()) {
+                try {
+                    log.info("Jogo {}: {} classe(s) comum(ns) retirada(s)", jogoId,
+                            conteudo.retirarClassesComuns(jogoId));
+                } catch (Exception e) {
+                    log.error("Jogo {}: classes comuns NÃO retiradas, tenta na próxima subida", jogoId, e);
+                }
+            }
+        } catch (Exception e) {
+            log.error("Classes comuns NÃO retiradas de nenhum jogo, tenta na próxima subida", e);
+        }
     }
 }

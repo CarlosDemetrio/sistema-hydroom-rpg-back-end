@@ -86,6 +86,10 @@ class FichaAparenciaIntegrationTest {
         livre = racaRepository.save(Raca.builder().jogo(jogo).nome("Sem Regra").ordemExibicao(21).build());
         racaService.atualizarAparencia(raca.getId(), new RacaAparenciaRequest(100, 140, 18, 150,
                 new BigDecimal("25"), null, List.of("Âmbar", "cinzentos"), List.of("preto"), List.of()));
+        // Toda classe pronta é de uma raça ou insólita: os casos usam a primeira como se fosse de qualquer uma
+        var primeira = classeRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).getFirst();
+        primeira.setRacaIds(new java.util.ArrayList<>());
+        classeRepository.save(primeira);
     }
 
     @Test

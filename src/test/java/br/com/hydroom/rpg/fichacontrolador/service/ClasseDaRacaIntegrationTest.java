@@ -1,6 +1,5 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
-import br.com.hydroom.rpg.fichacontrolador.config.defaults.DefaultClassesProvider;
 import br.com.hydroom.rpg.fichacontrolador.config.defaults.DefaultClassesProntasProvider;
 import br.com.hydroom.rpg.fichacontrolador.config.defaults.DefaultHabilidadesProvider;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CreateFichaRequest;
@@ -61,7 +60,6 @@ class ClasseDaRacaIntegrationTest {
     @Autowired private RacaClassePermitidaRepository permitidas;
     @Autowired private HabilidadeConfigRepository habilidades;
     @Autowired private DefaultHabilidadesProvider prontas;
-    @Autowired private DefaultClassesProvider comuns;
     @Autowired private DefaultClassesProntasProvider raciais;
     @Autowired private UsuarioRepository usuarioRepository;
     @Autowired private EntityManager entityManager;
@@ -91,7 +89,6 @@ class ClasseDaRacaIntegrationTest {
         daRaca = primeira.racas().get(0);
         deFora = racas.findByJogoIdOrderByOrdemExibicao(jogo.getId()).stream().map(Raca::getNome)
                 .filter(r -> !primeira.racas().contains(r)).findFirst().orElseThrow();
-        comum = comuns.get().get(0).getNome();
         soPara = "Classe '" + exclusiva + "' é só para: "
                 + primeira.racas().stream().sorted().collect(Collectors.joining(", "));
     }
@@ -108,8 +105,8 @@ class ClasseDaRacaIntegrationTest {
                 .collect(Collectors.toMap(ClassePersonagem::getNome, c -> c));
         List<HabilidadeConfig> todas = habilidades.findByJogoIdOrderByOrdemExibicao(jogo.getId());
 
-        assertThat(doJogo).hasSize(38);
-        assertThat(todas).hasSize(456);
+        assertThat(doJogo).hasSize(26);
+        assertThat(todas).hasSize(314);
         assertThat(todas).hasSize(prontas.get().size());
         for (ClassePersonagem classe : doJogo.values()) {
             assertThat(todas).filteredOn(h -> h.getClasseIds().contains(classe.getId()))
@@ -142,15 +139,13 @@ class ClasseDaRacaIntegrationTest {
         assertThatThrownBy(() -> criar(deFora, exclusiva))
                 .isInstanceOf(BusinessException.class)
                 .hasMessage(soPara);
-        for (var classe : comuns.get()) {
-            assertThat(criar(deFora, classe.getNome()).getId()).isNotNull();
-        }
+        assertThat(criar(deFora, comum()).getId()).isNotNull();
     }
 
     @Test
     @DisplayName("Raça que só permite uma classe comum recusa a exclusiva até para ela mesma")
     void asDuasPrecisamAceitar() {
-        permitidas.save(RacaClassePermitida.builder().raca(raca(daRaca)).classe(classe(comum)).build());
+        permitidas.save(RacaClassePermitida.builder().raca(raca(daRaca)).classe(classe(comum())).build());
         sincronizar();
 
         assertThatThrownBy(() -> criar(daRaca, exclusiva))
@@ -175,8 +170,8 @@ class ClasseDaRacaIntegrationTest {
     @Test
     @DisplayName("O Mestre restringe uma classe em uso: a ficha continua salvando")
     void restringirEmUso() {
-        Long ficha = criar(deFora, comum).getId();
-        cadastro.ligar(classe(comum), jogo.getId(), List.of(raca(daRaca).getId()));
+        Long ficha = criar(deFora, comum()).getId();
+        cadastro.ligar(classe(comum()), jogo.getId(), List.of(raca(daRaca).getId()));
         sincronizar();
 
         Ficha salva = fichaService.atualizar(ficha, mudanca("Segue salvando", null));
@@ -200,7 +195,7 @@ class ClasseDaRacaIntegrationTest {
     @Test
     @DisplayName("Ligar: raça de outro jogo é 404; nulo mantém, lista vazia limpa e não repete")
     void ligar() {
-        ClassePersonagem classe = classe(comum);
+        ClassePersonagem classe = classe(comum());
         Long raca = raca(daRaca).getId();
 
         assertThatThrownBy(() -> cadastro.ligar(classe, jogo.getId(), List.of(-1L)))
@@ -228,7 +223,7 @@ class ClasseDaRacaIntegrationTest {
         entrar(jogador);
         assertThatThrownBy(() -> criar(deFora, "Kyrie", false))
                 .isInstanceOf(ForbiddenException.class).hasMessage(recusa);
-        Long ficha = criar(deFora, comum, false).getId();
+        Long ficha = criar(deFora, comum(), false).getId();
         sincronizar();
         Long kyrie = classe("Kyrie").getId();
         assertThatThrownBy(() -> fichaService.atualizar(ficha, mudancaDeClasse(kyrie)))
@@ -246,13 +241,13 @@ class ClasseDaRacaIntegrationTest {
     }
 
     @Test
-    @DisplayName("O Atlas aceita as 4 classes dele e as 12 do clã")
+    @DisplayName("O Atlas aceita as 4 classes dele e nenhuma outra comum")
     void atlas() {
         List<String> aceitas = raciais.get().stream()
                 .filter(c -> !c.insolita() && (c.racas().isEmpty() || c.racas().contains("Atlas")))
                 .map(DefaultClassesProntasProvider.Classe::nome).toList();
 
-        assertThat(aceitas).hasSize(16);
+        assertThat(aceitas).hasSize(4);
         aceitas.forEach(nome -> assertThat(criar("Atlas", nome).getId()).isNotNull());
     }
 
@@ -303,6 +298,16 @@ class ClasseDaRacaIntegrationTest {
                         .filter(e -> !e.getValue().equals("null"))
                         .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue)),
                 UpdateFichaRequest.class);
+    }
+
+    /** O padrão já não traz classe de qualquer raça que o jogador possa escolher: o caso cria a sua. */
+    private String comum() {
+        if (comum == null) {
+            comum = "Aventureiro";
+            classes.save(ClassePersonagem.builder().jogo(jogo).nome(comum).build());
+            sincronizar();
+        }
+        return comum;
     }
 
     private ClassePersonagem classe(String nome) {

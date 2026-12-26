@@ -54,13 +54,13 @@ class CatalogoPorRaridadeTest {
     }
 
     @Test
-    @DisplayName("Os 101 Comuns de antes não mudam; os 15 novos são de classe ou raça; nenhum tem efeito especial")
+    @DisplayName("Os 101 Comuns de antes não mudam; os 11 novos são de classe ou raça; nenhum tem efeito especial")
     void comum() {
         var comuns = itens.stream().filter(i -> i.raridadeNome().equals("Comum")).toList();
         assertThat(comuns).allSatisfy(i -> assertThat(i.descricao()).doesNotContain("Efeito especial"));
         assertThat(comuns).filteredOn(i -> anteriores.containsKey(i.nome())).hasSize(101)
                 .allSatisfy(i -> assertThat(i).isEqualTo(anteriores.get(i.nome())));
-        assertThat(comuns).filteredOn(i -> !anteriores.containsKey(i.nome())).hasSize(15)
+        assertThat(comuns).filteredOn(i -> !anteriores.containsKey(i.nome())).hasSize(11)
                 .allSatisfy(i -> assertThat(i.requisitos()).as(i.nome())
                         .anyMatch(r -> r.tipo() == TipoRequisito.CLASSE || r.tipo() == TipoRequisito.RACA));
     }

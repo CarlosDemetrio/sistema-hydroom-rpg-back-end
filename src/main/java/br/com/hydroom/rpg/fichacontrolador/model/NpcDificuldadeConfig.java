@@ -53,6 +53,10 @@ public class NpcDificuldadeConfig extends BaseEntity implements ConfiguracaoEnti
     @Column(name = "foco", nullable = false, length = 10)
     private FocoNpc foco;
 
+    /** Parte da tabela de NPC que a dificuldade usa. 0: valores fixos. Nulo: nunca escolhido. */
+    @Column(name = "percentual")
+    private Integer percentual;
+
     @Builder.Default
     @Column(name = "ordem_exibicao", nullable = false)
     private Integer ordemExibicao = 0;

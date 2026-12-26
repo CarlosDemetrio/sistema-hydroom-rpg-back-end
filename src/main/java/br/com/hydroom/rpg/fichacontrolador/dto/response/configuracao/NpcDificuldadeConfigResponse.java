@@ -17,6 +17,7 @@ import java.util.List;
  * @param valoresAtributo      Lista de valores base por atributo
  * @param dataCriacao          Data de criação
  * @param dataUltimaAtualizacao Data da última atualização
+ * @param percentual           Percentual que vale hoje; 0 são valores fixos
  */
 public record NpcDificuldadeConfigResponse(
     Long id,
@@ -27,5 +28,6 @@ public record NpcDificuldadeConfigResponse(
     Integer ordemExibicao,
     List<NpcDificuldadeAtributoResponse> valoresAtributo,
     LocalDateTime dataCriacao,
-    LocalDateTime dataUltimaAtualizacao
+    LocalDateTime dataUltimaAtualizacao,
+    Integer percentual
 ) {}

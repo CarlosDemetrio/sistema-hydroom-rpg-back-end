@@ -144,7 +144,8 @@ public class GameConfigInitializerService {
         List<AtributoConfig> atributos = createAtributos(jogo, defaultProvider.getDefaultAtributos());
         criarFaixasDeCarga(jogo, atributos);
         createNpcDificuldades(jogo, atributos, defaultProvider.getDefaultNpcDificuldades());
-        moedaRepository.saveAll(MoedaConfigService.padraoDeJogoNovo(jogo));
+        MoedaConfig moedaDosPrecos = moedaRepository.saveAll(MoedaConfigService.padraoDeJogoNovo(jogo)).stream()
+                .filter(MoedaConfig::isPrecoCatalogo).findFirst().orElseThrow();
 
         // 4. Criar tipos de aptidão (FISICA e MENTAL)
         log.debug("Criando tipos de aptidão...");
@@ -233,7 +234,7 @@ public class GameConfigInitializerService {
                 .collect(Collectors.toMap(AtributoConfig::getAbreviacao, a -> a));
         Map<String, ItemConfig> itens = createItens(
                 jogo, raridadeMap, tipoMap, bonusMap, atributoMap, aptidoes,
-                defaultProvider.getDefaultItens());
+                defaultProvider.getDefaultItens(), moedaDosPrecos);
 
         // 22. Kits iniciais das classes (dependem de classes e itens)
         createKits(classes, itens);
@@ -267,6 +268,7 @@ public class GameConfigInitializerService {
                     .nome(dto.nome())
                     .foco(dto.foco())
                     .ordemExibicao(dto.ordemExibicao())
+                    .percentual(dto.percentual())
                     .build();
             dto.valores().forEach((sigla, valor) -> {
                 AtributoConfig atributo = porSigla.get(sigla);
@@ -1095,7 +1097,8 @@ public class GameConfigInitializerService {
                               Map<String, BonusConfig> bonusMap,
                               Map<String, AtributoConfig> atributoMap,
                               Map<String, AptidaoConfig> aptidaoMap,
-                              List<ItemConfigDefault> dtos) {
+                              List<ItemConfigDefault> dtos,
+                              MoedaConfig moedaDosPrecos) {
         List<ItemConfig> items = new ArrayList<>();
 
         for (ItemConfigDefault dto : dtos) {
@@ -1112,8 +1115,10 @@ public class GameConfigInitializerService {
             }
 
             List<String> avisos = new ArrayList<>();
-            items.add(montagemDeItem.item(jogo, dto, raridade, tipo,
-                    new MontagemDeItem.Alvos(bonusMap, atributoMap, aptidaoMap), avisos));
+            ItemConfig item = montagemDeItem.item(jogo, dto, raridade, tipo,
+                    new MontagemDeItem.Alvos(bonusMap, atributoMap, aptidaoMap), avisos);
+            item.setValor(ItensDoPadraoService.preco(dto, moedaDosPrecos).valor());
+            items.add(item);
             avisos.forEach(aviso -> log.warn("Item '{}': {}", dto.nome(), aviso));
         }
 

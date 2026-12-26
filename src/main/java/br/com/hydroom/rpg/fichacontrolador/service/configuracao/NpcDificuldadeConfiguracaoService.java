@@ -96,6 +96,9 @@ public class NpcDificuldadeConfiguracaoService
         if (atualizado.getOrdemExibicao() != null) {
             existente.setOrdemExibicao(atualizado.getOrdemExibicao());
         }
+        if (atualizado.getPercentual() != null) {
+            existente.setPercentual(atualizado.getPercentual());
+        }
         copiarValores(existente, atualizado.getValoresAtributo());
     }
 

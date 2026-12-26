@@ -30,5 +30,8 @@ public record UpdateNpcDificuldadeConfigRequest(
     Integer ordemExibicao,
 
     @Valid
-    List<NpcDificuldadeAtributoRequest> valoresAtributo
+    List<NpcDificuldadeAtributoRequest> valoresAtributo,
+
+    @PercentualNpcAceito
+    Integer percentual
 ) {}

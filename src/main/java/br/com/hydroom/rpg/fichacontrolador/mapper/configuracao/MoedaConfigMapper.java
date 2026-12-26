@@ -23,6 +23,7 @@ public interface MoedaConfigMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "jogo", ignore = true)
     @Mapping(target = "valorBase", ignore = true)
-    @Mapping(target = "relacao", nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.SET_TO_NULL)
+    // Ausente e nulo dizem coisas diferentes: quem aplica é a controller
+    @Mapping(target = "relacao", ignore = true)
     void updateEntity(MoedaConfigUpdateRequest request, @MappingTarget MoedaConfig entity);
 }

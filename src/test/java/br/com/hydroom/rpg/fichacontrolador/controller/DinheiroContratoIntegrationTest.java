@@ -10,6 +10,10 @@ import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import java.util.Arrays;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.ParameterizedTest;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.LinkedHashMap;
@@ -62,8 +66,8 @@ class DinheiroContratoIntegrationTest extends ContratoMvcTestBase {
                 .andExpect(jsonPath("$[*].nome").value(org.hamcrest.Matchers.contains("Bronze", "Prata", "Ouro", "Joia")))
                 .andExpect(jsonPath("$[*].valorBase").value(org.hamcrest.Matchers.contains(1, 100, 10000, 10000000)))
                 .andExpect(jsonPath("$[*].cor").value(org.hamcrest.Matchers.contains("#b08d57", "#c0c0c0", "#d4af37", "#7b61c9")))
-                .andExpect(jsonPath("$[1].precoCatalogo").value(true))
-                .andExpect(jsonPath("$[0].precoCatalogo").value(false));
+                .andExpect(jsonPath("$[0].precoCatalogo").value(true))
+                .andExpect(jsonPath("$[1].precoCatalogo").value(false));
         Long ficha = ficha(mercador, false);
         ganhar(ficha, ouro, 3);
 
@@ -109,7 +113,7 @@ class DinheiroContratoIntegrationTest extends ContratoMvcTestBase {
         Long ficha = ficha(mercador, false);
         como(mestre, post(MOEDAS + "/padrao").param("jogoId", jogo.getId().toString()))
                 .andExpect(status().isConflict());
-        for (Long id : List.of(bronze, ouro, joia, prata)) {
+        for (Long id : List.of(ouro, joia, prata, bronze)) {
             como(mestre, delete(MOEDAS + "/{id}", id)).andExpect(status().isNoContent());
         }
         como(jogador, get(CARTEIRA, ficha)).andExpect(status().isOk())
@@ -145,10 +149,113 @@ class DinheiroContratoIntegrationTest extends ContratoMvcTestBase {
     @Test
     @DisplayName("Importar em jogo com as quatro padrão intactas troca a lista pela do arquivo")
     void importarSubstituiAsPadrao() throws Exception {
+        precoNaPrata();
+
         importar(ARQUIVO);
 
         assertThat(nomesMoedas()).containsExactly("Cobre", "Prata", "Tostão");
         assertThat(valoresBase()).containsExactly(1, 7, 70);
+    }
+
+    @Test
+    @DisplayName("Moeda dos preços sem valor: importa sem 500; sem como converter, o item entra sem preço")
+    void importarComMoedaSemValor() throws Exception {
+        como(mestre, put(MOEDAS + "/{id}", bronze).content("{\"precoCatalogo\":true,\"relacao\":null}")).andExpect(status().isOk());
+        var origem = criarJogo(mestre, "Origem " + UUID.randomUUID());
+        String deOutroJogo = como(mestre, get("/api/v1/jogos/{j}/config/export", origem.getId()))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        apagarItem("Adaga");
+
+        como(mestre, post("/api/v1/jogos/{j}/config/import", jogo.getId())
+                .content(ARQUIVO.replace("\"moedas\":[", "\"itens\":[{\"nome\":\"Relíquia\",\"raridadeNome\":"
+                        + "\"Comum\",\"tipoNome\":\"Adaga\",\"peso\":1,\"valor\":7}],\"moedas\":[")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.avisos[0]").value(org.hamcrest.Matchers
+                        .containsString("sem preço")));
+        sincronizar();
+        assertThat(precoDe("Relíquia")).isNull();
+
+        // O mesmo nome de moeda dos dois lados: o número quer dizer o mesmo
+        como(mestre, post("/api/v1/jogos/{j}/config/import", jogo.getId()).content(deOutroJogo))
+                .andExpect(status().is2xxSuccessful());
+        sincronizar();
+        assertThat(precoDe("Adaga")).isEqualTo(6_000);
+    }
+
+    @ParameterizedTest(name = "preço em {0}")
+    @ValueSource(strings = {"Ouro", "Prata"})
+    @DisplayName("Bronze apagado volta embaixo da escada: todas valem o mesmo de antes e a carteira não muda")
+    void moedaApagadaVoltaNoLugar(String marcada) throws Exception {
+        String deOutroJogo = exportarJogoNovo();
+        como(mestre, put(MOEDAS + "/{id}", marcada.equals("Ouro") ? ouro : prata)
+                .content("{\"precoCatalogo\":true}")).andExpect(status().isOk());
+        Long ficha = ficha(mercador, false);
+        ganhar(ficha, ouro, 3);
+        ganhar(ficha, prata, 7);
+        como(mestre, delete(MOEDAS + "/{id}", bronze)).andExpect(status().isNoContent());
+        assertThat(valoresBase()).containsExactly(1, 100, 100000);
+
+        importar(deOutroJogo);
+        sincronizar();
+
+        assertThat(nomesMoedas()).containsExactly("Bronze", "Prata", "Ouro", "Joia");
+        assertThat(valoresBase()).containsExactly(1, 100, 10000, 10000000);
+        assertThat(saldos(ficha)).containsEntry("Bronze", 0).containsEntry("Prata", 7).containsEntry("Ouro", 3);
+    }
+
+    @ParameterizedTest(name = "Ouro = {0} Bronze depois de apagar a Prata")
+    @CsvSource(delimiter = ';', value = {"10000; Bronze,Prata,Ouro,Joia; 1,100,10000,10000000",
+            "100; Bronze,Ouro,Joia,Prata; 1,100,100000,"})
+    @DisplayName("Moeda do meio volta entre as vizinhas só se as que ficaram valem o que o arquivo diz")
+    void moedaDoMeio(int ouroEmBronze, String nomes, String valores) throws Exception {
+        String deOutroJogo = exportarJogoNovo();
+        como(mestre, delete(MOEDAS + "/{id}", prata)).andExpect(status().isNoContent());
+        como(mestre, put(MOEDAS + "/{id}", ouro).content("{\"relacao\":%d}".formatted(ouroEmBronze)))
+                .andExpect(status().isOk());
+
+        importar(deOutroJogo);
+        sincronizar();
+
+        assertThat(nomesMoedas()).containsExactly(nomes.split(","));
+        assertThat(valoresBase()).containsExactlyElementsOf(Arrays.stream(valores.split(",", -1))
+                .map(v -> v.isEmpty() ? null : Integer.valueOf(v)).toList());
+    }
+
+    @Test
+    @DisplayName("Sem como saber o lugar, a moeda apagada volta sem valor, com aviso")
+    void moedaApagadaSemLugar() throws Exception {
+        String deOutroJogo = exportarJogoNovo();
+        como(mestre, put(MOEDAS + "/{id}", ouro).content("{\"precoCatalogo\":true}")).andExpect(status().isOk());
+        como(mestre, delete(MOEDAS + "/{id}", bronze)).andExpect(status().isNoContent());
+        // Ouro = 30 Pratas aqui: pela Prata o Bronze vale 0,01, pelo Ouro vale 0,003
+        como(mestre, put(MOEDAS + "/{id}", ouro).content("{\"relacao\":30}")).andExpect(status().isOk());
+
+        como(mestre, post("/api/v1/jogos/{j}/config/import", jogo.getId()).content(deOutroJogo))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.avisos", org.hamcrest.Matchers.hasItem(
+                        org.hamcrest.Matchers.containsString("voltaram sem valor"))));
+        sincronizar();
+
+        assertThat(nomesMoedas()).containsExactly("Prata", "Ouro", "Joia", "Bronze");
+        assertThat(valoresBase()).containsExactly(1, 30, 30000, null);
+    }
+
+    @Test
+    @DisplayName("PUT sem relacao não mexe nela; nulo explícito tira o valor fixo")
+    void relacaoAusenteNaoApaga() throws Exception {
+        como(mestre, put(MOEDAS + "/{id}", prata).content("{\"cor\":\"#ffffff\"}")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.relacao").value(100));
+        assertThat(valoresBase()).containsExactly(1, 100, 10000, 10000000);
+
+        como(mestre, put(MOEDAS + "/{id}", prata).content("{\"relacao\":null}")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.relacao").doesNotExist());
+        assertThat(valoresBase()).containsExactly(1, null, 100, 100000);
+    }
+
+    private String exportarJogoNovo() throws Exception {
+        var origem = criarJogo(mestre, "Origem " + UUID.randomUUID());
+        return como(mestre, get("/api/v1/jogos/{j}/config/export", origem.getId()))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
     }
 
     @Test
@@ -529,6 +636,7 @@ class DinheiroContratoIntegrationTest extends ContratoMvcTestBase {
         Long ficha = ficha(mercador, false);
         ganhar(ficha, bronze, 1);
         como(mestre, put(DA_CLASSE, nobre).content(itens(ouro, 2))).andExpect(status().isOk());
+        precoNaPrata();
 
         como(mestre, delete(MOEDAS + "/{id}", bronze)).andExpect(status().isConflict())
                 .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("1 ficha")));
@@ -581,8 +689,8 @@ class DinheiroContratoIntegrationTest extends ContratoMvcTestBase {
         List<Number> doDestino = JsonPath.read(como(mestre, get(MOEDAS)
                 .param("jogoId", destino.getId().toString())).andReturn().getResponse().getContentAsString(),
                 "$[*].id");
-        // A do preço do catálogo (Prata) só sai quando for a última
-        for (int i : new int[]{3, 2, 0, 1}) {
+        // A do preço do catálogo (Bronze) só sai quando for a última
+        for (int i : new int[]{3, 2, 1, 0}) {
             como(mestre, delete(MOEDAS + "/{id}", doDestino.get(i))).andExpect(status().isNoContent());
         }
         como(mestre, post("/api/v1/jogos/{j}/config/import", destino.getId()).content(arquivo))
@@ -597,6 +705,29 @@ class DinheiroContratoIntegrationTest extends ContratoMvcTestBase {
 
     // ==================== apoio ====================
 
+    private void apagarItem(String nome) {
+        entityManager.createNativeQuery("delete from kit_item where item_config_id in "
+                + "(select id from item_configs where jogo_id = ?1 and nome = ?2)")
+                .setParameter(1, jogo.getId()).setParameter(2, nome).executeUpdate();
+        entityManager.createNativeQuery("update item_configs set deleted_at = current_timestamp, "
+                + "nome = 'apagado' where jogo_id = ?1 and nome = ?2")
+                .setParameter(1, jogo.getId()).setParameter(2, nome).executeUpdate();
+        sincronizar();
+    }
+
+    private Object precoDe(String nome) {
+        return entityManager.createNativeQuery("select valor from item_configs where jogo_id = ?1 and nome = ?2 "
+                + "and deleted_at is null").setParameter(1, jogo.getId()).setParameter(2, nome).getSingleResult();
+    }
+
+    /** Como os jogos que já nasceram com o preço na Prata. */
+    private void precoNaPrata() throws Exception {
+        como(mestre, put(MOEDAS + "/{id}", prata).content("{\"precoCatalogo\":true,\"relacao\":100}")).andExpect(status().isOk());
+        entityManager.createNativeQuery("update item_configs set valor = valor / 100 where jogo_id = ?1")
+                .setParameter(1, jogo.getId()).executeUpdate();
+        sincronizar();
+    }
+
     /** As classes novas do destino importado e do duplicado levam o dinheiro; raça que já existe fica como está. */
     private void conferirCopia(Long jogoId, String nomeDaRaca) throws Exception {
         String moedas = como(mestre, get(MOEDAS).param("jogoId", jogoId.toString()))
@@ -606,7 +737,7 @@ class DinheiroContratoIntegrationTest extends ContratoMvcTestBase {
         assertThat((List<Integer>) JsonPath.read(moedas, "$[*].valorBase"))
                 .containsExactly(1, 50, 5000, 5000000, null);
         assertThat((List<Boolean>) JsonPath.read(moedas, "$[*].precoCatalogo"))
-                .containsExactly(false, true, false, false, false);
+                .containsExactly(true, false, false, false, false);
         List<Number> classes = JsonPath.read(como(mestre, get("/api/v1/configuracoes/classes")
                         .param("jogoId", jogoId.toString())).andReturn().getResponse().getContentAsString(),
                 "$[?(@.nome == 'Mercador')].id");

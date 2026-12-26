@@ -322,8 +322,8 @@
       "nivelMinimo": 23,
       "evoluiDe": "Olho de Falcão",
       "custoEssencia": 8,
-      "danoEfeito": "+1d6 de dano, para o grupo todo",
-      "descricao": "Você mostra a brecha do alvo ao grupo. Os ataques de todos os aliados contra ele somam 1d6 de dano, e ele não consegue se esconder.\nJogada: não precisa · Alcance: 60 m · Duração: 3 rodadas",
+      "danoEfeito": "+2d6 de dano, para o grupo todo",
+      "descricao": "Você mostra a brecha do alvo ao grupo. Os ataques de todos os aliados contra ele somam 2d6 de dano, e ele não consegue se esconder.\nJogada: não precisa · Alcance: 60 m · Duração: 3 rodadas",
       "tags": [
         "marca",
         "apoio"
@@ -1298,7 +1298,7 @@
       "evoluiDe": "Desatar o Nó",
       "custoEssencia": 9,
       "danoEfeito": "2 habilidades na mesma vez",
-      "descricao": "Você amarra uma magia na outra. Nesta vez, use duas outras habilidades suas, pagando o custo de cada uma.\nJogada: não precisa · Alcance: você",
+      "descricao": "Você amarra uma magia na outra. Nesta vez, use duas outras habilidades suas que não peçam preparo, pagando o custo de cada uma.\nJogada: não precisa · Alcance: você",
       "tags": [
         "arcano"
       ]
@@ -1406,7 +1406,7 @@
       "evoluiDe": null,
       "custoEssencia": 2,
       "danoEfeito": "+1d6 na próxima habilidade",
-      "descricao": "Você deixa a energia subir sem gastar a vez. Sua próxima habilidade de dano soma 1d6.\nJogada: não precisa · Alcance: você · Duração: até a sua próxima vez",
+      "descricao": "Você deixa a energia subir sem gastar a vez. Sua próxima habilidade de dano soma 1d6, mesmo que você só comece a prepará-la agora.\nJogada: não precisa · Alcance: você · Duração: até a sua próxima vez",
       "tags": [
         "descontrole"
       ]
@@ -1496,7 +1496,7 @@
       "evoluiDe": "Empurrar a Sorte",
       "custoEssencia": 9,
       "danoEfeito": "+2d6 e mais 1 alvo",
-      "descricao": "A magia não cabe em você. Sua próxima habilidade de dano soma 2d6 e atinge mais um inimigo à sua escolha, ao alcance dela.\nJogada: não precisa · Alcance: você · Duração: até a sua próxima vez",
+      "descricao": "A magia não cabe em você. Sua próxima habilidade de dano soma 2d6 e atinge mais um inimigo à sua escolha, ao alcance dela. Vale também para a que você começar a preparar agora.\nJogada: não precisa · Alcance: você · Duração: até a sua próxima vez",
       "tags": [
         "descontrole"
       ]
@@ -2136,7 +2136,7 @@
       "evoluiDe": "Furtar a Vez",
       "custoEssencia": 11,
       "danoEfeito": "Usa a habilidade de outro",
-      "descricao": "Você copia uma habilidade que viu nas últimas 3 rodadas, menos as de uso limitado. Use-a agora, uma vez, com a sua jogada e sem pagar o custo dela.\nJogada: Reflexo · Alcance: 30 m",
+      "descricao": "Você copia uma habilidade que viu nas últimas 3 rodadas, menos as de uso limitado e as que pedem preparo. Use-a agora, uma vez, com a sua jogada e sem pagar o custo dela.\nJogada: Reflexo · Alcance: 30 m",
       "tags": [
         "furto"
       ]
@@ -2331,7 +2331,7 @@
       "evoluiDe": "Cláusula Escondida",
       "custoEssencia": 11,
       "danoEfeito": "+10 em 1 teste já rolado",
-      "descricao": "Reação: depois de ver o d20 de um aliado, você paga a diferença. O teste ganha +10, mesmo que o dado tenha dado 1.\nJogada: não precisa · Alcance: 20 m",
+      "descricao": "Reação: depois de ver o d20 de um aliado, você paga a diferença. O teste ganha +10, menos quando o dado deu 1.\nJogada: não precisa · Alcance: 20 m",
       "tags": [
         "negócio",
         "apoio",

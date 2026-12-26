@@ -930,3 +930,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - Servidor do lote 9 junto em fix/be-juncao-9 (1e71944d): suíte completa 2646, 0 falhas, 7 pulados; jar qa-l9.jar. Falta a 3a do Cajón.
 - FE-179 final (c26f211c, 64fb3d9e, 5e27e8f6, Ganzá): diff revisado e junto em wt-ajuste (conflito das tags resolvido). QA-LOTE-9 com o Vigia; jar qa-l9 no ar no ambiente de teste.
 - FE-179 integrado (b66141bd): suíte completa das telas verde. Falta QA e 3a do servidor.
+- BE-106, BE-108 e BE-109 APROVADOS (3a Cajón, matriz de 2523 importações). Servidor integrado em fix/revisao-geral a partir de fix/be-juncao-9. Cajón e Cuíca dispensados. Registrado sem trabalho: moeda restaurada empatada; aventura com efeito soma no kit.

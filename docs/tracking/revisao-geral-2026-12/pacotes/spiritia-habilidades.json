@@ -1,0 +1,1300 @@
+{
+ "habilidades": [
+  {
+   "nome": "Runas por Sangue",
+   "classes": [
+    "Enirah"
+   ],
+   "nivelMinimo": 1,
+   "evoluiDe": null,
+   "custoEssencia": 1,
+   "danoEfeito": "+1 em B.B.M e a magia sai da runa",
+   "descricao": "Você perde 1 de vida e desenha uma runa no chão, numa parede ou em alguém que deixe. A sua próxima habilidade com B.B.M pode sair da runa, e não de você, e tem +1 na jogada. Depois disso, a runa se apaga.\nJogada: não precisa · Alcance: toque para desenhar; 15 m para usar · Duração: 1 hora",
+   "tags": [
+    "runa",
+    "sangue",
+    "preço"
+   ],
+   "referencia": "D&D 5e, familiar que entrega magias de toque; magia Glyph of Warding, na forma",
+   "origem": "documento",
+   "energia": "espiritual",
+   "livre": true
+  },
+  {
+   "nome": "Rastro de Umbra",
+   "classes": [
+    "Enirah"
+   ],
+   "nivelMinimo": 1,
+   "evoluiDe": null,
+   "custoEssencia": null,
+   "danoEfeito": "+2 em Investigar sobre ferimentos",
+   "descricao": "Todo ferimento guarda o gesto de quem o fez. Ao examinar uma ferida, um corpo ou um lugar onde houve luta e sobrou sangue, você tem +2 em Investigar. Se passar, sabe que arma ou magia feriu, de que lado veio o golpe e há quanto tempo.\nJogada: não precisa · Alcance: você · Passiva: vale sempre e não gasta essência",
+   "tags": [
+    "passiva",
+    "exploração",
+    "saber"
+   ],
+   "referencia": "Ordem Paranormal, perícia Investigação em cena. D&D 5e, Investigador: Eye for Detail",
+   "origem": "documento",
+   "energia": null,
+   "livre": true
+  },
+  {
+   "nome": "Vínculo Vitalis",
+   "classes": [
+    "Enirah"
+   ],
+   "nivelMinimo": 3,
+   "evoluiDe": null,
+   "custoEssencia": 2,
+   "danoEfeito": "Recupera 1d4 em 1 aliado e causa 2d6 em 1 inimigo",
+   "descricao": "A mesma energia sai de você com duas intenções. Um aliado recupera 1d4 de vida e um inimigo sofre 2d6 de Umbra; se quiser, faça só uma das duas.\nGrau 2, no nível 11 (custa 4): o efeito se repete uma vez, no começo da sua próxima vez.\nGrau 3, no nível 20 (custa 7): alcança até 3 aliados, que recuperam 1d8, e até 3 inimigos, que sofrem 3d6; não se repete.\nJogada: B.B.M contra o inimigo · Alcance: 9 m",
+   "tags": [
+    "cura",
+    "ataque"
+   ],
+   "referencia": "D&D 5e, Clérigo: Channel Divinity. Pathfinder, Clérigo: Channel Energy, que cura ou fere",
+   "origem": "documento",
+   "energia": "espiritual",
+   "livre": true
+  },
+  {
+   "nome": "Miasma Letiferum",
+   "classes": [
+    "Enirah"
+   ],
+   "nivelMinimo": 5,
+   "evoluiDe": null,
+   "custoEssencia": 2,
+   "danoEfeito": "-1 em B.B.A dos inimigos na névoa",
+   "descricao": "Você solta uma névoa venenosa. Os inimigos dentro dela têm -1 em B.B.A e -2 em Atletismo e Acrobacia.\nGrau 2, no nível 11: -2 em B.B.A.\nGrau 3, no nível 17 (custa 6): quem falhar também fica Envenenado.\nGrau 4, no nível 26 (custa 9): -3 em B.B.A, a névoa cobre 6 m, e quem começa a vez nela sofre 2d6.\nJogada: B.B.M contra Resistência · Alcance: 4 m em volta de um ponto a até 15 m · Duração: 3 rodadas",
+   "tags": [
+    "área",
+    "veneno"
+   ],
+   "referencia": "D&D 5e, magias Stinking Cloud e Cloudkill",
+   "origem": "documento",
+   "energia": "espiritual",
+   "livre": true
+  },
+  {
+   "nome": "Venenum Vinculum",
+   "classes": [
+    "Enirah"
+   ],
+   "nivelMinimo": 8,
+   "evoluiDe": null,
+   "custoEssencia": 3,
+   "danoEfeito": "Envenenado e divide o seu dano",
+   "descricao": "Você crava uma runa em 1 inimigo. Ele fica Envenenado e preso a você: de cada dano que você sofrer, 2 pontos passam para ele.\nGrau 2, no nível 14 (custa 5): passam 4 pontos.\nGrau 3, no nível 20 (custa 6): passam 5 pontos, e o veneno endurece os músculos: ele anda metade.\nGrau 4, no nível 29 (custa 9): passam 7 pontos.\nJogada: B.B.M contra Resistência · Alcance: 15 m · Duração: 3 rodadas",
+   "tags": [
+    "runa",
+    "veneno",
+    "defesa"
+   ],
+   "referencia": "D&D 5e, magia Warding Bond, virada contra o inimigo",
+   "origem": "documento",
+   "energia": "espiritual",
+   "livre": true
+  },
+  {
+   "nome": "Runas Transcendentis",
+   "classes": [
+    "Enirah"
+   ],
+   "nivelMinimo": 11,
+   "evoluiDe": null,
+   "custoEssencia": null,
+   "danoEfeito": "Guarda 1 habilidade em 1 objeto",
+   "descricao": "Você grava num objeto uma habilidade sua que use B.B.M, pagando o custo dela agora. Quem segurar o objeto pode soltá-la na própria vez, com o seu B.B.M e +1d4 no dano ou na cura. Não guarda habilidade com preparo ou limite por combate, e só 1 runa se abre por rodada. A essência gasta não volta enquanto a runa existir.\nVocê mantém 1 runa. Grau 2, no nível 17: 2 runas. Grau 3, no nível 23: 3. Grau 4, no nível 29: 4. Grau 5, no nível 35: 5.\nJogada: a da habilidade guardada · Alcance: toque · Duração: até ser usada ou apagada",
+   "tags": [
+    "runa",
+    "apoio",
+    "equipamento"
+   ],
+   "referencia": "D&D 5e, magia Glyph of Warding e Artífice: Spell-Storing Item",
+   "origem": "documento",
+   "energia": "espiritual",
+   "livre": true
+  },
+  {
+   "nome": "Ressurrectio Nexus",
+   "classes": [
+    "Enirah"
+   ],
+   "nivelMinimo": 17,
+   "evoluiDe": null,
+   "custoEssencia": 11,
+   "danoEfeito": "Traz 1 morto de volta com 1d8 de vida",
+   "descricao": "Você perde 1d6 de vida e escreve sobre alguém que morreu há no máximo 1 hora. Se ele quiser voltar, levanta com 1d8 de vida. A morte deixa marca: ele fica incurável, e nenhuma cura ou poção funciona nele até recuperar toda a vida descansando. Só outro Nexus vence isso.\nSão 10 graus, um a cada 2 níveis, do 17 ao 35. Cada grau soma 1d8 à vida com que ele volta, até 10d8.\nJogada: não precisa · Alcance: toque · Limite: 1 vez por descanso",
+   "tags": [
+    "cura",
+    "runa",
+    "preço"
+   ],
+   "referencia": "D&D 5e, magias Revivify e Raise Dead, com o preço de quem volta",
+   "origem": "documento",
+   "energia": "espiritual",
+   "livre": false
+  },
+  {
+   "nome": "Induzium Ânima",
+   "classes": [
+    "Lignus"
+   ],
+   "nivelMinimo": 1,
+   "evoluiDe": null,
+   "custoEssencia": null,
+   "danoEfeito": "Move 1 objeto sem tocar",
+   "descricao": "Você move com a vontade 1 objeto de até 5 kg: abre, puxa, gira, derruba. Se ninguém o quer, basta querer. Se alguém o segura, você precisa vencer a vontade dessa pessoa, e o que ela carrega há anos resiste com +3. Não serve para atacar.\nJogada: não precisa; contra quem segura, B.B.M contra Auto Controle · Alcance: 10 m",
+   "tags": [
+    "controle",
+    "exploração"
+   ],
+   "referencia": "D&D 5e, truque Mage Hand e magia Telekinesis",
+   "origem": "documento",
+   "energia": null,
+   "livre": true
+  },
+  {
+   "nome": "Elun Efemerun",
+   "classes": [
+    "Lignus"
+   ],
+   "nivelMinimo": 1,
+   "evoluiDe": null,
+   "custoEssencia": 1,
+   "danoEfeito": "1 objeto cumpre 1 função sozinho",
+   "descricao": "Você guarda num objeto uma intenção simples, ligada ao que ele já faz: a porta tranca quando alguém passar, o sino toca se houver passos, a corda se amarra. Ele cumpre a função 1 vez, sem você por perto. O objeto não ganha força nem inteligência.\nJogada: não precisa · Alcance: toque · Duração: até cumprir, ou até você descansar",
+   "tags": [
+    "criação",
+    "exploração"
+   ],
+   "referencia": "D&D 5e, magia Magic Mouth e truque Prestidigitation",
+   "origem": "documento",
+   "energia": "espiritual",
+   "livre": true
+  },
+  {
+   "nome": "Vinculum Sempiternum",
+   "classes": [
+    "Lignus"
+   ],
+   "nivelMinimo": 3,
+   "evoluiDe": null,
+   "custoEssencia": 1,
+   "danoEfeito": "Fala pela mente com 1 pessoa",
+   "descricao": "Você se liga a 1 pessoa que aceite. Vocês conversam pela mente a qualquer distância, sentem se o outro está em perigo, e os dois têm +1 em Sentir Motivação.\nCada grau soma 1 pessoa ligada e +1 nesse bônus, que vai até +5: Grau 2, no nível 9. Grau 3, no nível 15. Grau 4, no nível 21. Grau 5, no nível 27.\nJogada: não precisa · Alcance: toque para ligar · Duração: até você descansar",
+   "tags": [
+    "apoio",
+    "saber"
+   ],
+   "referencia": "D&D 5e, magia Rary's Telepathic Bond",
+   "origem": "documento",
+   "energia": "espiritual",
+   "livre": true
+  },
+  {
+   "nome": "Intentio Sagitta",
+   "classes": [
+    "Lignus"
+   ],
+   "nivelMinimo": 3,
+   "evoluiDe": null,
+   "custoEssencia": 1,
+   "danoEfeito": "2d6 de dano e ignora 2 de Bloqueio",
+   "descricao": "Uma flecha de osso voa pela sua intenção, sem arco. Causa 2d6 de degeneração, ignora 2 de Bloqueio e volta para você. Até o fim da próxima vez do alvo, a carne em volta morre: ele recupera só metade da vida em qualquer cura.\nGrau 2, no nível 14 (custa 5): 4d8 e ignora 4 de Bloqueio.\nGrau 3, no nível 26 (custa 9): 6d8 e ignora 6 de Bloqueio.\nJogada: B.B.M · Alcance: 20 m",
+   "tags": [
+    "ataque"
+   ],
+   "referencia": "D&D 5e, magia Spiritual Weapon e truque Chill Touch",
+   "origem": "documento",
+   "energia": "espiritual",
+   "livre": true
+  },
+  {
+   "nome": "Sensus Praescientia",
+   "classes": [
+    "Lignus"
+   ],
+   "nivelMinimo": 5,
+   "evoluiDe": null,
+   "custoEssencia": null,
+   "danoEfeito": "+1 em Reflexo e não é surpreendido",
+   "descricao": "Você sente a intenção antes do gesto. Tem +1 em Reflexo e não é surpreendido por quem queira lhe fazer mal a até 18 metros. Armadilhas e coisas sem vontade não avisam.\nGrau 2, no nível 17: +2 em Reflexo. Uma vez por combate, quando um ataque contra você errar, você ataca na hora quem errou e soma 1d6 ao dano.\nJogada: não precisa · Alcance: você · Passiva: vale sempre e não gasta essência",
+   "tags": [
+    "passiva",
+    "defesa",
+    "reação"
+   ],
+   "referencia": "D&D 5e, talento Alert e Mago Adivinho: Portent",
+   "origem": "documento",
+   "energia": null,
+   "livre": true
+  },
+  {
+   "nome": "Manipulati Animarum",
+   "classes": [
+    "Lignus"
+   ],
+   "nivelMinimo": 8,
+   "evoluiDe": null,
+   "custoEssencia": 3,
+   "danoEfeito": "-2 em 1 ação do alvo",
+   "descricao": "Reação: quando alguém vai agir, você toca a intenção dele e a mão vacila. Ele tem -2 na jogada dessa ação.\nGrau 2, no nível 14: -3. Grau 3, no nível 20 (custa 6): -4. Grau 4, no nível 26 (custa 9): -5.\nGrau 5, no nível 32 (custa 11): -5 e, se a ação falhar, ela cai sobre outro alvo ao alcance, à sua escolha.\nJogada: B.B.M contra Auto Controle · Alcance: 15 m · Limite: 1 vez por rodada",
+   "tags": [
+    "controle",
+    "reação"
+   ],
+   "referencia": "D&D 5e, Bardo: Cutting Words e Mago Encantador: Instinctive Charm",
+   "origem": "documento",
+   "energia": "espiritual",
+   "livre": true
+  },
+  {
+   "nome": "Copiar Memória",
+   "classes": [
+    "Lignus"
+   ],
+   "nivelMinimo": 11,
+   "evoluiDe": null,
+   "custoEssencia": 4,
+   "danoEfeito": "Copia 1 dia de lembranças de 1 alvo",
+   "descricao": "Você copia o que o alvo viveu no último dia e revê tudo como se fosse seu, com sons e cheiros. Ele não perde nada e não percebe, a menos que vença a jogada. Se vir na lembrança um nome ou rosto antigo, você pode copiar também o que ele guarda sobre isso.\nSão 7 graus, um a cada 4 níveis, do 11 ao 35. Cada grau soma 1 alvo e 1 dia, até 7 alvos e 7 dias.\nJogada: B.B.M contra Auto Controle · Alcance: 10 m",
+   "tags": [
+    "saber",
+    "controle"
+   ],
+   "referencia": "D&D 5e, magias Detect Thoughts e Modify Memory",
+   "origem": "documento",
+   "energia": "espiritual",
+   "livre": true
+  },
+  {
+   "nome": "Resurrectio Radialis",
+   "classes": [
+    "Lignus"
+   ],
+   "nivelMinimo": 14,
+   "evoluiDe": null,
+   "custoEssencia": null,
+   "danoEfeito": "Recupera 1 de vida por rodada",
+   "descricao": "O seu corpo lembra como era inteiro. Com metade da vida ou menos, você recupera 1 no começo da sua vez, se não estiver com 0. Um dedo perdido volta depois de um descanso.\nCada grau soma 1 à vida por rodada, até 5, e devolve mais: Grau 2, no nível 19: mão ou pé. Grau 3, no nível 24: braço ou perna. Grau 4, no nível 29: olho, língua ou órgão. Grau 5, no nível 34: até um órgão vital, se você ainda estiver vivo.\nJogada: não precisa · Alcance: você · Passiva: vale sempre e não gasta essência",
+   "tags": [
+    "passiva",
+    "cura"
+   ],
+   "referencia": "D&D 5e, magia Regenerate e Guerreiro Campeão: Survivor",
+   "origem": "documento",
+   "energia": null,
+   "livre": true
+  },
+  {
+   "nome": "Arsenum Di'umbra",
+   "classes": [
+    "Venumbra"
+   ],
+   "nivelMinimo": 1,
+   "evoluiDe": null,
+   "custoEssencia": null,
+   "danoEfeito": "A sombra veste e guarda o equipamento",
+   "descricao": "Você diz o nome da habilidade, e a sua sombra engole tudo o que você veste e empunha. Diga de novo, e volta tudo ao corpo no mesmo instante, sem gastar a sua vez. A sombra só aceita o que é seu há pelo menos 1 mês, e guarda 1 conjunto.\nJogada: não precisa · Alcance: você",
+   "tags": [
+    "equipamento",
+    "furtivo"
+   ],
+   "referencia": "D&D 5e, Guerreiro Cavaleiro Arcano: Weapon Bond e Bruxo: Pact of the Blade",
+   "origem": "documento",
+   "energia": null,
+   "livre": true
+  },
+  {
+   "nome": "Faciem Vultus",
+   "classes": [
+    "Venumbra"
+   ],
+   "nivelMinimo": 1,
+   "evoluiDe": null,
+   "custoEssencia": null,
+   "danoEfeito": "Veste o rosto de um morto",
+   "descricao": "Você passa no próprio rosto 1 de vida em sangue, e a sombra lhe empresta a face de alguém que morreu. Tem +3 em Atuação e Blefar para se passar por essa pessoa. A voz e as lembranças continuam suas. Quem a viu morrer desconfia na hora.\nJogada: não precisa · Alcance: você · Duração: 1 hora",
+   "tags": [
+    "furtivo",
+    "preço"
+   ],
+   "referencia": "D&D 5e, magia Disguise Self e Bruxo: Mask of Many Faces",
+   "origem": "documento",
+   "energia": null,
+   "livre": true
+  },
+  {
+   "nome": "Mortuorum",
+   "classes": [
+    "Venumbra"
+   ],
+   "nivelMinimo": 3,
+   "evoluiDe": null,
+   "custoEssencia": 1,
+   "danoEfeito": "+3 em Furtividade",
+   "descricao": "Um manto de sombras se fecha em volta de você e come o brilho e o som. Você tem +3 em Furtividade, e pode se esconder mesmo na penumbra.\nGrau 2, no nível 11: +4, por 4 rodadas.\nGrau 3, no nível 20: +5, por 5 rodadas, e errar um ataque não revela onde você está.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas",
+   "tags": [
+    "furtivo"
+   ],
+   "referencia": "D&D 5e, magia Pass without Trace e Monge das Sombras: Cloak of Shadows",
+   "origem": "documento",
+   "energia": "estatica",
+   "livre": true
+  },
+  {
+   "nome": "Passus Tenebrarum",
+   "classes": [
+    "Venumbra"
+   ],
+   "nivelMinimo": 5,
+   "evoluiDe": null,
+   "custoEssencia": 2,
+   "danoEfeito": "Entra numa sombra e sai em outra",
+   "descricao": "Você entra numa sombra do seu tamanho e sai por outra a até 5 metros, sem ruído e sem que reajam. A sombra por onde entrou não serve de saída, nem a de saída serve de entrada, até o fim do combate.\nGrau 2, no nível 14 (custa 3): até 10 metros.\nGrau 3, no nível 23 (custa 5): até 15 metros, e você soma 1d6 ao dano do próximo ataque nesta vez.\nJogada: não precisa · Alcance: você",
+   "tags": [
+    "movimento",
+    "furtivo"
+   ],
+   "referencia": "D&D 5e, Monge das Sombras: Shadow Step. Pathfinder, Shadowdancer: Shadow Jump",
+   "origem": "documento",
+   "energia": "estatica",
+   "livre": true
+  },
+  {
+   "nome": "Impetus Ausur",
+   "classes": [
+    "Venumbra"
+   ],
+   "nivelMinimo": 8,
+   "evoluiDe": null,
+   "custoEssencia": 3,
+   "danoEfeito": "+1d6 de dano em quem não viu você",
+   "descricao": "Você ataca alguém que não sabe que você está ali e soma 1d6 ao dano. Se acertar, role 1d100: com 90 ou mais, todos os dados do golpe valem o máximo.\nGrau 2, no nível 14 (custa 5): +1d8, com 80 ou mais.\nGrau 3, no nível 20 (custa 6): +2d6, com 70 ou mais.\nGrau 4, no nível 26 (custa 9): +3d6, com 60 ou mais.\nGrau 5, no nível 32 (custa 11): +3d8, com 50 ou mais.\nJogada: B.B.A · Alcance: arma",
+   "tags": [
+    "ataque",
+    "furtivo"
+   ],
+   "referencia": "D&D 5e, Ladino: Sneak Attack e Assassino: Assassinate",
+   "origem": "documento",
+   "energia": "estatica",
+   "livre": true
+  },
+  {
+   "nome": "Lacera Insilentium",
+   "classes": [
+    "Venumbra"
+   ],
+   "nivelMinimo": 11,
+   "evoluiDe": null,
+   "custoEssencia": 3,
+   "danoEfeito": "+1d4 de dano em cone, sem som",
+   "descricao": "A sombra da sua arma cresce e corta todos à sua frente: cada um sofre o dano da arma + 1d4. Até a sua próxima vez, nada que aconteça no cone faz barulho.\nGrau 2, no nível 20 (custa 6): +2d6, e quem for atingido recebe Insilentium: não consegue falar e tem -2 em B.B.M até o fim da próxima rodada.\nJogada: B.B.A, uma jogada para todos · Alcance: cone de 4,5 m",
+   "tags": [
+    "ataque",
+    "área",
+    "furtivo"
+   ],
+   "referencia": "D&D 5e, magia Silence e Guerreiro: Sweeping Attack",
+   "origem": "documento",
+   "energia": "estatica",
+   "livre": true
+  },
+  {
+   "nome": "Eclipse Mortiferum",
+   "classes": [
+    "Venumbra"
+   ],
+   "nivelMinimo": 17,
+   "evoluiDe": null,
+   "custoEssencia": 6,
+   "danoEfeito": "Cada golpe físico perde 4",
+   "descricao": "Você fica meio sombra, e as lâminas quase não o encontram: cada golpe físico contra você perde 4 de dano. Magia fere como sempre. Enquanto durar, os seus ataques também saem fracos, com -2 em B.B.A.\nGrau 2, no nível 21: perde 5. Grau 3, no nível 25 (custa 8): perde 6. Grau 4, no nível 29 (custa 9): perde 7. Grau 5, no nível 33: perde 8.\nJogada: não precisa · Alcance: você · Duração: 2 rodadas",
+   "tags": [
+    "defesa",
+    "preço"
+   ],
+   "referencia": "D&D 5e, magias Blink e Stoneskin",
+   "origem": "documento",
+   "energia": "estatica",
+   "livre": true
+  },
+  {
+   "nome": "Decaymom",
+   "classes": [
+    "Warlock"
+   ],
+   "nivelMinimo": 1,
+   "evoluiDe": null,
+   "custoEssencia": null,
+   "danoEfeito": "2d6 de dano e impede recuperar vida",
+   "descricao": "Você puxa a água de uma coisa ou de uma pessoa. Uma planta seca, um couro racha, e 1 alvo sofre 2d6 e não recupera vida até o fim da próxima vez dele. Escolha um membro: se a soma do que Decaymom tirou dele no combate chegar a um quarto da vida máxima, o membro não serve para nada até o alvo descansar.\nJogada: B.B.M · Alcance: 10 m",
+   "tags": [
+    "ataque",
+    "maldição",
+    "água"
+   ],
+   "referencia": "D&D 5e, magia Blight e truque Chill Touch",
+   "origem": "documento",
+   "energia": null,
+   "livre": true
+  },
+  {
+   "nome": "Aura de Yarun",
+   "classes": [
+    "Warlock",
+    "Hydroarcanis"
+   ],
+   "nivelMinimo": 1,
+   "evoluiDe": null,
+   "custoEssencia": null,
+   "danoEfeito": "Cada golpe em você perde 1",
+   "descricao": "Uma película de água corre sobre a sua pele e gasta a força do que a atravessa: cada golpe contra você perde 1 de dano. Contra fogo, perde o dobro.\nGrau 2, no nível 12: perde 2.\nGrau 3, no nível 24: perde 3.\nJogada: não precisa · Alcance: você · Passiva: vale sempre e não gasta essência",
+   "tags": [
+    "passiva",
+    "defesa",
+    "água"
+   ],
+   "referencia": "D&D 5e, talento Heavy Armor Master, com água no lugar da armadura",
+   "origem": "documento",
+   "energia": null,
+   "livre": true
+  },
+  {
+   "nome": "Sonicum Resonare",
+   "classes": [
+    "Warlock"
+   ],
+   "nivelMinimo": 3,
+   "evoluiDe": null,
+   "custoEssencia": 1,
+   "danoEfeito": "-2 em Percepção dos inimigos",
+   "descricao": "O ar em volta de você vibra num tom que só incomoda quem você quer. Os inimigos na área têm -2 em Percepção e não escutam passos nem avisos.\nGrau 2, no nível 10: -3. Grau 3, no nível 17 (custa 3): -4, em 14 metros. Grau 4, no nível 24 (custa 5): -5, em 18 metros.\nJogada: B.B.M contra Resistência · Alcance: 9 m em volta de você · Duração: 3 rodadas",
+   "tags": [
+    "área",
+    "controle",
+    "som"
+   ],
+   "referencia": "D&D 5e, truque Vicious Mockery e magia Dissonant Whispers, sem o dano",
+   "origem": "documento",
+   "energia": "espiritual",
+   "livre": true
+  },
+  {
+   "nome": "Terra Infirma",
+   "classes": [
+    "Warlock"
+   ],
+   "nivelMinimo": 5,
+   "evoluiDe": null,
+   "custoEssencia": 2,
+   "danoEfeito": "Andam metade e têm -1 em Reflexo",
+   "descricao": "O chão amolece sob os pés dos inimigos. Eles andam metade e têm -1 em Reflexo. Quem voa não sente nada.\nGrau 2, no nível 14 (custa 4): -2 em Reflexo.\nGrau 3, no nível 23 (custa 8): -3 em Reflexo, e quem tentar correr ou investir na área fica Caído.\nJogada: B.B.M contra Atletismo · Alcance: 5 m em volta de um ponto a até 20 m · Duração: 3 rodadas",
+   "tags": [
+    "área",
+    "controle",
+    "terra"
+   ],
+   "referencia": "D&D 5e, magias Earth Tremor e Transmute Rock",
+   "origem": "documento",
+   "energia": "espiritual",
+   "livre": true
+  },
+  {
+   "nome": "Umbrarum Ligare",
+   "classes": [
+    "Warlock"
+   ],
+   "nivelMinimo": 8,
+   "evoluiDe": null,
+   "custoEssencia": 3,
+   "danoEfeito": "-1 em B.B.A e veem mal",
+   "descricao": "Fios de sombra se amarram diante dos olhos dos inimigos. Eles têm -1 em B.B.A, e você e os aliados têm +2 em Furtividade contra eles.\nGrau 2, no nível 17 (custa 6): -2 em B.B.A.\nGrau 3, no nível 26 (custa 9): -3 em B.B.A, e quem os atacar sem ser visto soma 1d6 ao dano.\nJogada: B.B.M contra Observação · Alcance: 9 m em volta de você · Duração: 3 rodadas",
+   "tags": [
+    "área",
+    "controle",
+    "sombra"
+   ],
+   "referencia": "D&D 5e, magias Darkness e Blindness/Deafness",
+   "origem": "documento",
+   "energia": "espiritual",
+   "livre": true
+  },
+  {
+   "nome": "Phantasmagoria",
+   "classes": [
+    "Warlock"
+   ],
+   "nivelMinimo": 11,
+   "evoluiDe": null,
+   "custoEssencia": 4,
+   "danoEfeito": "Metade dos ataques acerta uma ilusão",
+   "descricao": "Você enche o lugar de imagens suas e dos aliados. Até 3 inimigos que falharem não sabem quem é real: antes de cada ataque, rolam 1d6 e, com 1 a 3, atacam o vazio.\nGrau 2, no nível 20 (custa 7): até 6 inimigos, por 4 rodadas, a até 27 metros.\nGrau 3, no nível 29 (custa 10), Cruel Realidade: a ilusão também fere. Quem está enganado fica Amedrontado e sofre 2d8 na mente no começo da vez dele.\nJogada: B.B.M contra Auto Controle · Alcance: 18 m · Duração: 3 rodadas",
+   "tags": [
+    "controle",
+    "ilusão",
+    "área"
+   ],
+   "referencia": "D&D 5e, magias Mirror Image e Phantasmal Force; Mago Ilusionista: Illusory Reality",
+   "origem": "documento",
+   "energia": "espiritual",
+   "livre": true
+  },
+  {
+   "nome": "Aqua Catena",
+   "classes": [
+    "Warlock"
+   ],
+   "nivelMinimo": 14,
+   "evoluiDe": null,
+   "custoEssencia": 5,
+   "danoEfeito": "-2 em Bloqueio e Resistência",
+   "descricao": "Correntes de água que ninguém vê se enrolam em até 3 inimigos. Eles têm -2 em Bloqueio e em Resistência.\nGrau 2, no nível 23 (custa 9): pega todos os inimigos na área, com -3.\nGrau 3, no nível 32 (custa 13): a área vai a 18 metros, e cada um deles sofre mais 1d8 na primeira magia que o atingir em cada rodada.\nJogada: B.B.M contra Resistência · Alcance: 9 m em volta de você · Duração: 3 rodadas",
+   "tags": [
+    "controle",
+    "maldição",
+    "água"
+   ],
+   "referencia": "Pathfinder, Bruxa: Evil Eye. D&D 5e, magia Bane",
+   "origem": "documento",
+   "energia": "espiritual",
+   "livre": true
+  },
+  {
+   "nome": "Auryus Acua",
+   "classes": [
+    "Hydroarcanis"
+   ],
+   "nivelMinimo": 1,
+   "evoluiDe": null,
+   "custoEssencia": null,
+   "danoEfeito": "1 familiar: cada magia em você perde 1",
+   "descricao": "Um familiar feito de água anda com você e se põe na frente das magias: cada uma que o ferir perde 1 de dano. Uma vez por combate, ele soma 1d6 ao dano de uma magia sua.\nGrau 2, no nível 14: a magia perde 2, e você tem +1 em B.B.M.\nGrau 3, no nível 26: a magia perde 4, e o familiar soma 2d6.\nJogada: não precisa · Alcance: você · Passiva: vale sempre e não gasta essência",
+   "tags": [
+    "passiva",
+    "companheiro",
+    "água"
+   ],
+   "referencia": "D&D 5e, magia Find Familiar. Pathfinder, familiar do Mago",
+   "origem": "documento",
+   "energia": null,
+   "livre": true
+  },
+  {
+   "nome": "Incantatio Dominium",
+   "classes": [
+    "Hydroarcanis"
+   ],
+   "nivelMinimo": 3,
+   "evoluiDe": null,
+   "custoEssencia": 1,
+   "danoEfeito": "+1 em B.B.A, B.B.M ou Bloqueio com 1 objeto",
+   "descricao": "Você passa água sobre uma arma ou um objeto. Escolha B.B.A, B.B.M ou Bloqueio: quem o usar tem +1 nele, e a arma fere como magia.\nGrau 2, no nível 11 (custa 3): +2, e a arma soma 1d4 ao dano.\nGrau 3, no nível 20 (custa 7): +3, a arma soma 1d6, e cada magia contra quem a usa perde 3 de dano.\nJogada: não precisa · Alcance: toque · Duração: 3 rodadas",
+   "tags": [
+    "apoio",
+    "equipamento",
+    "água"
+   ],
+   "referencia": "D&D 5e, magias Magic Weapon e Elemental Weapon",
+   "origem": "documento",
+   "energia": "espiritual",
+   "livre": true
+  },
+  {
+   "nome": "Fluctus Vitalis",
+   "classes": [
+    "Hydroarcanis"
+   ],
+   "nivelMinimo": 5,
+   "evoluiDe": null,
+   "custoEssencia": 2,
+   "danoEfeito": "Recupera 1d4 em até 3 pessoas",
+   "descricao": "Uma onda morna sai de você e fecha as feridas leves. Você e até 2 aliados recuperam 1d4 de vida.\nGrau 2, no nível 14 (custa 5): você e até 4 aliados recuperam 2d4.\nGrau 3, no nível 23 (custa 9): você e todos os aliados na área recuperam 2d8.\nJogada: não precisa · Alcance: 5 m em volta de você · Limite: 1 vez por combate",
+   "tags": [
+    "cura",
+    "área",
+    "água"
+   ],
+   "referencia": "D&D 5e, magias Mass Healing Word e Healing Spirit",
+   "origem": "documento",
+   "energia": "espiritual",
+   "livre": true
+  },
+  {
+   "nome": "Mare Magisterium",
+   "classes": [
+    "Hydroarcanis"
+   ],
+   "nivelMinimo": 11,
+   "evoluiDe": null,
+   "custoEssencia": 4,
+   "danoEfeito": "3d6 de água nos inimigos e cura 1d4 nos aliados",
+   "descricao": "Uma onda atravessa a área. Os inimigos sofrem 3d6 de água e têm -1 nos testes até a sua próxima vez; para os aliados ela é refúgio, e eles recuperam 1d4.\nGrau 2, no nível 17 (custa 7): 4d8 e cura 1d6.\nGrau 3, no nível 23 (custa 9): 5d8 e cura 1d8.\nGrau 4, no nível 29 (custa 10): 6d8 e cura 2d6.\nGrau 5, no nível 35 (custa 22): 12d10 e cura 4d8, com 1 rodada de preparo; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência.\nJogada: B.B.M, uma jogada para todos · Alcance: 9 m em volta de você",
+   "tags": [
+    "ataque",
+    "cura",
+    "área",
+    "água"
+   ],
+   "referencia": "D&D 5e, magias Tidal Wave e Tsunami. Pathfinder: Channel Energy",
+   "origem": "documento",
+   "energia": "espiritual",
+   "livre": true
+  },
+  {
+   "nome": "Acua Resonantia",
+   "classes": [
+    "Hydroarcanis"
+   ],
+   "nivelMinimo": 17,
+   "evoluiDe": null,
+   "custoEssencia": 6,
+   "danoEfeito": "Chama 1 espírito da água",
+   "descricao": "O seu espírito já tem dona: você tem +3 para resistir a prisões e selos. Um espírito da água atende ao seu chamado, com 20 de vida, e ataca 1 vez por rodada com o seu B.B.M, causando 1d10.\nGrau 2, no nível 23 (custa 9): 30 de vida e 2d8 de dano.\nGrau 3, no nível 29 (custa 10): 40 de vida e 3d6. Escolha B.B.A, B.B.M, Bloqueio, Esquiva ou Percepção: nesse valor, ele usa o mais alto dos seus bônus.\nJogada: B.B.M, uma por rodada · Alcance: 9 m · Duração: 3 rodadas",
+   "tags": [
+    "invocação",
+    "defesa",
+    "água"
+   ],
+   "referencia": "D&D 5e, magias Conjure Elemental e Summon Elemental",
+   "origem": "documento",
+   "energia": "espiritual",
+   "livre": true
+  },
+  {
+   "nome": "Cristallinus Potesta",
+   "classes": [
+    "Hydroarcanis"
+   ],
+   "nivelMinimo": 20,
+   "evoluiDe": null,
+   "custoEssencia": 7,
+   "danoEfeito": "Inimigos se encantam com o próprio reflexo",
+   "descricao": "O ar se enche de água suspensa. Os aliados na área somam 1d4 ao dano. Cada inimigo joga uma vez; quem falhar sofre Narcisius: fica 1 rodada olhando o próprio reflexo, sem agir. Sofrer dano o desperta.\nGrau 2, no nível 26 (custa 9): os aliados somam 1d6.\nGrau 3, no nível 32 (custa 13): os aliados somam 1d8 e recuperam 3 de vida no começo da vez deles, e Narcisius dura 2 rodadas.\nJogada: B.B.M contra Auto Controle · Alcance: 9 m em volta de você · Duração: 3 rodadas · Limite: 1 vez por combate",
+   "tags": [
+    "área",
+    "controle",
+    "apoio",
+    "água"
+   ],
+   "referencia": "D&D 5e, magias Hypnotic Pattern e Crusader's Mantle",
+   "origem": "documento",
+   "energia": "espiritual",
+   "livre": true
+  },
+  {
+   "nome": "Mago Azul",
+   "classes": [
+    "Hydroarcanis"
+   ],
+   "nivelMinimo": 29,
+   "evoluiDe": null,
+   "custoEssencia": null,
+   "danoEfeito": "+1d6 nas suas magias de água",
+   "descricao": "Você recebe o título de Mago Azul. Molda e altera a água que vê: abre caminho, faz gelo, torna potável. As suas magias de água somam 1d6 ao dano, e Dominum Acua o protege: ataques de água causam metade do dano em você, e você não se afoga.\nJogada: não precisa · Alcance: você · Passiva: vale sempre e não gasta essência",
+   "tags": [
+    "passiva",
+    "água"
+   ],
+   "referencia": "D&D 5e, magia Control Water e talento Elemental Adept",
+   "origem": "documento",
+   "energia": null,
+   "livre": true
+  },
+  {
+   "nome": "Centelha Luminar",
+   "classes": [
+    "Kyrie"
+   ],
+   "nivelMinimo": 1,
+   "evoluiDe": null,
+   "custoEssencia": null,
+   "danoEfeito": "3 esferas de luz",
+   "descricao": "Você acende até 3 pequenas esferas que flutuam ao seu redor e vão para onde você olhar. Cada uma ilumina 5 metros. Quem estiver na luz delas não usa a escuridão para se esconder.\nJogada: não precisa · Alcance: 15 m · Duração: 1 hora",
+   "tags": [
+    "luz",
+    "exploração"
+   ],
+   "referencia": "D&D 5e, truque Dancing Lights",
+   "origem": "documento",
+   "energia": null,
+   "livre": true
+  },
+  {
+   "nome": "Kyrie Guadius",
+   "classes": [
+    "Kyrie"
+   ],
+   "nivelMinimo": 1,
+   "evoluiDe": null,
+   "custoEssencia": null,
+   "danoEfeito": "Cada magia em você perde 1",
+   "descricao": "Penas de luz giram à sua volta. Cada magia que ferir você perde 1 de dano. Se ela for profana, perde 2, e você tem +2 para resistir ao resto do efeito.\nJogada: não precisa · Alcance: você · Passiva: vale sempre e não gasta essência",
+   "tags": [
+    "passiva",
+    "defesa",
+    "luz"
+   ],
+   "referencia": "D&D 5e, Paladino: Aura of Warding e magia Protection from Evil and Good",
+   "origem": "documento",
+   "energia": null,
+   "livre": true
+  },
+  {
+   "nome": "Luz Purificadora",
+   "classes": [
+    "Kyrie"
+   ],
+   "nivelMinimo": 3,
+   "evoluiDe": null,
+   "custoEssencia": 1,
+   "danoEfeito": "Revela o que está escondido a 5 m",
+   "descricao": "As suas mãos se acendem. Dentro da luz aparece tudo o que se esconde: pessoas, passagens, magias ocultas e ilusões, que ficam transparentes para o grupo.\nGrau 2, no nível 11 (custa 3): 10 metros.\nGrau 3, no nível 20 (custa 6): 15 metros, e o inimigo revelado tem -2 em Esquiva até a sua próxima vez.\nJogada: não precisa; contra magia oculta, B.B.M contra B.B.M · Alcance: em volta de você · Duração: 3 rodadas",
+   "tags": [
+    "luz",
+    "exploração"
+   ],
+   "referencia": "D&D 5e, magias See Invisibility, Faerie Fire e True Seeing",
+   "origem": "documento",
+   "energia": "estatica",
+   "livre": true
+  },
+  {
+   "nome": "Retribuição Divina",
+   "classes": [
+    "Kyrie"
+   ],
+   "nivelMinimo": 5,
+   "evoluiDe": null,
+   "custoEssencia": 2,
+   "danoEfeito": "Devolve um quarto do dano, até 6",
+   "descricao": "Reação: quando um golpe físico fere você, a força dele volta. Você sofre o dano, e quem bateu sofre um quarto do que causou, até 6.\nGrau 2, no nível 14 (custa 5): metade, até 12.\nGrau 3, no nível 26 (custa 9): três quartos, até 20.\nJogada: não precisa · Alcance: quem feriu você",
+   "tags": [
+    "reação",
+    "defesa",
+    "luz"
+   ],
+   "referencia": "D&D 5e, magia Hellish Rebuke e Paladino da Redenção: Rebuke the Violent",
+   "origem": "documento",
+   "energia": "estatica",
+   "livre": true
+  },
+  {
+   "nome": "Sopro Vital",
+   "classes": [
+    "Kyrie"
+   ],
+   "nivelMinimo": 8,
+   "evoluiDe": null,
+   "custoEssencia": 3,
+   "danoEfeito": "Recupera 1d6 nos aliados à frente",
+   "descricao": "Você enche os pulmões de luz e sopra. Os aliados no cone recuperam 1d6 de vida e deixam de estar Envenenados e Sangrando. Cada pessoa só recebe o sopro 1 vez por combate.\nGrau 2, no nível 14 (custa 5): 2d6.\nGrau 3, no nível 20 (custa 7): 2d8.\nGrau 4, no nível 26 (custa 9): 3d8, e o cone vai a 9 metros.\nGrau 5, no nível 32 (custa 11): 4d8.\nJogada: não precisa · Alcance: cone de 5 m",
+   "tags": [
+    "cura",
+    "área",
+    "luz"
+   ],
+   "referencia": "D&D 5e, magia Aura of Vitality e Paladino: Lay on Hands",
+   "origem": "documento",
+   "energia": "estatica",
+   "livre": true
+  },
+  {
+   "nome": "Justiça Celestial",
+   "classes": [
+    "Kyrie"
+   ],
+   "nivelMinimo": 11,
+   "evoluiDe": null,
+   "custoEssencia": 3,
+   "danoEfeito": "+1 em Reflexo e Esquiva e anda o dobro",
+   "descricao": "A força parada no seu corpo se solta de uma vez. Você anda o dobro e tem +1 em Reflexo e Esquiva.\nGrau 2, no nível 17 (custa 6): +2.\nGrau 3, no nível 23 (custa 8): +3, por 4 rodadas.\nGrau 4, no nível 29 (custa 9): +3, por 5 rodadas, e ninguém reage à sua passagem.\nGrau 5, no nível 35 (custa 11): +4, por 6 rodadas.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas",
+   "tags": [
+    "movimento",
+    "defesa",
+    "luz"
+   ],
+   "referencia": "D&D 5e, magia Haste, sem a ação a mais",
+   "origem": "documento",
+   "energia": "espiritual",
+   "livre": true
+  },
+  {
+   "nome": "Desmantelar",
+   "classes": [
+    "Kyrie"
+   ],
+   "nivelMinimo": 14,
+   "evoluiDe": null,
+   "custoEssencia": 5,
+   "danoEfeito": "Desfaz 1 obra dos Sirius",
+   "descricao": "Bênção divina. Você toca com a luz algo feito por um Sirius: um efeito, um item ou uma construção. Escolha: desligar até o fim da cena, fazer voltar a uma forma mais fraca ou destruir. Obras únicas só podem ser desligadas, e o Mestre diz antes se é o caso.\nJogada: B.B.M contra o B.B.M de quem a fez · Alcance: 15 m · Limite: 1 vez por combate",
+   "tags": [
+    "quebra",
+    "luz"
+   ],
+   "referencia": "D&D 5e, magias Dispel Magic e Disintegrate",
+   "origem": "documento",
+   "energia": null,
+   "livre": false
+  },
+  {
+   "nome": "Sacramento da Penitência",
+   "classes": [
+    "Kyrie"
+   ],
+   "nivelMinimo": 17,
+   "evoluiDe": null,
+   "custoEssencia": 6,
+   "danoEfeito": "Metade do dano dos aliados vem para você",
+   "descricao": "Você reza, e metade de todo dano que os aliados na área sofreriam passa para você. No fim, role 1d100. Até 50, os inimigos são perdoados. Com 51 ou mais, o que você carregou é repartido entre os que feriram o grupo, até 15 no total.\nGrau 2, no nível 21: 3 rodadas, até 20. Grau 3, no nível 25 (custa 8): 4 rodadas, até 25. Grau 4, no nível 29 (custa 9): 5 rodadas, até 30. Grau 5, no nível 33 (custa 11): 6 rodadas, até 40.\nJogada: não precisa · Alcance: 10 m em volta de você · Duração: 2 rodadas · Limite: 1 vez por combate",
+   "tags": [
+    "defesa",
+    "apoio",
+    "sorte",
+    "preço"
+   ],
+   "referencia": "D&D 5e, Paladino da Redenção: Aura of the Guardian e magia Warding Bond",
+   "origem": "documento",
+   "energia": "espiritual",
+   "livre": true
+  },
+  {
+   "nome": "Rendição Divina",
+   "classes": [
+    "Kyrie"
+   ],
+   "nivelMinimo": 23,
+   "evoluiDe": null,
+   "custoEssencia": 8,
+   "danoEfeito": "+2d6 de dano por rodada de carga",
+   "descricao": "Você junta no punho todas as naturezas de ataque que possui, uma por rodada, por até 2 rodadas. Quem olhar e falhar fica fascinado e não ataca você enquanto a carga durar; sofrer dano o liberta. Ao soltar, some 2d6 ao dano da arma por rodada de carga.\nGrau 2, no nível 29 (custa 9): 2d8 por rodada.\nGrau 3, no nível 35 (custa 20): até 3 rodadas de carga, 2d8 cada, e o golpe atinge todos os inimigos a até 3 metros do alvo.\nJogada: B.B.A para o golpe; B.B.M contra Auto Controle para fascinar · Alcance: arma; 10 m para fascinar · Limite: 1 vez por combate",
+   "tags": [
+    "ataque",
+    "controle",
+    "luz"
+   ],
+   "referencia": "D&D 5e, Paladino: Divine Smite e magia Enthrall",
+   "origem": "documento",
+   "energia": "espiritual",
+   "livre": true
+  },
+  {
+   "nome": "Vislumbre de Senzardo",
+   "classes": [
+    "Tryfler"
+   ],
+   "nivelMinimo": 1,
+   "evoluiDe": null,
+   "custoEssencia": null,
+   "danoEfeito": "Vê e ouve por outra pessoa",
+   "descricao": "Você divide um sentido com um aliado, ou rouba o de alguém que não sabe: vê pelos olhos dele, ou ouve pelos ouvidos. Enquanto isso, o seu próprio sentido fica apagado. Se o alvo vencer, sente um arrepio, mas não sabe de quem veio.\nJogada: não precisa com aliado; contra os outros, Percepção contra Percepção · Alcance: 15 m · Duração: 1 minuto",
+   "tags": [
+    "exploração",
+    "saber"
+   ],
+   "referencia": "D&D 5e, magia Beast Sense e Bruxo: Gaze of Two Minds",
+   "origem": "documento",
+   "energia": null,
+   "livre": true
+  },
+  {
+   "nome": "Kami no Celesta",
+   "classes": [
+    "Tryfler"
+   ],
+   "nivelMinimo": 1,
+   "evoluiDe": null,
+   "custoEssencia": 1,
+   "danoEfeito": "Anda como um raio, sem reação",
+   "descricao": "Você cruza o seu deslocamento num clarão, em linha reta. Quem quiser reagir à passagem precisa vencer você em Percepção. Se atacar no fim do movimento alguém que não o acompanhou, o alvo tem -1 em Esquiva contra esse ataque.\nJogada: Percepção contra Percepção, só de quem tentar reagir · Alcance: o seu deslocamento",
+   "tags": [
+    "movimento",
+    "raio"
+   ],
+   "referencia": "D&D 5e, magias Misty Step e Lightning Lure; Monge: Step of the Wind",
+   "origem": "documento",
+   "energia": "estatica",
+   "livre": true
+  },
+  {
+   "nome": "Serpentes de Umbra",
+   "classes": [
+    "Tryfler"
+   ],
+   "nivelMinimo": 5,
+   "evoluiDe": null,
+   "custoEssencia": 2,
+   "danoEfeito": "1d6 serpentes, 1 de dano cada",
+   "descricao": "Role 1d6: é o número de serpentes de sombra que saem de você. No começo da sua vez, cada uma causa 1 de dano ao alvo que você apontar. Quem for mordido e falhar perde um sentido até a sua próxima vez: vista, com -2 em Percepção, ou audição. Você vê pelas serpentes.\nGrau 2, no nível 11 (custa 3): 1d8. Grau 3, no nível 17 (custa 5): 1d10. Grau 4, no nível 23 (custa 8): 1d12. Grau 5, no nível 29 (custa 9): 2d10.\nJogada: não precisa para o dano; B.B.M contra Resistência para o sentido · Alcance: 15 m · Duração: 3 rodadas",
+   "tags": [
+    "invocação",
+    "sombra"
+   ],
+   "referencia": "D&D 5e, magias Spiritual Weapon e Blindness/Deafness",
+   "origem": "documento",
+   "energia": "estatica",
+   "livre": true
+  },
+  {
+   "nome": "Aura de Glacius",
+   "classes": [
+    "Tryfler"
+   ],
+   "nivelMinimo": 8,
+   "evoluiDe": null,
+   "custoEssencia": 3,
+   "danoEfeito": "Cada golpe perde 2 e o inimigo anda metade",
+   "descricao": "O frio sai da sua pele. Cada golpe físico contra você perde 2 de dano. Os inimigos na aura andam metade e têm -1 em Esquiva.\nGrau 2, no nível 14 (custa 5): perde 3 e -2 em Esquiva.\nGrau 3, no nível 20 (custa 6): perde 4, em 5 metros.\nGrau 4, no nível 26 (custa 9): perde 5 e -3 em Esquiva.\nGrau 5, no nível 32 (custa 11): perde 6, em 8 metros.\nJogada: não precisa · Alcance: 3 m em volta de você · Duração: 3 rodadas",
+   "tags": [
+    "defesa",
+    "área",
+    "gelo"
+   ],
+   "referencia": "D&D 5e, magias Armor of Agathys e Spirit Guardians",
+   "origem": "documento",
+   "energia": "espiritual",
+   "livre": true
+  },
+  {
+   "nome": "Ventos do Norte",
+   "classes": [
+    "Tryfler"
+   ],
+   "nivelMinimo": 11,
+   "evoluiDe": null,
+   "custoEssencia": 3,
+   "danoEfeito": "+1d4 de gelo em cada golpe",
+   "descricao": "Gelo sombrio cobre as suas lâminas ou garras. Cada golpe seu soma 1d4, e quem for atingido anda 3 metros a menos e tem -1 em Reflexo até a sua próxima vez.\nGrau 2, no nível 17 (custa 6): +1d6, por 4 rodadas.\nGrau 3, no nível 23 (custa 8): +1d8 e -2 em Reflexo, por 5 rodadas.\nGrau 4, no nível 29 (custa 9): +2d6, por 6 rodadas.\nGrau 5, no nível 35 (custa 11): +2d8 e -3 em Reflexo, por 7 rodadas.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas",
+   "tags": [
+    "ataque",
+    "gelo"
+   ],
+   "referencia": "D&D 5e, magia Elemental Weapon e truque Ray of Frost",
+   "origem": "documento",
+   "energia": "espiritual",
+   "livre": true
+  },
+  {
+   "nome": "Nébula Tenebris",
+   "classes": [
+    "Tryfler"
+   ],
+   "nivelMinimo": 20,
+   "evoluiDe": null,
+   "custoEssencia": 6,
+   "danoEfeito": "Atravessa paredes; cada golpe físico perde 6",
+   "descricao": "Você vira uma sombra em movimento. Atravessa portas, grades e paredes de até 1 metro, e cada golpe físico contra você perde 6 de dano. Não pode atacar enquanto durar. Se acabar dentro de algo, você é empurrado para fora e sofre 2d6.\nGrau 2, no nível 26 (custa 9): 2 rodadas, e perde 7.\nGrau 3, no nível 32 (custa 11): 3 rodadas, e perde 8.\nJogada: não precisa · Alcance: você · Duração: 1 rodada",
+   "tags": [
+    "defesa",
+    "movimento",
+    "sombra"
+   ],
+   "referencia": "D&D 5e, magias Gaseous Form e Etherealness",
+   "origem": "documento",
+   "energia": "estatica",
+   "livre": true
+  },
+  {
+   "nome": "Lord Tenebrarium",
+   "classes": [
+    "Tryfler"
+   ],
+   "nivelMinimo": 23,
+   "evoluiDe": null,
+   "custoEssencia": 8,
+   "danoEfeito": "+1d6 de raio ou gelo em cada golpe",
+   "descricao": "Raio e frio tomam as marcas da sua raça. Cada golpe seu soma 1d6 de raio ou gelo. Gaste a sua vez carregando para somar um efeito, 1 vez cada: Lentidão, -1 em Esquiva por golpe; Dormência, -1 em B.B.A por golpe. Cada um vai até -3.\nGrau 2, no nível 26 (custa 9): +1d8.\nGrau 3, no nível 29: +2d6, por 4 rodadas.\nGrau 4, no nível 32 (custa 11): +2d8.\nGrau 5, no nível 35 (custa 20): +3d6, e já começa com os dois efeitos.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas, sem contar as de carga · Limite: 1 vez por combate",
+   "tags": [
+    "transformação",
+    "ataque",
+    "gelo",
+    "raio"
+   ],
+   "referencia": "D&D 5e, magia Investiture of Ice e Bladesinger: Bladesong",
+   "origem": "documento",
+   "energia": "espiritual",
+   "livre": true
+  },
+  {
+   "nome": "Desafio da Morte",
+   "classes": [
+    "Ceifador Sombrio"
+   ],
+   "nivelMinimo": 1,
+   "evoluiDe": null,
+   "custoEssencia": null,
+   "danoEfeito": "Aposta por 1 vida extra",
+   "descricao": "Você desafia alguém que morreu há menos de 1 minuto. Se vencer, guarda 1 vida extra: quando chegar a 0, volta na hora com 1d6 de vida. Só cabe uma por vez. Se perder, um atributo seu, sorteado, cai 1d3 para sempre. Se um atributo chegar a zero, você morre.\nJogada: d20 + B.B.M contra d20 + B.B.M do morto, com o que ele tinha em vida · Alcance: toque · Limite: 1 vez por descanso",
+   "tags": [
+    "preço",
+    "sorte",
+    "morte"
+   ],
+   "referencia": "D&D 5e, magia Death Ward. O desafio e o preço são do documento",
+   "origem": "documento",
+   "energia": null,
+   "livre": false
+  },
+  {
+   "nome": "Passo de Umbra",
+   "classes": [
+    "Ceifador Sombrio"
+   ],
+   "nivelMinimo": 1,
+   "evoluiDe": null,
+   "custoEssencia": 1,
+   "danoEfeito": "Some e aparece a até 5 m",
+   "descricao": "Você passa um instante pelo plano dos mortos e volta em outro lugar que consiga ver, a até 5 metros. Portas trancadas e grades não atrapalham; paredes sem fresta, sim. Se houver um morto por perto, você pode ouvir a última palavra que ele disse.\nJogada: não precisa · Alcance: 5 m",
+   "tags": [
+    "movimento",
+    "morte"
+   ],
+   "referencia": "D&D 5e, magia Misty Step e Raven Queen: Blessing of the Raven Queen",
+   "origem": "documento",
+   "energia": null,
+   "livre": true
+  },
+  {
+   "nome": "Toque da Eternidade",
+   "classes": [
+    "Ceifador Sombrio"
+   ],
+   "nivelMinimo": 3,
+   "evoluiDe": null,
+   "custoEssencia": 1,
+   "danoEfeito": "Recupera 1d4 ou causa 2d6",
+   "descricao": "Você puxa energia do mundo dos mortos e escolhe para que ela serve: 1 aliado recupera 1d4 de vida, ou 1 inimigo sofre 2d6 de Umbra.\nGrau 2, no nível 11 (custa 4): 1d8 ou 4d6.\nGrau 3, no nível 20 (custa 7): 2d8 ou 6d6.\nGrau 4, no nível 29 (custa 10): 4d8 ou 8d6.\nJogada: B.B.M contra o inimigo; não precisa com aliado · Alcance: 9 m",
+   "tags": [
+    "cura",
+    "ataque",
+    "morte"
+   ],
+   "referencia": "D&D 5e, magias Cure Wounds e Inflict Wounds, numa só",
+   "origem": "documento",
+   "energia": "espiritual",
+   "livre": true
+  },
+  {
+   "nome": "Linhagem Espectral",
+   "classes": [
+    "Ceifador Sombrio"
+   ],
+   "nivelMinimo": 5,
+   "evoluiDe": null,
+   "custoEssencia": null,
+   "danoEfeito": "+1 de dano mágico por rodada",
+   "descricao": "Os mortos da sua linhagem emprestam força. Em cada rodada, a sua primeira magia que ferir alguém causa 1 a mais de dano.\nGrau 2, no nível 12: +1d4, e você tem +1 em B.B.M.\nGrau 3, no nível 19: +1d6.\nGrau 4, no nível 26: +1d8, e +2 em B.B.M.\nGrau 5, no nível 33: +1d10.\nJogada: não precisa · Alcance: você · Passiva: vale sempre e não gasta essência",
+   "tags": [
+    "passiva",
+    "morte"
+   ],
+   "referencia": "D&D 5e, Clérigo: Potent Spellcasting",
+   "origem": "documento",
+   "energia": null,
+   "livre": true
+  },
+  {
+   "nome": "Totem de Umbra",
+   "classes": [
+    "Ceifador Sombrio"
+   ],
+   "nivelMinimo": 8,
+   "evoluiDe": null,
+   "custoEssencia": 3,
+   "danoEfeito": "Cada golpe no grupo perde 2",
+   "descricao": "Uma lápide com 20 de vida se ergue do chão. Enquanto estiver de pé, cada golpe físico ou mágico contra você e os aliados na área perde 2 de dano. Os inimigos podem atacá-la.\nGrau 2, no nível 14 (custa 5): perde 3. Grau 3, no nível 20 (custa 6): perde 5. Grau 4, no nível 26 (custa 9): perde 6, por 5 rodadas. Grau 5, no nível 32 (custa 11): perde 7, por 7 rodadas, e a lápide tem 40 de vida.\nJogada: não precisa · Alcance: 4 m em volta de um ponto a até 10 m · Duração: 3 rodadas",
+   "tags": [
+    "defesa",
+    "área",
+    "morte"
+   ],
+   "referencia": "D&D 5e, Druida: Spirit Totem e Artífice: Eldritch Cannon (Protector)",
+   "origem": "documento",
+   "energia": "espiritual",
+   "livre": true
+  },
+  {
+   "nome": "Cães da Tormenta",
+   "classes": [
+    "Ceifador Sombrio"
+   ],
+   "nivelMinimo": 8,
+   "evoluiDe": null,
+   "custoEssencia": 3,
+   "danoEfeito": "2 cães: Amedrontado e 1d6 na mente",
+   "descricao": "Dois cães que só o alvo enxerga correm até ele. Ele fica Amedrontado e sofre 1d6 na mente no começo da vez dele. A dificuldade para vencê-los é o número que você tirou ao chamá-los; ele tenta de novo no fim de cada vez.\nGrau 2, no nível 13 (custa 4): 1d8. Grau 3, no nível 18 (custa 6): 2d6. Grau 4, no nível 23 (custa 8): 2d8. Grau 5, no nível 28 (custa 9): 3d6. Grau 6, no nível 33 (custa 11): 3d8, e outro alvo a até 5 metros do primeiro também os vê.\nJogada: B.B.M contra Auto Controle · Alcance: 15 m · Duração: 3 rodadas",
+   "tags": [
+    "invocação",
+    "controle",
+    "morte"
+   ],
+   "referencia": "D&D 5e, magias Phantasmal Killer e Summon Undead",
+   "origem": "documento",
+   "energia": null,
+   "livre": true
+  },
+  {
+   "nome": "Foice Ancestral",
+   "classes": [
+    "Ceifador Sombrio"
+   ],
+   "nivelMinimo": 11,
+   "evoluiDe": null,
+   "custoEssencia": 4,
+   "danoEfeito": "Ferida que dobra: 1, 2, 4 e 8",
+   "descricao": "Você chama a sua foice, que corta de perto ou de longe. O golpe causa o dano da arma e abre uma ferida que cresce no começo de cada vez do alvo: 1, 2, 4 e 8 de dano, e então se fecha. Uma cura nele a fecha antes. Só 1 ferida por alvo.\nGrau 2, no nível 20 (custa 7): Indolor. O alvo não percebe a ferida, que vai até 16.\nGrau 3, no nível 29 (custa 10): só um exorcismo a fecha; cada cura recebida faz a ferida pular para o número seguinte.\nJogada: B.B.A ou B.B.M, à sua escolha · Alcance: 15 m",
+   "tags": [
+    "ataque",
+    "maldição",
+    "morte"
+   ],
+   "referencia": "D&D 5e, Sword of Wounding e Clérigo da Cova: Path to the Grave. A ferida que dobra é do documento",
+   "origem": "documento",
+   "energia": "espiritual",
+   "livre": false
+  },
+  {
+   "nome": "Destino Tenebroso",
+   "classes": [
+    "Ceifador Sombrio"
+   ],
+   "nivelMinimo": 14,
+   "evoluiDe": null,
+   "custoEssencia": 5,
+   "danoEfeito": "Invisível para quem está inteiro",
+   "descricao": "Quem ainda não sentiu a morte não consegue ver você. Você fica invisível para todos os que estão com a vida cheia. Se atacar alguém, essa pessoa passa a vê-lo.\nGrau 2, no nível 23 (custa 8): vale também para quem perdeu até um quarto da vida.\nGrau 3, no nível 32 (custa 11): para quem perdeu até metade.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas",
+   "tags": [
+    "furtivo",
+    "morte"
+   ],
+   "referencia": "D&D 5e, magias Invisibility e Greater Invisibility",
+   "origem": "documento",
+   "energia": "espiritual",
+   "livre": true
+  },
+  {
+   "nome": "Mácula Érebo",
+   "classes": [
+    "Ceifador Sombrio"
+   ],
+   "nivelMinimo": 14,
+   "evoluiDe": null,
+   "custoEssencia": 5,
+   "danoEfeito": "1d6 por rodada e -1 no ataque",
+   "descricao": "Uma aura escura tira dos inimigos a vontade de lutar. Quem falhar tem -1 em B.B.A e B.B.M e sofre 1d6 no começo da vez dele, se ainda estiver na área.\nGrau 2, no nível 18 (custa 6): 1d8.\nGrau 3, no nível 22 (custa 8): 1d10 e -2; essa vida perdida não volta com cura, só com exorcismo ou depois de um descanso.\nGrau 4, no nível 26 (custa 9): 1d12.\nGrau 5, no nível 30 (custa 12): 2d8 e -3.\nJogada: B.B.M contra Auto Controle · Alcance: 5 m em volta de você · Duração: 3 rodadas",
+   "tags": [
+    "área",
+    "maldição",
+    "morte"
+   ],
+   "referencia": "D&D 5e, magia Spirit Guardians e Clérigo da Morte. Ordem Paranormal, rituais de Morte",
+   "origem": "documento",
+   "energia": "espiritual",
+   "livre": true
+  },
+  {
+   "nome": "Abjuração dos Mortos",
+   "classes": [
+    "Ceifador Sombrio"
+   ],
+   "nivelMinimo": 17,
+   "evoluiDe": null,
+   "custoEssencia": 6,
+   "danoEfeito": "1 morto se levanta e obedece",
+   "descricao": "Você dá uma ordem a 1 corpo, e ele se levanta para cumpri-la. Tem 15 de vida e, em combate, ataca 1 vez por rodada com o seu B.B.M, causando 1d8. Cumprida a ordem, volta a ser só um corpo.\nCada grau soma 1 morto; todos obedecem à mesma ordem e atacam na mesma jogada. Grau 2, no nível 21 (custa 7). Grau 3, no nível 25 (custa 9). Grau 4, no nível 29 (custa 10). Grau 5, no nível 33 (custa 13).\nJogada: B.B.M, uma para todos · Alcance: 15 m · Duração: até cumprir a ordem; em combate, 3 rodadas · Limite: 1 vez por combate",
+   "tags": [
+    "invocação",
+    "morte"
+   ],
+   "referencia": "D&D 5e, magias Animate Dead e Danse Macabre",
+   "origem": "documento",
+   "energia": "espiritual",
+   "livre": true
+  },
+  {
+   "nome": "Pulso de Oblivion",
+   "classes": [
+    "Ceifador Sombrio"
+   ],
+   "nivelMinimo": 20,
+   "evoluiDe": null,
+   "custoEssencia": 7,
+   "danoEfeito": "1d10 de dano por ferido, até 4d10",
+   "descricao": "Você recolhe a dor de todos os feridos na área, aliados ou não, e a solta. Cada inimigo na área sofre 1d10 por pessoa ferida, contando no máximo 4.\nGrau 2, no nível 25 (custa 9): conta até 6 feridos.\nGrau 3, no nível 30 (custa 13): 2d10 por ferido, até 8d10, em 18 metros.\nGrau 4, no nível 35 (custa 22): 3d10 por ferido, até 15d10.\nJogada: B.B.M, uma jogada para todos · Alcance: 9 m em volta de você · Limite: 1 vez por combate",
+   "tags": [
+    "ataque",
+    "área",
+    "morte"
+   ],
+   "referencia": "D&D 5e, magia Circle of Death e Clérigo da Cova: Keeper of Souls",
+   "origem": "documento",
+   "energia": "espiritual",
+   "livre": true
+  },
+  {
+   "nome": "Espírito Sombrio",
+   "classes": [
+    "Ceifador Sombrio"
+   ],
+   "nivelMinimo": 23,
+   "evoluiDe": null,
+   "custoEssencia": 9,
+   "danoEfeito": "Desfaz 1 ação que acabou de acontecer",
+   "descricao": "Um espírito mostra que aquilo ainda não aconteceu. Reação: logo depois de uma ação de qualquer pessoa, você joga contra o último número que o inimigo tirou nos dados. Se passar, a ação foi só uma visão: volta tudo como estava, e quem agiu escolhe de novo.\nVocê pode tentar 1 vez por rodada enquanto o espírito durar. Cada grau soma 1 rodada: Grau 2, no nível 26. Grau 3, no nível 29 (custa 10). Grau 4, no nível 32 (custa 13). Grau 5, no nível 35 (custa 15).\nJogada: d20 + B.B.M contra a última jogada do inimigo · Alcance: 15 m · Duração: 1 rodada · Limite: 1 vez por combate",
+   "tags": [
+    "tempo",
+    "reação",
+    "morte"
+   ],
+   "referencia": "D&D 5e, Mago Adivinho: Portent e Mago Cronurgista: Chronal Shift",
+   "origem": "documento",
+   "energia": "espiritual",
+   "livre": true
+  },
+  {
+   "nome": "Punição Vingativa",
+   "classes": [
+    "Ceifador Sombrio"
+   ],
+   "nivelMinimo": 26,
+   "evoluiDe": null,
+   "custoEssencia": null,
+   "danoEfeito": "Reflete o golpe no lugar onde você morreu",
+   "descricao": "Só vale depois que você morreu e voltou. O lugar do corpo que levou o golpe fatal não aceita outro: um ataque mirado ali se volta inteiro contra quem o fez, até 25 de dano, e você não sofre nada. Só reflete golpe com intenção; pôr o corpo na frente de propósito não funciona. Reflete 1 vez por combate.\nGrau 2, no nível 30: 2 vezes por combate.\nGrau 3, no nível 34: 3 vezes por combate, até 35 de dano.\nJogada: não precisa · Alcance: você · Passiva: vale sempre e não gasta essência",
+   "tags": [
+    "passiva",
+    "defesa",
+    "morte"
+   ],
+   "referencia": "D&D 5e, magia Fire Shield. A marca da própria morte é do documento",
+   "origem": "documento",
+   "energia": null,
+   "livre": false
+  },
+  {
+   "nome": "Exílio de Matrioska",
+   "classes": [
+    "Ceifador Sombrio"
+   ],
+   "nivelMinimo": 27,
+   "evoluiDe": null,
+   "custoEssencia": 17,
+   "danoEfeito": "Prende 1 alvo para sempre",
+   "descricao": "Você fecha 1 alvo com metade da vida ou menos dentro de selos, um no outro. Ele some do mundo. Tenta sair no fim de cada vez durante 3 rodadas e, depois, 1 vez por dia; cada falha soma +1 à dificuldade. Cada preso reduz em 5 a sua essência máxima até você soltá-lo.\nCada grau soma 1 prisão ao mesmo tempo e +1 por falha, até 5 prisões e +5: Grau 2, no nível 29. Grau 3, no nível 31. Grau 4, no nível 33. Grau 5, no nível 35 (custa 22).\nJogada: B.B.M contra Auto Controle · Alcance: 10 m · Limite: 1 vez por combate",
+   "tags": [
+    "controle",
+    "maldição",
+    "preço"
+   ],
+   "referencia": "D&D 5e, magias Banishment, Maze e Imprisonment",
+   "origem": "documento",
+   "energia": "espiritual",
+   "livre": false
+  }
+ ]
+}

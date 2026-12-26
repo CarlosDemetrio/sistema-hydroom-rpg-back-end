@@ -1011,3 +1011,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - 17:43: Hankráz e Humanos (com Tecnomancer e Samurai) na página. Spiritia com Tarumã. CLASSES.pdf (12 classes) registrado em CLASSES-DO-CLA.md, na fila depois de Spiritia.
 - 17:46: Atlas na página; 16 classes e 2 insólitas escritas (Cambuí dispensada). Linhagens dos três códices com Imbuia (A) e Peroba (B), saída em local/.
 - 17:49: Spiritia parte 1 (Enirah, Lignus, Venumbra, Warlock) na página pública. Linhagens: 8 conjuntos, 69 habilidades, em página separada e privada (slug 8220c951-6be5-47df-ae72-f185469e17cd, script linhagens-montar.py); dados só em local/. Imbuia e Peroba dispensadas. Tarumã segue com Spiritia 2 e as 12 classes.
+- 17:50: Spiritia completa na página: 8 classes, 66 habilidades, 60 livres e 6 exclusivas. Tarumã segue para as 12 classes do CLASSES.pdf.

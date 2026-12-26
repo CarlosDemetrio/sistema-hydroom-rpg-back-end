@@ -877,3 +877,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-175 completo na feat/fe-itens-kits (6d46f6eb); Zabumba dispensado. Itens e kits: telas 6d46f6eb, servidor c58f060c.
 - FE-174 APROVADO e integrado (com ajuste meu num teste que não montava o MessageService). Lote 7 (só telas) congelado: c428e133, origem 19a71970, suíte verde. Falta o Vigia.
 - Lote 7: Vigia PODE PUBLICAR, mas SEGURADO por mim: em 1280 Configurações voltou a ~25 pedidos (lote 6 tinha 6). FE-176 aberto (fix/fe-config-pedidos, wt-fe-config).
+- 26/12: dono respondeu "pode subir tudo": itens e kits (150 itens, 13 kits) aprovados para o ar, junto com o lote 7. Ordem: servidor, depois telas. Baixar os 156 ícones e mexer no Coolify NÃO estão incluídos.

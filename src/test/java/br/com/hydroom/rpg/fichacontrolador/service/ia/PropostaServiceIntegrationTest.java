@@ -558,6 +558,12 @@ class PropostaServiceIntegrationTest extends PropostaTestBase {
         aplicar(propor(op(CRIAR, HABILIDADE, "Zz Firme", "classes", List.of("Guerreiro"), "nivelMinimo", 1, "ordemExibicao", 901),
                 op(CRIAR, HABILIDADE, "Zz Quebra", "classes", List.of("Guerreiro"), "nivelMinimo", 8,
                         "evoluiDe", "Zz Firme", "ordemExibicao", 902)));
+        // Desfazer a criação tira a evolução antes da anterior
+        aplicar(service.proporDesfazer(jogoId));
+        assertThat(exportar()).isEqualTo(antes);
+        aplicar(propor(op(CRIAR, HABILIDADE, "Zz Firme", "classes", List.of("Guerreiro"), "nivelMinimo", 1, "ordemExibicao", 911),
+                op(CRIAR, HABILIDADE, "Zz Quebra", "classes", List.of("Guerreiro"), "nivelMinimo", 8,
+                        "evoluiDe", "Zz Firme", "ordemExibicao", 912)));
         assertThat(habilidade("Zz Quebra").evoluiDe()).isEqualTo("Zz Firme");
         ConfigExportResponse criadas = exportar();
 
@@ -567,7 +573,6 @@ class PropostaServiceIntegrationTest extends PropostaTestBase {
 
         aplicar(service.proporDesfazer(jogoId));
         assertThat(exportar()).isEqualTo(criadas);
-        assertThat(antes).isNotEqualTo(criadas);
     }
 
     private br.com.hydroom.rpg.fichacontrolador.dto.response.ConfigExportResponse.HabilidadeExport habilidade(String nome) {

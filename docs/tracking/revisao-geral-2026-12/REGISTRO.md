@@ -770,3 +770,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - Vigia no QA do lote 4 (telas a73c00a9, jar 06d5c903). FE-98: 3 ajustes com a Láurea depois do FE-149. BE-99 com a Escora em branch à parte; publicar só com o ok do dono.
 - FE-142 entregue (22bf2520, 833a0074): companheiros no Painel. 3a Vedeta. Quimera segue no FE-143, com o alinhamento das barras de vida.
 - FE-149 entregue (6de96caa, f3dc00ef; 200 verdes). 3a Cotovia, urgente: segura a publicação do lote 4.
+- FE-142 (3a Vedeta): 1 ajuste (rodada mexe em companheiro escondido) e 2 sugestões aceitas, com a Quimera, antes do FE-143. Fica para o lote seguinte.

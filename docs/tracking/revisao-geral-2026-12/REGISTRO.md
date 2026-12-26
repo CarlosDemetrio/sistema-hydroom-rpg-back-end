@@ -740,3 +740,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-161 integrado em fix/fe-juncao-7. Usar sempre o ngc na junção: o tsc não vê erro de template.
 - **BE-72 APROVADO e integrado** (conexão das IAs pelo login). Caduceu dispensado. A IA segue desligada; porteiro e painel só com o roteiro local.
 - **BE-64 integrado** (requisitos de aptidão). Escora retoma o BE-91 sobre a principal.
+- FE-162 entregue (76491ad0): NPC novo mostra o que raça e classe dão. Extras aceitos. 3a Cotovia. Suíte inteira do servidor rodando na ponta com BE-94, 95, 81, 69, 72 e 64.

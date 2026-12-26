@@ -13,7 +13,7 @@ public record PartesDoJogo(Set<ParteDoJogo> desligadas, boolean danoMembroAfetaV
                            EvolucaoCompanheiro evolucaoCompanheiro, Integer limiteCompanheiros,
                            boolean entradaComAprovacao) {
 
-    public static final PartesDoJogo TUDO = new PartesDoJogo(Set.of(ParteDoJogo.INFLUENCIA), true,
+    public static final PartesDoJogo TUDO = new PartesDoJogo(Set.of(ParteDoJogo.INFLUENCIA, ParteDoJogo.BADALARES), true,
             ModoCustoVantagem.TOTAL, PapeisDeAtributo.PELA_SIGLA, true, 20,
             EvolucaoCompanheiro.NIVEL_DO_DONO, null, false);
 

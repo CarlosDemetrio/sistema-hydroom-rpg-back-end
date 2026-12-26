@@ -78,6 +78,10 @@ public class RegrasJogo extends BaseEntity {
     @Column(name = "influencia", columnDefinition = "TEXT")
     private ConfigInfluencia influencia;
 
+    /** Nulo é falso: ferramenta opcional. */
+    @Column(name = "badalares_ligados")
+    private Boolean badalaresLigados;
+
     /** Nulo é NIVEL_DO_DONO. */
     @Enumerated(EnumType.STRING)
     @Column(name = "evolucao_companheiro", length = 20)

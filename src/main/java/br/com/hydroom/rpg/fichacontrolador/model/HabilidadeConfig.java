@@ -64,6 +64,12 @@ public class HabilidadeConfig extends BaseEntity implements ConfiguracaoEntity {
     @Column(name = "ordem_exibicao", nullable = false)
     private Integer ordemExibicao = 0;
 
+    /** Nomes dos Badalares usados na montagem: cópia, para o cadastro apagado não mudar nada. */
+    @Builder.Default
+    @Convert(converter = ListaTextoConverter.class)
+    @Column(name = "badalares", columnDefinition = "TEXT")
+    private List<String> badalares = new ArrayList<>();
+
     @Builder.Default
     @Convert(converter = ListaTextoConverter.class)
     @Column(name = "tags", columnDefinition = "TEXT")

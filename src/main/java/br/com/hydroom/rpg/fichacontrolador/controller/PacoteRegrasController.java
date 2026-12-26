@@ -56,6 +56,7 @@ public class PacoteRegrasController {
     private final PresencaConfigMapper presencaConfigMapper;
     private final DadoProspeccaoConfigMapper dadoProspeccaoConfigMapper;
     private final HabilidadeConfigMapper habilidadeConfigMapper;
+    private final BadalarConfigMapper badalarConfigMapper;
     private final ItemConfigMapper itemConfigMapper;
     private final RaridadeItemConfigMapper raridadeItemConfigMapper;
     private final TipoItemConfigMapper tipoItemConfigMapper;
@@ -156,7 +157,8 @@ public class PacoteRegrasController {
                 p.classeEquipamentos().stream().map(classeEquipamentoInicialMapper::toResponse).toList(),
                 p.racaEquipamentos().stream().map(racaEquipamentoInicialMapper::toResponse).toList(),
                 p.classeDinheiro(), p.racaDinheiro(), p.regras(), p.faixasCarga(),
-                p.evolucaoCompanheiro(), p.limiteCompanheiros());
+                p.evolucaoCompanheiro(), p.limiteCompanheiros(),
+                p.badalares().stream().map(badalarConfigMapper::toResponse).toList());
     }
 
     /** Para o Jogador, o pré-requisito que aponta um Insólitus alheio sai, para o nome não vazar. */

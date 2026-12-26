@@ -12,6 +12,7 @@ public enum TipoConfiguracao {
     JOGO(Jogo.class, "Jogo"),
     APTIDAO(AptidaoConfig.class, "Aptidão"),
     ATRIBUTO(AtributoConfig.class, "Atributo"),
+    BADALAR(BadalarConfig.class, "BadalarConfig"),
     BONUS(BonusConfig.class, "Bônus"),
     CATEGORIA_VANTAGEM(CategoriaVantagem.class, "Categoria de Vantagem"),
     CLASSE(ClassePersonagem.class, "Classe"),

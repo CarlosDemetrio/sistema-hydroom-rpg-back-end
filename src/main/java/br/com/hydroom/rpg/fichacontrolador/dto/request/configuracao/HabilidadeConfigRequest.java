@@ -16,5 +16,6 @@ public record HabilidadeConfigRequest(
     @Min(value = 0, message = ValidationMessages.Habilidade.CUSTO_ESSENCIA_FAIXA)
     @Max(value = ValidationMessages.Limites.CUSTO_ESSENCIA_MAX, message = ValidationMessages.Habilidade.CUSTO_ESSENCIA_FAIXA)
     Integer custoEssencia,
-    List<String> tags
+    List<String> tags,
+    @Size(max = 40) List<@NotBlank @Size(max = 100) String> badalares
 ) {}

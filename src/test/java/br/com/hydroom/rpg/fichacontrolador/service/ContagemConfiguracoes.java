@@ -20,7 +20,7 @@ final class ContagemConfiguracoes {
                 "ClassePersonagem", "DadoProspeccaoConfig", "GeneroConfig", "IndoleConfig", "MembroCorpoConfig",
                 "NivelConfig", "PresencaConfig", "Raca", "VantagemConfig", "CategoriaVantagem",
                 "PontosVantagemConfig", "RaridadeItemConfig", "TipoItemConfig", "ItemConfig",
-                "HabilidadeConfig", "NpcDificuldadeConfig"}) {
+                "HabilidadeConfig", "NpcDificuldadeConfig", "BadalarConfig"}) {
             caminhos.put(entidade, "e.jogo.id");
         }
         caminhos.put("VantagemEfeito", "e.vantagemConfig.jogo.id");

@@ -805,3 +805,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - Kits e importação: quatro ajustes APROVADOS (Vedeta). BE-101 e BE-102 fechados. BE-100: 1 ajuste (item restaurado com efeito de alvo excluído derruba a mochila com 500), conserto provado; sugestão aceita: a prévia avisa quando vai criar raridade ou tipo.
 - Telas de itens e kits começam: FE-165 sem o download (espera o dono), depois FE-166, FE-167, FE-168. Builder nova, Tabuleiro, branch feat/fe-itens-kits em wt-fe-imagens. Só publica com o ok do catálogo.
 - Cópias de trabalho integradas retiradas (branches mantidas).
+- QA do lote 5 terminado (Vigia, 02:12): IMPEDE só pela camada presa (FE-99). Antes de publicar também: barras do Painel somem em 1024 (Quimera, mesma branch). FE-98, 142, 143, 144, irregular e busca passaram. Achados menores no acréscimo do FE-171.

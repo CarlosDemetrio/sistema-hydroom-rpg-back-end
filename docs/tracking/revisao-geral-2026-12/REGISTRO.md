@@ -661,7 +661,7 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - BE-80 entregue (466bd78b em fix/be-companheiro-nivel; 3 falhas da base já corrigidas na principal): revisão com a Vedeta. Alento junta a principal e segue no BE-81.
 - FE-160 APROVADO (4c68edcb), em junção; só tem efeito com o BE-95. OPS-11 entregue (a7bc1194 em fix/ops-ia, nada publicado): revisão de segurança com o Ferrete, depois do BE-71. Antes de publicar: BE-71 no ar, porteiro com os 8 endereços, exceção no painel da Cloudflare (dono).
 - FE-124 entregue (5 commits até ea083d30 em fix/fe-subir-nivel): revisão com a Cotovia. Publica com o BE-75.
-- OPS-11: porteiro (9838dcba) e passo a passo do painel prontos; correção do endereço interno proposta por 2 variáveis, em prova local com o Cais. Nada aplicado.
+- OPS-11: porteiro (9838dcba) e passo a passo do painel prontos. Nada aplicado.
 - FE-124: 2 ajustes com a Dracena. BE-96 aberto (pontosSomamNoAtual no resumo), com o Ferrolheiro depois do BE-95.
 - FE-120 3b (Vigia): passa; 3 melhorias com o Ourives (Sorte com cara de botão, seletor fixo ao rolar no celular, contagem no botão do computador). Voltar na última parte vista fica como está.
 - FE-155 entregue (babde91c, f4ce5951, 610cff0b em fix/fe-escada; 346 verdes): revisão com a Cotovia. Láurea junta a ponta das telas e cobre os testes que faltam. Publica com o BE-94.
@@ -686,14 +686,15 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - BE-94 entregue (46241141, e1c6b85b, 64fb9863, c5fa0047 em fix/be-escada): revisão de segurança com a Vedeta (Opus); Obelisco junta a principal. FE-155 com o ajuste (f704c351) em junção. Láurea segue no FE-158.
 - FE-159: 3 ajustes com o Pião (contraste medido no dado desenhado, conta do aviso em Minha cor, mesa vazia ao fechar a gaveta). Osso com número preto, decisão do Orquestrador.
 - FE-154, FE-155 e FE-157 integrados nas telas (89567b18, 466 verdes). Só publicar com o BE-94.
-- OPS-11 integrado (fbe4a36a; 67 testes da borda e tsc verdes já com a junção; reforços 11516935 conferidos pelo Orquestrador). Nada aplicado no servidor nem na Cloudflare. Falta a prova do endereço interno (Cais). Ordem ao publicar: servidor, porteiro, painel, Worker.
+- OPS-11 integrado (fbe4a36a; 67 testes da borda e tsc verdes já com a junção; reforços 11516935 conferidos pelo Orquestrador). Nada aplicado no servidor nem na Cloudflare. Ordem ao publicar: servidor, porteiro, painel, Worker.
 - FE-121: 3a da Cotovia com 1 ajuste pequeno (observador se refaz quando a barra aparece), com o Ourives junto do rodapé. 3b com o Vigia.
 - FE-121: 3b do Vigia (combate simulado) passou na ordem nova e achou 5 ajustes: viraram o FE-164 (Ourives, antes do FE-113). Rolar direto do bônus já é o FE-117.
 - FE-163: prints do d1000 conferidos e enviados ao dono; faltam commit, testes e gate (Pião).
 - BE-72 entregue (b4434c88, 4486b9eb, dc2eef7c em fix/be-oauth-ia; 272 H2, 76 PostgreSQL, inspetor oficial ok). Devolvido ao Caduceu por um ponto: códigos e tokens não podem ficar legíveis no banco nem nas cópias; depois, revisão de segurança com o Ferrete. Gate 0,89 aceito com revisão obrigatória. Renovações simultâneas derrubarem a conexão: aceito. FE-105 aberto com o Sabiá.
-- OPS-11: prova do endereço interno feita (Cais). Decisão: versão em código, BE-97, com o Ferrolheiro depois do BE-95; pacote na pasta local. Entra no lote 2. Próximos livres: BE-98, FE-165.
+- BE-97 aberto com o Ferrolheiro, depois do BE-95 (pacote na pasta local). Próximos livres: BE-98, FE-165.
 - FE-158 entregue (5b7b1fb0 em fix/fe-escada, 94 verdes): 3a Cotovia. Ajuste meu: a ação não pode depender de rolar a lista; GET da sessão passa a dizer temRenascido (Obelisco no BE-94, Láurea na tela). QA da ascensão inteira com o Vigia quando sair a junção do BE-94.
 - Corte para publicar agora (ok do dono, 25/12): servidor aaa6fe51, telas 3c0b7335, sem ascensão, sem BE-97 e sem passos da IA. Suíte inteira e QA em andamento; Cais sem impedimento.
 - Limpeza (pedido do dono): 52 worktrees já integradas ou paradas removidas, branches mantidas; Girassol dispensada. Ficou `small-config-tests` (Copilot), aguardando ok.
 - Aviso de CSP do beacon da Cloudflare: inofensivo; não afrouxar a CSP. O dono desliga o Web Analytics automático no painel.
 - FE-164 entregue (674e5a7c, d4d5b4ea): decidido "Para rolar" antes da Essência no celular e frase do item "O efeito não é aplicado sozinho."; 3a Cotovia depois do FE-158. Entra no próximo lote.
+- Corte: suíte das telas 4616 verdes (3c0b7335); servidor 2316 verdes (cfc153e8, só testes mudaram desde aaa6fe51). Falta o QA do Vigia para publicar.

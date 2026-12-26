@@ -901,3 +901,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - BE-107 (3a Cajón): ajuste da gravação simultânea; decidido por mim: jogo que excluiu atributo compara só as siglas que ainda tem. Caxixi.
 - 26/12 08:00, dono: "não terá o caso de 2 mestres...". Não abrir mais trabalho, revisão nem teste para isso. O que já está no ar fica como está.
 - FE-178 ajustes entregues (096ba3c6, e1c17849, Agogô, 1023 verdes): conferência final do Pife.
+- FE-178 APROVADO (3a Pife). Junção em wt-ajuste em curso; Agogô dispensado.

@@ -766,3 +766,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - BE-91 (3a Vedeta): 3 ajustes pequenos, com a Escora. Publicar SÓ junto com o FE-149, que passa à frente do FE-99, com a Láurea.
 - FE-117 integrado em fix/fe-juncao-7. Pião dispensado.
 - FE-92 integrado em fix/fe-juncao-7. Iluminura dispensada. Sobra: o servidor mandar o tipo da alternativa (vantagem com nome terminado em número mostra "(tem 0)").
+- BE-91 integrado (sai só com o FE-149). Jar de QA do lote 4 montado.

@@ -131,6 +131,8 @@ class FotoDoUsuarioMvcTest extends ContratoMvcTestBase {
             assertThat((String) com.jayway.jsonpath.JsonPath.read(inexistente, "$.message"))
                     .isEqualTo("Imagem não encontrada: 999999");
         }
+        // O login do pedido anterior continua no teste
+        org.springframework.security.test.context.TestSecurityContextHolder.clearContext();
         mockMvc.perform(get(ARQUIVO, jogador.getId())).andExpect(status().is4xxClientError());
     }
 

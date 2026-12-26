@@ -1,5 +1,9 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.ParameterizedTest;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
+import br.com.hydroom.rpg.fichacontrolador.model.JogoParticipante;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarJogoRequest;
 import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
 import br.com.hydroom.rpg.fichacontrolador.model.Jogo;
@@ -80,6 +84,62 @@ class EntradaConcorrenciaTest {
         }
         assertThat(participanteRepository.findByJogoIdAndUsuarioIdAndRole(jogo.getId(), quem.getId(), RoleJogo.JOGADOR))
                 .isPresent();
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(strings = {"aprovar", "rejeitar", "cancelar"})
+    @DisplayName("Pedido atrasado espera e não passa por cima do banimento")
+    void banimentoNaoSePerde(String atrasado) throws Exception {
+        Usuario dono = mestre();
+        Usuario quem = mestre();
+        autenticar(dono);
+        Jogo jogo = jogoService.criarJogo(CriarJogoRequest.builder().nome("Banir " + UUID.randomUUID()).build());
+        Long linha = participanteRepository.save(JogoParticipante.builder().jogo(jogo).usuario(quem)
+                .role(RoleJogo.JOGADOR).status(StatusParticipante.PENDENTE).build()).getId();
+
+        try (var outro = Executors.newSingleThreadExecutor()) {
+            Future<?>[] segundo = new Future<?>[1];
+            new TransactionTemplate(transacoes).executeWithoutResult(t -> {
+                autenticar(quem);
+                participanteService.solicitar(jogo.getId());
+                autenticar(dono);
+                participanteService.banir(jogo.getId(), linha);
+                segundo[0] = outro.submit(() -> {
+                    switch (atrasado) {
+                        case "aprovar" -> {
+                            autenticar(dono);
+                            participanteService.aprovar(jogo.getId(), linha);
+                        }
+                        case "rejeitar" -> {
+                            autenticar(dono);
+                            participanteService.rejeitar(jogo.getId(), linha);
+                        }
+                        default -> {
+                            autenticar(quem);
+                            participanteService.cancelarSolicitacao(jogo.getId());
+                        }
+                    }
+                });
+                try {
+                    segundo[0].get(1, TimeUnit.SECONDS);
+                } catch (TimeoutException esperado) {
+                    // está esperando a trava
+                } catch (InterruptedException | ExecutionException e) {
+                    throw new IllegalStateException(e);
+                }
+            });
+            try {
+                segundo[0].get(15, TimeUnit.SECONDS);
+            } catch (ExecutionException recusado) {
+                // o atrasado é recusado
+            }
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+        JogoParticipante fim = participanteRepository
+                .findJogadorIncluindoRemovidos(jogo.getId(), quem.getId()).orElseThrow();
+        assertThat(fim.getStatus()).isEqualTo(StatusParticipante.BANIDO);
+        assertThat(fim.isActive()).isTrue();
     }
 
     private Usuario mestre() {

@@ -116,6 +116,23 @@ class EntradaDiretaIntegrationTest extends ContratoMvcTestBase {
         le(jogador, 403);
     }
 
+    @Test
+    @DisplayName("Banido como Jogador não desfaz o banimento pelo papel de jogador, nem sendo Mestre")
+    void papelDeJogadorNaoLimpaBanimento() throws Exception {
+        JogoParticipante linha = participar(jogo, mestre, RoleJogo.JOGADOR, StatusParticipante.BANIDO);
+        String base = "/api/v1/jogos/{j}/participantes/";
+
+        for (var pedido : java.util.List.of(delete(base + "sair-como-jogador", jogo.getId()),
+                post(base + "entrar-como-jogador", jogo.getId()))) {
+            como(mestre, pedido).andExpect(status().isForbidden())
+                    .andExpect(jsonPath("$.message").value("Você foi banido deste jogo pelo Mestre."));
+        }
+
+        sincronizar();
+        assertThat(jdbc.queryForObject("SELECT status FROM jogo_participantes WHERE id = ? AND deleted_at IS NULL",
+                String.class, linha.getId())).isEqualTo("BANIDO");
+    }
+
     @ParameterizedTest(name = "{0}")
     @EnumSource(value = UsuarioStatus.class, names = {"PENDENTE", "BANIDO"})
     @DisplayName("Conta pendente ou banida do sistema não entra")

@@ -34,6 +34,8 @@ import java.util.Optional;
 @Slf4j
 public class JogoParticipanteService {
 
+    private static final String BANIDO_DO_JOGO = "Você foi banido deste jogo pelo Mestre.";
+
     private final JogoParticipanteRepository participanteRepository;
     private final JogoRepository jogoRepository;
     private final UsuarioRepository usuarioRepository;
@@ -63,7 +65,7 @@ public class JogoParticipanteService {
             .findByJogoIdAndUsuarioIdIncluindoRemovidos(jogoId, usuario.getId());
 
         if (existente.filter(p -> StatusParticipante.BANIDO.equals(p.getStatus())).isPresent()) {
-            throw new ConflictException("Você foi banido deste jogo pelo Mestre.");
+            throw new ConflictException(BANIDO_DO_JOGO);
         }
         // Mestre removido volta como Jogador: só a linha de JOGADOR é reativada
         existente = participanteRepository.findJogadorIncluindoRemovidos(jogoId, usuario.getId());
@@ -76,7 +78,7 @@ public class JogoParticipanteService {
             JogoParticipante p = existente.get();
 
             if (StatusParticipante.BANIDO.equals(p.getStatus())) {
-                throw new ConflictException("Você foi banido deste jogo pelo Mestre.");
+                throw new ConflictException(BANIDO_DO_JOGO);
             }
             if (StatusParticipante.APROVADO.equals(p.getStatus()) && p.isActive()) {
                 throw new ConflictException("Você já é participante aprovado deste jogo.");
@@ -111,6 +113,7 @@ public class JogoParticipanteService {
      */
     @Transactional
     public JogoParticipante aprovar(Long jogoId, Long participanteId) {
+        travarJogo(jogoId);
         Usuario mestre = getUsuarioAtual();
         assertMestre(jogoId, mestre.getId());
 
@@ -128,6 +131,7 @@ public class JogoParticipanteService {
      */
     @Transactional
     public JogoParticipante rejeitar(Long jogoId, Long participanteId) {
+        travarJogo(jogoId);
         Usuario mestre = getUsuarioAtual();
         assertMestre(jogoId, mestre.getId());
 
@@ -217,6 +221,7 @@ public class JogoParticipanteService {
      */
     @Transactional
     public void cancelarSolicitacao(Long jogoId) {
+        travarJogo(jogoId);
         Usuario usuario = getUsuarioAtual();
 
         JogoParticipante participante = participanteRepository
@@ -237,7 +242,9 @@ public class JogoParticipanteService {
      */
     @Transactional
     public JogoParticipante entrarComoJogador(Long jogoId) {
+        travarJogo(jogoId);
         Usuario usuario = getUsuarioAtual();
+        recusarBanido(jogoId, usuario.getId());
 
         participanteRepository.findByJogoIdAndUsuarioIdAndRole(jogoId, usuario.getId(), RoleJogo.JOGADOR)
             .ifPresent(jp -> { throw new ConflictException("Você já está inscrito como Jogador neste jogo."); });
@@ -267,7 +274,9 @@ public class JogoParticipanteService {
      */
     @Transactional
     public void sairComoJogador(Long jogoId) {
+        travarJogo(jogoId);
         Usuario usuario = getUsuarioAtual();
+        recusarBanido(jogoId, usuario.getId());
 
         participanteRepository
             .findByJogoIdAndUsuarioIdAndRole(jogoId, usuario.getId(), RoleJogo.JOGADOR)
@@ -277,6 +286,13 @@ public class JogoParticipanteService {
                 eventos.participantes(jogoId, usuario.getId(), "saiu do papel de jogador");
                 log.info("Mestre {} saiu como Jogador do jogo {}", usuario.getId(), jogoId);
             });
+    }
+
+    private void recusarBanido(Long jogoId, Long usuarioId) {
+        if (participanteRepository.findJogadorIncluindoRemovidos(jogoId, usuarioId)
+                .filter(p -> StatusParticipante.BANIDO.equals(p.getStatus())).isPresent()) {
+            throw new ForbiddenException(BANIDO_DO_JOGO);
+        }
     }
 
     /**
@@ -294,8 +310,7 @@ public class JogoParticipanteService {
     }
 
     /**
-     * Um pedido por vez mexe nos Mestres do jogo: sem isso, dois saindo juntos veriam um ao outro e o
-     * jogo ficaria sem nenhum. Chamar antes de ler qualquer participação.
+     * Um pedido por vez mexe nas participações do jogo: cada um lê o que o anterior gravou. Chamar antes de ler qualquer participação.
      */
     private void travarJogo(Long jogoId) {
         jogoRepository.findByIdParaAlterar(jogoId);

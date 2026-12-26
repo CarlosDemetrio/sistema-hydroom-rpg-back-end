@@ -723,3 +723,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-91, FE-113 e FE-158 APROVADOS (Cotovia); junção em andamento. FE-97 com a Láurea, depois o FE-98.
 - BE-95: 2 ajustes da Vedeta (trava em aprovar, recusar e cancelar; texto da rota) e fechar a saída do banido que é Mestre, com o Ferrolheiro.
 - FE-105 pronto (54aa4196). Decisão: NÃO afrouxar form-action. O aceite vai por fetch e o servidor devolve o destino em JSON (Caduceu); a tela navega (Sabiá).
+- Telas em 05e79315 (FE-91, FE-113, FE-158; 292 verdes). Vigia adianta o QA do próximo lote: criação curta, Sessão nova, cor dos dados, d1000 e detalhe nas listas.

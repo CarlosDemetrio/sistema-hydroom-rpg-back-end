@@ -971,3 +971,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - BE-119 entregue (b66e211a, 358/359; a falha é da base). Revisão: Revisor - Pitangueira.
 - CORREÇÃO: a suíte do lote 10 tinha 3 falhas, não 2. A terceira (VersaoDasRegrasTest, lista sem ItemConfigService.criarCompleto e ItemRequisitoService.atualizarRequisito) foi ao ar sem ser vista. Lista e testes do aviso completados em fix/be-juncao-11.
 - Pacotes BE-124, FE-196 e as 156 habilidades (Baobá) aprovados. Builder BE - Umbuzeiro no BE-124. Baobá segue para o pacote de cena, grupos e conflito (BE-120, BE-121, FE-193, FE-194).
+- LOTE 10 NO AR: servidor 08bede5f, telas c2c73f4b. Conferido pelo Cais (0 ERROR, dados e preços iguais, imagens OK) e pelos textos no site.

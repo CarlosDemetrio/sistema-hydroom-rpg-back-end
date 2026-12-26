@@ -10,5 +10,7 @@ public enum TipoItemEfeito {
     BONUS_VIDA,
     BONUS_ESSENCIA,
     FORMULA_CUSTOMIZADA,
-    EFEITO_DADO
+    EFEITO_DADO,
+    /** Carga máxima em kg, com sinal; sem alvo. */
+    BONUS_CARGA
 }

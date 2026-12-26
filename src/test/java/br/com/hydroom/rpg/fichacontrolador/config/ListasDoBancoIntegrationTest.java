@@ -41,5 +41,11 @@ class ListasDoBancoIntegrationTest {
         assertThat(migracao.colunas()).hasSize((int) anotadas)
                 .contains(new ColunaDeLista("usuarios", "status",
                         Arrays.stream(UsuarioStatus.values()).map(Enum::name).toList()));
+        // O banco já criado passa a aceitar o efeito de carga
+        assertThat(migracao.colunas()).anySatisfy(c -> {
+            assertThat(c.tabela()).isEqualTo("item_efeitos");
+            assertThat(c.coluna()).isEqualTo("tipo_efeito");
+            assertThat(c.valores()).contains("BONUS_CARGA");
+        });
     }
 }

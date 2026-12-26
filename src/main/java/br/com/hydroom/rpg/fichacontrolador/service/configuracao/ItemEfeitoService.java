@@ -194,7 +194,7 @@ public class ItemEfeitoService {
                         .orElseThrow(() -> new ResourceNotFoundException("BonusConfig", request.bonusAlvoId())));
                 }
             }
-            case BONUS_VIDA, BONUS_ESSENCIA, EFEITO_DADO -> {
+            case BONUS_VIDA, BONUS_ESSENCIA, BONUS_CARGA, EFEITO_DADO -> {
                 // Sem alvo
             }
         }

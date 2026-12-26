@@ -1,6 +1,6 @@
 -- Tabelas do servidor de autorização das IAs, a partir do esquema oficial do Spring Security 7.2, rodado a cada
 -- subida. Vale em PostgreSQL e em H2. Mudanças sobre o oficial: blob por text e timestamp com fuso (nota dele);
--- os valores buscados em varchar, para terem índice; criada_em e a última tabela, que são nossas.
+-- os valores buscados em varchar, para terem índice (deles só entra o SHA-256: ver AutorizacoesIa); criada_em e a última tabela, que são nossas.
 create table if not exists oauth2_registered_client (
     id varchar(100) not null primary key,
     client_id varchar(100) not null unique,
@@ -60,7 +60,7 @@ create index if not exists idx_oauth2_auth_refresh on oauth2_authorization (refr
 
 -- Renovações já trocadas, só o SHA-256: reapresentar uma delas denuncia que o token vazou.
 create table if not exists oauth2_renovacao_trocada (
-    resumo varchar(64) not null primary key,
+    resumo varchar(100) not null primary key,
     autorizacao_id varchar(100) not null references oauth2_authorization (id) on delete cascade,
     trocada_em timestamp with time zone not null
 );

@@ -43,6 +43,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.sql.Blob;
 import java.sql.Timestamp;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
@@ -404,13 +405,69 @@ class AutorizacaoIaIntegrationTest extends PropostaTestBase {
     }
 
     @Test
+    @DisplayName("Nenhum valor emitido fica legível no banco, em etapa nenhuma")
+    void nadaLegivelNoBanco() throws Exception {
+        String cliente = registrar("Claude", VOLTA);
+        List<String> emitidos = new ArrayList<>();
+
+        String state = pedir(cliente, Map.of());
+        emitidos.add(state);
+        assertSoResumos(emitidos, "state", state);
+
+        escolher(state, jogoId, "PROPOR", cookie, 204);
+        String codigo = parametro(local(consentir(cliente, state, cookie, "jogo:ler", "jogo:propor")), "code");
+        emitidos.add(codigo);
+        assertSoResumos(emitidos, "authorization_code_value", codigo);
+
+        Tokens primeiros = Tokens.de(trocar(cliente, codigo, Map.of(), 200));
+        emitidos.addAll(List.of(primeiros.acesso(), primeiros.renovacao()));
+        assertSoResumos(emitidos, "access_token_value", primeiros.acesso());
+        assertSoResumos(emitidos, "refresh_token_value", primeiros.renovacao());
+
+        Tokens segundos = Tokens.de(renovar(cliente, primeiros.renovacao(), 200));
+        emitidos.addAll(List.of(segundos.acesso(), segundos.renovacao()));
+        assertSoResumos(emitidos, "access_token_value", segundos.acesso());
+        assertSoResumos(emitidos, "refresh_token_value", segundos.renovacao());
+
+        // Só o acesso: a linha continua, invalidada, e a renovação segue valendo
+        assertThat(desligar(cliente, segundos.acesso())).isEqualTo(200);
+        assertThat(mcp(segundos.acesso())).isEqualTo(401);
+        assertSoResumos(emitidos, "access_token_value", segundos.acesso());
+        Tokens terceiros = Tokens.de(renovar(cliente, segundos.renovacao(), 200));
+        emitidos.addAll(List.of(terceiros.acesso(), terceiros.renovacao()));
+        assertThat(mcp(terceiros.acesso())).isEqualTo(200);
+
+        assertThat(desligar(cliente, terceiros.renovacao())).isEqualTo(200);
+        assertThat(contar("oauth2_authorization")).isZero();
+        assertThat(bancoInteiro()).doesNotContain(emitidos);
+    }
+
+    @Test
+    @DisplayName("O resumo copiado do banco não serve de credencial")
+    void resumoNaoEntra() throws Exception {
+        String cliente = registrar("Claude", VOLTA);
+        String codigo = autorizar(cliente, Map.of(), jogoId, "LEITURA");
+        String doCodigo = jdbc.queryForObject("SELECT authorization_code_value FROM oauth2_authorization", String.class);
+        for (String copia : List.of(doCodigo, doCodigo.substring("sha256:".length()))) {
+            trocar(cliente, copia, Map.of(), 400);
+        }
+        Tokens tokens = Tokens.de(trocar(cliente, codigo, Map.of(), 200));
+        Map<String, Object> linha = jdbc.queryForMap("SELECT access_token_value, refresh_token_value FROM oauth2_authorization");
+        for (int corte : new int[]{0, "sha256:".length()}) {
+            assertThat(mcp(linha.get("access_token_value").toString().substring(corte))).isEqualTo(401);
+            renovar(cliente, linha.get("refresh_token_value").toString().substring(corte), 400);
+        }
+        assertThat(mcp(tokens.acesso())).isEqualTo(200);
+    }
+
+    @Test
     @DisplayName("Renovação antiga reapresentada depois do prazo derruba a conexão; só o resumo dela é guardado")
     void reusoTardio(CapturedOutput saida) throws Exception {
         String cliente = registrar("Claude", VOLTA);
         Tokens primeiros = conectar(cliente, jogoId, "LEITURA");
         Tokens segundos = Tokens.de(renovar(cliente, primeiros.renovacao(), 200));
         assertThat(jdbc.queryForObject("SELECT resumo FROM oauth2_renovacao_trocada", String.class))
-                .isEqualTo(sha256(primeiros.renovacao()));
+                .isEqualTo("sha256:" + sha256(primeiros.renovacao()));
         envelhecerTrocas(31);
 
         assertThat(renovar(cliente, primeiros.renovacao(), 400).path("error").asString()).isEqualTo("invalid_grant");
@@ -705,6 +762,29 @@ class AutorizacaoIaIntegrationTest extends PropostaTestBase {
                     Timestamp ate = linha.getTimestamp(2);
                     return Math.round((ate.getTime() - de.getTime()) / 1000.0);
                 });
+    }
+
+    private void assertSoResumos(List<String> emitidos, String coluna, String valor) throws Exception {
+        assertThat(jdbc.queryForObject("SELECT " + coluna + " FROM oauth2_authorization", String.class))
+                .isEqualTo("sha256:" + sha256(valor));
+        assertThat(bancoInteiro()).contains(mestre.getEmail()).doesNotContain(emitidos);
+    }
+
+    /** Todas as tabelas, cruas, com as colunas binárias (a sessão) lidas como texto. */
+    private String bancoInteiro() {
+        StringBuilder tudo = new StringBuilder();
+        for (String tabela : jdbc.queryForList("SELECT table_name FROM information_schema.tables "
+                + "WHERE LOWER(table_schema) = 'public' AND table_type = 'BASE TABLE'", String.class)) {
+            jdbc.query("SELECT * FROM \"" + tabela + "\"", linha -> {
+                for (int i = 1; i <= linha.getMetaData().getColumnCount(); i++) {
+                    Object valor = linha.getObject(i);
+                    tudo.append(valor instanceof byte[] || valor instanceof Blob
+                            ? new String(linha.getBytes(i), StandardCharsets.ISO_8859_1)
+                            : linha.getString(i)).append('\n');
+                }
+            });
+        }
+        return tudo.toString();
     }
 
     private static OffsetDateTime haUmaHora(int minutosDepois) {

@@ -84,6 +84,12 @@ class RequisitoDeAptidaoSegredoTest extends ContratoMvcTestBase {
     }
 
     @Test
+    @DisplayName("A exportação, que leva o nome, não é do jogador")
+    void exportacaoSoDoMestre() throws Exception {
+        como(jogador, get("/api/v1/jogos/{j}/config/export", jogo.getId())).andExpect(status().isForbidden());
+    }
+
+    @Test
     @DisplayName("Mestre vê")
     void mestreVe() throws Exception {
         ve(mestre);

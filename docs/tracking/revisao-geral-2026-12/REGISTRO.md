@@ -821,3 +821,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-89 parte 2 APROVADO: patch da Sextilha aplicado sem mudança (4ed27d63), 4 provas viram teste, 2758 verdes. Entra na ponta assim que o lote 5 for congelado. Sextilha dispensada.
 - FE-165 APROVADO sem o download (Cotovia). Pendência: BE-104 (Escora), foto do item no equipamento inicial, e a tela correspondente (Tabuleiro).
 - Lote 5: consertos da gaveta (80920fb0) e das barras (7ff9ae17) na junção; suíte, 3a e QA finais em curso.
+- Lote 5 congelado de novo: a08ba830 (origem 2b04301b, suíte 5308 verdes). FE-89 parte 2 integrado em fix/fe-juncao-7, lote 6. Junções das telas passam a rodar "npm run tipos".

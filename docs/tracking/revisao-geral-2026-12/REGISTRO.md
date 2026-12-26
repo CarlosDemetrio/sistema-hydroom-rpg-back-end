@@ -929,3 +929,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - BE-108 final e BE-109 entregues (e4e7b91f, e477bec4, a59607c3, 23ff4a52, Cuíca, 412 verdes): 3a Cajón. Junção do servidor (preços + NPC) em fix/be-juncao-9, wt-be-renascimento, com suíte completa em paralelo.
 - Servidor do lote 9 junto em fix/be-juncao-9 (1e71944d): suíte completa 2646, 0 falhas, 7 pulados; jar qa-l9.jar. Falta a 3a do Cajón.
 - FE-179 final (c26f211c, 64fb3d9e, 5e27e8f6, Ganzá): diff revisado e junto em wt-ajuste (conflito das tags resolvido). QA-LOTE-9 com o Vigia; jar qa-l9 no ar no ambiente de teste.
+- FE-179 integrado (b66141bd): suíte completa das telas verde. Falta QA e 3a do servidor.

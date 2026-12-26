@@ -850,3 +850,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - Tabuleiro: 4 pontos visuais prontos (cd9c1a1b, 220 verdes); preço "—" era do banco de teste, todo kit do padrão tem preço. Seguem os 6 ajustes da Marimba, mais o título de Tipos de item.
 - BE-105 ajustes entregues (9d81ed79): 3a Cotovia; suíte inteira do servidor em ensaio no wt-suite.
 - Suíte do servidor no ensaio do lote 6: 2533 testes, 1 falha (PaiNuloOuApagadoIntegrationTest.jogoApagado, esperava ficha de jogo apagado alcançável). Tamborim confere quem depende disso antes de mudar o teste.
+- BE-105 APROVADO na 3a (Cotovia); falta só o teste antigo. QA do lote 6 com o Vigia (qa-lote6.jar, telas f0eaf756).

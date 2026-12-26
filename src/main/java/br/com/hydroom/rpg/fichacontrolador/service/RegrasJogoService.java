@@ -293,13 +293,18 @@ public class RegrasJogoService {
     private static boolean voltarEscadaAoPadrao(RegrasJogo regras) {
         boolean tinha = regras.getEtapasRenascimento() != null || regras.getEtapasAscensao() != null
                 || regras.getGloriaPorCiclo() != null || regras.getGloriaParaAscender() != null
-                || regras.getGanhaCom20() != null || regras.getPerdeNoFim() != null;
+                || regras.getGanhaCom20() != null || regras.getPerdeNoFim() != null
+                || regras.getRenascerDadoBase() != null || regras.getRenascerPontosVantagem() != null
+                || regras.getRenascerPontosOutros() != null;
         regras.setEtapasRenascimento(null);
         regras.setEtapasAscensao(null);
         regras.setGloriaPorCiclo(null);
         regras.setGloriaParaAscender(null);
         regras.setGanhaCom20(null);
         regras.setPerdeNoFim(null);
+        regras.setRenascerDadoBase(null);
+        regras.setRenascerPontosVantagem(null);
+        regras.setRenascerPontosOutros(null);
         return tinha;
     }
 
@@ -307,6 +312,9 @@ public class RegrasJogoService {
         // Confere tudo antes de mexer em qualquer campo
         gloria(request.gloriaPorCiclo());
         gloria(request.gloriaParaAscender());
+        conferirGanho(request.renascerDadoBase(), 100, "O dado da base vai de 0 a 100 faces.");
+        conferirGanho(request.renascerPontosVantagem(), 999, "Os pontos de vantagem vão de 0 a 999.");
+        conferirGanho(request.renascerPontosOutros(), 999, "Os pontos para Outros vão de 0 a 999.");
         Set<Long> dados = dadoRepository.findByJogoIdOrderByOrdemExibicao(jogoId).stream()
                 .map(DadoProspeccaoConfig::getId).collect(Collectors.toSet());
         List<EtapaRenascimento> renascimento = etapas(request.renascimento(), dados);
@@ -342,7 +350,31 @@ public class RegrasJogoService {
             regras.setPerdeNoFim(perde);
             mudou = true;
         }
+        if (mudouGanho(request.renascerDadoBase(), regras.getRenascerDadoBase(), EscadaPadrao.RENASCER_DADO_BASE)) {
+            regras.setRenascerDadoBase(request.renascerDadoBase());
+            mudou = true;
+        }
+        if (mudouGanho(request.renascerPontosVantagem(), regras.getRenascerPontosVantagem(),
+                EscadaPadrao.RENASCER_PONTOS_VANTAGEM)) {
+            regras.setRenascerPontosVantagem(request.renascerPontosVantagem());
+            mudou = true;
+        }
+        if (mudouGanho(request.renascerPontosOutros(), regras.getRenascerPontosOutros(),
+                EscadaPadrao.RENASCER_PONTOS_OUTROS)) {
+            regras.setRenascerPontosOutros(request.renascerPontosOutros());
+            mudou = true;
+        }
         return mudou;
+    }
+
+    private static boolean mudouGanho(Integer pedido, Integer gravado, int padrao) {
+        return pedido != null && pedido != Objects.requireNonNullElse(gravado, padrao).intValue();
+    }
+
+    private static void conferirGanho(Integer pedido, int maximo, String recusa) {
+        if (pedido != null && (pedido < 0 || pedido > maximo)) {
+            throw new BusinessException(recusa);
+        }
     }
 
     private static Integer gloria(Integer pedida) {
@@ -380,7 +412,8 @@ public class RegrasJogoService {
         return new RenascimentoExport(exportar(regras.getEtapasRenascimento(), nomes),
                 exportar(regras.getEtapasAscensao(), nomes),
                 regras.getGloriaPorCiclo(), regras.getGloriaParaAscender(),
-                regras.getGanhaCom20(), regras.getPerdeNoFim());
+                regras.getGanhaCom20(), regras.getPerdeNoFim(),
+                regras.getRenascerDadoBase(), regras.getRenascerPontosVantagem(), regras.getRenascerPontosOutros());
     }
 
     private static List<EtapaExport> exportar(List<EtapaRenascimento> etapas, Map<Long, String> nomes) {
@@ -401,7 +434,8 @@ public class RegrasJogoService {
         salvarEscada(jogoId, new EscadaRequest(importar(arquivo.renascimento(), ids),
                 importar(arquivo.ascensao(), ids), false,
                 arquivo.gloriaPorCiclo(), arquivo.gloriaParaAscender(),
-                arquivo.ganhaCom20(), arquivo.perdeNoFim()));
+                arquivo.ganhaCom20(), arquivo.perdeNoFim(),
+                arquivo.renascerDadoBase(), arquivo.renascerPontosVantagem(), arquivo.renascerPontosOutros()));
     }
 
     private static List<EscadaRequest.Etapa> importar(List<EtapaExport> etapas, Map<String, Long> ids) {

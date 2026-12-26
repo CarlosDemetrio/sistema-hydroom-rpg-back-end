@@ -95,6 +95,18 @@ public class RegrasJogo extends BaseEntity {
     @Column(name = "gloria_para_ascender")
     private Integer gloriaParaAscender;
 
+    /** Faces do dado que cada atributo ganha na base ao renascer. Nulo é 6; 0 não dá. */
+    @Column(name = "renascer_dado_base")
+    private Integer renascerDadoBase;
+
+    /** Pontos de vantagem a mais ao renascer. Nulo é 20. */
+    @Column(name = "renascer_pontos_vantagem")
+    private Integer renascerPontosVantagem;
+
+    /** Pontos para distribuir em Outros ao renascer. Nulo é 20. */
+    @Column(name = "renascer_pontos_outros")
+    private Integer renascerPontosOutros;
+
     /** Cada 20 natural dá uma prospecção. Nulo é verdadeiro. */
     @Column(name = "ganha_com_20")
     private Boolean ganhaCom20;

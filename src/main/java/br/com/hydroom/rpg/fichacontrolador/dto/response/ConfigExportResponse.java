@@ -112,7 +112,17 @@ public record ConfigExportResponse(
             @Min(0) @Max(999) Integer gloriaPorCiclo,
             @Min(0) @Max(999) Integer gloriaParaAscender,
             Boolean ganhaCom20,
-            Boolean perdeNoFim) {}
+            Boolean perdeNoFim,
+            /* Nulos em arquivo antigo: os do jogo ficam como estão */
+            @Min(0) @Max(100) Integer renascerDadoBase,
+            @Min(0) @Max(999) Integer renascerPontosVantagem,
+            @Min(0) @Max(999) Integer renascerPontosOutros) {
+
+        public RenascimentoExport(List<EtapaExport> renascimento, List<EtapaExport> ascensao, Integer gloriaPorCiclo,
+                                  Integer gloriaParaAscender, Boolean ganhaCom20, Boolean perdeNoFim) {
+            this(renascimento, ascensao, gloriaPorCiclo, gloriaParaAscender, ganhaCom20, perdeNoFim, null, null, null);
+        }
+    }
 
     public record EtapaExport(String dadoNome, @Min(0) @Max(100) Integer maximo) {}
 

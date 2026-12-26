@@ -4,6 +4,10 @@ import br.com.hydroom.rpg.fichacontrolador.model.FichaAptidao;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.GanharComVinteRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.ProspeccaoGanhoResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AnotarRenascimentosRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.DesfazerRenascimentoRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.RenascerRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.RenascimentoAtoResponse;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.RenascimentoPreviaResponse;
 import br.com.hydroom.rpg.fichacontrolador.service.RenascimentoService;
 import java.util.HashMap;
 import br.com.hydroom.rpg.fichacontrolador.service.AuthorizationService;
@@ -291,6 +295,29 @@ public class FichaController {
     public ResponseEntity<FichaResumoResponse> anotarRenascimentos(
             @PathVariable Long id, @Valid @RequestBody AnotarRenascimentosRequest request) {
         return ResponseEntity.ok(renascimentoService.anotar(id, request));
+    }
+
+    @GetMapping("/api/v1/fichas/{id}/renascimentos")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @Operation(summary = "Renascimentos e ascensões feitos no aplicativo, do mais novo ao mais velho")
+    public ResponseEntity<List<RenascimentoAtoResponse>> listarRenascimentos(@PathVariable Long id) {
+        return ResponseEntity.ok(renascimentoService.listar(id));
+    }
+
+    @PostMapping("/api/v1/fichas/{id}/renascimentos")
+    @PreAuthorize("hasRole('MESTRE')")
+    @Operation(summary = "Fazer renascer ou ascender (Apenas MESTRE)", description = "Com \"simular\": true, só mostra.")
+    public ResponseEntity<RenascimentoPreviaResponse> renascer(
+            @PathVariable Long id, @Valid @RequestBody RenascerRequest request) {
+        return ResponseEntity.ok(renascimentoService.renascer(id, request));
+    }
+
+    @PostMapping("/api/v1/fichas/{id}/renascimentos/{ato}/desfazer")
+    @PreAuthorize("hasRole('MESTRE')")
+    @Operation(summary = "Desfazer o último renascimento ou ascensão (Apenas MESTRE)")
+    public ResponseEntity<RenascimentoPreviaResponse> desfazerRenascimento(
+            @PathVariable Long id, @PathVariable Long ato, @RequestBody DesfazerRenascimentoRequest request) {
+        return ResponseEntity.ok(renascimentoService.desfazer(id, ato, Boolean.TRUE.equals(request.simular())));
     }
 
     // ==================== PREVIEW ====================

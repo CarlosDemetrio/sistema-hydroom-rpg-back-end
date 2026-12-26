@@ -1,7 +1,10 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AnotarRenascimentosRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.RenascerRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaResumoResponse;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.RenascimentoAtoResponse;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.RenascimentoPreviaResponse;
 import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
@@ -21,6 +24,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Objects;
 
 /** O Mestre anota em que renascimento e em que ascensão o personagem está. */
@@ -84,6 +88,26 @@ public class RenascimentoService {
                 : "anotou o " + renascimentos + "º renascimento";
         eventos.ficha(ficha, Parte.FICHA, feito);
         return fichaResumoService.getResumo(fichaId);
+    }
+
+    /** Do mais novo ao mais velho. */
+    @Transactional(readOnly = true)
+    public List<RenascimentoAtoResponse> listar(Long fichaId) {
+        throw new BusinessException("Renascer ainda não está pronto.");
+    }
+
+    @Transactional
+    public RenascimentoPreviaResponse renascer(Long fichaId, RenascerRequest request) {
+        throw new BusinessException("Renascer ainda não está pronto.");
+    }
+
+    @Transactional
+    public RenascimentoPreviaResponse desfazer(Long fichaId, Long atoId, boolean simular) {
+        throw new BusinessException("Renascer ainda não está pronto.");
+    }
+
+    static boolean emJogo(Ficha ficha) {
+        return ficha.getStatus() == FichaStatus.ATIVA || ficha.getStatus() == FichaStatus.COMPLETA;
     }
 
     /** A trava vem antes de qualquer outra leitura, como nos ajustes. */

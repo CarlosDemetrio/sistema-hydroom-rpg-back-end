@@ -75,8 +75,9 @@ public interface JogoRepository extends JpaRepository<Jogo, Long> {
         AND j.jogoAtivo = true
         AND j.deletedAt IS NULL
         AND p.deletedAt IS NULL
+        ORDER BY j.id DESC
     """)
-    Optional<Jogo> findByMestreIdAndJogoAtivoTrue(@Param("mestreId") Long mestreId);
+    List<Jogo> findByMestreIdAndJogoAtivoTrue(@Param("mestreId") Long mestreId);
 
     /** Segura o jogo até o fim da transação: uma proposta de IA aplicada, ou uma saída de Mestre, por vez. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)

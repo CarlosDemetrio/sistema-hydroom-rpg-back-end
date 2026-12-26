@@ -936,3 +936,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - Lote 10 em construção: BE-111 Carrilhão, BE-110 e BE-113 Samaúma, FE-183 Jequitibá, BE-112 e FE-184 Aroeira. Depois BE-90 e FE-151 (mesa atual está na ascensão do d10). Dúvidas 1 e 2 respondidas pelo PDF; BE-92 arquivado. Falta: sentido do "+10% de experiência" e os Badalares além dos 11.
 - BE-110 entregue (2e23831c + ajustes), BE-112 entregue (1ae7fa53, 3a com Jacarandá), contrato do BE-111 (579f84fc), FE-183 entregue e devolvido por specs.
 - BE-112: AJUSTES (Jacarandá). Itens 1 a 4 com a Aroeira; item 5 (sobra no teto) aceito como está.
+- BE-112 APROVADO (1ae7fa53 + 12359366; 3a Jacarandá, ajustes lidos pelo Orquestrador). BE-113 entregue (003ab119), na fila do Jacarandá com o BE-110. Falta juntar: esperar o BE-111.

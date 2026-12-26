@@ -435,6 +435,7 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
             "RenascimentoVantagensService",
             "ConfigExportImportService",
             "KitConfigService",
+            "ItensDoPadraoService",
             "AptidaoConfiguracaoService",
             "AtributoConfiguracaoService",
             "BonusConfiguracaoService",

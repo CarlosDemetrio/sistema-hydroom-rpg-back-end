@@ -91,6 +91,7 @@ public class GameConfigInitializerService {
 
     // Provider de dados default
     private final GameDefaultConfigProvider defaultProvider;
+    private final MontagemDeItem montagemDeItem;
 
     /**
      * Inicializa todas as configurações padrão para um jogo.
@@ -1052,18 +1053,7 @@ public class GameConfigInitializerService {
      */
     private Map<String, RaridadeItemConfig> createRaridades(Jogo jogo, List<RaridadeItemConfigDefault> dtos) {
         List<RaridadeItemConfig> entities = dtos.stream()
-                .map(dto -> RaridadeItemConfig.builder()
-                        .jogo(jogo)
-                        .nome(dto.nome())
-                        .cor(dto.cor())
-                        .ordemExibicao(dto.ordemExibicao())
-                        .podeJogadorAdicionar(dto.podeJogadorAdicionar())
-                        .bonusAtributoMin(dto.bonusAtributoMin())
-                        .bonusAtributoMax(dto.bonusAtributoMax())
-                        .bonusDerivadoMin(dto.bonusDerivadoMin())
-                        .bonusDerivadoMax(dto.bonusDerivadoMax())
-                        .descricao(dto.descricao())
-                        .build())
+                .map(dto -> montagemDeItem.raridade(jogo, dto))
                 .toList();
 
         List<RaridadeItemConfig> saved = raridadeItemConfigRepository.saveAll(entities);
@@ -1078,14 +1068,7 @@ public class GameConfigInitializerService {
      */
     private Map<String, TipoItemConfig> createTipos(Jogo jogo, List<TipoItemConfigDefault> dtos) {
         List<TipoItemConfig> entities = dtos.stream()
-                .map(dto -> TipoItemConfig.builder()
-                        .jogo(jogo)
-                        .nome(dto.nome())
-                        .categoria(dto.categoria())
-                        .subcategoria(dto.subcategoria())
-                        .requerDuasMaos(dto.requerDuasMaos())
-                        .ordemExibicao(dto.ordemExibicao())
-                        .build())
+                .map(dto -> montagemDeItem.tipo(jogo, dto))
                 .toList();
 
         List<TipoItemConfig> saved = tipoItemConfigRepository.saveAll(entities);
@@ -1128,34 +1111,10 @@ public class GameConfigInitializerService {
                 continue;
             }
 
-            ItemConfig item = ItemConfig.builder()
-                    .jogo(jogo)
-                    .nome(dto.nome())
-                    .raridade(raridade)
-                    .tipo(tipo)
-                    .peso(dto.peso())
-                    .valor(dto.valor())
-                    .duracaoPadrao(dto.duracaoPadrao())
-                    .nivelMinimo(dto.nivelMinimo())
-                    .propriedades(dto.propriedades())
-                    .descricao(dto.descricao())
-                    .icone(dto.icone())
-                    .ordemExibicao(dto.ordemExibicao())
-                    .build();
-            item.setRequisitos(dto.requisitos().stream()
-                    .map(r -> ItemRequisito.builder().itemConfig(item).tipo(r.tipo()).alvo(r.alvo())
-                            .valorMinimo(r.valorMinimo()).build())
-                    .collect(Collectors.toList()));
-
-            List<ItemEfeito> efeitos = new ArrayList<>();
-            for (ItemEfeitoDefault efDto : dto.efeitos()) {
-                ItemEfeito efeito = buildItemEfeito(efDto, item, bonusMap, atributoMap, aptidaoMap);
-                if (efeito != null) {
-                    efeitos.add(efeito);
-                }
-            }
-            item.setEfeitos(efeitos);
-            items.add(item);
+            List<String> avisos = new ArrayList<>();
+            items.add(montagemDeItem.item(jogo, dto, raridade, tipo,
+                    new MontagemDeItem.Alvos(bonusMap, atributoMap, aptidaoMap), avisos));
+            avisos.forEach(aviso -> log.warn("Item '{}': {}", dto.nome(), aviso));
         }
 
         List<ItemConfig> saved = itemConfigRepository.saveAll(items);
@@ -1201,56 +1160,5 @@ public class GameConfigInitializerService {
                     .build());
         }
         classeEquipamentoRepository.saveAll(linhas);
-    }
-
-    /**
-     * Constrói um ItemEfeito resolvendo as FKs de alvo por nome/abreviação.
-     *
-     * @return ItemEfeito construído, ou null se o alvo obrigatório não for encontrado
-     */
-    private ItemEfeito buildItemEfeito(ItemEfeitoDefault dto,
-                                        ItemConfig itemConfig,
-                                        Map<String, BonusConfig> bonusMap,
-                                        Map<String, AtributoConfig> atributoMap,
-                                        Map<String, AptidaoConfig> aptidaoMap) {
-        ItemEfeito.ItemEfeitoBuilder builder = ItemEfeito.builder()
-                .itemConfig(itemConfig)
-                .tipoEfeito(dto.tipoEfeito())
-                .valorFixo(dto.valorFixo())
-                .alvoFormula(dto.alvoFormula())
-                .dadoNome(dto.dadoNome())
-                .dadoFaces(dto.dadoFaces())
-                .dadoQuantidade(dto.dadoQuantidade());
-
-        if (dto.tipoEfeito() == TipoItemEfeito.BONUS_DERIVADO) {
-            BonusConfig bonus = bonusMap.get(dto.bonusAlvoNome());
-            if (bonus == null) {
-                log.warn("BonusConfig '{}' não encontrado para efeito de '{}'. Pulando efeito.",
-                         dto.bonusAlvoNome(), itemConfig.getNome());
-                return null;
-            }
-            builder.bonusAlvo(bonus);
-
-        } else if (dto.tipoEfeito() == TipoItemEfeito.BONUS_ATRIBUTO) {
-            AtributoConfig atributo = atributoMap.get(dto.atributoAlvoNome());
-            if (atributo == null) {
-                log.warn("AtributoConfig com abreviação '{}' não encontrado para efeito de '{}'. Pulando efeito.",
-                         dto.atributoAlvoNome(), itemConfig.getNome());
-                return null;
-            }
-            builder.atributoAlvo(atributo);
-
-        } else if (dto.tipoEfeito() == TipoItemEfeito.BONUS_APTIDAO) {
-            AptidaoConfig aptidao = aptidaoMap.get(dto.aptidaoAlvoNome());
-            if (aptidao == null) {
-                log.warn("Aptidão '{}' não encontrada para efeito de '{}'. Pulando efeito.",
-                         dto.aptidaoAlvoNome(), itemConfig.getNome());
-                return null;
-            }
-            builder.aptidaoAlvo(aptidao);
-        }
-        // BONUS_VIDA e BONUS_ESSENCIA não têm FK de alvo — apenas valorFixo já setado
-
-        return builder.build();
     }
 }

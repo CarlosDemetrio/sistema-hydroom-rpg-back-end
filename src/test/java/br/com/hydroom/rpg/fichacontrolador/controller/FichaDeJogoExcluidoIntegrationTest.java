@@ -10,6 +10,7 @@ import br.com.hydroom.rpg.fichacontrolador.repository.JogoParticipanteRepository
 import br.com.hydroom.rpg.fichacontrolador.repository.JogoRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.UsuarioRepository;
 import br.com.hydroom.rpg.fichacontrolador.service.JogoService;
+import br.com.hydroom.rpg.fichacontrolador.service.imagens.ArmazenamentoImagens;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -21,13 +22,17 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpMethod;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.AbstractMockHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.request.MockMultipartHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -50,6 +55,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 @DisplayName("BE-105: ficha de jogo excluído não existe")
 class FichaDeJogoExcluidoIntegrationTest {
 
+    @MockitoBean private ArmazenamentoImagens armazenamento;
     @Autowired private WebApplicationContext context;
     @Autowired private UsuarioRepository usuarioRepository;
     @Autowired private JogoParticipanteRepository participanteRepository;
@@ -103,26 +109,75 @@ class FichaDeJogoExcluidoIntegrationTest {
                 Long.class, ficha)).as("a ficha continua gravada").isOne();
     }
 
-    /** As rotas vêm do Spring: rota nova de ficha entra sozinha. */
+    /** As rotas vêm do Spring: rota nova de ficha entra sozinha; filho novo precisa entrar em {@link #filhos}. */
     @ParameterizedTest(name = "participações encerradas: {0}")
     @ValueSource(booleans = {true, false})
-    @DisplayName("Nenhuma rota que parte da ficha responde 500 nem atende")
+    @DisplayName("Nenhuma rota que parte da ficha responde 500 nem atende, nem com filho de verdade")
     void nenhumaRotaAtende(boolean encerrandoParticipacoes) throws Exception {
+        Map<String, Long> filhos = filhos();
         excluir(encerrandoParticipacoes);
 
         List<String> erros = new ArrayList<>();
         for (String rota : rotasDaFicha()) {
             String[] partes = rota.split(" ");
-            String url = partes[1].replaceFirst("\\{[^}]+}", ficha.toString()).replaceAll("\\{[^}]+}", "1");
+            String url = partes[1].replaceFirst("\\{[^}]+}", ficha.toString());
+            var filho = filhos.entrySet().stream()
+                    .filter(f -> url.contains("/" + f.getKey() + "/{")).findFirst();
+            String pronta = url.replaceFirst("\\{[^}]+}", filho.map(f -> f.getValue().toString()).orElse("1"))
+                    .replaceAll("\\{[^}]+}", "1");
+            String corpo = filho.isPresent() ? corpo(rota) : "{}";
             for (Usuario quem : List.of(dono, mestre, admin)) {
-                var resposta = pedir(quem, request(HttpMethod.valueOf(partes[0]), url).content("{}"));
-                if (resposta.getStatus() < 400 || resposta.getStatus() >= 500) {
-                    erros.add(quem.getRole() + " " + rota + " -> " + resposta.getStatus() + " "
-                            + resposta.getContentAsString());
+                var resposta = pedir(quem, request(HttpMethod.valueOf(partes[0]), pronta).content(corpo));
+                int status = resposta.getStatus();
+                // Com filho de verdade, só "não encontrado"; o Jogador ainda cai no papel global das rotas do Mestre
+                boolean certo = filho.isPresent()
+                        ? status == 404 || status == 403 && quem == dono
+                        : status >= 400 && status < 500;
+                if (!certo) {
+                    erros.add(quem.getRole() + " " + rota + " -> " + status + " " + resposta.getContentAsString());
                 }
             }
         }
         assertThat(erros).isEmpty();
+    }
+
+    /** Um filho de cada tipo na ficha, criado com o jogo vivo. A chave é o trecho do endereço que vem antes do id. */
+    private Map<String, Long> filhos() throws Exception {
+        String base = "/api/v1/fichas/" + ficha;
+        var imagem = pedir(mestre, multipart(base + "/imagens")
+                .file(new MockMultipartFile("arquivo", "a.png", "image/png",
+                        new byte[]{(byte) 0x89, 'P', 'N', 'G', 13, 10, 26, 10, 1}))
+                .param("tipoImagem", "GALERIA"));
+        Long insolitus = criar(post("/api/v1/configuracoes/vantagens").content(
+                ("{\"jogoId\":%d,\"nome\":\"Zz\",\"formulaCusto\":\"0\",\"nivelMaximo\":2,"
+                        + "\"tipoVantagem\":\"INSOLITUS\"}").formatted(excluido)));
+        Long raridade = jdbc.queryForObject("select min(id) from raridade_item_configs where jogo_id = ?",
+                Long.class, excluido);
+        Map<String, Long> filhos = new HashMap<>();
+        filhos.put("imagens", id(imagem));
+        filhos.put("vantagens", criar(post(base + "/vantagens/insolitus/{v}", insolitus)));
+        filhos.put("itens", criar(post(base + "/itens/customizado")
+                .content("{\"nome\":\"Corda\",\"raridadeId\":%d,\"peso\":1}".formatted(raridade))));
+        filhos.put("anotacoes", criar(post(base + "/anotacoes")
+                .content("{\"titulo\":\"Nota\",\"conteudo\":\"Texto\",\"tipoAnotacao\":\"MESTRE\"}")));
+        filhos.put("anotacao-pastas", criar(post(base + "/anotacao-pastas").content("{\"nome\":\"Pasta\"}")));
+        return filhos;
+    }
+
+    /** Corpo válido, para o pedido passar da validação e chegar à ficha. */
+    private String corpo(String rota) {
+        if (rota.endsWith("/durabilidade")) return "{\"decremento\":1}";
+        if (rota.contains("/efeitos")) return "{\"alvo\":\"VIDA\",\"valor\":1,\"nome\":\"Bom\"}";
+        return "{}";
+    }
+
+    private Long criar(MockHttpServletRequestBuilder pedido) throws Exception {
+        return id(pedir(mestre, pedido));
+    }
+
+    private Long id(MockHttpServletResponse criado) throws Exception {
+        assertThat(criado.getStatus()).as(criado.getContentAsString()).isEqualTo(201);
+        return ((Number) JsonPath.read(criado.getContentAsString(), "$.id")).longValue();
     }
 
     @Test
@@ -164,10 +219,13 @@ class FichaDeJogoExcluidoIntegrationTest {
         }
     }
 
-    private MockHttpServletResponse pedir(Usuario quem, MockHttpServletRequestBuilder pedido) throws Exception {
+    private MockHttpServletResponse pedir(Usuario quem, AbstractMockHttpServletRequestBuilder<?> pedido) throws Exception {
+        if (!(pedido instanceof MockMultipartHttpServletRequestBuilder)) {
+            pedido.contentType("application/json");
+        }
         return mockMvc.perform(pedido.with(authentication(new UsernamePasswordAuthenticationToken(
-                        quem.getEmail(), null, List.of(new SimpleGrantedAuthority("ROLE_" + quem.getRole())))))
-                .contentType("application/json")).andReturn().getResponse();
+                        quem.getEmail(), null, List.of(new SimpleGrantedAuthority("ROLE_" + quem.getRole()))))))
+                .andReturn().getResponse();
     }
 
     private void excluir(boolean encerrandoParticipacoes) throws Exception {

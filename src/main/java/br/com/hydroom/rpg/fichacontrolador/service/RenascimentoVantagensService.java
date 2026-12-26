@@ -9,6 +9,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.VantagemPreRequisito;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.FichaStatus;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoPreRequisito;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaVantagemRepository;
+import br.com.hydroom.rpg.fichacontrolador.repository.JogoRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.VantagemConfigRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.VantagemPreRequisitoRepository;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
@@ -30,6 +31,7 @@ public class RenascimentoVantagensService {
     private static final Pattern TEXTO =
             Pattern.compile("Requer (\\d{1,2}) Renascimentos?", Pattern.CASE_INSENSITIVE);
 
+    private final JogoRepository jogoRepository;
     private final VantagemConfigRepository vantagemRepository;
     private final VantagemPreRequisitoRepository preRequisitoRepository;
     private final FichaVantagemRepository fichaVantagemRepository;
@@ -38,6 +40,9 @@ public class RenascimentoVantagensService {
     /** Devolve o que falta exigir; ao gravar, o que acabou de ser gravado. */
     @Transactional
     public List<VantagemComRenascimentoResponse> exigir(Long jogoId, ExigirRenascimentoRequest pedido) {
+        // Dois pedidos juntos não criam o requisito duas vezes
+        jogoRepository.findByIdParaAlterar(jogoId)
+                .orElseThrow(() -> new ResourceNotFoundException("Jogo", jogoId));
         Map<Long, VantagemConfig> achadas = new LinkedHashMap<>();
         Map<Long, Integer> quantos = new HashMap<>();
         for (VantagemConfig vantagem : vantagemRepository.findByJogoIdOrderByOrdemExibicao(jogoId)) {
@@ -87,7 +92,8 @@ public class RenascimentoVantagensService {
     }
 
     private static Set<Long> escolhidas(ExigirRenascimentoRequest pedido) {
-        if (pedido.vantagemIds() == null || pedido.vantagemIds().isEmpty()) {
+        if (pedido.vantagemIds() == null || pedido.vantagemIds().isEmpty()
+                || pedido.vantagemIds().stream().anyMatch(Objects::isNull)) {
             throw new ValidationException("Escolha ao menos uma vantagem.");
         }
         return new LinkedHashSet<>(pedido.vantagemIds());

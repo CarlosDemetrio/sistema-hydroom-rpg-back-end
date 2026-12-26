@@ -1326,9 +1326,17 @@ public class ConfigExportImportService {
                 log.warn("Pré-requisito da vantagem '{}' ignorado: referência não encontrada.", vantagem.getNome());
                 continue;
             }
+            TipoPreRequisito tipo = ou(pre.tipo(), TipoPreRequisito.VANTAGEM);
+            // Sem a quantidade, a conferência na ficha quebraria a lista de vantagens do jogo
+            if (tipo == TipoPreRequisito.NIVEL && pre.valorMinimo() == null
+                    || (tipo == TipoPreRequisito.RENASCIMENTO || tipo == TipoPreRequisito.ASCENSAO)
+                    && tipo.recusaDaQuantidade(pre.valorMinimo()) != null) {
+                log.warn("Pré-requisito da vantagem '{}' ignorado: quantidade inválida.", vantagem.getNome());
+                continue;
+            }
             preRequisitoRepository.save(VantagemPreRequisito.builder()
                     .vantagem(vantagem)
-                    .tipo(ou(pre.tipo(), TipoPreRequisito.VANTAGEM))
+                    .tipo(tipo)
                     .requisito(requisito)
                     .raca(raca)
                     .classe(classe)

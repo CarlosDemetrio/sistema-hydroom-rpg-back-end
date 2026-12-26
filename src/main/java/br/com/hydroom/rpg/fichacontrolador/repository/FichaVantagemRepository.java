@@ -46,13 +46,13 @@ public interface FichaVantagemRepository extends JpaRepository<FichaVantagem, Lo
             + "br.com.hydroom.rpg.fichacontrolador.model.enums.TipoVantagem.TITULO")
     List<FichaVantagem> findTitulosByIdIn(@Param("ids") Collection<Long> ids);
 
-    /** Pontos que as desvantagens ativas devolvem à ficha. O join deixa de fora a configuração excluída. */
     /** Pares (id da vantagem, quantas fichas a têm). */
     @Query("SELECT fv.vantagemConfig.id, COUNT(fv) FROM FichaVantagem fv "
             + "WHERE fv.vantagemConfig.jogo.id = :jogoId AND fv.ficha.status NOT IN :fora "
             + "GROUP BY fv.vantagemConfig.id")
     List<Object[]> contarPorVantagem(@Param("jogoId") Long jogoId, @Param("fora") Collection<FichaStatus> fora);
 
+    /** Pontos que as desvantagens ativas devolvem à ficha. O join deixa de fora a configuração excluída. */
     @Query("SELECT COALESCE(SUM(fv.pontosDevolvidos), 0) FROM FichaVantagem fv JOIN fv.vantagemConfig vc "
             + "WHERE fv.ficha.id = :fichaId AND fv.deletedAt IS NULL")
     int somarPontosDevolvidos(@Param("fichaId") Long fichaId);

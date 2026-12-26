@@ -327,6 +327,47 @@ class RequisitoDeRenascimentoIntegrationTest extends ContratoMvcTestBase {
     }
 
     @Test
+    @DisplayName("Id vazio na lista é pedido errado, sem gravar")
+    void idVazio() throws Exception {
+        jogoAntigo();
+        como(mestre, post(DO_JOGO, jogo.getId()).content("{\"simular\":false,\"vantagemIds\":[null]}"))
+                .andExpect(status().isBadRequest());
+        assertThat(requisitosDeRenascimento(jogo.getId())).isZero();
+    }
+
+    @Test
+    @DisplayName("Arquivo sem a quantidade: o requisito fica de fora e a lista segue abrindo")
+    void arquivoSemQuantidade() throws Exception {
+        Long veterana = vantagem("Veterana X", null);
+        exigir(veterana, "NIVEL", 5).andExpect(status().isCreated());
+        exigir(veterana, "ASCENSAO", 1).andExpect(status().isCreated());
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(mestre.getEmail(), null, List.of()));
+        String arquivo = json.writeValueAsString(exportacao.exportar(jogo.getId()));
+        String semQuantidade = arquivo.replaceAll(
+                "(\"tipo\":\"(?:RENASCIMENTO|ASCENSAO|NIVEL)\"[^}]*\"valorMinimo\":)\\d+", "$1null");
+        assertThat(semQuantidade).isNotEqualTo(arquivo);
+        Jogo vazio = Jogo.builder().nome("Vazio X").jogoAtivo(false).build();
+        entityManager.persist(vazio);
+        participar(vazio, mestre, RoleJogo.MESTRE, StatusParticipante.APROVADO);
+        exportacao.importar(vazio.getId(), json.readValue(semQuantidade, ConfigImportRequest.class));
+        SecurityContextHolder.clearContext();
+
+        sincronizar();
+        assertThat(entityManager.createQuery("select count(p) from VantagemPreRequisito p "
+                        + "where p.vantagem.jogo.id = :jogo and p.tipo <> :vantagem and p.valorMinimo is null "
+                        + "and p.tipo in :tipos", Long.class)
+                .setParameter("jogo", vazio.getId()).setParameter("vantagem", TipoPreRequisito.VANTAGEM)
+                .setParameter("tipos", List.of(TipoPreRequisito.RENASCIMENTO, TipoPreRequisito.ASCENSAO,
+                        TipoPreRequisito.NIVEL))
+                .getSingleResult()).isZero();
+        Object nova = ler(como(mestre, post("/api/v1/jogos/{j}/fichas", vazio.getId())
+                .content("{\"jogoId\":%d,\"nome\":\"Heroi\"}".formatted(vazio.getId())))
+                .andExpect(status().isCreated()), "$.id");
+        como(mestre, get("/api/v1/fichas/{f}/vantagens/disponiveis", nova)).andExpect(status().isOk());
+    }
+
+    @Test
     @DisplayName("Jogador não passa a exigir")
     void soOMestre() throws Exception {
         doJogo(jogador, true).andExpect(status().isForbidden());

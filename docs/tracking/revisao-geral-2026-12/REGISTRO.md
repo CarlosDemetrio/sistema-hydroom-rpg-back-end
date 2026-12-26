@@ -777,3 +777,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - **QA do lote 4 PASSOU (Vigia, 00:55).** Falta só o passe curto do FE-149 (56568bfe). Commits congelados: servidor cf09eb1e, telas 822c5c4a. Sugestões do QA anotadas: Jogo em 1920 alinhado à esquerda; ordem das etiquetas do NPC muda entre aberturas.
 - BE-99 (3a Vedeta): 1 ajuste. Regra decidida no adendo: importar nunca muda o valor; o jogo fica com a menor das duas moedas e converte. Peso com Força 1 (Arqueiro 8,5, Berserker 11, Guerreiro 14,5 para limite 8) vai para a revisão do dono.
 - FE-98 integrado em fix/fe-juncao-7, para o lote 5. Láurea no FE-99.
+- FE-143 e ajuste do FE-142 entregues (c8b31027, 2c929576, a0e0d398; 1175 verdes): 3a Cotovia. Parte desligada esconde os companheiros (vale o FE-143). Quimera segue no FE-144.

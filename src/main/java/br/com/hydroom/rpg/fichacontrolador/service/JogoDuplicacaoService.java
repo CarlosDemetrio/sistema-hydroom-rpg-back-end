@@ -123,6 +123,7 @@ public class JogoDuplicacaoService {
                 .jogoAtivo(false)
                 // Jogo novo não recebe o conteúdo pronto depois: é a cópia do que o Mestre deixou
                 .habilidadesProntasEm(java.time.LocalDateTime.now())
+                .classesRaciaisProntasEm(jogoOrigem.getClassesRaciaisProntasEm())
                 .build();
         novoJogo = jogoRepository.save(novoJogo);
         log.info("Novo jogo criado: ID={}, nome='{}'", novoJogo.getId(), novoJogo.getNome());
@@ -149,6 +150,7 @@ public class JogoDuplicacaoService {
         copiarNiveis(jogoOrigemId, novoJogo);
         copiarPresencas(jogoOrigemId, novoJogo);
         var racas = copiarRacas(jogoOrigemId, novoJogo);
+        ligarRacasDasClasses(jogoOrigemId, classes, racas);
         var categorias = copiarCategorias(jogoOrigemId, novoJogo);
         var vantagens = copiarVantagens(jogoOrigemId, novoJogo, categorias);
         copiarEfeitos(vantagens, atributos, aptidoes, bonus, membros);
@@ -364,6 +366,28 @@ public class JogoDuplicacaoService {
                     .descricao(original.getDescricao())
                     .ordemExibicao(original.getOrdemExibicao())
                     .build()));
+    }
+
+    /**
+     * Segunda passada: as raças são copiadas depois das classes. A classe que perde todas as raças fica de
+     * fora, para não virar aberta a todos.
+     */
+    private void ligarRacasDasClasses(Long jogoOrigemId, Map<Long, ClassePersonagem> classes, Map<Long, Raca> racas) {
+        for (ClassePersonagem original : classeRepository.findByJogoIdOrderByOrdemExibicao(jogoOrigemId)) {
+            ClassePersonagem copia = classes.get(original.getId());
+            if (copia == null || original.getRacaIds().isEmpty()) {
+                continue;
+            }
+            List<Long> delas = original.getRacaIds().stream().map(racas::get).filter(Objects::nonNull)
+                    .map(Raca::getId).collect(Collectors.toCollection(ArrayList::new));
+            if (delas.isEmpty()) {
+                log.warn("Duplicação: classe '{}' fica de fora, nenhuma das raças dela foi copiada", copia.getNome());
+                classes.remove(original.getId());
+                classeRepository.delete(copia);
+            } else {
+                copia.setRacaIds(delas);
+            }
+        }
     }
 
     private Map<Long, DadoProspeccaoConfig> copiarDadosProspeccao(Long jogoOrigemId, Jogo novoJogo) {

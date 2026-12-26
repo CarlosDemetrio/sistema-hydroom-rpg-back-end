@@ -179,7 +179,7 @@ public class PacoteRegrasController {
         return new ClasseResponse(r.id(), r.jogoId(), r.nome(), r.descricao(), r.ordemExibicao(),
                 porId(r.bonusConfig(), ClasseBonusResponse::id),
                 porId(r.aptidaoBonus(), ClasseAptidaoBonusResponse::id),
-                r.dataCriacao(), r.dataUltimaAtualizacao());
+                r.dataCriacao(), r.dataUltimaAtualizacao(), r.racaIds());
     }
 
     private static RacaResponse emOrdem(RacaResponse r) {

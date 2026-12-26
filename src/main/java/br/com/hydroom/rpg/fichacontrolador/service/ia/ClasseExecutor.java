@@ -11,6 +11,7 @@ import br.com.hydroom.rpg.fichacontrolador.service.ia.SubRegistros.Referencia;
 import org.springframework.stereotype.Component;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -46,6 +47,38 @@ class ClasseExecutor extends ExecutorComListas<ClassePersonagem, CreateClasseReq
         this.vantagens = vantagens;
         this.equipamentos = equipamentos;
         this.dinheiro = dinheiro;
+    }
+
+    /** {@code racas} vem por nome; o DTO espera {@code racaIds}. */
+    @Override
+    protected Map<String, String> trocarReferencias(Long jogoId, Map<String, Object> dados) {
+        super.trocarReferencias(jogoId, dados);
+        if (dados.remove("racas") instanceof Object racas) {
+            if (!(racas instanceof List<?> nomes)) {
+                throw new CampoRecusadoException("racas", "Mande uma lista de nomes de raça",
+                        "Use [\"Nome da raça\"], ou [] para qualquer raça");
+            }
+            dados.put("racaIds", nomes.stream()
+                    .map(n -> apoio.id(TipoCadastroIa.RACA, jogoId, String.valueOf(n), "racas"))
+                    .toList());
+        }
+        return Map.of("racaIds", "racas");
+    }
+
+    @Override
+    protected void limpar(String campo, Map<String, Object> dados) {
+        if (campo.equals("racas")) {
+            dados.put("racaIds", List.of());
+        } else {
+            super.limpar(campo, dados);
+        }
+    }
+
+    @Override
+    protected void ligar(ClassePersonagem registro, Long jogoId, Map<String, Object> dados) {
+        var pedido = apoio.pedido(UpdateClasseRequest.class, new LinkedHashMap<>(dados),
+                Map.of("racaIds", "racas"), "");
+        classes.ligar(registro, jogoId, pedido.racaIds());
     }
 
     @Override

@@ -131,12 +131,14 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
     @Test
     @DisplayName("entrega das habilidades prontas a um jogo antigo: uma versão e um aviso")
     void entregaDeConteudoPronto() {
+        int quantas = jdbc.queryForObject("select count(*) from habilidade_config where jogo_id = ?", Integer.class,
+                jogo.getId());
         jdbc.update("update habilidade_config set evolui_de_id = null where jogo_id = ?", jogo.getId());
         jdbc.update("delete from habilidade_config where jogo_id = ?", jogo.getId());
         jdbc.update("update jogos set habilidades_prontas_em = null where id = ?", jogo.getId());
         long antes = versao();
 
-        assertThat(conteudoPronto.entregarHabilidades(jogo.getId())).isEqualTo(156);
+        assertThat(conteudoPronto.entregarHabilidades(jogo.getId())).isEqualTo(quantas);
 
         assertThat(versao()).isEqualTo(antes + 1);
         assertThat(enviados()).containsExactly("regras [dono, mestre, outro]");

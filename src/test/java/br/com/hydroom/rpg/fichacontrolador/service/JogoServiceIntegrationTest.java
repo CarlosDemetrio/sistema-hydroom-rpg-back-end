@@ -35,6 +35,12 @@ class JogoServiceIntegrationTest {
     private JogoService jogoService;
 
     @Autowired
+    private br.com.hydroom.rpg.fichacontrolador.config.defaults.DefaultClassesProvider classesComuns;
+
+    @Autowired
+    private br.com.hydroom.rpg.fichacontrolador.config.defaults.DefaultClassesRaciaisProvider classesRaciais;
+
+    @Autowired
     private JogoRepository jogoRepository;
 
     @Autowired
@@ -398,8 +404,8 @@ class JogoServiceIntegrationTest {
             .hasSize(36);
 
         assertThat(classeRepository.findByJogoIdOrderByOrdemExibicao(jogoId))
-            .as("Deve criar 12 classes")
-            .hasSize(12);
+            .as("Deve criar as classes comuns e as de raça")
+            .hasSize(classesComuns.get().size() + classesRaciais.get().size());
 
         assertThat(racaRepository.findByJogoIdOrderByOrdemExibicao(jogoId))
             .as("Deve criar 6 raças")

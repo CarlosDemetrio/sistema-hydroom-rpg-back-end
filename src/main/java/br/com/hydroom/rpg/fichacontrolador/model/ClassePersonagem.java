@@ -2,7 +2,9 @@ package br.com.hydroom.rpg.fichacontrolador.model;
 
 import br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages;
 import jakarta.persistence.*;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -26,7 +28,8 @@ import lombok.NoArgsConstructor;
     "bonusConfig",
     "aptidaoBonus",
     "pontosConfig",
-    "vantagensPreDefinidas"
+    "vantagensPreDefinidas",
+    "racaIds"
 })
 @Builder
 @NoArgsConstructor
@@ -54,6 +57,12 @@ public class ClassePersonagem extends BaseEntity implements ConfiguracaoEntity {
     @Column(columnDefinition = "TEXT")
     private String descricao;
 
+
+    /** Vazio: qualquer raça. Raça excluída continua aqui: a classe não vira de todas. */
+    @Builder.Default
+    @Convert(converter = ListaDeIdsConverter.class)
+    @Column(name = "raca_ids", columnDefinition = "TEXT")
+    private List<Long> racaIds = new ArrayList<>();
 
     @OneToMany(mappedBy = "classe", fetch = FetchType.LAZY)
     @Builder.Default

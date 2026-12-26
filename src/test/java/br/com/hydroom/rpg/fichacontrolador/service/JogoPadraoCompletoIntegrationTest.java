@@ -115,12 +115,14 @@ class JogoPadraoCompletoIntegrationTest {
     }
 
     @Test
-    @DisplayName("Jogo novo tem as 156 habilidades, 13 por classe, com as evoluções ligadas")
+    @DisplayName("Jogo novo tem todas as habilidades prontas em cada classe, com as evoluções ligadas")
     void habilidadesProntas() {
         Map<Long, Long> porClasse = habilidadeRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).stream()
                 .collect(Collectors.groupingBy(h -> h.getClasseIds().getFirst(), Collectors.counting()));
-        assertThat(porClasse).hasSize(12).allSatisfy((classe, quantas) -> assertThat(quantas).isEqualTo(13));
-        assertThat(habilidadesProvider.get()).hasSize(156);
+        Map<Long, Long> noArquivo = classeRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).stream()
+                .collect(Collectors.toMap(ClassePersonagem::getId, c -> habilidadesProvider.get().stream()
+                        .filter(h -> h.classes().getFirst().equals(c.getNome())).count()));
+        assertThat(porClasse).isEqualTo(noArquivo);
 
         var todas = habilidadeRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId());
         long evolucoes = habilidadesProvider.get().stream().filter(h -> h.evoluiDe() != null).count();
@@ -155,7 +157,7 @@ class JogoPadraoCompletoIntegrationTest {
         entityManager.clear();
 
         assertThat(habilidades.criarPadrao(jogo, List.of(guerreiro.getId()))).isEmpty();
-        assertThat(habilidadeRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId())).hasSize(156);
+        assertThat(habilidadeRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId())).hasSize(habilidadesProvider.get().size());
         HabilidadeConfig mestreFirme = habilidadeRepository.findById(firme.getId()).orElseThrow();
         assertThat(mestreFirme.getDanoEfeito()).isEqualTo("do Mestre");
         assertThat(mestreFirme.getClasseIds()).isEmpty();

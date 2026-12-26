@@ -1,0 +1,236 @@
+package br.com.hydroom.rpg.fichacontrolador.service;
+
+import br.com.hydroom.rpg.fichacontrolador.config.defaults.DefaultClassesProvider;
+import br.com.hydroom.rpg.fichacontrolador.config.defaults.DefaultClassesRaciaisProvider;
+import br.com.hydroom.rpg.fichacontrolador.config.defaults.DefaultHabilidadesProvider;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.CreateFichaRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarJogoRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.UpdateFichaRequest;
+import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
+import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
+import br.com.hydroom.rpg.fichacontrolador.model.ClassePersonagem;
+import br.com.hydroom.rpg.fichacontrolador.model.Ficha;
+import br.com.hydroom.rpg.fichacontrolador.model.HabilidadeConfig;
+import br.com.hydroom.rpg.fichacontrolador.model.Jogo;
+import br.com.hydroom.rpg.fichacontrolador.model.Raca;
+import br.com.hydroom.rpg.fichacontrolador.model.RacaClassePermitida;
+import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
+import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoClasseRepository;
+import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoRacaRepository;
+import br.com.hydroom.rpg.fichacontrolador.repository.HabilidadeConfigRepository;
+import br.com.hydroom.rpg.fichacontrolador.repository.RacaClassePermitidaRepository;
+import br.com.hydroom.rpg.fichacontrolador.repository.UsuarioRepository;
+import br.com.hydroom.rpg.fichacontrolador.service.configuracao.ClasseConfiguracaoService;
+import jakarta.persistence.EntityManager;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+@SpringBootTest
+@Transactional
+@ActiveProfiles("test")
+@DisplayName("Classes exclusivas de raça")
+class ClasseDaRacaIntegrationTest {
+
+    @Autowired private FichaService fichaService;
+    @Autowired private JogoService jogoService;
+    @Autowired private ClasseConfiguracaoService cadastro;
+    @Autowired private ConfiguracaoClasseRepository classes;
+    @Autowired private ConfiguracaoRacaRepository racas;
+    @Autowired private RacaClassePermitidaRepository permitidas;
+    @Autowired private HabilidadeConfigRepository habilidades;
+    @Autowired private DefaultHabilidadesProvider prontas;
+    @Autowired private DefaultClassesProvider comuns;
+    @Autowired private DefaultClassesRaciaisProvider raciais;
+    @Autowired private UsuarioRepository usuarioRepository;
+    @Autowired private EntityManager entityManager;
+
+    private Jogo jogo;
+    /** A primeira classe do arquivo, uma raça dela, uma que não é e a primeira classe de todas. */
+    private String exclusiva;
+    private String daRaca;
+    private String deFora;
+    private String comum;
+    private String soPara;
+
+    @BeforeEach
+    void setUp() {
+        String id = UUID.randomUUID().toString();
+        Usuario mestre = usuarioRepository.save(Usuario.builder()
+                .nome("Mestre").email(id + "@test.com").provider("google").providerId(id).role("MESTRE").build());
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(mestre.getEmail(), null, List.of()));
+        jogo = jogoService.criarJogo(CriarJogoRequest.builder().nome("Raças " + UUID.randomUUID()).build());
+        sincronizar();
+        var primeira = raciais.get().get(0);
+        exclusiva = primeira.nome();
+        daRaca = primeira.racas().get(0);
+        deFora = racas.findByJogoIdOrderByOrdemExibicao(jogo.getId()).stream().map(Raca::getNome)
+                .filter(r -> !primeira.racas().contains(r)).findFirst().orElseThrow();
+        comum = comuns.get().get(0).getNome();
+        soPara = "Classe '" + exclusiva + "' é só para: "
+                + primeira.racas().stream().sorted().collect(Collectors.joining(", "));
+    }
+
+    @AfterEach
+    void limpar() {
+        SecurityContextHolder.clearContext();
+    }
+
+    @Test
+    @DisplayName("Jogo novo tem as classes e habilidades dos arquivos, as de raça restritas e completas")
+    void jogoNovo() {
+        Map<String, ClassePersonagem> doJogo = classes.findByJogoIdOrderByOrdemExibicao(jogo.getId()).stream()
+                .collect(Collectors.toMap(ClassePersonagem::getNome, c -> c));
+        List<HabilidadeConfig> todas = habilidades.findByJogoIdOrderByOrdemExibicao(jogo.getId());
+
+        assertThat(doJogo).hasSize(comuns.get().size() + raciais.get().size());
+        assertThat(todas).hasSize(prontas.get().size());
+        for (ClassePersonagem classe : doJogo.values()) {
+            assertThat(todas).filteredOn(h -> h.getClasseIds().contains(classe.getId()))
+                    .as("habilidades de " + classe.getNome())
+                    .hasSize((int) prontas.get().stream().filter(p -> p.classes().contains(classe.getNome())).count());
+        }
+        assertThat(doJogo.values()).filteredOn(c -> !c.getRacaIds().isEmpty()).hasSize(raciais.get().size());
+        for (var pronta : raciais.get()) {
+            ClassePersonagem classe = doJogo.get(pronta.nome());
+            assertThat(classe.getRacaIds()).as(pronta.nome())
+                    .containsExactlyInAnyOrderElementsOf(pronta.racas().stream().map(r -> raca(r).getId()).toList());
+            assertThat(contar("ClasseEquipamentoInicial e", "e.classe", classe)).as("kit " + pronta.nome())
+                    .isEqualTo(pronta.kit().fixos().size() + pronta.kit().grupos().stream().mapToInt(List::size).sum());
+            assertThat(contar("ClasseBonus e", "e.classe", classe)).as("bônus " + pronta.nome())
+                    .isEqualTo(pronta.bonus().size());
+            assertThat(contar("ClasseAptidaoBonus e", "e.classe", classe)).as("aptidões " + pronta.nome())
+                    .isEqualTo(pronta.aptidoes().size());
+            assertThat(contar("ClasseVantagemPreDefinida e", "e.classePersonagem", classe))
+                    .as("vantagens " + pronta.nome()).isEqualTo(pronta.vantagens().size());
+            assertThat(contar("ClassePontosConfig e", "e.classePersonagem", classe))
+                    .as("pontos " + pronta.nome()).isEqualTo(pronta.pontos().niveis().size());
+        }
+    }
+
+    @Test
+    @DisplayName("A raça da classe cria a ficha, outra é recusada, e raça sem restrição aceita as comuns")
+    void criacao() {
+        assertThat(criar(daRaca, exclusiva).getId()).isNotNull();
+        assertThatThrownBy(() -> criar(deFora, exclusiva))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage(soPara);
+        for (var classe : comuns.get()) {
+            assertThat(criar(deFora, classe.getNome()).getId()).isNotNull();
+        }
+    }
+
+    @Test
+    @DisplayName("Raça que só permite uma classe comum recusa a exclusiva até para ela mesma")
+    void asDuasPrecisamAceitar() {
+        permitidas.save(RacaClassePermitida.builder().raca(raca(daRaca)).classe(classe(comum)).build());
+        sincronizar();
+
+        assertThatThrownBy(() -> criar(daRaca, exclusiva))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage("Classe '" + exclusiva + "' não é permitida para a raça '" + daRaca + "'");
+    }
+
+    @Test
+    @DisplayName("Trocar a raça de uma ficha de classe exclusiva é recusado; mudar o nome, não")
+    void troca() {
+        Long ficha = criar(daRaca, exclusiva).getId();
+        sincronizar();
+
+        fichaService.atualizar(ficha, mudanca("Outro nome", null));
+        sincronizar();
+
+        assertThatThrownBy(() -> fichaService.atualizar(ficha, mudanca(null, raca(deFora).getId())))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage(soPara);
+    }
+
+    @Test
+    @DisplayName("O Mestre restringe uma classe em uso: a ficha continua salvando")
+    void restringirEmUso() {
+        Long ficha = criar(deFora, comum).getId();
+        cadastro.ligar(classe(comum), jogo.getId(), List.of(raca(daRaca).getId()));
+        sincronizar();
+
+        Ficha salva = fichaService.atualizar(ficha, mudanca("Segue salvando", null));
+
+        assertThat(salva.getNome()).isEqualTo("Segue salvando");
+    }
+
+    @Test
+    @DisplayName("Excluir as raças da classe não a abre para ninguém e o texto não as cita")
+    void racaExcluida() {
+        raciais.get().get(0).racas().forEach(nome -> raca(nome).delete());
+        sincronizar();
+
+        assertThat(classe(exclusiva).getRacaIds()).isNotEmpty();
+        assertThatThrownBy(() -> criar(deFora, exclusiva))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage("Classe '" + exclusiva + "' é só para: nenhuma raça deste jogo");
+    }
+
+    @Test
+    @DisplayName("Ligar: raça de outro jogo é 404; nulo mantém, lista vazia limpa e não repete")
+    void ligar() {
+        ClassePersonagem classe = classe(comum);
+        Long raca = raca(daRaca).getId();
+
+        assertThatThrownBy(() -> cadastro.ligar(classe, jogo.getId(), List.of(-1L)))
+                .isInstanceOf(ResourceNotFoundException.class);
+        cadastro.ligar(classe, jogo.getId(), List.of(raca, raca));
+        assertThat(classe.getRacaIds()).containsExactly(raca);
+        cadastro.ligar(classe, jogo.getId(), null);
+        assertThat(classe.getRacaIds()).containsExactly(raca);
+        cadastro.ligar(classe, jogo.getId(), List.of());
+        assertThat(classe.getRacaIds()).isEmpty();
+    }
+
+    private Ficha criar(String raca, String classe) {
+        return fichaService.criar(new CreateFichaRequest(jogo.getId(), "Ficha " + UUID.randomUUID(), null, raca(raca).getId(),
+                classe(classe).getId(), null, null, null, true));
+    }
+
+    private static UpdateFichaRequest mudanca(String nome, Long racaId) {
+        return new tools.jackson.databind.ObjectMapper().convertValue(
+                java.util.stream.Stream.of(Map.entry("nome", String.valueOf(nome)), Map.entry("racaId", String.valueOf(racaId)))
+                        .filter(e -> !e.getValue().equals("null"))
+                        .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue)),
+                UpdateFichaRequest.class);
+    }
+
+    private ClassePersonagem classe(String nome) {
+        return classes.findByJogoIdOrderByOrdemExibicao(jogo.getId()).stream()
+                .filter(c -> c.getNome().equals(nome)).findFirst().orElseThrow();
+    }
+
+    private Raca raca(String nome) {
+        return racas.findByJogoIdOrderByOrdemExibicao(jogo.getId()).stream()
+                .filter(r -> r.getNome().equals(nome)).findFirst().orElseThrow();
+    }
+
+    private long contar(String de, String campo, ClassePersonagem classe) {
+        return entityManager.createQuery("select count(e) from " + de + " where " + campo + " = :classe", Long.class)
+                .setParameter("classe", classe).getSingleResult();
+    }
+
+    private void sincronizar() {
+        entityManager.flush();
+        entityManager.clear();
+    }
+}

@@ -15,5 +15,6 @@ public record ClasseResponse(
     List<ClasseBonusResponse> bonusConfig,
     List<ClasseAptidaoBonusResponse> aptidaoBonus,
     LocalDateTime dataCriacao,
-    LocalDateTime dataUltimaAtualizacao
+    LocalDateTime dataUltimaAtualizacao,
+    List<Long> racaIds
 ) {}

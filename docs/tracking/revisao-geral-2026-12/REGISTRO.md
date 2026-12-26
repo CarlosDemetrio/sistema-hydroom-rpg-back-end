@@ -737,3 +737,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - BE-81 e BE-95 integrados. BE-97 aprovado, retoques com o Ferrolheiro. FE-97 final (75721b8f): Regras em três colunas; 3a Cotovia. PADROES-UI com a largura por tipo de tela.
 - BE-94 final APROVADO (Vedeta). Obelisco dispensado.
 - FE-115 APROVADO e integrado em fix/fe-juncao-7 (a pasta das telas só avança quando o Vigia terminar). Ourives dispensado.
+- FE-161 integrado em fix/fe-juncao-7. Usar sempre o ngc na junção: o tsc não vê erro de template.

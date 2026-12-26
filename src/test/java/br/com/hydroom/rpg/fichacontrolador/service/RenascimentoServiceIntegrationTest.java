@@ -39,6 +39,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class RenascimentoServiceIntegrationTest {
 
     @Autowired private RenascimentoService service;
+    @Autowired private ProspeccaoService prospeccaoService;
     @Autowired private FichaAjusteService ajusteService;
     @Autowired private FichaResumoService resumoService;
     @Autowired private RegrasJogoService regrasJogoService;
@@ -202,6 +203,25 @@ class RenascimentoServiceIntegrationTest {
         sincronizar();
 
         assertThatThrownBy(() -> anotar(1, 0)).hasMessage("Um companheiro acompanha o dono e não renasce.");
+        var renascer = br.com.hydroom.rpg.fichacontrolador.dto.request.UpdateFichaRequest.class;
+        assertThatThrownBy(() -> fichaService.atualizar(fichaId, so(renascer, "renascimentos", 1)))
+                .hasMessage("Um companheiro acompanha o dono e não renasce.");
+        assertThatThrownBy(() -> prospeccaoService.ganharComVinte(fichaId,
+                new br.com.hydroom.rpg.fichacontrolador.dto.request.GanharComVinteRequest("companheiro")))
+                .hasMessage("Um companheiro acompanha o dono e não renasce.");
+    }
+
+    /** Pedido com um campo só; os demais ficam nulos, como "não mudar". */
+    private <T extends Record> T so(Class<T> tipo, String campo, Object valor) {
+        var partes = tipo.getRecordComponents();
+        var tipos = java.util.Arrays.stream(partes).map(p -> p.getType()).toArray(Class<?>[]::new);
+        var valores = java.util.Arrays.stream(partes)
+                .map(p -> p.getName().equals(campo) ? valor : null).toArray();
+        try {
+            return tipo.getDeclaredConstructor(tipos).newInstance(valores);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     private FichaResumoResponse resumo() {

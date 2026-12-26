@@ -76,11 +76,14 @@ public record ConfigExportResponse(
             /* Nulo em arquivo antigo: o dado do jogo fica como está */
             Integer dadoTeste,
             /* Nulo em arquivo antigo e quando o jogo usa o padrão: a escada do jogo fica como está */
-            @Valid RenascimentoExport renascimento
+            @Valid RenascimentoExport renascimento,
+            /* Nulos em arquivo antigo: as escolhas do jogo ficam como estão. Limite 0 é sem limite */
+            br.com.hydroom.rpg.fichacontrolador.model.enums.EvolucaoCompanheiro evolucaoCompanheiro,
+            Integer limiteCompanheiros
     ) {
         public RegrasExport(List<String> partesDesligadas, Boolean danoMembroAfetaVidaTotal,
                             List<FaixaCargaExport> faixasCarga) {
-            this(partesDesligadas, danoMembroAfetaVidaTotal, faixasCarga, null, null, null, null, null, null, null);
+            this(partesDesligadas, danoMembroAfetaVidaTotal, faixasCarga, null, null, null, null, null, null, null, null, null);
         }
     }
 

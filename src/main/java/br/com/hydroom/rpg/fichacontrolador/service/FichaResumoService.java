@@ -168,6 +168,8 @@ public class FichaResumoService {
                 null,
                 veCorte && partes.ligada(ParteDoJogo.RENASCIMENTO) ? renascimento(ficha) : null,
                 veCorte && partes.ligada(ParteDoJogo.DADO_TESTE) ? numeroSorte(ficha, partes.dadoTeste()) : null,
+                veCorte && vida != null && essencia != null
+                        ? RecuperacaoDoNivel.pontosSomam(ficha, vida, essencia, partes) : null,
                 veCorte && partes.ligada(ParteDoJogo.RENASCIMENTO) ? gloria(ficha) : null
         );
     }

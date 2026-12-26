@@ -409,7 +409,7 @@ Valores opcionais: `{atributo}`, `{formula}`, `{unidade}`, se a tela mostrar o �
 **Membros do corpo.** Toque na parte atingida para anotar o dano. Com dano igual ou maior que a vida dela, o membro fica perdido. *Ex.:* braço com 9 e 9 de dano: perdido.
 
 `sessao.prospeccao`
-**Dados de prospecção.** São dados extras e raros que o Mestre entrega. Ao usar um, some o resultado à jogada e o Mestre confirma. *Ex.:* você tem 2 d6; usando 1, sobra 1.
+**Dados de prospecção.** São dados extras e raros que o Mestre entrega. Ao usar um, some o resultado à jogada e o Mestre confirma. Quem renasceu toca em "Tirei 20" quando tirar 20 no dado da mesa (o do aplicativo não conta) e ganha uma, que pode se perder no fim da sessão. *Ex.:* você tem 2 d6; usando 1, sobra 1.
 
 `sessao.combate` · "Números de combate"
 **Números de combate.** São seus bônus e ímpetos, para somar nas jogadas. *Ex.:* bônus 6 com 12 no dado dá 18.

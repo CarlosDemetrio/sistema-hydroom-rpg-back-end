@@ -645,3 +645,42 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - BE-86 parte 3 entregue (aa995691): revisão com a Vedeta. Texto do 409 não pode mandar passar o jogo, porque não existe essa rota: ajuste junto do BE-95. A perguntar ao dono: passar o jogo a outro Mestre.
 - FE-116 parte 2: 1 ajuste (pasta public/dados com o mesmo nome da tela; vira public/dados-3d), com o Pião junto do FE-159.
 - FE-110 final (7618b350, a434330e; 2072 verdes; gate RETRY por área sensível): reconferência com a Girassol.
+- **NO AR (25/12, 20:15): cache.** Servidor 0bcaa58c (46 s fora; cópia ficha-20261225-230540Z.dump; volta 9e28b2d6), telas 386640a1 e Worker (run 51862329614). Não testado com conta logada. Na branch das telas: 705f5530 (cache e dados 3D 1c8e2170).
+- BE-79 APROVADO (exige aa29c3ef, que vem com o BE-71). Dono morto e companheiro vivo podem ficar com níveis diferentes: a perguntar ao dono.
+- BE-71 junção e ajustes (01afdabe): revisão final com o Ferrete. BE-72 com o Tabelião.
+- Integrados no servidor: cache (d20107b7, e7f67512) e BE-79 (b5147f70), em 02cc8c4c. FE-110 APROVADO e integrado (4cc4e6e8). FE-90 na junção de tags APROVADO, em junção. FE-157 e ajuste do FE-154 APROVADOS (0eba08c5): publicar com o BE-94; sugestão 1 (caixa já marcada) com a Láurea no FE-155. BE-72 com o Caduceu (fix/be-oauth-ia), Tabelião dispensado.
+- FE-90 (detalhar) e FE-116 parte 2 integrados nas telas junto do cache; 470 testes da junção verdes. Aviso de contas no cabeçalho conferido pelo Vigia em WebKit. A conferir no QA do lote: painel do detalhe relê depois de editar, com o cache ligado.
+- FE-145: 1 ajuste (aviso de pontos da troca não some depois de gravar), com o Esmeril dentro da fix/fe-criacao-curta. O voltar-fecha já está certo na ponta das telas.
+- FE-125 entregue (29c5a81f, f5a9ff72, cd3a054a em fix/fe-avisos; gate RETRY): revisão com a Cotovia. Painel (7df1e8e2) APROVADO, em junção.
+- Painel (FE-146/147) integrado nas telas (281 verdes). Falta passar [daFicha] à gaveta dele quando entrar a fix/fe-ficha-partes.
+- BE-86 parte 3 APROVADO e integrado (20cbf7c0, varreduras 24 verdes). Nome do Mestre na lista pública com um banido: junto do BE-95.
+- BE-69 ajuste aceito (b785cf68, PRONTO). O Corisco junta com fix/revisao-geral e cobre companheiros antes de integrar; investiga o teste herdarNome, que falhou uma vez em PostgreSQL.
+- FE-125 APROVADO com o ajuste (56b79190), em junção. FE-160 entregue (4c68edcb): revisão com a Cotovia; publica com o BE-95. Voltar no Painel, jogo e mural corrigido (7fd8be4e). Escudeiro e Cabrestante dispensados.
+- BE-72 Etapa 0 passou (H2 e PostgreSQL). Decisão do Orquestrador: opção A (renovação de 30 dias para cliente público pelos pontos de extensão do Spring) e renovação antiga reapresentada derruba a conexão. Exige revisão de segurança em Opus.
+- FE-120 entregue com o conserto do FE-153 (d1128be9, e17c88b4, 0a68dd08 em fix/fe-ficha-partes). Medida aceita: 1.362 px a página. 3a com a Girassol, 3b com o Vigia. Ourives junta a ponta das telas e segue no FE-121. Busca de aptidões só acima de 8.
+- BE-80 entregue (466bd78b em fix/be-companheiro-nivel; 3 falhas da base já corrigidas na principal): revisão com a Vedeta. Alento junta a principal e segue no BE-81.
+- FE-160 APROVADO (4c68edcb), em junção; só tem efeito com o BE-95. OPS-11 entregue (a7bc1194 em fix/ops-ia, nada publicado): revisão de segurança com o Ferrete, depois do BE-71. Antes de publicar: BE-71 no ar, porteiro com os 8 endereços, exceção no painel da Cloudflare (dono).
+- FE-124 entregue (5 commits até ea083d30 em fix/fe-subir-nivel): revisão com a Cotovia. Publica com o BE-75.
+- OPS-11: porteiro (9838dcba) e passo a passo do painel prontos; correção do endereço interno proposta por 2 variáveis, em prova local com o Cais. Nada aplicado.
+- FE-124: 2 ajustes com a Dracena. BE-96 aberto (pontosSomamNoAtual no resumo), com o Ferrolheiro depois do BE-95.
+- FE-120 3b (Vigia): passa; 3 melhorias com o Ourives (Sorte com cara de botão, seletor fixo ao rolar no celular, contagem no botão do computador). Voltar na última parte vista fica como está.
+- FE-155 entregue (babde91c, f4ce5951, 610cff0b em fix/fe-escada; 346 verdes): revisão com a Cotovia. Láurea junta a ponta das telas e cobre os testes que faltam. Publica com o BE-94.
+- FE-120 e o conserto do FE-153 APROVADOS (Girassol 3a, Vigia 3b). Integra quando o Ourives entregar os ajustes já com a ponta das telas.
+- FE-122, FE-123 e ajuste do FE-145 entregues (até be9caeb4 em fix/fe-criacao-curta; 22 toques, aceito): 3a com a Girassol, 3b com o Vigia. Esmeril ordena o resumo de bônus e junta a ponta das telas.
+- BE-71 APROVADO e integrado (01afdabe + trava em deletarJogo; 105 verdes). Fórmula fora do log em CargaService. FE-103/104 em junção.
+- FE-103/104 integrados nas telas (238 verdes), com Propostas da IA no menu novo.
+- FE-124 APROVADO e integrado (325d69fd). Precisa do BE-96 antes ou junto. Dracena dispensada.
+- BE-80 APROVADO com 1 conserto pronto (Vedeta): Alento aplica na junção, antes do BE-81. FE-143: avisar antes de voltar ao nível do dono, porque apaga o XP próprio.
+- DECISÃO DO DONO (25/12): dado rolado no aplicativo hoje não impacta nada no jogo. Conferido: aba Dados e FE-117 não gravam. FE-156 perdeu as frases de erro crítico e "Registre em Tirei 20" e foi para o fim da fila. "Tirei 20" continua sendo anotação manual do dado físico.
+- FE-155: 1 ajuste (o "Desfazer" não pode usar lista antiga de ganhos), com a Láurea.
+- Criação 3b (Vigia): passa do zero à ficha, com achados. Abertos FE-161 (retomar no passo certo, peso à vista, etc.) e FE-162 (NPC mostra o que a raça dá), com o Esmeril, nessa ordem. Vigia livre.
+- Para o dono, na revisão dos valores padrão: descrição da raça Karzarcryer diz "+8 Resistência, −3 Percepção", mas os bônus dizem "+24 Vigor". Guerreiro padrão começa com 27,38 kg para um limite de 16.
+- BE-96 integrado (566ec8d5; 36 verdes).
+- BE-80 integrado (b537ac85).
+- OPS-11 APROVADO (a7bc1194, Ferrete: 84 conferências, 64/64). Cais faz 4 reforços pequenos antes de eu juntar. Nada publicado.
+- Criação 3a (Girassol): APROVADA com 1 ajuste de uma linha, com o Esmeril, antes do FE-161. Pergunta ao dono: arma de duas mãos impede escudo? Hoje nada confere (requerDuasMaos só é guardado); Atlas tem quatro braços.
+- FE-159 entregue (b50188e3 em fix/fe-dados, PRONTO): revisão com a Girassol. Sem desenho simples: decisão do pacote estava errada, aceito como está. Pião segue no FE-117.
+- FE-163 aberto (d1000 como três d10, ok do dono), com o Pião depois do FE-117.
+- FE-121 entregue (até b26ff48d em fix/fe-ficha-partes): 3a Cotovia, 3b Vigia. Ourives faz o rodapé observar o número da vida e segue no FE-113.
+- BE-64 entregue (até f1fa5258 em fix/be-requisitos-aptidao, PRONTO): revisão com o Ferrete (Opus). Escora junta a principal e depois pega o BE-91.
+- BE-94 entregue (46241141, e1c6b85b, 64fb9863, c5fa0047 em fix/be-escada): revisão de segurança com a Vedeta (Opus); Obelisco junta a principal. FE-155 com o ajuste (f704c351) em junção. Láurea segue no FE-158.

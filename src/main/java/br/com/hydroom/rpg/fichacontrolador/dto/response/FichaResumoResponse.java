@@ -49,6 +49,11 @@ public record FichaResumoResponse(
         Renascimento renascimento,
         /** De 1 ao dado dos testes; nulo se ninguém definiu, com DADO_TESTE desligada e no NPC visto por jogador. */
         Integer numeroSorte,
+        /**
+         * Os próximos pontos distribuídos entram inteiros na vida e na essência atuais. Nulo no NPC
+         * visto por jogador e na ficha sem vida ou essência.
+         */
+        Boolean pontosSomamNoAtual,
         /** Nulo nos mesmos casos de {@code renascimento}. */
         Gloria gloria
 ) {
@@ -71,6 +76,6 @@ public record FichaResumoResponse(
         return new FichaResumoResponse(id, nome, nivel, xp, racaNome, classeNome, atributosTotais, bonusTotais,
                 vidaAtual, vidaTotal, vidaBruta, essenciaAtual, essenciaTotal, essenciaBruta, ameacaTotal,
                 pontosAtributoDisponiveis, pontosAptidaoDisponiveis, pontosVantagemDisponiveis, origens, titulo,
-                subiu, recuperado, renascimento, numeroSorte, gloria);
+                subiu, recuperado, renascimento, numeroSorte, pontosSomamNoAtual, gloria);
     }
 }

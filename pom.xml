@@ -37,7 +37,19 @@
         <!-- Opcoes a mais da JVM dos testes. A fila usa -XX:TieredStopAtLevel=1 quando sao poucas classes. -->
         <testes.jvm/>
         <aws-sdk.version>2.61.7</aws-sdk.version>
+        <spring-ai.version>2.1.1</spring-ai.version>
     </properties>
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.springframework.ai</groupId>
+                <artifactId>spring-ai-bom</artifactId>
+                <version>${spring-ai.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
     <dependencies>
         <!-- Spring Boot Web -->
         <dependency>
@@ -110,6 +122,12 @@
             <groupId>net.objecthunter</groupId>
             <artifactId>exp4j</artifactId>
             <version>0.4.8</version>
+        </dependency>
+
+        <!-- Servidor MCP em /mcp: por ele uma IA lê o jogo e propõe mudanças -->
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-starter-mcp-server-webmvc</artifactId>
         </dependency>
 
         <!-- Spring Boot Actuator -->

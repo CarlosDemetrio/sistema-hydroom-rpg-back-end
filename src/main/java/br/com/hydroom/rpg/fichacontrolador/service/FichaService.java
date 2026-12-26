@@ -117,6 +117,7 @@ public class FichaService {
     private final CarteiraLancamentos carteiraLancamentos;
     private final XpLancamentos xpLancamentos;
     private final RecuperacaoDoNivel recuperacaoDoNivel;
+    private final CompanheirosService companheirosService;
     private final Eventos eventos;
     private final jakarta.persistence.EntityManager entityManager;
 
@@ -267,6 +268,9 @@ public class FichaService {
             throw new BusinessException("Só um personagem em jogo recebe companheiro.");
         }
 
+        partesDoJogoService.exigir(dono.getJogo().getId(), ParteDoJogo.COMPANHEIROS);
+        exigirVagaDeCompanheiro(dono);
+
         Ficha ficha = fichaRepository.save(Ficha.builder()
                 .jogo(dono.getJogo())
                 .nome(request.nome())
@@ -298,10 +302,23 @@ public class FichaService {
         return ficha;
     }
 
+    /** Com o dono travado, senão dois pedidos juntos passam do limite. */
+    private void exigirVagaDeCompanheiro(Ficha dono) {
+        Integer limite = partesDoJogoService.doJogo(dono.getJogo().getId()).limiteCompanheiros();
+        if (limite != null && fichaRepository.countByDonoFichaIdAndStatusNotIn(
+                dono.getId(), List.of(FichaStatus.MORTA, FichaStatus.ABANDONADA)) >= limite) {
+            throw new BusinessException("Este personagem já tem o máximo de companheiros (" + limite + ").");
+        }
+    }
+
     /** Mestre vê todos; jogador, só os dos personagens dele; quem não participa, nenhum. */
     public List<Ficha> listarCompanheiros(Long jogoId, Long donoId) {
         jogoRepository.findById(jogoId)
                 .orElseThrow(() -> new ResourceNotFoundException("Jogo não encontrado: " + jogoId));
+
+        if (!partesDoJogoService.ligada(jogoId, ParteDoJogo.COMPANHEIROS)) {
+            return List.of();
+        }
 
         Usuario usuarioAtual = getUsuarioAtual();
         if (jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
@@ -459,6 +476,11 @@ public class FichaService {
 
         verificarAcessoEscrita(ficha);
         verificarValoresDoMestre(ficha, request);
+        // A tela manda a ficha inteira: o mesmo XP de volta passa
+        if (request.xp() != null
+                && request.xp() != Objects.requireNonNullElse(ficha.getXp(), 0L).longValue()) {
+            companheirosService.exigirXpProprio(ficha);
+        }
         if (ficha.ehCompanheiro()) {
             aplicarRegrasDeCompanheiro(ficha, request);
         }
@@ -585,6 +607,9 @@ public class FichaService {
         }
 
         eventos.ficha(fichaAtualizada, Parte.FICHA, "mudou a ficha");
+        if (request.xp() != null) {
+            companheirosService.acompanharDono(fichaAtualizada);
+        }
         return fichaAtualizada;
     }
 
@@ -619,7 +644,8 @@ public class FichaService {
     public Ficha duplicar(Long fichaId, String novoNome, boolean manterJogador) {
         // Companheiro: o dono é travado antes, como em excluirNpc, para a cópia não nascer órfã
         Long donoId = fichaRepository.findDonoFichaId(fichaId).orElse(null);
-        boolean donoExcluido = donoId != null && fichaRepository.findByIdParaAlterar(donoId).isEmpty();
+        Optional<Ficha> dono = Optional.ofNullable(donoId).flatMap(fichaRepository::findByIdParaAlterar);
+        boolean donoExcluido = donoId != null && dono.isEmpty();
 
         // Com trava: a cópia não pega a ficha no meio de uma troca de classe ou de um gasto
         Ficha original = fichaRepository.findByIdParaAlterar(fichaId)
@@ -649,6 +675,10 @@ public class FichaService {
         }
         if (donoExcluido) {
             throw new BusinessException("O dono deste companheiro foi excluído.");
+        }
+        if (original.ehCompanheiro()) {
+            partesDoJogoService.exigir(jogoId, ParteDoJogo.COMPANHEIROS);
+            exigirVagaDeCompanheiro(dono.orElseThrow());
         }
 
         // A cópia de companheiro segue sempre com o jogador do dono
@@ -691,6 +721,10 @@ public class FichaService {
         copiarSubRegistros(fichaId, copia);
         carteiraLancamentos.copiar(fichaId, copia.getId());
         fichaTituloService.copiar(original, copia);
+        // Morto ou abandonado só volta pela cópia: ela nasce com o XP e o nível que o dono tem agora
+        if (copia.ehCompanheiro()) {
+            companheirosService.copiarDoDono(copia, dono.orElseThrow());
+        }
         recalcular(copia);
         if (copia.ehCompanheiro()) {
             // Só depois da conta: no rascunho a vida atual acompanha o total
@@ -934,6 +968,7 @@ public class FichaService {
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
 
         verificarAcessoMestreDoJogo(ficha, "conceder XP");
+        companheirosService.exigirXpProprio(ficha);
 
         int nivelAnterior = ficha.getNivel() != null ? ficha.getNivel() : 1;
         long xpAnterior = ficha.getXp() != null ? ficha.getXp() : 0L;
@@ -967,6 +1002,7 @@ public class FichaService {
 
         xpLancamentos.registrar(ficha, TipoLancamentoXp.CONCESSAO, request.xp(), nivelAnterior, request.motivo(), null);
         eventos.ficha(ficha, Parte.FICHA, "deu " + request.xp() + " de XP");
+        companheirosService.acompanharDono(ficha);
         return fichaResumoService.getResumo(fichaId).comSubida(novoNivel > nivelAnterior, recuperou);
     }
 
@@ -994,6 +1030,11 @@ public class FichaService {
     }
 
     private void aplicarRegrasDeCompanheiro(Ficha ficha, UpdateFichaRequest request) {
+        // A tela manda a ficha inteira: o valor atual passa
+        if (request.renascimentos() != null
+                && request.renascimentos() != Objects.requireNonNullElse(ficha.getRenascimentos(), 0).intValue()) {
+            throw new ValidationException("Um companheiro acompanha o dono e não renasce.");
+        }
         if (request.racaId() != null || request.classeId() != null || request.generoId() != null
                 || request.indoleId() != null || request.presencaId() != null) {
             throw new ValidationException("Companheiro não tem raça nem classe.");

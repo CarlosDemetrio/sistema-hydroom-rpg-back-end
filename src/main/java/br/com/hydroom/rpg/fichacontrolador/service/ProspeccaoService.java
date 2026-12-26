@@ -198,6 +198,9 @@ public class ProspeccaoService {
             }
             return listar(fichaId);
         }
+        if (ficha.ehCompanheiro()) {
+            throw new BusinessException("Um companheiro acompanha o dono e não renasce.");
+        }
         if (Objects.requireNonNullElse(ficha.getRenascimentos(), 0) == 0) {
             throw new BusinessException("Só quem renasceu ganha prospecção com o 20.");
         }

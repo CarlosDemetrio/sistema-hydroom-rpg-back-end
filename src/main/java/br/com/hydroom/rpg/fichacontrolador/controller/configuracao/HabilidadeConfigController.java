@@ -65,6 +65,7 @@ public class HabilidadeConfigController {
         log.info("Criando habilidade '{}' para jogo ID: {}", request.nome(), jogoId);
         HabilidadeConfig habilidade = mapper.toEntity(request);
         habilidade.setJogo(jogoService.buscarJogo(jogoId));
+        service.ligar(habilidade, jogoId, request.classeIds(), request.nivelMinimo(), request.evoluiDeId());
         HabilidadeConfig criada = service.criar(habilidade);
         log.info("Habilidade criada com sucesso. ID: {}", criada.getId());
         return ResponseEntity.status(HttpStatus.CREATED).body(mapper.toResponse(criada));
@@ -80,6 +81,7 @@ public class HabilidadeConfigController {
         log.info("Atualizando habilidade ID: {} do jogo: {}", id, jogoId);
         HabilidadeConfig habilidade = service.buscarPorId(id);
         mapper.updateEntity(request, habilidade);
+        service.ligar(habilidade, jogoId, request.classeIds(), request.nivelMinimo(), request.evoluiDeId());
         HabilidadeConfig atualizada = service.atualizar(id, habilidade);
         log.info("Habilidade ID: {} atualizada com sucesso", id);
         return ResponseEntity.ok(mapper.toResponse(atualizada));

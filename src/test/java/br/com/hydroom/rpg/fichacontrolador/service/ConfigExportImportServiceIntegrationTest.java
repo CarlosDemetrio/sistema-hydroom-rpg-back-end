@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.model.ClassePersonagem;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CreateFichaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarJogoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ConfigImportRequest;
@@ -664,5 +665,58 @@ class ConfigExportImportServiceIntegrationTest {
         SecurityContextHolder.getContext().setAuthentication(
                 new UsernamePasswordAuthenticationToken(email, null,
                         List.of(new SimpleGrantedAuthority(role))));
+    }
+
+    @Test
+    @DisplayName("habilidades vão com classe, nível e anterior por nome; arquivo antigo não limpa a restaurada")
+    void deveLevarProgressaoDasHabilidades() {
+        Jogo origem = jogoService.criarJogo(CriarJogoRequest.builder().nome("Com progressão").build());
+        Jogo destino = jogoService.criarJogo(CriarJogoRequest.builder().nome("Recebe progressão").build());
+        ClassePersonagem guerreiro = porNome(ClassePersonagem.class, origem.getId(), "Guerreiro");
+        ClassePersonagem extinta = ClassePersonagem.builder().jogo(origem).nome("Zz Extinta").build();
+        entityManager.persist(extinta);
+        HabilidadeConfig anterior = HabilidadeConfig.builder().jogo(origem).nome("Zz Firme")
+                .classeIds(List.of(guerreiro.getId())).nivelMinimo(1).ordemExibicao(902).build();
+        entityManager.persist(anterior);
+        entityManager.persist(HabilidadeConfig.builder().jogo(origem).nome("Zz Quebra")
+                .classeIds(List.of(guerreiro.getId())).nivelMinimo(8).evoluiDe(anterior).ordemExibicao(901).build());
+        entityManager.persist(HabilidadeConfig.builder().jogo(origem).nome("Zz Órfã")
+                .classeIds(List.of(extinta.getId())).nivelMinimo(3).ordemExibicao(903).build());
+        extinta.delete();
+        entityManager.flush();
+        entityManager.clear();
+
+        configExportImportService.importar(destino.getId(),
+                comoArquivo(configExportImportService.exportar(origem.getId())));
+        entityManager.flush();
+        entityManager.clear();
+
+        Long classeDoDestino = porNome(ClassePersonagem.class, destino.getId(), "Guerreiro").getId();
+        HabilidadeConfig quebra = porNome(HabilidadeConfig.class, destino.getId(), "Zz Quebra");
+        assertThat(quebra.getClasseIds()).containsExactly(classeDoDestino);
+        assertThat(quebra.getNivelMinimo()).isEqualTo(8);
+        assertThat(quebra.getEvoluiDe().getNome()).isEqualTo("Zz Firme");
+        HabilidadeConfig orfa = porNome(HabilidadeConfig.class, destino.getId(), "Zz Órfã");
+        assertThat(orfa.getClasseIds()).isEmpty();
+        assertThat(orfa.getNivelMinimo()).isNull();
+
+        excluir(quebra);
+        entityManager.flush();
+        entityManager.clear();
+        @SuppressWarnings("unchecked")
+        Map<String, Object> antigo = objectMapper.convertValue(
+                configExportImportService.exportar(origem.getId()), Map.class);
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> semProgressao = (List<Map<String, Object>>) antigo.get("habilidades");
+        semProgressao.forEach(h -> h.keySet().removeAll(List.of("classes", "nivelMinimo", "evoluiDe")));
+        configExportImportService.importar(destino.getId(),
+                objectMapper.convertValue(antigo, ConfigImportRequest.class));
+        entityManager.flush();
+        entityManager.clear();
+
+        HabilidadeConfig voltou = porNome(HabilidadeConfig.class, destino.getId(), "Zz Quebra");
+        assertThat(voltou.getClasseIds()).containsExactly(classeDoDestino);
+        assertThat(voltou.getNivelMinimo()).isEqualTo(8);
+        assertThat(voltou.getEvoluiDe().getNome()).isEqualTo("Zz Firme");
     }
 }

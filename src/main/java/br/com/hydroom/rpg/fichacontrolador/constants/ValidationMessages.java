@@ -446,6 +446,8 @@ public final class ValidationMessages {
         public static final String LIMITE_DA_FICHA = "A ficha já tem 50 habilidades.";
         public static final String EM_USO_SEM_NOMES =
                 "Não é possível excluir: esta habilidade está em uso em fichas do jogo. Peça ao Mestre.";
+        public static final String SO_O_MESTRE_DEFINE = "Só o Mestre define classe, nível e evolução.";
+        public static final String EVOLUCAO_EM_CIRCULO = "Esta evolução dá a volta e chega nela mesma.";
 
         private Habilidade() {}
     }

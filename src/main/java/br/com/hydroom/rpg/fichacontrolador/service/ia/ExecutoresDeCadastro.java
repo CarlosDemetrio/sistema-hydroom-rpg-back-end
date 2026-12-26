@@ -13,6 +13,8 @@ import br.com.hydroom.rpg.fichacontrolador.service.ia.ExecutorSimples.Molde;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -187,15 +189,44 @@ class ExecutoresDeCadastro {
             }
 
             @Override
+            protected Map<String, String> trocarReferencias(Long jogoId, Map<String, Object> dados) {
+                if (dados.remove("classes") instanceof Object classes) {
+                    if (!(classes instanceof List<?> nomes)) {
+                        throw new CampoRecusadoException("classes", "Mande uma lista de nomes de classe",
+                                "Use [\"Nome da classe\"], ou [] para qualquer classe");
+                    }
+                    dados.put("classeIds", nomes.stream()
+                            .map(n -> apoio.id(TipoCadastroIa.CLASSE, jogoId, String.valueOf(n), "classes"))
+                            .toList());
+                }
+                if (dados.remove("evoluiDe") instanceof Object anterior) {
+                    dados.put("evoluiDeId",
+                            apoio.id(TipoCadastroIa.HABILIDADE, jogoId, anterior.toString(), "evoluiDe"));
+                }
+                return Map.of("classeIds", "classes", "evoluiDeId", "evoluiDe");
+            }
+
+            @Override
             protected void manterAusentes(HabilidadeConfig registro, Map<String, Object> dados) {
                 dados.putIfAbsent("custoEssencia", registro.getCustoEssencia());
             }
 
             @Override
             protected void limpar(String campo, Map<String, Object> dados) {
-                if (!campo.equals("custoEssencia")) {
-                    super.limpar(campo, dados);
+                switch (campo) {
+                    case "custoEssencia" -> { }
+                    case "classes" -> dados.put("classeIds", List.of());
+                    case "nivelMinimo" -> dados.put("nivelMinimo", 0);
+                    case "evoluiDe" -> dados.put("evoluiDeId", 0);
+                    default -> super.limpar(campo, dados);
                 }
+            }
+
+            @Override
+            protected void ligar(HabilidadeConfig registro, Long jogoId, Map<String, Object> dados) {
+                var pedido = apoio.pedido(HabilidadeConfigUpdateRequest.class, new LinkedHashMap<>(dados),
+                        Map.of("classeIds", "classes", "evoluiDeId", "evoluiDe"), "");
+                servico.ligar(registro, jogoId, pedido.classeIds(), pedido.nivelMinimo(), pedido.evoluiDeId());
             }
         };
     }

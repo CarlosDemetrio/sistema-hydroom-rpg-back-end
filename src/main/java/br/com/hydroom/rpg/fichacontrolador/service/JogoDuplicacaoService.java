@@ -7,6 +7,8 @@ import br.com.hydroom.rpg.fichacontrolador.model.CompanheiroModeloAtributo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito;
 import br.com.hydroom.rpg.fichacontrolador.model.FaixaCarga;
 import java.util.ArrayList;
+import java.util.Objects;
+import java.util.stream.Collectors;
 import java.util.Optional;
 import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
@@ -22,6 +24,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.Objects;
+import java.util.stream.Collectors;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -158,7 +162,7 @@ public class JogoDuplicacaoService {
         copiarEquipamentoInicial(classes, itens);
         copiarEquipamentoInicialDasRacas(racas, itens);
         copiarKits(jogoOrigemId, novoJogo, itens);
-        copiarHabilidades(jogoOrigemId, novoJogo);
+        copiarHabilidades(jogoOrigemId, novoJogo, classes);
         copiarBadalares(jogoOrigemId, novoJogo);
         var moedas = copiarMoedas(jogoOrigemId, novoJogo);
         copiarDinheiroInicial(classes, racas, moedas, novoJogo);
@@ -794,8 +798,18 @@ public class JogoDuplicacaoService {
         });
     }
 
-    private Map<Long, HabilidadeConfig> copiarHabilidades(Long jogoOrigemId, Jogo novoJogo) {
-        return copiar(habilidadeRepository.findByJogoIdOrderByOrdemExibicao(jogoOrigemId), HabilidadeConfig::getId, original -> habilidadeRepository.save(HabilidadeConfig.builder()
+    private Map<Long, HabilidadeConfig> copiarHabilidades(Long jogoOrigemId, Jogo novoJogo,
+                                                          Map<Long, ClassePersonagem> classes) {
+        var originais = habilidadeRepository.findByJogoIdOrderByOrdemExibicao(jogoOrigemId);
+        var copias = copiar(originais, HabilidadeConfig::getId, original -> {
+            List<Long> classeIds = original.getClasseIds().stream()
+                    .map(classes::get)
+                    .filter(Objects::nonNull)
+                    .map(ClassePersonagem::getId)
+                    .collect(Collectors.toCollection(ArrayList::new));
+            // Sem nenhuma das classes, sai da progressão: senão seria oferecida a todos
+            boolean perdeuTodas = classeIds.isEmpty() && !original.getClasseIds().isEmpty();
+            return habilidadeRepository.save(HabilidadeConfig.builder()
                     .jogo(novoJogo)
                     .nome(original.getNome())
                     .descricao(original.getDescricao())
@@ -804,7 +818,14 @@ public class JogoDuplicacaoService {
                     .ordemExibicao(original.getOrdemExibicao())
                     .tags(new ArrayList<>(original.getTags()))
                     .badalares(new ArrayList<>(original.getBadalares()))
-                    .build()));
+                    .classeIds(classeIds)
+                    .nivelMinimo(perdeuTodas ? null : original.getNivelMinimo())
+                    .build());
+        });
+        // Depois de todas existirem: a anterior pode vir adiante na ordem
+        originais.stream().filter(o -> o.getEvoluiDe() != null && copias.containsKey(o.getId()))
+                .forEach(o -> copias.get(o.getId()).setEvoluiDe(copias.get(o.getEvoluiDe().getId())));
+        return copias;
     }
 
     private void copiarBadalares(Long jogoOrigemId, Jogo novoJogo) {

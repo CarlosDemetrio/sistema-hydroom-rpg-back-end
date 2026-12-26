@@ -378,7 +378,17 @@ public record ConfigExportResponse(
             @jakarta.validation.constraints.Max(value = br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages.Limites.CUSTO_ESSENCIA_MAX, message = br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages.Habilidade.CUSTO_ESSENCIA_FAIXA)
             Integer custoEssencia,
             List<String> tags,
-            List<String> badalares) {}
+            List<String> badalares,
+            /* Nomes; nulos em arquivo antigo */
+            List<String> classes,
+            Integer nivelMinimo,
+            String evoluiDe) {
+
+        public HabilidadeExport(String nome, String descricao, String danoEfeito, Integer ordemExibicao,
+                Integer custoEssencia, List<String> tags, List<String> badalares) {
+            this(nome, descricao, danoEfeito, ordemExibicao, custoEssencia, tags, badalares, null, null, null);
+        }
+    }
 
     public record BadalarExport(
             String nome, String descricao, br.com.hydroom.rpg.fichacontrolador.model.enums.TipoBadalar tipo,

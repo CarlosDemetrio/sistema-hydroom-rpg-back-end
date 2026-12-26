@@ -767,3 +767,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-117 integrado em fix/fe-juncao-7. Pião dispensado.
 - FE-92 integrado em fix/fe-juncao-7. Iluminura dispensada. Sobra: o servidor mandar o tipo da alternativa (vantagem com nome terminado em número mostra "(tem 0)").
 - BE-91 integrado (sai só com o FE-149). Jar de QA do lote 4 montado.
+- Vigia no QA do lote 4 (telas a73c00a9, jar 06d5c903). FE-98: 3 ajustes com a Láurea depois do FE-149. BE-99 com a Escora em branch à parte; publicar só com o ok do dono.

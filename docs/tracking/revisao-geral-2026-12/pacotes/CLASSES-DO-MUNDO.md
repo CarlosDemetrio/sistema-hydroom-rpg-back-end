@@ -45,3 +45,6 @@ Documento novo: `local/CLASSES-HUMANAS.txt` (e o PDF ao lado). **Ler inteiro.** 
 
 ## Ajuste do dono na amostra
 Sobre um golpe que só causava o dano da arma: "poderia ser -2 em esquiva. e o dano da arma já é qualquer ataque normal que ele fizer....". **Regra para todas as classes:** nenhuma habilidade pode valer só um ataque comum. O texto do efeito diz o que ela **acrescenta** ao ataque ("+1d4 e -2 em Esquiva"), nunca "Dano da arma" sozinho como se fosse ganho. Rever Briga, Mirar, Tiro em Movimento, Ricochetear e Extensão dos Ossos.
+
+## Documentos dele: cadastro e molde (17:43)
+"porque eu to mandando tanta habilidade, tanto para cadastrar no sistema, como para você usar de referência para criar novas". Habilidade proposta parte primeiro dos documentos do dono (todos em `local/`) e só depois dos livros de RPG de mesa. Lotes: este, `CLASSES-SPIRITIA.md` e `CLASSES-DO-CLA.md`.

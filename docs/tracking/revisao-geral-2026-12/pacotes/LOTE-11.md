@@ -38,13 +38,17 @@ Pedido (dono, 26/12): "fora da visão da mesa, pode ter 2 grupos se enfrentando,
 5. Limite de rodadas; sem vencedor até lá, termina em empate. Regras do conflito editáveis e desligáveis pelo Mestre.
 6. Os bônus são configuráveis: o Mestre aponta quais servem de iniciativa, ataque, defesa e redução. Jogo padrão vem preenchido (INI, BBA/BBM, maior entre BLO/REF/ESQ, DEF). Bônus apagado: a tela pede outro, não assume zero.
 7. A luta usa vida total, sem parte do corpo, na primeira versão. Habilidades entram depois.
-**Regras respondidas pelo dono (26/12):**
-- Acerto: "o Mestre define". Antes de lutar ele escolhe: disputa (d20 + ataque contra d20 + defesa) ou número fixo que ele digita, e quais bônus entram. Vem preenchido com a disputa e lembra a última escolha do jogo. Empate na disputa: quem defende leva.
-- Dano: "o Mestre decide na hora". Ele digita na preparação, por NPC ou para o grupo todo, um número ou dados (2d6+5). Sem dano informado, Lutar fica desligado e diz de quem falta; nada é inventado.
-- 20 natural no ataque: acerta sempre e dobra "o dano" (o dano todo, não só o dado).
-- 1 natural: "falha crítica, pode acontecer qualquer coisa"; no confronto automático, quem tirou 1 toma dano triplo (três vezes o dano do adversário daquele lance). Na mesa o aplicativo não decide nada pelo 1.
-- 1 dos dois lados no mesmo lance: os dois tomam. 20 na defesa contra ataque comum: defende sempre.
-- Multiplicadores (2 e 3) editáveis nas regras do conflito.
+**Regras (dono, 26/12: "é tudo do sistema, você decide, porque ele só vai ver o resultado"). O Mestre só escolhe os lados e aperta Lutar; nada a preencher.**
+- Ordem: d20 + Iniciativa, uma vez por luta. Alvo: sorteado entre os inimigos de pé.
+- Acerto: d20 + ataque contra d20 + defesa; empate é de quem defende. Ataque: o maior entre B.B.A e B.B.M. Defesa: o maior entre Bloqueio e Reflexo.
+- Dano: dado da arma equipada (lido de `propriedades`; sem arma ou sem dado legível, 1D3) + a diferença entre as duas somas, menos a redução do alvo (ímpeto do Vigor no físico, da Sabedoria no mágico). Acertou, tira no mínimo 1. A diferença entra porque só o dado não acompanha a vida em nível alto.
+- 20 no ataque: acerta sempre, dano todo em dobro. 20 na defesa contra ataque comum: defende sempre.
+- 1 em qualquer lado: quem tirou toma três vezes o dano do adversário naquele lance (dado dele + diferença, sem sinal). 1 dos dois lados: os dois tomam.
+- Vida 0: caído, fora da luta (não "morto"). Usa a vida atual; quem já está caído não entra.
+- Acaba quando um lado cai, ou em 100 rodadas: ganha quem tem maior parte da vida; igual, empate.
+- Limites da primeira versão, ditos na tela: não usa habilidade, essência, condição nem parte do corpo.
+- Antes de fechar: simular 1.000 lutas entre grupos iguais (perto de 50% para cada lado) e entre níveis 5, 15 e 35, conferindo que terminam em 3 a 15 rodadas; ajustar a conta com o Orquestrador se não.
+- O item 5 e o 6 acima valem como regra avançada nas Regras do jogo, já preenchida; nunca pedida antes da luta.
 
 ## FICHA BE-116 / FE-188 · Transferir item
 Pedido (dono, 26/12): "tem transferência de itens"; "se o item é de um npc, ele deveria poder ser transferível para outro npc".

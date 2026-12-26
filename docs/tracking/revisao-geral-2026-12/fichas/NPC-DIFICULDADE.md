@@ -16,3 +16,6 @@
 
 **Fora:** média, sugestão ou qualquer leitura do grupo.
 **Não mudar:** NPC existente, contas da ficha, permissões.
+
+**Terceira mensagem do dono:** "deveria ter tabela por ascencao e por nivel".
+O cálculo sai de uma **tabela nível x etapa** que o Mestre vê e edita nas configurações, já preenchida de fábrica com os números medidos. A dificuldade escolhida multiplica a linha da tabela. São 35 níveis por várias etapas: propor como preencher sem digitar tudo (a fábrica calcula; o Mestre muda uma célula ou uma linha e pode voltar ao padrão) e como ler isso em 390.

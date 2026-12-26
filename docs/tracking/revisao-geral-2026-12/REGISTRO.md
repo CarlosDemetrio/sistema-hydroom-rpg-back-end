@@ -789,3 +789,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-144 entregue (f5e91fef, 44fbbc73; 326 verdes): 3a Cotovia. Falta a chave config.companheiroModelo.tela no AJUDA.md. Última da frente dos companheiros.
 - FE-170 EM ESPERA: a Láurea parou certo, não existe tela de importar; o ajuste de preços do BE-99 só vale para quem chamar a API.
 - FE-89 parte 2 com a Láurea (adendo no pacote): listas, dois Mestres e fontes, para o lote 6. Revisão Opus.
+- FE-99, frase de irregular e busca da compra integrados em fix/fe-juncao-7, para o lote 5.

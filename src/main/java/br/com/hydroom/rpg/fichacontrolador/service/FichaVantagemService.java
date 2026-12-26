@@ -20,6 +20,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.FichaStatus;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.OrigemVantagem;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoPreRequisito;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoTitulo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoVantagem;
@@ -38,6 +39,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -62,6 +64,9 @@ import java.util.stream.Collectors;
 @Transactional(readOnly = true)
 @RequiredArgsConstructor
 public class FichaVantagemService {
+
+    private static final Set<TipoPreRequisito> ETAPAS =
+            EnumSet.of(TipoPreRequisito.RENASCIMENTO, TipoPreRequisito.ASCENSAO);
 
     private static final String SO_O_MESTRE_DA = "Só o Mestre pode dar esta desvantagem";
     private static final String O_PERFIL_JA_DA = "Sua raça ou classe já dá esta desvantagem";
@@ -406,6 +411,7 @@ public class FichaVantagemService {
         boolean mestre = ehMestre(ficha);
         ModoCustoVantagem modo = modoDeCustoDoJogo(ficha);
         Set<Long> doPerfil = mestre ? Set.of() : vantagemAutoConcessaoService.idsDoPerfil(ficha);
+        boolean comEtapas = partesDoJogoService.ligada(ficha.getJogo().getId(), ParteDoJogo.RENASCIMENTO);
 
         return vantagemConfigRepository.findByJogoIdOrderByOrdemExibicao(ficha.getJogo().getId()).stream()
                 // Insólitus e título são dados pelo Mestre: não se compram
@@ -415,6 +421,10 @@ public class FichaVantagemService {
                 .filter(config -> mestre || config.getTipoVantagem() != TipoVantagem.DESVANTAGEM
                         || Boolean.TRUE.equals(config.getPermiteEscolhaJogador())
                         || possuidas.containsKey(config.getId()))
+                // Sem renascimento no jogo, o que o exige some; o que a ficha já tem fica
+                .filter(config -> comEtapas || possuidas.containsKey(config.getId())
+                        || preRequisitos.getOrDefault(config.getId(), List.of()).stream()
+                                .noneMatch(p -> ETAPAS.contains(p.getTipo())))
                 .map(config -> avaliar(ficha, config, possuidas.get(config.getId()), saldo,
                         preRequisitos.getOrDefault(config.getId(), List.of()), situacao, mestre,
                         doPerfil.contains(config.getId()), modo))
@@ -433,7 +443,8 @@ public class FichaVantagemService {
                 ? motivosDePreRequisitos(ficha, situacao, preRequisitos) : List.of();
         // Comprada que perdeu o perfil ou um requisito: aparece, mas não trava o salvar
         boolean irregular = comprada
-                && (!faltando.isEmpty() || FichaValidationService.foraDoPerfil(ficha, preRequisitos));
+                && (!(jaRecomecou(ficha) ? motivosDePreRequisitos(ficha, situacao, semOQueRecomeca(preRequisitos))
+                        : faltando).isEmpty() || FichaValidationService.foraDoPerfil(ficha, preRequisitos));
         boolean noMaximo = possuida != null && !possuida.podeSubirNivel();
 
         List<String> motivos = new ArrayList<>();
@@ -477,6 +488,18 @@ public class FichaVantagemService {
                         nomesDeRaca(preRequisitos), nomesDeClasse(preRequisitos)),
                 FichaValidationService.foraDoPerfil(ficha, preRequisitos),
                 irregular);
+    }
+
+    private static boolean jaRecomecou(Ficha ficha) {
+        return Objects.requireNonNullElse(ficha.getRenascimentos(), 0) > 0
+                || Objects.requireNonNullElse(ficha.getAscensoes(), 0) > 0;
+    }
+
+    /** Nível e atributo voltam ao começo: quem já cumpriu e recomeçou não fica irregular. */
+    private static List<VantagemPreRequisito> semOQueRecomeca(List<VantagemPreRequisito> preRequisitos) {
+        return preRequisitos.stream()
+                .filter(p -> p.getTipo() != TipoPreRequisito.NIVEL && p.getTipo() != TipoPreRequisito.ATRIBUTO)
+                .toList();
     }
 
     /** Pontos que subir um nível ainda custa; nulo no nível máximo ou com fórmula inválida. */

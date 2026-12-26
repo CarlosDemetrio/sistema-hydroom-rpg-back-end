@@ -14,8 +14,21 @@ public enum TipoPreRequisito {
     CLASSE("Classe", "Requer classe específica"),
     RACA("Raça", "Requer raça específica"),
     VANTAGEM("Vantagem", "Requer outra vantagem"),
-    APTIDAO("Aptidão", "Requer valor mínimo em uma aptidão");
+    APTIDAO("Aptidão", "Requer valor mínimo em uma aptidão"),
+    RENASCIMENTO("Renascimento", "Requer uma quantidade de renascimentos"),
+    ASCENSAO("Ascensão", "Requer uma quantidade de ascensões");
 
     private final String nome;
     private final String descricao;
+
+    /** Quantidade aceita em RENASCIMENTO e ASCENSAO. */
+    public static final int MAXIMO_DE_ETAPAS = 20;
+
+    /** Nulo quando a quantidade vale; senão a recusa. Só para os dois tipos de etapa. */
+    public String recusaDaQuantidade(Integer quantidade) {
+        if (quantidade != null && quantidade >= 1 && quantidade <= MAXIMO_DE_ETAPAS) {
+            return null;
+        }
+        return this == ASCENSAO ? "Informe quantas ascensões exigir." : "Informe quantos renascimentos exigir.";
+    }
 }

@@ -333,6 +333,23 @@ class PropostaServiceIntegrationTest extends PropostaTestBase {
     }
 
     @Test
+    @DisplayName("Requisito de renascimento e de ascensão: criar, aplicar e desfazer")
+    void requisitoDeRenascimento() {
+        ConfigExportResponse antes = exportar();
+
+        PropostaIa proposta = propor(op(CRIAR, VANTAGEM, "Fênix", "nivelMaximo", 1, "formulaCusto", "1",
+                "preRequisitos", List.of(Map.of("tipo", "RENASCIMENTO", "valorMinimo", 1),
+                        Map.of("tipo", "ASCENSAO", "valorMinimo", 2))));
+        aplicar(proposta);
+        assertThat(vantagem("Fênix").preRequisitos())
+                .extracting(p -> p.tipo().name() + " " + p.valorMinimo())
+                .containsExactlyInAnyOrder("RENASCIMENTO 1", "ASCENSAO 2");
+
+        aplicar(service.proporDesfazer(jogoId));
+        assertThat(exportar()).isEqualTo(antes);
+    }
+
+    @Test
     @DisplayName("Renomear aparece como uma mudança só, sem listar quem cita o nome, e se desfaz")
     void renomear() {
         aplicar(propor(op(CRIAR, ATRIBUTO, "Zelo", "abreviacao", "ZEL"),

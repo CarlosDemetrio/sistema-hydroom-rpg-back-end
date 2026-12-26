@@ -217,6 +217,17 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
     }
 
     @Test
+    @DisplayName("exigir o renascimento da descrição soma uma versão por pedido")
+    void exigirRenascimento() throws Exception {
+        String vantagem = "\"nome\":\"%s\",\"formulaCusto\":\"2\",\"nivelMaximo\":1,"
+                + "\"tipoVantagem\":\"VANTAGEM\",\"descricao\":\"Requer 1 Renascimento.\"";
+        Long uma = novo("vantagens", vantagem.formatted("Zz"));
+        Long outra = novo("vantagens", vantagem.formatted("Yy"));
+        grava(post("/api/v1/jogos/{j}/regras/renascimento/vantagens", jogo.getId())
+                .content("{\"simular\":false,\"vantagemIds\":[%d,%d]}".formatted(uma, outra)));
+    }
+
+    @Test
     @DisplayName("faixas de carga")
     void faixasDeCarga() throws Exception {
         grava(put("/api/v1/jogos/{j}/regras/faixas-carga", jogo.getId())
@@ -304,6 +315,7 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
         Set<String> gravam = new TreeSet<>();
         var classes = new ArrayList<Class<?>>(List.of(ReordenacaoService.class,
                 br.com.hydroom.rpg.fichacontrolador.service.RegrasJogoService.class,
+                br.com.hydroom.rpg.fichacontrolador.service.RenascimentoVantagensService.class,
                 br.com.hydroom.rpg.fichacontrolador.service.ImagemDeCadastroService.class,
                 br.com.hydroom.rpg.fichacontrolador.service.ConfigExportImportService.class));
         for (var bean : busca.findCandidateComponents(ReordenacaoService.class.getPackageName() + ".configuracao")) {
@@ -331,6 +343,7 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
                 "ImagemDeCadastroService.travar",
                 "ImagemDeCadastroService.travarDoJogo",
                 "RegrasJogoService.atualizar",
+                "RenascimentoVantagensService.exigir",
                 "RegrasJogoService.importarEscada",
                 "RegrasJogoService.salvarEscada",
                 "RegrasJogoService.salvarFaixasDeCarga",
@@ -416,6 +429,7 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
     private static final Set<String> SOMA_A_VERSAO = Set.of(
             "RegrasJogoService",
             "ReordenacaoService",
+            "RenascimentoVantagensService",
             "ConfigExportImportService",
             "AptidaoConfiguracaoService",
             "AtributoConfiguracaoService",

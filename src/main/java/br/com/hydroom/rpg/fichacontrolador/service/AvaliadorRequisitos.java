@@ -59,6 +59,10 @@ public class AvaliadorRequisitos {
             case APTIDAO -> prereq.getAptidao().getNome() + " " + prereq.getValorMinimo()
                     + " (você tem " + situacao.aptidoes().getOrDefault(prereq.getAptidao().getId(), 0) + ")";
             case NIVEL -> "nível " + prereq.getValorMinimo() + " (você está no " + ficha.getNivel() + ")";
+            case RENASCIMENTO -> contagem(prereq.getValorMinimo(), "renascimento", "renascimentos")
+                    + " (você tem " + renascimentos(ficha) + ")";
+            case ASCENSAO -> contagem(prereq.getValorMinimo(), "ascensão", "ascensões")
+                    + " (você tem " + ascensoes(ficha) + ")";
             case RACA -> "raça " + prereq.getRaca().getNome();
             case CLASSE -> "classe " + prereq.getClasse().getNome();
         };
@@ -77,6 +81,8 @@ public class AvaliadorRequisitos {
             case RACA -> ficha.getRaca() != null && ficha.getRaca().getId().equals(prereq.getRaca().getId());
             case CLASSE -> ficha.getClasse() != null && ficha.getClasse().getId().equals(prereq.getClasse().getId());
             case NIVEL -> ficha.getNivel() >= prereq.getValorMinimo();
+            case RENASCIMENTO -> renascimentos(ficha) >= prereq.getValorMinimo();
+            case ASCENSAO -> ascensoes(ficha) >= prereq.getValorMinimo();
         };
     }
 
@@ -92,8 +98,22 @@ public class AvaliadorRequisitos {
             case RACA -> ReferenciaExcluida.ler(prereq.getRaca(), Raca::getNome);
             case CLASSE -> ReferenciaExcluida.ler(prereq.getClasse(), ClassePersonagem::getNome);
             case NIVEL -> "nível";
+            case RENASCIMENTO -> "renascimento";
+            case ASCENSAO -> "ascensão";
         };
         return nome == null || nome.equals(ReferenciaExcluida.TEXTO);
+    }
+
+    private static String contagem(int quantas, String uma, String varias) {
+        return quantas + " " + (quantas == 1 ? uma : varias);
+    }
+
+    private static int renascimentos(Ficha ficha) {
+        return Objects.requireNonNullElse(ficha.getRenascimentos(), 0);
+    }
+
+    private static int ascensoes(Ficha ficha) {
+        return Objects.requireNonNullElse(ficha.getAscensoes(), 0);
     }
 
     /** Falso quando a ficha não tem o que se exige. */
@@ -152,6 +172,11 @@ public class AvaliadorRequisitos {
                     r.getAptidao().getId(), r.getValorMinimo());
             case NIVEL -> new RequisitoDaFichaResponse.Alternativa(
                     "nível " + r.getValorMinimo(), ficha.getNivel(), atendido, null, null);
+            case RENASCIMENTO -> new RequisitoDaFichaResponse.Alternativa(
+                    contagem(r.getValorMinimo(), "renascimento", "renascimentos"),
+                    renascimentos(ficha), atendido, null, null);
+            case ASCENSAO -> new RequisitoDaFichaResponse.Alternativa(
+                    contagem(r.getValorMinimo(), "ascensão", "ascensões"), ascensoes(ficha), atendido, null, null);
             case RACA -> new RequisitoDaFichaResponse.Alternativa(
                     "raça " + r.getRaca().getNome(), null, atendido, null, null);
             case CLASSE -> new RequisitoDaFichaResponse.Alternativa(

@@ -7,6 +7,9 @@ import br.com.hydroom.rpg.fichacontrolador.dto.response.EfeitoParteResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.RegrasJogoResponse;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 import br.com.hydroom.rpg.fichacontrolador.service.RegrasJogoService;
+import br.com.hydroom.rpg.fichacontrolador.service.RenascimentoVantagensService;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.ExigirRenascimentoRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.VantagemComRenascimentoResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -28,6 +31,7 @@ import org.springframework.web.bind.annotation.*;
 public class RegrasJogoController {
 
     private final RegrasJogoService regrasJogoService;
+    private final RenascimentoVantagensService renascimentoVantagensService;
 
     @GetMapping
     @PreAuthorize("@authz.isParticipanteNoJogo(#id)")
@@ -72,6 +76,15 @@ public class RegrasJogoController {
     public ResponseEntity<RenascimentoRegra.Escada> salvarEscada(
             @PathVariable Long id, @Valid @RequestBody EscadaRequest request) {
         return ResponseEntity.ok(regrasJogoService.salvarEscada(id, request));
+    }
+
+    @PostMapping("/renascimento/vantagens")
+    @PreAuthorize("@authz.isMestreNoJogo(#id)")
+    @Operation(summary = "Exigir o renascimento que a descrição já pede (Mestre)",
+            description = "Sem \"simular\": false, só mostra.")
+    public ResponseEntity<List<VantagemComRenascimentoResponse>> exigirRenascimento(
+            @PathVariable Long id, @RequestBody ExigirRenascimentoRequest request) {
+        return ResponseEntity.ok(renascimentoVantagensService.exigir(id, request));
     }
 
     @GetMapping("/efeito")

@@ -45,6 +45,7 @@ Pedido (dono, 26/12): "fora da visão da mesa, pode ter 2 grupos se enfrentando,
 - 20 no ataque: acerta sempre, dano todo em dobro. 20 na defesa contra ataque comum: defende sempre.
 - 1 em qualquer lado: quem tirou toma três vezes o dano do adversário naquele lance (dado dele + diferença, sem sinal). 1 dos dois lados: os dois tomam.
 - Vida 0: caído, fora da luta (não "morto"). Usa a vida atual; quem já está caído não entra.
+- O lado vence com qualquer número de pé, inclusive um só; o resultado destaca os sobreviventes e a vida de cada um. Os últimos dos dois lados caindo no mesmo lance: ninguém sobrou, empate.
 - Acaba quando um lado cai, ou em 100 rodadas: ganha quem tem maior parte da vida; igual, empate.
 - Limites da primeira versão, ditos na tela: não usa habilidade, essência, condição nem parte do corpo.
 - Antes de fechar: simular 1.000 lutas entre grupos iguais (perto de 50% para cada lado) e entre níveis 5, 15 e 35, conferindo que terminam em 3 a 15 rodadas; ajustar a conta com o Orquestrador se não.

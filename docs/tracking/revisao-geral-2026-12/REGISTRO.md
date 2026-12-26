@@ -1007,3 +1007,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - Dono mandou o sistema antigo dele e pediu classes e habilidades a partir dali, sem Ragnarok → CLASSES-DO-MUNDO.md; amostra anterior descartada como conteúdo. Analista - Cambuí (Opus).
 - Dono: 12 classes comuns saem (padrão e jogos existentes); Karzarcryer e Anakarys sem classe por ora; insólitas Samurai, Elaya, Horror e Nimbuz.
 - Dono deu sinal verde para as 16 classes inteiras; insólitas só cadastradas. Uso das classes antigas em produção: 5 fichas (Guerreiro 3, Necromante 1, Fauno 1); recomendado manter nelas e esconder das escolhas, aguardando resposta.
+- Ikarúz completos (Phaedrus, Tyler, Dialteruz, Kaymer) na página de revisão às 17:38; o dono deixou a página pública.

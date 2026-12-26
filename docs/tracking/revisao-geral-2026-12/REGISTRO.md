@@ -894,3 +894,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-177 entregue (60efc4af, 1773a205, Viola): preço por moeda e atalho para Kits; prints aprovados pelo Orquestrador. 3a Revisor - Pife.
 - BE-106 (3a Cajón): AJUSTES. Importar com Bronze renomeado inflava preço: BE-108 itens 3 e 4, Cuíca. Menor das duas moedas mantida (decisão minha).
 - 26/12 07:50: dono cobrou Kits sem detalhar (única das 24 listas). Causa: cobertura só conferia quem já tinha detalhe; regra não estava escrita. FE-180 com a Viola; lista obrigatória em PADROES-UI.
+- FE-177 (3a Pife): 2 ajustes aceitos (moeda relida ao abrir o formulário; divisão em BigInt). Viola, depois do FE-180.

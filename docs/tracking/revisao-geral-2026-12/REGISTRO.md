@@ -696,3 +696,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - Corte para publicar agora (ok do dono, 25/12): servidor aaa6fe51, telas 3c0b7335, sem ascensão, sem BE-97 e sem passos da IA. Suíte inteira e QA em andamento; Cais sem impedimento.
 - Limpeza (pedido do dono): 52 worktrees já integradas ou paradas removidas, branches mantidas; Girassol dispensada. Ficou `small-config-tests` (Copilot), aguardando ok.
 - Aviso de CSP do beacon da Cloudflare: inofensivo; não afrouxar a CSP. O dono desliga o Web Analytics automático no painel.
+- FE-164 entregue (674e5a7c, d4d5b4ea): decidido "Para rolar" antes da Essência no celular e frase do item "O efeito não é aplicado sozinho."; 3a Cotovia depois do FE-158. Entra no próximo lote.

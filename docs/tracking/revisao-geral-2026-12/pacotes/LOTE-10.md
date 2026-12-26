@@ -55,3 +55,10 @@ Nome na tela: **Influência**, porque "Ameaça" já é outro número da ficha. U
 3. Na tela de Habilidade, com a parte ligada: "Montar com Badalares". O Mestre escolhe os Badalares e vê a soma dos custos e os efeitos juntos; "Usar na habilidade" preenche o custo de essência e o texto, tudo editável. A habilidade guarda quais usou, para mostrar no detalhar.
 4. Sugestão, nunca trava: criar habilidade livre continua igual. Sem IA. Apagar um Badalar não muda habilidade pronta.
 5. Tela pela seção "Tela de cadastro nova" do PADROES-UI: detalhar, ajuda, busca, vazio e 390 px.
+
+## BE-90 e FE-151 · Quem já renasceu antes (liberados, antes dos Badalares)
+A mesa em andamento está na ascensão do d10: 5 renascimentos e 4 ascensões. Os pacotes BE-90 e FE-151 valem, com acréscimos:
+1. Caso de prova: 5 renascimentos e 4 ascensões, nível no meio da tabela. Entra de uma vez só, e o próximo passo é a ascensão do d12.
+2. O calculado soma os pontos de vantagem do renascimento (`renascerPontosVantagem` × renascimentos). Outros e Glória dos ciclos passados são digitados pelo Mestre, com o esperado ao lado. Glória acima do esperado: aviso, não barra. Conferir com o que o BE-94 já grava de Glória, sem contar em dobro.
+3. Teto de atributo pela regra do limitador acumulado do BE-111; atributo acima dele avisa, não barra.
+Quem faz: servidor, Carrilhão, depois do BE-111; telas, Jequitibá, depois do FE-183.

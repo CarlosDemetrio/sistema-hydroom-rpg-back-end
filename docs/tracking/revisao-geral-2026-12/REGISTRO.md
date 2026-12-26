@@ -933,3 +933,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - BE-106, BE-108 e BE-109 APROVADOS (3a Cajón, matriz de 2523 importações). Servidor integrado em fix/revisao-geral a partir de fix/be-juncao-9. Cajón e Cuíca dispensados. Registrado sem trabalho: moeda restaurada empatada; aventura com efeito soma no kit.
 - LOTE 9 NO AR, 26/12 09:41: servidor a6cc52b3 (47 s fora) e telas f3946ec6. Cais conferiu: 0 ERROR, contagens e preços iguais. Volta: e966fc37 + telas 11364fa8, juntos.
 - PAUSADO pelo dono: "sobe o que já tem e pode pausar tudo aqui". Nenhum trabalho novo sem ele pedir.
+- Lote 10 em construção: BE-111 Carrilhão, BE-110 e BE-113 Samaúma, FE-183 Jequitibá, BE-112 e FE-184 Aroeira. Depois BE-90 e FE-151 (mesa atual está na ascensão do d10). Dúvidas 1 e 2 respondidas pelo PDF; BE-92 arquivado. Falta: sentido do "+10% de experiência" e os Badalares além dos 11.

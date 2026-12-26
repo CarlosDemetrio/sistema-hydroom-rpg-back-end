@@ -1,0 +1,129 @@
+[
+  {
+    "nome": "Reversum Intentio",
+    "classes": [
+      "Lignus"
+    ],
+    "nivelMinimo": 1,
+    "evoluiDe": null,
+    "custoEssencia": null,
+    "danoEfeito": "2d6 de dano na mente",
+    "descricao": "Todo mundo que luta quer ferir alguém. Você acha essa vontade em 1 alvo e a vira para dentro: ele sofre 2d6. Se acertar, você tem +2 na sua próxima jogada de Induzium Ânima para mover algo que ele segura. Em quem não tem mente, causa só 1d6.\nJogada: B.B.M · Alcance: 12 m",
+    "tags": [
+      "ataque"
+    ],
+    "badalares": []
+  },
+  {
+    "nome": "Ferrum Di'umbra",
+    "classes": [
+      "Venumbra"
+    ],
+    "nivelMinimo": 1,
+    "evoluiDe": null,
+    "custoEssencia": null,
+    "danoEfeito": "+1d4 de dano; vindo da sombra, -2 em Bloqueio",
+    "descricao": "A sua sombra bate junto com você, e o golpe causa mais 1d4. Se a arma estava guardada no Arsenum Di'umbra, ela aparece na sua mão no meio do golpe, e o alvo se defende do lado errado: -2 em Bloqueio.\nJogada: B.B.A · Alcance: arma · Duração: até a sua próxima vez",
+    "tags": [
+      "ataque",
+      "sombra"
+    ],
+    "badalares": []
+  },
+  {
+    "nome": "Lancea Yarun",
+    "classes": [
+      "Hydroarcanis"
+    ],
+    "nivelMinimo": 1,
+    "evoluiDe": null,
+    "custoEssencia": null,
+    "danoEfeito": "2d6 de água e protege você do alvo",
+    "descricao": "Você estende a mão, e a água do ar vira uma lança que atravessa 1 alvo. Parte dela volta para a sua pele: a Aura de Yarun tira mais 1 de dano de cada golpe que esse alvo der em você.\nJogada: B.B.M · Alcance: 15 m · Duração: até a sua próxima vez",
+    "tags": [
+      "ataque",
+      "água"
+    ],
+    "badalares": []
+  },
+  {
+    "nome": "Manus Luminar",
+    "classes": [
+      "Kyrie"
+    ],
+    "nivelMinimo": 1,
+    "evoluiDe": null,
+    "custoEssencia": null,
+    "danoEfeito": "+1d4 de luz; gaste 1 esfera: -2 em Esquiva",
+    "descricao": "A luz corre pelo seu braço e estoura no golpe, que causa mais 1d4. Se tiver uma esfera da Centelha Luminar acesa, você pode apagá-la na cara do alvo: ele fica ofuscado, com -2 em Esquiva.\nJogada: B.B.A · Alcance: arma · Duração: até a sua próxima vez",
+    "tags": [
+      "ataque",
+      "luz"
+    ],
+    "badalares": []
+  },
+  {
+    "nome": "Kiba no Celesta",
+    "classes": [
+      "Tryfler"
+    ],
+    "nivelMinimo": 1,
+    "evoluiDe": null,
+    "custoEssencia": null,
+    "danoEfeito": "+1d4 de raio; depois do clarão, -2 em Reflexo",
+    "descricao": "Kiba quer dizer presa. O raio desce pela sua arma e morde junto com ela: mais 1d4 de dano. Se você chegou ao alvo com Kami no Celesta nesta mesma vez, os músculos dele travam, e ele tem -2 em Reflexo.\nJogada: B.B.A · Alcance: arma · Duração: até a sua próxima vez",
+    "tags": [
+      "ataque",
+      "raio"
+    ],
+    "badalares": []
+  },
+  {
+    "nome": "Corte do Códice",
+    "classes": [
+      "Samurai"
+    ],
+    "nivelMinimo": 1,
+    "evoluiDe": null,
+    "custoEssencia": null,
+    "danoEfeito": "+1d4 de dano e -2 conforme a postura",
+    "descricao": "Um corte só, que muda com o jeito de ficar de pé. Causa mais 1d4, e a sua postura diz o que o alvo perde. Lua: -2 em Bloqueio; Luz: -2 em Esquiva; Bainha: -2 em Reflexo.\nJogada: B.B.A · Alcance: arma · Duração: até a sua próxima vez",
+    "tags": [
+      "ataque",
+      "postura"
+    ],
+    "badalares": []
+  },
+  {
+    "nome": "Scriptum Vulnera",
+    "classes": [
+      "Enirah"
+    ],
+    "nivelMinimo": 1,
+    "evoluiDe": null,
+    "custoEssencia": null,
+    "danoEfeito": "2d6 de Umbra, ou 2d8 se sair de uma runa",
+    "descricao": "Você risca uma letra no ar com o dedo, e a mesma letra se abre na pele de 1 alvo. Ele sofre 2d6. Se o ataque sair de uma das suas Runas por Sangue, a letra é mais funda e causa 2d8.\nJogada: B.B.M · Alcance: 9 m; 15 m pela runa",
+    "tags": [
+      "ataque",
+      "runa"
+    ],
+    "badalares": []
+  },
+  {
+    "nome": "Chamado de Oblivion",
+    "classes": [
+      "Ceifador Sombrio"
+    ],
+    "nivelMinimo": 1,
+    "evoluiDe": null,
+    "custoEssencia": null,
+    "danoEfeito": "2d6 de Umbra e +2 no Desafio da Morte",
+    "descricao": "Você diz o nome do alvo, ou aponta para ele, e alguém do outro lado o chama de volta. Um pedaço da vida dele atende: 2d6 de dano. Se ele morrer com este ataque, você tem +2 na jogada do Desafio da Morte contra ele.\nJogada: B.B.M · Alcance: 9 m",
+    "tags": [
+      "ataque",
+      "morte"
+    ],
+    "badalares": []
+  }
+]

@@ -903,3 +903,5 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-178 ajustes entregues (096ba3c6, e1c17849, Agogô, 1023 verdes): conferência final do Pife.
 - FE-178 APROVADO (3a Pife). Junção em wt-ajuste em curso; Agogô dispensado.
 - FE-178 integrado em fix/fe-juncao-7 (3e741852): 281 testes e tipos verdes.
+- BE-108 entregue (9706c7e7, 5463c1ae, fdc257f2, 329d60ee, Cuíca, 960 verdes): 3a Cajón. Decisão minha: item que se equipa NÃO soma ao abrir kit (duas adagas ficam em duas linhas, cada uma com desgaste e botão próprios). Cuíca ajusta.
+- BE-109 (fila): moeda apagada e restaurada pela importação volta no fim da lista com relação errada (Bronze valendo como Joia). PUT de moeda sem relação apaga a relação: mesmo pacote.

@@ -79,6 +79,9 @@ Valores mais usados: `{atributoVida}`, `{atributoEssencia}`, `{atributoCarga}` (
 `config.habilidade.tela`
 **Habilidades.** É o catálogo de habilidades do jogo para consulta. Só o Mestre edita, e o jogador lê. *Ex.:* "Golpe giratório", dano "2d6".
 
+`config.badalar.tela`
+**Badalares.** Badalar não é habilidade: é um fundamento, um ingrediente para criar um poder. Na tela de Habilidades, "Montar com Badalares" soma os custos e junta os efeitos. *Ex.:* um Badalar de ataque com um de movimento viram um golpe em investida.
+
 `config.raridade.tela`
 **Raridades.** Classificam os itens e decidem quais o jogador pode pegar sozinho. Cadastre antes dos itens. *Ex.:* "Comum" liberada para o jogador e "Lendário" só para o Mestre.
 

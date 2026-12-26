@@ -15,7 +15,8 @@ import java.util.List;
 /**
  * Único cálculo dos pontos que uma ficha tem para distribuir.
  *
- * <p>Os pontos são por nível e se acumulam: somam tudo até o nível atual da ficha.</p>
+ * <p>Os pontos são por nível e se acumulam: somam tudo até o nível atual da ficha,
+ * mais o que ela guardou de ciclos anteriores.</p>
  */
 @Service
 @Transactional(readOnly = true)
@@ -37,7 +38,16 @@ public class PontosFichaService {
     public record PontosFicha(int atributo, int aptidao, int vantagem, boolean temNivelConfigurado) {}
 
     public PontosFicha calcularTotais(Ficha ficha) {
-        int nivelAtual = ficha.getNivel() != null ? ficha.getNivel() : 1;
+        PontosFicha daTabela = ateONivel(ficha, ficha.getNivel() != null ? ficha.getNivel() : 1);
+        int devolvidos = ficha.getId() == null ? 0 : fichaVantagemRepository.somarPontosDevolvidos(ficha.getId());
+        return new PontosFicha(daTabela.atributo() + valor(ficha.getPontosAtributoGuardados()),
+                daTabela.aptidao() + valor(ficha.getPontosAptidaoGuardados()),
+                daTabela.vantagem() + devolvidos + valor(ficha.getPontosVantagemGuardados()),
+                daTabela.temNivelConfigurado());
+    }
+
+    /** O que nível, classe e raça dão até este nível, sem os guardados nem os devolvidos. */
+    public PontosFicha ateONivel(Ficha ficha, int nivelAtual) {
         Long jogoId = ficha.getJogo().getId();
 
         List<NivelConfig> niveis = nivelConfigRepository.findByJogoIdAndNivelLessThanEqual(jogoId, nivelAtual);
@@ -62,10 +72,6 @@ public class PontosFichaService {
                     .findByRacaIdAndNivelLessThanEqual(ficha.getRaca().getId(), nivelAtual);
             atributo += daRaca.stream().mapToInt(r -> valor(r.getPontosAtributo())).sum();
             vantagem += daRaca.stream().mapToInt(r -> valor(r.getPontosVantagem())).sum();
-        }
-
-        if (ficha.getId() != null) {
-            vantagem += fichaVantagemRepository.somarPontosDevolvidos(ficha.getId());
         }
 
         return new PontosFicha(atributo, aptidao, vantagem, !niveis.isEmpty());

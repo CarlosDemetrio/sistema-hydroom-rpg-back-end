@@ -19,7 +19,10 @@ public enum ParteDoJogo {
     DADO_TESTE("O dado nos testes está desligado neste jogo."),
     ROLAR_DADOS("Rolar dados no aplicativo está desligado neste jogo."),
     RENASCIMENTO("Renascimento e ascensão estão desligados neste jogo."),
-    COMPANHEIROS("Os companheiros estão desligados neste jogo.");
+    COMPANHEIROS("Os companheiros estão desligados neste jogo."),
+    /** Ao contrário das outras, sem escolha gravada está desligada. */
+    INFLUENCIA("A influência está desligada neste jogo."),
+    BADALARES("Os Badalares estão desligados neste jogo.");
 
     private final String recusa;
 

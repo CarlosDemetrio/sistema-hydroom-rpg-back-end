@@ -96,6 +96,16 @@ public class Ficha extends BaseEntity {
     @Column(name = "ascensoes")
     private Integer ascensoes;
 
+    /** Pontos de ciclos anteriores, que somam aos da tabela. Nulo é 0. */
+    @Column(name = "pontos_atributo_guardados")
+    private Integer pontosAtributoGuardados;
+
+    @Column(name = "pontos_aptidao_guardados")
+    private Integer pontosAptidaoGuardados;
+
+    @Column(name = "pontos_vantagem_guardados")
+    private Integer pontosVantagemGuardados;
+
     /** De 1 às faces do dado dos testes; nulo se ninguém definiu. */
     @Column(name = "numero_sorte")
     private Integer numeroSorte;

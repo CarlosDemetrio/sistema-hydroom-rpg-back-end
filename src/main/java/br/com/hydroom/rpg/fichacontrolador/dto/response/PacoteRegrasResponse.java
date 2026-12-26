@@ -49,5 +49,6 @@ public record PacoteRegrasResponse(
         RegrasJogoResponse regras,
         List<FaixaCargaResponse> faixasCarga,
         br.com.hydroom.rpg.fichacontrolador.model.enums.EvolucaoCompanheiro evolucaoCompanheiro,
-        Integer limiteCompanheiros
+        Integer limiteCompanheiros,
+        List<BadalarResponse> badalares
 ) {}

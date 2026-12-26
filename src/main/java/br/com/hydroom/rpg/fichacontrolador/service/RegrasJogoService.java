@@ -55,11 +55,13 @@ public class RegrasJogoService {
     private static final String NINGUEM = "Ninguém usa ainda.";
     private static final Set<Integer> DADOS = Set.of(4, 6, 8, 10, 12, 20);
     /** Só mudam a tela: não entram em conta nenhuma nem guardam nada na ficha. */
-    private static final Set<ParteDoJogo> SO_DE_TELA = Set.of(ParteDoJogo.DADO_TESTE, ParteDoJogo.ROLAR_DADOS);
+    private static final Set<ParteDoJogo> SO_DE_TELA = Set.of(ParteDoJogo.DADO_TESTE, ParteDoJogo.ROLAR_DADOS,
+            ParteDoJogo.BADALARES);
 
     /** Ligar ou desligar não recalcula ficha nenhuma. */
     private static final Set<ParteDoJogo> SEM_RECALCULO = Stream
-            .concat(SO_DE_TELA.stream(), Stream.of(ParteDoJogo.RENASCIMENTO, ParteDoJogo.COMPANHEIROS))
+            .concat(SO_DE_TELA.stream(), Stream.of(ParteDoJogo.RENASCIMENTO, ParteDoJogo.COMPANHEIROS,
+                    ParteDoJogo.INFLUENCIA))
             .collect(Collectors.toUnmodifiableSet());
 
     private final RenascimentoRegra renascimentoRegra;
@@ -74,6 +76,18 @@ public class RegrasJogoService {
     private final FichaRepository fichaRepository;
     private final ConfiguracaoAtributoRepository atributoRepository;
     private final CompanheirosService companheirosService;
+
+    /** O que o participante recebe: a quem não é Mestre, a Influência escondida vai como desligada. */
+    public RegrasJogoResponse buscar(Long jogoId, boolean mestre) {
+        RegrasJogoResponse regras = buscar(jogoId);
+        if (!mestre && !regrasJogoRepository.findByJogoId(jogoId)
+                .map(RegrasJogo::getInfluencia)
+                .map(c -> Boolean.TRUE.equals(c.jogadorVe()))
+                .orElse(false)) {
+            regras.partes().put(ParteDoJogo.INFLUENCIA, false);
+        }
+        return regras;
+    }
 
     public RegrasJogoResponse buscar(Long jogoId) {
         PartesDoJogo partes = partesDoJogoService.doJogo(jogoId);
@@ -166,6 +180,16 @@ public class RegrasJogoService {
             Set<String> desligadas = new LinkedHashSet<>(regras.getPartesDesligadas());
             ligar.forEach(parte -> desligadas.remove(parte.name()));
             desligar.forEach(parte -> desligadas.add(parte.name()));
+            // A Influência tem coluna própria, porque sem escolha está desligada
+            desligadas.remove(ParteDoJogo.INFLUENCIA.name());
+            if (ligar.contains(ParteDoJogo.INFLUENCIA) || desligar.contains(ParteDoJogo.INFLUENCIA)) {
+                regras.setInfluenciaLigada(ligar.contains(ParteDoJogo.INFLUENCIA));
+            }
+            // Os Badalares têm coluna própria, porque sem escolha estão desligados
+            desligadas.remove(ParteDoJogo.BADALARES.name());
+            if (ligar.contains(ParteDoJogo.BADALARES) || desligar.contains(ParteDoJogo.BADALARES)) {
+                regras.setBadalaresLigados(ligar.contains(ParteDoJogo.BADALARES));
+            }
             regras.setPartesDesligadas(desligadas);
             if (mudaVida) {
                 regras.setDanoMembroAfetaVidaTotal(afetaVida);
@@ -293,13 +317,18 @@ public class RegrasJogoService {
     private static boolean voltarEscadaAoPadrao(RegrasJogo regras) {
         boolean tinha = regras.getEtapasRenascimento() != null || regras.getEtapasAscensao() != null
                 || regras.getGloriaPorCiclo() != null || regras.getGloriaParaAscender() != null
-                || regras.getGanhaCom20() != null || regras.getPerdeNoFim() != null;
+                || regras.getGanhaCom20() != null || regras.getPerdeNoFim() != null
+                || regras.getRenascerDadoBase() != null || regras.getRenascerPontosVantagem() != null
+                || regras.getRenascerPontosOutros() != null;
         regras.setEtapasRenascimento(null);
         regras.setEtapasAscensao(null);
         regras.setGloriaPorCiclo(null);
         regras.setGloriaParaAscender(null);
         regras.setGanhaCom20(null);
         regras.setPerdeNoFim(null);
+        regras.setRenascerDadoBase(null);
+        regras.setRenascerPontosVantagem(null);
+        regras.setRenascerPontosOutros(null);
         return tinha;
     }
 
@@ -307,6 +336,10 @@ public class RegrasJogoService {
         // Confere tudo antes de mexer em qualquer campo
         gloria(request.gloriaPorCiclo());
         gloria(request.gloriaParaAscender());
+        conferirGanho(request.renascerDadoBase(), 100, "O dado da base vai de 0 a 100 faces.");
+        conferirGanho(request.renascerPontosVantagem(), 999, "Os pontos de vantagem vão de 0 a 999.");
+        conferirGanho(request.renascerPontosOutros(), 999, "Os pontos para Outros vão de 0 a 999.");
+        conferirGanho(request.renascerXpAMais(), 999, "O XP a mais vai de 0 a 999%.");
         Set<Long> dados = dadoRepository.findByJogoIdOrderByOrdemExibicao(jogoId).stream()
                 .map(DadoProspeccaoConfig::getId).collect(Collectors.toSet());
         List<EtapaRenascimento> renascimento = etapas(request.renascimento(), dados);
@@ -342,7 +375,35 @@ public class RegrasJogoService {
             regras.setPerdeNoFim(perde);
             mudou = true;
         }
+        if (mudouGanho(request.renascerDadoBase(), regras.getRenascerDadoBase(), EscadaPadrao.RENASCER_DADO_BASE)) {
+            regras.setRenascerDadoBase(request.renascerDadoBase());
+            mudou = true;
+        }
+        if (mudouGanho(request.renascerPontosVantagem(), regras.getRenascerPontosVantagem(),
+                EscadaPadrao.RENASCER_PONTOS_VANTAGEM)) {
+            regras.setRenascerPontosVantagem(request.renascerPontosVantagem());
+            mudou = true;
+        }
+        if (mudouGanho(request.renascerPontosOutros(), regras.getRenascerPontosOutros(),
+                EscadaPadrao.RENASCER_PONTOS_OUTROS)) {
+            regras.setRenascerPontosOutros(request.renascerPontosOutros());
+            mudou = true;
+        }
+        if (mudouGanho(request.renascerXpAMais(), regras.getRenascerXpAMais(), 0)) {
+            regras.setRenascerXpAMais(request.renascerXpAMais());
+            mudou = true;
+        }
         return mudou;
+    }
+
+    private static boolean mudouGanho(Integer pedido, Integer gravado, int padrao) {
+        return pedido != null && pedido != Objects.requireNonNullElse(gravado, padrao).intValue();
+    }
+
+    private static void conferirGanho(Integer pedido, int maximo, String recusa) {
+        if (pedido != null && (pedido < 0 || pedido > maximo)) {
+            throw new BusinessException(recusa);
+        }
     }
 
     private static Integer gloria(Integer pedida) {
@@ -371,16 +432,20 @@ public class RegrasJogoService {
 
     /** Nulo quando o jogo usa o padrão. Os dados vão pelo nome. */
     public RenascimentoExport exportarEscada(Long jogoId) {
-        if (renascimentoRegra.doJogo(jogoId).padrao()) {
+        RenascimentoRegra.Escada escada = renascimentoRegra.doJogo(jogoId);
+        // O destino pode ser um jogo novo, que nasce com 10: o 0 daqui vai escrito
+        if (escada.padrao() && escada.renascerXpAMais() == EscadaPadrao.RENASCER_XP_A_MAIS_JOGO_NOVO) {
             return null;
         }
-        RegrasJogo regras = regrasJogoRepository.findByJogoId(jogoId).orElseThrow();
+        RegrasJogo regras = regrasJogoRepository.findByJogoId(jogoId).orElseGet(RegrasJogo::new);
         Map<Long, String> nomes = dadoRepository.findByJogoIdOrderByOrdemExibicao(jogoId).stream()
                 .collect(Collectors.toMap(DadoProspeccaoConfig::getId, DadoProspeccaoConfig::getNome));
         return new RenascimentoExport(exportar(regras.getEtapasRenascimento(), nomes),
                 exportar(regras.getEtapasAscensao(), nomes),
                 regras.getGloriaPorCiclo(), regras.getGloriaParaAscender(),
-                regras.getGanhaCom20(), regras.getPerdeNoFim());
+                regras.getGanhaCom20(), regras.getPerdeNoFim(),
+                regras.getRenascerDadoBase(), regras.getRenascerPontosVantagem(), regras.getRenascerPontosOutros(),
+                escada.renascerXpAMais());
     }
 
     private static List<EtapaExport> exportar(List<EtapaRenascimento> etapas, Map<Long, String> nomes) {
@@ -401,7 +466,9 @@ public class RegrasJogoService {
         salvarEscada(jogoId, new EscadaRequest(importar(arquivo.renascimento(), ids),
                 importar(arquivo.ascensao(), ids), false,
                 arquivo.gloriaPorCiclo(), arquivo.gloriaParaAscender(),
-                arquivo.ganhaCom20(), arquivo.perdeNoFim()));
+                arquivo.ganhaCom20(), arquivo.perdeNoFim(),
+                arquivo.renascerDadoBase(), arquivo.renascerPontosVantagem(), arquivo.renascerPontosOutros(),
+                arquivo.renascerXpAMais()));
     }
 
     private static List<EscadaRequest.Etapa> importar(List<EtapaExport> etapas, Map<String, Long> ids) {
@@ -484,7 +551,9 @@ public class RegrasJogoService {
             case APTIDOES -> "exists (select 1 from FichaAptidao a where a.ficha = f and a.base > 0)";
             case CONDICOES -> "exists (select 1 from FichaCondicao c where c.ficha = f)";
             case RENASCIMENTO -> "f.renascimentos > 0 or coalesce(f.ascensoes, 0) > 0";
-            case HABILIDADES, DADO_TESTE, ROLAR_DADOS, COMPANHEIROS ->
+            case INFLUENCIA -> "exists (select 1 from InfluenciaLancamento l "
+                    + "where l.fichaId = f.id and l.desfeito = false)";
+            case HABILIDADES, DADO_TESTE, ROLAR_DADOS, COMPANHEIROS, BADALARES ->
                     throw new IllegalStateException("A parte não conta fichas");
         };
     }
@@ -500,7 +569,8 @@ public class RegrasJogoService {
             case APTIDOES -> "Os testes de aptidão somem.";
             case CONDICOES -> "As condições deixam de contar e ficam guardadas.";
             case RENASCIMENTO -> "Os dados da escada somem. O que já conta na ficha fica.";
-            case HABILIDADES, DADO_TESTE, ROLAR_DADOS, COMPANHEIROS ->
+            case INFLUENCIA -> "Os níveis somem das telas. Os lançamentos ficam guardados.";
+            case HABILIDADES, DADO_TESTE, ROLAR_DADOS, COMPANHEIROS, BADALARES ->
                     throw new IllegalStateException("A parte não conta fichas");
         };
     }

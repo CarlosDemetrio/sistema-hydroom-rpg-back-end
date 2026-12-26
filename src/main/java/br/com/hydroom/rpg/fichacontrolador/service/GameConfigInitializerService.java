@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.config.defaults.EscadaPadrao;
 import br.com.hydroom.rpg.fichacontrolador.config.defaults.CatalogoPadraoDeItens;
 import br.com.hydroom.rpg.fichacontrolador.dto.defaults.NpcDificuldadeConfigDTO;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.CondicaoConfiguracaoService;
@@ -18,6 +19,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.*;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoItemEfeito;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.repository.*;
+import br.com.hydroom.rpg.fichacontrolador.service.configuracao.BadalarConfigService;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.MoedaConfigService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -73,6 +75,8 @@ public class GameConfigInitializerService {
     private final GeneroConfigRepository generoRepository;
     private final IndoleConfigRepository indoleRepository;
     private final PresencaConfigRepository presencaRepository;
+    private final BadalarConfigService badalarService;
+    private final BadalarConfigRepository badalarRepository;
     private final MembroCorpoConfigRepository membroCorpoRepository;
     private final VantagemConfigRepository vantagemRepository;
     private final VantagemEfeitoRepository vantagemEfeitoRepository;
@@ -142,7 +146,7 @@ public class GameConfigInitializerService {
         // 3. Criar atributos
         log.debug("Criando atributos...");
         List<AtributoConfig> atributos = createAtributos(jogo, defaultProvider.getDefaultAtributos());
-        criarFaixasDeCarga(jogo, atributos);
+        criarRegras(jogo, atributos);
         createNpcDificuldades(jogo, atributos, defaultProvider.getDefaultNpcDificuldades());
         MoedaConfig moedaDosPrecos = moedaRepository.saveAll(MoedaConfigService.padraoDeJogoNovo(jogo)).stream()
                 .filter(MoedaConfig::isPrecoCatalogo).findFirst().orElseThrow();
@@ -240,6 +244,9 @@ public class GameConfigInitializerService {
         createKits(classes, itens);
         createKitsDeAventureiro(jogo, itens);
 
+        // 23. Badalares (a parte nasce desligada)
+        badalarRepository.saveAll(badalarService.padraoQueFalta(jogo));
+
         log.info("Configuracoes padrao criadas com sucesso para jogo '{}'", jogo.getNome());
     }
 
@@ -294,15 +301,18 @@ public class GameConfigInitializerService {
         condicaoRepository.saveAll(condicoes);
     }
 
-    private void criarFaixasDeCarga(Jogo jogo, List<AtributoConfig> atributos) {
+    private void criarRegras(Jogo jogo, List<AtributoConfig> atributos) {
+        RegrasJogo regras = RegrasJogo.builder()
+                .jogo(jogo)
+                .influenciaLigada(true)
+                .renascerXpAMais(EscadaPadrao.RENASCER_XP_A_MAIS_JOGO_NOVO)
+                .build();
         atributos.stream()
                 .filter(a -> "AGI".equalsIgnoreCase(a.getAbreviacao()))
                 .findFirst()
-                .ifPresent(agilidade -> regrasJogoRepository.save(RegrasJogo.builder()
-                        .jogo(jogo)
-                        .faixasCarga(new ArrayList<>(List.of(
-                                faixa(100, agilidade.getId(), 2), faixa(150, agilidade.getId(), 5))))
-                        .build()));
+                .ifPresent(agilidade -> regras.setFaixasCarga(new ArrayList<>(List.of(
+                        faixa(100, agilidade.getId(), 2), faixa(150, agilidade.getId(), 5)))));
+        regrasJogoRepository.save(regras);
     }
 
     private static FaixaCarga faixa(int aPartirDe, Long atributoId, int valor) {

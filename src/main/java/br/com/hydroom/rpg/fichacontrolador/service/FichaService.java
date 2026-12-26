@@ -18,6 +18,7 @@ import br.com.hydroom.rpg.fichacontrolador.dto.request.CreateFichaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.UpdateFichaRequest;
 import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
 import br.com.hydroom.rpg.fichacontrolador.exception.CampoForaDaRegraException;
+import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
@@ -76,6 +77,7 @@ public class FichaService {
     private final FichaEssenciaRepository fichaEssenciaRepository;
     private final FichaAmeacaRepository fichaAmeacaRepository;
     private final FichaProspeccaoRepository fichaProspeccaoRepository;
+    private final FichaRenascimentoRepository renascimentoRepository;
     private final FichaDescricaoFisicaRepository fichaDescricaoFisicaRepository;
     private final FichaVantagemRepository fichaVantagemRepository;
     private final FichaVisibilidadeRepository fichaVisibilidadeRepository;
@@ -99,7 +101,7 @@ public class FichaService {
     private final RacaBonusAtributoRepository racaBonusAtributoRepository;
 
     // Repositories de configuração de nível
-    private final ConfiguracaoNivelRepository nivelConfigRepository;
+    private final XpDoNivel xpDoNivel;
 
     // Outros
     private final JogoRepository jogoRepository;
@@ -521,17 +523,15 @@ public class FichaService {
         }
         long xpAnterior = Objects.requireNonNullElse(ficha.getXp(), 0L);
         int nivelAnterior = Objects.requireNonNullElse(ficha.getNivel(), 1);
-        if (request.xp() != null) {
-            ficha.setXp(request.xp());
-            // Auto-nível: encontrar nível baseado na XP (mínimo nível 1)
-            Optional<NivelConfig> nivelConfig = nivelConfigRepository.findNivelPorExperiencia(jogoId, request.xp());
-            if (nivelConfig.isPresent() && nivelConfig.get().getNivel() >= 1) {
-                ficha.setNivel(nivelConfig.get().getNivel());
-            }
-            // Se não encontrou NivelConfig ou nivel é 0, mantém o nível atual (não rebaixa abaixo de 1)
-        }
+        // Antes do XP: o que cada nível pede depende deles
         if (request.renascimentos() != null) {
             ficha.setRenascimentos(request.renascimentos());
+        }
+        if (request.xp() != null) {
+            ficha.setXp(request.xp());
+            // Auto-nível pelo XP. Nível 0 ou nenhum: mantém o atual (não rebaixa abaixo de 1)
+            xpDoNivel.aoMudar(ficha, xpAnterior, request.xp(), nivelAnterior)
+                    .filter(n -> n >= 1).ifPresent(ficha::setNivel);
         }
 
         if (request.descricao() != null) {
@@ -722,6 +722,9 @@ public class FichaService {
                 .xp(original.getXp())
                 .renascimentos(original.getRenascimentos())
                 .ascensoes(original.getAscensoes())
+                .pontosAtributoGuardados(original.getPontosAtributoGuardados())
+                .pontosAptidaoGuardados(original.getPontosAptidaoGuardados())
+                .pontosVantagemGuardados(original.getPontosVantagemGuardados())
                 .numeroSorte(original.getNumeroSorte())
                 .isNpc(original.isNpc())
                 .descricao(original.getDescricao())
@@ -738,6 +741,7 @@ public class FichaService {
         copiarSubRegistros(fichaId, copia);
         carteiraLancamentos.copiar(fichaId, copia.getId());
         fichaTituloService.copiar(original, copia);
+        copiarInforme(fichaId, copia);
         // Morto ou abandonado só volta pela cópia: ela nasce com o XP e o nível que o dono tem agora
         if (copia.ehCompanheiro()) {
             int nivelAnterior = Objects.requireNonNullElse(copia.getNivel(), 1);
@@ -995,12 +999,8 @@ public class FichaService {
         long novoXp = xpAnterior + request.xp();
         ficha.setXp(novoXp);
 
-        Long jogoId = ficha.getJogo().getId();
-        Optional<NivelConfig> nivelAlcancado = nivelConfigRepository.findNivelPorExperiencia(jogoId, novoXp);
-        int novoNivel = nivelAlcancado
-                .filter(n -> n.getNivel() >= 1)
-                .map(NivelConfig::getNivel)
-                .orElse(nivelAnterior);
+        int novoNivel = xpDoNivel.aoMudar(ficha, xpAnterior, novoXp, nivelAnterior)
+                .filter(n -> n >= 1).orElse(nivelAnterior);
 
         if (novoNivel > nivelAnterior) {
             ficha.setNivel(novoNivel);
@@ -1032,6 +1032,17 @@ public class FichaService {
                 && request.xp() != Objects.requireNonNullElse(ficha.getXp(), 0L).longValue();
         boolean mudaRenascimentos = request.renascimentos() != null
                 && request.renascimentos() != Objects.requireNonNullElse(ficha.getRenascimentos(), 0).intValue();
+        if ((mudaXp || mudaRenascimentos) && renascimentoRepository
+                .findFirstByFichaIdAndInformadoIsNullAndDesfeitoEmIsNullOrderByIdDesc(ficha.getId()).isPresent()) {
+            throw new ConflictException(mudaRenascimentos
+                    ? "Este personagem já renasceu aqui. Use Renascer ou desfaça antes."
+                    : "Este personagem já renasceu aqui. Para mudar o XP, use Conceder XP.");
+        }
+        if (mudaRenascimentos && renascimentoRepository
+                .findFirstByFichaIdAndInformadoIsTrueAndDesfeitoEmIsNullOrderByIdDesc(ficha.getId()).isPresent()) {
+            throw new ConflictException(
+                    "Este personagem tem ciclos passados informados. Acerte por Já renasceu antes.");
+        }
         if (!(mudaXp || mudaRenascimentos) || authorizationService.isAdmin()) {
             return;
         }
@@ -1039,6 +1050,17 @@ public class FichaService {
                 ficha.getJogo().getId(), getUsuarioAtual().getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO)) {
             throw new ForbiddenException("Somente o Mestre pode mudar o XP e os renascimentos da ficha.");
         }
+    }
+
+    /** Os números já vieram na cópia: sem o registro, zerar o informe dela não saberia quanto tirar. */
+    private void copiarInforme(Long fichaId, Ficha copia) {
+        renascimentoRepository.findFirstByFichaIdAndInformadoIsTrueAndDesfeitoEmIsNullOrderByIdDesc(fichaId)
+                .ifPresent(informe -> renascimentoRepository.save(FichaRenascimento.builder()
+                        .ficha(copia).informado(true).foto(informe.getFoto())
+                        .tipo(informe.getTipo()).numero(informe.getNumero())
+                        .nivelAntes(informe.getNivelAntes()).xpAntes(informe.getXpAntes())
+                        .autorNome(informe.getAutorNome())
+                        .build()));
     }
 
     /** Sem saldo de pontos, o jogador daria ao companheiro o que quisesse. */
@@ -1095,12 +1117,7 @@ public class FichaService {
         verificarAcessoEscrita(ficha);
         exigirMestreEmCompanheiro(ficha);
 
-        Long jogoId = ficha.getJogo().getId();
-
-        // Buscar NivelConfig atual para validar limitador (NPC e companheiro não têm)
-        NivelConfig nivelConfig = ficha.semSaldoDePontos() ? null : nivelConfigRepository
-                .findByJogoIdAndNivel(jogoId, ficha.getNivel())
-                .orElse(null);
+        Integer teto = fichaValidationService.tetoDeAtributo(ficha);
 
         completarSubRegistros(ficha);
         int divida = dividaDeAtributo(ficha);
@@ -1122,10 +1139,10 @@ public class FichaService {
         }
 
         // Com os pontos já aplicados; a exceção desfaz a transação
-        List<String> excedidos = fichaValidationService.atributosAcimaDoLimitador(alterados, nivelConfig);
+        List<String> excedidos = fichaValidationService.atributosAcimaDoTeto(alterados, teto);
         if (!excedidos.isEmpty()) {
             throw new ValidationException("Atributos acima do limitador do nível " + ficha.getNivel()
-                    + " (" + nivelConfig.getLimitadorAtributo() + "): " + String.join(", ", excedidos));
+                    + " (" + teto + "): " + String.join(", ", excedidos));
         }
 
         List<FichaAtributo> todosAtributos = fichaAtributoRepository.findByFichaIdWithConfig(fichaId);
@@ -1435,6 +1452,7 @@ public class FichaService {
                         .outros(a.getOutros())
                         .total(a.getTotal())
                         .impeto(a.getImpeto())
+                        .outrosGuardados(a.getOutrosGuardados())
                         .build())
                 .toList();
         fichaAtributoRepository.saveAll(copiaAtributos);
@@ -1753,9 +1771,10 @@ public class FichaService {
         Ficha ficha = fichaRepository.findByIdParaAlterar(fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
         int anterior = ficha.getNivel() != null ? ficha.getNivel() : 1;
-        int novo = nivelConfigRepository
-                .findNivelPorExperiencia(ficha.getJogo().getId(), ficha.getXp() != null ? ficha.getXp() : 0L)
-                .map(nivel -> Math.max(1, nivel.getNivel()))
+        // O dono tem id menor e já foi refeito. Pelo XP copiado, sem o acréscimo dele, o companheiro o passaria
+        int novo = companheirosService.refazerPeloDono(ficha) ? ficha.getNivel()
+                : xpDoNivel.semPerder(ficha, ficha.getXp() != null ? ficha.getXp() : 0L, anterior)
+                .map(nivel -> Math.max(1, nivel))
                 .orElse(anterior);
         if (novo != anterior) {
             ficha.setNivel(novo);

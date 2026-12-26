@@ -258,9 +258,9 @@ class RequisitoDeRenascimentoIntegrationTest extends ContratoMvcTestBase {
     // ---------- jogo novo, cópias e jogo antigo ----------
 
     @Test
-    @DisplayName("Jogo novo nasce com os 11 requisitos; exportar, importar e duplicar os levam")
+    @DisplayName("Jogo novo nasce com os 20 requisitos; exportar, importar e duplicar os levam")
     void jogoNovoECopias() throws Exception {
-        assertThat(requisitosDeRenascimento(jogo.getId())).isEqualTo(11);
+        assertThat(requisitosDeRenascimento(jogo.getId())).isEqualTo(20);
         Long alada = vantagem("Alada X", null);
         exigir(alada, "ASCENSAO", 2).andExpect(status().isCreated());
 
@@ -275,7 +275,7 @@ class RequisitoDeRenascimentoIntegrationTest extends ContratoMvcTestBase {
         SecurityContextHolder.clearContext();
 
         for (Long outro : List.of(copia.getId(), vazio.getId())) {
-            assertThat(requisitosDeRenascimento(outro)).isEqualTo(11);
+            assertThat(requisitosDeRenascimento(outro)).isEqualTo(20);
             assertThat(entityManager.createQuery("select p.valorMinimo from VantagemPreRequisito p "
                             + "where p.vantagem.jogo.id = :jogo and p.tipo = :tipo", Integer.class)
                     .setParameter("jogo", outro).setParameter("tipo", TipoPreRequisito.ASCENSAO)
@@ -293,7 +293,7 @@ class RequisitoDeRenascimentoIntegrationTest extends ContratoMvcTestBase {
         naFicha("renascimentos", 0);
         comprar(previsao).andExpect(status().isCreated());
 
-        doJogo(mestre, true).andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(10)))
+        doJogo(mestre, true).andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(19)))
                 .andExpect(jsonPath("$[?(@.id == %d)].exige".formatted(previsao)).value(contains(2)))
                 .andExpect(jsonPath("$[?(@.id == %d)].personagensQueTem".formatted(previsao)).value(contains(1)))
                 .andExpect(jsonPath("$[?(@.id == %d)]".formatted(editada), empty()));
@@ -302,7 +302,7 @@ class RequisitoDeRenascimentoIntegrationTest extends ContratoMvcTestBase {
         doJogo(mestre, false, previsao).andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(1)));
         doJogo(mestre, false, previsao).andExpect(status().isOk()).andExpect(jsonPath("$", empty()));
         assertThat(requisitosDeRenascimento(jogo.getId())).isEqualTo(1);
-        doJogo(mestre, true).andExpect(jsonPath("$", hasSize(9)));
+        doJogo(mestre, true).andExpect(jsonPath("$", hasSize(18)));
     }
 
     @Test

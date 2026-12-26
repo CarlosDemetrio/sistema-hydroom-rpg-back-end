@@ -7,6 +7,7 @@ import br.com.hydroom.rpg.fichacontrolador.config.defaults.DefaultItensProvider;
 import br.com.hydroom.rpg.fichacontrolador.dto.defaults.ItemConfigDefault;
 import br.com.hydroom.rpg.fichacontrolador.dto.defaults.ItemEfeitoDefault;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoItemEfeito;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoRequisito;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -53,12 +54,15 @@ class CatalogoPorRaridadeTest {
     }
 
     @Test
-    @DisplayName("Os Comuns são os de antes, sem efeito especial")
+    @DisplayName("Os 101 Comuns de antes não mudam; os 15 novos são de classe ou raça; nenhum tem efeito especial")
     void comum() {
-        assertThat(itens).filteredOn(i -> i.raridadeNome().equals("Comum")).hasSize(101).allSatisfy(i -> {
-            assertThat(i.descricao()).doesNotContain("Efeito especial");
-            assertThat(i).isEqualTo(anteriores.get(i.nome()));
-        });
+        var comuns = itens.stream().filter(i -> i.raridadeNome().equals("Comum")).toList();
+        assertThat(comuns).allSatisfy(i -> assertThat(i.descricao()).doesNotContain("Efeito especial"));
+        assertThat(comuns).filteredOn(i -> anteriores.containsKey(i.nome())).hasSize(101)
+                .allSatisfy(i -> assertThat(i).isEqualTo(anteriores.get(i.nome())));
+        assertThat(comuns).filteredOn(i -> !anteriores.containsKey(i.nome())).hasSize(15)
+                .allSatisfy(i -> assertThat(i.requisitos()).as(i.nome())
+                        .anyMatch(r -> r.tipo() == TipoRequisito.CLASSE || r.tipo() == TipoRequisito.RACA));
     }
 
     @Test

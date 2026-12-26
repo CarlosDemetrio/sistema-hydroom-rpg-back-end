@@ -94,6 +94,7 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
                         .formatted(umId("raridade_item_configs"), umId("tipo_item_configs"))), ordem);
         criarAtualizarExcluir(API + "moedas", comJogo("\"nome\":\"Zz\",\"cor\":\"#000000\""), "{\"relacao\":5}");
         criarAtualizarExcluir(API + "npc-dificuldades", comJogo(nomeado + ",\"foco\":\"FISICO\""), ordem);
+        criarAtualizarExcluir(API + "companheiro-modelos", comJogo(nomeado), ordem);
 
         criarAtualizarExcluir(API + "condicoes",
                 comJogo(nomeado + ",\"cor\":\"#000000\",\"duracaoTipo\":\"ATE_RETIRAR\""), ordem);
@@ -105,6 +106,16 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
         criarAtualizarExcluir(doJogo + "pontos-vantagem", comJogo("\"nivel\":90,\"pontosGanhos\":1"),
                 "{\"pontosGanhos\":2}");
         criarAtualizarExcluir(doJogo + "habilidades", "{\"nome\":\"Zz\",\"ordemExibicao\":90}", ordem);
+    }
+
+    @Test
+    @DisplayName("aptidão com condições: criar, trocar e limpar somam uma versão cada")
+    void aptidaoComCondicoes() throws Exception {
+        String condicao = "[{\"grupo\":0,\"tipo\":\"NIVEL\",\"valorMinimo\":%d}]";
+        Long id = novo("aptidoes", "\"nome\":\"Zz\",\"tipoAptidaoId\":%d,\"requisitos\":%s"
+                .formatted(umId("tipo_aptidao"), condicao.formatted(2)));
+        grava(put(API + "aptidoes/{id}", id).content("{\"requisitos\":" + condicao.formatted(3) + "}"));
+        grava(put(API + "aptidoes/{id}", id).content("{\"requisitos\":[]}"));
     }
 
     @Test
@@ -261,6 +272,10 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
         grava(put(url, jogo.getId()).content(
                 "{\"renascimento\":[{\"dadoId\":%d,\"maximo\":2}]}".formatted(umId("dado_prospeccao_config"))));
         grava(put(url, jogo.getId()).content("{\"voltarAoPadrao\":true}"));
+        for (String campo : List.of("\"gloriaPorCiclo\":15", "\"gloriaParaAscender\":0",
+                "\"ganhaCom20\":false", "\"perdeNoFim\":false")) {
+            grava(put(url, jogo.getId()).content("{" + campo + "}"));
+        }
     }
 
     @Test
@@ -305,6 +320,7 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
             }
         }
         assertThat(gravam).containsExactlyInAnyOrder(
+                "AptidaoConfiguracaoService.atualizar",
                 "AptidaoConfiguracaoService.criar",
                 "AtributoConfiguracaoService.criar",
                 "AtributoConfiguracaoService.deletar",
@@ -333,6 +349,7 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
                 "ClassePontosConfigService.deletar",
                 "ClasseVantagemPreDefinidaService.criar",
                 "ClasseVantagemPreDefinidaService.deletar",
+                "CompanheiroModeloConfiguracaoService.criar",
                 "CondicaoConfiguracaoService.criar",
                 "CondicaoConfiguracaoService.criarPadrao",
                 "CondicaoConfiguracaoService.atualizar",
@@ -408,6 +425,7 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
             "ClasseEquipamentoInicialService",
             "ClassePontosConfigService",
             "ClasseVantagemPreDefinidaService",
+            "CompanheiroModeloConfiguracaoService",
             "CondicaoConfiguracaoService",
             "DadoProspeccaoConfiguracaoService",
             "DinheiroInicialService",
@@ -444,7 +462,9 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
             "FichaService",
             "FichaVantagemService",
             "FichaXpService",
+            "JogoService",
             "KitInicialService",
+            "SessaoDoJogoService",
             "ProspeccaoService",
             "VantagemAutoConcessaoService");
 

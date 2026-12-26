@@ -38,7 +38,7 @@ import org.hibernate.annotations.SQLRestriction;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class VantagemPreRequisito extends BaseEntity {
+public class VantagemPreRequisito extends BaseEntity implements Requisito {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

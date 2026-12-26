@@ -29,7 +29,14 @@ Os 16 e 14 px dependem da regra global do FE-23 ("valores que faltavam", item 5)
 </div>
 @if (tela.celular()) { <app-barra-acoes [principal]="acaoCriar()" /> }
 ```
-Tela dentro de outra: `<app-page-header title="…" backRoute="…">` no lugar do `header`. Largura: 1280 px; formulário 608 px (`38rem`). O conteúdo começa na mesma margem do título.
+Tela dentro de outra: `<app-page-header title="…" backRoute="…">` no lugar do `header`. O conteúdo começa na mesma margem do título.
+
+**Largura no computador, por tipo de tela.** Celular (até 767 px): uma coluna, como sempre.
+- Lista com detalhe: sem o painel, até 1280 px (até 720 com 2 colunas ou menos). Com o painel ao lado (de 1440 px em diante), a lista de 3 colunas ou mais ocupa o que sobra; a de até 2 mantém 720, com o painel até 720, encostados e centralizados.
+- Interruptores e opções (Regras do jogo): colunas de 26rem ou mais, até 3.
+- Jogo e participantes, de 1280 px em diante: duas listas lado a lado, cada uma até 40rem, o conjunto centralizado.
+- NPCs: tabela até 60rem. Painel da sessão: até 1600 px, personagens em colunas de 44rem ou mais. Cartões: até 1280 px. Formulário: 38rem. Texto corrido: até 736 px.
+- Numa linha, o ideal é no máximo 400 px entre um dado e o seguinte; nenhuma mudança pode aumentar o vão que já existe.
 **Não faça:** ícone antes do título; subtítulo que repete o título; "Novo" no cabeçalho e na barra ao mesmo tempo; cartão em volta da tela inteira.
 
 ## 4. Cartão

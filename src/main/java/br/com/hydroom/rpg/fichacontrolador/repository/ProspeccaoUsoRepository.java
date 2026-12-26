@@ -24,4 +24,12 @@ public interface ProspeccaoUsoRepository extends JpaRepository<ProspeccaoUso, Lo
     List<ProspeccaoUso> findByFichaProspeccaoFichaJogoIdAndStatus(
             @Param("jogoId") Long jogoId,
             @Param("status") ProspeccaoUsoStatus status);
+
+    /** [ficha, dado, usos de dado da sessão não revertidos]. {@code ficha} 0 é o jogo inteiro. */
+    @Query("SELECT pu.fichaProspeccao.ficha.id, pu.fichaProspeccao.dadoProspeccaoConfig.id, COUNT(pu) "
+            + "FROM ProspeccaoUso pu WHERE pu.fichaProspeccao.ficha.jogo.id = :jogo "
+            + "AND (:ficha = 0L OR pu.fichaProspeccao.ficha.id = :ficha) AND pu.sessao >= :corte "
+            + "AND pu.status <> br.com.hydroom.rpg.fichacontrolador.model.enums.ProspeccaoUsoStatus.REVERTIDO "
+            + "GROUP BY pu.fichaProspeccao.ficha.id, pu.fichaProspeccao.dadoProspeccaoConfig.id")
+    List<Object[]> somarDaSessao(@Param("jogo") Long jogoId, @Param("ficha") long fichaId, @Param("corte") long corte);
 }

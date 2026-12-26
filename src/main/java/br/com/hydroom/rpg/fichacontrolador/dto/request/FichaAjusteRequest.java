@@ -22,5 +22,13 @@ public record FichaAjusteRequest(
         String nome,
 
         /** Sem categoria, vale OUTROS. */
-        CategoriaAjuste categoria
-) {}
+        CategoriaAjuste categoria,
+
+        /** Glória além do máximo do ciclo. */
+        Boolean passarPorCima
+) {
+    public FichaAjusteRequest(AlvoEfeito alvo, Long alvoConfigId, Integer valor, String nome,
+                              CategoriaAjuste categoria) {
+        this(alvo, alvoConfigId, valor, nome, categoria, null);
+    }
+}

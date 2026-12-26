@@ -4,6 +4,8 @@ import br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import jakarta.validation.Valid;
+import java.util.List;
 
 /**
  * Request DTO para criar uma nova aptidão.
@@ -28,5 +30,9 @@ public record CreateAptidaoRequest(
     @Size(max = 500, message = "Descrição deve ter no máximo 500 caracteres")
     String descricao,
 
-    Integer ordemExibicao
+    Integer ordemExibicao,
+
+    /** Ausente ou nulo mantém; lista vazia limpa; lista troca tudo. */
+    @Size(max = 30, message = "Use no máximo 30 condições.")
+    List<@NotNull @Valid AptidaoRequisitoRequest> requisitos
 ) {}

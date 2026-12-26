@@ -4,6 +4,9 @@ import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.CreateAptida
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.UpdateAptidaoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.configuracao.AptidaoResponse;
 import br.com.hydroom.rpg.fichacontrolador.mapper.configuracao.AptidaoConfigMapper;
+import br.com.hydroom.rpg.fichacontrolador.mapper.configuracao.AptidaoRequisitoMapper;
+import br.com.hydroom.rpg.fichacontrolador.service.VisibilidadeDeVantagens;
+import br.com.hydroom.rpg.fichacontrolador.service.configuracao.AptidaoRequisitoService;
 import br.com.hydroom.rpg.fichacontrolador.model.AptidaoConfig;
 import br.com.hydroom.rpg.fichacontrolador.model.Jogo;
 import br.com.hydroom.rpg.fichacontrolador.model.TipoAptidao;
@@ -27,6 +30,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.function.Predicate;
 
 /**
  * Controller REST para gerenciamento de Aptidões.
@@ -51,6 +55,20 @@ public class AptidaoController {
     private final JogoService jogoService;
     private final AptidaoConfigMapper mapper;
     private final ReordenacaoService reordenacaoService;
+    private final AptidaoRequisitoService requisitoService;
+    private final AptidaoRequisitoMapper requisitoMapper;
+    private final VisibilidadeDeVantagens visibilidade;
+
+    private AptidaoResponse resposta(AptidaoConfig aptidao) {
+        return mapper.toResponse(aptidao, requisitoMapper.toResponse(
+                requisitoService.daAptidao(aptidao.getId()), segredo(aptidao.getJogo().getId())));
+    }
+
+    /** A visão da pessoa só é lida se alguma condição for de vantagem. */
+    private Predicate<Long> segredo(Long jogoId) {
+        var visao = visibilidade.adiada(jogoId);
+        return id -> !visao.get().ve(id);
+    }
 
     @PutMapping("/reordenar")
     @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('JOGO', #jogoId)")
@@ -88,8 +106,11 @@ public class AptidaoController {
         } else {
             aptidoes = configuracaoService.listar(jogoId, nome);
         }
+        var requisitos = requisitoService.doJogo(jogoId);
+        var segredo = segredo(jogoId);
         List<AptidaoResponse> response = aptidoes.stream()
-            .map(mapper::toResponse)
+            .map(a -> mapper.toResponse(a,
+                    requisitoMapper.toResponse(requisitos.getOrDefault(a.getId(), List.of()), segredo)))
             .toList();
 
         log.info("Total de aptidões encontradas: {}", response.size());
@@ -110,7 +131,7 @@ public class AptidaoController {
 
         log.info("Buscando aptidão ID: {}", id);
         AptidaoConfig aptidao = configuracaoService.buscarPorId(id);
-        return ResponseEntity.ok(mapper.toResponse(aptidao));
+        return ResponseEntity.ok(resposta(aptidao));
     }
 
     @PostMapping
@@ -143,12 +164,12 @@ public class AptidaoController {
         aptidao.setJogo(jogo);
         aptidao.setTipoAptidao(tipoAptidao);
 
-        AptidaoConfig criada = configuracaoService.criar(aptidao);
+        AptidaoConfig criada = configuracaoService.criar(aptidao, request.requisitos());
         log.info("Aptidão criada com sucesso. ID: {}, Nome: {}", criada.getId(), criada.getNome());
 
         return ResponseEntity
             .status(HttpStatus.CREATED)
-            .body(mapper.toResponse(criada));
+            .body(resposta(criada));
     }
 
     @PutMapping("/{id}")
@@ -187,10 +208,10 @@ public class AptidaoController {
 
         mapper.updateEntity(request, aptidao);
 
-        AptidaoConfig atualizada = configuracaoService.atualizar(id, aptidao);
+        AptidaoConfig atualizada = configuracaoService.atualizar(id, aptidao, request.requisitos());
         log.info("Aptidão ID: {} atualizada com sucesso", id);
 
-        return ResponseEntity.ok(mapper.toResponse(atualizada));
+        return ResponseEntity.ok(resposta(atualizada));
     }
 
     @DeleteMapping("/{id}")

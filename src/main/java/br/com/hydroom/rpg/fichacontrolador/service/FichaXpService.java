@@ -123,6 +123,7 @@ public class FichaXpService {
         for (int n = nivelAntes + 1; n <= nivelDepois; n++) {
             vantagemAutoConcessaoService.concederVantagensParaNivel(ficha, n);
         }
+        companheirosService.crescer(ficha, nivelAntes);
         fichaService.recalcularFicha(fichaId);
         boolean recuperou = recuperacaoDoNivel.aposMudarDeNivel(ficha, nivelAntes);
 

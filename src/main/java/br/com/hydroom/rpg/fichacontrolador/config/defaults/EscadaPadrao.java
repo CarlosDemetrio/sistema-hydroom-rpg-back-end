@@ -8,6 +8,9 @@ public final class EscadaPadrao {
     /** Faces do dado de cada etapa, na ordem. */
     public static final List<Integer> FACES = List.of(4, 6, 8, 10, 12);
 
+    public static final int GLORIA_POR_CICLO = 10;
+    public static final int GLORIA_PARA_ASCENDER = 10;
+
     private EscadaPadrao() {
     }
 }

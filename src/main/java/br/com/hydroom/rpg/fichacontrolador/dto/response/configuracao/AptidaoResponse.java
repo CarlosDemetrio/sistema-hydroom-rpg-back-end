@@ -1,6 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.dto.response.configuracao;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * Response DTO para Aptidão.
@@ -26,5 +27,7 @@ public record AptidaoResponse(
     String descricao,
     Integer ordemExibicao,
     LocalDateTime dataCriacao,
-    LocalDateTime dataUltimaAtualizacao
+    LocalDateTime dataUltimaAtualizacao,
+    /** Nunca nulo, em ordem de grupo e id. */
+    List<AptidaoRequisitoResponse> requisitos
 ) {}

@@ -494,6 +494,66 @@ class ConfigExportImportServiceIntegrationTest {
                 .hasMessageContaining("Insólitus Extra");
     }
 
+    @Test
+    @DisplayName("condições de aptidão vão e voltam com os grupos")
+    void condicoesDeAptidaoVaoEVoltam() {
+        Jogo origem = jogoCompleto("Origem das condições");
+        entityManager.flush();
+        entityManager.clear();
+        ConfigExportResponse arquivo = configExportImportService.exportar(origem.getId());
+
+        configExportImportService.importar(jogoB.getId(), comoArquivo(arquivo));
+        entityManager.flush();
+        entityManager.clear();
+
+        assertThat(condicoes(jogoB.getId())).isNotEmpty().isEqualTo(condicoes(origem.getId()));
+    }
+
+    @Test
+    @DisplayName("alvo que falta fica de fora, arquivo antigo não apaga e o impossível entra sem condições")
+    void condicoesComAlvoQueFalta() {
+        String arquivo = """
+                {"atributos":[],"tiposAptidao":[{"nome":"Física"}],"aptidoes":[
+                   {"nome":"A","tipoAptidaoNome":"Física","requisitos":[
+                      {"grupo":0,"tipo":"NIVEL","valorMinimo":2},
+                      {"grupo":1,"tipo":"ATRIBUTO","atributoNome":"Não existe","valorMinimo":3}]},
+                   {"nome":"B","tipoAptidaoNome":"Física","requisitos":[
+                      {"grupo":0,"tipo":"APTIDAO","aptidaoNome":"C","valorMinimo":1}]},
+                   {"nome":"C","tipoAptidaoNome":"Física","requisitos":[
+                      {"grupo":0,"tipo":"APTIDAO","aptidaoNome":"B","valorMinimo":1}]}],
+                 "bonus":[],"classes":[],"dadosProspeccao":[],"generos":[],"indoles":[],"membrosCorpo":[],
+                 "niveis":[],"presencas":[],"racas":[],"vantagens":[]}
+                """;
+
+        configExportImportService.importar(jogoB.getId(), objectMapper.readValue(arquivo, ConfigImportRequest.class));
+        entityManager.flush();
+        entityManager.clear();
+
+        // B entra enquanto C ainda não pede nada; C fecharia o ciclo e entra sem condições
+        assertThat(condicoes(jogoB.getId())).containsExactly("A 0 NIVEL 2", "B 0 APTIDAO 1");
+
+        excluir(porNome(AptidaoConfig.class, jogoB.getId(), "A"));
+        String antigo = """
+                {"atributos":[],"tiposAptidao":[],"aptidoes":[{"nome":"A","tipoAptidaoNome":"Física"}],
+                 "bonus":[],"classes":[],"dadosProspeccao":[],"generos":[],"indoles":[],"membrosCorpo":[],
+                 "niveis":[],"presencas":[],"racas":[],"vantagens":[]}
+                """;
+        configExportImportService.importar(jogoB.getId(), objectMapper.readValue(antigo, ConfigImportRequest.class));
+        entityManager.flush();
+        entityManager.clear();
+
+        assertThat(condicoes(jogoB.getId())).contains("A 0 NIVEL 2");
+    }
+
+    private List<String> condicoes(Long jogoId) {
+        return entityManager.createQuery("SELECT r FROM AptidaoRequisito r WHERE r.aptidaoConfig.jogo.id = :id "
+                        + "ORDER BY r.aptidaoConfig.nome, r.grupo, r.tipo", AptidaoRequisito.class)
+                .setParameter("id", jogoId).getResultList().stream()
+                .map(r -> r.getAptidaoConfig().getNome() + " " + r.getGrupo() + " " + r.getTipo() + " "
+                        + (r.getValorMinimo() != null ? r.getValorMinimo() : r.getNivelMinimo()))
+                .toList();
+    }
+
     private Jogo jogoCompleto(String nome) {
         Jogo jogo = jogoService.criarJogo(CriarJogoRequest.builder().nome(nome).build());
         entityManager.flush();

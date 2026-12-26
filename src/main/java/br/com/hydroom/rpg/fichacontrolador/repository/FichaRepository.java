@@ -354,4 +354,11 @@ public interface FichaRepository extends JpaRepository<Ficha, Long> {
     @Query("SELECT f FROM Ficha f WHERE f.donoFichaId = :donoId ORDER BY f.id")
     List<Ficha> travarCompanheiros(@Param("donoId") Long donoId);
 
+    /** Personagem em jogo que renasceu ou ascendeu. NPC e companheiro não contam. */
+    @Query("SELECT COUNT(f) > 0 FROM Ficha f WHERE f.jogo.id = :jogoId AND f.isNpc = false "
+            + "AND f.donoFichaId IS NULL AND f.status IN ("
+            + "br.com.hydroom.rpg.fichacontrolador.model.enums.FichaStatus.ATIVA, "
+            + "br.com.hydroom.rpg.fichacontrolador.model.enums.FichaStatus.COMPLETA) "
+            + "AND (COALESCE(f.renascimentos, 0) > 0 OR COALESCE(f.ascensoes, 0) > 0)")
+    boolean existeRenascidoEmJogo(@org.springframework.data.repository.query.Param("jogoId") Long jogoId);
 }

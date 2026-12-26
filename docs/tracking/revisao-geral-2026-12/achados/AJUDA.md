@@ -271,11 +271,17 @@ Até o BE-2 integrado, sem a frase do membro perdido.
 `config.regras.carga.penalidade`
 **Excesso de peso.** Quem passa do limite de carga perde os números da faixa mais alta que alcançou; as faixas não somam. Carregar exatamente o limite não tira nada. *Ex.:* com limite de 32 kg, a faixa de 150% vale acima de 48 kg.
 
+`config.regras.entradaComAprovacao`
+**Entrar com aprovação.** Desligado, quem tem a conta liberada toca em Entrar e já joga. Ligado, a pessoa só pede e você aprova ou recusa. Quem foi banido não entra de nenhum jeito. *Ex.:* ligue se o jogo é só do seu grupo.
+
 `config.regras.modoCusto` ⏳
 **Custo de vantagem.** "Total": a fórmula dá o custo de chegar ao nível. "Por nível": cada nível é pago à parte e somado. *Ex.:* "nivel * 2" até o nível 3 custa 6 no total, ou 12 por nível.
 
 `config.regras.danoMembro` ⏳
 **Usar dano por membro.** Ligado, dá para anotar dano em cada parte do corpo. Desligado, só existe a vida total e nada é apagado. *Ex.:* religar traz os 7 membros de volta.
+
+`config.regras.escada` ⏳(FE-154)
+**Renascimento e ascensão.** Cada renascimento troca o dado de prospecção por um maior. Depois do último vêm as ascensões, que só avançam com a Glória do ciclo. *Ex.:* 2º renascimento: até 6 prospecções de d6 por sessão.
 
 `config.regras.danoAfetaVida` ⏳
 **Dano no membro tira da vida.** Ligado, o mesmo dano sai do membro e da vida total. *Ex.:* 5 no braço tiram 5 do braço e 5 da vida.
@@ -288,6 +294,9 @@ Até o BE-2 integrado, sem a frase do membro perdido.
 
 `jogo.avisos` ⏳(FE-15)
 **Avisos do jogo.** Mostram o que falta ou não bate na configuração. "Resolver" leva à tela certa. *Ex.:* 2 itens impedem criar fichas.
+
+`painel.encerrarSessao`
+**Encerrar a sessão.** Toque aqui quando o jogo do dia acabar. As prospecções ganhas com o 20 valem só até lá.
 
 `painel.xp` · diálogo "Dar XP"
 **Experiência.** O XP soma ao que o personagem já tem e o nível sobe sozinho. Os pontos novos ficam esperando o jogador distribuir. *Ex.:* 2500 + 500 = 3000 XP.
@@ -406,7 +415,7 @@ Valores opcionais: `{atributo}`, `{formula}`, `{unidade}`, se a tela mostrar o �
 **Membros do corpo.** Toque na parte atingida para anotar o dano. Com dano igual ou maior que a vida dela, o membro fica perdido. *Ex.:* braço com 9 e 9 de dano: perdido.
 
 `sessao.prospeccao`
-**Dados de prospecção.** São dados extras e raros que o Mestre entrega. Ao usar um, some o resultado à jogada e o Mestre confirma. *Ex.:* você tem 2 d6; usando 1, sobra 1.
+**Dados de prospecção.** São dados extras e raros que o Mestre entrega. Ao usar um, some o resultado à jogada e o Mestre confirma. Quem renasceu toca em "Tirei 20" quando tirar 20 no dado da mesa (o do aplicativo não conta) e ganha uma, que pode se perder no fim da sessão. *Ex.:* você tem 2 d6; usando 1, sobra 1.
 
 `sessao.combate` · "Números de combate"
 **Números de combate.** São seus bônus e ímpetos, para somar nas jogadas. *Ex.:* bônus 6 com 12 no dado dá 18.

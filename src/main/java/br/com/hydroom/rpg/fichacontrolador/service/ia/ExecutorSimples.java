@@ -61,7 +61,7 @@ class ExecutorSimples<T extends BaseEntity & ConfiguracaoEntity, C, U> implement
 
     @Override
     public Efeito criar(Long jogoId, String nome, Map<String, Object> campos) {
-        apoio.conferirCampos(campos, aceitos, "");
+        apoio.conferirCampos(campos, camposAceitos(), "");
         if (campos.get("nome") != null && !campos.get("nome").equals(nome)) {
             throw new CampoRecusadoException("nome", "A operação traz dois nomes diferentes", "Mande o nome uma vez só");
         }
@@ -81,7 +81,7 @@ class ExecutorSimples<T extends BaseEntity & ConfiguracaoEntity, C, U> implement
 
     @Override
     public Efeito alterar(Long jogoId, String nome, Map<String, Object> campos) {
-        apoio.conferirCampos(campos, aceitos, "");
+        apoio.conferirCampos(campos, camposAceitos(), "");
         if (campos.isEmpty()) {
             throw new CampoRecusadoException(null, "Nenhum campo para mudar", "Diga em campos o que muda");
         }

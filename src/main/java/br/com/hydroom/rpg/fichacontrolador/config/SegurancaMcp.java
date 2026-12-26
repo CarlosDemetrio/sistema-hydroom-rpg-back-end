@@ -1,6 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.config;
 
 import br.com.hydroom.rpg.fichacontrolador.filter.ChaveMcpFilter;
+import br.com.hydroom.rpg.fichacontrolador.service.ia.AutorizacoesIa;
 import br.com.hydroom.rpg.fichacontrolador.service.ia.ConexaoIaService;
 import jakarta.servlet.DispatcherType;
 import org.springframework.beans.factory.annotation.Value;
@@ -13,7 +14,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
 
-/** O /mcp é outra porta: entra com a chave da conexão, e nunca com a sessão do site. */
+/** O /mcp é outra porta: entra com a chave da conexão ou o token do login, e nunca com a sessão do site. */
 @Configuration
 public class SegurancaMcp {
 
@@ -21,9 +22,10 @@ public class SegurancaMcp {
 
     @Bean
     @Order(1)
-    public SecurityFilterChain mcpFilterChain(HttpSecurity http, ConexaoIaService conexoes, RateLimitConfig limites,
+    public SecurityFilterChain mcpFilterChain(HttpSecurity http, ConexaoIaService conexoes,
+                                              AutorizacoesIa autorizacoes, RateLimitConfig limites,
                                               @Value("${app.frontend.url}") String site) {
-        ChaveMcpFilter chave = new ChaveMcpFilter(conexoes, limites, site.replaceAll("/+$", ""));
+        ChaveMcpFilter chave = new ChaveMcpFilter(conexoes, autorizacoes, limites, site.replaceAll("/+$", ""));
         return http
                 .securityMatcher("/mcp", METADADOS)
                 .csrf(AbstractHttpConfigurer::disable)
@@ -32,7 +34,6 @@ public class SegurancaMcp {
                 .sessionManagement(sessao -> sessao.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(pedido -> pedido
                         .dispatcherTypeMatchers(DispatcherType.ASYNC, DispatcherType.ERROR).permitAll()
-                        // Ainda não há OAuth: 404 diz isso ao cliente; 401 o faria procurar um login
                         .requestMatchers(METADADOS).permitAll()
                         .anyRequest().authenticated())
                 .addFilterBefore(chave, AnonymousAuthenticationFilter.class)

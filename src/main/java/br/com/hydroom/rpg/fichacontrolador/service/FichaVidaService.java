@@ -676,17 +676,17 @@ public class FichaVidaService {
      * Atualiza a quantidade de um dado de prospecção específico da ficha.
      *
      * <p>Regras:</p>
-     * <ul>
-     *   <li>Mestre pode atualizar qualquer ficha do seu jogo.</li>
-     *   <li>Jogador só pode atualizar suas próprias fichas.</li>
-     * </ul>
+     * <p>Apenas o Mestre do jogo.</p>
      */
     @Transactional
     public Ficha atualizarProspeccao(Long fichaId, AtualizarProspeccaoRequest request) {
         Ficha ficha = fichaRepository.findById(fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
 
-        verificarAcessoEscrita(ficha);
+        if (!jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                ficha.getJogo().getId(), getUsuarioAtual().getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO)) {
+            throw new ForbiddenException("Só o Mestre define a quantidade de prospecção.");
+        }
         partesDoJogoService.exigir(ficha.getJogo().getId(), ParteDoJogo.PROSPECCAO);
 
         FichaProspeccao fichaProspeccao = fichaProspeccaoRepository

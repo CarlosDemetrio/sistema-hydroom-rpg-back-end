@@ -2,14 +2,16 @@
 
 *Quem pode fazer o quê, e quem decide?*
 
-Quem decide é sempre o servidor, a cada pedido. São duas portas: o **administrador** libera a conta no sistema, e o **Mestre** libera a pessoa em cada jogo.
+Quem decide é sempre o servidor, a cada pedido. São duas portas: o **administrador** libera a conta no sistema, e a pessoa entra em cada jogo. O **Mestre** pode exigir a própria aprovação.
 
 ```mermaid
 flowchart TD
     A[Entra com o Google] --> B[Conta em espera]
     B -- administrador aprova --> C[Conta liberada]
-    C -- pede para entrar --> D[Pedido em um jogo]
-    D -- Mestre aprova --> E[Joga]
+    C -- toca em Entrar --> D{O jogo pede aprovação?}
+    D -- não --> E[Joga]
+    D -- sim --> F[Pedido em um jogo]
+    F -- Mestre aprova --> E
 ```
 
 ## Primeira porta: a conta
@@ -24,15 +26,17 @@ Ao aprovar, o administrador escolhe o papel da conta:
 
 | Papel da conta | O que ganha |
 |---|---|
-| Jogador | Pedir para entrar em jogos |
+| Jogador | Entrar em jogos |
 | Mestre | O mesmo, e criar os próprios jogos |
 
 ## Segunda porta: o jogo
 
+Quem ainda não entrou não vê o jogo por dentro. Em Regras do jogo, o Mestre escolhe se a entrada é direta, que é o padrão, ou só com a aprovação dele.
+
 O papel da conta não abre jogo nenhum. **Dentro de cada jogo vale a participação nele.** Marina é Mestre em "O Farol de Ambrel" porque criou o jogo; no jogo de outra pessoa, seria jogadora.
 
 ![Tela do jogo O Farol de Ambrel com o pedido de Caio, os botões Aprovar e Recusar, e Lívia já aprovada](imagens/pedido-de-entrada-computador.webp)
-*Caio pediu para entrar. Até Marina aprovar, ele não abre o jogo nem as fichas.*
+*Num jogo com aprovação, Caio pediu para entrar. Até Marina aprovar, ele não abre o jogo nem as fichas.*
 
 | No jogo | Mestre | Jogador aprovado |
 |---|---|---|
@@ -42,7 +46,7 @@ O papel da conta não abre jogo nenhum. **Dentro de cada jogo vale a participaç
 | Dar XP | Sim | Não |
 | Aprovar, remover e banir | Sim | Não |
 
-Quem foi recusado ou removido pode pedir de novo. Quem foi banido, não: só volta se o Mestre desfizer.
+Quem foi recusado ou removido pode tentar de novo. Quem foi banido, não: só volta se o Mestre desfizer.
 
 ## O que acontece quando não pode
 
@@ -61,7 +65,7 @@ A situação da conta é lida do banco a cada pedido. Por isso, uma aprovação 
 | Primeiro login e conta nova | `CustomOAuth2UserService` |
 | Conta em espera ou bloqueada | `RefreshAuthoritiesFilter` |
 | Participação no jogo e dono da ficha | `AuthorizationService` |
-| Pedir, aprovar, remover e banir | `JogoParticipanteService` |
+| Entrar, aprovar, remover e banir | `JogoParticipanteService` |
 
 Endereço novo precisa dizer quem pode usá-lo. `ContaPendenteIntegrationTest` percorre todas as rotas e falha se alguma atender uma conta em espera.
 

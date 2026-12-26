@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.AptidaoRequisitoRequest;
 import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
 import br.com.hydroom.rpg.fichacontrolador.model.AptidaoConfig;
 import br.com.hydroom.rpg.fichacontrolador.model.TipoAptidao;
@@ -24,8 +25,30 @@ import java.util.List;
 @Slf4j
 public class AptidaoConfiguracaoService extends AbstractConfiguracaoService<AptidaoConfig, ConfiguracaoAptidaoRepository> {
 
-    public AptidaoConfiguracaoService(ConfiguracaoAptidaoRepository repository) {
+    private final AptidaoRequisitoService requisitoService;
+
+    public AptidaoConfiguracaoService(ConfiguracaoAptidaoRepository repository,
+                                      AptidaoRequisitoService requisitoService) {
         super(repository, "Aptidão");
+        this.requisitoService = requisitoService;
+    }
+
+    /** {@code requisitos} nulo não mexe nas condições. */
+    @Transactional
+    public AptidaoConfig criar(AptidaoConfig nova, List<AptidaoRequisitoRequest> requisitos) {
+        return comRequisitos(criar(nova), requisitos);
+    }
+
+    @Transactional
+    public AptidaoConfig atualizar(Long id, AptidaoConfig dados, List<AptidaoRequisitoRequest> requisitos) {
+        return comRequisitos(atualizar(id, dados), requisitos);
+    }
+
+    private AptidaoConfig comRequisitos(AptidaoConfig aptidao, List<AptidaoRequisitoRequest> requisitos) {
+        if (requisitos != null) {
+            requisitoService.trocar(aptidao, requisitos);
+        }
+        return aptidao;
     }
 
     @Override

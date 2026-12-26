@@ -51,6 +51,9 @@ class JogoParticipanteServiceIntegrationTest {
     @Autowired
     private UsuarioRepository usuarioRepository;
 
+    @Autowired
+    private br.com.hydroom.rpg.fichacontrolador.repository.RegrasJogoRepository regrasJogoRepository;
+
     private static final AtomicInteger counter = new AtomicInteger(1);
 
     private Usuario mestre;
@@ -94,6 +97,10 @@ class JogoParticipanteServiceIntegrationTest {
             .role(RoleJogo.MESTRE)
             .status(StatusParticipante.APROVADO)
             .build());
+
+        // Estes casos são do fluxo com aprovação do Mestre
+        regrasJogoRepository.save(br.com.hydroom.rpg.fichacontrolador.model.RegrasJogo.builder()
+            .jogo(jogo).entradaComAprovacao(true).build());
     }
 
     @AfterEach

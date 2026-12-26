@@ -15,5 +15,6 @@ public record RegrasJogoResponse(boolean usaDanoPorMembro, boolean danoMembroAfe
                                  boolean subirNivelRecupera, int dadoTeste,
                                  EvolucaoCompanheiro evolucaoCompanheiro,
                                  /* Nulo é sem limite */
-                                 Integer limiteCompanheiros) {
+                                 Integer limiteCompanheiros,
+                                 boolean entradaComAprovacao) {
 }

@@ -51,6 +51,7 @@ public class PacoteRegrasService {
     private final HabilidadeConfigService habilidades;
     private final PartesDoJogoService partesDoJogoService;
     private final VisibilidadeDeVantagens visibilidade;
+    private final AptidaoRequisitoService requisitosDeAptidao;
     private final ItemConfigService itens;
     private final RaridadeItemConfigService raridadesItem;
     private final TipoItemConfigService tiposItem;
@@ -104,7 +105,9 @@ public class PacoteRegrasService {
             RegrasJogoResponse regras,
             List<FaixaCargaResponse> faixasCarga,
             EvolucaoCompanheiro evolucaoCompanheiro,
-            Integer limiteCompanheiros
+            Integer limiteCompanheiros,
+            /* Por id de aptidão; o segredo é filtrado na resposta */
+            Map<Long, List<AptidaoRequisito>> requisitosDeAptidao
     ) {}
 
     /**
@@ -187,7 +190,8 @@ public class PacoteRegrasService {
                 regrasJogo.buscar(jogoId),
                 regrasJogo.faixasDeCarga(jogoId),
                 partes.evolucaoCompanheiro(),
-                partes.limiteCompanheiros());
+                partes.limiteCompanheiros(),
+                requisitosDeAptidao.doJogo(jogoId));
     }
 
     /** Mesma saída de buscar dono por dono: na ordem dos donos e, em cada um, na ordem recebida. */

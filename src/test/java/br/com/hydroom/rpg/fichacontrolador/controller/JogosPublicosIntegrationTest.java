@@ -37,4 +37,28 @@ class JogosPublicosIntegrationTest extends ContratoMvcTestBase {
         como(mestre, delete("/api/v1/jogos/{id}", jogo.getId())).andExpect(status().isNoContent());
         como(jogador, get(url)).andExpect(jsonPath("$[?(@.id == %d)]".formatted(jogo.getId()), empty()));
     }
+
+    @Test
+    @DisplayName("Mostra o nome do Mestre aprovado, nunca o do banido")
+    void mestreBanidoNaoDaNome() throws Exception {
+        participar(jogo, criarUsuario("Segundo Mestre", "MESTRE"), RoleJogo.MESTRE, StatusParticipante.APROVADO);
+        sincronizar();
+        entityManager.createQuery("UPDATE JogoParticipante p SET p.status = :banido WHERE p.usuario.id = :quem")
+                .setParameter("banido", StatusParticipante.BANIDO).setParameter("quem", mestre.getId())
+                .executeUpdate();
+        entityManager.clear();
+
+        como(criarUsuario("Visitante", "JOGADOR"), get("/api/v1/jogos/publicos"))
+                .andExpect(jsonPath("$[?(@.id == %d)].nomeMestre".formatted(jogo.getId()),
+                        org.hamcrest.Matchers.contains("Segundo Mestre")));
+
+        entityManager.createQuery("UPDATE JogoParticipante p SET p.status = :banido WHERE p.jogo.id = :jogo")
+                .setParameter("banido", StatusParticipante.BANIDO).setParameter("jogo", jogo.getId())
+                .executeUpdate();
+        entityManager.clear();
+
+        como(criarUsuario("Outro visitante", "JOGADOR"), get("/api/v1/jogos/publicos"))
+                .andExpect(jsonPath("$[?(@.id == %d)].nomeMestre".formatted(jogo.getId()),
+                        org.hamcrest.Matchers.contains(org.hamcrest.Matchers.nullValue())));
+    }
 }

@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.dto.response;
 
+import java.util.List;
+
 /**
  * DTO de resposta para os valores de uma aptidão de uma ficha.
  */
@@ -10,5 +12,6 @@ public record FichaAptidaoResponse(
     Integer base,
     Integer sorte,
     Integer classe,
-    Integer total
+    Integer total,
+    List<RequisitoDaFichaResponse> requisitos
 ) {}

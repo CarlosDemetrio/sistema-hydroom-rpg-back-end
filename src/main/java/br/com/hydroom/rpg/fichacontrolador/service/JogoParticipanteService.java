@@ -34,14 +34,17 @@ import java.util.Optional;
 @Slf4j
 public class JogoParticipanteService {
 
+    private static final String BANIDO_DO_JOGO = "Você foi banido deste jogo pelo Mestre.";
+
     private final JogoParticipanteRepository participanteRepository;
     private final JogoRepository jogoRepository;
     private final UsuarioRepository usuarioRepository;
     private final Eventos eventos;
+    private final PartesDoJogoService partesDoJogoService;
     private final ConexaoIaService conexoesIa;
 
     /**
-     * Jogador solicita entrada em um jogo. Status inicial: PENDENTE.
+     * Jogador entra em um jogo. Nasce APROVADO, ou PENDENTE se o jogo pede a aprovação do Mestre.
      *
      * <p>Implementa a strategy "Reactivate": reutiliza o registro existente (incluindo soft-deleted)
      * em vez de criar um novo, preservando a unique constraint (jogo_id, usuario_id).</p>
@@ -49,7 +52,8 @@ public class JogoParticipanteService {
     @Transactional
     public JogoParticipante solicitar(Long jogoId) {
         Usuario usuario = getUsuarioAtual();
-        Jogo jogo = jogoRepository.findById(jogoId)
+        // Trava o jogo: dois toques juntos não criam duas linhas
+        Jogo jogo = jogoRepository.findByIdParaAlterar(jogoId)
             .orElseThrow(() -> new ResourceNotFoundException("Jogo", jogoId));
 
         // Vale em qualquer situação: a linha de Mestre não pode virar pedido de entrada
@@ -61,29 +65,33 @@ public class JogoParticipanteService {
             .findByJogoIdAndUsuarioIdIncluindoRemovidos(jogoId, usuario.getId());
 
         if (existente.filter(p -> StatusParticipante.BANIDO.equals(p.getStatus())).isPresent()) {
-            throw new ConflictException("Você foi banido deste jogo pelo Mestre.");
+            throw new ConflictException(BANIDO_DO_JOGO);
         }
         // Mestre removido volta como Jogador: só a linha de JOGADOR é reativada
         existente = participanteRepository.findJogadorIncluindoRemovidos(jogoId, usuario.getId());
+
+        boolean comAprovacao = partesDoJogoService.doJogo(jogoId).entradaComAprovacao();
+        StatusParticipante novo = comAprovacao ? StatusParticipante.PENDENTE : StatusParticipante.APROVADO;
+        String aviso = comAprovacao ? "pediu para entrar no jogo" : "entrou no jogo";
 
         if (existente.isPresent()) {
             JogoParticipante p = existente.get();
 
             if (StatusParticipante.BANIDO.equals(p.getStatus())) {
-                throw new ConflictException("Você foi banido deste jogo pelo Mestre.");
+                throw new ConflictException(BANIDO_DO_JOGO);
             }
             if (StatusParticipante.APROVADO.equals(p.getStatus()) && p.isActive()) {
                 throw new ConflictException("Você já é participante aprovado deste jogo.");
             }
-            if (StatusParticipante.PENDENTE.equals(p.getStatus()) && p.isActive()) {
+            if (comAprovacao && StatusParticipante.PENDENTE.equals(p.getStatus()) && p.isActive()) {
                 throw new ConflictException("Você já possui uma solicitação pendente neste jogo.");
             }
 
-            // REJEITADO ativo ou REMOVIDO (soft-deleted, não-BANIDO) — reativar registro
-            p.setStatus(StatusParticipante.PENDENTE);
+            // Pendente sem a chave, REJEITADO ou REMOVIDO (soft-deleted, não-BANIDO): reativar registro
+            p.setStatus(novo);
             p.restore();
             log.info("Reativando participação {} para usuário {} no jogo {}", p.getId(), usuario.getId(), jogoId);
-            eventos.participantes(jogoId, usuario.getId(), "pediu para entrar no jogo");
+            eventos.participantes(jogoId, usuario.getId(), aviso);
             return participanteRepository.save(p);
         }
 
@@ -91,12 +99,13 @@ public class JogoParticipanteService {
             .jogo(jogo)
             .usuario(usuario)
             .role(RoleJogo.JOGADOR)
-            .status(StatusParticipante.PENDENTE)
+            .status(novo)
             .build();
 
-        log.info("Usuário {} solicitou entrada no jogo {}", usuario.getId(), jogoId);
-        eventos.participantes(jogoId, usuario.getId(), "pediu para entrar no jogo");
-        return participanteRepository.save(participante);
+        log.info("Usuário {} entrou no jogo {} como {}", usuario.getId(), jogoId, novo);
+        participante = participanteRepository.save(participante);
+        eventos.participantes(jogoId, usuario.getId(), aviso);
+        return participante;
     }
 
     /**
@@ -104,6 +113,7 @@ public class JogoParticipanteService {
      */
     @Transactional
     public JogoParticipante aprovar(Long jogoId, Long participanteId) {
+        travarJogo(jogoId);
         Usuario mestre = getUsuarioAtual();
         assertMestre(jogoId, mestre.getId());
 
@@ -121,6 +131,7 @@ public class JogoParticipanteService {
      */
     @Transactional
     public JogoParticipante rejeitar(Long jogoId, Long participanteId) {
+        travarJogo(jogoId);
         Usuario mestre = getUsuarioAtual();
         assertMestre(jogoId, mestre.getId());
 
@@ -210,6 +221,7 @@ public class JogoParticipanteService {
      */
     @Transactional
     public void cancelarSolicitacao(Long jogoId) {
+        travarJogo(jogoId);
         Usuario usuario = getUsuarioAtual();
 
         JogoParticipante participante = participanteRepository
@@ -230,7 +242,9 @@ public class JogoParticipanteService {
      */
     @Transactional
     public JogoParticipante entrarComoJogador(Long jogoId) {
+        travarJogo(jogoId);
         Usuario usuario = getUsuarioAtual();
+        recusarBanido(jogoId, usuario.getId());
 
         participanteRepository.findByJogoIdAndUsuarioIdAndRole(jogoId, usuario.getId(), RoleJogo.JOGADOR)
             .ifPresent(jp -> { throw new ConflictException("Você já está inscrito como Jogador neste jogo."); });
@@ -260,7 +274,9 @@ public class JogoParticipanteService {
      */
     @Transactional
     public void sairComoJogador(Long jogoId) {
+        travarJogo(jogoId);
         Usuario usuario = getUsuarioAtual();
+        recusarBanido(jogoId, usuario.getId());
 
         participanteRepository
             .findByJogoIdAndUsuarioIdAndRole(jogoId, usuario.getId(), RoleJogo.JOGADOR)
@@ -270,6 +286,13 @@ public class JogoParticipanteService {
                 eventos.participantes(jogoId, usuario.getId(), "saiu do papel de jogador");
                 log.info("Mestre {} saiu como Jogador do jogo {}", usuario.getId(), jogoId);
             });
+    }
+
+    private void recusarBanido(Long jogoId, Long usuarioId) {
+        if (participanteRepository.findJogadorIncluindoRemovidos(jogoId, usuarioId)
+                .filter(p -> StatusParticipante.BANIDO.equals(p.getStatus())).isPresent()) {
+            throw new ForbiddenException(BANIDO_DO_JOGO);
+        }
     }
 
     /**
@@ -287,8 +310,7 @@ public class JogoParticipanteService {
     }
 
     /**
-     * Um pedido por vez mexe nos Mestres do jogo: sem isso, dois saindo juntos veriam um ao outro e o
-     * jogo ficaria sem nenhum. Chamar antes de ler qualquer participação.
+     * Um pedido por vez mexe nas participações do jogo: cada um lê o que o anterior gravou. Chamar antes de ler qualquer participação.
      */
     private void travarJogo(Long jogoId) {
         jogoRepository.findByIdParaAlterar(jogoId);

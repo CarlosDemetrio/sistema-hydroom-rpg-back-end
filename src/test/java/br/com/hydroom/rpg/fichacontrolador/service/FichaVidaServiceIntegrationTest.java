@@ -334,27 +334,19 @@ class FichaVidaServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("Jogador deve atualizar prospecção de sua própria ficha")
-    void jogadorDeveAtualizarProspeccaoDaSuaFicha() {
-        // Arrange
+    @DisplayName("Dono da ficha não define a quantidade de prospecção")
+    void donoNaoDefineQuantidade() {
+        var dado = dadoProspeccaoConfigRepository.findByJogoIdOrderByOrdemExibicao(
+                fichaJogador.getJogo().getId()).get(0);
+        var linha = fichaProspeccaoRepository
+                .findByFichaIdAndDadoProspeccaoConfigId(fichaJogador.getId(), dado.getId())
+                .orElseGet(() -> fichaProspeccaoRepository.save(FichaProspeccao.builder()
+                        .ficha(fichaJogador).dadoProspeccaoConfig(dado).quantidade(0).build()));
         autenticarComo(jogador);
-        List<FichaProspeccao> prospeccoes = fichaProspeccaoRepository.findByFichaId(fichaJogador.getId());
 
-        if (prospeccoes.isEmpty()) {
-            return;
-        }
-
-        Long dadoProspeccaoConfigId = prospeccoes.get(0).getDadoProspeccaoConfig().getId();
-        var request = new AtualizarProspeccaoRequest(dadoProspeccaoConfigId, 3);
-
-        // Act
-        fichaVidaService.atualizarProspeccao(fichaJogador.getId(), request);
-
-        // Assert
-        FichaProspeccao atualizada = fichaProspeccaoRepository
-                .findByFichaIdAndDadoProspeccaoConfigId(fichaJogador.getId(), dadoProspeccaoConfigId)
-                .orElseThrow();
-        assertThat(atualizada.getQuantidade()).isEqualTo(3);
+        assertThrows(ForbiddenException.class, () -> fichaVidaService.atualizarProspeccao(
+                fichaJogador.getId(), new AtualizarProspeccaoRequest(dado.getId(), 9)));
+        assertThat(fichaProspeccaoRepository.findById(linha.getId()).orElseThrow().getQuantidade()).isZero();
     }
 
     @Test

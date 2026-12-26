@@ -1,5 +1,10 @@
 package br.com.hydroom.rpg.fichacontrolador.controller;
 
+import br.com.hydroom.rpg.fichacontrolador.model.FichaAptidao;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.GanharComVinteRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.ProspeccaoGanhoResponse;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.AnotarRenascimentosRequest;
+import br.com.hydroom.rpg.fichacontrolador.service.RenascimentoService;
 import java.util.HashMap;
 import br.com.hydroom.rpg.fichacontrolador.service.AuthorizationService;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarCompanheiroRequest;
@@ -92,6 +97,7 @@ public class FichaController {
     private final DadosVantagemService dadosVantagemService;
     private final FichaPreviewService fichaPreviewService;
     private final FichaResumoService fichaResumoService;
+    private final RenascimentoService renascimentoService;
     private final FichaAtributoMapper fichaAtributoMapper;
     private final FichaAptidaoMapper fichaAptidaoMapper;
     private final FichaVidaService fichaVidaService;
@@ -279,6 +285,14 @@ public class FichaController {
         return ResponseEntity.ok(fichaResumoService.getResumo(id));
     }
 
+    @PutMapping("/api/v1/fichas/{id}/renascimentos")
+    @PreAuthorize("hasRole('MESTRE')")
+    @Operation(summary = "Anotar renascimentos e ascensões (Apenas MESTRE)")
+    public ResponseEntity<FichaResumoResponse> anotarRenascimentos(
+            @PathVariable Long id, @Valid @RequestBody AnotarRenascimentosRequest request) {
+        return ResponseEntity.ok(renascimentoService.anotar(id, request));
+    }
+
     // ==================== PREVIEW ====================
 
     @PostMapping("/api/v1/fichas/{id}/preview")
@@ -400,14 +414,20 @@ public class FichaController {
 
     // ==================== APTIDOES ====================
 
+    private List<FichaAptidaoResponse> comRequisitos(Long fichaId, List<FichaAptidao> aptidoes) {
+        var requisitos = fichaService.requisitosDasAptidoes(fichaId);
+        return aptidoes.stream()
+                .map(a -> fichaAptidaoMapper.toResponse(a,
+                        requisitos.getOrDefault(a.getAptidaoConfig().getId(), List.of())))
+                .toList();
+    }
+
     @GetMapping("/api/v1/fichas/{id}/aptidoes")
     @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
     @Operation(summary = "Listar aptidões da ficha",
                description = "Retorna todas as aptidões da ficha ordenadas por ordemExibicao. Mestre acessa qualquer ficha; Jogador acessa apenas as próprias.")
     public ResponseEntity<List<FichaAptidaoResponse>> listarAptidoes(@PathVariable Long id) {
-        var aptidoes = fichaService.listarAptidoes(id);
-        var response = aptidoes.stream().map(fichaAptidaoMapper::toResponse).toList();
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(comRequisitos(id, fichaService.listarAptidoes(id)));
     }
 
     @PutMapping("/api/v1/fichas/{id}/aptidoes")
@@ -417,9 +437,7 @@ public class FichaController {
     public ResponseEntity<List<FichaAptidaoResponse>> atualizarAptidoes(
             @PathVariable Long id,
             @Valid @RequestBody List<AtualizarAptidaoRequest> requests) {
-        var aptidoes = fichaService.atualizarAptidoes(id, requests);
-        var response = aptidoes.stream().map(fichaAptidaoMapper::toResponse).toList();
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(comRequisitos(id, fichaService.atualizarAptidoes(id, requests)));
     }
 
     // ==================== VIDA (ESTADO DE COMBATE) ====================
@@ -463,20 +481,36 @@ public class FichaController {
     @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
     @Operation(summary = "Listar quantidades de dados de prospecção da ficha")
     public ResponseEntity<List<FichaProspeccaoResponse>> listarProspeccoes(@PathVariable Long id) {
-        var response = fichaVidaService.listarProspeccoes(id).stream()
-                .map(p -> {
-                    var dado = p.getDadoProspeccaoConfig();
-                    return new FichaProspeccaoResponse(
-                            dado.getId(), dado.getNome(), dado.getNumeroFaces(), p.getQuantidade());
-                })
-                .toList();
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(prospeccaoService.listar(id));
+    }
+
+    @PostMapping("/api/v1/fichas/{id}/prospeccao/vinte")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @Operation(summary = "Tirei 20: ganha uma prospecção do dado da etapa", description = "Dono ou Mestre; em NPC, só o Mestre.")
+    public ResponseEntity<List<FichaProspeccaoResponse>> ganharComVinte(
+            @PathVariable Long id, @Valid @RequestBody GanharComVinteRequest request) {
+        return ResponseEntity.ok(prospeccaoService.ganharComVinte(id, request));
+    }
+
+    @GetMapping("/api/v1/fichas/{id}/prospeccao/ganhos")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @Operation(summary = "Ganhos da sessão atual")
+    public ResponseEntity<List<ProspeccaoGanhoResponse>> listarGanhos(@PathVariable Long id) {
+        return ResponseEntity.ok(prospeccaoService.listarGanhos(id));
+    }
+
+    @DeleteMapping("/api/v1/fichas/{id}/prospeccao/ganhos/{ganhoId}")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @Operation(summary = "Desfazer um ganho da sessão")
+    public ResponseEntity<List<FichaProspeccaoResponse>> desfazerGanho(
+            @PathVariable Long id, @PathVariable Long ganhoId) {
+        return ResponseEntity.ok(prospeccaoService.desfazerGanho(id, ganhoId));
     }
 
     @PutMapping("/api/v1/fichas/{id}/prospeccao")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasRole('MESTRE')")
     @Operation(summary = "Atualizar dado de prospecção da ficha",
-               description = "Atualiza a quantidade de um dado de prospecção específico. Mestre pode editar qualquer ficha; Jogador só as próprias.")
+               description = "Atualiza só a quantidade que o Mestre deu à mão; o ganho na sessão não muda por aqui. Apenas o Mestre do jogo.")
     public ResponseEntity<FichaResumoResponse> atualizarProspeccao(
             @PathVariable Long id,
             @Valid @RequestBody AtualizarProspeccaoRequest request) {

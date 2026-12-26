@@ -42,4 +42,11 @@ public class FichaAjuste extends BaseEntity {
     @Enumerated(EnumType.STRING)
     @Column(name = "categoria", nullable = false, length = 10)
     private CategoriaAjuste categoria;
+
+    /** Ciclo em que a Glória foi ganha. Nulos: Glória antiga ou ajuste que não é Glória. */
+    @Column(name = "ciclo_renascimentos")
+    private Integer cicloRenascimentos;
+
+    @Column(name = "ciclo_ascensoes")
+    private Integer cicloAscensoes;
 }

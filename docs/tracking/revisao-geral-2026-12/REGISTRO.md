@@ -699,3 +699,53 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-164 entregue (674e5a7c, d4d5b4ea): decidido "Para rolar" antes da Essência no celular e frase do item "O efeito não é aplicado sozinho."; 3a Cotovia depois do FE-158. Entra no próximo lote.
 - Corte: suíte das telas 4616 verdes (3c0b7335); servidor 2316 verdes (cfc153e8, só testes mudaram desde aaa6fe51). Falta o QA do Vigia para publicar.
 - Corte: QA do Vigia sem impedimento (banco antigo sobe igual, jogador em 390, Mestre em 390 e 1440). Pode esperar: avisos patchState no console, telas da IA sem entrada de menu, Poção de Cura do padrão sem efeito cadastrado; companheiros ainda sem tela. Publicando.
+- BE-94: 3a da Vedeta com 3 ajustes pequenos (Obelisco); BE-98 (pacote na pasta local) vai junto. Aviso na tela quando a Glória máxima for menor que a exigida: Láurea. Próximos livres: BE-99, FE-165.
+- Criação curta (FE-122, 123 e 145) integrada nas telas (2f83f059, 2023 verdes na própria ponta). Esmeril segue no FE-161 e FE-162. Próximo lote.
+- FE-158: 3a da Cotovia com 1 ajuste (não dizer que encerrou quando o servidor não encerrou), com a Láurea junto do temRenascido.
+- Publicação do corte: main do servidor em 70d408d9, cópia do banco e marca de volta feitas. Parada no Redeploy: a trava da sessão do Cais exige o ok do dono no terminal dele. Telas (f60ce23a) prontas e NÃO enviadas; só depois do servidor.
+- FE-164: 3a com 2 ajustes (tirar a frase do dano, que o servidor nunca produz: erro do pacote; condição sem detalhe não vira botão), com o Ourives. Depois integrar FE-121 e FE-164 e abrir as telas dos companheiros (FE-140 a 144).
+- BE-81 modelos de companheiro entregue (8c9d48a5, 228 verdes): revisão Opus com a Vedeta. Cópia de companheiro morto e recadastro de modelo: aceitos como estão.
+- BE-95 entregue (a4330cc1, 5ec89b70, 07b3b224): a falha do Custo de vantagem já está corrigida na principal (cfc153e8, era só o teste). Revisão Opus com a Vedeta, na frente do BE-81. Ferrolheiro segue no BE-97.
+- FE-163 (d1000) APROVADO (Cotovia, 74d48ff8); integra junto dos ajustes de cor do FE-159. Conferir na junção o pacote inicial das telas (317,6 → 346,1 kB).
+- BE-72: códigos, tokens e state só em resumo no banco (5f692a11; 125 H2 e 78 PostgreSQL; teste lê todas as tabelas). Revisão de segurança com o Ferrete, depois do BE-64. Sabiá pode provar a tela do FE-105 contra esse servidor.
+- BE-64: 3a do Ferrete com 2 ajustes (desfazer exclusão de aptidão pela IA; trava ao trocar condições), com a Escora. Desfazer com condição: recusa com frase clara, decisão do Orquestrador. Segredo não vaza em nenhuma leitura.
+- 22:12 Redeploy da ficha-api (70d408d9) clicado pelo Orquestrador com o ok escrito do dono neste terminal; Cais confere. FE-121/164 integrados (ffcdecdc, 278 verdes). FE-91 entregue (6276fd53), revisão com a Cotovia.
+- Pedido do dono: catálogo de itens padrão (fichas/ITENS-PADRAO.md). Mascate (Opus) analisa e propõe; construção só depois do ok do dono na lista.
+- Companheiros nas telas: Quimera no FE-140 e depois FE-141 (fix/fe-companheiros, sobre ffcdecdc).
+- Integrados: BE-69 (158c5e33, 58 verdes) e cor dos dados + d1000 (telas 18e54a86, 58 verdes). Kits de aventureiro no pedido do Mascate.
+- **PUBLICADO 25/12 22:20**: servidor 70d408d9 (36 s fora), telas f60ce23a. Volta: servidor 0bcaa58c, telas 386640a1. Conferido sem login; login completo é do dono. IA desligada.
+- **Autorização permanente do dono (25/12)**: "pode fazer deploy sozinho SEMPRE quando terminar as coisas". Lote terminado, suítes verdes, QA e cópia do banco: publicar e avisar.
+- BE-81: 1 ajuste da Vedeta (cópia de companheiro morto cresce até o nível do dono; aceito, muda a decisão anterior), com o Alento.
+- FE-158 ajustado (5855a08a, 121 verdes): integrar e provar com o BE-94. FE-113 entregue (db0575c6): no celular, 2 aptidões em vez de 4, para a Essência não descer; 3a Cotovia.
+- BE-72 APROVADO na revisão de segurança (Ferrete); 3 reforços com o Caduceu antes de juntar. Tela (FE-105): destaque no endereço de retorno, aviso de quem começou a conexão e botão sem duplo clique.
+- BE-97 entregue (61f8391c, 101 verdes): revisão Opus com o Ferrete. Ferrolheiro livre: aguarda a revisão do BE-95.
+- Catálogo de itens: proposta da Mascate enviada ao dono (150 itens, 13 kits, preço em pratas nos jogos novos). BE-99 a 102 e FE-165 a 168 escritos; BE-99 espera o ok na lista e nos preços. Livres: BE-103, FE-169.
+- FE-91, FE-113 e FE-158 APROVADOS (Cotovia); junção em andamento. FE-97 com a Láurea, depois o FE-98.
+- BE-95: 2 ajustes da Vedeta (trava em aprovar, recusar e cancelar; texto da rota) e fechar a saída do banido que é Mestre, com o Ferrolheiro.
+- FE-105 pronto (54aa4196). Decisão: NÃO afrouxar form-action. O aceite vai por fetch e o servidor devolve o destino em JSON (Caduceu); a tela navega (Sabiá).
+- Telas em 05e79315 (FE-91, FE-113, FE-158; 292 verdes). Vigia adianta o QA do próximo lote: criação curta, Sessão nova, cor dos dados, d1000 e detalhe nas listas.
+- FE-112 itens 6 e 7 entregue (a68bf8de): bônus com dado na Sessão e na Ficha. 3a Cotovia. Ourives segue no FE-115. Essência a 1030 px em 390 com 1 condição: o rodapé cobre; ver com o QA.
+- FE-161 entregue (cd59f62a, 412 verdes): achados do teste de uso na criação. Aceitos: carga vinda do servidor, NPC abre nos atributos como antes. 3a Cotovia depois do FE-112; Esmeril segue no FE-162.
+- BE-72 final (f576b0e4; 197 H2 e 92 PostgreSQL): 3 reforços, login novo não reabre autorização antiga, destino em JSON. Falta o Ferrete olhar só a diferença (mexe na falha do login do site); depois integrar. Sabiá liberada para a prova final.
+- FE-161: 3a com 2 ajustes (Próximo não prende quem o Mestre reduziu; peso relido na Revisão), com o Esmeril junto do FE-162.
+- **BE-94 e BE-98 integrados (ad642009, 112 verdes na junção; 322 H2 e 37 PostgreSQL na ponta).** Vedeta confere a diferença. Próximo: jar de QA com a ascensão e o Vigia no ciclo inteiro.
+- QA lote 3 parte 1 (Vigia): Sessão, dados, detalhe em 21 listas e criação passaram. F1: "Recuperamos o que você tinha preenchido" com formulário vazio, com o Esmeril.
+- FE-112 APROVADO e integrado nas telas. QA ligado com a ascensão (qa-lote3.jar) sobre o banco antigo ficha_ux.
+- FE-97 construído (45e178f2). Decisão: lista de até 2 colunas mantém o teto de 720 com o painel aberto; listas do jogo com 40rem; a meta de vão vira "não piorar"; 56% de altura com a escada aceito. Depois 3a Cotovia e FE-98.
+- BE-95 integrado (entrada direta). Ferrolheiro só espera a revisão do BE-97.
+- BE-81 integrado (modelos de companheiro). Alento dispensado.
+- BE-81 e BE-95 integrados. BE-97 aprovado, retoques com o Ferrolheiro. FE-97 final (75721b8f): Regras em três colunas; 3a Cotovia. PADROES-UI com a largura por tipo de tela.
+- BE-94 final APROVADO (Vedeta). Obelisco dispensado.
+- FE-115 APROVADO e integrado em fix/fe-juncao-7 (a pasta das telas só avança quando o Vigia terminar). Ourives dispensado.
+- FE-161 integrado em fix/fe-juncao-7. Usar sempre o ngc na junção: o tsc não vê erro de template.
+- **BE-72 APROVADO e integrado** (conexão das IAs pelo login). Caduceu dispensado. A IA segue desligada; porteiro e painel só com o roteiro local.
+- **BE-64 integrado** (requisitos de aptidão). Escora retoma o BE-91 sobre a principal.
+- FE-162 entregue (76491ad0): NPC novo mostra o que raça e classe dão. Extras aceitos. 3a Cotovia. Suíte inteira do servidor rodando na ponta com BE-94, 95, 81, 69, 72 e 64.
+- **QA da ascensão PASSOU (Vigia, 23:00).** NPC renasce: mantido, era erro do meu roteiro (a pergunta está com o Mestre da mesa). Retoques: FE-169 com o Esmeril, entra neste lote.
+- FE-105 final (0f9cfa30, 100 verdes; prova com o inspetor oficial e a política publicada): 3a Opus com o Ferrete. Fora do lote que sai agora, a menos que aprove antes.
+- FE-92 entregue (90c6caa4, 9a4acb1f; 1570 verdes): telas dos requisitos de aptidão. 3a com a Vedeta (muda quem pode pôr pontos).
+- **Suíte inteira do servidor VERDE em bd0bd7de** (2491 testes, 0 falhas, 7 pulados). Falta: FE-169, suíte das telas, varredura, cópia do banco.
+- FE-97: produção aprovada; 1 ajuste só no teste (dublê do toast sem `success`). Fica para o lote seguinte, com QA das telas de computador.
+- FE-169 entregue (43c03532), juntando.
+- FE-169 integrado (86ad6c4b, 248 verdes). Suíte das telas rodando; Vigia com o passe final curto do lote (jar bd0bd7de).
+- FE-140 entregue (01c4662e, 20e9efc7, 15dcf89a, 6dabb790; 380 verdes): telas de companheiros, lote seguinte. 3a com a Vedeta depois do FE-92. FE-141 em construção.

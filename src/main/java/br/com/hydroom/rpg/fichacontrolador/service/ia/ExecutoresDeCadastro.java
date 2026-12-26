@@ -1,10 +1,13 @@
 package br.com.hydroom.rpg.fichacontrolador.service.ia;
 
+import java.util.LinkedHashSet;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.*;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.ConfigExportResponse.*;
 import br.com.hydroom.rpg.fichacontrolador.mapper.configuracao.*;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.ia.TipoCadastroIa;
+import br.com.hydroom.rpg.fichacontrolador.service.PartesDoJogoService;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.*;
 import br.com.hydroom.rpg.fichacontrolador.service.ia.ExecutorSimples.Molde;
 import org.springframework.context.annotation.Bean;
@@ -61,6 +64,14 @@ class ExecutoresDeCadastro {
                 CreateAptidaoRequest.class, mapper::toEntity,
                 UpdateAptidaoRequest.class, mapper::updateEntity, SO_DESCRICAO)) {
 
+            /** As condições usam nomes no arquivo e ids no pedido: a proposta ainda não as grava. */
+            @Override
+            public Set<String> camposAceitos() {
+                Set<String> campos = new LinkedHashSet<>(super.camposAceitos());
+                campos.remove("requisitos");
+                return campos;
+            }
+
             @Override
             protected Map<String, String> trocarReferencias(Long jogoId, Map<String, Object> dados) {
                 Object nome = dados.remove("tipoAptidaoNome");
@@ -107,6 +118,86 @@ class ExecutoresDeCadastro {
         return new ExecutorSimples<>(apoio, servico, new Molde<>(TipoCadastroIa.PRESENCA, PresencaExport.class,
                 CreatePresencaRequest.class, mapper::toEntity,
                 UpdatePresencaRequest.class, mapper::updateEntity, SO_DESCRICAO));
+    }
+
+    @Bean
+    ExecutorDeCadastro raridadeExecutor(ApoioDosExecutores apoio, RaridadeItemConfigService servico,
+                                        RaridadeItemConfigMapper mapper) {
+        Set<String> bonus = Set.of("bonusAtributoMin", "bonusAtributoMax", "bonusDerivadoMin", "bonusDerivadoMax");
+        return new ExecutorSimples<>(apoio, servico, new Molde<>(TipoCadastroIa.RARIDADE, RaridadeExport.class,
+                RaridadeItemConfigRequest.class, mapper::toEntity,
+                RaridadeItemConfigUpdateRequest.class, mapper::updateEntity, SO_DESCRICAO)) {
+
+            // O PUT apaga os quatro quando não vêm
+            @Override
+            protected void manterAusentes(RaridadeItemConfig registro, Map<String, Object> dados) {
+                dados.putIfAbsent("bonusAtributoMin", registro.getBonusAtributoMin());
+                dados.putIfAbsent("bonusAtributoMax", registro.getBonusAtributoMax());
+                dados.putIfAbsent("bonusDerivadoMin", registro.getBonusDerivadoMin());
+                dados.putIfAbsent("bonusDerivadoMax", registro.getBonusDerivadoMax());
+            }
+
+            @Override
+            protected void limpar(String campo, Map<String, Object> dados) {
+                if (!bonus.contains(campo)) {
+                    super.limpar(campo, dados);
+                }
+            }
+        };
+    }
+
+    @Bean
+    ExecutorDeCadastro tipoItemExecutor(ApoioDosExecutores apoio, TipoItemConfigService servico,
+                                        TipoItemConfigMapper mapper) {
+        return new ExecutorSimples<>(apoio, servico, new Molde<>(TipoCadastroIa.TIPO_ITEM, TipoItemExport.class,
+                TipoItemConfigRequest.class, mapper::toEntity,
+                TipoItemConfigUpdateRequest.class, mapper::updateEntity, SO_DESCRICAO)) {
+
+            @Override
+            protected void manterAusentes(TipoItemConfig registro, Map<String, Object> dados) {
+                dados.putIfAbsent("subcategoria", registro.getSubcategoria());
+            }
+
+            @Override
+            protected void limpar(String campo, Map<String, Object> dados) {
+                if (!campo.equals("subcategoria")) {
+                    super.limpar(campo, dados);
+                }
+            }
+        };
+    }
+
+    @Bean
+    ExecutorDeCadastro habilidadeExecutor(ApoioDosExecutores apoio, HabilidadeConfigService servico,
+                                          HabilidadeConfigMapper mapper, PartesDoJogoService partes) {
+        return new ExecutorSimples<>(apoio, servico, new Molde<>(TipoCadastroIa.HABILIDADE, HabilidadeExport.class,
+                HabilidadeConfigRequest.class, mapper::toEntity,
+                HabilidadeConfigUpdateRequest.class, mapper::updateEntity, Set.of("descricao", "danoEfeito"))) {
+
+            @Override
+            public Efeito criar(Long jogoId, String nome, Map<String, Object> campos) {
+                partes.exigir(jogoId, ParteDoJogo.HABILIDADES);
+                return super.criar(jogoId, nome, campos);
+            }
+
+            @Override
+            public Efeito alterar(Long jogoId, String nome, Map<String, Object> campos) {
+                partes.exigir(jogoId, ParteDoJogo.HABILIDADES);
+                return super.alterar(jogoId, nome, campos);
+            }
+
+            @Override
+            protected void manterAusentes(HabilidadeConfig registro, Map<String, Object> dados) {
+                dados.putIfAbsent("custoEssencia", registro.getCustoEssencia());
+            }
+
+            @Override
+            protected void limpar(String campo, Map<String, Object> dados) {
+                if (!campo.equals("custoEssencia")) {
+                    super.limpar(campo, dados);
+                }
+            }
+        };
     }
 
     @Bean

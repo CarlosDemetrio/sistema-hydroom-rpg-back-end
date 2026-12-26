@@ -119,6 +119,9 @@ class ForaDoJogoIntegrationTest extends ContratoMvcTestBase {
                 "{\"dadoProspeccaoConfigId\":%d,\"quantidade\":1}".formatted(dados.getFirst()));
         corpos.put("POST /api/v1/fichas/{id}/prospeccao/usar",
                 "{\"dadoProspeccaoConfigId\":%d}".formatted(dados.getFirst()));
+        corpos.put("PUT /api/v1/fichas/{id}/numero-sorte", "{\"numero\":8}");
+        corpos.put("PUT /api/v1/fichas/{id}/renascimentos", "{\"renascimentos\":1,\"ascensoes\":0}");
+        corpos.put("POST /api/v1/fichas/{id}/prospeccao/vinte", "{\"chave\":\"varredura-vinte\"}");
         corpos.put("PUT /api/v1/fichas/{id}/status", "{\"status\":\"MORTA\"}");
         corpos.put("POST /api/v1/fichas/{id}/xp/correcoes", "{\"xp\":10,\"motivo\":\"Acerto\"}");
         corpos.put("PUT /api/v1/fichas/{id}/xp", "{\"xp\":100}");
@@ -313,6 +316,8 @@ class ForaDoJogoIntegrationTest extends ContratoMvcTestBase {
                     .andExpect(status().isNoContent());
             case PENDENTE -> {
                 sairDoJogo(Situacao.REMOVIDO);
+                como(mestre, put("/api/v1/jogos/{j}/regras", j).content("{\"entradaComAprovacao\":true}"))
+                        .andExpect(status().isOk());
                 como(jogador, post("/api/v1/jogos/{j}/participantes/solicitar", j))
                         .andExpect(status().is2xxSuccessful());
             }
@@ -454,6 +459,8 @@ class ForaDoJogoIntegrationTest extends ContratoMvcTestBase {
                 Map.entry("anotacao-pastas", pasta.getId()),
                 Map.entry("anotacoes", anotacao.getId()),
                 Map.entry("usos", uso.getId()),
+                // A recusa de acesso vem antes de procurar o ganho
+                Map.entry("ganhos", 1L),
                 Map.entry("visibilidade", jogador.getId()));
     }
 

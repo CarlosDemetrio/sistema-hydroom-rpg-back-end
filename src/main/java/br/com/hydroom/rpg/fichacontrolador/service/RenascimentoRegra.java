@@ -29,7 +29,9 @@ public class RenascimentoRegra {
     public record Etapa(Dado dado, Integer maximo) {
     }
 
-    public record Escada(List<Etapa> renascimento, List<Etapa> ascensao, boolean padrao) {
+    public record Escada(List<Etapa> renascimento, List<Etapa> ascensao, boolean padrao,
+                         int gloriaPorCiclo, int gloriaParaAscender,
+                         boolean ganhaCom20, boolean perdeNoFim) {
     }
 
     private final RegrasJogoRepository regrasJogoRepository;
@@ -39,7 +41,12 @@ public class RenascimentoRegra {
         RegrasJogo regras = regrasJogoRepository.findByJogoId(jogoId).orElseGet(RegrasJogo::new);
         List<DadoProspeccaoConfig> dados = dadoRepository.findByJogoIdOrderByOrdemExibicao(jogoId);
         return new Escada(etapas(regras.getEtapasRenascimento(), dados), etapas(regras.getEtapasAscensao(), dados),
-                regras.getEtapasRenascimento() == null && regras.getEtapasAscensao() == null);
+                regras.getEtapasRenascimento() == null && regras.getEtapasAscensao() == null
+                        && regras.getGloriaPorCiclo() == null && regras.getGloriaParaAscender() == null
+                        && regras.getGanhaCom20() == null && regras.getPerdeNoFim() == null,
+                Objects.requireNonNullElse(regras.getGloriaPorCiclo(), EscadaPadrao.GLORIA_POR_CICLO),
+                Objects.requireNonNullElse(regras.getGloriaParaAscender(), EscadaPadrao.GLORIA_PARA_ASCENDER),
+                !Boolean.FALSE.equals(regras.getGanhaCom20()), !Boolean.FALSE.equals(regras.getPerdeNoFim()));
     }
 
     /** Etapa n, de 1 em diante. Acima da última vale a última: encurtar a escada não tira o dado de quem já passou. 0 ou escada vazia: nulo. */

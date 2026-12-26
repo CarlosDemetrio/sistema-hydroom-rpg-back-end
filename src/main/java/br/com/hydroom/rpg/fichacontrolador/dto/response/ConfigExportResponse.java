@@ -50,7 +50,8 @@ public record ConfigExportResponse(
         RegrasExport regras
 ,
         List<MoedaExport> moedas,
-        List<CondicaoExport> condicoes) {
+        List<CondicaoExport> condicoes,
+        List<CompanheiroModeloExport> modelosCompanheiro) {
     public record CondicaoExport(String nome, String descricao, String cor,
             br.com.hydroom.rpg.fichacontrolador.model.enums.DuracaoCondicao duracaoTipo, Integer duracaoRodadas,
             Boolean acumula, Boolean jogadorPodeAplicar, Integer danoPorRodada, Integer ordemExibicao,
@@ -90,7 +91,11 @@ public record ConfigExportResponse(
     /** Lista nula: a do jogo de destino fica como está. */
     public record RenascimentoExport(
             @Size(max = 20) List<@NotNull @Valid EtapaExport> renascimento,
-            @Size(max = 20) List<@NotNull @Valid EtapaExport> ascensao) {}
+            @Size(max = 20) List<@NotNull @Valid EtapaExport> ascensao,
+            @Min(0) @Max(999) Integer gloriaPorCiclo,
+            @Min(0) @Max(999) Integer gloriaParaAscender,
+            Boolean ganhaCom20,
+            Boolean perdeNoFim) {}
 
     public record EtapaExport(String dadoNome, @Min(0) @Max(100) Integer maximo) {}
 
@@ -120,7 +125,20 @@ public record ConfigExportResponse(
             String nome,
             String descricao,
             String tipoAptidaoNome,
-            Integer ordemExibicao
+            Integer ordemExibicao,
+            List<RequisitoDeAptidaoExport> requisitos
+    ) {}
+
+    public record RequisitoDeAptidaoExport(
+            Integer grupo,
+            TipoPreRequisito tipo,
+            String vantagemNome,
+            String racaNome,
+            String classeNome,
+            String atributoNome,
+            String aptidaoNome,
+            Integer nivelMinimo,
+            Integer valorMinimo
     ) {}
 
     public record BonusExport(
@@ -333,6 +351,19 @@ public record ConfigExportResponse(
     ) {}
 
     public record ValorAtributoExport(String atributoNome, Integer valorBase) {}
+
+    public record CompanheiroModeloExport(
+            @Size(max = 40, message = "O nome do modelo de companheiro tem no máximo 40 caracteres") String nome,
+            @Size(max = 500, message = "A descrição do modelo de companheiro tem no máximo 500 caracteres") String descricao,
+            Integer ordemExibicao,
+            List<@NotNull @Valid ModeloAtributoExport> valoresAtributo) {}
+
+    public record ModeloAtributoExport(
+            String atributoNome,
+            @Min(value = 0, message = "O valor base não pode ser negativo")
+            @Max(value = 9999, message = "O valor base vai até 9999") Integer valorBase,
+            @Min(value = 0, message = "O crescimento por nível vai de 0 a 20")
+            @Max(value = 20, message = "O crescimento por nível vai de 0 a 20") Integer porNivel) {}
 
     public record MoedaExport(String nome, String cor, Integer ordemExibicao, @JsonDeserialize(using = QuantiaInteira.class) Long relacao, Boolean precoCatalogo) {}
 

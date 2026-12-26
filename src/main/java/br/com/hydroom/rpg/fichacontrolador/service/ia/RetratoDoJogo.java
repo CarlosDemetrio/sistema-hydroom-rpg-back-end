@@ -1,6 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.service.ia;
 
 import br.com.hydroom.rpg.fichacontrolador.dto.response.ConfigExportResponse;
+import br.com.hydroom.rpg.fichacontrolador.model.ia.TipoCadastroIa;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -76,6 +77,16 @@ final class RetratoDoJogo {
         return retrato;
     }
 
+    /** Os NPCs, que a exportação não leva. */
+    RetratoDoJogo comNpcs(Map<String, Map<String, Object>> npcs) {
+        npcs.forEach((nome, campos) -> {
+            ObjectNode dados = JSON.valueToTree(campos);
+            normalizar(TipoCadastroIa.NPC.name(), dados);
+            registros.put(new Chave(TipoCadastroIa.NPC.name(), nome), dados);
+        });
+        return this;
+    }
+
     Map<Chave, JsonNode> registros() {
         return registros;
     }
@@ -92,6 +103,10 @@ final class RetratoDoJogo {
             if (valor.isString() && valor.asString().isBlank()) {
                 dados.putNull(campo);
             }
+        }
+        // Sem condição, a aptidão fica como antes delas: a operação de desfazer não as leva
+        if (tipo.equals("APTIDAO") && dados.path("requisitos").isEmpty()) {
+            dados.remove("requisitos");
         }
         if (tipo.equals("VANTAGEM")) {
             if (dados.path("permiteEscolhaJogador").isNull()) {

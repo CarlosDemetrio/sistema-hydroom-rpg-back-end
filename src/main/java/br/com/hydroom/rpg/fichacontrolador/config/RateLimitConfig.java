@@ -85,6 +85,15 @@ public class RateLimitConfig {
         return resolver(ip + ":mcp-falha", rateLimitProperties.getAuth());
     }
 
+    /** Pedidos de token das IAs, por IP: muita gente chega pelos mesmos endereços do fornecedor. */
+    public Bucket resolveTokenIaBucket(String ip) {
+        return resolver(ip + ":ia-token", rateLimitProperties.getIaToken());
+    }
+
+    public Bucket resolveRegistroIaBucket(String ip) {
+        return resolver(ip + ":ia-registro", rateLimitProperties.getIaRegistro());
+    }
+
     private synchronized Bucket resolver(String chave, EndpointConfig config) {
         Contador atual = contadores.get(chave);
         if (atual != null) {

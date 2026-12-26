@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.service.SaldoDaSessao;
 import java.util.stream.Stream;
 import java.util.Objects;
 import br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages;
@@ -66,6 +67,11 @@ public class UsoConfiguracaoService {
                 "select e.vantagem.id from VantagemPreRequisito e where e.deletedAt is null and e." + campo + ".id = :id");
     }
 
+    private static Uso requisitoDeAptidao(String campo) {
+        return uso("aptidão (como requisito)", "aptidões (como requisito)", "AptidaoConfig",
+                "select e.aptidaoConfig.id from AptidaoRequisito e where e.deletedAt is null and e." + campo + ".id = :id");
+    }
+
     private static Uso efeitoDeVantagem(String campo) {
         return uso("vantagem (como efeito)", "vantagens (como efeito)", "VantagemConfig",
                 "select e.vantagemConfig.id from VantagemEfeito e where e.deletedAt is null and e." + campo + ".id = :id");
@@ -93,6 +99,7 @@ public class UsoConfiguracaoService {
                     efeitoDeItem("atributoAlvo"),
                     efeitoDeCondicao(AlvoEfeito.ATRIBUTO),
                     preRequisito("atributo"),
+                    requisitoDeAptidao("atributo"),
                     ficha("FichaAtributo", "e.atributoConfig.id = :id and (coalesce(e.base, 0) <> 0 "
                             + "or coalesce(e.nivel, 0) <> 0 or coalesce(e.outros, 0) <> 0 or coalesce(e.ajuste, 0) <> 0)"))),
             Map.entry(AptidaoConfig.class, List.of(
@@ -101,6 +108,7 @@ public class UsoConfiguracaoService {
                     efeitoDeItem("aptidaoAlvo"),
                     efeitoDeCondicao(AlvoEfeito.APTIDAO),
                     preRequisito("aptidao"),
+                    requisitoDeAptidao("aptidao"),
                     ficha("FichaAptidao", "e.aptidaoConfig.id = :id and (coalesce(e.base, 0) <> 0 "
                             + "or coalesce(e.sorte, 0) <> 0 or coalesce(e.classe, 0) <> 0 or coalesce(e.outros, 0) <> 0)"))),
             Map.entry(BonusConfig.class, List.of(
@@ -114,12 +122,13 @@ public class UsoConfiguracaoService {
                     classe("ClasseVantagemPreDefinida", "classePersonagem", "vantagemConfig"),
                     raca("RacaVantagemPreDefinida", "vantagemConfig"),
                     preRequisito("requisito"),
+                    requisitoDeAptidao("requisito"),
                     ficha("FichaVantagem", "e.vantagemConfig.id = :id"))),
             Map.entry(ClassePersonagem.class, List.of(
                     escolhaDaFicha("classe"),
                     raca("RacaClassePermitida", "classe"),
-                    preRequisito("classe"))),
-            Map.entry(Raca.class, List.of(escolhaDaFicha("raca"), preRequisito("raca"))),
+                    preRequisito("classe"), requisitoDeAptidao("classe"))),
+            Map.entry(Raca.class, List.of(escolhaDaFicha("raca"), preRequisito("raca"), requisitoDeAptidao("raca"))),
             Map.entry(GeneroConfig.class, List.of(escolhaDaFicha("genero"))),
             Map.entry(IndoleConfig.class, List.of(escolhaDaFicha("indole"))),
             Map.entry(PresencaConfig.class, List.of(escolhaDaFicha("presenca"))),
@@ -132,7 +141,9 @@ public class UsoConfiguracaoService {
             Map.entry(HabilidadeConfig.class, List.of(
                     ficha("FichaHabilidade", "e.habilidadeConfig.id = :id"))),
             Map.entry(DadoProspeccaoConfig.class, List.of(
-                    ficha("FichaProspeccao", "e.dadoProspeccaoConfig.id = :id and coalesce(e.quantidade, 0) <> 0"))),
+                    ficha("FichaProspeccao", "e.dadoProspeccaoConfig.id = :id and coalesce(e.quantidade, 0) <> 0"),
+                    uso("ficha", "fichas", "Ficha", "select g.ficha.id from FichaProspeccaoGanho g "
+                            + "where g.dadoProspeccaoConfig.id = :id and " + SaldoDaSessao.GANHO_COM_SALDO))),
             Map.entry(MoedaConfig.class, List.of(
                     uso("ficha", "fichas", "Ficha",
                             "select e.fichaId from FichaMoeda e where e.moedaId = :id and e.quantidade <> 0"),

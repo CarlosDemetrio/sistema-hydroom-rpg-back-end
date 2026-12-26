@@ -1,5 +1,8 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.repository.CompanheiroModeloConfigRepository;
+import br.com.hydroom.rpg.fichacontrolador.model.CompanheiroModeloConfig;
+import br.com.hydroom.rpg.fichacontrolador.model.CompanheiroModeloAtributo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito;
 import br.com.hydroom.rpg.fichacontrolador.model.FaixaCarga;
 import java.util.ArrayList;
@@ -56,6 +59,7 @@ public class JogoDuplicacaoService {
     private final CategoriaVantagemRepository categoriaRepository;
     private final VantagemEfeitoRepository efeitoRepository;
     private final VantagemPreRequisitoRepository preRequisitoRepository;
+    private final AptidaoRequisitoRepository aptidaoRequisitoRepository;
     private final PontosVantagemConfigRepository pontosVantagemRepository;
     private final ClasseBonusRepository classeBonusRepository;
     private final ClasseAptidaoBonusRepository classeAptidaoBonusRepository;
@@ -75,6 +79,7 @@ public class JogoDuplicacaoService {
     private final HabilidadeConfigRepository habilidadeRepository;
     private final NpcDificuldadeConfigRepository npcRepository;
     private final RegrasJogoRepository regrasJogoRepository;
+    private final CompanheiroModeloConfigRepository companheiroModeloRepository;
     private final CondicaoConfigRepository condicaoRepository;
     private final ImagemDeCadastroService imagens;
 
@@ -139,6 +144,7 @@ public class JogoDuplicacaoService {
         var vantagens = copiarVantagens(jogoOrigemId, novoJogo, categorias);
         copiarEfeitos(vantagens, atributos, aptidoes, bonus, membros);
         copiarPreRequisitos(vantagens, racas, classes, atributos, aptidoes);
+        copiarRequisitosDeAptidao(vantagens, racas, classes, atributos, aptidoes);
         copiarPontosVantagem(jogoOrigemId, novoJogo);
         copiarSubRecursosDeClasse(classes, bonus, aptidoes, vantagens);
         copiarSubRecursosDeRaca(racas, atributos, classes, vantagens);
@@ -152,6 +158,7 @@ public class JogoDuplicacaoService {
         var moedas = copiarMoedas(jogoOrigemId, novoJogo);
         copiarDinheiroInicial(classes, racas, moedas, novoJogo);
         copiarDificuldadesNpc(jogoOrigemId, novoJogo, atributos);
+        copiarModelosDeCompanheiro(jogoOrigemId, novoJogo, atributos);
         copiarRegras(jogoOrigemId, novoJogo, atributos, aptidoes, bonus, dados);
         copiarCondicoes(jogoOrigemId, novoJogo, atributos, aptidoes, bonus);
 
@@ -171,10 +178,15 @@ public class JogoDuplicacaoService {
                         .modoCustoVantagem(origem.getModoCustoVantagem())
                         .subirNivelRecupera(origem.getSubirNivelRecupera())
                         .dadoTeste(origem.getDadoTeste())
+                        .entradaComAprovacao(origem.getEntradaComAprovacao())
                         .evolucaoCompanheiro(origem.getEvolucaoCompanheiro())
                         .limiteCompanheiros(origem.getLimiteCompanheiros())
                         .etapasRenascimento(religarEtapas(origem.getEtapasRenascimento(), dados))
                         .etapasAscensao(religarEtapas(origem.getEtapasAscensao(), dados))
+                        .gloriaPorCiclo(origem.getGloriaPorCiclo())
+                        .gloriaParaAscender(origem.getGloriaParaAscender())
+                        .ganhaCom20(origem.getGanhaCom20())
+                        .perdeNoFim(origem.getPerdeNoFim())
                         .atributoVida(naCopia(origem.getAtributoVida(), atributos))
                         .atributoEssencia(naCopia(origem.getAtributoEssencia(), atributos))
                         .atributoCarga(naCopia(origem.getAtributoCarga(), atributos))
@@ -507,6 +519,37 @@ public class JogoDuplicacaoService {
         });
     }
 
+    private void copiarRequisitosDeAptidao(Map<Long, VantagemConfig> vantagens, Map<Long, Raca> racas,
+                                           Map<Long, ClassePersonagem> classes, Map<Long, AtributoConfig> atributos,
+                                           Map<Long, AptidaoConfig> aptidoes) {
+        aptidoes.forEach((antigoId, dona) -> {
+            for (AptidaoRequisito original : ativos(aptidaoRequisitoRepository.findByAptidaoConfigId(antigoId))) {
+                VantagemConfig requisito = original.getRequisito() == null ? null : vantagens.get(original.getRequisito().getId());
+                Raca raca = original.getRaca() == null ? null : racas.get(original.getRaca().getId());
+                ClassePersonagem classe = original.getClasse() == null ? null : classes.get(original.getClasse().getId());
+                AtributoConfig atributo = original.getAtributo() == null ? null : atributos.get(original.getAtributo().getId());
+                AptidaoConfig aptidao = original.getAptidao() == null ? null : aptidoes.get(original.getAptidao().getId());
+                if (perdeuAlvo(original.getRequisito(), requisito) || perdeuAlvo(original.getRaca(), raca)
+                        || perdeuAlvo(original.getClasse(), classe) || perdeuAlvo(original.getAtributo(), atributo)
+                        || perdeuAlvo(original.getAptidao(), aptidao)) {
+                    continue;
+                }
+                aptidaoRequisitoRepository.save(AptidaoRequisito.builder()
+                        .aptidaoConfig(dona)
+                        .grupo(original.getGrupo())
+                        .tipo(original.getTipo())
+                        .requisito(requisito)
+                        .nivelMinimo(original.getNivelMinimo())
+                        .raca(raca)
+                        .classe(classe)
+                        .atributo(atributo)
+                        .aptidao(aptidao)
+                        .valorMinimo(original.getValorMinimo())
+                        .build());
+            }
+        });
+    }
+
     private void copiarPontosVantagem(Long jogoOrigemId, Jogo novoJogo) {
         for (PontosVantagemConfig original : ativos(pontosVantagemRepository.findByJogoIdOrderByNivel(jogoOrigemId))) {
             pontosVantagemRepository.save(PontosVantagemConfig.builder()
@@ -746,6 +789,30 @@ public class JogoDuplicacaoService {
                 }
             }
             npcRepository.save(copia);
+        }
+    }
+
+    private void copiarModelosDeCompanheiro(Long jogoOrigemId, Jogo novoJogo, Map<Long, AtributoConfig> atributos) {
+        for (CompanheiroModeloConfig original : ativos(
+                companheiroModeloRepository.findByJogoIdOrderByOrdemExibicao(jogoOrigemId))) {
+            CompanheiroModeloConfig copia = CompanheiroModeloConfig.builder()
+                    .jogo(novoJogo)
+                    .nome(original.getNome())
+                    .descricao(original.getDescricao())
+                    .ordemExibicao(original.getOrdemExibicao())
+                    .build();
+            for (CompanheiroModeloAtributo valor : ativos(original.getValoresAtributo())) {
+                AtributoConfig atributo = atributos.get(valor.getAtributoConfig().getId());
+                if (atributo != null) {
+                    copia.getValoresAtributo().add(CompanheiroModeloAtributo.builder()
+                            .companheiroModeloConfig(copia)
+                            .atributoConfig(atributo)
+                            .valorBase(valor.getValorBase())
+                            .porNivel(valor.getPorNivel())
+                            .build());
+                }
+            }
+            companheiroModeloRepository.save(copia);
         }
     }
 

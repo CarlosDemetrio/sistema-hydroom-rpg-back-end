@@ -25,5 +25,6 @@ public class JogoResumoResponse {
     private Integer totalParticipantes;
     private Boolean ativo;
     private RoleJogo meuRole;
+    private boolean entradaComAprovacao;
     private LocalDateTime criadoEm;
 }

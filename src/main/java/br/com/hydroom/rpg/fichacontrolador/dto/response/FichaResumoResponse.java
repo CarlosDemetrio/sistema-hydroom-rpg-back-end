@@ -53,8 +53,14 @@ public record FichaResumoResponse(
          * Os próximos pontos distribuídos entram inteiros na vida e na essência atuais. Nulo no NPC
          * visto por jogador e na ficha sem vida ou essência.
          */
-        Boolean pontosSomamNoAtual
+        Boolean pontosSomamNoAtual,
+        /** Nulo nos mesmos casos de {@code renascimento}. */
+        Gloria gloria
 ) {
+    /** {@code total}: tudo que já soma. {@code paraAscender}: 0 se não exige. */
+    public record Gloria(int noCiclo, int maximo, int paraAscender, int total) {
+    }
+
     public record Renascimento(
             int renascimentos,
             int ascensoes,
@@ -70,6 +76,6 @@ public record FichaResumoResponse(
         return new FichaResumoResponse(id, nome, nivel, xp, racaNome, classeNome, atributosTotais, bonusTotais,
                 vidaAtual, vidaTotal, vidaBruta, essenciaAtual, essenciaTotal, essenciaBruta, ameacaTotal,
                 pontosAtributoDisponiveis, pontosAptidaoDisponiveis, pontosVantagemDisponiveis, origens, titulo,
-                subiu, recuperado, renascimento, numeroSorte, pontosSomamNoAtual);
+                subiu, recuperado, renascimento, numeroSorte, pontosSomamNoAtual, gloria);
     }
 }

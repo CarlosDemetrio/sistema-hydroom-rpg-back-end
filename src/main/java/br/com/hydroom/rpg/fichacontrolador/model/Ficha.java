@@ -156,6 +156,10 @@ public class Ficha extends BaseEntity {
     @Column(name = "tipo_companheiro", length = 40)
     private String tipoCompanheiro;
 
+    /** Modelo de onde o companheiro saiu, que diz quanto ele cresce por nível. Nulo: feito à mão. */
+    @Column(name = "modelo_companheiro_id")
+    private Long modeloCompanheiroId;
+
     public boolean ehCompanheiro() {
         return donoFichaId != null;
     }

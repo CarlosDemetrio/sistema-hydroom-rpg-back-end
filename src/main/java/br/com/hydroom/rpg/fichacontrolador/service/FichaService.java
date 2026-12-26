@@ -1,5 +1,9 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.model.CompanheiroModeloConfig;
+import java.util.HashMap;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.RequisitoDaFichaResponse;
+import br.com.hydroom.rpg.fichacontrolador.service.configuracao.AptidaoRequisitoService;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaItemEfeitoRepository;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaItemEfeito;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
@@ -106,6 +110,8 @@ public class FichaService {
     // Services de cálculo e validação
     private final FichaCalculationService fichaCalculationService;
     private final PartesDoJogoService partesDoJogoService;
+    private final AptidaoRequisitoService aptidaoRequisitoService;
+    private final AvaliadorRequisitos avaliadorRequisitos;
     private final EfeitosTemporariosService efeitosTemporariosService;
     private final CargaService cargaService;
     private final FichaAjusteRepository fichaAjusteRepository;
@@ -271,6 +277,10 @@ public class FichaService {
         partesDoJogoService.exigir(dono.getJogo().getId(), ParteDoJogo.COMPANHEIROS);
         exigirVagaDeCompanheiro(dono);
 
+        CompanheiroModeloConfig modelo = request.modeloId() == null ? null
+                : companheirosService.modeloDoJogo(request.modeloId(), dono.getJogo().getId());
+        String tipo = request.tipo() == null || request.tipo().isBlank() ? modelo.getNome() : request.tipo();
+
         Ficha ficha = fichaRepository.save(Ficha.builder()
                 .jogo(dono.getJogo())
                 .nome(request.nome())
@@ -280,11 +290,16 @@ public class FichaService {
                 .nivel(dono.getNivel())
                 .xp(dono.getXp())
                 .donoFichaId(donoId)
-                .tipoCompanheiro(request.tipo())
+                .tipoCompanheiro(tipo)
+                .modeloCompanheiroId(request.modeloId())
                 .kitFechado(true)
                 .build());
         completarSubRegistros(ficha);
 
+        if (modelo != null) {
+            companheirosService.aplicarModelo(ficha, modelo);
+        }
+        // O atributo enviado vale no lugar do modelo
         Long fichaId = ficha.getId();
         for (AtributoDoCompanheiro pedido : Objects.requireNonNullElse(
                 request.atributos(), List.<AtributoDoCompanheiro>of())) {
@@ -600,6 +615,7 @@ public class FichaService {
         }
 
         // Validar e recalcular após salvar campos básicos
+        companheirosService.crescer(fichaAtualizada, nivelAnterior);
         validarERecalcular(fichaAtualizada, dividaAtributo, dividaAptidao);
         // A tela manda a ficha inteira: o mesmo XP de volta não é passagem de nível
         if (request.xp() != null && request.xp() != xpAnterior) {
@@ -713,6 +729,7 @@ public class FichaService {
                 .kitFechado(kitFechado)
                 .donoFichaId(original.getDonoFichaId())
                 .tipoCompanheiro(original.getTipoCompanheiro())
+                .modeloCompanheiroId(original.getModeloCompanheiroId())
                 .build();
 
         copia = fichaRepository.save(copia);
@@ -723,7 +740,9 @@ public class FichaService {
         fichaTituloService.copiar(original, copia);
         // Morto ou abandonado só volta pela cópia: ela nasce com o XP e o nível que o dono tem agora
         if (copia.ehCompanheiro()) {
+            int nivelAnterior = Objects.requireNonNullElse(copia.getNivel(), 1);
             companheirosService.copiarDoDono(copia, dono.orElseThrow());
+            companheirosService.crescer(copia, nivelAnterior);
         }
         recalcular(copia);
         if (copia.ehCompanheiro()) {
@@ -994,6 +1013,7 @@ public class FichaService {
                 vantagemAutoConcessaoService.concederVantagensParaNivel(ficha, n);
             }
 
+            companheirosService.crescer(ficha, nivelAnterior);
             recalcular(ficha);
         } else {
             fichaRepository.save(ficha);
@@ -1030,6 +1050,11 @@ public class FichaService {
     }
 
     private void aplicarRegrasDeCompanheiro(Ficha ficha, UpdateFichaRequest request) {
+        // A tela manda a ficha inteira: o valor atual passa
+        if (request.renascimentos() != null
+                && request.renascimentos() != Objects.requireNonNullElse(ficha.getRenascimentos(), 0).intValue()) {
+            throw new ValidationException("Um companheiro acompanha o dono e não renasce.");
+        }
         if (request.racaId() != null || request.classeId() != null || request.generoId() != null
                 || request.indoleId() != null || request.presencaId() != null) {
             throw new ValidationException("Companheiro não tem raça nem classe.");
@@ -1140,13 +1165,17 @@ public class FichaService {
 
         boolean mestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
                 ficha.getJogo().getId(), getUsuarioAtual().getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO);
+        Map<Long, Integer> antes = new HashMap<>();   // só do que o pedido manda com base
         for (AtualizarAptidaoRequest req : requests) {
             FichaAptidao fichaAptidao = fichaAptidaoRepository
                     .findByFichaIdAndAptidaoConfigId(fichaId, req.aptidaoConfigId())
                     .orElseThrow(() -> new ResourceNotFoundException(
                             "Esta aptidão não existe nesta ficha: " + req.aptidaoConfigId()));
 
-            if (req.base() != null) fichaAptidao.setBase(req.base());
+            if (req.base() != null) {
+                antes.putIfAbsent(req.aptidaoConfigId(), Objects.requireNonNullElse(fichaAptidao.getBase(), 0));
+                fichaAptidao.setBase(req.base());
+            }
             // "classe" é calculada e nunca vem do cliente; "sorte" é do Mestre
             if (req.sorte() != null && mestre) fichaAptidao.setSorte(req.sorte());
         }
@@ -1156,6 +1185,9 @@ public class FichaService {
         if (!ficha.semSaldoDePontos()) {
             fichaValidationService.validarPontosAptidao(
                     todasAptidoes, pontosFichaService.calcularTotais(ficha), divida);
+        }
+        if (!mestre) {
+            exigirRequisitosDeQuemSobe(ficha, todasAptidoes, antes);
         }
         fichaAptidaoRepository.saveAll(todasAptidoes);
 
@@ -1199,7 +1231,51 @@ public class FichaService {
         return fichaAptidaoRepository.findByFichaIdWithConfigOrdenado(fichaId);
     }
 
+    /**
+     * Condições das aptidões da ficha, por id de configuração. Jogo sem condição não lê a ficha.
+     */
+    public Map<Long, List<RequisitoDaFichaResponse>> requisitosDasAptidoes(Long fichaId) {
+        Ficha ficha = fichaRepository.findById(fichaId)
+                .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
+
+        verificarAcessoLeitura(ficha);
+
+        var porAptidao = aptidaoRequisitoService.doJogo(ficha.getJogo().getId());
+        if (porAptidao.isEmpty()) {
+            return Map.of();
+        }
+        var situacao = avaliadorRequisitos.situacaoDe(ficha);
+        Map<Long, List<RequisitoDaFichaResponse>> resposta = new HashMap<>();
+        porAptidao.forEach((aptidaoId, requisitos) ->
+                resposta.put(aptidaoId, avaliadorRequisitos.conferir(ficha, situacao, requisitos)));
+        return resposta;
+    }
+
     // ==================== PRIVADOS ====================
+
+    /** Só quem sobe é conferido, com a ficha como fica depois do pedido inteiro. */
+    private void exigirRequisitosDeQuemSobe(Ficha ficha, List<FichaAptidao> aptidoes, Map<Long, Integer> antes) {
+        List<FichaAptidao> subiram = aptidoes.stream()
+                .filter(a -> antes.containsKey(a.getAptidaoConfig().getId())
+                        && a.getBase() > antes.get(a.getAptidaoConfig().getId()))
+                .toList();
+        if (subiram.isEmpty()) {
+            return;
+        }
+        var porAptidao = aptidaoRequisitoService.doJogo(ficha.getJogo().getId());
+        if (porAptidao.isEmpty()) {
+            return;
+        }
+        var situacao = avaliadorRequisitos.situacaoDe(ficha);
+        String faltas = subiram.stream()
+                .map(a -> avaliadorRequisitos.recusa(ficha, situacao, a.getAptidaoConfig().getNome(),
+                        porAptidao.getOrDefault(a.getAptidaoConfig().getId(), List.of())))
+                .filter(Objects::nonNull)
+                .collect(Collectors.joining(" "));
+        if (!faltas.isEmpty()) {
+            throw new ValidationException(faltas);
+        }
+    }
 
     private static int baseMaisNivel(FichaAtributo atributo) {
         return Objects.requireNonNullElse(atributo.getBase(), 0)
@@ -1343,6 +1419,8 @@ public class FichaService {
                         .valor(a.getValor())
                         .nome(a.getNome())
                         .categoria(a.getCategoria())
+                        .cicloRenascimentos(a.getCicloRenascimentos())
+                        .cicloAscensoes(a.getCicloAscensoes())
                         .build())
                 .toList());
 
@@ -1685,6 +1763,7 @@ public class FichaService {
             for (int n = anterior + 1; n <= novo; n++) {
                 vantagemAutoConcessaoService.concederVantagensParaNivel(ficha, n);
             }
+            companheirosService.crescer(ficha, anterior);
         }
         recalcular(ficha);
     }

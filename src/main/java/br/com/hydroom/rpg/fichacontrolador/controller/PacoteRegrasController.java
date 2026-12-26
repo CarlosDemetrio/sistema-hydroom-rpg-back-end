@@ -38,6 +38,7 @@ public class PacoteRegrasController {
     private final AtributoConfigMapper atributoConfigMapper;
     private final TipoAptidaoMapper tipoAptidaoMapper;
     private final AptidaoConfigMapper aptidaoConfigMapper;
+    private final AptidaoRequisitoMapper aptidaoRequisitoMapper;
     private final BonusConfigMapper bonusConfigMapper;
     private final MembroCorpoConfigMapper membroCorpoConfigMapper;
     private final ClassePersonagemMapper classePersonagemMapper;
@@ -120,7 +121,9 @@ public class PacoteRegrasController {
                 p.mestre() ? "MESTRE" : "JOGADOR",
                 p.atributos().stream().map(atributoConfigMapper::toResponse).toList(),
                 p.tiposAptidao().stream().map(tipoAptidaoMapper::toResponse).toList(),
-                p.aptidoes().stream().map(aptidaoConfigMapper::toResponse).toList(),
+                p.aptidoes().stream().map(a -> aptidaoConfigMapper.toResponse(a, aptidaoRequisitoMapper.toResponse(
+                        p.requisitosDeAptidao().getOrDefault(a.getId(), List.of()),
+                        id -> !p.mestre() && !p.vantagensDoJogador().contains(id)))).toList(),
                 p.bonus().stream().map(bonusConfigMapper::toResponse).toList(),
                 p.membrosCorpo().stream().map(membroCorpoConfigMapper::toResponse).toList(),
                 p.classes().stream().map(c -> emOrdem(classePersonagemMapper.toResponse(c))).toList(),

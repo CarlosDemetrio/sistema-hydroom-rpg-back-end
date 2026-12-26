@@ -23,6 +23,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.core.user.OAuth2User;
@@ -74,7 +75,10 @@ public class AuthController {
         if ("MESTRE".equals(usuario.getRole())) {
             try {
                 var jogoAtivo = jogoService.buscarJogoAtivo();
-                response.setJogoAtivo(jogoMapper.toResumoResponse(jogoAtivo));
+                var resumo = jogoMapper.toResumoResponse(jogoAtivo);
+                resumo.setEntradaComAprovacao(
+                        !jogoService.comEntradaPorAprovacao(List.of(jogoAtivo)).isEmpty());
+                response.setJogoAtivo(resumo);
                 log.debug("Jogo ativo encontrado para mestre - Jogo ID: {}", jogoAtivo.getId());
             } catch (ResourceNotFoundException e) {
                 // Nenhum jogo ativo - jogoAtivo fica null

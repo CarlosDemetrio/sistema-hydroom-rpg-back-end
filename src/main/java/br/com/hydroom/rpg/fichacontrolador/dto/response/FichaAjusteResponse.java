@@ -14,5 +14,8 @@ public record FichaAjusteResponse(
         String nome,
         CategoriaAjuste categoria,
         String criadoPor,
-        LocalDateTime criadoEm
+        LocalDateTime criadoEm,
+        /** Nulos: Glória antiga ou ajuste que não é Glória. */
+        Integer cicloRenascimentos,
+        Integer cicloAscensoes
 ) {}

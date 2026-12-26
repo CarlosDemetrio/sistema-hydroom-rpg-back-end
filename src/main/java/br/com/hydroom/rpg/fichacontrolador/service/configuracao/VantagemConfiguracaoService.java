@@ -75,6 +75,9 @@ public class VantagemConfiguracaoService extends AbstractConfiguracaoService<Van
     private Eventos eventos;
 
     @Autowired
+    private AptidaoRequisitoService aptidaoRequisitoService;
+
+    @Autowired
     private FichaVantagemRepository fichaVantagemRepository;
 
     public VantagemConfiguracaoService(VantagemConfigRepository repository) {
@@ -234,6 +237,7 @@ public class VantagemConfiguracaoService extends AbstractConfiguracaoService<Van
             .requisito(requisito)
             .nivelMinimo(nivelMinimo != null ? nivelMinimo : 1)
             .build();
+        aptidaoRequisitoService.exigirVantagemAlcancavel(vantagem, pr);
         eventos.regras(vantagem.getJogo().getId());
         return prerequisitoRepository.save(pr);
     }
@@ -249,7 +253,7 @@ public class VantagemConfiguracaoService extends AbstractConfiguracaoService<Van
         }
         verificarCiclo(vantagem.getId(), request.requisitoId());
 
-        return prerequisitoRepository.save(VantagemPreRequisito.builder()
+        return salvarSeAlcancavel(vantagem, VantagemPreRequisito.builder()
             .vantagem(vantagem)
             .tipo(TipoPreRequisito.VANTAGEM)
             .requisito(requisito)
@@ -342,12 +346,17 @@ public class VantagemConfiguracaoService extends AbstractConfiguracaoService<Van
             .filter(doJogo(jogoId))
             .orElseThrow(() -> new ResourceNotFoundException("AptidaoConfig", request.aptidaoId()));
 
-        return prerequisitoRepository.save(VantagemPreRequisito.builder()
+        return salvarSeAlcancavel(vantagem, VantagemPreRequisito.builder()
             .vantagem(vantagem)
             .tipo(TipoPreRequisito.APTIDAO)
             .aptidao(aptidao)
             .valorMinimo(request.valorMinimo())
             .build());
+    }
+
+    private VantagemPreRequisito salvarSeAlcancavel(VantagemConfig vantagem, VantagemPreRequisito pr) {
+        aptidaoRequisitoService.exigirVantagemAlcancavel(vantagem, pr);
+        return prerequisitoRepository.save(pr);
     }
 
     /**

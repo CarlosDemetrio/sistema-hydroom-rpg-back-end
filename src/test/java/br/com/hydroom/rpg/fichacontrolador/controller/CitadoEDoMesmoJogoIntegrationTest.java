@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.controller;
 
+import java.util.Map;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
@@ -95,6 +96,19 @@ class CitadoEDoMesmoJogoIntegrationTest extends ContratoMvcTestBase {
         Long efeitoItem = entityManager.createQuery("SELECT MAX(r.id) FROM ItemEfeito r", Long.class).getSingleResult();
         caso("PUT", itemEfeitos + "/" + efeitoItem, "{\"tipoEfeito\":\"BONUS_ATRIBUTO\",\"atributoAlvoId\":%d,\"valorFixo\":8}",
                 AtributoConfig.class, "ItemEfeito r WHERE r.valorFixo = 8 AND r.atributoAlvo.id");
+
+        Long exigente = criarEObterId(CONFIG + "/aptidoes", "{\"jogoId\":%d,\"nome\":\"Exigente\",\"tipoAptidaoId\":%d}"
+                .formatted(j, primeiro(TipoAptidao.class, jogo)));
+        String condicao = "{\"requisitos\":[{\"grupo\":0,%s}]}";
+        for (var alvo : List.of(
+                Map.entry("\"tipo\":\"VANTAGEM\",\"requisitoId\":%d", Map.entry(VantagemConfig.class, "requisito")),
+                Map.entry("\"tipo\":\"RACA\",\"racaId\":%d", Map.entry(Raca.class, "raca")),
+                Map.entry("\"tipo\":\"CLASSE\",\"classeId\":%d", Map.entry(ClassePersonagem.class, "classe")),
+                Map.entry("\"tipo\":\"ATRIBUTO\",\"valorMinimo\":1,\"atributoId\":%d", Map.entry(AtributoConfig.class, "atributo")),
+                Map.entry("\"tipo\":\"APTIDAO\",\"valorMinimo\":1,\"aptidaoId\":%d", Map.entry(AptidaoConfig.class, "aptidao")))) {
+            caso("PUT", CONFIG + "/aptidoes/" + exigente, condicao.formatted(alvo.getKey()),
+                    alvo.getValue().getKey(), "AptidaoRequisito r WHERE r." + alvo.getValue().getValue() + ".id");
+        }
 
         String pre = CONFIG + "/vantagens/" + vantagem + "/prerequisitos";
         caso("POST", pre, "{\"tipo\":\"VANTAGEM\",\"requisitoId\":%d}", VantagemConfig.class,

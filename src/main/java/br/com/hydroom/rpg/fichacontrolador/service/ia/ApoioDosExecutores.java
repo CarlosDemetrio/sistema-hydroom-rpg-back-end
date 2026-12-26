@@ -145,7 +145,7 @@ class ApoioDosExecutores {
             return List.of();
         }
         if (!(valor instanceof List<?> lista)) {
-            throw new CampoRecusadoException(campo, "Este campo é uma lista", "Mande a lista inteira, que substitui a atual");
+            throw new CampoRecusadoException(campo, "Este campo é uma lista", "Mande a lista inteira: em ALTERAR ela substitui a atual, e a lista ausente fica como está");
         }
         return lista;
     }

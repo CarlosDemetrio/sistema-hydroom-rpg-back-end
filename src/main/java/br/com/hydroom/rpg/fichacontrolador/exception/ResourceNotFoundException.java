@@ -15,6 +15,7 @@ public class ResourceNotFoundException extends RuntimeException {
             Map.entry("MembroCorpoConfig", "Membro do corpo"),
             Map.entry("ClasseEquipamentoInicial", "Equipamento inicial da classe"),
             Map.entry("ClassePersonagem", "Classe"),
+            Map.entry("CompanheiroModeloConfig", "Modelo de companheiro"),
             Map.entry("ItemConfig", "Item"),
             Map.entry("NpcDificuldadeConfig", "Nível de dificuldade de NPC"),
             Map.entry("Raca", "Raça"),

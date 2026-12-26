@@ -393,6 +393,9 @@ class LigacaoEventosTest extends LigacaoTestBase {
         String base = "/api/v1/jogos/{j}/participantes";
         String quem = "participantes [mestre, novato] ";
 
+        pedir(mestre, put("/api/v1/jogos/{j}/regras", jogo.getId()).content("{\"entradaComAprovacao\":true}"));
+        enviados();
+
         Long p = id(novato, post(base + "/solicitar", jogo.getId()));
         assertThat(enviados()).containsExactly(quem + "O jogador pediu para entrar no jogo");
         pedir(novato, delete(base + "/minha-solicitacao", jogo.getId()));
@@ -411,6 +414,11 @@ class LigacaoEventosTest extends LigacaoTestBase {
         assertThat(enviados()).containsExactly(quem + "O Mestre desbaniu um jogador");
         pedir(mestre, delete(base + "/{p}", jogo.getId(), p));
         assertThat(enviados()).containsExactly(quem + "O Mestre removeu um jogador");
+
+        pedir(mestre, put("/api/v1/jogos/{j}/regras", jogo.getId()).content("{\"entradaComAprovacao\":false}"));
+        enviados();
+        pedir(novato, post(base + "/solicitar", jogo.getId()));
+        assertThat(enviados()).containsExactly(quem + "O jogador entrou no jogo");
 
         // só o Mestre tem os dois papéis no próprio jogo
         pedir(mestre, post(base + "/entrar-como-jogador", jogo.getId()));

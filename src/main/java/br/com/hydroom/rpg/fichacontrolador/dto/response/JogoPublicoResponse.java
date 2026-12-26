@@ -6,5 +6,6 @@ public record JogoPublicoResponse(
         String nome,
         String descricao,
         String nomeMestre,
-        Integer totalJogadores
+        Integer totalJogadores,
+        boolean entradaComAprovacao
 ) {}

@@ -1,16 +1,10 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
-import java.util.function.Supplier;
+import br.com.hydroom.rpg.fichacontrolador.service.AvaliadorRequisitos.Situacao;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ModoCustoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Parte;
 import static br.com.hydroom.rpg.fichacontrolador.service.MesmoJogo.doJogo;
-import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
-import br.com.hydroom.rpg.fichacontrolador.model.ClassePersonagem;
-import br.com.hydroom.rpg.fichacontrolador.model.Raca;
-import br.com.hydroom.rpg.fichacontrolador.model.AptidaoConfig;
-import br.com.hydroom.rpg.fichacontrolador.model.AtributoConfig;
-import br.com.hydroom.rpg.fichacontrolador.mapper.ReferenciaExcluida;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.VantagemDisponivelResponse;
 import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
@@ -18,8 +12,6 @@ import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
 import br.com.hydroom.rpg.fichacontrolador.model.Ficha;
-import br.com.hydroom.rpg.fichacontrolador.model.FichaAptidao;
-import br.com.hydroom.rpg.fichacontrolador.model.FichaAtributo;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaVantagem;
 import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
 import br.com.hydroom.rpg.fichacontrolador.model.VantagemConfig;
@@ -31,8 +23,6 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoPreRequisito;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoTitulo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoVantagem;
-import br.com.hydroom.rpg.fichacontrolador.repository.FichaAtributoRepository;
-import br.com.hydroom.rpg.fichacontrolador.repository.FichaAptidaoRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaVantagemRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.JogoParticipanteRepository;
@@ -82,14 +72,13 @@ public class FichaVantagemService {
     private final FichaVantagemRepository fichaVantagemRepository;
     private final VantagemConfigRepository vantagemConfigRepository;
     private final VantagemPreRequisitoRepository vantagemPreRequisitoRepository;
-    private final FichaAtributoRepository fichaAtributoRepository;
-    private final FichaAptidaoRepository fichaAptidaoRepository;
     private final JogoParticipanteRepository jogoParticipanteRepository;
     private final UsuarioRepository usuarioRepository;
     private final AuthorizationService authorizationService;
     private final FormulaEvaluatorService formulaEvaluatorService;
     private final PontosFichaService pontosFichaService;
     private final PartesDoJogoService partesDoJogoService;
+    private final AvaliadorRequisitos avaliador;
     private final FichaService fichaService;
     private final RecuperacaoDoNivel recuperacaoDoNivel;
     private final FichaTituloService fichaTituloService;
@@ -413,7 +402,7 @@ public class FichaVantagemService {
         Map<Long, List<VantagemPreRequisito>> preRequisitos = vantagemPreRequisitoRepository
                 .findByJogoId(ficha.getJogo().getId()).stream()
                 .collect(Collectors.groupingBy(p -> p.getVantagem().getId()));
-        Situacao situacao = situacaoDe(ficha);
+        Situacao situacao = avaliador.situacaoDe(ficha);
         boolean mestre = ehMestre(ficha);
         ModoCustoVantagem modo = modoDeCustoDoJogo(ficha);
         Set<Long> doPerfil = mestre ? Set.of() : vantagemAutoConcessaoService.idsDoPerfil(ficha);
@@ -601,7 +590,7 @@ public class FichaVantagemService {
      */
     private void verificarPreRequisitosPolimorficos(Ficha ficha, String acao,
                                                     List<VantagemPreRequisito> preRequisitos) {
-        List<String> motivos = motivosDePreRequisitos(ficha, situacaoDe(ficha), preRequisitos);
+        List<String> motivos = motivosDePreRequisitos(ficha, avaliador.situacaoDe(ficha), preRequisitos);
         if (!motivos.isEmpty()) {
             throw new ValidationException("Pré-requisito não atendido para " + acao + ": "
                     + String.join("; ", motivos));
@@ -617,10 +606,10 @@ public class FichaVantagemService {
 
         List<String> motivos = new ArrayList<>();
         gruposPorTipo.forEach((tipo, grupo) -> {
-            if (grupo.stream().anyMatch(prereq -> verificarPreRequisito(ficha, situacao, prereq))) {
+            if (grupo.stream().anyMatch(prereq -> avaliador.verificarPreRequisito(ficha, situacao, prereq))) {
                 return;
             }
-            List<VantagemPreRequisito> existentes = grupo.stream().filter(prereq -> !excluido(prereq)).toList();
+            List<VantagemPreRequisito> existentes = grupo.stream().filter(prereq -> !avaliador.excluido(prereq)).toList();
             boolean haviaExistente = !existentes.isEmpty();
             if (tipo == TipoPreRequisito.VANTAGEM) {
                 existentes = existentes.stream()
@@ -636,7 +625,7 @@ public class FichaVantagemService {
                 motivos.add(motivoDeClasse(ficha, grupo));
             } else {
                 motivos.add("Requer " + existentes.stream()
-                        .map(prereq -> descrever(ficha, situacao, prereq))
+                        .map(prereq -> avaliador.descrever(ficha, situacao, prereq))
                         .collect(Collectors.joining(" ou ")));
             }
         });
@@ -657,88 +646,16 @@ public class FichaVantagemService {
 
     private List<String> nomesDeRaca(List<VantagemPreRequisito> preRequisitos) {
         return preRequisitos.stream()
-                .filter(p -> p.getTipo() == TipoPreRequisito.RACA && !excluido(p))
+                .filter(p -> p.getTipo() == TipoPreRequisito.RACA && !avaliador.excluido(p))
                 .map(p -> p.getRaca().getNome())
                 .toList();
     }
 
     private List<String> nomesDeClasse(List<VantagemPreRequisito> preRequisitos) {
         return preRequisitos.stream()
-                .filter(p -> p.getTipo() == TipoPreRequisito.CLASSE && !excluido(p))
+                .filter(p -> p.getTipo() == TipoPreRequisito.CLASSE && !avaliador.excluido(p))
                 .map(p -> p.getClasse().getNome())
                 .toList();
-    }
-
-    /** O que a ficha já tem, por id de configuração: lido uma vez para conferir os requisitos. */
-    private record Situacao(Map<Long, Integer> vantagens, Map<Long, Integer> atributos,
-                            Map<Long, Integer> aptidoes, boolean temAptidoes,
-                            Supplier<VisibilidadeDeVantagens.Visao> visao) {}
-
-    private Situacao situacaoDe(Ficha ficha) {
-        Long fichaId = ficha.getId();
-        return new Situacao(
-                fichaVantagemRepository.findByFichaIdWithConfig(fichaId).stream().collect(Collectors.toMap(
-                        v -> v.getVantagemConfig().getId(), FichaVantagem::getNivelAtual)),
-                fichaAtributoRepository.findByFichaIdWithConfig(fichaId).stream().collect(Collectors.toMap(
-                        a -> a.getAtributoConfig().getId(),
-                        // o valor que o jogador vê sem vantagem, item e "outros"
-                        a -> a.getBase() + a.getNivel())),
-                fichaAptidaoRepository.findByFichaIdWithConfig(fichaId).stream().collect(Collectors.toMap(
-                        a -> a.getAptidaoConfig().getId(), FichaAptidao::getBase)),
-                partesDoJogoService.ligada(ficha.getJogo().getId(), ParteDoJogo.APTIDOES),
-                visibilidade.adiada(ficha.getJogo().getId()));
-    }
-
-    /** O que o pré-requisito pede e quanto a ficha tem. */
-    private String descrever(Ficha ficha, Situacao situacao, VantagemPreRequisito prereq) {
-        return switch (prereq.getTipo()) {
-            case VANTAGEM -> prereq.getRequisito().getNome() + " nível " + prereq.getNivelMinimo()
-                    + " (você tem " + situacao.vantagens().getOrDefault(prereq.getRequisito().getId(), 0) + ")";
-            case ATRIBUTO -> prereq.getAtributo().getNome() + " " + prereq.getValorMinimo()
-                    + " (você tem " + situacao.atributos().getOrDefault(prereq.getAtributo().getId(), 0) + ")";
-            case APTIDAO -> prereq.getAptidao().getNome() + " " + prereq.getValorMinimo()
-                    + " (você tem " + situacao.aptidoes().getOrDefault(prereq.getAptidao().getId(), 0) + ")";
-            case NIVEL -> "nível " + prereq.getValorMinimo() + " (você está no " + ficha.getNivel() + ")";
-            case RACA -> "raça " + prereq.getRaca().getNome();
-            case CLASSE -> "classe " + prereq.getClasse().getNome();
-        };
-    }
-
-    private boolean verificarPreRequisito(Ficha ficha, Situacao situacao, VantagemPreRequisito prereq) {
-        if (excluido(prereq)) {
-            return false;
-        }
-        return switch (prereq.getTipo()) {
-            case VANTAGEM -> atende(situacao.vantagens().get(prereq.getRequisito().getId()), prereq.getNivelMinimo());
-            case ATRIBUTO -> atende(situacao.atributos().get(prereq.getAtributo().getId()), prereq.getValorMinimo());
-            // Sem aptidões no jogo, o requisito conta como atendido: senão ninguém compraria
-            case APTIDAO -> !situacao.temAptidoes()
-                    || atende(situacao.aptidoes().get(prereq.getAptidao().getId()), prereq.getValorMinimo());
-            case RACA -> ficha.getRaca() != null && ficha.getRaca().getId().equals(prereq.getRaca().getId());
-            case CLASSE -> ficha.getClasse() != null && ficha.getClasse().getId().equals(prereq.getClasse().getId());
-            case NIVEL -> ficha.getNivel() >= prereq.getValorMinimo();
-        };
-    }
-
-    /**
-     * O Mestre apagou o que o pré-requisito pede (ou a referência ficou nula): conta como não
-     * atendido. Ler o nome de um excluído lança exceção, por isso passa por {@link ReferenciaExcluida}.
-     */
-    private boolean excluido(VantagemPreRequisito prereq) {
-        String nome = switch (prereq.getTipo()) {
-            case VANTAGEM -> ReferenciaExcluida.ler(prereq.getRequisito(), VantagemConfig::getNome);
-            case ATRIBUTO -> ReferenciaExcluida.ler(prereq.getAtributo(), AtributoConfig::getNome);
-            case APTIDAO -> ReferenciaExcluida.ler(prereq.getAptidao(), AptidaoConfig::getNome);
-            case RACA -> ReferenciaExcluida.ler(prereq.getRaca(), Raca::getNome);
-            case CLASSE -> ReferenciaExcluida.ler(prereq.getClasse(), ClassePersonagem::getNome);
-            case NIVEL -> "nível";
-        };
-        return nome == null || nome.equals(ReferenciaExcluida.TEXTO);
-    }
-
-    /** Falso quando a ficha não tem o que se exige. */
-    private boolean atende(Integer valor, Integer minimo) {
-        return valor != null && valor >= minimo;
     }
 
     private void verificarAcessoLeitura(Ficha ficha) {

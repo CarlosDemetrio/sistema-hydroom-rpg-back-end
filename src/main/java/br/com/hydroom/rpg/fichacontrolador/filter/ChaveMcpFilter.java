@@ -2,7 +2,9 @@ package br.com.hydroom.rpg.fichacontrolador.filter;
 
 import br.com.hydroom.rpg.fichacontrolador.config.RateLimitConfig;
 import br.com.hydroom.rpg.fichacontrolador.model.ia.ConexaoIa;
+import br.com.hydroom.rpg.fichacontrolador.model.ia.EscoposIa;
 import br.com.hydroom.rpg.fichacontrolador.service.ia.AutenticacaoDaConexao;
+import br.com.hydroom.rpg.fichacontrolador.service.ia.AutorizacoesIa;
 import br.com.hydroom.rpg.fichacontrolador.service.ia.ConexaoIaService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -20,9 +22,10 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Optional;
+import java.util.regex.Pattern;
 
 /**
- * Identifica a conexão de IA pela chave, a cada pedido. Não é um bean de propósito: como bean, o servidor
+ * Identifica a conexão de IA pela chave ou pelo token, a cada pedido. Não é um bean de propósito: como bean, o servidor
  * o poria também na frente do resto do site.
  */
 @Slf4j
@@ -30,8 +33,11 @@ import java.util.Optional;
 public class ChaveMcpFilter extends OncePerRequestFilter {
 
     private static final String BEARER = "Bearer ";
+    /** O formato do gerador do Spring: o que não tem essa cara nem vai ao banco. */
+    private static final Pattern TOKEN = Pattern.compile("[A-Za-z0-9_-]{128}");
 
     private final ConexaoIaService conexoes;
+    private final AutorizacoesIa autorizacoes;
     private final RateLimitConfig limites;
     private final String origemDoSite;
 
@@ -52,7 +58,7 @@ public class ChaveMcpFilter extends OncePerRequestFilter {
             recusar(response, HttpStatus.SERVICE_UNAVAILABLE, "As conexões de IA estão desligadas pelo administrador.");
             return;
         }
-        Optional<ConexaoIa> conexao = conexoes.autenticar(chave(request));
+        Optional<ConexaoIa> conexao = identificar(chave(request));
         if (conexao.isEmpty()) {
             // Só a falha conta por IP: os usuários de uma mesma IA chegam todos pelos mesmos endereços.
             // A mesma regra do login: endereço da conexão, e a faixa /64 em IPv6
@@ -60,7 +66,9 @@ public class ChaveMcpFilter extends OncePerRequestFilter {
                 recusar(response, HttpStatus.TOO_MANY_REQUESTS, "Muitas tentativas sem uma chave válida. Espere um minuto.");
                 return;
             }
-            response.setHeader(HttpHeaders.WWW_AUTHENTICATE, "Bearer");
+            // Diz ao cliente onde fica o login; quem usa chave não precisa disso
+            response.setHeader(HttpHeaders.WWW_AUTHENTICATE, "Bearer resource_metadata=\"" + origemDoSite
+                    + "/.well-known/oauth-protected-resource/mcp\", scope=\"" + EscoposIa.LER + " " + EscoposIa.PROPOR + "\"");
             recusar(response, HttpStatus.UNAUTHORIZED, "Chave ausente, vencida ou revogada.");
             return;
         }
@@ -77,6 +85,11 @@ public class ChaveMcpFilter extends OncePerRequestFilter {
         } finally {
             SecurityContextHolder.clearContext();
         }
+    }
+
+    /** A chave copiada do site ou o token de quem entrou pelo login. */
+    private Optional<ConexaoIa> identificar(String chave) {
+        return chave != null && TOKEN.matcher(chave).matches() ? autorizacoes.autenticar(chave) : conexoes.autenticar(chave);
     }
 
     /** Só do cabeçalho: endereço vai para log e histórico. */

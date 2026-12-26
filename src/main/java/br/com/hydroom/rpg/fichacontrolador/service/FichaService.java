@@ -741,6 +741,7 @@ public class FichaService {
         copiarSubRegistros(fichaId, copia);
         carteiraLancamentos.copiar(fichaId, copia.getId());
         fichaTituloService.copiar(original, copia);
+        copiarInforme(fichaId, copia);
         // Morto ou abandonado só volta pela cópia: ela nasce com o XP e o nível que o dono tem agora
         if (copia.ehCompanheiro()) {
             int nivelAnterior = Objects.requireNonNullElse(copia.getNivel(), 1);
@@ -1037,6 +1038,11 @@ public class FichaService {
                     ? "Este personagem já renasceu aqui. Use Renascer ou desfaça antes."
                     : "Este personagem já renasceu aqui. Para mudar o XP, use Conceder XP.");
         }
+        if (mudaRenascimentos && renascimentoRepository
+                .findFirstByFichaIdAndInformadoIsTrueAndDesfeitoEmIsNullOrderByIdDesc(ficha.getId()).isPresent()) {
+            throw new ConflictException(
+                    "Este personagem tem ciclos passados informados. Acerte por Já renasceu antes.");
+        }
         if (!(mudaXp || mudaRenascimentos) || authorizationService.isAdmin()) {
             return;
         }
@@ -1044,6 +1050,17 @@ public class FichaService {
                 ficha.getJogo().getId(), getUsuarioAtual().getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO)) {
             throw new ForbiddenException("Somente o Mestre pode mudar o XP e os renascimentos da ficha.");
         }
+    }
+
+    /** Os números já vieram na cópia: sem o registro, zerar o informe dela não saberia quanto tirar. */
+    private void copiarInforme(Long fichaId, Ficha copia) {
+        renascimentoRepository.findFirstByFichaIdAndInformadoIsTrueAndDesfeitoEmIsNullOrderByIdDesc(fichaId)
+                .ifPresent(informe -> renascimentoRepository.save(FichaRenascimento.builder()
+                        .ficha(copia).informado(true).foto(informe.getFoto())
+                        .tipo(informe.getTipo()).numero(informe.getNumero())
+                        .nivelAntes(informe.getNivelAntes()).xpAntes(informe.getXpAntes())
+                        .autorNome(informe.getAutorNome())
+                        .build()));
     }
 
     /** Sem saldo de pontos, o jogador daria ao companheiro o que quisesse. */
@@ -1754,7 +1771,9 @@ public class FichaService {
         Ficha ficha = fichaRepository.findByIdParaAlterar(fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
         int anterior = ficha.getNivel() != null ? ficha.getNivel() : 1;
-        int novo = xpDoNivel.semPerder(ficha, ficha.getXp() != null ? ficha.getXp() : 0L, anterior)
+        // O dono tem id menor e já foi refeito. Pelo XP copiado, sem o acréscimo dele, o companheiro o passaria
+        int novo = companheirosService.refazerPeloDono(ficha) ? ficha.getNivel()
+                : xpDoNivel.semPerder(ficha, ficha.getXp() != null ? ficha.getXp() : 0L, anterior)
                 .map(nivel -> Math.max(1, nivel))
                 .orElse(anterior);
         if (novo != anterior) {

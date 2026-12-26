@@ -151,7 +151,9 @@ public class RenascimentoService {
                 .map(a -> new RenascimentoAtoResponse(a.getId(), a.getTipo(), a.getNumero(), a.getNivelAntes(),
                         a.getXpAntes(), a.getMotivo(), a.getAutorNome(), a.getCreatedAt(), a.getLancamentoXpId(),
                         a.getDesfeitoEm(), a.getDesfeitoPorNome(), a.getLancamentoXpDesfeitoId(),
-                        a.getId().equals(ultimo), Boolean.TRUE.equals(a.getInformado())))
+                        a.getId().equals(ultimo), Boolean.TRUE.equals(a.getInformado()),
+                        a.getFoto().digitados() == null ? null : a.getFoto().digitados().renascimentos(),
+                        a.getFoto().digitados() == null ? null : a.getFoto().digitados().ascensoes()))
                 .toList();
     }
 

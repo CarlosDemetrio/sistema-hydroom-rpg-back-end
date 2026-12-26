@@ -105,9 +105,8 @@ public class FichaXpService {
         if (ficha.getStatus() == FichaStatus.MORTA || ficha.getStatus() == FichaStatus.ABANDONADA) {
             throw new BusinessException(ValidationMessages.Ficha.XP_DE_FICHA_ENCERRADA);
         }
-        if (request.corrigeId() != null) {
-            exigirCorrigivel(fichaId, request.corrigeId());
-        }
+        FichaXpLancamento corrigido = request.corrigeId() == null ? null
+                : exigirCorrigivel(fichaId, request.corrigeId());
         long antes = Objects.requireNonNullElse(ficha.getXp(), 0L);
         // Só quem sobe tem teto: um XP antigo acima dele ainda se corrige para baixo
         if (delta > 0) {
@@ -119,7 +118,14 @@ public class FichaXpService {
         }
 
         int nivelAntes = Objects.requireNonNullElse(ficha.getNivel(), 1);
-        int nivelDepois = nivelDoXp(ficha, xpDoNivel.aoMudar(ficha, antes, total, nivelAntes), nivelAntes);
+        Optional<Integer> alcancado = xpDoNivel.aoMudar(ficha, antes, total, nivelAntes);
+        if (corrigido != null) {
+            // Desfaz o engano: o nível de antes dele volta, mesmo que o XP a mais por renascimento peça mais
+            int piso = delta < 0 ? Math.min(corrigido.getNivelAntes(), nivelAntes) : corrigido.getNivelAntes();
+            Optional<Integer> comPiso = xpDoNivel.semPerder(ficha, total, piso);
+            alcancado = alcancado.map(n -> Math.max(n, comPiso.orElse(n))).or(() -> comPiso);
+        }
+        int nivelDepois = nivelDoXp(ficha, alcancado, nivelAntes);
         ficha.setXp(total);
         ficha.setNivel(nivelDepois);
         fichaRepository.save(ficha);
@@ -131,6 +137,11 @@ public class FichaXpService {
         boolean recuperou = recuperacaoDoNivel.aposMudarDeNivel(ficha, nivelAntes);
 
         List<String> avisos = nivelDepois < nivelAntes ? avisos(ficha, nivelDepois) : List.of();
+        if (corrigido == null && nivelDepois < nivelAntes
+                && xpDoNivel.semPerder(ficha, total, nivelAntes).orElse(nivelDepois) > nivelDepois) {
+            avisos.addFirst("O nível cai de " + nivelAntes + " para " + nivelDepois
+                    + ", porque cada renascimento pede mais XP.");
+        }
 
         if (Boolean.TRUE.equals(request.simular())) {
             TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
@@ -190,7 +201,7 @@ public class FichaXpService {
         }
     }
 
-    private void exigirCorrigivel(Long fichaId, Long lancamentoId) {
+    private FichaXpLancamento exigirCorrigivel(Long fichaId, Long lancamentoId) {
         FichaXpLancamento original = lancamentoRepository.findByIdAndFichaId(lancamentoId, fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Lançamento de XP não encontrado: " + lancamentoId));
         if (original.getTipo() == TipoLancamentoXp.CORRECAO) {
@@ -204,6 +215,7 @@ public class FichaXpService {
         if (lancamentoRepository.existsByCorrigeId(lancamentoId)) {
             throw new BusinessException(ValidationMessages.Ficha.XP_JA_CORRIGIDO);
         }
+        return original;
     }
 
     /** Mínimo 1; num jogo sem tabela de níveis, o nível fica como está. */

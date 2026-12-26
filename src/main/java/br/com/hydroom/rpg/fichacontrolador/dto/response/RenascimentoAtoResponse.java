@@ -23,5 +23,8 @@ public record RenascimentoAtoResponse(
         /** É o último não desfeito. Só o Mestre desfaz. */
         boolean podeDesfazer,
         /** Ciclos feitos fora do aplicativo: {@code numero} é o total daquele tipo. */
-        boolean informado) {
+        boolean informado,
+        /** Os dois totais informados; nulos no que foi feito no aplicativo. */
+        Integer renascimentos,
+        Integer ascensoes) {
 }

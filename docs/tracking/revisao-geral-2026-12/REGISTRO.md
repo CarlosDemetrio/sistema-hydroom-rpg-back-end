@@ -852,3 +852,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - Suíte do servidor no ensaio do lote 6: 2533 testes, 1 falha (PaiNuloOuApagadoIntegrationTest.jogoApagado, esperava ficha de jogo apagado alcançável). Tamborim confere quem depende disso antes de mudar o teste.
 - BE-105 APROVADO na 3a (Cotovia); falta só o teste antigo. QA do lote 6 com o Vigia (qa-lote6.jar, telas f0eaf756).
 - BE-105 integrado em fix/revisao-geral (8b7f9edf); nenhum consumidor dependia da ficha de jogo apagado. Tamborim dispensado. Suíte inteira de novo.
+- Telas de itens: 6 ajustes entregues (0bc9d795, 657 verdes): 3a final Marimba. FE-173 (dois Mestres nos modelos de companheiro): Tabuleiro, branch fix/fe-modelos-conferencia.

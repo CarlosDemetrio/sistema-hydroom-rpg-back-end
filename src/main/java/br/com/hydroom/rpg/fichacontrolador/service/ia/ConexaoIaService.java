@@ -96,10 +96,20 @@ public class ConexaoIaService {
         return new ChaveCriada(conexao, chave);
     }
 
-    /** A conexão de quem entrou pelo login. O nome vem do cliente e só é cortado para caber. */
+    /**
+     * A conexão de quem entrou pelo login. O nome vem do cliente e só é cortado para caber.
+     * Uma por autorização: o segundo clique em "Autorizar" recebe a mesma, em vez de deixar outra ocupando vaga.
+     */
     @Transactional
     public ConexaoIa criarPeloLogin(Long jogoId, String nome, NivelConexaoIa nivel, String clienteId,
                                     String autorizacaoId, int dias) {
+        // Antes de procurar: o segundo pedido espera o primeiro terminar e enxerga a conexão dele
+        usuarios.travar(usuarioAtual().getId());
+        Optional<ConexaoIa> jaCriada = conexoes.findByAutorizacaoId(autorizacaoId);
+        if (jaCriada.isPresent()) {
+            return jaCriada.filter(c -> c.getJogo().getId().equals(jogoId) && c.getNivel() == nivel && vale(c.getId()))
+                    .orElseThrow(() -> new ConflictException("Este pedido de autorização já foi usado."));
+        }
         Jogo jogo = conferirQuePodeConectar(jogoId);
         return gravar(jogo, ConexaoIa.builder()
                 .nome(nome.length() > ConexaoIa.NOME_MAX ? nome.substring(0, ConexaoIa.NOME_MAX) : nome)
@@ -108,6 +118,10 @@ public class ConexaoIaService {
                 .clienteId(clienteId)
                 .autorizacaoId(autorizacaoId)
                 .expiraEm(agora().plusDays(dias)));
+    }
+
+    public boolean jaCriada(String autorizacaoId) {
+        return conexoes.findByAutorizacaoId(autorizacaoId).isPresent();
     }
 
     /** Trava a conta: o limite vale também para pedidos simultâneos. */

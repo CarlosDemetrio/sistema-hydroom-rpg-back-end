@@ -4,6 +4,7 @@ import br.com.hydroom.rpg.fichacontrolador.config.RateLimitConfig;
 import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.UsuarioStatus;
+import br.com.hydroom.rpg.fichacontrolador.model.ia.NivelConexaoIa;
 import br.com.hydroom.rpg.fichacontrolador.service.CustomOAuth2UserService;
 import br.com.hydroom.rpg.fichacontrolador.service.ia.ConexaoIaService;
 import br.com.hydroom.rpg.fichacontrolador.service.ia.LimpezaDasAutorizacoes;
@@ -352,6 +353,41 @@ class AutorizacaoIaIntegrationTest extends PropostaTestBase {
         escolher(cancelado, jogoId, "PROPOR", cookie, 204);
         assertThat(local(consentir(cliente, cancelado, cookie))).startsWith(VOLTA).contains("error=access_denied", "state=meu");
         assertThat(contar("conexoes_ia")).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("Dois cliques em Autorizar: uma conexão só, e um único código vale, mesmo na última vaga")
+    void doisCliques() throws Exception {
+        String cliente = registrar("Claude", VOLTA);
+        for (int i = 0; i < 9; i++) {
+            conexoes.criarChave(jogoId, "Chave " + i, NivelConexaoIa.LEITURA, 30);
+        }
+        for (int rodada = 0; rodada < 10; rodada++) {
+            String state = pedir(cliente, Map.of());
+            escolher(state, jogoId, "PROPOR", cookie, 204);
+            HttpRequest aceite = formulario("/oauth2/authorize", cookie, Map.of("client_id", cliente, "state", state,
+                    "scope", "jogo:ler"));
+            var juntos = List.of(http.sendAsync(aceite, HttpResponse.BodyHandlers.ofString()),
+                    http.sendAsync(aceite, HttpResponse.BodyHandlers.ofString()));
+            List<Tokens> vivos = new ArrayList<>();
+            for (var resposta : juntos) {
+                if (local(resposta.get()).contains("code=")) {
+                    HttpResponse<String> troca = http.send(formulario("/oauth2/token", null, Map.of(
+                            "grant_type", "authorization_code", "client_id", cliente, "redirect_uri", VOLTA,
+                            "code", parametro(local(resposta.get()), "code"), "code_verifier", VERIFICADOR)),
+                            HttpResponse.BodyHandlers.ofString());
+                    assertThat(troca.statusCode()).as(troca.body()).isIn(200, 400);
+                    if (troca.statusCode() == 200) {
+                        vivos.add(Tokens.de(JSON.readTree(troca.body())));
+                    }
+                }
+            }
+            assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM conexoes_ia WHERE tipo = 'OAUTH'", Long.class)).isEqualTo(1);
+            assertThat(vivos).hasSize(1);
+            assertThat(mcp(vivos.getFirst().acesso())).isEqualTo(200);
+            jdbc.update("DELETE FROM oauth2_authorization");
+            jdbc.update("DELETE FROM conexoes_ia WHERE tipo = 'OAUTH'");
+        }
     }
 
     @Test

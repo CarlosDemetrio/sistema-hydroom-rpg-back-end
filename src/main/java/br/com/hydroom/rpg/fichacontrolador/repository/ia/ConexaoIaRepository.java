@@ -62,6 +62,8 @@ public interface ConexaoIaRepository extends JpaRepository<ConexaoIa, Long> {
     @Query("UPDATE ConexaoIa c SET c.revogadaEm = :agora WHERE c.jogo.id = :jogoId AND c.revogadaEm IS NULL")
     int revogarDoJogo(@Param("jogoId") Long jogoId, @Param("agora") LocalDateTime agora);
 
+    Optional<ConexaoIa> findByAutorizacaoId(String autorizacaoId);
+
     @Modifying(flushAutomatically = true)
     @Query("UPDATE ConexaoIa c SET c.revogadaEm = :agora WHERE c.autorizacaoId = :autorizacaoId AND c.revogadaEm IS NULL")
     int revogarDaAutorizacao(@Param("autorizacaoId") String autorizacaoId, @Param("agora") LocalDateTime agora);

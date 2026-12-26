@@ -67,7 +67,8 @@ public class ConsentimentoIaService {
                 conexoes.conferirQuePodeConectar(escolha.jogoId());
                 return true;
             } catch (ForbiddenException | ConflictException | ResourceNotFoundException recusa) {
-                return false;
+                // Segundo clique na última vaga: recusar aqui faria o Spring apagar o pedido, com o código já emitido
+                return conexoes.jaCriada(autorizacao.getId());
             }
         }).orElse(false);
     }

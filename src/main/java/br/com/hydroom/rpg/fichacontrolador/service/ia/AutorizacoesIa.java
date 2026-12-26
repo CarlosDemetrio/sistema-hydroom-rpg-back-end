@@ -96,6 +96,13 @@ public class AutorizacoesIa extends JdbcOAuth2AuthorizationService {
                     ? escolha.nivel() : NivelConexaoIa.LEITURA;
             ConexaoIa conexao = conexoes.criarPeloLogin(escolha.jogoId(), cliente.getClientName(), nivel,
                     cliente.getClientId(), nova.getId(), DIAS_DA_RENOVACAO);
+            // Dois aceites juntos: vale o último código, a menos que a IA já tenha trocado o primeiro. Estender
+            // trava a conexão, e a troca do código passa pela mesma trava: uma espera a outra
+            conexoes.estender(conexao.getId(), DIAS_DA_RENOVACAO);
+            OAuth2Authorization antes = findById(nova.getId());
+            if (antes != null && antes.getAccessToken() != null) {
+                throw new ConflictException("Este pedido de autorização já foi usado.");
+            }
             return OAuth2Authorization.from(nova).attribute(CONEXAO, conexao.getId().toString()).build();
         } catch (ForbiddenException | ConflictException | ResourceNotFoundException recusa) {
             // O consentimento já conferiu; aqui só chega quem perdeu o acesso no mesmo instante

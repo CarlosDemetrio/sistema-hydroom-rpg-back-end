@@ -250,11 +250,16 @@ class FichaVantagemCriacaoIntegrationTest {
     void reabrir() {
         FichaVantagem comprada = vantagens.comprar(ficha.getId(), nova("Volta", "3").getId());
         status(FichaStatus.ATIVA);
+        // Conta aberta por uma subida de nível: não pode sobreviver à reabertura
+        FichaVida vida = vidaRepository.findByFichaId(ficha.getId()).orElseThrow();
+        vida.setGanhoNivel(10);
+        vidaRepository.saveAndFlush(vida);
 
         assertThatThrownBy(() -> fichaService.reabrirCriacao(ficha.getId()))
                 .isInstanceOf(ForbiddenException.class);
         como(mestre);
         assertThat(fichaService.reabrirCriacao(ficha.getId()).getStatus()).isEqualTo(FichaStatus.RASCUNHO);
+        assertThat(vidaRepository.findByFichaId(ficha.getId()).orElseThrow().getGanhoNivel()).isNull();
         assertThat(fichaService.reabrirCriacao(ficha.getId()).getStatus()).isEqualTo(FichaStatus.RASCUNHO);
         como(jogador);
         vantagens.revogarVantagem(ficha.getId(), comprada.getId());

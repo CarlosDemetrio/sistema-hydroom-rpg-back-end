@@ -1,3 +1,23 @@
+# Retomada · 26/12/2026 18:05
+
+**NO AR (lote 11):** servidor main `4f610080`, telas main `d4641612`. Volta: imagem `ficha-api-volta:08bede5f`, cópia do banco `ficha-20261226-200153Z.dump`, telas `c2c73f4b`. Suíte do servidor: 275 grupos, só as 13 falhas conhecidas (BE-129 A). Tudo juntado em `fix/revisao-geral` nos dois repositórios.
+
+**Conteúdo escrito e na página de revisão, nada no jogo ainda:** 38 classes e 456 habilidades (`mundo-*`, `spiritia-*`, `cla-*` em `pacotes/`). Linhagens: 8 conjuntos e 69 habilidades, só em `local/` e na página privada.
+
+**Em construção, com testes na fila (2ª publicação):**
+- Gameleira: BE-129 A (`feat/be-classes-raca`, junto do BE-126, que não vai ao ar antes de trocar o conteúdo recusado). BE-120 e BE-121 entregues, falta revisar e juntar.
+- Juazeiro: BE-125 itens por raridade (`feat/be-itens-raridade`).
+- Paineira: FE-193 cena e grupos. Angico: FE-194 conflito. Marupiara: fichas vazias para imprimir.
+- Sem builder: FE-198, FE-201 (rever), BE-129 B e C, BE-130 (memória da suíte), importação de Spiritia, clã e linhagens.
+
+**Espera o dono:** nome do clã, se as 12 voltam e quem pode; limite de habilidades livres (sugerido 1 a cada 5 níveis); linhagens para qualquer personagem ou não. O resto está na aba Perguntas das páginas.
+
+**Depois:** Sangue Real (BE-128/FE-202), BE-116/FE-188, BE-117/FE-189, FE-190, BE-123.
+
+**Lição:** suíte que para no meio parece sucesso; conferir se todos os grupos têm relatório novo.
+
+---
+
 # Retomada · 26/12/2026 16:00
 
 **NO AR (lote 10):** servidor `08bede5f`, telas `c2c73f4b`. Volta: servidor `a6cc52b3` + telas `f3946ec6`, só enquanto não houver lançamento de XP do tipo RENASCIMENTO; depois, consertar para a frente.

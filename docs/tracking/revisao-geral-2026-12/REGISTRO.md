@@ -947,3 +947,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-183 e FE-184 APROVADOS e juntos em fix/fe-juncao-8 (6e5df92c, 54c1a5b3), tipos verdes. Aroeira e Jacarandá dispensados. Máquina dormiu das 12h13 às 14h08.
 - BE-114 entregue (e8533622), 3a curta com Sucupira. Junto com o BE-90 em fix/be-juncao-10 (2a535313, compila). FE-151 com o contrato (46147ac1) lido, aprovado e junto nas telas. Pendentes: revisão do BE-90 e ajustes, BE-113 ajustes, FE-185.
 - BE-90 AJUSTES (Sucupira): zerar com Outros no pedido, informar de novo cria ponto, zerar ficha copiada. Com o Carrilhão.
+- BE-114 AJUSTES (Sucupira): corrigir XP dado por engano derrubava o nível protegido; companheiro passava do dono ao refazer níveis. Com o Carrilhão. Barra de XP do companheiro com o Jequitibá.

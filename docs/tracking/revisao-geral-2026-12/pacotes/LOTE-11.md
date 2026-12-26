@@ -17,6 +17,26 @@ Muda regra: hoje `FichaVidaService` tira o golpe inteiro da vida e soma o golpe 
 11. Vale no painel do Mestre, na aba Sessão do jogador e em NPC e companheiro. Dano por membro desligado: só Corpo todo, sem desenho.
 Desenho por Opus antes de construir. Conferir com `docs/glossario/03-termos-dominio.md` ("cada membro tem uma porcentagem da vida total").
 
+## FICHA BE-120 / FE-193 · NPC em cena e grupos de NPC (logo depois do BE-119)
+Pedido (dono, 26/12): "não preciso que TODOS NPCs apareçam ali no resumo do Mestre, tem que ser só quais ele quer. E preciso de uma forma de agrupar NPCs: num conflito da mesa contra 5 grupos de 3 disputando algo, para não se perder eles devem estar agrupados e fáceis de acessar."
+1. O painel do Mestre mostra só os NPCs **em cena**. Pôr e tirar de cena no painel (busca, vários de uma vez), na lista de NPCs e na ficha. Tirar de cena não apaga nem muda a ficha.
+2. Jogos que já existem: a cena começa vazia, com aviso e o botão "Escolher NPCs". Nada some da lista de NPCs.
+3. **Grupo**: nome, cor e NPCs. Um NPC pode estar em mais de um grupo. Grupo inteiro entra e sai de cena num toque. Separado das tags, que continuam servindo para busca.
+4. No painel, cada grupo é uma faixa que abre e fecha, com quantos estão de pé e a vida somada; atalhos para pular entre grupos, no celular também. NPC em dois grupos em cena aparece nos dois, com a mesma vida.
+5. Marcar o grupo inteiro para dano, cura, condição ou XP, reaproveitando a seleção que já existe.
+6. Só o Mestre vê grupos e cena. Apagar grupo não apaga NPC.
+
+## FICHA BE-121 / FE-194 · Conflito entre grupos fora da mesa (depois do BE-120)
+Pedido (dono, 26/12): "fora da visão da mesa, pode ter 2 grupos se enfrentando, seria interessante botar eles em conflito e ter o resultado daquela luta, considerando as fichas deles e os dados. Lembrando que 1 é erro fatal e 20 é super sucesso."
+1. O Mestre escolhe dois grupos (ou monta os lados na hora), vê a prévia dos lados e aperta Lutar.
+2. A conta roda no servidor, com d20 por ação; 1 natural é erro fatal, 20 natural é super sucesso. Usa os valores já calculados da ficha.
+3. Resultado: quem venceu, quem caiu, vida que sobrou em cada um, rodadas e o relato golpe a golpe (recolhido).
+4. **Nada muda nas fichas sozinho** (regra do dono: dado do aplicativo não muda ficha). Botões: "Aplicar nas fichas" (com desfazer), "Rolar de novo", "Descartar".
+5. Limite de rodadas; sem vencedor até lá, termina em empate. Regras do conflito editáveis e desligáveis pelo Mestre.
+6. Os bônus são configuráveis: o Mestre aponta quais servem de iniciativa, ataque, defesa e redução. Jogo padrão vem preenchido (INI, BBA/BBM, maior entre BLO/REF/ESQ, DEF). Bônus apagado: a tela pede outro, não assume zero.
+7. A luta usa vida total, sem parte do corpo, na primeira versão. Habilidades entram depois.
+**Falta a regra da mesa (perguntas ao Mestre), porque a documentação não diz:** como se decide se acertou; quanto de dano sai de um golpe; o que fazem o 1 e o 20 em números. Não construir a conta antes da resposta; BE-120 não depende dela.
+
 ## FICHA BE-116 / FE-188 · Transferir item
 Pedido (dono, 26/12): "tem transferência de itens"; "se o item é de um npc, ele deveria poder ser transferível para outro npc".
 1. "Passar para..." no item, com a lista de fichas do jogo (personagem, companheiro, NPC). Lista com busca.

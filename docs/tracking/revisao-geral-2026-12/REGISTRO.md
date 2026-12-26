@@ -921,3 +921,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-182 (pedido do dono, 26/12): exemplos de tags no campo. Viola, commit próprio e prioridade, para ir no lote 9.
 - Voltar de um passo integrado (3ace493a): suíte completa das telas verde ( Tests 5833 passed (5833)).
 - FE-182 (dd9a348a, Viola) revisado pelo Orquestrador e integrado (8cf8829a): 208 testes e tipos verdes. Telas do lote 9 FECHADAS.
+- FE-181 entregue (90ee48f6, 97909be5, 8431a9e7, d2ef8e9c, Viola, 2909 verdes): 3a Revisor - Reco-reco. Decisão minha: nas opções de equipamento o nome continua escolhendo e há botão "Detalhes". Viola dispensada. AJUDA.md atualizado.

@@ -713,3 +713,7 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - Pedido do dono: catálogo de itens padrão (fichas/ITENS-PADRAO.md). Mascate (Opus) analisa e propõe; construção só depois do ok do dono na lista.
 - Companheiros nas telas: Quimera no FE-140 e depois FE-141 (fix/fe-companheiros, sobre ffcdecdc).
 - Integrados: BE-69 (158c5e33, 58 verdes) e cor dos dados + d1000 (telas 18e54a86, 58 verdes). Kits de aventureiro no pedido do Mascate.
+- **PUBLICADO 25/12 22:20**: servidor 70d408d9 (36 s fora), telas f60ce23a. Volta: servidor 0bcaa58c, telas 386640a1. Conferido sem login; login completo é do dono. IA desligada.
+- **Autorização permanente do dono (25/12)**: "pode fazer deploy sozinho SEMPRE quando terminar as coisas". Lote terminado, suítes verdes, QA e cópia do banco: publicar e avisar.
+- BE-81: 1 ajuste da Vedeta (cópia de companheiro morto cresce até o nível do dono; aceito, muda a decisão anterior), com o Alento.
+- FE-158 ajustado (5855a08a, 121 verdes): integrar e provar com o BE-94. FE-113 entregue (db0575c6): no celular, 2 aptidões em vez de 4, para a Essência não descer; 3a Cotovia.

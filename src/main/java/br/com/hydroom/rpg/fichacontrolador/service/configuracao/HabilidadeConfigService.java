@@ -1,6 +1,9 @@
 package br.com.hydroom.rpg.fichacontrolador.service.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.config.defaults.DefaultHabilidadesProvider;
 import br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages;
+import br.com.hydroom.rpg.fichacontrolador.model.ClassePersonagem;
+import br.com.hydroom.rpg.fichacontrolador.model.Jogo;
 import br.com.hydroom.rpg.fichacontrolador.service.AuthorizationService;
 import br.com.hydroom.rpg.fichacontrolador.service.MesmoJogo;
 import br.com.hydroom.rpg.fichacontrolador.service.Tags;
@@ -17,7 +20,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -36,11 +42,92 @@ public class HabilidadeConfigService
     private final ConfiguracaoClasseRepository classeRepository;
     private final AuthorizationService authz;
 
+    private final DefaultHabilidadesProvider prontas;
+
+    /** Quantas habilidades prontas há para uma classe do jogo, e quantas ele ainda não tem. */
+    public record PadraoDaClasse(Long classeId, String classe, int total, int faltam) {}
+
     public HabilidadeConfigService(HabilidadeConfigRepository repository,
-                                   ConfiguracaoClasseRepository classeRepository, AuthorizationService authz) {
+                                   ConfiguracaoClasseRepository classeRepository, AuthorizationService authz,
+                                   DefaultHabilidadesProvider prontas) {
         super(repository, "HabilidadeConfig");
         this.classeRepository = classeRepository;
         this.authz = authz;
+        this.prontas = prontas;
+    }
+
+    /**
+     * As prontas destas classes (achadas pelo nome) que o jogo não tem pelo nome, sem gravar e na ordem
+     * do arquivo. A evolução aponta para a nova, também daqui, ou para a homônima que o jogo já tem.
+     */
+    public List<HabilidadeConfig> padraoQueFalta(Jogo jogo, List<ClassePersonagem> classes) {
+        Map<String, Long> idPorClasse = classes.stream().collect(Collectors.toMap(
+                c -> chave(c.getNome()), ClassePersonagem::getId, (a, b) -> a));
+        Map<String, HabilidadeConfig> porNome = repository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).stream()
+                .collect(Collectors.toMap(h -> chave(h.getNome()), h -> h, (a, b) -> a));
+        List<HabilidadeConfig> faltam = new ArrayList<>();
+        for (var pronta : prontas.get()) {
+            List<Long> classeIds = pronta.classes().stream().map(c -> idPorClasse.get(chave(c)))
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.toCollection(ArrayList::new));
+            if (classeIds.isEmpty() || porNome.containsKey(chave(pronta.nome()))) {
+                continue;
+            }
+            HabilidadeConfig nova = HabilidadeConfig.builder()
+                    .jogo(jogo)
+                    .nome(pronta.nome())
+                    .descricao(pronta.descricao())
+                    .danoEfeito(pronta.danoEfeito())
+                    .custoEssencia(semZero(pronta.custoEssencia()))
+                    .tags(Tags.limpar(pronta.tags()))
+                    .classeIds(classeIds)
+                    .nivelMinimo(pronta.nivelMinimo())
+                    .evoluiDe(pronta.evoluiDe() == null ? null : porNome.get(chave(pronta.evoluiDe())))
+                    .build();
+            porNome.put(chave(nova.getNome()), nova);
+            faltam.add(nova);
+        }
+        return faltam;
+    }
+
+    /** O que há para trazer em cada classe do jogo que tem habilidade pronta. */
+    public List<PadraoDaClasse> padraoPorClasse(Jogo jogo) {
+        return classeRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).stream()
+                .map(classe -> {
+                    int total = (int) prontas.get().stream()
+                            .filter(p -> p.classes().stream().anyMatch(c -> chave(c).equals(chave(classe.getNome()))))
+                            .count();
+                    return new PadraoDaClasse(classe.getId(), classe.getNome(), total,
+                            padraoQueFalta(jogo, List.of(classe)).size());
+                })
+                .filter(padrao -> padrao.total() > 0)
+                .toList();
+    }
+
+    /** Para jogo criado antes delas, classe nova ou habilidade excluída. */
+    @Transactional
+    public List<HabilidadeConfig> criarPadrao(Jogo jogo, List<Long> classeIds) {
+        List<ClassePersonagem> doJogo = classeRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId());
+        List<ClassePersonagem> escolhidas = classeIds.stream().distinct()
+                .map(id -> doJogo.stream().filter(c -> c.getId().equals(id)).findFirst()
+                        .orElseThrow(() -> new ResourceNotFoundException("ClassePersonagem", id)))
+                .toList();
+        int ordem = calcularProximaOrdemExibicao(jogo.getId(), "HabilidadeConfig");
+        // criar() pode devolver um registro excluído que voltou: a evolução aponta para o devolvido
+        Map<HabilidadeConfig, HabilidadeConfig> gravadas = new IdentityHashMap<>();
+        List<HabilidadeConfig> criadas = new ArrayList<>();
+        for (HabilidadeConfig nova : padraoQueFalta(jogo, escolhidas)) {
+            nova.setOrdemExibicao(ordem++);
+            nova.setEvoluiDe(gravadas.getOrDefault(nova.getEvoluiDe(), nova.getEvoluiDe()));
+            HabilidadeConfig gravada = criar(nova);
+            gravadas.put(nova, gravada);
+            criadas.add(gravada);
+        }
+        return criadas;
+    }
+
+    private static String chave(String nome) {
+        return nome.toLowerCase(Locale.ROOT);
     }
 
     /**

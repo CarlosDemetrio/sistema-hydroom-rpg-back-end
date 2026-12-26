@@ -112,6 +112,22 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
     }
 
     @Test
+    @DisplayName("habilidades prontas: um pedido, uma versão")
+    void habilidadesPadrao() throws Exception {
+        // Jogo novo já as tem: saem duas, a evolução e de quem ela evoluiu
+        String base = "/api/jogos/" + jogo.getId() + "/config/habilidades";
+        for (String nome : List.of("Golpe Quebra-Guarda", "Entrar na Frente")) {
+            jdbc.update("update habilidade_config set deleted_at = current_timestamp, evolui_de_id = null "
+                    + "where jogo_id = ? and (nome = ? or evolui_de_id in "
+                    + "(select id from habilidade_config where jogo_id = ? and nome = ?))",
+                    jogo.getId(), nome, jogo.getId(), nome);
+        }
+        grava(post(base + "/padrao").content("{\"classeIds\":[%d]}".formatted(jdbc.queryForObject(
+                "select id from classes_personagem where jogo_id = ? and nome = 'Guerreiro'", Long.class,
+                jogo.getId()))));
+    }
+
+    @Test
     @DisplayName("aptidão com condições: criar, trocar e limpar somam uma versão cada")
     void aptidaoComCondicoes() throws Exception {
         String condicao = "[{\"grupo\":0,\"tipo\":\"NIVEL\",\"valorMinimo\":%d}]";
@@ -390,6 +406,7 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
                 "DinheiroInicialService.trocarDaRaca",
                 "GeneroConfiguracaoService.criar",
                 "HabilidadeConfigService.criar",
+                "HabilidadeConfigService.criarPadrao",
                 "IndoleConfiguracaoService.criar",
                 "ItemConfigService.criar",
                 "ItemConfigService.deletar",
@@ -496,6 +513,7 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
             "FichaAparenciaService",
             "FichaCondicaoService",
             "FichaHabilidadeService",
+            "HabilidadeProgressaoService",
             "FichaItemService",
             "FichaService",
             "FichaVantagemService",

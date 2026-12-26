@@ -20,14 +20,14 @@ public class DefaultNpcDificuldadesProvider {
 
     private static final List<String> SIGLAS = List.of("FOR", "AGI", "VIG", "SAB", "INT", "INTU", "AST");
 
-    private record Nivel(String nome, int doFoco, int demais) {}
+    private record Nivel(String nome, int doFoco, int demais, int percentual) {}
 
     private static final List<Nivel> NIVEIS = List.of(
-            new Nivel("Fácil", 3, 2),
-            new Nivel("Médio", 5, 3),
-            new Nivel("Difícil", 7, 4),
-            new Nivel("Elite", 9, 5),
-            new Nivel("Chefe", 10, 6));
+            new Nivel("Fácil", 3, 2, 70),
+            new Nivel("Médio", 5, 3, 100),
+            new Nivel("Difícil", 7, 4, 130),
+            new Nivel("Elite", 9, 5, 160),
+            new Nivel("Chefe", 10, 6, 200));
 
     public List<NpcDificuldadeConfigDTO> get() {
         List<NpcDificuldadeConfigDTO> modelos = new ArrayList<>();
@@ -38,7 +38,7 @@ public class DefaultNpcDificuldadesProvider {
                 Map<String, Integer> valores = new LinkedHashMap<>();
                 SIGLAS.forEach(s -> valores.put(s, doFoco.contains(s) ? nivel.doFoco() : nivel.demais()));
                 modelos.add(new NpcDificuldadeConfigDTO(
-                        nivel.nome() + " (" + rotulo + ")", foco, modelos.size() + 1, valores));
+                        nivel.nome() + " (" + rotulo + ")", foco, modelos.size() + 1, valores, nivel.percentual()));
             }
         }
         return modelos;

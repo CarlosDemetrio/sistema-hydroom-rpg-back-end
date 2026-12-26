@@ -9,6 +9,7 @@ import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
 import br.com.hydroom.rpg.fichacontrolador.repository.*;
+import br.com.hydroom.rpg.fichacontrolador.service.configuracao.MoedaConfigService;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
@@ -30,8 +31,9 @@ import java.util.stream.Stream;
 @RequiredArgsConstructor
 public class ItensDoPadraoService {
 
-    /** O catálogo está em Prata, que vale 100 na menor moeda padrão. */
-    private static final long PRATA_EM_BASE = 100;
+    /** O catálogo está escrito em Prata: quanto ela vale na menor das moedas padrão. */
+    private static final long PRATA_EM_BASE = MoedaConfigService.padrao(null).stream()
+            .filter(m -> m.getNome().equals("Prata")).findFirst().orElseThrow().getValorBase();
 
     private final JogoRepository jogoRepository;
     private final ItemConfigRepository itemRepository;
@@ -142,9 +144,10 @@ public class ItensDoPadraoService {
         return new ItensDoPadraoResultado(criados, restaurados, ignorados, avisos);
     }
 
-    private record Preco(Integer valor, String aviso) {}
+    record Preco(Integer valor, String aviso) {}
 
-    private static Preco preco(ItemConfigDefault dto, MoedaConfig moeda) {
+    /** O preço do catálogo na moeda em que o jogo guarda os preços. */
+    static Preco preco(ItemConfigDefault dto, MoedaConfig moeda) {
         if (dto.valor() == null) {
             return new Preco(null, null);
         }

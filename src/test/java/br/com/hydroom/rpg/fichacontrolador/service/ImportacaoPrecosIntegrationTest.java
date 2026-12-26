@@ -2,7 +2,6 @@ package br.com.hydroom.rpg.fichacontrolador.service;
 
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarJogoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ConfigImportRequest;
-import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.CategoriaItem;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
@@ -15,14 +14,14 @@ import jakarta.persistence.PersistenceContext;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.transaction.TestTransaction;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
@@ -32,7 +31,6 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
 @Transactional
@@ -40,7 +38,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @DisplayName("Importar nunca muda quanto um item vale")
 class ImportacaoPrecosIntegrationTest {
 
-    private static final String CONVERTIDOS = "Os preços agora estão em Prata. O valor de cada item continua o mesmo.";
+    private static final String CONVERTIDOS = "Os preços agora estão em Bronze. O valor de cada item continua o mesmo.";
 
     @Autowired private JogoService jogoService;
     @Autowired private UsuarioRepository usuarioRepository;
@@ -66,27 +64,106 @@ class ImportacaoPrecosIntegrationTest {
     }
 
     @Test
-    @DisplayName("Jogo antigo importa de um novo: passa para a Prata e o que ele tinha é convertido")
+    @DisplayName("Jogo antigo importa de um novo: passa para o Bronze e o que ele tinha é convertido")
     void antigoImportaDeNovo() throws Exception {
         Long antigo = jogoAntigo(15);
 
         assertThat(levar(novo, antigo)).containsExactly(CONVERTIDOS);
 
-        assertThat(marcada(antigo)).isEqualTo("Prata");
-        assertThat(preco(antigo, "Espada do Mestre")).isEqualTo(1500);
-        assertThat(preco(antigo, "Adaga")).isEqualTo(60);
+        assertThat(marcada(antigo)).isEqualTo("Bronze");
+        assertThat(preco(antigo, "Espada do Mestre")).isEqualTo(150_000);
+        assertThat(preco(antigo, "Adaga")).isEqualTo(6_000);
+    }
+
+    @ParameterizedTest(name = "Bronze {0}, destino em {1}: Adaga {2}, Espada Longa {3}")
+    @CsvSource({"renomeado, Ouro, 1, 5", "renomeado, Prata, 60, 500"})
+    @DisplayName("Sem a moeda do arquivo no destino, converte pelos valores do arquivo")
+    void semAMoedaDoArquivo(String bronze, String marca, int adaga, int espada) throws Exception {
+        Long antigo = jogoAntigo(15);
+        marcar(antigo, marca);
+        tirarBronze(antigo, bronze);
+
+        List<String> avisos = levar(novo, antigo);
+
+        assertThat(marcada(antigo)).isEqualTo(marca);
+        assertThat(preco(antigo, "Adaga")).isEqualTo(adaga);
+        assertThat(preco(antigo, "Espada Longa")).isEqualTo(espada);
+        assertThat(preco(antigo, "Espada do Mestre")).isEqualTo(15);
+        if (marca.equals("Ouro")) {
+            assertThat(avisos).singleElement().asString().contains("arredondados para cima em Ouro", "Adaga");
+        } else {
+            assertThat(avisos).isEmpty();
+        }
+    }
+
+    @ParameterizedTest(name = "Ouro = 10 Pratas no {0}: Adaga {1}")
+    @CsvSource({"destino, 6", "arquivo, 1"})
+    @DisplayName("Ouro valendo outra coisa de um lado: o preço é medido pela moeda que os dois têm")
+    void mesmaMoedaOutroValorSemAMarcada(String lado, int adaga) throws Exception {
+        Long antigo = jogoAntigo(15);
+        ObjectNode arquivo;
+        if (lado.equals("destino")) {
+            jdbc.update("update moedas_config set relacao = 10 where jogo_id = ? and nome = 'Ouro'", antigo);
+            moedaService.recalcular(antigo);
+            sincronizar();
+            tirarBronze(novo, "renomeado");
+            arquivo = arquivo(novo);
+        } else {
+            tirarBronze(antigo, "renomeado");
+            arquivo = arquivo(novo);
+            relacao(arquivo, "Ouro", 10);
+        }
+
+        importar(antigo, arquivo);
+
+        assertThat(marcada(antigo)).isEqualTo("Ouro");
+        assertThat(preco(antigo, "Adaga")).isEqualTo(adaga);
+        assertThat(preco(antigo, "Espada do Mestre")).isEqualTo(15);
+    }
+
+    @ParameterizedTest(name = "destino em {0}")
+    @CsvSource({"Ouro", "Prata"})
+    @DisplayName("Bronze apagado volta ao lugar e o jogo passa para ele, com o mesmo valor")
+    void bronzeApagadoVolta(String marca) throws Exception {
+        Long antigo = jogoAntigo(15);
+        marcar(antigo, marca);
+        tirarBronze(antigo, "apagado");
+        long antes = emBase(antigo, "Espada do Mestre");
+
+        levar(novo, antigo);
+
+        assertThat(marcada(antigo)).isEqualTo("Bronze");
+        assertThat(preco(antigo, "Adaga")).isEqualTo(6_000);
+        // A Prata era a básica enquanto o Bronze estava excluído: agora vale 100 dele
+        assertThat(emBase(antigo, "Espada do Mestre")).isEqualTo(antes * 100);
     }
 
     @Test
-    @DisplayName("Jogo novo importa de um antigo: continua na Prata e o que entra é convertido")
+    @DisplayName("Arquivo em Prata num jogo sem o Bronze: a Adaga vale o mesmo, não cem vezes mais")
+    void prataSemBronzeNoDestino() throws Exception {
+        marcar(novo, "Prata");
+        jdbc.update("update item_configs set valor = valor / 100 where jogo_id = ?", novo);
+        sincronizar();
+        Long antigo = jogoAntigo(15);
+        tirarBronze(antigo, "apagado");
+
+        levar(novo, antigo);
+
+        assertThat(marcada(antigo)).isEqualTo("Prata");
+        assertThat(preco(antigo, "Adaga")).isEqualTo(60);
+        assertThat(preco(antigo, "Espada do Mestre")).isEqualTo(1500);
+    }
+
+    @Test
+    @DisplayName("Jogo novo importa de um antigo: continua no Bronze e o que entra é convertido")
     void novoImportaDeAntigo() throws Exception {
         Long antigo = jogoAntigo(15);
 
         assertThat(levar(antigo, novo)).containsExactly(CONVERTIDOS);
 
-        assertThat(marcada(novo)).isEqualTo("Prata");
-        assertThat(preco(novo, "Espada do Mestre")).isEqualTo(1500);
-        assertThat(preco(novo, "Adaga")).isEqualTo(60);
+        assertThat(marcada(novo)).isEqualTo("Bronze");
+        assertThat(preco(novo, "Espada do Mestre")).isEqualTo(150_000);
+        assertThat(preco(novo, "Adaga")).isEqualTo(6_000);
     }
 
     @Test
@@ -100,9 +177,9 @@ class ImportacaoPrecosIntegrationTest {
 
         assertThat(moedaService.listar(antigo)).filteredOn(m -> m.getNome().equals("Joia"))
                 .extracting(MoedaConfig::getRelacao).containsExactly(50L);
-        assertThat(marcada(antigo)).isEqualTo("Prata");
-        assertThat(preco(antigo, "Espada do Mestre")).isEqualTo(1500);
-        assertThat(preco(antigo, "Adaga")).isEqualTo(60);
+        assertThat(marcada(antigo)).isEqualTo("Bronze");
+        assertThat(preco(antigo, "Espada do Mestre")).isEqualTo(150_000);
+        assertThat(preco(antigo, "Adaga")).isEqualTo(6_000);
     }
 
     @Test
@@ -114,7 +191,7 @@ class ImportacaoPrecosIntegrationTest {
 
         assertThat(levar(novo, outro)).isEmpty();
 
-        assertThat(preco(outro, "Adaga")).isEqualTo(60);
+        assertThat(preco(outro, "Adaga")).isEqualTo(6_000);
     }
 
     @Test
@@ -127,8 +204,8 @@ class ImportacaoPrecosIntegrationTest {
         assertThat(importar(novo, arquivo)).singleElement().asString().startsWith("Não foi possível converter");
 
         assertThat(preco(novo, "Espada do Mestre")).isEqualTo(15);
-        assertThat(preco(novo, "Adaga")).isEqualTo(60);
-        assertThat(marcada(novo)).isEqualTo("Prata");
+        assertThat(preco(novo, "Adaga")).isEqualTo(6_000);
+        assertThat(marcada(novo)).isEqualTo("Bronze");
     }
 
     @Test
@@ -140,13 +217,14 @@ class ImportacaoPrecosIntegrationTest {
         cobre.put("nome", "Cobre").put("cor", "#aa5500").put("ordemExibicao", 1).put("relacao", 1)
                 .put("precoCatalogo", true);
 
-        assertThat(importar(novo, arquivo)).singleElement().asString().startsWith("Não foi possível converter");
+        assertThat(importar(novo, arquivo)).singleElement().asString()
+                .contains("sem preço", "Espada do Mestre");
 
         assertThat(moedaService.listar(novo)).extracting(MoedaConfig::getNome)
                 .containsExactly("Bronze", "Prata", "Ouro", "Joia", "Cobre");
-        assertThat(marcada(novo)).isEqualTo("Prata");
-        assertThat(preco(novo, "Adaga")).isEqualTo(60);
-        assertThat(preco(novo, "Espada do Mestre")).isEqualTo(15);
+        assertThat(marcada(novo)).isEqualTo("Bronze");
+        assertThat(preco(novo, "Adaga")).isEqualTo(6_000);
+        assertThat(preco(novo, "Espada do Mestre")).isNull();
     }
 
     @Test
@@ -159,26 +237,34 @@ class ImportacaoPrecosIntegrationTest {
 
         levar(novo, antigo);
 
-        assertThat(preco(antigo, "Adaga")).isEqualTo(60);
+        assertThat(preco(antigo, "Adaga")).isEqualTo(6_000);
     }
 
     @Test
-    @DirtiesContext
-    @DisplayName("Preço que passa do limite: recusa com o nome do item e não grava nada")
-    void precoAlemDoLimite() throws Exception {
+    @DisplayName("Preço do jogo que não cabe na menor moeda: fica a do jogo, e o que entra é arredondado")
+    void precoDoJogoAlemDoLimite() throws Exception {
         Long antigo = jogoAntigo(30_000_000);
-        ObjectNode arquivo = arquivo(novo);
-        TestTransaction.flagForCommit();
-        TestTransaction.end();
 
-        TestTransaction.start();
-        assertThatThrownBy(() -> importar(antigo, arquivo))
-                .isInstanceOf(ValidationException.class).hasMessageContaining("Espada do Mestre");
-        TestTransaction.end();
+        List<String> avisos = levar(novo, antigo);
 
-        TestTransaction.start();
         assertThat(marcada(antigo)).isEqualTo("Ouro");
-        assertThat(itemRepository.findByJogoIdOrderByOrdemExibicao(antigo)).hasSize(1);
+        assertThat(preco(antigo, "Espada do Mestre")).isEqualTo(30_000_000);
+        assertThat(preco(antigo, "Adaga")).isEqualTo(1);
+        assertThat(preco(antigo, "Passo Entre Mundos")).isEqualTo(125_000);
+        assertThat(avisos).singleElement().asString().contains("arredondados para cima em Ouro");
+    }
+
+    @Test
+    @DisplayName("Preço do arquivo que não cabe na moeda do jogo: entra sem preço, com aviso, e o resto entra")
+    void precoDoArquivoAlemDoLimite() throws Exception {
+        Long antigo = jogoAntigo(30_000_000);
+
+        List<String> avisos = levar(antigo, novo);
+
+        assertThat(marcada(novo)).isEqualTo("Bronze");
+        assertThat(preco(novo, "Adaga")).isEqualTo(6_000);
+        assertThat(preco(novo, "Espada do Mestre")).isNull();
+        assertThat(avisos).singleElement().asString().contains("sem preço", "Espada do Mestre");
     }
 
     @Test
@@ -200,7 +286,7 @@ class ImportacaoPrecosIntegrationTest {
     }
 
     @Test
-    @DisplayName("Jogo em Prata importa Ouro com a Prata valendo menos: a Adaga não muda")
+    @DisplayName("Jogo em Bronze importa Ouro com a Prata valendo menos: a Adaga não muda")
     void marcaDiferenteOutroValor() throws Exception {
         Long antigo = jogoAntigo(15);
         long antes = emBase(novo, "Adaga");
@@ -221,7 +307,7 @@ class ImportacaoPrecosIntegrationTest {
         importar(novo, arquivo);
 
         assertThat(moedaService.listar(novo)).filteredOn(MoedaConfig::isPrecoCatalogo)
-                .extracting(MoedaConfig::getNome).containsExactly("Prata");
+                .extracting(MoedaConfig::getNome).containsExactly("Bronze");
     }
 
     @Test
@@ -234,10 +320,10 @@ class ImportacaoPrecosIntegrationTest {
         levar(novo, antigo);
         importar(antigo, velho);
 
-        assertThat(preco(antigo, "Espada do Mestre")).isEqualTo(1500);
-        assertThat(preco(antigo, "Adaga")).isEqualTo(60);
+        assertThat(preco(antigo, "Espada do Mestre")).isEqualTo(150_000);
+        assertThat(preco(antigo, "Adaga")).isEqualTo(6_000);
         assertThat(moedaService.listar(antigo)).filteredOn(MoedaConfig::isPrecoCatalogo)
-                .extracting(MoedaConfig::getNome).containsExactly("Prata");
+                .extracting(MoedaConfig::getNome).containsExactly("Bronze");
     }
 
     @Test
@@ -256,8 +342,24 @@ class ImportacaoPrecosIntegrationTest {
         assertThat(emBase(antigo, "Espada do Mestre")).isEqualTo(antes);
     }
 
+    private void marcar(Long jogoId, String moeda) {
+        jdbc.update("update moedas_config set preco_catalogo = (nome = ?) where jogo_id = ?", moeda, jogoId);
+        sincronizar();
+    }
+
+    private void tirarBronze(Long jogoId, String como) {
+        if (como.equals("renomeado")) {
+            jdbc.update("update moedas_config set nome = 'Cobre' where jogo_id = ? and nome = 'Bronze'", jogoId);
+            sincronizar();
+        } else {
+            moedaService.deletar(jdbc.queryForObject(
+                    "select id from moedas_config where jogo_id = ? and nome = 'Bronze'", Long.class, jogoId));
+            sincronizar();
+        }
+    }
+
     private long emBase(Long jogoId, String nome) {
-        return preco(jogoId, nome) * moedaService.listar(jogoId).stream().filter(MoedaConfig::isPrecoCatalogo)
+        return (long) preco(jogoId, nome) * moedaService.listar(jogoId).stream().filter(MoedaConfig::isPrecoCatalogo)
                 .findFirst().orElseThrow().getValorBase();
     }
 

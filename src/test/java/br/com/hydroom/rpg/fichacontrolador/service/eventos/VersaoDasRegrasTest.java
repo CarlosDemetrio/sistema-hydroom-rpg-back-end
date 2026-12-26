@@ -292,6 +292,15 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
     }
 
     @Test
+    @DisplayName("mudar a tabela de NPC avisa, e voltar ao padrão também")
+    void tabelaDeNpc() throws Exception {
+        String url = "/api/v1/jogos/{j}/regras/npc-tabela";
+        grava(put(url, jogo.getId()).content(
+                "{\"celulas\":[{\"renascimentos\":0,\"ascensoes\":0,\"nivel\":1,\"atributos\":8}]}"));
+        grava(put(url, jogo.getId()).content("{\"voltarAoPadrao\":true}"));
+    }
+
+    @Test
     @DisplayName("cada reordenar avisa, mesmo sem tela que o chame")
     void todosOsReordenar() throws Exception {
         for (var metodo : ReordenacaoService.class.getDeclaredMethods()) {
@@ -317,6 +326,7 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
         Set<String> gravam = new TreeSet<>();
         var classes = new ArrayList<Class<?>>(List.of(ReordenacaoService.class,
                 br.com.hydroom.rpg.fichacontrolador.service.RegrasJogoService.class,
+                br.com.hydroom.rpg.fichacontrolador.service.TabelaNpcService.class,
                 br.com.hydroom.rpg.fichacontrolador.service.RenascimentoVantagensService.class,
                 br.com.hydroom.rpg.fichacontrolador.service.ImagemDeCadastroService.class,
                 br.com.hydroom.rpg.fichacontrolador.service.ConfigExportImportService.class));
@@ -349,6 +359,8 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
                 "RegrasJogoService.importarEscada",
                 "RegrasJogoService.salvarEscada",
                 "RegrasJogoService.salvarFaixasDeCarga",
+                "TabelaNpcService.importar",
+                "TabelaNpcService.salvar",
                 "BonusConfiguracaoService.criar",
                 "CategoriaVantagemService.criar",
                 "ClasseConfiguracaoService.adicionarAptidaoBonus",
@@ -431,6 +443,7 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
     /** Gravam o que o pacote lê, e cada gravação soma a versão (casos acima). */
     private static final Set<String> SOMA_A_VERSAO = Set.of(
             "RegrasJogoService",
+            "TabelaNpcService",
             "ReordenacaoService",
             "RenascimentoVantagensService",
             "ConfigExportImportService",

@@ -12,6 +12,8 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito;
 import br.com.hydroom.rpg.fichacontrolador.model.FocoNpc;
+import br.com.hydroom.rpg.fichacontrolador.model.CelulaNpc;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.PercentualNpcAceito;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.CategoriaItem;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.SubcategoriaItem;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoEfeito;
@@ -93,11 +95,13 @@ public record ConfigExportResponse(
             @Valid RenascimentoExport renascimento,
             /* Nulos em arquivo antigo: as escolhas do jogo ficam como estão. Limite 0 é sem limite */
             br.com.hydroom.rpg.fichacontrolador.model.enums.EvolucaoCompanheiro evolucaoCompanheiro,
-            Integer limiteCompanheiros
+            Integer limiteCompanheiros,
+            /* Só as células mudadas; nulo em arquivo antigo e sem mudança: a tabela do jogo fica como está */
+            List<@NotNull CelulaNpc> tabelaNpc
     ) {
         public RegrasExport(List<String> partesDesligadas, Boolean danoMembroAfetaVidaTotal,
                             List<FaixaCargaExport> faixasCarga) {
-            this(partesDesligadas, danoMembroAfetaVidaTotal, faixasCarga, null, null, null, null, null, null, null, null, null);
+            this(partesDesligadas, danoMembroAfetaVidaTotal, faixasCarga, null, null, null, null, null, null, null, null, null, null);
         }
     }
 
@@ -361,7 +365,8 @@ public record ConfigExportResponse(
             String descricao,
             FocoNpc foco,
             Integer ordemExibicao,
-            List<@NotNull @Valid ValorAtributoExport> valoresAtributo
+            List<@NotNull @Valid ValorAtributoExport> valoresAtributo,
+            @PercentualNpcAceito Integer percentual
     ) {}
 
     public record ValorAtributoExport(String atributoNome, Integer valorBase) {}

@@ -879,3 +879,55 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - Lote 7: Vigia PODE PUBLICAR, mas SEGURADO por mim: em 1280 Configurações voltou a ~25 pedidos (lote 6 tinha 6). FE-176 aberto (fix/fe-config-pedidos, wt-fe-config).
 - 26/12: dono respondeu "pode subir tudo": itens e kits (150 itens, 13 kits) aprovados para o ar, junto com o lote 7. Ordem: servidor, depois telas. Baixar os 156 ícones e mexer no Coolify NÃO estão incluídos.
 - 26/12: dono autorizou ("sim") baixar os 156 ícones do game-icons.net. FE-165 itens 1 e 6: Builder FE - Maracá, branch feat/fe-itens-icones (wt-fe-imagens).
+- Suítes do conjunto verdes (back 2605, front 5734). Servidor congelado e966fc37. Ensaio do Cais passou na ida e na volta. Falta fumaça das telas do ar contra o servidor novo.
+- FE-165 ícones (b6602560, Maracá, dispensado): 156 = 156 do servidor, sem script nem link; 3a do Orquestrador por conferência; juntando em fix/fe-juncao-7.
+- FE-176 entregue (9e8b1843, Pandeiro): 31 -> 9 pedidos em 1280. 3a Revisor - Chocalho.
+- FE-176 APROVADO e integrado (esperado dos kits acertado no teste). Suíte final das telas 5745 verde. Fila: menu mantém contagens quando o jogo vira nulo (preparado.next(null)). Pandeiro e Chocalho dispensados.
+- 26/12 07:15: SERVIDOR NO AR e966fc37 (itens e kits), 36 s fora. Volta: ficha-api-volta:dcc5fa25 com as telas 7e5c78d7; cópia ficha-20261226-101143Z.dump. Telas congeladas 11364fa8 (origem 1797f22c), falta a passada final do Vigia.
+- 26/12 07:18: dono achou os preços estranhos (jogo novo criado com o servidor novo e as telas antigas: "12500150 Prata"). Aceitou arredondar os mágicos e pediu preço separado em Joia, Ouro, Prata e Bronze: BE-106 (Builder BE - Cuíca, fix/be-precos-moedas, wt-suite) e FE-177 (Builder FE - Viola, Opus, feat/fe-preco-moedas, wt-fe-imagens).
+- 26/12 07:20: dono relatou lista parada em página inexistente ao filtrar: FE-178, Builder FE - Agogô, fix/fe-filtro-pagina (wt-fe-filtro).
+- 26/12 07:21: telas 11364fa8 em publicação (esteira 51933878307). Dono pediu dificuldade de NPC pela força do grupo: ficha NPC-DIFICULDADE, Analista - Afoxé (Opus).
+- 26/12: TELAS NO AR 11364fa8 (lote 7 + itens, kits e ícones; origem 1797f22c), servidor e966fc37. Volta: telas 7e5c78d7 + servidor dcc5fa25, juntos.
+- Vigia completou o conjunto no ar: sem achado grave. Fila: dois kits na mesma ficha deixam linhas repetidas do mesmo item (Cantil x1 duas vezes); avaliar juntar quando iguais e não equipados.
+- NPC-DIFICULDADE: proposta do Afoxé aceita (dispensado), com piso nos valores da dificuldade. Pergunta da mesa já coberta (nº 8 da ANALISE-RENASCIMENTO-2); Glória média por renascimento = 5, a confirmar. BE-107: Builder BE - Caxixi (feat/be-npc-tabela, wt-be-renascimento). FE-179: Builder FE - Ganzá (feat/fe-npc-tabela, wt-fe-npc).
+- BE-106 entregue (38b31e05, Cuíca): 38 mágicos arredondados, Bronze em jogo novo. 3a Revisor - Cajón. BE-108 (importar com moeda sem valor; linhas repetidas de kit) com a Cuíca, mesma branch.
+- FE-177 entregue (60efc4af, 1773a205, Viola): preço por moeda e atalho para Kits; prints aprovados pelo Orquestrador. 3a Revisor - Pife.
+- BE-106 (3a Cajón): AJUSTES. Importar com Bronze renomeado inflava preço: BE-108 itens 3 e 4, Cuíca. Menor das duas moedas mantida (decisão minha).
+- 26/12 07:50: dono cobrou Kits sem detalhar (única das 24 listas). Causa: cobertura só conferia quem já tinha detalhe; regra não estava escrita. FE-180 com a Viola; lista obrigatória em PADROES-UI.
+- FE-177 (3a Pife): 2 ajustes aceitos (moeda relida ao abrir o formulário; divisão em BigInt). Viola, depois do FE-180.
+- BE-107 entregue (ecd85084, Caxixi, 167 verdes): 3a Cajón.
+- FE-178 entregue (3d9d65f0, Agogô, 502 verdes): 3a Pife. Trocar de jogo com a lista aberta deve voltar à página 1: ajuste pedido.
+- FE-178 (3a Pife): 1 ajuste (trava contra laço em usuários). Agogô, junto com a troca de jogo.
+- BE-107 (3a Cajón): ajuste da gravação simultânea; decidido por mim: jogo que excluiu atributo compara só as siglas que ainda tem. Caxixi.
+- 26/12 08:00, dono: "não terá o caso de 2 mestres...". Não abrir mais trabalho, revisão nem teste para isso. O que já está no ar fica como está.
+- FE-178 ajustes entregues (096ba3c6, e1c17849, Agogô, 1023 verdes): conferência final do Pife.
+- FE-178 APROVADO (3a Pife). Junção em wt-ajuste em curso; Agogô dispensado.
+- FE-178 integrado em fix/fe-juncao-7 (3e741852): 281 testes e tipos verdes.
+- BE-108 entregue (9706c7e7, 5463c1ae, fdc257f2, 329d60ee, Cuíca, 960 verdes): 3a Cajón. Decisão minha: item que se equipa NÃO soma ao abrir kit (duas adagas ficam em duas linhas, cada uma com desgaste e botão próprios). Cuíca ajusta.
+- BE-109 (fila): moeda apagada e restaurada pela importação volta no fim da lista com relação errada (Bronze valendo como Joia). PUT de moeda sem relação apaga a relação: mesmo pacote.
+- FE-180 e ajustes do FE-177 entregues (4932d33e, 4bce823f, c32576a2, e74815ca, a73f97b3, Viola, 2570 verdes): 3a Pife.
+- FE-181 (fila): ver o detalhe em NPCs (nome tocável e "?"), Conceder Insólitus/Dar desvantagem, modelo de companheiro e equipamentos da criação.
+- BE-107 ajustes entregues (19d34273, 8c5bcf29, 60053d78, 5d21ea67, Caxixi, 169 verdes): conferência final do Cajón, depois do BE-108.
+- FE-177/FE-180 APROVADOS (3a Pife); o voltar de um passo virou o item 0 do FE-181 (já era assim em qualquer ligação). Junção em wt-ajuste.
+- BE-108 ajuste do equipável entregue (39184981, 134 verdes). Decisão minha: foco também fica à parte, e ferramenta com desgaste ou efeito no cadastro também; ferramenta simples soma.
+- FE-177 e FE-180 integrados em fix/fe-juncao-7 (b4c3538d): suíte completa das telas 5827 verdes (4 testes do FE-178 precisaram registrar o campo de preço), tipos verdes.
+- FE-181 item 0 entregue (b2e86347, Viola, 2762 verdes): 3a Revisor - Triângulo. Aceito: o voltar também volta à lista com um item escolhido ou item próprio (item 0b).
+- FE-179 entregue (86f69976, Ganzá, 554 verdes, API simulada): visual volta por atributos escondidos no computador e tabela sem sinal de editável; juntar com fe-juncao-7 (conflito em npcs.component.spec.ts) e provar com servidor real. Caxixi dispensado.
+- FE-181 item 0 APROVADO (3a Triângulo); junta com o 0b.
+- 26/12, dono: "pode fazer só a 1 e a 2". ESCOPO FECHADO: (1) lote 9: FE-177, FE-178, FE-180, voltar de um passo, BE-106, BE-108, BE-109; (2) NPC por nível/etapa/dificuldade (BE-107, FE-179) e FE-181. PARADOS até o dono pedir: FE-130 fase 2 (Optimus/Angular), Grafana, guias com prints, wiki e a fila menor. Achado novo fora disso: só registrar.
+- BE-108 (3a Cajón): 1 ajuste (inverter dois ramos em importarMoedas), correção já testada por ele. Cuíca, junto do BE-109. Prata apagada com relações divergentes: só registrado.
+- FE-181 0b (7e6e05e1, Viola): diff de 5 linhas revisado pelo Orquestrador, aprovado; junção com suíte completa em curso. Triângulo dispensado.
+- BE-107 APROVADO (3a Cajón, 5d21ea67). Vai no servidor do lote 9, para a tela de NPC (FE-179) depois subir sem reiniciar o servidor. Cantos registrados: valor órfão e jogo sem nenhuma sigla de fábrica.
+- FE-182 (pedido do dono, 26/12): exemplos de tags no campo. Viola, commit próprio e prioridade, para ir no lote 9.
+- Voltar de um passo integrado (3ace493a): suíte completa das telas verde ( Tests 5833 passed (5833)).
+- FE-182 (dd9a348a, Viola) revisado pelo Orquestrador e integrado (8cf8829a): 208 testes e tipos verdes. Telas do lote 9 FECHADAS.
+- FE-181 entregue (90ee48f6, 97909be5, 8431a9e7, d2ef8e9c, Viola, 2909 verdes): 3a Revisor - Reco-reco. Decisão minha: nas opções de equipamento o nome continua escolhendo e há botão "Detalhes". Viola dispensada. AJUDA.md atualizado.
+- FE-181 (3a Reco-reco): 1 ajuste de rótulo feito pelo Orquestrador na junção; conflito com FE-178 em npcs.component.spec.ts resolvido mantendo os dois. Suíte completa em curso; entra no lote 9.
+- FE-179 ajustes entregues (9e523f9a, 2ded02a6, f1478570, fe6a0f81, Ganzá, 786 verdes, servidor real: vida 45, ameaça 28, Glória 56): visual aprovado; 3a Revisor - Xequerê. Ver no QA: pontos de atributo disponíveis = -11 na ficha do NPC criado.
+- FE-179 (3a Xequerê): 2 ajustes (aviso de falha diz tudo que faltou; nível vazio volta a 1). O -11 não aparece em tela de NPC. Ganzá.
+- FE-181 integrado (527c0c81): suíte completa das telas verde.
+- BE-108 final e BE-109 entregues (e4e7b91f, e477bec4, a59607c3, 23ff4a52, Cuíca, 412 verdes): 3a Cajón. Junção do servidor (preços + NPC) em fix/be-juncao-9, wt-be-renascimento, com suíte completa em paralelo.
+- Servidor do lote 9 junto em fix/be-juncao-9 (1e71944d): suíte completa 2646, 0 falhas, 7 pulados; jar qa-l9.jar. Falta a 3a do Cajón.
+- FE-179 final (c26f211c, 64fb3d9e, 5e27e8f6, Ganzá): diff revisado e junto em wt-ajuste (conflito das tags resolvido). QA-LOTE-9 com o Vigia; jar qa-l9 no ar no ambiente de teste.
+- FE-179 integrado (b66141bd): suíte completa das telas verde. Falta QA e 3a do servidor.
+- BE-106, BE-108 e BE-109 APROVADOS (3a Cajón, matriz de 2523 importações). Servidor integrado em fix/revisao-geral a partir de fix/be-juncao-9. Cajón e Cuíca dispensados. Registrado sem trabalho: moeda restaurada empatada; aventura com efeito soma no kit.

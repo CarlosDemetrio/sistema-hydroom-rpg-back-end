@@ -190,6 +190,7 @@ public class JogoDuplicacaoService {
                         .gloriaParaAscender(origem.getGloriaParaAscender())
                         .ganhaCom20(origem.getGanhaCom20())
                         .perdeNoFim(origem.getPerdeNoFim())
+                        .tabelaNpc(new ArrayList<>(origem.getTabelaNpc()))
                         .atributoVida(naCopia(origem.getAtributoVida(), atributos))
                         .atributoEssencia(naCopia(origem.getAtributoEssencia(), atributos))
                         .atributoCarga(naCopia(origem.getAtributoCarga(), atributos))
@@ -804,6 +805,7 @@ public class JogoDuplicacaoService {
                     .descricao(original.getDescricao())
                     .foco(original.getFoco())
                     .ordemExibicao(original.getOrdemExibicao())
+                    .percentual(original.getPercentual())
                     .build();
             for (NpcDificuldadeAtributo valor : ativos(original.getValoresAtributo())) {
                 AtributoConfig atributo = atributos.get(valor.getAtributoConfig().getId());

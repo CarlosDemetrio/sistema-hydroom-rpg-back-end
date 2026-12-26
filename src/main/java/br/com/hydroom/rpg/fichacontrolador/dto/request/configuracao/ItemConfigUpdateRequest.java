@@ -15,7 +15,8 @@ public record ItemConfigUpdateRequest(
     Long raridadeId,
     Long tipoId,
     @DecimalMin("0.00") BigDecimal peso,
-    @Min(0) Integer valor,
+    @Min(0) @Max(value = Integer.MAX_VALUE, message = "O preço passa do limite: o maior é 2.147.483.647 "
+            + "na moeda dos preços (em Bronze, perto de 214 Joia).") Long valor,
     @Min(1) Integer duracaoPadrao,
     @Min(1) Integer nivelMinimo,
     @Size(max = 1000) String propriedades,

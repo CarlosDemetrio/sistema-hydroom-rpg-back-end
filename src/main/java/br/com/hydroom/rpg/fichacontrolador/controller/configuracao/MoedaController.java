@@ -77,6 +77,9 @@ public class MoedaController {
                                                          @Valid @RequestBody MoedaConfigUpdateRequest request) {
         MoedaConfig moeda = moedaService.buscarPorId(id);
         mapper.updateEntity(request, moeda);
+        if (request.relacao() != null) {
+            moeda.setRelacao(request.relacao().orElse(null));
+        }
         return ResponseEntity.ok(mapper.toResponse(moedaService.atualizar(id, moeda)));
     }
 

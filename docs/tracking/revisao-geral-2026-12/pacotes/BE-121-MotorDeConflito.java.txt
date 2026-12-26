@@ -1,0 +1,123 @@
+import java.util.*;
+import java.util.function.IntUnaryOperator;
+
+/** A luta inteira, sem banco nem Spring. {@code dado} recebe as faces e devolve de 1 até elas. */
+final class MotorDeConflito {
+
+    static final int A = 0, B = 1, EMPATE = -1;
+
+    record Dado(int quantidade, int faces) {}
+
+    record Lutador(String nome, int vida, int iniciativa, int ataque, boolean magico, int defesa,
+                   int reducaoFisica, int reducaoMagica, List<Dado> arma) {}
+
+    record Regras(boolean superSucesso, boolean erroFatal, int rodadas) {}
+
+    enum Desfecho { ACERTOU, DEFENDEU, SUPER_ACERTO, SUPER_DEFESA, ERRO_FATAL, DESCUIDO_FATAL, DOIS_ERROS }
+
+    /** Lados e posições de quem bate e de quem defende; dano em cada um e a vida com que ficaram. */
+    record Lance(int rodada, int lado, int quem, int alvo, int d20Ataque, int ataque, int d20Defesa, int defesa,
+                 Desfecho desfecho, int danoNoAlvo, int danoEmQuem, int vidaDoAlvo, int vidaDeQuem) {}
+
+    record Resultado(int vencedor, int rodadas, boolean peloLimite, int[][] vida, List<Lance> lances) {}
+
+    private record Vez(int lado, int pos, int soma, int iniciativa, int desempate) {}
+
+    static Resultado lutar(List<Lutador> ladoA, List<Lutador> ladoB, Regras regras, IntUnaryOperator dado) {
+        List<List<Lutador>> lados = List.of(ladoA, ladoB);
+        int[][] vida = {vidas(ladoA), vidas(ladoB)};
+        List<Lance> lances = new ArrayList<>();
+        List<Vez> ordem = new ArrayList<>();
+        for (int lado = A; lado <= B; lado++) {
+            for (int i = 0; i < lados.get(lado).size(); i++) {
+                int bonus = lados.get(lado).get(i).iniciativa();
+                ordem.add(new Vez(lado, i, dado.applyAsInt(20) + bonus, bonus, dado.applyAsInt(1_000_000)));
+            }
+        }
+        ordem.sort(Comparator.comparingInt(Vez::soma).thenComparingInt(Vez::iniciativa)
+                .thenComparingInt(Vez::desempate).reversed());
+
+        for (int rodada = 1; rodada <= regras.rodadas(); rodada++) {
+            for (Vez vez : ordem) {
+                int[] meus = vida[vez.lado()];
+                int[] deles = vida[1 - vez.lado()];
+                if (meus[vez.pos()] == 0) {
+                    continue;
+                }
+                int alvo = sortearDePe(deles, dado);
+                lances.add(lance(rodada, vez, alvo, lados.get(vez.lado()).get(vez.pos()),
+                        lados.get(1 - vez.lado()).get(alvo), meus, deles, regras, dado));
+                boolean ficouA = somar(vida[A]) > 0;
+                boolean ficouB = somar(vida[B]) > 0;
+                if (!ficouA || !ficouB) {
+                    return new Resultado(ficouA ? A : ficouB ? B : EMPATE, rodada, false, vida, lances);
+                }
+            }
+        }
+        // Multiplicado em cruz: compara a parte da vida que sobrou sem arredondar
+        int maior = Long.compare(somar(vida[A]) * somar(vidas(ladoB)), somar(vida[B]) * somar(vidas(ladoA)));
+        return new Resultado(maior > 0 ? A : maior < 0 ? B : EMPATE, regras.rodadas(), true, vida, lances);
+    }
+
+    private static Lance lance(int rodada, Vez vez, int alvo, Lutador quem, Lutador outro, int[] meus, int[] deles,
+                               Regras regras, IntUnaryOperator dado) {
+        int d20Ataque = dado.applyAsInt(20);
+        int d20Defesa = dado.applyAsInt(20);
+        int ataque = d20Ataque + quem.ataque();
+        int defesa = d20Defesa + outro.defesa();
+        int diferenca = ataque - defesa;
+        // No dano entra só metade, sem a fração; quem acerta continua sendo decidido pela diferença inteira
+        int metade = Math.abs(diferenca) / 2;
+        int reducao = quem.magico() ? outro.reducaoMagica() : outro.reducaoFisica();
+        boolean fatalDeQuem = regras.erroFatal() && d20Ataque == 1;
+        boolean fatalDoAlvo = regras.erroFatal() && d20Defesa == 1;
+        int noAlvo = 0;
+        int emQuem = 0;
+        Desfecho desfecho;
+        if (fatalDeQuem || fatalDoAlvo) {
+            // Cada um toma o dano da arma do outro
+            noAlvo = fatalDoAlvo ? 3 * (rolar(quem.arma(), dado) + metade) : 0;
+            emQuem = fatalDeQuem ? 3 * (rolar(outro.arma(), dado) + metade) : 0;
+            desfecho = fatalDeQuem && fatalDoAlvo ? Desfecho.DOIS_ERROS
+                    : fatalDeQuem ? Desfecho.ERRO_FATAL : Desfecho.DESCUIDO_FATAL;
+        } else if (regras.superSucesso() && d20Ataque == 20) {
+            noAlvo = 2 * Math.max(1, rolar(quem.arma(), dado) + (diferenca > 0 ? metade : 0) - reducao);
+            desfecho = Desfecho.SUPER_ACERTO;
+        } else if (regras.superSucesso() && d20Defesa == 20) {
+            desfecho = Desfecho.SUPER_DEFESA;
+        } else if (diferenca > 0) {
+            noAlvo = Math.max(1, rolar(quem.arma(), dado) + metade - reducao);
+            desfecho = Desfecho.ACERTOU;
+        } else {
+            desfecho = Desfecho.DEFENDEU;
+        }
+        deles[alvo] = Math.max(0, deles[alvo] - noAlvo);
+        meus[vez.pos()] = Math.max(0, meus[vez.pos()] - emQuem);
+        return new Lance(rodada, vez.lado(), vez.pos(), alvo, d20Ataque, ataque, d20Defesa, defesa, desfecho,
+                noAlvo, emQuem, deles[alvo], meus[vez.pos()]);
+    }
+
+    /** Só gasta sorteio quando há escolha. */
+    private static int sortearDePe(int[] vida, IntUnaryOperator dado) {
+        int[] dePe = java.util.stream.IntStream.range(0, vida.length).filter(i -> vida[i] > 0).toArray();
+        return dePe.length == 1 ? dePe[0] : dePe[dado.applyAsInt(dePe.length) - 1];
+    }
+
+    private static int rolar(List<Dado> arma, IntUnaryOperator dado) {
+        int soma = 0;
+        for (Dado d : arma) {
+            for (int i = 0; i < d.quantidade(); i++) {
+                soma += dado.applyAsInt(d.faces());
+            }
+        }
+        return soma;
+    }
+
+    private static int[] vidas(List<Lutador> lado) {
+        return lado.stream().mapToInt(Lutador::vida).toArray();
+    }
+
+    private static long somar(int[] vida) {
+        return Arrays.stream(vida).asLongStream().sum();
+    }
+}

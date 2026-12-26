@@ -881,3 +881,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - 26/12: dono autorizou ("sim") baixar os 156 ícones do game-icons.net. FE-165 itens 1 e 6: Builder FE - Maracá, branch feat/fe-itens-icones (wt-fe-imagens).
 - Suítes do conjunto verdes (back 2605, front 5734). Servidor congelado e966fc37. Ensaio do Cais passou na ida e na volta. Falta fumaça das telas do ar contra o servidor novo.
 - FE-165 ícones (b6602560, Maracá, dispensado): 156 = 156 do servidor, sem script nem link; 3a do Orquestrador por conferência; juntando em fix/fe-juncao-7.
+- FE-176 entregue (9e8b1843, Pandeiro): 31 -> 9 pedidos em 1280. 3a Revisor - Chocalho.

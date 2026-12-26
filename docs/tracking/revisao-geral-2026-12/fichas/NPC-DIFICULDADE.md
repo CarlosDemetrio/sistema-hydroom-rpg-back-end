@@ -19,3 +19,6 @@
 
 **Terceira mensagem do dono:** "deveria ter tabela por ascencao e por nivel".
 O cálculo sai de uma **tabela nível x etapa** que o Mestre vê e edita nas configurações, já preenchida de fábrica com os números medidos. A dificuldade escolhida multiplica a linha da tabela. São 35 níveis por várias etapas: propor como preencher sem digitar tudo (a fábrica calcula; o Mestre muda uma célula ou uma linha e pode voltar ao padrão) e como ler isso em 390.
+
+**Quarta mensagem do dono:** "e nem precisa gerar o npc, gera os valores e o mestre decide se é aquilo mesmo ou aumenta ou diminui algo."
+O sistema **não cria** o NPC. Escolhidos nível, etapa e dificuldade, ele **preenche os valores** no formulário de NPC; o Mestre aceita, aumenta ou diminui cada um e só então salva, pelo caminho que já existe. Trocar a escolha depois de mexer à mão não pode apagar o ajuste sem avisar. Procurar a solução menor: o servidor só precisa guardar a tabela e devolver os valores.

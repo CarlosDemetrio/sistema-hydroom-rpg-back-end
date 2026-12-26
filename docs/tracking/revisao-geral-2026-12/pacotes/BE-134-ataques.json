@@ -15,6 +15,22 @@
     "badalares": []
   },
   {
+    "nome": "Ferrum Di'umbra",
+    "classes": [
+      "Venumbra"
+    ],
+    "nivelMinimo": 1,
+    "evoluiDe": null,
+    "custoEssencia": null,
+    "danoEfeito": "+1d4 de dano; vindo da sombra, -2 em Bloqueio",
+    "descricao": "A sua sombra bate junto com você, e o golpe causa mais 1d4. Se a arma estava guardada no Arsenum Di'umbra, ela aparece na sua mão no meio do golpe, e o alvo se defende do lado errado: -2 em Bloqueio.\nJogada: B.B.A · Alcance: arma · Duração: até a sua próxima vez",
+    "tags": [
+      "ataque",
+      "sombra"
+    ],
+    "badalares": []
+  },
+  {
     "nome": "Lancea Yarun",
     "classes": [
       "Hydroarcanis"
@@ -27,6 +43,54 @@
     "tags": [
       "ataque",
       "água"
+    ],
+    "badalares": []
+  },
+  {
+    "nome": "Manus Luminar",
+    "classes": [
+      "Kyrie"
+    ],
+    "nivelMinimo": 1,
+    "evoluiDe": null,
+    "custoEssencia": null,
+    "danoEfeito": "+1d4 de luz; gaste 1 esfera: -2 em Esquiva",
+    "descricao": "A luz corre pelo seu braço e estoura no golpe, que causa mais 1d4. Se tiver uma esfera da Centelha Luminar acesa, você pode apagá-la na cara do alvo: ele fica ofuscado, com -2 em Esquiva.\nJogada: B.B.A · Alcance: arma · Duração: até a sua próxima vez",
+    "tags": [
+      "ataque",
+      "luz"
+    ],
+    "badalares": []
+  },
+  {
+    "nome": "Kiba no Celesta",
+    "classes": [
+      "Tryfler"
+    ],
+    "nivelMinimo": 1,
+    "evoluiDe": null,
+    "custoEssencia": null,
+    "danoEfeito": "+1d4 de raio; depois do clarão, -2 em Reflexo",
+    "descricao": "Kiba quer dizer presa. O raio desce pela sua arma e morde junto com ela: mais 1d4 de dano. Se você chegou ao alvo com Kami no Celesta nesta mesma vez, os músculos dele travam, e ele tem -2 em Reflexo.\nJogada: B.B.A · Alcance: arma · Duração: até a sua próxima vez",
+    "tags": [
+      "ataque",
+      "raio"
+    ],
+    "badalares": []
+  },
+  {
+    "nome": "Corte do Códice",
+    "classes": [
+      "Samurai"
+    ],
+    "nivelMinimo": 1,
+    "evoluiDe": null,
+    "custoEssencia": null,
+    "danoEfeito": "+1d4 de dano e -2 conforme a postura",
+    "descricao": "Um corte só, que muda com o jeito de ficar de pé. Causa mais 1d4, e a sua postura diz o que o alvo perde. Lua: -2 em Bloqueio; Luz: -2 em Esquiva; Bainha: -2 em Reflexo.\nJogada: B.B.A · Alcance: arma · Duração: até a sua próxima vez",
+    "tags": [
+      "ataque",
+      "postura"
     ],
     "badalares": []
   },

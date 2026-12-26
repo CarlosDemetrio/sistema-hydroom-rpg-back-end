@@ -10,6 +10,10 @@ import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import java.util.Arrays;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.ParameterizedTest;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.LinkedHashMap;
@@ -178,6 +182,64 @@ class DinheiroContratoIntegrationTest extends ContratoMvcTestBase {
         assertThat(precoDe("Adaga")).isEqualTo(6_000);
     }
 
+    @ParameterizedTest(name = "preço em {0}")
+    @ValueSource(strings = {"Ouro", "Prata"})
+    @DisplayName("Bronze apagado volta embaixo da escada: todas valem o mesmo de antes e a carteira não muda")
+    void moedaApagadaVoltaNoLugar(String marcada) throws Exception {
+        String deOutroJogo = exportarJogoNovo();
+        como(mestre, put(MOEDAS + "/{id}", marcada.equals("Ouro") ? ouro : prata)
+                .content("{\"precoCatalogo\":true}")).andExpect(status().isOk());
+        Long ficha = ficha(mercador, false);
+        ganhar(ficha, ouro, 3);
+        ganhar(ficha, prata, 7);
+        como(mestre, delete(MOEDAS + "/{id}", bronze)).andExpect(status().isNoContent());
+        assertThat(valoresBase()).containsExactly(1, 100, 100000);
+
+        importar(deOutroJogo);
+        sincronizar();
+
+        assertThat(nomesMoedas()).containsExactly("Bronze", "Prata", "Ouro", "Joia");
+        assertThat(valoresBase()).containsExactly(1, 100, 10000, 10000000);
+        assertThat(saldos(ficha)).containsEntry("Bronze", 0).containsEntry("Prata", 7).containsEntry("Ouro", 3);
+    }
+
+    @ParameterizedTest(name = "Ouro = {0} Bronze depois de apagar a Prata")
+    @CsvSource(delimiter = ';', value = {"10000; Bronze,Prata,Ouro,Joia; 1,100,10000,10000000",
+            "100; Bronze,Ouro,Joia,Prata; 1,100,100000,"})
+    @DisplayName("Moeda do meio volta entre as vizinhas só se as que ficaram valem o que o arquivo diz")
+    void moedaDoMeio(int ouroEmBronze, String nomes, String valores) throws Exception {
+        String deOutroJogo = exportarJogoNovo();
+        como(mestre, delete(MOEDAS + "/{id}", prata)).andExpect(status().isNoContent());
+        como(mestre, put(MOEDAS + "/{id}", ouro).content("{\"relacao\":%d}".formatted(ouroEmBronze)))
+                .andExpect(status().isOk());
+
+        importar(deOutroJogo);
+        sincronizar();
+
+        assertThat(nomesMoedas()).containsExactly(nomes.split(","));
+        assertThat(valoresBase()).containsExactlyElementsOf(Arrays.stream(valores.split(",", -1))
+                .map(v -> v.isEmpty() ? null : Integer.valueOf(v)).toList());
+    }
+
+    @Test
+    @DisplayName("Sem como saber o lugar, a moeda apagada volta sem valor, com aviso")
+    void moedaApagadaSemLugar() throws Exception {
+        String deOutroJogo = exportarJogoNovo();
+        como(mestre, put(MOEDAS + "/{id}", ouro).content("{\"precoCatalogo\":true}")).andExpect(status().isOk());
+        como(mestre, delete(MOEDAS + "/{id}", bronze)).andExpect(status().isNoContent());
+        // Ouro = 30 Pratas aqui: pela Prata o Bronze vale 0,01, pelo Ouro vale 0,003
+        como(mestre, put(MOEDAS + "/{id}", ouro).content("{\"relacao\":30}")).andExpect(status().isOk());
+
+        como(mestre, post("/api/v1/jogos/{j}/config/import", jogo.getId()).content(deOutroJogo))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.avisos", org.hamcrest.Matchers.hasItem(
+                        org.hamcrest.Matchers.containsString("voltaram sem valor"))));
+        sincronizar();
+
+        assertThat(nomesMoedas()).containsExactly("Prata", "Ouro", "Joia", "Bronze");
+        assertThat(valoresBase()).containsExactly(1, 30, 30000, null);
+    }
+
     @Test
     @DisplayName("PUT sem relacao não mexe nela; nulo explícito tira o valor fixo")
     void relacaoAusenteNaoApaga() throws Exception {
@@ -188,6 +250,12 @@ class DinheiroContratoIntegrationTest extends ContratoMvcTestBase {
         como(mestre, put(MOEDAS + "/{id}", prata).content("{\"relacao\":null}")).andExpect(status().isOk())
                 .andExpect(jsonPath("$.relacao").doesNotExist());
         assertThat(valoresBase()).containsExactly(1, null, 100, 100000);
+    }
+
+    private String exportarJogoNovo() throws Exception {
+        var origem = criarJogo(mestre, "Origem " + UUID.randomUUID());
+        return como(mestre, get("/api/v1/jogos/{j}/config/export", origem.getId()))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
     }
 
     @Test

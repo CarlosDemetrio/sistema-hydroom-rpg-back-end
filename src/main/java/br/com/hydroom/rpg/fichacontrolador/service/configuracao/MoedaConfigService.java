@@ -125,11 +125,7 @@ public class MoedaConfigService extends AbstractConfiguracaoService<MoedaConfig,
         if (atuais.isEmpty()) {
             return true;
         }
-        // Jogos já nasceram com o preço na Prata, e criar as padrão depois marca o Ouro
-        if (Stream.of("Bronze", "Prata", "Ouro").noneMatch(nome -> intactas(atuais, comPrecoEm(jogo, nome)))) {
-            return false;
-        }
-        if (atuais.stream().anyMatch(moeda -> usada(moeda.getId()))) {
+        if (!padraoSemUso(jogo.getId())) {
             return false;
         }
         atuais.forEach(MoedaConfig::delete);
@@ -137,6 +133,18 @@ public class MoedaConfigService extends AbstractConfiguracaoService<MoedaConfig,
         // Fora do cache: a de mesmo nome no arquivo é restaurada lendo do banco, sem a marca de excluída
         atuais.forEach(entityManager::detach);
         return true;
+    }
+
+    /** Sem moeda, ou só as quatro padrão, sem mudança e sem uso: é o que a importação substitui. */
+    public boolean padraoSemUso(Long jogoId) {
+        List<MoedaConfig> atuais = listar(jogoId);
+        if (atuais.isEmpty()) {
+            return true;
+        }
+        Jogo jogo = atuais.get(0).getJogo();
+        // Jogos já nasceram com o preço na Prata, e criar as padrão depois marca o Ouro
+        return Stream.of("Bronze", "Prata", "Ouro").anyMatch(nome -> intactas(atuais, comPrecoEm(jogo, nome)))
+                && atuais.stream().noneMatch(moeda -> usada(moeda.getId()));
     }
 
     private static boolean intactas(List<MoedaConfig> atuais, List<MoedaConfig> padrao) {

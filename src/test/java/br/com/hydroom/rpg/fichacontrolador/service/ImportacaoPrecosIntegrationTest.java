@@ -76,8 +76,7 @@ class ImportacaoPrecosIntegrationTest {
     }
 
     @ParameterizedTest(name = "Bronze {0}, destino em {1}: Adaga {2}, Espada Longa {3}")
-    @CsvSource({"renomeado, Ouro, 1, 5", "renomeado, Prata, 60, 500", "apagado, Ouro, 1, 5",
-            "apagado, Prata, 60, 500"})
+    @CsvSource({"renomeado, Ouro, 1, 5", "renomeado, Prata, 60, 500"})
     @DisplayName("Sem a moeda do arquivo no destino, converte pelos valores do arquivo")
     void semAMoedaDoArquivo(String bronze, String marca, int adaga, int espada) throws Exception {
         Long antigo = jogoAntigo(15);
@@ -120,6 +119,23 @@ class ImportacaoPrecosIntegrationTest {
         assertThat(marcada(antigo)).isEqualTo("Ouro");
         assertThat(preco(antigo, "Adaga")).isEqualTo(adaga);
         assertThat(preco(antigo, "Espada do Mestre")).isEqualTo(15);
+    }
+
+    @ParameterizedTest(name = "destino em {0}")
+    @CsvSource({"Ouro", "Prata"})
+    @DisplayName("Bronze apagado volta ao lugar e o jogo passa para ele, com o mesmo valor")
+    void bronzeApagadoVolta(String marca) throws Exception {
+        Long antigo = jogoAntigo(15);
+        marcar(antigo, marca);
+        tirarBronze(antigo, "apagado");
+        long antes = emBase(antigo, "Espada do Mestre");
+
+        levar(novo, antigo);
+
+        assertThat(marcada(antigo)).isEqualTo("Bronze");
+        assertThat(preco(antigo, "Adaga")).isEqualTo(6_000);
+        // A Prata era a básica enquanto o Bronze estava excluído: agora vale 100 dele
+        assertThat(emBase(antigo, "Espada do Mestre")).isEqualTo(antes * 100);
     }
 
     @Test

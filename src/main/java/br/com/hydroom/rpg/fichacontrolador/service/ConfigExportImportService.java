@@ -559,8 +559,10 @@ public class ConfigExportImportService {
         }
 
         // Moedas (antes de classes e raças, que as citam no dinheiro inicial)
+        List<String> avisosDeMoeda = new ArrayList<>();
         Precos precos = importarMoedas(jogo, request.moedas(),
-                request.itens().stream().map(ConfigExportResponse.ItemExport::valor).filter(Objects::nonNull).toList());
+                request.itens().stream().map(ConfigExportResponse.ItemExport::valor).filter(Objects::nonNull).toList(),
+                avisosDeMoeda);
         moedaService.recalcular(jogoId);
 
         // Classes
@@ -864,7 +866,8 @@ public class ConfigExportImportService {
         log.info("Configurações importadas para o jogo ID={}", jogoId);
         eventos.regras(jogoId);
 
-        return precosDosItens.avisos();
+        avisosDeMoeda.addAll(precosDosItens.avisos());
+        return avisosDeMoeda;
     }
 
     private List<ConfigExportResponse.CondicaoExport> exportarCondicoes(Long jogoId) {
@@ -1125,6 +1128,19 @@ public class ConfigExportImportService {
             return new Razao(vezes, por.multiply(BigInteger.valueOf(divisor)));
         }
 
+        boolean mesma(Razao outra) {
+            return vezes.multiply(outra.por).equals(outra.vezes.multiply(por));
+        }
+
+        boolean maiorQue(long valor) {
+            return vezes.compareTo(por.multiply(BigInteger.valueOf(valor))) > 0;
+        }
+
+        /** Quantas destas cabem no valor. */
+        Razao quantasCabem(long valor) {
+            return new Razao(por.multiply(BigInteger.valueOf(valor)), vezes);
+        }
+
         boolean exato(int valor) {
             return BigInteger.valueOf(valor).multiply(vezes).remainder(por).signum() == 0;
         }
@@ -1195,7 +1211,7 @@ public class ConfigExportImportService {
      * o jogo fica na dele e o que entra é arredondado.
      */
     private Precos importarMoedas(Jogo jogo, List<ConfigExportResponse.MoedaExport> arquivo,
-            List<Integer> precosDoArquivo) {
+            List<Integer> precosDoArquivo, List<String> avisosDeMoeda) {
         conferirMoedas(arquivo);
         Long jogoId = jogo.getId();
         String doJogo = moedaRepository.findByJogoIdOrderByOrdemExibicaoAscIdAsc(jogoId).stream()
@@ -1203,6 +1219,8 @@ public class ConfigExportImportService {
         String doArquivo = arquivo.stream().filter(m -> Boolean.TRUE.equals(m.precoCatalogo()))
                 .sorted(Comparator.comparingInt(m -> ou(m.ordemExibicao(), 0)))
                 .map(ConfigExportResponse.MoedaExport::nome).findFirst().orElse(null);
+        // Antes das contas: a moeda excluída que o arquivo traz volta a valer na escada
+        restaurarMoedas(jogoId, arquivo, avisosDeMoeda);
         // Quanto vale cada moeda antes de a lista mudar: o mesmo nome pode valer outra coisa no arquivo
         Map<String, Long> antes = new LinkedHashMap<>();
         moedaRepository.findByJogoIdOrderByOrdemExibicaoAscIdAsc(jogoId).stream()
@@ -1281,6 +1299,100 @@ public class ConfigExportImportService {
             razao = doJogo.equalsIgnoreCase(doArquivo) ? Razao.IGUAL : null;
         }
         return new Precos(razao, antiga.getNome(), List.of());
+    }
+
+    private void restaurarMoedas(Long jogoId, List<ConfigExportResponse.MoedaExport> arquivo, List<String> avisos) {
+        // As padrão intactas dão lugar à lista do arquivo, que já traz cada moeda no lugar dela
+        if (moedaService.padraoSemUso(jogoId)) {
+            return;
+        }
+        // Como toda mudança de moeda: quem está lançando dinheiro termina primeiro
+        moedaRepository.travarDoJogo(jogoId);
+        List<MoedaConfig> atuais = moedaRepository.findByJogoIdOrderByOrdemExibicaoAscIdAsc(jogoId);
+        Set<Long> ancoras = atuais.stream().map(MoedaConfig::getId).collect(Collectors.toSet());
+        boolean marcada = atuais.stream().anyMatch(MoedaConfig::isPrecoCatalogo);
+        String tabela = MoedaConfig.class.getAnnotation(Table.class).name();
+        List<String> semLugar = new ArrayList<>();
+        for (var item : arquivo.stream().sorted(Comparator.comparingInt(m -> ou(m.ordemExibicao(), 0))).toList()) {
+            if (!ids(tabela, "nome", jogoId, item.nome(), false).isEmpty()) {
+                continue;
+            }
+            List<Long> excluidas = ids(tabela, "nome", jogoId, item.nome(), true);
+            if (excluidas.isEmpty()) {
+                continue;
+            }
+            boolean emUso = usadoEmFicha(MoedaConfig.class, excluidas.get(0));
+            MoedaConfig volta = reativar(MoedaConfig.class, tabela, excluidas.get(0));
+            if (!emUso) {
+                volta.setNome(item.nome());
+                volta.setCor(item.cor());
+            }
+            volta.setPrecoCatalogo(!marcada && Boolean.TRUE.equals(item.precoCatalogo()));
+            marcada |= volta.isPrecoCatalogo();
+            boolean tinhaValor = item.relacao() != null || volta.getRelacao() != null;
+            if (!porNaEscada(jogoId, volta, arquivo, ancoras) && tinhaValor) {
+                semLugar.add(volta.getNome());
+            }
+            moedaService.recalcular(jogoId);
+        }
+        if (!semLugar.isEmpty()) {
+            avisos.add(("Moedas que voltaram sem valor, porque não há como saber o lugar delas na escada deste "
+                    + "jogo: %s. Informe quanto cada uma vale.").formatted(String.join(", ", semLugar)));
+        }
+    }
+
+    /**
+     * Põe a moeda restaurada onde o arquivo diz que ela fica, sem mudar quanto as outras valem entre si. Só
+     * quando todas as moedas que já estavam e o arquivo também tem dão a mesma conta, e as relações saem
+     * inteiras; senão ela fica no fim, sem valor.
+     */
+    private boolean porNaEscada(Long jogoId, MoedaConfig volta, List<ConfigExportResponse.MoedaExport> arquivo,
+            Set<Long> ancoras) {
+        List<MoedaConfig> outras = new ArrayList<>(
+                moedaRepository.findByJogoIdOrderByOrdemExibicaoAscIdAsc(jogoId));
+        outras.removeIf(m -> m.getId().equals(volta.getId()));
+        List<MoedaConfig> escada = outras.stream().filter(m -> m.getValorBase() != null).toList();
+        Long noArquivo = valorNoArquivo(arquivo, volta.getNome());
+        Razao valor = null;
+        boolean concordam = noArquivo != null;
+        for (MoedaConfig moeda : escada) {
+            Long referencia = valorNoArquivo(arquivo, moeda.getNome());
+            if (!concordam || referencia == null || !ancoras.contains(moeda.getId())) {
+                continue;
+            }
+            Razao conta = new Razao(BigInteger.valueOf(noArquivo).multiply(BigInteger.valueOf(moeda.getValorBase())),
+                    BigInteger.valueOf(referencia));
+            concordam = valor == null || valor.mesma(conta);
+            valor = conta;
+        }
+        if (concordam && valor != null) {
+            int posicao = 0;
+            while (posicao < escada.size() && valor.maiorQue(escada.get(posicao).getValorBase())) {
+                posicao++;
+            }
+            MoedaConfig abaixo = posicao == 0 ? null : escada.get(posicao - 1);
+            MoedaConfig acima = posicao == escada.size() ? null : escada.get(posicao);
+            // A primeira vale 1 com qualquer relação: guarda a que tinha
+            Long propria = abaixo == null ? Long.valueOf(ou(volta.getRelacao(), 1L))
+                    : valor.dividirPor(abaixo.getValorBase()).inteiro();
+            Long daDeCima = acima == null ? null : valor.quantasCabem(acima.getValorBase()).inteiro();
+            boolean cabe = abaixo != null || acima == null || daDeCima != null
+                    && escada.get(escada.size() - 1).getValorBase() <= MoedaConfigService.MAXIMO / daDeCima;
+            if (propria != null && cabe && (acima == null || daDeCima != null)) {
+                volta.setRelacao(propria);
+                if (acima != null) {
+                    acima.setRelacao(daDeCima);
+                }
+                outras.add(acima != null ? outras.indexOf(acima) : outras.indexOf(abaixo) + 1, volta);
+                for (int i = 0; i < outras.size(); i++) {
+                    outras.get(i).setOrdemExibicao(i + 1);
+                }
+                return true;
+            }
+        }
+        volta.setRelacao(null);
+        volta.setOrdemExibicao(outras.stream().mapToInt(MoedaConfig::getOrdemExibicao).max().orElse(0) + 1);
+        return false;
     }
 
     private static Long valorDe(Map<String, Long> moedas, String nome) {

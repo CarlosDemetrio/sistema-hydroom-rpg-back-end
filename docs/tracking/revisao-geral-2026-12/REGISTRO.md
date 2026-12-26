@@ -794,3 +794,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-171 (do número à regra no Painel, Jogo e NPCs; arestas dos modelos): Quimera, lote 6.
 - BE-101 final (7680c7bb, 47 verdes): conserto provado pela Vedeta, diff conferido. Escora segue no BE-102.
 - Lote 5: FE-144 integrado (905d0c16), suíte 5298 verdes, commit congelado b2c8e2bc505ce71179c17ecc766e4d85ab9d53f5. Falta o QA do Vigia.
+- BE-102 entregue (b958f496, 510 verdes): 3a Vedeta com prova em PostgreSQL. Escora no BE-100, último da frente de itens.

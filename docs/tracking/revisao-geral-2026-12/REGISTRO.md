@@ -993,3 +993,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - Dono: Anel da Força com +1 B.B.A e +20 kg de carga. Efeito novo BONUS_CARGA em BE-125/FE-198.
 - FE-200: desenho aprovado; dono pediu também a ficha em branco.
 - FE-200: ficha vazia é um modelo pronto, sem personagem nem configuração de jogo (correção do dono).
+- BE-124 integrado em fix/be-juncao-11. Dono pediu 3 classes exclusivas por raça (BE-126/FE-201): Analista - Copaíba (Opus), em lotes de 2 raças.

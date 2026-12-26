@@ -176,3 +176,13 @@ Ficam as duas, com o mesmo desenho:
 - **Ficha vazia** (acima): modelo pronto, todo em branco, um toque.
 - **Ficha vazia do jogo:** com os nomes que o jogo cadastrou (atributos, bônus com a fórmula, partes do corpo, aptidões, moedas) e valores em branco; parte desligada não aparece. Fica dentro do jogo, para jogador e Mestre, sem precisar de personagem.
 Ordem de construção: preenchida, vazia, vazia do jogo.
+
+## FICHA BE-126 / FE-201 · Três classes exclusivas para cada raça
+Pedido (dono, 26/12): "com base nas descrições das raças crie classes e habilidades exclusivas para cada uma delas, quero 3 classes exclusivas para cada com uma progressão clara até o level 35 e todas habilidades até lá. quero bem feito tem a descrição de cada raça então dá para fazer algo exclusivo".
+**Conteúdo:** 6 raças (Humano, Karzarcryer, Ikarúz, Hankráz, Atlas, Anakarys) × 3 classes = 18, cada uma com 13 habilidades = 234. Lotes de 2 raças.
+1. Nasce da descrição da raça e das vantagens raciais (escamas e fogo; asas e corpo pequeno; planos e piercings; quatro braços; garras e instinto; adaptação e legado). Teste: se a classe servir para outra raça trocando o nome, está errada.
+2. As 3 da mesma raça jogam diferente entre si (ataque, proteção ou apoio, truque ou magia) e uma delas vai contra o óbvio da raça. Nenhuma repete as 12 comuns.
+3. Cada classe completa como as 12: descrição, bônus por nível, aptidões, pontos por nível, vantagens iniciais, equipamento inicial, na mesma força total das comuns.
+4. Habilidades no molde de `habilidades-por-classe.json`: 3 linhas de 4 degraus (níveis 1/8/17/26, 3/11/20/29, 5/14/23/32) e final no 35. Magia mais forte que arma, de grande porte com preparo. Cada linha tem uma ideia que cresce, e a final junta as três.
+5. Mais fortes que as comuns? Não: diferentes. Mesmo custo e mesmos tetos.
+**Sistema:** a classe ganha "Só para as raças" (vazio = todas). A regra de hoje é o contrário (a raça lista as classes que pode) e, vazia, libera tudo: uma classe de Atlas ficaria aberta a todos. Criação: as exclusivas da raça aparecem primeiro, com destaque; as de outras raças não aparecem. Mestre pode liberar. Jogo novo nasce com as 30 classes; jogo existente ganha por ação do Mestre, com prévia.

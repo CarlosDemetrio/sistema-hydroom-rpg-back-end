@@ -1,5 +1,11 @@
 package br.com.hydroom.rpg.fichacontrolador.controller;
 
+import br.com.hydroom.rpg.fichacontrolador.dto.request.TransferirItemRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.GastarItemRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.DestinosDeItemResponse;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.GastoDeItemResponse;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.MovimentoDeItemResponse;
+import br.com.hydroom.rpg.fichacontrolador.service.PassarEGastarItemService;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.FichaItemKitRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.FichaItemEfeitoRequest;
 import br.com.hydroom.rpg.fichacontrolador.service.FichaItemEfeitoService;
@@ -51,6 +57,7 @@ public class FichaItemController {
     private final FichaItemDetalhes detalhes;
     private final FichaItemEfeitoService efeitoService;
     private final UsuarioRepository usuarioRepository;
+    private final PassarEGastarItemService passarEGastar;
 
     @GetMapping
     @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
@@ -168,6 +175,46 @@ public class FichaItemController {
         Long usuarioAtualId = getUsuarioAtualId();
         fichaItemService.removerItem(fichaId, itemId, usuarioAtualId);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/destinos")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @Operation(summary = "Para quem os itens desta ficha podem ir")
+    public ResponseEntity<DestinosDeItemResponse> destinos(@PathVariable Long fichaId) {
+        return ResponseEntity.ok(passarEGastar.destinos(fichaId, getUsuarioAtualId()));
+    }
+
+    @PostMapping("/{itemId}/transferir")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @Operation(summary = "Passar o item, ou parte dele, para outra ficha do jogo")
+    public ResponseEntity<Void> transferir(@PathVariable Long fichaId, @PathVariable Long itemId,
+                                           @Valid @RequestBody TransferirItemRequest request) {
+        passarEGastar.transferir(fichaId, itemId, request.fichaDestinoId(), request.quantidade(),
+                getUsuarioAtualId());
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{itemId}/gastar")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @Operation(summary = "Gastar unidades do item")
+    public ResponseEntity<GastoDeItemResponse> gastar(@PathVariable Long fichaId, @PathVariable Long itemId,
+                                                      @Valid @RequestBody GastarItemRequest request) {
+        return ResponseEntity.ok(passarEGastar.gastar(fichaId, itemId, request.quantidade(), getUsuarioAtualId()));
+    }
+
+    @PostMapping("/gastos/{movimentoId}/desfazer")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @Operation(summary = "Desfazer um gasto")
+    public ResponseEntity<GastoDeItemResponse> desfazerGasto(@PathVariable Long fichaId,
+                                                             @PathVariable Long movimentoId) {
+        return ResponseEntity.ok(passarEGastar.desfazerGasto(fichaId, movimentoId, getUsuarioAtualId()));
+    }
+
+    @GetMapping("/movimentos")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @Operation(summary = "Registro de itens passados, recebidos e gastos")
+    public ResponseEntity<List<MovimentoDeItemResponse>> movimentos(@PathVariable Long fichaId) {
+        return ResponseEntity.ok(passarEGastar.movimentos(fichaId, getUsuarioAtualId()));
     }
 
     @PostMapping("/{itemId}/efeitos")

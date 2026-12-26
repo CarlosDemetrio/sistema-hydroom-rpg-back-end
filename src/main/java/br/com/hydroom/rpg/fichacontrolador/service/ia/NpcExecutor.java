@@ -22,6 +22,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * NPC pelas mesmas chamadas da tela dele. Só procura entre os NPCs do jogo: personagem de jogador não
@@ -142,6 +143,14 @@ class NpcExecutor implements ExecutorDeCadastro {
     public Efeito excluir(Long jogoId, String nome) {
         Ficha npc = achar(jogoId, nome);
         Identidade antes = new Identidade(npc.getNome(), null);
+        // Com a trava antes da pergunta: não nasce companheiro entre ela e a exclusão
+        fichaRepository.findByIdParaAlterar(npc.getId());
+        List<Ficha> companheiros = fichaRepository.findCompanheiros(jogoId, npc.getId(), null);
+        if (!companheiros.isEmpty()) {
+            throw new CampoRecusadoException("nome", "'" + npc.getNome() + "' tem companheiro, que seria excluído junto: "
+                    + companheiros.stream().map(Ficha::getNome).collect(Collectors.joining(", ")),
+                    "Tire a exclusão da proposta, ou peça ao Mestre que exclua pela ficha do NPC");
+        }
         fichas.excluirNpc(npc.getId());
         return new Efeito(antes, null);
     }
@@ -169,13 +178,21 @@ class NpcExecutor implements ExecutorDeCadastro {
     /**
      * Dos NPCs citados, os que mudaram depois de {@code desde}: a ficha ou qualquer linha ligada a ela. O
      * sinal é o carimbo de data, e as tabelas vêm do próprio mapeamento, para uma tabela nova já entrar.
+     * Ganhar companheiro ou virar companheiro também conta, com qualquer data.
      */
     @Transactional(readOnly = true)
     public List<String> mexidos(Long jogoId, Set<String> nomes, LocalDateTime desde) {
-        return fichaRepository.findByJogoIdAndIsNpcTrueWithRelationships(jogoId).stream()
-                .filter(npc -> nomes.contains(npc.getNome()) && mudouDepois(npc, desde))
-                .map(Ficha::getNome)
-                .toList();
+        List<Ficha> npcs = fichaRepository.findByJogoIdAndIsNpcTrueWithRelationships(jogoId);
+        List<Ficha> companheiros = fichaRepository.findCompanheiros(jogoId, null, null);
+        Set<Long> donos = companheiros.stream().map(Ficha::getDonoFichaId).collect(Collectors.toSet());
+        Set<String> semDono = npcs.stream().map(Ficha::getNome).collect(Collectors.toSet());
+        Stream<Ficha> mudaram = npcs.stream()
+                .filter(npc -> nomes.contains(npc.getNome())
+                        && (donos.contains(npc.getId()) || mudouDepois(npc, desde)));
+        // Quem virou companheiro saiu da lista de NPCs: só é achado entre os companheiros
+        Stream<Ficha> viraram = companheiros.stream()
+                .filter(c -> nomes.contains(c.getNome()) && !semDono.contains(c.getNome()));
+        return Stream.concat(mudaram, viraram).map(Ficha::getNome).distinct().toList();
     }
 
     /**
@@ -238,6 +255,12 @@ class NpcExecutor implements ExecutorDeCadastro {
 
     private Ficha achar(Long jogoId, String nome) {
         List<Ficha> achados = comONome(jogoId, nome);
+        if (achados.isEmpty() && fichaRepository.findCompanheiros(jogoId, null, null).stream()
+                .anyMatch(c -> c.getNome().trim().equalsIgnoreCase(nome.trim()))) {
+            throw new CampoRecusadoException("nome",
+                    "'" + nome.trim() + "' é companheiro, e proposta não altera nem exclui companheiro",
+                    "Peça ao Mestre que mude pela ficha do companheiro");
+        }
         if (achados.isEmpty()) {
             throw new CampoRecusadoException("nome", "Não existe NPC '" + nome.trim() + "' neste jogo",
                     "Use o nome de um NPC como aparece no jogo");

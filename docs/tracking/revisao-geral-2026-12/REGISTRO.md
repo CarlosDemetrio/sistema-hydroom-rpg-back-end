@@ -987,3 +987,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - 156 habilidades lidas por inteiro; 6 textos acertados (preparo x Costurar/Roubar/Transbordar/Flor da Pele, 1 no d20 em Comprar o Destino, Presa Sem Abrigo 2d6).
 - FE-200 (imprimir a ficha / PDF): UX - Marupiara (Opus) desenha e constrói.
 - Habilidades: leitura integral feita.
+- Dono (26/12 16:25): publicar logo o que está pronto; prioridade para itens, conflito e habilidades. Gameleira no BE-120 e BE-121. FE-192 aprovado (Cajazeira).

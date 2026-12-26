@@ -145,6 +145,10 @@ class ForaDoJogoIntegrationTest extends ContratoMvcTestBase {
         corpos.put("POST /api/v1/fichas/{fichaId}/habilidades", "{\"nome\":\"Outra\"}");
         corpos.put("PUT /api/v1/fichas/{fichaId}/habilidades/{id}", "{\"nome\":\"Mudada\"}");
         corpos.put("PUT /api/v1/fichas/{fichaId}/kit-inicial", "{\"equipados\":[]}");
+        corpos.put("POST /api/v1/fichas/{fichaId}/itens/{itemId}/transferir",
+                "{\"fichaDestinoId\":1,\"quantidade\":1}");
+        corpos.put("POST /api/v1/fichas/{fichaId}/itens/{itemId}/gastar", "{\"quantidade\":1}");
+        corpos.put("POST /api/v1/fichas/{fichaId}/itens/gastos/{movimentoId}/desfazer", "{}");
         String efeitoDeItem = "{\"alvo\":\"VIDA\",\"valor\":1,\"nome\":\"Bênção\"}";
         corpos.put("POST /api/v1/fichas/{fichaId}/itens/{itemId}/efeitos", efeitoDeItem);
         corpos.put("PUT /api/v1/fichas/{fichaId}/itens/{itemId}/efeitos/{efeitoId}", efeitoDeItem);
@@ -458,8 +462,10 @@ class ForaDoJogoIntegrationTest extends ContratoMvcTestBase {
                 .duracaoTipo(caido.getDuracaoTipo()).build();
         FichaRenascimento ato = FichaRenascimento.builder().ficha(ficha).tipo(TipoRenascimento.RENASCIMENTO).numero(1)
                 .nivelAntes(35).xpAntes(0).foto(new FotoDoRenascimento(List.of(), List.of())).autorNome("Mestre").build();
+        FichaItemMovimento gasto = FichaItemMovimento.builder().fichaId(idDaFicha).tipo(TipoMovimentoItem.GASTOU)
+                .itemId(1L).itemNome("Flecha").quantidade(1).build();
         for (Object filho : List.of(vantagem, item, efeito, imagem, pasta, anotacao, uso, ajusteDaFicha, titulo,
-                habilidade, condicao, ato)) {
+                habilidade, condicao, ato, gasto)) {
             entityManager.persist(filho);
         }
         sincronizar();
@@ -473,6 +479,7 @@ class ForaDoJogoIntegrationTest extends ContratoMvcTestBase {
                 Map.entry("vantagens", vantagem.getId()),
                 Map.entry("insolitus", vantagemConfigId),
                 Map.entry("itens", item.getId()),
+                Map.entry("gastos", gasto.getId()),
                 Map.entry("imagens", imagem.getId()),
                 Map.entry("anotacao-pastas", pasta.getId()),
                 Map.entry("anotacoes", anotacao.getId()),

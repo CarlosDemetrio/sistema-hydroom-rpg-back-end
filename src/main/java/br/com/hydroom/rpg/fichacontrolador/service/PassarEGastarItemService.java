@@ -77,14 +77,14 @@ public class PassarEGastarItemService {
     /** O item inteiro muda de ficha; parte dele vira uma linha nova. Chega sempre desequipado. */
     @Transactional
     public void transferir(Long fichaId, Long itemId, Long destinoId, int quantidade, Long usuarioId) {
-        if (fichaId.equals(destinoId)) {
-            throw new ValidationException("Escolha outra ficha.");
-        }
         // Antes de qualquer leitura da linha, e na ordem dos ids: dois pedidos cruzados não se prendem
         Stream.of(fichaId, destinoId).sorted().forEach(fichaRepository::findByIdParaAlterar);
         Ficha origem = buscarFicha(fichaId);
         boolean mestre = isMestre(origem, usuarioId);
         exigirAcesso(origem, usuarioId, mestre);
+        if (fichaId.equals(destinoId)) {
+            throw new ValidationException("Escolha outra ficha.");
+        }
         if (!mestre) {
             npcEscondido.recusar(destinoId);
         }

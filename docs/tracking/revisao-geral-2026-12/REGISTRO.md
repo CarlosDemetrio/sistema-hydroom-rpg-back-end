@@ -728,3 +728,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-161 entregue (cd59f62a, 412 verdes): achados do teste de uso na criação. Aceitos: carga vinda do servidor, NPC abre nos atributos como antes. 3a Cotovia depois do FE-112; Esmeril segue no FE-162.
 - BE-72 final (f576b0e4; 197 H2 e 92 PostgreSQL): 3 reforços, login novo não reabre autorização antiga, destino em JSON. Falta o Ferrete olhar só a diferença (mexe na falha do login do site); depois integrar. Sabiá liberada para a prova final.
 - FE-161: 3a com 2 ajustes (Próximo não prende quem o Mestre reduziu; peso relido na Revisão), com o Esmeril junto do FE-162.
+- **BE-94 e BE-98 integrados (ad642009, 112 verdes na junção; 322 H2 e 37 PostgreSQL na ponta).** Vedeta confere a diferença. Próximo: jar de QA com a ascensão e o Vigia no ciclo inteiro.

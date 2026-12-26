@@ -216,3 +216,10 @@ Palavras dele: "e os hankráz são os irmãos do "mau" o primordial do ikaru e d
 - O primordial dos Ikarúz e o primordial dos Hankráz eram **irmãos** e tomaram caminhos diferentes. Os Hankráz são vistos como os irmãos "do mau", entre aspas do dono: é a fama deles, não uma regra de que todo Hankráz é mau.
 - É a rivalidade mais íntima do mapa: as classes das duas raças se espelham (mesma origem, uso oposto) e cada uma sabe ferir a outra. Uma classe de cada lado pode lembrar que já foram uma família só.
 - O nome dos primordiais e o motivo da separação o dono não deu: proponha e marque "proposta".
+
+### BE-126, Sangue Real (dono, 26/12) — completa o "Punho Titânico"
+Palavras dele: "esse insólitus de sangue real vem com uma classe, habilidades e mais pontos de atributo. é um insolitus realmente "roubado"".
+1. Conceder Sangue Real a um Atlas dá, de uma vez: uma **classe própria** do sangue real, as **habilidades** dela (13, até o 35, terminando no Punho Titânico) e **pontos de atributo a mais** para distribuir.
+2. Leitura do Maestro, a confirmar com o dono: a classe do sangue real **soma** à classe que o personagem já tem (não troca) e é uma quarta classe, além das 3 dos Atlas. Por isso o final comum das outras 3 continua existindo.
+3. É forte de propósito: pode passar dos tetos das classes comuns. Mostre quanto passa (dano, bônus e pontos nos níveis 1, 17 e 35, contra um Atlas sem o sangue), para o Mestre saber o que está dando. Quantidade de pontos: proposta sua, editável pelo Mestre.
+4. Sistema: um Insólitus passa a poder dar "classe extra" e "pontos de atributo", configurável pelo Mestre em qualquer Insólitus, não só neste. Ao conceder, avisar tudo o que vem junto; ao revogar, dizer o que sai, e o que já foi distribuído fica para o Mestre acertar, sem número negativo. Veja o que o modelo de ficha e os efeitos de vantagem já suportam e separe esta parte num pacote próprio (BE-128 / FE-202), para não atrasar as classes.

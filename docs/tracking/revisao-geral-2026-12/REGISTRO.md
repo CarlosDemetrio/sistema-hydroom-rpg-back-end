@@ -934,3 +934,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - LOTE 9 NO AR, 26/12 09:41: servidor a6cc52b3 (47 s fora) e telas f3946ec6. Cais conferiu: 0 ERROR, contagens e preços iguais. Volta: e966fc37 + telas 11364fa8, juntos.
 - PAUSADO pelo dono: "sobe o que já tem e pode pausar tudo aqui". Nenhum trabalho novo sem ele pedir.
 - Lote 10 em construção: BE-111 Carrilhão, BE-110 e BE-113 Samaúma, FE-183 Jequitibá, BE-112 e FE-184 Aroeira. Depois BE-90 e FE-151 (mesa atual está na ascensão do d10). Dúvidas 1 e 2 respondidas pelo PDF; BE-92 arquivado. Falta: sentido do "+10% de experiência" e os Badalares além dos 11.
+- BE-110 entregue (2e23831c + ajustes), BE-112 entregue (1ae7fa53, 3a com Jacarandá), contrato do BE-111 (579f84fc), FE-183 entregue e devolvido por specs.

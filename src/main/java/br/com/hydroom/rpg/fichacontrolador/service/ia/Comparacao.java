@@ -5,6 +5,7 @@ import br.com.hydroom.rpg.fichacontrolador.service.ia.ExecutorDeCadastro.Efeito;
 import br.com.hydroom.rpg.fichacontrolador.service.ia.ExecutorDeCadastro.Identidade;
 import br.com.hydroom.rpg.fichacontrolador.service.ia.RetratoDoJogo.Chave;
 import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
 import java.util.ArrayList;
@@ -110,6 +111,15 @@ final class Comparacao {
         if (no instanceof ObjectNode objeto) {
             for (String campo : List.copyOf(objeto.propertyNames())) {
                 JsonNode valor = objeto.get(campo);
+                // A única referência que vem como lista de nomes soltos
+                if (troca.tipo() == TipoCadastroIa.CLASSE && campo.equals("classesPermitidas")
+                        && valor instanceof ArrayNode nomes) {
+                    for (int i = 0; i < nomes.size(); i++) {
+                        if (nomes.get(i).asString("").equals(troca.nomeDe())) {
+                            nomes.set(i, nomes.stringNode(troca.nomePara()));
+                        }
+                    }
+                }
                 if (!valor.isString()) {
                     continue;
                 }

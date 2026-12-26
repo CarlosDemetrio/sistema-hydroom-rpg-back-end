@@ -913,3 +913,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-177 e FE-180 integrados em fix/fe-juncao-7 (b4c3538d): suíte completa das telas 5827 verdes (4 testes do FE-178 precisaram registrar o campo de preço), tipos verdes.
 - FE-181 item 0 entregue (b2e86347, Viola, 2762 verdes): 3a Revisor - Triângulo. Aceito: o voltar também volta à lista com um item escolhido ou item próprio (item 0b).
 - FE-179 entregue (86f69976, Ganzá, 554 verdes, API simulada): visual volta por atributos escondidos no computador e tabela sem sinal de editável; juntar com fe-juncao-7 (conflito em npcs.component.spec.ts) e provar com servidor real. Caxixi dispensado.
+- FE-181 item 0 APROVADO (3a Triângulo); junta com o 0b.

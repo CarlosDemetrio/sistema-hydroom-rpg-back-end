@@ -926,3 +926,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-179 ajustes entregues (9e523f9a, 2ded02a6, f1478570, fe6a0f81, Ganzá, 786 verdes, servidor real: vida 45, ameaça 28, Glória 56): visual aprovado; 3a Revisor - Xequerê. Ver no QA: pontos de atributo disponíveis = -11 na ficha do NPC criado.
 - FE-179 (3a Xequerê): 2 ajustes (aviso de falha diz tudo que faltou; nível vazio volta a 1). O -11 não aparece em tela de NPC. Ganzá.
 - FE-181 integrado (527c0c81): suíte completa das telas verde.
+- BE-108 final e BE-109 entregues (e4e7b91f, e477bec4, a59607c3, 23ff4a52, Cuíca, 412 verdes): 3a Cajón. Junção do servidor (preços + NPC) em fix/be-juncao-9, wt-be-renascimento, com suíte completa em paralelo.

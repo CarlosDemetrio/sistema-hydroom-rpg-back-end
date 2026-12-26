@@ -170,3 +170,9 @@ Palavras dele: "quero também com ficha vazia para preencher manualmente"; depoi
 3. Espaço de verdade para caneta: linhas de 8 mm ou mais; nome, jogador, raça, classe, nível, XP, título, aparência; atributos com total e ímpeto; armas, aptidões (nome e valor em branco), vantagens, habilidades, itens com peso, dinheiro, história e anotações.
 4. 4 folhas no máximo, a primeira é a de jogar.
 5. Onde: na tela de personagens do jogador e do Mestre, ao lado de criar personagem, e na prévia de impressão.
+
+### FE-200, as duas vazias (dono, 26/12: "mas pode ter essa a mais vazia também")
+Ficam as duas, com o mesmo desenho:
+- **Ficha vazia** (acima): modelo pronto, todo em branco, um toque.
+- **Ficha vazia do jogo:** com os nomes que o jogo cadastrou (atributos, bônus com a fórmula, partes do corpo, aptidões, moedas) e valores em branco; parte desligada não aparece. Fica dentro do jogo, para jogador e Mestre, sem precisar de personagem.
+Ordem de construção: preenchida, vazia, vazia do jogo.

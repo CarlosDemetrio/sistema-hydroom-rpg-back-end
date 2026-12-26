@@ -863,3 +863,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - Fila do QA: só reordenar com outro Mestre editando repete a ordem; aviso "Não foi salvo" cobre o Nome em 390; "Ficha não encontrada: 64" mostra número interno; pacote-regras pedido duas vezes ao abrir configuração.
 - OPS-14 (ajuste no Worker, detalhes em local/): Builder BE - Berimbau; 3a e prova no ar com o Cais.
 - Itens e kits sobre a linha principal: servidor 30f00ff0 (2605 verdes), telas 582d0080 (5599 verdes). QA com o Vigia (qa-itens.jar). Publicar só com o ok do dono.
+- **OPS-14 NO AR, 26/12 04:4x** (main do back 304addcc, telas 7e5c78d7 sem mudança; servidor segue dcc5fa25, igual em código). Os limites voltaram a contar por pessoa também pelo endereço principal; provado com pedido marcado e pelo contador. Volta: republicar o Worker a partir de dcc5fa25.

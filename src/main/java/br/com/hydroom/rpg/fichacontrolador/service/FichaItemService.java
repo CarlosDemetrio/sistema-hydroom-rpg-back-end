@@ -3,7 +3,6 @@ package br.com.hydroom.rpg.fichacontrolador.service;
 import java.util.ArrayList;
 import br.com.hydroom.rpg.fichacontrolador.mapper.PecasDoKit;
 import br.com.hydroom.rpg.fichacontrolador.repository.KitConfigRepository;
-import br.com.hydroom.rpg.fichacontrolador.model.enums.CategoriaItem;
 import br.com.hydroom.rpg.fichacontrolador.model.KitItem;
 import br.com.hydroom.rpg.fichacontrolador.model.KitConfig;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.FichaStatus;
@@ -41,6 +40,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Service para gerenciamento do inventário de itens de uma ficha.
@@ -159,8 +159,8 @@ public class FichaItemService {
     }
 
     /**
-     * Abre um kit do jogo na mochila: cada peça entra separada, todas ou nenhuma. Consumível soma na
-     * linha que já existe, se ela não tem anotação nem veio do equipamento inicial.
+     * Abre um kit do jogo na mochila, todas as peças ou nenhuma. A peça soma na linha igual que já existe:
+     * fora de uso, sem anotação, desgaste ou efeito próprio, e que o assistente de criação não troque mais.
      *
      * @return as linhas criadas ou somadas, na ordem das peças do kit
      */
@@ -191,13 +191,15 @@ public class FichaItemService {
         fichaRepository.findByIdParaAlterar(fichaId);
         List<FichaItem> mochila = fichaItemRepository.findByFichaId(fichaId);
         String quem = buscarUsuario(usuarioAtualId).getNome();
+        // No rascunho o assistente ainda apaga e refaz as linhas do equipamento inicial
+        boolean assistenteTroca = ficha.getStatus() == FichaStatus.RASCUNHO
+                && !Boolean.TRUE.equals(ficha.getKitFechado());
 
         List<FichaItem> tocados = new ArrayList<>();
         for (KitItem peca : pecas) {
             ItemConfig item = peca.getItemConfig();
-            FichaItem linha = item.getTipo().getCategoria() == CategoriaItem.CONSUMIVEL
-                    ? mochila.stream().filter(i -> aceitaSomar(i, peca)).findFirst().orElse(null)
-                    : null;
+            FichaItem linha = mochila.stream().filter(i -> aceitaSomar(i, peca, assistenteTroca))
+                    .findFirst().orElse(null);
             if (linha != null) {
                 linha.setQuantidade(linha.getQuantidade() + peca.getQuantidade());
             } else {
@@ -219,13 +221,16 @@ public class FichaItemService {
         return tocados;
     }
 
-    private static boolean aceitaSomar(FichaItem linha, KitItem peca) {
+    private static boolean aceitaSomar(FichaItem linha, KitItem peca, boolean assistenteTroca) {
         return linha.getItemConfig() != null
                 && linha.getItemConfig().getId().equals(peca.getItemConfig().getId())
                 && !linha.isEquipado()
                 // Passaria do teto: a peça entra em outra linha, sem perder nada
                 && linha.getQuantidade() <= QUANTIDADE_MAXIMA - peca.getQuantidade()
-                && linha.getOrigemKit() == null && (linha.getNotas() == null || linha.getNotas().isBlank());
+                && (linha.getOrigemKit() == null || !assistenteTroca)
+                && (linha.getNotas() == null || linha.getNotas().isBlank())
+                && Objects.equals(linha.getDuracaoAtual(), peca.getItemConfig().getDuracaoPadrao())
+                && linha.getEfeitosProprios().isEmpty();
     }
 
     /**

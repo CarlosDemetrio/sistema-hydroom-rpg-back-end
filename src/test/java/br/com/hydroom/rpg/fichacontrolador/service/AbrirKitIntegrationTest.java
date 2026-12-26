@@ -226,6 +226,71 @@ class AbrirKitIntegrationTest {
                 .containsExactlyInAnyOrder(tuple(2, true), tuple(3, false));
     }
 
+    @Test
+    @DisplayName("Dois kits: a peça que não é consumível também soma na linha igual")
+    void doisKits() {
+        abrir(AVENTUREIRO, jogador);
+
+        abrir("Kit do Viajante", jogador);
+
+        assertThat(linhas("Cantil")).extracting(FichaItem::getQuantidade).containsExactly(2);
+        assertThat(racoes()).extracting(FichaItem::getQuantidade).containsExactly(10);
+    }
+
+    @Test
+    @DisplayName("Linha com desgaste não recebe soma")
+    void linhaGasta() {
+        dar(RACAO, 2, null);
+        jdbc.update("UPDATE ficha_itens SET duracao_atual = 3 WHERE ficha_id = ?", ficha);
+        sincronizar();
+
+        abrir(AVENTUREIRO, jogador);
+
+        assertThat(racoes()).extracting(FichaItem::getQuantidade).containsExactlyInAnyOrder(2, 3);
+    }
+
+    @Test
+    @DisplayName("Linha com efeito próprio não recebe soma")
+    void linhaComEfeito() {
+        dar(RACAO, 2, null);
+        jdbc.update("INSERT INTO ficha_item_efeitos (ficha_item_id, alvo, valor, nome, created_at, updated_at) "
+                + "SELECT id, 'VIDA', 1, 'Bênção', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP FROM ficha_itens WHERE ficha_id = ?", ficha);
+        sincronizar();
+
+        abrir(AVENTUREIRO, jogador);
+
+        assertThat(racoes()).extracting(FichaItem::getQuantidade).containsExactlyInAnyOrder(2, 3);
+    }
+
+    @Test
+    @DisplayName("Equipamento inicial em rascunho fica à parte: o assistente ainda troca essa linha")
+    void kitInicialEmRascunho() {
+        dar(RACAO, 3, null);
+        jdbc.update("UPDATE ficha_itens SET origem_kit = 'CLASSE' WHERE ficha_id = ?", ficha);
+        sincronizar();
+
+        abrir(AVENTUREIRO, jogador);
+
+        assertThat(racoes()).extracting(FichaItem::getQuantidade).containsExactly(3, 3);
+    }
+
+    @Test
+    @DisplayName("Equipamento inicial de ficha concluída recebe a soma")
+    void kitInicialConcluida() {
+        dar(RACAO, 3, null);
+        jdbc.update("UPDATE ficha_itens SET origem_kit = 'CLASSE' WHERE ficha_id = ?", ficha);
+        jdbc.update("UPDATE fichas SET status = 'ATIVA' WHERE id = ?", ficha);
+        sincronizar();
+
+        abrir(AVENTUREIRO, jogador);
+
+        assertThat(racoes()).extracting(FichaItem::getQuantidade).containsExactly(6);
+    }
+
+    private List<FichaItem> linhas(String nome) {
+        return mochila().stream().filter(i -> i.getNome().equals(nome)).toList();
+    }
+
     private List<FichaItem> abrir(String nome, Usuario quem) {
         autenticar(quem);
         List<FichaItem> tocados = itemService.adicionarKit(ficha, kit(jogo, nome), quem.getId());

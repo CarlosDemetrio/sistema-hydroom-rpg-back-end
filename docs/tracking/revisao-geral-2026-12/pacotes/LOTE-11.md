@@ -22,6 +22,10 @@ Já existe: atributo, aptidão, bônus, vida, essência (positivo ou negativo), 
 6. Vantagem vinda de item conta como pré-requisito? Padrão: não, para tirar o item não deixar outra vantagem irregular. Perguntar ao Mestre.
 7. Os dois valem no catálogo e no exemplar; exportar, importar e duplicar levam.
 
+8. Efeito novo "Dá habilidade" (dono, 26/12: "itens podem dar TUDO [...] além de poder ter uma habilidade"): escolhe na lista de habilidades do jogo. Equipado, aparece na aba Habilidades com "Pelo item: <nome>", com custo de essência e dano como as outras; sai ao desequipar. Não se edita nem se remove por ali.
+9. Habilidade só daquele item: criada no próprio cadastro do item, sem entrar na lista geral de habilidades.
+10. Um item leva quantos efeitos quiser, de tipos misturados. No detalhe do item, tudo o que ele dá aparece junto e em frases.
+
 ## FICHA FE-190 · Cadastro sem seção travada
 Vantagens (efeitos e pré-requisitos), Classes, Raças e imagem do item só abrem depois de salvar. Abrir desde o início, como o item (FE-187).
 

@@ -1009,3 +1009,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - Dono deu sinal verde para as 16 classes inteiras; insólitas só cadastradas. Uso das classes antigas em produção: 5 fichas (Guerreiro 3, Necromante 1, Fauno 1); recomendado manter nelas e esconder das escolhas, aguardando resposta.
 - Ikarúz completos (Phaedrus, Tyler, Dialteruz, Kaymer) na página de revisão às 17:38; o dono deixou a página pública.
 - 17:43: Hankráz e Humanos (com Tecnomancer e Samurai) na página. Spiritia com Tarumã. CLASSES.pdf (12 classes) registrado em CLASSES-DO-CLA.md, na fila depois de Spiritia.
+- 17:46: Atlas na página; 16 classes e 2 insólitas escritas (Cambuí dispensada). Linhagens dos três códices com Imbuia (A) e Peroba (B), saída em local/.

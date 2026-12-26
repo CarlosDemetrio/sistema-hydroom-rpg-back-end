@@ -256,6 +256,7 @@ public class GameConfigInitializerService {
             habilidades.get(i).setOrdemExibicao(i + 1);
         }
         habilidadeRepository.saveAll(habilidades);
+        jogoRepository.marcarHabilidadesProntas(jogoId);
 
         log.info("Configuracoes padrao criadas com sucesso para jogo '{}'", jogo.getNome());
     }

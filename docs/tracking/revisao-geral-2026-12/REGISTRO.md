@@ -699,3 +699,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-164 entregue (674e5a7c, d4d5b4ea): decidido "Para rolar" antes da Essência no celular e frase do item "O efeito não é aplicado sozinho."; 3a Cotovia depois do FE-158. Entra no próximo lote.
 - Corte: suíte das telas 4616 verdes (3c0b7335); servidor 2316 verdes (cfc153e8, só testes mudaram desde aaa6fe51). Falta o QA do Vigia para publicar.
 - Corte: QA do Vigia sem impedimento (banco antigo sobe igual, jogador em 390, Mestre em 390 e 1440). Pode esperar: avisos patchState no console, telas da IA sem entrada de menu, Poção de Cura do padrão sem efeito cadastrado; companheiros ainda sem tela. Publicando.
+- BE-94: 3a da Vedeta com 3 ajustes pequenos (Obelisco); BE-98 (pacote na pasta local) vai junto. Aviso na tela quando a Glória máxima for menor que a exigida: Láurea. Próximos livres: BE-99, FE-165.

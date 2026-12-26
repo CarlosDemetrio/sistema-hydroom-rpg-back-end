@@ -258,6 +258,9 @@ Até o BE-2 integrado, sem a frase do membro perdido.
 `npc.dificuldade` · "Dificuldade" no diálogo Novo NPC
 **Dificuldade.** Preenche os atributos com um modelo pronto. Você pode mudar cada valor antes de criar. *Ex.:* "Médio" preenche 5 em Força.
 
+`config.npcDificuldade.tabela`
+**Tabela por nível e etapa.** Quantos pontos tem um personagem de cada nível e etapa. A dificuldade usa uma porcentagem disso. *Ex.:* nível 20 tem 60 pontos. O Chefe, com 200%, recebe 120.
+
 `config.npcDificuldade.foco` ⏳
 **Foco.** Diz se o modelo é mais físico ou mágico, para achar mais rápido. *Ex.:* 2 modelos "Médio", um de cada foco.
 

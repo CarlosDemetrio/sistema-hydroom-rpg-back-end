@@ -1,9 +1,11 @@
 package br.com.hydroom.rpg.fichacontrolador.controller;
 
+import br.com.hydroom.rpg.fichacontrolador.model.Jogo;
 import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
+import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -16,7 +18,10 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.clearInvocations;
+import static org.hamcrest.Matchers.nullValue;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -89,6 +94,101 @@ class InfluenciaIntegrationTest extends ContratoMvcTestBase {
                 .andExpect(jsonPath(doHeroi("sobra")).value(-2));
         fechar(1, heroi, List.of("Atraso sem aviso")).andExpect(jsonPath(doHeroi("nivel")).value(5))
                 .andExpect(jsonPath(doHeroi("sobra")).value(0));
+    }
+
+    @Test
+    @DisplayName("Trocar o nível inicial e desfazer o primeiro não muda o ponto de partida")
+    void desfazerDepoisDeTrocarOInicial() throws Exception {
+        fechar(3, heroi, GANHOS);
+        Number primeiro = ler(painel(), "$.lancamentos[0].id");
+        como(mestre, put(BASE + "/config", jogo.getId()).content("{\"nivelInicial\":8}"));
+        fechar(2, heroi, List.of()).andExpect(jsonPath(doHeroi("nivel")).value(6));
+
+        como(mestre, delete(BASE + "/lancamentos/{id}", jogo.getId(), primeiro))
+                .andExpect(jsonPath(doHeroi("nivel")).value(5));
+    }
+
+    @Test
+    @DisplayName("Sessão com data anterior, fechada depois, não muda o ponto de partida")
+    void dataAnteriorNaoTrocaOInicial() throws Exception {
+        fechar(1, heroi, List.of());
+        como(mestre, put(BASE + "/config", jogo.getId()).content("{\"nivelInicial\":9}"));
+
+        fechar(5, heroi, List.of()).andExpect(jsonPath(doHeroi("nivel")).value(5));
+    }
+
+    @Test
+    @DisplayName("Reenviar a data sem ações mantém as marcadas")
+    void acoesNulasMantem() throws Exception {
+        fechar(1, heroi, GANHOS);
+
+        como(mestre, post(BASE + "/sessoes", jogo.getId()).content(
+                "{\"data\":\"%s\",\"personagens\":[{\"fichaId\":%d,\"participou\":false}]}"
+                        .formatted(LocalDate.now().minusDays(1), heroi)))
+                .andExpect(jsonPath("$.lancamentos[0].pontos").value(4))
+                .andExpect(jsonPath("$.lancamentos[0].participou").value(false));
+    }
+
+    @Test
+    @DisplayName("Escondida, o jogador recebe a parte como desligada nas regras e no pacote")
+    void parteEscondidaDoJogador() throws Exception {
+        String regras = "/api/v1/jogos/{j}/regras";
+        String pacote = "/api/v1/jogos/{j}/pacote-regras";
+        como(jogador, get(regras, jogo.getId())).andExpect(jsonPath("$.partes.INFLUENCIA").value(false));
+        como(mestre, get(regras, jogo.getId())).andExpect(jsonPath("$.partes.INFLUENCIA").value(true));
+        String doMestre = como(mestre, get(pacote, jogo.getId()))
+                .andExpect(jsonPath("$.regras.partes.INFLUENCIA").value(true))
+                .andReturn().getResponse().getHeader("X-Selo");
+        String doJogador = como(jogador, get(pacote, jogo.getId()))
+                .andExpect(jsonPath("$.regras.partes.INFLUENCIA").value(false))
+                .andReturn().getResponse().getHeader("X-Selo");
+        assertThat(doJogador).isNotEqualTo(doMestre);
+
+        clearInvocations(eventos);
+        como(mestre, put(BASE + "/config", jogo.getId()).content("{\"jogadorVe\":true}"));
+        verify(eventos).regras(jogo.getId());
+        pacotesProntos.limpar();
+        como(jogador, get(regras, jogo.getId())).andExpect(jsonPath("$.partes.INFLUENCIA").value(true));
+        como(jogador, get(pacote, jogo.getId())).andExpect(jsonPath("$.regras.partes.INFLUENCIA").value(true));
+    }
+
+    @Test
+    @DisplayName("Sem regras gravadas o arquivo leva a tabela nula e não troca a do destino")
+    void exportarSemConfigNaoSobrescreve() throws Exception {
+        Jogo destino = criarJogo(mestre, "Destino");
+        como(mestre, put(BASE + "/config", destino.getId()).content("{\"nivelInicial\":7}"))
+                .andExpect(status().isOk());
+
+        String arquivo = como(mestre, get("/api/v1/jogos/{j}/config/export", jogo.getId()))
+                .andExpect(jsonPath("$.regras.influencia.config").value(nullValue()))
+                .andReturn().getResponse().getContentAsString();
+        como(mestre, post("/api/v1/jogos/{j}/config/import", destino.getId()).content(arquivo))
+                .andExpect(status().is2xxSuccessful());
+
+        como(mestre, get(BASE, destino.getId())).andExpect(jsonPath("$.config.nivelInicial").value(7));
+    }
+
+    @Test
+    @DisplayName("Arquivo antigo, que não cita a Influência, não a liga nem a desliga no destino")
+    void arquivoAntigoNaoMexeNaParte() throws Exception {
+        Jogo destino = criarJogo(mestre, "Destino antigo");
+        String exportado = como(mestre, get("/api/v1/jogos/{j}/config/export", jogo.getId()))
+                .andReturn().getResponse().getContentAsString();
+        String antigo = JsonPath.parse(exportado)
+                .delete("$.regras.influencia")
+                .set("$.regras.partesDesligadas", List.of())
+                .jsonString();
+
+        for (boolean ligada : new boolean[] {false, true}) {
+            como(mestre, put("/api/v1/jogos/{j}/regras", destino.getId())
+                    .content("{\"partes\":{\"INFLUENCIA\":%s}}".formatted(ligada))).andExpect(status().isOk());
+
+            como(mestre, post("/api/v1/jogos/{j}/config/import", destino.getId()).content(antigo))
+                    .andExpect(status().is2xxSuccessful());
+
+            como(mestre, get("/api/v1/jogos/{j}/regras", destino.getId()))
+                    .andExpect(jsonPath("$.partes.INFLUENCIA").value(ligada));
+        }
     }
 
     @Test

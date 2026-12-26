@@ -4,6 +4,7 @@ import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
 import br.com.hydroom.rpg.fichacontrolador.model.ConfigInfluencia;
 import br.com.hydroom.rpg.fichacontrolador.model.InfluenciaLancamento;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -26,20 +27,21 @@ public final class InfluenciaRegra {
 
     /** Os lançamentos de um personagem, já na ordem em que contam. */
     public static Saldo saldo(List<InfluenciaLancamento> lancamentos, int inicialDoJogo) {
-        Integer nivel = null;
+        // Do primeiro que foi gravado, mesmo desfeito: data e desfazer não trocam o ponto de partida
+        int nivel = lancamentos.stream()
+                .min(Comparator.comparing(InfluenciaLancamento::getId))
+                .map(InfluenciaLancamento::getNivelInicial)
+                .orElse(inicialDoJogo);
         int sobra = 0;
         for (InfluenciaLancamento l : lancamentos) {
             if (l.isDesfeito()) {
                 continue;
             }
-            if (nivel == null) {
-                nivel = l.getNivelInicial();
-            }
             sobra += l.getPontos();
             nivel = Math.clamp(nivel + sobra / l.getPontosPorNivel(), MINIMO, MAXIMO);
             sobra %= l.getPontosPorNivel();
         }
-        return new Saldo(nivel == null ? inicialDoJogo : nivel, sobra);
+        return new Saldo(nivel, sobra);
     }
 
     /** Soma com o ganho e a perda limitados em separado. */

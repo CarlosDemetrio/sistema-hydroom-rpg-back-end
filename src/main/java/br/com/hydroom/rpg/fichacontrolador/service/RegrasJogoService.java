@@ -76,6 +76,18 @@ public class RegrasJogoService {
     private final ConfiguracaoAtributoRepository atributoRepository;
     private final CompanheirosService companheirosService;
 
+    /** O que o participante recebe: a quem não é Mestre, a Influência escondida vai como desligada. */
+    public RegrasJogoResponse buscar(Long jogoId, boolean mestre) {
+        RegrasJogoResponse regras = buscar(jogoId);
+        if (!mestre && !regrasJogoRepository.findByJogoId(jogoId)
+                .map(RegrasJogo::getInfluencia)
+                .map(c -> Boolean.TRUE.equals(c.jogadorVe()))
+                .orElse(false)) {
+            regras.partes().put(ParteDoJogo.INFLUENCIA, false);
+        }
+        return regras;
+    }
+
     public RegrasJogoResponse buscar(Long jogoId) {
         PartesDoJogo partes = partesDoJogoService.doJogo(jogoId);
         Map<ParteDoJogo, Boolean> ligadas = new EnumMap<>(ParteDoJogo.class);

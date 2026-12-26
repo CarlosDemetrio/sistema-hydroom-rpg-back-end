@@ -470,7 +470,7 @@ public class ConfigExportImportService {
                 Objects.requireNonNullElse(partes.limiteCompanheiros(), 0),
                 tabelaNpcService.exportar(jogoId),
                 new ConfigExportResponse.InfluenciaExport(partes.ligada(ParteDoJogo.INFLUENCIA),
-                        influenciaService.config(jogoId)));
+                        influenciaService.configGravada(jogoId)));
 
         log.info("Configurações exportadas do jogo ID={}", jogoId);
         return new ConfigExportResponse(

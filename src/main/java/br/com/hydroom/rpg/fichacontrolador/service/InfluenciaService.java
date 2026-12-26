@@ -16,6 +16,7 @@ import br.com.hydroom.rpg.fichacontrolador.repository.InfluenciaLancamentoReposi
 import br.com.hydroom.rpg.fichacontrolador.repository.JogoRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.RegrasJogoRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.UsuarioRepository;
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -43,6 +44,7 @@ public class InfluenciaService {
     private final UsuarioRepository usuarioRepository;
     private final PartesDoJogoService partesDoJogoService;
     private final EntityManager entityManager;
+    private final Eventos eventos;
 
     public PainelInfluenciaResponse painel(Long jogoId) {
         exigir(jogoId);
@@ -86,9 +88,12 @@ public class InfluenciaService {
     }
 
     public ConfigInfluencia config(Long jogoId) {
-        return regrasJogoRepository.findByJogoId(jogoId)
-                .map(RegrasJogo::getInfluencia)
-                .orElse(ConfigInfluencia.PADRAO);
+        return Objects.requireNonNullElse(configGravada(jogoId), ConfigInfluencia.PADRAO);
+    }
+
+    /** Nula enquanto o Mestre não mexer: o jogo segue a tabela de fábrica. */
+    public ConfigInfluencia configGravada(Long jogoId) {
+        return regrasJogoRepository.findByJogoId(jogoId).map(RegrasJogo::getInfluencia).orElse(null);
     }
 
     @Transactional
@@ -101,13 +106,18 @@ public class InfluenciaService {
     /** Também usado pela importação, que grava mesmo com a parte desligada. */
     @Transactional
     public void gravarConfig(Long jogoId, ConfigInfluencia pedido) {
-        ConfigInfluencia nova = InfluenciaRegra.juntar(config(jogoId), pedido);
+        ConfigInfluencia atual = config(jogoId);
+        ConfigInfluencia nova = InfluenciaRegra.juntar(atual, pedido);
         RegrasJogo regras = regrasJogoRepository.findByJogoId(jogoId).orElseGet(() -> RegrasJogo.builder()
                 .jogo(jogoRepository.findById(jogoId)
                         .orElseThrow(() -> new ResourceNotFoundException("Jogo não encontrado: " + jogoId)))
                 .build());
         regras.setInfluencia(nova);
         regrasJogoRepository.saveAndFlush(regras);
+        // O que o jogador recebe nas regras muda: a cópia guardada no aparelho tem de vencer
+        if (!Objects.equals(Boolean.TRUE.equals(atual.jogadorVe()), Boolean.TRUE.equals(nova.jogadorVe()))) {
+            eventos.regras(jogoId);
+        }
     }
 
     /** Mandar de novo o mesmo personagem na mesma data corrige o lançamento. */
@@ -142,7 +152,10 @@ public class InfluenciaService {
                         .participou(true)
                         .build();
             }
-            marcar(l, p.acoes() == null ? List.of() : p.acoes(), config);
+            // Nulo mantém o que estava marcado, como na correção
+            if (p.acoes() != null) {
+                marcar(l, p.acoes(), config);
+            }
             if (p.participou() != null) {
                 l.setParticipou(p.participou());
             }

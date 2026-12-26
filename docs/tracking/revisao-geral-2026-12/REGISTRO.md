@@ -710,3 +710,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - BE-72: códigos, tokens e state só em resumo no banco (5f692a11; 125 H2 e 78 PostgreSQL; teste lê todas as tabelas). Revisão de segurança com o Ferrete, depois do BE-64. Sabiá pode provar a tela do FE-105 contra esse servidor.
 - BE-64: 3a do Ferrete com 2 ajustes (desfazer exclusão de aptidão pela IA; trava ao trocar condições), com a Escora. Desfazer com condição: recusa com frase clara, decisão do Orquestrador. Segredo não vaza em nenhuma leitura.
 - 22:12 Redeploy da ficha-api (70d408d9) clicado pelo Orquestrador com o ok escrito do dono neste terminal; Cais confere. FE-121/164 integrados (ffcdecdc, 278 verdes). FE-91 entregue (6276fd53), revisão com a Cotovia.
+- Pedido do dono: catálogo de itens padrão (fichas/ITENS-PADRAO.md). Mascate (Opus) analisa e propõe; construção só depois do ok do dono na lista.

@@ -13,6 +13,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
 import br.com.hydroom.rpg.fichacontrolador.repository.JogoParticipanteRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.JogoRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.UsuarioRepository;
+import br.com.hydroom.rpg.fichacontrolador.service.ia.ConexaoIaService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.Authentication;
@@ -38,6 +39,7 @@ public class JogoParticipanteService {
     private final UsuarioRepository usuarioRepository;
     private final Eventos eventos;
     private final PartesDoJogoService partesDoJogoService;
+    private final ConexaoIaService conexoesIa;
 
     /**
      * Jogador entra em um jogo. Nasce APROVADO, ou PENDENTE se o jogo pede a aprovação do Mestre.
@@ -155,6 +157,7 @@ public class JogoParticipanteService {
         assertStatus(participante, StatusParticipante.APROVADO, "banir");
 
         participante.setStatus(StatusParticipante.BANIDO);
+        conexoesIa.revogarDoJogo(jogoId, participante.getUsuario().getId());
         log.info("Mestre {} baniu participante {} no jogo {}", mestre.getId(), participanteId, jogoId);
         eventos.participantes(jogoId, participante.getUsuario().getId(), "baniu um jogador");
         return participanteRepository.save(participante);
@@ -194,6 +197,7 @@ public class JogoParticipanteService {
         participante.delete();
         log.info("Mestre {} removeu participante {} do jogo {}", mestre.getId(), participanteId, jogoId);
         participanteRepository.save(participante);
+        conexoesIa.revogarDoJogo(jogoId, participante.getUsuario().getId());
         eventos.participantes(jogoId, participante.getUsuario().getId(), "removeu um jogador");
     }
 

@@ -268,6 +268,9 @@ public class FichaService {
             throw new BusinessException("Só um personagem em jogo recebe companheiro.");
         }
 
+        partesDoJogoService.exigir(dono.getJogo().getId(), ParteDoJogo.COMPANHEIROS);
+        exigirVagaDeCompanheiro(dono);
+
         Ficha ficha = fichaRepository.save(Ficha.builder()
                 .jogo(dono.getJogo())
                 .nome(request.nome())
@@ -299,10 +302,23 @@ public class FichaService {
         return ficha;
     }
 
+    /** Com o dono travado, senão dois pedidos juntos passam do limite. */
+    private void exigirVagaDeCompanheiro(Ficha dono) {
+        Integer limite = partesDoJogoService.doJogo(dono.getJogo().getId()).limiteCompanheiros();
+        if (limite != null && fichaRepository.countByDonoFichaIdAndStatusNotIn(
+                dono.getId(), List.of(FichaStatus.MORTA, FichaStatus.ABANDONADA)) >= limite) {
+            throw new BusinessException("Este personagem já tem o máximo de companheiros (" + limite + ").");
+        }
+    }
+
     /** Mestre vê todos; jogador, só os dos personagens dele; quem não participa, nenhum. */
     public List<Ficha> listarCompanheiros(Long jogoId, Long donoId) {
         jogoRepository.findById(jogoId)
                 .orElseThrow(() -> new ResourceNotFoundException("Jogo não encontrado: " + jogoId));
+
+        if (!partesDoJogoService.ligada(jogoId, ParteDoJogo.COMPANHEIROS)) {
+            return List.of();
+        }
 
         Usuario usuarioAtual = getUsuarioAtual();
         if (jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
@@ -659,6 +675,10 @@ public class FichaService {
         }
         if (donoExcluido) {
             throw new BusinessException("O dono deste companheiro foi excluído.");
+        }
+        if (original.ehCompanheiro()) {
+            partesDoJogoService.exigir(jogoId, ParteDoJogo.COMPANHEIROS);
+            exigirVagaDeCompanheiro(dono.orElseThrow());
         }
 
         // A cópia de companheiro segue sempre com o jogador do dono

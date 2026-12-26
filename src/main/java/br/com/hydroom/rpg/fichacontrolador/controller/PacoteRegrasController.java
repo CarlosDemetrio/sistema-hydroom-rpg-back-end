@@ -152,7 +152,8 @@ public class PacoteRegrasController {
                         : p.npcDificuldades().stream().map(npcDificuldadeConfigMapper::toResponse).toList(),
                 p.classeEquipamentos().stream().map(classeEquipamentoInicialMapper::toResponse).toList(),
                 p.racaEquipamentos().stream().map(racaEquipamentoInicialMapper::toResponse).toList(),
-                p.classeDinheiro(), p.racaDinheiro(), p.regras(), p.faixasCarga());
+                p.classeDinheiro(), p.racaDinheiro(), p.regras(), p.faixasCarga(),
+                p.evolucaoCompanheiro(), p.limiteCompanheiros());
     }
 
     /** Para o Jogador, o pré-requisito que aponta um Insólitus alheio sai, para o nome não vazar. */

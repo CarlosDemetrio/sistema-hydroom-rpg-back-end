@@ -1,6 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AplicarCondicaoEmLoteRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarRegrasJogoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.ConcederXpRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CreateFichaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarCompanheiroRequest;
@@ -13,6 +14,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.Jogo;
 import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.DuracaoCondicao;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.EvolucaoCompanheiro;
 import br.com.hydroom.rpg.fichacontrolador.repository.UsuarioRepository;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.CondicaoConfiguracaoService;
 import org.junit.jupiter.api.AfterEach;
@@ -55,6 +57,7 @@ class CompanheiroConcorrenciaTest {
 
     @Autowired private FichaService fichaService;
     @Autowired private JogoService jogoService;
+    @Autowired private RegrasJogoService regrasJogoService;
     @Autowired private FichaCondicaoService condicoes;
     @Autowired private CondicaoConfiguracaoService condicaoConfigService;
     @Autowired private UsuarioRepository usuarioRepository;
@@ -145,6 +148,40 @@ class CompanheiroConcorrenciaTest {
         }
         assertThat(jdbc.queryForObject("SELECT COUNT(DISTINCT nivel) FROM fichas WHERE id IN (?, ?)",
                 Long.class, dono, companheiro)).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("Dois pedidos juntos não passam do limite: o segundo espera e é recusado")
+    void doisPedidosNaoPassamDoLimite() throws Exception {
+        regrasJogoService.atualizar(jogo.getId(),
+                new AtualizarRegrasJogoRequest(null, null, null, null, null, null, null, null, null, 2));
+
+        assertThat(aoLadoDe(() -> criar("Segundo"), () -> criar("Terceiro")))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage("Este personagem já tem o máximo de companheiros (2).");
+
+        assertThat(companheirosVivos()).isEqualTo(2);
+    }
+
+    @Test
+    @DisplayName("Mudar para XP próprio espera o XP do dono, e o XP do companheiro não se perde")
+    void trocaParaXpProprioEsperaOXpDoDono() throws Exception {
+        regrasJogoService.atualizar(jogo.getId(),
+                new AtualizarRegrasJogoRequest(null, null, null, null, null, null, null, null, null, 5));
+
+        assertThat(aoLadoDe(
+                () -> fichaService.concederXp(dono, new ConcederXpRequest(50000L, null)),
+                () -> regrasJogoService.atualizar(jogo.getId(), new AtualizarRegrasJogoRequest(
+                        null, null, null, null, null, null, null, null, EvolucaoCompanheiro.XP_PROPRIO, null))))
+                .isNull();
+        fichaService.concederXp(companheiro, new ConcederXpRequest(700L, null));
+
+        assertThat(jdbc.queryForObject("SELECT xp FROM fichas WHERE id = ?", Long.class, companheiro))
+                .isEqualTo(50700L);
+    }
+
+    private void criar(String nome) {
+        fichaService.criarCompanheiro(dono, new CriarCompanheiroRequest(nome, "Lobo", null, null));
     }
 
     private void duplicar() {

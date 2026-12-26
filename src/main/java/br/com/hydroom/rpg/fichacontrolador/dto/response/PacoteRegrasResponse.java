@@ -47,5 +47,7 @@ public record PacoteRegrasResponse(
         Map<Long, List<DinheiroInicialResponse>> classeDinheiro,
         Map<Long, List<DinheiroInicialResponse>> racaDinheiro,
         RegrasJogoResponse regras,
-        List<FaixaCargaResponse> faixasCarga
+        List<FaixaCargaResponse> faixasCarga,
+        br.com.hydroom.rpg.fichacontrolador.model.enums.EvolucaoCompanheiro evolucaoCompanheiro,
+        Integer limiteCompanheiros
 ) {}

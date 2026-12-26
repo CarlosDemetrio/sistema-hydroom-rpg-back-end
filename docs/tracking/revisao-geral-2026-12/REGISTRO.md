@@ -663,3 +663,23 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-124 entregue (5 commits até ea083d30 em fix/fe-subir-nivel): revisão com a Cotovia. Publica com o BE-75.
 - OPS-11: porteiro (9838dcba) e passo a passo do painel prontos; correção do endereço interno proposta por 2 variáveis, em prova local com o Cais. Nada aplicado.
 - FE-124: 2 ajustes com a Dracena. BE-96 aberto (pontosSomamNoAtual no resumo), com o Ferrolheiro depois do BE-95.
+- FE-120 3b (Vigia): passa; 3 melhorias com o Ourives (Sorte com cara de botão, seletor fixo ao rolar no celular, contagem no botão do computador). Voltar na última parte vista fica como está.
+- FE-155 entregue (babde91c, f4ce5951, 610cff0b em fix/fe-escada; 346 verdes): revisão com a Cotovia. Láurea junta a ponta das telas e cobre os testes que faltam. Publica com o BE-94.
+- FE-120 e o conserto do FE-153 APROVADOS (Girassol 3a, Vigia 3b). Integra quando o Ourives entregar os ajustes já com a ponta das telas.
+- FE-122, FE-123 e ajuste do FE-145 entregues (até be9caeb4 em fix/fe-criacao-curta; 22 toques, aceito): 3a com a Girassol, 3b com o Vigia. Esmeril ordena o resumo de bônus e junta a ponta das telas.
+- BE-71 APROVADO e integrado (01afdabe + trava em deletarJogo; 105 verdes). Fórmula fora do log em CargaService. FE-103/104 em junção.
+- FE-103/104 integrados nas telas (238 verdes), com Propostas da IA no menu novo.
+- FE-124 APROVADO e integrado (325d69fd). Precisa do BE-96 antes ou junto. Dracena dispensada.
+- BE-80 APROVADO com 1 conserto pronto (Vedeta): Alento aplica na junção, antes do BE-81. FE-143: avisar antes de voltar ao nível do dono, porque apaga o XP próprio.
+- DECISÃO DO DONO (25/12): dado rolado no aplicativo hoje não impacta nada no jogo. Conferido: aba Dados e FE-117 não gravam. FE-156 perdeu as frases de erro crítico e "Registre em Tirei 20" e foi para o fim da fila. "Tirei 20" continua sendo anotação manual do dado físico.
+- FE-155: 1 ajuste (o "Desfazer" não pode usar lista antiga de ganhos), com a Láurea.
+- Criação 3b (Vigia): passa do zero à ficha, com achados. Abertos FE-161 (retomar no passo certo, peso à vista, etc.) e FE-162 (NPC mostra o que a raça dá), com o Esmeril, nessa ordem. Vigia livre.
+- Para o dono, na revisão dos valores padrão: descrição da raça Karzarcryer diz "+8 Resistência, −3 Percepção", mas os bônus dizem "+24 Vigor". Guerreiro padrão começa com 27,38 kg para um limite de 16.
+- BE-96 integrado (566ec8d5; 36 verdes).
+- BE-80 integrado (b537ac85).
+- OPS-11 APROVADO (a7bc1194, Ferrete: 84 conferências, 64/64). Cais faz 4 reforços pequenos antes de eu juntar. Nada publicado.
+- Criação 3a (Girassol): APROVADA com 1 ajuste de uma linha, com o Esmeril, antes do FE-161. Pergunta ao dono: arma de duas mãos impede escudo? Hoje nada confere (requerDuasMaos só é guardado); Atlas tem quatro braços.
+- FE-159 entregue (b50188e3 em fix/fe-dados, PRONTO): revisão com a Girassol. Sem desenho simples: decisão do pacote estava errada, aceito como está. Pião segue no FE-117.
+- FE-163 aberto (d1000 como três d10, ok do dono), com o Pião depois do FE-117.
+- FE-121 entregue (até b26ff48d em fix/fe-ficha-partes): 3a Cotovia, 3b Vigia. Ourives faz o rodapé observar o número da vida e segue no FE-113.
+- BE-64 entregue (até f1fa5258 em fix/be-requisitos-aptidao, PRONTO): revisão com o Ferrete (Opus). Escora junta a principal e depois pega o BE-91.

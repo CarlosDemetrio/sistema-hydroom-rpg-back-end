@@ -346,6 +346,9 @@ public interface FichaRepository extends JpaRepository<Ficha, Long> {
     @Query("SELECT f.donoFichaId FROM Ficha f WHERE f.id = :id")
     Optional<Long> findDonoFichaId(@Param("id") Long id);
 
+    /** Para o limite de companheiros em jogo. */
+    long countByDonoFichaIdAndStatusNotIn(Long donoFichaId, Collection<FichaStatus> status);
+
     /** Companheiros de uma ficha, travados em ordem de id. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT f FROM Ficha f WHERE f.donoFichaId = :donoId ORDER BY f.id")

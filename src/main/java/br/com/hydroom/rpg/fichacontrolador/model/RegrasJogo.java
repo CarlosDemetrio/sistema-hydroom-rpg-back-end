@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.model;
 
+import br.com.hydroom.rpg.fichacontrolador.model.enums.EvolucaoCompanheiro;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ModoCustoVantagem;
 import jakarta.persistence.*;
 import lombok.*;
@@ -61,6 +62,15 @@ public class RegrasJogo extends BaseEntity {
     @Enumerated(EnumType.STRING)
     @Column(name = "modo_custo_vantagem", length = 20)
     private ModoCustoVantagem modoCustoVantagem;
+
+    /** Nulo é NIVEL_DO_DONO. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "evolucao_companheiro", length = 20)
+    private EvolucaoCompanheiro evolucaoCompanheiro;
+
+    /** Companheiros em jogo por ficha. Nulo é sem limite. */
+    @Column(name = "limite_companheiros")
+    private Integer limiteCompanheiros;
 
     /** Nulo: a escada padrão. A quantidade de etapas é o limite. */
     @Convert(converter = EtapasRenascimentoConverter.class)

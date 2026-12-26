@@ -172,6 +172,8 @@ public class JogoDuplicacaoService {
                         .subirNivelRecupera(origem.getSubirNivelRecupera())
                         .dadoTeste(origem.getDadoTeste())
                         .entradaComAprovacao(origem.getEntradaComAprovacao())
+                        .evolucaoCompanheiro(origem.getEvolucaoCompanheiro())
+                        .limiteCompanheiros(origem.getLimiteCompanheiros())
                         .etapasRenascimento(religarEtapas(origem.getEtapasRenascimento(), dados))
                         .etapasAscensao(religarEtapas(origem.getEtapasAscensao(), dados))
                         .atributoVida(naCopia(origem.getAtributoVida(), atributos))

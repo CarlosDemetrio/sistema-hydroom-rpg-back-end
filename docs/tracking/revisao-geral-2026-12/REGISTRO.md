@@ -840,3 +840,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-171 APROVADO (Cotovia) e integrado em fix/fe-juncao-7 (9a6a0c26), lote 6. Faltam FE-172 (telas) e BE-105 (servidor).
 - BE-105 entregue (f77fafe6, 137 verdes em H2): 3a Cotovia com PostgreSQL (travas, tempo, referências a Ficha).
 - Telas de itens e kits entregues (FE-165 a FE-168, ponta 16da6d55, 355 verdes): 3a Revisor - Marimba (Opus). "Dias de ração" fora: o servidor não manda o campo e o kit já mostra "Ração de Viagem 7×". Ajustes visuais pedidos ao Tabuleiro: preço "—" nos kits, peso com vírgula, título do catálogo.
+- FE-172 entregue (c8c7445d, 7e360559, 5a05877f, a5253b5e; 127 verdes): 3a Cotovia depois do BE-105. Item 5 sem mudança: quem rola é a página. Complemento com a Láurea: contorno preso em botões com [outlined] condicional.

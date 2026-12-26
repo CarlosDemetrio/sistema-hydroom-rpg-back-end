@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /** Moedas do jogo. Toda mudança recalcula o valor das moedas; nenhuma mexe no que as fichas têm. */
 @Service
@@ -51,10 +52,14 @@ public class MoedaConfigService extends AbstractConfiguracaoService<MoedaConfig,
                 moeda(jogo, "Joia", "#7b61c9", 4, 1000, 10_000_000, false));
     }
 
-    /** As quatro de {@link #padrao}, com o preço do catálogo na Prata: é como um jogo novo nasce. */
+    /** As quatro de {@link #padrao}, com o preço do catálogo no Bronze: é como um jogo novo nasce. */
     public static List<MoedaConfig> padraoDeJogoNovo(Jogo jogo) {
+        return comPrecoEm(jogo, "Bronze");
+    }
+
+    private static List<MoedaConfig> comPrecoEm(Jogo jogo, String nome) {
         List<MoedaConfig> moedas = padrao(jogo);
-        moedas.forEach(m -> m.setPrecoCatalogo(m.getNome().equals("Prata")));
+        moedas.forEach(m -> m.setPrecoCatalogo(m.getNome().equals(nome)));
         return moedas;
     }
 
@@ -110,7 +115,7 @@ public class MoedaConfigService extends AbstractConfiguracaoService<MoedaConfig,
     }
 
     /**
-     * Na importação: se o jogo só tem as quatro padrão (preço no Ouro ou na Prata), sem mudança e sem
+     * Na importação: se o jogo só tem as quatro padrão (preço no Ouro, na Prata ou no Bronze), sem mudança e sem
      * uso (ou não tem moeda), elas
      * saem para a lista do arquivo entrar no lugar. Roda dentro da transação de quem importa.
      */
@@ -120,10 +125,7 @@ public class MoedaConfigService extends AbstractConfiguracaoService<MoedaConfig,
         if (atuais.isEmpty()) {
             return true;
         }
-        if (!intactas(atuais, padrao(jogo)) && !intactas(atuais, padraoDeJogoNovo(jogo))) {
-            return false;
-        }
-        if (atuais.stream().anyMatch(moeda -> usada(moeda.getId()))) {
+        if (!padraoSemUso(jogo.getId())) {
             return false;
         }
         atuais.forEach(MoedaConfig::delete);
@@ -131,6 +133,18 @@ public class MoedaConfigService extends AbstractConfiguracaoService<MoedaConfig,
         // Fora do cache: a de mesmo nome no arquivo é restaurada lendo do banco, sem a marca de excluída
         atuais.forEach(entityManager::detach);
         return true;
+    }
+
+    /** Sem moeda, ou só as quatro padrão, sem mudança e sem uso: é o que a importação substitui. */
+    public boolean padraoSemUso(Long jogoId) {
+        List<MoedaConfig> atuais = listar(jogoId);
+        if (atuais.isEmpty()) {
+            return true;
+        }
+        Jogo jogo = atuais.get(0).getJogo();
+        // Jogos já nasceram com o preço na Prata, e criar as padrão depois marca o Ouro
+        return Stream.of("Bronze", "Prata", "Ouro").anyMatch(nome -> intactas(atuais, comPrecoEm(jogo, nome)))
+                && atuais.stream().noneMatch(moeda -> usada(moeda.getId()));
     }
 
     private static boolean intactas(List<MoedaConfig> atuais, List<MoedaConfig> padrao) {

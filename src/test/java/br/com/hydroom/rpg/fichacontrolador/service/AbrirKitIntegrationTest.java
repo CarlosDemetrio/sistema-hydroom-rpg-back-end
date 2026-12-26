@@ -12,6 +12,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AcoesSessaoRequest.TipoAcaoSessao;
 import br.com.hydroom.rpg.fichacontrolador.repository.*;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.KitConfigService;
+import br.com.hydroom.rpg.fichacontrolador.model.ItemConfig;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import org.junit.jupiter.api.BeforeEach;
@@ -26,6 +27,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.stream.Stream;
 import java.util.List;
 import java.util.UUID;
 
@@ -224,6 +226,137 @@ class AbrirKitIntegrationTest {
 
         assertThat(racoes()).extracting(FichaItem::getQuantidade, FichaItem::isEquipado)
                 .containsExactlyInAnyOrder(tuple(2, true), tuple(3, false));
+    }
+
+    @Test
+    @DisplayName("Dois kits: a peça que não é consumível também soma na linha igual")
+    void doisKits() {
+        abrir(AVENTUREIRO, jogador);
+
+        abrir("Kit do Viajante", jogador);
+
+        assertThat(linhas("Cantil")).extracting(FichaItem::getQuantidade).containsExactly(2);
+        assertThat(racoes()).extracting(FichaItem::getQuantidade).containsExactly(10);
+    }
+
+    @Test
+    @DisplayName("Arma, armadura, escudo e acessório não somam: cada peça tem desgaste e botão próprios")
+    void pecaQueSeEquipa() {
+        List<String> nomes = List.of("Adaga", primeiroDoTipo("Armadura Leve"), primeiroDoTipo("Escudo"),
+                primeiroDoTipo("Anel"));
+        List<KitItem> pecas = new ArrayList<>();
+        for (String nome : nomes) {
+            pecas.add(KitItem.builder().itemConfig(itemRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).stream()
+                    .filter(i -> i.getNome().equals(nome)).findFirst().orElseThrow()).quantidade(1).build());
+        }
+        autenticar(mestre);
+        kitService.criar(KitConfig.builder().jogo(jogo).nome("Arsenal").pecas(pecas).ordemExibicao(99).build());
+        sincronizar();
+
+        abrir("Arsenal", mestre);
+        abrir("Arsenal", mestre);
+
+        for (String nome : nomes) {
+            assertThat(linhas(nome)).as(nome).extracting(FichaItem::getQuantidade).containsExactly(1, 1);
+        }
+    }
+
+    @Test
+    @DisplayName("Foco e ferramenta com desgaste ou efeito ficam à parte; o resto soma")
+    void focoEFerramenta() {
+        ItemConfig escrivaninha = doCatalogo("Escrivaninha de Viagem");
+        String foco = primeiroDoTipo("Foco");
+        autenticar(mestre);
+        itemRepository.save(ItemConfig.builder().jogo(jogo).nome("Foco Liso").raridade(escrivaninha.getRaridade())
+                .tipo(doCatalogo(foco).getTipo()).peso(escrivaninha.getPeso()).build());
+        sincronizar();
+        String consumivelComEfeito = jdbc.queryForObject("SELECT i.nome FROM item_configs i "
+                + "JOIN tipo_item_configs t ON t.id = i.tipo_id WHERE i.jogo_id = ? AND t.categoria = 'CONSUMIVEL' "
+                + "AND EXISTS (SELECT 1 FROM item_efeitos e WHERE e.item_config_id = i.id) "
+                + "ORDER BY i.ordem_exibicao LIMIT 1", String.class, jogo.getId());
+        List<String> aParte = List.of("Foco Liso", foco, "Armadilha de Caça", "Luneta");
+        List<String> somam = List.of("Escrivaninha de Viagem", consumivelComEfeito);
+        List<KitItem> pecas = new ArrayList<>();
+        Stream.concat(aParte.stream(), somam.stream()).forEach(nome ->
+                pecas.add(KitItem.builder().itemConfig(doCatalogo(nome)).quantidade(1).build()));
+        autenticar(mestre);
+        kitService.criar(KitConfig.builder().jogo(jogo).nome("Oficina").pecas(pecas).ordemExibicao(99).build());
+        sincronizar();
+
+        abrir("Oficina", mestre);
+        abrir("Oficina", mestre);
+
+        for (String nome : aParte) {
+            assertThat(linhas(nome)).as(nome).extracting(FichaItem::getQuantidade).containsExactly(1, 1);
+        }
+        for (String nome : somam) {
+            assertThat(linhas(nome)).as(nome).extracting(FichaItem::getQuantidade).containsExactly(2);
+        }
+    }
+
+    private ItemConfig doCatalogo(String nome) {
+        return itemRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).stream()
+                .filter(i -> i.getNome().equals(nome)).findFirst().orElseThrow();
+    }
+
+    private String primeiroDoTipo(String tipo) {
+        return jdbc.queryForObject("SELECT i.nome FROM item_configs i JOIN tipo_item_configs t ON t.id = i.tipo_id "
+                + "WHERE i.jogo_id = ? AND t.nome = ? ORDER BY i.ordem_exibicao LIMIT 1", String.class,
+                jogo.getId(), tipo);
+    }
+
+    @Test
+    @DisplayName("Linha com desgaste não recebe soma")
+    void linhaGasta() {
+        dar(RACAO, 2, null);
+        jdbc.update("UPDATE ficha_itens SET duracao_atual = 3 WHERE ficha_id = ?", ficha);
+        sincronizar();
+
+        abrir(AVENTUREIRO, jogador);
+
+        assertThat(racoes()).extracting(FichaItem::getQuantidade).containsExactlyInAnyOrder(2, 3);
+    }
+
+    @Test
+    @DisplayName("Linha com efeito próprio não recebe soma")
+    void linhaComEfeito() {
+        dar(RACAO, 2, null);
+        jdbc.update("INSERT INTO ficha_item_efeitos (ficha_item_id, alvo, valor, nome, created_at, updated_at) "
+                + "SELECT id, 'VIDA', 1, 'Bênção', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP FROM ficha_itens WHERE ficha_id = ?", ficha);
+        sincronizar();
+
+        abrir(AVENTUREIRO, jogador);
+
+        assertThat(racoes()).extracting(FichaItem::getQuantidade).containsExactlyInAnyOrder(2, 3);
+    }
+
+    @Test
+    @DisplayName("Equipamento inicial em rascunho fica à parte: o assistente ainda troca essa linha")
+    void kitInicialEmRascunho() {
+        dar(RACAO, 3, null);
+        jdbc.update("UPDATE ficha_itens SET origem_kit = 'CLASSE' WHERE ficha_id = ?", ficha);
+        sincronizar();
+
+        abrir(AVENTUREIRO, jogador);
+
+        assertThat(racoes()).extracting(FichaItem::getQuantidade).containsExactly(3, 3);
+    }
+
+    @Test
+    @DisplayName("Equipamento inicial de ficha concluída recebe a soma")
+    void kitInicialConcluida() {
+        dar(RACAO, 3, null);
+        jdbc.update("UPDATE ficha_itens SET origem_kit = 'CLASSE' WHERE ficha_id = ?", ficha);
+        jdbc.update("UPDATE fichas SET status = 'ATIVA' WHERE id = ?", ficha);
+        sincronizar();
+
+        abrir(AVENTUREIRO, jogador);
+
+        assertThat(racoes()).extracting(FichaItem::getQuantidade).containsExactly(6);
+    }
+
+    private List<FichaItem> linhas(String nome) {
+        return mochila().stream().filter(i -> i.getNome().equals(nome)).toList();
     }
 
     private List<FichaItem> abrir(String nome, Usuario quem) {

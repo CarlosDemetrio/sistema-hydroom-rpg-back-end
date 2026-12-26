@@ -32,7 +32,7 @@ class KitConfigContratoIntegrationTest extends ContratoMvcTestBase {
     }
 
     @Test
-    @DisplayName("Jogo novo tem 13 kits; o do Viajante pesa 8 kg e custa 154 pratas")
+    @DisplayName("Jogo novo tem 13 kits; o do Viajante pesa 8 kg e custa 154 pratas, em Bronze")
     void kitsDoJogoNovo() throws Exception {
         String kits = listar(jogo.getId());
 
@@ -41,9 +41,29 @@ class KitConfigContratoIntegrationTest extends ContratoMvcTestBase {
         assertThat((List<Double>) JsonPath.read(kits, "$[?(@.nome == 'Kit do Viajante')].pesoTotal"))
                 .containsExactly(8.0);
         assertThat((List<Integer>) JsonPath.read(kits, "$[?(@.nome == 'Kit do Viajante')].valorTotal"))
-                .containsExactly(154);
+                .containsExactly(15_400);
         assertThat((List<Double>) JsonPath.read(kits, "$[?(@.nome != 'Acampamento do Grupo')].pesoTotal"))
                 .hasSize(12).allSatisfy(peso -> assertThat(peso).isLessThanOrEqualTo(8.0));
+    }
+
+    @Test
+    @DisplayName("Preço acima do limite: 400 com frase clara, ao criar e ao editar; no limite entra")
+    void precoAcimaDoLimite() throws Exception {
+        Long item = idDoItem(jogo.getId(), "Tocha");
+        String frase = "O preço passa do limite: o maior é 2.147.483.647 na moeda dos preços "
+                + "(em Bronze, perto de 214 Joia).";
+
+        como(mestre, put("/api/v1/configuracoes/itens/{id}", item).content("{\"valor\":2147483648}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.valor").value(frase));
+        como(mestre, post("/api/v1/configuracoes/itens").content(("{\"jogoId\":%d,\"nome\":\"Coroa\","
+                + "\"raridadeId\":1,\"tipoId\":1,\"peso\":1,\"valor\":3000000000,\"nivelMinimo\":1,"
+                + "\"ordemExibicao\":999}").formatted(jogo.getId())))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.valor").value(frase));
+        como(mestre, put("/api/v1/configuracoes/itens/{id}", item).content("{\"valor\":2147483647}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.valor").value(2147483647));
     }
 
     @Test

@@ -15,6 +15,8 @@ import jakarta.persistence.PersistenceContext;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -160,6 +162,20 @@ class ItensDoPadraoIntegrationTest {
         sincronizar();
         assertThat(acrescentar("Tocha").avisos()).containsExactly("Tocha: Sem moeda de preço no jogo");
         assertThat(item("Tocha").getValor()).isNull();
+    }
+
+    @ParameterizedTest(name = "{0}: Espada Longa {1}, Flecha de Prata {2}, Passo Entre Mundos {3}")
+    @CsvSource({"Ouro, 5, 1, 125000", "Prata, 500, 60, 12500000", "Bronze, 50000, 6000, 1250000000"})
+    @DisplayName("Trazer dá o preço do catálogo na moeda do jogo, com os mágicos arredondados")
+    void precoPorMoeda(String moeda, int espada, int flecha, int passo) {
+        sumir("Espada Longa", "Flecha de Prata", "Passo Entre Mundos");
+        marcar(moeda);
+
+        acrescentar("Espada Longa", "Flecha de Prata", "Passo Entre Mundos");
+
+        assertThat(item("Espada Longa").getValor()).isEqualTo(espada);
+        assertThat(item("Flecha de Prata").getValor()).isEqualTo(flecha);
+        assertThat(item("Passo Entre Mundos").getValor()).isEqualTo(passo);
     }
 
     @Test

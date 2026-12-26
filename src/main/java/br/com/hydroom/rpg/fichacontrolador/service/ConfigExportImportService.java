@@ -1115,7 +1115,8 @@ public class ConfigExportImportService {
                 .map(ConfigExportResponse.MoedaExport::nome).findFirst().orElse(null);
         // Quanto vale cada moeda de preço antes de a lista mudar: o mesmo nome pode valer outra coisa no arquivo
         Long valorNoJogo = moedaRepository.findByJogoIdOrderByOrdemExibicaoAscIdAsc(jogoId).stream()
-                .filter(MoedaConfig::isPrecoCatalogo).map(MoedaConfig::getValorBase).findFirst().orElse(null);
+                // Moeda sem relação não tem valor: findFirst antes do map, que aceita o nulo
+                .filter(MoedaConfig::isPrecoCatalogo).findFirst().map(MoedaConfig::getValorBase).orElse(null);
         Long valorNoArquivo = valorNoArquivo(arquivo, doArquivo);
         List<ItemConfig> comPreco = itensComPreco(jogoId);
         if (!arquivo.isEmpty()) {
@@ -1139,7 +1140,9 @@ public class ConfigExportImportService {
         if (antiga == null || nova == null || antiga.getValorBase() == null || nova.getValorBase() == null
                 || valorNoJogo == null || valorNoArquivo == null) {
             marcarPreco(moedas, antiga);
-            return haPreco && !doJogo.equalsIgnoreCase(doArquivo) ? Precos.SEM_CONVERSAO : Precos.IGUAIS;
+            // Sem valor só no jogo: o mesmo nome no arquivo não garante que o número quer dizer o mesmo
+            boolean duvida = !doJogo.equalsIgnoreCase(doArquivo) || (valorNoJogo == null && valorNoArquivo != null);
+            return haPreco && duvida ? Precos.SEM_CONVERSAO : Precos.IGUAIS;
         }
         MoedaConfig menor = nova.getValorBase() < antiga.getValorBase() ? nova : antiga;
         if (valorNoJogo % menor.getValorBase() != 0 || valorNoArquivo % menor.getValorBase() != 0) {

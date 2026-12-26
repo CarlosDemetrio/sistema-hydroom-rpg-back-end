@@ -154,6 +154,29 @@ class DinheiroContratoIntegrationTest extends ContratoMvcTestBase {
     }
 
     @Test
+    @DisplayName("Moeda dos preços sem valor: importa, os preços entram como estão e há aviso")
+    void importarComMoedaSemValor() throws Exception {
+        como(mestre, put(MOEDAS + "/{id}", bronze).content("{\"precoCatalogo\":true}")).andExpect(status().isOk());
+        var origem = criarJogo(mestre, "Origem " + UUID.randomUUID());
+        String deOutroJogo = como(mestre, get("/api/v1/jogos/{j}/config/export", origem.getId()))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+
+        for (String arquivo : List.of(ARQUIVO, deOutroJogo)) {
+            como(mestre, post("/api/v1/jogos/{j}/config/import", jogo.getId()).content(arquivo))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.avisos[0]").value(org.hamcrest.Matchers
+                            .startsWith("Não foi possível converter os preços")));
+            sincronizar();
+        }
+
+        como(mestre, get(MOEDAS).param("jogoId", jogo.getId().toString()))
+                .andExpect(jsonPath("$[?(@.precoCatalogo == true)].nome").value("Bronze"));
+        como(mestre, get("/api/v1/configuracoes/itens").param("jogoId", jogo.getId().toString())
+                .param("nome", "Espada Longa"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
     @DisplayName("Padrão mudada: a de mesmo nome fica como está e as novas entram no fim, sem valor")
     void importarNaoMudaQuantoAsOutrasValem() throws Exception {
         como(mestre, put(MOEDAS + "/{id}", prata).content("{\"relacao\":50}")).andExpect(status().isOk());

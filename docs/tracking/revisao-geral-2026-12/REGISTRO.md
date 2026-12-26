@@ -832,3 +832,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-171 entregue (93151751 a 7a1c8009, 508 verdes): 3a Cotovia. FE-166 passa do Tabuleiro para a Quimera, branch feat/fe-itens-trazer saindo de feat/fe-itens-kits.
 - FE-156 entregue (4be33729, a750dcf1; 937 verdes): 3a Cotovia. Aceito: só o d20 em 3D e nenhuma frase que sugira mexer na ficha.
 - FE-172 (arestas da fila): Láurea, lote 6.
+- FE-166 já feito pelo Tabuleiro (c74b276f). Quimera dispensada; ajuste do FE-171, se houver, fica com a Láurea (branch fix/fe-numero-regra, wt-companheiros).

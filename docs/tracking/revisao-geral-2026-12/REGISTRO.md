@@ -949,3 +949,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - BE-90 AJUSTES (Sucupira): zerar com Outros no pedido, informar de novo cria ponto, zerar ficha copiada. Com o Carrilhão.
 - BE-114 AJUSTES (Sucupira): corrigir XP dado por engano derrubava o nível protegido; companheiro passava do dono ao refazer níveis. Com o Carrilhão. Barra de XP do companheiro com o Jequitibá.
 - BE-114 ajustes entregues (97dabb23), 3a final com Sucupira. FE-185 junto nas telas (2c7418ac), com correção de texto repetido. NOVO do dono: BE-115/FE-187 (item: listas nos requisitos, cadastrar e editar efeitos e requisitos já na criação), com Samaúma e Jequitibá. Só registro: renomear raça/classe deixa requisito de item "não reconhecido".
+- BE-90 ajustes conferidos (Sucupira): falta uma linha (baixar a base some com pontos), com o Carrilhão; depois disso, APROVADO.

@@ -184,6 +184,8 @@ public class JogoDuplicacaoService {
                         .entradaComAprovacao(origem.getEntradaComAprovacao())
                         .evolucaoCompanheiro(origem.getEvolucaoCompanheiro())
                         .limiteCompanheiros(origem.getLimiteCompanheiros())
+                        .influenciaLigada(origem.getInfluenciaLigada())
+                        .influencia(origem.getInfluencia())
                         .etapasRenascimento(religarEtapas(origem.getEtapasRenascimento(), dados))
                         .etapasAscensao(religarEtapas(origem.getEtapasAscensao(), dados))
                         .gloriaPorCiclo(origem.getGloriaPorCiclo())

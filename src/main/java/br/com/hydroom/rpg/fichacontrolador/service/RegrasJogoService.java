@@ -59,7 +59,8 @@ public class RegrasJogoService {
 
     /** Ligar ou desligar não recalcula ficha nenhuma. */
     private static final Set<ParteDoJogo> SEM_RECALCULO = Stream
-            .concat(SO_DE_TELA.stream(), Stream.of(ParteDoJogo.RENASCIMENTO, ParteDoJogo.COMPANHEIROS))
+            .concat(SO_DE_TELA.stream(), Stream.of(ParteDoJogo.RENASCIMENTO, ParteDoJogo.COMPANHEIROS,
+                    ParteDoJogo.INFLUENCIA))
             .collect(Collectors.toUnmodifiableSet());
 
     private final RenascimentoRegra renascimentoRegra;
@@ -74,6 +75,18 @@ public class RegrasJogoService {
     private final FichaRepository fichaRepository;
     private final ConfiguracaoAtributoRepository atributoRepository;
     private final CompanheirosService companheirosService;
+
+    /** O que o participante recebe: a quem não é Mestre, a Influência escondida vai como desligada. */
+    public RegrasJogoResponse buscar(Long jogoId, boolean mestre) {
+        RegrasJogoResponse regras = buscar(jogoId);
+        if (!mestre && !regrasJogoRepository.findByJogoId(jogoId)
+                .map(RegrasJogo::getInfluencia)
+                .map(c -> Boolean.TRUE.equals(c.jogadorVe()))
+                .orElse(false)) {
+            regras.partes().put(ParteDoJogo.INFLUENCIA, false);
+        }
+        return regras;
+    }
 
     public RegrasJogoResponse buscar(Long jogoId) {
         PartesDoJogo partes = partesDoJogoService.doJogo(jogoId);
@@ -166,6 +179,11 @@ public class RegrasJogoService {
             Set<String> desligadas = new LinkedHashSet<>(regras.getPartesDesligadas());
             ligar.forEach(parte -> desligadas.remove(parte.name()));
             desligar.forEach(parte -> desligadas.add(parte.name()));
+            // A Influência tem coluna própria, porque sem escolha está desligada
+            desligadas.remove(ParteDoJogo.INFLUENCIA.name());
+            if (ligar.contains(ParteDoJogo.INFLUENCIA) || desligar.contains(ParteDoJogo.INFLUENCIA)) {
+                regras.setInfluenciaLigada(ligar.contains(ParteDoJogo.INFLUENCIA));
+            }
             regras.setPartesDesligadas(desligadas);
             if (mudaVida) {
                 regras.setDanoMembroAfetaVidaTotal(afetaVida);
@@ -484,6 +502,8 @@ public class RegrasJogoService {
             case APTIDOES -> "exists (select 1 from FichaAptidao a where a.ficha = f and a.base > 0)";
             case CONDICOES -> "exists (select 1 from FichaCondicao c where c.ficha = f)";
             case RENASCIMENTO -> "f.renascimentos > 0 or coalesce(f.ascensoes, 0) > 0";
+            case INFLUENCIA -> "exists (select 1 from InfluenciaLancamento l "
+                    + "where l.fichaId = f.id and l.desfeito = false)";
             case HABILIDADES, DADO_TESTE, ROLAR_DADOS, COMPANHEIROS ->
                     throw new IllegalStateException("A parte não conta fichas");
         };
@@ -500,6 +520,7 @@ public class RegrasJogoService {
             case APTIDOES -> "Os testes de aptidão somem.";
             case CONDICOES -> "As condições deixam de contar e ficam guardadas.";
             case RENASCIMENTO -> "Os dados da escada somem. O que já conta na ficha fica.";
+            case INFLUENCIA -> "Os níveis somem das telas. Os lançamentos ficam guardados.";
             case HABILIDADES, DADO_TESTE, ROLAR_DADOS, COMPANHEIROS ->
                     throw new IllegalStateException("A parte não conta fichas");
         };

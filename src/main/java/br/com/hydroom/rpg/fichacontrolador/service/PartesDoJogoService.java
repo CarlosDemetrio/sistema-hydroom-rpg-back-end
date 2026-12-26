@@ -44,7 +44,9 @@ public class PartesDoJogoService {
 
     private static PartesDoJogo retrato(RegrasJogo regras) {
         Set<ParteDoJogo> desligadas = Arrays.stream(ParteDoJogo.values())
-                .filter(parte -> regras.getPartesDesligadas().contains(parte.name()))
+                .filter(parte -> parte == ParteDoJogo.INFLUENCIA
+                        ? !Boolean.TRUE.equals(regras.getInfluenciaLigada())
+                        : regras.getPartesDesligadas().contains(parte.name()))
                 .collect(Collectors.toCollection(() -> EnumSet.noneOf(ParteDoJogo.class)));
         return new PartesDoJogo(desligadas, !Boolean.FALSE.equals(regras.getDanoMembroAfetaVidaTotal()),
                 Objects.requireNonNullElse(regras.getModoCustoVantagem(), ModoCustoVantagem.TOTAL),

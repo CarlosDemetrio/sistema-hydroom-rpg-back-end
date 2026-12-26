@@ -187,7 +187,7 @@ public class PacoteRegrasService {
                 naOrdemDosDonos(idsRacas, racaEquipamentos.listarDeVarias(idsRacas), e -> e.getRaca().getId()),
                 dinheiro.dasClasses(jogoId, idsClasses),
                 dinheiro.dasRacas(jogoId, idsRacas),
-                regrasJogo.buscar(jogoId),
+                regrasJogo.buscar(jogoId, mestre),
                 regrasJogo.faixasDeCarga(jogoId),
                 partes.evolucaoCompanheiro(),
                 partes.limiteCompanheiros(),

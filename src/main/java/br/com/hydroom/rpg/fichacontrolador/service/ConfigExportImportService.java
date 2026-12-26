@@ -136,6 +136,7 @@ public class ConfigExportImportService {
     private final CondicaoConfiguracaoService condicaoService;
     private final NomesDosAlvos nomesDosAlvos;
     private final RegrasJogoService regrasJogoService;
+    private final InfluenciaService influenciaService;
     private final CargaService cargaService;
     private final TabelaNpcService tabelaNpcService;
     private final PercentualNpc percentualNpc;
@@ -449,7 +450,8 @@ public class ConfigExportImportService {
 
         PartesDoJogo partes = partesDoJogoService.doJogo(jogoId);
         var regras = new ConfigExportResponse.RegrasExport(
-                partes.desligadas().stream().map(Enum::name).sorted().toList(),
+                partes.desligadas().stream().filter(p -> p != ParteDoJogo.INFLUENCIA)
+                        .map(Enum::name).sorted().toList(),
                 partes.danoMembroAfetaVidaTotal(),
                 regrasJogoService.faixasDeCarga(jogoId).stream()
                         .map(f -> new ConfigExportResponse.FaixaCargaExport(f.aPartirDe(), f.penalidades().stream()
@@ -466,7 +468,9 @@ public class ConfigExportImportService {
                 regrasJogoService.exportarEscada(jogoId),
                 partes.evolucaoCompanheiro(),
                 Objects.requireNonNullElse(partes.limiteCompanheiros(), 0),
-                tabelaNpcService.exportar(jogoId));
+                tabelaNpcService.exportar(jogoId),
+                new ConfigExportResponse.InfluenciaExport(partes.ligada(ParteDoJogo.INFLUENCIA),
+                        influenciaService.configGravada(jogoId)));
 
         log.info("Configurações exportadas do jogo ID={}", jogoId);
         return new ConfigExportResponse(
@@ -946,6 +950,16 @@ public class ConfigExportImportService {
             partes = new EnumMap<>(ParteDoJogo.class);
             for (ParteDoJogo parte : ParteDoJogo.values()) {
                 partes.put(parte, !regras.partesDesligadas().contains(parte.name()));
+            }
+            partes.remove(ParteDoJogo.INFLUENCIA);
+        }
+        if (regras.influencia() != null) {
+            if (partes == null) {
+                partes = new EnumMap<>(ParteDoJogo.class);
+            }
+            partes.put(ParteDoJogo.INFLUENCIA, regras.influencia().ligada());
+            if (regras.influencia().config() != null) {
+                influenciaService.gravarConfig(jogoId, regras.influencia().config());
             }
         }
         regrasJogoService.atualizar(jogoId,

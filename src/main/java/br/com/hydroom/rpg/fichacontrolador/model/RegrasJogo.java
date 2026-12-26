@@ -69,6 +69,15 @@ public class RegrasJogo extends BaseEntity {
     @Column(name = "modo_custo_vantagem", length = 20)
     private ModoCustoVantagem modoCustoVantagem;
 
+    /** Nulo é falso: jogo que já existia não ganha a Influência sozinho. */
+    @Column(name = "influencia_ligada")
+    private Boolean influenciaLigada;
+
+    /** Nulo é a tabela de fábrica. */
+    @Convert(converter = ConfigInfluenciaConverter.class)
+    @Column(name = "influencia", columnDefinition = "TEXT")
+    private ConfigInfluencia influencia;
+
     /** Nulo é NIVEL_DO_DONO. */
     @Enumerated(EnumType.STRING)
     @Column(name = "evolucao_companheiro", length = 20)

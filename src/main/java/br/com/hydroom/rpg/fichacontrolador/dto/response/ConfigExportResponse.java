@@ -97,13 +97,18 @@ public record ConfigExportResponse(
             br.com.hydroom.rpg.fichacontrolador.model.enums.EvolucaoCompanheiro evolucaoCompanheiro,
             Integer limiteCompanheiros,
             /* Só as células mudadas; nulo em arquivo antigo e sem mudança: a tabela do jogo fica como está */
-            List<@NotNull CelulaNpc> tabelaNpc
+            List<@NotNull CelulaNpc> tabelaNpc,
+            /* Nulo em arquivo antigo: a Influência do jogo fica como está */
+            InfluenciaExport influencia
     ) {
         public RegrasExport(List<String> partesDesligadas, Boolean danoMembroAfetaVidaTotal,
                             List<FaixaCargaExport> faixasCarga) {
-            this(partesDesligadas, danoMembroAfetaVidaTotal, faixasCarga, null, null, null, null, null, null, null, null, null, null);
+            this(partesDesligadas, danoMembroAfetaVidaTotal, faixasCarga, null, null, null, null, null, null, null, null, null, null, null);
         }
     }
+
+    /** Config nula: o jogo usa a tabela de fábrica. */
+    public record InfluenciaExport(boolean ligada, br.com.hydroom.rpg.fichacontrolador.model.ConfigInfluencia config) {}
 
     /** Lista nula: a do jogo de destino fica como está. */
     public record RenascimentoExport(

@@ -858,3 +858,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-173 entregue (4f62763d, 146 verdes): 3a Cotovia. Entra depois do lote 6, já congelado.
 - FE-173 APROVADO (Cotovia) e integrado em fix/fe-juncao-7, depois do lote 6 (F só avança quando o Vigia terminar).
 - Trazer itens: fechar após 20 s entregue (afb16f37): 3a Cotovia. Tabuleiro dispensado. Depois do lote 6, o Vigia testa itens e kits para ficarem prontos à espera do ok.
+- afb16f37 APROVADO (Cotovia, dispensada). Itens e kits: telas em afb16f37, servidor em 26b073ef.

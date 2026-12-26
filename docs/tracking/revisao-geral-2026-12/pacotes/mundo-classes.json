@@ -1,0 +1,2652 @@
+{
+  "classes": [
+    {
+      "nome": "Caçador",
+      "racas": [
+        "Atlas"
+      ],
+      "descricao": "O Caçador é o Atlas que deixa Thorzeluz por meses atrás de uma única criatura. Usa machado de pedra e o arco pesaroso, de flechas de pedra que nenhum outro povo consegue atirar. O que lhe falta em estudo, o instinto resolve antes.\n\nComo joga: Marque uma presa e concentre tudo nela. Corra, derrube, atire, e passe a marca para a próxima quando ela cair. Fora do combate, ninguém segue um rastro melhor do que você.\n\nPonto forte: Nenhuma presa escapa, e as suas flechas de pedra derrubam o que acertam.\n\nPonto fraco: Rende pouco contra muitos inimigos fracos e não sabe se defender de magia.\n\nForte contra: Feras, criaturas grandes e quem tenta fugir.\n\nCuidado com: Grupos numerosos, ilusões e lugares apertados para o seu tamanho.",
+      "ordemExibicao": 1,
+      "pontos": {
+        "niveis": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35
+        ],
+        "pontosAtributo": 1,
+        "pontosVantagem": 0
+      },
+      "bonus": [
+        {
+          "bonus": "B.B.A",
+          "valorPorNivel": 2
+        },
+        {
+          "bonus": "Percepção",
+          "valorPorNivel": 2
+        },
+        {
+          "bonus": "Iniciativa",
+          "valorPorNivel": 1
+        }
+      ],
+      "aptidoes": [
+        {
+          "aptidao": "Perseguição",
+          "bonus": 4
+        },
+        {
+          "aptidao": "Sobrevivência",
+          "bonus": 4
+        },
+        {
+          "aptidao": "Atletismo",
+          "bonus": 2
+        },
+        {
+          "aptidao": "Observação",
+          "bonus": 2
+        }
+      ],
+      "vantagens": [
+        {
+          "nome": "Instinto de Sobrevivência",
+          "sigla": "VISB",
+          "nivel": 1
+        },
+        {
+          "nome": "Sentidos Aguçados",
+          "sigla": "VSAG",
+          "nivel": 1
+        },
+        {
+          "nome": "Treinamento em Combate Ofensivo",
+          "sigla": "VTCO",
+          "nivel": 1
+        }
+      ],
+      "kit": {
+        "fixos": [
+          {
+            "item": "Gibão de Peles",
+            "quantidade": 1
+          },
+          {
+            "item": "Arco Longo",
+            "quantidade": 1
+          },
+          {
+            "item": "Flecha",
+            "quantidade": 20
+          },
+          {
+            "item": "Mochila",
+            "quantidade": 1
+          },
+          {
+            "item": "Saco de Dormir",
+            "quantidade": 1
+          },
+          {
+            "item": "Pederneira",
+            "quantidade": 1
+          },
+          {
+            "item": "Cantil",
+            "quantidade": 1
+          },
+          {
+            "item": "Ração de Viagem",
+            "quantidade": 3
+          },
+          {
+            "item": "Tocha",
+            "quantidade": 2
+          }
+        ],
+        "grupos": [
+          [
+            {
+              "item": "Machadinha",
+              "quantidade": 2
+            },
+            {
+              "item": "Machado de Batalha",
+              "quantidade": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "nome": "Guerreiro",
+      "racas": [
+        "Atlas"
+      ],
+      "descricao": "O Guerreiro é o que Thorzeluz espera de todo Atlas. Treina com qualquer arma desde que fica de pé, luta pela palavra que o seu povo deu e usa o cabelo comprido, sinal de que nunca foi vencido. Fora da guerra, dizem que é lento para pensar. Dentro dela, ninguém repete isso.\n\nComo joga: Troque de arma. O primeiro golpe com uma arma diferente da última causa mais 1d4. Use o arco para começar, as espadas duplas para muitos golpes e a espada longa para quebrar a guarda.\n\nPonto forte: Tem resposta para qualquer distância e guia o grupo na batalha.\n\nPonto fraco: Não resiste bem à magia e não sabe o que fazer quando não há luta.\n\nForte contra: Exércitos, formações e inimigos de escudo.\n\nCuidado com: Conjuradores, enganos e quem usa a palavra dele contra ele.",
+      "ordemExibicao": 2,
+      "pontos": {
+        "niveis": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35
+        ],
+        "pontosAtributo": 1,
+        "pontosVantagem": 0
+      },
+      "bonus": [
+        {
+          "bonus": "B.B.A",
+          "valorPorNivel": 3
+        },
+        {
+          "bonus": "Defesa",
+          "valorPorNivel": 1
+        },
+        {
+          "bonus": "Bloqueio",
+          "valorPorNivel": 1
+        }
+      ],
+      "aptidoes": [
+        {
+          "aptidao": "Guarda",
+          "bonus": 3
+        },
+        {
+          "aptidao": "Aparar",
+          "bonus": 3
+        },
+        {
+          "aptidao": "Atletismo",
+          "bonus": 3
+        },
+        {
+          "aptidao": "Resistência",
+          "bonus": 2
+        }
+      ],
+      "vantagens": [
+        {
+          "nome": "Treinamento em Combate Ofensivo",
+          "sigla": "VTCO",
+          "nivel": 2
+        },
+        {
+          "nome": "Treinamento em Combate Defensivo",
+          "sigla": "VTCD",
+          "nivel": 1
+        }
+      ],
+      "kit": {
+        "fixos": [
+          {
+            "item": "Couro Batido",
+            "quantidade": 1
+          },
+          {
+            "item": "Espada Longa",
+            "quantidade": 1
+          },
+          {
+            "item": "Espada Curta",
+            "quantidade": 2
+          },
+          {
+            "item": "Mochila",
+            "quantidade": 1
+          },
+          {
+            "item": "Saco de Dormir",
+            "quantidade": 1
+          },
+          {
+            "item": "Pederneira",
+            "quantidade": 1
+          },
+          {
+            "item": "Cantil",
+            "quantidade": 1
+          },
+          {
+            "item": "Ração de Viagem",
+            "quantidade": 3
+          },
+          {
+            "item": "Tocha",
+            "quantidade": 2
+          }
+        ],
+        "grupos": [
+          [
+            {
+              "item": "Arco Curto",
+              "quantidade": 1
+            },
+            {
+              "item": "Arco Longo",
+              "quantidade": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "nome": "Liberun",
+      "racas": [
+        "Atlas"
+      ],
+      "descricao": "Os Liberuns levam para fora de Thorzeluz o legado de liberdade e domínio dos Atlas. Entram em terras que ninguém conhece, tomam relíquias e trazem cativos de guerra. Para eles, só sabe o que é ser livre quem já teve de escolher entre mandar e soltar.\n\nComo joga: Você tem 1d3 cativos de guerra. Mande neles para atrapalhar o inimigo, ou liberte um para um efeito forte, que só acontece uma vez. Use o pavor para fazer novos cativos.\n\nPonto forte: Apavora, manda no campo e fica melhor contra o que nunca viu.\n\nPonto fraco: Sozinho e sem cativos, bate menos do que os outros Atlas.\n\nForte contra: Soldados, bandos e lugares desconhecidos.\n\nCuidado com: Quem não sente medo, seres sem mente e inimigos que já enfrentou.",
+      "ordemExibicao": 3,
+      "pontos": {
+        "niveis": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35
+        ],
+        "pontosAtributo": 0,
+        "pontosVantagem": 1
+      },
+      "bonus": [
+        {
+          "bonus": "B.B.A",
+          "valorPorNivel": 2
+        },
+        {
+          "bonus": "Bloqueio",
+          "valorPorNivel": 2
+        },
+        {
+          "bonus": "Percepção",
+          "valorPorNivel": 1
+        }
+      ],
+      "aptidoes": [
+        {
+          "aptidao": "Atuação",
+          "bonus": 4
+        },
+        {
+          "aptidao": "Sobrevivência",
+          "bonus": 3
+        },
+        {
+          "aptidao": "Resistência",
+          "bonus": 2
+        },
+        {
+          "aptidao": "Diplomacia",
+          "bonus": 2
+        }
+      ],
+      "vantagens": [
+        {
+          "nome": "Capangas",
+          "sigla": "VCAP",
+          "nivel": 1
+        },
+        {
+          "nome": "Treinamento em Combate Defensivo",
+          "sigla": "VTCD",
+          "nivel": 1
+        },
+        {
+          "nome": "Saúde de Ferro",
+          "sigla": "VSFE",
+          "nivel": 1
+        }
+      ],
+      "kit": {
+        "fixos": [
+          {
+            "item": "Gibão de Peles",
+            "quantidade": 1
+          },
+          {
+            "item": "Corda (15 m)",
+            "quantidade": 1
+          },
+          {
+            "item": "Chicote",
+            "quantidade": 1
+          },
+          {
+            "item": "Mochila",
+            "quantidade": 1
+          },
+          {
+            "item": "Saco de Dormir",
+            "quantidade": 1
+          },
+          {
+            "item": "Pederneira",
+            "quantidade": 1
+          },
+          {
+            "item": "Cantil",
+            "quantidade": 1
+          },
+          {
+            "item": "Ração de Viagem",
+            "quantidade": 3
+          },
+          {
+            "item": "Tocha",
+            "quantidade": 2
+          }
+        ],
+        "grupos": [
+          [
+            {
+              "item": "Maça",
+              "quantidade": 1
+            },
+            {
+              "item": "Mangual",
+              "quantidade": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "nome": "Batedor",
+      "racas": [
+        "Atlas"
+      ],
+      "descricao": "O Batedor vai à frente do exército de Thorzeluz. Não espia de longe: enfrenta o inimigo, sente a força dele no próprio corpo e volta para contar aos companheiros. Muitos voltam carregados, e alguns não voltam.\n\nComo joga: Bata e apanhe para juntar pontos de Medida, até 3 por inimigo. Cada ponto revela ao grupo um número dele, e os seus golpes mais fortes dependem da Medida. Suas mãos valem como arma de 1d6.\n\nPonto forte: Aguenta muito e mostra ao grupo onde o inimigo é fraco.\n\nPonto fraco: Precisa se ferir para render, e a força máxima o deixa exausto.\n\nForte contra: Um inimigo grande e desconhecido, e quem luta corpo a corpo.\n\nCuidado com: Quem fere de longe ou voa, porque dele não se tira Medida.",
+      "ordemExibicao": 4,
+      "pontos": {
+        "niveis": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35
+        ],
+        "pontosAtributo": 1,
+        "pontosVantagem": 0
+      },
+      "bonus": [
+        {
+          "bonus": "B.B.A",
+          "valorPorNivel": 2
+        },
+        {
+          "bonus": "Bloqueio",
+          "valorPorNivel": 2
+        },
+        {
+          "bonus": "Percepção",
+          "valorPorNivel": 1
+        }
+      ],
+      "aptidoes": [
+        {
+          "aptidao": "Atletismo",
+          "bonus": 3
+        },
+        {
+          "aptidao": "Resistência",
+          "bonus": 3
+        },
+        {
+          "aptidao": "Arte da Fuga",
+          "bonus": 2
+        },
+        {
+          "aptidao": "Observação",
+          "bonus": 2
+        }
+      ],
+      "vantagens": [
+        {
+          "nome": "Saúde de Ferro",
+          "sigla": "VSFE",
+          "nivel": 2
+        },
+        {
+          "nome": "Treinamento em Combate Ofensivo",
+          "sigla": "VTCO",
+          "nivel": 1
+        }
+      ],
+      "kit": {
+        "fixos": [
+          {
+            "item": "Gibão de Peles",
+            "quantidade": 1
+          },
+          {
+            "item": "Bandagem",
+            "quantidade": 2
+          },
+          {
+            "item": "Mochila",
+            "quantidade": 1
+          },
+          {
+            "item": "Saco de Dormir",
+            "quantidade": 1
+          },
+          {
+            "item": "Pederneira",
+            "quantidade": 1
+          },
+          {
+            "item": "Cantil",
+            "quantidade": 1
+          },
+          {
+            "item": "Ração de Viagem",
+            "quantidade": 3
+          },
+          {
+            "item": "Tocha",
+            "quantidade": 2
+          }
+        ],
+        "grupos": [
+          [
+            {
+              "item": "Faixas de Combate",
+              "quantidade": 1
+            },
+            {
+              "item": "Soqueira de Ferro",
+              "quantidade": 2
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "nome": "Phaedrus",
+      "racas": [
+        "Ikarúz"
+      ],
+      "descricao": "Os Phaedrus são os pesquisadores e inventores de Nova Olimpo. Quando os deuses baniram a tecnologia, as terras flutuantes guardaram o gosto por ela. Guardam na memória tudo o que veem, andam com um mascote que eles mesmos fizeram e acham que todo problema é uma máquina que ainda não foi montada.\n\nComo joga: Você tem 3 Peças, que voltam quando descansa. Suas invenções funcionam sem elas e fazem mais se você gastar uma. Observe o inimigo primeiro: o que você já viu uma vez rende para o grupo inteiro.\n\nPonto forte: Tem uma saída para quase tudo, dentro e fora do combate.\n\nPonto fraco: Causa pouco dano, e sem Peças as invenções perdem o melhor.\n\nForte contra: Inimigos que repetem o mesmo golpe, armadilhas e construções.\n\nCuidado com: Combates seguidos sem descanso e quem chega perto dele.",
+      "ordemExibicao": 5,
+      "pontos": {
+        "niveis": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35
+        ],
+        "pontosAtributo": 0,
+        "pontosVantagem": 1
+      },
+      "bonus": [
+        {
+          "bonus": "Raciocínio",
+          "valorPorNivel": 2
+        },
+        {
+          "bonus": "B.B.M",
+          "valorPorNivel": 2
+        },
+        {
+          "bonus": "Percepção",
+          "valorPorNivel": 1
+        }
+      ],
+      "aptidoes": [
+        {
+          "aptidao": "Operação de Mecanismos",
+          "bonus": 4
+        },
+        {
+          "aptidao": "Investigar",
+          "bonus": 3
+        },
+        {
+          "aptidao": "Observação",
+          "bonus": 2
+        },
+        {
+          "aptidao": "Idiomas",
+          "bonus": 2
+        }
+      ],
+      "vantagens": [
+        {
+          "nome": "Memória Fotográfica",
+          "sigla": "VMF",
+          "nivel": 1
+        },
+        {
+          "nome": "Treinamento Lógico",
+          "sigla": "VTL",
+          "nivel": 1
+        },
+        {
+          "nome": "Ofícios",
+          "sigla": "VOFI",
+          "nivel": 1
+        }
+      ],
+      "kit": {
+        "fixos": [
+          {
+            "item": "Túnica Acolchoada",
+            "quantidade": 1
+          },
+          {
+            "item": "Ferramentas de Artesão",
+            "quantidade": 1
+          },
+          {
+            "item": "Frasco Incendiário",
+            "quantidade": 1
+          },
+          {
+            "item": "Mochila",
+            "quantidade": 1
+          },
+          {
+            "item": "Saco de Dormir",
+            "quantidade": 1
+          },
+          {
+            "item": "Pederneira",
+            "quantidade": 1
+          },
+          {
+            "item": "Cantil",
+            "quantidade": 1
+          },
+          {
+            "item": "Ração de Viagem",
+            "quantidade": 3
+          },
+          {
+            "item": "Tocha",
+            "quantidade": 2
+          }
+        ],
+        "grupos": [
+          [
+            {
+              "item": "Besta de Mão",
+              "quantidade": 1
+            },
+            {
+              "item": "Besta Leve",
+              "quantidade": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "nome": "Tyler",
+      "racas": [
+        "Ikarúz"
+      ],
+      "descricao": "Os Tylers são os Ikarúz mais apegados ao Zayphon, a magia que leva o nome de Zayphon Alteruz. Estudaram tanto que passaram a dominá-la com o próprio corpo, e alguns já preferem ser magia a ser gente.\n\nComo joga: Use Concentração de Zayphon para juntar pontos, até 10. Com 10, entre em Corpo em Animus e lance as magias maiores enquanto os golpes quase não encontram o que ferir.\n\nPonto forte: Tem o maior poder mágico dos Ikarúz e fica muito difícil de ferir em animus.\n\nPonto fraco: Precisa de tempo para juntar Zayphon e é frágil enquanto não junta.\n\nForte contra: Guerreiros que dependem da arma, muralhas e outros conjuradores.\n\nCuidado com: Quem ataca logo no começo e quem interrompe o preparo.",
+      "ordemExibicao": 6,
+      "pontos": {
+        "niveis": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35
+        ],
+        "pontosAtributo": 0,
+        "pontosVantagem": 1
+      },
+      "bonus": [
+        {
+          "bonus": "B.B.M",
+          "valorPorNivel": 3
+        },
+        {
+          "bonus": "Reflexo",
+          "valorPorNivel": 1
+        },
+        {
+          "bonus": "Raciocínio",
+          "valorPorNivel": 1
+        }
+      ],
+      "aptidoes": [
+        {
+          "aptidao": "Auto Controle",
+          "bonus": 4
+        },
+        {
+          "aptidao": "Investigar",
+          "bonus": 3
+        },
+        {
+          "aptidao": "Idiomas",
+          "bonus": 2
+        },
+        {
+          "aptidao": "Prontidão",
+          "bonus": 2
+        }
+      ],
+      "vantagens": [
+        {
+          "nome": "Treinamento Mágico",
+          "sigla": "VTM",
+          "nivel": 2
+        },
+        {
+          "nome": "Concentração",
+          "sigla": "VCON",
+          "nivel": 1
+        }
+      ],
+      "kit": {
+        "fixos": [
+          {
+            "item": "Túnica Acolchoada",
+            "quantidade": 1
+          },
+          {
+            "item": "Tomo Arcano",
+            "quantidade": 1
+          },
+          {
+            "item": "Tônico de Essência Menor",
+            "quantidade": 1
+          },
+          {
+            "item": "Mochila",
+            "quantidade": 1
+          },
+          {
+            "item": "Saco de Dormir",
+            "quantidade": 1
+          },
+          {
+            "item": "Pederneira",
+            "quantidade": 1
+          },
+          {
+            "item": "Cantil",
+            "quantidade": 1
+          },
+          {
+            "item": "Ração de Viagem",
+            "quantidade": 3
+          },
+          {
+            "item": "Tocha",
+            "quantidade": 2
+          }
+        ],
+        "grupos": [
+          [
+            {
+              "item": "Cajado de Madeira",
+              "quantidade": 1
+            },
+            {
+              "item": "Varinha de Aveleira",
+              "quantidade": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "nome": "Dialteruz",
+      "racas": [
+        "Ikarúz"
+      ],
+      "descricao": "Os Dialteruz seguem os passos de Alteruz, o descobridor do Older Side. São os exploradores e combatentes dos Ikarúz: mergulham do alto, com o sol atrás, e conhecem as frestas por onde se passa para o outro lado.\n\nComo joga: Comece a vez no alto, a 5 metros ou mais acima do alvo: é o mergulho, que melhora os seus golpes. Depois de bater, suba de novo. As frestas ajudam a voltar ao alto ou a sumir.\n\nPonto forte: Chega a qualquer lugar e bate onde o inimigo não esperava.\n\nPonto fraco: Precisa se aproximar com um corpo pequeno e perde força sem espaço para voar.\n\nForte contra: Conjuradores, atiradores no chão e lugares desconhecidos.\n\nCuidado com: Tetos baixos, quem o agarra e as frestas, que sempre cobram vida.",
+      "ordemExibicao": 7,
+      "pontos": {
+        "niveis": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35
+        ],
+        "pontosAtributo": 1,
+        "pontosVantagem": 0
+      },
+      "bonus": [
+        {
+          "bonus": "B.B.A",
+          "valorPorNivel": 2
+        },
+        {
+          "bonus": "Esquiva",
+          "valorPorNivel": 2
+        },
+        {
+          "bonus": "Percepção",
+          "valorPorNivel": 1
+        }
+      ],
+      "aptidoes": [
+        {
+          "aptidao": "Acrobacia",
+          "bonus": 4
+        },
+        {
+          "aptidao": "Sobrevivência",
+          "bonus": 3
+        },
+        {
+          "aptidao": "Observação",
+          "bonus": 2
+        },
+        {
+          "aptidao": "Perseguição",
+          "bonus": 2
+        }
+      ],
+      "vantagens": [
+        {
+          "nome": "Treinamento em Combate Ofensivo",
+          "sigla": "VTCO",
+          "nivel": 1
+        },
+        {
+          "nome": "Treinamento em Combate Evasivo",
+          "sigla": "VTCE",
+          "nivel": 1
+        },
+        {
+          "nome": "Destreza Felina",
+          "sigla": "VDF",
+          "nivel": 1
+        }
+      ],
+      "kit": {
+        "fixos": [
+          {
+            "item": "Gibão de Couro",
+            "quantidade": 1
+          },
+          {
+            "item": "Corda (15 m)",
+            "quantidade": 1
+          },
+          {
+            "item": "Bússola",
+            "quantidade": 1
+          },
+          {
+            "item": "Mochila",
+            "quantidade": 1
+          },
+          {
+            "item": "Saco de Dormir",
+            "quantidade": 1
+          },
+          {
+            "item": "Pederneira",
+            "quantidade": 1
+          },
+          {
+            "item": "Cantil",
+            "quantidade": 1
+          },
+          {
+            "item": "Ração de Viagem",
+            "quantidade": 3
+          },
+          {
+            "item": "Tocha",
+            "quantidade": 2
+          }
+        ],
+        "grupos": [
+          [
+            {
+              "item": "Lança",
+              "quantidade": 1
+            },
+            {
+              "item": "Espada Curta",
+              "quantidade": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "nome": "Kaymer",
+      "racas": [
+        "Ikarúz"
+      ],
+      "descricao": "Os Kaymers guardam as extremidades de Nova Olimpo contra quem tenta subir das terras de baixo. Usam o Arco Flutuante, que atira com o vento das próprias asas, e adagas presas nas pontas delas. Nenhum outro Ikarúz é tão temido pelos Hankráz.\n\nComo joga: Fique no ar e a 10 metros ou mais do alvo: é o vento a favor, que melhora as suas flechas. Escolha entre parar para mirar e atirar em movimento, e guarde essência para os tiros longos.\n\nPonto forte: Tem o maior alcance de todos e fecha uma passagem sozinho.\n\nPonto fraco: Tem corpo pequeno e, sem voar, perde metade do que faz.\n\nForte contra: Quem precisa chegar perto, e grupos em campo aberto.\n\nCuidado com: Lugares fechados, quem prende as suas asas e quem se esconde.",
+      "ordemExibicao": 8,
+      "pontos": {
+        "niveis": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35
+        ],
+        "pontosAtributo": 1,
+        "pontosVantagem": 0
+      },
+      "bonus": [
+        {
+          "bonus": "B.B.A",
+          "valorPorNivel": 2
+        },
+        {
+          "bonus": "Percepção",
+          "valorPorNivel": 2
+        },
+        {
+          "bonus": "Reflexo",
+          "valorPorNivel": 1
+        }
+      ],
+      "aptidoes": [
+        {
+          "aptidao": "Acrobacia",
+          "bonus": 3
+        },
+        {
+          "aptidao": "Observação",
+          "bonus": 3
+        },
+        {
+          "aptidao": "Prontidão",
+          "bonus": 3
+        },
+        {
+          "aptidao": "Sobrevivência",
+          "bonus": 1
+        }
+      ],
+      "vantagens": [
+        {
+          "nome": "Sentidos Aguçados",
+          "sigla": "VSAG",
+          "nivel": 1
+        },
+        {
+          "nome": "Destreza Felina",
+          "sigla": "VDF",
+          "nivel": 1
+        },
+        {
+          "nome": "Treinamento em Combate Ofensivo",
+          "sigla": "VTCO",
+          "nivel": 1
+        }
+      ],
+      "kit": {
+        "fixos": [
+          {
+            "item": "Gibão de Couro",
+            "quantidade": 1
+          },
+          {
+            "item": "Arco Longo",
+            "quantidade": 1
+          },
+          {
+            "item": "Flecha",
+            "quantidade": 20
+          },
+          {
+            "item": "Mochila",
+            "quantidade": 1
+          },
+          {
+            "item": "Saco de Dormir",
+            "quantidade": 1
+          },
+          {
+            "item": "Pederneira",
+            "quantidade": 1
+          },
+          {
+            "item": "Cantil",
+            "quantidade": 1
+          },
+          {
+            "item": "Ração de Viagem",
+            "quantidade": 3
+          },
+          {
+            "item": "Tocha",
+            "quantidade": 2
+          }
+        ],
+        "grupos": [
+          [
+            {
+              "item": "Adaga",
+              "quantidade": 2
+            },
+            {
+              "item": "Punhal de Misericórdia",
+              "quantidade": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "nome": "Shusai",
+      "racas": [
+        "Hankráz"
+      ],
+      "descricao": "Os Shusais são os assassinos de tinta. Dão vida às tatuagens que trazem no corpo e ao que desenham em pele, couro e madeira. Seu pincel é de cabelo de Atlas, seu caderno é de couro humano e sua tinta é sangue de Ikarúz. Os próprios Hankráz evitam cruzar com eles.\n\nComo joga: Suje a pele do inimigo de tinta para que os desenhos nasçam nele. Use as suas 3 tatuagens com cuidado: as magias maiores as apagam até você descansar.\n\nPonto forte: Fere, prende e engana, e o Ceifador decide um combate.\n\nPonto fraco: Tem corpo frágil, e os maiores desenhos pedem preparo e custam vida.\n\nForte contra: Um alvo importante, e seres de carne e osso.\n\nCuidado com: Seres de pedra ou metal, água e fogo perto do caderno, e quem interrompe o preparo.",
+      "ordemExibicao": 9,
+      "pontos": {
+        "niveis": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35
+        ],
+        "pontosAtributo": 0,
+        "pontosVantagem": 1
+      },
+      "bonus": [
+        {
+          "bonus": "B.B.M",
+          "valorPorNivel": 3
+        },
+        {
+          "bonus": "Reflexo",
+          "valorPorNivel": 1
+        },
+        {
+          "bonus": "Percepção",
+          "valorPorNivel": 1
+        }
+      ],
+      "aptidoes": [
+        {
+          "aptidao": "Prestidigitação",
+          "bonus": 3
+        },
+        {
+          "aptidao": "Furtividade",
+          "bonus": 3
+        },
+        {
+          "aptidao": "Falsificar",
+          "bonus": 2
+        },
+        {
+          "aptidao": "Auto Controle",
+          "bonus": 2
+        }
+      ],
+      "vantagens": [
+        {
+          "nome": "Treinamento Mágico",
+          "sigla": "VTM",
+          "nivel": 2
+        },
+        {
+          "nome": "Concentração",
+          "sigla": "VCON",
+          "nivel": 1
+        }
+      ],
+      "kit": {
+        "fixos": [
+          {
+            "item": "Túnica Acolchoada",
+            "quantidade": 1
+          },
+          {
+            "item": "Escrivaninha de Viagem",
+            "quantidade": 1
+          },
+          {
+            "item": "Tônico de Essência Menor",
+            "quantidade": 1
+          },
+          {
+            "item": "Mochila",
+            "quantidade": 1
+          },
+          {
+            "item": "Saco de Dormir",
+            "quantidade": 1
+          },
+          {
+            "item": "Pederneira",
+            "quantidade": 1
+          },
+          {
+            "item": "Cantil",
+            "quantidade": 1
+          },
+          {
+            "item": "Ração de Viagem",
+            "quantidade": 3
+          },
+          {
+            "item": "Tocha",
+            "quantidade": 2
+          }
+        ],
+        "grupos": [
+          [
+            {
+              "item": "Adaga",
+              "quantidade": 1
+            },
+            {
+              "item": "Punhal de Misericórdia",
+              "quantidade": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "nome": "Yliako",
+      "racas": [
+        "Hankráz"
+      ],
+      "descricao": "Os Yliakos são os mercenários do Older Side. Não usam cor, brasão nem arma que chame atenção, e por isso são contratados até por quem os odeia. O que vendem é o domínio sobre o sangue.\n\nComo joga: Fira o alvo uma vez: com o sangue dele na lâmina, as suas maldições passam a pegar nele. Depois se afaste e deixe o corpo dele trabalhar por você. Use o próprio sangue para se curar.\n\nPonto forte: Mata aos poucos, de longe e sem fazer barulho.\n\nPonto fraco: Tem pouca força, e o começo do combate é o seu pior momento.\n\nForte contra: Alvos com muita vida, chefes e quem demora a perceber o perigo.\n\nCuidado com: Seres sem sangue, curandeiros e grupos numerosos.",
+      "ordemExibicao": 10,
+      "pontos": {
+        "niveis": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35
+        ],
+        "pontosAtributo": 1,
+        "pontosVantagem": 0
+      },
+      "bonus": [
+        {
+          "bonus": "B.B.A",
+          "valorPorNivel": 2
+        },
+        {
+          "bonus": "Percepção",
+          "valorPorNivel": 2
+        },
+        {
+          "bonus": "Reflexo",
+          "valorPorNivel": 1
+        }
+      ],
+      "aptidoes": [
+        {
+          "aptidao": "Furtividade",
+          "bonus": 4
+        },
+        {
+          "aptidao": "Prontidão",
+          "bonus": 3
+        },
+        {
+          "aptidao": "Blefar",
+          "bonus": 2
+        },
+        {
+          "aptidao": "Sentir Motivação",
+          "bonus": 2
+        }
+      ],
+      "vantagens": [
+        {
+          "nome": "Treinamento em Combate Ofensivo",
+          "sigla": "VTCO",
+          "nivel": 1
+        },
+        {
+          "nome": "Sentidos Aguçados",
+          "sigla": "VSAG",
+          "nivel": 1
+        },
+        {
+          "nome": "Reflexos Aprimorados",
+          "sigla": "VRA",
+          "nivel": 1
+        }
+      ],
+      "kit": {
+        "fixos": [
+          {
+            "item": "Gibão de Couro",
+            "quantidade": 1
+          },
+          {
+            "item": "Bandagem",
+            "quantidade": 2
+          },
+          {
+            "item": "Mochila",
+            "quantidade": 1
+          },
+          {
+            "item": "Saco de Dormir",
+            "quantidade": 1
+          },
+          {
+            "item": "Pederneira",
+            "quantidade": 1
+          },
+          {
+            "item": "Cantil",
+            "quantidade": 1
+          },
+          {
+            "item": "Ração de Viagem",
+            "quantidade": 3
+          },
+          {
+            "item": "Tocha",
+            "quantidade": 2
+          }
+        ],
+        "grupos": [
+          [
+            {
+              "item": "Adaga",
+              "quantidade": 2
+            },
+            {
+              "item": "Espada Curta",
+              "quantidade": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "nome": "O Coletor",
+      "racas": [
+        "Hankráz"
+      ],
+      "descricao": "O Coletor vem do Older Side com três vidros no cinto: um para a energia, um para o conhecimento e um para a vida. Junta memórias, segredos e coisas de valor, sempre atrás de uma em especial, que não diz a ninguém.\n\nComo joga: Encha os três vidros ferindo e interrogando os inimigos. Depois escolha: beba para se cuidar, gaste para melhorar uma magia ou guarde para o fim. Fora do combate, ninguém descobre mais do que você.\n\nPonto forte: Descobre a verdade sobre qualquer um e enfraquece quem depende de magia.\n\nPonto fraco: É lento, e com os vidros vazios perde boa parte da força.\n\nForte contra: Conjuradores, mentirosos e quem guarda segredos.\n\nCuidado com: Seres sem mente ou sem vida e quem mira nos vidros.",
+      "ordemExibicao": 11,
+      "pontos": {
+        "niveis": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35
+        ],
+        "pontosAtributo": 0,
+        "pontosVantagem": 1
+      },
+      "bonus": [
+        {
+          "bonus": "B.B.M",
+          "valorPorNivel": 2
+        },
+        {
+          "bonus": "Raciocínio",
+          "valorPorNivel": 2
+        },
+        {
+          "bonus": "Bloqueio",
+          "valorPorNivel": 1
+        }
+      ],
+      "aptidoes": [
+        {
+          "aptidao": "Investigar",
+          "bonus": 4
+        },
+        {
+          "aptidao": "Sentir Motivação",
+          "bonus": 3
+        },
+        {
+          "aptidao": "Idiomas",
+          "bonus": 2
+        },
+        {
+          "aptidao": "Diplomacia",
+          "bonus": 2
+        }
+      ],
+      "vantagens": [
+        {
+          "nome": "Treinamento Mágico",
+          "sigla": "VTM",
+          "nivel": 1
+        },
+        {
+          "nome": "Memória Eidética",
+          "sigla": "VMEI",
+          "nivel": 1
+        },
+        {
+          "nome": "Treinamento em Manipulação",
+          "sigla": "VTMA",
+          "nivel": 1
+        }
+      ],
+      "kit": {
+        "fixos": [
+          {
+            "item": "Gibão de Couro",
+            "quantidade": 1
+          },
+          {
+            "item": "Caveira Entalhada",
+            "quantidade": 1
+          },
+          {
+            "item": "Tônico de Essência Menor",
+            "quantidade": 1
+          },
+          {
+            "item": "Mochila",
+            "quantidade": 1
+          },
+          {
+            "item": "Saco de Dormir",
+            "quantidade": 1
+          },
+          {
+            "item": "Pederneira",
+            "quantidade": 1
+          },
+          {
+            "item": "Cantil",
+            "quantidade": 1
+          },
+          {
+            "item": "Ração de Viagem",
+            "quantidade": 3
+          },
+          {
+            "item": "Tocha",
+            "quantidade": 2
+          }
+        ],
+        "grupos": [
+          [
+            {
+              "item": "Adaga",
+              "quantidade": 1
+            },
+            {
+              "item": "Cajado de Madeira",
+              "quantidade": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "nome": "Noel",
+      "racas": [
+        "Hankráz"
+      ],
+      "descricao": "Um Noel nunca chega de mãos vazias. Dá força a quem é fraco, cura a quem sofre e poder a quem pede, e quem aceita passa a depender dele. Os Hankráz contam que a pior prisão do Older Side não tem grades: tem um Noel que sorri.\n\nComo joga: Dê presentes e curas. Quem aceita vira seu Dependente, até 3 por vez. Depois cobre: tire o que deu, mande em quem recebeu e faça os inimigos lutarem entre si. Avise os aliados do preço, ou não.\n\nPonto forte: Fortalece o grupo e vira o inimigo contra ele mesmo.\n\nPonto fraco: Tem pouca força no corpo, e quase tudo depende de alguém ter aceitado algo.\n\nForte contra: Gente ambiciosa, feridos, animais e soldados sem chefe.\n\nCuidado com: Quem recusa presentes, seres sem mente e o ódio de quem se livrou de você.",
+      "ordemExibicao": 12,
+      "pontos": {
+        "niveis": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35
+        ],
+        "pontosAtributo": 0,
+        "pontosVantagem": 1
+      },
+      "bonus": [
+        {
+          "bonus": "B.B.M",
+          "valorPorNivel": 3
+        },
+        {
+          "bonus": "Raciocínio",
+          "valorPorNivel": 1
+        },
+        {
+          "bonus": "Percepção",
+          "valorPorNivel": 1
+        }
+      ],
+      "aptidoes": [
+        {
+          "aptidao": "Blefar",
+          "bonus": 4
+        },
+        {
+          "aptidao": "Diplomacia",
+          "bonus": 3
+        },
+        {
+          "aptidao": "Atuação",
+          "bonus": 2
+        },
+        {
+          "aptidao": "Sentir Motivação",
+          "bonus": 2
+        }
+      ],
+      "vantagens": [
+        {
+          "nome": "Treinamento em Manipulação",
+          "sigla": "VTMA",
+          "nivel": 2
+        },
+        {
+          "nome": "Treinamento Mágico",
+          "sigla": "VTM",
+          "nivel": 1
+        }
+      ],
+      "kit": {
+        "fixos": [
+          {
+            "item": "Traje de Corte",
+            "quantidade": 1
+          },
+          {
+            "item": "Anel de Sinete",
+            "quantidade": 1
+          },
+          {
+            "item": "Tônico de Essência Menor",
+            "quantidade": 1
+          },
+          {
+            "item": "Mochila",
+            "quantidade": 1
+          },
+          {
+            "item": "Saco de Dormir",
+            "quantidade": 1
+          },
+          {
+            "item": "Pederneira",
+            "quantidade": 1
+          },
+          {
+            "item": "Cantil",
+            "quantidade": 1
+          },
+          {
+            "item": "Ração de Viagem",
+            "quantidade": 3
+          },
+          {
+            "item": "Tocha",
+            "quantidade": 2
+          }
+        ],
+        "grupos": [
+          [
+            {
+              "item": "Adaga",
+              "quantidade": 1
+            },
+            {
+              "item": "Cajado de Madeira",
+              "quantidade": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "nome": "Tenart",
+      "racas": [
+        "Humano"
+      ],
+      "descricao": "Os Tenarts são os humanos que mais estudam o ouro dos magos. Desenvolvem armas novas, falam pouco e preferem trabalhar sozinhos. Enquanto outros choram pela odisseia humana que os deuses apagaram, eles constroem a próxima.\n\nComo joga: Suas armas de ouro acumulam Calor, de 0 a 3, e ficam mais fortes quentes. Se passar de 3, a arma estoura e você sofre 2d6. Solte o vapor antes disso, ou arrisque mais um tiro.\n\nPonto forte: Causa muito dano de longe e carrega uma criação que ninguém mais tem.\n\nPonto fraco: As melhores armas podem feri-lo, e ele rende menos se precisar cuidar dos outros.\n\nForte contra: Armaduras, construções e inimigos em fila.\n\nCuidado com: Combates longos, água sobre o ouro quente e quem chega perto.",
+      "ordemExibicao": 13,
+      "pontos": {
+        "niveis": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35
+        ],
+        "pontosAtributo": 0,
+        "pontosVantagem": 1
+      },
+      "bonus": [
+        {
+          "bonus": "B.B.A",
+          "valorPorNivel": 2
+        },
+        {
+          "bonus": "Raciocínio",
+          "valorPorNivel": 2
+        },
+        {
+          "bonus": "Bloqueio",
+          "valorPorNivel": 1
+        }
+      ],
+      "aptidoes": [
+        {
+          "aptidao": "Operação de Mecanismos",
+          "bonus": 4
+        },
+        {
+          "aptidao": "Investigar",
+          "bonus": 3
+        },
+        {
+          "aptidao": "Observação",
+          "bonus": 2
+        },
+        {
+          "aptidao": "Auto Controle",
+          "bonus": 2
+        }
+      ],
+      "vantagens": [
+        {
+          "nome": "Ofícios",
+          "sigla": "VOFI",
+          "nivel": 1
+        },
+        {
+          "nome": "Treinamento Lógico",
+          "sigla": "VTL",
+          "nivel": 1
+        },
+        {
+          "nome": "Treinamento em Combate Ofensivo",
+          "sigla": "VTCO",
+          "nivel": 1
+        }
+      ],
+      "kit": {
+        "fixos": [
+          {
+            "item": "Couro Batido",
+            "quantidade": 1
+          },
+          {
+            "item": "Ferramentas de Artesão",
+            "quantidade": 1
+          },
+          {
+            "item": "Frasco de Óleo",
+            "quantidade": 1
+          },
+          {
+            "item": "Mochila",
+            "quantidade": 1
+          },
+          {
+            "item": "Saco de Dormir",
+            "quantidade": 1
+          },
+          {
+            "item": "Pederneira",
+            "quantidade": 1
+          },
+          {
+            "item": "Cantil",
+            "quantidade": 1
+          },
+          {
+            "item": "Ração de Viagem",
+            "quantidade": 3
+          },
+          {
+            "item": "Tocha",
+            "quantidade": 2
+          }
+        ],
+        "grupos": [
+          [
+            {
+              "item": "Besta Leve",
+              "quantidade": 1
+            },
+            {
+              "item": "Besta de Mão",
+              "quantidade": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "nome": "Espadart",
+      "racas": [
+        "Humano"
+      ],
+      "descricao": "Um dos primeiros Espadarts disse que a lâmina é a extensão de metal dos seus ossos de ferro, e a classe vive por essa frase. São humanos que passaram pelos treinos de Celutha com uma única ideia: ninguém deve erguer uma espada melhor do que eles.\n\nComo joga: Seus golpes têm ordem: abertura, meio e fecho. Acerte um, e o próximo da ordem ganha um efeito a mais; se errar, recomece. Lute sempre com espada.\n\nPonto forte: Ataca muitas vezes e domina qualquer duelo de lâminas.\n\nPonto fraco: Só rende com a espada na mão, e um erro quebra a sequência.\n\nForte contra: Outro guerreiro, escudos e um chefe sozinho.\n\nCuidado com: Quem fica longe, grupos grandes e quem empurra ou derruba.",
+      "ordemExibicao": 14,
+      "pontos": {
+        "niveis": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35
+        ],
+        "pontosAtributo": 1,
+        "pontosVantagem": 0
+      },
+      "bonus": [
+        {
+          "bonus": "B.B.A",
+          "valorPorNivel": 3
+        },
+        {
+          "bonus": "Bloqueio",
+          "valorPorNivel": 1
+        },
+        {
+          "bonus": "Reflexo",
+          "valorPorNivel": 1
+        }
+      ],
+      "aptidoes": [
+        {
+          "aptidao": "Aparar",
+          "bonus": 4
+        },
+        {
+          "aptidao": "Guarda",
+          "bonus": 3
+        },
+        {
+          "aptidao": "Acrobacia",
+          "bonus": 2
+        },
+        {
+          "aptidao": "Auto Controle",
+          "bonus": 2
+        }
+      ],
+      "vantagens": [
+        {
+          "nome": "Treinamento em Combate Ofensivo",
+          "sigla": "VTCO",
+          "nivel": 2
+        },
+        {
+          "nome": "Contra-Ataque",
+          "sigla": "VCA",
+          "nivel": 1
+        }
+      ],
+      "kit": {
+        "fixos": [
+          {
+            "item": "Couro Batido",
+            "quantidade": 1
+          },
+          {
+            "item": "Mochila",
+            "quantidade": 1
+          },
+          {
+            "item": "Saco de Dormir",
+            "quantidade": 1
+          },
+          {
+            "item": "Pederneira",
+            "quantidade": 1
+          },
+          {
+            "item": "Cantil",
+            "quantidade": 1
+          },
+          {
+            "item": "Ração de Viagem",
+            "quantidade": 3
+          },
+          {
+            "item": "Tocha",
+            "quantidade": 2
+          }
+        ],
+        "grupos": [
+          [
+            {
+              "item": "Espada Longa",
+              "quantidade": 1
+            },
+            {
+              "item": "Montante",
+              "quantidade": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "nome": "Lonart",
+      "racas": [
+        "Humano"
+      ],
+      "descricao": "Os humanos criaram os Lonarts para enfrentar os Kaymers dos Ikarúz de igual para igual. Os Kaymers têm asas e um arco que obedece ao vento. Um Lonart tem as mãos, os olhos e qualquer coisa que esteja por perto, de um grande dardo a uma simples folha.\n\nComo joga: Tudo vale como arma de 1d6, e o alcance é de 20 metros. Use um objeto diferente a cada vez: um tipo que ainda não apareceu no combate dá um efeito a mais. Pergunte ao Mestre o que há na sala.\n\nPonto forte: Nunca está desarmado e acerta de qualquer ângulo.\n\nPonto fraco: Tem pouca defesa e rende menos num lugar vazio.\n\nForte contra: Quem voa, arqueiros e lugares cheios de coisas.\n\nCuidado com: Campo aberto e limpo, escuridão e quem gruda nele.",
+      "ordemExibicao": 15,
+      "pontos": {
+        "niveis": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35
+        ],
+        "pontosAtributo": 1,
+        "pontosVantagem": 0
+      },
+      "bonus": [
+        {
+          "bonus": "B.B.A",
+          "valorPorNivel": 2
+        },
+        {
+          "bonus": "Percepção",
+          "valorPorNivel": 2
+        },
+        {
+          "bonus": "Esquiva",
+          "valorPorNivel": 1
+        }
+      ],
+      "aptidoes": [
+        {
+          "aptidao": "Observação",
+          "bonus": 3
+        },
+        {
+          "aptidao": "Prontidão",
+          "bonus": 3
+        },
+        {
+          "aptidao": "Acrobacia",
+          "bonus": 3
+        },
+        {
+          "aptidao": "Furtividade",
+          "bonus": 2
+        }
+      ],
+      "vantagens": [
+        {
+          "nome": "Armas Improvisadas",
+          "sigla": "VAI",
+          "nivel": 1
+        },
+        {
+          "nome": "Sentidos Aguçados",
+          "sigla": "VSAG",
+          "nivel": 1
+        },
+        {
+          "nome": "Treinamento em Combate Ofensivo",
+          "sigla": "VTCO",
+          "nivel": 1
+        }
+      ],
+      "kit": {
+        "fixos": [
+          {
+            "item": "Gibão de Couro",
+            "quantidade": 1
+          },
+          {
+            "item": "Boleadeira",
+            "quantidade": 1
+          },
+          {
+            "item": "Mochila",
+            "quantidade": 1
+          },
+          {
+            "item": "Saco de Dormir",
+            "quantidade": 1
+          },
+          {
+            "item": "Pederneira",
+            "quantidade": 1
+          },
+          {
+            "item": "Cantil",
+            "quantidade": 1
+          },
+          {
+            "item": "Ração de Viagem",
+            "quantidade": 3
+          },
+          {
+            "item": "Tocha",
+            "quantidade": 2
+          }
+        ],
+        "grupos": [
+          [
+            {
+              "item": "Dardo",
+              "quantidade": 10
+            },
+            {
+              "item": "Funda",
+              "quantidade": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "nome": "Artista Marcial",
+      "racas": [
+        "Humano"
+      ],
+      "descricao": "Em Celutha se diz que os Artistas Marciais têm corpo de aço, punhos de pedra, pernas de lâmina e mente de ouro dos magos. Para eles, não há arma melhor do que o corpo, nem obstáculo que não ceda ao treino certo.\n\nComo joga: Suas mãos e pés valem como arma de 1d6. Ao acertar, pode forçar o golpe: +1d4 de dano e 1 ponto de Exaustão, até 3. Cada ponto dá -1 em B.B.A e Esquiva. Respire para se recuperar antes do golpe final.\n\nPonto forte: Quebra armaduras, apara quase tudo e luta sem nada nas mãos.\n\nPonto fraco: Quanto mais força o corpo, pior ele fica.\n\nForte contra: Armaduras pesadas, escudos e atiradores.\n\nCuidado com: Combates seguidos, magia e veneno, que o treino não ensina a aparar.",
+      "ordemExibicao": 16,
+      "pontos": {
+        "niveis": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35
+        ],
+        "pontosAtributo": 1,
+        "pontosVantagem": 0
+      },
+      "bonus": [
+        {
+          "bonus": "B.B.A",
+          "valorPorNivel": 2
+        },
+        {
+          "bonus": "Defesa",
+          "valorPorNivel": 1
+        },
+        {
+          "bonus": "Esquiva",
+          "valorPorNivel": 2
+        }
+      ],
+      "aptidoes": [
+        {
+          "aptidao": "Atletismo",
+          "bonus": 3
+        },
+        {
+          "aptidao": "Acrobacia",
+          "bonus": 3
+        },
+        {
+          "aptidao": "Auto Controle",
+          "bonus": 3
+        },
+        {
+          "aptidao": "Resistência",
+          "bonus": 2
+        }
+      ],
+      "vantagens": [
+        {
+          "nome": "Capacidade de Força Máxima",
+          "sigla": "VCFM",
+          "nivel": 1
+        },
+        {
+          "nome": "Treinamento em Combate Ofensivo",
+          "sigla": "VTCO",
+          "nivel": 1
+        },
+        {
+          "nome": "Saúde de Ferro",
+          "sigla": "VSFE",
+          "nivel": 1
+        }
+      ],
+      "kit": {
+        "fixos": [
+          {
+            "item": "Bandagem",
+            "quantidade": 2
+          },
+          {
+            "item": "Erva Curativa",
+            "quantidade": 1
+          },
+          {
+            "item": "Mochila",
+            "quantidade": 1
+          },
+          {
+            "item": "Saco de Dormir",
+            "quantidade": 1
+          },
+          {
+            "item": "Pederneira",
+            "quantidade": 1
+          },
+          {
+            "item": "Cantil",
+            "quantidade": 1
+          },
+          {
+            "item": "Ração de Viagem",
+            "quantidade": 3
+          },
+          {
+            "item": "Tocha",
+            "quantidade": 2
+          }
+        ],
+        "grupos": [
+          [
+            {
+              "item": "Faixas de Combate",
+              "quantidade": 1
+            },
+            {
+              "item": "Soqueira de Ferro",
+              "quantidade": 2
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "nome": "Tecnomancer",
+      "racas": [
+        "Humano"
+      ],
+      "descricao": "Classe insólita dos Humanos: só o Mestre a concede.\n\nNum tempo remoto, carruagens voavam como pássaros e os arcos eram mais rápidos que relâmpagos, até a fúria dos deuses banir a odisseia humana. Os Tecnomancers procuram o que restou dela. Quase nenhum tem fé, muitos têm raiva dos deuses, e os religiosos os chamam de profanos.\n\nComo joga: Acenda a Engrenagem Entrópica no começo do combate, porque quase tudo exige a runa acesa. Melhore as armas do grupo e desfaça as do inimigo. Peça ajuda às urnas quando precisar de sorte.\n\nPonto forte: Muda o equipamento de todos e traz de volta máquinas que ninguém mais viu.\n\nPonto fraco: Causa pouco dano sozinho e depende da runa acesa.\n\nForte contra: Guerreiros bem armados, máquinas e fortalezas.\n\nCuidado com: Garras, presas e magia pura, armas tocadas por deuses e templos inteiros.",
+      "ordemExibicao": 17,
+      "pontos": {
+        "niveis": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35
+        ],
+        "pontosAtributo": 0,
+        "pontosVantagem": 1
+      },
+      "bonus": [
+        {
+          "bonus": "Percepção",
+          "valorPorNivel": 2
+        },
+        {
+          "bonus": "Raciocínio",
+          "valorPorNivel": 2
+        },
+        {
+          "bonus": "B.B.M",
+          "valorPorNivel": 1
+        }
+      ],
+      "aptidoes": [
+        {
+          "aptidao": "Operação de Mecanismos",
+          "bonus": 4
+        },
+        {
+          "aptidao": "Investigar",
+          "bonus": 3
+        },
+        {
+          "aptidao": "Idiomas",
+          "bonus": 3
+        },
+        {
+          "aptidao": "Observação",
+          "bonus": 2
+        }
+      ],
+      "vantagens": [
+        {
+          "nome": "Concentração",
+          "sigla": "VCON",
+          "nivel": 1
+        },
+        {
+          "nome": "Ofícios",
+          "sigla": "VOFI",
+          "nivel": 2
+        },
+        {
+          "nome": "Treinamento Lógico",
+          "sigla": "VTL",
+          "nivel": 1
+        }
+      ],
+      "insolita": "incomum",
+      "kit": {
+        "fixos": [
+          {
+            "item": "Gibão de Couro",
+            "quantidade": 1
+          },
+          {
+            "item": "Ferramentas de Artesão",
+            "quantidade": 1
+          },
+          {
+            "item": "Tomo Arcano",
+            "quantidade": 1
+          },
+          {
+            "item": "Mochila",
+            "quantidade": 1
+          },
+          {
+            "item": "Saco de Dormir",
+            "quantidade": 1
+          },
+          {
+            "item": "Pederneira",
+            "quantidade": 1
+          },
+          {
+            "item": "Cantil",
+            "quantidade": 1
+          },
+          {
+            "item": "Ração de Viagem",
+            "quantidade": 3
+          },
+          {
+            "item": "Tocha",
+            "quantidade": 2
+          }
+        ],
+        "grupos": [
+          [
+            {
+              "item": "Martelo de Guerra",
+              "quantidade": 1
+            },
+            {
+              "item": "Maça",
+              "quantidade": 1
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "nome": "Samurai",
+      "racas": [
+        "Humano"
+      ],
+      "descricao": "Classe insólita dos Humanos: só o Mestre a concede.\n\nNo meio da guerra, quando a única luz era o brilho carmesim das espadas sob a lua, um guerreiro do clã Di'Arcan se levantou para devolver honra aos homens. Chamava-se Lufernion, que em língua antiga quer dizer \"os que encontraram a luz em meio ao caos\". Os samurais seguem o código dele, que é bênção e maldição.\n\nComo joga: Comece com a espada na bainha e saque para o golpe mais forte. Com a lâmina nua, cada acerto seguido melhora o próximo. Guarde a espada quando quiser recomeçar.\n\nPonto forte: Abre o combate como ninguém e pune cada erro do inimigo.\n\nPonto fraco: O código proíbe matar quem não precisa morrer; quem o quebra perde Lâmina Impetuosa até descansar.\n\nForte contra: Duelos, líderes e quem ataca sem pensar.\n\nCuidado com: Quem luta de longe, mentiras e reféns.",
+      "ordemExibicao": 18,
+      "pontos": {
+        "niveis": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35
+        ],
+        "pontosAtributo": 1,
+        "pontosVantagem": 0
+      },
+      "bonus": [
+        {
+          "bonus": "Percepção",
+          "valorPorNivel": 2
+        },
+        {
+          "bonus": "Reflexo",
+          "valorPorNivel": 1
+        },
+        {
+          "bonus": "B.B.A",
+          "valorPorNivel": 2
+        }
+      ],
+      "aptidoes": [
+        {
+          "aptidao": "Prontidão",
+          "bonus": 4
+        },
+        {
+          "aptidao": "Auto Controle",
+          "bonus": 3
+        },
+        {
+          "aptidao": "Aparar",
+          "bonus": 3
+        },
+        {
+          "aptidao": "Acrobacia",
+          "bonus": 2
+        }
+      ],
+      "vantagens": [
+        {
+          "nome": "Contra-Ataque",
+          "sigla": "VCA",
+          "nivel": 1
+        },
+        {
+          "nome": "Saque Rápido",
+          "sigla": "VSRQ",
+          "nivel": 1
+        },
+        {
+          "nome": "Concentração",
+          "sigla": "VCON",
+          "nivel": 1
+        }
+      ],
+      "insolita": "incomum",
+      "kit": {
+        "fixos": [
+          {
+            "item": "Couro Batido",
+            "quantidade": 1
+          },
+          {
+            "item": "Espada Longa",
+            "quantidade": 1
+          },
+          {
+            "item": "Espada Curta",
+            "quantidade": 1
+          },
+          {
+            "item": "Mochila",
+            "quantidade": 1
+          },
+          {
+            "item": "Saco de Dormir",
+            "quantidade": 1
+          },
+          {
+            "item": "Pederneira",
+            "quantidade": 1
+          },
+          {
+            "item": "Cantil",
+            "quantidade": 1
+          },
+          {
+            "item": "Ração de Viagem",
+            "quantidade": 3
+          },
+          {
+            "item": "Tocha",
+            "quantidade": 2
+          }
+        ],
+        "grupos": [
+          [
+            {
+              "item": "Arco Curto",
+              "quantidade": 1
+            },
+            {
+              "item": "Lança",
+              "quantidade": 1
+            }
+          ]
+        ]
+      }
+    }
+  ]
+}

@@ -63,6 +63,7 @@ class MestreForaDoJogoIntegrationTest extends ContratoMvcTestBase {
             String url = partes[1].replace("{jogoId}", jogo.getId().toString())
                     .replace("/jogos/{id}", "/jogos/" + jogo.getId())
                     .replace("{participanteId}", doJogador.getId().toString())
+                    .replace("{grupoId}", mensagem.toString())
                     .replace("{id}", mensagem.toString());
             if (url.endsWith("/regras/efeito")) url += "?parte=ESSENCIA";
             if (url.endsWith("/regras/npc-valores")) url += "?nivel=1&renascimentos=0&ascensoes=0&dificuldadeId=1";
@@ -140,6 +141,17 @@ class MestreForaDoJogoIntegrationTest extends ContratoMvcTestBase {
         corpos.put("PUT /api/v1/jogos/{jogoId}/mural/{id}/fixado", "{\"fixado\":true}");
         corpos.put("POST /api/v1/jogos/{jogoId}/mural/lido", "{\"ate\":\"2026-01-01T00:00:00\"}");
         corpos.put("POST /api/v1/jogos/{jogoId}/ia/conexoes/chave", "{\"nome\":\"Do banido\",\"nivel\":\"PROPOR\",\"dias\":30}");
+        String luta = "{\"ladoA\":{\"fichaIds\":[%d]},\"ladoB\":{\"fichaIds\":[%d]}}".formatted(ficha, ficha);
+        corpos.put("POST /api/v1/jogos/{jogoId}/conflitos", luta);
+        corpos.put("POST /api/v1/jogos/{jogoId}/conflitos/previa", luta);
+        corpos.put("PUT /api/v1/jogos/{jogoId}/conflitos/config",
+                "{\"iniciativa\":\"INI\",\"ataqueFisico\":\"BBA\",\"defesas\":[\"BLO\"],\"superSucesso\":true,"
+                        + "\"erroFatal\":true,\"rodadas\":100,\"preparoMagia\":1,\"dadoMagia\":10}");
+        corpos.put("PUT /api/v1/jogos/{jogoId}/cena/npcs", "{\"fichaIds\":[%d],\"emCena\":true}".formatted(ficha));
+        String grupo = "{\"nome\":\"Do banido\",\"cor\":\"#112233\",\"fichaIds\":[%d]}".formatted(ficha);
+        corpos.put("POST /api/v1/jogos/{jogoId}/npc-grupos", grupo);
+        corpos.put("PUT /api/v1/jogos/{jogoId}/npc-grupos/{grupoId}", grupo);
+        corpos.put("PUT /api/v1/jogos/{jogoId}/npc-grupos/{grupoId}/cena", "{\"emCena\":true}");
         return corpos;
     }
 

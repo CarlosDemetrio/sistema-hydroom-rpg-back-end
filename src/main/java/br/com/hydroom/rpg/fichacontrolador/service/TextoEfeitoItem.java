@@ -23,6 +23,7 @@ final class TextoEfeitoItem {
             case BONUS_DERIVADO -> efeito.getBonusAlvo() == null ? null : efeito.getBonusAlvo().getNome();
             case BONUS_VIDA -> "de vida";
             case BONUS_ESSENCIA -> "de essência";
+            case BONUS_CARGA -> "kg de carga máxima";
             case FORMULA_CUSTOMIZADA -> alvoDaFormula(efeito);
             case EFEITO_DADO -> null;
         };

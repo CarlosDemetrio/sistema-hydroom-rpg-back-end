@@ -1,0 +1,4023 @@
+{
+  "habilidades": [
+    {
+      "nome": "Arco Pesaroso",
+      "classes": [
+        "Caçador"
+      ],
+      "nivelMinimo": 1,
+      "evoluiDe": null,
+      "custoEssencia": null,
+      "danoEfeito": "+1d4 de dano e -2 em Reflexo",
+      "descricao": "Uma flecha de pedra não voa, desaba. Causa mais 1d4, e o alvo fica zonzo com o peso: -2 em Reflexo. Quem não tem o seu tamanho não consegue nem armar esse arco.\nJogada: B.B.A · Alcance: arma · Duração: até a sua próxima vez",
+      "tags": [
+        "ataque",
+        "arco"
+      ],
+      "referencia": "D&D 5e, Guerreiro Mestre de Batalha: Pushing Attack, no peso do tiro",
+      "origem": "documento"
+    },
+    {
+      "nome": "Instinto Primitivo",
+      "classes": [
+        "Caçador"
+      ],
+      "nivelMinimo": 3,
+      "evoluiDe": null,
+      "custoEssencia": null,
+      "danoEfeito": "+1 em Percepção e Sobrevivência",
+      "descricao": "O que falta em estudo, o corpo sabe. Você tem +1 em Percepção e Sobrevivência, acorda antes do perigo chegar e reconhece pelo cheiro quem já encontrou uma vez.\nJogada: não precisa · Alcance: você · Passiva: vale sempre e não gasta essência",
+      "tags": [
+        "passiva",
+        "instinto"
+      ],
+      "referencia": "D&D 5e, Patrulheiro: Primeval Awareness; Bárbaro: Danger Sense",
+      "origem": "documento"
+    },
+    {
+      "nome": "Caçador Migrante",
+      "classes": [
+        "Caçador"
+      ],
+      "nivelMinimo": 5,
+      "evoluiDe": null,
+      "custoEssencia": 2,
+      "danoEfeito": "+1d4 de dano e +1 em B.B.A contra a presa",
+      "descricao": "Você marca 1 criatura que veja ou de quem tenha o rastro. Contra essa presa, você tem +1 em B.B.A e causa mais 1d4. Quando ela cai, a marca passa na hora para outra criatura do mesmo tipo que esteja à vista.\nJogada: não precisa · Alcance: 100 m · Duração: até descansar ou a presa cair",
+      "tags": [
+        "presa"
+      ],
+      "referencia": "D&D 5e, Patrulheiro: Favored Enemy e Hunter's Mark. Tormenta20, Caçador: Marca da Presa",
+      "origem": "documento"
+    },
+    {
+      "nome": "Corrida Avançada",
+      "classes": [
+        "Caçador"
+      ],
+      "nivelMinimo": 8,
+      "evoluiDe": null,
+      "custoEssencia": 3,
+      "danoEfeito": "Corre o dobro e ataca com +1d6",
+      "descricao": "Mata fechada, escombro, rio, multidão: para você é tudo chão. Corra até o dobro do deslocamento sem perder velocidade em obstáculo nenhum. Se terminar ao lado da presa, ataque-a na mesma vez, com mais 1d6 de dano.\nJogada: B.B.A · Alcance: o da corrida",
+      "tags": [
+        "movimento",
+        "ataque"
+      ],
+      "referencia": "D&D 5e, Patrulheiro: Land's Stride; talento Charger",
+      "origem": "documento"
+    },
+    {
+      "nome": "Machado de Pedra",
+      "classes": [
+        "Caçador"
+      ],
+      "nivelMinimo": 11,
+      "evoluiDe": null,
+      "custoEssencia": 3,
+      "danoEfeito": "+1d8 de dano e a presa anda metade",
+      "descricao": "O machado é cego, e é melhor assim: não corta, quebra. Causa mais 1d8, e o alvo anda metade. Se for a sua presa, ela também não consegue correr, saltar nem voar.\nJogada: B.B.A · Alcance: corpo a corpo · Duração: 2 rodadas",
+      "tags": [
+        "ataque",
+        "presa"
+      ],
+      "referencia": "D&D 5e, talentos Crusher e Slasher",
+      "origem": "documento"
+    },
+    {
+      "nome": "Flecha que Estilhaça",
+      "classes": [
+        "Caçador"
+      ],
+      "nivelMinimo": 14,
+      "evoluiDe": null,
+      "custoEssencia": 5,
+      "danoEfeito": "-3 em Esquiva em 2 m em volta",
+      "descricao": "A flecha arrebenta no alvo, e a pedra voa em lascas. Todos a até 2 metros sofrem o dano da arma, com uma jogada só, e ficam com -3 em Esquiva. O chão em volta vira cascalho, e ninguém corre sobre ele.\nJogada: B.B.A · Alcance: 2 m em volta do alvo, até o alcance da arma · Duração: 2 rodadas",
+      "tags": [
+        "ataque",
+        "área",
+        "arco"
+      ],
+      "referencia": "D&D 5e, Arqueiro Arcano: Bursting Arrow",
+      "origem": "documento"
+    },
+    {
+      "nome": "Derrubar a Caça",
+      "classes": [
+        "Caçador"
+      ],
+      "nivelMinimo": 17,
+      "evoluiDe": null,
+      "custoEssencia": 6,
+      "danoEfeito": "+2d6 de dano e Caído",
+      "descricao": "Você pula em cima. O alvo sofre mais 2d6 e fica Caído com você por cima: enquanto você não sair, ele não se levanta. Só derruba criaturas do seu tamanho ou menores, a não ser que seja a presa; contra a presa, tamanho não importa.\nJogada: B.B.A · Alcance: 5 m",
+      "tags": [
+        "ataque",
+        "controle"
+      ],
+      "referencia": "Tormenta20, manobra derrubar. D&D 5e: Shove",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Armadilha de Thorzeluz",
+      "classes": [
+        "Caçador"
+      ],
+      "nivelMinimo": 20,
+      "evoluiDe": null,
+      "custoEssencia": 6,
+      "danoEfeito": "3d6 de dano e prende o alvo",
+      "descricao": "Um laço, uma pedra e o peso de um Atlas no lugar certo. Você a arma em 1 vez, e ninguém a vê sem procurar. O primeiro inimigo que pisar sofre 3d6 e não sai do lugar; soltar-se exige vencer a disputa. Se você deixar alguém escolher o caminho por onde fugir, ele passará por ela.\nJogada: Sobrevivência contra Atletismo ou Arte da Fuga · Alcance: 3 m · Duração: até alguém pisar; presa por 3 rodadas",
+      "tags": [
+        "controle",
+        "armadilha"
+      ],
+      "referencia": "D&D 5e, magias Cordon of Arrows e Snare",
+      "origem": "proposta"
+    },
+    {
+      "nome": "A Grande Migração",
+      "classes": [
+        "Caçador"
+      ],
+      "nivelMinimo": 23,
+      "evoluiDe": "Caçador Migrante",
+      "custoEssencia": 8,
+      "danoEfeito": "+1d8 contra a presa, para o grupo todo",
+      "descricao": "Uma caçada grande não se faz sozinho. A sua presa passa a ser de todos: você e até 4 aliados que ouçam o seu chamado causam mais 1d8 nela. Quando cai, você escolhe a próxima, de qualquer tipo, sem gastar a vez.\nJogada: não precisa · Alcance: 30 m · Duração: 3 rodadas",
+      "tags": [
+        "presa",
+        "apoio"
+      ],
+      "referencia": "D&D 5e, Patrulheiro: Hunter's Mark levado ao grupo",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Flecha de Montanha",
+      "classes": [
+        "Caçador"
+      ],
+      "nivelMinimo": 26,
+      "evoluiDe": null,
+      "custoEssencia": 9,
+      "danoEfeito": "+3d8 de dano em linha",
+      "descricao": "Você encaixa no arco uma lasca de rocha do tamanho de um homem. Ela atravessa uma linha de 20 metros, e todos nela sofrem o dano da arma + 3d8, com uma jogada só. Muros e portas de madeira não param a flecha. O arco leva 1 rodada inteira para poder atirar de novo.\nJogada: B.B.A · Alcance: linha de 20 m",
+      "tags": [
+        "ataque",
+        "área",
+        "arco"
+      ],
+      "referencia": "D&D 5e, Arqueiro Arcano: Piercing Arrow; arma de cerco Ballista",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Cheiro de Sangue",
+      "classes": [
+        "Caçador"
+      ],
+      "nivelMinimo": 29,
+      "evoluiDe": null,
+      "custoEssencia": 9,
+      "danoEfeito": "Cada golpe perde 8, e nada se esconde",
+      "descricao": "Você já não olha, fareja. Nada que tenha sangrado neste combate se esconde de você, nem invisível, e você não pode ficar Cego. O corpo para de sentir: cada golpe que receber perde 8 de dano. Enquanto durar, você só pode atacar quem estiver ferido.\nJogada: não precisa · Alcance: 50 m em volta · Duração: 3 rodadas",
+      "tags": [
+        "defesa",
+        "instinto"
+      ],
+      "referencia": "D&D 5e, Bárbaro: Rage. Pathfinder: Scent",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Nunca Para",
+      "classes": [
+        "Caçador"
+      ],
+      "nivelMinimo": 32,
+      "evoluiDe": null,
+      "custoEssencia": 11,
+      "danoEfeito": "2 ataques por vez, +1d8 cada",
+      "descricao": "A presa cansa primeiro, sempre. Em cada vez, você corre até o dobro do deslocamento e faz dois ataques em qualquer ponto do caminho, cada um com mais 1d8. Nada o prende nem atrasa. Se passar uma rodada sem atacar, o efeito acaba.\nJogada: B.B.A, uma por ataque · Alcance: arma · Duração: 3 rodadas · Limite: 1 vez por combate",
+      "tags": [
+        "ataque",
+        "movimento"
+      ],
+      "referencia": "D&D 5e, Patrulheiro: Extra Attack e a magia Haste",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Troféu",
+      "classes": [
+        "Caçador"
+      ],
+      "nivelMinimo": 35,
+      "evoluiDe": null,
+      "custoEssencia": 20,
+      "danoEfeito": "+5d10 de dano",
+      "descricao": "O fim da caçada. Só contra a sua presa: ela sofre o dano da arma + 5d10. Se cair, você tira dela um troféu, e até descansar todo inimigo do mesmo tipo que o vir fica Amedrontado. Se ela não cair, você perde a marca e não marca outra presa até descansar: um Caçador que erra o último golpe volta para casa de mãos vazias.\nJogada: B.B.A · Alcance: arma · Limite: 1 vez por combate",
+      "tags": [
+        "ataque",
+        "presa",
+        "preço"
+      ],
+      "referencia": "D&D 5e, Patrulheiro: Foe Slayer",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Combate Armado",
+      "classes": [
+        "Guerreiro"
+      ],
+      "nivelMinimo": 1,
+      "evoluiDe": null,
+      "custoEssencia": null,
+      "danoEfeito": "-2 em Bloqueio, e +1d4 se trocou de arma",
+      "descricao": "O primeiro treino de Thorzeluz: bater para abrir caminho ao segundo golpe. O alvo fica com -2 em Bloqueio. Se a arma for diferente da última que você usou neste combate, some 1d4 ao dano.\nJogada: B.B.A · Alcance: arma · Duração: até a sua próxima vez",
+      "tags": [
+        "ataque"
+      ],
+      "referencia": "D&D 5e, Guerreiro: Fighting Style",
+      "origem": "documento"
+    },
+    {
+      "nome": "Colete em Desonra",
+      "classes": [
+        "Guerreiro"
+      ],
+      "nivelMinimo": 3,
+      "evoluiDe": null,
+      "custoEssencia": null,
+      "danoEfeito": "+1 em Defesa e assusta quem o reconhece",
+      "descricao": "Lodo, fragmentos de rocha e cabelo de gente vencida. O colete dá +1 em Defesa e não pesa. Quem conhece os Atlas sabe de onde vem o cabelo, e você tem +1 em Atuação para intimidar. Se for derrotado e poupado, você mesmo deve cortar o seu e tecê-lo ali.\nJogada: não precisa · Alcance: você · Passiva: vale sempre e não gasta essência",
+      "tags": [
+        "passiva",
+        "defesa"
+      ],
+      "referencia": "Tormenta20: armaduras superiores. O colete é do documento",
+      "origem": "documento"
+    },
+    {
+      "nome": "Conhecimento Nato",
+      "classes": [
+        "Guerreiro"
+      ],
+      "nivelMinimo": 5,
+      "evoluiDe": null,
+      "custoEssencia": 2,
+      "danoEfeito": "Descobre a próxima ação de 1 inimigo",
+      "descricao": "Numa sala de aula você dorme; num campo de batalha, lê o inimigo como se ele falasse alto. O Mestre diz o que 1 inimigo pretende fazer na próxima vez dele, e um aliado à sua escolha tem +2 em Esquiva contra isso. Só funciona em combate: fora dele, a cabeça volta a ser a de sempre.\nJogada: não precisa · Alcance: 30 m · Duração: 1 rodada",
+      "tags": [
+        "tática",
+        "saber"
+      ],
+      "referencia": "D&D 5e, Mestre de Batalha: Know Your Enemy e Tactical Assessment",
+      "origem": "documento"
+    },
+    {
+      "nome": "Espadas Duplas",
+      "classes": [
+        "Guerreiro"
+      ],
+      "nivelMinimo": 8,
+      "evoluiDe": null,
+      "custoEssencia": 3,
+      "danoEfeito": "+1 ataque na mesma vez",
+      "descricao": "As duas lâminas curtas, sem descanso entre uma e outra. Você faz dois ataques, no mesmo alvo ou em dois. Se vier de outra arma, o alvo do primeiro também não pode reagir.\nJogada: B.B.A, uma por ataque · Alcance: corpo a corpo",
+      "tags": [
+        "ataque"
+      ],
+      "referencia": "D&D 5e, luta com duas armas",
+      "origem": "documento"
+    },
+    {
+      "nome": "Arco Longo na Linha",
+      "classes": [
+        "Guerreiro"
+      ],
+      "nivelMinimo": 11,
+      "evoluiDe": null,
+      "custoEssencia": 3,
+      "danoEfeito": "+1d6 de dano, mesmo com o inimigo colado",
+      "descricao": "Você solta a espada no ar, atira e a pega de volta antes que ela caia. O tiro causa mais 1d6, não sofre penalidade por haver inimigo encostado e pode ser feito contra quem está longe ou contra quem está na sua cara. Depois dele, a próxima troca de arma não gasta tempo.\nJogada: B.B.A · Alcance: arma",
+      "tags": [
+        "ataque"
+      ],
+      "referencia": "D&D 5e, talento Crossbow Expert",
+      "origem": "documento"
+    },
+    {
+      "nome": "Treinamento Avançado",
+      "classes": [
+        "Guerreiro"
+      ],
+      "nivelMinimo": 14,
+      "evoluiDe": null,
+      "custoEssencia": 5,
+      "danoEfeito": "+2 em B.B.A com qualquer arma",
+      "descricao": "Enquanto durar, você tem +2 em B.B.A com qualquer arma, até com uma que nunca viu. Trocar não gasta tempo, e você pode apanhar do chão ou da mão de um caído a arma que quiser. Cada arma diferente conta como troca.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas",
+      "tags": [
+        "ataque"
+      ],
+      "referencia": "Tormenta20, Guerreiro: Especialização em Arma. D&D 5e, Kensei",
+      "origem": "documento"
+    },
+    {
+      "nome": "Espada Longa de Thorzeluz",
+      "classes": [
+        "Guerreiro"
+      ],
+      "nivelMinimo": 17,
+      "evoluiDe": null,
+      "custoEssencia": 6,
+      "danoEfeito": "+2d6 de dano e -3 em Bloqueio",
+      "descricao": "Você segura a lâmina com todas as mãos que tiver livres e desce. O golpe causa mais 2d6 e quebra a guarda: -3 em Bloqueio. Um escudo comum se parte; um escudo mágico só racha.\nJogada: B.B.A · Alcance: corpo a corpo · Duração: 2 rodadas",
+      "tags": [
+        "ataque",
+        "quebra"
+      ],
+      "referencia": "Tormenta20, Ataque Poderoso e manobra quebrar",
+      "origem": "documento"
+    },
+    {
+      "nome": "Muralha de Rocha",
+      "classes": [
+        "Guerreiro"
+      ],
+      "nivelMinimo": 20,
+      "evoluiDe": null,
+      "custoEssencia": 6,
+      "danoEfeito": "+3 em Bloqueio para o grupo",
+      "descricao": "Você chama, e quem está perto encosta o ombro no seu. Você e os aliados em volta têm +3 em Bloqueio e não podem ser empurrados. Quem sair da muralha perde a proteção; se quem sair for você, ela cai para todos.\nJogada: não precisa · Alcance: 3 m em volta · Duração: 3 rodadas",
+      "tags": [
+        "defesa",
+        "apoio"
+      ],
+      "referencia": "D&D 5e, Paladino: Aura of Protection. Tormenta20, Cavaleiro: posturas",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Cerco",
+      "classes": [
+        "Guerreiro"
+      ],
+      "nivelMinimo": 23,
+      "evoluiDe": null,
+      "custoEssencia": 8,
+      "danoEfeito": "+3 em B.B.A do grupo contra 1 alvo",
+      "descricao": "Você aponta, e todos entendem por onde entrar. Até 4 aliados têm +3 em B.B.A contra o alvo que você escolher, e 1 deles pode andar 5 metros na hora. Se o alvo estiver cercado por três ou mais, não consegue se afastar.\nJogada: não precisa · Alcance: 15 m · Duração: 3 rodadas",
+      "tags": [
+        "tática",
+        "apoio"
+      ],
+      "referencia": "D&D 5e, Mestre de Batalha: Rally e Maneuvering Attack",
+      "origem": "proposta"
+    },
+    {
+      "nome": "As Três Armas",
+      "classes": [
+        "Guerreiro"
+      ],
+      "nivelMinimo": 26,
+      "evoluiDe": null,
+      "custoEssencia": 9,
+      "danoEfeito": "3 ataques, o último com +1d8",
+      "descricao": "Arco, espadas duplas, espada longa, nessa ordem e sem parar. São três ataques, em 1 alvo ou em até três, um com cada arma. O primeiro deixa o alvo com -2 em Esquiva, o segundo com -2 em Bloqueio, e o terceiro causa mais 1d8.\nJogada: B.B.A, uma por ataque · Alcance: o de cada arma · Duração: até a sua próxima vez",
+      "tags": [
+        "ataque"
+      ],
+      "referencia": "D&D 5e, Guerreiro: Extra Attack",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Cabelo ao Vento",
+      "classes": [
+        "Guerreiro"
+      ],
+      "nivelMinimo": 29,
+      "evoluiDe": null,
+      "custoEssencia": 9,
+      "danoEfeito": "Cada golpe perde 8",
+      "descricao": "Você solta o cabelo no meio da batalha, para que todos vejam que ele nunca foi cortado. Cada golpe que receber perde 8 de dano, e você não pode ficar Amedrontado nem se render. Se ficar Caído enquanto durar, o efeito acaba, e você tem -2 em B.B.A até o fim do combate, de vergonha.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas",
+      "tags": [
+        "defesa",
+        "honra",
+        "preço"
+      ],
+      "referencia": "D&D 5e, Bárbaro: Rage e Guerreiro: Indomitable",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Palavra Dada",
+      "classes": [
+        "Guerreiro"
+      ],
+      "nivelMinimo": 32,
+      "evoluiDe": null,
+      "custoEssencia": 11,
+      "danoEfeito": "+2d8 de dano até cumprir a promessa",
+      "descricao": "Você promete algo que se possa cumprir neste combate: derrubar alguém, segurar a ponte, tirar um amigo dali. Enquanto trabalhar para isso, cada golpe seu causa mais 2d8. Se cumprir, recupera 2d6 de vida. Se quebrar a palavra, corta o cabelo e tem -3 em B.B.A até o próximo descanso.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas, ou até cumprir · Limite: 1 vez por combate",
+      "tags": [
+        "ataque",
+        "honra",
+        "preço"
+      ],
+      "referencia": "D&D 5e, Paladino: Vow of Enmity e juramentos",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Guerra Total",
+      "classes": [
+        "Guerreiro"
+      ],
+      "nivelMinimo": 35,
+      "evoluiDe": null,
+      "custoEssencia": 20,
+      "danoEfeito": "4 ataques, +1d4 cada",
+      "descricao": "Tudo o que Thorzeluz ensina, de uma vez. Você faz quatro ataques, divididos como quiser, trocando de arma entre um e outro sem perder tempo, cada um com mais 1d4. O alvo que receber três ou mais fica Atordoado. Depois, os braços pesam: você não pode usar reações nem trocar de arma por 2 rodadas.\nJogada: B.B.A, uma por ataque · Alcance: arma · Limite: 1 vez por combate",
+      "tags": [
+        "ataque",
+        "preço"
+      ],
+      "referencia": "D&D 5e, Guerreiro: Extra Attack de nível 20 (4 ataques)",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Golpe de Grilhão",
+      "classes": [
+        "Liberun"
+      ],
+      "nivelMinimo": 1,
+      "evoluiDe": null,
+      "custoEssencia": null,
+      "danoEfeito": "-2 em Esquiva e puxa 2 m",
+      "descricao": "A corrente chega antes do punho. Você acerta 1 alvo, puxa-o até 2 metros na sua direção e o deixa com -2 em Esquiva. Com a corrente ou o chicote na mão, o golpe alcança 4 metros.\nJogada: B.B.A · Alcance: arma · Duração: até a sua próxima vez",
+      "tags": [
+        "ataque",
+        "controle"
+      ],
+      "referencia": "D&D 5e, truques Thorn Whip e Lightning Lure",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Conhecimento Inóspito",
+      "classes": [
+        "Liberun"
+      ],
+      "nivelMinimo": 3,
+      "evoluiDe": null,
+      "custoEssencia": null,
+      "danoEfeito": "+1 em Sobrevivência e Resistência",
+      "descricao": "Deserto, gelo, pântano, o fundo de uma caverna: você já dormiu em lugar pior. Tem +1 em Sobrevivência e Resistência, e o grupo que o segue não se perde nem perde o passo por causa do terreno.\nJogada: não precisa · Alcance: você · Passiva: vale sempre e não gasta essência",
+      "tags": [
+        "passiva",
+        "exploração"
+      ],
+      "referencia": "D&D 5e, Patrulheiro: Natural Explorer",
+      "origem": "documento"
+    },
+    {
+      "nome": "Cativos de Guerra",
+      "classes": [
+        "Liberun"
+      ],
+      "nivelMinimo": 5,
+      "evoluiDe": null,
+      "custoEssencia": 2,
+      "danoEfeito": "1d3 cativos que obedecem",
+      "descricao": "Role 1d3 ao descansar: são os cativos que andam com você, cada um com 10 de vida. Mande em 1 deles por rodada: segurar um inimigo (-2 em Esquiva), erguer um escudo (+2 em Bloqueio a um aliado) ou carregar um caído para longe. Eles não atacam, e nenhum obedece a uma ordem de morrer.\nJogada: não precisa · Alcance: 10 m · Duração: até o fim do combate",
+      "tags": [
+        "cativos",
+        "apoio"
+      ],
+      "referencia": "Tormenta20: parceiros. D&D 5e, Mestre de Batalha: Commander's Strike",
+      "origem": "documento"
+    },
+    {
+      "nome": "Intimidar por Pavor",
+      "classes": [
+        "Liberun"
+      ],
+      "nivelMinimo": 8,
+      "evoluiDe": null,
+      "custoEssencia": 3,
+      "danoEfeito": "Até 3 alvos Amedrontados",
+      "descricao": "Você não ameaça: explica, com calma, o que aconteceu ao último. Até 3 inimigos que o escutem ficam Amedrontados se você vencer a disputa. Se houver um cativo ao seu lado, eles olham para ele, e você tem +2 na jogada.\nJogada: Atuação contra Auto Controle, uma jogada para todos · Alcance: 10 m · Duração: 2 rodadas",
+      "tags": [
+        "controle",
+        "medo"
+      ],
+      "referencia": "D&D 5e, Paladino da Conquista: Conquering Presence",
+      "origem": "documento"
+    },
+    {
+      "nome": "Passo no Desconhecido",
+      "classes": [
+        "Liberun"
+      ],
+      "nivelMinimo": 11,
+      "evoluiDe": null,
+      "custoEssencia": 3,
+      "danoEfeito": "+2 em B.B.A e Esquiva contra o que nunca viu",
+      "descricao": "Outros recuam diante do que não conhecem, e você avança. Contra uma criatura que nunca enfrentou, ou num lugar onde nunca pisou, você tem +2 em B.B.A e Esquiva. No fim, aquilo passa a ser conhecido, e o bônus não volta para o mesmo tipo de criatura.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas",
+      "tags": [
+        "ataque",
+        "exploração"
+      ],
+      "referencia": "Regra própria, a partir do documento. É o contrário do Favored Enemy de D&D 5e",
+      "origem": "documento"
+    },
+    {
+      "nome": "Acervo Raro",
+      "classes": [
+        "Liberun"
+      ],
+      "nivelMinimo": 14,
+      "evoluiDe": null,
+      "custoEssencia": 5,
+      "danoEfeito": "1 relíquia, usada na hora",
+      "descricao": "Você enfia a mão no saco e puxa algo que tomou de alguém, em algum lugar. Escolha: uma pedra que dá +1d6 de dano à sua arma, um unguento que recupera 2d6 de vida ou um sino que faz cada golpe em você perder 4. Conte de onde ela veio; se a história for boa, o Mestre pode deixar durar mais 1 rodada.\nJogada: não precisa · Alcance: toque · Duração: 3 rodadas · Limite: 1 vez por combate",
+      "tags": [
+        "item",
+        "apoio"
+      ],
+      "referencia": "Tormenta20, Nobre: Riqueza. D&D 5e: itens de uso único",
+      "origem": "documento"
+    },
+    {
+      "nome": "Quebrar a Corrente",
+      "classes": [
+        "Liberun"
+      ],
+      "nivelMinimo": 17,
+      "evoluiDe": null,
+      "custoEssencia": 6,
+      "danoEfeito": "+2d6 de dano e 1 cativo livre",
+      "descricao": "Você solta um cativo no meio da luta, e ele avança com você. O golpe causa mais 2d6, e o alvo não sabe a quem responder: não pode reagir. O cativo vai embora livre depois disso, e conta por aí o seu nome. Também serve para soltar um aliado agarrado, preso ou Amedrontado.\nJogada: B.B.A · Alcance: arma",
+      "tags": [
+        "ataque",
+        "cativos",
+        "liberdade"
+      ],
+      "referencia": "D&D 5e, Mestre de Batalha: Commander's Strike",
+      "origem": "proposta"
+    },
+    {
+      "nome": "O Legado",
+      "classes": [
+        "Liberun"
+      ],
+      "nivelMinimo": 20,
+      "evoluiDe": null,
+      "custoEssencia": 6,
+      "danoEfeito": "+3 em Bloqueio e nada controla o grupo",
+      "descricao": "Você finca a corrente partida no chão como quem finca uma bandeira. Você e os aliados em volta têm +3 em Bloqueio, deixam de estar Amedrontados e não podem ser controlados nem obrigados a obedecer. Vale também para os seus cativos: se quiserem ir embora, vão.\nJogada: não precisa · Alcance: 5 m em volta · Duração: 3 rodadas",
+      "tags": [
+        "defesa",
+        "apoio",
+        "liberdade"
+      ],
+      "referencia": "D&D 5e, Paladino: Aura of Courage e Aura of Devotion",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Dobrar os Joelhos",
+      "classes": [
+        "Liberun"
+      ],
+      "nivelMinimo": 23,
+      "evoluiDe": null,
+      "custoEssencia": 8,
+      "danoEfeito": "1 inimigo se rende e vira cativo",
+      "descricao": "Só em quem está Amedrontado e com metade da vida ou menos. Se vencer, ele larga a arma e se rende; passa a ser um dos seus cativos, até o máximo de 3. Ele se lembra de como foi tratado, e isso conta no dia em que você o soltar. Não funciona em líderes que ainda tenham quem comandar.\nJogada: Atuação contra Auto Controle · Alcance: 10 m",
+      "tags": [
+        "controle",
+        "cativos"
+      ],
+      "referencia": "D&D 5e, Paladino Quebrador de Juramento: Control Undead, levado aos vivos; magia Command",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Terra Tomada",
+      "classes": [
+        "Liberun"
+      ],
+      "nivelMinimo": 26,
+      "evoluiDe": null,
+      "custoEssencia": 9,
+      "danoEfeito": "+3d8 de dano em área",
+      "descricao": "Você bate no chão, e ele passa a ser seu. Todos os inimigos em volta sofrem o dano da arma + 3d8, com uma jogada só, e andam metade enquanto estiverem ali. Quem já estava Amedrontado fica também Caído.\nJogada: B.B.A · Alcance: 4 m em volta · Duração do terreno: 2 rodadas",
+      "tags": [
+        "ataque",
+        "área",
+        "domínio"
+      ],
+      "referencia": "D&D 5e, magia Destructive Wave e Paladino da Conquista: Aura of Conquest",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Vigor de Quem Não se Curva",
+      "classes": [
+        "Liberun"
+      ],
+      "nivelMinimo": 29,
+      "evoluiDe": null,
+      "custoEssencia": 9,
+      "danoEfeito": "Cada golpe perde 8",
+      "descricao": "Um Liberun morre de pé. Cada golpe que receber perde 8 de dano, e nada o prende, derruba ou faz ajoelhar. Em troca, você não pode recuar: enquanto durar, só anda na direção de um inimigo.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas",
+      "tags": [
+        "defesa",
+        "preço"
+      ],
+      "referencia": "D&D 5e, Bárbaro: Rage; magia Freedom of Movement",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Levante",
+      "classes": [
+        "Liberun"
+      ],
+      "nivelMinimo": 32,
+      "evoluiDe": null,
+      "custoEssencia": 11,
+      "danoEfeito": "Até 3 aliados atacam na hora, +2d8 cada",
+      "descricao": "Você grita uma palavra só, e ela vale para todos. Até 3 aliados ou cativos atacam na hora, fora da vez deles, cada um com mais 2d8; os cativos usam o seu B.B.A, e a mão deles vale 1d6. Os cativos que lutarem estão livres no fim da rodada.\nJogada: a de cada um; a dos cativos, B.B.A · Alcance: 20 m · Limite: 1 vez por combate",
+      "tags": [
+        "ataque",
+        "apoio",
+        "liberdade"
+      ],
+      "referencia": "D&D 5e, Mestre de Batalha: Commander's Strike",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Nenhum Dono",
+      "classes": [
+        "Liberun"
+      ],
+      "nivelMinimo": 35,
+      "evoluiDe": null,
+      "custoEssencia": 20,
+      "danoEfeito": "+5d10 de dano",
+      "descricao": "O último golpe do legado é contra quem manda. O alvo sofre o dano da arma + 5d10, e tudo o que ele controla se solta: servos, feras, enfeitiçados, mortos-vivos. A regra vale para os dois lados: os seus cativos também ficam livres, e você não faz outros até descansar. Quem viu, dos inimigos, fica Amedrontado.\nJogada: B.B.A · Alcance: arma · Limite: 1 vez por combate",
+      "tags": [
+        "ataque",
+        "liberdade",
+        "preço"
+      ],
+      "referencia": "D&D 5e, magia Dispel Evil and Good, no efeito que liberta",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Briga",
+      "classes": [
+        "Batedor"
+      ],
+      "nivelMinimo": 1,
+      "evoluiDe": null,
+      "custoEssencia": null,
+      "danoEfeito": "+1d4 de dano e 1 ponto de Medida",
+      "descricao": "Você acerta 1 alvo com as mãos, que valem como arma de 1d6, e soma 1d4. Se acertar, ganha 1 ponto de Medida sobre ele, até o máximo de 3. A cada ponto, o Mestre diz a você e ao grupo um número do alvo, à sua escolha: B.B.A, B.B.M, Bloqueio, Esquiva ou a vida que resta.\nJogada: B.B.A · Alcance: corpo a corpo · Duração: a Medida vale até o fim do combate",
+      "tags": [
+        "ataque",
+        "tática"
+      ],
+      "referencia": "Tormenta20, Lutador: Briga. D&D 5e, Mestre de Batalha: Know Your Enemy",
+      "origem": "documento"
+    },
+    {
+      "nome": "Medir no Próprio Corpo",
+      "classes": [
+        "Batedor"
+      ],
+      "nivelMinimo": 3,
+      "evoluiDe": null,
+      "custoEssencia": 1,
+      "danoEfeito": "Reduz 1d4 do dano",
+      "descricao": "Reação: quando um ataque corpo a corpo acerta você, não recue; sinta o peso do golpe. O dano cai 1d4 e você ganha 1 ponto de Medida sobre quem bateu. Não funciona contra um golpe de que você se esquivou: para medir, é preciso apanhar.\nJogada: não precisa · Alcance: você",
+      "tags": [
+        "defesa",
+        "reação"
+      ],
+      "referencia": "D&D 5e, Mestre de Batalha: Parry",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Fuga Desenfreada",
+      "classes": [
+        "Batedor"
+      ],
+      "nivelMinimo": 5,
+      "evoluiDe": null,
+      "custoEssencia": 2,
+      "danoEfeito": "Corre o dobro e ninguém reage",
+      "descricao": "Você corre até o dobro do seu deslocamento, e nenhum inimigo pode reagir à sua passagem. Atravessa mato, escombro e gente no caminho como se fosse chão limpo. O preço é a guarda: você fica com -2 em Bloqueio.\nJogada: não precisa · Alcance: você · Duração do preço: até a sua próxima vez",
+      "tags": [
+        "movimento"
+      ],
+      "referencia": "D&D 5e, Ladino: Cunning Action (Disengage e Dash)",
+      "origem": "documento"
+    },
+    {
+      "nome": "Relato de Guerra",
+      "classes": [
+        "Batedor"
+      ],
+      "nivelMinimo": 8,
+      "evoluiDe": null,
+      "custoEssencia": 3,
+      "danoEfeito": "+1d6 de dano do grupo contra 1 alvo",
+      "descricao": "Você grita o que aprendeu sobre 1 inimigo de quem já tem Medida. Até 3 aliados que ouçam você somam 1d6 ao dano do próximo ataque que acertarem nele. Os pontos de Medida não se gastam.\nJogada: não precisa · Alcance: 15 m · Duração: 2 rodadas",
+      "tags": [
+        "tática",
+        "apoio"
+      ],
+      "referencia": "D&D 5e, Mestre de Batalha: Distracting Strike. Tormenta20, Caçador: Marca da Presa",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Coragem",
+      "classes": [
+        "Batedor"
+      ],
+      "nivelMinimo": 11,
+      "evoluiDe": null,
+      "custoEssencia": 3,
+      "danoEfeito": "+2 em B.B.A em desvantagem",
+      "descricao": "Você vai para onde ninguém iria. Fica imune a Amedrontado e, enquanto houver mais inimigos do que aliados a até 5 metros de você, tem +2 em B.B.A. Enquanto durar, você não pode se afastar do inimigo mais próximo.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas",
+      "tags": [
+        "ataque",
+        "moral"
+      ],
+      "referencia": "D&D 5e, Bárbaro Berserker: Mindless Rage. Pathfinder, Cavaleiro: Challenge",
+      "origem": "documento"
+    },
+    {
+      "nome": "Força Estática",
+      "classes": [
+        "Batedor"
+      ],
+      "nivelMinimo": 14,
+      "evoluiDe": null,
+      "custoEssencia": null,
+      "danoEfeito": "+5 de reserva para as habilidades",
+      "descricao": "O corpo de um Batedor guarda força que não aparece. Você tem 5 pontos de Força Estática, que pagam habilidades desta classe no lugar da essência e voltam quando descansa. Cada vez que um golpe lhe der Medida, 1 desses pontos volta na hora.\nJogada: não precisa · Alcance: você · Passiva: vale sempre e não gasta essência",
+      "tags": [
+        "passiva",
+        "preço"
+      ],
+      "referencia": "Regra própria, a partir do documento. D&D 5e, Monge: pontos de Ki",
+      "origem": "documento"
+    },
+    {
+      "nome": "Lutar de Mãos Limpas",
+      "classes": [
+        "Batedor"
+      ],
+      "nivelMinimo": 17,
+      "evoluiDe": null,
+      "custoEssencia": 6,
+      "danoEfeito": "2 golpes, +1d4 cada",
+      "descricao": "Você larga o que estiver segurando e ataca duas vezes com as mãos, no mesmo alvo ou em dois. Se os dois golpes acertarem o mesmo alvo, você ganha 1 ponto de Medida sobre ele.\nJogada: B.B.A, uma por golpe · Alcance: corpo a corpo",
+      "tags": [
+        "ataque"
+      ],
+      "referencia": "Tormenta20, Lutador: Golpe Relâmpago. D&D 5e, Monge: Flurry of Blows",
+      "origem": "documento"
+    },
+    {
+      "nome": "Voltar para Contar",
+      "classes": [
+        "Batedor"
+      ],
+      "nivelMinimo": 20,
+      "evoluiDe": null,
+      "custoEssencia": 6,
+      "danoEfeito": "+3 em Esquiva e recua 10 m",
+      "descricao": "Reação: quando um golpe deixa você com metade da vida ou menos, recue até 10 metros sem que ninguém reaja. Você tem +3 em Esquiva, e um aliado que alcançar recebe os seus pontos de Medida e pode usá-los como se fossem dele. A medida não pode morrer com o Batedor.\nJogada: não precisa · Alcance: 10 m · Duração: até a sua próxima vez",
+      "tags": [
+        "movimento",
+        "reação"
+      ],
+      "referencia": "D&D 5e, Ladino Batedor: Skirmisher",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Achar a Rachadura",
+      "classes": [
+        "Batedor"
+      ],
+      "nivelMinimo": 23,
+      "evoluiDe": null,
+      "custoEssencia": 8,
+      "danoEfeito": "+2d6 de dano e abre a Defesa",
+      "descricao": "Toda pedra tem uma linha por onde parte. Contra um alvo com 3 pontos de Medida, o golpe causa o dano da arma + 2d6, e todos do grupo ignoram a Defesa dele. Com menos de 3 pontos, causa só o dano.\nJogada: B.B.A · Alcance: corpo a corpo · Duração: 2 rodadas",
+      "tags": [
+        "ataque",
+        "tática"
+      ],
+      "referencia": "D&D 5e, magia Guiding Bolt, que abre o alvo para o grupo",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Rasgar a Linha",
+      "classes": [
+        "Batedor"
+      ],
+      "nivelMinimo": 26,
+      "evoluiDe": null,
+      "custoEssencia": 9,
+      "danoEfeito": "+3d8 de dano em linha",
+      "descricao": "Você corre até 8 metros por dentro da formação inimiga e atropela cada um no caminho, com uma jogada para todos. Quem for atingido fica Caído e dá a você 1 ponto de Medida. Você termina no meio deles, com -3 em Esquiva.\nJogada: B.B.A · Alcance: linha de 8 m · Duração do preço: até a sua próxima vez",
+      "tags": [
+        "ataque",
+        "área"
+      ],
+      "referencia": "Tormenta20, manobra atropelar. D&D 5e, talento Charger",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Vigor de Thorzeluz",
+      "classes": [
+        "Batedor"
+      ],
+      "nivelMinimo": 29,
+      "evoluiDe": null,
+      "custoEssencia": 9,
+      "danoEfeito": "Recupera 3d6 de vida",
+      "descricao": "Reação: quando um dano deixaria você com 0 de vida ou menos, você fica com 1 e recupera 3d6. Você se levanta na hora, se estiver Caído, e ganha 1 ponto de Medida sobre quem o derrubou. No fim do combate, você desaba e só acorda depois de 1 hora.\nJogada: não precisa · Alcance: você · Limite: 1 vez por combate",
+      "tags": [
+        "defesa",
+        "cura"
+      ],
+      "referencia": "D&D 5e, Bárbaro: Relentless Rage; Meio-Orc: Relentless Endurance",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Capacidade Máxima",
+      "classes": [
+        "Batedor"
+      ],
+      "nivelMinimo": 32,
+      "evoluiDe": null,
+      "custoEssencia": 11,
+      "danoEfeito": "+2d6 em cada golpe seu",
+      "descricao": "Você usa a força que o corpo guarda para não se partir. Cada golpe seu causa mais 2d6, e você rola duas vezes, ficando com o melhor, em todo teste de força. Quando acaba, você fica exausto: -3 em B.B.A e Esquiva por 3 rodadas.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas · Limite: 1 vez por combate",
+      "tags": [
+        "ataque",
+        "preço"
+      ],
+      "referencia": "D&D 5e, Bárbaro Berserker: Frenzy, que cobra em exaustão",
+      "origem": "documento"
+    },
+    {
+      "nome": "Ataque Letal",
+      "classes": [
+        "Batedor"
+      ],
+      "nivelMinimo": 35,
+      "evoluiDe": null,
+      "custoEssencia": 20,
+      "danoEfeito": "+5d10 de dano com 3 de Medida",
+      "descricao": "Você põe num golpe só a força estática que resta e o dobro da força do braço. Causa o dano da arma + 2d10, e mais 1d10 por ponto de Medida que tiver sobre o alvo. Gasta a Medida e toda a Força Estática, e você cai de joelhos: fica Caído e exausto, com -3 em B.B.A e Esquiva até descansar.\nJogada: B.B.A · Alcance: corpo a corpo · Limite: 1 vez por combate",
+      "tags": [
+        "ataque",
+        "preço"
+      ],
+      "referencia": "Tormenta20, Lutador: Golpe Imprudente, dano em troca de defesa. D&D 5e: exaustão",
+      "origem": "documento"
+    },
+    {
+      "nome": "Faísca de Bancada",
+      "classes": [
+        "Phaedrus"
+      ],
+      "nivelMinimo": 1,
+      "evoluiDe": null,
+      "custoEssencia": null,
+      "danoEfeito": "2d6 de raio",
+      "descricao": "Um fio, uma mola e um vidro carregado de sol. Você solta a descarga em 1 alvo. Se gastar 1 Peça, a faísca salta para um segundo alvo a até 3 metros do primeiro.\nJogada: B.B.M · Alcance: 12 m",
+      "tags": [
+        "ataque",
+        "invento"
+      ],
+      "referencia": "D&D 5e, Artífice: Fire Bolt pelo foco de ferramentas",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Já Vi Isto",
+      "classes": [
+        "Phaedrus"
+      ],
+      "nivelMinimo": 3,
+      "evoluiDe": null,
+      "custoEssencia": null,
+      "danoEfeito": "+1 em teste sobre o que já viu",
+      "descricao": "Você não esquece nada do que viu. Quando o teste envolve um lugar, texto, mecanismo ou criatura que já examinou, some 1. Também pode descrever de novo, sem erro, uma cena de até 1 ano atrás.\nJogada: não precisa · Alcance: você · Passiva: vale sempre e não gasta essência",
+      "tags": [
+        "passiva",
+        "saber"
+      ],
+      "referencia": "D&D 5e, talento Keen Mind",
+      "origem": "documento"
+    },
+    {
+      "nome": "Mascote",
+      "classes": [
+        "Phaedrus"
+      ],
+      "nivelMinimo": 5,
+      "evoluiDe": null,
+      "custoEssencia": 2,
+      "danoEfeito": "1 ajudante que vigia e busca",
+      "descricao": "Você dá corda no seu mascote, que cabe no ombro e tem 10 de vida. Ele voa, vê no seu lugar a até 30 metros e carrega um objeto pequeno; com ele por perto, você tem +2 em Percepção. Se for destruído, você o remonta no próximo descanso.\nJogada: não precisa · Alcance: 30 m · Duração: até descansar",
+      "tags": [
+        "invento",
+        "companheiro"
+      ],
+      "referencia": "D&D 5e, magia Find Familiar e Artífice: Homunculus Servant",
+      "origem": "documento"
+    },
+    {
+      "nome": "Criar",
+      "classes": [
+        "Phaedrus"
+      ],
+      "nivelMinimo": 8,
+      "evoluiDe": null,
+      "custoEssencia": 3,
+      "danoEfeito": "1 objeto pronto na hora",
+      "descricao": "Você monta um objeto simples que duas mãos carreguem: um gancho, um escudo que dá +2 em Bloqueio a um aliado, ou uma armadilha que causa 2d6 em quem pisar. Ele se desfaz no fim do combate. Se gastar 1 Peça, dura até você descansar.\nJogada: não precisa · Alcance: 3 m",
+      "tags": [
+        "invento",
+        "apoio"
+      ],
+      "referencia": "Tormenta20, Inventor: Engenhocas. D&D 5e, Artífice: The Right Tool for the Job",
+      "origem": "documento"
+    },
+    {
+      "nome": "O Mesmo Truque Não",
+      "classes": [
+        "Phaedrus"
+      ],
+      "nivelMinimo": 11,
+      "evoluiDe": null,
+      "custoEssencia": 3,
+      "danoEfeito": "+3 em Esquiva e Reflexo do grupo",
+      "descricao": "Reação: quando um inimigo repete um ataque ou habilidade que você já viu neste combate, você grita o que vai acontecer. Você e até 3 aliados que ouçam têm +3 em Esquiva e Reflexo contra ele. Não serve para algo que você vê pela primeira vez.\nJogada: não precisa · Alcance: 15 m · Duração: só contra esse ataque",
+      "tags": [
+        "saber",
+        "apoio",
+        "reação"
+      ],
+      "referencia": "D&D 5e, Artífice: Flash of Genius",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Recursos",
+      "classes": [
+        "Phaedrus"
+      ],
+      "nivelMinimo": 14,
+      "evoluiDe": null,
+      "custoEssencia": 5,
+      "danoEfeito": "Recupera 2 Peças",
+      "descricao": "Um Phaedrus sempre tem mais um bolso. Você recupera 2 Peças e pode tirar da bolsa um item comum e barato que faria sentido ter comprado. O Mestre diz se faz sentido.\nJogada: não precisa · Alcance: você · Limite: 1 vez por combate",
+      "tags": [
+        "invento"
+      ],
+      "referencia": "Blades in the Dark: itens declarados na hora em que se precisa deles",
+      "origem": "documento"
+    },
+    {
+      "nome": "Lente de Sol",
+      "classes": [
+        "Phaedrus"
+      ],
+      "nivelMinimo": 17,
+      "evoluiDe": null,
+      "custoEssencia": 6,
+      "danoEfeito": "4d6 de luz em linha",
+      "descricao": "Você alinha três lentes e abre a tampa. Tudo na linha sofre 4d6 de luz, com uma jogada para todos. Se gastar 1 Peça, quem for atingido fica também Cego por 1 rodada.\nJogada: B.B.M · Alcance: linha de 15 m",
+      "tags": [
+        "ataque",
+        "área",
+        "sol"
+      ],
+      "referencia": "D&D 5e, Artífice Artilheiro: Eldritch Cannon; magia Sunbeam",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Cúpula de Vidro",
+      "classes": [
+        "Phaedrus"
+      ],
+      "nivelMinimo": 20,
+      "evoluiDe": null,
+      "custoEssencia": 6,
+      "danoEfeito": "Cada golpe no grupo perde 5",
+      "descricao": "Placas finas se abrem em volta de você. Você e os aliados dentro delas perdem 5 a menos de vida em cada golpe. O vidro não se move: quem sair da cúpula perde a proteção. Se gastar 1 Peça, ninguém de fora consegue entrar.\nJogada: não precisa · Alcance: 3 m em volta · Duração: 3 rodadas",
+      "tags": [
+        "defesa",
+        "invento"
+      ],
+      "referencia": "D&D 5e, Artífice Artilheiro: Fortified Position",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Mascote de Guerra",
+      "classes": [
+        "Phaedrus"
+      ],
+      "nivelMinimo": 23,
+      "evoluiDe": "Mascote",
+      "custoEssencia": 8,
+      "danoEfeito": "2d8 de dano por rodada",
+      "descricao": "O mascote desdobra placas, garras e um tamanho que ninguém esperava. Fica com 30 de vida e, uma vez por rodada, ataca com o seu B.B.M e causa 2d8. Quando acaba, volta a caber no ombro e só trabalha de novo depois do descanso.\nJogada: B.B.M, uma por rodada · Alcance: 15 m · Duração: 3 rodadas",
+      "tags": [
+        "ataque",
+        "companheiro"
+      ],
+      "referencia": "D&D 5e, Artífice Battle Smith: Steel Defender",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Asas Emprestadas",
+      "classes": [
+        "Phaedrus"
+      ],
+      "nivelMinimo": 26,
+      "evoluiDe": null,
+      "custoEssencia": 9,
+      "danoEfeito": "Voo de 10 m para até 4 aliados",
+      "descricao": "Você prende nas costas dos outros o que nasceu nas suas. Até 4 aliados voam 10 metros por rodada, e quem já voa ganha mais 10. No fim, todos descem devagar. Em Nova Olimpo, dar asas a gente das terras de baixo é assunto que dá julgamento.\nJogada: não precisa · Alcance: 10 m · Duração: 3 rodadas",
+      "tags": [
+        "movimento",
+        "apoio"
+      ],
+      "referencia": "D&D 5e, magia Fly em vários alvos",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Cópia de Memória",
+      "classes": [
+        "Phaedrus"
+      ],
+      "nivelMinimo": 29,
+      "evoluiDe": null,
+      "custoEssencia": 9,
+      "danoEfeito": "Repete 1 habilidade que viu",
+      "descricao": "Você viu, entendeu e montou. Gaste 2 Peças e repita, por máquina, uma habilidade que alguém usou neste combate, com o seu B.B.M. Só copia habilidade de nível 23 ou menos, e a máquina queima depois do uso.\nJogada: a da habilidade copiada, com B.B.M · Alcance: o da habilidade · Limite: 1 vez por combate",
+      "tags": [
+        "saber",
+        "invento"
+      ],
+      "referencia": "D&D 5e, Artífice: Spell-Storing Item. 13th Age: talentos que imitam o que viram",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Sobrecarga",
+      "classes": [
+        "Phaedrus"
+      ],
+      "nivelMinimo": 32,
+      "evoluiDe": null,
+      "custoEssencia": 11,
+      "danoEfeito": "+2d8 em cada invento de dano",
+      "descricao": "Você tira os limites de tudo o que construiu. Cada habilidade sua que cause dano causa mais 2d8. Quando acaba, as Peças que restarem queimam, e o mascote para até você descansar.\nJogada: não precisa · Alcance: você · Duração: 2 rodadas · Limite: 1 vez por combate",
+      "tags": [
+        "ataque",
+        "preço"
+      ],
+      "referencia": "Tormenta20, Inventor: engenhocas que podem enguiçar",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Obra-Prima",
+      "classes": [
+        "Phaedrus"
+      ],
+      "nivelMinimo": 35,
+      "evoluiDe": null,
+      "custoEssencia": 20,
+      "danoEfeito": "6d10 de luz em área",
+      "descricao": "A máquina que você vem montando desde o primeiro dia, uma peça por vez. Ela junta o sol de Nova Olimpo num ponto e o solta: todos na área sofrem 6d10, e a luz atravessa parede e escudo. Usá-la acaba com a máquina: são 7 dias de trabalho para refazê-la.\nJogada: B.B.M · Alcance: 8 m em volta de um ponto a até 40 m · Limite: 1 vez por combate",
+      "tags": [
+        "ataque",
+        "área",
+        "sol",
+        "preço"
+      ],
+      "referencia": "D&D 5e, magia Sunburst. O preço é regra própria",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Toque de Zayphon",
+      "classes": [
+        "Tyler"
+      ],
+      "nivelMinimo": 1,
+      "evoluiDe": null,
+      "custoEssencia": null,
+      "danoEfeito": "2d8 de energia",
+      "descricao": "Você empurra um pouco da magia para fora da mão e ela acerta 1 alvo. Se ele tiver usado magia desde a sua última vez, você ganha 1 ponto de Zayphon.\nJogada: B.B.M · Alcance: 15 m",
+      "tags": [
+        "ataque"
+      ],
+      "referencia": "D&D 5e, truque Eldritch Blast",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Concentração de Zayphon",
+      "classes": [
+        "Tyler"
+      ],
+      "nivelMinimo": 3,
+      "evoluiDe": null,
+      "custoEssencia": 1,
+      "danoEfeito": "Junta 1d6 de Zayphon",
+      "descricao": "Você fecha os olhos, abre as asas e deixa a magia do lugar entrar. Role 1d6 e guarde esses pontos de Zayphon, até o máximo de 10. Se sofrer dano antes da sua próxima vez, perde metade do que juntou agora.\nJogada: não precisa · Alcance: você · Duração: até o fim do combate",
+      "tags": [
+        "apoio",
+        "zayphon"
+      ],
+      "referencia": "D&D 5e, Feiticeiro: Font of Magic, a reserva à parte",
+      "origem": "documento"
+    },
+    {
+      "nome": "Corpo em Propriedade",
+      "classes": [
+        "Tyler"
+      ],
+      "nivelMinimo": 5,
+      "evoluiDe": null,
+      "custoEssencia": 2,
+      "danoEfeito": "O corpo imita o que toca",
+      "descricao": "Seu corpo toma a propriedade de um material que você toque. Pedra ou metal: +2 em Bloqueio. Água: +2 em Esquiva, e você passa por qualquer fresta. Madeira seca ou papel: você quase não pesa, e uma queda não fere.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas",
+      "tags": [
+        "defesa",
+        "transformação"
+      ],
+      "referencia": "D&D 5e, magia Alter Self. Tormenta20, magia Alterar Tamanho e outras de transmutação",
+      "origem": "documento"
+    },
+    {
+      "nome": "Lança de Zayphon",
+      "classes": [
+        "Tyler"
+      ],
+      "nivelMinimo": 8,
+      "evoluiDe": null,
+      "custoEssencia": 4,
+      "danoEfeito": "4d6 de energia",
+      "descricao": "A magia vira ponta e atravessa 1 alvo. Se você gastar 5 pontos de Zayphon, ela ignora a Defesa e qualquer barreira mágica no caminho.\nJogada: B.B.M · Alcance: 20 m · Sem gastar essência: 2d8",
+      "tags": [
+        "ataque",
+        "zayphon"
+      ],
+      "referencia": "D&D 5e, magia Magic Missile e Feiticeiro: Seeking Spell",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Corpo em Animus",
+      "classes": [
+        "Tyler"
+      ],
+      "nivelMinimo": 11,
+      "evoluiDe": null,
+      "custoEssencia": 4,
+      "danoEfeito": "Cada golpe perde 5, +1d6 na magia",
+      "descricao": "Só funciona com 10 pontos de Zayphon, e gasta todos. Você deixa de ser carne: cada golpe perde 5 de dano, você atravessa paredes finas e as suas habilidades de dano causam mais 1d6. Enquanto durar, não consegue segurar nem empurrar nada, nem ser curado.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas",
+      "tags": [
+        "transformação",
+        "zayphon"
+      ],
+      "referencia": "D&D 5e, magias Gaseous Form e Etherealness",
+      "origem": "documento"
+    },
+    {
+      "nome": "Criar do Zayphon",
+      "classes": [
+        "Tyler"
+      ],
+      "nivelMinimo": 14,
+      "evoluiDe": null,
+      "custoEssencia": 5,
+      "danoEfeito": "1 muro ou objeto com 25 de vida",
+      "descricao": "Você dá forma à magia: um muro de até 6 metros, uma ponte, uma arma, uma porta sem parede. Tem 25 de vida e aguenta o peso de até 5 pessoas. Quando acaba, some sem deixar resto, e o que estiver em cima cai.\nJogada: não precisa · Alcance: 15 m · Duração: 3 rodadas",
+      "tags": [
+        "apoio",
+        "defesa"
+      ],
+      "referencia": "D&D 5e, magias Creation e Wall of Force",
+      "origem": "documento"
+    },
+    {
+      "nome": "Zayphon Aberto",
+      "classes": [
+        "Tyler"
+      ],
+      "nivelMinimo": 17,
+      "evoluiDe": null,
+      "custoEssencia": 11,
+      "danoEfeito": "8d10 de energia em área",
+      "descricao": "Você abre a mão e para de segurar. Tudo na área é atingido pela magia sem forma, que não queima nem gela: desfaz. Objetos comuns e soltos na área viram pó.\nJogada: não precisa · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: 5 m em volta de um ponto a até 25 m · Sem gastar essência: 3d8 em 1 alvo, com B.B.M e sem preparo",
+      "tags": [
+        "ataque",
+        "área"
+      ],
+      "referencia": "D&D 5e, magias Fireball, na forma, e Disintegrate, no efeito",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Engolir a Magia",
+      "classes": [
+        "Tyler"
+      ],
+      "nivelMinimo": 20,
+      "evoluiDe": null,
+      "custoEssencia": 7,
+      "danoEfeito": "Anula 1 magia e junta 1d6 de Zayphon",
+      "descricao": "Reação: quando alguém lança uma magia que você consegue ver, dispute com ele. Se vencer, a magia não acontece, e você guarda 1d6 pontos de Zayphon. Se perder por 5 ou mais, a magia vem para você.\nJogada: B.B.M contra B.B.M · Alcance: 20 m",
+      "tags": [
+        "defesa",
+        "reação",
+        "zayphon"
+      ],
+      "referencia": "D&D 5e, magia Counterspell e Mago Abjurador",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Sair do Corpo",
+      "classes": [
+        "Tyler"
+      ],
+      "nivelMinimo": 23,
+      "evoluiDe": null,
+      "custoEssencia": 9,
+      "danoEfeito": "Suas magias partem de 2 lugares",
+      "descricao": "Você deixa o corpo de pé e sai dele em forma de luz. As suas habilidades podem partir do corpo ou da luz, que voa 15 metros por rodada e atravessa paredes. O corpo fica com -3 em Esquiva e Reflexo; se ele cair, a luz se apaga.\nJogada: não precisa · Alcance: 40 m do corpo · Duração: 3 rodadas",
+      "tags": [
+        "transformação",
+        "movimento"
+      ],
+      "referencia": "D&D 5e, magias Astral Projection e Project Image",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Peso do Céu",
+      "classes": [
+        "Tyler"
+      ],
+      "nivelMinimo": 26,
+      "evoluiDe": null,
+      "custoEssencia": 17,
+      "danoEfeito": "12d10 de energia em área",
+      "descricao": "Você puxa sobre a área o peso que as terras flutuantes seguram há séculos. Todos sofrem o dano e ficam Caídos, e quem voa vai ao chão. Em Corpo em Animus, sofrer dano não interrompe o preparo.\nJogada: não precisa · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: 8 m em volta de um ponto a até 25 m · Sem gastar essência: 4d8 em 1 alvo, com B.B.M e sem preparo",
+      "tags": [
+        "ataque",
+        "área"
+      ],
+      "referencia": "D&D 5e, magias Reverse Gravity e Meteor Swarm",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Magia Não Morre",
+      "classes": [
+        "Tyler"
+      ],
+      "nivelMinimo": 29,
+      "evoluiDe": null,
+      "custoEssencia": 10,
+      "danoEfeito": "Recupera 4d8 de vida",
+      "descricao": "Reação: quando um dano deixaria você com 0 de vida ou menos, o corpo se desfaz em luz e se refaz a até 10 metros. Você recupera 4d8 de vida. Só funciona se tiver ao menos 5 pontos de Zayphon, e gasta todos.\nJogada: não precisa · Alcance: 10 m · Limite: 1 vez por combate",
+      "tags": [
+        "defesa",
+        "reação",
+        "zayphon"
+      ],
+      "referencia": "D&D 5e, Druida e Monge: formas de renascer no nível alto; magia Death Ward",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Domínio Completo",
+      "classes": [
+        "Tyler"
+      ],
+      "nivelMinimo": 32,
+      "evoluiDe": null,
+      "custoEssencia": 13,
+      "danoEfeito": "+3d6 em cada habilidade de dano",
+      "descricao": "Você alcança o que os Tylers procuram: não há mais diferença entre querer e fazer. Suas habilidades de dano causam mais 3d6, e nada interrompe o seu preparo. Quando acaba, a magia o estranha: você não junta Zayphon até descansar.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas · Limite: 1 vez por combate",
+      "tags": [
+        "ataque",
+        "preço"
+      ],
+      "referencia": "D&D 5e, Mago: Spell Mastery",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Ser o Zayphon",
+      "classes": [
+        "Tyler"
+      ],
+      "nivelMinimo": 35,
+      "evoluiDe": null,
+      "custoEssencia": 22,
+      "danoEfeito": "18d10 de energia em área",
+      "descricao": "Por um instante não existe mais Tyler, só magia do tamanho de uma praça. Todos à sua escolha na área sofrem 18d10, e nenhuma barreira mágica fica de pé. Voltar a ter corpo custa caro: toda a essência que lhe restar acaba, e você fica com -3 em B.B.M até descansar.\nJogada: não precisa · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: 12 m em volta de um ponto a até 40 m · Limite: 1 vez por combate",
+      "tags": [
+        "ataque",
+        "área",
+        "preço"
+      ],
+      "referencia": "D&D 5e, magias Meteor Swarm e Wish, no que cobram de quem usa",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Ataque Aéreo",
+      "classes": [
+        "Dialteruz"
+      ],
+      "nivelMinimo": 1,
+      "evoluiDe": null,
+      "custoEssencia": null,
+      "danoEfeito": "-2 em Esquiva do alvo; no mergulho, +1d4",
+      "descricao": "Você ataca 1 alvo de cima, e ele fica com -2 em Esquiva. De mergulho, a queda entra no golpe: some 1d4 ao dano, e o alvo não pode reagir. Depois você pode pousar ou parar no ar, ao lado dele.\nJogada: B.B.A · Alcance: arma · Duração: até a sua próxima vez",
+      "tags": [
+        "ataque",
+        "mergulho"
+      ],
+      "referencia": "D&D 5e, talento Charger, levado ao voo",
+      "origem": "documento"
+    },
+    {
+      "nome": "Arma Ikarúz",
+      "classes": [
+        "Dialteruz"
+      ],
+      "nivelMinimo": 3,
+      "evoluiDe": null,
+      "custoEssencia": 1,
+      "danoEfeito": "+2 em B.B.A e 3 m de alcance",
+      "descricao": "Você destrava a arma do seu povo, leve e com a haste que se alonga. Enquanto durar, a arma na sua mão tem +2 em B.B.A e alcança 3 metros. Pode dobrá-la até caber na manga, e ninguém vê que está armado.\nJogada: não precisa · Alcance: você · Duração: 2 rodadas",
+      "tags": [
+        "ataque",
+        "equipamento"
+      ],
+      "referencia": "D&D 5e, Patrulheiro e armas com Reach. Tormenta20: armas superiores",
+      "origem": "documento"
+    },
+    {
+      "nome": "Onde o Mapa Acaba",
+      "classes": [
+        "Dialteruz"
+      ],
+      "nivelMinimo": 5,
+      "evoluiDe": null,
+      "custoEssencia": null,
+      "danoEfeito": "+1 em Observação e Sobrevivência",
+      "descricao": "Você olha um lugar e sabe por onde se entra, por onde se sai e quem passou. Tem +1 em Observação e Sobrevivência em qualquer lugar. Se houver uma fresta para o Older Side a até 50 metros, você a sente.\nJogada: não precisa · Alcance: você · Passiva: vale sempre e não gasta essência",
+      "tags": [
+        "passiva",
+        "saber",
+        "exploração"
+      ],
+      "referencia": "D&D 5e, Patrulheiro Horizon Walker: Detect Portal",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Voo Solar",
+      "classes": [
+        "Dialteruz"
+      ],
+      "nivelMinimo": 8,
+      "evoluiDe": null,
+      "custoEssencia": 3,
+      "danoEfeito": "Voo em dobro e +1d6 no mergulho",
+      "descricao": "Você bebe a luz e dispara. Seu voo dobra nesta vez, e o próximo mergulho causa mais 1d6. Com sol no céu, quem estiver perto do ponto de partida tem -2 em B.B.A contra você. À noite, só o voo funciona.\nJogada: não precisa · Alcance: você · Duração: até o fim da sua próxima vez",
+      "tags": [
+        "movimento",
+        "sol"
+      ],
+      "referencia": "D&D 5e, Aasimar: Radiant Soul, asas e luz por pouco tempo",
+      "origem": "documento"
+    },
+    {
+      "nome": "Abrir Fresta",
+      "classes": [
+        "Dialteruz"
+      ],
+      "nivelMinimo": 11,
+      "evoluiDe": null,
+      "custoEssencia": 3,
+      "danoEfeito": "Some e reaparece a até 10 m",
+      "descricao": "Você corta o ar do jeito que Alteruz ensinou, entra e sai em outro ponto que conheça ou veja, mesmo atrás de uma parede. Pode sair no alto, pronto para mergulhar. O outro lado cobra a passagem: você perde 1d4 de vida.\nJogada: não precisa · Alcance: 10 m",
+      "tags": [
+        "movimento",
+        "older side"
+      ],
+      "referencia": "D&D 5e, magia Misty Step e Patrulheiro Horizon Walker: Distant Strike",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Erguer e Soltar",
+      "classes": [
+        "Dialteruz"
+      ],
+      "nivelMinimo": 14,
+      "evoluiDe": null,
+      "custoEssencia": 5,
+      "danoEfeito": "+1d8 de dano e Caído",
+      "descricao": "Você agarra 1 alvo do seu tamanho ou pouco maior, sobe com ele e o solta. Se vencer a disputa, ele sofre o dano da arma + 1d8 e fica Caído. Contra alvo grande demais, você só o derruba, sem dano.\nJogada: Atletismo contra Atletismo ou Reflexo · Alcance: corpo a corpo",
+      "tags": [
+        "ataque",
+        "controle"
+      ],
+      "referencia": "D&D 5e, regra de agarrar e queda",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Mergulho de Alteruz",
+      "classes": [
+        "Dialteruz"
+      ],
+      "nivelMinimo": 17,
+      "evoluiDe": null,
+      "custoEssencia": 6,
+      "danoEfeito": "+2d6 de dano em linha",
+      "descricao": "Você desce num ângulo só e passa por todos em uma linha de 10 metros, com uma jogada para todos. Termina no fim da linha e pode subir 5 metros. Fora do mergulho, atinge apenas 1 alvo.\nJogada: B.B.A · Alcance: linha de 10 m",
+      "tags": [
+        "ataque",
+        "área",
+        "mergulho"
+      ],
+      "referencia": "D&D 5e, magia Steel Wind Strike, na ideia do golpe que percorre",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Subir de Novo",
+      "classes": [
+        "Dialteruz"
+      ],
+      "nivelMinimo": 20,
+      "evoluiDe": null,
+      "custoEssencia": 6,
+      "danoEfeito": "+3 em Esquiva e sobe 10 m",
+      "descricao": "Reação: quando alguém o ataca corpo a corpo, você bate as asas e sobe 10 metros. Tem +3 em Esquiva contra esse ataque e os seguintes. Se o ataque errar, a sua próxima investida já conta como mergulho, de qualquer altura.\nJogada: não precisa · Alcance: você · Duração: até a sua próxima vez",
+      "tags": [
+        "defesa",
+        "reação",
+        "movimento"
+      ],
+      "referencia": "D&D 5e, Ladino Batedor: Skirmisher",
+      "origem": "proposta"
+    },
+    {
+      "nome": "O Que Alteruz Viu",
+      "classes": [
+        "Dialteruz"
+      ],
+      "nivelMinimo": 23,
+      "evoluiDe": null,
+      "custoEssencia": 8,
+      "danoEfeito": "+3 em B.B.A contra o que se esconde",
+      "descricao": "Por um momento você enxerga como quem está do outro lado. Tudo o que estiver invisível, escondido ou disfarçado por magia aparece para você, e o grupo tem +3 em B.B.A contra quem você apontar. Olhar tanto cansa: no fim, você tem -2 em Percepção até descansar.\nJogada: não precisa · Alcance: 20 m em volta · Duração: 3 rodadas",
+      "tags": [
+        "saber",
+        "apoio",
+        "older side"
+      ],
+      "referencia": "D&D 5e, magia True Seeing",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Sol em Queda",
+      "classes": [
+        "Dialteruz"
+      ],
+      "nivelMinimo": 26,
+      "evoluiDe": null,
+      "custoEssencia": 9,
+      "danoEfeito": "+3d8 de dano em área",
+      "descricao": "Você sobe até sumir na luz e cai como um pedaço dela. Todos em volta do ponto de queda sofrem o dano, com uma jogada só. Com sol no céu, ficam também Cegos por 1 rodada. Só funciona de mergulho.\nJogada: B.B.A · Alcance: 4 m em volta de onde cair",
+      "tags": [
+        "ataque",
+        "área",
+        "sol",
+        "mergulho"
+      ],
+      "referencia": "D&D 5e, magia Flame Strike, na forma",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Um Pé em Cada Lado",
+      "classes": [
+        "Dialteruz"
+      ],
+      "nivelMinimo": 29,
+      "evoluiDe": null,
+      "custoEssencia": 9,
+      "danoEfeito": "O 1º golpe de cada rodada erra",
+      "descricao": "Metade de você fica no Older Side. O primeiro golpe ou magia contra você em cada rodada encontra a metade errada e não faz nada. No fim de cada vez sua, o outro lado cobra 1d4 de vida.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas",
+      "tags": [
+        "defesa",
+        "older side",
+        "preço"
+      ],
+      "referencia": "D&D 5e, magia Blink e Patrulheiro Horizon Walker: Spectral Defense",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Três Frestas",
+      "classes": [
+        "Dialteruz"
+      ],
+      "nivelMinimo": 32,
+      "evoluiDe": null,
+      "custoEssencia": 11,
+      "danoEfeito": "3 ataques, +1d8 cada",
+      "descricao": "Você abre três frestas em volta do inimigo e sai de cada uma já batendo. São três ataques, em 1 alvo ou em até três, e cada um conta como mergulho. Quando a última se fecha, você perde 2d6 de vida.\nJogada: B.B.A, uma por ataque · Alcance: 15 m · Limite: 1 vez por combate",
+      "tags": [
+        "ataque",
+        "older side",
+        "preço"
+      ],
+      "referencia": "D&D 5e, Patrulheiro Horizon Walker: Distant Strike e a magia Steel Wind Strike",
+      "origem": "proposta"
+    },
+    {
+      "nome": "O Caminho de Alteruz",
+      "classes": [
+        "Dialteruz"
+      ],
+      "nivelMinimo": 35,
+      "evoluiDe": null,
+      "custoEssencia": 20,
+      "danoEfeito": "+5d10 de dano",
+      "descricao": "Você mergulha, atravessa o chão com o alvo e o arrasta pelo caminho que só o seu mestre fez inteiro. Ele sofre o dano e some por 1 rodada; quando volta, está Amedrontado e Caído. Você volta com ele, exausto: tem -3 em B.B.A e Esquiva e não abre frestas até descansar.\nJogada: B.B.A · Alcance: arma · Limite: 1 vez por combate",
+      "tags": [
+        "ataque",
+        "older side",
+        "preço"
+      ],
+      "referencia": "D&D 5e, Bruxo: Hurl Through Hell",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Mirar",
+      "classes": [
+        "Kaymer"
+      ],
+      "nivelMinimo": 1,
+      "evoluiDe": null,
+      "custoEssencia": null,
+      "danoEfeito": "+1d4 de dano e +2 em B.B.A",
+      "descricao": "Você para no ar, prende o fôlego e atira em 1 alvo, com +2 em B.B.A e mais 1d4 de dano. De vento a favor, a flecha ignora cobertura parcial. Mirar exige que você não saia do lugar nesta vez.\nJogada: B.B.A · Alcance: arma",
+      "tags": [
+        "ataque"
+      ],
+      "referencia": "Tormenta20, ação mirar. D&D 5e, talento Sharpshooter",
+      "origem": "documento"
+    },
+    {
+      "nome": "Tiro em Movimento",
+      "classes": [
+        "Kaymer"
+      ],
+      "nivelMinimo": 3,
+      "evoluiDe": null,
+      "custoEssencia": 1,
+      "danoEfeito": "+1d4 de dano e -2 em Esquiva do alvo",
+      "descricao": "Você voa todo o seu deslocamento e atira em qualquer ponto do caminho, antes de continuar. O alvo não sabe de onde vem a flecha: sofre mais 1d4 e fica com -2 em Esquiva. Os inimigos por quem passar não podem reagir a você nesta vez.\nJogada: B.B.A · Alcance: arma · Duração: até a sua próxima vez",
+      "tags": [
+        "ataque",
+        "movimento"
+      ],
+      "referencia": "D&D 5e, Monge: Drunken Technique; monstros com Flyby",
+      "origem": "documento"
+    },
+    {
+      "nome": "Armamento de Ártemis",
+      "classes": [
+        "Kaymer"
+      ],
+      "nivelMinimo": 5,
+      "evoluiDe": null,
+      "custoEssencia": 2,
+      "danoEfeito": "1d8 de corte em até 2 alvos",
+      "descricao": "Uma batida seca solta as adagas presas na ponta das asas. Até 2 alvos ao alcance sofrem 1d8 de corte, com uma jogada para os dois. Serve também como reação, quando alguém chega a 2 metros de você.\nJogada: B.B.A · Alcance: 10 m",
+      "tags": [
+        "ataque",
+        "reação"
+      ],
+      "referencia": "D&D 5e, Patrulheiro: Horde Breaker; monstro manticora: Tail Spike",
+      "origem": "documento"
+    },
+    {
+      "nome": "Ricochetear Flecha",
+      "classes": [
+        "Kaymer"
+      ],
+      "nivelMinimo": 8,
+      "evoluiDe": null,
+      "custoEssencia": 3,
+      "danoEfeito": "+1 ataque em outro alvo, com -2 em Esquiva",
+      "descricao": "A flecha acerta 1 alvo ou uma superfície dura e salta para outro alvo a até 8 metros do primeiro. Role um ataque para cada um. O segundo não conta com cobertura e tem -2 em Esquiva, porque a flecha vem de onde ele não olha.\nJogada: B.B.A, uma por alvo · Alcance: arma",
+      "tags": [
+        "ataque"
+      ],
+      "referencia": "D&D 5e, Arqueiro Arcano: Curving Shot",
+      "origem": "documento"
+    },
+    {
+      "nome": "Asas Abertas",
+      "classes": [
+        "Kaymer"
+      ],
+      "nivelMinimo": 11,
+      "evoluiDe": null,
+      "custoEssencia": 3,
+      "danoEfeito": "+5 m de voo e +2 em Esquiva",
+      "descricao": "Você abre as asas até o limite. Seu voo aumenta 5 metros por rodada e você tem +2 em Esquiva enquanto estiver no ar. Se for agarrado ou preso, o efeito acaba na hora.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas",
+      "tags": [
+        "movimento",
+        "defesa"
+      ],
+      "referencia": "D&D 5e, magia Haste, só na parte do deslocamento",
+      "origem": "documento"
+    },
+    {
+      "nome": "Vigília da Borda",
+      "classes": [
+        "Kaymer"
+      ],
+      "nivelMinimo": 14,
+      "evoluiDe": null,
+      "custoEssencia": 5,
+      "danoEfeito": "+1d6 de dano contra o vigiado",
+      "descricao": "Você escolhe 1 inimigo que veja e não tira mais os olhos dele, como se faz na borda das terras flutuantes. Suas flechas causam mais 1d6 nele, e ele não consegue se esconder de você. Enquanto vigia um, você tem -2 em Percepção contra todos os outros.\nJogada: não precisa · Alcance: 100 m · Duração: 3 rodadas",
+      "tags": [
+        "ataque",
+        "vigia"
+      ],
+      "referencia": "D&D 5e, Patrulheiro: Hunter's Mark. Tormenta20, Caçador: Marca da Presa",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Flechas de Eolo",
+      "classes": [
+        "Kaymer"
+      ],
+      "nivelMinimo": 17,
+      "evoluiDe": null,
+      "custoEssencia": 6,
+      "danoEfeito": "+2d6 de dano de vento",
+      "descricao": "Você se concentra, e o vento carrega a flecha. O custo cobre os primeiros 30 metros; cada 10 metros a mais custam 2 de essência, sem limite de distância enquanto você enxergar o alvo. De vento a favor, a flecha também empurra o alvo 5 metros.\nJogada: B.B.A · Alcance: 30 m, ou mais pagando",
+      "tags": [
+        "ataque",
+        "vento"
+      ],
+      "referencia": "D&D 5e, talento Sharpshooter e Arqueiro Arcano: Arcane Shot",
+      "origem": "documento"
+    },
+    {
+      "nome": "Vento Contrário",
+      "classes": [
+        "Kaymer"
+      ],
+      "nivelMinimo": 20,
+      "evoluiDe": null,
+      "custoEssencia": 6,
+      "danoEfeito": "-3 em B.B.A de quem ataca você",
+      "descricao": "As suas asas passam a bater contra tudo o que vem. Quem atacar você tem -3 em B.B.A, e flechas e outros projéteis caem antes de alcançar os aliados a até 3 metros de você. Batendo assim, as asas não servem ao arco: você não pode usar Flechas de Eolo.\nJogada: não precisa · Alcance: 3 m em volta · Duração: 3 rodadas",
+      "tags": [
+        "defesa",
+        "vento"
+      ],
+      "referencia": "D&D 5e, magias Wind Wall e Warding Wind",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Chuva de Ártemis",
+      "classes": [
+        "Kaymer"
+      ],
+      "nivelMinimo": 23,
+      "evoluiDe": "Armamento de Ártemis",
+      "custoEssencia": 8,
+      "danoEfeito": "3d8 de corte em área",
+      "descricao": "Você passa por cima do inimigo e solta de uma vez todas as adagas das asas. Todos na área sofrem 3d8 de corte, com uma jogada só. Depois disso, as asas ficam nuas: você não usa o Armamento de Ártemis nem esta habilidade até recolher as adagas do chão.\nJogada: B.B.A · Alcance: 6 m em volta de um ponto a até 20 m",
+      "tags": [
+        "ataque",
+        "área"
+      ],
+      "referencia": "D&D 5e, Patrulheiro: Volley e a magia Conjure Barrage",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Dança da Flecha dos Ventos",
+      "classes": [
+        "Kaymer"
+      ],
+      "nivelMinimo": 26,
+      "evoluiDe": null,
+      "custoEssencia": 9,
+      "danoEfeito": "+3d8 de dano em até 4 alvos",
+      "descricao": "Uma flecha só, que o vento não deixa cair. Ela atravessa até 4 alvos, faz a volta e retorna à sua mão, com uma jogada para todos. Enquanto ela dança, você precisa ficar no ar e bater as asas: se estiver no chão, atinge apenas 1 alvo.\nJogada: B.B.A · Alcance: 30 m, com 10 m entre um alvo e outro",
+      "tags": [
+        "ataque",
+        "vento"
+      ],
+      "referencia": "D&D 5e, Arqueiro Arcano: Piercing Arrow e Seeking Arrow",
+      "origem": "documento"
+    },
+    {
+      "nome": "Daqui Ninguém Sobe",
+      "classes": [
+        "Kaymer"
+      ],
+      "nivelMinimo": 29,
+      "evoluiDe": null,
+      "custoEssencia": 9,
+      "danoEfeito": "+2d6 de dano em quem cruzar",
+      "descricao": "Você traça com os olhos uma linha de até 30 metros. O primeiro inimigo que a cruzar em cada rodada leva uma flecha na hora, fora da sua vez, e não avança mais nessa rodada. Enquanto guarda a linha, você não ataca de outro jeito.\nJogada: B.B.A · Alcance: 50 m · Duração: 3 rodadas",
+      "tags": [
+        "ataque",
+        "vigia"
+      ],
+      "referencia": "D&D 5e, ação Ready e talento Sentinel, levados ao arco",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Sol nas Costas",
+      "classes": [
+        "Kaymer"
+      ],
+      "nivelMinimo": 32,
+      "evoluiDe": null,
+      "custoEssencia": 11,
+      "danoEfeito": "+2d8 de dano e -3 no ataque inimigo",
+      "descricao": "Você sobe até ficar entre o sol e os inimigos. Quem olhar para você tem -3 em B.B.A e B.B.M contra você, e as suas flechas causam mais 2d8. Sem sol no céu, só o dano funciona.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas",
+      "tags": [
+        "ataque",
+        "sol"
+      ],
+      "referencia": "D&D 5e, Clérigo da Luz: Warding Flare",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Flecha da Última Fronteira",
+      "classes": [
+        "Kaymer"
+      ],
+      "nivelMinimo": 35,
+      "evoluiDe": null,
+      "custoEssencia": 20,
+      "danoEfeito": "+6d8 de dano",
+      "descricao": "A flecha que se guarda para o dia em que a fronteira cair. Você gasta nela todo o vento das asas e acerta 1 alvo que consiga ver, a qualquer distância, com dano da arma + 6d8, ignorando a Defesa. Depois você desce planando e não voa mais até descansar.\nJogada: B.B.A · Alcance: até onde você enxergar · Limite: 1 vez por combate",
+      "tags": [
+        "ataque",
+        "preço"
+      ],
+      "referencia": "D&D 5e, Ladino Assassino: Death Strike, o tiro único de nível alto. O preço é regra própria",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Desenhar",
+      "classes": [
+        "Shusai"
+      ],
+      "nivelMinimo": 1,
+      "evoluiDe": null,
+      "custoEssencia": null,
+      "danoEfeito": "2d8 de corte",
+      "descricao": "Com três traços no caderno, você solta uma forma de tinta que salta da página e corta 1 alvo. A tinta só vive em superfície que tenha ou já tenha tido vida: pele, couro, madeira, folha. Em pedra ou metal, é só um borrão.\nJogada: B.B.M · Alcance: 15 m",
+      "tags": [
+        "ataque",
+        "tinta"
+      ],
+      "referencia": "D&D 5e, Mago da Order of Scribes: Awakened Spellbook",
+      "origem": "documento"
+    },
+    {
+      "nome": "Concentrar",
+      "classes": [
+        "Shusai"
+      ],
+      "nivelMinimo": 3,
+      "evoluiDe": null,
+      "custoEssencia": 1,
+      "danoEfeito": "+2 em B.B.M no próximo desenho",
+      "descricao": "Você molha o pincel e deixa a mão parar de tremer. O próximo desenho tem +2 em B.B.M e ignora cobertura parcial. Se sofrer dano antes de usá-lo, a mão treme e o efeito se perde.\nJogada: não precisa · Alcance: você · Duração: até o fim da sua próxima vez",
+      "tags": [
+        "apoio"
+      ],
+      "referencia": "D&D 5e, Feiticeiro: Metamagic (Seeking Spell). Tormenta20, ação mirar",
+      "origem": "documento"
+    },
+    {
+      "nome": "Tatuagens Fixas",
+      "classes": [
+        "Shusai"
+      ],
+      "nivelMinimo": 5,
+      "evoluiDe": null,
+      "custoEssencia": null,
+      "danoEfeito": "+1 no lugar onde cada tatuagem vive",
+      "descricao": "Você tem 3 tatuagens vivas no corpo: nos olhos, +1 em Percepção; nas pernas, +1 em Esquiva; nos braços, +1 em Bloqueio. Elas se mexem quando alguém mente ou morre por perto. A que for gasta por outra habilidade some da pele, com o bônus, até você descansar e refazê-la.\nJogada: não precisa · Alcance: você · Passiva: vale sempre e não gasta essência",
+      "tags": [
+        "passiva",
+        "tinta"
+      ],
+      "referencia": "D&D 5e, Tasha's: tatuagens mágicas (Barrier Tattoo e Eldritch Claw Tattoo)",
+      "origem": "documento"
+    },
+    {
+      "nome": "Fera de Tinta",
+      "classes": [
+        "Shusai"
+      ],
+      "nivelMinimo": 8,
+      "evoluiDe": null,
+      "custoEssencia": 4,
+      "danoEfeito": "4d6 de perfuração",
+      "descricao": "Uma tatuagem arranca a si mesma da sua pele, morde 1 alvo e volta molhada. Se o alvo estiver Sangrando ou com a Tinta na Pele, a fera o deixa também Caído.\nJogada: B.B.M · Alcance: 20 m · Sem gastar essência: 2d8",
+      "tags": [
+        "ataque",
+        "tinta"
+      ],
+      "referencia": "D&D 5e, Tasha's: Coiling Grasp Tattoo, a tatuagem que sai do corpo",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Tinta na Pele",
+      "classes": [
+        "Shusai"
+      ],
+      "nivelMinimo": 11,
+      "evoluiDe": null,
+      "custoEssencia": 4,
+      "danoEfeito": "O alvo vira a sua página",
+      "descricao": "A pele do inimigo também é superfície viva. Você o respinga e, enquanto a tinta não seca, os seus desenhos nascem no próprio corpo dele: não há cobertura nem distância, e cada um causa mais 1d6. Ele pode gastar a vez para se lavar ou esfregar a tinta.\nJogada: B.B.M contra Reflexo · Alcance: 15 m · Duração: 3 rodadas",
+      "tags": [
+        "controle",
+        "tinta"
+      ],
+      "referencia": "D&D 5e, Bruxo: Hex",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Amarras de Nanquim",
+      "classes": [
+        "Shusai"
+      ],
+      "nivelMinimo": 14,
+      "evoluiDe": null,
+      "custoEssencia": 5,
+      "danoEfeito": "O alvo não anda",
+      "descricao": "Linhas pretas sobem do chão vivo ou da pele do alvo e se fecham em volta dele. Ele não anda e tem -2 em B.B.A. No começo da vez, pode tentar se soltar com Atletismo ou Arte da Fuga contra o seu B.B.M.\nJogada: B.B.M contra Atletismo ou Arte da Fuga · Alcance: 20 m · Duração: 3 rodadas",
+      "tags": [
+        "controle",
+        "tinta"
+      ],
+      "referencia": "D&D 5e, magias Ensnaring Strike e Evard's Black Tentacles",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Página Arrancada",
+      "classes": [
+        "Shusai"
+      ],
+      "nivelMinimo": 17,
+      "evoluiDe": null,
+      "custoEssencia": 11,
+      "danoEfeito": "8d10 de corte em área",
+      "descricao": "Você passa uma rodada desenhando um bando inteiro no caderno, arranca a página e a solta. Tudo o que estava nela cai sobre a área. A página se desfaz em cinza, e o couro do caderno não cresce de novo.\nJogada: não precisa · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: 5 m em volta de um ponto a até 25 m · Sem gastar essência: 3d8 em 1 alvo, com B.B.M e sem preparo",
+      "tags": [
+        "ataque",
+        "área",
+        "tinta"
+      ],
+      "referencia": "D&D 5e, magias Conjure Animals e Spirit Guardians, o bando que fere em área",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Pele de Outro",
+      "classes": [
+        "Shusai"
+      ],
+      "nivelMinimo": 20,
+      "evoluiDe": null,
+      "custoEssencia": 7,
+      "danoEfeito": "Cada golpe perde 6",
+      "descricao": "Os desenhos se espalham e cobrem o seu corpo como couro. Cada golpe que receber perde 6 de dano, porque é a tinta que sangra. Quando acaba, 1 das suas Tatuagens Fixas está apagada.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas",
+      "tags": [
+        "defesa",
+        "tinta"
+      ],
+      "referencia": "D&D 5e, Tasha's: Absorbing Tattoo e a magia Stoneskin",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Retrato em Couro Humano",
+      "classes": [
+        "Shusai"
+      ],
+      "nivelMinimo": 23,
+      "evoluiDe": null,
+      "custoEssencia": 9,
+      "danoEfeito": "3d6 de dano por rodada",
+      "descricao": "Você desenha o rosto do alvo no caderno, e ele sente cada traço. No começo da vez dele, sofre 3d6; se atacar você, sofre na hora mais 1d6. O retrato só pega quem você já feriu neste combate, e queimar a página acaba com ele.\nJogada: B.B.M contra Auto Controle · Alcance: 20 m · Duração: 3 rodadas",
+      "tags": [
+        "ataque",
+        "maldição"
+      ],
+      "referencia": "D&D 5e, Bruxo: Hexblade's Curse e a magia Hellish Rebuke. Vampiro: Taumaturgia",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Procissão de Tinta",
+      "classes": [
+        "Shusai"
+      ],
+      "nivelMinimo": 26,
+      "evoluiDe": null,
+      "custoEssencia": 17,
+      "danoEfeito": "12d10 em área",
+      "descricao": "Tudo o que você já desenhou sai de uma vez: do caderno, da sua pele e da pele dos mortos no chão. A área inteira é atropelada por ela, e quem sobrar fica Amedrontado. As suas Tatuagens Fixas se apagam todas até você descansar.\nJogada: não precisa · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: 8 m em volta de um ponto a até 25 m · Sem gastar essência: 4d8 em 1 alvo, com B.B.M e sem preparo",
+      "tags": [
+        "ataque",
+        "área",
+        "tinta"
+      ],
+      "referencia": "D&D 5e, magias Spirit Guardians e Weird, o cortejo que fere e apavora",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Era Só um Desenho",
+      "classes": [
+        "Shusai"
+      ],
+      "nivelMinimo": 29,
+      "evoluiDe": null,
+      "custoEssencia": 10,
+      "danoEfeito": "Anula 1 golpe",
+      "descricao": "Reação: quando um golpe acertaria você, quem o recebe é um desenho seu, que se desmancha em tinta. Você surge em outra superfície viva a até 15 metros. Sair do papel dói: você perde 1d6 de vida.\nJogada: não precisa · Alcance: 15 m",
+      "tags": [
+        "defesa",
+        "reação",
+        "movimento"
+      ],
+      "referencia": "D&D 5e, Mago Ilusionista: Illusory Self e a magia Misty Step",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Sangue Irmão",
+      "classes": [
+        "Shusai"
+      ],
+      "nivelMinimo": 32,
+      "evoluiDe": null,
+      "custoEssencia": 13,
+      "danoEfeito": "2 desenhos na mesma vez",
+      "descricao": "Você destampa a tinta mais rara, e ela reconhece o sangue de quem a usa. Nesta vez, faça dois desenhos que causem dano, menos o Ceifador, pagando o custo dos dois e pulando o preparo do segundo. A tinta cobra de volta: você perde 3d6 de vida, e nada reduz essa perda.\nJogada: não precisa · Alcance: você · Limite: 1 vez por combate",
+      "tags": [
+        "ataque",
+        "preço"
+      ],
+      "referencia": "D&D 5e, Feiticeiro: Quickened Spell. O preço em vida lembra a Taumaturgia de Vampiro",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Tatuagem do Ceifador",
+      "classes": [
+        "Shusai"
+      ],
+      "nivelMinimo": 35,
+      "evoluiDe": null,
+      "custoEssencia": 22,
+      "danoEfeito": "10d10 por rodada, por 1d3 rodadas",
+      "descricao": "O selo de Kesenay se abre nas suas costas, e o Ceifador desce dele. Role 1d3: é por quantas rodadas ele fica. Em cada uma, corta 1 alvo à sua escolha em 10d10; quem chegar a 0 de vida por ele não pode ser reerguido neste combate. Antes de voltar ao selo, ele cobra a foice: você perde 6d6 de vida, e nada reduz essa perda.\nJogada: B.B.M, uma por rodada · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: 20 m · Limite: 1 vez por combate",
+      "tags": [
+        "ataque",
+        "preço",
+        "tinta"
+      ],
+      "referencia": "D&D 5e, magias Finger of Death e Power Word Kill. Ordem Paranormal: rituais de Morte",
+      "origem": "documento"
+    },
+    {
+      "nome": "Corte Discreto",
+      "classes": [
+        "Yliako"
+      ],
+      "nivelMinimo": 1,
+      "evoluiDe": null,
+      "custoEssencia": null,
+      "danoEfeito": "-2 em Bloqueio e prova o sangue",
+      "descricao": "Um corte pequeno, quase um esbarrão. O alvo fica com -2 em Bloqueio, e a sua lâmina guarda o sangue dele: até o fim do combate, as suas maldições pegam nele. Se ele não tinha percebido que você era inimigo, some 1d4 ao dano.\nJogada: B.B.A · Alcance: arma · Duração: até a sua próxima vez",
+      "tags": [
+        "ataque",
+        "sangue"
+      ],
+      "referencia": "D&D 5e, Ladino Assassino: Assassinate",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Bloody Curse",
+      "classes": [
+        "Yliako"
+      ],
+      "nivelMinimo": 3,
+      "evoluiDe": null,
+      "custoEssencia": 1,
+      "danoEfeito": "1d3 de dano por rodada e Sangrando",
+      "descricao": "Você acelera o sangue de quem já provou. As veias não aguentam e se rompem: o alvo sofre 1d3 no começo de cada vez dele, e fica Sangrando se ainda não estiver. É requisito das outras maldições desta classe.\nJogada: B.B.M contra Resistência · Alcance: 15 m · Duração: 3 rodadas",
+      "tags": [
+        "maldição",
+        "sangue"
+      ],
+      "referencia": "D&D 5e, Blood Hunter: Blood Curses. Vampiro, Taumaturgia: Caldeirão de Sangue",
+      "origem": "documento"
+    },
+    {
+      "nome": "Fluxo Lento",
+      "classes": [
+        "Yliako"
+      ],
+      "nivelMinimo": 5,
+      "evoluiDe": null,
+      "custoEssencia": 2,
+      "danoEfeito": "Recupera 1d4 de vida",
+      "descricao": "A mesma arte, virada para dentro. Você diminui o próprio fluxo, para de Sangrar e aumenta o volume do sangue que restou, recuperando 1d4. Fora do combate, pode fazer isso por outra pessoa, se ela deixar que você prove o sangue dela.\nJogada: não precisa · Alcance: você",
+      "tags": [
+        "cura",
+        "sangue"
+      ],
+      "referencia": "Ordem Paranormal, rituais de Sangue, na ideia do corpo que se refaz",
+      "origem": "documento"
+    },
+    {
+      "nome": "Roubo do Tempo",
+      "classes": [
+        "Yliako"
+      ],
+      "nivelMinimo": 8,
+      "evoluiDe": null,
+      "custoEssencia": 3,
+      "danoEfeito": "+3 em Esquiva e anda 5 m",
+      "descricao": "Reação: você para o tempo por milésimos de segundo. Ninguém percebe; só acham que é rápido demais. Tem +3 em Esquiva contra o ataque que vem e anda 5 metros sem que reajam.\nJogada: não precisa · Alcance: você · Duração: até a sua próxima vez",
+      "tags": [
+        "defesa",
+        "reação",
+        "tempo"
+      ],
+      "referencia": "D&D 5e, Ladino: Uncanny Dodge e a magia Haste",
+      "origem": "documento"
+    },
+    {
+      "nome": "Sangue Envenenado",
+      "classes": [
+        "Yliako"
+      ],
+      "nivelMinimo": 11,
+      "evoluiDe": null,
+      "custoEssencia": 3,
+      "danoEfeito": "1d6 por rodada e paralisa um membro",
+      "descricao": "Exige Bloody Curse ativa no alvo. O sangue vira veneno e para onde você mandar: na perna, o alvo anda metade; no braço, tem -2 em B.B.A; na garganta, não fala. Ele sofre 1d6 no começo de cada vez.\nJogada: B.B.M contra Resistência · Alcance: 15 m · Duração: 3 rodadas",
+      "tags": [
+        "maldição",
+        "sangue",
+        "controle"
+      ],
+      "referencia": "D&D 5e, Blood Hunter: Blood Curse of Binding",
+      "origem": "documento"
+    },
+    {
+      "nome": "Morte Renascente",
+      "classes": [
+        "Yliako"
+      ],
+      "nivelMinimo": 14,
+      "evoluiDe": null,
+      "custoEssencia": 5,
+      "danoEfeito": "Desacordado por 1d3 rodadas",
+      "descricao": "O coração do alvo para, e quem está em volta jura que ele morreu. Só pega em quem está com metade da vida ou menos e já provou a sua lâmina. Ele acorda antes se sofrer dano e, quando acorda, está Amedrontado: lembra do que viu. Fora do combate, você pode usá-la em si mesmo para se passar por morto por 1 hora.\nJogada: B.B.M contra Resistência · Alcance: 10 m",
+      "tags": [
+        "controle",
+        "sangue"
+      ],
+      "referencia": "D&D 5e, magias Feign Death e Sleep",
+      "origem": "documento"
+    },
+    {
+      "nome": "Contrato de Sangue",
+      "classes": [
+        "Yliako"
+      ],
+      "nivelMinimo": 17,
+      "evoluiDe": null,
+      "custoEssencia": 6,
+      "danoEfeito": "+1d8 de dano contra 1 alvo",
+      "descricao": "Você diz o nome do alvo, ou o motivo do serviço, e fecha o contrato com uma gota sua. Seus golpes contra ele causam mais 1d8, e você sabe em que direção ele está. Se você desistir ou aceitar pagamento dele, o contrato cobra: você perde 2d6 de vida.\nJogada: não precisa · Alcance: 30 m · Duração: até o alvo cair ou o combate acabar",
+      "tags": [
+        "ataque",
+        "preço"
+      ],
+      "referencia": "D&D 5e, Paladino: Vow of Enmity; Patrulheiro: Hunter's Mark",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Dívida de Sangue",
+      "classes": [
+        "Yliako"
+      ],
+      "nivelMinimo": 20,
+      "evoluiDe": null,
+      "custoEssencia": 6,
+      "danoEfeito": "Metade do dano volta para o alvo",
+      "descricao": "Reação: quando você sofre dano, o sangue que você provou paga a metade. Escolha um inimigo que esteja com a sua Bloody Curse: ele sofre a parte que você deixou de sofrer.\nJogada: não precisa · Alcance: 15 m",
+      "tags": [
+        "defesa",
+        "reação",
+        "sangue"
+      ],
+      "referencia": "D&D 5e, magias Warding Bond e Hellish Rebuke",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Entre Dois Segundos",
+      "classes": [
+        "Yliako"
+      ],
+      "nivelMinimo": 23,
+      "evoluiDe": null,
+      "custoEssencia": 8,
+      "danoEfeito": "2 ataques, +1d6 cada",
+      "descricao": "Você rouba tempo bastante para dois golpes, e quem olha vê um. Os dois ataques são contra o mesmo alvo, que não pode reagir a nenhum. Exige ter usado Roubo do Tempo neste combate, porque é dele que vem o instante guardado.\nJogada: B.B.A, uma por ataque · Alcance: arma",
+      "tags": [
+        "ataque",
+        "tempo"
+      ],
+      "referencia": "D&D 5e, Samurai: Rapid Strike",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Veias Abertas",
+      "classes": [
+        "Yliako"
+      ],
+      "nivelMinimo": 26,
+      "evoluiDe": "Bloody Curse",
+      "custoEssencia": 9,
+      "danoEfeito": "4d8 de dano e Sangrando 2 vezes",
+      "descricao": "A Bloody Curse no limite: não acelera mais o sangue, expulsa. O alvo sofre 4d8 e fica Sangrando 2 vezes. Se isso o deixar com 0 de vida e ele sobreviver, a marca é para sempre: o Mestre escolhe um membro que nunca volta a ser o mesmo.\nJogada: B.B.M contra Resistência · Alcance: 15 m",
+      "tags": [
+        "maldição",
+        "sangue",
+        "preço"
+      ],
+      "referencia": "Vampiro, Taumaturgia: Caldeirão de Sangue",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Volume",
+      "classes": [
+        "Yliako"
+      ],
+      "nivelMinimo": 29,
+      "evoluiDe": "Fluxo Lento",
+      "custoEssencia": 9,
+      "danoEfeito": "Recupera 3d6 de vida",
+      "descricao": "O sangue que o inimigo perdeu ainda serve. Você o puxa do chão e do ar para dentro de si, recupera 3d6 de vida e deixa de estar Envenenado e Sangrando. Precisa haver alguém Sangrando a até 15 metros, inimigo ou aliado; essa pessoa sente frio, mas não sofre dano.\nJogada: não precisa · Alcance: você · Limite: 1 vez por combate",
+      "tags": [
+        "cura",
+        "sangue"
+      ],
+      "referencia": "D&D 5e, magia Vampiric Touch",
+      "origem": "proposta"
+    },
+    {
+      "nome": "O Segundo que Falta",
+      "classes": [
+        "Yliako"
+      ],
+      "nivelMinimo": 32,
+      "evoluiDe": null,
+      "custoEssencia": 11,
+      "danoEfeito": "1 vez inteira só sua",
+      "descricao": "Você para o tempo por um segundo completo. Tem mais uma vez agora: pode andar, agir e usar outra habilidade, pagando por ela. O tempo roubado sai de você: perde 2d6 de vida, e um fio de cabelo seu fica branco para sempre.\nJogada: não precisa · Alcance: você · Limite: 1 vez por combate",
+      "tags": [
+        "tempo",
+        "preço"
+      ],
+      "referencia": "D&D 5e, magia Time Stop e Guerreiro: Action Surge",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Última Gota",
+      "classes": [
+        "Yliako"
+      ],
+      "nivelMinimo": 35,
+      "evoluiDe": null,
+      "custoEssencia": 20,
+      "danoEfeito": "+5d10 de dano",
+      "descricao": "Você encosta a lâmina e chama o sangue inteiro de uma vez. Só funciona em quem está Sangrando; o alvo sofre o dano da arma + 5d10. Para puxar tanto sangue é preciso dar o seu: você perde 3d6 de vida antes do golpe, e nada reduz essa perda.\nJogada: B.B.A · Alcance: arma · Limite: 1 vez por combate",
+      "tags": [
+        "ataque",
+        "sangue",
+        "preço"
+      ],
+      "referencia": "D&D 5e, Ladino Assassino: Death Strike. Ordem Paranormal: rituais de Sangue, que cobram em vida",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Primeira Colheita",
+      "classes": [
+        "O Coletor"
+      ],
+      "nivelMinimo": 1,
+      "evoluiDe": null,
+      "custoEssencia": null,
+      "danoEfeito": "2d8 de energia e enche 1 vidro",
+      "descricao": "Você abre a tampa e puxa o que o alvo tem de solto. Ele sofre 2d8, e o seu vidro da energia fica cheio. Cada vidro guarda só 1 dose; colher de novo não junta duas.\nJogada: B.B.M · Alcance: 15 m",
+      "tags": [
+        "ataque",
+        "vidro"
+      ],
+      "referencia": "D&D 5e, truque Chill Touch",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Proteção Natural",
+      "classes": [
+        "O Coletor"
+      ],
+      "nivelMinimo": 3,
+      "evoluiDe": null,
+      "custoEssencia": null,
+      "danoEfeito": "+1 em Bloqueio com 1 vidro cheio",
+      "descricao": "O que você carrega protege quem o carrega. Você tem +1 em Bloqueio enquanto pelo menos 1 dos vidros estiver cheio. Se alguém tentar roubar um deles, você acorda, sente ou percebe, esteja onde estiver.\nJogada: não precisa · Alcance: você · Passiva: vale sempre e não gasta essência",
+      "tags": [
+        "passiva",
+        "defesa",
+        "vidro"
+      ],
+      "referencia": "D&D 5e, magia Mage Armor",
+      "origem": "documento"
+    },
+    {
+      "nome": "Drenar Memórias",
+      "classes": [
+        "O Coletor"
+      ],
+      "nivelMinimo": 5,
+      "evoluiDe": null,
+      "custoEssencia": 2,
+      "danoEfeito": "Toma 1 lembrança e enche 1 vidro",
+      "descricao": "Você toca a mente de 1 alvo e tira dela uma lembrança dos últimos 7 dias, que passa a ser sua. O vidro do conhecimento fica cheio. O alvo sente o buraco: não se lembra mais daquilo e tem -2 em B.B.M.\nJogada: B.B.M contra Auto Controle · Alcance: 10 m · Duração: 2 rodadas; a lembrança não volta",
+      "tags": [
+        "saber",
+        "vidro"
+      ],
+      "referencia": "D&D 5e, magias Detect Thoughts e Modify Memory",
+      "origem": "documento"
+    },
+    {
+      "nome": "Colheita de Vida",
+      "classes": [
+        "O Coletor"
+      ],
+      "nivelMinimo": 8,
+      "evoluiDe": null,
+      "custoEssencia": 4,
+      "danoEfeito": "4d6 de dano, recupera 1d6",
+      "descricao": "Você puxa a vida de 1 alvo por um fio que só vocês dois enxergam. Ele sofre 4d6, você recupera 1d6, e o vidro da vida fica cheio.\nJogada: B.B.M · Alcance: 20 m · Sem gastar essência: 2d8, sem recuperar vida",
+      "tags": [
+        "ataque",
+        "vidro"
+      ],
+      "referencia": "D&D 5e, magia Vampiric Touch",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Dizer a Verdade",
+      "classes": [
+        "O Coletor"
+      ],
+      "nivelMinimo": 11,
+      "evoluiDe": null,
+      "custoEssencia": 4,
+      "danoEfeito": "3 perguntas sem mentira",
+      "descricao": "Exige o vidro do conhecimento cheio, e o esvazia. O alvo responde a até 3 perguntas suas dizendo o que acredita ser verdade; ele pode estar enganado. Se tentar mentir, sofre 2d6 e a mentira sai pela boca como sangue. Calar é permitido, e também diz alguma coisa.\nJogada: B.B.M contra Auto Controle · Alcance: 3 m · Duração: 1 minuto",
+      "tags": [
+        "saber",
+        "vidro"
+      ],
+      "referencia": "D&D 5e, magia Zone of Truth",
+      "origem": "documento"
+    },
+    {
+      "nome": "Memória Sanguínea",
+      "classes": [
+        "O Coletor"
+      ],
+      "nivelMinimo": 14,
+      "evoluiDe": null,
+      "custoEssencia": 5,
+      "danoEfeito": "+5 em 1 aptidão e vê o passado",
+      "descricao": "O sangue lembra. Tocando o sangue de alguém, vivo ou morto, você vê a última hora que ele viveu. Escolha uma aptidão que essa pessoa tinha: você tem +5 nela, como se fossem as mãos dela.\nJogada: não precisa · Alcance: toque · Duração: 10 minutos",
+      "tags": [
+        "saber"
+      ],
+      "referencia": "D&D 5e, magia Speak with Dead. Ordem Paranormal, rituais de Conhecimento",
+      "origem": "documento"
+    },
+    {
+      "nome": "Quebrar o Vidro",
+      "classes": [
+        "O Coletor"
+      ],
+      "nivelMinimo": 17,
+      "evoluiDe": null,
+      "custoEssencia": 11,
+      "danoEfeito": "8d10 de energia em área",
+      "descricao": "Exige o vidro da energia cheio. Você o aquece na mão até trincar e o joga: o que estava preso sai todo de uma vez, com raiva. O vidro quebrado volta inteiro ao cinto no próximo descanso, e até lá você só tem os outros dois.\nJogada: não precisa · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: 5 m em volta de um ponto a até 25 m · Sem gastar essência: 3d8 em 1 alvo, com B.B.M e sem preparo nem vidro",
+      "tags": [
+        "ataque",
+        "área",
+        "vidro"
+      ],
+      "referencia": "D&D 5e, Artífice Alquimista e a magia Fireball, na forma",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Beber o Vidro",
+      "classes": [
+        "O Coletor"
+      ],
+      "nivelMinimo": 20,
+      "evoluiDe": null,
+      "custoEssencia": 7,
+      "danoEfeito": "Usa 1 vidro cheio em si",
+      "descricao": "Beba um vidro cheio, que se esvazia, e receba o que havia nele: vida, recupera 2d8; conhecimento, +3 no próximo teste de qualquer aptidão; energia, +1d6 na próxima habilidade de dano. O gosto é da pessoa de quem veio, e por um instante você sente o que ela sentia.\nJogada: não precisa · Alcance: você",
+      "tags": [
+        "cura",
+        "vidro"
+      ],
+      "referencia": "D&D 5e, Artífice Alquimista: Experimental Elixir",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Colher um Dom",
+      "classes": [
+        "O Coletor"
+      ],
+      "nivelMinimo": 23,
+      "evoluiDe": null,
+      "custoEssencia": 9,
+      "danoEfeito": "Tira 1 habilidade do alvo",
+      "descricao": "Você viu o alvo usar uma habilidade neste combate, e agora a quer. Se vencer, ele não consegue usá-la enquanto durar, e você pode usá-la 1 vez, com o seu B.B.M, sem pagar por ela. Só vale para habilidade de nível 20 ou menos.\nJogada: B.B.M contra B.B.M · Alcance: 15 m · Duração: 3 rodadas · Limite: 1 vez por combate",
+      "tags": [
+        "controle",
+        "saber"
+      ],
+      "referencia": "D&D 5e, Ladino Trapaceiro Arcano: Spell Thief",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Campo de Colheita",
+      "classes": [
+        "O Coletor"
+      ],
+      "nivelMinimo": 26,
+      "evoluiDe": null,
+      "custoEssencia": 17,
+      "danoEfeito": "12d10 de dano em área, recupera 2d8",
+      "descricao": "A área inteira se dobra na sua direção, como capim. Todos sofrem 12d10, você recupera 2d8, e os três vidros que estiverem inteiros ficam cheios. Aliados na área também são colhidos: a magia não sabe de que lado eles estão.\nJogada: não precisa · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: 6 m em volta de um ponto a até 25 m · Sem gastar essência: 4d8 em 1 alvo, com B.B.M e sem preparo",
+      "tags": [
+        "ataque",
+        "área",
+        "cura",
+        "vidro"
+      ],
+      "referencia": "D&D 5e, magias Circle of Death e Horrid Wilting",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Vida Guardada",
+      "classes": [
+        "O Coletor"
+      ],
+      "nivelMinimo": 29,
+      "evoluiDe": null,
+      "custoEssencia": 10,
+      "danoEfeito": "Recupera 4d8 de vida",
+      "descricao": "Reação: quando um dano deixaria você com 0 de vida ou menos, o vidro da vida se parte sozinho, e a vida de outro ocupa o seu lugar. Você recupera 4d8. Exige o vidro cheio; ele só volta quando você descansar, e até lá você sonha acordado com quem morreu por você.\nJogada: não precisa · Alcance: você · Limite: 1 vez por combate",
+      "tags": [
+        "cura",
+        "reação",
+        "vidro"
+      ],
+      "referencia": "D&D 5e, magia Death Ward",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Acervo Aberto",
+      "classes": [
+        "O Coletor"
+      ],
+      "nivelMinimo": 32,
+      "evoluiDe": null,
+      "custoEssencia": 13,
+      "danoEfeito": "+3d6 no dano e vidros que não esvaziam",
+      "descricao": "Você destampa tudo o que já juntou na vida. Os três vidros contam como cheios e não se esvaziam, e as suas habilidades de dano causam mais 3d6. O acervo se mistura: no fim, você esquece uma lembrança sua, escolhida pelo Mestre, e nunca mais a recupera sozinho.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas · Limite: 1 vez por combate",
+      "tags": [
+        "ataque",
+        "vidro",
+        "preço"
+      ],
+      "referencia": "D&D 5e, Mago: Arcane Recovery e Spell Mastery. O preço é regra própria",
+      "origem": "proposta"
+    },
+    {
+      "nome": "A Peça que Faltava",
+      "classes": [
+        "O Coletor"
+      ],
+      "nivelMinimo": 35,
+      "evoluiDe": null,
+      "custoEssencia": 22,
+      "danoEfeito": "18d10 de dano em 1 alvo",
+      "descricao": "Você abre o quarto vidro, o que ninguém sabia que existia, e chama para dentro dele uma pessoa inteira. O alvo sofre 18d10; se morrer, fica no vidro, e uma vez por dia responde a uma pergunta sua. Quem está preso não pode ser trazido de volta até você soltá-lo, e você carrega o peso: a sua vida máxima fica 5 menor enquanto o vidro estiver ocupado.\nJogada: B.B.M contra Auto Controle · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: 15 m · Limite: 1 vez por combate",
+      "tags": [
+        "ataque",
+        "saber",
+        "preço"
+      ],
+      "referencia": "D&D 5e, magias Soul Cage e Trap the Soul",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Cobrança",
+      "classes": [
+        "Noel"
+      ],
+      "nivelMinimo": 1,
+      "evoluiDe": null,
+      "custoEssencia": null,
+      "danoEfeito": "2d8 de dano na mente",
+      "descricao": "Você lembra a 1 alvo o quanto ele precisa de alguém, e dói. Ele sofre 2d8. Se for seu Dependente, não há cobertura, parede nem distância que o esconda de você.\nJogada: B.B.M · Alcance: 15 m",
+      "tags": [
+        "ataque"
+      ],
+      "referencia": "D&D 5e, truque Vicious Mockery e magia Dissonant Whispers",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Amaldiçoar com Cura",
+      "classes": [
+        "Noel"
+      ],
+      "nivelMinimo": 3,
+      "evoluiDe": null,
+      "custoEssencia": 1,
+      "danoEfeito": "Recupera 1d6 agora, perde o dobro depois",
+      "descricao": "Você fecha a ferida de alguém com um toque gentil, e ele recupera 1d6 de vida. Depois de 2 rodadas a cura acaba e leva o dobro do que deu. Quem é curado vira seu Dependente. Em um aliado, serve para ganhar tempo; em um inimigo ferido, serve para matá-lo.\nJogada: não precisa; se o alvo recusar, B.B.M contra Auto Controle · Alcance: toque · Duração: 2 rodadas",
+      "tags": [
+        "cura",
+        "maldição"
+      ],
+      "referencia": "D&D 5e, magia Aid ao contrário. A cobrança é do documento",
+      "origem": "documento"
+    },
+    {
+      "nome": "Presentear com Poder",
+      "classes": [
+        "Noel"
+      ],
+      "nivelMinimo": 5,
+      "evoluiDe": null,
+      "custoEssencia": 2,
+      "danoEfeito": "+1d3 em ataques e testes",
+      "descricao": "Você oferece poder a 1 pessoa ou animal que queira aceitar. Ela soma 1d3 aos ataques, ao dano e aos testes, e vira sua Dependente. Mesmo depois que o efeito passa, ela sente falta: quando você fala, tem vontade de concordar, e você tem +2 em Blefar e Diplomacia com ela.\nJogada: não precisa · Alcance: 10 m · Duração: 3 rodadas",
+      "tags": [
+        "apoio"
+      ],
+      "referencia": "D&D 5e, Bardo: Bardic Inspiration. Vampiro: Laço de Sangue",
+      "origem": "documento"
+    },
+    {
+      "nome": "Puxar o Fio",
+      "classes": [
+        "Noel"
+      ],
+      "nivelMinimo": 8,
+      "evoluiDe": null,
+      "custoEssencia": 4,
+      "danoEfeito": "4d6 de dano e move o alvo",
+      "descricao": "Você fecha a mão no ar e puxa. O alvo sofre 4d6. Se for seu Dependente, ele também anda até 5 metros para onde você quiser, mesmo para um precipício.\nJogada: B.B.M · Alcance: 20 m · Sem gastar essência: 2d8",
+      "tags": [
+        "ataque",
+        "controle"
+      ],
+      "referencia": "D&D 5e, magia Dissonant Whispers",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Criar Item de Poder",
+      "classes": [
+        "Noel"
+      ],
+      "nivelMinimo": 11,
+      "evoluiDe": null,
+      "custoEssencia": 4,
+      "danoEfeito": "+2 em B.B.A ou B.B.M a quem usar",
+      "descricao": "Você sopra dentro de um objeto comum, e ele passa a valer muito. Quem o usar tem +2 em B.B.A ou em B.B.M, à sua escolha quando o cria, e vira seu Dependente ao tocá-lo. No fim, o objeto vira pó. Pode deixá-lo onde um inimigo vá achar.\nJogada: não precisa · Alcance: toque · Duração: 1 hora, ou 3 rodadas depois do primeiro uso",
+      "tags": [
+        "apoio",
+        "item"
+      ],
+      "referencia": "D&D 5e, magias Magic Weapon e Nystul's Magic Aura",
+      "origem": "documento"
+    },
+    {
+      "nome": "Tomar de Volta",
+      "classes": [
+        "Noel"
+      ],
+      "nivelMinimo": 14,
+      "evoluiDe": null,
+      "custoEssencia": 5,
+      "danoEfeito": "-3 em B.B.A e B.B.M de 1 Dependente",
+      "descricao": "O que você deu, você tira, e leva junto um pouco do que já era da pessoa. O Dependente tem -3 em B.B.A e B.B.M, e o próximo presente que você der a alguém vale o dobro. Só funciona em quem recebeu algo de você.\nJogada: B.B.M contra Auto Controle · Alcance: 30 m · Duração: 2 rodadas",
+      "tags": [
+        "controle",
+        "maldição"
+      ],
+      "referencia": "D&D 5e, Bardo dos Sussurros e magia Ray of Enfeeblement",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Banquete dos Ingratos",
+      "classes": [
+        "Noel"
+      ],
+      "nivelMinimo": 17,
+      "evoluiDe": null,
+      "custoEssencia": 11,
+      "danoEfeito": "8d10 de dano em área",
+      "descricao": "Você abre os braços e oferece tudo a todos. Quem está na área recebe poder demais, de uma vez, e o corpo não aguenta. Quem sobreviver pode escolher: virar seu Dependente ou ficar Atordoado por 1 rodada.\nJogada: não precisa · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: 5 m em volta de um ponto a até 25 m · Sem gastar essência: 3d8 em 1 alvo, com B.B.M e sem preparo",
+      "tags": [
+        "ataque",
+        "área"
+      ],
+      "referencia": "D&D 5e, magia Synaptic Static",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Zumbi de Presente",
+      "classes": [
+        "Noel"
+      ],
+      "nivelMinimo": 20,
+      "evoluiDe": null,
+      "custoEssencia": 7,
+      "danoEfeito": "1 Dependente obedece a você",
+      "descricao": "Só pega em um Dependente com metade da vida ou menos, ou que tenha morrido neste combate. Os olhos dele se apagam, e ele passa a servir: anda, carrega e ataca 1 vez por rodada com o seu B.B.M, causando 1d10. Se estava vivo, volta a si no fim e se lembra de tudo.\nJogada: B.B.M contra Auto Controle · Alcance: 20 m · Duração: 3 rodadas",
+      "tags": [
+        "controle",
+        "companheiro"
+      ],
+      "referencia": "D&D 5e, magias Dominate Person e Animate Dead",
+      "origem": "documento"
+    },
+    {
+      "nome": "Por Favor, no Meu Lugar",
+      "classes": [
+        "Noel"
+      ],
+      "nivelMinimo": 23,
+      "evoluiDe": null,
+      "custoEssencia": 9,
+      "danoEfeito": "O dano vai para 1 Dependente",
+      "descricao": "Reação: quando um golpe acertaria você, um Dependente a até 10 metros se põe na frente e sofre todo o dano. Você nem precisou pedir. Se era um aliado de verdade, ele deixa de ser Dependente na hora e não aceita mais nada de você até descansar.\nJogada: não precisa; se o alvo resistir, B.B.M contra Auto Controle · Alcance: 10 m",
+      "tags": [
+        "defesa",
+        "reação",
+        "controle"
+      ],
+      "referencia": "D&D 5e, Mago Encantador: Instinctive Charm",
+      "origem": "proposta"
+    },
+    {
+      "nome": "A Conta Chega",
+      "classes": [
+        "Noel"
+      ],
+      "nivelMinimo": 26,
+      "evoluiDe": null,
+      "custoEssencia": 17,
+      "danoEfeito": "12d10 de dano em área",
+      "descricao": "Você escolhe um Dependente e cobra tudo por meio dele. A dor sai do corpo dele e alcança quem estiver em volta; ele próprio sofre só metade. Sem nenhum Dependente à vista, a magia parte de você, e é você quem fica com a metade.\nJogada: não precisa · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: 6 m em volta do Dependente, a até 50 m · Sem gastar essência: 4d8 em 1 alvo, com B.B.M e sem preparo",
+      "tags": [
+        "ataque",
+        "área",
+        "preço"
+      ],
+      "referencia": "D&D 5e, magia Circle of Death; o centro na vítima é regra própria",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Cura de Mil Favores",
+      "classes": [
+        "Noel"
+      ],
+      "nivelMinimo": 29,
+      "evoluiDe": "Amaldiçoar com Cura",
+      "custoEssencia": 10,
+      "danoEfeito": "Recupera 6d8 agora, perde o dobro depois",
+      "descricao": "A mesma gentileza, sem limite. O alvo recupera 6d8 de vida, mesmo caído com 0, e vira seu Dependente. Depois de 3 rodadas, perde o dobro do que recebeu. Você pode perdoar a dívida, mas aí quem a paga é você, pela metade.\nJogada: não precisa; se o alvo recusar, B.B.M contra Auto Controle · Alcance: 10 m · Duração: 3 rodadas · Limite: 1 vez por combate",
+      "tags": [
+        "cura",
+        "maldição",
+        "preço"
+      ],
+      "referencia": "D&D 5e, magias Heal e Contagion, uma dentro da outra",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Todos os Meus Queridos",
+      "classes": [
+        "Noel"
+      ],
+      "nivelMinimo": 32,
+      "evoluiDe": null,
+      "custoEssencia": 13,
+      "danoEfeito": "Até 3 Dependentes cumprem 1 ordem",
+      "descricao": "Você fala baixo, e todos os seus Dependentes escutam. Cada um cumpre uma ordem curta na hora, fora da vez dele: atacar alguém, largar a arma, abrir o portão, ficar parado. Uma ordem de se matar não funciona e quebra o fio.\nJogada: B.B.M contra Auto Controle, uma jogada para todos · Alcance: 50 m · Limite: 1 vez por combate",
+      "tags": [
+        "controle"
+      ],
+      "referencia": "D&D 5e, magia Mass Suggestion. Vampiro, Dominação",
+      "origem": "proposta"
+    },
+    {
+      "nome": "O Maior dos Presentes",
+      "classes": [
+        "Noel"
+      ],
+      "nivelMinimo": 35,
+      "evoluiDe": null,
+      "custoEssencia": 22,
+      "danoEfeito": "18d10 de dano em 1 alvo",
+      "descricao": "Você dá a 1 alvo todo o poder que ele sempre quis. Por um instante ele é maior do que qualquer um ali, e então se rompe: sofre 18d10. Se morrer, levanta-se como seu zumbi até o fim do combate. Quem dá tudo fica sem nada: todos os seus Dependentes se libertam, sabem o que você fez, e você não dá presentes até descansar.\nJogada: B.B.M contra Auto Controle · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: 20 m · Limite: 1 vez por combate",
+      "tags": [
+        "ataque",
+        "controle",
+        "preço"
+      ],
+      "referencia": "D&D 5e, magias Power Word Kill e Finger of Death",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Arma Tenart Clássica",
+      "classes": [
+        "Tenart"
+      ],
+      "nivelMinimo": 1,
+      "evoluiDe": null,
+      "custoEssencia": null,
+      "danoEfeito": "+1d4 de dano, sem esquentar",
+      "descricao": "A primeira arma que todo Tenart monta: feia, pesada e que nunca falha. O tiro causa mais 1d4 e não soma Calor. Não emperra, não molha e pode ser desmontada em peças que ninguém reconhece como arma.\nJogada: B.B.A · Alcance: arma",
+      "tags": [
+        "ataque",
+        "ouro"
+      ],
+      "referencia": "Pathfinder, Gunslinger: arma de fogo inicial. Tormenta20, Inventor",
+      "origem": "documento"
+    },
+    {
+      "nome": "Mãos de Oficina",
+      "classes": [
+        "Tenart"
+      ],
+      "nivelMinimo": 3,
+      "evoluiDe": null,
+      "custoEssencia": null,
+      "danoEfeito": "+1 com mecanismos e nota defeito",
+      "descricao": "Você olha qualquer arma, armadura ou máquina e sabe como foi feita e onde vai quebrar. Tem +1 em Operação de Mecanismos e conserta de graça, durante o descanso, o equipamento do grupo. Também percebe na hora se algo é da época da odisseia humana.\nJogada: não precisa · Alcance: você · Passiva: vale sempre e não gasta essência",
+      "tags": [
+        "passiva",
+        "saber"
+      ],
+      "referencia": "D&D 5e, Artífice: Tool Expertise",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Arma de Ouro dos Magos",
+      "classes": [
+        "Tenart"
+      ],
+      "nivelMinimo": 5,
+      "evoluiDe": null,
+      "custoEssencia": 2,
+      "danoEfeito": "+1d4 de dano e fere como magia",
+      "descricao": "Você corre o ouro dos magos pelas ranhuras da arma, que passa a brilhar. Cada acerto causa mais 1d4, fere o que só magia fere e soma 1 de Calor. É o requisito das habilidades de Calor: sem o ouro na arma, elas não funcionam.\nJogada: não precisa · Alcance: sua arma · Duração: 5 rodadas",
+      "tags": [
+        "ataque",
+        "ouro"
+      ],
+      "referencia": "D&D 5e, Artífice: Enhanced Weapon e magia Magic Weapon",
+      "origem": "documento"
+    },
+    {
+      "nome": "Disparo Dourado",
+      "classes": [
+        "Tenart"
+      ],
+      "nivelMinimo": 8,
+      "evoluiDe": null,
+      "custoEssencia": 3,
+      "danoEfeito": "+1d8 de dano, mais forte no Calor",
+      "descricao": "Um tiro que deixa um risco amarelo no ar. Causa mais 1d8 e soma 1 de Calor. Se a arma já estava com 2 ou mais, o tiro atravessa e atinge também quem estiver logo atrás, com a mesma jogada.\nJogada: B.B.A · Alcance: arma",
+      "tags": [
+        "ataque",
+        "ouro"
+      ],
+      "referencia": "D&D 5e, Arqueiro Arcano: Piercing Arrow",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Soltar o Vapor",
+      "classes": [
+        "Tenart"
+      ],
+      "nivelMinimo": 11,
+      "evoluiDe": null,
+      "custoEssencia": 3,
+      "danoEfeito": "Zera o Calor e +3 em Esquiva",
+      "descricao": "Reação: você abre a válvula, e o vapor cobre tudo em volta. O Calor volta a 0, e você e quem estiver na nuvem têm +3 em Esquiva contra ataques de fora. Com Calor 3, o vapor queima: inimigos encostados em você sofrem 1d6.\nJogada: não precisa · Alcance: 3 m em volta · Duração: até a sua próxima vez",
+      "tags": [
+        "defesa",
+        "reação",
+        "ouro"
+      ],
+      "referencia": "D&D 5e, magia Fog Cloud. Pathfinder, Gunslinger: grit",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Criação Única",
+      "classes": [
+        "Tenart"
+      ],
+      "nivelMinimo": 14,
+      "evoluiDe": null,
+      "custoEssencia": 5,
+      "danoEfeito": "1 invento que só você tem",
+      "descricao": "Quando aprende esta habilidade, você constrói uma criação e escolhe o que ela faz. Uma sentinela tem 20 de vida e causa 1d8 por rodada; uma lente vê através de parede fina e enxerga magia; um gancho puxa você, um aliado ou um inimigo até 15 metros. Dê um nome a ela, porque não existe outra igual em Hydroon.\nJogada: B.B.A, se atacar ou puxar · Alcance: 15 m · Duração: 3 rodadas",
+      "tags": [
+        "invento",
+        "apoio"
+      ],
+      "referencia": "D&D 5e, Artífice: Infuse Item e Eldritch Cannon",
+      "origem": "documento"
+    },
+    {
+      "nome": "Descarga",
+      "classes": [
+        "Tenart"
+      ],
+      "nivelMinimo": 17,
+      "evoluiDe": null,
+      "custoEssencia": 6,
+      "danoEfeito": "+2d6 de dano em área",
+      "descricao": "Você joga fora todo o Calor de uma vez. Exige 2 ou mais de Calor, e o zera: o tiro explode onde acerta, e todos em volta sofrem o dano da arma + 2d6, com uma jogada só.\nJogada: B.B.A · Alcance: 3 m em volta de um ponto a até 20 m",
+      "tags": [
+        "ataque",
+        "área",
+        "ouro"
+      ],
+      "referencia": "D&D 5e, magia Shatter",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Trabalho Solitário",
+      "classes": [
+        "Tenart"
+      ],
+      "nivelMinimo": 20,
+      "evoluiDe": null,
+      "custoEssencia": 6,
+      "danoEfeito": "+3 em B.B.A e Bloqueio, sozinho",
+      "descricao": "Um Tenart rende mais sem ninguém respirando no seu ombro. Enquanto não houver aliado a até 5 metros, você tem +3 em B.B.A e em Bloqueio. Se um aliado se aproximar, o efeito para; quando ele se afastar, volta.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas",
+      "tags": [
+        "ataque",
+        "defesa"
+      ],
+      "referencia": "D&D 5e, Ladino Swashbuckler: Rakish Audacity",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Pesar em Ouro",
+      "classes": [
+        "Tenart"
+      ],
+      "nivelMinimo": 23,
+      "evoluiDe": null,
+      "custoEssencia": 8,
+      "danoEfeito": "-3 em Esquiva e Bloqueio do alvo",
+      "descricao": "Você acerta o metal que o inimigo carrega, e o ouro dos magos passa para ele. A armadura ou a arma fica pesada como um baú: ele tem -3 em Esquiva e Bloqueio e anda metade. Ele pode largar a peça e se livrar do efeito, mas fica sem ela.\nJogada: B.B.A · Alcance: arma · Duração: 3 rodadas",
+      "tags": [
+        "controle",
+        "ouro"
+      ],
+      "referencia": "D&D 5e, magias Heat Metal e Slow",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Canhão Tenart",
+      "classes": [
+        "Tenart"
+      ],
+      "nivelMinimo": 26,
+      "evoluiDe": null,
+      "custoEssencia": 9,
+      "danoEfeito": "+3d8 de dano em linha",
+      "descricao": "Você desdobra a arma até ela ficar maior que você e crava o apoio no chão. Todos em linha sofrem o dano da arma + 3d8, com uma jogada só, e a arma soma 2 de Calor. O coice empurra você 3 metros para trás.\nJogada: B.B.A · Alcance: linha de 20 m",
+      "tags": [
+        "ataque",
+        "área",
+        "ouro"
+      ],
+      "referencia": "D&D 5e, Artífice Artilheiro: Arcane Firearm e a magia Lightning Bolt",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Casco de Ouro",
+      "classes": [
+        "Tenart"
+      ],
+      "nivelMinimo": 29,
+      "evoluiDe": null,
+      "custoEssencia": 9,
+      "danoEfeito": "Cada golpe perde 8",
+      "descricao": "O ouro escorre da arma e cobre o seu corpo. Cada golpe que receber perde 8 de dano e soma 1 de Calor. Pode soltar o vapor normalmente; se esquecer, é a armadura inteira que estoura, e o dano em você passa a ser 4d6.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas",
+      "tags": [
+        "defesa",
+        "ouro",
+        "preço"
+      ],
+      "referencia": "D&D 5e, Artífice Armorer: Guardian Armor",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Sem Válvula",
+      "classes": [
+        "Tenart"
+      ],
+      "nivelMinimo": 32,
+      "evoluiDe": null,
+      "custoEssencia": 11,
+      "danoEfeito": "+2d8 de dano e Calor sem limite",
+      "descricao": "Você arranca a trava de segurança. A arma não estoura mais ao passar de 3, e cada tiro causa mais 2d8. Quando o tempo acaba, a conta chega: você sofre 1d6 para cada ponto de Calor que tiver.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas · Limite: 1 vez por combate",
+      "tags": [
+        "ataque",
+        "ouro",
+        "preço"
+      ],
+      "referencia": "Pathfinder, Gunslinger: risco de a arma falhar",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Obra de uma Vida",
+      "classes": [
+        "Tenart"
+      ],
+      "nivelMinimo": 35,
+      "evoluiDe": null,
+      "custoEssencia": 20,
+      "danoEfeito": "+5d10 de dano",
+      "descricao": "Uma bala, um tiro, anos de trabalho. O alvo sofre o dano da arma + 5d10, e nenhuma armadura, muro ou barreira mágica reduz esse dano. A arma derrete na sua mão: você fica sem ela e com -2 em B.B.A até descansar e montar outra.\nJogada: B.B.A · Alcance: 60 m · Limite: 1 vez por combate",
+      "tags": [
+        "ataque",
+        "ouro",
+        "preço"
+      ],
+      "referencia": "D&D 5e, magia Disintegrate, na ideia do tiro que nada segura",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Extensão dos Ossos",
+      "classes": [
+        "Espadart"
+      ],
+      "nivelMinimo": 1,
+      "evoluiDe": null,
+      "custoEssencia": null,
+      "danoEfeito": "-2 em Esquiva do alvo e +1 em B.B.A",
+      "descricao": "Golpe de abertura. A espada é parte do seu braço: você ataca 1 alvo com +1 em B.B.A. Se acertar, a ponta fica no caminho dele, que tem -2 em Esquiva, e ninguém consegue tirar a espada da sua mão.\nJogada: B.B.A · Alcance: espada · Duração: até a sua próxima vez",
+      "tags": [
+        "ataque",
+        "abertura"
+      ],
+      "referencia": "D&D 5e, Bruxo da Lâmina: Pact of the Blade, a arma que não se perde",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Maestria em Espadas",
+      "classes": [
+        "Espadart"
+      ],
+      "nivelMinimo": 3,
+      "evoluiDe": null,
+      "custoEssencia": null,
+      "danoEfeito": "+1 em B.B.A e Bloqueio com espada",
+      "descricao": "Lutando com espada, você tem +1 em B.B.A e em Bloqueio. Ao segurar uma espada qualquer, sabe de que forja saiu, há quanto tempo foi usada e se quem a carrega sabe usá-la. Com outra arma na mão, perde o bônus.\nJogada: não precisa · Alcance: você · Passiva: vale sempre e não gasta essência",
+      "tags": [
+        "passiva",
+        "saber"
+      ],
+      "referencia": "Tormenta20, Guerreiro: Especialização em Arma. D&D 5e: Fighting Style",
+      "origem": "documento"
+    },
+    {
+      "nome": "Corte de Ligação",
+      "classes": [
+        "Espadart"
+      ],
+      "nivelMinimo": 5,
+      "evoluiDe": null,
+      "custoEssencia": 2,
+      "danoEfeito": "+1d4 de dano e -2 em Bloqueio do alvo",
+      "descricao": "Golpe de meio. A lâmina não volta: emenda o corte seguinte no anterior e deixa o alvo com -2 em Bloqueio. Se vier depois de uma abertura, ele também recua 3 metros, ou você passa para o outro lado dele, como preferir.\nJogada: B.B.A · Alcance: espada · Duração: até a sua próxima vez",
+      "tags": [
+        "ataque",
+        "meio"
+      ],
+      "referencia": "D&D 5e, Mestre de Batalha: Pushing Attack; Bardo das Espadas: Mobile Flourish",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Fio de Celutha",
+      "classes": [
+        "Espadart"
+      ],
+      "nivelMinimo": 8,
+      "evoluiDe": null,
+      "custoEssencia": 3,
+      "danoEfeito": "+1d8 de dano",
+      "descricao": "Golpe de fecho. Um corte longo, do jeito que se repete mil vezes no treino de Celutha. Se vier depois de um golpe de meio, o alvo fica Sangrando.\nJogada: B.B.A · Alcance: espada",
+      "tags": [
+        "ataque",
+        "fecho"
+      ],
+      "referencia": "D&D 5e, Bardo das Espadas: Slashing Flourish. 13th Age: Flexible Attacks do guerreiro",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Osso contra Aço",
+      "classes": [
+        "Espadart"
+      ],
+      "nivelMinimo": 11,
+      "evoluiDe": null,
+      "custoEssencia": 3,
+      "danoEfeito": "Reduz 2d6 do dano",
+      "descricao": "Reação: quando um ataque corpo a corpo acerta você, a sua espada chega antes. O dano cai 2d6, e a defesa vale como golpe de abertura contra quem atacou. Se a redução zerar o dano, a arma dele fica presa na sua até a sua próxima vez.\nJogada: não precisa · Alcance: você",
+      "tags": [
+        "defesa",
+        "reação",
+        "abertura"
+      ],
+      "referencia": "D&D 5e, Mestre de Batalha: Parry e Riposte. Tormenta20, Bucaneiro: Aparar",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Equipamento Avançado",
+      "classes": [
+        "Espadart"
+      ],
+      "nivelMinimo": 14,
+      "evoluiDe": null,
+      "custoEssencia": 5,
+      "danoEfeito": "+1d6 de dano com a espada",
+      "descricao": "Você corre pela lâmina um óleo feito com o ouro dos magos. A espada causa mais 1d6 e fere até o que só a magia costuma ferir. O óleo come o aço: enquanto durar, um erro seu com 1 no d20 trinca a espada.\nJogada: não precisa · Alcance: sua espada · Duração: 3 rodadas",
+      "tags": [
+        "ataque",
+        "equipamento"
+      ],
+      "referencia": "D&D 5e, magia Magic Weapon e óleo Oil of Sharpness",
+      "origem": "documento"
+    },
+    {
+      "nome": "Combo Espadart",
+      "classes": [
+        "Espadart"
+      ],
+      "nivelMinimo": 17,
+      "evoluiDe": null,
+      "custoEssencia": 6,
+      "danoEfeito": "3 golpes: dano da arma, 1d6 e 1d6",
+      "descricao": "Três golpes no mesmo alvo, um atrás do outro. O primeiro causa o dano da arma, e o segundo e o terceiro causam 1d6 cada. Valem como abertura, meio e fecho; se os três acertarem, a sua próxima habilidade já conta como se viesse na ordem.\nJogada: B.B.A, uma por golpe · Alcance: espada",
+      "tags": [
+        "ataque",
+        "abertura",
+        "meio",
+        "fecho"
+      ],
+      "referencia": "D&D 5e, Guerreiro: Extra Attack (3 ataques)",
+      "origem": "documento"
+    },
+    {
+      "nome": "Passo entre Lâminas",
+      "classes": [
+        "Espadart"
+      ],
+      "nivelMinimo": 20,
+      "evoluiDe": null,
+      "custoEssencia": 6,
+      "danoEfeito": "+3 em Esquiva e Reflexo",
+      "descricao": "Você entra no espaço que a lâmina do outro deixa. Tem +3 em Esquiva e Reflexo e, a cada golpe seu que acertar, anda 3 metros sem que ninguém reaja. De armadura pesada, só o deslocamento funciona.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas",
+      "tags": [
+        "defesa",
+        "movimento"
+      ],
+      "referencia": "D&D 5e, Mago Bladesinger: Bladesong; Bardo das Espadas: Defensive Flourish",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Cortar a Guarda",
+      "classes": [
+        "Espadart"
+      ],
+      "nivelMinimo": 23,
+      "evoluiDe": null,
+      "custoEssencia": 8,
+      "danoEfeito": "+2d6 de dano",
+      "descricao": "Golpe de fecho. Você corta o que o inimigo usa para se defender, e não o inimigo. Se vier depois de um golpe de meio, ele larga a arma ou o escudo e tem -3 em Bloqueio.\nJogada: B.B.A · Alcance: espada · Duração: 2 rodadas",
+      "tags": [
+        "ataque",
+        "fecho"
+      ],
+      "referencia": "D&D 5e, Mestre de Batalha: Disarming Attack. Tormenta20, manobras desarmar e quebrar",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Combo dos Ossos de Ferro",
+      "classes": [
+        "Espadart"
+      ],
+      "nivelMinimo": 26,
+      "evoluiDe": "Combo Espadart",
+      "custoEssencia": 9,
+      "danoEfeito": "3 golpes, 2d6 de corte cada",
+      "descricao": "O mesmo combo, agora sem intervalo entre um corte e outro. São três golpes de 2d6, no mesmo alvo ou em alvos ao alcance, que valem como abertura, meio e fecho. O corpo cobra o ritmo: você não pode usar reações até a sua próxima vez.\nJogada: B.B.A, uma por golpe · Alcance: espada",
+      "tags": [
+        "ataque",
+        "abertura",
+        "meio",
+        "fecho"
+      ],
+      "referencia": "D&D 5e, Samurai: Rapid Strike, mais golpes em troca de algo",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Esqueleto de Aço",
+      "classes": [
+        "Espadart"
+      ],
+      "nivelMinimo": 29,
+      "evoluiDe": null,
+      "custoEssencia": 9,
+      "danoEfeito": "Cada golpe perde 8",
+      "descricao": "Os antigos diziam que os ossos de um Espadart são de ferro. Cada golpe que receber perde 8 de dano, e você não pode ser empurrado nem ficar Caído. O ferro pesa: seu deslocamento cai pela metade.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas",
+      "tags": [
+        "defesa",
+        "preço"
+      ],
+      "referencia": "D&D 5e, talento Heavy Armor Master e a magia Stoneskin",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Ninguém Mais em Volta",
+      "classes": [
+        "Espadart"
+      ],
+      "nivelMinimo": 32,
+      "evoluiDe": null,
+      "custoEssencia": 11,
+      "danoEfeito": "+2d8 de dano contra 1 inimigo",
+      "descricao": "Você aponta a espada para 1 inimigo, e o resto do mundo some. Seus golpes causam mais 2d8 nele, e errar não quebra a ordem dos golpes. Até um dos dois cair ou o tempo acabar, você não pode atacar mais ninguém e tem -2 em Bloqueio contra os outros.\nJogada: não precisa · Alcance: 10 m · Duração: 3 rodadas",
+      "tags": [
+        "ataque",
+        "duelo"
+      ],
+      "referencia": "D&D 5e, Paladino: Vow of Enmity. Tormenta20, Cavaleiro: Duelo",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Partir a Lâmina",
+      "classes": [
+        "Espadart"
+      ],
+      "nivelMinimo": 35,
+      "evoluiDe": null,
+      "custoEssencia": 20,
+      "danoEfeito": "3 golpes, +2d4 cada",
+      "descricao": "Se a lâmina é osso, pode quebrar como osso. Você dá três golpes no mesmo alvo e, se os três acertarem, ele fica Atordoado e Sangrando. No fim, a espada se parte e o braço sente: você tem -3 em B.B.A até descansar, e precisa de outra espada.\nJogada: B.B.A, uma por golpe · Alcance: espada · Limite: 1 vez por combate",
+      "tags": [
+        "ataque",
+        "preço"
+      ],
+      "referencia": "D&D 5e, Guerreiro: Action Surge e Extra Attack. O preço é regra própria",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Arma Natural",
+      "classes": [
+        "Lonart"
+      ],
+      "nivelMinimo": 1,
+      "evoluiDe": null,
+      "custoEssencia": null,
+      "danoEfeito": "+1d4 com objeto novo e -2 em Esquiva",
+      "descricao": "Você lança o que tiver à mão, e o objeto vale como arma de 1d6. O alvo fica com -2 em Esquiva. Se for objeto novo, some 1d4 ao dano.\nJogada: B.B.A · Alcance: 20 m · Duração: até a sua próxima vez",
+      "tags": [
+        "ataque"
+      ],
+      "referencia": "Pathfinder, talento Throw Anything. D&D 5e, talento Tavern Brawler",
+      "origem": "documento"
+    },
+    {
+      "nome": "Olho de Lonart",
+      "classes": [
+        "Lonart"
+      ],
+      "nivelMinimo": 3,
+      "evoluiDe": null,
+      "custoEssencia": null,
+      "danoEfeito": "+1 em B.B.A de longe",
+      "descricao": "O mirar dos Lonarts não é um gesto, é um hábito. Você tem +1 em B.B.A com tudo o que lança ou atira. Ao entrar num lugar, sabe de imediato a distância exata até qualquer coisa que veja e o que ali serve de arma.\nJogada: não precisa · Alcance: você · Passiva: vale sempre e não gasta essência",
+      "tags": [
+        "passiva",
+        "ataque"
+      ],
+      "referencia": "D&D 5e, estilo de luta Archery",
+      "origem": "documento"
+    },
+    {
+      "nome": "Folha no Vento",
+      "classes": [
+        "Lonart"
+      ],
+      "nivelMinimo": 5,
+      "evoluiDe": null,
+      "custoEssencia": 2,
+      "danoEfeito": "+1d4 de dano, sem ruído nem rastro",
+      "descricao": "Você solta uma folha, uma pena ou uma carta, e ela corta. Causa mais 1d4, não faz barulho, e o alvo não sabe de onde veio: se você estava escondido, continua. Quem examinar a ferida só encontra uma folha.\nJogada: B.B.A · Alcance: 20 m",
+      "tags": [
+        "ataque",
+        "furtivo"
+      ],
+      "referencia": "D&D 5e, talento Skulker. Regra própria no resto",
+      "origem": "documento"
+    },
+    {
+      "nome": "Lançamento Dobrado",
+      "classes": [
+        "Lonart"
+      ],
+      "nivelMinimo": 8,
+      "evoluiDe": null,
+      "custoEssencia": 3,
+      "danoEfeito": "+1 ataque na mesma vez",
+      "descricao": "Duas mãos, dois objetos, um gesto. Você faz dois lançamentos, no mesmo alvo ou em dois. Se os dois objetos forem de tipos diferentes e acertarem o mesmo alvo, ele fica com -2 em Bloqueio.\nJogada: B.B.A, uma por lançamento · Alcance: 20 m · Duração: até a sua próxima vez",
+      "tags": [
+        "ataque"
+      ],
+      "referencia": "D&D 5e, Guerreiro: Extra Attack; luta com duas armas",
+      "origem": "documento"
+    },
+    {
+      "nome": "Ricochetear",
+      "classes": [
+        "Lonart"
+      ],
+      "nivelMinimo": 11,
+      "evoluiDe": null,
+      "custoEssencia": 3,
+      "danoEfeito": "+1d8 de dano por onde ele não olha",
+      "descricao": "O objeto bate em até 3 superfícies antes de chegar. Ele faz curva, passa por trás de escudo e parede, e causa mais 1d8. O alvo não pode reagir, nem saber onde você está.\nJogada: B.B.A · Alcance: 20 m de caminho",
+      "tags": [
+        "ataque"
+      ],
+      "referencia": "D&D 5e, Arqueiro Arcano: Seeking Arrow",
+      "origem": "documento"
+    },
+    {
+      "nome": "Derrubar do Céu",
+      "classes": [
+        "Lonart"
+      ],
+      "nivelMinimo": 14,
+      "evoluiDe": null,
+      "custoEssencia": 5,
+      "danoEfeito": "+1d8 de dano e quem voa cai",
+      "descricao": "Foi para isto que criaram os Lonarts. Você acerta a asa, a sela ou o ponto que mantém o alvo no ar: ele sofre mais 1d8, vai ao chão e não voa. Contra quem está no chão, o golpe pega na perna, e ele anda metade.\nJogada: B.B.A · Alcance: 40 m · Duração: 2 rodadas",
+      "tags": [
+        "ataque",
+        "controle"
+      ],
+      "referencia": "D&D 5e, magia Earthbind",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Mão Cheia",
+      "classes": [
+        "Lonart"
+      ],
+      "nivelMinimo": 17,
+      "evoluiDe": null,
+      "custoEssencia": 6,
+      "danoEfeito": "+1d8 de dano em área",
+      "descricao": "Pregos, moedas, cascalho, cacos: você enche a mão e varre a frente. Todos na área sofrem o dano da arma + 1d8, com uma jogada só. O chão fica coberto, e quem passar por ali correndo sofre 1d4.\nJogada: B.B.A · Alcance: cone de 6 m · Duração do chão: 3 rodadas",
+      "tags": [
+        "ataque",
+        "área"
+      ],
+      "referencia": "D&D 5e, magia Conjure Barrage e o item Caltrops",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Tomar do Ar",
+      "classes": [
+        "Lonart"
+      ],
+      "nivelMinimo": 20,
+      "evoluiDe": null,
+      "custoEssencia": 6,
+      "danoEfeito": "Reduz 2d8 e devolve o projétil",
+      "descricao": "Reação: quando um projétil acertaria você ou alguém ao seu lado, você o pega no ar. O dano cai 2d8; se chegar a zero, o objeto é seu, conta como objeto novo e pode ser lançado de volta na mesma hora.\nJogada: B.B.A, só para devolver · Alcance: 1 m",
+      "tags": [
+        "defesa",
+        "reação"
+      ],
+      "referencia": "D&D 5e, Monge: Deflect Missiles",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Grande Dardo",
+      "classes": [
+        "Lonart"
+      ],
+      "nivelMinimo": 23,
+      "evoluiDe": null,
+      "custoEssencia": 8,
+      "danoEfeito": "+2d6 de dano e prende o alvo",
+      "descricao": "A arma mais pesada da classe, lançada com o corpo inteiro. Causa mais 2d6 e prega o alvo no chão ou na parede: ele não sai do lugar até gastar a vez para se soltar. Arrancar o dardo o deixa Sangrando.\nJogada: B.B.A · Alcance: 30 m",
+      "tags": [
+        "ataque",
+        "controle"
+      ],
+      "referencia": "D&D 5e, magia Ensnaring Strike e armas Harpoon",
+      "origem": "documento"
+    },
+    {
+      "nome": "Mil Mãos",
+      "classes": [
+        "Lonart"
+      ],
+      "nivelMinimo": 26,
+      "evoluiDe": "Lançamento Dobrado",
+      "custoEssencia": 9,
+      "danoEfeito": "3 lançamentos, +1 em B.B.A em cada tipo novo",
+      "descricao": "O mesmo gesto do Lançamento Dobrado, rápido demais para contar as mãos. São três lançamentos, em 1 alvo ou em até três. Cada objeto novo dá +1 em B.B.A aos lançamentos seguintes desta vez, e se os três forem novos o alvo do último fica Atordoado.\nJogada: B.B.A, uma por lançamento · Alcance: 20 m",
+      "tags": [
+        "ataque"
+      ],
+      "referencia": "D&D 5e, Guerreiro: Extra Attack",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Parte do Lugar",
+      "classes": [
+        "Lonart"
+      ],
+      "nivelMinimo": 29,
+      "evoluiDe": null,
+      "custoEssencia": 9,
+      "danoEfeito": "Continua escondido mesmo atacando",
+      "descricao": "Você sabe ficar parado como as coisas que usa. Ninguém consegue apontar onde você está, mesmo depois de um lançamento, e quem atacar às cegas tem -3 em B.B.A. Andar mais de 3 metros numa vez acaba com o efeito.\nJogada: Furtividade contra Percepção, uma vez · Alcance: você · Duração: 3 rodadas",
+      "tags": [
+        "furtivo",
+        "defesa"
+      ],
+      "referencia": "D&D 5e, Patrulheiro: Hide in Plain Sight",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Tudo É Arma",
+      "classes": [
+        "Lonart"
+      ],
+      "nivelMinimo": 32,
+      "evoluiDe": null,
+      "custoEssencia": 11,
+      "danoEfeito": "+2d8 de dano com objeto novo",
+      "descricao": "Você para de escolher: a mesa, a porta, a lua no espelho, tudo é um caminho até o alvo. Cada lançamento com objeto novo causa mais 2d8. Repetir um objeto encerra o efeito, então conte bem o que há em volta.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas · Limite: 1 vez por combate",
+      "tags": [
+        "ataque"
+      ],
+      "referencia": "Regra própria; a duração segue as fúrias de D&D 5e",
+      "origem": "proposta"
+    },
+    {
+      "nome": "A Folha que Decide",
+      "classes": [
+        "Lonart"
+      ],
+      "nivelMinimo": 35,
+      "evoluiDe": null,
+      "custoEssencia": 20,
+      "danoEfeito": "+6d8 de dano",
+      "descricao": "Dizem que o mestre dos primeiros Lonarts derrubou um Kaymer com a folha que caiu no seu ombro. Você lança uma folha, e só uma: o alvo sofre o dano da arma + 6d8, e nem armadura, nem escudo, nem vento contam. O braço não aguenta duas vezes: você tem -3 em B.B.A até descansar.\nJogada: B.B.A · Alcance: até onde você enxergar · Limite: 1 vez por combate",
+      "tags": [
+        "ataque",
+        "preço"
+      ],
+      "referencia": "D&D 5e, Ladino Assassino: Death Strike. O preço é regra própria",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Punho de Pedra",
+      "classes": [
+        "Artista Marcial"
+      ],
+      "nivelMinimo": 1,
+      "evoluiDe": null,
+      "custoEssencia": null,
+      "danoEfeito": "+1d4 de dano e -2 em Bloqueio",
+      "descricao": "Você acerta 1 alvo com um golpe que ele sente no osso. Causa mais 1d4, e o braço que ele usou para se defender fica mole: -2 em Bloqueio.\nJogada: B.B.A · Alcance: corpo a corpo · Duração: até a sua próxima vez",
+      "tags": [
+        "ataque"
+      ],
+      "referencia": "Tormenta20, Lutador: Briga",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Absorver Impacto",
+      "classes": [
+        "Artista Marcial"
+      ],
+      "nivelMinimo": 3,
+      "evoluiDe": null,
+      "custoEssencia": 1,
+      "danoEfeito": "Reduz 1d4 do dano",
+      "descricao": "Reação: você recebe o golpe girando o corpo com ele, e a força passa. O dano cai 1d4. Se aceitar 1 ponto de Exaustão, o dano cai o dobro do que rolou.\nJogada: não precisa · Alcance: você",
+      "tags": [
+        "defesa",
+        "reação"
+      ],
+      "referencia": "D&D 5e, Mestre de Batalha: Parry",
+      "origem": "documento"
+    },
+    {
+      "nome": "Respiração de Celutha",
+      "classes": [
+        "Artista Marcial"
+      ],
+      "nivelMinimo": 5,
+      "evoluiDe": null,
+      "custoEssencia": 2,
+      "danoEfeito": "Tira 1 de Exaustão e recupera 1d4",
+      "descricao": "A primeira lição de Celutha, e a que mais demora a ser aprendida: parar. Você respira fundo, perde 1 ponto de Exaustão e recupera 1d4 de vida. Fora do combate, 10 minutos assim valem como 1 hora de sono.\nJogada: não precisa · Alcance: você",
+      "tags": [
+        "cura"
+      ],
+      "referencia": "D&D 5e, Guerreiro: Second Wind; Monge: Wholeness of Body",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Destruir Armadura",
+      "classes": [
+        "Artista Marcial"
+      ],
+      "nivelMinimo": 8,
+      "evoluiDe": null,
+      "custoEssencia": 3,
+      "danoEfeito": "2d6 de contusão e abre a armadura",
+      "descricao": "Você não mira na pessoa, mira na emenda. O alvo sofre 2d6 mais a sua força, e a armadura dele racha: ele tem -2 em Defesa e Bloqueio até consertá-la. Sem armadura, quem racha é a costela, e o efeito dura o combate.\nJogada: B.B.A · Alcance: corpo a corpo",
+      "tags": [
+        "ataque",
+        "quebra"
+      ],
+      "referencia": "Tormenta20, manobra quebrar. O dano é do documento",
+      "origem": "documento"
+    },
+    {
+      "nome": "Desviar Projétil",
+      "classes": [
+        "Artista Marcial"
+      ],
+      "nivelMinimo": 11,
+      "evoluiDe": null,
+      "custoEssencia": 3,
+      "danoEfeito": "Reduz 2d6 do dano de um projétil",
+      "descricao": "Reação: a palma encosta na flecha e muda o caminho dela. O dano de um projétil contra você cai 2d6; se chegar a zero, você escolhe para onde ele vai, a até 5 metros. Serve também contra pedras, dardos e virotes, mas não contra magia.\nJogada: não precisa · Alcance: você",
+      "tags": [
+        "defesa",
+        "reação"
+      ],
+      "referencia": "D&D 5e, Monge: Deflect Missiles",
+      "origem": "documento"
+    },
+    {
+      "nome": "Perna de Lâmina",
+      "classes": [
+        "Artista Marcial"
+      ],
+      "nivelMinimo": 14,
+      "evoluiDe": null,
+      "custoEssencia": 5,
+      "danoEfeito": "+1 alvo e Sangrando",
+      "descricao": "Um chute baixo e largo, que corta como aço. Atinge até 2 alvos ao alcance, com uma jogada para os dois, e quem for atingido fica Sangrando. Forçando 1 ponto de Exaustão, atinge todos em volta.\nJogada: B.B.A · Alcance: 2 m",
+      "tags": [
+        "ataque",
+        "área"
+      ],
+      "referencia": "D&D 5e, Patrulheiro: Whirlwind Attack",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Sequência de Celutha",
+      "classes": [
+        "Artista Marcial"
+      ],
+      "nivelMinimo": 17,
+      "evoluiDe": null,
+      "custoEssencia": 6,
+      "danoEfeito": "3 golpes de 1d10",
+      "descricao": "Mão, cotovelo, joelho, sem respirar entre um e outro. São três golpes de 1d10 em 1 alvo. Se os três acertarem, você pode empurrá-lo 5 metros ou deixá-lo Caído.\nJogada: B.B.A, uma por golpe · Alcance: corpo a corpo",
+      "tags": [
+        "ataque"
+      ],
+      "referencia": "D&D 5e, Monge: Flurry of Blows e Open Hand Technique",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Corpo de Aço",
+      "classes": [
+        "Artista Marcial"
+      ],
+      "nivelMinimo": 20,
+      "evoluiDe": null,
+      "custoEssencia": 6,
+      "danoEfeito": "Cada golpe perde 6",
+      "descricao": "Você prende o ar, e os músculos fecham. Cada golpe que receber perde 6 de dano, e você não pode ser empurrado. Enquanto durar, não corre nem salta.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas",
+      "tags": [
+        "defesa"
+      ],
+      "referencia": "D&D 5e, Bárbaro: Rage, na resistência a dano",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Mente de Ouro",
+      "classes": [
+        "Artista Marcial"
+      ],
+      "nivelMinimo": 23,
+      "evoluiDe": null,
+      "custoEssencia": 8,
+      "danoEfeito": "Ignora a Exaustão e o medo",
+      "descricao": "O corpo reclama, e você não escuta. Seus pontos de Exaustão não o atrapalham, e você não pode ficar Amedrontado nem Atordoado. O cansaço não some, só espera: no fim, você ganha mais 1 ponto.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas",
+      "tags": [
+        "defesa",
+        "moral"
+      ],
+      "referencia": "D&D 5e, Monge: Stillness of Mind e Diamond Soul",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Caçador de Cabeças",
+      "classes": [
+        "Artista Marcial"
+      ],
+      "nivelMinimo": 26,
+      "evoluiDe": null,
+      "custoEssencia": 9,
+      "danoEfeito": "+3d6 de dano, com Exaustão máxima",
+      "descricao": "O golpe proibido nas lutas de treino. Você salta e acerta a cabeça: o alvo sofre 3d6 mais o dano da arma, e mais 1d10 se estiver com metade da vida ou menos. É um esforço acima do possível: você fica na hora com 3 pontos de Exaustão. Se já os tiver, não pode usá-lo.\nJogada: B.B.A · Alcance: corpo a corpo, com salto de 3 m",
+      "tags": [
+        "ataque",
+        "preço"
+      ],
+      "referencia": "Tormenta20, Lutador: Golpe Cruel. O dano e o preço são do documento",
+      "origem": "documento"
+    },
+    {
+      "nome": "Devolver o Impacto",
+      "classes": [
+        "Artista Marcial"
+      ],
+      "nivelMinimo": 29,
+      "evoluiDe": "Absorver Impacto",
+      "custoEssencia": 9,
+      "danoEfeito": "Reduz 10 do dano e devolve 3d6",
+      "descricao": "O que antes você deixava passar, agora volta. Reação: o dano de um golpe cai 10, e quem bateu sofre 3d6 pela própria força. Funciona contra corpo a corpo e projétil, nunca contra magia.\nJogada: não precisa · Alcance: corpo a corpo",
+      "tags": [
+        "defesa",
+        "reação"
+      ],
+      "referencia": "D&D 5e, Monge: Deflect Attacks, da regra de 2024",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Força Máxima",
+      "classes": [
+        "Artista Marcial"
+      ],
+      "nivelMinimo": 32,
+      "evoluiDe": null,
+      "custoEssencia": 11,
+      "danoEfeito": "+2d8 em cada golpe seu",
+      "descricao": "Todo corpo tem uma porta trancada, e você tem a chave. Cada golpe seu causa mais 2d8, e você ergue, parte ou segura coisas três vezes mais pesadas do que conseguiria. Quando a porta se fecha, você fica com 3 pontos de Exaustão e não pode respirar para tirá-los neste combate.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas · Limite: 1 vez por combate",
+      "tags": [
+        "ataque",
+        "preço"
+      ],
+      "referencia": "D&D 5e, Bárbaro Berserker: Frenzy, que cobra em exaustão",
+      "origem": "documento"
+    },
+    {
+      "nome": "Nada Resiste ao Treino",
+      "classes": [
+        "Artista Marcial"
+      ],
+      "nivelMinimo": 35,
+      "evoluiDe": null,
+      "custoEssencia": 20,
+      "danoEfeito": "4 golpes de 2d6",
+      "descricao": "Mão, pé, corpo e mente, um golpe para cada. São quatro golpes de 2d6 em 1 alvo, e cada um que acertar tira algo dele: a arma, o escudo, a armadura e, no quarto, os sentidos, porque ele fica Atordoado. Só funciona sem nenhum ponto de Exaustão, e o deixa com 3.\nJogada: B.B.A, uma por golpe · Alcance: corpo a corpo · Limite: 1 vez por combate",
+      "tags": [
+        "ataque",
+        "quebra",
+        "preço"
+      ],
+      "referencia": "D&D 5e, Monge: Flurry of Blows e Stunning Strike",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Engrenagem Entrópica",
+      "classes": [
+        "Tecnomancer"
+      ],
+      "nivelMinimo": 1,
+      "evoluiDe": null,
+      "custoEssencia": null,
+      "danoEfeito": "Acende a runa, repara e identifica",
+      "descricao": "Uma runa em forma de engrenagem gira no ar ou na sua mão. Com ela acesa, você repara um equipamento, descobre de onde ele veio, quem o fez e o que esconde. É o requisito de quase tudo o que um Tecnomancer faz, e pode ser acesa junto com outra habilidade na mesma vez.\nJogada: não precisa · Alcance: 3 m · Duração: 3 rodadas",
+      "tags": [
+        "runa",
+        "saber"
+      ],
+      "referencia": "D&D 5e, magias Mending e Identify",
+      "origem": "documento"
+    },
+    {
+      "nome": "Toque da Decadência",
+      "classes": [
+        "Tecnomancer"
+      ],
+      "nivelMinimo": 3,
+      "evoluiDe": null,
+      "custoEssencia": 1,
+      "danoEfeito": "1d6 na durabilidade do equipamento",
+      "descricao": "Exige a runa. As engenharias de hoje não se comparam às do passado, e o que a sua mão toca descobre isso: o equipamento sofre 1d6 direto na durabilidade. Também serve de escudo, como reação: uma flecha que o atinja vira uma pedra de metal e um pedaço de madeira, e o dano dela cai 1d4.\nJogada: B.B.M contra Reflexo; como escudo, não precisa · Alcance: toque",
+      "tags": [
+        "ataque",
+        "defesa",
+        "quebra"
+      ],
+      "referencia": "D&D 5e, monstro Rust Monster e magia Shatter",
+      "origem": "documento"
+    },
+    {
+      "nome": "Engenharia Reversa",
+      "classes": [
+        "Tecnomancer"
+      ],
+      "nivelMinimo": 5,
+      "evoluiDe": null,
+      "custoEssencia": 2,
+      "danoEfeito": "+1 no equipamento e dado maior",
+      "descricao": "Exige a runa. Você passa um equipamento por ela, e ele volta como era o seu parente mais velho, no tempo da odisseia humana. Ganha +1, o dado de dano ou de proteção sobe um degrau (1d6 vira 1d8) e nada o quebra enquanto durar.\nJogada: não precisa · Alcance: toque · Duração: 3 rodadas",
+      "tags": [
+        "apoio",
+        "runa"
+      ],
+      "referencia": "D&D 5e, Artífice: Enhanced Weapon e a magia Magic Weapon",
+      "origem": "documento"
+    },
+    {
+      "nome": "Apogeu I",
+      "classes": [
+        "Tecnomancer"
+      ],
+      "nivelMinimo": 8,
+      "evoluiDe": null,
+      "custoEssencia": 3,
+      "danoEfeito": "1 ordem a um objeto",
+      "descricao": "Toda forja carrega a alma de quem forjou, e você sabe conversar com ela. Dê uma ordem curta a um barco, uma porta, uma ferramenta ou uma arma, e a vontade do criador acorda para cumpri-la. Se o objeto estiver na mão de um inimigo, dispute com ele: vencendo, a arma se recusa a ferir quem você escolher.\nJogada: B.B.M contra Auto Controle, só para objeto em uso · Alcance: 15 m · Duração: 3 rodadas",
+      "tags": [
+        "controle",
+        "runa"
+      ],
+      "referencia": "D&D 5e, magias Animate Objects e Command",
+      "origem": "documento"
+    },
+    {
+      "nome": "Urna das Profundezas",
+      "classes": [
+        "Tecnomancer"
+      ],
+      "nivelMinimo": 11,
+      "evoluiDe": null,
+      "custoEssencia": 3,
+      "danoEfeito": "Traz 1 provisão, rolada em 1d100",
+      "descricao": "Exige a runa, que vira porta para uma das urnas onde os deuses trancaram a tecnologia humana. Role 1d100. De 1 a 33, ataque: 4d6 em 1 alvo por B.B.M; de 34 a 66, defesa: cada golpe em você e em 1 aliado perde 4; de 67 a 99, suporte: +3 em um bônus do grupo, à sua escolha; em 100, escolha dois. Depois, a runa recolhe a provisão.\nJogada: B.B.M, se for ataque · Alcance: 15 m · Duração: 3 rodadas; o ataque é uma vez só",
+      "tags": [
+        "sorte",
+        "runa"
+      ],
+      "referencia": "D&D 5e, item Deck of Many Things e Feiticeiro: Wild Magic Surge",
+      "origem": "documento"
+    },
+    {
+      "nome": "Esclarecimento",
+      "classes": [
+        "Tecnomancer"
+      ],
+      "nivelMinimo": 14,
+      "evoluiDe": null,
+      "custoEssencia": 5,
+      "danoEfeito": "O grupo entende a odisseia",
+      "descricao": "Você divide com até 4 aliados o que levou a vida para entender. Eles operam mecanismos e equipamentos da odisseia como se os conhecessem, têm +3 em Operação de Mecanismos e podem usar um equipamento alterado por você com +1 em B.B.A. Quando passa, sobra neles só a lembrança de ter entendido.\nJogada: não precisa · Alcance: 10 m · Duração: 3 rodadas",
+      "tags": [
+        "apoio",
+        "saber"
+      ],
+      "referencia": "D&D 5e, magia Tongues, levada às máquinas",
+      "origem": "documento"
+    },
+    {
+      "nome": "Manipulação Entrópica",
+      "classes": [
+        "Tecnomancer"
+      ],
+      "nivelMinimo": 17,
+      "evoluiDe": null,
+      "custoEssencia": 6,
+      "danoEfeito": "Constrói a partir da matéria bruta",
+      "descricao": "Exige a runa, que vira forja, laboratório ou símbolo alquímico. Truques simples saem na hora: cravos num escudo que devolvem 1d6 a quem bater, uma roda, uma algibeira. Projetos maiores pedem material e dias de trabalho, combinados com o Mestre. O que ficar pronto pode ser guardado dentro da runa: até 3 projetos, tirados quando quiser.\nJogada: não precisa · Alcance: 3 m · Duração: truques, 1 hora; projetos ficam",
+      "tags": [
+        "criação",
+        "runa"
+      ],
+      "referencia": "D&D 5e, magia Fabricate e Artífice: Infuse Item",
+      "origem": "documento"
+    },
+    {
+      "nome": "Apogeu II",
+      "classes": [
+        "Tecnomancer"
+      ],
+      "nivelMinimo": 20,
+      "evoluiDe": "Apogeu I",
+      "custoEssencia": 6,
+      "danoEfeito": "Veste a máquina: +2d6 por golpe",
+      "descricao": "Exige a runa. Você chama o Apogeu, a máquina antiguerra que foi uma das últimas criações da odisseia, grande como um Atlas, e a veste como armadura. A cabeça vira corpo: ataque com B.B.M no lugar de B.B.A, use o seu Raciocínio como Esquiva e ganhe 30 de vida que se perdem antes da sua. Cada golpe dela é uma arma de 1d8 e causa mais 2d6.\nJogada: B.B.M · Alcance: 3 m · Duração: 3 rodadas · Limite: 1 vez por combate",
+      "tags": [
+        "transformação",
+        "ataque",
+        "runa"
+      ],
+      "referencia": "D&D 5e, Artífice Armorer e a magia Tenser's Transformation",
+      "origem": "documento"
+    },
+    {
+      "nome": "Mecanização",
+      "classes": [
+        "Tecnomancer"
+      ],
+      "nivelMinimo": 23,
+      "evoluiDe": null,
+      "custoEssencia": 8,
+      "danoEfeito": "Troca carne por máquina e recupera 3d6",
+      "descricao": "Você oferece parte do corpo, seu ou de quem aceitar, e ela vira metal: a ferida fecha, a pessoa recupera 3d6 de vida, e um membro perdido volta a existir em aço. O membro mecânico tem +3 em testes de força ou de mão, à sua escolha. Se ele for reparado até o fim, quando voltar a ser carne estará curado.\nJogada: não precisa · Alcance: toque · Duração: 1 hora",
+      "tags": [
+        "cura",
+        "transformação"
+      ],
+      "referencia": "D&D 5e, item Prosthetic Limb e magia Regenerate",
+      "origem": "documento"
+    },
+    {
+      "nome": "Urna do Trono Branco",
+      "classes": [
+        "Tecnomancer"
+      ],
+      "nivelMinimo": 26,
+      "evoluiDe": null,
+      "custoEssencia": 9,
+      "danoEfeito": "Nada feito por mãos humanas passa",
+      "descricao": "Exige a runa. Uma aura em forma de caixão se fecha em volta de 1 pessoa, com a essência das urnas dos deuses. Nenhuma arma feita por mãos mortais entra ou sai dela, nem a de quem está dentro. Magia, garra e queda passam: serve de abrigo ou de prisão.\nJogada: B.B.M contra Reflexo, só para prender · Alcance: 15 m · Duração: 3 rodadas",
+      "tags": [
+        "defesa",
+        "controle",
+        "runa"
+      ],
+      "referencia": "D&D 5e, magias Otiluke's Resilient Sphere e Forcecage",
+      "origem": "documento"
+    },
+    {
+      "nome": "Ceifador Branco",
+      "classes": [
+        "Tecnomancer"
+      ],
+      "nivelMinimo": 29,
+      "evoluiDe": null,
+      "custoEssencia": 9,
+      "danoEfeito": "1 entidade que devora armas",
+      "descricao": "Exige a runa. Uma entidade branca aparece com um só objetivo: tragar o que os vivos forjaram. Ela tem 50 de vida e, uma vez por rodada, disputa com 1 inimigo; se vencer, engole a arma ou a armadura dele e passa a causar 3d8 com ela. Se for morta, devolve tudo; se for embora sozinha, leva consigo, menos as armas tocadas por deuses, que ela cospe.\nJogada: B.B.M contra Reflexo, uma por rodada · Alcance: 15 m · Duração: 5 rodadas · Limite: 1 vez por combate",
+      "tags": [
+        "invocação",
+        "quebra",
+        "runa"
+      ],
+      "referencia": "D&D 5e, magia Summon Construct",
+      "origem": "documento"
+    },
+    {
+      "nome": "Odisseia Humana",
+      "classes": [
+        "Tecnomancer"
+      ],
+      "nivelMinimo": 32,
+      "evoluiDe": null,
+      "custoEssencia": 11,
+      "danoEfeito": "+2d8 com as armas dos aliados na área",
+      "descricao": "A runa se abre no chão, e dentro dela é outra vez o tempo das carruagens voadoras. Os itens dos aliados causam mais 2d8, têm o dobro do alcance e não se quebram, e todos sabem usar armas exóticas. Um item que já esteja no nível máximo pode transcender e virar armamento exótico, se o Mestre concordar; isso só acontece uma vez com cada item.\nJogada: não precisa · Alcance: 9 m em volta · Duração: 5 rodadas · Limite: 1 vez por combate",
+      "tags": [
+        "apoio",
+        "área",
+        "runa"
+      ],
+      "referencia": "D&D 5e, magias Holy Weapon e Crusader's Mantle",
+      "origem": "documento"
+    },
+    {
+      "nome": "Guardião do Trono",
+      "classes": [
+        "Tecnomancer"
+      ],
+      "nivelMinimo": 35,
+      "evoluiDe": null,
+      "custoEssencia": null,
+      "danoEfeito": "1 Item Perdido, até o fim",
+      "descricao": "O tribunal do trono branco se reúne, julga você e declara: pode portar um equipamento da odisseia e zelar por ele. O Mestre cria esse Item Perdido, que ninguém tira de você e que não pode ser quebrado, vendido nem emprestado. Com ele em mãos, a Engrenagem Entrópica fica sempre acesa. Vocês dois sucumbem juntos: se um for destruído, o outro também é.\nJogada: não precisa · Alcance: você · Passiva: vale sempre e não gasta essência",
+      "tags": [
+        "passiva",
+        "item",
+        "preço"
+      ],
+      "referencia": "D&D 5e, artefatos com sintonia",
+      "origem": "documento"
+    },
+    {
+      "nome": "Códice de Lufernion",
+      "classes": [
+        "Samurai"
+      ],
+      "nivelMinimo": 1,
+      "evoluiDe": null,
+      "custoEssencia": null,
+      "danoEfeito": "1 postura: +1d4, +1 em B.B.A ou +1 em Bloqueio",
+      "descricao": "O códice é um conjunto de técnicas, e a primeira que se aprende é ficar de pé do jeito certo. Assuma uma postura. Lua: seus golpes causam mais 1d4; Luz: +1 em B.B.A; Bainha: +1 em Bloqueio. Trocar de postura leva só um passo, no começo da sua vez.\nJogada: não precisa · Alcance: você · Duração: até trocar",
+      "tags": [
+        "postura"
+      ],
+      "referencia": "D&D 5e: Fighting Style. Pathfinder, Samurai: Resolve",
+      "origem": "documento"
+    },
+    {
+      "nome": "Saque por Instinto",
+      "classes": [
+        "Samurai"
+      ],
+      "nivelMinimo": 3,
+      "evoluiDe": null,
+      "custoEssencia": null,
+      "danoEfeito": "+2 em Iniciativa e nunca é surpreendido",
+      "descricao": "A bainha é o centro de comando, e a mão chega a ela antes do pensamento. Com a espada embainhada, você tem +2 em Iniciativa e pode sacar e atacar mesmo pego de surpresa ou dormindo. O ataque feito no saque causa mais 1d4.\nJogada: não precisa · Alcance: você · Passiva: vale sempre e não gasta essência",
+      "tags": [
+        "passiva",
+        "bainha"
+      ],
+      "referencia": "D&D 5e, Bárbaro: Feral Instinct e talento Alert",
+      "origem": "documento"
+    },
+    {
+      "nome": "Ataque de Oportunidade",
+      "classes": [
+        "Samurai"
+      ],
+      "nivelMinimo": 5,
+      "evoluiDe": null,
+      "custoEssencia": 2,
+      "danoEfeito": "+1d6 de dano quando o inimigo falha",
+      "descricao": "Reação: quando um inimigo ao alcance erra um ataque, se afasta ou se levanta, você vê a brecha. Ataque-o na hora, com mais 1d6 de dano. Quem ataca assim também se abre: você tem -2 em Reflexo.\nJogada: B.B.A · Alcance: espada · Duração do preço: até a sua próxima vez",
+      "tags": [
+        "ataque",
+        "reação"
+      ],
+      "referencia": "D&D 5e, Mestre de Batalha: Riposte",
+      "origem": "documento"
+    },
+    {
+      "nome": "Espada Ancestral",
+      "classes": [
+        "Samurai"
+      ],
+      "nivelMinimo": 8,
+      "evoluiDe": null,
+      "custoEssencia": null,
+      "danoEfeito": "+1 de dano e 1 característica",
+      "descricao": "A sua espada foi de alguém antes de você. Ela causa mais 1 de dano e, quando você aprende esta habilidade, revela uma característica, combinada com o Mestre: fogo, frio, luz, sangue ou outra ligada ao antigo dono. Você escolhe, a cada golpe, qual tipo de dano ela causa. Se for quebrada, só um ferreiro que conheça o nome desse dono consegue refazê-la.\nJogada: não precisa · Alcance: sua espada · Passiva: vale sempre e não gasta essência",
+      "tags": [
+        "passiva",
+        "espada"
+      ],
+      "referencia": "D&D 5e, Bruxo: Improved Pact Weapon. Tormenta20: Samurai e a arma de família",
+      "origem": "documento"
+    },
+    {
+      "nome": "Lâmina Impetuosa",
+      "classes": [
+        "Samurai"
+      ],
+      "nivelMinimo": 11,
+      "evoluiDe": null,
+      "custoEssencia": null,
+      "danoEfeito": "+1 de dano por acerto seguido, até +5",
+      "descricao": "Com a lâmina nua, cada golpe que acerta chama o próximo. Cada acerto seguido soma 1 ao dano dos golpes seguintes, até 5. Errar, guardar a espada ou passar uma rodada sem atacar volta a conta a zero.\nJogada: não precisa · Alcance: sua espada · Passiva: vale sempre e não gasta essência",
+      "tags": [
+        "passiva",
+        "espada"
+      ],
+      "referencia": "13th Age e Pathfinder: bônus que cresce a cada acerto. O acúmulo é do documento",
+      "origem": "documento"
+    },
+    {
+      "nome": "Sentença",
+      "classes": [
+        "Samurai"
+      ],
+      "nivelMinimo": 14,
+      "evoluiDe": null,
+      "custoEssencia": 5,
+      "danoEfeito": "+1d8 no saque e sem reação do alvo",
+      "descricao": "Só com a espada na bainha. Você diz em voz alta o que o alvo fez, e a lâmina sai: ele sofre mais 1d8, não pode reagir e fica com -3 em Esquiva. Dita a sentença, não há volta: se você errar, não pode atacar outro alvo até acertar este ou ele se render.\nJogada: B.B.A · Alcance: espada · Duração: 2 rodadas",
+      "tags": [
+        "ataque",
+        "bainha"
+      ],
+      "referencia": "D&D 5e, Samurai: Fighting Spirit. Pathfinder, Samurai: Challenge",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Lua Carmesim",
+      "classes": [
+        "Samurai"
+      ],
+      "nivelMinimo": 17,
+      "evoluiDe": null,
+      "custoEssencia": 6,
+      "danoEfeito": "+2d6 de dano em até 3 alvos",
+      "descricao": "Só com a lâmina nua. O corte desenha uma meia-lua, e por um instante a única luz no lugar é o vermelho dela. Até 3 alvos em volta sofrem o dano da arma + 2d6, com uma jogada para todos, e o golpe conta como um acerto para a Lâmina Impetuosa.\nJogada: B.B.A · Alcance: 3 m em volta",
+      "tags": [
+        "ataque",
+        "área"
+      ],
+      "referencia": "D&D 5e, Bardo das Espadas: Slashing Flourish",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Voltar à Bainha",
+      "classes": [
+        "Samurai"
+      ],
+      "nivelMinimo": 20,
+      "evoluiDe": null,
+      "custoEssencia": 6,
+      "danoEfeito": "+3 em Esquiva e Reflexo e guarda a espada",
+      "descricao": "O inimigo acha que acabou, e é aí que você está mais perigoso. Guarde a espada: você tem +3 em Esquiva e Reflexo, e o primeiro que o atacar corpo a corpo e errar leva um golpe de saque na hora, sem custo.\nJogada: não precisa · Alcance: você · Duração: até a sua próxima vez",
+      "tags": [
+        "defesa",
+        "bainha",
+        "reação"
+      ],
+      "referencia": "D&D 5e, Monge Kensei: Agile Parry",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Luz em Meio ao Caos",
+      "classes": [
+        "Samurai"
+      ],
+      "nivelMinimo": 23,
+      "evoluiDe": null,
+      "custoEssencia": 8,
+      "danoEfeito": "+3 em B.B.A para até 4 aliados",
+      "descricao": "Você ergue a lâmina, e quem está perdido encontra para onde olhar. Até 4 aliados que o vejam têm +3 em B.B.A e deixam de estar Amedrontados, e o brilho clareia 10 metros mesmo em escuridão mágica. Foi assim que Lufernion juntou os primeiros.\nJogada: não precisa · Alcance: 15 m · Duração: 3 rodadas",
+      "tags": [
+        "apoio",
+        "moral"
+      ],
+      "referencia": "D&D 5e, Paladino: Aura of Courage",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Não Ceifar o que Não Precisa",
+      "classes": [
+        "Samurai"
+      ],
+      "nivelMinimo": 26,
+      "evoluiDe": null,
+      "custoEssencia": 9,
+      "danoEfeito": "+3d8 de dano, e você escolhe se mata",
+      "descricao": "Um golpe inteiro, parado a um fio da morte. O alvo sofre mais 3d8; se fosse cair, você decide: ele morre ou fica com 1 de vida, desarmado e de joelhos. Quem é poupado não pode atacar você até o próximo descanso, a não ser que você o ataque primeiro.\nJogada: B.B.A · Alcance: espada",
+      "tags": [
+        "ataque",
+        "honra"
+      ],
+      "referencia": "D&D 5e, regra de nocautear e magia Compelled Duel",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Herança de Di'Arcan",
+      "classes": [
+        "Samurai"
+      ],
+      "nivelMinimo": 29,
+      "evoluiDe": null,
+      "custoEssencia": 9,
+      "danoEfeito": "1 vez inteira quando deveria cair",
+      "descricao": "Reação: quando um dano deixaria você com 0 de vida ou menos, você fica com 1 e tem na hora uma vez inteira só sua, antes de qualquer um. Se nela derrubar quem o feriu, recupera 3d6 de vida. Se não derrubar, cai no fim da vez, de pé.\nJogada: não precisa · Alcance: você · Limite: 1 vez por combate",
+      "tags": [
+        "defesa",
+        "reação",
+        "honra"
+      ],
+      "referencia": "D&D 5e, Samurai: Strength before Death",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Códice Completo",
+      "classes": [
+        "Samurai"
+      ],
+      "nivelMinimo": 32,
+      "evoluiDe": "Códice de Lufernion",
+      "custoEssencia": 11,
+      "danoEfeito": "As 3 posturas juntas e +2d8 de dano",
+      "descricao": "As três posturas sempre foram uma só. Você as mantém juntas, e cada golpe seu causa mais 2d8. A espada conta como embainhada e como nua ao mesmo tempo, e as suas habilidades podem ser usadas em qualquer ordem. Quando acaba, a postura se desfaz, e você fica sem nenhuma até descansar.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas · Limite: 1 vez por combate",
+      "tags": [
+        "postura",
+        "ataque",
+        "preço"
+      ],
+      "referencia": "D&D 5e, Samurai: Rapid Strike e Fighting Spirit",
+      "origem": "proposta"
+    },
+    {
+      "nome": "Lufernion",
+      "classes": [
+        "Samurai"
+      ],
+      "nivelMinimo": 35,
+      "evoluiDe": null,
+      "custoEssencia": 20,
+      "danoEfeito": "+5d10 de dano",
+      "descricao": "Só com a espada na bainha. Todos veem você parado; depois, veem você parado do outro lado do alvo, guardando a espada. Ele sofre o dano da arma + 5d10, sem Defesa nem barreira que conte, e o caos em volta se cala: os inimigos que virem ficam Amedrontados. A lâmina não sai mais da bainha até você descansar.\nJogada: B.B.A · Alcance: 10 m · Limite: 1 vez por combate",
+      "tags": [
+        "ataque",
+        "bainha",
+        "preço"
+      ],
+      "referencia": "D&D 5e, magia Steel Wind Strike e Ladino Assassino: Death Strike",
+      "origem": "proposta"
+    }
+  ]
+}

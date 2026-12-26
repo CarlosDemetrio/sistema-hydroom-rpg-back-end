@@ -1210,7 +1210,7 @@ public class FichaCalculationService {
                             log.warn("Fórmula de item sem alvo — ItemEfeito ID {}", efeito.getId());
                         }
                     }
-                    case EFEITO_DADO -> { /* não entra em número nenhum */ }
+                    case EFEITO_DADO, BONUS_CARGA -> { /* não entra em número nenhum da ficha; a carga é do CargaService */ }
                 }
             }
             for (FichaItemEfeito proprio : fichaItem.getEfeitosProprios()) {

@@ -14,6 +14,7 @@ import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoClasseRepository;
 import br.com.hydroom.rpg.fichacontrolador.model.HabilidadeConfig;
 import br.com.hydroom.rpg.fichacontrolador.repository.HabilidadeConfigRepository;
+import br.com.hydroom.rpg.fichacontrolador.repository.JogoRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -43,17 +44,34 @@ public class HabilidadeConfigService
     private final AuthorizationService authz;
 
     private final DefaultHabilidadesProvider prontas;
+    private final JogoRepository jogoRepository;
 
     /** Quantas habilidades prontas há para uma classe do jogo, e quantas ele ainda não tem. */
     public record PadraoDaClasse(Long classeId, String classe, int total, int faltam) {}
 
     public HabilidadeConfigService(HabilidadeConfigRepository repository,
                                    ConfiguracaoClasseRepository classeRepository, AuthorizationService authz,
-                                   DefaultHabilidadesProvider prontas) {
+                                   DefaultHabilidadesProvider prontas, JogoRepository jogoRepository) {
         super(repository, "HabilidadeConfig");
         this.classeRepository = classeRepository;
         this.authz = authz;
         this.prontas = prontas;
+        this.jogoRepository = jogoRepository;
+    }
+
+    /** Para a rota: a permissão já foi conferida nela, e o ADMIN não precisa participar do jogo. */
+    public List<PadraoDaClasse> padraoPorClasse(Long jogoId) {
+        return padraoPorClasse(jogo(jogoId));
+    }
+
+    @Transactional
+    public List<HabilidadeConfig> criarPadrao(Long jogoId, List<Long> classeIds) {
+        return criarPadrao(jogo(jogoId), classeIds);
+    }
+
+    private Jogo jogo(Long jogoId) {
+        return jogoRepository.findById(jogoId)
+                .orElseThrow(() -> new ResourceNotFoundException("Jogo não encontrado: " + jogoId));
     }
 
     /**

@@ -51,7 +51,7 @@ public class HabilidadeConfigController {
     @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('JOGO', #jogoId)")
     @Operation(summary = "Quantas habilidades prontas faltam em cada classe (apenas o Mestre)")
     public ResponseEntity<List<HabilidadeConfigService.PadraoDaClasse>> padrao(@PathVariable Long jogoId) {
-        return ResponseEntity.ok(service.padraoPorClasse(jogoService.buscarJogo(jogoId)));
+        return ResponseEntity.ok(service.padraoPorClasse(jogoId));
     }
 
     @PostMapping("/padrao")
@@ -59,7 +59,7 @@ public class HabilidadeConfigController {
     @Operation(summary = "Criar as habilidades prontas que faltam nas classes (apenas o Mestre)")
     public ResponseEntity<List<HabilidadeConfigResponse>> criarPadrao(
             @PathVariable Long jogoId, @Valid @RequestBody TrazerHabilidadesPadraoRequest request) {
-        return ResponseEntity.ok(service.criarPadrao(jogoService.buscarJogo(jogoId), request.classeIds()).stream()
+        return ResponseEntity.ok(service.criarPadrao(jogoId, request.classeIds()).stream()
                 .map(mapper::toResponse).toList());
     }
 

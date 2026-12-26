@@ -927,3 +927,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-179 (3a Xequerê): 2 ajustes (aviso de falha diz tudo que faltou; nível vazio volta a 1). O -11 não aparece em tela de NPC. Ganzá.
 - FE-181 integrado (527c0c81): suíte completa das telas verde.
 - BE-108 final e BE-109 entregues (e4e7b91f, e477bec4, a59607c3, 23ff4a52, Cuíca, 412 verdes): 3a Cajón. Junção do servidor (preços + NPC) em fix/be-juncao-9, wt-be-renascimento, com suíte completa em paralelo.
+- Servidor do lote 9 junto em fix/be-juncao-9 (1e71944d): suíte completa 2646, 0 falhas, 7 pulados; jar qa-l9.jar. Falta a 3a do Cajón.

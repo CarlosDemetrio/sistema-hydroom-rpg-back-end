@@ -902,3 +902,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - 26/12 08:00, dono: "não terá o caso de 2 mestres...". Não abrir mais trabalho, revisão nem teste para isso. O que já está no ar fica como está.
 - FE-178 ajustes entregues (096ba3c6, e1c17849, Agogô, 1023 verdes): conferência final do Pife.
 - FE-178 APROVADO (3a Pife). Junção em wt-ajuste em curso; Agogô dispensado.
+- FE-178 integrado em fix/fe-juncao-7 (3e741852): 281 testes e tipos verdes.

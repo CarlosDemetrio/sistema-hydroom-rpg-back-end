@@ -86,6 +86,20 @@ public class VisibilidadeDeVantagens {
         return new Visao(ids, visiveis, () -> authorizationService.isMestreNoJogo(jogoId));
     }
 
+    /**
+     * Os segredos da pessoa: os Insólitus do jogo que ela pode ver, em ordem crescente. Não serve
+     * para o Mestre, que vê todos.
+     */
+    public List<Long> segredos(Long jogoId) {
+        return vantagemRepository.findVisibilidade(
+                        jogoId, authorizationService.currentEmail(), authorizationService.isAdmin()).stream()
+                .filter(l -> ((Number) l[3]).intValue() == 0 && ((Number) l[4]).intValue() == 0
+                        && ((Number) l[5]).intValue() == 1)
+                .map(l -> ((Number) l[0]).longValue())
+                .sorted()
+                .toList();
+    }
+
     /** Lida só se precisar, e uma vez. */
     public Supplier<Visao> adiada(Long jogoId) {
         Visao[] lida = new Visao[1];

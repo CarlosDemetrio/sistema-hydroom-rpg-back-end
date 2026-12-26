@@ -125,6 +125,7 @@ public class ConfigExportImportService {
     private final NomesDosAlvos nomesDosAlvos;
     private final RegrasJogoService regrasJogoService;
     private final CargaService cargaService;
+    private final AuthorizationService autorizacao;
 
     /**
      * Exporta todas as configurações de um jogo.
@@ -441,6 +442,7 @@ public class ConfigExportImportService {
      */
     @Transactional
     public void importar(Long jogoId, ConfigImportRequest request) {
+        autorizacao.exigirPessoa();
         Jogo jogo = jogoRepository.findById(jogoId)
                 .orElseThrow(() -> new ResourceNotFoundException("Jogo não encontrado: " + jogoId));
 
@@ -1521,7 +1523,7 @@ public class ConfigExportImportService {
         Usuario usuarioAtual = getUsuarioAtual();
         boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
                 jogoId, usuarioAtual.getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO);
-        if (!isMestre) {
+        if (!isMestre || !autorizacao.alcanca(jogoId)) {
             throw new ForbiddenException("Apenas o Mestre pode exportar/importar configurações.");
         }
     }

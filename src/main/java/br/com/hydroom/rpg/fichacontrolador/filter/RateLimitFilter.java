@@ -1,6 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.filter;
 
 import br.com.hydroom.rpg.fichacontrolador.config.RateLimitConfig;
+import br.com.hydroom.rpg.fichacontrolador.service.ia.AutenticacaoDaConexao;
 import io.github.bucket4j.Bucket;
 import io.github.bucket4j.ConsumptionProbe;
 import jakarta.servlet.FilterChain;
@@ -11,6 +12,7 @@ import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -81,6 +83,9 @@ public class RateLimitFilter extends OncePerRequestFilter {
      * Seleciona o bucket apropriado baseado no endpoint.
      */
     private Bucket selectBucket(String clientIP, String requestURI) {
+        if (SecurityContextHolder.getContext().getAuthentication() instanceof AutenticacaoDaConexao conexao) {
+            return rateLimitConfig.resolveMcpBucket(conexao.getConexaoId());
+        }
         if (requestURI.startsWith("/api/public")) {
             return rateLimitConfig.resolvePublicBucket(clientIP);
         } else if (requestURI.contains("/login") || requestURI.contains("/oauth2")) {

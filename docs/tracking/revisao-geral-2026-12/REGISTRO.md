@@ -641,3 +641,33 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-147 e FE-146 finais (7df1e8e2, PRONTO, 235 verdes): conferência dos 3 ajustes com a Cotovia, entra por commit único. Dono mandou publicar só o cache: publica/cache (f0f80c24) e publica/fe-cache (943cb552) montadas sobre o que está no ar; faltam as três revisões.
 - FE-89 parte 1 APROVADO (2a0742b0). FE-103 e FE-104 APROVADOS (edba6104): entram com o BE-71. FE-90 na junção de tags (6bf165d6, 807 verdes) e FE-157 (0eba08c5, com o item 5 e o ajuste do FE-154): revisão com a Girassol. FE-91 com a Iluminura, FE-155 com a Láurea (contrato do BE-94), FE-125 com o Escudeiro.
 - BE-79 entregue (721c7e8c, 07064dd8, b5147f70; 406 com 3 falhas herdadas de MestreForaDoJogo, consertadas em aa29c3ef na fix/be-chaves-ia): revisão com o Ferrete depois do cache. BE-80 com o Alento.
+- BE-63 APROVADO; OPS-10 aprovado com correção (resposta cortada não vira cópia, 01fd89af / e7f67512). Publicação só do cache, autorizada pelo dono em 25/12: servidor 0bcaa58c na main, telas em seguida. Volta: 9e28b2d6 e fe34a5b5.
+- BE-86 parte 3 entregue (aa995691): revisão com a Vedeta. Texto do 409 não pode mandar passar o jogo, porque não existe essa rota: ajuste junto do BE-95. A perguntar ao dono: passar o jogo a outro Mestre.
+- FE-116 parte 2: 1 ajuste (pasta public/dados com o mesmo nome da tela; vira public/dados-3d), com o Pião junto do FE-159.
+- FE-110 final (7618b350, a434330e; 2072 verdes; gate RETRY por área sensível): reconferência com a Girassol.
+- **NO AR (25/12, 20:15): cache.** Servidor 0bcaa58c (46 s fora; cópia ficha-20261225-230540Z.dump; volta 9e28b2d6), telas 386640a1 e Worker (run 51862329614). Não testado com conta logada. Na branch das telas: 705f5530 (cache e dados 3D 1c8e2170).
+- BE-79 APROVADO (exige aa29c3ef, que vem com o BE-71). Dono morto e companheiro vivo podem ficar com níveis diferentes: a perguntar ao dono.
+- BE-71 junção e ajustes (01afdabe): revisão final com o Ferrete. BE-72 com o Tabelião.
+- Integrados no servidor: cache (d20107b7, e7f67512) e BE-79 (b5147f70), em 02cc8c4c. FE-110 APROVADO e integrado (4cc4e6e8). FE-90 na junção de tags APROVADO, em junção. FE-157 e ajuste do FE-154 APROVADOS (0eba08c5): publicar com o BE-94; sugestão 1 (caixa já marcada) com a Láurea no FE-155. BE-72 com o Caduceu (fix/be-oauth-ia), Tabelião dispensado.
+- FE-90 (detalhar) e FE-116 parte 2 integrados nas telas junto do cache; 470 testes da junção verdes. Aviso de contas no cabeçalho conferido pelo Vigia em WebKit. A conferir no QA do lote: painel do detalhe relê depois de editar, com o cache ligado.
+- FE-145: 1 ajuste (aviso de pontos da troca não some depois de gravar), com o Esmeril dentro da fix/fe-criacao-curta. O voltar-fecha já está certo na ponta das telas.
+- FE-125 entregue (29c5a81f, f5a9ff72, cd3a054a em fix/fe-avisos; gate RETRY): revisão com a Cotovia. Painel (7df1e8e2) APROVADO, em junção.
+- Painel (FE-146/147) integrado nas telas (281 verdes). Falta passar [daFicha] à gaveta dele quando entrar a fix/fe-ficha-partes.
+- BE-86 parte 3 APROVADO e integrado (20cbf7c0, varreduras 24 verdes). Nome do Mestre na lista pública com um banido: junto do BE-95.
+- BE-69 ajuste aceito (b785cf68, PRONTO). O Corisco junta com fix/revisao-geral e cobre companheiros antes de integrar; investiga o teste herdarNome, que falhou uma vez em PostgreSQL.
+- FE-125 APROVADO com o ajuste (56b79190), em junção. FE-160 entregue (4c68edcb): revisão com a Cotovia; publica com o BE-95. Voltar no Painel, jogo e mural corrigido (7fd8be4e). Escudeiro e Cabrestante dispensados.
+- BE-72 Etapa 0 passou (H2 e PostgreSQL). Decisão do Orquestrador: opção A (renovação de 30 dias para cliente público pelos pontos de extensão do Spring) e renovação antiga reapresentada derruba a conexão. Exige revisão de segurança em Opus.
+- FE-120 entregue com o conserto do FE-153 (d1128be9, e17c88b4, 0a68dd08 em fix/fe-ficha-partes). Medida aceita: 1.362 px a página. 3a com a Girassol, 3b com o Vigia. Ourives junta a ponta das telas e segue no FE-121. Busca de aptidões só acima de 8.
+- BE-80 entregue (466bd78b em fix/be-companheiro-nivel; 3 falhas da base já corrigidas na principal): revisão com a Vedeta. Alento junta a principal e segue no BE-81.
+- FE-160 APROVADO (4c68edcb), em junção; só tem efeito com o BE-95. OPS-11 entregue (a7bc1194 em fix/ops-ia, nada publicado): revisão de segurança com o Ferrete, depois do BE-71. Antes de publicar: BE-71 no ar, porteiro com os 8 endereços, exceção no painel da Cloudflare (dono).
+- FE-124 entregue (5 commits até ea083d30 em fix/fe-subir-nivel): revisão com a Cotovia. Publica com o BE-75.
+- OPS-11: porteiro (9838dcba) e passo a passo do painel prontos; correção do endereço interno proposta por 2 variáveis, em prova local com o Cais. Nada aplicado.
+- FE-124: 2 ajustes com a Dracena. BE-96 aberto (pontosSomamNoAtual no resumo), com o Ferrolheiro depois do BE-95.
+- FE-120 3b (Vigia): passa; 3 melhorias com o Ourives (Sorte com cara de botão, seletor fixo ao rolar no celular, contagem no botão do computador). Voltar na última parte vista fica como está.
+- FE-155 entregue (babde91c, f4ce5951, 610cff0b em fix/fe-escada; 346 verdes): revisão com a Cotovia. Láurea junta a ponta das telas e cobre os testes que faltam. Publica com o BE-94.
+- FE-120 e o conserto do FE-153 APROVADOS (Girassol 3a, Vigia 3b). Integra quando o Ourives entregar os ajustes já com a ponta das telas.
+- FE-122, FE-123 e ajuste do FE-145 entregues (até be9caeb4 em fix/fe-criacao-curta; 22 toques, aceito): 3a com a Girassol, 3b com o Vigia. Esmeril ordena o resumo de bônus e junta a ponta das telas.
+- BE-71 APROVADO e integrado (01afdabe + trava em deletarJogo; 105 verdes). Fórmula fora do log em CargaService. FE-103/104 em junção.
+- FE-103/104 integrados nas telas (238 verdes), com Propostas da IA no menu novo.
+- FE-124 APROVADO e integrado (325d69fd). Precisa do BE-96 antes ou junto. Dracena dispensada.
+- BE-80 APROVADO com 1 conserto pronto (Vedeta): Alento aplica na junção, antes do BE-81. FE-143: avisar antes de voltar ao nível do dono, porque apaga o XP próprio.

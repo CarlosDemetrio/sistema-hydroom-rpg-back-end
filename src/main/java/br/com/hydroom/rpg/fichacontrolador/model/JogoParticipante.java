@@ -56,6 +56,11 @@ public class JogoParticipante extends BaseEntity {
     @Column(name = "mural_lido_em")
     private LocalDateTime muralLidoEm;
 
+    /** Linha de Mestre que não está aprovada: não dá papel nenhum. */
+    public boolean isMestreSemValor() {
+        return isMestre() && !isAprovado();
+    }
+
     public boolean isMestre() {
         return RoleJogo.MESTRE.equals(role);
     }

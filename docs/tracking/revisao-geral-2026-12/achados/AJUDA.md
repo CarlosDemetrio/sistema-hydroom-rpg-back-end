@@ -529,3 +529,6 @@ Antes do FE-5D são 6 passos na criação; o texto não cita quantidade.
 ## Ajustes ao texto seguro dos itens ⚠
 
 Até a resposta, o arquivo entra assim: `config.atributo.unidadeImpeto`, `config.classe.equipamento`, `config.tipoItem.duasMaos`, `config.item.nivelMinimo`, `diario.visibilidade`, `ficha.gloria` e `ficha.sorte` **têm chave, mas as telas não colocam o "?"**. Os demais entram como escritos.
+
+`painel.cenas` · painel do Mestre, ao lado do seletor de cenas
+**Cenas** — Quando o grupo se separa, cada cena mostra quem está nela. Um personagem ou NPC fica numa cena por vez; quem não está em nenhuma aparece em "Todos". Só o Mestre vê as cenas.

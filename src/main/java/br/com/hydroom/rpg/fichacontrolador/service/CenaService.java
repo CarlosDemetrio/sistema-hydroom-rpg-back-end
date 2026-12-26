@@ -1,14 +1,18 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
 import br.com.hydroom.rpg.fichacontrolador.dto.request.GrupoNpcRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.MoverDeCenaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.NpcsEmCenaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.CenaResponse;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.CenasResponse;
 import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
+import br.com.hydroom.rpg.fichacontrolador.model.Cena;
 import br.com.hydroom.rpg.fichacontrolador.model.GrupoNpc;
 import br.com.hydroom.rpg.fichacontrolador.model.NpcEmCena;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.FichaStatus;
+import br.com.hydroom.rpg.fichacontrolador.repository.CenaRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.GrupoNpcRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.JogoRepository;
@@ -29,7 +33,10 @@ public class CenaService {
 
     private static final int MAX_GRUPOS = 100;
 
+    private static final String PRIMEIRA = "Cena 1";
+
     private final NpcEmCenaRepository cenaRepository;
+    private final CenaRepository cenasRepository;
     private final GrupoNpcRepository grupoRepository;
     private final FichaRepository fichaRepository;
     private final JogoRepository jogoRepository;
@@ -127,6 +134,115 @@ public class CenaService {
         return montar(npcs, cena.keySet(), grupos);
     }
 
+    public CenasResponse cenas(Long jogoId) {
+        return montarCenas(jogoId, cenasRepository.findByJogoIdOrderByOrdemExibicaoAscIdAsc(jogoId));
+    }
+
+    @Transactional
+    public CenasResponse criarCena(Long jogoId, String pedido) {
+        travar(jogoId);
+        var cenas = new ArrayList<>(cenasRepository.findByJogoIdOrderByOrdemExibicaoAscIdAsc(jogoId));
+        if (cenas.isEmpty()) {
+            cenas.add(primeiraCena(jogoId));
+        }
+        String nome = nomeDeCena(cenas, pedido, null);
+        cenas.add(cenasRepository.save(Cena.builder().jogoId(jogoId).nome(nome)
+                .ordemExibicao(cenas.getLast().getOrdemExibicao() + 1).build()));
+        return montarCenas(jogoId, cenas);
+    }
+
+    @Transactional
+    public CenasResponse renomearCena(Long jogoId, Long cenaId, String pedido) {
+        travar(jogoId);
+        var cenas = cenasRepository.findByJogoIdOrderByOrdemExibicaoAscIdAsc(jogoId);
+        Cena cena = cenaDoJogo(cenas, cenaId);
+        cena.setNome(nomeDeCena(cenas, pedido, cenaId));
+        return montarCenas(jogoId, cenas);
+    }
+
+    /** Quem estava na cena fica sem cena. */
+    @Transactional
+    public CenasResponse apagarCena(Long jogoId, Long cenaId) {
+        travar(jogoId);
+        var cenas = new ArrayList<>(cenasRepository.findByJogoIdOrderByOrdemExibicaoAscIdAsc(jogoId));
+        Cena cena = cenaDoJogo(cenas, cenaId);
+        var linhas = porFicha(jogoId);
+        sair(linhas, linhas.values().stream().filter(l -> cenaId.equals(l.getCenaId()))
+                .map(NpcEmCena::getFichaId).toList());
+        cena.delete();
+        cenas.remove(cena);
+        atualizarGrupos(jogoId, linhas.keySet());
+        return montarCenas(jogoId, cenas);
+    }
+
+    @Transactional
+    public CenasResponse mover(Long jogoId, MoverDeCenaRequest request) {
+        travar(jogoId);
+        var cenas = cenasRepository.findByJogoIdOrderByOrdemExibicaoAscIdAsc(jogoId);
+        if (request.cenaId() != null) {
+            cenaDoJogo(cenas, request.cenaId());
+        }
+        if (!new HashSet<>(fichaRepository.findIdsDoJogo(jogoId)).containsAll(request.fichaIds())) {
+            throw new ValidationException("Escolha só personagens e NPCs deste jogo.");
+        }
+        var linhas = porFicha(jogoId);
+        if (request.cenaId() == null) {
+            sair(linhas, request.fichaIds());
+        } else {
+            for (Long id : request.fichaIds()) {
+                linhas.computeIfAbsent(id,
+                        f -> cenaRepository.save(NpcEmCena.builder().jogoId(jogoId).fichaId(f).build()))
+                        .setCenaId(request.cenaId());
+            }
+        }
+        atualizarGrupos(jogoId, linhas.keySet());
+        return montarCenas(jogoId, cenas);
+    }
+
+    /** A cena única de antes vira a primeira. Repetir não faz nada: não sobra linha sem cena. */
+    @Transactional
+    public void adotarCenaUnica(Long jogoId) {
+        travar(jogoId);
+        var cenas = cenasRepository.findByJogoIdOrderByOrdemExibicaoAscIdAsc(jogoId);
+        if (cenas.isEmpty()) {
+            primeiraCena(jogoId);
+        } else {
+            porFicha(jogoId).values().stream().filter(l -> l.getCenaId() == null)
+                    .forEach(l -> l.setCenaId(cenas.getFirst().getId()));
+        }
+    }
+
+    private Cena primeiraCena(Long jogoId) {
+        Cena cena = cenasRepository.save(Cena.builder().jogoId(jogoId).nome(PRIMEIRA).ordemExibicao(1).build());
+        porFicha(jogoId).values().forEach(linha -> linha.setCenaId(cena.getId()));
+        return cena;
+    }
+
+    private void atualizarGrupos(Long jogoId, Set<Long> emCena) {
+        esvaziados(grupoRepository.findDoJogo(jogoId), emCena, ids(fichaRepository.findNpcsComVida(jogoId)));
+    }
+
+    private CenasResponse montarCenas(Long jogoId, List<Cena> cenas) {
+        var validos = new HashSet<>(fichaRepository.findIdsDoJogo(jogoId));
+        var linhas = porFicha(jogoId).values();
+        return new CenasResponse(cenas.stream().map(c -> new CenasResponse.Cena(c.getId(), c.getNome(),
+                linhas.stream().filter(l -> c.getId().equals(l.getCenaId())).map(NpcEmCena::getFichaId)
+                        .filter(validos::contains).sorted().toList())).toList());
+    }
+
+    private static Cena cenaDoJogo(List<Cena> cenas, Long cenaId) {
+        return cenas.stream().filter(c -> c.getId().equals(cenaId)).findFirst()
+                .orElseThrow(() -> new ResourceNotFoundException("Cena não encontrada: " + cenaId));
+    }
+
+    private static String nomeDeCena(List<Cena> cenas, String pedido, Long proprio) {
+        String nome = pedido.strip();
+        if (cenas.stream().anyMatch(c -> !c.getId().equals(proprio) && c.getNome().equalsIgnoreCase(nome))) {
+            throw new ConflictException("Já existe uma cena com o nome “" + nome + "”.");
+        }
+        return nome;
+    }
+
     private void travar(Long jogoId) {
         jogoRepository.findByIdParaAlterar(jogoId)
                 .orElseThrow(() -> new ResourceNotFoundException("Jogo não encontrado: " + jogoId));
@@ -137,10 +253,13 @@ public class CenaService {
                 .collect(Collectors.toMap(NpcEmCena::getFichaId, Function.identity()));
     }
 
+    /** Quem entra pelas rotas da cena única vai para a primeira; quem já está numa cena fica nela. */
     private void entrar(Long jogoId, Map<Long, NpcEmCena> cena, Collection<Long> fichaIds) {
+        Long primeira = cenasRepository.findByJogoIdOrderByOrdemExibicaoAscIdAsc(jogoId).stream()
+                .findFirst().map(Cena::getId).orElse(null);
         for (Long id : fichaIds) {
-            cena.computeIfAbsent(id,
-                    f -> cenaRepository.save(NpcEmCena.builder().jogoId(jogoId).fichaId(f).build()));
+            cena.computeIfAbsent(id, f -> cenaRepository.save(
+                    NpcEmCena.builder().jogoId(jogoId).fichaId(f).cenaId(primeira).build()));
         }
     }
 

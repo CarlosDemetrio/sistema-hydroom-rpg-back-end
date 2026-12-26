@@ -197,6 +197,7 @@ public class JogoDuplicacaoService {
                         .evolucaoCompanheiro(origem.getEvolucaoCompanheiro())
                         .limiteCompanheiros(origem.getLimiteCompanheiros())
                         .entregaHabilidade(origem.getEntregaHabilidade())
+                        .jogadoresPassamItens(origem.getJogadoresPassamItens())
                         .influenciaLigada(origem.getInfluenciaLigada())
                         .influencia(origem.getInfluencia())
                         .conflito(origem.getConflito())

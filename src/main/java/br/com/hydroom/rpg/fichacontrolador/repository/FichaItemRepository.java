@@ -2,6 +2,7 @@ package br.com.hydroom.rpg.fichacontrolador.repository;
 
 import br.com.hydroom.rpg.fichacontrolador.model.FichaItem;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -41,4 +42,11 @@ public interface FichaItemRepository extends JpaRepository<FichaItem, Long> {
           AND fi.equipado = true
         """)
     List<FichaItem> findEquipadosWithEfeitos(@Param("fichaId") Long fichaId);
+
+    /** Traz de volta a linha que o gasto tirou. Nativa: a removida é invisível às demais. */
+    @Modifying(flushAutomatically = true)
+    @Query(value = "UPDATE ficha_itens SET deleted_at = NULL, quantidade = :quantidade "
+            + "WHERE id = :itemId AND ficha_id = :fichaId", nativeQuery = true)
+    int restaurar(@Param("itemId") Long itemId, @Param("fichaId") Long fichaId,
+                  @Param("quantidade") int quantidade);
 }

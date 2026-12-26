@@ -102,6 +102,10 @@ public class RegrasJogo extends BaseEntity {
     @Column(name = "entrega_habilidade", length = 20)
     private EntregaHabilidade entregaHabilidade;
 
+    /** Jogadores passam itens entre si. Nulo é verdadeiro. */
+    @Column(name = "jogadores_passam_itens")
+    private Boolean jogadoresPassamItens;
+
     /** Companheiros em jogo por ficha. Nulo é sem limite. */
     @Column(name = "limite_companheiros")
     private Integer limiteCompanheiros;

@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.dto.response;
 
+import br.com.hydroom.rpg.fichacontrolador.dto.response.configuracao.ImagemCadastroResponse;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.CategoriaItem;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.OrigemKit;
 
@@ -42,6 +43,7 @@ public record KitInicialResponse(
             boolean podeEquipar,
             List<String> motivos,
             boolean equipado,
-            String icone
+            String icone,
+            ImagemCadastroResponse imagem
     ) {}
 }

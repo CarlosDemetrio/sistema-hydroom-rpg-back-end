@@ -762,3 +762,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-105 pronto (b1130bdf); último toque das aspas com a Sabiá. FE-117: 1 ajuste com o Pião.
 - FE-141 APROVADO e integrado em fix/fe-juncao-7.
 - FE-105 integrado em fix/fe-juncao-7 (depende do BE-72, já no ar). Sabiá dispensada.
+- FE-98 entregue (27eb6e19, b8a2ce51; 413 verdes): lista abre com o detalhe no monitor grande. Ocupação de 89% em listas estreitas aceita. 3a Cotovia. Anotado: lista diz "custo 4, 4, 4" e o detalhe "paga 4, 0, 0" em vantagem de custo fixo (ligado ao modo de custo, com o dono).

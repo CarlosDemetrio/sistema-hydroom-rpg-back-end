@@ -755,3 +755,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-105 APROVADO (Ferrete) com 2 reforços de leitura e 2 sugestões aceitas; com a Sabiá. Ferrete dispensado.
 - FE-92 (3a Vedeta): 2 ajustes, com a Iluminura. FE-140 APROVADO; aptidões do companheiro entram no FE-141.
 - FE-117 entregue (78dbe243, 550 verdes): rolar o dado na gaveta. Opção A mantida. Pião junta a ponta; 3a Cotovia.
+- 23:19: uso do plano em 95%. PAUSADOS até renovar (~00:20): Láurea (FE-98), Iluminura (FE-92 final), Quimera (FE-140/141), Pião (junção FE-117), Sabiá (FE-105 final), Escora (BE-91), Cotovia (3a FE-117). Retomar com "continue de onde parou". Só Vigia, Cais e a publicação seguem.

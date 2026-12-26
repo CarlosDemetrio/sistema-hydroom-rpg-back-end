@@ -838,3 +838,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-171 ajuste final entregue (9a6a0c26, 1269 verdes): 3a Cotovia. Aceito: administrador liga quando o jogo da ficha é o do seletor.
 - BE-105 (ficha de jogo excluído dá 500): Builder BE - Tamborim, branch fix/be-jogo-excluido, lote 6.
 - FE-171 APROVADO (Cotovia) e integrado em fix/fe-juncao-7 (9a6a0c26), lote 6. Faltam FE-172 (telas) e BE-105 (servidor).
+- BE-105 entregue (f77fafe6, 137 verdes em H2): 3a Cotovia com PostgreSQL (travas, tempo, referências a Ficha).

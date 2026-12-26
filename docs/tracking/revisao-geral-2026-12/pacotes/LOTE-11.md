@@ -48,6 +48,9 @@ Pedido (dono, 26/12): "fora da visão da mesa, pode ter 2 grupos se enfrentando,
 - Acaba quando um lado cai, ou em 100 rodadas: ganha quem tem maior parte da vida; igual, empate.
 - Limites da primeira versão, ditos na tela: não usa habilidade, essência, condição nem parte do corpo.
 - Antes de fechar: simular 1.000 lutas entre grupos iguais (perto de 50% para cada lado) e entre níveis 5, 15 e 35, conferindo que terminam em 3 a 15 rodadas; ajustar a conta com o Orquestrador se não.
+- **Histórico (dono, 26/12: "vai ter um histórico desse conflito? Isso tem que ser pela parte do servidor, o Mestre vê só o histórico e o resultado").** A luta inteira roda no servidor, com o sorteio dele; a tela manda só os dois lados e recebe o resultado pronto. Toda luta fica gravada: data, lados, vencedor, rodadas, quem caiu, vida antes e depois de cada um e o relato golpe a golpe com os dados. Guarda nome e números do momento, para continuar legível se o NPC mudar ou sair. Marca se foi aplicada nas fichas, por quem, e se foi desfeita. "Rolar de novo" cria outra luta e a anterior continua no histórico.
+- Tela Conflitos: lista do mais novo ao mais antigo, com busca por grupo ou NPC, detalhar e ajuda (PADROES-UI); o relato vem só ao abrir a luta, em páginas. Só o Mestre do jogo lê (403 para jogador, inclusive pela conexão de IA). Apagar uma luta do histórico é do Mestre, com confirmação, e não mexe nas fichas.
+- Relato em um JSON por luta (teto 100 rodadas), fora da lista; entra no jogo que é excluído e não vai na exportação de configuração.
 - O item 5 e o 6 acima valem como regra avançada nas Regras do jogo, já preenchida; nunca pedida antes da luta.
 
 ## FICHA BE-116 / FE-188 · Transferir item

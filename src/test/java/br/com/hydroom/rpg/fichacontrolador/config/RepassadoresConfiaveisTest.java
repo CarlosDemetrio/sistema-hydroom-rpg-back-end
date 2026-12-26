@@ -49,6 +49,7 @@ class RepassadoresConfiaveisTest {
         assertThat(repassadores.confiavel("::ffff:10.0.0.1")).isTrue();
         assertThat(repassadores.confiavel("10.0.0.2")).isFalse();
         assertThat(repassadores.confiavel("nome-qualquer")).isFalse();
+        assertThat(repassadores.confiavel(null)).isFalse();
     }
 
     @Test

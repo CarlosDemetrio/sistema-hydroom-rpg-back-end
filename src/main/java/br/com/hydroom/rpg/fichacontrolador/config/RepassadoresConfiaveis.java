@@ -67,6 +67,9 @@ public class RepassadoresConfiaveis {
     }
 
     public boolean confiavel(String remoto) {
+        if (remoto == null) {
+            return false;
+        }
         InetAddress endereco;
         try {
             endereco = InetAddress.ofLiteral(remoto.split("%", 2)[0]);

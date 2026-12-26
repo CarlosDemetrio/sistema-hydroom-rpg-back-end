@@ -960,3 +960,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - NOVO do dono: na criação o jogador desfaz vantagens; Finalizar torna definitivo; progressão mostra o que muda (BE-122/FE-195), primeiro do lote 11.
 - FE-195 (Cumaru) aprovado: pacote pronto. Achado: no modo de custo TOTAL, nível 2+ de vantagem de custo fixo sai de graça (BE-123, decisão do dono).
 - FE-191 (d2f0bd07) lido e junto. Suíte do servidor cortada em 30 min com 2.365 testes e só 2 falhas de contagem, corrigidas (05d18f3f); os 41 arquivos restantes em curso. Envio de imagem no ar falha com 401 do R2: chave nova com o dono.
+- Imagens no ar: chave do R2 trocada pelo dono; ler, gravar e apagar conferidos no container. `scripts/qa/conferir-imagens.sh` entra na conferência de toda publicação.

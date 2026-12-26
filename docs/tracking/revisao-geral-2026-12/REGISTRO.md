@@ -961,3 +961,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-195 (Cumaru) aprovado: pacote pronto. Achado: no modo de custo TOTAL, nível 2+ de vantagem de custo fixo sai de graça (BE-123, decisão do dono).
 - FE-191 (d2f0bd07) lido e junto. Suíte do servidor cortada em 30 min com 2.365 testes e só 2 falhas de contagem, corrigidas (05d18f3f); os 41 arquivos restantes em curso. Envio de imagem no ar falha com 401 do R2: chave nova com o dono.
 - Imagens no ar: chave do R2 trocada pelo dono; ler, gravar e apagar conferidos no container. `scripts/qa/conferir-imagens.sh` entra na conferência de toda publicação.
+- BE-122 entregue (Ipê, 86bb898b em feat/be-criacao-livre): 14/14 na classe nova; ficha reaberta fecha o kit. Falta 3a (Opus, permissão) junto com o FE-195. Lote 10: suíte das telas 5990/0; ensaio e QA em curso.

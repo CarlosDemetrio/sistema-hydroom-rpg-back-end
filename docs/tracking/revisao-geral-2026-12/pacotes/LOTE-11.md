@@ -151,3 +151,14 @@ Hoje: `ficha-ajustes` no fim da aba Resumo; o cartão só existe com `mostrarGlo
 3. Tocar abre a lista dos feitos do ciclo (quanto, em que bônus, quando) e, para o Mestre, "Anotar Glória" ali mesmo, reusando o diálogo de `ficha-ajustes`.
 4. Ciclo completo: diz "completa", sem depender só de cor. 390 px: não empurra vida e essência para fora da primeira tela.
 Só telas; o servidor já entrega tudo.
+
+## FICHA FE-200 · Imprimir a ficha e salvar em PDF
+Pedido (dono, 26/12): "criar um pdf ou algo para impressão de ficha, para poder exportar ela já preenchida, deixe ela bonita, no tema que a pessoa usa e funcional e fácil de usar".
+1. Botão "Imprimir ou salvar em PDF" nas ações da ficha, para quem pode vê-la inteira: dono, Mestre, NPC e companheiro.
+2. Abre uma prévia em folha A4, já preenchida, nas cores e fontes do tema da pessoa. Papel sempre claro: no tema escuro usa o par claro dele. Opção "Economizar tinta" (preto e branco, sem fundos).
+3. A mesa usa dado físico: a primeira folha tem o que se consulta jogando (atributos com ímpeto, todos os bônus, vida com partes do corpo, essência, defesa, armas com dado). Vida, essência, munição e dinheiro têm espaço para anotar a lápis.
+4. Folhas seguintes: aptidões, vantagens com o efeito, habilidades com custo e texto, itens com peso, títulos, aparência, história e anotações. A pessoa escolhe quais partes entram; a escolha fica guardada no aparelho.
+5. Parte desligada no jogo não aparece. Campo vazio não vira buraco. Nada cortado entre folhas; tabela longa repete o cabeçalho; nome e número da folha no rodapé.
+6. O jogador não imprime o que não vê na tela (anotação do Mestre, dado escondido).
+7. No celular: funciona no iPhone (Safari e aplicativo instalado) e no Android; onde a impressão do sistema não abrir, dizer o que fazer.
+8. Sem biblioteca nova, se a impressão do navegador bastar.

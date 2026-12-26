@@ -802,3 +802,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - BE-100 entregue (4903170d, 1458 verdes): 3a Vedeta, com PostgreSQL. A tela (FE-166) deve dizer que item apagado volta como estava. Escora nos quatro ajustes.
 - Quatro ajustes entregues (38c398f8 kits, 0cafef6c importação; 345 e 36 verdes): reconferência da Vedeta depois do BE-100.
 - FE-89 parte 2 (3a Sextilha, Opus): 8 ajustes provados, 4 impedem (resposta atrasada tira a proteção; reabrir não relê; falso conflito quando a resposta se perde; 403 deixa a tela). Todos com a Láurea. Aviso "Sem conexão" com dado guardado: mantém.
+- Kits e importação: quatro ajustes APROVADOS (Vedeta). BE-101 e BE-102 fechados. BE-100: 1 ajuste (item restaurado com efeito de alvo excluído derruba a mochila com 500), conserto provado; sugestão aceita: a prévia avisa quando vai criar raridade ou tipo.

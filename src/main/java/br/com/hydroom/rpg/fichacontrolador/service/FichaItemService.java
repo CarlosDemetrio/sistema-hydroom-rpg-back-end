@@ -429,7 +429,8 @@ public class FichaItemService {
      * grava por cima de um que acabou de sair.
      */
     private FichaItem buscarItemComFichaTravada(Long fichaId, Long itemId) {
-        fichaRepository.findByIdParaAlterar(fichaId);
+        fichaRepository.findByIdParaAlterar(fichaId)
+                .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
         return buscarFichaItem(fichaId, itemId);
     }
 

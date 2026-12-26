@@ -825,3 +825,40 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - BE-103 (3a Vedeta): 3 ajustes; o filtro em vantagem liberava compra bloqueada pelo BE-3. Pacote corrigido, conserto provado, Escora aplica. Build de produção do lote 5 verde; 3a final da Cotovia aprovada; falta o Vigia.
 - BE-104 entregue (cb5b1264, 367 verdes): 3a Vedeta. Tabuleiro avisado do campo imagem.
 - BE-103 integrado em fix/revisao-geral (b1639a48, patch da Vedeta). Escora junta a linha principal na feat/be-itens-padrao, com EfeitosSemAlvo no lugar de semAlvo.
+- **LOTE 5 NO AR, 26/12 02:5x: telas a08ba830** (origem 2b04301b, QA final do Vigia PODE PUBLICAR). Servidor segue cf09eb1e. Volta: telas 822c5c4a.
+- Lote 6 já tem: FE-89 parte 2 (telas) e BE-103 (servidor). Em construção: FE-156, FE-171. Itens e kits à parte, com o ok do dono.
+- Itens: linha principal junta na feat/be-itens-padrao (26b073ef, 1127 verdes). Falta a 3a do BE-104 (Vedeta) e as telas (Tabuleiro).
+- BE-104 APROVADO (Vedeta). Servidor de itens e kits completo e aprovado em feat/be-itens-padrao (26b073ef). Escora e Vedeta dispensadas.
+- FE-171 entregue (93151751 a 7a1c8009, 508 verdes): 3a Cotovia. FE-166 passa do Tabuleiro para a Quimera, branch feat/fe-itens-trazer saindo de feat/fe-itens-kits.
+- FE-156 entregue (4be33729, a750dcf1; 937 verdes): 3a Cotovia. Aceito: só o d20 em 3D e nenhuma frase que sugira mexer na ficha.
+- FE-172 (arestas da fila): Láurea, lote 6.
+- FE-166 já feito pelo Tabuleiro (c74b276f). Quimera dispensada; ajuste do FE-171, se houver, fica com a Láurea (branch fix/fe-numero-regra, wt-companheiros).
+- FE-171 (3a Cotovia): 1 ajuste, ligação só quando o jogo da ficha é o jogo atual; vale também para a ficha (FE-99, no ar, só com jogo inativo). Láurea.
+- FE-156 APROVADO (Cotovia) e integrado em fix/fe-juncao-7 (a750dcf1), lote 6.
+- FE-171 ajuste final entregue (9a6a0c26, 1269 verdes): 3a Cotovia. Aceito: administrador liga quando o jogo da ficha é o do seletor.
+- BE-105 (ficha de jogo excluído dá 500): Builder BE - Tamborim, branch fix/be-jogo-excluido, lote 6.
+- FE-171 APROVADO (Cotovia) e integrado em fix/fe-juncao-7 (9a6a0c26), lote 6. Faltam FE-172 (telas) e BE-105 (servidor).
+- BE-105 entregue (f77fafe6, 137 verdes em H2): 3a Cotovia com PostgreSQL (travas, tempo, referências a Ficha).
+- Telas de itens e kits entregues (FE-165 a FE-168, ponta 16da6d55, 355 verdes): 3a Revisor - Marimba (Opus). "Dias de ração" fora: o servidor não manda o campo e o kit já mostra "Ração de Viagem 7×". Ajustes visuais pedidos ao Tabuleiro: preço "—" nos kits, peso com vírgula, título do catálogo.
+- FE-172 entregue (c8c7445d, 7e360559, 5a05877f, a5253b5e; 127 verdes): 3a Cotovia depois do BE-105. Item 5 sem mudança: quem rola é a página. Complemento com a Láurea: contorno preso em botões com [outlined] condicional.
+- FE-172 contorno: defeito só em ficha-item-detalhe-drawer (branch de itens), passado ao Tabuleiro. Láurea dispensada; ajustes do FE-172, se houver, em wt-escada (fix/fe-arestas-6).
+- BE-105 (3a Cotovia): PostgreSQL ok; 1 bloqueante, 10 rotas filhas ainda dão 500 para o administrador. Tamborim conserta.
+- FE-172 APROVADO (Cotovia) e integrado. Telas do lote 6 completas em fix/fe-juncao-7, suíte inteira verde. Falta BE-105.
+- Suíte das telas do lote 6: 5527 testes, 289 arquivos, 0 falhas (f0eaf756).
+- Telas de itens (3a Marimba): 6 ajustes, todos aceitos, mais o mesmo conserto no item avulso. "Dias de ração" sai do pacote. Fila: FE-173, conferência de dois Mestres nos modelos de companheiro.
+- Publicação dos itens: servidor antes das telas; preço dividido em moedas também em jogo antigo ainda espera o dono.
+- Tabuleiro: 4 pontos visuais prontos (cd9c1a1b, 220 verdes); preço "—" era do banco de teste, todo kit do padrão tem preço. Seguem os 6 ajustes da Marimba, mais o título de Tipos de item.
+- BE-105 ajustes entregues (9d81ed79): 3a Cotovia; suíte inteira do servidor em ensaio no wt-suite.
+- Suíte do servidor no ensaio do lote 6: 2533 testes, 1 falha (PaiNuloOuApagadoIntegrationTest.jogoApagado, esperava ficha de jogo apagado alcançável). Tamborim confere quem depende disso antes de mudar o teste.
+- BE-105 APROVADO na 3a (Cotovia); falta só o teste antigo. QA do lote 6 com o Vigia (qa-lote6.jar, telas f0eaf756).
+- BE-105 integrado em fix/revisao-geral (8b7f9edf); nenhum consumidor dependia da ficha de jogo apagado. Tamborim dispensado. Suíte inteira de novo.
+- Telas de itens: 6 ajustes entregues (0bc9d795, 657 verdes): 3a final Marimba. FE-173 (dois Mestres nos modelos de companheiro): Tabuleiro, branch fix/fe-modelos-conferencia.
+- Lote 6 congelado: suíte do servidor 2533 e das telas 5527, 0 falhas; varredura limpa. Falta o Vigia.
+- Telas de itens e kits APROVADAS (Marimba, 0bc9d795). Itens e kits completos nos dois lados, esperando o ok do dono (catálogo e ícones; preço dividido em jogo antigo). Fila: identificador por pedido no servidor para não duplicar item. Complemento pequeno com o Tabuleiro: "Fechar" liberado após 20 s em Trazer itens.
+- FE-173 entregue (4f62763d, 146 verdes): 3a Cotovia. Entra depois do lote 6, já congelado.
+- FE-173 APROVADO (Cotovia) e integrado em fix/fe-juncao-7, depois do lote 6 (F só avança quando o Vigia terminar).
+- Trazer itens: fechar após 20 s entregue (afb16f37): 3a Cotovia. Tabuleiro dispensado. Depois do lote 6, o Vigia testa itens e kits para ficarem prontos à espera do ok.
+- afb16f37 APROVADO (Cotovia, dispensada). Itens e kits: telas em afb16f37, servidor em 26b073ef.
+- **LOTE 6 NO AR, 26/12 04:1x: servidor dcc5fa25, telas 7e5c78d7** (origem f0eaf756). QA do Vigia PODE PUBLICAR, 41 s fora, conferido pelo Cais. Volta: servidor cf09eb1e (`ficha-api-volta:cf09eb1e`), telas a08ba830; cópia ficha-20261226-070925Z.dump.
+- Fila do QA: só reordenar com outro Mestre editando repete a ordem; aviso "Não foi salvo" cobre o Nome em 390; "Ficha não encontrada: 64" mostra número interno; pacote-regras pedido duas vezes ao abrir configuração.
+- OPS-14 (ajuste no Worker, detalhes em local/): Builder BE - Berimbau; 3a e prova no ar com o Cais.

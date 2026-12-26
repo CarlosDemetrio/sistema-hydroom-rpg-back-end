@@ -171,6 +171,7 @@ public class FichaImagemService {
     @Transactional
     public FichaImagem atualizar(Long fichaId, Long imagemId, AtualizarImagemRequest request,
                                   Long usuarioAtualId) {
+        buscarFichaOuLancar(fichaId);
         FichaImagem imagem = buscarImagemOuLancar(imagemId);
         verificarPertencimento(imagem, fichaId);
         verificarAcesso(imagem.getFicha(), usuarioAtualId);
@@ -192,6 +193,7 @@ public class FichaImagemService {
      */
     @Transactional
     public void deletar(Long fichaId, Long imagemId, Long usuarioAtualId) {
+        buscarFichaOuLancar(fichaId);
         FichaImagem imagem = buscarImagemOuLancar(imagemId);
         verificarPertencimento(imagem, fichaId);
         verificarAcesso(imagem.getFicha(), usuarioAtualId);

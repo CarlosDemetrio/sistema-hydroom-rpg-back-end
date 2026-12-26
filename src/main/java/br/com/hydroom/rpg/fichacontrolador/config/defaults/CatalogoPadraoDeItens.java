@@ -37,7 +37,11 @@ public final class CatalogoPadraoDeItens {
 
     public record Linha(String item, int quantidade) {}
 
+    public record KitDeAventureiro(String nome, String descricao, String icone, int ordemExibicao,
+                                   List<Linha> pecas) {}
+
     private static final String CAMINHO = "defaults/itens-padrao.json";
+    private static final String CAMINHO_DOS_KITS = "defaults/kits-padrao.json";
 
     private CatalogoPadraoDeItens() {}
 
@@ -45,23 +49,36 @@ public final class CatalogoPadraoDeItens {
         return Lido.ARQUIVO;
     }
 
+    /** Os kits de aventureiro de um jogo novo, de {@code defaults/kits-padrao.json}. */
+    public static List<KitDeAventureiro> kitsDeAventureiro() {
+        return KitsLidos.KITS;
+    }
+
     private static final class Lido {
         static final Arquivo ARQUIVO = carregar();
     }
 
+    private static final class KitsLidos {
+        static final List<KitDeAventureiro> KITS = List.of(ler(CAMINHO_DOS_KITS, KitDeAventureiro[].class));
+    }
+
     private static Arquivo carregar() {
-        try (InputStream entrada = new ClassPathResource(CAMINHO).getInputStream()) {
-            Arquivo arquivo = JsonMapper.builder()
+        Arquivo arquivo = ler(CAMINHO, Arquivo.class);
+        if (arquivo.itens() == null || arquivo.itens().isEmpty()
+                || arquivo.kitsDeClasse() == null || arquivo.kitsDeClasse().isEmpty()) {
+            throw new IllegalStateException(CAMINHO + " sem itens ou sem kits");
+        }
+        return arquivo;
+    }
+
+    private static <T> T ler(String caminho, Class<T> tipo) {
+        try (InputStream entrada = new ClassPathResource(caminho).getInputStream()) {
+            return JsonMapper.builder()
                     .enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
                     .build()
-                    .readValue(entrada, Arquivo.class);
-            if (arquivo.itens() == null || arquivo.itens().isEmpty()
-                    || arquivo.kitsDeClasse() == null || arquivo.kitsDeClasse().isEmpty()) {
-                throw new IllegalStateException(CAMINHO + " sem itens ou sem kits");
-            }
-            return arquivo;
+                    .readValue(entrada, tipo);
         } catch (IOException e) {
-            throw new IllegalStateException("Não foi possível ler " + CAMINHO, e);
+            throw new IllegalStateException("Não foi possível ler " + caminho, e);
         }
     }
 }

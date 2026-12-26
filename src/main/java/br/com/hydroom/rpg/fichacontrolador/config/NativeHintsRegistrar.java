@@ -48,7 +48,8 @@ public class NativeHintsRegistrar implements RuntimeHintsRegistrar {
         for (Class<?> lido : new Class<?>[] {
                 CatalogoPadraoDeItens.Arquivo.class, CatalogoPadraoDeItens.Item.class,
                 CatalogoPadraoDeItens.Efeito.class, CatalogoPadraoDeItens.Kit.class,
-                CatalogoPadraoDeItens.Linha.class, ItemRequisitoDefault.class}) {
+                CatalogoPadraoDeItens.Linha.class, CatalogoPadraoDeItens.KitDeAventureiro.class,
+                CatalogoPadraoDeItens.KitDeAventureiro[].class, ItemRequisitoDefault.class}) {
             hints.reflection().registerType(lido, MemberCategory.values());
         }
 

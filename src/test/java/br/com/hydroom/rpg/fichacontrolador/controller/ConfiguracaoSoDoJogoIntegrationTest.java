@@ -60,7 +60,8 @@ class ConfiguracaoSoDoJogoIntegrationTest extends ContratoMvcTestBase {
             Map.entry("companheiro-modelos", CompanheiroModeloConfig.class),
             Map.entry("raridades-item", RaridadeItemConfig.class), Map.entry("tipos-item", TipoItemConfig.class),
             Map.entry("itens", ItemConfig.class), Map.entry("categorias-vantagem", CategoriaVantagem.class),
-            Map.entry("pontos-vantagem", PontosVantagemConfig.class), Map.entry("habilidades", HabilidadeConfig.class));
+            Map.entry("pontos-vantagem", PontosVantagemConfig.class), Map.entry("habilidades", HabilidadeConfig.class),
+            Map.entry("kits", br.com.hydroom.rpg.fichacontrolador.model.KitConfig.class));
 
     @MockitoBean private ArmazenamentoImagens armazenamento;
     @Autowired @Qualifier("requestMappingHandlerMapping") private RequestMappingHandlerMapping rotas;

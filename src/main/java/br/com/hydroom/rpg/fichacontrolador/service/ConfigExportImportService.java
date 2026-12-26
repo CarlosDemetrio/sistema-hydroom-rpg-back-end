@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.mapper.PecasDoKit;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.AptidaoRequisitoRequest;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.AptidaoRequisitoService;
 import br.com.hydroom.rpg.fichacontrolador.repository.CompanheiroModeloConfigRepository;
@@ -115,6 +116,7 @@ public class ConfigExportImportService {
     private final RaridadeItemConfigRepository raridadeRepository;
     private final TipoItemConfigRepository tipoItemRepository;
     private final ItemConfigRepository itemRepository;
+    private final KitConfigRepository kitRepository;
     private final ItemEfeitoRepository itemEfeitoRepository;
     private final RegraEfeitoItem regraEfeitoItem;
     private final ItemRequisitoRepository itemRequisitoRepository;
@@ -467,7 +469,7 @@ public class ConfigExportImportService {
                 dadosProspeccao, generos, indoles, membrosCorpo, niveis,
                 presencas, racas, vantagens,
                 categorias, pontosVantagem, raridades, tiposItem, itens, habilidades, dificuldadesNpc,
-                regras, moedas, exportarCondicoes(jogoId), modelosCompanheiro
+                regras, moedas, exportarCondicoes(jogoId), modelosCompanheiro, exportarKits(jogoId)
         );
     }
 
@@ -765,6 +767,7 @@ public class ConfigExportImportService {
                     .ifPresent(gravado -> itensNovos.put(gravado, item));
         }
         var itens = porNome(itemRepository.findByJogoIdOrderByOrdemExibicao(jogoId), ItemConfig::getNome);
+        importarKits(jogo, request.kits(), itens);
 
         // Sub-recursos: agora que tudo existe, resolver as referências por nome
         var atributos = porNome(atributoRepository.findByJogoIdOrderByOrdemExibicao(jogoId), AtributoConfig::getNome);
@@ -1010,6 +1013,7 @@ public class ConfigExportImportService {
             ItemConfig.class, Map.of(
                     "efeitos", "item_efeitos.item_config_id",
                     "requisitos", "item_requisitos.item_config_id"),
+            KitConfig.class, Map.of("pecas", "kit_item.kit_id"),
             NpcDificuldadeConfig.class, Map.of(
                     "valoresAtributo", "npc_dificuldade_atributo.npc_dificuldade_config_id"),
             CompanheiroModeloConfig.class, Map.of(
@@ -1080,7 +1084,7 @@ public class ConfigExportImportService {
     private static final String[] CAMPOS_PRESERVADOS = {
             "id", "createdAt", "updatedAt", "createdBy", "updatedBy", "deletedAt",
             "preRequisitos", "efeitos", "requisitos", "bonusConfig", "aptidaoBonus", "pontosConfig",
-            "vantagensPreDefinidas", "bonusAtributos", "classesPermitidas", "valoresAtributo"};
+            "vantagensPreDefinidas", "bonusAtributos", "classesPermitidas", "valoresAtributo", "pecas"};
 
     /**
      * As quatro padrão intactas dão lugar à lista do arquivo. Havendo outra coisa, a de mesmo nome fica
@@ -1610,6 +1614,46 @@ public class ConfigExportImportService {
     /** Sublista sem ordem própria: por id, para a mesma configuração sair sempre igual. */
     private static <T extends BaseEntity> List<T> porId(List<T> registros, Function<T, Long> id) {
         return ativos(registros).stream().sorted(Comparator.comparing(id)).toList();
+    }
+
+    private List<ConfigExportResponse.KitExport> exportarKits(Long jogoId) {
+        return kitRepository.findByJogoIdOrderByOrdemExibicao(jogoId).stream()
+                .map(k -> new ConfigExportResponse.KitExport(
+                        k.getNome(), k.getDescricao(), k.getIcone(), k.getOrdemExibicao(),
+                        PecasDoKit.comItem(k).stream()
+                                .map(p -> new ConfigExportResponse.KitItemExport(
+                                        p.getItemConfig().getNome(), p.getQuantidade()))
+                                .toList()))
+                .toList();
+    }
+
+    /** Homônimo é pulado; peça sem item no jogo é ignorada, e kit que ficaria vazio não entra. */
+    private void importarKits(Jogo jogo, List<ConfigExportResponse.KitExport> kits, Map<String, ItemConfig> itens) {
+        for (var kit : kits) {
+            Map<ItemConfig, Integer> pecas = new LinkedHashMap<>();
+            for (var peca : Objects.requireNonNullElse(kit.pecas(), List.<ConfigExportResponse.KitItemExport>of())) {
+                ItemConfig item = buscar(itens, peca.itemNome());
+                if (item == null) {
+                    log.warn("Kit '{}': item '{}' não existe no jogo, peça ignorada.", kit.nome(), peca.itemNome());
+                    continue;
+                }
+                pecas.putIfAbsent(item, peca.quantidade());
+            }
+            if (pecas.isEmpty()) {
+                log.warn("Kit '{}' ignorado: nenhuma peça existe no jogo.", kit.nome());
+                continue;
+            }
+            gravar(KitConfig.class, jogo.getId(), "nome", kit.nome(), kit, KitConfig.builder()
+                    .jogo(jogo)
+                    .nome(kit.nome())
+                    .descricao(kit.descricao())
+                    .icone(kit.icone())
+                    .ordemExibicao(ou(kit.ordemExibicao(), 0))
+                    .build(), kitRepository::save)
+                    .ifPresent(gravado -> pecas.forEach((item, quantidade) -> gravado.getPecas().add(KitItem.builder()
+                            .kit(gravado).itemConfig(item).quantidade(quantidade)
+                            .ordem(gravado.getPecas().size() + 1).build())));
+        }
     }
 
     private static <T extends BaseEntity> List<T> ativos(List<T> registros) {

@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.config.defaults.CatalogoPadraoDeItens;
 import br.com.hydroom.rpg.fichacontrolador.dto.defaults.NpcDificuldadeConfigDTO;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.CondicaoConfiguracaoService;
 import br.com.hydroom.rpg.fichacontrolador.repository.CondicaoConfigRepository;
@@ -82,6 +83,7 @@ public class GameConfigInitializerService {
     private final RaridadeItemConfigRepository raridadeItemConfigRepository;
     private final TipoItemConfigRepository tipoItemConfigRepository;
     private final ItemConfigRepository itemConfigRepository;
+    private final KitConfigRepository kitRepository;
     private final ClasseEquipamentoInicialRepository classeEquipamentoRepository;
     private final DefaultKitsProvider kitsProvider;
     private final MoedaConfigRepository moedaRepository;
@@ -234,6 +236,7 @@ public class GameConfigInitializerService {
 
         // 22. Kits iniciais das classes (dependem de classes e itens)
         createKits(classes, itens);
+        createKitsDeAventureiro(jogo, itens);
 
         log.info("Configuracoes padrao criadas com sucesso para jogo '{}'", jogo.getNome());
     }
@@ -1158,6 +1161,24 @@ public class GameConfigInitializerService {
         List<ItemConfig> saved = itemConfigRepository.saveAll(items);
         log.debug("{} itens criados", saved.size());
         return saved.stream().collect(Collectors.toMap(ItemConfig::getNome, item -> item));
+    }
+
+    private void createKitsDeAventureiro(Jogo jogo, Map<String, ItemConfig> itens) {
+        List<KitConfig> kits = CatalogoPadraoDeItens.kitsDeAventureiro().stream().map(dto -> {
+            KitConfig kit = KitConfig.builder().jogo(jogo).nome(dto.nome()).descricao(dto.descricao())
+                    .icone(dto.icone()).ordemExibicao(dto.ordemExibicao()).build();
+            for (CatalogoPadraoDeItens.Linha linha : dto.pecas()) {
+                ItemConfig item = itens.get(linha.item());
+                if (item == null) {
+                    log.warn("Kit '{}': item '{}' não encontrado. Pulando a peça.", dto.nome(), linha.item());
+                    continue;
+                }
+                kit.getPecas().add(KitItem.builder().kit(kit).itemConfig(item).quantidade(linha.quantidade())
+                        .ordem(kit.getPecas().size() + 1).build());
+            }
+            return kit;
+        }).toList();
+        kitRepository.saveAll(kits);
     }
 
     private void createKits(List<ClassePersonagem> classes, Map<String, ItemConfig> itens) {

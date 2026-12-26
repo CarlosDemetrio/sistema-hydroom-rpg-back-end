@@ -8,7 +8,8 @@ import java.util.List;
 
 /**
  * Proposta inteira, para conferir. {@code antes} e {@code depois} têm o mesmo tamanho e a mesma ordem:
- * dados nulos no antes é registro novo; no depois, excluído.
+ * dados nulos no antes é registro novo; no depois, excluído. {@code avisos} diz, antes de aplicar, o
+ * que não terá volta.
  */
 public record PropostaIaResponse(
         Long id,
@@ -20,6 +21,7 @@ public record PropostaIaResponse(
         List<Registro> antes,
         List<Registro> depois,
         List<Exclusao> exclusoes,
+        List<String> avisos,
         Integer fichasAfetadas,
         int pessoasConectadas,
         Long desfazDe,

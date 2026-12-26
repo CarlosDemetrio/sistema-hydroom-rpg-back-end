@@ -1,7 +1,10 @@
 # Lote 11 · Itens que passam de mão e que dão vantagem
 Começa quando o lote 10 estiver no ar. Fichas; o Analista confirma no código e escreve os pacotes.
 
-## FICHA BE-119 / FE-192 · Dano por parte do corpo, com o corpo desenhado (PRIMEIRO da fila)
+## FICHA BE-122 / FE-195 · Criação livre, Finalizar e progressão das vantagens (PRIMEIRO)
+Ver `BE-122.md` e `FE-195-PEDIDO.md`. Em construção antes do resto do lote.
+
+## FICHA BE-119 / FE-192 · Dano por parte do corpo, com o corpo desenhado (segundo da fila)
 Pedido (dono, 26/12, com print do diálogo de vida no painel do Mestre): "quero que aqui apareça um corpozinho para eu selecionar a parte do corpo. Se ele tem 100 de vida e tomou 100 de dano, ele perdeu o braço, ele perde só a vida correspondente àquele membro. E também precisa de algo que cure no total ou dê dano no total, tipo o cara foi incinerado, ou ganhou uma maldição".
 Muda regra: hoje `FichaVidaService` tira o golpe inteiro da vida e soma o golpe inteiro no membro.
 1. **Golpe num membro:** desconta, da vida e do membro, no máximo o que resta naquele membro. Vida 100, braço 10%: golpe de 100 tira 10 e o braço é perdido. A resposta diz: "Braço direito perdido. 10 dos 100 entraram."

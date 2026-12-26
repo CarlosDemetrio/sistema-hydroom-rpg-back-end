@@ -957,3 +957,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - BE-115 (64c353f6) e BE-118 (2c21533a) lidos, aprovados e juntos; varredura de quem está fora do jogo conhece as rotas do renascer (19/0). Suíte do servidor em curso.
 - NOVO do dono: dano por parte do corpo limitado ao membro, corpo desenhado e dano/cura no corpo todo (BE-119/FE-192), primeiro do lote 11.
 - NOVOS do dono: NPC em cena e grupos (BE-120/FE-193) e conflito entre grupos (BE-121/FE-194, espera três respostas do Mestre). Lote 11.
+- NOVO do dono: na criação o jogador desfaz vantagens; Finalizar torna definitivo; progressão mostra o que muda (BE-122/FE-195), primeiro do lote 11.

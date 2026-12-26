@@ -1,6 +1,22 @@
 # Lote 11 · Itens que passam de mão e que dão vantagem
 Começa quando o lote 10 estiver no ar. Fichas; o Analista confirma no código e escreve os pacotes.
 
+## FICHA BE-119 / FE-192 · Dano por parte do corpo, com o corpo desenhado (PRIMEIRO da fila)
+Pedido (dono, 26/12, com print do diálogo de vida no painel do Mestre): "quero que aqui apareça um corpozinho para eu selecionar a parte do corpo. Se ele tem 100 de vida e tomou 100 de dano, ele perdeu o braço, ele perde só a vida correspondente àquele membro. E também precisa de algo que cure no total ou dê dano no total, tipo o cara foi incinerado, ou ganhou uma maldição".
+Muda regra: hoje `FichaVidaService` tira o golpe inteiro da vida e soma o golpe inteiro no membro.
+1. **Golpe num membro:** desconta, da vida e do membro, no máximo o que resta naquele membro. Vida 100, braço 10%: golpe de 100 tira 10 e o braço é perdido. A resposta diz: "Braço direito perdido. 10 dos 100 entraram."
+2. **Membro já perdido:** o golpe não entra, e a tela diz isso e oferece Corpo todo.
+3. **Cura num membro:** devolve à vida e ao membro o mesmo tanto, até o que o membro tinha perdido.
+4. **Corpo todo:** dano ou cura só na vida total, sem limite de membro (fogo, queda, veneno). É a escolha inicial, no lugar de "Nenhum lugar".
+5. Dois atalhos com confirmação: "Curar tudo" (vida e membros; é o RESTAURAR que já existe, conferir o que mais ele mexe) e "Zerar a vida".
+6. **Maldição** que baixa a vida máxima já existe como ajuste da ficha: atalho para lá.
+7. Regra do jogo: "O dano que passa do membro": se perde (padrão, também nos jogos que já existem, é o pedido) ou continua na vida.
+8. Desfazer devolve exatamente o que entrou. Golpes antigos já gravados se desfazem como foram feitos. Fila sem internet: a conta do aparelho igual à do servidor, com casos em `casos-calculo.json`.
+9. **O corpo:** silhueta de frente, partes tocáveis (44 px), com nome, vida restante e cor por gravidade, sem depender só da cor; perdida fica riscada. Parte escolhida destacada; a mesma escolha existe em botões, para teclado e leitor de tela.
+10. Membros são configuráveis: cada um ganha "Onde fica no corpo" (cabeça, tronco, braços, pernas, mãos, pés, ou fora do desenho), adivinhado pelo nome e editável. Sangue, asas e cauda ficam como botões ao lado.
+11. Vale no painel do Mestre, na aba Sessão do jogador e em NPC e companheiro. Dano por membro desligado: só Corpo todo, sem desenho.
+Desenho por Opus antes de construir. Conferir com `docs/glossario/03-termos-dominio.md` ("cada membro tem uma porcentagem da vida total").
+
 ## FICHA BE-116 / FE-188 · Transferir item
 Pedido (dono, 26/12): "tem transferência de itens"; "se o item é de um npc, ele deveria poder ser transferível para outro npc".
 1. "Passar para..." no item, com a lista de fichas do jogo (personagem, companheiro, NPC). Lista com busca.

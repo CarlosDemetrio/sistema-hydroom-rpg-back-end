@@ -813,3 +813,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - BE-100 APROVADO (74fd46e4). Servidor de itens e kits (BE-99 a BE-102) todo aprovado em feat/be-itens-padrao; suíte completa em curso. Entra na linha principal só com o ok do catálogo.
 - FE-89 parte 2: oito ajustes e o achado a69ba0de entregues, com prova de dois Mestres no navegador; reconferência da Sextilha, incluindo fontes (4a9fba1c). Lote 6.
 - Suíte do servidor com itens e kits sobre a linha principal: 2589 testes, 0 falhas (ensaio d6e0904b). Tipos dos testes das telas: de 69 para 25 erros (30045b72); Láurea termina os 15 arquivos, base para o Angular 22.
+- Tipos dos testes das telas: 0 erros (3cd758d1; 700 verdes). selects-obrigatorios não provava nada e foi consertado. Entra comando local "tipos".

@@ -79,6 +79,7 @@ public class ConfigExportImportService {
     private final JogoRepository jogoRepository;
     private final JogoParticipanteRepository jogoParticipanteRepository;
     private final UsuarioRepository usuarioRepository;
+    private final EfeitosSemAlvo efeitosSemAlvo;
 
     private final ConfiguracaoAtributoRepository atributoRepository;
     private final ConfiguracaoAptidaoRepository aptidaoRepository;
@@ -1209,6 +1210,12 @@ public class ConfigExportImportService {
                 .setParameter("id", id)
                 .executeUpdate();
         // sem refresh: ele cascateia nas coleções e tropeça em referências que ainda estão excluídas
+        if (tipo == ItemConfig.class) {
+            List<String> sairam = efeitosSemAlvo.tirarDoItem(id);
+            if (!sairam.isEmpty()) {
+                log.warn("Item id={} restaurado sem o bônus em {}: o jogo não tem mais esse alvo.", id, sairam);
+            }
+        }
         return entityManager.find(tipo, id);
     }
 

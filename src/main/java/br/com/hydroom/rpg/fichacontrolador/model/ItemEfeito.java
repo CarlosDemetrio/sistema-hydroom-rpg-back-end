@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.model;
 
+import org.hibernate.annotations.SQLRestriction;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoItemEfeito;
 import jakarta.persistence.*;
@@ -14,6 +15,8 @@ import lombok.*;
  * <p>Sem soft delete — gerenciado pelo lifecycle do ItemConfig (orphanRemoval).</p>
  */
 @Entity
+@SQLRestriction(AlvoAtivo.ATRIBUTO + "atributo_alvo_id) and " + AlvoAtivo.APTIDAO + "aptidao_alvo_id) and "
+        + AlvoAtivo.BONUS + "bonus_alvo_id)")
 @Table(name = "item_efeitos")
 @Data
 @EqualsAndHashCode(callSuper = false)

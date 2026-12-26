@@ -1272,10 +1272,11 @@ public class ConfigExportImportService {
         marcarPreco(moedas, antiga);
         Razao razao;
         boolean semADoArquivo = nova == null || nova.getValorBase() == null;
-        if (semADoArquivo && marcadaNoArquivo != null && jogoNoArquivo != null) {
-            razao = Razao.de(marcadaNoArquivo, jogoNoArquivo);
-        } else if (valorNoJogo != null && marcadaNoJogo != null) {
+        // A moeda que os dois têm vem primeiro: o mesmo nome pode valer outra coisa de um lado
+        if (valorNoJogo != null && marcadaNoJogo != null) {
             razao = marcadaNoJogo.dividirPor(valorNoJogo);
+        } else if (semADoArquivo && marcadaNoArquivo != null && jogoNoArquivo != null) {
+            razao = Razao.de(marcadaNoArquivo, jogoNoArquivo);
         } else {
             razao = doJogo.equalsIgnoreCase(doArquivo) ? Razao.IGUAL : null;
         }

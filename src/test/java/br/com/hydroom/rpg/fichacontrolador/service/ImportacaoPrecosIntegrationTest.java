@@ -97,6 +97,31 @@ class ImportacaoPrecosIntegrationTest {
         }
     }
 
+    @ParameterizedTest(name = "Ouro = 10 Pratas no {0}: Adaga {1}")
+    @CsvSource({"destino, 6", "arquivo, 1"})
+    @DisplayName("Ouro valendo outra coisa de um lado: o preço é medido pela moeda que os dois têm")
+    void mesmaMoedaOutroValorSemAMarcada(String lado, int adaga) throws Exception {
+        Long antigo = jogoAntigo(15);
+        ObjectNode arquivo;
+        if (lado.equals("destino")) {
+            jdbc.update("update moedas_config set relacao = 10 where jogo_id = ? and nome = 'Ouro'", antigo);
+            moedaService.recalcular(antigo);
+            sincronizar();
+            tirarBronze(novo, "renomeado");
+            arquivo = arquivo(novo);
+        } else {
+            tirarBronze(antigo, "renomeado");
+            arquivo = arquivo(novo);
+            relacao(arquivo, "Ouro", 10);
+        }
+
+        importar(antigo, arquivo);
+
+        assertThat(marcada(antigo)).isEqualTo("Ouro");
+        assertThat(preco(antigo, "Adaga")).isEqualTo(adaga);
+        assertThat(preco(antigo, "Espada do Mestre")).isEqualTo(15);
+    }
+
     @Test
     @DisplayName("Arquivo em Prata num jogo sem o Bronze: a Adaga vale o mesmo, não cem vezes mais")
     void prataSemBronzeNoDestino() throws Exception {

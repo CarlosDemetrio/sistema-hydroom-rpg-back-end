@@ -503,9 +503,9 @@ public class FichaController {
     }
 
     @PutMapping("/api/v1/fichas/{id}/prospeccao")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @PreAuthorize("hasRole('MESTRE')")
     @Operation(summary = "Atualizar dado de prospecção da ficha",
-               description = "Atualiza só a quantidade que o Mestre deu à mão; o ganho na sessão não muda por aqui. Mestre pode editar qualquer ficha; Jogador só as próprias.")
+               description = "Atualiza só a quantidade que o Mestre deu à mão; o ganho na sessão não muda por aqui. Apenas o Mestre do jogo.")
     public ResponseEntity<FichaResumoResponse> atualizarProspeccao(
             @PathVariable Long id,
             @Valid @RequestBody AtualizarProspeccaoRequest request) {

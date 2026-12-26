@@ -818,3 +818,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-89 parte 2 (reconferência Sextilha): os 8 resolvidos; 4 ajustes pequenos novos (rede ruim e perda de acesso), com patch testado. Láurea faz antes do FE-156.
 - BE-103 entregue (2a699447, 1024 verdes): efeito e pré-requisito com alvo excluído são ignorados na leitura (@SQLRestriction). 3a Vedeta com PostgreSQL. Ao juntar com os itens, usar EfeitosSemAlvo no lugar de ItensDoPadraoService.semAlvo.
 - FE-165 sem o download entregue (5f2700a4, 463 verdes): 3a Cotovia. Tabuleiro segue no FE-167.
+- FE-89 parte 2 APROVADO: patch da Sextilha aplicado sem mudança (4ed27d63), 4 provas viram teste, 2758 verdes. Entra na ponta assim que o lote 5 for congelado. Sextilha dispensada.

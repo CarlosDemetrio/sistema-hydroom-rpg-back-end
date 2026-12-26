@@ -33,7 +33,9 @@ public class RenascimentoRegra {
     public record Escada(List<Etapa> renascimento, List<Etapa> ascensao, boolean padrao,
                          int gloriaPorCiclo, int gloriaParaAscender,
                          boolean ganhaCom20, boolean perdeNoFim,
-                         int renascerDadoBase, int renascerPontosVantagem, int renascerPontosOutros) {
+                         int renascerDadoBase, int renascerPontosVantagem, int renascerPontosOutros,
+                         /* Fora do padrao: vale 0 em jogo antigo e 10 em jogo novo */
+                         int renascerXpAMais) {
     }
 
     private final RegrasJogoRepository regrasJogoRepository;
@@ -53,7 +55,8 @@ public class RenascimentoRegra {
                 !Boolean.FALSE.equals(regras.getGanhaCom20()), !Boolean.FALSE.equals(regras.getPerdeNoFim()),
                 Objects.requireNonNullElse(regras.getRenascerDadoBase(), EscadaPadrao.RENASCER_DADO_BASE),
                 Objects.requireNonNullElse(regras.getRenascerPontosVantagem(), EscadaPadrao.RENASCER_PONTOS_VANTAGEM),
-                Objects.requireNonNullElse(regras.getRenascerPontosOutros(), EscadaPadrao.RENASCER_PONTOS_OUTROS));
+                Objects.requireNonNullElse(regras.getRenascerPontosOutros(), EscadaPadrao.RENASCER_PONTOS_OUTROS),
+                Objects.requireNonNullElse(regras.getRenascerXpAMais(), 0));
     }
 
     /** Etapa n, de 1 em diante. Acima da última vale a última: encurtar a escada não tira o dado de quem já passou. 0 ou escada vazia: nulo. */

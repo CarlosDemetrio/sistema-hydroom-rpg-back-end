@@ -4,6 +4,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.Ficha;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaEssencia;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaVida;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaVidaMembro;
+import br.com.hydroom.rpg.fichacontrolador.model.FotoDoRenascimento;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.FichaStatus;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaAcaoSessaoRepository;
@@ -98,10 +99,30 @@ public class RecuperacaoDoNivel {
         return enche;
     }
 
-    /** Nada enche; os pontos distribuídos no ciclo desfeito deixam de contar. */
-    public void aoDesfazerRenascimento(Ficha ficha) {
-        vidaRepository.findByFichaId(ficha.getId()).ifPresent(vida ->
-                essenciaRepository.findByFichaId(ficha.getId()).ifPresent(essencia -> fechar(vida, essencia)));
+    /**
+     * Nada enche; os pontos distribuídos no ciclo desfeito deixam de contar.
+     *
+     * @param voltar os atuais de antes do ato; nulo deixa os de agora
+     */
+    public void aoDesfazerRenascimento(Ficha ficha, FotoDoRenascimento.Atual voltar) {
+        FichaVida vida = vidaRepository.findByFichaId(ficha.getId()).orElseThrow();
+        FichaEssencia essencia = essenciaRepository.findByFichaId(ficha.getId()).orElseThrow();
+        fechar(vida, essencia);
+        if (voltar != null) {
+            vida.setVidaAtual(Math.min(voltar.vida(), vida.tetoOuTotal()));
+            essencia.setEssenciaAtual(Math.min(voltar.essencia(), essencia.tetoOuTotal()));
+            eventos.ficha(ficha, Parte.ESTADO, null);
+        }
+        vidaRepository.save(vida);
+        essenciaRepository.save(essencia);
+    }
+
+    /** Como estão gravados: a penalidade temporária só corta na leitura. */
+    public FotoDoRenascimento.Atual atuais(Ficha ficha) {
+        FichaVida vida = vidaRepository.findByFichaId(ficha.getId()).orElseThrow();
+        FichaEssencia essencia = essenciaRepository.findByFichaId(ficha.getId()).orElseThrow();
+        return new FotoDoRenascimento.Atual(Objects.requireNonNullElse(vida.getVidaAtual(), vida.tetoOuTotal()),
+                Objects.requireNonNullElse(essencia.getEssenciaAtual(), essencia.tetoOuTotal()));
     }
 
     private void encherTudo(Ficha ficha, FichaVida vida, FichaEssencia essencia, PartesDoJogo partes) {

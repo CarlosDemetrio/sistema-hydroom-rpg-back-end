@@ -51,6 +51,7 @@ public class FichaResumoService {
     private final GloriaDoCiclo gloriaDoCiclo;
     private final FichaValidationService fichaValidationService;
     private final ConfiguracaoNivelRepository nivelConfigRepository;
+    private final XpDoNivel xpDoNivel;
 
     /** Sem origens: é a resposta das gravações, que não precisam do cálculo de novo. */
     public FichaResumoResponse getResumo(Long fichaId) {
@@ -146,6 +147,7 @@ public class FichaResumoService {
                         partes.papeis().total(Papel.VIDA, fichaAtributos),
                         partes.papeis().total(Papel.ESSENCIA, fichaAtributos)));
 
+        XpDoNivel.Faixa faixaDeXp = xpDoNivel.faixa(ficha);
         return new FichaResumoResponse(
                 ficha.getId(),
                 ficha.getNome(),
@@ -174,7 +176,9 @@ public class FichaResumoService {
                 veCorte && vida != null && essencia != null
                         ? RecuperacaoDoNivel.pontosSomam(ficha, vida, essencia, partes) : null,
                 veCorte && partes.ligada(ParteDoJogo.RENASCIMENTO) ? gloria(ficha) : null,
-                fichaValidationService.tetoDeAtributo(ficha)
+                fichaValidationService.tetoDeAtributo(ficha),
+                faixaDeXp.atual(),
+                faixaDeXp.proximo()
         );
     }
 

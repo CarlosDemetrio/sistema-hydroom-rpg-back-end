@@ -64,6 +64,10 @@ public class FichaRenascimento extends BaseEntity {
     @Column(name = "autor_nome", nullable = false, length = 100)
     private String autorNome;
 
+    /** Verdadeiro no que o Mestre informou de fora do aplicativo; nulo no que foi feito aqui. */
+    @Column(name = "informado")
+    private Boolean informado;
+
     @Column(name = "desfeito_em")
     private LocalDateTime desfeitoEm;
 

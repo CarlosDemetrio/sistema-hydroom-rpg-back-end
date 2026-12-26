@@ -10,6 +10,9 @@ public interface FichaRenascimentoRepository extends JpaRepository<FichaRenascim
 
     List<FichaRenascimento> findByFichaIdOrderByIdDesc(Long fichaId);
 
-    /** O último que ainda vale. */
-    Optional<FichaRenascimento> findFirstByFichaIdAndDesfeitoEmIsNullOrderByIdDesc(Long fichaId);
+    /** O último feito no aplicativo que ainda vale. */
+    Optional<FichaRenascimento> findFirstByFichaIdAndInformadoIsNullAndDesfeitoEmIsNullOrderByIdDesc(Long fichaId);
+
+    /** Os ciclos passados que o Mestre informou, se ainda valem. */
+    Optional<FichaRenascimento> findFirstByFichaIdAndInformadoIsTrueAndDesfeitoEmIsNullOrderByIdDesc(Long fichaId);
 }

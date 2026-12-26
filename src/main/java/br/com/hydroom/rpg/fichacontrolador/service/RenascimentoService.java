@@ -70,6 +70,7 @@ public class RenascimentoService {
     private final FichaBonusRepository bonusRepository;
     private final FichaVantagemRepository vantagemRepository;
     private final ConfiguracaoNivelRepository nivelConfigRepository;
+    private final XpDoNivel xpDoNivel;
     private final PontosFichaService pontosFichaService;
     private final XpLancamentos xpLancamentos;
     private final CarteiraLancamentos carteiraLancamentos;
@@ -91,20 +92,14 @@ public class RenascimentoService {
         if (ultimoAto(fichaId).isPresent()) {
             throw new ConflictException("Este personagem já renasceu aqui. Use Renascer ou desfaça antes.");
         }
+        // Aqui só se conta a etapa: os pontos guardados ficariam os do número antigo
+        if (atoRepository.findFirstByFichaIdAndInformadoIsTrueAndDesfeitoEmIsNullOrderByIdDesc(fichaId).isPresent()) {
+            throw new ConflictException(
+                    "Este personagem tem ciclos passados informados. Acerte por Já renasceu antes.");
+        }
 
         RenascimentoRegra.Escada escada = renascimentoRegra.doJogo(ficha.getJogo().getId());
-        int limite = escada.renascimento().size();
-        if (renascimentos != tinhaRenascimentos && renascimentos > limite) {
-            throw new BusinessException("Este jogo tem " + limite + " renascimentos.");
-        }
-        if (ascensoes != tinhaAscensoes && ascensoes > escada.ascensao().size()) {
-            throw new BusinessException("Este jogo tem " + escada.ascensao().size() + " ascensões.");
-        }
-        // Só ao avançar: corrigir para menos passa mesmo que a escada tenha crescido
-        if (ascensoes > 0 && renascimentos < limite
-                && (ascensoes > tinhaAscensoes || renascimentos < tinhaRenascimentos)) {
-            throw new BusinessException("A ascensão vem depois do " + limite + "º renascimento.");
-        }
+        conferirContadores(ficha, escada, renascimentos, ascensoes);
         if (!Boolean.TRUE.equals(request.passarPorCima()) && escada.gloriaParaAscender() > 0) {
             for (int etapa = Math.max(1, tinhaAscensoes); etapa < ascensoes; etapa++) {
                 int gloria = gloriaDoCiclo.noCiclo(fichaId, renascimentos, etapa, null);
@@ -127,6 +122,24 @@ public class RenascimentoService {
         return fichaResumoService.getResumo(fichaId);
     }
 
+    /** Só confere o que muda: a escada pode ter encolhido depois. */
+    static void conferirContadores(Ficha ficha, RenascimentoRegra.Escada escada, int renascimentos, int ascensoes) {
+        int tinhaRenascimentos = valor(ficha.getRenascimentos());
+        int tinhaAscensoes = valor(ficha.getAscensoes());
+        int limite = escada.renascimento().size();
+        if (renascimentos != tinhaRenascimentos && renascimentos > limite) {
+            throw new BusinessException("Este jogo tem " + limite + " renascimentos.");
+        }
+        if (ascensoes != tinhaAscensoes && ascensoes > escada.ascensao().size()) {
+            throw new BusinessException("Este jogo tem " + escada.ascensao().size() + " ascensões.");
+        }
+        // Só ao avançar: corrigir para menos passa mesmo que a escada tenha crescido
+        if (ascensoes > 0 && renascimentos < limite
+                && (ascensoes > tinhaAscensoes || renascimentos < tinhaRenascimentos)) {
+            throw new BusinessException("A ascensão vem depois do " + limite + "º renascimento.");
+        }
+    }
+
     /** Do mais novo ao mais velho. Mestre do jogo ou dono da ficha; de NPC, só o Mestre. */
     @Transactional(readOnly = true)
     public List<RenascimentoAtoResponse> listar(Long fichaId) {
@@ -138,7 +151,7 @@ public class RenascimentoService {
                 .map(a -> new RenascimentoAtoResponse(a.getId(), a.getTipo(), a.getNumero(), a.getNivelAntes(),
                         a.getXpAntes(), a.getMotivo(), a.getAutorNome(), a.getCreatedAt(), a.getLancamentoXpId(),
                         a.getDesfeitoEm(), a.getDesfeitoPorNome(), a.getLancamentoXpDesfeitoId(),
-                        a.getId().equals(ultimo)))
+                        a.getId().equals(ultimo), Boolean.TRUE.equals(a.getInformado())))
                 .toList();
     }
 
@@ -168,6 +181,7 @@ public class RenascimentoService {
         int usados = conferirOutros(request, escada, porConfig, bonus);
 
         Fotografia fotografia = fotografar(ficha, atributos);
+        FotoDoRenascimento.Atual atuaisAntes = recuperacaoDoNivel.atuais(ficha);
         long xpAntes = Objects.requireNonNullElse(ficha.getXp(), 0L);
         int nivelAntes = Objects.requireNonNullElse(ficha.getNivel(), 1);
         List<FotoDoRenascimento.Outros> outros = Objects.requireNonNullElse(request.outros(),
@@ -213,11 +227,18 @@ public class RenascimentoService {
         atoRepository.save(ato);
         fichaService.recalcularFicha(fichaId);
         boolean encheu = recuperacaoDoNivel.aoRenascer(ficha);
+        ato.setFoto(new FotoDoRenascimento(ato.getFoto().atributos(), outros,
+                new FotoDoRenascimento.Atuais(atuaisAntes, recuperacaoDoNivel.atuais(ficha)), null));
+        atoRepository.save(ato);
         List<String> companheiros = companheirosService.acompanharDono(ficha);
         eventos.ficha(ficha, Parte.FICHA, renascimento ? "renasceu" : "ascendeu");
 
         if (renascimento) {
             avisarGanhosQueFaltam(request, escada, atributos.size(), usados, avisos);
+            int xpAMais = xpDoNivel.aMais(ficha);
+            if (xpAMais > 0) {
+                avisos.add("Cada nível pede " + xpAMais + "% a mais de XP.");
+            }
         }
         List<RenascimentoRegra.Etapa> etapas = renascimento ? escada.renascimento() : escada.ascensao();
         RenascimentoRegra.Etapa etapa = RenascimentoRegra.etapa(etapas, request.numero());
@@ -257,6 +278,8 @@ public class RenascimentoService {
         long xpAgora = Objects.requireNonNullElse(ficha.getXp(), 0L);
         int nivelAgora = Objects.requireNonNullElse(ficha.getNivel(), 1);
         LimiteDaFicha.XP.conferirSoma(xpAgora, ato.getXpAntes());
+        FotoDoRenascimento.Atuais atuais = ato.getFoto().atuais();
+        boolean voltamOsAtuais = atuais != null && atuais.depois().equals(recuperacaoDoNivel.atuais(ficha));
 
         Map<Long, FichaAtributo> porConfig = atributoRepository.findByFichaId(fichaId).stream()
                 .collect(Collectors.toMap(a -> a.getAtributoConfig().getId(), Function.identity()));
@@ -275,7 +298,8 @@ public class RenascimentoService {
         ficha.setPontosVantagemGuardados(ato.getPontosVantagemAntes());
         contar(ficha, ato.getTipo(), -1);
         long xp = xpAgora + ato.getXpAntes();
-        int nivel = fichaXpService.nivelDoXp(ficha.getJogo().getId(), xp, ato.getNivelAntes());
+        int nivel = fichaXpService.nivelDoXp(
+                ficha, xpDoNivel.semPerder(ficha, xp, ato.getNivelAntes()), ato.getNivelAntes());
         ficha.setXp(xp);
         ficha.setNivel(nivel);
         fichaRepository.saveAndFlush(ficha);
@@ -290,15 +314,20 @@ public class RenascimentoService {
         ato.setDesfeitoPorNome(carteiraLancamentos.autor());
         atoRepository.saveAndFlush(ato);
         fichaService.recalcularFicha(fichaId);
-        recuperacaoDoNivel.aoDesfazerRenascimento(ficha);
+        recuperacaoDoNivel.aoDesfazerRenascimento(ficha, voltamOsAtuais ? atuais.antes() : null);
         List<String> companheiros = companheirosService.acompanharDono(ficha);
         eventos.ficha(ficha, Parte.FICHA, renascimento ? "desfez o renascimento" : "desfez a ascensão");
 
+        List<String> avisos = new ArrayList<>(fichaXpService.avisos(ficha, nivel));
+        if (!voltamOsAtuais) {
+            avisos.add("A vida ou a essência mudou depois " + (renascimento ? "do renascimento" : "da ascensão")
+                    + ": as atuais não voltam ao que eram.");
+        }
         RenascimentoRegra.Escada escada = renascimentoRegra.doJogo(ficha.getJogo().getId());
         RenascimentoPreviaResponse resposta = new RenascimentoPreviaResponse(ato.getTipo(), ato.getNumero(),
                 (renascimento ? escada.renascimento() : escada.ascensao()).size(), ato.getId(), null, 0,
                 fotografia.retrato(), retrato(ficha), mudancas(fotografia, atributos), companheiros, false,
-                fichaXpService.avisos(ficha, nivel), 0, 0, 0, 0);
+                avisos, 0, 0, 0, 0);
         if (simular) {
             TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
         }
@@ -309,8 +338,9 @@ public class RenascimentoService {
         return ficha.getStatus() == FichaStatus.ATIVA || ficha.getStatus() == FichaStatus.COMPLETA;
     }
 
-    private Optional<FichaRenascimento> ultimoAto(Long fichaId) {
-        return atoRepository.findFirstByFichaIdAndDesfeitoEmIsNullOrderByIdDesc(fichaId);
+    /** Feito no aplicativo: o informado se corrige informando de novo. */
+    Optional<FichaRenascimento> ultimoAto(Long fichaId) {
+        return atoRepository.findFirstByFichaIdAndInformadoIsNullAndDesfeitoEmIsNullOrderByIdDesc(fichaId);
     }
 
     /** Tudo o que recusa, já com a ficha travada. */
@@ -529,7 +559,7 @@ public class RenascimentoService {
     }
 
     /** A trava vem antes de qualquer outra leitura, como nos ajustes. */
-    private Ficha trancar(Long fichaId, String recusa) {
+    Ficha trancar(Long fichaId, String recusa) {
         Ficha ficha = fichaRepository.findByIdParaAlterar(fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
         entityManager.refresh(ficha);

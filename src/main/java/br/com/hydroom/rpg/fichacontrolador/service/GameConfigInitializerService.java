@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.config.defaults.EscadaPadrao;
 import br.com.hydroom.rpg.fichacontrolador.config.defaults.CatalogoPadraoDeItens;
 import br.com.hydroom.rpg.fichacontrolador.dto.defaults.NpcDificuldadeConfigDTO;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.CondicaoConfiguracaoService;
@@ -145,7 +146,7 @@ public class GameConfigInitializerService {
         // 3. Criar atributos
         log.debug("Criando atributos...");
         List<AtributoConfig> atributos = createAtributos(jogo, defaultProvider.getDefaultAtributos());
-        criarFaixasDeCarga(jogo, atributos);
+        criarRegras(jogo, atributos);
         createNpcDificuldades(jogo, atributos, defaultProvider.getDefaultNpcDificuldades());
         MoedaConfig moedaDosPrecos = moedaRepository.saveAll(MoedaConfigService.padraoDeJogoNovo(jogo)).stream()
                 .filter(MoedaConfig::isPrecoCatalogo).findFirst().orElseThrow();
@@ -300,10 +301,11 @@ public class GameConfigInitializerService {
         condicaoRepository.saveAll(condicoes);
     }
 
-    private void criarFaixasDeCarga(Jogo jogo, List<AtributoConfig> atributos) {
+    private void criarRegras(Jogo jogo, List<AtributoConfig> atributos) {
         RegrasJogo regras = RegrasJogo.builder()
                 .jogo(jogo)
                 .influenciaLigada(true)
+                .renascerXpAMais(EscadaPadrao.RENASCER_XP_A_MAIS_JOGO_NOVO)
                 .build();
         atributos.stream()
                 .filter(a -> "AGI".equalsIgnoreCase(a.getAbreviacao()))

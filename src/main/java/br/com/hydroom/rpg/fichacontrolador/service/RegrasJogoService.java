@@ -339,6 +339,7 @@ public class RegrasJogoService {
         conferirGanho(request.renascerDadoBase(), 100, "O dado da base vai de 0 a 100 faces.");
         conferirGanho(request.renascerPontosVantagem(), 999, "Os pontos de vantagem vão de 0 a 999.");
         conferirGanho(request.renascerPontosOutros(), 999, "Os pontos para Outros vão de 0 a 999.");
+        conferirGanho(request.renascerXpAMais(), 999, "O XP a mais vai de 0 a 999%.");
         Set<Long> dados = dadoRepository.findByJogoIdOrderByOrdemExibicao(jogoId).stream()
                 .map(DadoProspeccaoConfig::getId).collect(Collectors.toSet());
         List<EtapaRenascimento> renascimento = etapas(request.renascimento(), dados);
@@ -388,6 +389,10 @@ public class RegrasJogoService {
             regras.setRenascerPontosOutros(request.renascerPontosOutros());
             mudou = true;
         }
+        if (mudouGanho(request.renascerXpAMais(), regras.getRenascerXpAMais(), 0)) {
+            regras.setRenascerXpAMais(request.renascerXpAMais());
+            mudou = true;
+        }
         return mudou;
     }
 
@@ -427,17 +432,20 @@ public class RegrasJogoService {
 
     /** Nulo quando o jogo usa o padrão. Os dados vão pelo nome. */
     public RenascimentoExport exportarEscada(Long jogoId) {
-        if (renascimentoRegra.doJogo(jogoId).padrao()) {
+        RenascimentoRegra.Escada escada = renascimentoRegra.doJogo(jogoId);
+        // O destino pode ser um jogo novo, que nasce com 10: o 0 daqui vai escrito
+        if (escada.padrao() && escada.renascerXpAMais() == EscadaPadrao.RENASCER_XP_A_MAIS_JOGO_NOVO) {
             return null;
         }
-        RegrasJogo regras = regrasJogoRepository.findByJogoId(jogoId).orElseThrow();
+        RegrasJogo regras = regrasJogoRepository.findByJogoId(jogoId).orElseGet(RegrasJogo::new);
         Map<Long, String> nomes = dadoRepository.findByJogoIdOrderByOrdemExibicao(jogoId).stream()
                 .collect(Collectors.toMap(DadoProspeccaoConfig::getId, DadoProspeccaoConfig::getNome));
         return new RenascimentoExport(exportar(regras.getEtapasRenascimento(), nomes),
                 exportar(regras.getEtapasAscensao(), nomes),
                 regras.getGloriaPorCiclo(), regras.getGloriaParaAscender(),
                 regras.getGanhaCom20(), regras.getPerdeNoFim(),
-                regras.getRenascerDadoBase(), regras.getRenascerPontosVantagem(), regras.getRenascerPontosOutros());
+                regras.getRenascerDadoBase(), regras.getRenascerPontosVantagem(), regras.getRenascerPontosOutros(),
+                escada.renascerXpAMais());
     }
 
     private static List<EtapaExport> exportar(List<EtapaRenascimento> etapas, Map<Long, String> nomes) {
@@ -459,7 +467,8 @@ public class RegrasJogoService {
                 importar(arquivo.ascensao(), ids), false,
                 arquivo.gloriaPorCiclo(), arquivo.gloriaParaAscender(),
                 arquivo.ganhaCom20(), arquivo.perdeNoFim(),
-                arquivo.renascerDadoBase(), arquivo.renascerPontosVantagem(), arquivo.renascerPontosOutros()));
+                arquivo.renascerDadoBase(), arquivo.renascerPontosVantagem(), arquivo.renascerPontosOutros(),
+                arquivo.renascerXpAMais()));
     }
 
     private static List<EscadaRequest.Etapa> importar(List<EtapaExport> etapas, Map<String, Long> ids) {

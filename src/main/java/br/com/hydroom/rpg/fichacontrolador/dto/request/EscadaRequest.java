@@ -22,7 +22,17 @@ public record EscadaRequest(
         /** O que se ganha ao renascer. Nulo: fica como está; 0: não ganha. */
         @Min(0) @Max(100) Integer renascerDadoBase,
         @Min(0) @Max(999) Integer renascerPontosVantagem,
-        @Min(0) @Max(999) Integer renascerPontosOutros) {
+        @Min(0) @Max(999) Integer renascerPontosOutros,
+        /** Por cento a mais de XP por renascimento. Nulo: fica como está, também ao voltar ao padrão; 0: desliga. */
+        @Min(0) @Max(999) Integer renascerXpAMais) {
+
+    public EscadaRequest(List<Etapa> renascimento, List<Etapa> ascensao, Boolean voltarAoPadrao,
+                         Integer gloriaPorCiclo, Integer gloriaParaAscender,
+                         Boolean ganhaCom20, Boolean perdeNoFim, Integer renascerDadoBase,
+                         Integer renascerPontosVantagem, Integer renascerPontosOutros) {
+        this(renascimento, ascensao, voltarAoPadrao, gloriaPorCiclo, gloriaParaAscender, ganhaCom20, perdeNoFim,
+                renascerDadoBase, renascerPontosVantagem, renascerPontosOutros, null);
+    }
 
     public EscadaRequest(List<Etapa> renascimento, List<Etapa> ascensao, Boolean voltarAoPadrao) {
         this(renascimento, ascensao, voltarAoPadrao, null, null);

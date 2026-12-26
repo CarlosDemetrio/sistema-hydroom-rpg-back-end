@@ -120,6 +120,10 @@ public class RegrasJogo extends BaseEntity {
     @Column(name = "renascer_pontos_outros")
     private Integer renascerPontosOutros;
 
+    /** Por cento a mais de XP que cada nível pede, por renascimento. Nulo é 0. */
+    @Column(name = "renascer_xp_a_mais")
+    private Integer renascerXpAMais;
+
     /** Cada 20 natural dá uma prospecção. Nulo é verdadeiro. */
     @Column(name = "ganha_com_20")
     private Boolean ganhaCom20;

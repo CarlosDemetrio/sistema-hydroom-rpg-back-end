@@ -725,3 +725,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-105 pronto (54aa4196). Decisão: NÃO afrouxar form-action. O aceite vai por fetch e o servidor devolve o destino em JSON (Caduceu); a tela navega (Sabiá).
 - Telas em 05e79315 (FE-91, FE-113, FE-158; 292 verdes). Vigia adianta o QA do próximo lote: criação curta, Sessão nova, cor dos dados, d1000 e detalhe nas listas.
 - FE-112 itens 6 e 7 entregue (a68bf8de): bônus com dado na Sessão e na Ficha. 3a Cotovia. Ourives segue no FE-115. Essência a 1030 px em 390 com 1 condição: o rodapé cobre; ver com o QA.
+- FE-161 entregue (cd59f62a, 412 verdes): achados do teste de uso na criação. Aceitos: carga vinda do servidor, NPC abre nos atributos como antes. 3a Cotovia depois do FE-112; Esmeril segue no FE-162.

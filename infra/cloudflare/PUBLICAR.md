@@ -27,6 +27,24 @@ Para desligar uma camada, no Coolify, variável da `ficha-api` (sem mudar códig
 
 Depois de restaurar o banco, reiniciar o servidor.
 
+### Restaurar cópia do banco: a IA volta desligada ou não reabre
+
+A cópia traz de volta chaves de IA revogadas depois dela, e traz também o interruptor como estava. **Antes de reabrir o site**, com a `ficha-api` parada e a cópia já restaurada, desligar no banco:
+
+```sql
+update configuracao_ia set ligada = false;
+```
+
+(Se a tabela não existir, a cópia é de antes da IA e não há o que desligar.) Só religar depois de as chaves revogadas terem sido revogadas de novo: ligar a IA devolve o acesso a todas as que a cópia trouxe.
+
+## Endereços da IA (`/mcp` e OAuth)
+
+**Ordem:** 1) servidor com a IA (BE-71); 2) porteiro; 3) telas e Worker.
+
+- **Porteiro (no servidor):** hoje ele responde 404 a tudo que não seja `/api/` ou login. Precisa de um `location =` para cada endereço: `/mcp` (sem buffer e com espera longa), `/oauth2/authorize`, `/oauth2/token`, `/oauth2/register`, `/oauth2/revoke`, `/.well-known/oauth-authorization-server`, `/.well-known/oauth-protected-resource` e `/.well-known/oauth-protected-resource/mcp`.
+- **Painel da Cloudflare (o dono mexe):** as IAs chegam de servidores, em geral fora do Brasil. As regras "bloquear redes de servidor" e "bloquear fora do Brasil" e a proteção contra robôs precisam de exceção **só para esses endereços**.
+- **Conferir depois:** `curl -i -X POST https://hydroon.com.br/mcp` responde 401 com `WWW-Authenticate`, não HTML.
+
 # Primeira publicação, direto em hydroon.com.br
 
 Não há endereço provisório: o que se provaria nele é conferido logo depois de publicar. Publique num horário em que ninguém vá jogar.

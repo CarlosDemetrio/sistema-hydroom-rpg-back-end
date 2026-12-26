@@ -42,6 +42,12 @@ public class RateLimitProperties {
      */
     private EndpointConfig publicEndpoint = new EndpointConfig(200, Duration.ofMinutes(1));
 
+    /** Pedidos de cada conexão de IA ao /mcp. */
+    private EndpointConfig mcp = new EndpointConfig(60, Duration.ofMinutes(1));
+
+    /** Propostas de cada conexão de IA: cada uma executa o lote inteiro para fazer a prévia. */
+    private EndpointConfig mcpPropostas = new EndpointConfig(10, Duration.ofMinutes(1));
+
     @Data
     public static class EndpointConfig {
         /**

@@ -155,6 +155,20 @@ class LigacaoEventosTest extends LigacaoTestBase {
     }
 
     @Test
+    @DisplayName("subir de nível avisa a mesa que a ficha recuperou")
+    void parteSubidaDeNivel() throws Exception {
+        Long ficha = novaFicha(mestre);
+        jdbc.update("UPDATE fichas SET status = 'ATIVA' WHERE id = ?", ficha);
+        enviados();
+
+        pedir(mestre, put("/api/v1/fichas/{f}/xp", ficha).content("{\"xp\":3000}"));
+
+        assertThat(enviados()).containsExactlyInAnyOrder(
+                "ficha/estado" + SO_OS_DOIS + "O Mestre recuperou vida e essência ao subir de nível",
+                "ficha/ficha" + SO_OS_DOIS + "O Mestre deu 3000 de XP");
+    }
+
+    @Test
     @DisplayName("vantagens: comprar, subir, conceder e revogar")
     void parteVantagens() throws Exception {
         Long ficha = novaFicha(mestre);

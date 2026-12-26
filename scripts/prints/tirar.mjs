@@ -24,6 +24,7 @@ const CELULAR = { width: 390, height: 844 };
  * `quando`: pacote que ainda vai mudar a tela. Sem `--todos`, esses ficam de fora.
  * `temas`: uma foto só com a tela em cada tema, lado a lado.
  * `espera`: texto que diz que a tela carregou; sem ele, o nome do jogo.
+ * `prepara` e `desfaz`: o que mudar no jogo antes da foto e devolver depois.
  * `antes`: o que tocar na tela antes da foto. `eu`: troca o que a tela recebe sobre a própria conta.
  */
 const PRINTS = [
@@ -41,6 +42,20 @@ const PRINTS = [
     antes: (pagina) => pagina.getByRole('button', { name: /^B\.B\.A: .*Ver de onde vem/ }).click() },
   { arquivo: 'criacao-ao-vivo-computador', conta: 'caio', tela: COMPUTADOR, espera: 'Força',
     rota: (e) => `/jogador/fichas/criar?fichaId=${e.rascunho}&passo=2`, antes: darPontos },
+  { arquivo: 'formula-recusada-computador', conta: 'mestre', tela: COMPUTADOR, rota: () => '/mestre/config/bonus', espera: 'B.B.A',
+    antes: escreverFormulaErrada },
+  { arquivo: 'bloqueio-na-ficha-celular', conta: 'livia', tela: CELULAR, rota: (e) => `/jogador/fichas/${e.fichas.Bram}`, espera: 'Para rolar',
+    prepara: (quem, e) => escudoDeBram(quem, e, 'equipar'), desfaz: (quem, e) => escudoDeBram(quem, e, 'desequipar'),
+    antes: (pagina) => pagina.getByRole('button', { name: /^Bloqueio: .*Ver de onde vem/ }).click() },
+  { arquivo: 'vantagem-na-ficha-celular', conta: 'livia', tela: CELULAR, rota: (e) => `/jogador/fichas/${e.fichas.Bram}?aba=vantagens`,
+    espera: 'Treinamento em Combate Ofensivo', antes: abrirVantagem },
+  { arquivo: 'vantagem-travada-celular', conta: 'livia', tela: CELULAR, rota: (e) => `/jogador/fichas/${e.fichas.Bram}?aba=vantagens`,
+    espera: 'Comprar vantagem', antes: verVantagemTravada },
+  { arquivo: 'nivel-na-ficha-celular', conta: 'livia', tela: CELULAR, rota: (e) => `/jogador/fichas/${e.fichas.Bram}?aba=ficha`, espera: 'Faltam' },
+  { arquivo: 'carga-na-mochila-celular', conta: 'livia', tela: CELULAR, rota: (e) => `/jogador/fichas/${e.fichas.Bram}?aba=mochila`, espera: 'Alivie',
+    prepara: porCotaNaMochila, desfaz: tirarCotaDaMochila },
+  { arquivo: 'condicao-na-sessao-celular', conta: 'livia', tela: CELULAR, rota: (e) => `/jogador/fichas/${e.fichas.Bram}`, espera: 'Envenenado',
+    prepara: envenenarBram, desfaz: curarBram },
   // O Mestre dá o dano pela tela e o celular do jogador, já aberto, muda sozinho
   { arquivo: 'dano-ao-vivo', aoVivo: true },
   { arquivo: 'painel-computador', conta: 'mestre', tela: COMPUTADOR, rota: () => '/mestre/dashboard', quando: 'FE-94' },
@@ -58,8 +73,13 @@ try {
 
   for (const p of PRINTS) {
     if (SO ? p.arquivo !== SO : p.quando && !TODOS) continue;
+    await p.prepara?.(quem, exemplo);
     const fotos = p.aoVivo ? await danoAoVivo(quem, exemplo, p) : [];
-    for (const tema of p.aoVivo ? [] : p.temas ?? ['escama']) fotos.push(await fotografar(quem[p.conta], exemplo, p, tema));
+    try {
+      for (const tema of p.aoVivo ? [] : p.temas ?? ['escama']) fotos.push(await fotografar(quem[p.conta], exemplo, p, tema));
+    } finally {
+      await p.desfaz?.(quem, exemplo);
+    }
     const webp = await paraWebp(fotos);
     await writeFile(join(DESTINO, `${p.arquivo}.webp`), webp);
     console.log(`${p.arquivo}.webp  ${Math.round(webp.length / 1024)} KB`);
@@ -71,6 +91,7 @@ try {
 /** Entra pela tela de login, como uma pessoa, e devolve a sessão. */
 async function entrar(nome) {
   const contexto = await navegador.newContext({ locale: 'pt-BR' });
+  contexto.setDefaultTimeout(15_000);
   const pagina = await contexto.newPage();
   await pagina.goto(`${SITE}/login`);
   await pagina.getByRole('button', { name: 'Entrar com Google' }).click();
@@ -104,6 +125,7 @@ async function abrirTela(conta, exemplo, p, tema) {
     viewport: p.tela, deviceScaleFactor: 2, locale: 'pt-BR', reducedMotion: 'reduce',
     isMobile: p.tela === CELULAR, hasTouch: p.tela === CELULAR,
   });
+  contexto.setDefaultTimeout(15_000);
   // O guia de primeiros passos e o convite para instalar cobririam a tela
   await contexto.addInitScript(([usuario, jogo, tema, aparencia]) => {
     localStorage.setItem('usuarioId', String(usuario));
@@ -134,6 +156,59 @@ async function abrirBba(pagina) {
   await pagina.getByRole('button', { name: 'Ações de B.B.A' }).click();
   await pagina.getByRole('menuitem', { name: 'Editar' }).click();
   await pagina.getByRole('dialog').getByText('Fórmula', { exact: true }).first().waitFor();
+}
+
+/** Sigla de vantagem não entra em fórmula: a tela avisa antes de salvar. */
+async function escreverFormulaErrada(pagina) {
+  await abrirBba(pagina);
+  await pagina.getByLabel('Fórmula', { exact: true }).fill('FOR + VTCO');
+  await pagina.locator('[aria-invalid="true"]').waitFor();
+}
+
+/** O escudo vem no kit do guerreiro, guardado na mochila. */
+async function escudoDeBram(quem, exemplo, acao) {
+  const rota = `/api/v1/fichas/${exemplo.fichas.Bram}/itens`;
+  const { equipados, inventario } = await quem.livia.api('GET', rota);
+  const escudo = [...equipados, ...inventario].find((i) => i.nome === 'Escudo de Aço');
+  if (escudo.equipado !== (acao === 'equipar')) await quem.livia.api('PATCH', `${rota}/${escudo.id}/${acao}`);
+}
+
+/** 27,2 kg a mais: Bram passa do limite de 48 kg. */
+async function porCotaNaMochila(quem, exemplo) {
+  await tirarCotaDaMochila(quem, exemplo);
+  const { content } = await quem.livia.api('GET', `/api/v1/configuracoes/itens?jogoId=${exemplo.jogoId}&size=100`);
+  const cota = content.find((i) => i.nome === 'Cota de Malha');
+  await quem.livia.api('POST', `/api/v1/fichas/${exemplo.fichas.Bram}/itens`, { itemConfigId: cota.id, quantidade: 1 });
+}
+
+async function tirarCotaDaMochila(quem, exemplo) {
+  const rota = `/api/v1/fichas/${exemplo.fichas.Bram}/itens`;
+  const { inventario } = await quem.livia.api('GET', rota);
+  for (const i of inventario.filter((x) => x.nome === 'Cota de Malha')) await quem.livia.api('DELETE', `${rota}/${i.id}`);
+}
+
+async function envenenarBram(quem, exemplo) {
+  await curarBram(quem, exemplo);
+  const condicoes = await quem.mestre.api('GET', `/api/v1/configuracoes/condicoes?jogoId=${exemplo.jogoId}`);
+  await quem.mestre.api('POST', `/api/v1/fichas/${exemplo.fichas.Bram}/condicoes`,
+    { condicaoId: condicoes.find((c) => c.nome === 'Envenenado').id });
+}
+
+async function curarBram(quem, exemplo) {
+  const rota = `/api/v1/fichas/${exemplo.fichas.Bram}/condicoes`;
+  for (const c of await quem.mestre.api('GET', rota)) await quem.mestre.api('DELETE', `${rota}/${c.id}`);
+}
+
+async function abrirVantagem(pagina) {
+  await pagina.getByRole('button', { name: /Treinamento em Combate Ofensivo/ }).click();
+  await pagina.getByRole('button', { name: /Subir para o nível 2/ }).waitFor();
+}
+
+async function verVantagemTravada(pagina) {
+  await pagina.getByRole('button', { name: 'Comprar vantagem' }).click();
+  await pagina.getByText(/^Ainda não/).first().click();
+  await pagina.getByLabel('Buscar vantagem').last().fill('Domínio de Força');
+  await pagina.getByText(/Requer Capacidade de Força Máxima/).first().waitFor();
 }
 
 /** Três toques em Força: os bônus ao lado mudam sem gravar nada. */

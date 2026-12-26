@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.model.enums.EvolucaoCompanheiro;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ModoCustoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
@@ -88,6 +89,7 @@ public class PacoteRegrasService {
             ModoCustoVantagem modoCustoVantagem,
             /* Os ids que valem em cada papel */
             PapeisDeAtributo papeis,
+            boolean subirNivelRecupera,
             List<ItemConfig> itens,
             List<RaridadeItemConfig> raridadesItem,
             List<TipoItemConfig> tiposItem,
@@ -100,7 +102,9 @@ public class PacoteRegrasService {
             Map<Long, List<DinheiroInicialResponse>> classeDinheiro,
             Map<Long, List<DinheiroInicialResponse>> racaDinheiro,
             RegrasJogoResponse regras,
-            List<FaixaCargaResponse> faixasCarga
+            List<FaixaCargaResponse> faixasCarga,
+            EvolucaoCompanheiro evolucaoCompanheiro,
+            Integer limiteCompanheiros
     ) {}
 
     /**
@@ -168,6 +172,7 @@ public class PacoteRegrasService {
                 habilidades.listar(jogoId),
                 partes.modoCustoVantagem(),
                 partes.papeis().efetivos(doJogoAtributos),
+                partes.subirNivelRecupera(),
                 itens.listarComFiltros(jogoId, null, null, null, Pageable.unpaged()).getContent(),
                 raridadesItem.listar(jogoId),
                 tiposItem.listar(jogoId),
@@ -180,7 +185,9 @@ public class PacoteRegrasService {
                 dinheiro.dasClasses(jogoId, idsClasses),
                 dinheiro.dasRacas(jogoId, idsRacas),
                 regrasJogo.buscar(jogoId),
-                regrasJogo.faixasDeCarga(jogoId));
+                regrasJogo.faixasDeCarga(jogoId),
+                partes.evolucaoCompanheiro(),
+                partes.limiteCompanheiros());
     }
 
     /** Mesma saída de buscar dono por dono: na ordem dos donos e, em cada um, na ordem recebida. */

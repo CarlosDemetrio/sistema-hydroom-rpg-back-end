@@ -82,6 +82,13 @@ public class FichaEssencia extends BaseEntity {
     @Column(name = "essencia_atual", nullable = false)
     private Integer essenciaAtual = 0;
 
+    /** Como em {@link FichaVida}. */
+    @Column(name = "ganho_nivel")
+    private Integer ganhoNivel;
+
+    @Column(name = "devido_nivel")
+    private Integer devidoNivel;
+
     /** Soma dos efeitos temporários (ajuste do Mestre, condição). Zerada e refeita a cada recálculo. */
     @Builder.Default
     @Column(name = "ajuste")

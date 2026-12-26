@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.model;
 
+import br.com.hydroom.rpg.fichacontrolador.model.enums.EvolucaoCompanheiro;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ModoCustoVantagem;
 import jakarta.persistence.*;
 import lombok.*;
@@ -45,10 +46,36 @@ public class RegrasJogo extends BaseEntity {
     @Column(name = "dano_membro_afeta_vida")
     private Boolean danoMembroAfetaVidaTotal;
 
+    /** Subir de nível recupera vida e essência. Nulo é verdadeiro. */
+    @Column(name = "subir_nivel_recupera")
+    private Boolean subirNivelRecupera;
+
+    /** Faces do dado dos testes. Nulo é 20. */
+    @Column(name = "dado_teste")
+    private Integer dadoTeste;
+
     /** Nulo é TOTAL. */
     @Enumerated(EnumType.STRING)
     @Column(name = "modo_custo_vantagem", length = 20)
     private ModoCustoVantagem modoCustoVantagem;
+
+    /** Nulo é NIVEL_DO_DONO. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "evolucao_companheiro", length = 20)
+    private EvolucaoCompanheiro evolucaoCompanheiro;
+
+    /** Companheiros em jogo por ficha. Nulo é sem limite. */
+    @Column(name = "limite_companheiros")
+    private Integer limiteCompanheiros;
+
+    /** Nulo: a escada padrão. A quantidade de etapas é o limite. */
+    @Convert(converter = EtapasRenascimentoConverter.class)
+    @Column(name = "etapas_renascimento", columnDefinition = "TEXT")
+    private List<EtapaRenascimento> etapasRenascimento;
+
+    @Convert(converter = EtapasRenascimentoConverter.class)
+    @Column(name = "etapas_ascensao", columnDefinition = "TEXT")
+    private List<EtapaRenascimento> etapasAscensao;
 
     /** Nos três papéis, nulo é o atributo da sigla (VIG, SAB, FOR). */
     @ManyToOne(fetch = FetchType.LAZY)

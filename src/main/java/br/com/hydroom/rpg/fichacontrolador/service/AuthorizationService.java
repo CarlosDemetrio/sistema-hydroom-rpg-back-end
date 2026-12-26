@@ -4,9 +4,11 @@ import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
+import br.com.hydroom.rpg.fichacontrolador.model.ia.NivelConexaoIa;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.JogoParticipanteRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.UsuarioRepository;
+import br.com.hydroom.rpg.fichacontrolador.service.ia.AutenticacaoDaConexao;
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -31,8 +33,37 @@ public class AuthorizationService {
         return hasAuthority("ROLE_ADMIN");
     }
 
+    // ===== CONEXÃO DE IA =====
+
+    /** Para o que só a própria pessoa faz, pelo site: decidir proposta, importar, mexer em conexões. */
+    public void exigirPessoa() {
+        if (conexao() != null) {
+            throw new ForbiddenException("Uma conexão de IA não pode fazer isso. Só a própria pessoa, pelo site.");
+        }
+    }
+
+    public void exigirQuePropoe() {
+        AutenticacaoDaConexao conexao = conexao();
+        if (conexao != null && conexao.getNivel() != NivelConexaoIa.PROPOR) {
+            throw new ForbiddenException("Esta conexão só lê. Para propor mudanças, crie uma chave com essa permissão.");
+        }
+    }
+
+    /** Uma conexão só alcança o jogo para que foi criada, mesmo que a pessoa participe de outros. */
+    public boolean alcanca(Long jogoId) {
+        AutenticacaoDaConexao conexao = conexao();
+        return conexao == null || conexao.getJogoId().equals(jogoId);
+    }
+
+    private static AutenticacaoDaConexao conexao() {
+        return SecurityContextHolder.getContext().getAuthentication() instanceof AutenticacaoDaConexao c ? c : null;
+    }
+
+    // ===== JOGO E FICHA =====
+
     public boolean isMestreNoJogo(Long jogoId) {
         if (isAdmin()) return true;
+        if (!alcanca(jogoId)) return false;
         Long userId = currentUserId();
         if (userId == null || jogoId == null) return false;
         return participanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
@@ -41,6 +72,7 @@ public class AuthorizationService {
 
     public boolean isParticipanteNoJogo(Long jogoId) {
         if (isAdmin()) return true;
+        if (!alcanca(jogoId)) return false;
         Long userId = currentUserId();
         if (userId == null || jogoId == null) return false;
         return participanteRepository.existsByJogoIdAndUsuarioIdAndStatus(
@@ -79,7 +111,7 @@ public class AuthorizationService {
             .setParameter("email", email)
             .getResultStream().findFirst()
             .orElseThrow(() -> new ResourceNotFoundException(tipo.nome, id));
-        if ((Long) achado[1] == 0) return false;
+        if ((Long) achado[1] == 0 || !alcanca((Long) achado[0])) return false;
         // Só depois da recusa: quem está fora não descobre de que jogo é o registro
         if (jogoDoEndereco != null && !jogoDoEndereco.equals(achado[0])) {
             throw new ResourceNotFoundException(tipo.nome, id);
@@ -96,6 +128,7 @@ public class AuthorizationService {
         Long userId = currentUserId();
         if (userId == null || fichaId == null) return false;
         return fichaRepository.findJogoIdById(fichaId)
+            .filter(this::alcanca)
             .map(jogoId -> participanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
                 jogoId, userId, RoleJogo.MESTRE, StatusParticipante.APROVADO))
             .orElse(false);
@@ -117,7 +150,7 @@ public class AuthorizationService {
      */
     public boolean participaDoJogo(Long jogoId, Long usuarioId) {
         return isAdmin()
-            || participanteRepository.existsByJogoIdAndUsuarioIdAndStatus(
+            || alcanca(jogoId) && participanteRepository.existsByJogoIdAndUsuarioIdAndStatus(
                 jogoId, usuarioId, StatusParticipante.APROVADO);
     }
 

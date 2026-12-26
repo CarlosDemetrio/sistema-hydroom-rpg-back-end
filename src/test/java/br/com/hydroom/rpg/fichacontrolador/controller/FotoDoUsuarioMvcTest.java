@@ -4,7 +4,6 @@ import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.UsuarioStatus;
-import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
 import br.com.hydroom.rpg.fichacontrolador.service.imagens.ArmazenamentoImagens;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -13,7 +12,6 @@ import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.ResultActions;
 
 import java.io.ByteArrayInputStream;
@@ -22,8 +20,6 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -37,7 +33,6 @@ class FotoDoUsuarioMvcTest extends ContratoMvcTestBase {
     private static final String ARQUIVO = "/api/v1/usuarios/{id}/foto/arquivo";
 
     @MockitoBean private ArmazenamentoImagens armazenamento;
-    @MockitoSpyBean private Eventos eventos;
 
     @BeforeEach
     void entrarNoJogo() {
@@ -88,12 +83,18 @@ class FotoDoUsuarioMvcTest extends ContratoMvcTestBase {
     }
 
     @Test
-    @DisplayName("Enviar e tirar avisam os participantes de cada jogo da pessoa")
-    void avisaAMesa() throws Exception {
+    @DisplayName("Quem não está aprovado no jogo aparece com a do Google, que o Mestre consegue abrir")
+    void participanteNaoAprovado() throws Exception {
         enviar(jogador, PNG).andExpect(status().isCreated());
-        como(jogador, delete("/api/v1/usuarios/me/foto")).andExpect(status().isNoContent());
-
-        verify(eventos, times(2)).participantes(jogo.getId(), jogador.getId(), null);
+        String caminho = "$[?(@.usuarioId == " + jogador.getId() + ")].fotoUrl";
+        for (StatusParticipante situacao : List.of(StatusParticipante.PENDENTE, StatusParticipante.REJEITADO,
+                StatusParticipante.BANIDO)) {
+            var participacao = participanteRepository.findByUsuarioIdNotDeleted(jogador.getId()).getFirst();
+            participacao.setStatus(situacao);
+            sincronizar();
+            como(mestre, get("/api/v1/jogos/{j}/participantes", jogo.getId()))
+                    .andExpect(jsonPath(caminho).value(GOOGLE));
+        }
     }
 
     @Test
@@ -130,6 +131,8 @@ class FotoDoUsuarioMvcTest extends ContratoMvcTestBase {
             assertThat((String) com.jayway.jsonpath.JsonPath.read(inexistente, "$.message"))
                     .isEqualTo("Imagem não encontrada: 999999");
         }
+        // O login do pedido anterior continua no teste
+        org.springframework.security.test.context.TestSecurityContextHolder.clearContext();
         mockMvc.perform(get(ARQUIVO, jogador.getId())).andExpect(status().is4xxClientError());
     }
 

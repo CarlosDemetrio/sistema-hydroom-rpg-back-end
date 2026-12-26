@@ -31,18 +31,25 @@
     </scm>
     <properties>
         <java.version>25</java.version>
-        <!-- Segura o Hibernate na linha do Spring Boot 4.0. No 7.4, que vem com o Boot 4.1 e 4.2, "associacao.id"
-             vira INNER JOIN que esconde o pai apagado: nome de pasta repetido passa e o Mestre nao reativa o
-             jogo. Tirar so junto com o BE-78. -->
-        <hibernate.version>7.2.26.Final</hibernate.version>
-        <mapstruct.version>1.5.5.Final</mapstruct.version>
-        <native.maven.plugin.version>0.10.6</native.maven.plugin.version>
+        <mapstruct.version>1.7.0</mapstruct.version>
         <!-- Vazio por padrao; o JaCoCo (prepare-agent) preenche antes do surefire. -->
         <argLine/>
         <!-- Opcoes a mais da JVM dos testes. A fila usa -XX:TieredStopAtLevel=1 quando sao poucas classes. -->
         <testes.jvm/>
         <aws-sdk.version>2.61.7</aws-sdk.version>
+        <spring-ai.version>2.1.1</spring-ai.version>
     </properties>
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.springframework.ai</groupId>
+                <artifactId>spring-ai-bom</artifactId>
+                <version>${spring-ai.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
     <dependencies>
         <!-- Spring Boot Web -->
         <dependency>
@@ -99,8 +106,8 @@
         <!-- Rate Limiting - Bucket4j -->
         <dependency>
             <groupId>com.bucket4j</groupId>
-            <artifactId>bucket4j-core</artifactId>
-            <version>8.10.1</version>
+            <artifactId>bucket4j_jdk17-core</artifactId>
+            <version>8.23.0</version>
         </dependency>
 
         <!-- OpenAPI/Swagger Documentation -->
@@ -115,6 +122,12 @@
             <groupId>net.objecthunter</groupId>
             <artifactId>exp4j</artifactId>
             <version>0.4.8</version>
+        </dependency>
+
+        <!-- Servidor MCP em /mcp: por ele uma IA lê o jogo e propõe mudanças -->
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-starter-mcp-server-webmvc</artifactId>
         </dependency>
 
         <!-- Spring Boot Actuator -->
@@ -252,7 +265,7 @@
             <plugin>
                 <groupId>org.jacoco</groupId>
                 <artifactId>jacoco-maven-plugin</artifactId>
-                <version>0.8.14</version>
+                <version>0.8.16</version>
                 <executions>
                     <execution>
                         <id>prepare-agent</id>
@@ -312,7 +325,6 @@
                     <plugin>
                         <groupId>org.graalvm.buildtools</groupId>
                         <artifactId>native-maven-plugin</artifactId>
-                        <version>${native.maven.plugin.version}</version>
                         <executions>
                             <execution>
                                 <id>build-native</id>

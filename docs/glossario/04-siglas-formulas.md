@@ -8,11 +8,11 @@
 
 No Klayrah RPG, praticamente toda configuração pode ter uma **sigla ou abreviação** (campo `abreviacao` nos atributos, `sigla` nas vantagens, etc.). Isso não é apenas uma conveniência visual — é uma peça fundamental da arquitetura do sistema.
 
-O sistema permite que o Mestre crie **fórmulas matemáticas personalizáveis** em diversas partes do jogo. Essas fórmulas usam as siglas como **variáveis**. É assim que o sistema consegue ser totalmente configurável sem código hardcoded.
+O sistema permite que o Mestre crie **fórmulas matemáticas personalizáveis** em diversas partes do jogo. Essas fórmulas usam as siglas **dos atributos** como **variáveis**. As siglas de vantagens e de bônus servem para identificar: são únicas como as outras, mas não entram em fórmula. É assim que o sistema consegue ser totalmente configurável sem código hardcoded.
 
 ## ⚠️ Regra crítica: sigla EXCLUSIVA por jogo
 
-**Toda sigla/abreviação deve ser ÚNICA dentro de um mesmo Jogo, independente do tipo de configuração.** Se o atributo "Força" já usa a sigla `FOR`, nenhuma vantagem, bônus, aptidão ou qualquer outra configuração daquele jogo pode usar `FOR`. Isso é obrigatório porque o motor de fórmulas resolve variáveis por nome — se duas configurações diferentes tivessem a mesma sigla, o sistema não saberia qual valor usar, gerando cálculos incorretos ou ambíguos.
+**Toda sigla/abreviação deve ser ÚNICA dentro de um mesmo Jogo, independente do tipo de configuração.** Se o atributo "Força" já usa a sigla `FOR`, nenhuma vantagem, bônus, aptidão ou qualquer outra configuração daquele jogo pode usar `FOR`. Isso é obrigatório porque o motor de fórmulas resolve variáveis por nome — se duas configurações diferentes tivessem a mesma sigla, o sistema não saberia qual delas a fórmula quer dizer, gerando cálculos incorretos ou ambíguos.
 
 > ⚠️ **Para a IA**: ao implementar validações de criação/edição de qualquer configuração que tenha sigla ou abreviação, SEMPRE verificar unicidade da sigla **no escopo do jogo inteiro** (cross-entity), não apenas dentro da mesma tabela.
 
@@ -71,7 +71,7 @@ O motor de fórmulas (exp4j) suporta: `FLOOR()`, `CEIL()`, `MIN()`, `MAX()`, `AB
 | `D.UP` | Dado Up (progressão de dado) | Mecânica de progressão |
 | `NVS` | Nível de Vida Superior | Progressão |
 
-> **Importante para a IA**: quando o Mestre cria um atributo ou vantagem nova, ele define a sigla. Essa sigla pode então ser usada em fórmulas de outros elementos. Todo o sistema é interligado por essas referências textuais. **A sigla DEVE ser única por jogo, cross-entity** (não pode existir a mesma sigla em atributos, bônus, vantagens ou qualquer outra configuração do mesmo jogo).
+> **Importante para a IA**: quando o Mestre cria um atributo ou vantagem nova, ele define a sigla. **Só a sigla de atributo entra em fórmula**; a de vantagem ou de bônus é recusada. Para uma vantagem mudar um número, cadastre um efeito nela. Veja [Fórmulas](../wiki/Formulas.md) e [Vantagens e efeitos](../wiki/Vantagens-e-efeitos.md). **A sigla DEVE ser única por jogo, cross-entity** (não pode existir a mesma sigla em atributos, bônus, vantagens ou qualquer outra configuração do mesmo jogo).
 
 ---
 

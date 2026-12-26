@@ -79,6 +79,17 @@ public class FichaVida extends BaseEntity {
     @Column(name = "vida_atual", nullable = false)
     private Integer vidaAtual = 0;
 
+    /**
+     * Quanto a distribuição de pontos somou na vida atual desde que a ficha subiu de nível, para
+     * desfazer na mesma medida. Nulo: não houve subida que recuperou.
+     */
+    @Column(name = "ganho_nivel")
+    private Integer ganhoNivel;
+
+    /** O que não deu para tirar ao desfazer (a vida já estava em zero) e não volta a entrar. */
+    @Column(name = "devido_nivel")
+    private Integer devidoNivel;
+
     /** Quantas vezes "restaurar tudo" foi aplicado; só cresce. Nulo se nunca. */
     @Column(name = "restauracoes")
     private Integer restauracoes;

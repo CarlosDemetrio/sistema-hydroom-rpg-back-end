@@ -111,6 +111,7 @@ public class PropostaService {
     /** Faz a prévia sem deixar rastro no jogo e guarda a proposta. */
     public PropostaIa propor(Long jogoId, String origemNome, String resumo, List<OperacaoIa> operacoes) {
         exigirMestre(jogoId);
+        autorizacao.exigirQuePropoe();
         conferirPedido(origemNome, resumo, operacoes);
         return comVagaDePrevia(jogoId, () -> {
             Long versao = versaoDasRegras(jogoId);
@@ -121,6 +122,7 @@ public class PropostaService {
     /** Proposta inversa da última aplicada, com a mesma prévia. */
     public PropostaIa proporDesfazer(Long jogoId, String origemNome) {
         exigirMestre(jogoId);
+        autorizacao.exigirQuePropoe();
         PropostaIa original = propostas
                 .findFirstByJogoIdAndStatusOrderByAplicadaEmDescIdDesc(jogoId, StatusPropostaIa.APLICADA)
                 .orElseThrow(() -> new ResourceNotFoundException("Não há proposta aplicada para desfazer."));
@@ -267,6 +269,7 @@ public class PropostaService {
 
     /** Grava tudo numa transação só, e apenas se o resultado for o da prévia. */
     public PropostaIa aplicar(Long id, boolean confirmaExclusoes) {
+        autorizacao.exigirPessoa();
         Long jogoId = buscar(id).getJogo().getId();
         try {
             transacao.executeWithoutResult(situacao -> aplicarNaTransacao(id, jogoId, confirmaExclusoes));
@@ -355,6 +358,7 @@ public class PropostaService {
     }
 
     public PropostaIa recusar(Long id) {
+        autorizacao.exigirPessoa();
         buscar(id);
         entityManager.clear();
         transacao.executeWithoutResult(situacao -> {

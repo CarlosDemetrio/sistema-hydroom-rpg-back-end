@@ -61,7 +61,8 @@ die "uso: fila.pl <trava> <segundos> <comando...>\n" unless @cmd;
 my $chegou = time;
 my $tipo = curto(@cmd) ? 'curto' : 'longo';
 (my $desc = basename(getcwd()) . ': ' . substr("@cmd", 0, 160)) =~ s/\s+/ /g;
-my $minha = sprintf('%014.3f-%d', $chegou + ($tipo eq 'longo' ? $ATRASO_LONGO : 0), $$);
+# FILA_ATRASO vale para qualquer tipo; negativo passa na frente. Só o Orquestrador usa, para publicar.
+my $minha = sprintf('%014.3f-%d', $chegou + ($ENV{FILA_ATRASO} // ($tipo eq 'longo' ? $ATRASO_LONGO : 0)), $$);
 # Aparece na fila ja travada: grava com outro nome e so depois troca.
 open(my $senha, '>', "$dir/.$minha") or die "fila: $dir: $!\n";
 flock($senha, LOCK_EX) or die "fila: $!\n";

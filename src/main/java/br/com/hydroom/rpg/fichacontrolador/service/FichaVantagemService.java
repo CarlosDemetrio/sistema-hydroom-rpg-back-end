@@ -91,6 +91,7 @@ public class FichaVantagemService {
     private final PontosFichaService pontosFichaService;
     private final PartesDoJogoService partesDoJogoService;
     private final FichaService fichaService;
+    private final RecuperacaoDoNivel recuperacaoDoNivel;
     private final FichaTituloService fichaTituloService;
     private final FichaValidationService fichaValidationService;
     private final Eventos eventos;
@@ -115,6 +116,7 @@ public class FichaVantagemService {
 
         // 2. Verificar acesso de escrita
         verificarAcessoEscrita(ficha);
+        exigirMestreEmCompanheiro(ficha);
 
         // 3. Verificar se já existe
         Optional<FichaVantagem> revogada = linhaRevogada(fichaId, vantagemConfigId);
@@ -176,7 +178,7 @@ public class FichaVantagemService {
         if (titulo) {
             fichaTituloService.aoReceber(ficha, TipoTitulo.CADASTRADO, fichaVantagem.getId());
         }
-        fichaService.recalcularFicha(fichaId);
+        recuperacaoDoNivel.acompanhar(ficha, () -> fichaService.recalcularFicha(fichaId));
         log.info("Vantagem '{}' comprada para ficha {} (custo: {})", vantagemConfig.getNome(), fichaId, custo);
         String feito = titulo ? "deu o título " : !desvantagem ? "comprou a vantagem " : mestre ? "deu a desvantagem " : "pegou a desvantagem ";
         eventos.ficha(ficha, Parte.VANTAGENS, feito + vantagemConfig.getNome());
@@ -213,6 +215,7 @@ public class FichaVantagemService {
 
         // 3. Verificar acesso de escrita
         verificarAcessoEscrita(fichaVantagem.getFicha());
+        exigirMestreEmCompanheiro(fichaVantagem.getFicha());
 
         boolean desvantagem = fichaVantagem.getVantagemConfig().getTipoVantagem() == TipoVantagem.DESVANTAGEM;
         boolean mestre = desvantagem && ehMestre(fichaVantagem.getFicha());
@@ -260,7 +263,7 @@ public class FichaVantagemService {
         }
 
         fichaVantagem = fichaVantagemRepository.save(fichaVantagem);
-        fichaService.recalcularFicha(fichaId);
+        recuperacaoDoNivel.acompanhar(fichaVantagem.getFicha(), () -> fichaService.recalcularFicha(fichaId));
         log.info("Vantagem '{}' da ficha {} subiu para nível {} (custo: {})",
                 fichaVantagem.getVantagemConfig().getNome(), fichaId, novoNivel, novoCusto);
         eventos.ficha(fichaVantagem.getFicha(), Parte.VANTAGENS, "subiu " + fichaVantagem.getVantagemConfig().getNome() + " para o nível " + novoNivel);
@@ -346,7 +349,7 @@ public class FichaVantagemService {
                 throw new ForbiddenException("Apenas o Mestre pode realizar esta operação.");
             }
             int devolvidos = Objects.requireNonNullElse(fichaVantagem.getPontosDevolvidos(), 0);
-            if (!ficha.isNpc() && devolvidos > 0 && saldoDeVantagem(ficha) < devolvidos) {
+            if (!ficha.semSaldoDePontos() && devolvidos > 0 && saldoDeVantagem(ficha) < devolvidos) {
                 throw new BusinessException(
                         "Você já usou os pontos desta desvantagem. Peça ao Mestre para retirá-la.");
             }
@@ -363,7 +366,12 @@ public class FichaVantagemService {
             fichaVantagemRepository.flush();
             vantagemAutoConcessaoService.concederDoPerfil(ficha);
         }
-        fichaService.recalcularFicha(fichaId);
+        // Devolver o que foi comprado desfaz o que a compra somou na vida e na essência
+        if (comprada(fichaVantagem)) {
+            recuperacaoDoNivel.acompanhar(ficha, () -> fichaService.recalcularFicha(fichaId));
+        } else {
+            fichaService.recalcularFicha(fichaId);
+        }
         log.info("Vantagem '{}' revogada da ficha {}",
                 fichaVantagem.getVantagemConfig().getNome(), fichaId);
         eventos.ficha(fichaVantagem.getFicha(), Parte.VANTAGENS, "retirou " + fichaVantagem.getVantagemConfig().getNome());
@@ -463,7 +471,7 @@ public class FichaVantagemService {
             custo = custoDoProximoNivel(config, possuida, modo);
             if (custo == null) {
                 motivos.add("Fórmula de custo inválida");
-            } else if (!ficha.isNpc() && custo > 0 && custo > saldo) {
+            } else if (!ficha.semSaldoDePontos() && custo > 0 && custo > saldo) {
                 int faltam = custo - saldo;
                 motivos.add(faltam == 1 ? "Falta 1 ponto" : "Faltam " + faltam + " pontos");
             }
@@ -570,9 +578,9 @@ public class FichaVantagemService {
                 - PontosFichaService.vantagensGastas(fichaVantagemRepository.findByFichaIdWithConfig(ficha.getId()));
     }
 
-    /** NPC não valida saldo: os modelos de dificuldade passam dos pontos do nível. */
+    /** NPC e companheiro não validam saldo: os modelos de dificuldade passam dos pontos do nível. */
     private void validarSaldo(Ficha ficha, int custo) {
-        if (ficha.isNpc() || custo <= 0) {
+        if (ficha.semSaldoDePontos() || custo <= 0) {
             return;
         }
         int saldo = saldoDeVantagem(ficha);
@@ -753,6 +761,12 @@ public class FichaVantagemService {
             throw new ForbiddenException("Acesso negado: você não tem permissão para acessar esta ficha.");
         }
         authorizationService.exigirParticipacao(jogoId, usuarioAtual.getId());
+    }
+
+    private void exigirMestreEmCompanheiro(Ficha ficha) {
+        if (ficha.ehCompanheiro() && !ehMestre(ficha)) {
+            throw new ForbiddenException("Só o Mestre muda os números de um companheiro.");
+        }
     }
 
     private void verificarAcessoMestre(Ficha ficha) {

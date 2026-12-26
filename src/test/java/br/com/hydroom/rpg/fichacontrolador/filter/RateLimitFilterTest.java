@@ -87,6 +87,36 @@ class RateLimitFilterTest {
         }
     }
 
+    private int passam(int pedidos, java.util.function.IntFunction<String> endereco) throws Exception {
+        int passaram = 0;
+        for (int i = 0; i < pedidos; i++) {
+            if (pedir(endereco.apply(i), "/oauth2/authorization/google") == 200) passaram++;
+        }
+        return passaram;
+    }
+
+    @Test
+    @DisplayName("IPv6: endereços da mesma faixa /64 dividem o limite")
+    void mesmaFaixaDivide() throws Exception {
+        assertThat(passam(125, i -> "2001:db8:1:2::" + Integer.toHexString(i + 1))).isBetween(60, 62);
+    }
+
+    @Test
+    @DisplayName("IPv6: faixas /64 diferentes não dividem o limite")
+    void faixasDiferentesNao() throws Exception {
+        passam(70, i -> "2001:db8:1:2::1");
+        assertThat(pedir("2001:db8:1:3::1", "/oauth2/authorization/google")).isEqualTo(200);
+    }
+
+    @Test
+    @DisplayName("O mesmo endereço escrito de formas diferentes conta como um")
+    void formasDiferentes() throws Exception {
+        String[] ipv6 = {"2001:db8:a:b::1", "2001:0DB8:000A:000B:0000:0000:0000:0001", "[2001:db8:a:b::1]"};
+        assertThat(passam(120, i -> ipv6[i % ipv6.length])).isBetween(60, 62);
+        String[] ipv4 = {MESA, "::ffff:" + MESA};
+        assertThat(passam(120, i -> ipv4[i % ipv4.length])).isBetween(60, 62);
+    }
+
     @Test
     @DisplayName("Muitos endereços não fazem o mapa crescer sem fim, e quem está barrado continua barrado")
     void mapaLimitado() throws Exception {
@@ -94,7 +124,7 @@ class RateLimitFilterTest {
             pedir(MESA, "/oauth2/authorization/google");
         }
         for (int i = 0; i < 12_000; i++) {
-            pedir("2001:db8::" + i, "/oauth2/authorization/google");
+            pedir("2001:db8:0:" + Integer.toHexString(i) + "::1", "/oauth2/authorization/google");
         }
         assertThat(limites.contadores()).isLessThanOrEqualTo(10_000);
         assertThat(pedir(MESA, "/oauth2/authorization/google")).isEqualTo(429);
@@ -142,5 +172,9 @@ class RateLimitFilterTest {
                 .isEqualTo(String.valueOf(padrao.getGeneral().getCapacity()));
         assertThat(arquivo.getProperty("app.rate-limit.auth.capacity"))
                 .isEqualTo(String.valueOf(padrao.getAuth().getCapacity()));
+        assertThat(arquivo.getProperty("app.rate-limit.mcp.capacity"))
+                .isEqualTo(String.valueOf(padrao.getMcp().getCapacity()));
+        assertThat(arquivo.getProperty("app.rate-limit.mcp-propostas.capacity"))
+                .isEqualTo(String.valueOf(padrao.getMcpPropostas().getCapacity()));
     }
 }

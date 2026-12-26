@@ -165,7 +165,7 @@ public class CargaService {
             return BigDecimal.valueOf(Math.max(0, carga)).setScale(2, RoundingMode.HALF_UP);
         } catch (RuntimeException e) {
             Medidas.falhaDeCalculo(Medidas.Calculo.CARGA);
-            log.warn("Fórmula de carga inválida '{}': {}", formula, e.getMessage());
+            log.warn("Fórmula de carga inválida: {}", e.getClass().getSimpleName());
             return BigDecimal.ZERO;
         }
     }

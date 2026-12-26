@@ -580,3 +580,122 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-95 aprovado (Cotovia) e, com o FE-110, junto em fix/fe-juncao-7. Vigia deve conferir a troca com personagens e Prospecções em jogo sem a parte. Fila menor: aviso ao trocar de jogo com a edição do jogo não salva.
 - 25/12: páginas de privacidade, termos e apresentação publicadas (telas f4da0adc, a partir de b59f28e9), depois de o dono cobrar o que já devia estar no ar.
 - Cache passou para a frente: BE-63 (Builder BE - Corisco), OPS-10 (Cais) e FE-89 parte 1 (Builder FE - Centelha) em paralelo. O BE-64 passa a vir depois do BE-63.
+- Lote 1 (ordem do dono, 25/12: "já sobe o que dá para subir"): telas 70bad734 (fix/fe-juncao-7: FE-94, 95, 100, 110, 111, páginas públicas, aba Dados); servidor em pub/lote-1 (sem companheiros; com limite do login, imagens, tags, Insólitus secreto e acesso só do Mestre aprovado). Suítes completas e teste do Vigia antes de publicar. Lote 2: menu de configurações, tags e detalhe, nível enche, cache, foto, IA.
+- Falta no acesso do Mestre: Mestre único que sai do jogo fica trancado fora; precisa de saída (impedir a saída do último Mestre). Entra na correção que a Vedeta montou.
+- DOC-1 etapa 4a integrada (eeffb488); 4b (níveis e pontos, itens e carga, condições) com o Cronista. BE-73 e BE-76 aprovados (Vedeta).
+- DECISÃO DO DONO: no jogo padrão, subir 27 de 28 vantagens é de graça depois do nível 1 (modo "número é o custo total" com preço fixo). Saídas: jogo novo nascer em "Cada nível é pago à parte" (recomendado) ou fórmulas padrão `nivel * N`.
+- Achados do Cronista, a empacotar: 30 vantagens padrão com requisito só no texto (ver BE-64 e BE-91); `custo_base` vale 0 na compra; prévia aceita `base` em bônus e salvar recusa; aviso "sigla não existe" para sigla de vantagem; Riqueza com texto diferente do preço; Glória diz "anotado pelo Mestre" e não há onde anotar.
+- BE-65 ajustes aprovados (70b82d05, Ferrete). Fila menor: sigla secreta igual ao nome de vantagem comum (registrar primeiro as visíveis); nome próprio do dado aparece no NPC liberado (dono decide).
+- Dono explicou a escada: 5 renascimentos (4 prospecções de d4 a d12) e 5 ascensões (dado junto do d20 em toda jogada), número da sorte e tabela de críticos (documento a receber). BE-88 a 92 e FE-149 a 151 EM ESPERA até a segunda análise (ANALISE-RENASCIMENTO-2, Analista - Crisol).
+- PRIORIDADE DO DONO (25/12): renascimento, ascensão e Glória ("na ascensão o que muda é a conquista da glória"). O texto escrito do Mestre ainda vem. Glória já tem coluna em FichaBonus, sem tela para anotar.
+- Vigia: lote 1 das telas (70bad734) sem nada que impeça publicar. Menor: personagem novo nasce acima do peso só com o kit; duas mensagens no link de ficha sem acesso.
+- DOC-1 etapa 4 completa (98c2f20b), Cronista dispensado. DECISÃO DO DONO: (1) dano com vida máxima reduzida por condição custa mais do que parece (5 de 6, envenenado mostra 1 de 1, toma 1, curado fica 0 de 6; hoje é de propósito); (2) Envenenado (Vigor −5) quase mata personagem de nível baixo; (3) 40 itens padrão sem requisito de atributo; sem limite de peças equipadas.
+- Suíte do servidor: 28 ambientes de teste não cabem mais em 1 GB (parou de andar); -Xmx1536m em pub/lote-1.
+- FE-152 (Glória com botão e lista próprios) em construção: Builder FE - Láurea, fix/fe-gloria. Correção: a Glória já se anota por Ajustes do Mestre > Tipo, só estava escondida.
+- BE-93 (escada de 5 renascimentos e 5 ascensões, dado da ascensão, número da sorte) em construção: Builder BE - Obelisco, fix/be-escada, sobre ca76a4e9; trazer os ajustes do BE-75 depois. Revisão Opus. BE-88 fica quase todo substituído.
+- BE-94 (anotar etapa e 4 prospecções; depois do BE-93, com o Obelisco) e FE-153 (dado da ascensão e número da sorte na tabela do d20; depois da parte 1 do FE-147) prontos para construir.
+- FE-154 (escada em Regras do jogo; depois do BE-93), FE-155 (etapa e prospecções na ficha; depois do BE-94) e FE-156 (rolar com a ascensão; depois de FE-153, FE-116 parte 2 e FE-117) prontos. 154 e 155 podem andar juntos.
+- Lote 1: suíte das telas 4155 (1 ajustada e repetida); servidor 2101, 26 erros numa classe só, por ambiente de teste fechado que apaga as tabelas comuns do H2 (mais de 32 ambientes). A arrumar (QA-21): menos ambientes diferentes ou um banco por ambiente.
+- Análise da ascensão completa (Crisol, dispensada). Ordem: FE-152, BE-93 → BE-94, FE-153, FE-154 → FE-155; depois BE-91, FE-149, FE-156. Recomeço do ciclo (BE-88, 89, 90, FE-150, 151) espera as duas respostas do dono.
+- Lote 1 na main do servidor (9e28b2d6, sem companheiros): suíte 2101 (classe que caiu repetida, 36 verdes), 39 em PostgreSQL, subiu sobre banco existente com 45 fichas. Publicação com o Cais; telas (ed811678) logo depois. BE-65, 66 (falta avisar colegas da foto), 86 parte 1 e 87 integrados aqui. IPv6 (d177e380) no lote 2, em revisão.
+- Dono respondeu as prospecções: por sessão, começa em 0, ganha uma a cada 20 até o número de faces do dado, o que sobra se perde; no 1 natural a ascensão soma e só anula o erro gastando um uso; Glória a critério do Mestre. Corrige BE-93/94 e FE-153 a 156: ANALISE-RENASCIMENTO-3 (Analista - Zodíaco). Ainda sem resposta: pontos de nível, de vantagem e de aptidão a cada ciclo.
+- FE-96 entregue (4842c05f, 117/117; gate RETRY): revisão com a Cotovia. Nomes longos cortados no menu a resolver.
+- FE-146 entregue (0b9b645d, 86/86), menos o item 5. Decidido: um aviso por tipo, com desfazer em cadeia; colunas de 37rem para ter duas listas mesmo com "Esperando você" aberto. Com o Escudeiro.
+- BE-66 ajustado (75bedb9e): revisão curta com o Ferrete, junto do IPv6. A TELA da foto (FE-101) só publica se sempre redesenhar a imagem (tira a localização) e recusar a que não abre.
+- Glória explicada: até 10 por ciclo; o que não ganhou se perde ao renascer; na ascensão só avança com os 10. Com o Zodíaco (ANALISE-RENASCIMENTO-3).
+- BE-87 IPv6 aprovado (d177e380). FE-96: 3 ajustes com o Cabrestante. BE-86 parte 2 entregue (6e734a27): revisão com o Ferrete.
+- RETOMADA (25/12, 18:38, limite de uso do Orquestrador): servidor do lote 1 (9e28b2d6) sendo publicado pelo Cais; conferir a entrega cais-*-publicado. Só depois, telas: fix/fe-juncao-7 ed811678 num commit único sobre origin/main do front (f4da0adc) e deploy-cloudflare.yml com front_ref completo.
+- Prontos para revisar ou juntar no lote 2: IPv6 d177e380 (aprovado), BE-73/76 (aprovados), BE-69 7dba3655 (revisar; não enxerga companheiros), foto 75bedb9e e BE-86 parte 2 6e734a27 (Ferrete), FE-96 (ajustes com o Cabrestante). Entregas novas em entregas/ e entregas/lidas.
+- Obelisco no BE-93; BE-94 e telas da ascensão com o Zodíaco; cache com Corisco, Centelha e Cais.
+- Lote 1 no ar: servidor 9e28b2d6 (37 s fora) e telas fe34a5b5 (run 51852185477; conferir conclusão). OPS-10 pausado sem commit em wt-ops-borda, 28/28 na prova local.
+- 19:35: site e servidor do lote 1 conferidos no ar (telas fe34a5b5). Integrados e aprovados: IPv6 d177e380, foto 75bedb9e, sigla em uso 6e734a27.
+- Ascensão: BE-94, FE-154, 155 reescritos; BE-93, FE-153, 156 com emenda; novos FE-157 (Glória do ciclo) e FE-158 (encerrar sessão). BE-94 publica junto de FE-157. Obelisco no BE-93 → 94.
+- Em revisão: BE-71 e OPS-10 (Ferrete); BE-75, 78, 69 (Vedeta); FE-110, 104, 101, 89-1 (Girassol); FE-152, 147-1, 146, 96 (Cotovia).
+- Decidido: o último Mestre não pode sair nem ser removido do jogo; Mestre removido volta como Jogador; conta pendente na outra aba reconhecida por e-mail.
+- Dúvidas da ascensão com padrão adotado: o uso que anula o erro é a prospecção ganha com o 20; o máximo é de ganhas na sessão; entrar na 1ª ascensão não exige Glória; quem ascendeu ganha o dado do último renascimento.
+- Ao restaurar cópia do banco: desligar a IA antes de reabrir (chaves revogadas voltam).
+- BE-74 entregue (c238e49a, só pom, 156 verdes, diff conferido): junta com o BE-78 quando aprovado, uma suíte para os dois. Montagem nativa a repetir na esteira (só o plugin mudou de versão; a nativa está parada).
+- FE-147 parte 1: 1 ajuste com o Ourives; a releitura precisa distinguir bônus de aptidão. BE-64 começou (Escora, sobre 325cb17d). OPS-10: as três chaves do cache chegam à ficha-api pelo Coolify.
+- FE-147 parte 2 entregue (588e34ac, 230/230): prints vistos, 3 retoques com o Escudeiro; revisão com a Cotovia. Essa branch entra por squash (commits antigos com linha de coautoria).
+- BE-93 entregue (2b135252, 207 verdes, PostgreSQL sobre esquema antigo ok): revisão com a Vedeta, prioridade. Obelisco no BE-94.
+- BE-73, 75 e 76 aprovados e integrados (32841c00), compilando. Junção de 19:36 (BE-86 + companheiros) não compilava: corrigida em 65a5b764. Regra: compilar com testes antes de gravar toda junção.
+- BE-71: 2 ajustes pequenos (Ferrete), com o Tabelião. OPS-11 (endereços da IA no Worker) com o Cais, branch fix/ops-ia sobre a borda. Wiki: 12 páginas prontas em docs/wiki, espera o dono salvar a primeira página no GitHub e dar o ok.
+- FE-152 aprovado e integrado (95a515ee). Lote 2 das telas começa aqui.
+- FE-96 aprovado e integrado (26627034), tsc limpo.
+- BE-78 (1cb0fa0c) e BE-74 (c238e49a) integrados, compilando; suíte inteira no fechamento do lote 2. BE-93: 1 ajuste (Ameaça de ficha antiga com renascimento), Cais contando se há alguma em produção. FE-154 entregue (fe433ee8): revisão com a Cotovia. Perguntas da ascensão entregues ao dono para o Mestre.
+- BE-93 aprovado e integrado (2b135252): nenhuma ficha em produção tem renascimento (contagem do Cais), então a ressalva da Ameaça antiga não se aplica. FE-110: 1 ajuste (conta pendente em outra aba), com o Cabrestante.
+- FE-116 parte 2 entregue (ac412ef4, dados 3D; 239 kB só ao rolar, 56 fps com 12 dados). Falta prazo de cache em /dados/* (_headers), com o Pião; revisão com a Cotovia. Depois Pião no FE-117.
+- FE-101 aprovado e integrado (219a79dd) com imagens e tags (FE-88) e o texto de privacidade; 670 testes dos arquivos da junção. FE-89 parte 1: 4 ajustes, com a Dracena (nova). Os três pontos de dado errado: papel que mudou, erro 4xx depois de salvar, Insólitus revogado na primeira carga.
+- FE-153 entregue (e6c51d84, 164/164): revisão com a Girassol (quem vê o número da sorte). FE-120 começa com o Ourives em fix/fe-ficha-partes (peças do dado já dentro; depois FE-121, FE-113, FE-112 itens 6 e 7).
+- FE-103 aprovado; FE-104 com 1 ajuste (link "outra proposta" não troca a tela), com o Cabrestante em fix/fe-ias-conectadas.
+- FE-159 (cor dos dados por pessoa, pedido do dono): com o Pião em fix/fe-dados, antes do FE-117.
+- FE-154: 1 ajuste pequeno (campo apagado fica vazio), com a Láurea. FE-116 cache 47348e2c aceito.
+- Aviso de contas esperando solto no iPhone (print do dono): corrigido em 01f9d53d, conferência com o Vigia. FE-104 ajustado (edba6104): reconferência com a Girassol.
+- FE-89 parte 1 ajustado (2a0742b0): reconferência com a Girassol. FE-124 (subir de nível, telas do BE-75) com a Dracena, branch fix/fe-subir-nivel: publica junto do servidor.
+- FE-153: 1 ajuste (campo do dado com mais de 12 faces), com o Ourives em fix/fe-ficha-partes. Na junção com fix/fe-escada: `renascimento` em `FichaResumo` aparece duas vezes, ficar com um tipo só. No Painel, passar `[daFicha]` à gaveta depois de juntar. ced10b6b tem linha de coautoria: publicar sempre por commit único.
+- BE-95 e FE-160 (pedido do dono): conta liberada pelo administrador entra direto em qualquer jogo; aprovação do Mestre vira chave por jogo, desligada por padrão; banido continua fora. BE-95 com o Ferrolheiro depois do BE-86 parte 3; FE-160 com o Cabrestante em fix/fe-entrar-direto.
+- BE-69: 1 ajuste (corrida no desfazer: travar os NPC antes de conferir), com o Corisco depois do BE-63. Administrador fora do jogo continua recebendo 403 com NPC, igual à criação fora da IA. Vedeta segue no BE-94 quando chegar.
+- BE-63 completo (325cb17d, d20107b7, 217 verdes, contrato final): revisão com a Vedeta. CACHE_* chegam pelo Coolify, sem mexer no arquivo de produção.
+- FE-145 entregue (01a7318e, partes A e B, sem gate): revisão com a Cotovia. FE-122 e FE-123 (criação) com o Esmeril em fix/fe-criacao-curta (d73bea4f, já com o FE-145).
+- Painel (588e34ac): 3 ajustes com o Escudeiro. NPCs ao trocar de jogo: conferido, o layout já recria a tela.
+- FE-147 e FE-146 finais (7df1e8e2, PRONTO, 235 verdes): conferência dos 3 ajustes com a Cotovia, entra por commit único. Dono mandou publicar só o cache: publica/cache (f0f80c24) e publica/fe-cache (943cb552) montadas sobre o que está no ar; faltam as três revisões.
+- FE-89 parte 1 APROVADO (2a0742b0). FE-103 e FE-104 APROVADOS (edba6104): entram com o BE-71. FE-90 na junção de tags (6bf165d6, 807 verdes) e FE-157 (0eba08c5, com o item 5 e o ajuste do FE-154): revisão com a Girassol. FE-91 com a Iluminura, FE-155 com a Láurea (contrato do BE-94), FE-125 com o Escudeiro.
+- BE-79 entregue (721c7e8c, 07064dd8, b5147f70; 406 com 3 falhas herdadas de MestreForaDoJogo, consertadas em aa29c3ef na fix/be-chaves-ia): revisão com o Ferrete depois do cache. BE-80 com o Alento.
+- BE-63 APROVADO; OPS-10 aprovado com correção (resposta cortada não vira cópia, 01fd89af / e7f67512). Publicação só do cache, autorizada pelo dono em 25/12: servidor 0bcaa58c na main, telas em seguida. Volta: 9e28b2d6 e fe34a5b5.
+- BE-86 parte 3 entregue (aa995691): revisão com a Vedeta. Texto do 409 não pode mandar passar o jogo, porque não existe essa rota: ajuste junto do BE-95. A perguntar ao dono: passar o jogo a outro Mestre.
+- FE-116 parte 2: 1 ajuste (pasta public/dados com o mesmo nome da tela; vira public/dados-3d), com o Pião junto do FE-159.
+- FE-110 final (7618b350, a434330e; 2072 verdes; gate RETRY por área sensível): reconferência com a Girassol.
+- **NO AR (25/12, 20:15): cache.** Servidor 0bcaa58c (46 s fora; cópia ficha-20261225-230540Z.dump; volta 9e28b2d6), telas 386640a1 e Worker (run 51862329614). Não testado com conta logada. Na branch das telas: 705f5530 (cache e dados 3D 1c8e2170).
+- BE-79 APROVADO (exige aa29c3ef, que vem com o BE-71). Dono morto e companheiro vivo podem ficar com níveis diferentes: a perguntar ao dono.
+- BE-71 junção e ajustes (01afdabe): revisão final com o Ferrete. BE-72 com o Tabelião.
+- Integrados no servidor: cache (d20107b7, e7f67512) e BE-79 (b5147f70), em 02cc8c4c. FE-110 APROVADO e integrado (4cc4e6e8). FE-90 na junção de tags APROVADO, em junção. FE-157 e ajuste do FE-154 APROVADOS (0eba08c5): publicar com o BE-94; sugestão 1 (caixa já marcada) com a Láurea no FE-155. BE-72 com o Caduceu (fix/be-oauth-ia), Tabelião dispensado.
+- FE-90 (detalhar) e FE-116 parte 2 integrados nas telas junto do cache; 470 testes da junção verdes. Aviso de contas no cabeçalho conferido pelo Vigia em WebKit. A conferir no QA do lote: painel do detalhe relê depois de editar, com o cache ligado.
+- FE-145: 1 ajuste (aviso de pontos da troca não some depois de gravar), com o Esmeril dentro da fix/fe-criacao-curta. O voltar-fecha já está certo na ponta das telas.
+- FE-125 entregue (29c5a81f, f5a9ff72, cd3a054a em fix/fe-avisos; gate RETRY): revisão com a Cotovia. Painel (7df1e8e2) APROVADO, em junção.
+- Painel (FE-146/147) integrado nas telas (281 verdes). Falta passar [daFicha] à gaveta dele quando entrar a fix/fe-ficha-partes.
+- BE-86 parte 3 APROVADO e integrado (20cbf7c0, varreduras 24 verdes). Nome do Mestre na lista pública com um banido: junto do BE-95.
+- BE-69 ajuste aceito (b785cf68, PRONTO). O Corisco junta com fix/revisao-geral e cobre companheiros antes de integrar; investiga o teste herdarNome, que falhou uma vez em PostgreSQL.
+- FE-125 APROVADO com o ajuste (56b79190), em junção. FE-160 entregue (4c68edcb): revisão com a Cotovia; publica com o BE-95. Voltar no Painel, jogo e mural corrigido (7fd8be4e). Escudeiro e Cabrestante dispensados.
+- BE-72 Etapa 0 passou (H2 e PostgreSQL). Decisão do Orquestrador: opção A (renovação de 30 dias para cliente público pelos pontos de extensão do Spring) e renovação antiga reapresentada derruba a conexão. Exige revisão de segurança em Opus.
+- FE-120 entregue com o conserto do FE-153 (d1128be9, e17c88b4, 0a68dd08 em fix/fe-ficha-partes). Medida aceita: 1.362 px a página. 3a com a Girassol, 3b com o Vigia. Ourives junta a ponta das telas e segue no FE-121. Busca de aptidões só acima de 8.
+- BE-80 entregue (466bd78b em fix/be-companheiro-nivel; 3 falhas da base já corrigidas na principal): revisão com a Vedeta. Alento junta a principal e segue no BE-81.
+- FE-160 APROVADO (4c68edcb), em junção; só tem efeito com o BE-95. OPS-11 entregue (a7bc1194 em fix/ops-ia, nada publicado): revisão de segurança com o Ferrete, depois do BE-71. Antes de publicar: BE-71 no ar, porteiro com os 8 endereços, exceção no painel da Cloudflare (dono).
+- FE-124 entregue (5 commits até ea083d30 em fix/fe-subir-nivel): revisão com a Cotovia. Publica com o BE-75.
+- OPS-11: porteiro (9838dcba) e passo a passo do painel prontos. Nada aplicado.
+- FE-124: 2 ajustes com a Dracena. BE-96 aberto (pontosSomamNoAtual no resumo), com o Ferrolheiro depois do BE-95.
+- FE-120 3b (Vigia): passa; 3 melhorias com o Ourives (Sorte com cara de botão, seletor fixo ao rolar no celular, contagem no botão do computador). Voltar na última parte vista fica como está.
+- FE-155 entregue (babde91c, f4ce5951, 610cff0b em fix/fe-escada; 346 verdes): revisão com a Cotovia. Láurea junta a ponta das telas e cobre os testes que faltam. Publica com o BE-94.
+- FE-120 e o conserto do FE-153 APROVADOS (Girassol 3a, Vigia 3b). Integra quando o Ourives entregar os ajustes já com a ponta das telas.
+- FE-122, FE-123 e ajuste do FE-145 entregues (até be9caeb4 em fix/fe-criacao-curta; 22 toques, aceito): 3a com a Girassol, 3b com o Vigia. Esmeril ordena o resumo de bônus e junta a ponta das telas.
+- BE-71 APROVADO e integrado (01afdabe + trava em deletarJogo; 105 verdes). Fórmula fora do log em CargaService. FE-103/104 em junção.
+- FE-103/104 integrados nas telas (238 verdes), com Propostas da IA no menu novo.
+- FE-124 APROVADO e integrado (325d69fd). Precisa do BE-96 antes ou junto. Dracena dispensada.
+- BE-80 APROVADO com 1 conserto pronto (Vedeta): Alento aplica na junção, antes do BE-81. FE-143: avisar antes de voltar ao nível do dono, porque apaga o XP próprio.
+- DECISÃO DO DONO (25/12): dado rolado no aplicativo hoje não impacta nada no jogo. Conferido: aba Dados e FE-117 não gravam. FE-156 perdeu as frases de erro crítico e "Registre em Tirei 20" e foi para o fim da fila. "Tirei 20" continua sendo anotação manual do dado físico.
+- FE-155: 1 ajuste (o "Desfazer" não pode usar lista antiga de ganhos), com a Láurea.
+- Criação 3b (Vigia): passa do zero à ficha, com achados. Abertos FE-161 (retomar no passo certo, peso à vista, etc.) e FE-162 (NPC mostra o que a raça dá), com o Esmeril, nessa ordem. Vigia livre.
+- Para o dono, na revisão dos valores padrão: descrição da raça Karzarcryer diz "+8 Resistência, −3 Percepção", mas os bônus dizem "+24 Vigor". Guerreiro padrão começa com 27,38 kg para um limite de 16.
+- BE-96 integrado (566ec8d5; 36 verdes).
+- BE-80 integrado (b537ac85).
+- OPS-11 APROVADO (a7bc1194, Ferrete: 84 conferências, 64/64). Cais faz 4 reforços pequenos antes de eu juntar. Nada publicado.
+- Criação 3a (Girassol): APROVADA com 1 ajuste de uma linha, com o Esmeril, antes do FE-161. Pergunta ao dono: arma de duas mãos impede escudo? Hoje nada confere (requerDuasMaos só é guardado); Atlas tem quatro braços.
+- FE-159 entregue (b50188e3 em fix/fe-dados, PRONTO): revisão com a Girassol. Sem desenho simples: decisão do pacote estava errada, aceito como está. Pião segue no FE-117.
+- FE-163 aberto (d1000 como três d10, ok do dono), com o Pião depois do FE-117.
+- FE-121 entregue (até b26ff48d em fix/fe-ficha-partes): 3a Cotovia, 3b Vigia. Ourives faz o rodapé observar o número da vida e segue no FE-113.
+- BE-64 entregue (até f1fa5258 em fix/be-requisitos-aptidao, PRONTO): revisão com o Ferrete (Opus). Escora junta a principal e depois pega o BE-91.
+- BE-94 entregue (46241141, e1c6b85b, 64fb9863, c5fa0047 em fix/be-escada): revisão de segurança com a Vedeta (Opus); Obelisco junta a principal. FE-155 com o ajuste (f704c351) em junção. Láurea segue no FE-158.
+- FE-159: 3 ajustes com o Pião (contraste medido no dado desenhado, conta do aviso em Minha cor, mesa vazia ao fechar a gaveta). Osso com número preto, decisão do Orquestrador.
+- FE-154, FE-155 e FE-157 integrados nas telas (89567b18, 466 verdes). Só publicar com o BE-94.
+- OPS-11 integrado (fbe4a36a; 67 testes da borda e tsc verdes já com a junção; reforços 11516935 conferidos pelo Orquestrador). Nada aplicado no servidor nem na Cloudflare. Ordem ao publicar: servidor, porteiro, painel, Worker.
+- FE-121: 3a da Cotovia com 1 ajuste pequeno (observador se refaz quando a barra aparece), com o Ourives junto do rodapé. 3b com o Vigia.
+- FE-121: 3b do Vigia (combate simulado) passou na ordem nova e achou 5 ajustes: viraram o FE-164 (Ourives, antes do FE-113). Rolar direto do bônus já é o FE-117.
+- FE-163: prints do d1000 conferidos e enviados ao dono; faltam commit, testes e gate (Pião).
+- BE-72 entregue (b4434c88, 4486b9eb, dc2eef7c em fix/be-oauth-ia; 272 H2, 76 PostgreSQL, inspetor oficial ok). Devolvido ao Caduceu por um ponto: códigos e tokens não podem ficar legíveis no banco nem nas cópias; depois, revisão de segurança com o Ferrete. Gate 0,89 aceito com revisão obrigatória. Renovações simultâneas derrubarem a conexão: aceito. FE-105 aberto com o Sabiá.
+- BE-97 aberto com o Ferrolheiro, depois do BE-95 (pacote na pasta local). Próximos livres: BE-98, FE-165.
+- FE-158 entregue (5b7b1fb0 em fix/fe-escada, 94 verdes): 3a Cotovia. Ajuste meu: a ação não pode depender de rolar a lista; GET da sessão passa a dizer temRenascido (Obelisco no BE-94, Láurea na tela). QA da ascensão inteira com o Vigia quando sair a junção do BE-94.
+- Corte para publicar agora (ok do dono, 25/12): servidor aaa6fe51, telas 3c0b7335, sem ascensão, sem BE-97 e sem passos da IA. Suíte inteira e QA em andamento; Cais sem impedimento.
+- Limpeza (pedido do dono): 52 worktrees já integradas ou paradas removidas, branches mantidas; Girassol dispensada. Ficou `small-config-tests` (Copilot), aguardando ok.
+- Aviso de CSP do beacon da Cloudflare: inofensivo; não afrouxar a CSP. O dono desliga o Web Analytics automático no painel.
+- FE-164 entregue (674e5a7c, d4d5b4ea): decidido "Para rolar" antes da Essência no celular e frase do item "O efeito não é aplicado sozinho."; 3a Cotovia depois do FE-158. Entra no próximo lote.
+- Corte: suíte das telas 4616 verdes (3c0b7335); servidor 2316 verdes (cfc153e8, só testes mudaram desde aaa6fe51). Falta o QA do Vigia para publicar.
+- Corte: QA do Vigia sem impedimento (banco antigo sobe igual, jogador em 390, Mestre em 390 e 1440). Pode esperar: avisos patchState no console, telas da IA sem entrada de menu, Poção de Cura do padrão sem efeito cadastrado; companheiros ainda sem tela. Publicando.

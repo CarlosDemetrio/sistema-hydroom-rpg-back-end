@@ -35,6 +35,12 @@ public class NativeHintsRegistrar implements RuntimeHintsRegistrar {
         // causing ClassNotFoundException in PgJdbcHelper.createJdbcType() via Class.forName().
         registerPostgreSQLDialectTypes(hints);
 
+        // Criada pelo Hibernate por reflexão, uma por entidade
+        hints.reflection().registerType(
+            RestricaoSemJuncaoConfig.PersisterSemJuncao.class,
+            MemberCategory.INVOKE_PUBLIC_CONSTRUCTORS
+        );
+
         // exp4j: uses reflection to parse mathematical expressions
         hints.reflection().registerType(
             net.objecthunter.exp4j.Expression.class,

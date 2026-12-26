@@ -170,6 +170,9 @@ class FichaTetoSemPenalidadeIntegrationTest {
 
     @Test
     void sorteioDeEfeitosNaoMexeNoGravado() {
+        // O sorteio dá XP ao acaso: com a recuperação ao subir de nível o gravado mudaria, e de propósito
+        assertThat(jdbc.update("UPDATE regras_jogo SET subir_nivel_recupera = FALSE "
+                + "WHERE jogo_id = (SELECT jogo_id FROM fichas WHERE id = ?)", ficha)).isEqualTo(1);
         for (int semente = 0; semente < 12; semente++) {
             Random r = new Random(semente);
             int v = vida(ficha), e = essencia(ficha);

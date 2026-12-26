@@ -31,4 +31,4 @@ Ele cria contas e jogos de verdade no banco. Por isso só aceita `localhost`; us
 
 Ponha uma linha em `PRINTS`: nome do arquivo, conta, tamanho da tela e endereço. Se um pacote aberto vai mudar a tela, diga qual em `quando`: o print fica de fora até alguém pedir `--todos`. Quando a mudança entrar, apague o `quando`.
 
-Para tocar em algo antes da foto, use `antes`. Dois prints são especiais: `dano-ao-vivo` abre duas telas ao mesmo tempo, tira 1 de vida de Bram e devolve no fim; `aguardando-celular` troca, só naquela foto, a situação da conta que a tela recebe, porque as contas do roteiro já estão aprovadas.
+Para tocar em algo antes da foto, use `antes`. Para mudar o jogo e devolver depois, use `prepara` e `desfaz`: o print do Bloqueio equipa o escudo de Bram e o guarda no fim. Prints que usam `prepara` mexem no mesmo Bram; tire um de cada vez. Dois prints são especiais: `dano-ao-vivo` abre duas telas ao mesmo tempo, tira 1 de vida de Bram e devolve no fim; `aguardando-celular` troca, só naquela foto, a situação da conta que a tela recebe, porque as contas do roteiro já estão aprovadas.

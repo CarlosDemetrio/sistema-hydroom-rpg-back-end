@@ -55,6 +55,7 @@ public interface JogoRepository extends JpaRepository<Jogo, Long> {
         JOIN j.participantes p
         WHERE p.usuario.id = :usuarioId
         AND p.role = 'MESTRE'
+        AND p.status = 'APROVADO'
         AND j.deletedAt IS NULL
         AND p.deletedAt IS NULL
         ORDER BY j.jogoAtivo DESC, j.nome ASC
@@ -70,13 +71,14 @@ public interface JogoRepository extends JpaRepository<Jogo, Long> {
         JOIN j.participantes p
         WHERE p.usuario.id = :mestreId
         AND p.role = 'MESTRE'
+        AND p.status = 'APROVADO'
         AND j.jogoAtivo = true
         AND j.deletedAt IS NULL
         AND p.deletedAt IS NULL
     """)
     Optional<Jogo> findByMestreIdAndJogoAtivoTrue(@Param("mestreId") Long mestreId);
 
-    /** Segura o jogo até o fim da transação: uma proposta de IA aplicada por vez. */
+    /** Segura o jogo até o fim da transação: uma proposta de IA aplicada, ou uma saída de Mestre, por vez. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT j FROM Jogo j WHERE j.id = :jogoId")
     Optional<Jogo> findByIdParaAlterar(@Param("jogoId") Long jogoId);

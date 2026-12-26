@@ -6,6 +6,8 @@ import br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages;
 import br.com.hydroom.rpg.fichacontrolador.service.AuthorizationService;
 import br.com.hydroom.rpg.fichacontrolador.model.RegrasJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoEfeito;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoItemEfeito;
 import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
 import jakarta.persistence.EntityManager;
@@ -92,7 +94,7 @@ public class UsoConfiguracaoService {
                     efeitoDeCondicao(AlvoEfeito.ATRIBUTO),
                     preRequisito("atributo"),
                     ficha("FichaAtributo", "e.atributoConfig.id = :id and (coalesce(e.base, 0) <> 0 "
-                            + "or coalesce(e.nivel, 0) <> 0 or coalesce(e.outros, 0) <> 0)"))),
+                            + "or coalesce(e.nivel, 0) <> 0 or coalesce(e.outros, 0) <> 0 or coalesce(e.ajuste, 0) <> 0)"))),
             Map.entry(AptidaoConfig.class, List.of(
                     classe("ClasseAptidaoBonus", "classe", "aptidao"),
                     efeitoDeVantagem("aptidaoAlvo"),
@@ -160,15 +162,15 @@ public class UsoConfiguracaoService {
             }
         }
         if (config instanceof AtributoConfig atributo) {
-            List<String> bonus = bonusQueCitam(atributo.getJogo().getId(), atributo.getAbreviacao());
-            if (!bonus.isEmpty()) {
-                ondeEstaEmUso.add("fórmula dos bônus " + citar(bonus));
-            }
+            ondeEstaEmUso.addAll(formulasQueCitam(atributo.getJogo().getId(), atributo.getAbreviacao()));
         }
         papeisEscolhidos(config).forEach(papel ->
                 ondeEstaEmUso.add("atributo de " + papel + " (Regras do jogo)"));
         if (usadoEmFaixaDeCarga(config)) {
             ondeEstaEmUso.add("faixas de peso (Regras do jogo)");
+        }
+        if (usadoEmEscada(config)) {
+            ondeEstaEmUso.add("escada de renascimento (Regras do jogo)");
         }
         if (!ondeEstaEmUso.isEmpty()) {
             // Habilidade o Jogador também exclui: nome ou quantidade revelariam um NPC escondido
@@ -215,6 +217,20 @@ public class UsoConfiguracaoService {
                 .anyMatch(p -> p.alvo() == alvo && config.getId().equals(p.alvoConfigId()));
     }
 
+    /** Só a escada gravada segura o dado; a padrão é refeita com o que o jogo tiver. */
+    private boolean usadoEmEscada(ConfiguracaoEntity config) {
+        if (!(config instanceof DadoProspeccaoConfig)) {
+            return false;
+        }
+        return entityManager.createQuery("select r from RegrasJogo r where r.jogo.id = :jogo", RegrasJogo.class)
+                .setParameter("jogo", config.getJogo().getId())
+                .getResultList().stream()
+                .flatMap(r -> Stream.of(r.getEtapasRenascimento(), r.getEtapasAscensao()))
+                .filter(Objects::nonNull)
+                .flatMap(List::stream)
+                .anyMatch(e -> config.getId().equals(e.dadoId()));
+    }
+
     /** "A", "A e B", "A, B e C" ou "A, B, C e mais 2". */
     private static String citar(List<String> nomes) {
         if (nomes.size() > NOMES_CITADOS) {
@@ -224,21 +240,46 @@ public class UsoConfiguracaoService {
         return ultimo == 0 ? nomes.get(0) : String.join(", ", nomes.subList(0, ultimo)) + " e " + nomes.get(ultimo);
     }
 
-    /** Nomes dos bônus do jogo cuja fórmula cita a sigla. */
-    public List<String> bonusQueCitam(Long jogoId, String sigla) {
+    /**
+     * Onde as fórmulas do jogo citam a sigla de um atributo, um trecho por tipo de dono. Só as fórmulas
+     * que aceitam siglas: bônus e efeito com alvo de vantagem ou de item. Custo de vantagem e ímpeto não
+     * aceitam, e nenhuma fórmula aceita sigla de bônus ou de vantagem.
+     */
+    public List<String> formulasQueCitam(Long jogoId, String sigla) {
         if (sigla == null || sigla.isBlank()) {
             return List.of();
         }
         Pattern citacao = Pattern.compile(
                 "(?<![\\p{L}0-9_])" + Pattern.quote(sigla) + "(?![\\p{L}0-9_])",
                 Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
-        return entityManager.createQuery(
-                        "select b from BonusConfig b where b.jogo.id = :jogo and b.deletedAt is null "
-                                + "order by b.ordemExibicao", BonusConfig.class)
+        List<String> trechos = new ArrayList<>();
+        citando(trechos, "fórmula dos bônus ", citacao, jogoId,
+                "select b.nome, b.formulaBase from BonusConfig b where b.jogo.id = :jogo and b.deletedAt is null "
+                        + "order by b.ordemExibicao");
+        citando(trechos, "fórmula de efeito das vantagens ", citacao, jogoId,
+                "select v.nome, e.formula from VantagemEfeito e join e.vantagemConfig v "
+                        + "where v.jogo.id = :jogo and v.deletedAt is null and e.deletedAt is null "
+                        + "and e.tipoEfeito = " + TipoEfeito.class.getName() + ".FORMULA_CUSTOMIZADA "
+                        + "and (e.atributoAlvo is not null or e.bonusAlvo is not null) order by v.nome");
+        citando(trechos, "fórmula de efeito dos itens ", citacao, jogoId,
+                "select i.nome, e.formula from ItemEfeito e join e.itemConfig i "
+                        + "where i.jogo.id = :jogo and i.deletedAt is null "
+                        + "and e.tipoEfeito = " + TipoItemEfeito.class.getName() + ".FORMULA_CUSTOMIZADA "
+                        + "and (e.atributoAlvo is not null or e.aptidaoAlvo is not null "
+                        + "or e.bonusAlvo is not null or e.alvoFormula is not null) order by i.nome");
+        return trechos;
+    }
+
+    private void citando(List<String> trechos, String onde, Pattern citacao, Long jogoId, String jpql) {
+        List<String> nomes = entityManager.createQuery(jpql, Object[].class)
                 .setParameter("jogo", jogoId)
                 .getResultList().stream()
-                .filter(b -> b.getFormulaBase() != null && citacao.matcher(b.getFormulaBase()).find())
-                .map(BonusConfig::getNome)
+                .filter(linha -> linha[1] != null && citacao.matcher((String) linha[1]).find())
+                .map(linha -> (String) linha[0])
+                .distinct()
                 .toList();
+        if (!nomes.isEmpty()) {
+            trechos.add(onde + citar(nomes));
+        }
     }
 }

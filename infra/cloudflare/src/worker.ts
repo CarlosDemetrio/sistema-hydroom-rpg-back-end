@@ -68,6 +68,8 @@ export default {
 		switch (decidirRota(pedido)) {
 			case "tela":
 				return responderTela(pedido, env.ASSETS);
+			case "nao-existe":
+				return new Response(null, { status: 404, headers: { "cache-control": "no-store" } });
 			case "sem-sessao":
 				return new Response(null, { status: 401, headers: { "cache-control": "no-store" } });
 			case "api":

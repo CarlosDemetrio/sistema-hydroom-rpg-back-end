@@ -255,6 +255,15 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
     }
 
     @Test
+    @DisplayName("trocar a escada de renascimento avisa, e voltar ao padrão também")
+    void escada() throws Exception {
+        String url = "/api/v1/jogos/{j}/regras/escada";
+        grava(put(url, jogo.getId()).content(
+                "{\"renascimento\":[{\"dadoId\":%d,\"maximo\":2}]}".formatted(umId("dado_prospeccao_config"))));
+        grava(put(url, jogo.getId()).content("{\"voltarAoPadrao\":true}"));
+    }
+
+    @Test
     @DisplayName("cada reordenar avisa, mesmo sem tela que o chame")
     void todosOsReordenar() throws Exception {
         for (var metodo : ReordenacaoService.class.getDeclaredMethods()) {
@@ -306,6 +315,8 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
                 "ImagemDeCadastroService.travar",
                 "ImagemDeCadastroService.travarDoJogo",
                 "RegrasJogoService.atualizar",
+                "RegrasJogoService.importarEscada",
+                "RegrasJogoService.salvarEscada",
                 "RegrasJogoService.salvarFaixasDeCarga",
                 "BonusConfiguracaoService.criar",
                 "CategoriaVantagemService.criar",

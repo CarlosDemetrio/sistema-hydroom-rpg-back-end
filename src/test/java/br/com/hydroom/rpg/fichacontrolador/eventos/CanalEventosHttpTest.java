@@ -101,7 +101,7 @@ class CanalEventosHttpTest extends EventosHttpTestBase {
             assertThat(celular.resposta.statusCode()).isEqualTo(200);
             assertThat(cabecalhos.firstValue("Content-Type")).get().asString().startsWith("text/event-stream");
             assertThat(cabecalhos.firstValue("X-Accel-Buffering")).contains("no");
-            assertThat(cabecalhos.firstValue("Cache-Control")).contains("no-cache");
+            assertThat(cabecalhos.firstValue("Cache-Control")).contains("no-store");
             assertThat(computador.resposta.statusCode()).isEqualTo(200);
         }
     }

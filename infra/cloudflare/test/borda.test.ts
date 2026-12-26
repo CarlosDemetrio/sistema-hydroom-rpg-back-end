@@ -214,7 +214,7 @@ test("só guarda 200 marcado com guardar", async () => {
 
 test("o que fica fora da borda não tem vaga", () => {
 	const fora = [
-		["/api/v1/usuarios/me"], ["/api/v1/fichas/1"], ["/api/v1/fichas/1/imagens/2/arquivo"], ["/api/v1/eventos"],
+		["/api/v1/usuarios/me"], ["/api/v1/fichas/1"], ["/mcp"], ["/mcp", "POST"], ["/oauth2/token", "POST"], ["/.well-known/oauth-protected-resource/mcp"], ["/api/v1/fichas/1/imagens/2/arquivo"], ["/api/v1/eventos"],
 		["/api/v1/jogos/7/eventos"], ["/oauth2/authorization/google"], ["/api/v1/configuracoes/itens"],
 		[PACOTE, "POST"], [IMAGEM, "DELETE"], [IMAGEM, "HEAD"], [PACOTE, "GET", "bytes=0-1"], [IMAGEM, "GET", "bytes=0-1"],
 	];

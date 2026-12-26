@@ -353,8 +353,8 @@ class FichaCalculationServiceTest {
         // essência: floor((5+4)/2) + 5 + 1 + 0 + 0 = 4 + 5 + 1 = 10
         assertThat(essencia.getTotal()).isEqualTo(10);
 
-        // ameaça: nivel(5) + 0 + 0 + 0 + 0 = 5
-        assertThat(ameaca.getTotal()).isEqualTo(5);
+        // ameaça: nivel(5) + itens(0) + titulos(0) + renascimentos(1) + outros(0) = 6
+        assertThat(ameaca.getTotal()).isEqualTo(6);
     }
 
     @Test

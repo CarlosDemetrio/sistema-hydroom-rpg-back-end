@@ -197,7 +197,7 @@ public class FichaCalculationService {
     /** Soma das parcelas da vida, antes do corte em zero. */
     static int vidaBruta(Ficha ficha, FichaVida vida, int vigorTotal) {
         return vigorTotal + (ficha.getNivel() != null ? ficha.getNivel() : 1) + zeroSeNulo(ficha.getRenascimentos())
-                + zeroSeNulo(vida.getVt()) + zeroSeNulo(vida.getItens()) + zeroSeNulo(vida.getOutros())
+                + zeroSeNulo(ficha.getAscensoes()) + zeroSeNulo(vida.getVt()) + zeroSeNulo(vida.getItens()) + zeroSeNulo(vida.getOutros())
                 + zeroSeNulo(vida.getAjuste());
     }
 
@@ -205,7 +205,7 @@ public class FichaCalculationService {
     static int essenciaBruta(Ficha ficha, FichaEssencia essencia, int vigorTotal, int sabedoriaTotal) {
         return (int) Math.floor((vigorTotal + sabedoriaTotal) / 2.0)
                 + (ficha.getNivel() != null ? ficha.getNivel() : 1) + zeroSeNulo(ficha.getRenascimentos())
-                + zeroSeNulo(essencia.getVantagens()) + zeroSeNulo(essencia.getItens())
+                + zeroSeNulo(ficha.getAscensoes()) + zeroSeNulo(essencia.getVantagens()) + zeroSeNulo(essencia.getItens())
                 + zeroSeNulo(essencia.getOutros()) + zeroSeNulo(essencia.getAjuste());
     }
 
@@ -326,7 +326,8 @@ public class FichaCalculationService {
         // 3. Essência
         calcularEssenciaTotal(ficha, essencia, vigorTotal, sabedoriaTotal, essenciaSemPenalidade);
 
-        // 4. Ameaça
+        // 4. Ameaça: cada renascimento e cada ascensão soma 1
+        ameaca.setRenascimentos(zeroSeNulo(ficha.getRenascimentos()) + zeroSeNulo(ficha.getAscensoes()));
         calcularAmeacaTotal(ficha, ameaca);
     }
 
@@ -584,6 +585,7 @@ public class FichaCalculationService {
         origens.adicionar(vida, parcelaDeFormula(vigor, vigorTotal, siglaVida, Map.of(siglaVida, vigorTotal)));
         origens.adicionar(vida, TipoOrigem.NIVEL, "Nível", nivelFicha);
         origens.adicionar(vida, TipoOrigem.OUTROS, "Renascimentos", ficha.getRenascimentos());
+        origens.adicionar(vida, TipoOrigem.OUTROS, "Ascensões", ficha.getAscensoes());
         origens.adicionar(vida, TipoOrigem.OUTROS, "Outros", vida.getOutros());
         registrarMinimoZero(origens, vida, vidaBruta(ficha, vida, vigorTotal));
 
@@ -598,6 +600,7 @@ public class FichaCalculationService {
                 "(" + siglaVida + " + " + siglaEssencia + ") / 2", daEssencia));
         origens.adicionar(essencia, TipoOrigem.NIVEL, "Nível", nivelFicha);
         origens.adicionar(essencia, TipoOrigem.OUTROS, "Renascimentos", ficha.getRenascimentos());
+        origens.adicionar(essencia, TipoOrigem.OUTROS, "Ascensões", ficha.getAscensoes());
         origens.adicionar(essencia, TipoOrigem.OUTROS, "Outros", essencia.getOutros());
         registrarMinimoZero(origens, essencia, essenciaBruta(ficha, essencia, vigorTotal, sabedoriaTotal));
     }
@@ -606,7 +609,8 @@ public class FichaCalculationService {
         int nivelFicha = ficha.getNivel() != null ? ficha.getNivel() : 1;
         origens.adicionar(ameaca, TipoOrigem.NIVEL, "Nível", nivelFicha);
         origens.adicionar(ameaca, TipoOrigem.OUTROS, "Títulos", ameaca.getTitulos());
-        origens.adicionar(ameaca, TipoOrigem.OUTROS, "Renascimentos", ameaca.getRenascimentos());
+        origens.adicionar(ameaca, TipoOrigem.OUTROS, "Renascimentos", ficha.getRenascimentos());
+        origens.adicionar(ameaca, TipoOrigem.OUTROS, "Ascensões", ficha.getAscensoes());
         origens.adicionar(ameaca, TipoOrigem.OUTROS, "Outros", ameaca.getOutros());
         registrarMinimoZero(origens, ameaca, nivelFicha + zeroSeNulo(ameaca.getItens())
                 + zeroSeNulo(ameaca.getTitulos()) + zeroSeNulo(ameaca.getRenascimentos())

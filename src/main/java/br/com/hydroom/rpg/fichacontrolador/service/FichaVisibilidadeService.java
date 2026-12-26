@@ -183,7 +183,7 @@ public class FichaVisibilidadeService {
 
             // nomePersonagem: ficha do jogador neste jogo (primeira encontrada)
             String nomePersonagem = fichaRepository
-                    .findByJogoIdAndJogadorIdAndIsNpcFalse(ficha.getJogo().getId(), jogadorId)
+                    .findByJogoIdAndJogadorIdAndIsNpcFalseAndDonoFichaIdIsNull(ficha.getJogo().getId(), jogadorId)
                     .stream()
                     .findFirst()
                     .map(Ficha::getNome)

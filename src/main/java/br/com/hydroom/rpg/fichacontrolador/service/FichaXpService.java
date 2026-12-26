@@ -52,6 +52,8 @@ public class FichaXpService {
     private final VantagemAutoConcessaoService vantagemAutoConcessaoService;
     private final FichaService fichaService;
     private final XpLancamentos xpLancamentos;
+    private final RecuperacaoDoNivel recuperacaoDoNivel;
+    private final CompanheirosService companheirosService;
     private final Eventos eventos;
     private final PontosFichaService pontosFichaService;
     private final FichaValidationService fichaValidationService;
@@ -91,6 +93,7 @@ public class FichaXpService {
         if (!ehMestre(jogoId, usuarioAtual())) {
             throw new ForbiddenException("Acesso negado: somente o Mestre pode corrigir o XP.");
         }
+        companheirosService.exigirXpProprio(ficha);
         long delta = request.xp();
         if (delta == 0) {
             throw new ValidationException(ValidationMessages.Ficha.XP_ZERO,
@@ -121,21 +124,23 @@ public class FichaXpService {
             vantagemAutoConcessaoService.concederVantagensParaNivel(ficha, n);
         }
         fichaService.recalcularFicha(fichaId);
+        boolean recuperou = recuperacaoDoNivel.aposMudarDeNivel(ficha, nivelAntes);
 
         List<String> avisos = nivelDepois < nivelAntes ? avisos(ficha, nivelDepois) : List.of();
 
         if (Boolean.TRUE.equals(request.simular())) {
             TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
-            return new CorrecaoXpResponse(total, nivelAntes, nivelDepois, avisos, null);
+            return new CorrecaoXpResponse(total, nivelAntes, nivelDepois, avisos, null, recuperou);
         }
         FichaXpLancamento lancamento = xpLancamentos.registrar(ficha, TipoLancamentoXp.CORRECAO, delta,
                 nivelAntes, request.motivo(), request.corrigeId());
         eventos.ficha(ficha, Parte.FICHA, "corrigiu o XP");
-        return new CorrecaoXpResponse(total, nivelAntes, nivelDepois, avisos, responder(lancamento, false));
+        companheirosService.acompanharDono(ficha);
+        return new CorrecaoXpResponse(total, nivelAntes, nivelDepois, avisos, responder(lancamento, false), recuperou);
     }
 
     /**
-     * O que passou a sobrar com o nível que desceu. Nada é retirado sozinho. NPC não valida saldo
+     * O que passou a sobrar com o nível que desceu. Nada é retirado sozinho. NPC e companheiro não validam saldo
      * nem limite, então só ouve das vantagens.
      */
     private List<String> avisos(Ficha ficha, int nivel) {
@@ -144,7 +149,7 @@ public class FichaXpService {
         Long jogoId = ficha.getJogo().getId();
         List<FichaVantagem> vantagens = fichaVantagemRepository.findByFichaIdWithConfig(fichaId);
 
-        if (!ficha.isNpc()) {
+        if (!ficha.semSaldoDePontos()) {
             PontosFichaService.PontosFicha totais = pontosFichaService.calcularTotais(ficha);
             List<FichaAtributo> atributos = fichaAtributoRepository.findByFichaIdWithConfig(fichaId);
             if (totais.temNivelConfigurado()) {

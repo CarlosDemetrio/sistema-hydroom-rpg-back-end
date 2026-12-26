@@ -193,6 +193,7 @@ class CustoDeVantagemIntegrationTest extends ContratoMvcTestBase {
     }
 
     private ResultActions pacote() throws Exception {
+        pacotesProntos.limpar();
         return como(mestre, get("/api/v1/jogos/{j}/pacote-regras", jogo.getId())).andExpect(status().isOk());
     }
 

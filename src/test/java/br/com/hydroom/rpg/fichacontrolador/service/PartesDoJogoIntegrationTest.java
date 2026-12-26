@@ -1,6 +1,8 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
 import br.com.hydroom.rpg.fichacontrolador.controller.FichaItemController;
+import br.com.hydroom.rpg.fichacontrolador.controller.RegrasJogoController;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.RegrasJogoResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.*;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AcoesSessaoRequest.AcaoSessaoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AcoesSessaoRequest.TipoAcaoSessao;
@@ -32,6 +34,9 @@ import br.com.hydroom.rpg.fichacontrolador.repository.JogoParticipanteRepository
 import br.com.hydroom.rpg.fichacontrolador.repository.RegrasJogoRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.UsuarioRepository;
 import jakarta.persistence.EntityManager;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ConfigImportRequest;
+import tools.jackson.databind.ObjectMapper;
+import org.springframework.security.access.AccessDeniedException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -75,6 +80,11 @@ class PartesDoJogoIntegrationTest {
     @Autowired private ProspeccaoService prospeccaoService;
     @Autowired private FichaVantagemService fichaVantagemService;
     @Autowired private FichaItemController fichaItemController;
+
+    @Autowired private RegrasJogoController regrasJogoController;
+    @Autowired private JogoDuplicacaoService duplicacaoService;
+    @Autowired private ConfigExportImportService exportImportService;
+    @Autowired private ObjectMapper objectMapper;
 
     private Usuario mestre;
     private Usuario jogador;
@@ -355,6 +365,173 @@ class PartesDoJogoIntegrationTest {
         desligar(ParteDoJogo.APTIDOES);
 
         assertThat(fichaService.completar(ficha.getId()).getStatus()).isEqualTo(FichaStatus.ATIVA);
+    }
+
+    @Test
+    @DisplayName("Dado dos testes: sem regras gravadas é d20 ligado; trocar grava sem recalcular")
+    void dadoDosTestes() {
+        jdbc.update("DELETE FROM regras_jogo WHERE jogo_id = ?", jogo.getId());
+        sincronizar();
+        assertThat(partes.doJogo(jogo.getId()).dadoTeste()).isEqualTo(20);
+        assertThat(partes.ligada(jogo.getId(), ParteDoJogo.DADO_TESTE)).isTrue();
+        marcarAmeaca();
+
+        assertThat(trocarDado(12).dadoTeste()).isEqualTo(12);
+
+        assertThat(regrasJogoService.buscar(jogo.getId()).dadoTeste()).isEqualTo(12);
+        assertThat(ameacaGravada()).isEqualTo(999);
+    }
+
+    @Test
+    @DisplayName("Dado fora de d4 a d20 é recusado sem gravar nada")
+    void dadoRecusado() {
+        for (int faces : List.of(7, 0, 100)) {
+            assertThatThrownBy(() -> regrasJogoService.atualizar(jogo.getId(), new AtualizarRegrasJogoRequest(
+                    Map.of(ParteDoJogo.ESSENCIA, false), null, null, null, null, null, null, faces)))
+                    .isInstanceOf(BusinessException.class)
+                    .hasMessage("Escolha um dado de d4 a d20.");
+            sincronizar();
+        }
+        assertThat(partes.ligada(jogo.getId(), ParteDoJogo.ESSENCIA)).isTrue();
+        assertThat(partes.doJogo(jogo.getId()).dadoTeste()).isEqualTo(20);
+    }
+
+    @Test
+    @DisplayName("Desligar o dado não recalcula; junto com outra parte recalcula")
+    void desligarODado() {
+        marcarAmeaca();
+        assertThat(regrasJogoService.efeito(jogo.getId(), ParteDoJogo.DADO_TESTE).personagens()).isZero();
+
+        desligar(ParteDoJogo.DADO_TESTE);
+        assertThat(partes.ligada(jogo.getId(), ParteDoJogo.DADO_TESTE)).isFalse();
+        ligar(ParteDoJogo.DADO_TESTE);
+        assertThat(ameacaGravada()).isEqualTo(999);
+
+        regrasJogoService.atualizar(jogo.getId(), new AtualizarRegrasJogoRequest(
+                Map.of(ParteDoJogo.DADO_TESTE, false, ParteDoJogo.ESSENCIA, false), null));
+        sincronizar();
+        assertThat(ameacaGravada()).isNotEqualTo(999);
+    }
+
+    @Test
+    @DisplayName("Jogador não troca o dado")
+    void jogadorNaoTrocaODado() {
+        autenticarComo(jogador);
+
+        assertThatThrownBy(() -> regrasJogoController.atualizar(jogo.getId(), new AtualizarRegrasJogoRequest(
+                null, null, null, null, null, null, null, 4)))
+                .isInstanceOf(AccessDeniedException.class);
+    }
+
+    @Test
+    @DisplayName("Duplicar leva o dado")
+    void duplicarLevaODado() {
+        trocarDado(8);
+
+        Long copia = duplicacaoService.duplicar(jogo.getId(), "Cópia " + UUID.randomUUID()).getId();
+        sincronizar();
+
+        assertThat(partes.doJogo(copia).dadoTeste()).isEqualTo(8);
+    }
+
+    @Test
+    @DisplayName("Exportar e importar leva o dado; arquivo antigo não muda o dado")
+    void exportarEImportarODado() throws Exception {
+        trocarDado(6);
+        String arquivo = objectMapper.writeValueAsString(exportImportService.exportar(jogo.getId()));
+        String antigo = arquivo.replace(",\"dadoTeste\":6", "");
+        assertThat(antigo).isNotEqualTo(arquivo);
+        trocarDado(10);
+
+        exportImportService.importar(jogo.getId(), objectMapper.readValue(antigo, ConfigImportRequest.class));
+        sincronizar();
+        assertThat(partes.doJogo(jogo.getId()).dadoTeste()).isEqualTo(10);
+
+        exportImportService.importar(jogo.getId(), objectMapper.readValue(arquivo, ConfigImportRequest.class));
+        sincronizar();
+        assertThat(partes.doJogo(jogo.getId()).dadoTeste()).isEqualTo(6);
+    }
+
+    @Test
+    @DisplayName("Rolar dados: sem regras gravadas é ligada; desligar grava sem recalcular")
+    void rolarDados() {
+        jdbc.update("DELETE FROM regras_jogo WHERE jogo_id = ?", jogo.getId());
+        sincronizar();
+        assertThat(partes.ligada(jogo.getId(), ParteDoJogo.ROLAR_DADOS)).isTrue();
+        marcarAmeaca();
+
+        desligar(ParteDoJogo.ROLAR_DADOS);
+        assertThat(partes.ligada(jogo.getId(), ParteDoJogo.ROLAR_DADOS)).isFalse();
+        ligar(ParteDoJogo.ROLAR_DADOS);
+        regrasJogoService.atualizar(jogo.getId(), new AtualizarRegrasJogoRequest(
+                Map.of(ParteDoJogo.ROLAR_DADOS, false, ParteDoJogo.DADO_TESTE, false), null));
+        sincronizar();
+
+        assertThat(partes.ligada(jogo.getId(), ParteDoJogo.ROLAR_DADOS)).isFalse();
+        assertThat(ameacaGravada()).isEqualTo(999);
+        assertThat(regrasJogoService.efeito(jogo.getId(), ParteDoJogo.ROLAR_DADOS).personagens()).isZero();
+    }
+
+    @Test
+    @DisplayName("Rolar dados junto com outra parte recalcula")
+    void rolarDadosComOutraParte() {
+        marcarAmeaca();
+
+        regrasJogoService.atualizar(jogo.getId(), new AtualizarRegrasJogoRequest(
+                Map.of(ParteDoJogo.ROLAR_DADOS, false, ParteDoJogo.ESSENCIA, false), null));
+        sincronizar();
+
+        assertThat(ameacaGravada()).isNotEqualTo(999);
+    }
+
+    @Test
+    @DisplayName("Jogador não desliga rolar dados")
+    void jogadorNaoDesligaRolarDados() {
+        autenticarComo(jogador);
+
+        assertThatThrownBy(() -> regrasJogoController.atualizar(jogo.getId(),
+                new AtualizarRegrasJogoRequest(Map.of(ParteDoJogo.ROLAR_DADOS, false), null)))
+                .isInstanceOf(AccessDeniedException.class);
+    }
+
+    @Test
+    @DisplayName("Rolar dados desligado vai na cópia e no arquivo; arquivo antigo deixa ligada")
+    void rolarDadosNaCopiaENoArquivo() throws Exception {
+        desligar(ParteDoJogo.ROLAR_DADOS);
+        Long copia = duplicacaoService.duplicar(jogo.getId(), "Cópia " + UUID.randomUUID()).getId();
+        sincronizar();
+        assertThat(partes.ligada(copia, ParteDoJogo.ROLAR_DADOS)).isFalse();
+
+        String arquivo = objectMapper.writeValueAsString(exportImportService.exportar(jogo.getId()));
+        String antigo = arquivo.replace("\"ROLAR_DADOS\"", "");
+        assertThat(antigo).isNotEqualTo(arquivo);
+        ligar(ParteDoJogo.ROLAR_DADOS);
+
+        exportImportService.importar(jogo.getId(), objectMapper.readValue(arquivo, ConfigImportRequest.class));
+        sincronizar();
+        assertThat(partes.ligada(jogo.getId(), ParteDoJogo.ROLAR_DADOS)).isFalse();
+
+        exportImportService.importar(jogo.getId(), objectMapper.readValue(antigo, ConfigImportRequest.class));
+        sincronizar();
+        assertThat(partes.ligada(jogo.getId(), ParteDoJogo.ROLAR_DADOS)).isTrue();
+    }
+
+    private RegrasJogoResponse trocarDado(int faces) {
+        var resposta = regrasJogoService.atualizar(jogo.getId(), new AtualizarRegrasJogoRequest(
+                null, null, null, null, null, null, null, faces));
+        sincronizar();
+        return resposta;
+    }
+
+    /** Valor que o recálculo apagaria. */
+    private void marcarAmeaca() {
+        jdbc.update("UPDATE ficha_ameaca SET total = 999 WHERE ficha_id = ?", ficha.getId());
+        sincronizar();
+    }
+
+    private int ameacaGravada() {
+        return jdbc.queryForObject("SELECT total FROM ficha_ameaca WHERE ficha_id = ?",
+                Integer.class, ficha.getId());
     }
 
     private <T> T primeiro(Class<T> tipo) {

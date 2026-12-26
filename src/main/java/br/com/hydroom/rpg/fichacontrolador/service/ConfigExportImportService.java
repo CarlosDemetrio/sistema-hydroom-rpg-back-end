@@ -125,6 +125,7 @@ public class ConfigExportImportService {
     private final NomesDosAlvos nomesDosAlvos;
     private final RegrasJogoService regrasJogoService;
     private final CargaService cargaService;
+    private final AuthorizationService autorizacao;
 
     /**
      * Exporta todas as configurações de um jogo.
@@ -415,7 +416,12 @@ public class ConfigExportImportService {
                 partes.modoCustoVantagem(),
                 abreviacao(jogoId, partes.papeis().vida()),
                 abreviacao(jogoId, partes.papeis().essencia()),
-                abreviacao(jogoId, partes.papeis().carga()));
+                abreviacao(jogoId, partes.papeis().carga()),
+                partes.subirNivelRecupera(),
+                partes.dadoTeste(),
+                regrasJogoService.exportarEscada(jogoId),
+                partes.evolucaoCompanheiro(),
+                Objects.requireNonNullElse(partes.limiteCompanheiros(), 0));
 
         log.info("Configurações exportadas do jogo ID={}", jogoId);
         return new ConfigExportResponse(
@@ -436,6 +442,7 @@ public class ConfigExportImportService {
      */
     @Transactional
     public void importar(Long jogoId, ConfigImportRequest request) {
+        autorizacao.exigirPessoa();
         Jogo jogo = jogoRepository.findById(jogoId)
                 .orElseThrow(() -> new ResourceNotFoundException("Jogo não encontrado: " + jogoId));
 
@@ -862,10 +869,15 @@ public class ConfigExportImportService {
                         regras.modoCustoVantagem(),
                         atributoId(jogoId, regras.atributoVida()),
                         atributoId(jogoId, regras.atributoEssencia()),
-                        atributoId(jogoId, regras.atributoCarga())));
+                        atributoId(jogoId, regras.atributoCarga()),
+                        regras.subirNivelRecupera(),
+                        regras.dadoTeste(),
+                        regras.evolucaoCompanheiro(),
+                        regras.limiteCompanheiros()));
         if (regras.faixasCarga() != null) {
             importarFaixas(jogoId, regras.faixasCarga());
         }
+        regrasJogoService.importarEscada(jogoId, regras.renascimento());
     }
 
     private String abreviacao(Long jogoId, Long atributoId) {
@@ -1511,7 +1523,7 @@ public class ConfigExportImportService {
         Usuario usuarioAtual = getUsuarioAtual();
         boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
                 jogoId, usuarioAtual.getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO);
-        if (!isMestre) {
+        if (!isMestre || !autorizacao.alcanca(jogoId)) {
             throw new ForbiddenException("Apenas o Mestre pode exportar/importar configurações.");
         }
     }

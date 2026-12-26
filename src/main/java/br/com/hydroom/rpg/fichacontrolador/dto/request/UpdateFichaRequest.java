@@ -26,5 +26,14 @@ public record UpdateFichaRequest(
     Integer renascimentos,
 
     @Size(max = 2000, message = "Descrição deve ter no máximo 2000 caracteres")
-    String descricao
-) {}
+    String descricao,
+
+    /** Só vale em companheiro; em outra ficha é ignorado. */
+    @Size(max = 40, message = "Tipo deve ter no máximo 40 caracteres")
+    String tipoCompanheiro
+) {
+    public UpdateFichaRequest(String nome, Long racaId, Long classeId, Long generoId, Long indoleId,
+                              Long presencaId, Long xp, Integer renascimentos, String descricao) {
+        this(nome, racaId, classeId, generoId, indoleId, presencaId, xp, renascimentos, descricao, null);
+    }
+}

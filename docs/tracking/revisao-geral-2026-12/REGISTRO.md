@@ -685,3 +685,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - BE-64 entregue (até f1fa5258 em fix/be-requisitos-aptidao, PRONTO): revisão com o Ferrete (Opus). Escora junta a principal e depois pega o BE-91.
 - BE-94 entregue (46241141, e1c6b85b, 64fb9863, c5fa0047 em fix/be-escada): revisão de segurança com a Vedeta (Opus); Obelisco junta a principal. FE-155 com o ajuste (f704c351) em junção. Láurea segue no FE-158.
 - FE-159: 3 ajustes com o Pião (contraste medido no dado desenhado, conta do aviso em Minha cor, mesa vazia ao fechar a gaveta). Osso com número preto, decisão do Orquestrador.
+- FE-154, FE-155 e FE-157 integrados nas telas (89567b18, 466 verdes). Só publicar com o BE-94.

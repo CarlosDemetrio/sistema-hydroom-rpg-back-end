@@ -415,6 +415,64 @@ class AutorizacaoIaIntegrationTest extends PropostaTestBase {
     }
 
     @Test
+    @DisplayName("Quem pede JSON recebe o destino em 200, igual ao do redirecionamento; pedido já usado segue como erro")
+    void destinoEmJson() throws Exception {
+        String retorno = VOLTA + "?de=x%22";
+        String cliente = registrar("Claude", retorno);
+        Map<String, String> pedido = Map.of("redirect_uri", retorno, "state", "a b&c\"é");
+
+        String state = pedir(cliente, pedido);
+        escolher(state, jogoId, "LEITURA", cookie, 204);
+        HttpResponse<String> aceite = consentirEmJson(cliente, state, cookie, "jogo:ler");
+        String destino = destino(aceite);
+        String codigo = parametro(destino, "code");
+        String igual = pedir(cliente, pedido);
+        escolher(igual, jogoId, "LEITURA", cookie, 204);
+        String local = local(consentir(cliente, igual, cookie, "jogo:ler"));
+        assertThat(destino).startsWith(retorno).isEqualTo(local.replace(parametro(local, "code"), codigo));
+        assertThat(parametro(destino, "state")).isEqualTo("a b&c\"é");
+        Tokens tokens = Tokens.de(trocar(cliente, codigo, Map.of("redirect_uri", retorno), 200));
+        assertThat(mcp(tokens.acesso())).isEqualTo(200);
+
+        HttpResponse<String> usado = consentirEmJson(cliente, state, cookie, "jogo:ler");
+        assertThat(usado.statusCode()).isEqualTo(400);
+        assertThat(usado.body()).doesNotContain("destino", "code=");
+        paginaDeErroDoSite(consentir(cliente, state, cookie, "jogo:ler"));
+
+        String recusado = pedir(cliente, pedido);
+        String recusadoLocal = pedir(cliente, pedido);
+        assertThat(destino(consentirEmJson(cliente, recusado, cookie))).contains("error=access_denied")
+                .isEqualTo(local(consentir(cliente, recusadoLocal, cookie)));
+        assertThat(ativas()).isEqualTo(2);
+    }
+
+    @Test
+    @DisplayName("Em JSON a sessão continua exigida, e um pedido novo não vira destino")
+    void destinoEmJsonExigeSessao() throws Exception {
+        String cliente = registrar("Claude", VOLTA);
+        String state = pedir(cliente, Map.of());
+        escolher(state, jogoId, "LEITURA", cookie, 204);
+        String outraPessoa = sessaoDe(sessoes, usuario("Outra", "MESTRE"));
+
+        assertThat(consentirEmJson(cliente, state, "SESSIONID=nada", "jogo:ler").statusCode()).isEqualTo(401);
+        assertThat(consentirEmJson(cliente, state, outraPessoa, "jogo:ler").statusCode()).isEqualTo(400);
+        assertThat(contar("conexoes_ia")).isZero();
+
+        HttpResponse<String> novo = http.send(HttpRequest.newBuilder(uri(enderecoDoPedido(cliente, Map.of())))
+                .header("Cookie", cookie).header("Accept", "application/json").build(), HttpResponse.BodyHandlers.ofString());
+        assertThat(local(novo)).startsWith(SITE + "/ia/autorizar?");
+    }
+
+    private static String destino(HttpResponse<String> resposta) throws Exception {
+        assertThat(resposta.statusCode()).as(resposta.body()).isEqualTo(200);
+        assertThat(resposta.headers().allValues("Cache-Control")).containsExactly("no-store");
+        assertThat(resposta.headers().firstValue("Location")).isEmpty();
+        JsonNode corpo = JSON.readTree(resposta.body());
+        assertThat(corpo.propertyNames()).containsExactly("destino");
+        return corpo.path("destino").asString();
+    }
+
+    @Test
     @DisplayName("Dois cliques em Autorizar: uma conexão só, e um único código vale, mesmo na última vaga")
     void doisCliques() throws Exception {
         String cliente = registrar("Claude", VOLTA);
@@ -771,9 +829,18 @@ class AutorizacaoIaIntegrationTest extends PropostaTestBase {
     }
 
     private HttpResponse<String> consentir(String cliente, String state, String quem, String... escopos) throws Exception {
+        return responderPedido("text/html,application/xhtml+xml,*/*;q=0.8", cliente, state, quem, escopos);
+    }
+
+    private HttpResponse<String> consentirEmJson(String cliente, String state, String quem, String... escopos) throws Exception {
+        return responderPedido("application/json", cliente, state, quem, escopos);
+    }
+
+    private HttpResponse<String> responderPedido(String aceita, String cliente, String state, String quem, String... escopos)
+            throws Exception {
         String corpo = codificar(Map.of("client_id", cliente, "state", state))
                 + Arrays.stream(escopos).map(e -> "&scope=" + codificar(e)).collect(Collectors.joining());
-        return http.send(HttpRequest.newBuilder(uri("/oauth2/authorize")).header("Cookie", quem)
+        return http.send(HttpRequest.newBuilder(uri("/oauth2/authorize")).header("Cookie", quem).header("Accept", aceita)
                 .header("Content-Type", "application/x-www-form-urlencoded")
                 .POST(HttpRequest.BodyPublishers.ofString(corpo)).build(), HttpResponse.BodyHandlers.ofString());
     }

@@ -13,19 +13,25 @@ import jakarta.servlet.ServletInputStream;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletRequestWrapper;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletResponseWrapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.core.endpoint.OAuth2ParameterNames;
 import org.springframework.web.filter.OncePerRequestFilter;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.Map;
 
 /**
  * Antes do servidor de autorização: limites, interruptor geral e conta pendente ou banida. O
@@ -35,6 +41,8 @@ import java.nio.charset.StandardCharsets;
 @Slf4j
 @RequiredArgsConstructor
 public class PortaDaAutorizacaoFilter extends OncePerRequestFilter {
+
+    private static final JsonMapper JSON = JsonMapper.builder().build();
 
     /** Registro de verdade tem menos de 2 KB. */
     private static final int MAXIMO_DO_REGISTRO = 64 * 1024;
@@ -84,7 +92,14 @@ public class PortaDaAutorizacaoFilter extends OncePerRequestFilter {
         if (naTela && !contaLiberada(request, response)) {
             return;
         }
-        chain.doFilter(request, response);
+        chain.doFilter(request, naTela && respostaDaTelaEmJson(request) ? new DestinoEmJson(response) : response);
+    }
+
+    /** O aceite ou a recusa, e não um pedido novo: esse traz response_type e pode levar à tela. */
+    private static boolean respostaDaTelaEmJson(HttpServletRequest request) {
+        return HttpMethod.POST.matches(request.getMethod())
+                && request.getParameter(OAuth2ParameterNames.RESPONSE_TYPE) == null
+                && String.valueOf(request.getHeader(HttpHeaders.ACCEPT)).contains(MediaType.APPLICATION_JSON_VALUE);
     }
 
     /** Sem sessão passa: quem manda entrar é a própria cadeia. */
@@ -149,6 +164,25 @@ public class PortaDaAutorizacaoFilter extends OncePerRequestFilter {
         @Override
         public BufferedReader getReader() {
             return new BufferedReader(new InputStreamReader(getInputStream(), StandardCharsets.UTF_8));
+        }
+    }
+
+    /**
+     * A política form-action do site barra o redirecionamento para a IA depois do formulário: a tela pede o destino
+     * e navega ela mesma. É o endereço que o Spring montou, e aqui ele só redireciona para retorno já conferido.
+     */
+    private static final class DestinoEmJson extends HttpServletResponseWrapper {
+
+        DestinoEmJson(HttpServletResponse response) {
+            super(response);
+        }
+
+        @Override
+        public void sendRedirect(String destino) throws IOException {
+            setStatus(HttpStatus.OK.value());
+            setContentType(MediaType.APPLICATION_JSON_VALUE);
+            setHeader(HttpHeaders.CACHE_CONTROL, "no-store");
+            getOutputStream().write(JSON.writeValueAsBytes(Map.of("destino", destino)));
         }
     }
 

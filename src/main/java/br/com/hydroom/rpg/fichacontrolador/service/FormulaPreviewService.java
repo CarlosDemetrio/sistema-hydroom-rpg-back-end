@@ -75,7 +75,9 @@ public class FormulaPreviewService {
             double resultado = formulaEvaluator.evaluate(request.formula(), valores);
             return new FormulaPreviewResponse(true, resultado, List.of(), permitidas);
         } catch (Exception e) {
-            log.warn("Erro ao calcular preview de fórmula '{}': {}", request.formula(), e.getMessage());
+            // Sem a fórmula nem a mensagem, que pode repeti-la: agora o texto também vem de uma IA
+            log.warn("Prévia de fórmula sem resultado no jogo {}, tipo {}: {}", jogoId, request.tipo(),
+                    e.getClass().getSimpleName());
             return new FormulaPreviewResponse(false, null,
                 List.of("Erro ao calcular: " + e.getMessage()), Set.of());
         }

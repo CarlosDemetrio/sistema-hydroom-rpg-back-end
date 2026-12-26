@@ -24,6 +24,7 @@ import br.com.hydroom.rpg.fichacontrolador.dto.response.CorrecaoXpResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.DuplicarFichaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.FichaPreviewRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.NpcCreateRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.NumeroSorteRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.UpdateFichaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.UsarProspeccaoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.AcoesSessaoResponse;
@@ -268,6 +269,15 @@ public class FichaController {
     public ResponseEntity<FichaResumoResponse> getResumo(@PathVariable Long id) {
         var resumo = fichaResumoService.getResumoComOrigens(id);
         return ResponseEntity.ok(resumo);
+    }
+
+    @PutMapping("/api/v1/fichas/{id}/numero-sorte")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @Operation(summary = "Definir ou tirar o número da sorte", description = "Dono ou Mestre; em NPC, só o Mestre.")
+    public ResponseEntity<FichaResumoResponse> definirNumeroSorte(
+            @PathVariable Long id, @RequestBody NumeroSorteRequest request) {
+        fichaService.definirNumeroSorte(id, request.numero());
+        return ResponseEntity.ok(fichaResumoService.getResumo(id));
     }
 
     // ==================== PREVIEW ====================

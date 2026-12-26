@@ -1,5 +1,8 @@
 package br.com.hydroom.rpg.fichacontrolador.dto.response;
 
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Size;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ModoCustoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.QuantiaInteira;
 import tools.jackson.databind.annotation.JsonDeserialize;
@@ -67,13 +70,29 @@ public record ConfigExportResponse(
             /* Abreviação do atributo escolhido; nulo sem escolha, e o jogo de destino fica como está */
             String atributoVida,
             String atributoEssencia,
-            String atributoCarga
+            String atributoCarga,
+            /* Nulo em arquivo antigo: a escolha do jogo fica como está */
+            Boolean subirNivelRecupera,
+            /* Nulo em arquivo antigo: o dado do jogo fica como está */
+            Integer dadoTeste,
+            /* Nulo em arquivo antigo e quando o jogo usa o padrão: a escada do jogo fica como está */
+            @Valid RenascimentoExport renascimento,
+            /* Nulos em arquivo antigo: as escolhas do jogo ficam como estão. Limite 0 é sem limite */
+            br.com.hydroom.rpg.fichacontrolador.model.enums.EvolucaoCompanheiro evolucaoCompanheiro,
+            Integer limiteCompanheiros
     ) {
         public RegrasExport(List<String> partesDesligadas, Boolean danoMembroAfetaVidaTotal,
                             List<FaixaCargaExport> faixasCarga) {
-            this(partesDesligadas, danoMembroAfetaVidaTotal, faixasCarga, null, null, null, null);
+            this(partesDesligadas, danoMembroAfetaVidaTotal, faixasCarga, null, null, null, null, null, null, null, null, null);
         }
     }
+
+    /** Lista nula: a do jogo de destino fica como está. */
+    public record RenascimentoExport(
+            @Size(max = 20) List<@NotNull @Valid EtapaExport> renascimento,
+            @Size(max = 20) List<@NotNull @Valid EtapaExport> ascensao) {}
+
+    public record EtapaExport(String dadoNome, @Min(0) @Max(100) Integer maximo) {}
 
     public record FaixaCargaExport(Integer aPartirDe, List<@NotNull @Valid PenalidadeCargaExport> penalidades) {}
 

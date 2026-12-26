@@ -50,6 +50,9 @@ class JogoServiceTest {
     @Mock
     private br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos eventos;
 
+    @Mock
+    private br.com.hydroom.rpg.fichacontrolador.service.ia.ConexaoIaService conexoesIa;
+
     @InjectMocks
     private JogoService jogoService;
 
@@ -168,7 +171,7 @@ class JogoServiceTest {
         var request = EditarJogoRequest.builder().nome("Novo Nome").build();
 
         when(jogoRepository.findById(10L)).thenReturn(Optional.of(jogo));
-        when(jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(10L, usuario.getId(), RoleJogo.MESTRE))
+        when(jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(10L, usuario.getId(), RoleJogo.MESTRE, br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante.APROVADO))
             .thenReturn(false);
 
         // Act + Assert
@@ -190,7 +193,7 @@ class JogoServiceTest {
             .build();
 
         when(jogoRepository.findById(10L)).thenReturn(Optional.of(jogo));
-        when(jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(10L, usuario.getId(), RoleJogo.MESTRE))
+        when(jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(10L, usuario.getId(), RoleJogo.MESTRE, br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante.APROVADO))
             .thenReturn(true);
         when(jogoRepository.save(any(Jogo.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -211,8 +214,8 @@ class JogoServiceTest {
         stubUsuarioAtual();
         var jogo = Jogo.builder().id(10L).build();
 
-        when(jogoRepository.findById(10L)).thenReturn(Optional.of(jogo));
-        when(jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(10L, usuario.getId(), RoleJogo.MESTRE))
+        when(jogoRepository.findByIdParaAlterar(10L)).thenReturn(Optional.of(jogo));
+        when(jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(10L, usuario.getId(), RoleJogo.MESTRE, br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante.APROVADO))
             .thenReturn(true);
 
         // Act
@@ -232,7 +235,7 @@ class JogoServiceTest {
         var jogo = Jogo.builder().id(10L).build();
 
         when(jogoRepository.findById(10L)).thenReturn(Optional.of(jogo));
-        when(jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(10L, usuario.getId(), RoleJogo.MESTRE))
+        when(jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(10L, usuario.getId(), RoleJogo.MESTRE, br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante.APROVADO))
             .thenReturn(true);
         when(jogoRepository.findByMestreId(usuario.getId())).thenReturn(List.of());
         when(jogoRepository.save(any(Jogo.class))).thenAnswer(invocation -> invocation.getArgument(0));

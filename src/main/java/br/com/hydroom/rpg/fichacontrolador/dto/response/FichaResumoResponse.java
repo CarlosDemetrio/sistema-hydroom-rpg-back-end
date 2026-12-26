@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.dto.response;
 
+import br.com.hydroom.rpg.fichacontrolador.service.RenascimentoRegra;
+
 import java.util.Map;
 
 /**
@@ -39,5 +41,35 @@ public record FichaResumoResponse(
          */
         OrigensFichaResponse origens,
         /** O título que aparece junto do nome; nulo sem título exibido. */
-        String titulo
-) {}
+        String titulo,
+        /** Só na concessão de XP (nulos nas outras respostas): subiu de nível e saiu cheio. */
+        Boolean subiuDeNivel,
+        Boolean recuperou,
+        /** Nulo com a parte desligada e no NPC visto por jogador. */
+        Renascimento renascimento,
+        /** De 1 ao dado dos testes; nulo se ninguém definiu, com DADO_TESTE desligada e no NPC visto por jogador. */
+        Integer numeroSorte,
+        /**
+         * Os próximos pontos distribuídos entram inteiros na vida e na essência atuais. Nulo no NPC
+         * visto por jogador e na ficha sem vida ou essência.
+         */
+        Boolean pontosSomamNoAtual
+) {
+    public record Renascimento(
+            int renascimentos,
+            int ascensoes,
+            int limiteRenascimentos,
+            int limiteAscensoes,
+            /** O das prospecções da etapa atual; nulo sem renascimento ou em etapa sem dado. */
+            RenascimentoRegra.Dado dadoProspeccao,
+            /** O que rola junto do d20; nulo sem ascensão. */
+            RenascimentoRegra.Dado dadoAscensao) {
+    }
+
+    public FichaResumoResponse comSubida(boolean subiu, boolean recuperado) {
+        return new FichaResumoResponse(id, nome, nivel, xp, racaNome, classeNome, atributosTotais, bonusTotais,
+                vidaAtual, vidaTotal, vidaBruta, essenciaAtual, essenciaTotal, essenciaBruta, ameacaTotal,
+                pontosAtributoDisponiveis, pontosAptidaoDisponiveis, pontosVantagemDisponiveis, origens, titulo,
+                subiu, recuperado, renascimento, numeroSorte, pontosSomamNoAtual);
+    }
+}

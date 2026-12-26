@@ -13,6 +13,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
 import br.com.hydroom.rpg.fichacontrolador.repository.JogoParticipanteRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.JogoRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.UsuarioRepository;
+import br.com.hydroom.rpg.fichacontrolador.service.ia.ConexaoIaService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.Authentication;
@@ -37,6 +38,7 @@ public class JogoParticipanteService {
     private final JogoRepository jogoRepository;
     private final UsuarioRepository usuarioRepository;
     private final Eventos eventos;
+    private final ConexaoIaService conexoesIa;
 
     /**
      * Jogador solicita entrada em um jogo. Status inicial: PENDENTE.
@@ -50,12 +52,19 @@ public class JogoParticipanteService {
         Jogo jogo = jogoRepository.findById(jogoId)
             .orElseThrow(() -> new ResourceNotFoundException("Jogo", jogoId));
 
-        if (participanteRepository.existsByJogoIdAndUsuarioIdAndRole(jogoId, usuario.getId(), RoleJogo.MESTRE)) {
+        // Vale em qualquer situação: a linha de Mestre não pode virar pedido de entrada
+        if (participanteRepository.findByJogoIdAndUsuarioIdAndRole(jogoId, usuario.getId(), RoleJogo.MESTRE).isPresent()) {
             throw new BusinessException("O Mestre não pode solicitar entrada no seu próprio jogo.");
         }
 
         var existente = participanteRepository
             .findByJogoIdAndUsuarioIdIncluindoRemovidos(jogoId, usuario.getId());
+
+        if (existente.filter(p -> StatusParticipante.BANIDO.equals(p.getStatus())).isPresent()) {
+            throw new ConflictException("Você foi banido deste jogo pelo Mestre.");
+        }
+        // Mestre removido volta como Jogador: só a linha de JOGADOR é reativada
+        existente = participanteRepository.findJogadorIncluindoRemovidos(jogoId, usuario.getId());
 
         if (existente.isPresent()) {
             JogoParticipante p = existente.get();
@@ -129,16 +138,19 @@ public class JogoParticipanteService {
      */
     @Transactional
     public JogoParticipante banir(Long jogoId, Long participanteId) {
+        travarJogo(jogoId);
         Usuario mestre = getUsuarioAtual();
         assertMestre(jogoId, mestre.getId());
 
         JogoParticipante participante = buscarParticipante(jogoId, participanteId);
+        exigirOutroMestre(jogoId, participante);
         if (participante.isMestre()) {
             throw new BusinessException("O Mestre não pode se banir do próprio jogo.");
         }
         assertStatus(participante, StatusParticipante.APROVADO, "banir");
 
         participante.setStatus(StatusParticipante.BANIDO);
+        conexoesIa.revogarDoJogo(jogoId, participante.getUsuario().getId());
         log.info("Mestre {} baniu participante {} no jogo {}", mestre.getId(), participanteId, jogoId);
         eventos.participantes(jogoId, participante.getUsuario().getId(), "baniu um jogador");
         return participanteRepository.save(participante);
@@ -167,15 +179,18 @@ public class JogoParticipanteService {
      */
     @Transactional
     public void remover(Long jogoId, Long participanteId) {
+        travarJogo(jogoId);
         Usuario mestre = getUsuarioAtual();
         assertMestre(jogoId, mestre.getId());
 
         JogoParticipante participante = buscarParticipante(jogoId, participanteId);
+        exigirOutroMestre(jogoId, participante);
         assertStatus(participante, StatusParticipante.APROVADO, "remover");
 
         participante.delete();
         log.info("Mestre {} removeu participante {} do jogo {}", mestre.getId(), participanteId, jogoId);
         participanteRepository.save(participante);
+        conexoesIa.revogarDoJogo(jogoId, participante.getUsuario().getId());
         eventos.participantes(jogoId, participante.getUsuario().getId(), "removeu um jogador");
     }
 
@@ -262,13 +277,31 @@ public class JogoParticipanteService {
      */
     public List<JogoParticipante> listar(Long jogoId, StatusParticipante filtroStatus) {
         Usuario usuario = getUsuarioAtual();
-        boolean ehMestre = participanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-            jogoId, usuario.getId(), RoleJogo.MESTRE);
+        boolean ehMestre = participanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+            jogoId, usuario.getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO);
 
         if (ehMestre) {
             return participanteRepository.findByJogoIdAndStatusOpcional(jogoId, filtroStatus);
         }
         return participanteRepository.findByJogoIdAndStatus(jogoId, StatusParticipante.APROVADO);
+    }
+
+    /**
+     * Um pedido por vez mexe nos Mestres do jogo: sem isso, dois saindo juntos veriam um ao outro e o
+     * jogo ficaria sem nenhum. Chamar antes de ler qualquer participação.
+     */
+    private void travarJogo(Long jogoId) {
+        jogoRepository.findByIdParaAlterar(jogoId);
+    }
+
+    private void exigirOutroMestre(Long jogoId, JogoParticipante alvo) {
+        if (alvo.isMestre() && alvo.isAprovado() && participanteRepository
+                .findByJogoIdAndRole(jogoId, RoleJogo.MESTRE).stream()
+                .filter(JogoParticipante::isAprovado)
+                .count() <= 1) {
+            throw new ConflictException(
+                    "Este é o único Mestre do jogo e não pode sair dele.");
+        }
     }
 
     private JogoParticipante buscarParticipante(Long jogoId, Long participanteId) {
@@ -281,7 +314,7 @@ public class JogoParticipanteService {
     }
 
     private void assertMestre(Long jogoId, Long usuarioId) {
-        if (!participanteRepository.existsByJogoIdAndUsuarioIdAndRole(jogoId, usuarioId, RoleJogo.MESTRE)) {
+        if (!participanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(jogoId, usuarioId, RoleJogo.MESTRE, StatusParticipante.APROVADO)) {
             throw new ForbiddenException("Apenas o Mestre do jogo pode realizar esta ação.");
         }
     }

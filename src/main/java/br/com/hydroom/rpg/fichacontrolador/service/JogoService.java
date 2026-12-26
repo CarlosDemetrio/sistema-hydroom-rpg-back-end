@@ -1,6 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
+import br.com.hydroom.rpg.fichacontrolador.service.ia.ConexaoIaService;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarJogoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.EditarJogoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.JogoPublicoResponse;
@@ -10,6 +11,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.Jogo;
 import br.com.hydroom.rpg.fichacontrolador.model.JogoParticipante;
 import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.JogoParticipanteRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.JogoRepository;
@@ -24,6 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Service para gerenciar Jogos/Campanhas.
@@ -40,6 +43,7 @@ public class JogoService {
     private final GameConfigInitializerService configInitializerService;
     private final FichaRepository fichaRepository;
     private final Eventos eventos;
+    private final ConexaoIaService conexoesIa;
 
     public List<Jogo> listarJogosDoUsuario() {
         Usuario usuarioAtual = getUsuarioAtual();
@@ -71,10 +75,17 @@ public class JogoService {
         Usuario usuarioAtual = getUsuarioAtual();
         List<JogoParticipante> participacoes = jogoParticipanteRepository.findByUsuarioIdNotDeleted(usuarioAtual.getId());
 
+        // A linha de Mestre sem valor não repete o jogo de quem tem outro papel nele
+        Set<Long> comOutroPapel = participacoes.stream()
+                .filter(p -> !p.isMestreSemValor())
+                .map(p -> p.getJogo().getId())
+                .collect(Collectors.toSet());
+
         return participacoes.stream()
+                .filter(p -> !p.isMestreSemValor() || !comOutroPapel.contains(p.getJogo().getId()))
                 .map(p -> {
                     Jogo jogo = p.getJogo();
-                    boolean isMestre = RoleJogo.MESTRE.equals(p.getRole());
+                    boolean isMestre = p.isMestre() && p.isAprovado();
                     int meusPersonagens = (int) fichaRepository.countByJogoIdAndJogadorIdAndIsNpcFalseAndDonoFichaIdIsNull(
                             jogo.getId(), usuarioAtual.getId());
                     return new MeuJogoResponse(jogo.getId(), jogo.getNome(), isMestre, meusPersonagens);
@@ -155,7 +166,8 @@ public class JogoService {
 
     @Transactional
     public void deletarJogo(Long id) {
-        Jogo jogo = jogoRepository.findById(id)
+        // Trava o jogo antes das pessoas, na ordem de remover e banir
+        Jogo jogo = jogoRepository.findByIdParaAlterar(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Jogo não encontrado: " + id));
 
         Usuario usuarioAtual = getUsuarioAtual();
@@ -165,6 +177,8 @@ public class JogoService {
 
         // Avisa antes: depois já não há participante a quem avisar
         eventos.jogo(id, "excluiu o jogo");
+
+        conexoesIa.revogarDoJogoExcluido(id);
 
         // As participações são encerradas junto com o jogo
         jogoParticipanteRepository.findByJogoId(id).forEach(JogoParticipante::delete);
@@ -215,8 +229,8 @@ public class JogoService {
     }
 
     public boolean usuarioEhMestreDoJogo(Long usuarioId, Long jogoId) {
-        return jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                jogoId, usuarioId, RoleJogo.MESTRE);
+        return jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                jogoId, usuarioId, RoleJogo.MESTRE, StatusParticipante.APROVADO);
     }
 
     public boolean usuarioPertenceAoJogo(Long usuarioId, Long jogoId) {

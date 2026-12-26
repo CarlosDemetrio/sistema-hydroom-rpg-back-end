@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.model.enums.EvolucaoCompanheiro;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ModoCustoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
@@ -89,6 +90,7 @@ public class PacoteRegrasService {
             ModoCustoVantagem modoCustoVantagem,
             /* Os ids que valem em cada papel */
             PapeisDeAtributo papeis,
+            boolean subirNivelRecupera,
             List<ItemConfig> itens,
             List<RaridadeItemConfig> raridadesItem,
             List<TipoItemConfig> tiposItem,
@@ -102,6 +104,8 @@ public class PacoteRegrasService {
             Map<Long, List<DinheiroInicialResponse>> racaDinheiro,
             RegrasJogoResponse regras,
             List<FaixaCargaResponse> faixasCarga,
+            EvolucaoCompanheiro evolucaoCompanheiro,
+            Integer limiteCompanheiros,
             /* Por id de aptidão; o segredo é filtrado na resposta */
             Map<Long, List<AptidaoRequisito>> requisitosDeAptidao
     ) {}
@@ -171,6 +175,7 @@ public class PacoteRegrasService {
                 habilidades.listar(jogoId),
                 partes.modoCustoVantagem(),
                 partes.papeis().efetivos(doJogoAtributos),
+                partes.subirNivelRecupera(),
                 itens.listarComFiltros(jogoId, null, null, null, Pageable.unpaged()).getContent(),
                 raridadesItem.listar(jogoId),
                 tiposItem.listar(jogoId),
@@ -184,6 +189,8 @@ public class PacoteRegrasService {
                 dinheiro.dasRacas(jogoId, idsRacas),
                 regrasJogo.buscar(jogoId),
                 regrasJogo.faixasDeCarga(jogoId),
+                partes.evolucaoCompanheiro(),
+                partes.limiteCompanheiros(),
                 requisitosDeAptidao.doJogo(jogoId));
     }
 

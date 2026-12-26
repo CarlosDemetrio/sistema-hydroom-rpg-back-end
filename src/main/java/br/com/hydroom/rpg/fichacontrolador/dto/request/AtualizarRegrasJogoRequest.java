@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.dto.request;
 
+import br.com.hydroom.rpg.fichacontrolador.model.enums.EvolucaoCompanheiro;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ModoCustoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 
@@ -8,14 +9,41 @@ import java.util.Map;
 /** Só muda o que veio. */
 public record AtualizarRegrasJogoRequest(Map<ParteDoJogo, Boolean> partes, Boolean danoMembroAfetaVidaTotal,
                                          ModoCustoVantagem modoCustoVantagem,
-                                         Long atributoVidaId, Long atributoEssenciaId, Long atributoCargaId) {
+                                         Long atributoVidaId, Long atributoEssenciaId, Long atributoCargaId,
+                                         Boolean subirNivelRecupera, Integer dadoTeste,
+                                         EvolucaoCompanheiro evolucaoCompanheiro,
+                                         /* 0 tira o limite */
+                                         Integer limiteCompanheiros) {
+
+    public AtualizarRegrasJogoRequest(Map<ParteDoJogo, Boolean> partes, Boolean danoMembroAfetaVidaTotal,
+                                      ModoCustoVantagem modoCustoVantagem,
+                                      Long atributoVidaId, Long atributoEssenciaId, Long atributoCargaId,
+                                      Boolean subirNivelRecupera, Integer dadoTeste) {
+        this(partes, danoMembroAfetaVidaTotal, modoCustoVantagem,
+                atributoVidaId, atributoEssenciaId, atributoCargaId, subirNivelRecupera, dadoTeste, null, null);
+    }
+
+    public AtualizarRegrasJogoRequest(Map<ParteDoJogo, Boolean> partes, Boolean danoMembroAfetaVidaTotal,
+                                      ModoCustoVantagem modoCustoVantagem,
+                                      Long atributoVidaId, Long atributoEssenciaId, Long atributoCargaId,
+                                      Boolean subirNivelRecupera) {
+        this(partes, danoMembroAfetaVidaTotal, modoCustoVantagem,
+                atributoVidaId, atributoEssenciaId, atributoCargaId, subirNivelRecupera, null, null, null);
+    }
+
+    public AtualizarRegrasJogoRequest(Map<ParteDoJogo, Boolean> partes, Boolean danoMembroAfetaVidaTotal,
+                                      ModoCustoVantagem modoCustoVantagem,
+                                      Long atributoVidaId, Long atributoEssenciaId, Long atributoCargaId) {
+        this(partes, danoMembroAfetaVidaTotal, modoCustoVantagem,
+                atributoVidaId, atributoEssenciaId, atributoCargaId, null, null, null, null);
+    }
 
     public AtualizarRegrasJogoRequest(Map<ParteDoJogo, Boolean> partes, Boolean danoMembroAfetaVidaTotal,
                                       ModoCustoVantagem modoCustoVantagem) {
-        this(partes, danoMembroAfetaVidaTotal, modoCustoVantagem, null, null, null);
+        this(partes, danoMembroAfetaVidaTotal, modoCustoVantagem, null, null, null, null, null, null, null);
     }
 
     public AtualizarRegrasJogoRequest(Map<ParteDoJogo, Boolean> partes, Boolean danoMembroAfetaVidaTotal) {
-        this(partes, danoMembroAfetaVidaTotal, null, null, null, null);
+        this(partes, danoMembroAfetaVidaTotal, null, null, null, null, null, null, null, null);
     }
 }

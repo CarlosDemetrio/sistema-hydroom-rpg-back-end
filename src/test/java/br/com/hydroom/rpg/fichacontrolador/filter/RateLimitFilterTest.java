@@ -21,7 +21,8 @@ class RateLimitFilterTest {
 
     private static final String MESA = "203.0.113.10";
 
-    private final RateLimitFilter filtro = new RateLimitFilter(new RateLimitConfig(new RateLimitProperties()));
+    private final RateLimitConfig limites = new RateLimitConfig(new RateLimitProperties());
+    private final RateLimitFilter filtro = new RateLimitFilter(limites);
 
     private int pedir(String ip, String caminho) throws Exception {
         var pedido = new MockHttpServletRequest("GET", caminho);
@@ -69,6 +70,97 @@ class RateLimitFilterTest {
     }
 
     @Test
+    @DisplayName("Trocar X-Forwarded-For ou X-Real-IP a cada pedido não escapa do limite (sem repasse)")
+    void cabecalhoInventadoNaoEscapa() throws Exception {
+        for (String cabecalho : new String[]{"X-Forwarded-For", "X-Real-IP"}) {
+            String ip = "X-Real-IP".equals(cabecalho) ? "192.0.2.2" : "192.0.2.1";
+            int ultimo = 0;
+            for (int i = 0; i <= 60; i++) {
+                var pedido = new MockHttpServletRequest("GET", "/oauth2/authorization/google");
+                pedido.setRemoteAddr(ip);
+                pedido.addHeader(cabecalho, "198.51.100." + i);
+                var resposta = new MockHttpServletResponse();
+                filtro.doFilter(pedido, resposta, new MockFilterChain());
+                ultimo = resposta.getStatus();
+            }
+            assertThat(ultimo).as(cabecalho).isEqualTo(429);
+        }
+    }
+
+    private int passam(int pedidos, java.util.function.IntFunction<String> endereco) throws Exception {
+        int passaram = 0;
+        for (int i = 0; i < pedidos; i++) {
+            if (pedir(endereco.apply(i), "/oauth2/authorization/google") == 200) passaram++;
+        }
+        return passaram;
+    }
+
+    @Test
+    @DisplayName("IPv6: endereços da mesma faixa /64 dividem o limite")
+    void mesmaFaixaDivide() throws Exception {
+        assertThat(passam(125, i -> "2001:db8:1:2::" + Integer.toHexString(i + 1))).isBetween(60, 62);
+    }
+
+    @Test
+    @DisplayName("IPv6: faixas /64 diferentes não dividem o limite")
+    void faixasDiferentesNao() throws Exception {
+        passam(70, i -> "2001:db8:1:2::1");
+        assertThat(pedir("2001:db8:1:3::1", "/oauth2/authorization/google")).isEqualTo(200);
+    }
+
+    @Test
+    @DisplayName("O mesmo endereço escrito de formas diferentes conta como um")
+    void formasDiferentes() throws Exception {
+        String[] ipv6 = {"2001:db8:a:b::1", "2001:0DB8:000A:000B:0000:0000:0000:0001", "[2001:db8:a:b::1]"};
+        assertThat(passam(120, i -> ipv6[i % ipv6.length])).isBetween(60, 62);
+        String[] ipv4 = {MESA, "::ffff:" + MESA};
+        assertThat(passam(120, i -> ipv4[i % ipv4.length])).isBetween(60, 62);
+    }
+
+    @Test
+    @DisplayName("Muitos endereços não fazem o mapa crescer sem fim, e quem está barrado continua barrado")
+    void mapaLimitado() throws Exception {
+        for (int i = 0; i < 61; i++) {
+            pedir(MESA, "/oauth2/authorization/google");
+        }
+        for (int i = 0; i < 12_000; i++) {
+            pedir("2001:db8:0:" + Integer.toHexString(i) + "::1", "/oauth2/authorization/google");
+        }
+        assertThat(limites.contadores()).isLessThanOrEqualTo(10_000);
+        assertThat(pedir(MESA, "/oauth2/authorization/google")).isEqualTo(429);
+    }
+
+    @Test
+    @DisplayName("Pedidos ao mesmo tempo: passam exatamente os do teto e o mapa respeita o tamanho")
+    void aoMesmoTempo() {
+        var daMesa = new java.util.concurrent.atomic.AtomicInteger();
+        java.util.stream.IntStream.range(0, 40_000).parallel().forEach(i -> {
+            if (i % 100 == 0 && limites.resolveAuthBucket(MESA).tryConsume(1)) {
+                daMesa.incrementAndGet();
+            }
+            limites.resolveBucket("2001:db8::" + i).tryConsume(1);
+        });
+        // 400 pedidos da mesa: o teto de 60, mais o pouco que o balde repõe enquanto o teste roda
+        assertThat(daMesa.get()).isBetween(60, 70);
+        assertThat(limites.contadores()).isLessThanOrEqualTo(10_000);
+    }
+
+    @Test
+    @DisplayName("Mapa cheio só de barrados: os novos dividem um contador e ninguém ganha contagem nova")
+    void cheioDeBarrados() {
+        var propriedades = new RateLimitProperties();
+        propriedades.setAuth(new RateLimitProperties.EndpointConfig(1, java.time.Duration.ofHours(1)));
+        var cheio = new RateLimitConfig(propriedades);
+        for (int i = 0; i < 10_000; i++) {
+            cheio.resolveAuthBucket("2001:db8::" + i).tryConsume(1);
+        }
+        assertThat(cheio.resolveAuthBucket("198.51.100.1").tryConsume(1)).isTrue();
+        assertThat(cheio.resolveAuthBucket("198.51.100.2").tryConsume(1)).isFalse();
+        assertThat(cheio.resolveAuthBucket("2001:db8::0").tryConsume(1)).isFalse();
+        assertThat(cheio.contadores()).isEqualTo(10_000);
+    }
+
+    @Test
     @DisplayName("application.properties traz os mesmos números do padrão")
     void propriedadesBatemComOPadrao() throws IOException {
         var arquivo = new Properties();
@@ -80,5 +172,9 @@ class RateLimitFilterTest {
                 .isEqualTo(String.valueOf(padrao.getGeneral().getCapacity()));
         assertThat(arquivo.getProperty("app.rate-limit.auth.capacity"))
                 .isEqualTo(String.valueOf(padrao.getAuth().getCapacity()));
+        assertThat(arquivo.getProperty("app.rate-limit.mcp.capacity"))
+                .isEqualTo(String.valueOf(padrao.getMcp().getCapacity()));
+        assertThat(arquivo.getProperty("app.rate-limit.mcp-propostas.capacity"))
+                .isEqualTo(String.valueOf(padrao.getMcpPropostas().getCapacity()));
     }
 }

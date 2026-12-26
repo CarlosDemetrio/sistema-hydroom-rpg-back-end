@@ -22,6 +22,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaXpLancamento;
 import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
 import br.com.hydroom.rpg.fichacontrolador.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -51,6 +52,8 @@ public class FichaXpService {
     private final VantagemAutoConcessaoService vantagemAutoConcessaoService;
     private final FichaService fichaService;
     private final XpLancamentos xpLancamentos;
+    private final RecuperacaoDoNivel recuperacaoDoNivel;
+    private final CompanheirosService companheirosService;
     private final Eventos eventos;
     private final PontosFichaService pontosFichaService;
     private final FichaValidationService fichaValidationService;
@@ -90,6 +93,7 @@ public class FichaXpService {
         if (!ehMestre(jogoId, usuarioAtual())) {
             throw new ForbiddenException("Acesso negado: somente o Mestre pode corrigir o XP.");
         }
+        companheirosService.exigirXpProprio(ficha);
         long delta = request.xp();
         if (delta == 0) {
             throw new ValidationException(ValidationMessages.Ficha.XP_ZERO,
@@ -120,17 +124,19 @@ public class FichaXpService {
             vantagemAutoConcessaoService.concederVantagensParaNivel(ficha, n);
         }
         fichaService.recalcularFicha(fichaId);
+        boolean recuperou = recuperacaoDoNivel.aposMudarDeNivel(ficha, nivelAntes);
 
         List<String> avisos = nivelDepois < nivelAntes ? avisos(ficha, nivelDepois) : List.of();
 
         if (Boolean.TRUE.equals(request.simular())) {
             TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
-            return new CorrecaoXpResponse(total, nivelAntes, nivelDepois, avisos, null);
+            return new CorrecaoXpResponse(total, nivelAntes, nivelDepois, avisos, null, recuperou);
         }
         FichaXpLancamento lancamento = xpLancamentos.registrar(ficha, TipoLancamentoXp.CORRECAO, delta,
                 nivelAntes, request.motivo(), request.corrigeId());
         eventos.ficha(ficha, Parte.FICHA, "corrigiu o XP");
-        return new CorrecaoXpResponse(total, nivelAntes, nivelDepois, avisos, responder(lancamento, false));
+        companheirosService.acompanharDono(ficha);
+        return new CorrecaoXpResponse(total, nivelAntes, nivelDepois, avisos, responder(lancamento, false), recuperou);
     }
 
     /**
@@ -212,7 +218,7 @@ public class FichaXpService {
     }
 
     private boolean ehMestre(Long jogoId, Usuario usuario) {
-        return participanteRepository.existsByJogoIdAndUsuarioIdAndRole(jogoId, usuario.getId(), RoleJogo.MESTRE);
+        return participanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(jogoId, usuario.getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO);
     }
 
     private Usuario usuarioAtual() {

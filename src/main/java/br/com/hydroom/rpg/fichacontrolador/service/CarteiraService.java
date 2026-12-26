@@ -11,6 +11,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.FichaMoedaMovimento;
 import br.com.hydroom.rpg.fichacontrolador.model.MoedaConfig;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.FichaStatus;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoMovimentoMoeda;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaMoedaMovimentoRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaRepository;
@@ -153,8 +154,8 @@ public class CarteiraService {
         // Antes de qualquer leitura: dois pedidos juntos não gastam o mesmo saldo nem valem duas vezes
         Ficha ficha = fichaRepository.findByIdParaAlterar(fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
-        boolean mestre = participanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                ficha.getJogo().getId(), usuarioId, RoleJogo.MESTRE);
+        boolean mestre = participanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                ficha.getJogo().getId(), usuarioId, RoleJogo.MESTRE, StatusParticipante.APROVADO);
         fichaItemService.verificarAcessoEscrita(ficha, usuarioId, mestre);
         return ficha;
     }

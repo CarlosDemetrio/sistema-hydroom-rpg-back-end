@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.controller;
 
+import br.com.hydroom.rpg.fichacontrolador.service.RenascimentoRegra;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.EscadaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarRegrasJogoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.EfeitoParteResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.RegrasJogoResponse;
@@ -55,6 +57,21 @@ public class RegrasJogoController {
     public ResponseEntity<List<FaixaCargaResponse>> salvarFaixasDeCarga(
             @PathVariable Long id, @Valid @RequestBody FaixasCargaRequest request) {
         return ResponseEntity.ok(regrasJogoService.salvarFaixasDeCarga(id, request));
+    }
+
+    @GetMapping("/escada")
+    @PreAuthorize("@authz.isParticipanteNoJogo(#id)")
+    @Operation(summary = "Escada de renascimento e ascensão")
+    public ResponseEntity<RenascimentoRegra.Escada> escada(@PathVariable Long id) {
+        return ResponseEntity.ok(regrasJogoService.escada(id));
+    }
+
+    @PutMapping("/escada")
+    @PreAuthorize("@authz.isMestreNoJogo(#id)")
+    @Operation(summary = "Trocar a escada (Mestre)", description = "Só muda o que veio; nenhuma ficha é recalculada.")
+    public ResponseEntity<RenascimentoRegra.Escada> salvarEscada(
+            @PathVariable Long id, @Valid @RequestBody EscadaRequest request) {
+        return ResponseEntity.ok(regrasJogoService.salvarEscada(id, request));
     }
 
     @GetMapping("/efeito")

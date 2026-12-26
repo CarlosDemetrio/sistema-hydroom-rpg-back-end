@@ -42,7 +42,7 @@ import java.util.UUID;
 @ActiveProfiles("test")
 @TestPropertySource(properties = "spring.datasource.url=${PROPOSTA_DB_URL:jdbc:h2:mem:propostas;"
         + "DB_CLOSE_DELAY=-1;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE}")
-abstract class PropostaTestBase {
+public abstract class PropostaTestBase {
 
     @Autowired protected PropostaService service;
     @Autowired protected ConfigExportImportService exportacao;

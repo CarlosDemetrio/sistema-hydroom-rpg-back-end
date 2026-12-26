@@ -25,6 +25,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.OrigemKit;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoLancamentoXp;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
 import br.com.hydroom.rpg.fichacontrolador.repository.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -120,6 +121,8 @@ public class FichaService {
     private final KitInicialService kitInicialService;
     private final CarteiraLancamentos carteiraLancamentos;
     private final XpLancamentos xpLancamentos;
+    private final RecuperacaoDoNivel recuperacaoDoNivel;
+    private final CompanheirosService companheirosService;
     private final Eventos eventos;
     private final jakarta.persistence.EntityManager entityManager;
 
@@ -136,8 +139,8 @@ public class FichaService {
 
         // 2. Verificar acesso do usuário
         Usuario usuarioAtual = getUsuarioAtual();
-        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE);
+        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO);
 
         if (!isMestre) {
             // Jogador: verificar participação aprovada
@@ -270,6 +273,9 @@ public class FichaService {
             throw new BusinessException("Só um personagem em jogo recebe companheiro.");
         }
 
+        partesDoJogoService.exigir(dono.getJogo().getId(), ParteDoJogo.COMPANHEIROS);
+        exigirVagaDeCompanheiro(dono);
+
         Ficha ficha = fichaRepository.save(Ficha.builder()
                 .jogo(dono.getJogo())
                 .nome(request.nome())
@@ -301,14 +307,27 @@ public class FichaService {
         return ficha;
     }
 
+    /** Com o dono travado, senão dois pedidos juntos passam do limite. */
+    private void exigirVagaDeCompanheiro(Ficha dono) {
+        Integer limite = partesDoJogoService.doJogo(dono.getJogo().getId()).limiteCompanheiros();
+        if (limite != null && fichaRepository.countByDonoFichaIdAndStatusNotIn(
+                dono.getId(), List.of(FichaStatus.MORTA, FichaStatus.ABANDONADA)) >= limite) {
+            throw new BusinessException("Este personagem já tem o máximo de companheiros (" + limite + ").");
+        }
+    }
+
     /** Mestre vê todos; jogador, só os dos personagens dele; quem não participa, nenhum. */
     public List<Ficha> listarCompanheiros(Long jogoId, Long donoId) {
         jogoRepository.findById(jogoId)
                 .orElseThrow(() -> new ResourceNotFoundException("Jogo não encontrado: " + jogoId));
 
+        if (!partesDoJogoService.ligada(jogoId, ParteDoJogo.COMPANHEIROS)) {
+            return List.of();
+        }
+
         Usuario usuarioAtual = getUsuarioAtual();
-        if (jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE)) {
+        if (jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO)) {
             return fichaRepository.findCompanheiros(jogoId, donoId, null);
         }
         if (!authorizationService.participaDoJogo(jogoId, usuarioAtual.getId())) {
@@ -350,8 +369,8 @@ public class FichaService {
         }
         Usuario usuarioAtual = getUsuarioAtual();
         Long jogoId = ficha.getJogo().getId();
-        return !jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                        jogoId, usuarioAtual.getId(), RoleJogo.MESTRE)
+        return !jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                        jogoId, usuarioAtual.getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO)
                 && !fichaVisibilidadeRepository.existsByFichaIdAndJogadorId(ficha.getId(), usuarioAtual.getId())
                 && authorizationService.participaDoJogo(jogoId, usuarioAtual.getId());
     }
@@ -365,8 +384,8 @@ public class FichaService {
                 .orElseThrow(() -> new ResourceNotFoundException("Jogo não encontrado: " + jogoId));
 
         Usuario usuarioAtual = getUsuarioAtual();
-        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE);
+        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO);
 
         if (isMestre) {
             return fichaRepository.findByJogoId(jogoId);
@@ -387,8 +406,8 @@ public class FichaService {
                 .orElseThrow(() -> new ResourceNotFoundException("Jogo não encontrado: " + jogoId));
 
         Usuario usuarioAtual = getUsuarioAtual();
-        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE);
+        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO);
         String nomeNormalizado = normalizarFiltroNome(nome);
 
         if (isMestre) {
@@ -442,8 +461,8 @@ public class FichaService {
                 .orElseThrow(() -> new ResourceNotFoundException("Jogo não encontrado: " + jogoId));
 
         Usuario usuarioAtual = getUsuarioAtual();
-        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE);
+        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO);
 
         if (!isMestre) {
             throw new ForbiddenException("Apenas o Mestre pode visualizar NPCs.");
@@ -462,6 +481,11 @@ public class FichaService {
 
         verificarAcessoEscrita(ficha);
         verificarValoresDoMestre(ficha, request);
+        // A tela manda a ficha inteira: o mesmo XP de volta passa
+        if (request.xp() != null
+                && request.xp() != Objects.requireNonNullElse(ficha.getXp(), 0L).longValue()) {
+            companheirosService.exigirXpProprio(ficha);
+        }
         if (ficha.ehCompanheiro()) {
             aplicarRegrasDeCompanheiro(ficha, request);
         }
@@ -582,8 +606,15 @@ public class FichaService {
 
         // Validar e recalcular após salvar campos básicos
         validarERecalcular(fichaAtualizada, dividaAtributo, dividaAptidao);
+        // A tela manda a ficha inteira: o mesmo XP de volta não é passagem de nível
+        if (request.xp() != null && request.xp() != xpAnterior) {
+            recuperacaoDoNivel.aposMudarDeNivel(fichaAtualizada, nivelAnterior);
+        }
 
         eventos.ficha(fichaAtualizada, Parte.FICHA, "mudou a ficha");
+        if (request.xp() != null) {
+            companheirosService.acompanharDono(fichaAtualizada);
+        }
         return fichaAtualizada;
     }
 
@@ -596,8 +627,8 @@ public class FichaService {
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + id));
 
         Usuario usuarioAtual = getUsuarioAtual();
-        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                ficha.getJogo().getId(), usuarioAtual.getId(), RoleJogo.MESTRE);
+        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                ficha.getJogo().getId(), usuarioAtual.getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO);
 
         if (!isMestre) {
             throw new ForbiddenException("Apenas o Mestre pode deletar fichas.");
@@ -618,7 +649,8 @@ public class FichaService {
     public Ficha duplicar(Long fichaId, String novoNome, boolean manterJogador) {
         // Companheiro: o dono é travado antes, como em excluirNpc, para a cópia não nascer órfã
         Long donoId = fichaRepository.findDonoFichaId(fichaId).orElse(null);
-        boolean donoExcluido = donoId != null && fichaRepository.findByIdParaAlterar(donoId).isEmpty();
+        Optional<Ficha> dono = Optional.ofNullable(donoId).flatMap(fichaRepository::findByIdParaAlterar);
+        boolean donoExcluido = donoId != null && dono.isEmpty();
 
         // Com trava: a cópia não pega a ficha no meio de uma troca de classe ou de um gasto
         Ficha original = fichaRepository.findByIdParaAlterar(fichaId)
@@ -631,8 +663,8 @@ public class FichaService {
         Usuario usuarioAtual = getUsuarioAtual();
         Long jogoId = original.getJogo().getId();
 
-        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE);
+        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO);
 
         // Jogador não pode duplicar fichas de NPC
         if (!isMestre && original.isNpc()) {
@@ -648,6 +680,10 @@ public class FichaService {
         }
         if (donoExcluido) {
             throw new BusinessException("O dono deste companheiro foi excluído.");
+        }
+        if (original.ehCompanheiro()) {
+            partesDoJogoService.exigir(jogoId, ParteDoJogo.COMPANHEIROS);
+            exigirVagaDeCompanheiro(dono.orElseThrow());
         }
 
         // A cópia de companheiro segue sempre com o jogador do dono
@@ -674,6 +710,8 @@ public class FichaService {
                 .nivel(original.getNivel())
                 .xp(original.getXp())
                 .renascimentos(original.getRenascimentos())
+                .ascensoes(original.getAscensoes())
+                .numeroSorte(original.getNumeroSorte())
                 .isNpc(original.isNpc())
                 .descricao(original.getDescricao())
                 .kitPulado(original.getKitPulado())
@@ -688,6 +726,10 @@ public class FichaService {
         copiarSubRegistros(fichaId, copia);
         carteiraLancamentos.copiar(fichaId, copia.getId());
         fichaTituloService.copiar(original, copia);
+        // Morto ou abandonado só volta pela cópia: ela nasce com o XP e o nível que o dono tem agora
+        if (copia.ehCompanheiro()) {
+            companheirosService.copiarDoDono(copia, dono.orElseThrow());
+        }
         recalcular(copia);
         if (copia.ehCompanheiro()) {
             // Só depois da conta: no rascunho a vida atual acompanha o total
@@ -709,6 +751,26 @@ public class FichaService {
         ficha.setDescricao(descricao);
         eventos.ficha(ficha, Parte.FICHA, "mudou a descrição");
         return fichaRepository.save(ficha);
+    }
+
+    /** O número da sorte pode ser trocado a qualquer hora; nulo tira. */
+    @Transactional
+    public void definirNumeroSorte(Long fichaId, Integer numero) {
+        Ficha ficha = fichaRepository.findById(fichaId)
+                .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
+        verificarAcessoEscrita(ficha);
+        Long jogoId = ficha.getJogo().getId();
+        partesDoJogoService.exigir(jogoId, ParteDoJogo.DADO_TESTE);
+        int faces = partesDoJogoService.doJogo(jogoId).dadoTeste();
+        if (numero != null && (numero < 1 || numero > faces)) {
+            throw new BusinessException("Escolha um número de 1 a " + faces + ".");
+        }
+        if (Objects.equals(numero, ficha.getNumeroSorte())) {
+            return;
+        }
+        ficha.setNumeroSorte(numero);
+        fichaRepository.save(ficha);
+        eventos.ficha(ficha, Parte.FICHA, "mudou o número da sorte");
     }
 
     /**
@@ -838,7 +900,8 @@ public class FichaService {
      */
     @Transactional
     public Ficha atualizarStatus(Long fichaId, FichaStatus novoStatus) {
-        Ficha ficha = fichaRepository.findById(fichaId)
+        // Trava antes de ler: senão uma concessão de XP ao mesmo tempo enche a ficha que está morrendo
+        Ficha ficha = fichaRepository.findByIdParaAlterar(fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
 
         verificarAcessoMestreDoJogo(ficha, "mudar a situação da ficha");
@@ -910,6 +973,7 @@ public class FichaService {
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
 
         verificarAcessoMestreDoJogo(ficha, "conceder XP");
+        companheirosService.exigirXpProprio(ficha);
 
         int nivelAnterior = ficha.getNivel() != null ? ficha.getNivel() : 1;
         long xpAnterior = ficha.getXp() != null ? ficha.getXp() : 0L;
@@ -939,10 +1003,12 @@ public class FichaService {
         } else {
             fichaRepository.save(ficha);
         }
+        boolean recuperou = recuperacaoDoNivel.aposMudarDeNivel(ficha, nivelAnterior);
 
         xpLancamentos.registrar(ficha, TipoLancamentoXp.CONCESSAO, request.xp(), nivelAnterior, request.motivo(), null);
         eventos.ficha(ficha, Parte.FICHA, "deu " + request.xp() + " de XP");
-        return fichaResumoService.getResumo(fichaId);
+        companheirosService.acompanharDono(ficha);
+        return fichaResumoService.getResumo(fichaId).comSubida(novoNivel > nivelAnterior, recuperou);
     }
 
     /** XP e renascimentos são do Mestre. A tela manda a ficha inteira, então o valor atual passa. */
@@ -954,16 +1020,16 @@ public class FichaService {
         if (!(mudaXp || mudaRenascimentos) || authorizationService.isAdmin()) {
             return;
         }
-        if (!jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                ficha.getJogo().getId(), getUsuarioAtual().getId(), RoleJogo.MESTRE)) {
+        if (!jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                ficha.getJogo().getId(), getUsuarioAtual().getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO)) {
             throw new ForbiddenException("Somente o Mestre pode mudar o XP e os renascimentos da ficha.");
         }
     }
 
     /** Sem saldo de pontos, o jogador daria ao companheiro o que quisesse. */
     private void exigirMestreEmCompanheiro(Ficha ficha) {
-        if (ficha.ehCompanheiro() && !jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                ficha.getJogo().getId(), getUsuarioAtual().getId(), RoleJogo.MESTRE)) {
+        if (ficha.ehCompanheiro() && !jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                ficha.getJogo().getId(), getUsuarioAtual().getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO)) {
             throw new ForbiddenException("Só o Mestre muda os números de um companheiro.");
         }
     }
@@ -984,8 +1050,8 @@ public class FichaService {
     private void verificarAcessoMestreDoJogo(Ficha ficha, String acao) {
         Usuario usuarioAtual = getUsuarioAtual();
         Long jogoId = ficha.getJogo().getId();
-        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE);
+        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO);
         if (!isMestre) {
             throw new ForbiddenException("Acesso negado: somente o Mestre pode " + acao + ".");
         }
@@ -1003,7 +1069,7 @@ public class FichaService {
      */
     @Transactional
     public List<FichaAtributo> atualizarAtributos(Long fichaId, List<AtualizarAtributoRequest> requests) {
-        Ficha ficha = fichaRepository.findById(fichaId)
+        Ficha ficha = fichaRepository.findByIdParaAlterar(fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
 
         verificarAcessoEscrita(ficha);
@@ -1049,7 +1115,7 @@ public class FichaService {
         }
         fichaAtributoRepository.saveAll(todosAtributos);
 
-        recalcular(ficha);
+        recuperacaoDoNivel.acompanhar(ficha, () -> recalcular(ficha));
 
         log.info("Atributos da ficha {} atualizados em lote ({} itens)", fichaId, requests.size());
         eventos.ficha(ficha, Parte.FICHA, "mudou os atributos");
@@ -1077,8 +1143,8 @@ public class FichaService {
         completarSubRegistros(ficha);
         int divida = dividaDeAptidao(ficha);
 
-        boolean mestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                ficha.getJogo().getId(), getUsuarioAtual().getId(), RoleJogo.MESTRE);
+        boolean mestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                ficha.getJogo().getId(), getUsuarioAtual().getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO);
         Map<Long, Integer> antes = new HashMap<>();   // só do que o pedido manda com base
         for (AtualizarAptidaoRequest req : requests) {
             FichaAptidao fichaAptidao = fichaAptidaoRepository
@@ -1231,8 +1297,8 @@ public class FichaService {
                 - totais.vantagem();
         if (faltam > 0) {
             // Só o Mestre retira vantagem: ao jogador se diz o que ele pode fazer
-            boolean mestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                    ficha.getJogo().getId(), getUsuarioAtual().getId(), RoleJogo.MESTRE);
+            boolean mestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                    ficha.getJogo().getId(), getUsuarioAtual().getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO);
             throw new BusinessException((faltam == 1 ? "Falta 1 ponto" : "Faltam " + faltam + " pontos")
                     + " de vantagem" + (mestre
                             ? ": retire alguma vantagem ou dê mais pontos."
@@ -1550,8 +1616,8 @@ public class FichaService {
         Usuario usuarioAtual = getUsuarioAtual();
         Long jogoId = ficha.getJogo().getId();
 
-        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE);
+        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO);
 
         if (isMestre) {
             return; // Mestre vê tudo
@@ -1582,8 +1648,8 @@ public class FichaService {
         Usuario usuarioAtual = getUsuarioAtual();
         Long jogoId = ficha.getJogo().getId();
 
-        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE);
+        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO);
 
         if (isMestre) {
             return; // Mestre pode editar qualquer ficha

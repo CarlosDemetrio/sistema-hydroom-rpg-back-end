@@ -3,6 +3,7 @@ package br.com.hydroom.rpg.fichacontrolador.filter;
 import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.UsuarioStatus;
 import br.com.hydroom.rpg.fichacontrolador.repository.UsuarioRepository;
+import br.com.hydroom.rpg.fichacontrolador.service.ia.AutenticacaoDaConexao;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -53,6 +54,14 @@ public class RefreshAuthoritiesFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        // A conexão de IA só existe dentro do /mcp. Aqui ela só chegaria por uma sessão, onde não seria
+        // conferida de novo e valeria mesmo revogada
+        if (authentication instanceof AutenticacaoDaConexao && !"/mcp".equals(caminho(request))) {
+            encerrarSessao(request);
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            return;
+        }
 
         // Apenas processar se for OAuth2 e estiver autenticado
         if (authentication instanceof OAuth2AuthenticationToken oauth2Token && authentication.isAuthenticated()) {
@@ -120,6 +129,10 @@ public class RefreshAuthoritiesFilter extends OncePerRequestFilter {
         }
 
         filterChain.doFilter(request, response);
+    }
+
+    private static String caminho(HttpServletRequest request) {
+        return request.getRequestURI().substring(request.getContextPath().length());
     }
 
     /** Negar por padrão: só o que está aqui atende conta pendente. */

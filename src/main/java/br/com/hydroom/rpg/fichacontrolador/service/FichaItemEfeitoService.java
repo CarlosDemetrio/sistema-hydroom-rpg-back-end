@@ -11,6 +11,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.FichaItemEfeito;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.FichaStatus;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaItemEfeitoRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaItemRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaRepository;
@@ -93,8 +94,8 @@ public class FichaItemEfeitoService {
         entityManager.refresh(ficha);
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         boolean mestre = usuarioRepository.findByEmail(email)
-                .map(u -> participanteRepository.existsByJogoIdAndUsuarioIdAndRole(
-                        ficha.getJogo().getId(), u.getId(), RoleJogo.MESTRE))
+                .map(u -> participanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                        ficha.getJogo().getId(), u.getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO))
                 .orElse(false);
         if (!mestre) {
             throw new ForbiddenException("Apenas o Mestre pode mudar os efeitos de um item.");

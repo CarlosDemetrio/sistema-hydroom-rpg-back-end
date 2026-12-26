@@ -735,7 +735,9 @@ public class FichaService {
         fichaTituloService.copiar(original, copia);
         // Morto ou abandonado só volta pela cópia: ela nasce com o XP e o nível que o dono tem agora
         if (copia.ehCompanheiro()) {
+            int nivelAnterior = Objects.requireNonNullElse(copia.getNivel(), 1);
             companheirosService.copiarDoDono(copia, dono.orElseThrow());
+            companheirosService.crescer(copia, nivelAnterior);
         }
         recalcular(copia);
         if (copia.ehCompanheiro()) {

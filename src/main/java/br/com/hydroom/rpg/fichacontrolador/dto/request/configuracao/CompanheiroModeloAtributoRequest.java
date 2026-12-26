@@ -10,6 +10,7 @@ public record CompanheiroModeloAtributoRequest(
 
     @NotNull(message = "Valor base é obrigatório")
     @Min(value = 0, message = "O valor base não pode ser negativo")
+    @Max(value = 9999, message = "O valor base vai até 9999")
     Integer valorBase,
 
     @NotNull(message = "Informe quanto cresce por nível")

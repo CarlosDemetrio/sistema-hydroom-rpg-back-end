@@ -343,7 +343,8 @@ public record ConfigExportResponse(
 
     public record ModeloAtributoExport(
             String atributoNome,
-            @Min(value = 0, message = "O valor base não pode ser negativo") Integer valorBase,
+            @Min(value = 0, message = "O valor base não pode ser negativo")
+            @Max(value = 9999, message = "O valor base vai até 9999") Integer valorBase,
             @Min(value = 0, message = "O crescimento por nível vai de 0 a 20")
             @Max(value = 20, message = "O crescimento por nível vai de 0 a 20") Integer porNivel) {}
 

@@ -80,7 +80,7 @@ public class CompanheiroModeloConfigController {
 
         CompanheiroModeloConfig criado = configuracaoService.criar(config);
 
-        log.info("Nível de dificuldade NPC criado com sucesso. ID: {}, Nome: {}", criado.getId(), criado.getNome());
+        log.info("Modelo de companheiro criado com sucesso. ID: {}, Nome: {}", criado.getId(), criado.getNome());
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(mapper.toResponse(criado));
@@ -114,7 +114,7 @@ public class CompanheiroModeloConfigController {
 
         CompanheiroModeloConfig atualizado = configuracaoService.atualizar(id, existente);
 
-        log.info("Nível de dificuldade NPC ID: {} atualizado com sucesso", id);
+        log.info("Modelo de companheiro ID: {} atualizado com sucesso", id);
         return ResponseEntity.ok(mapper.toResponse(atualizado));
     }
 
@@ -125,7 +125,7 @@ public class CompanheiroModeloConfigController {
 
         log.info("Deletando (soft delete) modelo de companheiro ID: {}", id);
         configuracaoService.deletar(id);
-        log.info("Nível de dificuldade NPC ID: {} deletado com sucesso", id);
+        log.info("Modelo de companheiro ID: {} deletado com sucesso", id);
 
         return ResponseEntity.noContent().build();
     }

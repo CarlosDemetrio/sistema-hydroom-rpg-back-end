@@ -87,7 +87,7 @@ public class CompanheiroModeloConfiguracaoService
 
     /**
      * Atualiza linha a linha por atributo. Apagar tudo e reinserir esbarra na chave única
-     * (dificuldade, atributo), porque o Hibernate insere antes de excluir.
+     * (modelo, atributo), porque o Hibernate insere antes de excluir.
      */
     private void copiarValores(CompanheiroModeloConfig existente, List<CompanheiroModeloAtributo> novos) {
         java.util.Map<Long, CompanheiroModeloAtributo> porAtributo = new java.util.LinkedHashMap<>();

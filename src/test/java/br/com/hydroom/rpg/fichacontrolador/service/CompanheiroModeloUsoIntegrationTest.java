@@ -99,6 +99,8 @@ class CompanheiroModeloUsoIntegrationTest extends ContratoMvcTestBase {
 
         como(mestre, post(MODELOS).content(corpo(jogo, "Gato", forca, 1, 21))).andExpect(status().isBadRequest());
         como(mestre, post(MODELOS).content(corpo(jogo, "Gato", forca, -1, 1))).andExpect(status().isBadRequest());
+        como(mestre, post(MODELOS).content(corpo(jogo, "Gato", forca, 10_000, 1))).andExpect(status().isBadRequest());
+        como(mestre, post(MODELOS).content(corpo(jogo, "Gato", forca, 9999, 1))).andExpect(status().isCreated());
     }
 
     @Test
@@ -141,6 +143,31 @@ class CompanheiroModeloUsoIntegrationTest extends ContratoMvcTestBase {
         sincronizar();
         assertThat(jdbc.queryForObject("SELECT modelo_companheiro_id FROM fichas WHERE id = ?", Long.class, copia))
                 .isEqualTo(modelo);
+    }
+
+    @Test
+    @DisplayName("A cópia de um companheiro morto cresce até o nível do dono")
+    void copiaDeMorto() throws Exception {
+        copiaCresce(FichaStatus.MORTA);
+    }
+
+    @Test
+    @DisplayName("A cópia de um companheiro abandonado cresce até o nível do dono")
+    void copiaDeAbandonado() throws Exception {
+        copiaCresce(FichaStatus.ABANDONADA);
+    }
+
+    private void copiaCresce(FichaStatus situacao) throws Exception {
+        Long lobo = doModelo("");
+        sincronizar();
+        entityManager.find(Ficha.class, lobo).setStatus(situacao);
+        darXp(kael, xpDoNivel(5) - xpDoNivel(3)).andExpect(status().isOk());
+
+        Long copia = ((Number) ler(como(mestre, post("/api/v1/fichas/{f}/duplicar", lobo)
+                .content("{\"novoNome\":\"De volta\"}")).andExpect(status().isCreated()), "$.fichaId")).longValue();
+
+        assertThat(forca(copia)).isEqualTo(14);
+        assertThat(forca(lobo)).isEqualTo(10);
     }
 
     @Test

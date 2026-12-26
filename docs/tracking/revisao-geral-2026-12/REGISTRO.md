@@ -907,3 +907,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - BE-109 (fila): moeda apagada e restaurada pela importação volta no fim da lista com relação errada (Bronze valendo como Joia). PUT de moeda sem relação apaga a relação: mesmo pacote.
 - FE-180 e ajustes do FE-177 entregues (4932d33e, 4bce823f, c32576a2, e74815ca, a73f97b3, Viola, 2570 verdes): 3a Pife.
 - FE-181 (fila): ver o detalhe em NPCs (nome tocável e "?"), Conceder Insólitus/Dar desvantagem, modelo de companheiro e equipamentos da criação.
+- BE-107 ajustes entregues (19d34273, 8c5bcf29, 60053d78, 5d21ea67, Caxixi, 169 verdes): conferência final do Cajón, depois do BE-108.

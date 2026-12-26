@@ -226,9 +226,9 @@ class ClasseDaRacaIntegrationTest {
         String recusa = "Classe 'Kyrie' é insólita: só o Mestre a concede.";
 
         entrar(jogador);
-        assertThatThrownBy(() -> criar(deFora, "Kyrie"))
+        assertThatThrownBy(() -> criar(deFora, "Kyrie", false))
                 .isInstanceOf(ForbiddenException.class).hasMessage(recusa);
-        Long ficha = criar(deFora, comum).getId();
+        Long ficha = criar(deFora, comum, false).getId();
         sincronizar();
         Long kyrie = classe("Kyrie").getId();
         assertThatThrownBy(() -> fichaService.atualizar(ficha, mudancaDeClasse(kyrie)))
@@ -289,8 +289,12 @@ class ClasseDaRacaIntegrationTest {
     }
 
     private Ficha criar(String raca, String classe) {
+        return criar(raca, classe, true);
+    }
+
+    private Ficha criar(String raca, String classe, boolean npc) {
         return fichaService.criar(new CreateFichaRequest(jogo.getId(), "Ficha " + UUID.randomUUID(), null, raca(raca).getId(),
-                classe(classe).getId(), null, null, null, true));
+                classe(classe).getId(), null, null, null, npc));
     }
 
     private static UpdateFichaRequest mudanca(String nome, Long racaId) {

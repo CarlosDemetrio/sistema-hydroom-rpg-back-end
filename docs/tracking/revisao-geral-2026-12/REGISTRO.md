@@ -703,3 +703,5 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - Criação curta (FE-122, 123 e 145) integrada nas telas (2f83f059, 2023 verdes na própria ponta). Esmeril segue no FE-161 e FE-162. Próximo lote.
 - FE-158: 3a da Cotovia com 1 ajuste (não dizer que encerrou quando o servidor não encerrou), com a Láurea junto do temRenascido.
 - Publicação do corte: main do servidor em 70d408d9, cópia do banco e marca de volta feitas. Parada no Redeploy: a trava da sessão do Cais exige o ok do dono no terminal dele. Telas (f60ce23a) prontas e NÃO enviadas; só depois do servidor.
+- FE-164: 3a com 2 ajustes (tirar a frase do dano, que o servidor nunca produz: erro do pacote; condição sem detalhe não vira botão), com o Ourives. Depois integrar FE-121 e FE-164 e abrir as telas dos companheiros (FE-140 a 144).
+- BE-81 modelos de companheiro entregue (8c9d48a5, 228 verdes): revisão Opus com a Vedeta. Cópia de companheiro morto e recadastro de modelo: aceitos como estão.

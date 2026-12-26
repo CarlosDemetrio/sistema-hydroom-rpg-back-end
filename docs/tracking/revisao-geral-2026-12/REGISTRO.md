@@ -738,3 +738,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - BE-94 final APROVADO (Vedeta). Obelisco dispensado.
 - FE-115 APROVADO e integrado em fix/fe-juncao-7 (a pasta das telas só avança quando o Vigia terminar). Ourives dispensado.
 - FE-161 integrado em fix/fe-juncao-7. Usar sempre o ngc na junção: o tsc não vê erro de template.
+- **BE-72 APROVADO e integrado** (conexão das IAs pelo login). Caduceu dispensado. A IA segue desligada; porteiro e painel só com o roteiro local.

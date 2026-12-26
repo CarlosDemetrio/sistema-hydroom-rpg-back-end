@@ -676,3 +676,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - Criação 3b (Vigia): passa do zero à ficha, com achados. Abertos FE-161 (retomar no passo certo, peso à vista, etc.) e FE-162 (NPC mostra o que a raça dá), com o Esmeril, nessa ordem. Vigia livre.
 - Para o dono, na revisão dos valores padrão: descrição da raça Karzarcryer diz "+8 Resistência, −3 Percepção", mas os bônus dizem "+24 Vigor". Guerreiro padrão começa com 27,38 kg para um limite de 16.
 - BE-96 integrado (566ec8d5; 36 verdes).
+- BE-80 integrado (b537ac85).

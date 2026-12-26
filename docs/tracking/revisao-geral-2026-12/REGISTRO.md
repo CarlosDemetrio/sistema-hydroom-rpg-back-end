@@ -734,3 +734,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-97 construído (45e178f2). Decisão: lista de até 2 colunas mantém o teto de 720 com o painel aberto; listas do jogo com 40rem; a meta de vão vira "não piorar"; 56% de altura com a escada aceito. Depois 3a Cotovia e FE-98.
 - BE-95 integrado (entrada direta). Ferrolheiro só espera a revisão do BE-97.
 - BE-81 integrado (modelos de companheiro). Alento dispensado.
+- BE-81 e BE-95 integrados. BE-97 aprovado, retoques com o Ferrolheiro. FE-97 final (75721b8f): Regras em três colunas; 3a Cotovia. PADROES-UI com a largura por tipo de tela.

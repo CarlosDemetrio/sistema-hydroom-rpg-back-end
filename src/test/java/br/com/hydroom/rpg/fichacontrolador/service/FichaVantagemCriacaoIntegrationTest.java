@@ -3,6 +3,9 @@ package br.com.hydroom.rpg.fichacontrolador.service;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarRegrasJogoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CreateFichaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarJogoRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.MovimentoCarteiraRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ClasseEquipamentoInicialRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.DinheiroInicialRequest;
 import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
@@ -15,6 +18,8 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoPreRequisito;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.repository.*;
+import br.com.hydroom.rpg.fichacontrolador.service.configuracao.ClasseEquipamentoInicialService;
+import br.com.hydroom.rpg.fichacontrolador.service.configuracao.DinheiroInicialService;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -27,7 +32,9 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -56,6 +63,12 @@ class FichaVantagemCriacaoIntegrationTest {
     @Autowired private JogoParticipanteRepository participanteRepository;
     @Autowired private UsuarioRepository usuarioRepository;
     @Autowired private EntityManager entityManager;
+    @Autowired private KitInicialFichaService kitService;
+    @Autowired private ClasseEquipamentoInicialService classeKitService;
+    @Autowired private DinheiroInicialService dinheiroInicialService;
+    @Autowired private CarteiraService carteiraService;
+    @Autowired private CarteiraLancamentos carteira;
+    @Autowired private FichaItemService itemService;
 
     private Usuario mestre;
     private Usuario jogador;
@@ -281,6 +294,115 @@ class FichaVantagemCriacaoIntegrationTest {
         fichaRepository.saveAndFlush(renascida);
         assertThatThrownBy(() -> fichaService.reabrirCriacao(ficha.getId()))
                 .isInstanceOf(ValidationException.class);
+    }
+
+    @Test
+    @DisplayName("Reaberta e finalizada de novo sem mexer no kit: mesmos itens e mesmo dinheiro")
+    void refinalizaSemMexerNoKit() {
+        Long comKit = fichaComKitFinalizada();
+        List<String> itens = mochila(comKit);
+        Map<Long, Long> dinheiro = carteira.saldos(comKit);
+        assertThat(itens).hasSizeGreaterThanOrEqualTo(2);
+        assertThat(dinheiro).isNotEmpty();
+
+        reabrirEFinalizar(comKit);
+
+        assertThat(mochila(comKit)).isEqualTo(itens);
+        assertThat(carteira.saldos(comKit)).isEqualTo(dinheiro);
+    }
+
+    @Test
+    @DisplayName("Kit gasto em jogo não volta nem é pedido de novo ao refinalizar")
+    void refinalizaDepoisDeUsarOKit() {
+        Long comKit = fichaComKitFinalizada();
+        como(mestre);
+        for (FichaItem item : itensDa(comKit)) {
+            itemService.removerItem(comKit, item.getId(), mestre.getId());
+        }
+        Long moeda = carteira.saldos(comKit).keySet().iterator().next();
+        carteiraService.movimentar(comKit, new MovimentoCarteiraRequest(UUID.randomUUID().toString(), null,
+                List.of(new MovimentoCarteiraRequest.Item(moeda, -3L))), mestre.getId());
+        entityManager.flush();
+        entityManager.clear();
+        List<String> itens = mochila(comKit);
+        Map<Long, Long> dinheiro = carteira.saldos(comKit);
+
+        reabrirEFinalizar(comKit);
+
+        assertThat(mochila(comKit)).isEqualTo(itens);
+        assertThat(carteira.saldos(comKit)).isEqualTo(dinheiro);
+    }
+
+    /** Classe com item fixo, um grupo de escolha e dinheiro; kit escolhido e ficha finalizada. */
+    private Long fichaComKitFinalizada() {
+        como(mestre);
+        Jogo atual = entityManager.find(Jogo.class, jogo.getId());
+        ClassePersonagem classe = ClassePersonagem.builder().jogo(atual).nome("Do kit").ordemExibicao(90).build();
+        entityManager.persist(classe);
+        int ordem = 0;
+        for (Integer grupo : new Integer[] {null, 1, 1}) {
+            ItemConfig item = ItemConfig.builder().jogo(atual).nome("Peça " + ++ordem)
+                    .raridade(primeiro(RaridadeItemConfig.class)).tipo(primeiro(TipoItemConfig.class))
+                    .peso(BigDecimal.ONE).nivelMinimo(1).build();
+            entityManager.persist(item);
+            classeKitService.criar(classe.getId(),
+                    new ClasseEquipamentoInicialRequest(item.getId(), grupo == null, grupo, 2));
+        }
+        dinheiroInicialService.trocarDaClasse(classe.getId(), new DinheiroInicialRequest(
+                List.of(new DinheiroInicialRequest.Item(primeiro(MoedaConfig.class).getId(), 10L))));
+        entityManager.flush();
+        entityManager.clear();
+
+        Long id = fichaService.criar(new CreateFichaRequest(jogo.getId(), "Com kit", jogador.getId(),
+                primeiro(Raca.class).getId(), classe.getId(), primeiro(GeneroConfig.class).getId(),
+                primeiro(IndoleConfig.class).getId(), primeiro(PresencaConfig.class).getId(), false)).getId();
+        entityManager.flush();
+        FichaDescricaoFisica fisica = entityManager.createQuery(
+                        "select d from FichaDescricaoFisica d where d.ficha.id = :id", FichaDescricaoFisica.class)
+                .setParameter("id", id).getSingleResult();
+        fisica.setAltura(170);
+        fisica.setIdade(25);
+        fisica.setDescricaoOlhos("castanhos");
+        fisica.setDescricaoCabelos("preto");
+        fisica.setForaDaRacaLiberado(true);
+        entityManager.flush();
+        entityManager.clear();
+        KitDeTeste.escolher(kitService, id, mestre.getId());
+        entityManager.flush();
+        entityManager.clear();
+        como(jogador);
+        fichaService.completar(id);
+        entityManager.flush();
+        entityManager.clear();
+        return id;
+    }
+
+    private void reabrirEFinalizar(Long id) {
+        como(mestre);
+        fichaService.reabrirCriacao(id);
+        entityManager.flush();
+        entityManager.clear();
+        como(jogador);
+        assertThat(fichaService.completar(id).getStatus()).isEqualTo(FichaStatus.ATIVA);
+        entityManager.flush();
+        entityManager.clear();
+    }
+
+    private List<FichaItem> itensDa(Long id) {
+        return entityManager.createQuery(
+                        "select i from FichaItem i where i.ficha.id = :id order by i.id", FichaItem.class)
+                .setParameter("id", id).getResultList();
+    }
+
+    private List<String> mochila(Long id) {
+        return itensDa(id).stream()
+                .map(i -> i.getId() + " " + i.getNome() + " x" + i.getQuantidade() + " " + i.isEquipado()).toList();
+    }
+
+    private <T> T primeiro(Class<T> tipo) {
+        return entityManager.createQuery("select e from " + tipo.getSimpleName()
+                        + " e where e.jogo.id = :j order by e.id", tipo)
+                .setParameter("j", jogo.getId()).setMaxResults(1).getSingleResult();
     }
 
     private FichaVantagem ateONivel(VantagemConfig config, int nivel) {

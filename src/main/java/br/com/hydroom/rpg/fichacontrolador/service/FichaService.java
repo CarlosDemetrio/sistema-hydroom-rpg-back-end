@@ -928,6 +928,8 @@ public class FichaService {
         }
 
         ficha.setStatus(FichaStatus.RASCUNHO);
+        // O kit já foi entregue: o que se usou em jogo não volta nem é pedido de novo
+        ficha.setKitFechado(true);
         // O que se gastar no rascunho não pode sair do atual depois, na conta aberta antes
         recuperacaoDoNivel.fecharConta(ficha);
         eventos.ficha(ficha, Parte.FICHA, "reabriu a criação da ficha");

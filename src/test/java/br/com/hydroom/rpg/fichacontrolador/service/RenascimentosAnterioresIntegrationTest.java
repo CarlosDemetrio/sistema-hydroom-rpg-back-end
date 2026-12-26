@@ -192,9 +192,91 @@ class RenascimentosAnterioresIntegrationTest {
         assertThatThrownBy(() -> renascimentoService.anotar(kael, new AnotarRenascimentosRequest(4, 0, null)))
                 .isInstanceOf(ConflictException.class)
                 .hasMessage("Este personagem tem ciclos passados informados. Acerte por Já renasceu antes.");
+        assertThatThrownBy(() -> fichaService.atualizar(kael, comRenascimentos(4))).isInstanceOf(ConflictException.class)
+                .hasMessage("Este personagem tem ciclos passados informados. Acerte por Já renasceu antes.");
+        fichaService.atualizar(kael, comRenascimentos(3));
         service.informar(kael, pedido(0, 0, false));
         renascimentoService.anotar(kael, new AnotarRenascimentosRequest(1, 0, null));
-        assertThat(resumoService.getResumo(kael).renascimento().renascimentos()).isEqualTo(1);
+        fichaService.atualizar(kael, comRenascimentos(2));
+        assertThat(resumoService.getResumo(kael).renascimento().renascimentos()).isEqualTo(2);
+    }
+
+    @Test
+    @DisplayName("Zerar aplica base e nível e ignora os Outros que a tela mostrava, de atributo e de bônus")
+    void zerarIgnoraOutros() {
+        jdbc.update("UPDATE ficha_bonus SET outros = 6 WHERE ficha_id = ? AND bonus_config_id = ?", kael, bonus());
+        fichaService.recalcularFicha(kael);
+        var antes = estado();
+        service.informar(kael, new RenascimentosAnterioresRequest(3, 0, null, null, null,
+                List.of(new Atributo(atributo("VIG"), 2, 38, 22)), List.of(new Bonus(bonus(), 26)), false));
+        assertThat(resumoService.getResumo(kael).atributosTotais().get("VIG")).isEqualTo(62);
+
+        service.informar(kael, new RenascimentosAnterioresRequest(0, 0, null, null, null,
+                List.of(new Atributo(atributo("VIG"), 2, 38, 22)), List.of(new Bonus(bonus(), 27)), false));
+        assertThat(estado()).isEqualTo(antes);
+        assertThat(outrosDoBonus(kael)).isEqualTo(6);
+
+        // Zerar de novo não tira outra vez; base e nível do pedido valem
+        service.informar(kael, new RenascimentosAnterioresRequest(0, 0, null, null, null,
+                List.of(new Atributo(atributo("VIG"), 3, 37, 22)), List.of(new Bonus(bonus(), 27)), false));
+        assertThat(outrosDoBonus(kael)).isEqualTo(6);
+        assertThat(resumoService.getResumo(kael).atributosTotais().get("VIG")).isEqualTo(3 + 37 + 2);
+    }
+
+    @Test
+    @DisplayName("Informar de novo não devolve o ponto que o jogador pôs na base; a base que o Mestre muda não custa")
+    void informarDeNovoNaoCriaPonto() {
+        var primeiro = service.informar(kael, new RenascimentosAnterioresRequest(3, 0, null, null, null,
+                List.of(new Atributo(atributo("VIG"), 2, 0, null)), null, false));
+        assertThat(primeiro.pontosAtributoLivres()).isEqualTo(38);
+        fichaService.atualizarAtributos(kael, List.of(new AtualizarAtributoRequest(atributo("VIG"), 12, 0, null)));
+
+        assertThat(service.informar(kael, pedido(3, 0, false)).pontosAtributoLivres()).isEqualTo(28);
+        assertThat(service.informar(kael, new RenascimentosAnterioresRequest(3, 0, null, null, null,
+                List.of(new Atributo(atributo("VIG"), 15, 0, null)), null, false)).pontosAtributoLivres()).isEqualTo(28);
+        assertThat(service.informar(kael, new RenascimentosAnterioresRequest(3, 0, null, null, null,
+                List.of(new Atributo(atributo("VIG"), 15, 5, null)), null, false)).pontosAtributoLivres()).isEqualTo(23);
+    }
+
+    @Test
+    @DisplayName("A cópia leva o registro do informe: zerar nela devolve o de antes e não mexe na original")
+    void zerarACopia() {
+        int vigor = resumoService.getResumo(kael).atributosTotais().get("VIG");
+        service.informar(kael, new RenascimentosAnterioresRequest(3, 0, null, 150, null,
+                List.of(new Atributo(atributo("VIG"), 2, 38, 22)), List.of(new Bonus(bonus(), 7)), false));
+        Long copia = fichaService.duplicar(kael, "Cópia", true).getId();
+        assertThat(renascimentoService.listar(copia)).singleElement().satisfies(a -> {
+            assertThat(a.informado()).isTrue();
+            assertThat(a.renascimentos()).isEqualTo(3);
+        });
+        assertThat(service.informar(copia, pedido(3, 0, true)).pontosAptidaoDigitados()).isEqualTo(150);
+
+        service.informar(copia, pedido(0, 0, false));
+        assertThat(outrosDoBonus(copia)).isZero();
+        assertThat(resumoService.getResumo(copia).atributosTotais().get("VIG")).isEqualTo(vigor);
+        assertThat(outrosDoBonus(kael)).isEqualTo(7);
+        assertThat(renascimentoService.listar(kael).getFirst().desfeitoEm()).isNull();
+    }
+
+    private int outrosDoBonus(Long ficha) {
+        return numero("SELECT outros FROM ficha_bonus WHERE ficha_id = ? AND bonus_config_id = ?", ficha, bonus());
+    }
+
+    @Test
+    @DisplayName("Na lista, o informado traz os dois totais; o ato feito aqui não traz nenhum")
+    void doisTotaisNaLista() {
+        service.informar(kael, pedido(5, 4, false));
+        jdbc.update("UPDATE fichas SET nivel = 35 WHERE id = ?", kael);
+        renascimentoService.renascer(kael, new RenascerRequest(
+                TipoRenascimento.ASCENSAO, 5, null, null, false, null, null, true));
+        var linhas = renascimentoService.listar(kael);
+        assertThat(java.util.Arrays.asList(linhas.get(0).renascimentos(), linhas.get(0).ascensoes()))
+                .containsExactly(null, null);
+        assertThat(List.of(linhas.get(1).renascimentos(), linhas.get(1).ascensoes())).containsExactly(5, 4);
+    }
+
+    private static UpdateFichaRequest comRenascimentos(int renascimentos) {
+        return new UpdateFichaRequest(null, null, null, null, null, null, null, renascimentos, null);
     }
 
     @Test

@@ -17,8 +17,8 @@ public record FotoDoRenascimento(List<Atributo> atributos, List<Outros> outros, 
     public record Atuais(Atual antes, Atual depois) {
     }
 
-    /** Os pontos que o Mestre digitou ao informar; nulo é o calculado. */
-    public record Digitados(Integer aptidao, Integer vantagem) {
+    /** O que o Mestre digitou ao informar. Pontos nulos: o calculado. */
+    public record Digitados(Integer aptidao, Integer vantagem, Integer renascimentos, Integer ascensoes) {
     }
 
     public record Atual(int vida, int essencia) {

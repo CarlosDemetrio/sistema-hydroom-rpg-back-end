@@ -85,9 +85,13 @@ public class RenascimentosAnterioresService {
         FichaRenascimento anterior = atoRepository
                 .findFirstByFichaIdAndInformadoIsTrueAndDesfeitoEmIsNullOrderByIdDesc(fichaId).orElse(null);
         boolean zerou = renascimentos == 0 && ascensoes == 0;
+        List<FotoDoRenascimento.Outros> jaSomados = anterior == null ? List.of() : anterior.getFoto().outros();
+        if (zerou) {
+            tirarOutros(fichaId, jaSomados);
+        }
+        int basesAntes = somaDasBases(atributos);
         mudarAtributos(request, atributos, zerou);
-        List<FotoDoRenascimento.Outros> nosBonus = mudarBonus(request, bonus,
-                anterior == null ? List.of() : anterior.getFoto().outros(), zerou);
+        List<FotoDoRenascimento.Outros> nosBonus = zerou ? List.of() : mudarBonus(request, bonus, jaSomados);
         atributoRepository.saveAll(atributos.values());
         bonusRepository.saveAll(bonus.values());
 
@@ -107,14 +111,18 @@ public class RenascimentosAnterioresService {
             ficha.setPontosAptidaoGuardados(null);
             ficha.setPontosVantagemGuardados(null);
         } else {
-            ficha.setPontosAtributoGuardados(atributos.values().stream().mapToInt(a -> valor(a.getBase())).sum());
+            // Já guardados: só o que este pedido mudou, senão o ponto que o jogador pôs na base voltaria de graça
+            Integer guardados = ficha.getPontosAtributoGuardados();
+            int bases = somaDasBases(atributos);
+            ficha.setPontosAtributoGuardados(guardados == null ? bases : guardados + bases - basesAntes);
             ficha.setPontosAptidaoGuardados(Objects.requireNonNullElse(request.pontosAptidao(), aptidao));
             ficha.setPontosVantagemGuardados(Objects.requireNonNullElse(request.pontosVantagem(), vantagem));
         }
         fichaRepository.saveAndFlush(ficha);
         // Zerado, nada mais foi informado
         FotoDoRenascimento.Digitados digitados = zerou ? null
-                : new FotoDoRenascimento.Digitados(request.pontosAptidao(), request.pontosVantagem());
+                : new FotoDoRenascimento.Digitados(request.pontosAptidao(), request.pontosVantagem(),
+                renascimentos, ascensoes);
         FotoDoRenascimento.Digitados gravados = !Boolean.TRUE.equals(request.simular()) ? digitados
                 : anterior == null ? null : anterior.getFoto().digitados();
         if (anterior != null) {
@@ -148,9 +156,6 @@ public class RenascimentosAnterioresService {
                                        boolean zerou) {
         Map<Long, Integer> deFora = new HashMap<>();
         atributos.forEach((id, a) -> deFora.put(id, valor(a.getOutros()) - valor(a.getOutrosGuardados())));
-        if (zerou) {
-            atributos.values().forEach(a -> a.setOutrosGuardados(null));
-        }
         for (var pedido : Objects.requireNonNullElse(request.atributos(),
                 List.<RenascimentosAnterioresRequest.Atributo>of())) {
             FichaAtributo atributo = atributos.get(pedido.atributoConfigId());
@@ -159,7 +164,8 @@ public class RenascimentosAnterioresService {
             }
             atributo.setBase(pedido.base());
             atributo.setNivel(pedido.nivel());
-            if (pedido.outros() != null) {
+            // Ao zerar, a tela manda o Outros que mostrava, com os renascimentos dentro
+            if (pedido.outros() != null && !zerou) {
                 int minimo = deFora.get(pedido.atributoConfigId());
                 if (pedido.outros() < minimo) {
                     throw new ValidationException("Outros de " + atributo.getAtributoConfig().getNome()
@@ -171,23 +177,28 @@ public class RenascimentosAnterioresService {
         }
     }
 
+    /** Volta ao de antes do primeiro informe, inclusive no atributo e no bônus que o jogo excluiu. */
+    private void tirarOutros(Long fichaId, List<FotoDoRenascimento.Outros> jaSomados) {
+        atributoRepository.findByFichaId(fichaId).forEach(a -> a.setOutrosGuardados(null));
+        Map<Long, Integer> somados = jaSomados.stream().collect(Collectors.toMap(
+                FotoDoRenascimento.Outros::bonusConfigId, FotoDoRenascimento.Outros::valor));
+        bonusRepository.findByFichaId(fichaId).forEach(b ->
+                b.setOutros(valor(b.getOutros()) - somados.getOrDefault(b.getBonusConfig().getId(), 0)));
+    }
+
+    private static int somaDasBases(Map<Long, FichaAtributo> atributos) {
+        return atributos.values().stream().mapToInt(a -> valor(a.getBase())).sum();
+    }
+
     /**
      * No bônus a coluna é uma só, com o que o Mestre já tinha posto. Guarda quanto os informes somaram, para
      * zerar os contadores devolver o de antes.
      */
     private static List<FotoDoRenascimento.Outros> mudarBonus(
             RenascimentosAnterioresRequest request, Map<Long, FichaBonus> bonus,
-            List<FotoDoRenascimento.Outros> antes, boolean zerou) {
+            List<FotoDoRenascimento.Outros> antes) {
         Map<Long, Integer> somados = new HashMap<>();
         antes.forEach(o -> somados.put(o.bonusConfigId(), o.valor()));
-        if (zerou) {
-            somados.forEach((id, soma) -> {
-                if (bonus.containsKey(id)) {
-                    bonus.get(id).setOutros(valor(bonus.get(id).getOutros()) - soma);
-                }
-            });
-            somados.clear();
-        }
         for (var pedido : Objects.requireNonNullElse(request.bonus(),
                 List.<RenascimentosAnterioresRequest.Bonus>of())) {
             FichaBonus alvo = bonus.get(pedido.bonusConfigId());

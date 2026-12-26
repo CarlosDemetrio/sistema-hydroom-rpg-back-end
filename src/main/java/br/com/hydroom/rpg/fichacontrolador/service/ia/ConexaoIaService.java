@@ -5,6 +5,7 @@ import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
 import br.com.hydroom.rpg.fichacontrolador.model.Jogo;
+import br.com.hydroom.rpg.fichacontrolador.model.JogoParticipante;
 import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
@@ -31,6 +32,7 @@ import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Base64;
+import java.util.Comparator;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Optional;
@@ -82,6 +84,50 @@ public class ConexaoIaService {
     public ChaveCriada criarChave(Long jogoId, String nome, NivelConexaoIa nivel, int dias) {
         autorizacao.exigirPessoa();
         conferirPedido(nome, nivel, dias);
+        Jogo jogo = conferirQuePodeConectar(jogoId);
+        String chave = sortearChave();
+        ConexaoIa conexao = gravar(jogo, ConexaoIa.builder()
+                .nome(nome.trim())
+                .nivel(nivel)
+                .tipo(TipoConexaoIa.CHAVE)
+                .segredoResumo(resumo(chave))
+                .final4(chave.substring(chave.length() - 4))
+                .expiraEm(agora().plusDays(dias)));
+        return new ChaveCriada(conexao, chave);
+    }
+
+    /**
+     * A conexão de quem entrou pelo login. O nome vem do cliente e só é cortado para caber.
+     * Uma por autorização: o segundo clique em "Autorizar" recebe a mesma, em vez de deixar outra ocupando vaga.
+     */
+    @Transactional
+    public ConexaoIa criarPeloLogin(Long jogoId, String nome, NivelConexaoIa nivel, String clienteId,
+                                    String autorizacaoId, int dias) {
+        // Antes de procurar: o segundo pedido espera o primeiro terminar e enxerga a conexão dele
+        usuarios.travar(usuarioAtual().getId());
+        Optional<ConexaoIa> jaCriada = conexoes.findByAutorizacaoId(autorizacaoId);
+        if (jaCriada.isPresent()) {
+            return jaCriada.filter(c -> c.getJogo().getId().equals(jogoId) && c.getNivel() == nivel && vale(c.getId()))
+                    .orElseThrow(() -> new ConflictException("Este pedido de autorização já foi usado."));
+        }
+        Jogo jogo = conferirQuePodeConectar(jogoId);
+        return gravar(jogo, ConexaoIa.builder()
+                .nome(nome.length() > ConexaoIa.NOME_MAX ? nome.substring(0, ConexaoIa.NOME_MAX) : nome)
+                .nivel(nivel)
+                .tipo(TipoConexaoIa.OAUTH)
+                .clienteId(clienteId)
+                .autorizacaoId(autorizacaoId)
+                .expiraEm(agora().plusDays(dias)));
+    }
+
+    public boolean jaCriada(String autorizacaoId) {
+        return conexoes.findByAutorizacaoId(autorizacaoId).isPresent();
+    }
+
+    /** Trava a conta: o limite vale também para pedidos simultâneos. */
+    @Transactional
+    public Jogo conferirQuePodeConectar(Long jogoId) {
+        autorizacao.exigirPessoa();
         Jogo jogo = jogos.findById(jogoId).orElseThrow(() -> new ResourceNotFoundException("Jogo", jogoId));
         Usuario usuario = usuarioAtual();
         // Direto na participação: o isMestreNoJogo deixaria passar o administrador
@@ -93,28 +139,29 @@ public class ConexaoIaService {
             throw new ConflictException("As conexões de IA estão desligadas pelo administrador.");
         }
         usuarios.travar(usuario.getId());
-        LocalDateTime agora = agora();
-        if (conexoes.contarAtivas(usuario.getId(), agora) >= MAXIMO_ATIVAS) {
+        if (conexoes.contarAtivas(usuario.getId(), agora()) >= MAXIMO_ATIVAS) {
             throw new ConflictException("Você já tem " + MAXIMO_ATIVAS + " IAs conectadas. Desconecte uma para conectar outra.");
         }
+        return jogo;
+    }
 
-        String chave = sortearChave();
-        ConexaoIa conexao = conexoes.save(ConexaoIa.builder()
-                .usuario(usuario)
-                .jogo(jogo)
-                .nome(nome.trim())
-                .nivel(nivel)
-                .tipo(TipoConexaoIa.CHAVE)
-                .segredoResumo(resumo(chave))
-                .final4(chave.substring(chave.length() - 4))
-                .expiraEm(agora.plusDays(dias))
-                .build());
-        // Com a conta travada: quem foi banido ou removido enquanto pedia não fica com uma chave à espera da volta
-        if (conexoes.findQueVale(conexao.getId(), agora).isEmpty()) {
+    private ConexaoIa gravar(Jogo jogo, ConexaoIa.ConexaoIaBuilder nova) {
+        Usuario usuario = usuarioAtual();
+        ConexaoIa conexao = conexoes.save(nova.usuario(usuario).jogo(jogo).build());
+        // Com a conta travada: quem foi banido ou removido enquanto pedia não fica com uma conexão à espera da volta
+        if (conexoes.findQueVale(conexao.getId(), agora()).isEmpty()) {
             throw new ForbiddenException("Apenas o Mestre do jogo pode conectar uma IA a ele.");
         }
-        log.info("Conexão de IA {} criada pelo usuário {} no jogo {}", conexao.getId(), usuario.getId(), jogoId);
-        return new ChaveCriada(conexao, chave);
+        log.info("Conexão de IA {} criada pelo usuário {} no jogo {}", conexao.getId(), usuario.getId(), jogo.getId());
+        return conexao;
+    }
+
+    /** Os jogos que a pessoa pode ligar a uma IA. */
+    public List<Jogo> jogosParaConectar() {
+        autorizacao.exigirPessoa();
+        return participantes.findByUsuarioIdNotDeleted(usuarioAtual().getId()).stream()
+                .filter(p -> p.getRole() == RoleJogo.MESTRE && p.getStatus() == StatusParticipante.APROVADO)
+                .map(JogoParticipante::getJogo).distinct().sorted(Comparator.comparing(Jogo::getNome)).toList();
     }
 
     /** Só as próprias, mesmo para o administrador. */
@@ -133,6 +180,7 @@ public class ConexaoIaService {
                 .orElseThrow(() -> new ResourceNotFoundException("Conexão não encontrada."));
         if (conexao.getRevogadaEm() == null) {
             conexao.setRevogadaEm(agora());
+            conexoes.apagarAutorizacoesRevogadas();
             log.info("Conexão de IA {} revogada pelo usuário {}", id, usuario.getId());
         }
     }
@@ -169,12 +217,14 @@ public class ConexaoIaService {
                 .forEach(usuarios::travar);
         int quantas = conexoes.revogarDoJogo(jogoId, agora());
         if (quantas > 0) {
+            conexoes.apagarAutorizacoesRevogadas();
             log.info("{} conexões de IA revogadas pela exclusão do jogo {}", quantas, jogoId);
         }
     }
 
-    private static void registrarPerda(int quantas, Long usuarioId) {
+    private void registrarPerda(int quantas, Long usuarioId) {
         if (quantas > 0) {
+            conexoes.apagarAutorizacoesRevogadas();
             log.info("{} conexões de IA do usuário {} revogadas por perda de acesso", quantas, usuarioId);
         }
     }
@@ -196,6 +246,26 @@ public class ConexaoIaService {
     public Optional<ConexaoIa> validar(Long conexaoId) {
         LocalDateTime agora = agora();
         return marcarUso(conexoes.findQueVale(conexaoId, agora), agora);
+    }
+
+    /** Como {@link #validar}, sem contar como uso. */
+    public boolean vale(Long conexaoId) {
+        return conexoes.findQueVale(conexaoId, agora()).isPresent();
+    }
+
+    /** A cada renovação. Falso se a conexão foi revogada nesse meio-tempo. */
+    @Transactional
+    public boolean estender(Long conexaoId, int dias) {
+        return conexoes.estender(conexaoId, agora().plusDays(dias)) > 0;
+    }
+
+    /** O próprio servidor encerra: a IA se desconectou ou um token já usado reapareceu. */
+    @Transactional
+    public void encerrarDaAutorizacao(String autorizacaoId, String motivo) {
+        if (conexoes.revogarDaAutorizacao(autorizacaoId, agora()) > 0) {
+            conexoes.apagarAutorizacoesRevogadas();
+            log.warn("Conexão de IA da autorização {} encerrada: {}", autorizacaoId, motivo);
+        }
     }
 
     private Optional<ConexaoIa> marcarUso(Optional<ConexaoIa> conexao, LocalDateTime agora) {
@@ -226,7 +296,7 @@ public class ConexaoIaService {
     }
 
     /** SHA-256 basta: são 256 bits sorteados, e não uma senha que se possa adivinhar. */
-    private static String resumo(String chave) {
+    static String resumo(String chave) {
         try {
             return HexFormat.of().formatHex(
                     MessageDigest.getInstance("SHA-256").digest(chave.getBytes(StandardCharsets.UTF_8)));

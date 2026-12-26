@@ -1,5 +1,9 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
+import br.com.hydroom.rpg.fichacontrolador.model.CompanheiroModeloConfig;
+import br.com.hydroom.rpg.fichacontrolador.repository.CompanheiroModeloConfigRepository;
+import br.com.hydroom.rpg.fichacontrolador.repository.FichaAtributoRepository;
 import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
 import br.com.hydroom.rpg.fichacontrolador.model.Ficha;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.EvolucaoCompanheiro;
@@ -28,6 +32,8 @@ public class CompanheirosService {
     private final EntityManager entityManager;
     private final ObjectProvider<FichaService> fichaService;
     private final PartesDoJogoService partesDoJogoService;
+    private final CompanheiroModeloConfigRepository modeloRepository;
+    private final FichaAtributoRepository fichaAtributoRepository;
 
     /** Depois que o XP do dono já foi gravado e recalculado, com o dono travado. */
     public void acompanharDono(Ficha dono) {
@@ -50,6 +56,7 @@ public class CompanheirosService {
             }
             fichaRepository.save(companheiro);
             if (mudouDeNivel) {
+                crescer(companheiro, nivelAnterior);
                 fichaService.getObject().recalcularFicha(companheiro.getId());
                 recuperacaoDoNivel.aposMudarDeNivel(companheiro, nivelAnterior);
             }
@@ -67,6 +74,43 @@ public class CompanheirosService {
         }
         companheiro.setXp(dono.getXp());
         companheiro.setNivel(Objects.requireNonNullElse(dono.getNivel(), 1));
+    }
+
+    /** O de outro jogo é o mesmo 404 do inexistente. */
+    public CompanheiroModeloConfig modeloDoJogo(Long modeloId, Long jogoId) {
+        return modeloRepository.findByIdWithValores(modeloId)
+                .filter(MesmoJogo.doJogo(jogoId))
+                .orElseThrow(() -> new ResourceNotFoundException("CompanheiroModeloConfig", modeloId));
+    }
+
+    /** Valores iniciais do modelo, já com o crescimento até o nível em que o companheiro nasce. */
+    public void aplicarModelo(Ficha companheiro, CompanheiroModeloConfig modelo) {
+        int niveis = Objects.requireNonNullElse(companheiro.getNivel(), 1) - 1;
+        modelo.getValoresAtributo().forEach(valor -> fichaAtributoRepository
+                .findByFichaIdAndAtributoConfigId(companheiro.getId(), valor.getAtributoConfig().getId())
+                .ifPresent(atributo -> {
+                    atributo.setBase(valor.getValorBase());
+                    atributo.setNivel(Math.max(0, valor.getPorNivel() * niveis));
+                }));
+    }
+
+    /**
+     * Antes do recálculo de quem mudou de nível. Soma só a diferença, para manter o que o Mestre mexeu
+     * à mão. Sem modelo, ou modelo excluído: nada.
+     */
+    public void crescer(Ficha companheiro, int nivelAnterior) {
+        if (companheiro.getModeloCompanheiroId() == null) {
+            return;
+        }
+        int niveis = Objects.requireNonNullElse(companheiro.getNivel(), 1) - nivelAnterior;
+        if (niveis == 0) {
+            return;
+        }
+        modeloRepository.findByIdWithValores(companheiro.getModeloCompanheiroId())
+                .ifPresent(modelo -> modelo.getValoresAtributo().forEach(valor -> fichaAtributoRepository
+                        .findByFichaIdAndAtributoConfigId(companheiro.getId(), valor.getAtributoConfig().getId())
+                        .ifPresent(atributo -> atributo.setNivel(
+                                Math.max(0, atributo.getNivel() + valor.getPorNivel() * niveis)))));
     }
 
     /** Recusa mudar o XP direto em quem o recebe do dono. */

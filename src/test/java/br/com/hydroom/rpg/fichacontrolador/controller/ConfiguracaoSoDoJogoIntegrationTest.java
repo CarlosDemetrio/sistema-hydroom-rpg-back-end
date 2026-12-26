@@ -57,6 +57,7 @@ class ConfiguracaoSoDoJogoIntegrationTest extends ContratoMvcTestBase {
             Map.entry("niveis", NivelConfig.class), Map.entry("presencas", PresencaConfig.class),
             Map.entry("racas", Raca.class), Map.entry("tipos-aptidao", TipoAptidao.class),
             Map.entry("vantagens", VantagemConfig.class), Map.entry("npc-dificuldades", NpcDificuldadeConfig.class),
+            Map.entry("companheiro-modelos", CompanheiroModeloConfig.class),
             Map.entry("raridades-item", RaridadeItemConfig.class), Map.entry("tipos-item", TipoItemConfig.class),
             Map.entry("itens", ItemConfig.class), Map.entry("categorias-vantagem", CategoriaVantagem.class),
             Map.entry("pontos-vantagem", PontosVantagemConfig.class), Map.entry("habilidades", HabilidadeConfig.class));
@@ -89,6 +90,9 @@ class ConfiguracaoSoDoJogoIntegrationTest extends ContratoMvcTestBase {
                 .content("{\"nome\":\"Corte\",\"ordemExibicao\":1}")).andExpect(status().isCreated());
         como(mestre, post(CONFIG + "/npc-dificuldades")
                 .content("{\"jogoId\":%d,\"nome\":\"Chefe\",\"foco\":\"FISICO\",\"ordemExibicao\":1}".formatted(jogo.getId())))
+                .andExpect(status().isCreated());
+        como(mestre, post(CONFIG + "/companheiro-modelos")
+                .content("{\"jogoId\":%d,\"nome\":\"Lobo\",\"ordemExibicao\":1}".formatted(jogo.getId())))
                 .andExpect(status().isCreated());
         ids = new HashMap<>();
         DONOS.forEach((parte, tipo) -> ids.put(parte, primeiro(tipo, jogo)));
@@ -184,14 +188,15 @@ class ConfiguracaoSoDoJogoIntegrationTest extends ContratoMvcTestBase {
     }
 
     @Test
-    @DisplayName("Participante lê tudo, menos dificuldades de NPC; e a conferência custa no máximo uma ida ao banco")
+    @DisplayName("Participante lê tudo, menos dificuldades de NPC e modelos de companheiro; e a conferência custa no máximo uma ida ao banco")
     void participanteLe() throws Exception {
         participar(jogo, jogador, RoleJogo.JOGADOR, StatusParticipante.APROVADO);
         Usuario admin = criarUsuario("Admin", "ADMIN");
         Statistics idas = estatisticas();
         List<String> erros = new ArrayList<>();
         for (Rota rota : rotas(true)) {
-            boolean npc = rota.caminho().contains("npc-dificuldades");
+            boolean npc = rota.caminho().contains("npc-dificuldades")
+                    || rota.caminho().contains("companheiro-modelos");
             int codigo = chamar(jogador, rota, jogo.getId());
             if (codigo != (npc ? 403 : 200)) erros.add("Jogador " + rota.nome() + " -> " + codigo);
 

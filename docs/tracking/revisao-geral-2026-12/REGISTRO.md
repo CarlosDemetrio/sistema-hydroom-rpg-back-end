@@ -731,3 +731,11 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - **BE-94 e BE-98 integrados (ad642009, 112 verdes na junção; 322 H2 e 37 PostgreSQL na ponta).** Vedeta confere a diferença. Próximo: jar de QA com a ascensão e o Vigia no ciclo inteiro.
 - QA lote 3 parte 1 (Vigia): Sessão, dados, detalhe em 21 listas e criação passaram. F1: "Recuperamos o que você tinha preenchido" com formulário vazio, com o Esmeril.
 - FE-112 APROVADO e integrado nas telas. QA ligado com a ascensão (qa-lote3.jar) sobre o banco antigo ficha_ux.
+- FE-97 construído (45e178f2). Decisão: lista de até 2 colunas mantém o teto de 720 com o painel aberto; listas do jogo com 40rem; a meta de vão vira "não piorar"; 56% de altura com a escada aceito. Depois 3a Cotovia e FE-98.
+- BE-95 integrado (entrada direta). Ferrolheiro só espera a revisão do BE-97.
+- BE-81 integrado (modelos de companheiro). Alento dispensado.
+- BE-81 e BE-95 integrados. BE-97 aprovado, retoques com o Ferrolheiro. FE-97 final (75721b8f): Regras em três colunas; 3a Cotovia. PADROES-UI com a largura por tipo de tela.
+- BE-94 final APROVADO (Vedeta). Obelisco dispensado.
+- FE-115 APROVADO e integrado em fix/fe-juncao-7 (a pasta das telas só avança quando o Vigia terminar). Ourives dispensado.
+- FE-161 integrado em fix/fe-juncao-7. Usar sempre o ngc na junção: o tsc não vê erro de template.
+- **BE-72 APROVADO e integrado** (conexão das IAs pelo login). Caduceu dispensado. A IA segue desligada; porteiro e painel só com o roteiro local.

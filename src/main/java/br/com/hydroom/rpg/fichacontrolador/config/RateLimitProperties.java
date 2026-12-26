@@ -48,6 +48,12 @@ public class RateLimitProperties {
     /** Propostas de cada conexão de IA: cada uma executa o lote inteiro para fazer a prévia. */
     private EndpointConfig mcpPropostas = new EndpointConfig(10, Duration.ofMinutes(1));
 
+    /** Troca, renovação e desligamento de token das IAs, por IP. */
+    private EndpointConfig iaToken = new EndpointConfig(600, Duration.ofMinutes(1));
+
+    /** Registro automático de IA, por IP. */
+    private EndpointConfig iaRegistro = new EndpointConfig(10, Duration.ofHours(1));
+
     @Data
     public static class EndpointConfig {
         /**

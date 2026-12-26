@@ -86,7 +86,8 @@ public class RegrasJogoService {
                 partes.danoMembroAfetaVidaTotal(), ligadas,
                 partes.modoCustoVantagem(),
                 efetivos.vida(), efetivos.essencia(), efetivos.carga(), partes.subirNivelRecupera(),
-                partes.dadoTeste(), partes.evolucaoCompanheiro(), partes.limiteCompanheiros());
+                partes.dadoTeste(), partes.evolucaoCompanheiro(), partes.limiteCompanheiros(),
+                partes.entradaComAprovacao());
     }
 
     /** Recalcula as fichas só quando algo mudou de fato. */
@@ -117,6 +118,8 @@ public class RegrasJogoService {
         Boolean recupera = request.subirNivelRecupera();
         boolean mudaRecupera = recupera != null && recupera != antes.subirNivelRecupera();
 
+        Boolean aprovacao = request.entradaComAprovacao();
+        boolean mudaEntrada = aprovacao != null && aprovacao != antes.entradaComAprovacao();
         EvolucaoCompanheiro evolucao = request.evolucaoCompanheiro();
         boolean mudaEvolucao = evolucao != null && evolucao != antes.evolucaoCompanheiro();
         boolean voltaAoNivelDoDono = mudaEvolucao && evolucao == EvolucaoCompanheiro.NIVEL_DO_DONO;
@@ -152,7 +155,8 @@ public class RegrasJogoService {
                 .anyMatch(parte -> !SEM_RECALCULO.contains(parte)) || mudaVida || mudaPapel;
 
         if (mudaCalculo || mudaParte || mudaDado || mudaModo || mudaRecupera
-                || mudaEvolucao || mudaLimite || !escolhas.isEmpty()) {
+                || mudaEvolucao || mudaLimite || mudaEntrada
+                || !escolhas.isEmpty()) {
             // Trocar a evolução espera o XP que está sendo dado, e trava todas, na ordem, antes de gravar a primeira
             if (mudaModo || mudaEvolucao) {
                 esperarCompras(jogoId);
@@ -171,6 +175,9 @@ public class RegrasJogoService {
             }
             if (mudaRecupera) {
                 regras.setSubirNivelRecupera(recupera);
+            }
+            if (mudaEntrada) {
+                regras.setEntradaComAprovacao(aprovacao);
             }
             if (mudaDado) {
                 regras.setDadoTeste(dado);

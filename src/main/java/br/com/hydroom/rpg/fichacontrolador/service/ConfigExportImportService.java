@@ -2,6 +2,9 @@ package br.com.hydroom.rpg.fichacontrolador.service;
 
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.AptidaoRequisitoRequest;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.AptidaoRequisitoService;
+import br.com.hydroom.rpg.fichacontrolador.repository.CompanheiroModeloConfigRepository;
+import br.com.hydroom.rpg.fichacontrolador.model.CompanheiroModeloConfig;
+import br.com.hydroom.rpg.fichacontrolador.model.CompanheiroModeloAtributo;
 import br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.CondicaoConfiguracaoService;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.HabilidadeConfigService;
@@ -117,6 +120,7 @@ public class ConfigExportImportService {
     private final ItemRequisitoRepository itemRequisitoRepository;
     private final HabilidadeConfigRepository habilidadeRepository;
     private final NpcDificuldadeConfigRepository npcRepository;
+    private final CompanheiroModeloConfigRepository companheiroModeloRepository;
     private final AtributoConfiguracaoService atributoService;
     private final BonusConfiguracaoService bonusService;
     private final SiglaValidationService siglaValidationService;
@@ -425,6 +429,17 @@ public class ConfigExportImportService {
                                 .toList()))
                 .toList();
 
+        var modelosCompanheiro = ativos(companheiroModeloRepository.findByJogoIdOrderByOrdemExibicao(jogoId)).stream()
+                .map(m -> new ConfigExportResponse.CompanheiroModeloExport(
+                        m.getNome(), m.getDescricao(), m.getOrdemExibicao(),
+                        ativos(m.getValoresAtributo()).stream()
+                                .map(v -> new ConfigExportResponse.ModeloAtributoExport(
+                                        nome(nomesAtributos, v.getAtributoConfig(), AtributoConfig::getId),
+                                        v.getValorBase(), v.getPorNivel()))
+                                .filter(v -> v.atributoNome() != null)
+                                .toList()))
+                .toList();
+
         PartesDoJogo partes = partesDoJogoService.doJogo(jogoId);
         var regras = new ConfigExportResponse.RegrasExport(
                 partes.desligadas().stream().map(Enum::name).sorted().toList(),
@@ -452,7 +467,7 @@ public class ConfigExportImportService {
                 dadosProspeccao, generos, indoles, membrosCorpo, niveis,
                 presencas, racas, vantagens,
                 categorias, pontosVantagem, raridades, tiposItem, itens, habilidades, dificuldadesNpc,
-                regras, moedas, exportarCondicoes(jogoId)
+                regras, moedas, exportarCondicoes(jogoId), modelosCompanheiro
         );
     }
 
@@ -811,6 +826,28 @@ public class ConfigExportImportService {
                     });
         }
 
+        for (var item : request.modelosCompanheiro()) {
+            gravar(CompanheiroModeloConfig.class, jogoId, "nome", item.nome(), item, CompanheiroModeloConfig.builder()
+                    .jogo(jogo)
+                    .nome(item.nome())
+                    .descricao(item.descricao())
+                    .ordemExibicao(ou(item.ordemExibicao(), 0))
+                    .build(), companheiroModeloRepository::save)
+                    .ifPresent(modelo -> {
+                        for (var valor : lista(item.valoresAtributo())) {
+                            AtributoConfig atributo = buscar(atributos, valor.atributoNome());
+                            if (atributo != null) {
+                                modelo.getValoresAtributo().add(CompanheiroModeloAtributo.builder()
+                                        .companheiroModeloConfig(modelo)
+                                        .atributoConfig(atributo)
+                                        .valorBase(ou(valor.valorBase(), 0))
+                                        .porNivel(ou(valor.porNivel(), 0))
+                                        .build());
+                            }
+                        }
+                    });
+        }
+
         importarRegras(jogoId, request.regras());
 
         log.info("Configurações importadas para o jogo ID={}", jogoId);
@@ -974,6 +1011,8 @@ public class ConfigExportImportService {
                     "requisitos", "item_requisitos.item_config_id"),
             NpcDificuldadeConfig.class, Map.of(
                     "valoresAtributo", "npc_dificuldade_atributo.npc_dificuldade_config_id"),
+            CompanheiroModeloConfig.class, Map.of(
+                    "valoresAtributo", "companheiro_modelo_atributo.companheiro_modelo_config_id"),
             CondicaoConfig.class, Map.of(
                     "efeitos", "condicao_efeitos.condicao_config_id"),
             AptidaoConfig.class, Map.of(

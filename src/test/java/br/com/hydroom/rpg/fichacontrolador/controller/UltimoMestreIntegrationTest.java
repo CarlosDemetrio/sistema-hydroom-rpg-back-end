@@ -67,10 +67,9 @@ class UltimoMestreIntegrationTest extends ContratoMvcTestBase {
         como(segundo, delete("/api/v1/jogos/{j}/participantes/{p}", jogo.getId(), doMestre().getId()))
                 .andExpect(status().isNoContent());
 
-        Long pedido = ((Number) ler(como(mestre, post("/api/v1/jogos/{j}/participantes/solicitar", jogo.getId()))
-                .andExpect(status().isCreated()), "$.id")).longValue();
-        como(segundo, put("/api/v1/jogos/{j}/participantes/{p}/aprovar", jogo.getId(), pedido))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.role").value("JOGADOR"));
+        como(mestre, post("/api/v1/jogos/{j}/participantes/solicitar", jogo.getId()))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.role").value("JOGADOR")).andExpect(jsonPath("$.status").value("APROVADO"));
 
         como(mestre, get("/api/v1/jogos/{j}/config/export", jogo.getId())).andExpect(status().isForbidden());
     }

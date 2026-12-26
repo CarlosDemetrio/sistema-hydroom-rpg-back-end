@@ -64,6 +64,11 @@ public class ConexaoIa extends BaseEntity {
     @Column(name = "cliente_id", length = 255)
     private String clienteId;
 
+    /** Só em OAUTH: a autorização que guarda os tokens. É apagada quando a conexão é revogada. */
+    @JsonIgnore
+    @Column(name = "autorizacao_id", length = 100)
+    private String autorizacaoId;
+
     @Column(name = "expira_em", nullable = false)
     private LocalDateTime expiraEm;
 

@@ -747,3 +747,5 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - **Suíte inteira do servidor VERDE em bd0bd7de** (2491 testes, 0 falhas, 7 pulados). Falta: FE-169, suíte das telas, varredura, cópia do banco.
 - FE-97: produção aprovada; 1 ajuste só no teste (dublê do toast sem `success`). Fica para o lote seguinte, com QA das telas de computador.
 - FE-169 entregue (43c03532), juntando.
+- FE-169 integrado (86ad6c4b, 248 verdes). Suíte das telas rodando; Vigia com o passe final curto do lote (jar bd0bd7de).
+- FE-140 entregue (01c4662e, 20e9efc7, 15dcf89a, 6dabb790; 380 verdes): telas de companheiros, lote seguinte. 3a com a Vedeta depois do FE-92. FE-141 em construção.

@@ -997,3 +997,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-199 (Glória no alto da ficha) entregue: 41470c3b, 246/246. BE-120 (cena e grupos) entregue: a2cca38b, 34/0. BE-124 junto em fix/be-juncao-11: b879510a.
 - Dono, classes por raça: uma raça por vez, rivalidades e contrapontos, Atlas = titãs, Ikarúz = ex-aliados dos 12 deuses.
 - Sangue Real: rodada separada depois das classes por raça, um para cada raça, classe a mais (BE-128/FE-202).
+- FE-200 (ficha preenchida para imprimir) integrada em fix/fe-juncao-11: vai na 1ª publicação. Vazias em construção.

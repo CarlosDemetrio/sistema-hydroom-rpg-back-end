@@ -12,3 +12,6 @@ Tamanhos: 390 px primeiro, depois 1440 no que for novo. Escuro e claro: ao menos
 7. **Fumaça.** Criar personagem do zero até finalizar; equipar item com bônus e ver a ficha mudar; renascer e desfazer.
 
 Entrega: por item, passou / não passou, com print do que falhar; impedimentos primeiro. Achou impedimento: grave na hora num arquivo próprio e continue.
+
+## Acrescentado: ficha para imprimir (FE-200)
+Com uma ficha real de nível alto e outra de nível 1, em 390 e 1440, 2 temas: "Imprimir ou salvar em PDF" abre as folhas já preenchidas; números iguais aos da tela; nada cortado nem folha em branco; "Economizar tinta" e a escolha das partes ficam guardadas; anotação que o jogador não vê só sai se o Mestre marcar, e o jogador nunca a recebe.

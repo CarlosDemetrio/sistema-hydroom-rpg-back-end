@@ -708,3 +708,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - BE-95 entregue (a4330cc1, 5ec89b70, 07b3b224): a falha do Custo de vantagem já está corrigida na principal (cfc153e8, era só o teste). Revisão Opus com a Vedeta, na frente do BE-81. Ferrolheiro segue no BE-97.
 - FE-163 (d1000) APROVADO (Cotovia, 74d48ff8); integra junto dos ajustes de cor do FE-159. Conferir na junção o pacote inicial das telas (317,6 → 346,1 kB).
 - BE-72: códigos, tokens e state só em resumo no banco (5f692a11; 125 H2 e 78 PostgreSQL; teste lê todas as tabelas). Revisão de segurança com o Ferrete, depois do BE-64. Sabiá pode provar a tela do FE-105 contra esse servidor.
+- BE-64: 3a do Ferrete com 2 ajustes (desfazer exclusão de aptidão pela IA; trava ao trocar condições), com a Escora. Desfazer com condição: recusa com frase clara, decisão do Orquestrador. Segredo não vaza em nenhuma leitura.

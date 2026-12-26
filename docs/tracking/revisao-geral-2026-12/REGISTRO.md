@@ -822,3 +822,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-165 APROVADO sem o download (Cotovia). Pendência: BE-104 (Escora), foto do item no equipamento inicial, e a tela correspondente (Tabuleiro).
 - Lote 5: consertos da gaveta (80920fb0) e das barras (7ff9ae17) na junção; suíte, 3a e QA finais em curso.
 - Lote 5 congelado de novo: a08ba830 (origem 2b04301b, suíte 5308 verdes). FE-89 parte 2 integrado em fix/fe-juncao-7, lote 6. Junções das telas passam a rodar "npm run tipos".
+- BE-103 (3a Vedeta): 3 ajustes; o filtro em vantagem liberava compra bloqueada pelo BE-3. Pacote corrigido, conserto provado, Escora aplica. Build de produção do lote 5 verde; 3a final da Cotovia aprovada; falta o Vigia.

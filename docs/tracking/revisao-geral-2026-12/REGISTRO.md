@@ -862,3 +862,19 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - **LOTE 6 NO AR, 26/12 04:1x: servidor dcc5fa25, telas 7e5c78d7** (origem f0eaf756). QA do Vigia PODE PUBLICAR, 41 s fora, conferido pelo Cais. Volta: servidor cf09eb1e (`ficha-api-volta:cf09eb1e`), telas a08ba830; cópia ficha-20261226-070925Z.dump.
 - Fila do QA: só reordenar com outro Mestre editando repete a ordem; aviso "Não foi salvo" cobre o Nome em 390; "Ficha não encontrada: 64" mostra número interno; pacote-regras pedido duas vezes ao abrir configuração.
 - OPS-14 (ajuste no Worker, detalhes em local/): Builder BE - Berimbau; 3a e prova no ar com o Cais.
+- Itens e kits sobre a linha principal: servidor 30f00ff0 (2605 verdes), telas 582d0080 (5599 verdes). QA com o Vigia (qa-itens.jar). Publicar só com o ok do dono.
+- **OPS-14 NO AR, 26/12 04:4x** (main do back 304addcc, telas 7e5c78d7 sem mudança; servidor segue dcc5fa25, igual em código). Os limites voltaram a contar por pessoa também pelo endereço principal; provado com pedido marcado e pelo contador. Volta: republicar o Worker a partir de dcc5fa25.
+- FE-174 (observações do QA do lote 6): Builder FE - Bandolim, branch fix/fe-observacoes-lote6. Cópias de trabalho integradas do back retiradas, branches mantidas.
+- Itens e kits: QA do Vigia PRONTO, sem impedimentos. Texto das poções acertado na feat/be-itens-padrao. FE-175 (retoques): Builder FE - Zabumba, branch fix/fe-itens-retoques.
+- Decisão que falta ao dono: em jogo antigo com preço em Ouro, "Trazer" arredonda para cima (Tocha e Flecha, 1 Prata, viram 1 Ouro; 44 dos 150 itens).
+- FE-174 entregue (08d8d095 a 1d0eb3d4, 794 verdes): 3a Revisor - Cavaquinho (Opus). Aceito: texto do Diário copiável na ficha excluída; faixas de carga conferem pela rota própria. Complemento: aviso repetido sobre "Ficha indisponível".
+- FE-175 entregue (da5fc141 a ebec9e67, 359 verdes): item 3 desfeito (limite 0 = sem limite no servidor); depois 3a Cavaquinho.
+- FE-174 (3a Cavaquinho): 3 ajustes pequenos aceitos, mais o role repetido e as frases com ID à vista. Bandolim.
+- FE-175 final entregue (b21d43a3): 3a Cavaquinho.
+- FE-175 (3a Cavaquinho): 2 ajustes pequenos, Zabumba. Foco de mago é FERRAMENTA e fica fora do "Equipar tudo"; equipa-se um a um.
+- FE-175 APROVADO (Cavaquinho, 0a720b23). Falta só o teste da ligação janela-store.
+- FE-174 ajustes entregues (e3a55f1f a 4ce10257, 860 verdes): 3a final Cavaquinho.
+- FE-175 completo na feat/fe-itens-kits (6d46f6eb); Zabumba dispensado. Itens e kits: telas 6d46f6eb, servidor c58f060c.
+- FE-174 APROVADO e integrado (com ajuste meu num teste que não montava o MessageService). Lote 7 (só telas) congelado: c428e133, origem 19a71970, suíte verde. Falta o Vigia.
+- Lote 7: Vigia PODE PUBLICAR, mas SEGURADO por mim: em 1280 Configurações voltou a ~25 pedidos (lote 6 tinha 6). FE-176 aberto (fix/fe-config-pedidos, wt-fe-config).
+- 26/12: dono respondeu "pode subir tudo": itens e kits (150 itens, 13 kits) aprovados para o ar, junto com o lote 7. Ordem: servidor, depois telas. Baixar os 156 ícones e mexer no Coolify NÃO estão incluídos.

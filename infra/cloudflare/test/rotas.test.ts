@@ -156,3 +156,17 @@ test("repasse leva a chave da IA, os cabeçalhos Mcp- e o corpo do POST como vie
 	assert.equal(saida.headers.get("mcp-protocol-version"), "2025-06-18");
 	assert.equal(await saida.text(), '{"jsonrpc":"2.0"}');
 });
+
+test("repasse ao servidor próprio leva em x-real-ip o endereço que a Cloudflare informou, por cima do que veio de fora", () => {
+	const saida = pedidoParaOServidor(
+		pedido("/api/v1/jogos", { "cf-connecting-ip": "203.0.113.7", "x-real-ip": "203.0.113.9", "x-forwarded-for": "203.0.113.10" }),
+		"https://api.example",
+	);
+	assert.equal(saida.headers.get("x-real-ip"), "203.0.113.7");
+	assert.equal(saida.headers.get("x-forwarded-for"), null);
+});
+
+test("repasse ao servidor próprio sem o endereço da Cloudflare fica sem x-real-ip", () => {
+	const saida = pedidoParaOServidor(pedido("/api/v1/jogos", { "x-real-ip": "203.0.113.9" }), "https://api.example");
+	assert.equal(saida.headers.get("x-real-ip"), null);
+});

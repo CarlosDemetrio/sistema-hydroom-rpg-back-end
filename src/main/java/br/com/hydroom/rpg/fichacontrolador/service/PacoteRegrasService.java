@@ -194,7 +194,8 @@ public class PacoteRegrasService {
                 partes.evolucaoCompanheiro(),
                 partes.limiteCompanheiros(),
                 requisitosDeAptidao.doJogo(jogoId),
-                badalares.listar(jogoId));
+                // Receita é do Mestre; a habilidade pronta já leva os nomes
+                mestre ? badalares.listar(jogoId) : List.of());
     }
 
     /** Mesma saída de buscar dono por dono: na ordem dos donos e, em cada um, na ordem recebida. */

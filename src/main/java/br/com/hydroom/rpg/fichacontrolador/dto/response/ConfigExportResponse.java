@@ -366,7 +366,9 @@ public record ConfigExportResponse(
 
     public record BadalarExport(
             String nome, String descricao, br.com.hydroom.rpg.fichacontrolador.model.enums.TipoBadalar tipo,
-            Integer custoAtivacao, Integer custoTurno, String bonusUsados, String bonusConcedido,
+            @jakarta.validation.constraints.Min(0) @jakarta.validation.constraints.Max(999) Integer custoAtivacao,
+            @jakarta.validation.constraints.Min(0) @jakarta.validation.constraints.Max(999) Integer custoTurno,
+            String bonusUsados, String bonusConcedido,
             String efeitoEscala, String contramedida, String treino, Integer ordemExibicao) {}
 
     public record DificuldadeNpcExport(

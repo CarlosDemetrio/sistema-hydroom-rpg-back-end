@@ -31,15 +31,15 @@ public class BadalarController {
     private final BadalarConfigMapper mapper;
 
     @GetMapping("/configuracoes/badalares")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('JOGO', #jogoId)")
-    @Operation(summary = "Listar os Badalares de um jogo")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('JOGO', #jogoId)")
+    @Operation(summary = "Listar os Badalares de um jogo (apenas o Mestre)")
     public ResponseEntity<List<BadalarResponse>> listar(@RequestParam Long jogoId) {
         return ResponseEntity.ok(service.listar(jogoId).stream().map(mapper::toResponse).toList());
     }
 
     @GetMapping("/configuracoes/badalares/{id}")
-    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('BADALAR', #id)")
-    @Operation(summary = "Buscar um Badalar")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('BADALAR', #id)")
+    @Operation(summary = "Buscar um Badalar (apenas o Mestre)")
     public ResponseEntity<BadalarResponse> buscar(@PathVariable Long id) {
         return ResponseEntity.ok(mapper.toResponse(service.buscarPorId(id)));
     }

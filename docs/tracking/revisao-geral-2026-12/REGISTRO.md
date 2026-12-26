@@ -727,3 +727,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-112 itens 6 e 7 entregue (a68bf8de): bônus com dado na Sessão e na Ficha. 3a Cotovia. Ourives segue no FE-115. Essência a 1030 px em 390 com 1 condição: o rodapé cobre; ver com o QA.
 - FE-161 entregue (cd59f62a, 412 verdes): achados do teste de uso na criação. Aceitos: carga vinda do servidor, NPC abre nos atributos como antes. 3a Cotovia depois do FE-112; Esmeril segue no FE-162.
 - BE-72 final (f576b0e4; 197 H2 e 92 PostgreSQL): 3 reforços, login novo não reabre autorização antiga, destino em JSON. Falta o Ferrete olhar só a diferença (mexe na falha do login do site); depois integrar. Sabiá liberada para a prova final.
+- FE-161: 3a com 2 ajustes (Próximo não prende quem o Mestre reduziu; peso relido na Revisão), com o Esmeril junto do FE-162.

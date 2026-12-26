@@ -983,3 +983,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - Pedido do dono: bônus e efeito especial por raridade nos itens prontos (BE-125/FE-198 em LOTE-11.md). Jabuticaba pega depois das magias.
 - FE-199 (Glória à vista) anotado; Paineira pega depois do FE-192.
 - FE-192 integrado em fix/fe-juncao-11 (ca6cb577), 638/638 nos specs. Revisão: Cajazeira. Paineira no FE-199.
+- Magias mais fortes entregues (24 das 156 mudaram; conflito com preparo, 1 rodada, D10 por 2 níveis). Umbuzeiro avisado para copiar de novo. Jabuticaba no BE-125/FE-198.

@@ -973,7 +973,7 @@
       "nivelMinimo": 1,
       "evoluiDe": null,
       "custoEssencia": null,
-      "danoEfeito": "1d4 de som",
+      "danoEfeito": "2d8 de som",
       "descricao": "Um assobio agudo que fere como lâmina. O alvo precisa estar ao alcance da sua voz.\nJogada: B.B.M · Alcance: 15 m",
       "tags": [
         "ataque",
@@ -1018,8 +1018,8 @@
       "nivelMinimo": 8,
       "evoluiDe": "Nota Cortante",
       "custoEssencia": 4,
-      "danoEfeito": "2d6 de perfuração",
-      "descricao": "Espinhos brotam do chão no ritmo da música. O alvo não anda até a sua próxima vez.\nJogada: B.B.M · Alcance: 15 m · Duração: até a sua próxima vez · Sem gastar essência: 1d6",
+      "danoEfeito": "4d6 de perfuração",
+      "descricao": "Espinhos brotam do chão no ritmo da música. O alvo não anda até a sua próxima vez.\nJogada: B.B.M · Alcance: 15 m · Duração: até a sua próxima vez · Sem gastar essência: 2d8",
       "tags": [
         "ataque",
         "música",
@@ -1062,9 +1062,9 @@
       ],
       "nivelMinimo": 17,
       "evoluiDe": "Acorde de Espinhos",
-      "custoEssencia": 8,
-      "danoEfeito": "3d6 de contusão em área",
-      "descricao": "Cipós chicoteiam um círculo de 4 metros de raio. Os inimigos atingidos não andam até a sua próxima vez.\nJogada: B.B.M · Alcance: 20 m · Duração: até a sua próxima vez · Sem gastar essência: 1d8",
+      "custoEssencia": 11,
+      "danoEfeito": "8d10 de contusão em área",
+      "descricao": "Cipós chicoteiam os inimigos num círculo de 4 metros de raio. Eles não andam até a sua próxima vez.\nJogada: não precisa · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: 20 m · Duração: até a sua próxima vez · Sem gastar essência: 3d8 em 1 alvo, com B.B.M e sem preparo",
       "tags": [
         "ataque",
         "área",
@@ -1109,9 +1109,9 @@
       ],
       "nivelMinimo": 26,
       "evoluiDe": "Dança dos Cipós",
-      "custoEssencia": 12,
-      "danoEfeito": "5d6 de som em área",
-      "descricao": "Cada árvore, bicho e pedra canta com você num círculo de 5 metros de raio. Os inimigos atingidos ficam Atordoados.\nJogada: B.B.M · Alcance: 25 m · Duração: 1 rodada · Sem gastar essência: 2d6",
+      "custoEssencia": 17,
+      "danoEfeito": "12d10 de som em área",
+      "descricao": "Cada árvore, bicho e pedra canta com você num círculo de 5 metros de raio. Os inimigos ali ficam Atordoados.\nJogada: não precisa · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: 25 m · Duração: 1 rodada · Sem gastar essência: 4d8 em 1 alvo, com B.B.M e sem preparo",
       "tags": [
         "ataque",
         "área",
@@ -1159,8 +1159,8 @@
       "nivelMinimo": 35,
       "evoluiDe": null,
       "custoEssencia": 22,
-      "danoEfeito": "3d6 por rodada em área",
-      "descricao": "A terra reconhece o herdeiro e obedece, num círculo de 10 metros em volta de você. A cada rodada, os inimigos ali levam 3d6 e os aliados recuperam 1d8 de vida.\nJogada: B.B.M · Alcance: 10 m em volta · Duração: 3 rodadas · Limite: 1 vez por combate",
+      "danoEfeito": "14d10 em área, depois 2d6 por rodada",
+      "descricao": "A terra obedece ao herdeiro num círculo de 10 metros em volta de você, e os inimigos ali levam 14d10. A cada rodada seguinte, eles levam 2d6 e os aliados ali recuperam 1d8 de vida.\nJogada: não precisa · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: 10 m em volta · Duração: 3 rodadas · Limite: 1 vez por combate",
       "tags": [
         "área",
         "natureza",
@@ -1176,7 +1176,7 @@
       "nivelMinimo": 1,
       "evoluiDe": null,
       "custoEssencia": null,
-      "danoEfeito": "1d4 de energia",
+      "danoEfeito": "2d8 de energia",
       "descricao": "Um ponto de luz sai da ponta dos seus dedos e acerta o alvo.\nJogada: B.B.M · Alcance: 15 m",
       "tags": [
         "ataque",
@@ -1221,8 +1221,8 @@
       "nivelMinimo": 8,
       "evoluiDe": "Centelha Arcana",
       "custoEssencia": 4,
-      "danoEfeito": "2d6 de fogo",
-      "descricao": "Uma lança de chamas voa em linha reta até o alvo. Ela acende o que for de palha, pano ou madeira seca.\nJogada: B.B.M · Alcance: 20 m · Sem gastar essência: 1d6",
+      "danoEfeito": "4d6 de fogo",
+      "descricao": "Uma lança de chamas voa em linha reta até o alvo. Ela acende o que for de palha, pano ou madeira seca.\nJogada: B.B.M · Alcance: 20 m · Sem gastar essência: 2d8",
       "tags": [
         "ataque",
         "fogo"
@@ -1265,9 +1265,9 @@
       ],
       "nivelMinimo": 17,
       "evoluiDe": "Lança de Fogo",
-      "custoEssencia": 8,
-      "danoEfeito": "3d6 de fogo em área",
-      "descricao": "A esfera estoura num círculo de 4 metros de raio. Uma jogada vale para todos ali dentro, amigos também.\nJogada: B.B.M · Alcance: 25 m · Sem gastar essência: 1d8",
+      "custoEssencia": 11,
+      "danoEfeito": "9d10 de fogo em área",
+      "descricao": "A esfera cresce nas suas mãos e estoura num círculo de 4 metros de raio. Ela acerta todos ali dentro, amigos também.\nJogada: não precisa · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: 25 m · Sem gastar essência: 3d8 em 1 alvo, com B.B.M e sem preparo",
       "tags": [
         "ataque",
         "área",
@@ -1310,9 +1310,9 @@
       ],
       "nivelMinimo": 26,
       "evoluiDe": "Esfera Ardente",
-      "custoEssencia": 12,
-      "danoEfeito": "5d6 de fogo em linha",
-      "descricao": "Uma faixa de fogo corta o chão. Ela continua acesa por 2 rodadas, e quem pisar nela leva 2d6.\nJogada: B.B.M · Alcance: linha de 15 m · Duração: 2 rodadas · Sem gastar essência: 2d6",
+      "custoEssencia": 17,
+      "danoEfeito": "13d10 de fogo em linha",
+      "descricao": "Uma faixa de fogo corta o chão e acerta todos que estão nela. Ela continua acesa por 2 rodadas, e quem pisar ali leva 2d6.\nJogada: não precisa · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: linha de 15 m · Duração: 2 rodadas · Sem gastar essência: 4d8 em 1 alvo, com B.B.M e sem preparo",
       "tags": [
         "ataque",
         "área",
@@ -1357,8 +1357,8 @@
       "nivelMinimo": 35,
       "evoluiDe": null,
       "custoEssencia": 22,
-      "danoEfeito": "8d6 de fogo em área",
-      "descricao": "Você chama uma estrela pelo nome e ela cai, num círculo de 8 metros de raio. Os inimigos atingidos ficam Caídos.\nJogada: B.B.M · Alcance: 50 m · Limite: 1 vez por combate",
+      "danoEfeito": "18d10 de fogo em área",
+      "descricao": "Você chama uma estrela pelo nome e ela cai, num círculo de 8 metros de raio. Os inimigos ali ficam Caídos.\nJogada: não precisa · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: 50 m · Limite: 1 vez por combate",
       "tags": [
         "ataque",
         "área",
@@ -1374,7 +1374,7 @@
       "nivelMinimo": 1,
       "evoluiDe": null,
       "custoEssencia": null,
-      "danoEfeito": "1d4 de raio",
+      "danoEfeito": "2d8 de raio",
       "descricao": "A energia escapa da sua mão antes de você pensar. Ela acerta um alvo que você vê.\nJogada: B.B.M · Alcance: 12 m",
       "tags": [
         "ataque",
@@ -1419,8 +1419,8 @@
       "nivelMinimo": 8,
       "evoluiDe": "Faísca Nervosa",
       "custoEssencia": 4,
-      "danoEfeito": "2d6 de raio e 1d6 no segundo",
-      "descricao": "O raio acerta um alvo e salta para outro a até 5 metros dele. Uma jogada vale para os dois.\nJogada: B.B.M · Alcance: 15 m · Sem gastar essência: 1d6",
+      "danoEfeito": "4d6 de raio e 2d6 no segundo",
+      "descricao": "O raio acerta um alvo e salta para outro a até 5 metros dele. Uma jogada vale para os dois.\nJogada: B.B.M · Alcance: 15 m · Sem gastar essência: 2d8",
       "tags": [
         "ataque",
         "raio"
@@ -1463,12 +1463,13 @@
       ],
       "nivelMinimo": 17,
       "evoluiDe": "Raio Bifurcado",
-      "custoEssencia": 8,
-      "danoEfeito": "4d6, 3d6, 2d6 e 1d6 de raio",
-      "descricao": "O raio salta por até 4 inimigos, cada um a até 5 metros do anterior, e enfraquece a cada salto. Uma jogada vale para todos.\nJogada: B.B.M · Alcance: 20 m · Sem gastar essência: 1d8",
+      "custoEssencia": 11,
+      "danoEfeito": "8d10 de raio em até 4 inimigos",
+      "descricao": "O raio salta por até 4 inimigos, cada um a até 5 metros do anterior. Todos levam o dano inteiro.\nJogada: não precisa · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: 20 m · Sem gastar essência: 3d8 em 1 alvo, com B.B.M e sem preparo",
       "tags": [
         "ataque",
-        "raio"
+        "raio",
+        "área"
       ]
     },
     {
@@ -1507,12 +1508,13 @@
       ],
       "nivelMinimo": 26,
       "evoluiDe": "Corrente Viva",
-      "custoEssencia": 12,
-      "danoEfeito": "7d6 de raio",
-      "descricao": "Você segura um temporal inteiro e o descarrega num alvo só. Ele fica Atordoado.\nJogada: B.B.M · Alcance: 20 m · Duração: 1 rodada · Sem gastar essência: 2d6",
+      "custoEssencia": 17,
+      "danoEfeito": "12d10 de raio em área",
+      "descricao": "Você segura um temporal inteiro e o descarrega num círculo de 4 metros de raio. Os inimigos ali ficam Atordoados.\nJogada: não precisa · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: 20 m · Duração: 1 rodada · Sem gastar essência: 4d8 em 1 alvo, com B.B.M e sem preparo",
       "tags": [
         "ataque",
-        "raio"
+        "raio",
+        "área"
       ]
     },
     {
@@ -1551,8 +1553,8 @@
       "nivelMinimo": 35,
       "evoluiDe": null,
       "custoEssencia": 22,
-      "danoEfeito": "10d6 de raio e 4d6 em volta",
-      "descricao": "Por um instante, você é o próprio trovão. O alvo leva 10d6, e os outros inimigos a até 5 metros dele levam 4d6.\nJogada: B.B.M · Alcance: 30 m · Limite: 1 vez por combate",
+      "danoEfeito": "20d10 de raio e 16d10 em volta",
+      "descricao": "Por um instante, você é o próprio trovão. O alvo leva 20d10, e os outros inimigos a até 5 metros dele levam 16d10.\nJogada: não precisa · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: 30 m · Limite: 1 vez por combate",
       "tags": [
         "ataque",
         "área",
@@ -1568,7 +1570,7 @@
       "nivelMinimo": 1,
       "evoluiDe": null,
       "custoEssencia": null,
-      "danoEfeito": "1d4 de frio",
+      "danoEfeito": "2d8 de frio",
       "descricao": "Uma mão pálida aparece ao lado do alvo e encosta nele.\nJogada: B.B.M · Alcance: 12 m",
       "tags": [
         "ataque",
@@ -1613,8 +1615,8 @@
       "nivelMinimo": 8,
       "evoluiDe": "Toque Gelado",
       "custoEssencia": 4,
-      "danoEfeito": "2d6 de frio, recupera 1d6",
-      "descricao": "Você puxa o calor do alvo para si. Se acertar, recupera 1d6 de vida.\nJogada: B.B.M · Alcance: 12 m · Sem gastar essência: 1d6",
+      "danoEfeito": "4d6 de frio, recupera 1d6",
+      "descricao": "Você puxa o calor do alvo para si. Se acertar, recupera 1d6 de vida.\nJogada: B.B.M · Alcance: 12 m · Sem gastar essência: 2d8",
       "tags": [
         "ataque",
         "frio",
@@ -1658,13 +1660,14 @@
       ],
       "nivelMinimo": 17,
       "evoluiDe": "Sede de Vida",
-      "custoEssencia": 8,
-      "danoEfeito": "4d6 de frio, recupera 1d8",
-      "descricao": "Braços gelados saem do chão e seguram o alvo, que não anda até a sua próxima vez. Se acertar, você recupera 1d8 de vida.\nJogada: B.B.M · Alcance: 20 m · Duração: até a sua próxima vez · Sem gastar essência: 1d8",
+      "custoEssencia": 11,
+      "danoEfeito": "8d10 de frio em área, recupera 1d8",
+      "descricao": "Braços gelados saem do chão num círculo de 4 metros de raio, e os inimigos ali não andam até a sua próxima vez. Se atingir ao menos um, você recupera 1d8 de vida.\nJogada: não precisa · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: 20 m · Duração: até a sua próxima vez · Sem gastar essência: 3d8 em 1 alvo, com B.B.M e sem preparo",
       "tags": [
         "ataque",
         "frio",
-        "controle"
+        "controle",
+        "área"
       ]
     },
     {
@@ -1704,9 +1707,9 @@
       ],
       "nivelMinimo": 26,
       "evoluiDe": "Mão da Cova",
-      "custoEssencia": 12,
-      "danoEfeito": "4d6 de frio em área, recupera 2d8",
-      "descricao": "O frio varre um círculo de 5 metros de raio. Se acertar ao menos um inimigo, você recupera 2d8 de vida.\nJogada: B.B.M · Alcance: 25 m · Sem gastar essência: 2d6",
+      "custoEssencia": 17,
+      "danoEfeito": "12d10 de frio em área, recupera 2d8",
+      "descricao": "O frio varre os inimigos num círculo de 5 metros de raio. Se atingir ao menos um, você recupera 2d8 de vida.\nJogada: não precisa · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: 25 m · Sem gastar essência: 4d8 em 1 alvo, com B.B.M e sem preparo",
       "tags": [
         "ataque",
         "área",
@@ -1753,8 +1756,8 @@
       "nivelMinimo": 35,
       "evoluiDe": null,
       "custoEssencia": 22,
-      "danoEfeito": "7d6 de frio em área",
-      "descricao": "O portão se abre num círculo de 8 metros de raio. Quem cair ali levanta como servo seu por 3 rodadas e ataca com 2d6.\nJogada: B.B.M · Alcance: 30 m · Duração: 3 rodadas · Limite: 1 vez por combate",
+      "danoEfeito": "16d10 de frio em área",
+      "descricao": "O portão se abre e atinge os inimigos num círculo de 8 metros de raio. Quem cair ali levanta como servo seu por 3 rodadas e ataca com 2d6.\nJogada: não precisa · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: 30 m · Duração: 3 rodadas · Limite: 1 vez por combate",
       "tags": [
         "ataque",
         "área",
@@ -1771,8 +1774,8 @@
       "nivelMinimo": 1,
       "evoluiDe": null,
       "custoEssencia": null,
-      "danoEfeito": "1d4 de luz",
-      "descricao": "Você diz uma palavra sagrada e ela queima. Contra mortos-vivos, use 1d6.\nJogada: B.B.M · Alcance: 12 m",
+      "danoEfeito": "2d8 de luz",
+      "descricao": "Você diz uma palavra sagrada e ela queima. Contra mortos-vivos, use 2d10.\nJogada: B.B.M · Alcance: 12 m",
       "tags": [
         "ataque",
         "luz"
@@ -1815,8 +1818,8 @@
       "nivelMinimo": 8,
       "evoluiDe": "Palavra de Luz",
       "custoEssencia": 4,
-      "danoEfeito": "2d6 de luz",
-      "descricao": "Um martelo feito de luz desce sobre o alvo. Ele fica Cego até a sua próxima vez.\nJogada: B.B.M · Alcance: 15 m · Duração: até a sua próxima vez · Sem gastar essência: 1d6",
+      "danoEfeito": "4d6 de luz",
+      "descricao": "Um martelo feito de luz desce sobre o alvo. Ele fica Cego até a sua próxima vez.\nJogada: B.B.M · Alcance: 15 m · Duração: até a sua próxima vez · Sem gastar essência: 2d8",
       "tags": [
         "ataque",
         "luz"
@@ -1858,12 +1861,13 @@
       ],
       "nivelMinimo": 17,
       "evoluiDe": "Martelo de Luz",
-      "custoEssencia": 8,
-      "danoEfeito": "4d6 de luz",
-      "descricao": "A luz pesa mais sobre quem feriu os seus. Se o alvo causou dano a um aliado desde a sua última vez, some 1d6.\nJogada: B.B.M · Alcance: 20 m · Sem gastar essência: 1d8",
+      "custoEssencia": 11,
+      "danoEfeito": "8d10 de luz em área",
+      "descricao": "A luz desce sobre os inimigos num círculo de 4 metros de raio. Quem causou dano a um aliado seu desde a sua última vez leva mais 1d6.\nJogada: não precisa · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: 20 m · Sem gastar essência: 3d8 em 1 alvo, com B.B.M e sem preparo",
       "tags": [
         "ataque",
-        "luz"
+        "luz",
+        "área"
       ]
     },
     {
@@ -1904,9 +1908,9 @@
       ],
       "nivelMinimo": 26,
       "evoluiDe": "Julgamento",
-      "custoEssencia": 12,
-      "danoEfeito": "5d6 de luz em área",
-      "descricao": "O dia nasce num círculo de 6 metros de raio e só queima seus inimigos. Os atingidos ficam Cegos até a sua próxima vez.\nJogada: B.B.M · Alcance: 25 m · Duração: até a sua próxima vez · Sem gastar essência: 2d6",
+      "custoEssencia": 17,
+      "danoEfeito": "12d10 de luz em área",
+      "descricao": "O dia nasce num círculo de 6 metros de raio e só queima seus inimigos. Eles ficam Cegos até a sua próxima vez.\nJogada: não precisa · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: 25 m · Duração: até a sua próxima vez · Sem gastar essência: 4d8 em 1 alvo, com B.B.M e sem preparo",
       "tags": [
         "ataque",
         "área",

@@ -57,6 +57,9 @@ export function pedidoParaOServidor(pedido: Request, origem: string): Request {
 	destino.search = search;
 	const saida: Request = new Request(destino, new Request(pedido, { redirect: "manual" }));
 	apagarOrigemDeFora(saida.headers);
+	// O servidor lê daqui o endereço de quem chamou: só vale o que a Cloudflare informou
+	const ip = pedido.headers.get("cf-connecting-ip");
+	if (ip) saida.headers.set("x-real-ip", ip);
 	return saida;
 }
 

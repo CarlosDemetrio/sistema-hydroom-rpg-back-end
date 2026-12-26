@@ -742,3 +742,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - **BE-64 integrado** (requisitos de aptidão). Escora retoma o BE-91 sobre a principal.
 - FE-162 entregue (76491ad0): NPC novo mostra o que raça e classe dão. Extras aceitos. 3a Cotovia. Suíte inteira do servidor rodando na ponta com BE-94, 95, 81, 69, 72 e 64.
 - **QA da ascensão PASSOU (Vigia, 23:00).** NPC renasce: mantido, era erro do meu roteiro (a pergunta está com o Mestre da mesa). Retoques: FE-169 com o Esmeril, entra neste lote.
+- FE-105 final (0f9cfa30, 100 verdes; prova com o inspetor oficial e a política publicada): 3a Opus com o Ferrete. Fora do lote que sai agora, a menos que aprove antes.

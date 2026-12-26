@@ -7,6 +7,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.CondicaoConfig;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.model.RegrasJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.FaixaCarga;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoPreRequisito;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito;
 import br.com.hydroom.rpg.fichacontrolador.repository.RegrasJogoRepository;
 import br.com.hydroom.rpg.fichacontrolador.config.GameDefaultConfigProvider;
@@ -949,6 +950,14 @@ public class GameConfigInitializerService {
             }
 
             for (VantagemPreRequisitoDefault preRequisitoDto : dto.getPreRequisitos()) {
+                if (preRequisitoDto.tipo() != TipoPreRequisito.VANTAGEM) {
+                    preRequisitos.add(VantagemPreRequisito.builder()
+                            .vantagem(vantagem)
+                            .tipo(preRequisitoDto.tipo())
+                            .valorMinimo(preRequisitoDto.valorMinimo())
+                            .build());
+                    continue;
+                }
                 VantagemConfig requisito = vantagemMap.get(preRequisitoDto.requisitoSigla());
                 if (requisito == null) {
                     log.warn("Vantagem requisito '{}' não encontrada para '{}'. Pulando pré-requisito.",

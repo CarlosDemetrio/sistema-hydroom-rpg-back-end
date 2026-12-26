@@ -4,6 +4,7 @@ import br.com.hydroom.rpg.fichacontrolador.dto.defaults.CategoriaVantagemDTO;
 import br.com.hydroom.rpg.fichacontrolador.dto.defaults.VantagemConfigDTO;
 import br.com.hydroom.rpg.fichacontrolador.dto.defaults.VantagemEfeitoDefault;
 import br.com.hydroom.rpg.fichacontrolador.dto.defaults.VantagemPreRequisitoDefault;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoPreRequisito;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoEfeito;
 import org.springframework.stereotype.Component;
 
@@ -363,11 +364,17 @@ public class DefaultVantagensProvider {
         };
     }
 
+    private VantagemPreRequisitoDefault renascimentos(int quantos) {
+        return new VantagemPreRequisitoDefault(null, null, TipoPreRequisito.RENASCIMENTO, quantos);
+    }
+
     private List<VantagemPreRequisitoDefault> getPreRequisitos(String sigla) {
         return switch (sigla) {
             case "VDM" -> List.of(prerequisito("VCFM", 1));
             case "VDV" -> List.of(prerequisito("VTEN", 1));
-            case "VAEC" -> List.of(prerequisito("VAA", 1));
+            case "VAEC" -> List.of(prerequisito("VAA", 1), renascimentos(1));
+            case "VPCO" -> List.of(renascimentos(2));
+            case "VCDA", "VUSI", "VESC", "VAI", "VDNL", "VATD", "VSNM", "VPBF", "VMEI" -> List.of(renascimentos(1));
             default -> List.of();
         };
     }

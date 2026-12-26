@@ -127,6 +127,13 @@ public class AptidaoRequisitoService {
                     }
                 }
                 case NIVEL -> r.setValorMinimo(exigido(req.valorMinimo(), "Informe o nível mínimo exigido."));
+                case RENASCIMENTO, ASCENSAO -> {
+                    String recusa = req.tipo().recusaDaQuantidade(req.valorMinimo());
+                    if (recusa != null) {
+                        throw new ValidationException(recusa);
+                    }
+                    r.setValorMinimo(req.valorMinimo());
+                }
             }
             semRepetir.putIfAbsent(Arrays.asList(r.getGrupo(), r.getTipo(), alvo,
                     r.getNivelMinimo(), r.getValorMinimo()), r);

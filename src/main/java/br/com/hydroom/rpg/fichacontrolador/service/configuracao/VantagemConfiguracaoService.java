@@ -210,6 +210,7 @@ public class VantagemConfiguracaoService extends AbstractConfiguracaoService<Van
             case CLASSE -> adicionarPreRequisitoClasse(vantagem, jogoId, request);
             case ATRIBUTO -> adicionarPreRequisitoAtributo(vantagem, jogoId, request);
             case NIVEL -> adicionarPreRequisitoNivel(vantagem, request);
+            case RENASCIMENTO, ASCENSAO -> adicionarPreRequisitoDeEtapa(vantagem, request);
             case APTIDAO -> adicionarPreRequisitoAptidao(vantagem, jogoId, request);
         };
     }
@@ -330,6 +331,20 @@ public class VantagemConfiguracaoService extends AbstractConfiguracaoService<Van
         return prerequisitoRepository.save(VantagemPreRequisito.builder()
             .vantagem(vantagem)
             .tipo(TipoPreRequisito.NIVEL)
+            .valorMinimo(request.valorMinimo())
+            .build());
+    }
+
+    private VantagemPreRequisito adicionarPreRequisitoDeEtapa(VantagemConfig vantagem,
+                                                              VantagemPreRequisitoRequest request) {
+        String recusa = request.tipo().recusaDaQuantidade(request.valorMinimo());
+        if (recusa != null) {
+            throw new ValidationException(recusa);
+        }
+
+        return prerequisitoRepository.save(VantagemPreRequisito.builder()
+            .vantagem(vantagem)
+            .tipo(request.tipo())
             .valorMinimo(request.valorMinimo())
             .build());
     }

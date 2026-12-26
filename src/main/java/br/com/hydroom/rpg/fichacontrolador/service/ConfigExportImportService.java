@@ -1,10 +1,10 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.AptidaoRequisitoRequest;
+import br.com.hydroom.rpg.fichacontrolador.service.configuracao.AptidaoRequisitoService;
 import br.com.hydroom.rpg.fichacontrolador.repository.CompanheiroModeloConfigRepository;
 import br.com.hydroom.rpg.fichacontrolador.model.CompanheiroModeloConfig;
 import br.com.hydroom.rpg.fichacontrolador.model.CompanheiroModeloAtributo;
-import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.AptidaoRequisitoRequest;
-import br.com.hydroom.rpg.fichacontrolador.service.configuracao.AptidaoRequisitoService;
 import br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.CondicaoConfiguracaoService;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.HabilidadeConfigService;
@@ -1326,9 +1326,17 @@ public class ConfigExportImportService {
                 log.warn("Pré-requisito da vantagem '{}' ignorado: referência não encontrada.", vantagem.getNome());
                 continue;
             }
+            TipoPreRequisito tipo = ou(pre.tipo(), TipoPreRequisito.VANTAGEM);
+            // Sem a quantidade, a conferência na ficha quebraria a lista de vantagens do jogo
+            if (tipo == TipoPreRequisito.NIVEL && pre.valorMinimo() == null
+                    || (tipo == TipoPreRequisito.RENASCIMENTO || tipo == TipoPreRequisito.ASCENSAO)
+                    && tipo.recusaDaQuantidade(pre.valorMinimo()) != null) {
+                log.warn("Pré-requisito da vantagem '{}' ignorado: quantidade inválida.", vantagem.getNome());
+                continue;
+            }
             preRequisitoRepository.save(VantagemPreRequisito.builder()
                     .vantagem(vantagem)
-                    .tipo(ou(pre.tipo(), TipoPreRequisito.VANTAGEM))
+                    .tipo(tipo)
                     .requisito(requisito)
                     .raca(raca)
                     .classe(classe)
@@ -1360,6 +1368,7 @@ public class ConfigExportImportService {
                 case ATRIBUTO -> atributo != null && r.valorMinimo() != null;
                 case APTIDAO -> alvo != null && r.valorMinimo() != null && !alvo.getId().equals(aptidao.getId());
                 case NIVEL -> r.valorMinimo() != null;
+                case RENASCIMENTO, ASCENSAO -> tipo.recusaDaQuantidade(r.valorMinimo()) == null;
             };
             if (!completa) {
                 log.warn("Requisito da aptidão '{}' ignorado: referência não encontrada.", aptidao.getNome());

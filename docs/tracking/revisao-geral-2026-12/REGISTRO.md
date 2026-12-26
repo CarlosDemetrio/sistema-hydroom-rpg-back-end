@@ -749,3 +749,28 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - FE-169 entregue (43c03532), juntando.
 - FE-169 integrado (86ad6c4b, 248 verdes). Suíte das telas rodando; Vigia com o passe final curto do lote (jar bd0bd7de).
 - FE-140 entregue (01c4662e, 20e9efc7, 15dcf89a, 6dabb790; 380 verdes): telas de companheiros, lote seguinte. 3a com a Vedeta depois do FE-92. FE-141 em construção.
+- BE-97 integrado, para o lote seguinte (pede variável no Coolify). Commit de publicação do lote 3 já congelado sem ele. FE-162 APROVADO, para o lote seguinte. Ferrolheiro dispensado.
+- **Suíte das telas VERDE em 86ad6c4b** (4945, 0 falhas). Commits de publicação congelados: servidor c65d5835; telas em `front-lote3.hash`. FE-162 integrado depois, para o lote seguinte. Esmeril dispensado.
+- FE-97 integrado em fix/fe-juncao-7, para o lote seguinte, com QA das telas de computador antes.
+- FE-105 APROVADO (Ferrete) com 2 reforços de leitura e 2 sugestões aceitas; com a Sabiá. Ferrete dispensado.
+- FE-92 (3a Vedeta): 2 ajustes, com a Iluminura. FE-140 APROVADO; aptidões do companheiro entram no FE-141.
+- FE-117 entregue (78dbe243, 550 verdes): rolar o dado na gaveta. Opção A mantida. Pião junta a ponta; 3a Cotovia.
+- 23:19: uso do plano em 95%. PAUSADOS até renovar (~00:20): Láurea (FE-98), Iluminura (FE-92 final), Quimera (FE-140/141), Pião (junção FE-117), Sabiá (FE-105 final), Escora (BE-91), Cotovia (3a FE-117). Retomar com "continue de onde parou". Só Vigia, Cais e a publicação seguem.
+- **LOTE 3 NO AR, 25/12 23:3x: servidor c65d5835, telas 9c947e0e.** Volta: servidor 70d408d9 (`ficha-api-volta:70d408d9`), telas f60ce23a; cópia `ficha-20261226-022201Z.dump`. Cais conferiu: 0 erros, 84 tabelas, 3 fichas, 2 jogos, 5 usuários, IA desligada. Fora do ar 36 s. Login real não testado.
+- Para o lote 4: integrados BE-97, FE-162, FE-97; FE-140 pronto (7402452e, 565 verdes); FE-141 entregue (7f545975, 3a a pedir); BE-91 entregue (d3798ba2, 521 verdes, 3a a pedir, falta pacote do botão da rota nova); FE-92, FE-105, FE-117, FE-98 pausados. Falta: tela não conhece a parte "Companheiros" desligada.
+- 00:25: agentes retomados. FE-140 integrado em fix/fe-juncao-7. BE-91 em 3a (Vedeta); FE-117 e FE-141 em 3a (Cotovia).
+- FE-105 pronto (b1130bdf); último toque das aspas com a Sabiá. FE-117: 1 ajuste com o Pião.
+- FE-141 APROVADO e integrado em fix/fe-juncao-7.
+- FE-105 integrado em fix/fe-juncao-7 (depende do BE-72, já no ar). Sabiá dispensada.
+- FE-98 entregue (27eb6e19, b8a2ce51; 413 verdes): lista abre com o detalhe no monitor grande. Ocupação de 89% em listas estreitas aceita. 3a Cotovia. Anotado: lista diz "custo 4, 4, 4" e o detalhe "paga 4, 0, 0" em vantagem de custo fixo (ligado ao modo de custo, com o dono).
+- BE-91 (3a Vedeta): 3 ajustes pequenos, com a Escora. Publicar SÓ junto com o FE-149, que passa à frente do FE-99, com a Láurea.
+- FE-117 integrado em fix/fe-juncao-7. Pião dispensado.
+- FE-92 integrado em fix/fe-juncao-7. Iluminura dispensada. Sobra: o servidor mandar o tipo da alternativa (vantagem com nome terminado em número mostra "(tem 0)").
+- BE-91 integrado (sai só com o FE-149). Jar de QA do lote 4 montado.
+- Vigia no QA do lote 4 (telas a73c00a9, jar 06d5c903). FE-98: 3 ajustes com a Láurea depois do FE-149. BE-99 com a Escora em branch à parte; publicar só com o ok do dono.
+- FE-142 entregue (22bf2520, 833a0074): companheiros no Painel. 3a Vedeta. Quimera segue no FE-143, com o alinhamento das barras de vida.
+- FE-149 entregue (6de96caa, f3dc00ef; 200 verdes). 3a Cotovia, urgente: segura a publicação do lote 4.
+- FE-142 (3a Vedeta): 1 ajuste (rodada mexe em companheiro escondido) e 2 sugestões aceitas, com a Quimera, antes do FE-143. Fica para o lote seguinte.
+- FE-149 APROVADO e integrado em fix/fe-juncao-7. QA passa pela compra.
+- Suíte do servidor do lote 4 VERDE em 15787b61 (2518). BE-99 entregue (2827e101, 37e87c3b, branch feat/be-itens-padrao): 3a Vedeta; publicar só com o ok do dono. Escora segue BE-101, BE-102 e BE-100 na mesma branch, mais "ícone vazio apaga".
+- Suíte das telas do lote 4 VERDE em 56568bfe (5193). Falta o Vigia.

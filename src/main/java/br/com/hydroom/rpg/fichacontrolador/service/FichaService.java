@@ -1,9 +1,9 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
-import br.com.hydroom.rpg.fichacontrolador.model.CompanheiroModeloConfig;
 import java.util.HashMap;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.RequisitoDaFichaResponse;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.AptidaoRequisitoService;
+import br.com.hydroom.rpg.fichacontrolador.model.CompanheiroModeloConfig;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaItemEfeitoRepository;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaItemEfeito;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;

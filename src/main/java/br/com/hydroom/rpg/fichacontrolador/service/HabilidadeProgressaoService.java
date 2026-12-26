@@ -41,10 +41,12 @@ public class HabilidadeProgressaoService {
         return disponiveis(ficha, nivel(ficha), repository.findByFichaIdComConfig(ficha.getId()));
     }
 
+    /** As que ainda vêm com o nível, fora o que a ficha já tem e o que veio antes disso. */
     public List<HabilidadeConfig> proximas(Ficha ficha) {
         int nivel = nivel(ficha);
+        Set<Long> jaPassou = jaPassou(repository.findByFichaIdComConfig(ficha.getId()));
         return daProgressao(ficha)
-                .filter(h -> h.getNivelMinimo() > nivel)
+                .filter(h -> h.getNivelMinimo() > nivel && !jaPassou.contains(h.getId()))
                 .sorted(Comparator.comparing(HabilidadeConfig::getNivelMinimo)
                         .thenComparing(HabilidadeConfig::getOrdemExibicao))
                 .toList();
@@ -128,16 +130,21 @@ public class HabilidadeProgressaoService {
     }
 
     private List<HabilidadeConfig> disponiveis(Ficha ficha, int nivel, List<FichaHabilidade> atuais) {
-        // O que a ficha tem, e tudo o que veio antes disso
-        Set<Long> jaPassou = new HashSet<>();
-        atuais.stream().filter(h -> !h.daPropriaFicha())
-                .forEach(h -> corrente(h.getHabilidadeConfig()).forEach(c -> jaPassou.add(c.getId())));
+        Set<Long> jaPassou = jaPassou(atuais);
         List<HabilidadeConfig> alcancadas = daProgressao(ficha)
                 .filter(h -> h.getNivelMinimo() <= nivel && !jaPassou.contains(h.getId()))
                 .toList();
         Set<Long> superadas = new HashSet<>();
         alcancadas.forEach(h -> corrente(h.getEvoluiDe()).forEach(c -> superadas.add(c.getId())));
         return alcancadas.stream().filter(h -> !superadas.contains(h.getId())).toList();
+    }
+
+    /** O que a ficha tem, e tudo o que veio antes disso. */
+    private static Set<Long> jaPassou(List<FichaHabilidade> atuais) {
+        Set<Long> ids = new HashSet<>();
+        atuais.stream().filter(h -> !h.daPropriaFicha())
+                .forEach(h -> corrente(h.getHabilidadeConfig()).forEach(c -> ids.add(c.getId())));
+        return ids;
     }
 
     private java.util.stream.Stream<HabilidadeConfig> daProgressao(Ficha ficha) {

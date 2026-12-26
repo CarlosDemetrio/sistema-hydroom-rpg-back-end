@@ -29,6 +29,11 @@ import br.com.hydroom.rpg.fichacontrolador.dto.request.FichaHabilidadeRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.UpdateFichaRequest;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaHabilidade;
 import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoNivelRepository;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.CorrigirXpRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.RenascerRequest;
+import br.com.hydroom.rpg.fichacontrolador.model.NivelConfig;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.FichaStatus;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoRenascimento;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -67,6 +72,8 @@ class HabilidadeProgressaoIntegrationTest {
     @Autowired private ObjectMapper json;
     @Autowired private FichaHabilidadeService naFicha;
     @Autowired private ConfiguracaoNivelRepository niveis;
+    @Autowired private FichaXpService fichaXp;
+    @Autowired private RenascimentoService renascimento;
 
     private Usuario mestre;
     private Usuario jogador;
@@ -286,6 +293,83 @@ class HabilidadeProgressaoIntegrationTest {
         sincronizar();
         assertThat(naFicha.progressao(ficha.getId()).disponiveis())
                 .extracting(HabilidadeConfig::getNome).doesNotContain(orfa.getNome());
+    }
+
+    @Test
+    @DisplayName("Próximas não repetem o que o Mestre já entregou antes do nível, nem o que veio antes disso")
+    void proximasSemAsQueJaTem() {
+        HabilidadeConfig firme = noCadastro("Golpe Firme", 3, null, guerreiro);
+        HabilidadeConfig quebra = noCadastro("Golpe Quebra-Guarda", 8, firme, guerreiro);
+        noCadastro("Arco de Aço", 17, quebra, guerreiro);
+        naFicha.adicionar(ficha.getId(), daLista(quebra));
+        sincronizar();
+
+        assertThat(naFicha.progressao(ficha.getId()).proximas())
+                .extracting(HabilidadeConfig::getNome).containsExactly("Arco de Aço");
+    }
+
+    @Test
+    @DisplayName("SOZINHA: o XP avulso que sobe de nível entrega as alcançadas")
+    void entraPeloXpAvulso() {
+        noCadastro("Entrar na Frente", 3, null, guerreiro);
+        noCadastro("Ler o Adversário", 5, null, guerreiro);
+        entrega(EntregaHabilidade.SOZINHA);
+        sincronizar();
+
+        fichaXp.corrigir(ficha.getId(), new CorrigirXpRequest(xpDoNivel(3), "Avulso", null, false));
+        sincronizar();
+
+        assertThat(nomes()).containsExactly("Entrar na Frente");
+    }
+
+    @Test
+    @DisplayName("SOZINHA: desfazer o renascimento entrega o que o personagem só alcançou depois dele")
+    void entraAoDesfazerRenascimento() {
+        noCadastro("Entrar na Frente", 3, null, guerreiro);
+        noCadastro("Muralha", 7, null, guerreiro);
+        entrega(EntregaHabilidade.SOZINHA);
+        NivelConfig quinto = niveis.findByJogoIdAndNivel(jogo.getId(), 5).orElseThrow();
+        quinto.setPermitirRenascimento(true);
+        niveis.findByJogoIdOrderByNivel(jogo.getId()).stream().filter(n -> n.getNivel() != 5)
+                .forEach(n -> n.setPermitirRenascimento(false));
+        Ficha antiga = entityManager.find(Ficha.class, ficha.getId());
+        antiga.setNivel(5);
+        antiga.setXp(xpDoNivel(5));
+        antiga.setStatus(FichaStatus.ATIVA);
+        sincronizar();
+        var ato = renascimento.renascer(ficha.getId(), new RenascerRequest(
+                TipoRenascimento.RENASCIMENTO, 1, null, null, false, null, null, null));
+        sincronizar();
+        // Depois de renascer não chega ao 7: só ao desfazer os dois XP se somam
+        fichaService.concederXp(ficha.getId(), new ConcederXpRequest(xpDoNivel(8) - xpDoNivel(5), null));
+        sincronizar();
+        assertThat(nomes()).doesNotContain("Muralha");
+
+        renascimento.desfazer(ficha.getId(), ato.atoId(), false);
+        sincronizar();
+
+        assertThat(nomes()).contains("Muralha");
+    }
+
+    @Test
+    @DisplayName("SOZINHA: trocar a classe no rascunho entrega as da nova e não tira as da antiga")
+    void entraAoTrocarDeClasse() {
+        noCadastro("Golpe Firme", 1, null, guerreiro);
+        noCadastro("Faísca", 1, null, mago);
+        entrega(EntregaHabilidade.SOZINHA);
+        ficha = fichaService.criar(new CreateFichaRequest(
+                jogo.getId(), "Indeciso", jogador.getId(), null, guerreiro.getId(), null, null, null, false));
+        sincronizar();
+
+        fichaService.atualizar(ficha.getId(), new UpdateFichaRequest(
+                null, null, mago.getId(), null, null, null, null, null, null));
+        sincronizar();
+
+        assertThat(nomes()).containsExactly("Golpe Firme", "Faísca");
+    }
+
+    private long xpDoNivel(int nivel) {
+        return niveis.findByJogoIdAndNivel(jogo.getId(), nivel).orElseThrow().getXpNecessaria();
     }
 
     private List<String> nomes() {

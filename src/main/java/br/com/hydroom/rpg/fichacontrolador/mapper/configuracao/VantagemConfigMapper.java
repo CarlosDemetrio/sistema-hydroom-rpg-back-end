@@ -35,14 +35,14 @@ public interface VantagemConfigMapper {
 
     @Mapping(target = "requisitoId", expression = "java(ReferenciaExcluida.id(pr.getRequisito(), VantagemConfig::getId))")
     @Mapping(target = "requisitoNome", expression = "java(ReferenciaExcluida.ler(pr.getRequisito(), VantagemConfig::getNome))")
-    @Mapping(target = "racaId", source = "raca.id")
+    @Mapping(target = "racaId", expression = "java(ReferenciaExcluida.id(pr.getRaca(), Raca::getId))")
     @Mapping(target = "racaNome", expression = "java(ReferenciaExcluida.ler(pr.getRaca(), Raca::getNome))")
-    @Mapping(target = "classeId", source = "classe.id")
+    @Mapping(target = "classeId", expression = "java(ReferenciaExcluida.id(pr.getClasse(), ClassePersonagem::getId))")
     @Mapping(target = "classeNome", expression = "java(ReferenciaExcluida.ler(pr.getClasse(), ClassePersonagem::getNome))")
-    @Mapping(target = "atributoId", source = "atributo.id")
+    @Mapping(target = "atributoId", expression = "java(ReferenciaExcluida.id(pr.getAtributo(), AtributoConfig::getId))")
     @Mapping(target = "atributoNome", expression = "java(ReferenciaExcluida.ler(pr.getAtributo(), AtributoConfig::getNome))")
     @Mapping(target = "atributoAbreviacao", expression = "java(ReferenciaExcluida.ler(pr.getAtributo(), AtributoConfig::getAbreviacao))")
-    @Mapping(target = "aptidaoId", source = "aptidao.id")
+    @Mapping(target = "aptidaoId", expression = "java(ReferenciaExcluida.id(pr.getAptidao(), AptidaoConfig::getId))")
     @Mapping(target = "aptidaoNome", expression = "java(ReferenciaExcluida.ler(pr.getAptidao(), AptidaoConfig::getNome))")
     VantagemPreRequisitoResponse toPreRequisitoResponse(VantagemPreRequisito pr);
 

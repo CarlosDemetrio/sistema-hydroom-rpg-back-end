@@ -27,7 +27,9 @@ import org.hibernate.annotations.SQLRestriction;
     @Index(name = "idx_ficha_is_npc", columnList = "is_npc"),
     @Index(name = "idx_ficha_dono", columnList = "dono_ficha_id")
 })
-@SQLRestriction("deleted_at IS NULL")
+// Ficha de jogo excluído não existe: toda leitura responde "não encontrado", sem apagar nada
+@SQLRestriction("deleted_at IS NULL AND EXISTS "
+        + "(SELECT 1 FROM jogos j WHERE j.id = jogo_id AND j.deleted_at IS NULL)")
 @Data
 @EqualsAndHashCode(callSuper = true)
 @Builder

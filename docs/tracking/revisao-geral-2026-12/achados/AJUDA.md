@@ -91,6 +91,9 @@ Valores mais usados: `{atributoVida}`, `{atributoEssencia}`, `{atributoCarga}` (
 `config.npcDificuldade.tela` ⏳(FE-16/FE-17)
 **Dificuldades de NPC.** São modelos prontos de atributos para criar NPCs depressa. Ao escolher um, os valores são preenchidos e você ainda pode mudar. *Ex.:* "Médio" preenche 5 em Força e 5 em Vigor.
 
+`config.companheiroModelo.tela`
+**Modelos de companheiro.** Cadastre um animal ou capanga uma vez e crie quantos quiser. Mudar o modelo vale para os próximos. *Ex.:* "Lobo" com Força 6 e 2 por nível nasce com Força 10 para um dono no nível 3.
+
 `config.condicao.tela`
 **Condições.** São estados passageiros, como caído ou envenenado, que mudam os números do personagem. Aplique na Sessão de cada um ou no painel, para vários de uma vez. *Ex.:* "Envenenado": Vigor −5 e 1 de dano por rodada, durante 3 rodadas.
 

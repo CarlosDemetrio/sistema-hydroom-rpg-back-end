@@ -128,6 +128,7 @@ class PaiNuloOuApagadoIntegrationTest {
         // A que pergunta pelo próprio jogo continua sem trazê-lo
         assertThat(participantes.findByUsuarioIdNotDeleted(mestre.getId())).isEmpty();
         assertThat(racas.findByJogoIdOrderByOrdemExibicao(jogo.getId())).hasSize(1);
-        assertThat(fichas.findByJogoIdAndJogadorId(jogo.getId(), mestre.getId())).hasSize(1);
+        // A ficha é a exceção: a restrição dela esconde a de jogo apagado
+        assertThat(fichas.findByJogoIdAndJogadorId(jogo.getId(), mestre.getId())).isEmpty();
     }
 }

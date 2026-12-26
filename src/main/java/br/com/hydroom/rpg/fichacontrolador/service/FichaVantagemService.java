@@ -193,7 +193,7 @@ public class FichaVantagemService {
     @Transactional
     public FichaVantagem aumentarNivel(Long fichaId, Long fichaVantagemId) {
         // Antes de qualquer leitura: o recálculo não grava por cima do que o Mestre acabou de mudar
-        fichaRepository.findByIdParaAlterar(fichaId);
+        travarFicha(fichaId);
 
         // Antes da vantagem, para a ficha dela já vir com raça ou classe excluída vazia
         fichaRepository.findByIdWithRelationships(fichaId);
@@ -321,7 +321,7 @@ public class FichaVantagemService {
     @Transactional
     public void revogarVantagem(Long fichaId, Long fichaVantagemId) {
         // Antes de qualquer leitura: o saldo conferido é o que vale na hora de gravar
-        fichaRepository.findByIdParaAlterar(fichaId);
+        travarFicha(fichaId);
         fichaRepository.findByIdWithRelationships(fichaId);
 
         // 1. Buscar FichaVantagem
@@ -373,6 +373,12 @@ public class FichaVantagemService {
             eventos.ficha(fichaVantagem.getFicha(), Parte.FICHA,
                     "retirou " + fichaVantagem.getVantagemConfig().getNome());
         }
+    }
+
+    /** Trava a ficha; sem ela (excluída, ou de jogo excluído) nada do que é dela é lido. */
+    private void travarFicha(Long fichaId) {
+        fichaRepository.findByIdParaAlterar(fichaId)
+                .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
     }
 
     /**

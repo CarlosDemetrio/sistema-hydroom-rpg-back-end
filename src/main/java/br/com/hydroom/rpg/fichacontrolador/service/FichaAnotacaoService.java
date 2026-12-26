@@ -198,6 +198,7 @@ public class FichaAnotacaoService {
      */
     @Transactional
     public FichaAnotacao atualizar(Long fichaId, Long anotacaoId, AtualizarAnotacaoRequest request, Long autorId) {
+        exigirFicha(fichaId);
         FichaAnotacao anotacao = fichaAnotacaoRepository.findById(anotacaoId)
                 .orElseThrow(() -> new ResourceNotFoundException("Anotação não encontrada: " + anotacaoId));
 
@@ -260,6 +261,7 @@ public class FichaAnotacaoService {
      */
     @Transactional
     public void deletar(Long fichaId, Long anotacaoId) {
+        exigirFicha(fichaId);
         FichaAnotacao anotacao = fichaAnotacaoRepository.findById(anotacaoId)
                 .orElseThrow(() -> new ResourceNotFoundException("Anotação não encontrada: " + anotacaoId));
 
@@ -301,6 +303,12 @@ public class FichaAnotacaoService {
         String email = authentication.getName();
         return usuarioRepository.findByEmail(email)
                 .orElseThrow(() -> new IllegalStateException("Usuário não encontrado"));
+    }
+
+    /** Sem a ficha (excluída, ou de jogo excluído) nada do que é dela é lido. */
+    private void exigirFicha(Long fichaId) {
+        fichaRepository.findById(fichaId)
+                .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
     }
 
     /**

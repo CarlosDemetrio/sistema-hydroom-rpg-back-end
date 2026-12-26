@@ -19,7 +19,7 @@ Gerado de `itens-padrao-novo.json` (BE-125). 194 itens: os 150 de hoje (34 mudar
 |---|---|---|---|---|---|
 | Poção de Cura Suprema (Poção) | Muda, `lorc/heart-bottle` | - | 6d12 vida recuperada | Nunca Ter Caído: quem bebe recupera os 6d12 de vida e deixa de estar Envenenado ou Sangrando. | condição |
 | Poção de Sombra (Poção) | Muda, `delapouite/bottled-shadow` | - | - | Sem Sombra: quem bebe fica invisível por 10 minutos ou até atacar. | condição |
-| Anel da Força (Anel) | Muda, `delapouite/ring-mould` | Guerreiro, Berserker | +1 B.B.A, +3 Atletismo | Aperto de Ferro: uma vez por cena, some 1d6 a um teste de Atletismo. | habilidade |
+| Anel da Força (Anel) | Muda, `delapouite/ring-mould` | Guerreiro, Berserker | +1 B.B.A, +20 kg de carga máxima, +3 Atletismo | Aperto de Ferro: uma vez por cena, some 1d6 a um teste de Atletismo. | habilidade |
 | Anel de Proteção (Anel) | Muda, `lorc/fire-ring` | Guerreiro, Sacerdote, Berserker | +1 Defesa, +1 Bloqueio | Pedra que Racha: uma vez por dia, reduza em 2d6 o dano de um golpe. | habilidade |
 | Lâmina da Maré (Espada Longa) | Muda, `lorc/dripping-sword` | Guerreiro | 1d6 corte, +2 B.B.A, 1d6 frio | Ressaca: uma vez por cena, ao acertar, empurre o alvo 3 metros e deixe-o Caído. | condição |
 | Quebra-Muralha (Martelo Grande) | Muda, `lorc/hammer-drop` | Guerreiro, Berserker | 1d10 contusão, +2 B.B.A, 1d6 trovão | Décimo Risco: contra porta, muro ou escudo, o golpe causa mais 2d6 de dano. | vantagem |

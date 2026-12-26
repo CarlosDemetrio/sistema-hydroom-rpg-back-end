@@ -2806,6 +2806,10 @@
      "valorFixo": 1
     },
     {
+     "tipoEfeito": "BONUS_CARGA",
+     "valorFixo": 20
+    },
+    {
      "tipoEfeito": "BONUS_APTIDAO",
      "aptidaoNome": "Atletismo",
      "valorFixo": 3

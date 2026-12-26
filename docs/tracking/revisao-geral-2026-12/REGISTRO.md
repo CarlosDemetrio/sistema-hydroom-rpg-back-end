@@ -990,3 +990,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - Dono (26/12 16:25): publicar logo o que está pronto; prioridade para itens, conflito e habilidades. Gameleira no BE-120 e BE-121. FE-192 aprovado (Cajazeira).
 - BE-125/FE-198 e catálogo de 194 itens (Jabuticaba, dispensada). Builder BE - Juazeiro no BE-125.
 - Dono: tirar bônus de atributo dos itens prontos, deixar só os outros bônus. Catálogo, pacote e lista ajustados; Juazeiro avisado.
+- Dono: Anel da Força com +1 B.B.A e +20 kg de carga. Efeito novo BONUS_CARGA em BE-125/FE-198.

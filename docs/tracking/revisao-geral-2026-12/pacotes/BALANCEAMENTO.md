@@ -26,3 +26,9 @@ Entrega: /Users/carlosdemetrio/IdeaProjects/ficha-controlador/docs/tracking/revi
 - perguntas de regra que só o dono responde, no máximo 5;
 - limites da análise: o que é conta e o que é estimativa.
 Scripts em /private/tmp/claude-501/s/713755736772/scratchpad/balanco/. Aviso em /private/tmp/claude-501/s/713755736772/scratchpad/entregas/<codinome>-<HHMM>-balanco.md, com o resumo e as 5 propostas principais. Não use subagentes nem rode testes do projeto.
+
+## Prioridade do dono (26/12, vale sobre a ordem acima)
+"na análise o que me preocupa principalmente é a progressão das classes e também a parte da ascensão". Comece por estas duas, e só depois o resto:
+A. **Progressão das classes**, do nível 1 ao 35, classe por classe: o que ela ganha em cada nível (bônus por nível, vantagens, pontos, habilidades); níveis vazios e saltos; quando cada classe dispara ou fica para trás das outras do mesmo papel; se a habilidade nova vale mais que a anterior e se a essência do nível paga o custo dela; se os graus acompanham; o que sobra para ganhar depois do 35.
+B. **Ascensão**: o que cada renascimento e cada ascensão dá de fato na ficha (número a número, pelo código), o custo e os requisitos (inclusive 10 de Glória), o tamanho do salto em relação ao personagem que não ascendeu, se os saltos somam ou multiplicam, da 1ª à última ascensão; se o bônus de classe por nível continua pesando depois; se os NPCs e o nível de ameaça acompanham; se a ascensão deixa alguma classe ou raça para trás. Simular a mesa atual (5 renascimentos, 4 ascensões) e a próxima ascensão. Diferença entre a regra dos documentos e o que o código faz: apontar.
+Cada uma com uma tabela de evolução e as propostas próprias, no começo do documento.

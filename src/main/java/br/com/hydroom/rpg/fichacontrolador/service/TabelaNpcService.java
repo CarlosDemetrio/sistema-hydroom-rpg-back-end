@@ -82,6 +82,8 @@ public class TabelaNpcService {
     public TabelaNpcResponse salvar(Long jogoId, AtualizarTabelaNpcRequest request) {
         List<CelulaNpc> enviadas = request.celulas() == null ? List.of() : request.celulas();
         validar(enviadas);
+        // Antes de qualquer leitura: a coluna é regravada inteira, e duas gravações juntas perderiam células
+        jogoRepository.findByIdParaAlterar(jogoId);
         Calculo calculo = calculo(jogoId);
         Set<Integer> niveis = new HashSet<>();
         calculo.niveis().forEach(n -> niveis.add(n.getNivel()));

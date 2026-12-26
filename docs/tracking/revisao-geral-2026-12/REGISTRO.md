@@ -999,3 +999,5 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - Sangue Real: rodada separada depois das classes por raça, um para cada raça, classe a mais (BE-128/FE-202).
 - FE-200 (ficha preenchida para imprimir) integrada em fix/fe-juncao-11: vai na 1ª publicação. Vazias em construção.
 - BE-127 integrado (2b2ed016): lote11.jar montado. Ensaio com o Cais, suíte das telas e QA em paralelo. Telas: 3ec97417.
+- 6 raças escritas (18 classes, 234 habilidades, validadas): RACA-1 a RACA-6. BE-126: Gameleira. FE-194: Angico. BE-121 entregue: 7f68a4da (152/0). Copaíba dispensada.
+- Ensaio do lote 11 PASSOU (Cais 16:54). Dono pediu para publicar logo: a suíte completa do servidor roda depois de publicar; antes, só as classes juntadas.

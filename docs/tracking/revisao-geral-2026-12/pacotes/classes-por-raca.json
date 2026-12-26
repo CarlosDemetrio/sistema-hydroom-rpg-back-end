@@ -837,6 +837,1710 @@
      ]
     ]
    }
+  },
+  {
+   "nome": "Cravador de Runas",
+   "racas": [
+    "Hankráz"
+   ],
+   "descricao": "Os doze metais foram cravados no primeiro Hankráz para prendê-lo. O primeiro Cravador fez a pergunta óbvia: se prende a mim, por que não prenderia outro? Tirou uma argola da orelha, com muita dor, e a pregou na sombra de quem o perseguia. A sombra ficou. O dono também. Eles usam luvas em público, por educação, e ninguém aperta a mão deles duas vezes.\n\nComo joga: Seus piercings saem do corpo, voam e voltam. Crave um no alvo e ele fica preso, ligado a outro ou à sua disposição. Fique longe: você decide quem anda.\n\nPonto forte: Prende de longe, ainda mais quem é grande, lento ou precisa chegar perto.\n\nPonto fraco: Corpo frágil e magia que exige preparo. Quem alcança você cedo resolve a luta.\n\nForte contra: Gente grande e pesada, quem luta corpo a corpo e quem protege os outros ficando parado no lugar.\n\nCuidado com: Quem cai do alto no meio do seu preparo, quem segue o cheiro do metal até você e quem não aceita magia.",
+   "ordemExibicao": 19,
+   "pontos": {
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     31,
+     32,
+     33,
+     34,
+     35
+    ],
+    "pontosAtributo": 0,
+    "pontosVantagem": 1
+   },
+   "bonus": [
+    {
+     "bonus": "B.B.M",
+     "valorPorNivel": 3
+    },
+    {
+     "bonus": "Percepção",
+     "valorPorNivel": 1
+    },
+    {
+     "bonus": "Raciocínio",
+     "valorPorNivel": 1
+    }
+   ],
+   "aptidoes": [
+    {
+     "aptidao": "Prestidigitação",
+     "bonus": 3
+    },
+    {
+     "aptidao": "Observação",
+     "bonus": 3
+    },
+    {
+     "aptidao": "Investigar",
+     "bonus": 2
+    },
+    {
+     "aptidao": "Auto Controle",
+     "bonus": 2
+    }
+   ],
+   "vantagens": [
+    {
+     "nome": "Treinamento Mágico",
+     "sigla": "VTM",
+     "nivel": 1
+    },
+    {
+     "nome": "Treinamento Lógico",
+     "sigla": "VTL",
+     "nivel": 1
+    },
+    {
+     "nome": "Concentração",
+     "sigla": "VCON",
+     "nivel": 1
+    }
+   ],
+   "kit": {
+    "fixos": [
+     {
+      "item": "Tomo Arcano",
+      "quantidade": 1
+     },
+     {
+      "item": "Adaga",
+      "quantidade": 1
+     },
+     {
+      "item": "Mochila",
+      "quantidade": 1
+     },
+     {
+      "item": "Saco de Dormir",
+      "quantidade": 1
+     },
+     {
+      "item": "Pederneira",
+      "quantidade": 1
+     },
+     {
+      "item": "Cantil",
+      "quantidade": 1
+     },
+     {
+      "item": "Ração de Viagem",
+      "quantidade": 3
+     },
+     {
+      "item": "Tocha",
+      "quantidade": 2
+     }
+    ],
+    "grupos": [
+     [
+      {
+       "item": "Dardo",
+       "quantidade": 5
+      },
+      {
+       "item": "Punhal de Misericórdia",
+       "quantidade": 1
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "nome": "Passa-Frestas",
+   "racas": [
+    "Hankráz"
+   ],
+   "descricao": "Entre um mundo e outro sobra um vão, fino como o de uma porta mal fechada. Um humano não passa por ali. Um Hankráz de lado passa. Os Passa-Frestas viraram ladrões, espiões e parteiros, porque chegam aonde ninguém chega. São eles que fazem crescer a fama do povo, e nem sempre com injustiça.\n\nComo joga: Você luta de lado, com um pé fora do mundo. Atravesse a defesa, não a enfrente. Tire uma pessoa de perto das outras e resolva antes que deem falta.\n\nPonto forte: Muro, escudo e formação não seguram você, e ninguém separa um grupo melhor.\n\nPonto fraco: Sozinho lá dentro, você depende de sair a tempo. E sempre fica um cheiro.\n\nForte contra: Quem se protege com muro, escudo ou gente em volta, quem precisa tocar o aliado para ajudar e quem ataca com o próprio ar do lugar.\n\nCuidado com: Quem fareja a passagem entre os planos, e quem fecha o grupo de um jeito que ninguém sai nem entra.",
+   "ordemExibicao": 20,
+   "pontos": {
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     31,
+     32,
+     33,
+     34,
+     35
+    ],
+    "pontosAtributo": 0,
+    "pontosVantagem": 1
+   },
+   "bonus": [
+    {
+     "bonus": "B.B.A",
+     "valorPorNivel": 2
+    },
+    {
+     "bonus": "Esquiva",
+     "valorPorNivel": 2
+    },
+    {
+     "bonus": "Iniciativa",
+     "valorPorNivel": 1
+    }
+   ],
+   "aptidoes": [
+    {
+     "aptidao": "Furtividade",
+     "bonus": 4
+    },
+    {
+     "aptidao": "Arte da Fuga",
+     "bonus": 3
+    },
+    {
+     "aptidao": "Acrobacia",
+     "bonus": 2
+    },
+    {
+     "aptidao": "Blefar",
+     "bonus": 2
+    }
+   ],
+   "vantagens": [
+    {
+     "nome": "Treinamento em Combate Evasivo",
+     "sigla": "VTCE",
+     "nivel": 2
+    },
+    {
+     "nome": "Treinamento em Combate Ofensivo",
+     "sigla": "VTCO",
+     "nivel": 1
+    }
+   ],
+   "kit": {
+    "fixos": [
+     {
+      "item": "Gibão de Couro",
+      "quantidade": 1
+     },
+     {
+      "item": "Adaga",
+      "quantidade": 1
+     },
+     {
+      "item": "Mochila",
+      "quantidade": 1
+     },
+     {
+      "item": "Saco de Dormir",
+      "quantidade": 1
+     },
+     {
+      "item": "Pederneira",
+      "quantidade": 1
+     },
+     {
+      "item": "Cantil",
+      "quantidade": 1
+     },
+     {
+      "item": "Ração de Viagem",
+      "quantidade": 3
+     },
+     {
+      "item": "Tocha",
+      "quantidade": 2
+     }
+    ],
+    "grupos": [
+     [
+      {
+       "item": "Espada Curta",
+       "quantidade": 1
+      },
+      {
+       "item": "Punhal de Misericórdia",
+       "quantidade": 1
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "nome": "Umbral",
+   "racas": [
+    "Hankráz"
+   ],
+   "descricao": "Hankrá guardava portas. Quando perdeu todas, restou uma: ele mesmo. Os Umbrais são os que seguiram esse caminho até o fim e aprenderam a abrir o próprio corpo, como quem abre a casa. Um golpe que entra no peito de um Umbral não encontra peito. Encontra um corredor. Na terra deles, bater à porta de um Umbral e pedir abrigo é um direito, até para um Ikarúz.\n\nComo joga: Fique na frente, por mais estranho que pareça. O golpe grande passa por você e sai onde você quiser. Quando apertar, abra a porta e ponha os amigos para dentro.\n\nPonto forte: Quanto maior o golpe, melhor ele passa. Ninguém tira gente do perigo tão depressa.\n\nPonto fraco: A porta engole um golpe de cada vez. Muitos cortes pequenos acham o corpo magro que está atrás dela.\n\nForte contra: Quem põe tudo num golpe só, quem investe correndo ou cai do alto e quem bate com o peso do corpo.\n\nCuidado com: Quem dá muitos golpes seguidos, quem se agarra em você e quem usa som: som passa por qualquer porta.",
+   "ordemExibicao": 21,
+   "pontos": {
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     31,
+     32,
+     33,
+     34,
+     35
+    ],
+    "pontosAtributo": 0,
+    "pontosVantagem": 1
+   },
+   "bonus": [
+    {
+     "bonus": "Defesa",
+     "valorPorNivel": 2
+    },
+    {
+     "bonus": "Bloqueio",
+     "valorPorNivel": 2
+    },
+    {
+     "bonus": "Raciocínio",
+     "valorPorNivel": 1
+    }
+   ],
+   "aptidoes": [
+    {
+     "aptidao": "Auto Controle",
+     "bonus": 4
+    },
+    {
+     "aptidao": "Guarda",
+     "bonus": 3
+    },
+    {
+     "aptidao": "Prontidão",
+     "bonus": 2
+    },
+    {
+     "aptidao": "Resistência",
+     "bonus": 2
+    }
+   ],
+   "vantagens": [
+    {
+     "nome": "Treinamento em Combate Defensivo",
+     "sigla": "VTCD",
+     "nivel": 2
+    },
+    {
+     "nome": "Concentração",
+     "sigla": "VCON",
+     "nivel": 1
+    }
+   ],
+   "kit": {
+    "fixos": [
+     {
+      "item": "Couro Batido",
+      "quantidade": 1
+     },
+     {
+      "item": "Espelho de Aço",
+      "quantidade": 1
+     },
+     {
+      "item": "Mochila",
+      "quantidade": 1
+     },
+     {
+      "item": "Saco de Dormir",
+      "quantidade": 1
+     },
+     {
+      "item": "Pederneira",
+      "quantidade": 1
+     },
+     {
+      "item": "Cantil",
+      "quantidade": 1
+     },
+     {
+      "item": "Ração de Viagem",
+      "quantidade": 3
+     },
+     {
+      "item": "Tocha",
+      "quantidade": 2
+     }
+    ],
+    "grupos": [
+     [
+      {
+       "item": "Lança",
+       "quantidade": 1
+      },
+      {
+       "item": "Maça",
+       "quantidade": 1
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "nome": "Fogueira Andante",
+   "racas": [
+    "Karzarcryer"
+   ],
+   "descricao": "No plano do fogo, abraço é cumprimento. Neste mundo deu problema já na primeira visita. As Fogueiras Andantes são os que decidiram usar isso: em vez de atirar fogo de longe, como manda a fama dos dragões, acendem a si mesmos e chegam perto. Entre eles, morrer na cama é considerado falta de imaginação.\n\nComo joga: Pegue fogo e leve a luta para dentro dele. Você não se queima; todo o resto, sim. Segure o inimigo, acenda o chão e feche a saída.\n\nPonto forte: Quem luta encostado em você se fere só por estar ali.\n\nPonto fraco: O fogo não escolhe amigo, então o grupo precisa de distância. E você só é perigoso de perto.\n\nForte contra: Quem agarra, quem morde e arranha, quem sobe em você e quem confia em desfazer magia: este fogo é sangue, não feitiço.\n\nCuidado com: Quem tira o ar do lugar e apaga você, e quem prende você longe da briga.",
+   "ordemExibicao": 22,
+   "pontos": {
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     31,
+     32,
+     33,
+     34,
+     35
+    ],
+    "pontosAtributo": 1,
+    "pontosVantagem": 0
+   },
+   "bonus": [
+    {
+     "bonus": "B.B.A",
+     "valorPorNivel": 2
+    },
+    {
+     "bonus": "Defesa",
+     "valorPorNivel": 2
+    },
+    {
+     "bonus": "Iniciativa",
+     "valorPorNivel": 1
+    }
+   ],
+   "aptidoes": [
+    {
+     "aptidao": "Atletismo",
+     "bonus": 4
+    },
+    {
+     "aptidao": "Resistência",
+     "bonus": 4
+    },
+    {
+     "aptidao": "Guarda",
+     "bonus": 2
+    }
+   ],
+   "vantagens": [
+    {
+     "nome": "Treinamento em Combate Ofensivo",
+     "sigla": "VTCO",
+     "nivel": 2
+    },
+    {
+     "nome": "Saúde de Ferro",
+     "sigla": "VSFE",
+     "nivel": 1
+    }
+   ],
+   "kit": {
+    "fixos": [
+     {
+      "item": "Gibão de Peles",
+      "quantidade": 1
+     },
+     {
+      "item": "Frasco de Óleo",
+      "quantidade": 2
+     },
+     {
+      "item": "Mochila",
+      "quantidade": 1
+     },
+     {
+      "item": "Saco de Dormir",
+      "quantidade": 1
+     },
+     {
+      "item": "Pederneira",
+      "quantidade": 1
+     },
+     {
+      "item": "Cantil",
+      "quantidade": 1
+     },
+     {
+      "item": "Ração de Viagem",
+      "quantidade": 3
+     },
+     {
+      "item": "Tocha",
+      "quantidade": 2
+     }
+    ],
+    "grupos": [
+     [
+      {
+       "item": "Machado de Batalha",
+       "quantidade": 1
+      },
+      {
+       "item": "Maça",
+       "quantidade": 1
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "nome": "Goela de Forja",
+   "racas": [
+    "Karzarcryer"
+   ],
+   "descricao": "O estômago de um dragão foi feito para comer o chão de um mundo de fogo. Aqui, a coisa mais parecida era a ferraria. A primeira Goela de Forja comeu a bigorna de um ferreiro, pediu desculpas e soprou uma nova, melhor. Hoje algumas cidades pagam uma para limpar poços envenenados. A mesma cidade tranca a porta do arsenal.\n\nComo joga: Você não estuda magia: engole. Coma o que mataria os outros, guarde no estômago e devolva num sopro. O preparo do sopro grande é você de boca cheia.\n\nPonto forte: Sopros que cobrem uma sala, derretem equipamento e envenenam. E nada do que se joga na sua boca faz mal.\n\nPonto fraco: Sopro acerta amigo que estiver na frente. E sem ar, ou contra o vento, a fornalha apaga.\n\nForte contra: Quem depende de equipamento de metal, de madeira e lona, de veneno, de cheiro ou de construção.\n\nCuidado com: Quem manda no vento ou tira o ar, e quem segura sozinho o que caiu sobre todos.",
+   "ordemExibicao": 23,
+   "pontos": {
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     31,
+     32,
+     33,
+     34,
+     35
+    ],
+    "pontosAtributo": 0,
+    "pontosVantagem": 1
+   },
+   "bonus": [
+    {
+     "bonus": "B.B.M",
+     "valorPorNivel": 2
+    },
+    {
+     "bonus": "Bloqueio",
+     "valorPorNivel": 2
+    },
+    {
+     "bonus": "Defesa",
+     "valorPorNivel": 1
+    }
+   ],
+   "aptidoes": [
+    {
+     "aptidao": "Resistência",
+     "bonus": 4
+    },
+    {
+     "aptidao": "Investigar",
+     "bonus": 2
+    },
+    {
+     "aptidao": "Sobrevivência",
+     "bonus": 2
+    },
+    {
+     "aptidao": "Prontidão",
+     "bonus": 2
+    }
+   ],
+   "vantagens": [
+    {
+     "nome": "Treinamento Mágico",
+     "sigla": "VTM",
+     "nivel": 1
+    },
+    {
+     "nome": "Concentração",
+     "sigla": "VCON",
+     "nivel": 1
+    },
+    {
+     "nome": "Saúde de Ferro",
+     "sigla": "VSFE",
+     "nivel": 1
+    }
+   ],
+   "kit": {
+    "fixos": [
+     {
+      "item": "Gibão de Peles",
+      "quantidade": 1
+     },
+     {
+      "item": "Frasco de Óleo",
+      "quantidade": 3
+     },
+     {
+      "item": "Mochila",
+      "quantidade": 1
+     },
+     {
+      "item": "Saco de Dormir",
+      "quantidade": 1
+     },
+     {
+      "item": "Pederneira",
+      "quantidade": 1
+     },
+     {
+      "item": "Cantil",
+      "quantidade": 1
+     },
+     {
+      "item": "Ração de Viagem",
+      "quantidade": 3
+     },
+     {
+      "item": "Tocha",
+      "quantidade": 2
+     }
+    ],
+    "grupos": [
+     [
+      {
+       "item": "Martelo de Guerra",
+       "quantidade": 1
+      },
+      {
+       "item": "Cajado de Madeira",
+       "quantidade": 1
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "nome": "Brasa Mansa",
+   "racas": [
+    "Karzarcryer"
+   ],
+   "descricao": "Na noite em que a floresta queimou, um Karzarcryer ficou para trás, procurando gente na cinza. Descobriu que a mesma mão que acende também fecha ferida. Os Brasas Mansas são os herdeiros dele. Contam até dez em voz alta, e o silêncio que se faz no oito é respeito. Muitos vivem em aldeias que juraram nunca receber um dragão.\n\nComo joga: Cure com calor, engula o veneno dos outros e distribua suas escamas. A raiva está toda aí, guardada: quando sair, sai no tamanho que você quiser.\n\nPonto forte: Fecha feridas, tira veneno e medo e veste o grupo com as próprias escamas.\n\nPonto fraco: Precisa tocar ou estar perto de quem ajuda, e trata uma pessoa por vez até ficar mais forte.\n\nForte contra: Quem vence aos poucos, com sangramento, veneno, doença e medo.\n\nCuidado com: Quem leva embora a pessoa que você ia curar, antes que a sua mão chegue.",
+   "ordemExibicao": 24,
+   "pontos": {
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     31,
+     32,
+     33,
+     34,
+     35
+    ],
+    "pontosAtributo": 0,
+    "pontosVantagem": 1
+   },
+   "bonus": [
+    {
+     "bonus": "B.B.M",
+     "valorPorNivel": 2
+    },
+    {
+     "bonus": "Defesa",
+     "valorPorNivel": 2
+    },
+    {
+     "bonus": "Raciocínio",
+     "valorPorNivel": 1
+    }
+   ],
+   "aptidoes": [
+    {
+     "aptidao": "Auto Controle",
+     "bonus": 4
+    },
+    {
+     "aptidao": "Sentir Motivação",
+     "bonus": 3
+    },
+    {
+     "aptidao": "Resistência",
+     "bonus": 2
+    },
+    {
+     "aptidao": "Diplomacia",
+     "bonus": 2
+    }
+   ],
+   "vantagens": [
+    {
+     "nome": "Treinamento Mágico",
+     "sigla": "VTM",
+     "nivel": 1
+    },
+    {
+     "nome": "Concentração",
+     "sigla": "VCON",
+     "nivel": 1
+    },
+    {
+     "nome": "Saúde de Ferro",
+     "sigla": "VSFE",
+     "nivel": 1
+    }
+   ],
+   "kit": {
+    "fixos": [
+     {
+      "item": "Túnica Acolchoada",
+      "quantidade": 1
+     },
+     {
+      "item": "Estojo de Curandeiro",
+      "quantidade": 1
+     },
+     {
+      "item": "Bandagem",
+      "quantidade": 5
+     },
+     {
+      "item": "Mochila",
+      "quantidade": 1
+     },
+     {
+      "item": "Saco de Dormir",
+      "quantidade": 1
+     },
+     {
+      "item": "Pederneira",
+      "quantidade": 1
+     },
+     {
+      "item": "Cantil",
+      "quantidade": 1
+     },
+     {
+      "item": "Ração de Viagem",
+      "quantidade": 3
+     },
+     {
+      "item": "Tocha",
+      "quantidade": 2
+     }
+    ],
+    "grupos": [
+     [
+      {
+       "item": "Maça",
+       "quantidade": 1
+      },
+      {
+       "item": "Cajado de Madeira",
+       "quantidade": 1
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "nome": "Escala-Gigantes",
+   "racas": [
+    "Anakarys"
+   ],
+   "descricao": "O instinto manda o predador escolher presa menor. Os Escala-Gigantes nasceram de uma aposta contra o instinto: uma jovem subiu num Atlas adormecido para provar que conseguia e, quando ele acordou, só pôde descer ao anoitecer. Os dois ficaram amigos. A técnica ficou para os que vieram depois, que são menos amigáveis.\n\nComo joga: Ache o maior do campo e suba nele. Lá em cima ele não alcança você, os amigos dele têm medo de bater, e você tem tempo. Nas habilidades desta classe, suas garras contam como arma de 1d6.\n\nPonto forte: Quanto maior o inimigo, mais seguro é estar em cima dele, e mais difícil é tirar você.\n\nPonto fraco: Contra um bando de pequenos, não há onde subir. E você precisa encostar.\n\nForte contra: Gente e bicho maiores do que você, quem carrega muitos braços e pouca paciência e quem só sabe se defender de um golpe por vez.\n\nCuidado com: Quem pega fogo, quem fecha feridas mais rápido do que você abre e quem levanta torre, cerca e lança para esperar você descer.",
+   "ordemExibicao": 25,
+   "pontos": {
+    "niveis": [
+     5,
+     10,
+     15,
+     20,
+     25,
+     30,
+     35
+    ],
+    "pontosAtributo": 1,
+    "pontosVantagem": 0
+   },
+   "bonus": [
+    {
+     "bonus": "B.B.A",
+     "valorPorNivel": 3
+    },
+    {
+     "bonus": "Reflexo",
+     "valorPorNivel": 1
+    },
+    {
+     "bonus": "Esquiva",
+     "valorPorNivel": 1
+    }
+   ],
+   "aptidoes": [
+    {
+     "aptidao": "Acrobacia",
+     "bonus": 4
+    },
+    {
+     "aptidao": "Atletismo",
+     "bonus": 3
+    },
+    {
+     "aptidao": "Resvalar",
+     "bonus": 3
+    },
+    {
+     "aptidao": "Perseguição",
+     "bonus": 2
+    }
+   ],
+   "vantagens": [
+    {
+     "nome": "Treinamento em Combate Ofensivo",
+     "sigla": "VTCO",
+     "nivel": 2
+    },
+    {
+     "nome": "Treinamento em Combate Evasivo",
+     "sigla": "VTCE",
+     "nivel": 1
+    }
+   ],
+   "kit": {
+    "fixos": [
+     {
+      "item": "Gibão de Couro",
+      "quantidade": 1
+     },
+     {
+      "item": "Corda (15 m)",
+      "quantidade": 1
+     },
+     {
+      "item": "Mochila",
+      "quantidade": 1
+     },
+     {
+      "item": "Saco de Dormir",
+      "quantidade": 1
+     },
+     {
+      "item": "Pederneira",
+      "quantidade": 1
+     },
+     {
+      "item": "Cantil",
+      "quantidade": 1
+     },
+     {
+      "item": "Ração de Viagem",
+      "quantidade": 3
+     },
+     {
+      "item": "Tocha",
+      "quantidade": 2
+     }
+    ],
+    "grupos": [
+     [
+      {
+       "item": "Adaga",
+       "quantidade": 2
+      },
+      {
+       "item": "Machadinha",
+       "quantidade": 2
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "nome": "Dono do Rastro",
+   "racas": [
+    "Anakarys"
+   ],
+   "descricao": "São os netos dos caçadores que seguiram Hankrá de mundo em mundo. Guardam num frasco um pedaço de pano que não tem mais cor, só cheiro, e todo aprendiz começa por ele. Quem aprende aquele cheiro nunca mais perde ninguém. Reis os contratam para achar traidores. Mães, para achar filhos. Eles cobram dos reis.\n\nComo joga: Descubra quem se esconde, escolha um e não o perca mais. Você luta no lugar que marcou, na hora que escolheu, com o inimigo já cansado de fugir.\n\nPonto forte: Nada se esconde de você: nem no escuro, nem invisível, nem em outro plano.\n\nPonto fraco: Precisa de tempo para farejar, e o seu golpe só é forte contra quem você já marcou.\n\nForte contra: Quem some, muda de plano, fica invisível ou luta de longe achando que não foi visto.\n\nCuidado com: Fumaça, incêndio e cheiro forte, e quem nunca põe o pé no chão.",
+   "ordemExibicao": 26,
+   "pontos": {
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     31,
+     32,
+     33,
+     34,
+     35
+    ],
+    "pontosAtributo": 0,
+    "pontosVantagem": 1
+   },
+   "bonus": [
+    {
+     "bonus": "Percepção",
+     "valorPorNivel": 2
+    },
+    {
+     "bonus": "Iniciativa",
+     "valorPorNivel": 2
+    },
+    {
+     "bonus": "B.B.A",
+     "valorPorNivel": 1
+    }
+   ],
+   "aptidoes": [
+    {
+     "aptidao": "Perseguição",
+     "bonus": 4
+    },
+    {
+     "aptidao": "Sobrevivência",
+     "bonus": 3
+    },
+    {
+     "aptidao": "Investigar",
+     "bonus": 3
+    },
+    {
+     "aptidao": "Sentir Motivação",
+     "bonus": 2
+    }
+   ],
+   "vantagens": [
+    {
+     "nome": "Treinamento em Combate Ofensivo",
+     "sigla": "VTCO",
+     "nivel": 1
+    },
+    {
+     "nome": "Treinamento em Percepção Mágica",
+     "sigla": "VTPM",
+     "nivel": 1
+    },
+    {
+     "nome": "Treinamento em Combate Evasivo",
+     "sigla": "VTCE",
+     "nivel": 1
+    }
+   ],
+   "kit": {
+    "fixos": [
+     {
+      "item": "Gibão de Peles",
+      "quantidade": 1
+     },
+     {
+      "item": "Armadilha de Caça",
+      "quantidade": 1
+     },
+     {
+      "item": "Mochila",
+      "quantidade": 1
+     },
+     {
+      "item": "Saco de Dormir",
+      "quantidade": 1
+     },
+     {
+      "item": "Pederneira",
+      "quantidade": 1
+     },
+     {
+      "item": "Cantil",
+      "quantidade": 1
+     },
+     {
+      "item": "Ração de Viagem",
+      "quantidade": 3
+     },
+     {
+      "item": "Tocha",
+      "quantidade": 2
+     }
+    ],
+    "grupos": [
+     [
+      {
+       "item": "Lança",
+       "quantidade": 1
+      },
+      {
+       "item": "Machadinha",
+       "quantidade": 2
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "nome": "Garra Recolhida",
+   "racas": [
+    "Anakarys"
+   ],
+   "descricao": "Depois do incêndio sobraram filhotes demais e adultos de menos. Quem ficou com eles descobriu que o ronrom, grave e constante, fazia osso colar mais depressa e pesadelo ir embora. Os Garras Recolhidas nunca perderam as garras. Só sabem o tamanho exato do que elas fazem, e escolhem outra coisa. Bebês de qualquer povo gostam deles. Generais, nem um pouco.\n\nComo joga: Fique no meio do grupo e ronrone. O som cura quem é seu e amolece quem não é. Quando não houver outro jeito, ruja.\n\nPonto forte: Cura sem parar e encerra lutas sem ferir. E ronrom não é feitiço: não há magia para desfazer.\n\nPonto fraco: Precisa que ouçam, e quem dorme acorda com o primeiro golpe.\n\nForte contra: Grupos fechados em volta de um protetor, quem abre a guarda para receber o golpe e quem só sabe dizer não à magia.\n\nCuidado com: Quem tira o ar, porque sem ar não há som, e lugares com barulho demais.",
+   "ordemExibicao": 27,
+   "pontos": {
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     31,
+     32,
+     33,
+     34,
+     35
+    ],
+    "pontosAtributo": 0,
+    "pontosVantagem": 1
+   },
+   "bonus": [
+    {
+     "bonus": "B.B.M",
+     "valorPorNivel": 2
+    },
+    {
+     "bonus": "Reflexo",
+     "valorPorNivel": 2
+    },
+    {
+     "bonus": "Percepção",
+     "valorPorNivel": 1
+    }
+   ],
+   "aptidoes": [
+    {
+     "aptidao": "Sentir Motivação",
+     "bonus": 3
+    },
+    {
+     "aptidao": "Auto Controle",
+     "bonus": 3
+    },
+    {
+     "aptidao": "Diplomacia",
+     "bonus": 2
+    },
+    {
+     "aptidao": "Acrobacia",
+     "bonus": 2
+    }
+   ],
+   "vantagens": [
+    {
+     "nome": "Treinamento Mágico",
+     "sigla": "VTM",
+     "nivel": 1
+    },
+    {
+     "nome": "Treinamento em Manipulação",
+     "sigla": "VTMA",
+     "nivel": 1
+    },
+    {
+     "nome": "Concentração",
+     "sigla": "VCON",
+     "nivel": 1
+    }
+   ],
+   "kit": {
+    "fixos": [
+     {
+      "item": "Túnica Acolchoada",
+      "quantidade": 1
+     },
+     {
+      "item": "Estojo de Curandeiro",
+      "quantidade": 1
+     },
+     {
+      "item": "Mochila",
+      "quantidade": 1
+     },
+     {
+      "item": "Saco de Dormir",
+      "quantidade": 1
+     },
+     {
+      "item": "Pederneira",
+      "quantidade": 1
+     },
+     {
+      "item": "Cantil",
+      "quantidade": 1
+     },
+     {
+      "item": "Ração de Viagem",
+      "quantidade": 3
+     },
+     {
+      "item": "Tocha",
+      "quantidade": 2
+     }
+    ],
+    "grupos": [
+     [
+      {
+       "item": "Cajado de Madeira",
+       "quantidade": 1
+      },
+      {
+       "item": "Adaga",
+       "quantidade": 1
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "nome": "Nascido sem Garras",
+   "racas": [
+    "Humano"
+   ],
+   "descricao": "O primeiro foi um sapateiro. Perdeu a filha para uma fera, passou um inverno estudando a garra que ficou no portão e na primavera tinha uma igual, de ferro, na própria mão. Os Nascidos sem Garras andam com um caderno cheio de desenhos dos outros povos. Os outros povos acham isso elogio até verem a página das juntas.\n\nComo joga: Observe, copie, use. Cada peça do seu equipamento imita um dom: garra, braço, escama, asa. Você bate muitas vezes, muda de ferramenta e tem uma resposta para quase tudo.\n\nPonto forte: Muitos golpes, muitos truques e um jeito de alcançar quem voa.\n\nPonto fraco: Tudo o que você tem se quebra, derrete ou pode ser tomado da sua mão.\n\nForte contra: Quem apara um golpe de cada vez, e quem voa achando que ninguém chega lá.\n\nCuidado com: Quem derrete metal e queima lona, quem arranca a arma da sua mão e quem protege tão bem que o seu ferro leve não entra.",
+   "ordemExibicao": 28,
+   "pontos": {
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     31,
+     32,
+     33,
+     34,
+     35
+    ],
+    "pontosAtributo": 1,
+    "pontosVantagem": 0
+   },
+   "bonus": [
+    {
+     "bonus": "B.B.A",
+     "valorPorNivel": 2
+    },
+    {
+     "bonus": "Reflexo",
+     "valorPorNivel": 2
+    },
+    {
+     "bonus": "Raciocínio",
+     "valorPorNivel": 1
+    }
+   ],
+   "aptidoes": [
+    {
+     "aptidao": "Operação de Mecanismos",
+     "bonus": 4
+    },
+    {
+     "aptidao": "Observação",
+     "bonus": 3
+    },
+    {
+     "aptidao": "Acrobacia",
+     "bonus": 2
+    },
+    {
+     "aptidao": "Prestidigitação",
+     "bonus": 2
+    }
+   ],
+   "vantagens": [
+    {
+     "nome": "Treinamento em Combate Ofensivo",
+     "sigla": "VTCO",
+     "nivel": 1
+    },
+    {
+     "nome": "Treinamento em Combate Evasivo",
+     "sigla": "VTCE",
+     "nivel": 1
+    },
+    {
+     "nome": "Ofícios",
+     "sigla": "VOFI",
+     "nivel": 1
+    }
+   ],
+   "kit": {
+    "fixos": [
+     {
+      "item": "Couro Batido",
+      "quantidade": 1
+     },
+     {
+      "item": "Ferramentas de Artesão",
+      "quantidade": 1
+     },
+     {
+      "item": "Mochila",
+      "quantidade": 1
+     },
+     {
+      "item": "Saco de Dormir",
+      "quantidade": 1
+     },
+     {
+      "item": "Pederneira",
+      "quantidade": 1
+     },
+     {
+      "item": "Cantil",
+      "quantidade": 1
+     },
+     {
+      "item": "Ração de Viagem",
+      "quantidade": 3
+     },
+     {
+      "item": "Tocha",
+      "quantidade": 2
+     }
+    ],
+    "grupos": [
+     [
+      {
+       "item": "Espada Curta",
+       "quantidade": 2
+      },
+      {
+       "item": "Machadinha",
+       "quantidade": 2
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "nome": "Fundador",
+   "racas": [
+    "Humano"
+   ],
+   "descricao": "Quase toda cidade grande começou com alguém cansado de andar. Os Fundadores são esses, e a maioria nunca vê a cidade pronta. Levam uma estaca de casa, a mesma do avô, e a fincam onde o grupo para, nem que seja por uma noite. Os outros povos riem do costume. Depois pedem para dormir do lado de dentro.\n\nComo joga: Finque a estaca e lute em volta dela. Seu lugar cresce: cerca, torre, muro, praça. Quem está dentro luta melhor, e quem está fora percebe que está fora.\n\nPonto forte: Escolhe o terreno e faz o grupo inteiro valer mais dentro dele.\n\nPonto fraco: O lugar não anda. Quem tira a luta de lá tira metade da sua força.\n\nForte contra: Quem voa e mergulha, quem sobe, salta e escala, e quem ataca um de cada vez.\n\nCuidado com: Quem entra sem passar pela porta, e quem põe fogo em tudo o que é de madeira.",
+   "ordemExibicao": 29,
+   "pontos": {
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     31,
+     32,
+     33,
+     34,
+     35
+    ],
+    "pontosAtributo": 0,
+    "pontosVantagem": 1
+   },
+   "bonus": [
+    {
+     "bonus": "Bloqueio",
+     "valorPorNivel": 2
+    },
+    {
+     "bonus": "Raciocínio",
+     "valorPorNivel": 2
+    },
+    {
+     "bonus": "Iniciativa",
+     "valorPorNivel": 1
+    }
+   ],
+   "aptidoes": [
+    {
+     "aptidao": "Diplomacia",
+     "bonus": 4
+    },
+    {
+     "aptidao": "Sobrevivência",
+     "bonus": 3
+    },
+    {
+     "aptidao": "Operação de Mecanismos",
+     "bonus": 2
+    },
+    {
+     "aptidao": "Sentir Motivação",
+     "bonus": 2
+    }
+   ],
+   "vantagens": [
+    {
+     "nome": "Treinamento em Combate Defensivo",
+     "sigla": "VTCD",
+     "nivel": 1
+    },
+    {
+     "nome": "Ofícios",
+     "sigla": "VOFI",
+     "nivel": 1
+    },
+    {
+     "nome": "Vínculo com Organização",
+     "sigla": "VVO",
+     "nivel": 1
+    }
+   ],
+   "kit": {
+    "fixos": [
+     {
+      "item": "Couro Batido",
+      "quantidade": 1
+     },
+     {
+      "item": "Ferramentas de Artesão",
+      "quantidade": 1
+     },
+     {
+      "item": "Mochila",
+      "quantidade": 1
+     },
+     {
+      "item": "Saco de Dormir",
+      "quantidade": 1
+     },
+     {
+      "item": "Pederneira",
+      "quantidade": 1
+     },
+     {
+      "item": "Cantil",
+      "quantidade": 1
+     },
+     {
+      "item": "Ração de Viagem",
+      "quantidade": 3
+     },
+     {
+      "item": "Tocha",
+      "quantidade": 2
+     }
+    ],
+    "grupos": [
+     [
+      {
+       "item": "Martelo de Guerra",
+       "quantidade": 1
+      },
+      {
+       "item": "Lança",
+       "quantidade": 1
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "nome": "Contra-Destino",
+   "racas": [
+    "Humano"
+   ],
+   "descricao": "Uma vidente disse a uma lavradora que ela morreria na quinta-feira. A lavradora tinha feira na sexta e respondeu que não ia dar. Morreu velha, num domingo. Os Contra-Destinos descendem dessa resposta. Não têm magia nenhuma, nem querem. Os magos explicam com paciência por que aquilo é impossível, e a magia, no meio da explicação, apaga.\n\nComo joga: Diga não. À magia, ao medo, ao dado ruim e à morte. Você não tem brilho nenhum: tem uma arma comum, a cabeça no lugar e o hábito de estragar o plano dos outros.\n\nPonto forte: Contra magia, é o pior encontro possível. E dá segunda chance ao grupo.\n\nPonto fraco: Uma pedrada é só uma pedrada: não há nada para negar nela.\n\nForte contra: Quem prepara magia, muda o céu, o ar ou as leis do lugar, e quem vive de feitiço.\n\nCuidado com: Força pura, fogo de sangue e o ronrom de uma fera: nada disso é magia, e tudo isso derruba.",
+   "ordemExibicao": 30,
+   "pontos": {
+    "niveis": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     31,
+     32,
+     33,
+     34,
+     35
+    ],
+    "pontosAtributo": 0,
+    "pontosVantagem": 1
+   },
+   "bonus": [
+    {
+     "bonus": "Defesa",
+     "valorPorNivel": 2
+    },
+    {
+     "bonus": "Raciocínio",
+     "valorPorNivel": 2
+    },
+    {
+     "bonus": "Iniciativa",
+     "valorPorNivel": 1
+    }
+   ],
+   "aptidoes": [
+    {
+     "aptidao": "Auto Controle",
+     "bonus": 4
+    },
+    {
+     "aptidao": "Resistência",
+     "bonus": 3
+    },
+    {
+     "aptidao": "Prontidão",
+     "bonus": 3
+    },
+    {
+     "aptidao": "Blefar",
+     "bonus": 2
+    }
+   ],
+   "vantagens": [
+    {
+     "nome": "Treinamento em Combate Defensivo",
+     "sigla": "VTCD",
+     "nivel": 1
+    },
+    {
+     "nome": "Treinamento Lógico",
+     "sigla": "VTL",
+     "nivel": 1
+    },
+    {
+     "nome": "Concentração",
+     "sigla": "VCON",
+     "nivel": 1
+    }
+   ],
+   "kit": {
+    "fixos": [
+     {
+      "item": "Couro Batido",
+      "quantidade": 1
+     },
+     {
+      "item": "Bandagem",
+      "quantidade": 5
+     },
+     {
+      "item": "Mochila",
+      "quantidade": 1
+     },
+     {
+      "item": "Saco de Dormir",
+      "quantidade": 1
+     },
+     {
+      "item": "Pederneira",
+      "quantidade": 1
+     },
+     {
+      "item": "Cantil",
+      "quantidade": 1
+     },
+     {
+      "item": "Ração de Viagem",
+      "quantidade": 3
+     },
+     {
+      "item": "Tocha",
+      "quantidade": 2
+     }
+    ],
+    "grupos": [
+     [
+      {
+       "item": "Maça",
+       "quantidade": 1
+      },
+      {
+       "item": "Espada Curta",
+       "quantidade": 1
+      }
+     ]
+    ]
+   }
   }
  ]
 }

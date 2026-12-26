@@ -957,7 +957,7 @@
    "evoluiDe": "Fôlego Emprestado",
    "custoEssencia": 10,
    "danoEfeito": "Até 4 aliados voam",
-   "descricao": "O vento pega o grupo pela gola. Até 4 aliados voam com a metade do seu deslocamento e descem devagar quando acaba. Atlas incluídos, com alguma reclamação do vento.\nJogada: não precisa · Alcance: 10 m · Duração: 3 rodadas",
+   "descricao": "O vento pega o grupo pela gola. Até 4 aliados voam com a metade do seu deslocamento e descem devagar quando acaba. Gente pesada também vai, com alguma reclamação do vento.\nJogada: não precisa · Alcance: 10 m · Duração: 3 rodadas",
    "tags": [
     "apoio",
     "voo",
@@ -1195,6 +1195,2427 @@
     "defesa",
     "apoio",
     "ataque",
+    "final"
+   ]
+  },
+  {
+   "nome": "Agulha que Volta",
+   "classes": [
+    "Cravador de Runas"
+   ],
+   "nivelMinimo": 1,
+   "evoluiDe": null,
+   "custoEssencia": null,
+   "danoEfeito": "2d8 de energia",
+   "descricao": "Uma argola sai da sua orelha, atravessa o ar, acerta o alvo e volta. Você a coloca sem olhar.\nJogada: B.B.M · Alcance: 15 m",
+   "tags": [
+    "ataque",
+    "runa"
+   ]
+  },
+  {
+   "nome": "Brinco que Bebe",
+   "classes": [
+    "Cravador de Runas"
+   ],
+   "nivelMinimo": 3,
+   "evoluiDe": null,
+   "custoEssencia": 1,
+   "danoEfeito": "Reduz 1d4 do dano",
+   "descricao": "Reação: um piercing esquenta e engole parte do golpe. O dano cai 1d4. A orelha apita por uma hora.\nJogada: não precisa · Alcance: você",
+   "tags": [
+    "defesa",
+    "runa",
+    "reação"
+   ]
+  },
+  {
+   "nome": "Pino na Junta",
+   "classes": [
+    "Cravador de Runas"
+   ],
+   "nivelMinimo": 5,
+   "evoluiDe": null,
+   "custoEssencia": 2,
+   "danoEfeito": "-2 em B.B.A e um membro travado",
+   "descricao": "Um pino encontra o cotovelo, o joelho ou a base da asa. Se você vencer a disputa, o alvo tem -2 em B.B.A e aquele membro não obedece. Quem estiver ao lado dele pode arrancar o pino, gastando a vez.\nJogada: B.B.M contra Reflexo · Alcance: 15 m · Duração: 3 rodadas",
+   "tags": [
+    "controle",
+    "runa"
+   ]
+  },
+  {
+   "nome": "Cravar Fundo",
+   "classes": [
+    "Cravador de Runas"
+   ],
+   "nivelMinimo": 8,
+   "evoluiDe": "Agulha que Volta",
+   "custoEssencia": 4,
+   "danoEfeito": "4d6 de energia",
+   "descricao": "O prego entra e fica. Até o fim do combate você sabe onde o alvo está, e suas magias o alcançam mesmo sem você enxergar, até alguém tirar o prego.\nJogada: B.B.M · Alcance: 20 m · Duração: combate · Sem gastar essência: 2d8",
+   "tags": [
+    "ataque",
+    "runa"
+   ]
+  },
+  {
+   "nome": "Argola Cheia",
+   "classes": [
+    "Cravador de Runas"
+   ],
+   "nivelMinimo": 11,
+   "evoluiDe": "Brinco que Bebe",
+   "custoEssencia": 4,
+   "danoEfeito": "Reduz 1d8 do dano, +1d6 na próxima habilidade",
+   "descricao": "Reação: a argola guarda o que tirou do golpe. O dano cai 1d8, e a sua próxima habilidade de dano soma 1d6.\nJogada: não precisa · Alcance: você · Duração: até a sua próxima vez",
+   "tags": [
+    "defesa",
+    "runa",
+    "reação"
+   ]
+  },
+  {
+   "nome": "Fio de Prata",
+   "classes": [
+    "Cravador de Runas"
+   ],
+   "nivelMinimo": 14,
+   "evoluiDe": "Pino na Junta",
+   "custoEssencia": 5,
+   "danoEfeito": "Metade do dano de um passa ao outro",
+   "descricao": "Você crava uma agulha em cada um de dois inimigos próximos e estica o fio. Se vencer a disputa, metade do dano que um sofrer o outro sofre também. Cinco metros de distância entre eles arrebentam o fio.\nJogada: B.B.M contra Reflexo · Alcance: 15 m · Duração: 3 rodadas",
+   "tags": [
+    "controle",
+    "runa"
+   ]
+  },
+  {
+   "nome": "Chuva de Pregos",
+   "classes": [
+    "Cravador de Runas"
+   ],
+   "nivelMinimo": 17,
+   "evoluiDe": "Cravar Fundo",
+   "custoEssencia": 11,
+   "danoEfeito": "8d10 de energia em área",
+   "descricao": "Os pregos sobem, param no ar e descem num círculo de 4 metros de raio. Os inimigos atingidos ficam pregados e não andam até a sua próxima vez.\nJogada: não precisa · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: 25 m · Duração: até a sua próxima vez · Sem gastar essência: 3d8 em 1 alvo, com B.B.M e sem preparo",
+   "tags": [
+    "ataque",
+    "área",
+    "runa"
+   ]
+  },
+  {
+   "nome": "Magia na Orelha",
+   "classes": [
+    "Cravador de Runas"
+   ],
+   "nivelMinimo": 20,
+   "evoluiDe": "Argola Cheia",
+   "custoEssencia": 7,
+   "danoEfeito": "1 habilidade guardada para usar como Reação",
+   "descricao": "Você tranca numa argola uma habilidade sua que não peça preparo, pagando o custo dela agora. Até o fim da cena, pode soltá-la fora da sua vez, como Reação. Só cabe uma de cada vez.\nJogada: a da habilidade guardada · Alcance: você · Duração: 1 cena",
+   "tags": [
+    "runa",
+    "reação"
+   ]
+  },
+  {
+   "nome": "Nó no Corpo",
+   "classes": [
+    "Cravador de Runas"
+   ],
+   "nivelMinimo": 23,
+   "evoluiDe": "Fio de Prata",
+   "custoEssencia": 9,
+   "danoEfeito": "1 alvo não sai do lugar",
+   "descricao": "Quatro pinos no chão, um alvo no meio. Ele não anda, não voa e não é levado dali por ninguém. A cada vez pode tentar se soltar, e quanto maior o corpo, mais nó: quem é maior do que você tem -3 na disputa.\nJogada: B.B.M contra Atletismo ou Arte da Fuga · Alcance: 20 m · Duração: 3 rodadas",
+   "tags": [
+    "controle",
+    "runa"
+   ]
+  },
+  {
+   "nome": "Costurar o Chão",
+   "classes": [
+    "Cravador de Runas"
+   ],
+   "nivelMinimo": 26,
+   "evoluiDe": "Chuva de Pregos",
+   "custoEssencia": 17,
+   "danoEfeito": "12d10 de energia em área",
+   "descricao": "As runas costuram o ar ao chão, num círculo de 5 metros de raio. Os inimigos atingidos não andam nem mudam de plano até a sua próxima vez. O ponto é feio, mas segura.\nJogada: não precisa · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: 25 m · Duração: até a sua próxima vez · Sem gastar essência: 4d8 em 1 alvo, com B.B.M e sem preparo",
+   "tags": [
+    "ataque",
+    "área",
+    "runa"
+   ]
+  },
+  {
+   "nome": "Doze Argolas",
+   "classes": [
+    "Cravador de Runas"
+   ],
+   "nivelMinimo": 29,
+   "evoluiDe": "Magia na Orelha",
+   "custoEssencia": 10,
+   "danoEfeito": "Anula 1 magia e guarda 4d6",
+   "descricao": "Reação: você gira a cabeça e a magia inteira entra pelas argolas. Se vencer a disputa, ela não faz efeito. Uma vez até o fim do combate, você pode soltá-la: 4d6 de energia em um alvo, com a sua jogada.\nJogada: B.B.M contra B.B.M · Alcance: 20 m",
+   "tags": [
+    "defesa",
+    "runa",
+    "reação"
+   ]
+  },
+  {
+   "nome": "Mão nos Fios",
+   "classes": [
+    "Cravador de Runas"
+   ],
+   "nivelMinimo": 32,
+   "evoluiDe": "Nó no Corpo",
+   "custoEssencia": 13,
+   "danoEfeito": "1 inimigo ataca quem você indicar",
+   "descricao": "Os fios vão dos seus dedos às juntas do alvo. Se vencer a disputa, na vez dele é você quem escolhe para onde ele anda e quem ele ataca, com o golpe mais simples que tiver. A cada vez ele tenta arrebentar os fios.\nJogada: B.B.M contra Auto Controle · Alcance: 20 m · Duração: 3 rodadas",
+   "tags": [
+    "controle",
+    "runa"
+   ]
+  },
+  {
+   "nome": "Arrancar os Doze",
+   "classes": [
+    "Cravador de Runas"
+   ],
+   "nivelMinimo": 35,
+   "evoluiDe": null,
+   "custoEssencia": 22,
+   "danoEfeito": "16d10 de energia em área",
+   "descricao": "Você tira do corpo todos os metais do castigo de uma vez e os manda de volta ao mundo, num círculo de 8 metros de raio. Os inimigos ali não andam, não voam e não mudam de plano até a sua próxima vez. Por um instante, seu corpo não pesa nada.\nJogada: não precisa · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: 40 m · Duração: até a sua próxima vez · Limite: 1 vez por combate",
+   "tags": [
+    "ataque",
+    "área",
+    "runa",
+    "final"
+   ]
+  },
+  {
+   "nome": "Mão na Fresta",
+   "classes": [
+    "Passa-Frestas"
+   ],
+   "nivelMinimo": 1,
+   "evoluiDe": null,
+   "custoEssencia": null,
+   "danoEfeito": "Dano da arma a até 4 m",
+   "descricao": "Você enfia a mão armada no nada, e ela sai ao lado do alvo. A distância conta como corpo a corpo, e o alvo olha para o lado errado.\nJogada: B.B.A · Alcance: 4 m",
+   "tags": [
+    "ataque",
+    "plano"
+   ]
+  },
+  {
+   "nome": "De Lado",
+   "classes": [
+    "Passa-Frestas"
+   ],
+   "nivelMinimo": 3,
+   "evoluiDe": null,
+   "custoEssencia": 1,
+   "danoEfeito": "+2 em Esquiva",
+   "descricao": "Reação: você vira de perfil e quase some. Você se defende com +2 em Esquiva. Fora da luta, passa por grade, janela estreita ou qualquer vão de um palmo.\nJogada: Esquiva · Alcance: você",
+   "tags": [
+    "defesa",
+    "plano",
+    "reação"
+   ]
+  },
+  {
+   "nome": "Bolso no Nada",
+   "classes": [
+    "Passa-Frestas"
+   ],
+   "nivelMinimo": 5,
+   "evoluiDe": null,
+   "custoEssencia": 2,
+   "danoEfeito": "Esconde 1 objeto fora do mundo",
+   "descricao": "Você guarda numa fresta algo do tamanho de uma espada ou de uma mochila. Ninguém acha revistando você, e só a sua mão o tira de lá.\nJogada: não precisa · Alcance: toque · Duração: 1 cena",
+   "tags": [
+    "plano",
+    "truque"
+   ]
+  },
+  {
+   "nome": "Pelo Avesso da Parede",
+   "classes": [
+    "Passa-Frestas"
+   ],
+   "nivelMinimo": 8,
+   "evoluiDe": "Mão na Fresta",
+   "custoEssencia": 3,
+   "danoEfeito": "Dano da arma + 1d6",
+   "descricao": "O golpe dá a volta por outro mundo. Parede, escudo e pessoa no caminho não contam, e o alvo não pode usar Bloqueio.\nJogada: B.B.A · Alcance: 6 m",
+   "tags": [
+    "ataque",
+    "plano"
+   ]
+  },
+  {
+   "nome": "Um Passo Fora",
+   "classes": [
+    "Passa-Frestas"
+   ],
+   "nivelMinimo": 11,
+   "evoluiDe": "De Lado",
+   "custoEssencia": 3,
+   "danoEfeito": "+3 em Esquiva e reaparece a 5 m",
+   "descricao": "Reação: você se defende com +3 em Esquiva. Se o golpe errar, você sai deste mundo por um passo e volta a até 5 metros dali. Quem segurava você fica segurando a sua ausência.\nJogada: Esquiva · Alcance: 5 m",
+   "tags": [
+    "defesa",
+    "plano",
+    "reação"
+   ]
+  },
+  {
+   "nome": "Convite à Força",
+   "classes": [
+    "Passa-Frestas"
+   ],
+   "nivelMinimo": 14,
+   "evoluiDe": "Bolso no Nada",
+   "custoEssencia": 5,
+   "danoEfeito": "1 inimigo fora do mundo com você",
+   "descricao": "Você puxa alguém para o vão. Se vencer a disputa, os dois somem até a sua próxima vez: ninguém de fora ajuda, atinge ou cura nenhum dos dois. Quem voltar primeiro escolhe a cara que faz.\nJogada: B.B.A contra Reflexo · Alcance: corpo a corpo · Duração: até a sua próxima vez",
+   "tags": [
+    "plano",
+    "controle"
+   ]
+  },
+  {
+   "nome": "Três Frestas",
+   "classes": [
+    "Passa-Frestas"
+   ],
+   "nivelMinimo": 17,
+   "evoluiDe": "Pelo Avesso da Parede",
+   "custoEssencia": 6,
+   "danoEfeito": "3 ataques, dano da arma cada",
+   "descricao": "Três frestas se abrem, e a sua mão sai de cada uma. São três ataques, em um alvo ou em até três, cada um com a própria jogada.\nJogada: B.B.A, uma por ataque · Alcance: 10 m",
+   "tags": [
+    "ataque",
+    "plano"
+   ]
+  },
+  {
+   "nome": "Não Estar",
+   "classes": [
+    "Passa-Frestas"
+   ],
+   "nivelMinimo": 20,
+   "evoluiDe": "Um Passo Fora",
+   "custoEssencia": 6,
+   "danoEfeito": "Nada deste mundo atinge você",
+   "descricao": "Você pisa fora e fica olhando pelo vão. Até a sua próxima vez, nenhum golpe, veneno, fogo ou falta de ar alcança você, e você também não alcança ninguém. Volta a até 10 metros de onde saiu.\nJogada: não precisa · Alcance: 10 m · Duração: até a sua próxima vez",
+   "tags": [
+    "defesa",
+    "plano"
+   ]
+  },
+  {
+   "nome": "Trocar as Cadeiras",
+   "classes": [
+    "Passa-Frestas"
+   ],
+   "nivelMinimo": 23,
+   "evoluiDe": "Convite à Força",
+   "custoEssencia": 8,
+   "danoEfeito": "Troca 2 pessoas de lugar",
+   "descricao": "Duas pessoas que você vê trocam de lugar num piscar. Quem não quiser ir pode disputar. O guarda-costas de repente está longe, e o protegido, ao seu lado.\nJogada: B.B.A contra Reflexo, só para quem resistir · Alcance: 20 m",
+   "tags": [
+    "plano",
+    "controle"
+   ]
+  },
+  {
+   "nome": "Ferida de Outro Mundo",
+   "classes": [
+    "Passa-Frestas"
+   ],
+   "nivelMinimo": 26,
+   "evoluiDe": "Três Frestas",
+   "custoEssencia": 9,
+   "danoEfeito": "Dano da arma + 3d10",
+   "descricao": "A lâmina entra por um mundo e sai por outro, com o alvo no meio. O golpe ignora a redução por Vigor.\nJogada: B.B.A · Alcance: 6 m",
+   "tags": [
+    "ataque",
+    "plano"
+   ]
+  },
+  {
+   "nome": "Metade em Cada Mundo",
+   "classes": [
+    "Passa-Frestas"
+   ],
+   "nivelMinimo": 29,
+   "evoluiDe": "Não Estar",
+   "custoEssencia": 9,
+   "danoEfeito": "O 1º golpe de cada rodada atravessa você",
+   "descricao": "Você luta com metade do corpo do lado de lá. O primeiro golpe contra você em cada rodada passa direto, e você não precisa respirar. Os outros golpes acertam a metade que ficou.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas",
+   "tags": [
+    "defesa",
+    "plano"
+   ]
+  },
+  {
+   "nome": "Sala Sem Porta",
+   "classes": [
+    "Passa-Frestas"
+   ],
+   "nivelMinimo": 32,
+   "evoluiDe": "Trocar as Cadeiras",
+   "custoEssencia": 11,
+   "danoEfeito": "1 inimigo trancado fora do mundo",
+   "descricao": "Você empurra alguém para um cômodo vazio entre os planos e fecha. Se vencer a disputa, ele fica lá, sem ferir nem ser ferido. A cada vez pode tentar achar a saída, e quem fareja ou percebe planos pode guiá-lo de fora.\nJogada: B.B.A contra Reflexo; para sair, Arte da Fuga contra Furtividade · Alcance: corpo a corpo · Duração: 3 rodadas",
+   "tags": [
+    "plano",
+    "controle"
+   ]
+  },
+  {
+   "nome": "Em Todas as Portas",
+   "classes": [
+    "Passa-Frestas"
+   ],
+   "nivelMinimo": 35,
+   "evoluiDe": null,
+   "custoEssencia": 20,
+   "danoEfeito": "Dano da arma + 4d8 em até 4 inimigos",
+   "descricao": "Por um instante, você está em todas as frestas do lugar. Até 4 inimigos levam o golpe, uma jogada para todos, sem Bloqueio possível. Depois você some, e nada atinge você até a sua próxima vez.\nJogada: B.B.A · Alcance: 20 m · Duração: até a sua próxima vez · Limite: 1 vez por combate",
+   "tags": [
+    "ataque",
+    "plano",
+    "final"
+   ]
+  },
+  {
+   "nome": "Toma de Volta",
+   "classes": [
+    "Umbral"
+   ],
+   "nivelMinimo": 1,
+   "evoluiDe": null,
+   "custoEssencia": null,
+   "danoEfeito": "Dano da arma + 1d4",
+   "descricao": "Você solta no golpe um resto do que levou. O dado extra vale se alguém atacou você desde a sua última vez, tenha acertado ou não.\nJogada: B.B.A · Alcance: arma",
+   "tags": [
+    "ataque",
+    "porta"
+   ]
+  },
+  {
+   "nome": "Buraco no Peito",
+   "classes": [
+    "Umbral"
+   ],
+   "nivelMinimo": 3,
+   "evoluiDe": null,
+   "custoEssencia": 1,
+   "danoEfeito": "Reduz 1d4 do dano",
+   "descricao": "Reação: uma portinhola se abre onde o golpe ia entrar. O dano cai 1d4, e uma parede em algum mundo ganha um risco novo.\nJogada: não precisa · Alcance: você",
+   "tags": [
+    "defesa",
+    "porta",
+    "reação"
+   ]
+  },
+  {
+   "nome": "Entre, a Casa É Sua",
+   "classes": [
+    "Umbral"
+   ],
+   "nivelMinimo": 5,
+   "evoluiDe": null,
+   "custoEssencia": 2,
+   "danoEfeito": "1 aliado a salvo dentro de você",
+   "descricao": "Um aliado ao seu lado entra pela porta e some. Até a sua próxima vez, nada o atinge, e ele também não age. Ele sai ao seu lado, geralmente com fome.\nJogada: não precisa · Alcance: toque · Duração: até a sua próxima vez",
+   "tags": [
+    "casa",
+    "apoio"
+   ]
+  },
+  {
+   "nome": "Eco do Golpe",
+   "classes": [
+    "Umbral"
+   ],
+   "nivelMinimo": 8,
+   "evoluiDe": "Toma de Volta",
+   "custoEssencia": 3,
+   "danoEfeito": "Dano da arma + 1d6 a até 10 m",
+   "descricao": "Você bate numa porta que só você vê, e o golpe sai em outra, ao lado do alvo.\nJogada: B.B.A · Alcance: 10 m",
+   "tags": [
+    "ataque",
+    "porta"
+   ]
+  },
+  {
+   "nome": "Sai do Outro Lado",
+   "classes": [
+    "Umbral"
+   ],
+   "nivelMinimo": 11,
+   "evoluiDe": "Buraco no Peito",
+   "custoEssencia": 3,
+   "danoEfeito": "Reduz 1d8 do dano, e outro inimigo leva 1d8",
+   "descricao": "Reação: o golpe entra em você e sai ao lado de outro inimigo, a até 5 metros. O dano cai 1d8, e esse inimigo leva 1d8. Eles que conversem depois.\nJogada: não precisa · Alcance: 5 m",
+   "tags": [
+    "defesa",
+    "porta",
+    "reação"
+   ]
+  },
+  {
+   "nome": "Quarto de Hóspedes",
+   "classes": [
+    "Umbral"
+   ],
+   "nivelMinimo": 14,
+   "evoluiDe": "Entre, a Casa É Sua",
+   "custoEssencia": 5,
+   "danoEfeito": "Recupera 2d6 de vida, a salvo",
+   "descricao": "Um aliado entra e encontra uma cama feita, onde o tempo anda mais devagar. Ele recupera 2d6 de vida e volta ao seu lado na sua próxima vez. Até lá, nada o atinge.\nJogada: não precisa · Alcance: 3 m · Duração: até a sua próxima vez",
+   "tags": [
+    "casa",
+    "cura",
+    "apoio"
+   ]
+  },
+  {
+   "nome": "Porta da Rua",
+   "classes": [
+    "Umbral"
+   ],
+   "nivelMinimo": 17,
+   "evoluiDe": "Eco do Golpe",
+   "custoEssencia": 6,
+   "danoEfeito": "Dano da arma + 1d8 em até 3 alvos",
+   "descricao": "Você abre a porta para fora, com tudo o que levou lá dentro. Até 3 inimigos à sua frente levam o golpe, com uma jogada para todos, e são empurrados 5 metros.\nJogada: B.B.A · Alcance: 5 m",
+   "tags": [
+    "ataque",
+    "área",
+    "porta"
+   ]
+  },
+  {
+   "nome": "Entrou, Saiu",
+   "classes": [
+    "Umbral"
+   ],
+   "nivelMinimo": 20,
+   "evoluiDe": "Sai do Outro Lado",
+   "custoEssencia": 6,
+   "danoEfeito": "1 investida não fere e sai pelo outro lado",
+   "descricao": "Reação: alguém corre, salta ou cai sobre você, ou tenta agarrar você, e passa direto pela porta. O golpe não fere, e quem veio sai a até 10 metros dali e fica Caído. Vale contra quem vem com o corpo, não contra flecha ou magia.\nJogada: Bloqueio contra B.B.A · Alcance: você",
+   "tags": [
+    "defesa",
+    "porta",
+    "reação"
+   ]
+  },
+  {
+   "nome": "Duas Portas",
+   "classes": [
+    "Umbral"
+   ],
+   "nivelMinimo": 23,
+   "evoluiDe": "Quarto de Hóspedes",
+   "custoEssencia": 8,
+   "danoEfeito": "Passagem entre 2 lugares",
+   "descricao": "Você abre uma porta aqui e outra a até 30 metros. Aliados passam de uma à outra num passo só; para os inimigos, há apenas um batente vazio.\nJogada: não precisa · Alcance: 30 m · Duração: 3 rodadas",
+   "tags": [
+    "casa",
+    "movimento",
+    "apoio"
+   ]
+  },
+  {
+   "nome": "Tudo o que Entrou",
+   "classes": [
+    "Umbral"
+   ],
+   "nivelMinimo": 26,
+   "evoluiDe": "Porta da Rua",
+   "custoEssencia": 9,
+   "danoEfeito": "Dano da arma + 3d8 em linha",
+   "descricao": "Você abre o peito e deixa sair, de uma vez, cada golpe que já engoliu. Uma jogada vale para todos numa linha de 10 metros, e o barulho lembra uma batalha inteira.\nJogada: B.B.A · Alcance: linha de 10 m",
+   "tags": [
+    "ataque",
+    "área",
+    "porta"
+   ]
+  },
+  {
+   "nome": "Porta Escancarada",
+   "classes": [
+    "Umbral"
+   ],
+   "nivelMinimo": 29,
+   "evoluiDe": "Entrou, Saiu",
+   "custoEssencia": 9,
+   "danoEfeito": "O golpe mais forte da rodada não fere",
+   "descricao": "Você abre a porta inteira. Em cada rodada, escolha um golpe físico que acertou você, depois de saber o dano: ele passa e não fere. Os outros ferem normalmente.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas",
+   "tags": [
+    "defesa",
+    "porta"
+   ]
+  },
+  {
+   "nome": "Casa Cheia",
+   "classes": [
+    "Umbral"
+   ],
+   "nivelMinimo": 32,
+   "evoluiDe": "Duas Portas",
+   "custoEssencia": 11,
+   "danoEfeito": "Até 4 aliados a salvo, cada um recupera 2d6",
+   "descricao": "Reação: antes que o pior caia sobre o grupo, você manda todo mundo entrar. Até 4 aliados somem, recuperam 2d6 de vida e saem na sua próxima vez, a até 15 metros de você. Você fica do lado de fora: alguém precisa ser a porta.\nJogada: não precisa · Alcance: 10 m · Duração: até a sua próxima vez",
+   "tags": [
+    "casa",
+    "cura",
+    "apoio",
+    "reação"
+   ]
+  },
+  {
+   "nome": "A Porta que Hankrá Abriu",
+   "classes": [
+    "Umbral"
+   ],
+   "nivelMinimo": 35,
+   "evoluiDe": null,
+   "custoEssencia": 20,
+   "danoEfeito": "O 1º golpe contra cada aliado não fere",
+   "descricao": "Você vira a porta que o primeiro da sua gente deixou aberta. Em cada rodada, o primeiro golpe contra cada aliado a até 6 metros entra nela e não fere. Uma vez por rodada, você manda um desses golpes de volta: dano da arma + 3d8 em quem o deu.\nJogada: B.B.A, só para devolver · Alcance: 6 m em volta · Duração: 3 rodadas · Limite: 1 vez por combate",
+   "tags": [
+    "defesa",
+    "apoio",
+    "porta",
+    "final"
+   ]
+  },
+  {
+   "nome": "Golpe em Brasa",
+   "classes": [
+    "Fogueira Andante"
+   ],
+   "nivelMinimo": 1,
+   "evoluiDe": null,
+   "custoEssencia": null,
+   "danoEfeito": "Dano da arma + 1d4",
+   "descricao": "A arma fica vermelha na sua mão. O dado extra é de fogo e acende pano e palha. Até a sua próxima vez, você fica com -2 em Esquiva: ninguém desvia com calma pegando fogo.\nJogada: B.B.A · Alcance: arma · Duração: até a sua próxima vez",
+   "tags": [
+    "ataque",
+    "fogo"
+   ]
+  },
+  {
+   "nome": "Sangue que Espirra",
+   "classes": [
+    "Fogueira Andante"
+   ],
+   "nivelMinimo": 3,
+   "evoluiDe": null,
+   "custoEssencia": 1,
+   "danoEfeito": "1d4 de fogo em quem ferir você",
+   "descricao": "Reação: seu sangue sai fervendo. Quem acertou você corpo a corpo leva 1d4 de fogo, sem jogada, e uma mancha que não sai.\nJogada: não precisa · Alcance: corpo a corpo",
+   "tags": [
+    "defesa",
+    "fogo",
+    "reação"
+   ]
+  },
+  {
+   "nome": "Riscar o Chão",
+   "classes": [
+    "Fogueira Andante"
+   ],
+   "nivelMinimo": 5,
+   "evoluiDe": null,
+   "custoEssencia": 2,
+   "danoEfeito": "1d6 de fogo em quem cruzar",
+   "descricao": "Você arrasta o pé e deixa um risco aceso de 4 metros. Quem cruzar leva 1d6 de fogo. Você passa por cima assobiando.\nJogada: não precisa · Alcance: 4 m · Duração: 3 rodadas",
+   "tags": [
+    "fogo",
+    "controle"
+   ]
+  },
+  {
+   "nome": "Abraço Quente",
+   "classes": [
+    "Fogueira Andante"
+   ],
+   "nivelMinimo": 8,
+   "evoluiDe": "Golpe em Brasa",
+   "custoEssencia": 3,
+   "danoEfeito": "Dano da arma + 1d6 e prende o alvo",
+   "descricao": "Você agarra o alvo e se acende. O dado extra é de fogo, e ele não anda até a sua próxima vez, a menos que vença Atletismo ou Arte da Fuga contra o seu Atletismo.\nJogada: B.B.A · Alcance: corpo a corpo · Duração: até a sua próxima vez",
+   "tags": [
+    "ataque",
+    "fogo",
+    "agarrar"
+   ]
+  },
+  {
+   "nome": "Escamas Eriçadas",
+   "classes": [
+    "Fogueira Andante"
+   ],
+   "nivelMinimo": 11,
+   "evoluiDe": "Sangue que Espirra",
+   "custoEssencia": 3,
+   "danoEfeito": "Reduz 1d8 do dano, 1d8 de fogo em quem atacou",
+   "descricao": "Reação: as escamas se levantam e soltam labareda entre uma e outra. O dano cai 1d8, e quem atacou corpo a corpo leva 1d8 de fogo.\nJogada: não precisa · Alcance: corpo a corpo",
+   "tags": [
+    "defesa",
+    "fogo",
+    "reação"
+   ]
+  },
+  {
+   "nome": "Rastro de Fogo",
+   "classes": [
+    "Fogueira Andante"
+   ],
+   "nivelMinimo": 14,
+   "evoluiDe": "Riscar o Chão",
+   "custoEssencia": 5,
+   "danoEfeito": "1d8 de fogo em quem pisar",
+   "descricao": "Você anda todo o seu deslocamento, e o chão acende atrás de você. Quem pisar no rastro leva 1d8 de fogo. A fumaça cobre cheiro e pegada por onde você passou.\nJogada: não precisa · Alcance: o seu caminho · Duração: 3 rodadas",
+   "tags": [
+    "fogo",
+    "movimento",
+    "controle"
+   ]
+  },
+  {
+   "nome": "Puxar para a Roda",
+   "classes": [
+    "Fogueira Andante"
+   ],
+   "nivelMinimo": 17,
+   "evoluiDe": "Abraço Quente",
+   "custoEssencia": 6,
+   "danoEfeito": "Dano da arma + 1d8 em até 3 alvos",
+   "descricao": "Você puxa até 3 inimigos para perto do calor, com uma jogada para todos. O dado extra é de fogo, e eles não andam até a sua próxima vez, como quem achou lugar em volta da fogueira.\nJogada: B.B.A · Alcance: 4 m · Duração: até a sua próxima vez",
+   "tags": [
+    "ataque",
+    "área",
+    "fogo",
+    "agarrar"
+   ]
+  },
+  {
+   "nome": "Acender-se",
+   "classes": [
+    "Fogueira Andante"
+   ],
+   "nivelMinimo": 20,
+   "evoluiDe": "Escamas Eriçadas",
+   "custoEssencia": 6,
+   "danoEfeito": "2d6 de fogo por rodada em quem estiver perto",
+   "descricao": "Você pega fogo de verdade. Quem começar a vez a até 2 metros leva 2d6 de fogo, amigo ou inimigo. Ninguém consegue segurar você, e muita água ou falta de ar apaga tudo.\nJogada: não precisa · Alcance: 2 m em volta · Duração: 3 rodadas",
+   "tags": [
+    "fogo",
+    "defesa"
+   ]
+  },
+  {
+   "nome": "Cerca de Labaredas",
+   "classes": [
+    "Fogueira Andante"
+   ],
+   "nivelMinimo": 23,
+   "evoluiDe": "Rastro de Fogo",
+   "custoEssencia": 8,
+   "danoEfeito": "2d6 de fogo em quem entrar ou sair",
+   "descricao": "Um círculo de fogo de 5 metros de raio se fecha em volta de você e de quem estiver ali. Entrar ou sair custa 2d6 de fogo. Agora ninguém interrompe a conversa.\nJogada: não precisa · Alcance: 5 m em volta · Duração: 3 rodadas",
+   "tags": [
+    "fogo",
+    "controle",
+    "área"
+   ]
+  },
+  {
+   "nome": "Abraço da Fornalha",
+   "classes": [
+    "Fogueira Andante"
+   ],
+   "nivelMinimo": 26,
+   "evoluiDe": "Puxar para a Roda",
+   "custoEssencia": 9,
+   "danoEfeito": "Dano da arma + 3d8",
+   "descricao": "Você fecha os braços num só inimigo e esquenta até as escamas clarearem. O golpe ignora a redução por Vigor. Se o alvo usa metal, o metal fica com a marca do seu abraço.\nJogada: B.B.A · Alcance: corpo a corpo",
+   "tags": [
+    "ataque",
+    "fogo",
+    "agarrar"
+   ]
+  },
+  {
+   "nome": "Carne de Brasa",
+   "classes": [
+    "Fogueira Andante"
+   ],
+   "nivelMinimo": 29,
+   "evoluiDe": "Acender-se",
+   "custoEssencia": 9,
+   "danoEfeito": "Cada golpe perde 7, 1d8 de fogo em quem encostar",
+   "descricao": "Você arde por dentro, sem chama à vista. Cada golpe físico contra você perde 7 de dano, e quem acerta você corpo a corpo leva 1d8 de fogo.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas",
+   "tags": [
+    "defesa",
+    "fogo"
+   ]
+  },
+  {
+   "nome": "Casa em Chamas",
+   "classes": [
+    "Fogueira Andante"
+   ],
+   "nivelMinimo": 32,
+   "evoluiDe": "Cerca de Labaredas",
+   "custoEssencia": 11,
+   "danoEfeito": "3d6 de fogo por rodada em área",
+   "descricao": "Tudo num raio de 6 metros pega fogo, e o fogo anda com você. Quem começar a vez ali leva 3d6, amigo ou inimigo. Avise antes.\nJogada: não precisa · Alcance: 6 m em volta · Duração: 3 rodadas",
+   "tags": [
+    "fogo",
+    "área"
+   ]
+  },
+  {
+   "nome": "Ninguém Sai da Fogueira",
+   "classes": [
+    "Fogueira Andante"
+   ],
+   "nivelMinimo": 35,
+   "evoluiDe": null,
+   "custoEssencia": 20,
+   "danoEfeito": "Dano da arma + 4d8 em volta",
+   "descricao": "Você puxa os inimigos a até 8 metros, e tudo explode com você no meio. Uma jogada vale para todos, e o dado extra é de fogo. O chão continua aceso por 3 rodadas: quem ficar ou passar ali leva 2d6.\nJogada: B.B.A · Alcance: 8 m em volta · Duração: 3 rodadas · Limite: 1 vez por combate",
+   "tags": [
+    "ataque",
+    "área",
+    "fogo",
+    "agarrar",
+    "final"
+   ]
+  },
+  {
+   "nome": "Arroto de Brasa",
+   "classes": [
+    "Goela de Forja"
+   ],
+   "nivelMinimo": 1,
+   "evoluiDe": null,
+   "custoEssencia": null,
+   "danoEfeito": "2d8 de fogo",
+   "descricao": "Um resto de calor sobe da barriga e você o cospe no alvo. É falta de educação em todos os planos conhecidos.\nJogada: B.B.M · Alcance: 12 m",
+   "tags": [
+    "ataque",
+    "fogo",
+    "sopro"
+   ]
+  },
+  {
+   "nome": "Morder o Golpe",
+   "classes": [
+    "Goela de Forja"
+   ],
+   "nivelMinimo": 3,
+   "evoluiDe": null,
+   "custoEssencia": 1,
+   "danoEfeito": "Reduz 1d4 do dano",
+   "descricao": "Reação: você abocanha o que vem na sua direção e fica com um pedaço. O dano cai 1d4. Se for veneno, ácido ou metal derretido, não faz nada em você.\nJogada: não precisa · Alcance: você",
+   "tags": [
+    "defesa",
+    "reação"
+   ]
+  },
+  {
+   "nome": "Lanche de Ferro",
+   "classes": [
+    "Goela de Forja"
+   ],
+   "nivelMinimo": 5,
+   "evoluiDe": null,
+   "custoEssencia": 2,
+   "danoEfeito": "+1d6 na próxima habilidade ou +2 em Bloqueio",
+   "descricao": "Você come algo impossível sem gastar a vez. Carvão soma 1d6 de fogo à sua próxima habilidade de dano; ferro dá +2 em Bloqueio. O sabor é parecido.\nJogada: não precisa · Alcance: você · Duração: até a sua próxima vez",
+   "tags": [
+    "comer"
+   ]
+  },
+  {
+   "nome": "Cuspe de Escória",
+   "classes": [
+    "Goela de Forja"
+   ],
+   "nivelMinimo": 8,
+   "evoluiDe": "Arroto de Brasa",
+   "custoEssencia": 4,
+   "danoEfeito": "4d6 de fogo",
+   "descricao": "Você cospe metal derretido, que gruda e endurece. Até a sua próxima vez, a arma ou o escudo do alvo fica torto: ataques com ela ou defesas com ele têm -2.\nJogada: B.B.M · Alcance: 15 m · Duração: até a sua próxima vez · Sem gastar essência: 2d8",
+   "tags": [
+    "ataque",
+    "fogo",
+    "sopro"
+   ]
+  },
+  {
+   "nome": "Engolir o Feitiço",
+   "classes": [
+    "Goela de Forja"
+   ],
+   "nivelMinimo": 11,
+   "evoluiDe": "Morder o Golpe",
+   "custoEssencia": 4,
+   "danoEfeito": "Reduz 2d6 do dano",
+   "descricao": "Reação: uma magia contra você ou um aliado próximo passa antes pela sua goela. O dano cai 2d6. Pelo gosto, você sabe quem fez e onde aprendeu.\nJogada: não precisa · Alcance: 4 m",
+   "tags": [
+    "defesa",
+    "reação"
+   ]
+  },
+  {
+   "nome": "Copo de Veneno",
+   "classes": [
+    "Goela de Forja"
+   ],
+   "nivelMinimo": 14,
+   "evoluiDe": "Lanche de Ferro",
+   "custoEssencia": 5,
+   "danoEfeito": "Próximo sopro deixa Envenenado",
+   "descricao": "Você bebe veneno ou ácido sem gastar a vez, de um frasco, de um poço ou de um bicho. Quem levar dano da sua próxima habilidade de dano fica Envenenado. Saúde.\nJogada: não precisa · Alcance: você · Duração: até o próximo sopro",
+   "tags": [
+    "comer",
+    "veneno"
+   ]
+  },
+  {
+   "nome": "Boca do Forno",
+   "classes": [
+    "Goela de Forja"
+   ],
+   "nivelMinimo": 17,
+   "evoluiDe": "Cuspe de Escória",
+   "custoEssencia": 11,
+   "danoEfeito": "8d10 de fogo em leque",
+   "descricao": "Você passa uma rodada enchendo a barriga e então abre a boca. O sopro cobre um leque de 8 metros à sua frente, amigos também. Lona, corda e madeira viram cinza, e a fumaça apaga todo rastro e cheiro dali.\nJogada: não precisa · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: leque de 8 m · Sem gastar essência: 3d8 em 1 alvo, com B.B.M e sem preparo",
+   "tags": [
+    "ataque",
+    "área",
+    "fogo",
+    "sopro"
+   ]
+  },
+  {
+   "nome": "Fome de Incêndio",
+   "classes": [
+    "Goela de Forja"
+   ],
+   "nivelMinimo": 20,
+   "evoluiDe": "Engolir o Feitiço",
+   "custoEssencia": 7,
+   "danoEfeito": "Fogo, veneno e ácido não ferem o grupo",
+   "descricao": "Você puxa para a boca todo fogo, veneno e ácido num raio de 5 metros. Enquanto durar, nada disso fere você nem seus aliados. É o seu jeito de pagar o jantar.\nJogada: não precisa · Alcance: 5 m em volta · Duração: 3 rodadas",
+   "tags": [
+    "defesa",
+    "apoio",
+    "comer"
+   ]
+  },
+  {
+   "nome": "Estômago Forrado",
+   "classes": [
+    "Goela de Forja"
+   ],
+   "nivelMinimo": 23,
+   "evoluiDe": "Copo de Veneno",
+   "custoEssencia": 9,
+   "danoEfeito": "+2d6 na próxima habilidade, +3 para manter o preparo",
+   "descricao": "Você engole pedra por cima de tudo, para assentar, sem gastar a vez. Sua próxima habilidade de dano soma 2d6, mesmo que você comece a prepará-la agora, e o teste para não perdê-la tem +3.\nJogada: não precisa · Alcance: você · Duração: até o próximo sopro",
+   "tags": [
+    "comer"
+   ]
+  },
+  {
+   "nome": "Maré de Metal",
+   "classes": [
+    "Goela de Forja"
+   ],
+   "nivelMinimo": 26,
+   "evoluiDe": "Boca do Forno",
+   "custoEssencia": 17,
+   "danoEfeito": "12d10 de fogo em linha",
+   "descricao": "Metal derretido sai em onda e cobre uma linha de 15 metros, amigos também. Ele endurece em volta dos pés: quem foi atingido não anda até a sua próxima vez. Alguém vai ter de quebrar o chão depois.\nJogada: não precisa · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: linha de 15 m · Duração: até a sua próxima vez · Sem gastar essência: 4d8 em 1 alvo, com B.B.M e sem preparo",
+   "tags": [
+    "ataque",
+    "área",
+    "fogo",
+    "sopro"
+   ]
+  },
+  {
+   "nome": "Engolir Inteiro",
+   "classes": [
+    "Goela de Forja"
+   ],
+   "nivelMinimo": 29,
+   "evoluiDe": "Fome de Incêndio",
+   "custoEssencia": 10,
+   "danoEfeito": "Anula 1 ataque e recupera 2d8 de vida",
+   "descricao": "Reação: você engole uma magia, um projétil ou uma arma lançada contra você ou um aliado a até 10 metros. Ninguém se fere, e você recupera 2d8 de vida. Magia pede disputa.\nJogada: não precisa; contra magia, B.B.M contra B.B.M · Alcance: 10 m",
+   "tags": [
+    "defesa",
+    "reação",
+    "comer",
+    "cura"
+   ]
+  },
+  {
+   "nome": "Jantar de Dragão",
+   "classes": [
+    "Goela de Forja"
+   ],
+   "nivelMinimo": 32,
+   "evoluiDe": "Estômago Forrado",
+   "custoEssencia": 13,
+   "danoEfeito": "+3d6 em cada habilidade de dano",
+   "descricao": "Você come o portão, a estátua e o portão do vizinho. Suas habilidades de dano somam 3d6. Com tanto peso na barriga, você anda só a metade e não corre.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas",
+   "tags": [
+    "comer"
+   ]
+  },
+  {
+   "nome": "Barriga de Vulcão",
+   "classes": [
+    "Goela de Forja"
+   ],
+   "nivelMinimo": 35,
+   "evoluiDe": null,
+   "custoEssencia": 22,
+   "danoEfeito": "16d10 de fogo em área",
+   "descricao": "Você engole todo o fogo, o metal e o veneno do lugar e devolve de uma vez, num círculo de 8 metros à sua volta. Os inimigos ali ficam Envenenados e não andam até a sua próxima vez. Seus aliados sentem só um bafo quente.\nJogada: não precisa · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: 8 m em volta · Duração: até a sua próxima vez · Limite: 1 vez por combate",
+   "tags": [
+    "ataque",
+    "área",
+    "fogo",
+    "sopro",
+    "final"
+   ]
+  },
+  {
+   "nome": "Um Dedo de Brasa",
+   "classes": [
+    "Brasa Mansa"
+   ],
+   "nivelMinimo": 1,
+   "evoluiDe": null,
+   "custoEssencia": null,
+   "danoEfeito": "2d8 de fogo",
+   "descricao": "Um fio de calor sai da sua unha e queima só o que você quis. A manga da camisa, ao lado, continua branca.\nJogada: B.B.M · Alcance: 12 m",
+   "tags": [
+    "ataque",
+    "fogo"
+   ]
+  },
+  {
+   "nome": "Cauterizar",
+   "classes": [
+    "Brasa Mansa"
+   ],
+   "nivelMinimo": 3,
+   "evoluiDe": null,
+   "custoEssencia": 1,
+   "danoEfeito": "Recupera 1d6 de vida",
+   "descricao": "Você encosta o dedo na ferida, e ela fecha com um chiado. A pessoa recupera 1d6 de vida e deixa de estar Sangrando. Dói, mas é rápido.\nJogada: não precisa · Alcance: toque",
+   "tags": [
+    "cura"
+   ]
+  },
+  {
+   "nome": "Escama de Presente",
+   "classes": [
+    "Brasa Mansa"
+   ],
+   "nivelMinimo": 5,
+   "evoluiDe": null,
+   "custoEssencia": 2,
+   "danoEfeito": "Reduz 1d4 de cada golpe em 1 aliado",
+   "descricao": "Você arranca uma escama e a põe na mão de um aliado. Cada golpe contra ele perde 1d4 de dano. A escama continua quente e serve de lanterna.\nJogada: não precisa · Alcance: toque · Duração: 3 rodadas",
+   "tags": [
+    "escama",
+    "defesa",
+    "apoio"
+   ]
+  },
+  {
+   "nome": "Calor do Meio-Dia",
+   "classes": [
+    "Brasa Mansa"
+   ],
+   "nivelMinimo": 8,
+   "evoluiDe": "Um Dedo de Brasa",
+   "custoEssencia": 4,
+   "danoEfeito": "4d6 de fogo",
+   "descricao": "O calor desce sobre o alvo como sono depois do almoço. O próximo ataque dele tem -2.\nJogada: B.B.M · Alcance: 15 m · Duração: até a sua próxima vez · Sem gastar essência: 2d8",
+   "tags": [
+    "ataque",
+    "fogo"
+   ]
+  },
+  {
+   "nome": "Beber o Mal",
+   "classes": [
+    "Brasa Mansa"
+   ],
+   "nivelMinimo": 11,
+   "evoluiDe": "Cauterizar",
+   "custoEssencia": 4,
+   "danoEfeito": "Recupera 2d6 de vida e tira 1 condição",
+   "descricao": "Você puxa pela ferida o veneno ou a doença de alguém e engole. O aliado recupera 2d6 de vida e deixa de estar Envenenado ou Cego. Em você, no máximo dá azia.\nJogada: não precisa · Alcance: toque",
+   "tags": [
+    "cura"
+   ]
+  },
+  {
+   "nome": "Escama sob a Pele",
+   "classes": [
+    "Brasa Mansa"
+   ],
+   "nivelMinimo": 14,
+   "evoluiDe": "Escama de Presente",
+   "custoEssencia": 5,
+   "danoEfeito": "Cada golpe perde 4 em 1 aliado",
+   "descricao": "A escama entra no braço do aliado e se espalha. Cada golpe contra ele perde 4 de dano, e o fogo não o fere. Some depois, com uma leve saudade.\nJogada: não precisa · Alcance: 10 m · Duração: 3 rodadas",
+   "tags": [
+    "escama",
+    "defesa",
+    "apoio"
+   ]
+  },
+  {
+   "nome": "Nove",
+   "classes": [
+    "Brasa Mansa"
+   ],
+   "nivelMinimo": 17,
+   "evoluiDe": "Calor do Meio-Dia",
+   "custoEssencia": 11,
+   "danoEfeito": "8d10 de fogo em área",
+   "descricao": "Você passa uma rodada contando e solta a raiva no nove, num círculo de 4 metros de raio. O fogo dá a volta em cada aliado seu, com cuidado.\nJogada: não precisa · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: 20 m · Sem gastar essência: 3d8 em 1 alvo, com B.B.M e sem preparo",
+   "tags": [
+    "ataque",
+    "área",
+    "fogo"
+   ]
+  },
+  {
+   "nome": "Dormir Perto do Dragão",
+   "classes": [
+    "Brasa Mansa"
+   ],
+   "nivelMinimo": 20,
+   "evoluiDe": "Beber o Mal",
+   "custoEssencia": 7,
+   "danoEfeito": "Recupera 2d6 de vida, até 4 aliados",
+   "descricao": "O grupo se encosta em você, como em volta de uma fogueira boa. Até 4 aliados recuperam 2d6 de vida e deixam de estar Amedrontados. O frio não os fere até descansarem.\nJogada: não precisa · Alcance: 6 m em volta",
+   "tags": [
+    "cura",
+    "apoio"
+   ]
+  },
+  {
+   "nome": "Ninhada",
+   "classes": [
+    "Brasa Mansa"
+   ],
+   "nivelMinimo": 23,
+   "evoluiDe": "Escama sob a Pele",
+   "custoEssencia": 9,
+   "danoEfeito": "Cada golpe perde 5 em até 4 aliados",
+   "descricao": "Você sacode os ombros, e as escamas voam até quem precisa. Cada golpe contra até 4 aliados perde 5 de dano, e o fogo não os fere.\nJogada: não precisa · Alcance: 10 m · Duração: 3 rodadas",
+   "tags": [
+    "escama",
+    "defesa",
+    "apoio"
+   ]
+  },
+  {
+   "nome": "Fogo que Obedece",
+   "classes": [
+    "Brasa Mansa"
+   ],
+   "nivelMinimo": 26,
+   "evoluiDe": "Nove",
+   "custoEssencia": 17,
+   "danoEfeito": "12d10 de fogo em área",
+   "descricao": "Chamas baixas correm pelo chão, num círculo de 6 metros de raio, e param nos pés de quem você quer poupar. Os inimigos atingidos ficam Amedrontados: pior que fogo solto é fogo que obedece.\nJogada: não precisa · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: 25 m · Duração: 3 rodadas · Sem gastar essência: 4d8 em 1 alvo, com B.B.M e sem preparo",
+   "tags": [
+    "ataque",
+    "área",
+    "fogo"
+   ]
+  },
+  {
+   "nome": "Engolir a Morte",
+   "classes": [
+    "Brasa Mansa"
+   ],
+   "nivelMinimo": 29,
+   "evoluiDe": "Dormir Perto do Dragão",
+   "custoEssencia": 10,
+   "danoEfeito": "Recupera 5d8 de vida",
+   "descricao": "Você inspira junto ao rosto de quem caiu nas últimas 3 rodadas e engole o que o matava. A pessoa recupera 5d8 de vida, se livra das condições ruins e se levanta. O gosto você não conta a ninguém.\nJogada: não precisa · Alcance: toque",
+   "tags": [
+    "cura"
+   ]
+  },
+  {
+   "nome": "Dar a Própria Pele",
+   "classes": [
+    "Brasa Mansa"
+   ],
+   "nivelMinimo": 32,
+   "evoluiDe": "Ninhada",
+   "custoEssencia": 13,
+   "danoEfeito": "Cada golpe perde 8 em até 4 aliados",
+   "descricao": "Suas escamas todas deixam você e vestem até 4 aliados. Cada golpe contra eles perde 8 de dano, e nem fogo nem veneno os fere. Enquanto durar, você tem -3 em Bloqueio e Esquiva.\nJogada: não precisa · Alcance: 15 m · Duração: 3 rodadas",
+   "tags": [
+    "escama",
+    "defesa",
+    "apoio"
+   ]
+  },
+  {
+   "nome": "Dez",
+   "classes": [
+    "Brasa Mansa"
+   ],
+   "nivelMinimo": 35,
+   "evoluiDe": null,
+   "custoEssencia": 22,
+   "danoEfeito": "10d10 de fogo nos inimigos, recupera 4d8 de vida nos aliados",
+   "descricao": "Uma vida inteira contando, e hoje você chega ao dez. O dragão sai por um instante, num círculo de 10 metros em volta de você, e sabe quem é quem: queima os inimigos, aquece os aliados. Cada golpe contra eles perde 5 de dano até a sua próxima vez.\nJogada: não precisa · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: 10 m em volta · Duração: até a sua próxima vez · Limite: 1 vez por combate",
+   "tags": [
+    "ataque",
+    "área",
+    "fogo",
+    "cura",
+    "escama",
+    "final"
+   ]
+  },
+  {
+   "nome": "Unha Primeiro",
+   "classes": [
+    "Escala-Gigantes"
+   ],
+   "nivelMinimo": 1,
+   "evoluiDe": null,
+   "custoEssencia": null,
+   "danoEfeito": "Dano da arma + 1d4",
+   "descricao": "Você entra com a garra antes que o alvo termine de se virar. O dado extra vale contra quem é maior do que você: tem mais lugar para errar.\nJogada: B.B.A · Alcance: corpo a corpo",
+   "tags": [
+    "ataque",
+    "garra"
+   ]
+  },
+  {
+   "nome": "Pousar na Parede",
+   "classes": [
+    "Escala-Gigantes"
+   ],
+   "nivelMinimo": 3,
+   "evoluiDe": null,
+   "custoEssencia": 1,
+   "danoEfeito": "+2 em Esquiva e sobe até 3 m",
+   "descricao": "Reação: você salta do golpe e fica preso no que houver: muro, árvore ou teto. Você se defende com +2 em Esquiva e pode continuar pendurado ali.\nJogada: Esquiva · Alcance: 3 m",
+   "tags": [
+    "defesa",
+    "movimento",
+    "reação"
+   ]
+  },
+  {
+   "nome": "Morder o Tendão",
+   "classes": [
+    "Escala-Gigantes"
+   ],
+   "nivelMinimo": 5,
+   "evoluiDe": null,
+   "custoEssencia": 2,
+   "danoEfeito": "O alvo anda só a metade",
+   "descricao": "Uma mordida baixa e certeira. Se vencer a disputa, o alvo anda só a metade e não corre nem salta. Ajuda de um curandeiro resolve; orgulho, não.\nJogada: B.B.A contra Reflexo · Alcance: corpo a corpo · Duração: 3 rodadas",
+   "tags": [
+    "garra",
+    "controle"
+   ]
+  },
+  {
+   "nome": "Garra que Fica",
+   "classes": [
+    "Escala-Gigantes"
+   ],
+   "nivelMinimo": 8,
+   "evoluiDe": "Unha Primeiro",
+   "custoEssencia": 3,
+   "danoEfeito": "Dano da arma + 1d6 e Sangrando",
+   "descricao": "A garra entra, gira e sai devagar. O alvo fica Sangrando, e você fica com o cheiro dele.\nJogada: B.B.A · Alcance: corpo a corpo",
+   "tags": [
+    "ataque",
+    "garra"
+   ]
+  },
+  {
+   "nome": "Subir no Bicho",
+   "classes": [
+    "Escala-Gigantes"
+   ],
+   "nivelMinimo": 11,
+   "evoluiDe": "Pousar na Parede",
+   "custoEssencia": 3,
+   "danoEfeito": "+3 em Esquiva e monta no atacante",
+   "descricao": "Reação: alguém maior do que você ataca corpo a corpo, e você se defende com +3 em Esquiva. Se ele errar, você sobe pelo braço dele e fica em cima. Ele pode gastar a vez para derrubar você, com Atletismo contra a sua Acrobacia.\nJogada: Esquiva · Alcance: corpo a corpo",
+   "tags": [
+    "defesa",
+    "subir",
+    "reação"
+   ]
+  },
+  {
+   "nome": "Tapar os Olhos",
+   "classes": [
+    "Escala-Gigantes"
+   ],
+   "nivelMinimo": 14,
+   "evoluiDe": "Morder o Tendão",
+   "custoEssencia": 5,
+   "danoEfeito": "Cego até a sua próxima vez",
+   "descricao": "De frente, de costas ou pendurado, você cobre os olhos do alvo com o corpo. Se vencer a disputa, ele fica Cego até a sua próxima vez. Se você já estiver em cima dele, a sua jogada tem +2.\nJogada: B.B.A contra Reflexo · Alcance: corpo a corpo · Duração: até a sua próxima vez",
+   "tags": [
+    "controle",
+    "subir"
+   ]
+  },
+  {
+   "nome": "Descer Rasgando",
+   "classes": [
+    "Escala-Gigantes"
+   ],
+   "nivelMinimo": 17,
+   "evoluiDe": "Garra que Fica",
+   "custoEssencia": 6,
+   "danoEfeito": "2 ataques, dano da arma + 1d6 cada",
+   "descricao": "Você salta ou se solta lá de cima e desce com as garras das mãos e dos pés cravadas. São dois ataques no mesmo alvo ou em dois, cada um com a própria jogada.\nJogada: B.B.A, uma por ataque · Alcance: 6 m",
+   "tags": [
+    "ataque",
+    "garra",
+    "movimento"
+   ]
+  },
+  {
+   "nome": "Morar nas Costas",
+   "classes": [
+    "Escala-Gigantes"
+   ],
+   "nivelMinimo": 20,
+   "evoluiDe": "Subir no Bicho",
+   "custoEssencia": 6,
+   "danoEfeito": "Quem carrega você tem -3 para acertar você",
+   "descricao": "Você sobe num inimigo maior e se instala. Ele tem -3 para acertar você, e golpe de terceiro que errar você acerta nele. A cada vez ele pode tentar derrubar você, com Atletismo contra a sua Acrobacia.\nJogada: Acrobacia contra Reflexo para subir · Alcance: corpo a corpo · Duração: 3 rodadas",
+   "tags": [
+    "defesa",
+    "subir"
+   ]
+  },
+  {
+   "nome": "Puxar a Montanha",
+   "classes": [
+    "Escala-Gigantes"
+   ],
+   "nivelMinimo": 23,
+   "evoluiDe": "Tapar os Olhos",
+   "custoEssencia": 8,
+   "danoEfeito": "-3 em Bloqueio e Reflexo, e fica Caído",
+   "descricao": "Você salta para trás com as garras presas, e o peso do alvo faz o resto. Se vencer a disputa, ele fica Caído e tem -3 em Bloqueio e Reflexo até o fim da duração. Se for maior do que você, a sua jogada tem +2.\nJogada: B.B.A contra Atletismo · Alcance: corpo a corpo · Duração: 3 rodadas",
+   "tags": [
+    "controle",
+    "garra"
+   ]
+  },
+  {
+   "nome": "Achar o Coração",
+   "classes": [
+    "Escala-Gigantes"
+   ],
+   "nivelMinimo": 26,
+   "evoluiDe": "Descer Rasgando",
+   "custoEssencia": 9,
+   "danoEfeito": "Dano da arma + 3d10",
+   "descricao": "Todo corpo tem um caminho até o meio, e você o conhece pelo som. Se estiver em cima do alvo, o golpe ignora a redução por Vigor.\nJogada: B.B.A · Alcance: corpo a corpo",
+   "tags": [
+    "ataque",
+    "garra"
+   ]
+  },
+  {
+   "nome": "Batida em Si Mesmo",
+   "classes": [
+    "Escala-Gigantes"
+   ],
+   "nivelMinimo": 29,
+   "evoluiDe": "Morar nas Costas",
+   "custoEssencia": 9,
+   "danoEfeito": "O 1º golpe de cada rodada erra você",
+   "descricao": "Em cima de um inimigo maior, você se mexe um instante antes de cada pancada. O primeiro golpe contra você em cada rodada erra e, se foi ele quem bateu, acerta o próprio corpo com o dano normal.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas",
+   "tags": [
+    "defesa",
+    "subir"
+   ]
+  },
+  {
+   "nome": "Gigante de Joelhos",
+   "classes": [
+    "Escala-Gigantes"
+   ],
+   "nivelMinimo": 32,
+   "evoluiDe": "Puxar a Montanha",
+   "custoEssencia": 11,
+   "danoEfeito": "Caído, e não se levanta enquanto você estiver nele",
+   "descricao": "Tendão, joelho, nuca, nessa ordem. Se vencer a disputa, o alvo fica Caído, tem -3 em B.B.A e não se levanta enquanto você estiver em cima dele. A cada vez ele pode tentar tirar você.\nJogada: B.B.A contra Atletismo · Alcance: corpo a corpo · Duração: 3 rodadas",
+   "tags": [
+    "controle",
+    "subir",
+    "garra"
+   ]
+  },
+  {
+   "nome": "A Caçada da Montanha",
+   "classes": [
+    "Escala-Gigantes"
+   ],
+   "nivelMinimo": 35,
+   "evoluiDe": null,
+   "custoEssencia": 20,
+   "danoEfeito": "4 golpes de 2d8 de corte",
+   "descricao": "Você sobe pelo inimigo do pé ao topo, com um golpe em cada parada: perna, costas, ombro e pescoço. Cada golpe tem a própria jogada. No fim você está em cima dele, e ele está Caído. Contra pequenos, os golpes se dividem entre quem estiver a até 6 metros.\nJogada: B.B.A, uma por golpe · Alcance: 6 m · Limite: 1 vez por combate",
+   "tags": [
+    "ataque",
+    "garra",
+    "subir",
+    "final"
+   ]
+  },
+  {
+   "nome": "Bote",
+   "classes": [
+    "Dono do Rastro"
+   ],
+   "nivelMinimo": 1,
+   "evoluiDe": null,
+   "custoEssencia": null,
+   "danoEfeito": "Dano da arma + 1d4",
+   "descricao": "Você espera, espera e vai. O dado extra vale contra quem ainda não agiu nesta luta ou quem você está farejando.\nJogada: B.B.A · Alcance: arma",
+   "tags": [
+    "ataque"
+   ]
+  },
+  {
+   "nome": "Marcar o Canto",
+   "classes": [
+    "Dono do Rastro"
+   ],
+   "nivelMinimo": 3,
+   "evoluiDe": null,
+   "custoEssencia": 1,
+   "danoEfeito": "+3 em Prontidão no lugar marcado",
+   "descricao": "Você marca um canto do jeito do seu povo, e é melhor não perguntar qual. Num raio de 15 metros, ninguém entra sem você sentir, e seus testes de Prontidão têm +3. Vale dormindo.\nJogada: não precisa · Alcance: 15 m em volta · Duração: até descansar",
+   "tags": [
+    "território"
+   ]
+  },
+  {
+   "nome": "Cheiro Fresco",
+   "classes": [
+    "Dono do Rastro"
+   ],
+   "nivelMinimo": 5,
+   "evoluiDe": null,
+   "custoEssencia": 2,
+   "danoEfeito": "+3 em Perseguição atrás de 1 pessoa",
+   "descricao": "Você cheira um objeto, uma pegada ou a cadeira ainda morna. Passa a farejar essa pessoa: seus testes para segui-la têm +3, e você sabe se ela está com medo, ferida ou mentindo sobre onde esteve.\nJogada: Perseguição · Alcance: 1 dia de distância · Duração: até descansar",
+   "tags": [
+    "faro"
+   ]
+  },
+  {
+   "nome": "Morder o Vazio",
+   "classes": [
+    "Dono do Rastro"
+   ],
+   "nivelMinimo": 8,
+   "evoluiDe": "Bote",
+   "custoEssencia": 3,
+   "danoEfeito": "Dano da arma + 1d6",
+   "descricao": "O bote vai aonde o cheiro está, não aonde os olhos dizem. Acerta quem está invisível, escondido ou com metade do corpo em outro plano, sem perder nada na jogada.\nJogada: B.B.A · Alcance: arma",
+   "tags": [
+    "ataque",
+    "faro"
+   ]
+  },
+  {
+   "nome": "Aqui, Não",
+   "classes": [
+    "Dono do Rastro"
+   ],
+   "nivelMinimo": 11,
+   "evoluiDe": "Marcar o Canto",
+   "custoEssencia": 3,
+   "danoEfeito": "Dano da arma e para o alvo",
+   "descricao": "Reação: alguém entra no espaço à sua volta, e você já estava esperando. Se acertar, ele leva o dano e perde o resto do movimento. Se apareceu de outro plano, a sua jogada tem +2.\nJogada: B.B.A · Alcance: 4 m",
+   "tags": [
+    "território",
+    "ataque",
+    "reação"
+   ]
+  },
+  {
+   "nome": "Cheiro de Outro Mundo",
+   "classes": [
+    "Dono do Rastro"
+   ],
+   "nivelMinimo": 14,
+   "evoluiDe": "Cheiro Fresco",
+   "custoEssencia": 5,
+   "danoEfeito": "Revela quem se esconde a até 30 m",
+   "descricao": "Chuva em pedra quente: alguém mudou de plano aqui perto. Você sabe onde está cada criatura escondida, invisível ou entre planos, e pode apontá-la aos aliados. Fumaça densa atrapalha.\nJogada: Percepção contra Furtividade · Alcance: 30 m em volta · Duração: 3 rodadas",
+   "tags": [
+    "faro",
+    "apoio"
+   ]
+  },
+  {
+   "nome": "Bote Duplo",
+   "classes": [
+    "Dono do Rastro"
+   ],
+   "nivelMinimo": 17,
+   "evoluiDe": "Morder o Vazio",
+   "custoEssencia": 6,
+   "danoEfeito": "2 ataques, dano da arma + 1d6 cada",
+   "descricao": "O primeiro faz o alvo pular para o lado. O segundo já estava daquele lado. Cada um tem a própria jogada.\nJogada: B.B.A, uma por ataque · Alcance: arma",
+   "tags": [
+    "ataque"
+   ]
+  },
+  {
+   "nome": "Trilha Falsa",
+   "classes": [
+    "Dono do Rastro"
+   ],
+   "nivelMinimo": 20,
+   "evoluiDe": "Aqui, Não",
+   "custoEssencia": 6,
+   "danoEfeito": "-3 em Percepção e Reflexo em área",
+   "descricao": "Você espalhou o cheiro, a pegada e o galho quebrado mais cedo, e só agora eles percebem. Os inimigos num raio de 10 metros têm -3 em Percepção e Reflexo e não sabem ao certo onde você está.\nJogada: não precisa · Alcance: 10 m em volta · Duração: 3 rodadas",
+   "tags": [
+    "território",
+    "controle",
+    "área"
+   ]
+  },
+  {
+   "nome": "O Medo Tem Cheiro",
+   "classes": [
+    "Dono do Rastro"
+   ],
+   "nivelMinimo": 23,
+   "evoluiDe": "Cheiro de Outro Mundo",
+   "custoEssencia": 8,
+   "danoEfeito": "+2d6 de dano contra o alvo, para o grupo",
+   "descricao": "Você acha o cheiro do que ele teme e mostra aos outros onde bater. Os ataques de todos os aliados contra ele somam 2d6 de dano. Enquanto durar, ele não consegue se esconder nem sumir.\nJogada: Percepção contra Auto Controle · Alcance: 30 m · Duração: 3 rodadas",
+   "tags": [
+    "faro",
+    "apoio"
+   ]
+  },
+  {
+   "nome": "Arrastar para Fora",
+   "classes": [
+    "Dono do Rastro"
+   ],
+   "nivelMinimo": 26,
+   "evoluiDe": "Bote Duplo",
+   "custoEssencia": 9,
+   "danoEfeito": "Dano da arma + 3d10",
+   "descricao": "Você crava as garras em quem estava saindo e puxa de volta. Vale contra quem está entre planos, dentro de uma sombra ou no fundo de um esconderijo: ele aparece, inteiro, e fica Caído.\nJogada: B.B.A · Alcance: 6 m",
+   "tags": [
+    "ataque",
+    "faro"
+   ]
+  },
+  {
+   "nome": "Noite do Dono",
+   "classes": [
+    "Dono do Rastro"
+   ],
+   "nivelMinimo": 29,
+   "evoluiDe": "Trilha Falsa",
+   "custoEssencia": 9,
+   "danoEfeito": "+3 em Reflexo para o grupo, inimigos sem Reação",
+   "descricao": "Este lugar é seu há mais tempo do que eles imaginam. Num raio de 10 metros, você e os aliados têm +3 em Reflexo e andam sem barulho, e nenhum inimigo consegue usar Reação contra vocês.\nJogada: não precisa · Alcance: 10 m em volta · Duração: 3 rodadas",
+   "tags": [
+    "território",
+    "apoio",
+    "área"
+   ]
+  },
+  {
+   "nome": "Sem Saída",
+   "classes": [
+    "Dono do Rastro"
+   ],
+   "nivelMinimo": 32,
+   "evoluiDe": "O Medo Tem Cheiro",
+   "custoEssencia": 11,
+   "danoEfeito": "+2d8 de dano, e o alvo não escapa",
+   "descricao": "Para onde ele for, você já farejou. Seus ataques contra ele somam 2d8 de dano. Ele não some, não voa para longe de você nem muda de plano: quando tenta, você chega junto.\nJogada: Percepção contra Arte da Fuga · Alcance: 60 m · Duração: 3 rodadas",
+   "tags": [
+    "faro",
+    "marca"
+   ]
+  },
+  {
+   "nome": "A Presa Já Sabia",
+   "classes": [
+    "Dono do Rastro"
+   ],
+   "nivelMinimo": 35,
+   "evoluiDe": null,
+   "custoEssencia": 20,
+   "danoEfeito": "Dano da arma + 5d10",
+   "descricao": "Você escolhe quem já farejou, esteja onde estiver a até 100 metros, até em outro plano, e aparece no lugar para onde ele ia fugir. Role o d20 duas vezes e fique com o melhor. Ele não reage. No fundo, já sabia.\nJogada: B.B.A · Alcance: 100 m · Limite: 1 vez por combate",
+   "tags": [
+    "ataque",
+    "faro",
+    "território",
+    "final"
+   ]
+  },
+  {
+   "nome": "Rosnado Baixo",
+   "classes": [
+    "Garra Recolhida"
+   ],
+   "nivelMinimo": 1,
+   "evoluiDe": null,
+   "custoEssencia": null,
+   "danoEfeito": "2d8 de som",
+   "descricao": "Um som que se sente nas costelas antes do ouvido. O alvo precisa conseguir ouvir você.\nJogada: B.B.M · Alcance: 12 m",
+   "tags": [
+    "ataque",
+    "som"
+   ]
+  },
+  {
+   "nome": "Ronrom",
+   "classes": [
+    "Garra Recolhida"
+   ],
+   "nivelMinimo": 3,
+   "evoluiDe": null,
+   "custoEssencia": 1,
+   "danoEfeito": "Recupera 1d6 de vida",
+   "descricao": "Você encosta a testa em alguém e ronrona. O aliado recupera 1d6 de vida e deixa de estar Amedrontado, mesmo que negue ter estado.\nJogada: não precisa · Alcance: toque",
+   "tags": [
+    "cura",
+    "som"
+   ]
+  },
+  {
+   "nome": "Olhar Manso",
+   "classes": [
+    "Garra Recolhida"
+   ],
+   "nivelMinimo": 5,
+   "evoluiDe": null,
+   "custoEssencia": 2,
+   "danoEfeito": "-2 no próximo ataque do alvo",
+   "descricao": "Você pisca devagar para o inimigo, como quem confia. Se vencer a disputa, o próximo ataque dele tem -2. É difícil bater em quem pisca assim.\nJogada: Percepção contra Auto Controle · Alcance: 10 m · Duração: até a sua próxima vez",
+   "tags": [
+    "calma",
+    "controle"
+   ]
+  },
+  {
+   "nome": "Último Aviso",
+   "classes": [
+    "Garra Recolhida"
+   ],
+   "nivelMinimo": 8,
+   "evoluiDe": "Rosnado Baixo",
+   "custoEssencia": 4,
+   "danoEfeito": "4d6 de som",
+   "descricao": "Um rosnado curto, com todos os dentes à mostra. O alvo recua 3 metros, e o corpo dele decidiu antes da cabeça.\nJogada: B.B.M · Alcance: 15 m · Sem gastar essência: 2d8",
+   "tags": [
+    "ataque",
+    "som"
+   ]
+  },
+  {
+   "nome": "Lamber a Ferida",
+   "classes": [
+    "Garra Recolhida"
+   ],
+   "nivelMinimo": 11,
+   "evoluiDe": "Ronrom",
+   "custoEssencia": 4,
+   "danoEfeito": "Recupera 2d8 de vida",
+   "descricao": "É áspero, é constrangedor e funciona. A pessoa recupera 2d8 de vida e deixa de estar Sangrando.\nJogada: não precisa · Alcance: toque",
+   "tags": [
+    "cura"
+   ]
+  },
+  {
+   "nome": "Embalar",
+   "classes": [
+    "Garra Recolhida"
+   ],
+   "nivelMinimo": 14,
+   "evoluiDe": "Olhar Manso",
+   "custoEssencia": 5,
+   "danoEfeito": "1 alvo dorme",
+   "descricao": "O ronrom entra no compasso da respiração do alvo. Se vencer a disputa, ele dorme de pé, sentado ou onde der. Dano ou um bom chacoalhão de um amigo o acorda.\nJogada: B.B.M contra Auto Controle · Alcance: 15 m · Duração: 3 rodadas",
+   "tags": [
+    "calma",
+    "controle",
+    "som"
+   ]
+  },
+  {
+   "nome": "Rugido Guardado",
+   "classes": [
+    "Garra Recolhida"
+   ],
+   "nivelMinimo": 17,
+   "evoluiDe": "Último Aviso",
+   "custoEssencia": 11,
+   "danoEfeito": "8d10 de som em área",
+   "descricao": "Você passou anos ronronando em cima deste rugido. Ele sai num círculo de 4 metros de raio e não fere quem você protege. Paredes, muralhas e escudos deixam passar: é som.\nJogada: não precisa · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: 20 m · Sem gastar essência: 3d8 em 1 alvo, com B.B.M e sem preparo",
+   "tags": [
+    "ataque",
+    "área",
+    "som"
+   ]
+  },
+  {
+   "nome": "Dormir Embolado",
+   "classes": [
+    "Garra Recolhida"
+   ],
+   "nivelMinimo": 20,
+   "evoluiDe": "Lamber a Ferida",
+   "custoEssencia": 7,
+   "danoEfeito": "Recupera 2d8 de vida, até 4 aliados",
+   "descricao": "Todo mundo encosta em todo mundo, como ninhada em noite fria. Até 4 aliados recuperam 2d8 de vida, e cada um se livra de uma condição ruim. Ninguém comenta depois.\nJogada: não precisa · Alcance: 6 m em volta",
+   "tags": [
+    "cura",
+    "apoio"
+   ]
+  },
+  {
+   "nome": "Colo",
+   "classes": [
+    "Garra Recolhida"
+   ],
+   "nivelMinimo": 23,
+   "evoluiDe": "Embalar",
+   "custoEssencia": 9,
+   "danoEfeito": "-3 em B.B.A e B.B.M em área",
+   "descricao": "O ronrom se espalha por um círculo de 6 metros de raio e derrete os ombros dos inimigos. Eles têm -3 em B.B.A e B.B.M, e quem estiver encostado num companheiro também não usa Reação: ficou confortável.\nJogada: B.B.M contra Auto Controle · Alcance: 20 m · Duração: 3 rodadas",
+   "tags": [
+    "calma",
+    "controle",
+    "área",
+    "som"
+   ]
+  },
+  {
+   "nome": "Quando a Mata se Cala",
+   "classes": [
+    "Garra Recolhida"
+   ],
+   "nivelMinimo": 26,
+   "evoluiDe": "Rugido Guardado",
+   "custoEssencia": 17,
+   "danoEfeito": "12d10 de som em área",
+   "descricao": "Primeiro, um silêncio: grilo, vento, tudo para. Depois o rugido, num círculo de 6 metros de raio. Os inimigos ali ficam Amedrontados, e seus aliados só arrepiam.\nJogada: não precisa · Preparo: 1 rodada; se sofrer dano, d20 + B.B.M contra 10 + o dano, ou perde a magia e a essência · Alcance: 25 m · Duração: 3 rodadas · Sem gastar essência: 4d8 em 1 alvo, com B.B.M e sem preparo",
+   "tags": [
+    "ataque",
+    "área",
+    "som"
+   ]
+  },
+  {
+   "nome": "Dividir uma Vida",
+   "classes": [
+    "Garra Recolhida"
+   ],
+   "nivelMinimo": 29,
+   "evoluiDe": "Dormir Embolado",
+   "custoEssencia": 10,
+   "danoEfeito": "Recupera 6d8 de vida",
+   "descricao": "Dizem que o seu povo tem vidas sobrando. Você empresta uma: um aliado recupera 6d8 de vida, mesmo que tenha chegado a zero nas últimas 3 rodadas, e se levanta. Você sente falta dela por uma noite.\nJogada: não precisa · Alcance: toque",
+   "tags": [
+    "cura"
+   ]
+  },
+  {
+   "nome": "Todos Dormem",
+   "classes": [
+    "Garra Recolhida"
+   ],
+   "nivelMinimo": 32,
+   "evoluiDe": "Colo",
+   "custoEssencia": 13,
+   "danoEfeito": "Inimigos dormem em área",
+   "descricao": "O ronrom desce até o chão, e o chão ronrona junto. Num raio de 10 metros, cada inimigo que perder a disputa dorme. Dano, barulho forte ou um companheiro acordado o desperta.\nJogada: B.B.M contra Auto Controle · Alcance: 10 m em volta · Duração: 3 rodadas",
+   "tags": [
+    "calma",
+    "controle",
+    "área",
+    "som"
+   ]
+  },
+  {
+   "nome": "O Ronrom do Mundo",
+   "classes": [
+    "Garra Recolhida"
+   ],
+   "nivelMinimo": 35,
+   "evoluiDe": null,
+   "custoEssencia": 22,
+   "danoEfeito": "Recupera 5d8 de vida, grupo todo, e inimigos se acalmam",
+   "descricao": "Você ronrona, e a montanha responde. Os aliados que ouvem recuperam 5d8 de vida e se livram das condições ruins. Cada inimigo que ouve e perde a disputa baixa a arma e não ataca enquanto ninguém o ferir. Garras à mostra, desta vez, só para se espreguiçar.\nJogada: B.B.M contra Auto Controle, só para os inimigos · Alcance: 20 m em volta · Duração: 3 rodadas · Limite: 1 vez por combate",
+   "tags": [
+    "cura",
+    "calma",
+    "som",
+    "área",
+    "final"
+   ]
+  },
+  {
+   "nome": "Unhas de Ferro",
+   "classes": [
+    "Nascido sem Garras"
+   ],
+   "nivelMinimo": 1,
+   "evoluiDe": null,
+   "custoEssencia": null,
+   "danoEfeito": "2 golpes de 1d6 de corte",
+   "descricao": "Lâminas curtas presas aos dedos, uma mão depois da outra. Cada golpe tem a própria jogada. Não são tão boas quanto as de verdade, mas estas você afia.\nJogada: B.B.A, uma por golpe · Alcance: corpo a corpo",
+   "tags": [
+    "ataque",
+    "engenho"
+   ]
+  },
+  {
+   "nome": "Escama de Latão",
+   "classes": [
+    "Nascido sem Garras"
+   ],
+   "nivelMinimo": 3,
+   "evoluiDe": null,
+   "custoEssencia": 1,
+   "danoEfeito": "Reduz 1d4 do dano",
+   "descricao": "Reação: a placa costurada na manga pega o golpe. O dano cai 1d4. Faz um barulho de panela que tira a pose de qualquer um.\nJogada: não precisa · Alcance: você",
+   "tags": [
+    "defesa",
+    "engenho",
+    "reação"
+   ]
+  },
+  {
+   "nome": "Caderno de Campo",
+   "classes": [
+    "Nascido sem Garras"
+   ],
+   "nivelMinimo": 5,
+   "evoluiDe": null,
+   "custoEssencia": 2,
+   "danoEfeito": "Revela 1 ponto forte e 1 fraco do alvo",
+   "descricao": "Você observa um inimigo e anota. O Mestre diz uma coisa que ele faz bem e uma que o atrapalha. O desenho sai torto, mas a informação não.\nJogada: Observação · Alcance: 30 m",
+   "tags": [
+    "caderno",
+    "conhecimento"
+   ]
+  },
+  {
+   "nome": "Braço de Mola",
+   "classes": [
+    "Nascido sem Garras"
+   ],
+   "nivelMinimo": 8,
+   "evoluiDe": "Unhas de Ferro",
+   "custoEssencia": 3,
+   "danoEfeito": "2 golpes, dano da arma cada",
+   "descricao": "Um terceiro braço, de ferro e mola, sai das suas costas e bate junto. Cada golpe tem a própria jogada, no mesmo alvo ou em dois.\nJogada: B.B.A, uma por golpe · Alcance: arma",
+   "tags": [
+    "ataque",
+    "engenho"
+   ]
+  },
+  {
+   "nome": "Asa de Lona",
+   "classes": [
+    "Nascido sem Garras"
+   ],
+   "nivelMinimo": 11,
+   "evoluiDe": "Escama de Latão",
+   "custoEssencia": 3,
+   "danoEfeito": "+3 em Esquiva e plana 10 m",
+   "descricao": "Reação: você puxa a corda, a lona se abre e o vento faz o resto. Você se defende com +3 em Esquiva e plana até 10 metros. Pousar com elegância é outro projeto.\nJogada: Esquiva · Alcance: 10 m",
+   "tags": [
+    "defesa",
+    "movimento",
+    "engenho",
+    "reação"
+   ]
+  },
+  {
+   "nome": "Já Vi Isso",
+   "classes": [
+    "Nascido sem Garras"
+   ],
+   "nivelMinimo": 14,
+   "evoluiDe": "Caderno de Campo",
+   "custoEssencia": 5,
+   "danoEfeito": "+3 em defesa contra 1 ataque conhecido",
+   "descricao": "Escolha um golpe, magia ou habilidade que já viu alguém usar nesta luta. Até o fim do combate, você tem +3 em Bloqueio, Esquiva e Reflexo contra ele, e avisa um aliado por rodada, que ganha o mesmo.\nJogada: não precisa · Alcance: 10 m · Duração: combate",
+   "tags": [
+    "caderno",
+    "defesa"
+   ]
+  },
+  {
+   "nome": "Mão, Mão, Mola",
+   "classes": [
+    "Nascido sem Garras"
+   ],
+   "nivelMinimo": 17,
+   "evoluiDe": "Braço de Mola",
+   "custoEssencia": 6,
+   "danoEfeito": "3 golpes, dano da arma cada",
+   "descricao": "Direita, esquerda e o braço de mola, sem ritmo nenhum que dê para aprender. Cada golpe tem a própria jogada, em um alvo ou em até três.\nJogada: B.B.A, uma por golpe · Alcance: 3 m",
+   "tags": [
+    "ataque",
+    "engenho"
+   ]
+  },
+  {
+   "nome": "Rede de Arame",
+   "classes": [
+    "Nascido sem Garras"
+   ],
+   "nivelMinimo": 20,
+   "evoluiDe": "Asa de Lona",
+   "custoEssencia": 6,
+   "danoEfeito": "Prende 1 alvo, no chão ou no ar",
+   "descricao": "Você dispara uma rede com pesos nas pontas. Se vencer a disputa, o alvo não anda nem ataca com armas grandes; se voava, cai, sem se ferir. A cada vez ele pode tentar sair, e uma lâmina na mão ajuda: +2.\nJogada: B.B.A contra Reflexo; para sair, Arte da Fuga ou Atletismo · Alcance: 20 m · Duração: 3 rodadas",
+   "tags": [
+    "controle",
+    "engenho"
+   ]
+  },
+  {
+   "nome": "Fogo na Garrafa",
+   "classes": [
+    "Nascido sem Garras"
+   ],
+   "nivelMinimo": 23,
+   "evoluiDe": "Já Vi Isso",
+   "custoEssencia": 8,
+   "danoEfeito": "4d6 de fogo em área",
+   "descricao": "Você copiou o sopro de dragão numa garrafa com pavio. Ela estoura num círculo de 3 metros de raio, e uma jogada vale para todos. A nota no caderno diz: \"não provar\".\nJogada: B.B.A · Alcance: 15 m",
+   "tags": [
+    "caderno",
+    "ataque",
+    "área",
+    "fogo"
+   ]
+  },
+  {
+   "nome": "Quatro Braços Emprestados",
+   "classes": [
+    "Nascido sem Garras"
+   ],
+   "nivelMinimo": 26,
+   "evoluiDe": "Mão, Mão, Mola",
+   "custoEssencia": 9,
+   "danoEfeito": "4 golpes de 1d10 de contusão",
+   "descricao": "Os dois braços de mola abrem de uma vez, e por um instante você entende por que os gigantes andam tão tranquilos. Cada golpe tem a própria jogada.\nJogada: B.B.A, uma por golpe · Alcance: 3 m",
+   "tags": [
+    "ataque",
+    "engenho"
+   ]
+  },
+  {
+   "nome": "Casca Completa",
+   "classes": [
+    "Nascido sem Garras"
+   ],
+   "nivelMinimo": 29,
+   "evoluiDe": "Rede de Arame",
+   "custoEssencia": 9,
+   "danoEfeito": "Cada golpe perde 8",
+   "descricao": "Você fecha a armadura que passou a vida ajustando: escama, mola e couro. Cada golpe físico contra você perde 8 de dano, e ninguém segura nem morde você direito. Depois do uso, ela precisa de um descanso e de parafusos novos.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas",
+   "tags": [
+    "defesa",
+    "engenho"
+   ]
+  },
+  {
+   "nome": "Versão Humana",
+   "classes": [
+    "Nascido sem Garras"
+   ],
+   "nivelMinimo": 32,
+   "evoluiDe": "Fogo na Garrafa",
+   "custoEssencia": 11,
+   "danoEfeito": "1 dom de outro povo por 3 rodadas",
+   "descricao": "Você tira da mochila a peça em que ninguém acreditava. Escolha um dom: voar, não se ferir com fogo, farejar quem se esconde ou andar em paredes. Dura pouco, solta fumaça e funciona.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas",
+   "tags": [
+    "caderno",
+    "engenho"
+   ]
+  },
+  {
+   "nome": "Todos os Dons em Lata",
+   "classes": [
+    "Nascido sem Garras"
+   ],
+   "nivelMinimo": 35,
+   "evoluiDe": null,
+   "custoEssencia": 20,
+   "danoEfeito": "4 golpes de 2d8, voando e sem se ferir com fogo",
+   "descricao": "Asa, garra, escama e braço de mola, tudo ligado ao mesmo tempo: você voa, e o fogo não fere você. Nesta vez, dá quatro golpes em alvos a até 10 metros, cada um com a própria jogada. No fim, quase tudo se desmonta, menos o caderno.\nJogada: B.B.A, uma por golpe · Alcance: 10 m · Duração: 3 rodadas · Limite: 1 vez por combate",
+   "tags": [
+    "ataque",
+    "engenho",
+    "movimento",
+    "final"
+   ]
+  },
+  {
+   "nome": "Primeira Estaca",
+   "classes": [
+    "Fundador"
+   ],
+   "nivelMinimo": 1,
+   "evoluiDe": null,
+   "custoEssencia": null,
+   "danoEfeito": "Dano da arma + 1d4",
+   "descricao": "Você finca uma estaca e diz \"aqui\". O dado extra vale enquanto você lutar a até 6 metros dela. Pode ser outra a cada luta; o discurso é o mesmo.\nJogada: B.B.A · Alcance: arma",
+   "tags": [
+    "ataque",
+    "obra"
+   ]
+  },
+  {
+   "nome": "Cerca de Galho",
+   "classes": [
+    "Fundador"
+   ],
+   "nivelMinimo": 3,
+   "evoluiDe": null,
+   "custoEssencia": 1,
+   "danoEfeito": "+2 em Bloqueio para você e 1 aliado",
+   "descricao": "Reação: um banco virado, um galho, uma porta velha. Você e um aliado ao lado se defendem com +2 em Bloqueio. Feio, torto e entre vocês e o golpe.\nJogada: Bloqueio · Alcance: 2 m",
+   "tags": [
+    "defesa",
+    "obra",
+    "reação"
+   ]
+  },
+  {
+   "nome": "Fogueira e Nome",
+   "classes": [
+    "Fundador"
+   ],
+   "nivelMinimo": 5,
+   "evoluiDe": null,
+   "custoEssencia": 2,
+   "danoEfeito": "+2 no próximo teste de cada aliado",
+   "descricao": "Você acende um fogo e dá um nome ao lugar, mesmo que seja ruim. Até 4 aliados perto dele têm +2 no próximo teste e dormem sem pesadelo. Lugar com nome a gente defende.\nJogada: não precisa · Alcance: 6 m em volta · Duração: 1 cena",
+   "tags": [
+    "lei",
+    "apoio"
+   ]
+  },
+  {
+   "nome": "Dois no Mesmo Prego",
+   "classes": [
+    "Fundador"
+   ],
+   "nivelMinimo": 8,
+   "evoluiDe": "Primeira Estaca",
+   "custoEssencia": 3,
+   "danoEfeito": "Dano da arma + 1d6, +2 em B.B.A para 1 aliado",
+   "descricao": "Você bate e já aponta onde o próximo deve bater. O próximo ataque de um aliado contra o mesmo alvo tem +2 em B.B.A.\nJogada: B.B.A · Alcance: arma · Duração: até a sua próxima vez",
+   "tags": [
+    "ataque",
+    "apoio"
+   ]
+  },
+  {
+   "nome": "Torre de Vigia",
+   "classes": [
+    "Fundador"
+   ],
+   "nivelMinimo": 11,
+   "evoluiDe": "Cerca de Galho",
+   "custoEssencia": 3,
+   "danoEfeito": "Dano da arma em quem voar ou subir",
+   "descricao": "Reação: alguém voa, salta ou escala a até 15 metros de você, e a torre improvisada já estava de olho. Você ou um aliado com arma de longe ataca na hora. Se acertar, o alvo para o movimento onde estava ou, se voava, desce.\nJogada: B.B.A · Alcance: 15 m",
+   "tags": [
+    "obra",
+    "ataque",
+    "reação"
+   ]
+  },
+  {
+   "nome": "Primeira Lei",
+   "classes": [
+    "Fundador"
+   ],
+   "nivelMinimo": 14,
+   "evoluiDe": "Fogueira e Nome",
+   "custoEssencia": 5,
+   "danoEfeito": "1 coisa proibida no lugar",
+   "descricao": "Você diz uma regra curta: \"ninguém voa\", \"ninguém se esconde\", \"ninguém ataca quem caiu\". Num raio de 8 metros da estaca, quem quebrar a regra, amigo ou inimigo, tem -3 em todos os testes até a próxima vez dele.\nJogada: não precisa · Alcance: 8 m em volta da estaca · Duração: 3 rodadas",
+   "tags": [
+    "lei",
+    "controle"
+   ]
+  },
+  {
+   "nome": "Todos à Obra",
+   "classes": [
+    "Fundador"
+   ],
+   "nivelMinimo": 17,
+   "evoluiDe": "Dois no Mesmo Prego",
+   "custoEssencia": 6,
+   "danoEfeito": "Dano da arma + 1d6 e 1 ataque de aliado",
+   "descricao": "Seu golpe é o sinal. Se acertar, um aliado a até 10 metros ataca na hora, com +1d6 de dano. Não precisa explicar: todo mundo já carregou pedra com você.\nJogada: B.B.A; depois, a do aliado · Alcance: arma",
+   "tags": [
+    "ataque",
+    "apoio"
+   ]
+  },
+  {
+   "nome": "Muro de Pedra Seca",
+   "classes": [
+    "Fundador"
+   ],
+   "nivelMinimo": 20,
+   "evoluiDe": "Torre de Vigia",
+   "custoEssencia": 6,
+   "danoEfeito": "+3 em Bloqueio e Reflexo para o grupo",
+   "descricao": "Um muro na altura do peito cerca um círculo de 5 metros de raio. Quem luta de dentro tem +3 em Bloqueio e Reflexo. Escalar o muro custa o movimento inteiro.\nJogada: não precisa · Alcance: 5 m em volta · Duração: 3 rodadas",
+   "tags": [
+    "obra",
+    "defesa",
+    "apoio"
+   ]
+  },
+  {
+   "nome": "Praça",
+   "classes": [
+    "Fundador"
+   ],
+   "nivelMinimo": 23,
+   "evoluiDe": "Primeira Lei",
+   "custoEssencia": 8,
+   "danoEfeito": "Até 4 aliados andam e ficam Inspirados",
+   "descricao": "Todo lugar precisa de um meio. Até 4 aliados andam 5 metros na hora, sem reação de ninguém, ficam Inspirados e deixam de estar Amedrontados ou Atordoados.\nJogada: não precisa · Alcance: 15 m · Duração: até descansar",
+   "tags": [
+    "lei",
+    "apoio"
+   ]
+  },
+  {
+   "nome": "Mutirão",
+   "classes": [
+    "Fundador"
+   ],
+   "nivelMinimo": 26,
+   "evoluiDe": "Todos à Obra",
+   "custoEssencia": 9,
+   "danoEfeito": "Dano da arma + 2d8, e até 2 aliados atacam",
+   "descricao": "Você grita o nome do lugar e bate. Até 2 aliados a até 10 metros atacam o mesmo alvo na hora, com o dano normal deles. Muita mão faz parede leve, e derruba também.\nJogada: B.B.A; depois, a de cada aliado · Alcance: arma",
+   "tags": [
+    "ataque",
+    "apoio"
+   ]
+  },
+  {
+   "nome": "Cidade Murada",
+   "classes": [
+    "Fundador"
+   ],
+   "nivelMinimo": 29,
+   "evoluiDe": "Muro de Pedra Seca",
+   "custoEssencia": 9,
+   "danoEfeito": "Cada golpe contra o grupo perde 8",
+   "descricao": "O muro ganha torres, portão e gente que não está ali, mas já esteve em todos os outros. Num raio de 6 metros, cada golpe vindo de fora perde 8 de dano. Quem voa por cima é visto e perde a surpresa.\nJogada: não precisa · Alcance: 6 m em volta · Duração: 3 rodadas",
+   "tags": [
+    "obra",
+    "defesa",
+    "apoio"
+   ]
+  },
+  {
+   "nome": "Festa do Fundador",
+   "classes": [
+    "Fundador"
+   ],
+   "nivelMinimo": 32,
+   "evoluiDe": "Praça",
+   "custoEssencia": 11,
+   "danoEfeito": "+3 em todos os testes do grupo",
+   "descricao": "Alguém puxa um brinde, no meio da luta mesmo. Você e os aliados perto da estaca têm +3 em todos os testes, e nenhuma condição ruim nova pega em vocês.\nJogada: não precisa · Alcance: 8 m em volta · Duração: 3 rodadas",
+   "tags": [
+    "lei",
+    "apoio"
+   ]
+  },
+  {
+   "nome": "Aqui Nasce uma Cidade",
+   "classes": [
+    "Fundador"
+   ],
+   "nivelMinimo": 35,
+   "evoluiDe": null,
+   "custoEssencia": 20,
+   "danoEfeito": "Até 4 ataques + 1d8 cada, e cada golpe contra o grupo perde 6",
+   "descricao": "Você finca a estaca do avô e, num raio de 10 metros, erguem-se o muro, a praça e a torre que um dia vão existir ali. Até 4 aliados atacam na hora, com +1d8 de dano. Enquanto durar, cada golpe contra o grupo perde 6. Quando some, fica a estaca, e às vezes alguém volta para morar.\nJogada: a de cada aliado · Alcance: 10 m em volta · Duração: 3 rodadas · Limite: 1 vez por combate",
+   "tags": [
+    "apoio",
+    "defesa",
+    "obra",
+    "lei",
+    "final"
+   ]
+  },
+  {
+   "nome": "Pancada Sincera",
+   "classes": [
+    "Contra-Destino"
+   ],
+   "nivelMinimo": 1,
+   "evoluiDe": null,
+   "custoEssencia": null,
+   "danoEfeito": "Dano da arma + 1d4",
+   "descricao": "Sem brilho, sem runa, sem nome bonito. O dado extra vale contra quem usou magia desde a sua última vez, ou está sob efeito de uma.\nJogada: B.B.A · Alcance: arma",
+   "tags": [
+    "ataque"
+   ]
+  },
+  {
+   "nome": "Não Acredito",
+   "classes": [
+    "Contra-Destino"
+   ],
+   "nivelMinimo": 3,
+   "evoluiDe": null,
+   "custoEssencia": 1,
+   "danoEfeito": "Reduz 1d4 de dano mágico",
+   "descricao": "Reação: uma magia acerta você, e você olha para ela como quem olha um peixe à venda. O dano cai 1d4.\nJogada: não precisa · Alcance: você",
+   "tags": [
+    "defesa",
+    "negar",
+    "reação"
+   ]
+  },
+  {
+   "nome": "De Novo",
+   "classes": [
+    "Contra-Destino"
+   ],
+   "nivelMinimo": 5,
+   "evoluiDe": null,
+   "custoEssencia": 2,
+   "danoEfeito": "Rola 1 teste seu outra vez",
+   "descricao": "Depois de errar um teste, você balança a cabeça e refaz. Fique com o segundo resultado. Não é sorte: é teimosia com método.\nJogada: a do teste · Alcance: você",
+   "tags": [
+    "destino"
+   ]
+  },
+  {
+   "nome": "Dedo no Olho do Feitiço",
+   "classes": [
+    "Contra-Destino"
+   ],
+   "nivelMinimo": 8,
+   "evoluiDe": "Pancada Sincera",
+   "custoEssencia": 3,
+   "danoEfeito": "Dano da arma + 1d6",
+   "descricao": "Você bate bem na hora da palavra difícil. Se o alvo estiver preparando uma magia, o teste para não perdê-la tem -3.\nJogada: B.B.A · Alcance: arma",
+   "tags": [
+    "ataque",
+    "negar"
+   ]
+  },
+  {
+   "nome": "Isso Não Pega",
+   "classes": [
+    "Contra-Destino"
+   ],
+   "nivelMinimo": 11,
+   "evoluiDe": "Não Acredito",
+   "custoEssencia": 3,
+   "danoEfeito": "Reduz 2d6 de dano mágico",
+   "descricao": "Reação: você entra na frente de uma magia que ia acertar você ou um aliado próximo. O dano cai 2d6. \"É só luz\", você diz, com a sobrancelha fumegando.\nJogada: não precisa · Alcance: 4 m",
+   "tags": [
+    "defesa",
+    "negar",
+    "reação"
+   ]
+  },
+  {
+   "nome": "Passa Logo",
+   "classes": [
+    "Contra-Destino"
+   ],
+   "nivelMinimo": 14,
+   "evoluiDe": "De Novo",
+   "custoEssencia": 5,
+   "danoEfeito": "Tira 1 condição sua ou de 1 aliado",
+   "descricao": "Você dá um tapa nas costas da pessoa e diz para parar com isso. Veneno, cegueira, medo ou atordoamento param. O tapa dói um pouco.\nJogada: não precisa · Alcance: toque",
+   "tags": [
+    "destino",
+    "apoio"
+   ]
+  },
+  {
+   "nome": "Cair na Real",
+   "classes": [
+    "Contra-Destino"
+   ],
+   "nivelMinimo": 17,
+   "evoluiDe": "Dedo no Olho do Feitiço",
+   "custoEssencia": 6,
+   "danoEfeito": "Dano da arma + 2d6",
+   "descricao": "O golpe acorda o alvo do próprio encanto. Voo, invisibilidade, escudo mágico ou outro benefício de magia que ele tenha termina, se você vencer a disputa. Asa de verdade não conta como magia.\nJogada: B.B.A; para o encanto, Raciocínio contra B.B.M · Alcance: arma",
+   "tags": [
+    "ataque",
+    "negar"
+   ]
+  },
+  {
+   "nome": "Nuvem É Só Água",
+   "classes": [
+    "Contra-Destino"
+   ],
+   "nivelMinimo": 20,
+   "evoluiDe": "Isso Não Pega",
+   "custoEssencia": 6,
+   "danoEfeito": "Encerra 1 magia que ocupa um lugar",
+   "descricao": "Você entra na nuvem, no círculo ou no ar roubado e diz em voz alta o que aquilo é de verdade. Se vencer a disputa, a magia acaba. Runa é risco no chão. Fogo mágico é teatro.\nJogada: Raciocínio contra B.B.M · Alcance: 15 m",
+   "tags": [
+    "negar"
+   ]
+  },
+  {
+   "nome": "Hoje Não",
+   "classes": [
+    "Contra-Destino"
+   ],
+   "nivelMinimo": 23,
+   "evoluiDe": "Passa Logo",
+   "custoEssencia": 8,
+   "danoEfeito": "Refaz 1 teste de um aliado, com +3",
+   "descricao": "Reação: um aliado falha, e você não aceita. Ele rola outra vez com +3 e fica com o melhor dos dois. Não vale quando o dado deu 1: até a teimosia tem modos.\nJogada: a do aliado · Alcance: 20 m",
+   "tags": [
+    "destino",
+    "apoio",
+    "reação"
+   ]
+  },
+  {
+   "nome": "O Peso das Coisas Simples",
+   "classes": [
+    "Contra-Destino"
+   ],
+   "nivelMinimo": 26,
+   "evoluiDe": "Cair na Real",
+   "custoEssencia": 9,
+   "danoEfeito": "Dano da arma + 3d8",
+   "descricao": "Um golpe comum, dado por alguém que não tem dúvida nenhuma. Ignora todo escudo, pele ou defesa que venha de magia, e o alvo não usa magia até a sua próxima vez, se você vencer a disputa.\nJogada: B.B.A; para calar a magia, Raciocínio contra B.B.M · Alcance: arma · Duração: até a sua próxima vez",
+   "tags": [
+    "ataque",
+    "negar"
+   ]
+  },
+  {
+   "nome": "Nada Disso",
+   "classes": [
+    "Contra-Destino"
+   ],
+   "nivelMinimo": 29,
+   "evoluiDe": "Nuvem É Só Água",
+   "custoEssencia": 9,
+   "danoEfeito": "Cada magia contra você perde 10",
+   "descricao": "Você cruza os braços. Cada magia que acerta você perde 10 de dano, e nenhuma move, prende, cega ou põe medo em você. O golpe físico continua sendo problema seu.\nJogada: não precisa · Alcance: você · Duração: 3 rodadas",
+   "tags": [
+    "defesa",
+    "negar"
+   ]
+  },
+  {
+   "nome": "Ainda Não",
+   "classes": [
+    "Contra-Destino"
+   ],
+   "nivelMinimo": 32,
+   "evoluiDe": "Hoje Não",
+   "custoEssencia": 11,
+   "danoEfeito": "Fica com 1 de vida e recupera 3d6",
+   "descricao": "Reação: sua vida, ou a de um aliado que você possa tocar, ia chegar a zero. Fica com 1, e a pessoa recupera 3d6 na próxima vez dela. A morte anota e vai embora, contrariada.\nJogada: não precisa · Alcance: toque",
+   "tags": [
+    "destino",
+    "reação",
+    "cura"
+   ]
+  },
+  {
+   "nome": "A Palavra Não",
+   "classes": [
+    "Contra-Destino"
+   ],
+   "nivelMinimo": 35,
+   "evoluiDe": null,
+   "custoEssencia": 20,
+   "danoEfeito": "Dano da arma + 3d8 por ataque, e nenhuma magia em 10 m",
+   "descricao": "Você diz a menor palavra que existe, e o mundo obedece. Num raio de 10 metros, nenhuma magia funciona, nem a dos seus aliados, e toda magia ativa ali se cala. Seus ataques somam 3d8 de dano, e a sua vida não desce abaixo de 1. Magia lançada de fora morre na borda do círculo.\nJogada: B.B.A · Alcance: 10 m em volta · Duração: 3 rodadas · Limite: 1 vez por combate",
+   "tags": [
+    "ataque",
+    "negar",
+    "destino",
+    "área",
     "final"
    ]
   }

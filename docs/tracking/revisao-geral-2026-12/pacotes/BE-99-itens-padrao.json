@@ -1,0 +1,4278 @@
+{
+ "itens": [
+  {
+   "nome": "Adaga",
+   "raridade": "Comum",
+   "tipo": "Adaga",
+   "peso": 0.4,
+   "valorEmPrata": 60,
+   "duracaoPadrao": 20,
+   "nivelMinimo": 1,
+   "propriedades": "leve, arremesso, alcance 6 m",
+   "descricao": "Lâmina curta de dois gumes, a primeira arma de quase todo mundo e a última de muita gente.\n\nNa mesa: Cabe na bota ou na manga.",
+   "icone": "lorc/plain-dagger",
+   "ordemExibicao": 1,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Perfuração",
+     "dadoFaces": 4,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Punhal de Misericórdia",
+   "raridade": "Comum",
+   "tipo": "Adaga",
+   "peso": 0.3,
+   "valorEmPrata": 120,
+   "duracaoPadrao": 20,
+   "nivelMinimo": 1,
+   "propriedades": "leve, ponta fina",
+   "descricao": "Fino como uma agulha de sapateiro. Foi feito para encerrar brigas que já acabaram.\n\nNa mesa: Passa por frestas de armadura; o Mestre pode ignorar parte da Defesa de um alvo caído ou imobilizado.",
+   "icone": "lorc/sacrificial-dagger",
+   "ordemExibicao": 2,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Perfuração",
+     "dadoFaces": 4,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Espada Curta",
+   "raridade": "Comum",
+   "tipo": "Espada Curta",
+   "peso": 0.8,
+   "valorEmPrata": 250,
+   "duracaoPadrao": 20,
+   "nivelMinimo": 1,
+   "propriedades": "leve",
+   "descricao": "Boa em corredor, beco e taverna cheia, onde espada grande só atrapalha.",
+   "icone": "lorc/pointy-sword",
+   "ordemExibicao": 3,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Corte",
+     "dadoFaces": 4,
+     "dadoQuantidade": 1
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Aparar",
+     "valorFixo": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Espada Longa",
+   "raridade": "Comum",
+   "tipo": "Espada Longa",
+   "peso": 1.4,
+   "valorEmPrata": 500,
+   "duracaoPadrao": 20,
+   "nivelMinimo": 1,
+   "propriedades": "uma ou duas mãos",
+   "descricao": "O fio é simples e o equilíbrio é bom. Quem carrega uma avisa que sabe usar.\n\nNa mesa: Com as duas mãos, a mesa pode rolar 1D8 no lugar de 1D6.",
+   "icone": "lorc/broadsword",
+   "ordemExibicao": 4,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Corte",
+     "dadoFaces": 6,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Montante",
+   "raridade": "Comum",
+   "tipo": "Espada Dupla",
+   "peso": 3.0,
+   "valorEmPrata": 1200,
+   "duracaoPadrao": 20,
+   "nivelMinimo": 2,
+   "propriedades": "duas mãos, pesada",
+   "descricao": "Quase da altura de quem empunha. Abre espaço no meio de um grupo sem pedir licença.",
+   "icone": "delapouite/two-handed-sword",
+   "ordemExibicao": 5,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Corte",
+     "dadoFaces": 10,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "FOR",
+     "valorMinimo": 5
+    }
+   ]
+  },
+  {
+   "nome": "Machadinha",
+   "raridade": "Comum",
+   "tipo": "Machado de Batalha",
+   "peso": 0.9,
+   "valorEmPrata": 90,
+   "duracaoPadrao": 20,
+   "nivelMinimo": 1,
+   "propriedades": "leve, arremesso, alcance 6 m",
+   "descricao": "Ferramenta de acampamento que aprendeu a brigar.\n\nNa mesa: Também racha lenha e abre porta fina.",
+   "icone": "lorc/wood-axe",
+   "ordemExibicao": 6,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Corte",
+     "dadoFaces": 4,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Machado de Batalha",
+   "raridade": "Comum",
+   "tipo": "Machado de Batalha",
+   "peso": 1.8,
+   "valorEmPrata": 450,
+   "duracaoPadrao": 20,
+   "nivelMinimo": 1,
+   "propriedades": "uma ou duas mãos",
+   "descricao": "Cabeça larga, cabo de freixo e nenhuma sutileza.\n\nNa mesa: Com as duas mãos, a mesa pode rolar 1D8 no lugar de 1D6.",
+   "icone": "lorc/battle-axe",
+   "ordemExibicao": 7,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Corte",
+     "dadoFaces": 6,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Machado Grande",
+   "raridade": "Comum",
+   "tipo": "Machado Grande",
+   "peso": 3.2,
+   "valorEmPrata": 1000,
+   "duracaoPadrao": 20,
+   "nivelMinimo": 2,
+   "propriedades": "duas mãos, pesado",
+   "descricao": "Pede ombro, chão firme e distância dos amigos.",
+   "icone": "delapouite/sharp-axe",
+   "ordemExibicao": 8,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Corte",
+     "dadoFaces": 10,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "FOR",
+     "valorMinimo": 6
+    }
+   ]
+  },
+  {
+   "nome": "Maça",
+   "raridade": "Comum",
+   "tipo": "Martelo de Guerra",
+   "peso": 1.5,
+   "valorEmPrata": 300,
+   "duracaoPadrao": 25,
+   "nivelMinimo": 1,
+   "propriedades": "cabeça de ferro",
+   "descricao": "Não precisa de fio nem de pedra de amolar. Amassa tão bem no primeiro dia quanto no centésimo.",
+   "icone": "delapouite/flanged-mace",
+   "ordemExibicao": 9,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Contusão",
+     "dadoFaces": 6,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Mangual",
+   "raridade": "Comum",
+   "tipo": "Martelo de Guerra",
+   "peso": 2.0,
+   "valorEmPrata": 450,
+   "duracaoPadrao": 20,
+   "nivelMinimo": 2,
+   "propriedades": "corrente e esfera",
+   "descricao": "Uma esfera de ferro com opinião própria. Treine longe dos outros.\n\nNa mesa: A corrente contorna escudos; o Mestre pode dar vantagem contra quem bloqueia.",
+   "icone": "delapouite/flail",
+   "ordemExibicao": 10,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Contusão",
+     "dadoFaces": 6,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Martelo de Guerra",
+   "raridade": "Comum",
+   "tipo": "Martelo de Guerra",
+   "peso": 2.3,
+   "valorEmPrata": 500,
+   "duracaoPadrao": 25,
+   "nivelMinimo": 1,
+   "propriedades": "uma ou duas mãos",
+   "descricao": "De um lado achata, do outro perfura. Placa nenhuma gosta dele.\n\nNa mesa: Com as duas mãos, a mesa pode rolar 1D8 no lugar de 1D6.",
+   "icone": "delapouite/warhammer",
+   "ordemExibicao": 11,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Contusão",
+     "dadoFaces": 6,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Malho",
+   "raridade": "Comum",
+   "tipo": "Martelo Grande",
+   "peso": 4.5,
+   "valorEmPrata": 900,
+   "duracaoPadrao": 25,
+   "nivelMinimo": 2,
+   "propriedades": "duas mãos, pesado",
+   "descricao": "Um tronco com cinta de ferro. A ideia é antiga e continua funcionando.\n\nNa mesa: Derruba porta e muro fraco.",
+   "icone": "lorc/flat-hammer",
+   "ordemExibicao": 12,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Contusão",
+     "dadoFaces": 10,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "FOR",
+     "valorMinimo": 6
+    }
+   ]
+  },
+  {
+   "nome": "Porrete",
+   "raridade": "Comum",
+   "tipo": "Martelo de Guerra",
+   "peso": 1.2,
+   "valorEmPrata": 5,
+   "duracaoPadrao": 10,
+   "nivelMinimo": 1,
+   "propriedades": "madeira",
+   "descricao": "Um galho bom, descascado e lixado. Custa quase nada e resolve muita conversa.",
+   "icone": "delapouite/wood-club",
+   "ordemExibicao": 13,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Contusão",
+     "dadoFaces": 3,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Lança",
+   "raridade": "Comum",
+   "tipo": "Lança",
+   "peso": 1.2,
+   "valorEmPrata": 80,
+   "duracaoPadrao": 15,
+   "nivelMinimo": 1,
+   "propriedades": "uma ou duas mãos, arremesso, alcance 9 m",
+   "descricao": "A arma mais antiga do mundo, e ainda a mais barata para manter o perigo longe.\n\nNa mesa: Alcança um passo além da espada.",
+   "icone": "lorc/spears",
+   "ordemExibicao": 14,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Perfuração",
+     "dadoFaces": 6,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Tridente",
+   "raridade": "Comum",
+   "tipo": "Lança",
+   "peso": 1.8,
+   "valorEmPrata": 300,
+   "duracaoPadrao": 20,
+   "nivelMinimo": 1,
+   "propriedades": "três pontas, arremesso, alcance 6 m",
+   "descricao": "Prende peixe, rede e braço de espadachim com a mesma facilidade.",
+   "icone": "lorc/trident",
+   "ordemExibicao": 15,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Perfuração",
+     "dadoFaces": 6,
+     "dadoQuantidade": 1
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Natação",
+     "valorFixo": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Alabarda",
+   "raridade": "Comum",
+   "tipo": "Arma de Haste",
+   "peso": 2.8,
+   "valorEmPrata": 900,
+   "duracaoPadrao": 20,
+   "nivelMinimo": 2,
+   "propriedades": "duas mãos, alcance longo",
+   "descricao": "Machado, gancho e ponta no mesmo cabo. Quem guarda portão conhece bem.\n\nNa mesa: Acerta um passo além das outras armas e puxa cavaleiro da sela.",
+   "icone": "lorc/halberd",
+   "ordemExibicao": 16,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Corte",
+     "dadoFaces": 8,
+     "dadoQuantidade": 1
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Guarda",
+     "valorFixo": 1
+    }
+   ],
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "FOR",
+     "valorMinimo": 4
+    }
+   ]
+  },
+  {
+   "nome": "Foice de Guerra",
+   "raridade": "Comum",
+   "tipo": "Arma de Haste",
+   "peso": 2,
+   "valorEmPrata": 500,
+   "duracaoPadrao": 15,
+   "nivelMinimo": 1,
+   "propriedades": "duas mãos, alcance longo",
+   "descricao": "Já cortou trigo. O ferreiro virou a lâmina e o campo ficou para trás.",
+   "icone": "lorc/scythe",
+   "ordemExibicao": 17,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Corte",
+     "dadoFaces": 8,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Cajado de Madeira",
+   "raridade": "Comum",
+   "tipo": "Cajado",
+   "peso": 1.2,
+   "valorEmPrata": 40,
+   "duracaoPadrao": 15,
+   "nivelMinimo": 1,
+   "propriedades": "duas mãos, apoio",
+   "descricao": "Serve de bengala, de arma e de lugar para apoiar o queixo enquanto se pensa.",
+   "icone": "delapouite/bo",
+   "ordemExibicao": 18,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Contusão",
+     "dadoFaces": 4,
+     "dadoQuantidade": 1
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Aparar",
+     "valorFixo": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Faixas de Combate",
+   "raridade": "Comum",
+   "tipo": "Arma de Punho",
+   "peso": 0.2,
+   "valorEmPrata": 30,
+   "duracaoPadrao": 10,
+   "nivelMinimo": 1,
+   "propriedades": "luta desarmada, par",
+   "descricao": "Tiras de linho grosso para firmar punho e tornozelo. As manchas contam a história do treino.",
+   "icone": "lorc/bandage-roll",
+   "ordemExibicao": 19,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Contusão",
+     "dadoFaces": 3,
+     "dadoQuantidade": 1
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Acrobacia",
+     "valorFixo": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Soqueira de Ferro",
+   "raridade": "Comum",
+   "tipo": "Arma de Punho",
+   "peso": 0.4,
+   "valorEmPrata": 100,
+   "duracaoPadrao": 25,
+   "nivelMinimo": 1,
+   "propriedades": "luta desarmada, par",
+   "descricao": "Quatro anéis de ferro numa peça só. Argumento curto, mas claro.\n\nNa mesa: Fácil de esconder no bolso.",
+   "icone": "delapouite/brass-knuckles",
+   "ordemExibicao": 20,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Contusão",
+     "dadoFaces": 4,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Chicote",
+   "raridade": "Comum",
+   "tipo": "Arma de Punho",
+   "peso": 0.8,
+   "valorEmPrata": 150,
+   "duracaoPadrao": 10,
+   "nivelMinimo": 1,
+   "propriedades": "alcance 3 m",
+   "descricao": "Couro trançado que fala alto antes de tocar em alguém.\n\nNa mesa: Pode agarrar um objeto ou enrolar um tornozelo, com teste.",
+   "icone": "lorc/whip",
+   "ordemExibicao": 21,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Corte",
+     "dadoFaces": 3,
+     "dadoQuantidade": 1
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Prestidigitação",
+     "valorFixo": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Arco Curto",
+   "raridade": "Comum",
+   "tipo": "Arco Curto",
+   "peso": 0.9,
+   "valorEmPrata": 400,
+   "duracaoPadrao": 15,
+   "nivelMinimo": 1,
+   "propriedades": "duas mãos, usa flechas, alcance 25 m",
+   "descricao": "Cabe no mato fechado e em cima de um cavalo.",
+   "icone": "delapouite/bow-arrow",
+   "ordemExibicao": 22,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Perfuração",
+     "dadoFaces": 6,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Arco Longo",
+   "raridade": "Comum",
+   "tipo": "Arco Longo",
+   "peso": 1.4,
+   "valorEmPrata": 1000,
+   "duracaoPadrao": 15,
+   "nivelMinimo": 2,
+   "propriedades": "duas mãos, usa flechas, alcance 60 m",
+   "descricao": "Tão alto quanto o arqueiro. A corda canta antes de o alvo ouvir a flecha.",
+   "icone": "lorc/pocket-bow",
+   "ordemExibicao": 23,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Perfuração",
+     "dadoFaces": 8,
+     "dadoQuantidade": 1
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Observação",
+     "valorFixo": 1
+    }
+   ],
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "FOR",
+     "valorMinimo": 4
+    }
+   ]
+  },
+  {
+   "nome": "Besta Leve",
+   "raridade": "Comum",
+   "tipo": "Besta",
+   "peso": 2.5,
+   "valorEmPrata": 700,
+   "duracaoPadrao": 20,
+   "nivelMinimo": 1,
+   "propriedades": "usa virotes, recarga lenta, alcance 30 m",
+   "descricao": "Um mês de treino basta, e é por isso que os nobres não gostam dela.\n\nNa mesa: Armar gasta tempo; combine com o Mestre se cabe um tiro por rodada.",
+   "icone": "carl-olsen/crossbow",
+   "ordemExibicao": 24,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Perfuração",
+     "dadoFaces": 8,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Besta de Mão",
+   "raridade": "Comum",
+   "tipo": "Besta",
+   "peso": 1.0,
+   "valorEmPrata": 1200,
+   "duracaoPadrao": 15,
+   "nivelMinimo": 2,
+   "propriedades": "uma mão, usa virotes, alcance 10 m",
+   "descricao": "Cabe sob a capa. Seu dono costuma dizer que é só para defesa.",
+   "icone": "delapouite/bow-string",
+   "ordemExibicao": 25,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Perfuração",
+     "dadoFaces": 4,
+     "dadoQuantidade": 1
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Prestidigitação",
+     "valorFixo": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Funda",
+   "raridade": "Comum",
+   "tipo": "Arma de Arremesso",
+   "peso": 0.1,
+   "valorEmPrata": 10,
+   "duracaoPadrao": 10,
+   "nivelMinimo": 1,
+   "propriedades": "usa pedras, alcance 20 m",
+   "descricao": "Uma tira de couro e um bom giro de pulso. Pastor de cabra acerta lobo com isto.\n\nNa mesa: Pedra de rio também serve.",
+   "icone": "delapouite/sling",
+   "ordemExibicao": 26,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Contusão",
+     "dadoFaces": 3,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Boleadeira",
+   "raridade": "Comum",
+   "tipo": "Arma de Arremesso",
+   "peso": 0.8,
+   "valorEmPrata": 80,
+   "duracaoPadrao": 15,
+   "nivelMinimo": 1,
+   "propriedades": "arremesso, alcance 10 m",
+   "descricao": "Três pesos e três cordas. Derruba bicho correndo sem estragar o couro.\n\nNa mesa: Se acertar as pernas, o Mestre pode deixar o alvo preso até ele se soltar.",
+   "icone": "delapouite/hunting-bolas",
+   "ordemExibicao": 27,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Contusão",
+     "dadoFaces": 3,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Dardo",
+   "raridade": "Comum",
+   "tipo": "Arma de Arremesso",
+   "peso": 0.2,
+   "valorEmPrata": 15,
+   "duracaoPadrao": 5,
+   "nivelMinimo": 1,
+   "propriedades": "arremesso, alcance 12 m",
+   "descricao": "Pequeno, equilibrado e fácil de levar aos punhados.",
+   "icone": "delapouite/dart",
+   "ordemExibicao": 28,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Perfuração",
+     "dadoFaces": 3,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Flecha",
+   "raridade": "Comum",
+   "tipo": "Munição",
+   "peso": 0.02,
+   "valorEmPrata": 1,
+   "duracaoPadrao": null,
+   "nivelMinimo": 1,
+   "propriedades": "para arcos",
+   "descricao": "Haste de bétula, pena de ganso e ponta de ferro.\n\nNa mesa: Depois da briga, dá para recuperar parte delas se o Mestre deixar.",
+   "icone": "delapouite/plain-arrow",
+   "ordemExibicao": 29,
+   "efeitos": [],
+   "requisitos": []
+  },
+  {
+   "nome": "Virote",
+   "raridade": "Comum",
+   "tipo": "Munição",
+   "peso": 0.02,
+   "valorEmPrata": 1,
+   "duracaoPadrao": null,
+   "nivelMinimo": 1,
+   "propriedades": "para bestas",
+   "descricao": "Mais curto e mais grosso que a flecha, feito para sair com força.\n\nNa mesa: Depois da briga, dá para recuperar parte deles se o Mestre deixar.",
+   "icone": "lorc/heavy-arrow",
+   "ordemExibicao": 30,
+   "efeitos": [],
+   "requisitos": []
+  },
+  {
+   "nome": "Pedra de Funda",
+   "raridade": "Comum",
+   "tipo": "Munição",
+   "peso": 0.03,
+   "valorEmPrata": 1,
+   "duracaoPadrao": null,
+   "nivelMinimo": 1,
+   "propriedades": "para fundas",
+   "descricao": "Barro cozido e chumbo, redonda para voar reto.",
+   "icone": "delapouite/stone-pile",
+   "ordemExibicao": 31,
+   "efeitos": [],
+   "requisitos": []
+  },
+  {
+   "nome": "Flecha Incendiária",
+   "raridade": "Comum",
+   "tipo": "Munição",
+   "peso": 0.08,
+   "valorEmPrata": 12,
+   "duracaoPadrao": null,
+   "nivelMinimo": 1,
+   "propriedades": "para arcos",
+   "descricao": "A ponta leva estopa com resina. Queima por pouco tempo, mas à noite todo mundo vê.\n\nNa mesa: Precisa de chama para acender; apaga na chuva.",
+   "icone": "lorc/flaming-arrow",
+   "ordemExibicao": 32,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Fogo",
+     "dadoFaces": 4,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Flecha de Prata",
+   "raridade": "Incomum",
+   "tipo": "Munição",
+   "peso": 0.05,
+   "valorEmPrata": 60,
+   "duracaoPadrao": null,
+   "nivelMinimo": 1,
+   "propriedades": "para arcos",
+   "descricao": "Ninguém gasta prata em coelho.\n\nNa mesa: O dado extra só vale contra criaturas que a prata fere.",
+   "icone": "lorc/broadhead-arrow",
+   "ordemExibicao": 33,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Contra o sobrenatural",
+     "dadoFaces": 4,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Túnica Acolchoada",
+   "raridade": "Comum",
+   "tipo": "Armadura Leve",
+   "peso": 1.5,
+   "valorEmPrata": 120,
+   "duracaoPadrao": 10,
+   "nivelMinimo": 1,
+   "propriedades": "tecido grosso",
+   "descricao": "Camadas de linho costuradas. Quente no verão, abençoada no inverno.",
+   "icone": "lorc/robe",
+   "ordemExibicao": 34,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Defesa",
+     "valorFixo": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Gibão de Couro",
+   "raridade": "Comum",
+   "tipo": "Armadura Leve",
+   "peso": 2.2,
+   "valorEmPrata": 250,
+   "duracaoPadrao": 15,
+   "nivelMinimo": 1,
+   "propriedades": "couro fervido",
+   "descricao": "Couro endurecido em cera, moldado no corpo de alguém parecido com você.",
+   "icone": "delapouite/leather-armor",
+   "ordemExibicao": 35,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Defesa",
+     "valorFixo": 1
+    },
+    {
+     "tipoEfeito": "BONUS_VIDA",
+     "valorFixo": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Couro Batido",
+   "raridade": "Comum",
+   "tipo": "Armadura Leve",
+   "peso": 5,
+   "valorEmPrata": 700,
+   "duracaoPadrao": 15,
+   "nivelMinimo": 1,
+   "propriedades": "couro com rebites",
+   "descricao": "Rebites de metal onde a lâmina costuma escorregar.",
+   "icone": "lorc/armor-vest",
+   "ordemExibicao": 36,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Defesa",
+     "valorFixo": 2
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Gibão de Peles",
+   "raridade": "Comum",
+   "tipo": "Armadura Média",
+   "peso": 5,
+   "valorEmPrata": 500,
+   "duracaoPadrao": 15,
+   "nivelMinimo": 1,
+   "propriedades": "pele grossa",
+   "descricao": "Pele de fera sobre couro. Cheira mal, e no gelo ninguém reclama.\n\nNa mesa: Ajuda contra o frio.",
+   "icone": "delapouite/fur-shirt",
+   "ordemExibicao": 37,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Defesa",
+     "valorFixo": 2
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Sobrevivência",
+     "valorFixo": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Camisão de Malha",
+   "raridade": "Comum",
+   "tipo": "Armadura Média",
+   "peso": 9.0,
+   "valorEmPrata": 1500,
+   "duracaoPadrao": 20,
+   "nivelMinimo": 2,
+   "propriedades": "anéis de ferro",
+   "descricao": "Até o meio da coxa, sob a túnica, sem anunciar demais.",
+   "icone": "lorc/mail-shirt",
+   "ordemExibicao": 38,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Defesa",
+     "valorFixo": 3
+    }
+   ],
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "FOR",
+     "valorMinimo": 3
+    }
+   ]
+  },
+  {
+   "nome": "Peitoral de Aço",
+   "raridade": "Comum",
+   "tipo": "Armadura Média",
+   "peso": 10.0,
+   "valorEmPrata": 2500,
+   "duracaoPadrao": 25,
+   "nivelMinimo": 2,
+   "propriedades": "placa no tronco",
+   "descricao": "Uma peça só, polida na frente e amassada onde salvou alguém.",
+   "icone": "delapouite/chest-armor",
+   "ordemExibicao": 39,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Defesa",
+     "valorFixo": 3
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Bloqueio",
+     "valorFixo": 1
+    }
+   ],
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "FOR",
+     "valorMinimo": 4
+    }
+   ]
+  },
+  {
+   "nome": "Cota de Escamas",
+   "raridade": "Comum",
+   "tipo": "Armadura Média",
+   "peso": 14.0,
+   "valorEmPrata": 3000,
+   "duracaoPadrao": 20,
+   "nivelMinimo": 3,
+   "propriedades": "escamas de metal, barulhenta",
+   "descricao": "Escama sobre escama, como um peixe que resolveu ir à guerra.",
+   "icone": "lorc/scale-mail",
+   "ordemExibicao": 40,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Defesa",
+     "valorFixo": 4
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Furtividade",
+     "valorFixo": -1
+    }
+   ],
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "FOR",
+     "valorMinimo": 5
+    }
+   ]
+  },
+  {
+   "nome": "Cota de Malha",
+   "raridade": "Comum",
+   "tipo": "Armadura Pesada",
+   "peso": 18.0,
+   "valorEmPrata": 5000,
+   "duracaoPadrao": 25,
+   "nivelMinimo": 3,
+   "propriedades": "corpo inteiro, barulhenta",
+   "descricao": "Quarenta mil anéis e um ferreiro sem paciência para reclamação.",
+   "icone": "willdabeast/chain-mail",
+   "ordemExibicao": 41,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Defesa",
+     "valorFixo": 5
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Furtividade",
+     "valorFixo": -2
+    }
+   ],
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "FOR",
+     "valorMinimo": 6
+    }
+   ]
+  },
+  {
+   "nome": "Placa Completa",
+   "raridade": "Comum",
+   "tipo": "Armadura Pesada",
+   "peso": 25.0,
+   "valorEmPrata": 12000,
+   "duracaoPadrao": 35,
+   "nivelMinimo": 5,
+   "propriedades": "sob medida, barulhenta",
+   "descricao": "Meses de forja e uma prova de roupa por semana. Quem tem uma tem também um nome a zelar.\n\nNa mesa: Vestir sozinho leva tempo; peça ajuda.",
+   "icone": "delapouite/abdominal-armor",
+   "ordemExibicao": 42,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Defesa",
+     "valorFixo": 6
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Bloqueio",
+     "valorFixo": 2
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Furtividade",
+     "valorFixo": -3
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Esquiva",
+     "valorFixo": -1
+    }
+   ],
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "FOR",
+     "valorMinimo": 10
+    }
+   ]
+  },
+  {
+   "nome": "Broquel",
+   "raridade": "Comum",
+   "tipo": "Escudo",
+   "peso": 1.0,
+   "valorEmPrata": 80,
+   "duracaoPadrao": 15,
+   "nivelMinimo": 1,
+   "propriedades": "escudo pequeno",
+   "descricao": "Do tamanho de um prato. Não cobre nada, mas desvia tudo.",
+   "icone": "willdabeast/round-shield",
+   "ordemExibicao": 43,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Bloqueio",
+     "valorFixo": 1
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Aparar",
+     "valorFixo": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Escudo de Madeira",
+   "raridade": "Comum",
+   "tipo": "Escudo",
+   "peso": 2.5,
+   "valorEmPrata": 120,
+   "duracaoPadrao": 10,
+   "nivelMinimo": 1,
+   "propriedades": "madeira e couro",
+   "descricao": "Tábua, couro e uma pintura que já foi bonita.",
+   "icone": "delapouite/viking-shield",
+   "ordemExibicao": 44,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Bloqueio",
+     "valorFixo": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Escudo de Aço",
+   "raridade": "Comum",
+   "tipo": "Escudo",
+   "peso": 3.0,
+   "valorEmPrata": 400,
+   "duracaoPadrao": 25,
+   "nivelMinimo": 1,
+   "propriedades": "metal",
+   "descricao": "Pesa no braço no fim do dia, mas o braço continua lá.",
+   "icone": "sbed/shield",
+   "ordemExibicao": 45,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Bloqueio",
+     "valorFixo": 2
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Escudo de Corpo",
+   "raridade": "Comum",
+   "tipo": "Escudo",
+   "peso": 7.0,
+   "valorEmPrata": 1200,
+   "duracaoPadrao": 25,
+   "nivelMinimo": 3,
+   "propriedades": "cobre o corpo, pesado",
+   "descricao": "Uma porta com alça. Atrás dele cabem você e o seu medo.\n\nNa mesa: Fincado no chão, serve de cobertura contra flechas.",
+   "icone": "delapouite/roman-shield",
+   "ordemExibicao": 46,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Bloqueio",
+     "valorFixo": 3
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Furtividade",
+     "valorFixo": -1
+    }
+   ],
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "FOR",
+     "valorMinimo": 7
+    }
+   ]
+  },
+  {
+   "nome": "Elmo de Ferro",
+   "raridade": "Comum",
+   "tipo": "Elmo",
+   "peso": 1.8,
+   "valorEmPrata": 350,
+   "duracaoPadrao": 20,
+   "nivelMinimo": 1,
+   "propriedades": "cabeça",
+   "descricao": "Fecha o mundo numa fresta, e a fresta costuma bastar.\n\nNa mesa: Protege a cabeça em ataque localizado.",
+   "icone": "lorc/visored-helm",
+   "ordemExibicao": 47,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Defesa",
+     "valorFixo": 1
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Observação",
+     "valorFixo": -1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Mochila",
+   "raridade": "Comum",
+   "tipo": "Equipamento de Aventura",
+   "peso": 0.6,
+   "valorEmPrata": 25,
+   "duracaoPadrao": null,
+   "nivelMinimo": 1,
+   "propriedades": "carrega o resto",
+   "descricao": "Lona encerada, duas alças e um bolso onde tudo se perde.",
+   "icone": "delapouite/backpack",
+   "ordemExibicao": 48,
+   "efeitos": [],
+   "requisitos": []
+  },
+  {
+   "nome": "Saco de Dormir",
+   "raridade": "Comum",
+   "tipo": "Equipamento de Aventura",
+   "peso": 0.9,
+   "valorEmPrata": 20,
+   "duracaoPadrao": null,
+   "nivelMinimo": 1,
+   "propriedades": "descanso",
+   "descricao": "Lã por dentro, lona por fora. A pedra embaixo é brinde.\n\nNa mesa: Dormir no chão sem ele pode custar um descanso ruim, à escolha do Mestre.",
+   "icone": "delapouite/sleeping-bag",
+   "ordemExibicao": 49,
+   "efeitos": [],
+   "requisitos": []
+  },
+  {
+   "nome": "Barraca",
+   "raridade": "Comum",
+   "tipo": "Equipamento de Aventura",
+   "peso": 2,
+   "valorEmPrata": 60,
+   "duracaoPadrao": null,
+   "nivelMinimo": 1,
+   "propriedades": "duas pessoas",
+   "descricao": "Lona, duas varas e quatro estacas. Sempre sobra uma estaca ou falta uma corda.\n\nNa mesa: Abriga do vento e da chuva.",
+   "icone": "delapouite/camping-tent",
+   "ordemExibicao": 50,
+   "efeitos": [],
+   "requisitos": []
+  },
+  {
+   "nome": "Barraca de Campanha",
+   "raridade": "Comum",
+   "tipo": "Equipamento de Aventura",
+   "peso": 9.0,
+   "valorEmPrata": 220,
+   "duracaoPadrao": null,
+   "nivelMinimo": 1,
+   "propriedades": "seis pessoas",
+   "descricao": "Mastro no meio, abas altas e espaço para a mesa do mapa.\n\nNa mesa: Abriga o grupo inteiro; montar leva meia hora.",
+   "icone": "delapouite/barracks-tent",
+   "ordemExibicao": 51,
+   "efeitos": [],
+   "requisitos": []
+  },
+  {
+   "nome": "Pederneira",
+   "raridade": "Comum",
+   "tipo": "Equipamento de Aventura",
+   "peso": 0.1,
+   "valorEmPrata": 5,
+   "duracaoPadrao": null,
+   "nivelMinimo": 1,
+   "propriedades": "acende fogo",
+   "descricao": "Pedra, aço e uma pitada de paciência.\n\nNa mesa: Acende fogueira ou tocha com material seco.",
+   "icone": "delapouite/flint-spark",
+   "ordemExibicao": 52,
+   "efeitos": [],
+   "requisitos": []
+  },
+  {
+   "nome": "Cantil",
+   "raridade": "Comum",
+   "tipo": "Equipamento de Aventura",
+   "peso": 1.0,
+   "valorEmPrata": 8,
+   "duracaoPadrao": null,
+   "nivelMinimo": 1,
+   "propriedades": "um litro, peso cheio",
+   "descricao": "Couro curado que dá gosto na água. A gente se acostuma.\n\nNa mesa: Água para um dia.",
+   "icone": "delapouite/waterskin",
+   "ordemExibicao": 53,
+   "efeitos": [],
+   "requisitos": []
+  },
+  {
+   "nome": "Panela e Talheres",
+   "raridade": "Comum",
+   "tipo": "Equipamento de Aventura",
+   "peso": 0.6,
+   "valorEmPrata": 15,
+   "duracaoPadrao": null,
+   "nivelMinimo": 1,
+   "propriedades": "cozinha",
+   "descricao": "Panela, caneca, colher e uma faquinha que ninguém devolve.\n\nNa mesa: Permite cozinhar o que se caça.",
+   "icone": "delapouite/camp-cooking-pot",
+   "ordemExibicao": 54,
+   "efeitos": [],
+   "requisitos": []
+  },
+  {
+   "nome": "Cobertor de Lã",
+   "raridade": "Comum",
+   "tipo": "Equipamento de Aventura",
+   "peso": 1.0,
+   "valorEmPrata": 12,
+   "duracaoPadrao": null,
+   "nivelMinimo": 1,
+   "propriedades": "frio",
+   "descricao": "Áspero, pesado e melhor que qualquer discurso de coragem.\n\nNa mesa: Ajuda em noite fria.",
+   "icone": "delapouite/blanket",
+   "ordemExibicao": 55,
+   "efeitos": [],
+   "requisitos": []
+  },
+  {
+   "nome": "Roupa de Frio",
+   "raridade": "Comum",
+   "tipo": "Capa",
+   "peso": 1.5,
+   "valorEmPrata": 100,
+   "duracaoPadrao": null,
+   "nivelMinimo": 1,
+   "propriedades": "peles e capuz",
+   "descricao": "Capuz de pele, luvas presas por um cordão e um cachecol comprido demais.\n\nNa mesa: A mesa pode ampliar o bônus contra frio.",
+   "icone": "delapouite/cape",
+   "ordemExibicao": 56,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Resistência",
+     "valorFixo": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Corda (15 m)",
+   "raridade": "Comum",
+   "tipo": "Equipamento de Aventura",
+   "peso": 1.3,
+   "valorEmPrata": 20,
+   "duracaoPadrao": null,
+   "nivelMinimo": 1,
+   "propriedades": "cânhamo",
+   "descricao": "Cânhamo trançado. Quem sai sem corda volta para buscar.\n\nNa mesa: Aguenta duas pessoas.",
+   "icone": "delapouite/rope-coil",
+   "ordemExibicao": 57,
+   "efeitos": [],
+   "requisitos": []
+  },
+  {
+   "nome": "Arpéu",
+   "raridade": "Comum",
+   "tipo": "Equipamento de Aventura",
+   "peso": 0.8,
+   "valorEmPrata": 30,
+   "duracaoPadrao": null,
+   "nivelMinimo": 1,
+   "propriedades": "gancho",
+   "descricao": "Quatro garras e um olhal. O barulho ao cair do outro lado é sempre alto demais.\n\nNa mesa: Preso à corda, engancha em muro e galho.",
+   "icone": "lorc/grapple",
+   "ordemExibicao": 58,
+   "efeitos": [],
+   "requisitos": []
+  },
+  {
+   "nome": "Pitão de Ferro",
+   "raridade": "Comum",
+   "tipo": "Equipamento de Aventura",
+   "peso": 0.1,
+   "valorEmPrata": 2,
+   "duracaoPadrao": null,
+   "nivelMinimo": 1,
+   "propriedades": "escalada",
+   "descricao": "Um prego que levou a vida a sério.\n\nNa mesa: Crava na rocha para segurar corda ou travar porta.",
+   "icone": "lorc/nails",
+   "ordemExibicao": 59,
+   "efeitos": [],
+   "requisitos": []
+  },
+  {
+   "nome": "Pé de Cabra",
+   "raridade": "Comum",
+   "tipo": "Ferramenta",
+   "peso": 1.5,
+   "valorEmPrata": 25,
+   "duracaoPadrao": null,
+   "nivelMinimo": 1,
+   "propriedades": "alavanca",
+   "descricao": "A chave de quem não tem chave.\n\nNa mesa: A mesa pode limitar o bônus a forçar portas e tampas.",
+   "icone": "delapouite/crowbar",
+   "ordemExibicao": 60,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Operação de Mecanismos",
+     "valorFixo": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Lanterna",
+   "raridade": "Comum",
+   "tipo": "Equipamento de Aventura",
+   "peso": 0.9,
+   "valorEmPrata": 40,
+   "duracaoPadrao": null,
+   "nivelMinimo": 1,
+   "propriedades": "gasta óleo",
+   "descricao": "Vidro, lata e uma alça que range na pior hora.\n\nNa mesa: Ilumina 9 m ao redor; um frasco de óleo dura seis horas.",
+   "icone": "lorc/lantern",
+   "ordemExibicao": 61,
+   "efeitos": [],
+   "requisitos": []
+  },
+  {
+   "nome": "Lanterna de Foco",
+   "raridade": "Comum",
+   "tipo": "Equipamento de Aventura",
+   "peso": 0.9,
+   "valorEmPrata": 100,
+   "duracaoPadrao": null,
+   "nivelMinimo": 1,
+   "propriedades": "gasta óleo, facho",
+   "descricao": "Tem uma portinhola na frente. Meia luz para você, nenhuma para os outros.\n\nNa mesa: Facho de 18 m só para a frente; fecha com uma tampa.",
+   "icone": "delapouite/old-lantern",
+   "ordemExibicao": 62,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Observação",
+     "valorFixo": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Luneta",
+   "raridade": "Comum",
+   "tipo": "Ferramenta",
+   "peso": 0.5,
+   "valorEmPrata": 1500,
+   "duracaoPadrao": null,
+   "nivelMinimo": 1,
+   "propriedades": "lentes de cristal",
+   "descricao": "Três tubos de latão e duas lentes raras. O horizonte fica a um braço.\n\nNa mesa: Aproxima o que está longe.",
+   "icone": "lorc/spyglass",
+   "ordemExibicao": 63,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Percepção",
+     "valorFixo": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Bússola",
+   "raridade": "Comum",
+   "tipo": "Ferramenta",
+   "peso": 0.1,
+   "valorEmPrata": 600,
+   "duracaoPadrao": null,
+   "nivelMinimo": 1,
+   "propriedades": "orientação",
+   "descricao": "A agulha treme, pensa e decide. Já salvou mais gente do que muita espada.\n\nNa mesa: Aponta o norte.",
+   "icone": "lorc/compass",
+   "ordemExibicao": 64,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Sobrevivência",
+     "valorFixo": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Espelho de Aço",
+   "raridade": "Comum",
+   "tipo": "Equipamento de Aventura",
+   "peso": 0.2,
+   "valorEmPrata": 50,
+   "duracaoPadrao": null,
+   "nivelMinimo": 1,
+   "propriedades": "polido",
+   "descricao": "Bom para a barba e para esquinas.\n\nNa mesa: Olha atrás da esquina e faz sinal de luz.",
+   "icone": "lorc/mirror-mirror",
+   "ordemExibicao": 65,
+   "efeitos": [],
+   "requisitos": []
+  },
+  {
+   "nome": "Apito de Osso",
+   "raridade": "Comum",
+   "tipo": "Equipamento de Aventura",
+   "peso": 0.02,
+   "valorEmPrata": 3,
+   "duracaoPadrao": null,
+   "nivelMinimo": 1,
+   "propriedades": "sinal",
+   "descricao": "Um sopro é \"venham\", dois é \"corram\".\n\nNa mesa: Ouve-se a uns 500 m em campo aberto.",
+   "icone": "delapouite/whistle",
+   "ordemExibicao": 66,
+   "efeitos": [],
+   "requisitos": []
+  },
+  {
+   "nome": "Armadilha de Caça",
+   "raridade": "Comum",
+   "tipo": "Ferramenta",
+   "peso": 2.0,
+   "valorEmPrata": 100,
+   "duracaoPadrao": 10,
+   "nivelMinimo": 1,
+   "propriedades": "mandíbula de ferro",
+   "descricao": "Paciente, silenciosa e sem preferência entre lobo e bota.\n\nNa mesa: Precisa ser armada e escondida; quem pisa fica preso até abrir.",
+   "icone": "lorc/wolf-trap",
+   "ordemExibicao": 67,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Perfuração",
+     "dadoFaces": 6,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Abrolho",
+   "raridade": "Comum",
+   "tipo": "Provisão",
+   "peso": 0.05,
+   "valorEmPrata": 3,
+   "duracaoPadrao": null,
+   "nivelMinimo": 1,
+   "propriedades": "ferro torcido, uso único",
+   "descricao": "Quatro pontas: caia como cair, uma sempre olha para cima.\n\nNa mesa: Espalhado no chão, atrasa quem corre atrás de você.",
+   "icone": "delapouite/caltrops",
+   "ordemExibicao": 68,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Perfuração",
+     "dadoFaces": 3,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Ração de Viagem",
+   "raridade": "Comum",
+   "tipo": "Provisão",
+   "peso": 0.4,
+   "valorEmPrata": 3,
+   "duracaoPadrao": null,
+   "nivelMinimo": 1,
+   "propriedades": "um dia, uma pessoa",
+   "descricao": "Pão duro, carne seca, queijo e fruta passada. Ninguém repete por gosto.\n\nNa mesa: Alimenta uma pessoa por um dia.",
+   "icone": "lorc/meat",
+   "ordemExibicao": 69,
+   "efeitos": [],
+   "requisitos": []
+  },
+  {
+   "nome": "Tocha",
+   "raridade": "Comum",
+   "tipo": "Provisão",
+   "peso": 0.2,
+   "valorEmPrata": 1,
+   "duracaoPadrao": null,
+   "nivelMinimo": 1,
+   "propriedades": "queima uma hora",
+   "descricao": "Estopa e resina num pedaço de pau. Solta fumaça e coragem.\n\nNa mesa: Ilumina 6 m por uma hora.",
+   "icone": "delapouite/torch",
+   "ordemExibicao": 70,
+   "efeitos": [],
+   "requisitos": []
+  },
+  {
+   "nome": "Frasco de Óleo",
+   "raridade": "Comum",
+   "tipo": "Provisão",
+   "peso": 0.4,
+   "valorEmPrata": 5,
+   "duracaoPadrao": null,
+   "nivelMinimo": 1,
+   "propriedades": "seis horas de lanterna",
+   "descricao": "Óleo de peixe. A lanterna agradece, o nariz não.\n\nNa mesa: Enche uma lanterna por seis horas; derramado, pega fogo.",
+   "icone": "delapouite/oil-can",
+   "ordemExibicao": 71,
+   "efeitos": [],
+   "requisitos": []
+  },
+  {
+   "nome": "Vela",
+   "raridade": "Comum",
+   "tipo": "Provisão",
+   "peso": 0.05,
+   "valorEmPrata": 1,
+   "duracaoPadrao": null,
+   "nivelMinimo": 1,
+   "propriedades": "queima quatro horas",
+   "descricao": "Sebo barato e luz honesta.\n\nNa mesa: Ilumina uma página por quatro horas.",
+   "icone": "lorc/candle-light",
+   "ordemExibicao": 72,
+   "efeitos": [],
+   "requisitos": []
+  },
+  {
+   "nome": "Bandagem",
+   "raridade": "Comum",
+   "tipo": "Provisão",
+   "peso": 0.02,
+   "valorEmPrata": 5,
+   "duracaoPadrao": null,
+   "nivelMinimo": 1,
+   "propriedades": "uso único",
+   "descricao": "Linho fervido e bem enrolado.\n\nNa mesa: Uma por ferimento, com alguns minutos de calma. Some a vida na aba Sessão.",
+   "icone": "delapouite/hand-bandage",
+   "ordemExibicao": 73,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Vida recuperada",
+     "dadoFaces": 3,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Erva Curativa",
+   "raridade": "Comum",
+   "tipo": "Provisão",
+   "peso": 0.05,
+   "valorEmPrata": 8,
+   "duracaoPadrao": null,
+   "nivelMinimo": 1,
+   "propriedades": "fresca por uma semana",
+   "descricao": "Folha miúda de beira de rio. Amarga o suficiente para parecer remédio.\n\nNa mesa: Em chá, durante um descanso. Some a vida na aba Sessão.",
+   "icone": "delapouite/herbs-bundle",
+   "ordemExibicao": 74,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Vida recuperada",
+     "dadoFaces": 4,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Giz",
+   "raridade": "Comum",
+   "tipo": "Provisão",
+   "peso": 0.02,
+   "valorEmPrata": 1,
+   "duracaoPadrao": null,
+   "nivelMinimo": 1,
+   "propriedades": "marca caminho",
+   "descricao": "Um pedaço no bolso evita três voltas no mesmo corredor.\n\nNa mesa: Marca parede e chão por alguns dias.",
+   "icone": "delapouite/chalk-outline-murder",
+   "ordemExibicao": 75,
+   "efeitos": [],
+   "requisitos": []
+  },
+  {
+   "nome": "Incenso Ritual",
+   "raridade": "Comum",
+   "tipo": "Provisão",
+   "peso": 0.05,
+   "valorEmPrata": 10,
+   "duracaoPadrao": null,
+   "nivelMinimo": 1,
+   "propriedades": "queima meia hora",
+   "descricao": "Resina, casca de laranja e um silêncio que chega antes da fumaça.\n\nNa mesa: Usado em preces e rituais.",
+   "icone": "lorc/smoking-orb",
+   "ordemExibicao": 76,
+   "efeitos": [],
+   "requisitos": []
+  },
+  {
+   "nome": "Ferramentas de Ladrão",
+   "raridade": "Comum",
+   "tipo": "Ferramenta",
+   "peso": 0.4,
+   "valorEmPrata": 300,
+   "duracaoPadrao": 15,
+   "nivelMinimo": 1,
+   "propriedades": "gazuas e tensor",
+   "descricao": "Doze peças finas num rolo de couro. Diga que são de relojoeiro.",
+   "icone": "delapouite/lockpicks",
+   "ordemExibicao": 77,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Operação de Mecanismos",
+     "valorFixo": 2
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Estojo de Curandeiro",
+   "raridade": "Comum",
+   "tipo": "Ferramenta",
+   "peso": 0.6,
+   "valorEmPrata": 250,
+   "duracaoPadrao": 10,
+   "nivelMinimo": 1,
+   "propriedades": "dez atendimentos",
+   "descricao": "Agulha, linha, pinça e uma tira de couro para morder.\n\nNa mesa: Cada atendimento gasta 1 de durabilidade; o Mestre anota.",
+   "icone": "delapouite/first-aid-kit",
+   "ordemExibicao": 78,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Sobrevivência",
+     "valorFixo": 1
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Resistência",
+     "valorFixo": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Estojo de Disfarce",
+   "raridade": "Comum",
+   "tipo": "Ferramenta",
+   "peso": 1.2,
+   "valorEmPrata": 250,
+   "duracaoPadrao": 10,
+   "nivelMinimo": 1,
+   "propriedades": "tintas e postiços",
+   "descricao": "Bigodes, pós, cera e três sotaques de ouvido.",
+   "icone": "delapouite/carnival-mask",
+   "ordemExibicao": 79,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Atuação",
+     "valorFixo": 2
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Ferramentas de Artesão",
+   "raridade": "Comum",
+   "tipo": "Ferramenta",
+   "peso": 2.5,
+   "valorEmPrata": 300,
+   "duracaoPadrao": 20,
+   "nivelMinimo": 1,
+   "propriedades": "ofício",
+   "descricao": "Cada cabo tem a marca da mão do dono anterior.\n\nNa mesa: Serve para o ofício que o personagem conhece.",
+   "icone": "delapouite/toolbox",
+   "ordemExibicao": 80,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Operação de Mecanismos",
+     "valorFixo": 1
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Investigar",
+     "valorFixo": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Almofariz de Herborista",
+   "raridade": "Comum",
+   "tipo": "Ferramenta",
+   "peso": 1.0,
+   "valorEmPrata": 150,
+   "duracaoPadrao": null,
+   "nivelMinimo": 1,
+   "propriedades": "pilão e frascos",
+   "descricao": "Pedra que já moeu remédio e veneno e não guarda rancor.\n\nNa mesa: Permite preparar ervas e venenos simples com o Mestre.",
+   "icone": "delapouite/mortar",
+   "ordemExibicao": 81,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Sobrevivência",
+     "valorFixo": 2
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Sela e Arreios",
+   "raridade": "Comum",
+   "tipo": "Ferramenta",
+   "peso": 8.0,
+   "valorEmPrata": 400,
+   "duracaoPadrao": 20,
+   "nivelMinimo": 1,
+   "propriedades": "montaria",
+   "descricao": "Couro amaciado por muitas léguas.\n\nNa mesa: Fica na montaria: não conte o peso na mochila enquanto montado.",
+   "icone": "delapouite/saddle",
+   "ordemExibicao": 82,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Conduzir",
+     "valorFixo": 2
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Vara e Linha de Pesca",
+   "raridade": "Comum",
+   "tipo": "Ferramenta",
+   "peso": 0.8,
+   "valorEmPrata": 20,
+   "duracaoPadrao": 10,
+   "nivelMinimo": 1,
+   "propriedades": "pesca",
+   "descricao": "Vara, linha, anzol e muita conversa fiada.\n\nNa mesa: Com uma hora e sorte, garante a refeição.",
+   "icone": "delapouite/fishing-pole",
+   "ordemExibicao": 83,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Sobrevivência",
+     "valorFixo": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Alaúde",
+   "raridade": "Comum",
+   "tipo": "Ferramenta",
+   "peso": 1.2,
+   "valorEmPrata": 350,
+   "duracaoPadrao": 15,
+   "nivelMinimo": 1,
+   "propriedades": "instrumento",
+   "descricao": "Abre porta de taverna e, às vezes, coração de guarda.",
+   "icone": "lorc/lyre",
+   "ordemExibicao": 84,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Atuação",
+     "valorFixo": 2
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Balança de Mercador",
+   "raridade": "Comum",
+   "tipo": "Ferramenta",
+   "peso": 0.8,
+   "valorEmPrata": 200,
+   "duracaoPadrao": 20,
+   "nivelMinimo": 1,
+   "propriedades": "pesos aferidos",
+   "descricao": "Pratos de latão, pesos de chumbo e zero confiança.\n\nNa mesa: Revela moeda raspada e joia falsa.",
+   "icone": "lorc/scales",
+   "ordemExibicao": 85,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Diplomacia",
+     "valorFixo": 1
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Investigar",
+     "valorFixo": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Escrivaninha de Viagem",
+   "raridade": "Comum",
+   "tipo": "Ferramenta",
+   "peso": 1.0,
+   "valorEmPrata": 80,
+   "duracaoPadrao": null,
+   "nivelMinimo": 1,
+   "propriedades": "papel, pena e tinta",
+   "descricao": "Papel, pena, tinta e um tampo que cabe no joelho.\n\nNa mesa: Dá para uns vinte bilhetes ou mapas.",
+   "icone": "lorc/quill-ink",
+   "ordemExibicao": 86,
+   "efeitos": [],
+   "requisitos": []
+  },
+  {
+   "nome": "Traje de Corte",
+   "raridade": "Comum",
+   "tipo": "Ferramenta",
+   "peso": 2.0,
+   "valorEmPrata": 900,
+   "duracaoPadrao": 10,
+   "nivelMinimo": 1,
+   "propriedades": "seda e veludo",
+   "descricao": "Veludo, botão de prata e postura incluída no preço.\n\nNa mesa: Só ajuda onde a roupa importa.",
+   "icone": "delapouite/ample-dress",
+   "ordemExibicao": 87,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Diplomacia",
+     "valorFixo": 2
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Anel de Sinete",
+   "raridade": "Comum",
+   "tipo": "Anel",
+   "peso": 0.01,
+   "valorEmPrata": 500,
+   "duracaoPadrao": null,
+   "nivelMinimo": 1,
+   "propriedades": "brasão",
+   "descricao": "Um brasão pequeno que pesa mais que o ouro dele.\n\nNa mesa: Lacra carta e prova quem a mandou.",
+   "icone": "delapouite/ring",
+   "ordemExibicao": 88,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Diplomacia",
+     "valorFixo": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Tomo Arcano",
+   "raridade": "Comum",
+   "tipo": "Foco",
+   "peso": 1,
+   "valorEmPrata": 400,
+   "duracaoPadrao": 15,
+   "nivelMinimo": 1,
+   "propriedades": "anotações de magia",
+   "descricao": "Metade é teoria, metade é rabisco na margem. A margem é a parte boa.",
+   "icone": "delapouite/spell-book",
+   "ordemExibicao": 89,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Investigar",
+     "valorFixo": 1
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Idiomas",
+     "valorFixo": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Varinha de Aveleira",
+   "raridade": "Comum",
+   "tipo": "Foco",
+   "peso": 0.2,
+   "valorEmPrata": 300,
+   "duracaoPadrao": 10,
+   "nivelMinimo": 1,
+   "propriedades": "foco de magia",
+   "descricao": "Um palmo de galho cortado em noite certa. Ainda tem uma folha teimosa.\n\nNa mesa: O dado vale para um ataque mágico simples, combinado com o Mestre.",
+   "icone": "lorc/fairy-wand",
+   "ordemExibicao": 90,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Energia",
+     "dadoFaces": 4,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Símbolo Sagrado",
+   "raridade": "Comum",
+   "tipo": "Foco",
+   "peso": 0.1,
+   "valorEmPrata": 200,
+   "duracaoPadrao": null,
+   "nivelMinimo": 1,
+   "propriedades": "fé",
+   "descricao": "Madeira, prata ou osso: o material importa menos que a mão que segura.",
+   "icone": "lorc/holy-symbol",
+   "ordemExibicao": 91,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Auto Controle",
+     "valorFixo": 1
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Diplomacia",
+     "valorFixo": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Contas de Oração",
+   "raridade": "Comum",
+   "tipo": "Foco",
+   "peso": 0.1,
+   "valorEmPrata": 60,
+   "duracaoPadrao": null,
+   "nivelMinimo": 1,
+   "propriedades": "meditação",
+   "descricao": "Cento e oito contas gastas no mesmo lugar pelo mesmo polegar.",
+   "icone": "delapouite/prayer-beads",
+   "ordemExibicao": 92,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Auto Controle",
+     "valorFixo": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Caveira Entalhada",
+   "raridade": "Comum",
+   "tipo": "Foco",
+   "peso": 0.7,
+   "valorEmPrata": 250,
+   "duracaoPadrao": 15,
+   "nivelMinimo": 1,
+   "propriedades": "foco sombrio",
+   "descricao": "Alguém entalhou runas com cuidado. Alguém sorriu sem querer.",
+   "icone": "lorc/skull-mask",
+   "ordemExibicao": 93,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Falsificar",
+     "valorFixo": 1
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Prontidão",
+     "valorFixo": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Poção de Cura Menor",
+   "raridade": "Comum",
+   "tipo": "Poção",
+   "peso": 0.2,
+   "valorEmPrata": 50,
+   "duracaoPadrao": null,
+   "nivelMinimo": 1,
+   "propriedades": "beber",
+   "descricao": "Vermelha e rala. Tem gosto de cobre e de pressa.\n\nNa mesa: Some a vida na aba Sessão.",
+   "icone": "delapouite/health-potion",
+   "ordemExibicao": 94,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Vida recuperada",
+     "dadoFaces": 4,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Poção de Cura",
+   "raridade": "Comum",
+   "tipo": "Poção",
+   "peso": 0.2,
+   "valorEmPrata": 200,
+   "duracaoPadrao": null,
+   "nivelMinimo": 1,
+   "propriedades": "beber",
+   "descricao": "Vermelho de vinho, morna mesmo no inverno.\n\nNa mesa: Some a vida na aba Sessão.",
+   "icone": "lorc/standing-potion",
+   "ordemExibicao": 95,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Vida recuperada",
+     "dadoFaces": 6,
+     "dadoQuantidade": 2
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Poção de Cura Superior",
+   "raridade": "Incomum",
+   "tipo": "Poção",
+   "peso": 0.2,
+   "valorEmPrata": 1000,
+   "duracaoPadrao": null,
+   "nivelMinimo": 5,
+   "propriedades": "beber",
+   "descricao": "Brilha um pouco no escuro. A ferida fecha antes de o frasco cair.\n\nNa mesa: Some a vida na aba Sessão.",
+   "icone": "caro-asercion/round-potion",
+   "ordemExibicao": 96,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Vida recuperada",
+     "dadoFaces": 8,
+     "dadoQuantidade": 4
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Poção de Cura Suprema",
+   "raridade": "Raro",
+   "tipo": "Poção",
+   "peso": 0.2,
+   "valorEmPrata": 6000,
+   "duracaoPadrao": null,
+   "nivelMinimo": 12,
+   "propriedades": "beber",
+   "descricao": "Um gole, um clarão atrás dos olhos e a lembrança de nunca ter caído.\n\nNa mesa: Some a vida na aba Sessão.",
+   "icone": "lorc/heart-bottle",
+   "ordemExibicao": 97,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Vida recuperada",
+     "dadoFaces": 12,
+     "dadoQuantidade": 6
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Tônico de Essência Menor",
+   "raridade": "Comum",
+   "tipo": "Poção",
+   "peso": 0.2,
+   "valorEmPrata": 80,
+   "duracaoPadrao": null,
+   "nivelMinimo": 1,
+   "propriedades": "beber",
+   "descricao": "Azul e gelado. Formiga na ponta dos dedos.\n\nNa mesa: Some a essência na aba Sessão.",
+   "icone": "lorc/potion-ball",
+   "ordemExibicao": 98,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Essência recuperada",
+     "dadoFaces": 4,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Tônico de Essência",
+   "raridade": "Comum",
+   "tipo": "Poção",
+   "peso": 0.2,
+   "valorEmPrata": 300,
+   "duracaoPadrao": null,
+   "nivelMinimo": 1,
+   "propriedades": "beber",
+   "descricao": "Azul fundo, com um fio de luz que nunca para de girar.\n\nNa mesa: Some a essência na aba Sessão.",
+   "icone": "delapouite/magic-potion",
+   "ordemExibicao": 99,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Essência recuperada",
+     "dadoFaces": 6,
+     "dadoQuantidade": 2
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Tônico de Essência Superior",
+   "raridade": "Incomum",
+   "tipo": "Poção",
+   "peso": 0.2,
+   "valorEmPrata": 1500,
+   "duracaoPadrao": null,
+   "nivelMinimo": 5,
+   "propriedades": "beber",
+   "descricao": "Quem bebe ouve, por um instante, uma música que ninguém tocou.\n\nNa mesa: Some a essência na aba Sessão.",
+   "icone": "lorc/bubbling-flask",
+   "ordemExibicao": 100,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Essência recuperada",
+     "dadoFaces": 8,
+     "dadoQuantidade": 4
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Antídoto",
+   "raridade": "Comum",
+   "tipo": "Poção",
+   "peso": 0.1,
+   "valorEmPrata": 120,
+   "duracaoPadrao": null,
+   "nivelMinimo": 1,
+   "propriedades": "beber",
+   "descricao": "Verde, espesso e pior que alguns venenos.\n\nNa mesa: Corta venenos comuns; o Mestre encerra a condição.",
+   "icone": "sbed/vial",
+   "ordemExibicao": 101,
+   "efeitos": [],
+   "requisitos": []
+  },
+  {
+   "nome": "Elixir do Urso",
+   "raridade": "Incomum",
+   "tipo": "Poção",
+   "peso": 0.2,
+   "valorEmPrata": 600,
+   "duracaoPadrao": null,
+   "nivelMinimo": 3,
+   "propriedades": "beber, uma cena",
+   "descricao": "Mel escuro e pelo que não deveria estar ali.\n\nNa mesa: O Mestre lança +3 de Força como ajuste por uma cena.",
+   "icone": "delapouite/honey-jar",
+   "ordemExibicao": 102,
+   "efeitos": [],
+   "requisitos": []
+  },
+  {
+   "nome": "Elixir do Gato",
+   "raridade": "Incomum",
+   "tipo": "Poção",
+   "peso": 0.2,
+   "valorEmPrata": 600,
+   "duracaoPadrao": null,
+   "nivelMinimo": 3,
+   "propriedades": "beber, uma cena",
+   "descricao": "Depois do primeiro gole, toda queda parece opcional.\n\nNa mesa: O Mestre lança +3 de Agilidade como ajuste por uma cena.",
+   "icone": "lorc/square-bottle",
+   "ordemExibicao": 103,
+   "efeitos": [],
+   "requisitos": []
+  },
+  {
+   "nome": "Poção de Sombra",
+   "raridade": "Raro",
+   "tipo": "Poção",
+   "peso": 0.2,
+   "valorEmPrata": 3000,
+   "duracaoPadrao": null,
+   "nivelMinimo": 7,
+   "propriedades": "beber, dez minutos",
+   "descricao": "O frasco parece vazio. É assim que se sabe que é verdadeira.\n\nNa mesa: Quem bebe some da vista até atacar; o Mestre decide quem percebe.",
+   "icone": "delapouite/bottled-shadow",
+   "ordemExibicao": 104,
+   "efeitos": [],
+   "requisitos": []
+  },
+  {
+   "nome": "Veneno de Lâmina",
+   "raridade": "Comum",
+   "tipo": "Poção",
+   "peso": 0.1,
+   "valorEmPrata": 250,
+   "duracaoPadrao": null,
+   "nivelMinimo": 1,
+   "propriedades": "passa na arma, um golpe",
+   "descricao": "Vendido com o rótulo \"para ratos\", com piscadela inclusa.\n\nNa mesa: Vale para o próximo golpe que ferir.",
+   "icone": "lorc/poison-bottle",
+   "ordemExibicao": 105,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Veneno",
+     "dadoFaces": 6,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Bomba de Fumaça",
+   "raridade": "Comum",
+   "tipo": "Poção",
+   "peso": 0.3,
+   "valorEmPrata": 90,
+   "duracaoPadrao": null,
+   "nivelMinimo": 1,
+   "propriedades": "arremesso, alcance 6 m",
+   "descricao": "Um estalo, uma nuvem e uma conversa que não precisa terminar.\n\nNa mesa: Cobre uns 3 m por duas rodadas.",
+   "icone": "darkzaitzev/smoke-bomb",
+   "ordemExibicao": 106,
+   "efeitos": [],
+   "requisitos": []
+  },
+  {
+   "nome": "Frasco Incendiário",
+   "raridade": "Comum",
+   "tipo": "Poção",
+   "peso": 0.4,
+   "valorEmPrata": 150,
+   "duracaoPadrao": null,
+   "nivelMinimo": 1,
+   "propriedades": "arremesso, alcance 9 m",
+   "descricao": "Não sacuda. Não cheire. Não guarde perto da vela.\n\nNa mesa: Queima quem está no ponto do impacto e o que for seco em volta.",
+   "icone": "lorc/fire-bottle",
+   "ordemExibicao": 107,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Fogo",
+     "dadoFaces": 8,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Água Consagrada",
+   "raridade": "Comum",
+   "tipo": "Poção",
+   "peso": 0.3,
+   "valorEmPrata": 100,
+   "duracaoPadrao": null,
+   "nivelMinimo": 1,
+   "propriedades": "arremesso ou unção",
+   "descricao": "Água de fonte, três noites de prece e uma pitada de sal.\n\nNa mesa: O dado só vale contra mortos-vivos e afins.",
+   "icone": "delapouite/holy-water",
+   "ordemExibicao": 108,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Contra mortos-vivos",
+     "dadoFaces": 6,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Lâmina do Vigia",
+   "raridade": "Incomum",
+   "tipo": "Espada Longa",
+   "peso": 1.4,
+   "valorEmPrata": 8500,
+   "duracaoPadrao": 25,
+   "nivelMinimo": 3,
+   "propriedades": "mágica",
+   "descricao": "Acende um fio pálido quando alguém mal-intencionado cruza a porta. Ou quando venta.",
+   "icone": "lorc/shining-sword",
+   "ordemExibicao": 109,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Corte",
+     "dadoFaces": 6,
+     "dadoQuantidade": 1
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "B.B.A",
+     "valorFixo": 1
+    },
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Luz",
+     "dadoFaces": 3,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Machado do Uivo",
+   "raridade": "Incomum",
+   "tipo": "Machado de Batalha",
+   "peso": 1.8,
+   "valorEmPrata": 8450,
+   "duracaoPadrao": 25,
+   "nivelMinimo": 3,
+   "propriedades": "mágico",
+   "descricao": "No giro, o ar entra num furo do cabo e o bando inteiro responde.",
+   "icone": "delapouite/war-axe",
+   "ordemExibicao": 110,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Corte",
+     "dadoFaces": 6,
+     "dadoQuantidade": 1
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "B.B.A",
+     "valorFixo": 1
+    },
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Trovão",
+     "dadoFaces": 3,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Martelo do Juramento",
+   "raridade": "Incomum",
+   "tipo": "Martelo de Guerra",
+   "peso": 2.3,
+   "valorEmPrata": 10500,
+   "duracaoPadrao": 30,
+   "nivelMinimo": 3,
+   "propriedades": "mágico",
+   "descricao": "Há uma promessa gravada na cabeça. Cada dono acrescenta uma linha.",
+   "icone": "delapouite/thor-hammer",
+   "ordemExibicao": 111,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Contusão",
+     "dadoFaces": 6,
+     "dadoQuantidade": 1
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "B.B.A",
+     "valorFixo": 1
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Auto Controle",
+     "valorFixo": 2
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Adaga Sussurrante",
+   "raridade": "Incomum",
+   "tipo": "Adaga",
+   "peso": 0.4,
+   "valorEmPrata": 10060,
+   "duracaoPadrao": 25,
+   "nivelMinimo": 3,
+   "propriedades": "mágica",
+   "descricao": "Não faz barulho ao sair da bainha. Nem ao voltar.",
+   "icone": "lorc/curvy-knife",
+   "ordemExibicao": 112,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Perfuração",
+     "dadoFaces": 4,
+     "dadoQuantidade": 1
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "B.B.A",
+     "valorFixo": 1
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Furtividade",
+     "valorFixo": 2
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Arco da Garça",
+   "raridade": "Incomum",
+   "tipo": "Arco Longo",
+   "peso": 1.4,
+   "valorEmPrata": 11000,
+   "duracaoPadrao": 20,
+   "nivelMinimo": 3,
+   "propriedades": "mágico, alcance 60 m",
+   "descricao": "Branco, fino e paciente como o bicho que lhe deu o nome.",
+   "icone": "lorc/lightning-bow",
+   "ordemExibicao": 113,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Perfuração",
+     "dadoFaces": 8,
+     "dadoQuantidade": 1
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "B.B.A",
+     "valorFixo": 1
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Observação",
+     "valorFixo": 2
+    }
+   ],
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "FOR",
+     "valorMinimo": 4
+    }
+   ]
+  },
+  {
+   "nome": "Cajado Desperto",
+   "raridade": "Incomum",
+   "tipo": "Cajado",
+   "peso": 1.2,
+   "valorEmPrata": 10040,
+   "duracaoPadrao": 20,
+   "nivelMinimo": 3,
+   "propriedades": "mágico, foco",
+   "descricao": "Brotou uma folha no topo, e ela muda de cor com o humor do dono.",
+   "icone": "lorc/wizard-staff",
+   "ordemExibicao": 114,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Contusão",
+     "dadoFaces": 4,
+     "dadoQuantidade": 1
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "B.B.M",
+     "valorFixo": 1
+    },
+    {
+     "tipoEfeito": "BONUS_ESSENCIA",
+     "valorFixo": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Bandagens do Mestre Quieto",
+   "raridade": "Incomum",
+   "tipo": "Arma de Punho",
+   "peso": 0.2,
+   "valorEmPrata": 8030,
+   "duracaoPadrao": 20,
+   "nivelMinimo": 3,
+   "propriedades": "mágicas, luta desarmada",
+   "descricao": "Nunca mancham. O velho monge dizia que era só lavar direito.",
+   "icone": "delapouite/hand-wing",
+   "ordemExibicao": 115,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Contusão",
+     "dadoFaces": 3,
+     "dadoQuantidade": 1
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "B.B.A",
+     "valorFixo": 1
+    },
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Impacto",
+     "dadoFaces": 3,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Couro da Raposa",
+   "raridade": "Incomum",
+   "tipo": "Armadura Leve",
+   "peso": 2.2,
+   "valorEmPrata": 10250,
+   "duracaoPadrao": 25,
+   "nivelMinimo": 3,
+   "propriedades": "mágica",
+   "descricao": "Couro ruivo que se ajeita sozinho antes do salto.",
+   "icone": "delapouite/ninja-armor",
+   "ordemExibicao": 116,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Defesa",
+     "valorFixo": 1
+    },
+    {
+     "tipoEfeito": "BONUS_VIDA",
+     "valorFixo": 1
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Reflexo",
+     "valorFixo": 1
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Furtividade",
+     "valorFixo": 2
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Manto do Aprendiz",
+   "raridade": "Incomum",
+   "tipo": "Capa",
+   "peso": 0.8,
+   "valorEmPrata": 10100,
+   "duracaoPadrao": 20,
+   "nivelMinimo": 3,
+   "propriedades": "mágico",
+   "descricao": "As estrelas bordadas mudam de lugar quando ninguém olha.",
+   "icone": "lucasms/cloak",
+   "ordemExibicao": 117,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Defesa",
+     "valorFixo": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Escudo do Carvalho",
+   "raridade": "Incomum",
+   "tipo": "Escudo",
+   "peso": 2.5,
+   "valorEmPrata": 10120,
+   "duracaoPadrao": 25,
+   "nivelMinimo": 3,
+   "propriedades": "mágico",
+   "descricao": "A madeira ainda está viva. Regue de vez em quando.",
+   "icone": "lorc/checked-shield",
+   "ordemExibicao": 118,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Bloqueio",
+     "valorFixo": 2
+    },
+    {
+     "tipoEfeito": "BONUS_VIDA",
+     "valorFixo": 2
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Botas da Estrada",
+   "raridade": "Incomum",
+   "tipo": "Botas",
+   "peso": 0.8,
+   "valorEmPrata": 8150,
+   "duracaoPadrao": 25,
+   "nivelMinimo": 3,
+   "propriedades": "mágicas",
+   "descricao": "Já sabem o caminho e só pedem que você acompanhe.",
+   "icone": "lorc/walking-boot",
+   "ordemExibicao": 119,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Perseguição",
+     "valorFixo": 2
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Resistência",
+     "valorFixo": 2
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Luvas do Arrombador",
+   "raridade": "Incomum",
+   "tipo": "Luvas",
+   "peso": 0.1,
+   "valorEmPrata": 10080,
+   "duracaoPadrao": 20,
+   "nivelMinimo": 3,
+   "propriedades": "mágicas",
+   "descricao": "Dedos finos, sem costura, e uma leve antipatia por cadeados.",
+   "icone": "delapouite/gloves",
+   "ordemExibicao": 120,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Prestidigitação",
+     "valorFixo": 2
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Operação de Mecanismos",
+     "valorFixo": 3
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Capa das Folhas Mudas",
+   "raridade": "Incomum",
+   "tipo": "Capa",
+   "peso": 0.5,
+   "valorEmPrata": 8100,
+   "duracaoPadrao": 20,
+   "nivelMinimo": 3,
+   "propriedades": "mágica",
+   "descricao": "Imóvel, some no mato. Em movimento, parece vento.",
+   "icone": "lorc/wing-cloak",
+   "ordemExibicao": 121,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Furtividade",
+     "valorFixo": 4
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Amuleto de Saúde",
+   "raridade": "Incomum",
+   "tipo": "Amuleto",
+   "peso": 0.05,
+   "valorEmPrata": 10100,
+   "duracaoPadrao": null,
+   "nivelMinimo": 3,
+   "propriedades": "mágico",
+   "descricao": "Uma gota vermelha presa em vidro. Pulsa junto com você.",
+   "icone": "delapouite/heart-necklace",
+   "ordemExibicao": 122,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_VIDA",
+     "valorFixo": 5
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Amuleto da Essência",
+   "raridade": "Incomum",
+   "tipo": "Amuleto",
+   "peso": 0.05,
+   "valorEmPrata": 8100,
+   "duracaoPadrao": null,
+   "nivelMinimo": 3,
+   "propriedades": "mágico",
+   "descricao": "Uma gota azul presa em vidro. Pulsa um pouco antes de você.",
+   "icone": "lorc/gem-pendant",
+   "ordemExibicao": 123,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_ESSENCIA",
+     "valorFixo": 2
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Anel do Trapaceiro",
+   "raridade": "Incomum",
+   "tipo": "Anel",
+   "peso": 0.01,
+   "valorEmPrata": 10100,
+   "duracaoPadrao": null,
+   "nivelMinimo": 3,
+   "propriedades": "mágico",
+   "descricao": "Esquenta quando alguém mente. Em quem usa, vive quente.",
+   "icone": "delapouite/power-ring",
+   "ordemExibicao": 124,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Blefar",
+     "valorFixo": 3
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Atuação",
+     "valorFixo": 2
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Anel da Força",
+   "raridade": "Raro",
+   "tipo": "Anel",
+   "peso": 0.01,
+   "valorEmPrata": 40100,
+   "duracaoPadrao": null,
+   "nivelMinimo": 7,
+   "propriedades": "mágico",
+   "descricao": "Largo, de ferro escuro. Ajusta-se ao dedo com um aperto de mão firme demais.",
+   "icone": "delapouite/ring-mould",
+   "ordemExibicao": 125,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_ATRIBUTO",
+     "atributoSigla": "FOR",
+     "valorFixo": 2
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Atletismo",
+     "valorFixo": 3
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Anel de Proteção",
+   "raridade": "Raro",
+   "tipo": "Anel",
+   "peso": 0.01,
+   "valorEmPrata": 64100,
+   "duracaoPadrao": null,
+   "nivelMinimo": 7,
+   "propriedades": "mágico",
+   "descricao": "Uma pedra leitosa que racha no lugar do dono e se refaz ao amanhecer.",
+   "icone": "lorc/fire-ring",
+   "ordemExibicao": 126,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Defesa",
+     "valorFixo": 1
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Bloqueio",
+     "valorFixo": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Lâmina da Maré",
+   "raridade": "Raro",
+   "tipo": "Espada Longa",
+   "peso": 1.4,
+   "valorEmPrata": 64500,
+   "duracaoPadrao": 30,
+   "nivelMinimo": 7,
+   "propriedades": "mágica",
+   "descricao": "Pinga água salgada mesmo no deserto.",
+   "icone": "lorc/dripping-sword",
+   "ordemExibicao": 127,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Corte",
+     "dadoFaces": 6,
+     "dadoQuantidade": 1
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "B.B.A",
+     "valorFixo": 2
+    },
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Frio",
+     "dadoFaces": 6,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Quebra-Muralha",
+   "raridade": "Raro",
+   "tipo": "Martelo Grande",
+   "peso": 4.5,
+   "valorEmPrata": 64900,
+   "duracaoPadrao": 35,
+   "nivelMinimo": 7,
+   "propriedades": "mágico, duas mãos",
+   "descricao": "Tem nove riscos no cabo, um por portão. Há espaço para mais.",
+   "icone": "lorc/hammer-drop",
+   "ordemExibicao": 128,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Contusão",
+     "dadoFaces": 10,
+     "dadoQuantidade": 1
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "B.B.A",
+     "valorFixo": 2
+    },
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Trovão",
+     "dadoFaces": 6,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "FOR",
+     "valorMinimo": 8
+    }
+   ]
+  },
+  {
+   "nome": "Presa da Víbora",
+   "raridade": "Raro",
+   "tipo": "Adaga",
+   "peso": 0.4,
+   "valorEmPrata": 64120,
+   "duracaoPadrao": 30,
+   "nivelMinimo": 7,
+   "propriedades": "mágica",
+   "descricao": "O veneno volta a brotar do canal da lâmina a cada noite.",
+   "icone": "lorc/dripping-knife",
+   "ordemExibicao": 129,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Perfuração",
+     "dadoFaces": 4,
+     "dadoQuantidade": 1
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "B.B.A",
+     "valorFixo": 2
+    },
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Veneno",
+     "dadoFaces": 6,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Arco do Horizonte",
+   "raridade": "Raro",
+   "tipo": "Arco Longo",
+   "peso": 1.4,
+   "valorEmPrata": 73000,
+   "duracaoPadrao": 30,
+   "nivelMinimo": 7,
+   "propriedades": "mágico, alcance 90 m",
+   "descricao": "Quem olha pela corda enxerga um pouco além do que devia.",
+   "icone": "lorc/arrow-flights",
+   "ordemExibicao": 130,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Perfuração",
+     "dadoFaces": 8,
+     "dadoQuantidade": 1
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "B.B.A",
+     "valorFixo": 2
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Percepção",
+     "valorFixo": 1
+    }
+   ],
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "FOR",
+     "valorMinimo": 4
+    }
+   ]
+  },
+  {
+   "nome": "Cajado das Quatro Luas",
+   "raridade": "Raro",
+   "tipo": "Cajado",
+   "peso": 1.6,
+   "valorEmPrata": 80040,
+   "duracaoPadrao": 30,
+   "nivelMinimo": 7,
+   "propriedades": "mágico, foco",
+   "descricao": "Quatro discos de prata giram no topo. O quarto só aparece para quem usa.",
+   "icone": "delapouite/crescent-staff",
+   "ordemExibicao": 131,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Contusão",
+     "dadoFaces": 4,
+     "dadoQuantidade": 1
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "B.B.M",
+     "valorFixo": 2
+    },
+    {
+     "tipoEfeito": "BONUS_ESSENCIA",
+     "valorFixo": 2
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Grimório da Cripta",
+   "raridade": "Raro",
+   "tipo": "Foco",
+   "peso": 1,
+   "valorEmPrata": 80400,
+   "duracaoPadrao": 30,
+   "nivelMinimo": 7,
+   "propriedades": "mágico, foco",
+   "descricao": "As páginas viram sozinhas e sempre param no capítulo que você queria evitar.",
+   "icone": "lorc/evil-book",
+   "ordemExibicao": 132,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Investigar",
+     "valorFixo": 1
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Idiomas",
+     "valorFixo": 1
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "B.B.M",
+     "valorFixo": 1
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Raciocínio",
+     "valorFixo": 1
+    },
+    {
+     "tipoEfeito": "BONUS_ESSENCIA",
+     "valorFixo": 2
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Cota do Vigia Noturno",
+   "raridade": "Raro",
+   "tipo": "Armadura Pesada",
+   "peso": 18.0,
+   "valorEmPrata": 85000,
+   "duracaoPadrao": 40,
+   "nivelMinimo": 7,
+   "propriedades": "mágica",
+   "descricao": "Os anéis esquentam minutos antes de um ataque. O dono dorme melhor assim.",
+   "icone": "delapouite/heart-armor",
+   "ordemExibicao": 133,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Defesa",
+     "valorFixo": 6
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Furtividade",
+     "valorFixo": -2
+    },
+    {
+     "tipoEfeito": "BONUS_VIDA",
+     "valorFixo": 5
+    }
+   ],
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "FOR",
+     "valorMinimo": 6
+    }
+   ]
+  },
+  {
+   "nome": "Vestes do Rio Calmo",
+   "raridade": "Raro",
+   "tipo": "Armadura Leve",
+   "peso": 1.5,
+   "valorEmPrata": 80120,
+   "duracaoPadrao": 30,
+   "nivelMinimo": 7,
+   "propriedades": "mágica",
+   "descricao": "O tecido escorre do golpe como água de pedra.",
+   "icone": "delapouite/travel-dress",
+   "ordemExibicao": 134,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Defesa",
+     "valorFixo": 1
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Esquiva",
+     "valorFixo": 1
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Reflexo",
+     "valorFixo": 1
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Acrobacia",
+     "valorFixo": 2
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Botas do Vento",
+   "raridade": "Raro",
+   "tipo": "Botas",
+   "peso": 0.6,
+   "valorEmPrata": 80150,
+   "duracaoPadrao": 30,
+   "nivelMinimo": 7,
+   "propriedades": "mágicas",
+   "descricao": "Na lama, deixam pegada nenhuma. No gelo, deixam inveja.",
+   "icone": "lorc/wingfoot",
+   "ordemExibicao": 135,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Esquiva",
+     "valorFixo": 1
+    },
+    {
+     "tipoEfeito": "BONUS_ATRIBUTO",
+     "atributoSigla": "AGI",
+     "valorFixo": 2
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Acrobacia",
+     "valorFixo": 3
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Diadema do Estrategista",
+   "raridade": "Raro",
+   "tipo": "Elmo",
+   "peso": 0.3,
+   "valorEmPrata": 80200,
+   "duracaoPadrao": null,
+   "nivelMinimo": 7,
+   "propriedades": "mágico",
+   "descricao": "Aperta de leve quando você está prestes a dizer uma bobagem.",
+   "icone": "delapouite/jewel-crown",
+   "ordemExibicao": 136,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Raciocínio",
+     "valorFixo": 2
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Prontidão",
+     "valorFixo": 4
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Ceifadora Pálida",
+   "raridade": "Muito Raro",
+   "tipo": "Arma de Haste",
+   "peso": 2,
+   "valorEmPrata": 390500,
+   "duracaoPadrao": 40,
+   "nivelMinimo": 12,
+   "propriedades": "mágica, duas mãos",
+   "descricao": "Não projeta sombra. A sombra é que projeta a foice.",
+   "icone": "lorc/reaper-scythe",
+   "ordemExibicao": 137,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Corte",
+     "dadoFaces": 8,
+     "dadoQuantidade": 1
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "B.B.A",
+     "valorFixo": 2
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "B.B.M",
+     "valorFixo": 2
+    },
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Essência sombria",
+     "dadoFaces": 4,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Fúria do Vulcão",
+   "raridade": "Muito Raro",
+   "tipo": "Machado Grande",
+   "peso": 3.2,
+   "valorEmPrata": 361000,
+   "duracaoPadrao": 40,
+   "nivelMinimo": 12,
+   "propriedades": "mágico, duas mãos",
+   "descricao": "O fio nunca esfria. Serve para acender a fogueira depois.",
+   "icone": "lorc/fire-axe",
+   "ordemExibicao": 138,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Corte",
+     "dadoFaces": 10,
+     "dadoQuantidade": 1
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "B.B.A",
+     "valorFixo": 3
+    },
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Fogo",
+     "dadoFaces": 8,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "FOR",
+     "valorMinimo": 10
+    }
+   ]
+  },
+  {
+   "nome": "Varinha do Relâmpago Preso",
+   "raridade": "Muito Raro",
+   "tipo": "Foco",
+   "peso": 0.2,
+   "valorEmPrata": 360300,
+   "duracaoPadrao": 40,
+   "nivelMinimo": 12,
+   "propriedades": "mágica, foco",
+   "descricao": "Há uma tempestade ali dentro, e ela conta os dias.",
+   "icone": "willdabeast/orb-wand",
+   "ordemExibicao": 139,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Energia",
+     "dadoFaces": 4,
+     "dadoQuantidade": 1
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "B.B.M",
+     "valorFixo": 3
+    },
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Raio",
+     "dadoFaces": 8,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Cetro da Aurora",
+   "raridade": "Muito Raro",
+   "tipo": "Martelo de Guerra",
+   "peso": 1.5,
+   "valorEmPrata": 450300,
+   "duracaoPadrao": 40,
+   "nivelMinimo": 12,
+   "propriedades": "mágico, foco",
+   "descricao": "Ao nascer do sol, esquenta. Mesmo debaixo da terra.",
+   "icone": "delapouite/winged-scepter",
+   "ordemExibicao": 140,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Contusão",
+     "dadoFaces": 6,
+     "dadoQuantidade": 1
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "B.B.M",
+     "valorFixo": 2
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Defesa",
+     "valorFixo": 1
+    },
+    {
+     "tipoEfeito": "BONUS_VIDA",
+     "valorFixo": 4
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Égide do Leão",
+   "raridade": "Muito Raro",
+   "tipo": "Escudo",
+   "peso": 3.0,
+   "valorEmPrata": 420400,
+   "duracaoPadrao": 45,
+   "nivelMinimo": 12,
+   "propriedades": "mágico",
+   "descricao": "A cabeça de bronze ruge quando apara um golpe mortal. Só ruge, mas ajuda.",
+   "icone": "delapouite/griffin-shield",
+   "ordemExibicao": 141,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Bloqueio",
+     "valorFixo": 5
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Defesa",
+     "valorFixo": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Manto da Noite Funda",
+   "raridade": "Muito Raro",
+   "tipo": "Capa",
+   "peso": 0.5,
+   "valorEmPrata": 450100,
+   "duracaoPadrao": 40,
+   "nivelMinimo": 12,
+   "propriedades": "mágico",
+   "descricao": "Forrado de céu sem lua. Coisas guardadas no bolso às vezes demoram a voltar.",
+   "icone": "delapouite/vampire-cape",
+   "ordemExibicao": 142,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Esquiva",
+     "valorFixo": 2
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Furtividade",
+     "valorFixo": 5
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Selo do Grande Mercador",
+   "raridade": "Muito Raro",
+   "tipo": "Anel",
+   "peso": 0.02,
+   "valorEmPrata": 450500,
+   "duracaoPadrao": null,
+   "nivelMinimo": 12,
+   "propriedades": "mágico",
+   "descricao": "Todo contrato lacrado com ele é lembrado palavra por palavra pelos dois lados.",
+   "icone": "delapouite/diamond-ring",
+   "ordemExibicao": 143,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Raciocínio",
+     "valorFixo": 2
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Percepção",
+     "valorFixo": 2
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Diplomacia",
+     "valorFixo": 3
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Juramento de Ferro",
+   "raridade": "Épico",
+   "tipo": "Armadura Pesada",
+   "peso": 25.0,
+   "valorEmPrata": 2012000,
+   "duracaoPadrao": 50,
+   "nivelMinimo": 20,
+   "propriedades": "mágica",
+   "descricao": "Forjada com as espadas de um exército que se rendeu inteiro no mesmo dia.",
+   "icone": "lorc/spiked-armor",
+   "ordemExibicao": 144,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Defesa",
+     "valorFixo": 9
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Bloqueio",
+     "valorFixo": 2
+    },
+    {
+     "tipoEfeito": "BONUS_APTIDAO",
+     "aptidaoNome": "Furtividade",
+     "valorFixo": -3
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Esquiva",
+     "valorFixo": -1
+    },
+    {
+     "tipoEfeito": "BONUS_VIDA",
+     "valorFixo": 5
+    }
+   ],
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "FOR",
+     "valorMinimo": 12
+    }
+   ]
+  },
+  {
+   "nome": "Arco da Última Estrela",
+   "raridade": "Épico",
+   "tipo": "Arco Longo",
+   "peso": 1.4,
+   "valorEmPrata": 1501000,
+   "duracaoPadrao": 50,
+   "nivelMinimo": 20,
+   "propriedades": "mágico, alcance 120 m",
+   "descricao": "A corda é um fio de luz antiga. A estrela de onde veio já não está lá.",
+   "icone": "lorc/winged-arrow",
+   "ordemExibicao": 145,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Perfuração",
+     "dadoFaces": 8,
+     "dadoQuantidade": 1
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "B.B.A",
+     "valorFixo": 4
+    },
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Luz",
+     "dadoFaces": 10,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "FOR",
+     "valorMinimo": 6
+    }
+   ]
+  },
+  {
+   "nome": "Punhos da Montanha",
+   "raridade": "Épico",
+   "tipo": "Arma de Punho",
+   "peso": 0.8,
+   "valorEmPrata": 1500100,
+   "duracaoPadrao": 50,
+   "nivelMinimo": 20,
+   "propriedades": "mágicos, luta desarmada",
+   "descricao": "Pedra viva moldada em luva. Move-se devagar até o último palmo.",
+   "icone": "lorc/mailed-fist",
+   "ordemExibicao": 146,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Contusão",
+     "dadoFaces": 4,
+     "dadoQuantidade": 1
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "B.B.A",
+     "valorFixo": 3
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Reflexo",
+     "valorFixo": 1
+    },
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Impacto",
+     "dadoFaces": 10,
+     "dadoQuantidade": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Coração da Tempestade",
+   "raridade": "Épico",
+   "tipo": "Amuleto",
+   "peso": 0.1,
+   "valorEmPrata": 2000100,
+   "duracaoPadrao": null,
+   "nivelMinimo": 20,
+   "propriedades": "mágico",
+   "descricao": "Uma pedra que troveja baixinho quando o dono se irrita.",
+   "icone": "lorc/crystal-shine",
+   "ordemExibicao": 147,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "B.B.M",
+     "valorFixo": 3
+    },
+    {
+     "tipoEfeito": "BONUS_ESSENCIA",
+     "valorFixo": 3
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Iniciativa",
+     "valorFixo": 1
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Alvorada, a Espada Sem Dono",
+   "raridade": "Lendário",
+   "tipo": "Espada Dupla",
+   "peso": 2.5,
+   "valorEmPrata": 10001200,
+   "duracaoPadrao": null,
+   "nivelMinimo": 28,
+   "propriedades": "mágica, duas mãos",
+   "descricao": "Já foi enterrada com quatro reis e saiu de quatro tumbas. Escolhe a mão que quer.",
+   "icone": "delapouite/sword-brandish",
+   "ordemExibicao": 148,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Corte",
+     "dadoFaces": 10,
+     "dadoQuantidade": 1
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "B.B.A",
+     "valorFixo": 5
+    },
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Luz",
+     "dadoFaces": 8,
+     "dadoQuantidade": 2
+    }
+   ],
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "FOR",
+     "valorMinimo": 15
+    }
+   ]
+  },
+  {
+   "nome": "Cajado da Primeira Palavra",
+   "raridade": "Lendário",
+   "tipo": "Cajado",
+   "peso": 1.8,
+   "valorEmPrata": 12500040,
+   "duracaoPadrao": null,
+   "nivelMinimo": 28,
+   "propriedades": "mágico, foco",
+   "descricao": "Dizem que o mundo começou com uma palavra. A última sílaba ainda ecoa na madeira.",
+   "icone": "delapouite/lunar-wand",
+   "ordemExibicao": 149,
+   "efeitos": [
+    {
+     "tipoEfeito": "EFEITO_DADO",
+     "dadoNome": "Contusão",
+     "dadoFaces": 4,
+     "dadoQuantidade": 1
+    },
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "B.B.M",
+     "valorFixo": 5
+    },
+    {
+     "tipoEfeito": "BONUS_ESSENCIA",
+     "valorFixo": 5
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "nome": "Passo Entre Mundos",
+   "raridade": "Lendário",
+   "tipo": "Botas",
+   "peso": 0.5,
+   "valorEmPrata": 12500150,
+   "duracaoPadrao": null,
+   "nivelMinimo": 28,
+   "propriedades": "mágicas",
+   "descricao": "Quem calça chega um instante antes de ter saído.",
+   "icone": "lorc/boots",
+   "ordemExibicao": 150,
+   "efeitos": [
+    {
+     "tipoEfeito": "BONUS_DERIVADO",
+     "bonusNome": "Esquiva",
+     "valorFixo": 4
+    },
+    {
+     "tipoEfeito": "BONUS_ATRIBUTO",
+     "atributoSigla": "AGI",
+     "valorFixo": 5
+    }
+   ],
+   "requisitos": []
+  }
+ ],
+ "kitsDeClasse": [
+  {
+   "classe": "Guerreiro",
+   "fixos": [
+    {
+     "item": "Couro Batido",
+     "quantidade": 1
+    },
+    {
+     "item": "Mochila",
+     "quantidade": 1
+    },
+    {
+     "item": "Saco de Dormir",
+     "quantidade": 1
+    },
+    {
+     "item": "Pederneira",
+     "quantidade": 1
+    },
+    {
+     "item": "Cantil",
+     "quantidade": 1
+    },
+    {
+     "item": "Ração de Viagem",
+     "quantidade": 3
+    },
+    {
+     "item": "Tocha",
+     "quantidade": 2
+    }
+   ],
+   "grupos": [
+    [
+     {
+      "item": "Espada Longa",
+      "quantidade": 1
+     },
+     {
+      "item": "Machado de Batalha",
+      "quantidade": 1
+     },
+     {
+      "item": "Martelo de Guerra",
+      "quantidade": 1
+     }
+    ],
+    [
+     {
+      "item": "Escudo de Aço",
+      "quantidade": 1
+     },
+     {
+      "item": "Lança",
+      "quantidade": 1
+     }
+    ]
+   ]
+  },
+  {
+   "classe": "Arqueiro",
+   "fixos": [
+    {
+     "item": "Arco Curto",
+     "quantidade": 1
+    },
+    {
+     "item": "Flecha",
+     "quantidade": 20
+    },
+    {
+     "item": "Gibão de Couro",
+     "quantidade": 1
+    },
+    {
+     "item": "Mochila",
+     "quantidade": 1
+    },
+    {
+     "item": "Saco de Dormir",
+     "quantidade": 1
+    },
+    {
+     "item": "Pederneira",
+     "quantidade": 1
+    },
+    {
+     "item": "Cantil",
+     "quantidade": 1
+    },
+    {
+     "item": "Ração de Viagem",
+     "quantidade": 3
+    },
+    {
+     "item": "Tocha",
+     "quantidade": 2
+    }
+   ],
+   "grupos": [
+    [
+     {
+      "item": "Adaga",
+      "quantidade": 1
+     },
+     {
+      "item": "Espada Curta",
+      "quantidade": 1
+     }
+    ]
+   ]
+  },
+  {
+   "classe": "Monge",
+   "fixos": [
+    {
+     "item": "Faixas de Combate",
+     "quantidade": 1
+    },
+    {
+     "item": "Túnica Acolchoada",
+     "quantidade": 1
+    },
+    {
+     "item": "Poção de Cura Menor",
+     "quantidade": 2
+    },
+    {
+     "item": "Mochila",
+     "quantidade": 1
+    },
+    {
+     "item": "Saco de Dormir",
+     "quantidade": 1
+    },
+    {
+     "item": "Pederneira",
+     "quantidade": 1
+    },
+    {
+     "item": "Cantil",
+     "quantidade": 1
+    },
+    {
+     "item": "Ração de Viagem",
+     "quantidade": 3
+    },
+    {
+     "item": "Tocha",
+     "quantidade": 2
+    }
+   ],
+   "grupos": [
+    [
+     {
+      "item": "Cajado de Madeira",
+      "quantidade": 1
+     },
+     {
+      "item": "Lança",
+      "quantidade": 1
+     }
+    ]
+   ]
+  },
+  {
+   "classe": "Berserker",
+   "fixos": [
+    {
+     "item": "Gibão de Peles",
+     "quantidade": 1
+    },
+    {
+     "item": "Mochila",
+     "quantidade": 1
+    },
+    {
+     "item": "Saco de Dormir",
+     "quantidade": 1
+    },
+    {
+     "item": "Pederneira",
+     "quantidade": 1
+    },
+    {
+     "item": "Cantil",
+     "quantidade": 1
+    },
+    {
+     "item": "Ração de Viagem",
+     "quantidade": 3
+    },
+    {
+     "item": "Tocha",
+     "quantidade": 2
+    }
+   ],
+   "grupos": [
+    [
+     {
+      "item": "Machado de Batalha",
+      "quantidade": 1
+     },
+     {
+      "item": "Machadinha",
+      "quantidade": 2
+     }
+    ]
+   ]
+  },
+  {
+   "classe": "Assassino",
+   "fixos": [
+    {
+     "item": "Adaga",
+     "quantidade": 2
+    },
+    {
+     "item": "Gibão de Couro",
+     "quantidade": 1
+    },
+    {
+     "item": "Mochila",
+     "quantidade": 1
+    },
+    {
+     "item": "Saco de Dormir",
+     "quantidade": 1
+    },
+    {
+     "item": "Pederneira",
+     "quantidade": 1
+    },
+    {
+     "item": "Cantil",
+     "quantidade": 1
+    },
+    {
+     "item": "Ração de Viagem",
+     "quantidade": 3
+    },
+    {
+     "item": "Tocha",
+     "quantidade": 2
+    }
+   ],
+   "grupos": [
+    [
+     {
+      "item": "Espada Curta",
+      "quantidade": 1
+     },
+     {
+      "item": "Punhal de Misericórdia",
+      "quantidade": 1
+     }
+    ]
+   ]
+  },
+  {
+   "classe": "Fauno (Herdeiro)",
+   "fixos": [
+    {
+     "item": "Gibão de Couro",
+     "quantidade": 1
+    },
+    {
+     "item": "Funda",
+     "quantidade": 1
+    },
+    {
+     "item": "Pedra de Funda",
+     "quantidade": 10
+    },
+    {
+     "item": "Mochila",
+     "quantidade": 1
+    },
+    {
+     "item": "Saco de Dormir",
+     "quantidade": 1
+    },
+    {
+     "item": "Pederneira",
+     "quantidade": 1
+    },
+    {
+     "item": "Cantil",
+     "quantidade": 1
+    },
+    {
+     "item": "Ração de Viagem",
+     "quantidade": 3
+    },
+    {
+     "item": "Tocha",
+     "quantidade": 2
+    }
+   ],
+   "grupos": [
+    [
+     {
+      "item": "Lança",
+      "quantidade": 1
+     },
+     {
+      "item": "Espada Curta",
+      "quantidade": 1
+     }
+    ]
+   ]
+  },
+  {
+   "classe": "Mago",
+   "fixos": [
+    {
+     "item": "Cajado de Madeira",
+     "quantidade": 1
+    },
+    {
+     "item": "Tomo Arcano",
+     "quantidade": 1
+    },
+    {
+     "item": "Mochila",
+     "quantidade": 1
+    },
+    {
+     "item": "Saco de Dormir",
+     "quantidade": 1
+    },
+    {
+     "item": "Pederneira",
+     "quantidade": 1
+    },
+    {
+     "item": "Cantil",
+     "quantidade": 1
+    },
+    {
+     "item": "Ração de Viagem",
+     "quantidade": 3
+    },
+    {
+     "item": "Tocha",
+     "quantidade": 2
+    }
+   ],
+   "grupos": [
+    [
+     {
+      "item": "Adaga",
+      "quantidade": 1
+     },
+     {
+      "item": "Lanterna de Foco",
+      "quantidade": 1
+     }
+    ]
+   ]
+  },
+  {
+   "classe": "Feiticeiro",
+   "fixos": [
+    {
+     "item": "Varinha de Aveleira",
+     "quantidade": 1
+    },
+    {
+     "item": "Tônico de Essência Menor",
+     "quantidade": 1
+    },
+    {
+     "item": "Mochila",
+     "quantidade": 1
+    },
+    {
+     "item": "Saco de Dormir",
+     "quantidade": 1
+    },
+    {
+     "item": "Pederneira",
+     "quantidade": 1
+    },
+    {
+     "item": "Cantil",
+     "quantidade": 1
+    },
+    {
+     "item": "Ração de Viagem",
+     "quantidade": 3
+    },
+    {
+     "item": "Tocha",
+     "quantidade": 2
+    }
+   ],
+   "grupos": [
+    [
+     {
+      "item": "Cajado de Madeira",
+      "quantidade": 1
+     },
+     {
+      "item": "Adaga",
+      "quantidade": 1
+     }
+    ]
+   ]
+  },
+  {
+   "classe": "Necromante",
+   "fixos": [
+    {
+     "item": "Tomo Arcano",
+     "quantidade": 1
+    },
+    {
+     "item": "Caveira Entalhada",
+     "quantidade": 1
+    },
+    {
+     "item": "Mochila",
+     "quantidade": 1
+    },
+    {
+     "item": "Saco de Dormir",
+     "quantidade": 1
+    },
+    {
+     "item": "Pederneira",
+     "quantidade": 1
+    },
+    {
+     "item": "Cantil",
+     "quantidade": 1
+    },
+    {
+     "item": "Ração de Viagem",
+     "quantidade": 3
+    },
+    {
+     "item": "Tocha",
+     "quantidade": 2
+    }
+   ],
+   "grupos": [
+    [
+     {
+      "item": "Foice de Guerra",
+      "quantidade": 1
+     },
+     {
+      "item": "Punhal de Misericórdia",
+      "quantidade": 1
+     }
+    ]
+   ]
+  },
+  {
+   "classe": "Sacerdote",
+   "fixos": [
+    {
+     "item": "Símbolo Sagrado",
+     "quantidade": 1
+    },
+    {
+     "item": "Túnica Acolchoada",
+     "quantidade": 1
+    },
+    {
+     "item": "Estojo de Curandeiro",
+     "quantidade": 1
+    },
+    {
+     "item": "Bandagem",
+     "quantidade": 5
+    },
+    {
+     "item": "Mochila",
+     "quantidade": 1
+    },
+    {
+     "item": "Saco de Dormir",
+     "quantidade": 1
+    },
+    {
+     "item": "Pederneira",
+     "quantidade": 1
+    },
+    {
+     "item": "Cantil",
+     "quantidade": 1
+    },
+    {
+     "item": "Ração de Viagem",
+     "quantidade": 3
+    },
+    {
+     "item": "Tocha",
+     "quantidade": 2
+    }
+   ],
+   "grupos": [
+    [
+     {
+      "item": "Maça",
+      "quantidade": 1
+     },
+     {
+      "item": "Cajado de Madeira",
+      "quantidade": 1
+     }
+    ]
+   ]
+  },
+  {
+   "classe": "Ladrão",
+   "fixos": [
+    {
+     "item": "Ferramentas de Ladrão",
+     "quantidade": 1
+    },
+    {
+     "item": "Gibão de Couro",
+     "quantidade": 1
+    },
+    {
+     "item": "Mochila",
+     "quantidade": 1
+    },
+    {
+     "item": "Saco de Dormir",
+     "quantidade": 1
+    },
+    {
+     "item": "Pederneira",
+     "quantidade": 1
+    },
+    {
+     "item": "Cantil",
+     "quantidade": 1
+    },
+    {
+     "item": "Ração de Viagem",
+     "quantidade": 3
+    },
+    {
+     "item": "Tocha",
+     "quantidade": 2
+    }
+   ],
+   "grupos": [
+    [
+     {
+      "item": "Adaga",
+      "quantidade": 2
+     },
+     {
+      "item": "Espada Curta",
+      "quantidade": 1
+     }
+    ]
+   ]
+  },
+  {
+   "classe": "Negociante",
+   "fixos": [
+    {
+     "item": "Adaga",
+     "quantidade": 1
+    },
+    {
+     "item": "Balança de Mercador",
+     "quantidade": 1
+    },
+    {
+     "item": "Lanterna de Foco",
+     "quantidade": 1
+    },
+    {
+     "item": "Mochila",
+     "quantidade": 1
+    },
+    {
+     "item": "Saco de Dormir",
+     "quantidade": 1
+    },
+    {
+     "item": "Pederneira",
+     "quantidade": 1
+    },
+    {
+     "item": "Cantil",
+     "quantidade": 1
+    },
+    {
+     "item": "Ração de Viagem",
+     "quantidade": 3
+    },
+    {
+     "item": "Tocha",
+     "quantidade": 2
+    }
+   ],
+   "grupos": [
+    [
+     {
+      "item": "Poção de Cura",
+      "quantidade": 1
+     },
+     {
+      "item": "Espada Curta",
+      "quantidade": 1
+     }
+    ]
+   ]
+  }
+ ]
+}

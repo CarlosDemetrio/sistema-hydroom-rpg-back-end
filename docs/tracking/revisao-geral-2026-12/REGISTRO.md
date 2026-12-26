@@ -787,3 +787,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - BE-101 (3a Vedeta): 1 ajuste, valorTotal do kit em Long; sugestão aceita (kit sem peça válida não pode ser aberto).
 - BE-99 final entregue (77056cd0, 339 verdes): 3a Vedeta. Confirmado: arquivo sem a moeda dos preços não troca as moedas do jogo; 200 com avisos. Tela do aviso: FE-170, Láurea.
 - FE-144 entregue (f5e91fef, 44fbbc73; 326 verdes): 3a Cotovia. Falta a chave config.companheiroModelo.tela no AJUDA.md. Última da frente dos companheiros.
+- FE-170 EM ESPERA: a Láurea parou certo, não existe tela de importar; o ajuste de preços do BE-99 só vale para quem chamar a API.

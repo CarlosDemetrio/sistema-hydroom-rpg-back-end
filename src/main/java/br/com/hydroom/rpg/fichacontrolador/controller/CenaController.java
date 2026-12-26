@@ -2,8 +2,11 @@ package br.com.hydroom.rpg.fichacontrolador.controller;
 
 import br.com.hydroom.rpg.fichacontrolador.dto.request.GrupoEmCenaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.GrupoNpcRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.MoverDeCenaRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.NomeDeCenaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.NpcsEmCenaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.CenaResponse;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.CenasResponse;
 import br.com.hydroom.rpg.fichacontrolador.service.CenaService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -38,6 +41,44 @@ public class CenaController {
     public ResponseEntity<CenaResponse> npcs(@PathVariable Long jogoId,
                                              @Valid @RequestBody NpcsEmCenaRequest request) {
         return ResponseEntity.ok(cenaService.npcs(jogoId, request));
+    }
+
+    @GetMapping("/cenas")
+    @PreAuthorize("@authz.isMestreNoJogo(#jogoId)")
+    @Operation(summary = "Cenas do jogo e quem está em cada uma (Mestre)")
+    public ResponseEntity<CenasResponse> cenas(@PathVariable Long jogoId) {
+        return ResponseEntity.ok(cenaService.cenas(jogoId));
+    }
+
+    @PostMapping("/cenas")
+    @PreAuthorize("@authz.isMestreNoJogo(#jogoId)")
+    @Operation(summary = "Criar cena; a cena única de antes vira a primeira (Mestre)")
+    public ResponseEntity<CenasResponse> criarCena(@PathVariable Long jogoId,
+                                                   @Valid @RequestBody NomeDeCenaRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(cenaService.criarCena(jogoId, request.nome()));
+    }
+
+    @PutMapping("/cenas/mover")
+    @PreAuthorize("@authz.isMestreNoJogo(#jogoId)")
+    @Operation(summary = "Mover personagens e NPCs de cena, ou tirar (Mestre)")
+    public ResponseEntity<CenasResponse> mover(@PathVariable Long jogoId,
+                                               @Valid @RequestBody MoverDeCenaRequest request) {
+        return ResponseEntity.ok(cenaService.mover(jogoId, request));
+    }
+
+    @PutMapping("/cenas/{cenaId}")
+    @PreAuthorize("@authz.isMestreNoJogo(#jogoId)")
+    @Operation(summary = "Renomear cena (Mestre)")
+    public ResponseEntity<CenasResponse> renomearCena(@PathVariable Long jogoId, @PathVariable Long cenaId,
+                                                      @Valid @RequestBody NomeDeCenaRequest request) {
+        return ResponseEntity.ok(cenaService.renomearCena(jogoId, cenaId, request.nome()));
+    }
+
+    @DeleteMapping("/cenas/{cenaId}")
+    @PreAuthorize("@authz.isMestreNoJogo(#jogoId)")
+    @Operation(summary = "Apagar cena; quem estava nela fica sem cena (Mestre)")
+    public ResponseEntity<CenasResponse> apagarCena(@PathVariable Long jogoId, @PathVariable Long cenaId) {
+        return ResponseEntity.ok(cenaService.apagarCena(jogoId, cenaId));
     }
 
     @PostMapping("/npc-grupos")

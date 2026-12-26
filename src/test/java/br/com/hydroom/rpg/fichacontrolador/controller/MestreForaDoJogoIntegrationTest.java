@@ -64,6 +64,7 @@ class MestreForaDoJogoIntegrationTest extends ContratoMvcTestBase {
                     .replace("/jogos/{id}", "/jogos/" + jogo.getId())
                     .replace("{participanteId}", doJogador.getId().toString())
                     .replace("{grupoId}", mensagem.toString())
+                    .replace("{cenaId}", mensagem.toString())
                     .replace("{id}", mensagem.toString());
             if (url.endsWith("/regras/efeito")) url += "?parte=ESSENCIA";
             if (url.endsWith("/regras/npc-valores")) url += "?nivel=1&renascimentos=0&ascensoes=0&dificuldadeId=1";
@@ -152,6 +153,9 @@ class MestreForaDoJogoIntegrationTest extends ContratoMvcTestBase {
         corpos.put("POST /api/v1/jogos/{jogoId}/npc-grupos", grupo);
         corpos.put("PUT /api/v1/jogos/{jogoId}/npc-grupos/{grupoId}", grupo);
         corpos.put("PUT /api/v1/jogos/{jogoId}/npc-grupos/{grupoId}/cena", "{\"emCena\":true}");
+        corpos.put("POST /api/v1/jogos/{jogoId}/cenas", "{\"nome\":\"Do banido\"}");
+        corpos.put("PUT /api/v1/jogos/{jogoId}/cenas/{cenaId}", "{\"nome\":\"Do banido\"}");
+        corpos.put("PUT /api/v1/jogos/{jogoId}/cenas/mover", "{\"fichaIds\":[%d]}".formatted(ficha));
         return corpos;
     }
 

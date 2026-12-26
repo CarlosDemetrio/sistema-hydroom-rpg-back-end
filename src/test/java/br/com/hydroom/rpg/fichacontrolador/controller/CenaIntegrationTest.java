@@ -4,6 +4,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.Jogo;
 import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
+import br.com.hydroom.rpg.fichacontrolador.service.CenaService;
 import org.hibernate.SessionFactory;
 import org.hibernate.stat.Statistics;
 import org.junit.jupiter.api.BeforeEach;
@@ -33,6 +34,7 @@ class CenaIntegrationTest extends ContratoMvcTestBase {
     private static final String BASE = "/api/v1/jogos/{j}";
 
     @Autowired private JdbcTemplate jdbc;
+    @Autowired private CenaService cenaService;
 
     private Long n1;
     private Long n2;
@@ -250,6 +252,91 @@ class CenaIntegrationTest extends ContratoMvcTestBase {
         }
 
         assertThat(consultas()).isEqualTo(comTres);
+    }
+
+    private Long criarCena(String nome) throws Exception {
+        List<Number> id = ler(como(mestre, post(BASE + "/cenas", jogo.getId()).content("{\"nome\":\"%s\"}".formatted(nome)))
+                .andExpect(status().isCreated()), "$.cenas[?(@.nome=='" + nome + "')].id");
+        return id.getFirst().longValue();
+    }
+
+    private ResultActions mover(Long cenaId, Long... ids) throws Exception {
+        return como(mestre, put(BASE + "/cenas/mover", jogo.getId())
+                .content("{\"fichaIds\":%s,\"cenaId\":%s}".formatted(lista(ids), cenaId)));
+    }
+
+    private ResultActions cenas() throws Exception {
+        return como(mestre, get(BASE + "/cenas", jogo.getId())).andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("Criar a primeira cena nova: a única de antes vira a primeira, sem perder NPC")
+    void primeiraCena() throws Exception {
+        npcs(true, n1, n2);
+        cenas().andExpect(jsonPath("$.cenas", empty()));
+
+        criarCena("Floresta");
+
+        cenas().andExpect(jsonPath("$.cenas[*].nome", contains("Cena 1", "Floresta")))
+                .andExpect(jsonPath("$.cenas[0].fichaIds", contains(n1.intValue(), n2.intValue())))
+                .andExpect(jsonPath("$.cenas[1].fichaIds", empty()));
+    }
+
+    @Test
+    @DisplayName("Na subida a cena única vira a primeira, uma vez só")
+    void adotaUmaVez() throws Exception {
+        npcs(true, n1);
+        cenaService.adotarCenaUnica(jogo.getId());
+        cenaService.adotarCenaUnica(jogo.getId());
+
+        cenas().andExpect(jsonPath("$.cenas[*].nome", contains("Cena 1")))
+                .andExpect(jsonPath("$.cenas[0].fichaIds", contains(n1.intValue())));
+        assertThat(emCena()).containsExactly(n1);
+    }
+
+    @Test
+    @DisplayName("Mover personagem, companheiro e NPC: uma cena por vez; sem cena ao tirar e ao apagar")
+    void moverEApagar() throws Exception {
+        Long heroi = ((Number) ler(como(jogador, post(BASE + "/fichas", jogo.getId())
+                .content("{\"jogoId\":%d,\"nome\":\"Herói\"}".formatted(jogo.getId())))
+                .andExpect(status().isCreated()), "$.id")).longValue();
+        jdbc.update("UPDATE fichas SET dono_ficha_id = ? WHERE id = ?", heroi, n4);
+        Long torre = criarCena("Torre");
+        Long porao = criarCena("Porão");
+
+        mover(torre, heroi, n1, n4).andExpect(status().isOk());
+        mover(porao, n1).andExpect(jsonPath("$.cenas[1].fichaIds", containsInAnyOrder(heroi.intValue(), n4.intValue())))
+                .andExpect(jsonPath("$.cenas[2].fichaIds", contains(n1.intValue())));
+        // A tela antiga continua vendo só NPCs, e pôr em cena não tira de onde está
+        npcs(true, n1, n2).andExpect(jsonPath("$.npcs[*].fichaId", contains(n1.intValue(), n2.intValue())));
+        cenas().andExpect(jsonPath("$.cenas[0].fichaIds", contains(n2.intValue())))
+                .andExpect(jsonPath("$.cenas[2].fichaIds", contains(n1.intValue())));
+
+        mover(null, n2).andExpect(jsonPath("$.cenas[0].fichaIds", empty()));
+        como(mestre, delete(BASE + "/cenas/{c}", jogo.getId(), porao)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.cenas[*].nome", contains("Cena 1", "Torre")));
+        assertThat(emCena()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("Nome repetido, ficha de outro jogo, cena de outro jogo e jogador são recusados")
+    void recusas() throws Exception {
+        Long torre = criarCena("Torre");
+        como(mestre, post(BASE + "/cenas", jogo.getId()).content("{\"nome\":\"torre\"}"))
+                .andExpect(status().isConflict());
+        como(mestre, put(BASE + "/cenas/{c}", jogo.getId(), torre).content("{\"nome\":\"Cena 1\"}"))
+                .andExpect(status().isConflict());
+        como(mestre, put(BASE + "/cenas/{c}", jogo.getId(), torre).content("{\"nome\":\"Cais\"}"))
+                .andExpect(jsonPath("$.cenas[1].nome").value("Cais"));
+        Jogo outro = criarJogo(mestre, "Outro jogo");
+        mover(torre, npc(outro, mestre, "De fora")).andExpect(status().isBadRequest());
+        como(mestre, delete(BASE + "/cenas/{c}", outro.getId(), torre)).andExpect(status().isNotFound());
+        for (var pedido : List.of(get(BASE + "/cenas", jogo.getId()),
+                post(BASE + "/cenas", jogo.getId()).content("{\"nome\":\"Zz\"}"),
+                put(BASE + "/cenas/mover", jogo.getId()).content("{\"fichaIds\":[1]}"),
+                delete(BASE + "/cenas/{c}", jogo.getId(), torre))) {
+            como(jogador, pedido).andExpect(status().isForbidden());
+        }
     }
 
     private long consultas() throws Exception {

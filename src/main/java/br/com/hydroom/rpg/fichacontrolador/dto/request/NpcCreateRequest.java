@@ -20,5 +20,7 @@ public record NpcCreateRequest(
 
     /** Null é interpretado como false no service. */
     Boolean visivelGlobalmente,
-    List<String> tags
+    List<String> tags,
+    /** A tela manda true no NPC que nasce com os valores de uma dificuldade. */
+    Boolean semLimiteDePontos
 ) {}

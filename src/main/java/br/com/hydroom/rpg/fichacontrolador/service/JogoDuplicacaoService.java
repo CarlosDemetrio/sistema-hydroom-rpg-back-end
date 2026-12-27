@@ -190,6 +190,7 @@ public class JogoDuplicacaoService {
                         .danoMembroAfetaVidaTotal(origem.getDanoMembroAfetaVidaTotal())
                         .danoExcedenteContinua(origem.getDanoExcedenteContinua())
                         .modoCustoVantagem(origem.getModoCustoVantagem())
+                        .renascidoCumpreNivelDoItem(origem.getRenascidoCumpreNivelDoItem())
                         .subirNivelRecupera(origem.getSubirNivelRecupera())
                         .dadoTeste(origem.getDadoTeste())
                         .entradaComAprovacao(origem.getEntradaComAprovacao())

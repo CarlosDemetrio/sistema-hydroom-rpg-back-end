@@ -251,7 +251,7 @@ class VantagemEfeitoFormulaIntegrationTest extends ContratoMvcTestBase {
 
     private Long ficha() throws Exception {
         return criarEObterId("/api/v1/jogos/{j}/npcs",
-                "{\"jogoId\":%d,\"nome\":\"Aria\"}".formatted(jogo.getId()), jogo.getId());
+                "{\"jogoId\":%d,\"nome\":\"Aria\",\"semLimiteDePontos\":true}".formatted(jogo.getId()), jogo.getId());
     }
 
     private void nivelTres(Long ficha, VantagemConfig vantagem) throws Exception {

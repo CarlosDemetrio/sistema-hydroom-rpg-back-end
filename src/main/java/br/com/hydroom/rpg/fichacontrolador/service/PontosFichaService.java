@@ -28,6 +28,7 @@ public class PontosFichaService {
     private final ClassePontosConfigRepository classePontosConfigRepository;
     private final RacaPontosConfigRepository racaPontosConfigRepository;
     private final FichaVantagemRepository fichaVantagemRepository;
+    private final RenascimentoRegra renascimentoRegra;
 
     /**
      * Totais concedidos à ficha.
@@ -38,12 +39,42 @@ public class PontosFichaService {
     public record PontosFicha(int atributo, int aptidao, int vantagem, boolean temNivelConfigurado) {}
 
     public PontosFicha calcularTotais(Ficha ficha) {
-        PontosFicha daTabela = ateONivel(ficha, ficha.getNivel() != null ? ficha.getNivel() : 1);
+        // Ciclos informados de um NPC não gravam pontos guardados: valem os que um jogador teria
+        boolean npcSemGuardados = ficha.isNpc() && !ficha.ehCompanheiro() && ciclos(ficha) > 0
+                && ficha.getPontosAtributoGuardados() == null && ficha.getPontosAptidaoGuardados() == null
+                && ficha.getPontosVantagemGuardados() == null;
+        PontosFicha daTabela = npcSemGuardados ? doJogador(ficha)
+                : ateONivel(ficha, ficha.getNivel() != null ? ficha.getNivel() : 1);
         int devolvidos = ficha.getId() == null ? 0 : fichaVantagemRepository.somarPontosDevolvidos(ficha.getId());
         return new PontosFicha(daTabela.atributo() + valor(ficha.getPontosAtributoGuardados()),
                 daTabela.aptidao() + valor(ficha.getPontosAptidaoGuardados()),
                 daTabela.vantagem() + devolvidos + valor(ficha.getPontosVantagemGuardados()),
                 daTabela.temNivelConfigurado());
+    }
+
+    /**
+     * O que um jogador com o mesmo nível, raça, classe, renascimentos e ascensões teria. Cada ciclo passado
+     * conta a tabela inteira; dados de renascimento e desvantagens ficam de fora.
+     */
+    public PontosFicha doJogador(Ficha ficha) {
+        PontosFicha atual = ateONivel(ficha, ficha.getNivel() != null ? ficha.getNivel() : 1);
+        int ciclos = ciclos(ficha);
+        if (ciclos == 0) {
+            return atual;
+        }
+        Long jogoId = ficha.getJogo().getId();
+        int ultimo = nivelConfigRepository.findByJogoIdOrderByNivel(jogoId).stream()
+                .mapToInt(NivelConfig::getNivel).max().orElse(1);
+        PontosFicha umCiclo = ateONivel(ficha, ultimo);
+        int doRenascer = valor(ficha.getRenascimentos()) * renascimentoRegra.doJogo(jogoId).renascerPontosVantagem();
+        return new PontosFicha(atual.atributo() + ciclos * umCiclo.atributo(),
+                atual.aptidao() + ciclos * umCiclo.aptidao(),
+                atual.vantagem() + ciclos * umCiclo.vantagem() + doRenascer,
+                atual.temNivelConfigurado());
+    }
+
+    private static int ciclos(Ficha ficha) {
+        return valor(ficha.getRenascimentos()) + valor(ficha.getAscensoes());
     }
 
     /** O que nível, classe e raça dão até este nível, sem os guardados nem os devolvidos. */

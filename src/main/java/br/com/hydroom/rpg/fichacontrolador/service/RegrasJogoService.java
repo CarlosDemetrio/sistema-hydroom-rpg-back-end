@@ -103,7 +103,7 @@ public class RegrasJogoService {
                 efetivos.vida(), efetivos.essencia(), efetivos.carga(), partes.subirNivelRecupera(),
                 partes.dadoTeste(), partes.evolucaoCompanheiro(), partes.limiteCompanheiros(),
                 partes.entradaComAprovacao(), partes.danoExcedenteContinua(),
-                partes.entregaHabilidade());
+                partes.entregaHabilidade(), partes.renascidoCumpreNivelDoItem());
     }
 
     /** Recalcula as fichas só quando algo mudou de fato. */
@@ -149,6 +149,9 @@ public class RegrasJogoService {
         boolean mudaLimite = limite != null
                 && !Objects.equals(limite == 0 ? null : limite, antes.limiteCompanheiros());
 
+        Boolean renascido = request.renascidoCumpreNivelDoItem();
+        boolean mudaRenascido = renascido != null && renascido != antes.renascidoCumpreNivelDoItem();
+
         ModoCustoVantagem modo = request.modoCustoVantagem();
         boolean mudaModo = modo != null && modo != antes.modoCustoVantagem();
         // Escolher o atributo que já vale pela sigla grava a escolha, sem recalcular
@@ -177,7 +180,7 @@ public class RegrasJogoService {
                 .anyMatch(parte -> !SEM_RECALCULO.contains(parte)) || mudaVida || mudaPapel;
 
         if (mudaCalculo || mudaParte || mudaDado || mudaModo || mudaRecupera
-                || mudaEvolucao || mudaLimite || mudaEntrada || mudaExcedente || mudaEntrega
+                || mudaEvolucao || mudaLimite || mudaEntrada || mudaExcedente || mudaEntrega || mudaRenascido
                 || !escolhas.isEmpty()) {
             // Trocar a evolução espera o XP que está sendo dado, e trava todas, na ordem, antes de gravar a primeira
             if (mudaModo || mudaEvolucao) {
@@ -204,6 +207,9 @@ public class RegrasJogoService {
             }
             if (mudaModo) {
                 regras.setModoCustoVantagem(modo);
+            }
+            if (mudaRenascido) {
+                regras.setRenascidoCumpreNivelDoItem(renascido);
             }
             if (mudaExcedente) {
                 regras.setDanoExcedenteContinua(excedente);

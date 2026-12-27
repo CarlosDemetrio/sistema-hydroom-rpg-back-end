@@ -19,5 +19,6 @@ public record RegrasJogoResponse(boolean usaDanoPorMembro, boolean danoMembroAfe
                                  Integer limiteCompanheiros,
                                  boolean entradaComAprovacao,
                                  boolean danoExcedenteContinua,
-                                 EntregaHabilidade entregaHabilidade) {
+                                 EntregaHabilidade entregaHabilidade,
+                                 boolean renascidoCumpreNivelDoItem) {
 }

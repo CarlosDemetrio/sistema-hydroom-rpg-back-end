@@ -69,7 +69,7 @@ public class RegrasJogo extends BaseEntity {
     @Column(name = "entrada_com_aprovacao")
     private Boolean entradaComAprovacao;
 
-    /** Nulo é TOTAL. */
+    /** Nulo é POR_NIVEL. */
     @Enumerated(EnumType.STRING)
     @Column(name = "modo_custo_vantagem", length = 20)
     private ModoCustoVantagem modoCustoVantagem;
@@ -146,6 +146,10 @@ public class RegrasJogo extends BaseEntity {
     /** O que sobrou da sessão se perde quando ela é encerrada. Nulo é verdadeiro. */
     @Column(name = "perde_no_fim")
     private Boolean perdeNoFim;
+
+    /** Quem renasceu cumpre o nível do item pelo maior já alcançado. Nulo é verdadeiro. */
+    @Column(name = "renascido_cumpre_nivel_item")
+    private Boolean renascidoCumpreNivelDoItem;
 
     /** Nos três papéis, nulo é o atributo da sigla (VIG, SAB, FOR). */
     @ManyToOne(fetch = FetchType.LAZY)

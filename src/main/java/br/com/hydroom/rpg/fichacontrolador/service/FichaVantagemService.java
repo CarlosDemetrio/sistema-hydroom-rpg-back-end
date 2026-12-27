@@ -158,8 +158,8 @@ public class FichaVantagemService {
         }
 
         // 6. Calcular custo para nível 1
-        int custo = desvantagem || titulo ? 0 : formulaEvaluatorService.calcularCustoVantagem(
-                vantagemConfig.getFormulaCusto(), 0, 1);
+        int custo = desvantagem || titulo ? 0 : comMinimo(vantagemConfig,
+                formulaEvaluatorService.calcularCustoVantagem(vantagemConfig.getFormulaCusto(), 0, 1));
         if (!titulo) {
             validarSaldo(ficha, custo);
         }
@@ -243,9 +243,10 @@ public class FichaVantagemService {
         int novoNivel = fichaVantagem.getNivelAtual() + 1;
 
         // 6. Cobrar o novo nível. O modo é lido uma vez, com a ficha já travada
-        int cobrado = desvantagem ? 0 : formulaEvaluatorService.custoDoProximoNivel(
-                fichaVantagem.getVantagemConfig().getFormulaCusto(), fichaVantagem.getNivelAtual(),
-                fichaVantagem.getCustoPago(), modoDeCustoDoJogo(fichaVantagem.getFicha()));
+        int cobrado = desvantagem ? 0 : comMinimo(fichaVantagem.getVantagemConfig(),
+                formulaEvaluatorService.custoDoProximoNivel(
+                        fichaVantagem.getVantagemConfig().getFormulaCusto(), fichaVantagem.getNivelAtual(),
+                        fichaVantagem.getCustoPago(), modoDeCustoDoJogo(fichaVantagem.getFicha())));
         int novoCusto = desvantagem ? 0 : fichaVantagem.getCustoPago() + cobrado;
         validarSaldo(fichaVantagem.getFicha(), cobrado);
         if (desvantagem && !mestre
@@ -436,13 +437,14 @@ public class FichaVantagemService {
         if (nivel < primeiro) {
             return 0;
         }
+        VantagemConfig config = fichaVantagem.getVantagemConfig();
         IntStream porNivel = IntStream.rangeClosed(primeiro, nivel)
                 .map(n -> formulaEvaluatorService.calcularCustoVantagem(formula, 0, n));
-        // No total o pago é o maior f(n) até o nível: fórmula que diminui não devolve ponto
+        // No total cada subida cobra a diferença até f(n): fórmula que diminui não devolve ponto
         if (modoDeCustoDoJogo(fichaVantagem.getFicha()) == ModoCustoVantagem.TOTAL) {
-            return Math.max(0, porNivel.max().orElse(0));
+            return porNivel.reduce(0, (pago, custo) -> pago + comMinimo(config, Math.max(0, custo - pago)));
         }
-        return porNivel.sum();
+        return porNivel.map(custo -> comMinimo(config, custo)).sum();
     }
 
     private FichaVantagem daFicha(Long fichaId, Long fichaVantagemId) {
@@ -656,9 +658,9 @@ public class FichaVantagemService {
 
     private Integer custoDoProximoNivel(VantagemConfig config, FichaVantagem possuida, ModoCustoVantagem modo) {
         try {
-            return formulaEvaluatorService.custoDoProximoNivel(config.getFormulaCusto(),
+            return comMinimo(config, formulaEvaluatorService.custoDoProximoNivel(config.getFormulaCusto(),
                     possuida != null ? possuida.getNivelAtual() : 0,
-                    possuida != null ? possuida.getCustoPago() : 0, modo);
+                    possuida != null ? possuida.getCustoPago() : 0, modo));
         } catch (RuntimeException e) {
             log.warn("Fórmula de custo inválida na vantagem '{}': {}", config.getNome(), e.getMessage());
             return null;
@@ -666,6 +668,11 @@ public class FichaVantagemService {
     }
 
     // ==================== PRIVADOS ====================
+
+    /** Vantagem comum nunca sai de graça. Título, desvantagem e insólita ficam como estão. */
+    private static int comMinimo(VantagemConfig config, int custo) {
+        return config.getTipoVantagem() == TipoVantagem.VANTAGEM ? Math.max(1, custo) : custo;
+    }
 
     /** Comprada pelo jogador, e não concedida pelo Mestre nem pela classe ou raça. */
     private boolean comprada(FichaVantagem fichaVantagem) {
@@ -733,10 +740,9 @@ public class FichaVantagemService {
         if (ficha.semSaldoDePontos() || custo <= 0) {
             return;
         }
-        int saldo = saldoDeVantagem(ficha);
-        if (custo > saldo) {
-            throw new BusinessException(
-                    "Pontos de vantagem insuficientes: saldo " + Math.max(0, saldo) + ", custo " + custo);
+        int faltam = custo - saldoDeVantagem(ficha);
+        if (faltam > 0) {
+            throw new BusinessException(FichaValidationService.faltam(faltam, "vantagem"));
         }
     }
 

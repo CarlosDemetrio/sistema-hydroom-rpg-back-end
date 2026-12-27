@@ -31,11 +31,19 @@ public record CreateFichaRequest(
 
     Long presencaId,
 
-    Boolean isNpc
+    Boolean isNpc,
+
+    /** Só em NPC: nasce sem a trava de pontos. */
+    Boolean semLimiteDePontos
 ) {
     public CreateFichaRequest {
         if (isNpc == null) {
             isNpc = false;
         }
+    }
+
+    public CreateFichaRequest(Long jogoId, String nome, Long jogadorId, Long racaId, Long classeId,
+                              Long generoId, Long indoleId, Long presencaId, Boolean isNpc) {
+        this(jogoId, nome, jogadorId, racaId, classeId, generoId, indoleId, presencaId, isNpc, null);
     }
 }

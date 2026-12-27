@@ -13,12 +13,12 @@ public record PartesDoJogo(Set<ParteDoJogo> desligadas, boolean danoMembroAfetaV
                            boolean subirNivelRecupera, int dadoTeste,
                            EvolucaoCompanheiro evolucaoCompanheiro, Integer limiteCompanheiros,
                            boolean entradaComAprovacao, boolean danoExcedenteContinua,
-                           EntregaHabilidade entregaHabilidade) {
+                           EntregaHabilidade entregaHabilidade, boolean renascidoCumpreNivelDoItem) {
 
     public static final PartesDoJogo TUDO = new PartesDoJogo(Set.of(ParteDoJogo.INFLUENCIA, ParteDoJogo.BADALARES), true,
-            ModoCustoVantagem.TOTAL, PapeisDeAtributo.PELA_SIGLA, true, 20,
+            ModoCustoVantagem.POR_NIVEL, PapeisDeAtributo.PELA_SIGLA, true, 20,
             EvolucaoCompanheiro.NIVEL_DO_DONO, null, false, false,
-            EntregaHabilidade.JOGADOR_ADICIONA);
+            EntregaHabilidade.JOGADOR_ADICIONA, true);
 
     public boolean ligada(ParteDoJogo parte) {
         return !desligadas.contains(parte);

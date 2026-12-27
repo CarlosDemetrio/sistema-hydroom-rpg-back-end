@@ -31,7 +31,7 @@ class LimitesDaFichaIntegrationTest extends ContratoMvcTestBase {
     void criar() throws Exception {
         // NPC: sem o teto de atributo do nível, que esconderia o limite
         ficha = criarEObterId("/api/v1/jogos/{j}/npcs",
-                "{\"jogoId\":%d,\"nome\":\"Colosso\"}".formatted(jogo.getId()), jogo.getId());
+                "{\"jogoId\":%d,\"nome\":\"Colosso\",\"semLimiteDePontos\":true}".formatted(jogo.getId()), jogo.getId());
         como(mestre, get("/api/v1/fichas/{f}/atributos", ficha)).andExpect(status().isOk());
         atributo = jdbc.queryForObject("SELECT MIN(atributo_config_id) FROM ficha_atributos WHERE ficha_id = ?",
                 Long.class, ficha);

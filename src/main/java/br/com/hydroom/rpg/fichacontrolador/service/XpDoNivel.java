@@ -35,7 +35,7 @@ public class XpDoNivel {
     public int aMais(Ficha ficha) {
         int renascimentos = Objects.requireNonNullElse(ficha.getRenascimentos(), 0);
         Long jogoId = ficha.getJogo().getId();
-        if (renascimentos == 0 || ficha.semSaldoDePontos()
+        if (renascimentos == 0 || ficha.isNpc() || ficha.ehCompanheiro()
                 || !partesDoJogoService.ligada(jogoId, ParteDoJogo.RENASCIMENTO)) {
             return 0;
         }

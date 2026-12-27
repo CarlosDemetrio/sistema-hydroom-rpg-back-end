@@ -409,11 +409,12 @@ class RenascimentoIntegrationTest {
     }
 
     @Test
-    @DisplayName("Companheiro acompanha na ida e na volta e não renasce; NPC renasce sem pontos")
+    @DisplayName("Companheiro acompanha na ida e na volta e não renasce; NPC sem limite renasce sem pontos")
     void companheiroENpc() {
         Long aguia = fichaService.criar(new CreateFichaRequest(
                 jogo.getId(), "Águia", jogador.getId(), null, null, null, null, null, false)).getId();
         jdbc.update("UPDATE fichas SET dono_ficha_id = ?, status = 'ATIVA', nivel = 35, xp = 640000 WHERE id = ?", kael, aguia);
+        jdbc.update("UPDATE fichas SET sem_limite_de_pontos = TRUE WHERE id = ?", aguia);
         recusa(aguia, pedido(1, false), "Um companheiro acompanha o dono e não renasce.");
 
         assertThat(service.renascer(kael, pedido(1, true)).companheiros()).containsExactly("Águia");
@@ -425,6 +426,7 @@ class RenascimentoIntegrationTest {
         assertThat(resumoService.getResumo(aguia).limitadorAtributo()).isNull();
 
         Long vilao = personagem("Vilão", true);
+        jdbc.update("UPDATE fichas SET sem_limite_de_pontos = TRUE WHERE id = ?", vilao);
         var doNpc = service.renascer(vilao, pedido(1, false));
         assertThat(doNpc.depois()).isEqualTo(new RenascimentoPreviaResponse.Retrato(1, 0, 16, 4, 5, 0, 0, 0));
         como(jogador);

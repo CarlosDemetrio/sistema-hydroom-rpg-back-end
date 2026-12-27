@@ -1,5 +1,8 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import java.util.ArrayList;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.PontosDaFichaResponse;
 import br.com.hydroom.rpg.fichacontrolador.service.PapeisDeAtributo.Papel;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaResumoResponse;
@@ -18,6 +21,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.stream.Collectors;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -52,6 +56,10 @@ public class FichaResumoService {
     private final FichaValidationService fichaValidationService;
     private final ConfiguracaoNivelRepository nivelConfigRepository;
     private final XpDoNivel xpDoNivel;
+    private final FichaAjusteRepository fichaAjusteRepository;
+
+    /** Nome que a tela de NPC dá aos pontos em bônus que vêm da dificuldade. */
+    private static final String GLORIA_INICIAL = "Glória inicial";
 
     /** Sem origens: é a resposta das gravações, que não precisam do cálculo de novo. */
     public FichaResumoResponse getResumo(Long fichaId) {
@@ -124,8 +132,12 @@ public class FichaResumoService {
             pontosAptidaoDisponiveis = 0;
         }
 
-        // Companheiro não distribui pontos: sem isto a tela pediria para retirar o que o Mestre deu
-        if (ficha.ehCompanheiro()) {
+        boolean deNpc = ficha.isNpc() || ficha.ehCompanheiro();
+        PontosDaFichaResponse pontos = ficha.isNpc() && !isMestre ? null : pontos(ficha, totais, fichaAtributos,
+                fichaAptidoes, fichaBonus, partes, deNpc && isMestre);
+
+        // Companheiro sem limite não distribui pontos: sem isto a tela pediria para retirar o que o Mestre deu
+        if (ficha.ehCompanheiro() && ficha.semSaldoDePontos()) {
             pontosAtributoDisponiveis = 0;
             pontosAptidaoDisponiveis = 0;
             pontosVantagemDisponiveis = 0;
@@ -178,8 +190,60 @@ public class FichaResumoService {
                 veCorte && partes.ligada(ParteDoJogo.RENASCIMENTO) ? gloria(ficha) : null,
                 fichaValidationService.tetoDeAtributo(ficha),
                 faixaDeXp.atual(),
-                faixaDeXp.proximo()
+                faixaDeXp.proximo(),
+                pontos,
+                deNpc ? Boolean.TRUE.equals(ficha.getSemLimiteDePontos()) : null
         );
+    }
+
+    private PontosDaFichaResponse pontos(Ficha ficha, PontosFichaService.PontosFicha totais,
+                                         List<FichaAtributo> atributos, List<FichaAptidao> aptidoes,
+                                         List<FichaBonus> bonus, PartesDoJogo partes, boolean compara) {
+        PontosFichaService.PontosFicha jogador = compara ? pontosFichaService.doJogador(ficha) : null;
+        return new PontosDaFichaResponse(
+                PontosDaFichaResponse.Saldo.de(totais.atributo(), PontosFichaService.atributosGastos(atributos),
+                        jogador == null ? null : jogador.atributo()),
+                partes.ligada(ParteDoJogo.APTIDOES) ? PontosDaFichaResponse.Saldo.de(totais.aptidao(),
+                        PontosFichaService.aptidoesGastas(aptidoes), jogador == null ? null : jogador.aptidao()) : null,
+                PontosDaFichaResponse.Saldo.de(totais.vantagem(), PontosFichaService.vantagensGastas(
+                        fichaVantagemRepository.findByFichaIdWithConfig(ficha.getId())),
+                        jogador == null ? null : jogador.vantagem()),
+                compara ? bonusAMais(ficha, atributos, bonus) : List.of());
+    }
+
+    private List<PontosDaFichaResponse.BonusAMais> bonusAMais(Ficha ficha, List<FichaAtributo> atributos,
+                                                             List<FichaBonus> bonus) {
+        Map<Long, Integer> daDificuldade = fichaAjusteRepository.findByFichaIdOrderById(ficha.getId()).stream()
+                .filter(a -> a.getAlvo() == AlvoEfeito.BONUS && GLORIA_INICIAL.equals(a.getNome()))
+                .collect(Collectors.groupingBy(FichaAjuste::getAlvoConfigId,
+                        Collectors.summingInt(FichaAjuste::getValor)));
+        List<PontosDaFichaResponse.BonusAMais> lista = new ArrayList<>();
+        for (FichaBonus b : bonus) {
+            BonusConfig config = b.getBonusConfig();
+            int glorias = daDificuldade.getOrDefault(config.getId(), 0);
+            if (glorias != 0) {
+                lista.add(new PontosDaFichaResponse.BonusAMais(config.getId(), null, config.getNome(), glorias,
+                        PontosDaFichaResponse.Origem.DIFICULDADE));
+            }
+            int outros = Objects.requireNonNullElse(b.getOutros(), 0);
+            if (outros != 0 && jaRenasceu(ficha)) {
+                lista.add(new PontosDaFichaResponse.BonusAMais(config.getId(), null, config.getNome(), outros,
+                        PontosDaFichaResponse.Origem.RENASCIMENTOS));
+            }
+        }
+        for (FichaAtributo a : atributos) {
+            int outros = Objects.requireNonNullElse(a.getOutrosGuardados(), 0);
+            if (outros != 0) {
+                lista.add(new PontosDaFichaResponse.BonusAMais(null, a.getAtributoConfig().getId(),
+                        a.getAtributoConfig().getNome(), outros, PontosDaFichaResponse.Origem.RENASCIMENTOS));
+            }
+        }
+        return lista;
+    }
+
+    private static boolean jaRenasceu(Ficha ficha) {
+        return Objects.requireNonNullElse(ficha.getRenascimentos(), 0)
+                + Objects.requireNonNullElse(ficha.getAscensoes(), 0) > 0;
     }
 
     private FichaResumoResponse.Gloria gloria(Ficha ficha) {

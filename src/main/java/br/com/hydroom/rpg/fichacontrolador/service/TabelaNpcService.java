@@ -1,5 +1,9 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.model.Ficha;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.PontosDaFichaResponse;
+import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoClasseRepository;
+import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoRacaRepository;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarTabelaNpcRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.TabelaNpcResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.ValoresNpcResponse;
@@ -52,6 +56,9 @@ public class TabelaNpcService {
     private final PartesDoJogoService partesDoJogoService;
     private final PercentualNpc percentualNpc;
     private final Eventos eventos;
+    private final PontosFichaService pontosFichaService;
+    private final ConfiguracaoRacaRepository racaRepository;
+    private final ConfiguracaoClasseRepository classeRepository;
 
     private record Chave(int renascimentos, int ascensoes, int nivel) {
         static Chave de(CelulaNpc c) {
@@ -128,9 +135,16 @@ public class TabelaNpcService {
     }
 
     public ValoresNpcResponse valores(Long jogoId, int nivel, int renascimentos, int ascensoes, Long dificuldadeId) {
-        NpcDificuldadeConfig dificuldade = dificuldadeRepository.findByIdWithValores(dificuldadeId)
-                .filter(MesmoJogo.doJogo(jogoId))
-                .orElseThrow(() -> new ResourceNotFoundException("NpcDificuldadeConfig", dificuldadeId));
+        return valores(jogoId, nivel, renascimentos, ascensoes, dificuldadeId, null, null);
+    }
+
+    /** Sem dificuldade, só o placar do que um jogador teria. */
+    public ValoresNpcResponse valores(Long jogoId, int nivel, int renascimentos, int ascensoes, Long dificuldadeId,
+                                      Long racaId, Long classeId) {
+        NpcDificuldadeConfig dificuldade = dificuldadeId == null ? null
+                : dificuldadeRepository.findByIdWithValores(dificuldadeId)
+                        .filter(MesmoJogo.doJogo(jogoId))
+                        .orElseThrow(() -> new ResourceNotFoundException("NpcDificuldadeConfig", dificuldadeId));
         Calculo calculo = calculo(jogoId);
         NivelConfig config = calculo.niveis().stream().filter(n -> n.getNivel() == nivel).findFirst()
                 .orElse(null);
@@ -138,16 +152,31 @@ public class TabelaNpcService {
             throw new ValidationException("Essa etapa ou esse nível não existe neste jogo.");
         }
         List<AtributoConfig> atributos = atributoRepository.findByJogoIdOrderByOrdemExibicao(jogoId);
+        PontosFichaService.PontosFicha jogador = pontosFichaService.doJogador(Ficha.builder()
+                .jogo(jogoRepository.getReferenceById(jogoId))
+                .nivel(nivel).renascimentos(renascimentos).ascensoes(ascensoes).isNpc(true)
+                .raca(racaId == null ? null : racaRepository.findById(racaId).filter(MesmoJogo.doJogo(jogoId))
+                        .orElseThrow(() -> new ResourceNotFoundException("Raça não encontrada: " + racaId)))
+                .classe(classeId == null ? null : classeRepository.findById(classeId).filter(MesmoJogo.doJogo(jogoId))
+                        .orElseThrow(() -> new ResourceNotFoundException("Classe não encontrada: " + classeId)))
+                .build());
+        boolean aptidoes = partesDoJogoService.doJogo(jogoId).ligada(ParteDoJogo.APTIDOES);
+        if (dificuldade == null) {
+            return new ValoresNpcResponse(config.getXpNecessaria(), false, null, List.of(), List.of(),
+                    pontosDaPrevia(jogador, 0, aptidoes, List.of()));
+        }
         Map<Long, Integer> base = new HashMap<>();
         dificuldade.getValoresAtributo().forEach(v -> base.put(
                 ReferenciaExcluida.id(v.getAtributoConfig(), AtributoConfig::getId), v.getValorBase()));
         Long vida = partesDoJogoService.doJogo(jogoId).papeis().efetivos(atributos).vida();
         int percentual = percentualNpc.efetivo(dificuldade);
         if (percentual == 0) {
-            return new ValoresNpcResponse(config.getXpNecessaria(), false, vida, atributos.stream()
+            List<ValoresNpcResponse.Atributo> daDificuldade = atributos.stream()
                     .map(a -> new ValoresNpcResponse.Atributo(a.getId(),
                             base.getOrDefault(a.getId(), minimo(a))))
-                    .toList(), List.of());
+                    .toList();
+            return new ValoresNpcResponse(config.getXpNecessaria(), false, vida, daDificuldade, List.of(),
+                    pontosDaPrevia(jogador, soma(daDificuldade), aptidoes, List.of()));
         }
         Chave chave = new Chave(renascimentos, ascensoes, nivel);
         Numeros celula = vale(calculo.padrao(chave), mudadas(jogoId).get(chave));
@@ -176,7 +205,27 @@ public class TabelaNpcService {
         List<ValoresNpcResponse.Gloria> gloria = IntStream.range(0, bonus.size())
                 .mapToObj(i -> new ValoresNpcResponse.Gloria(bonus.get(i).getId(), Math.toIntExact(iguais[i])))
                 .toList();
-        return new ValoresNpcResponse(config.getXpNecessaria(), true, vida, sugeridos, gloria);
+        List<PontosDaFichaResponse.BonusAMais> aMais = IntStream.range(0, bonus.size())
+                .filter(i -> iguais[i] > 0)
+                .mapToObj(i -> new PontosDaFichaResponse.BonusAMais(bonus.get(i).getId(), null,
+                        bonus.get(i).getNome(), Math.toIntExact(iguais[i]), PontosDaFichaResponse.Origem.DIFICULDADE))
+                .toList();
+        return new ValoresNpcResponse(config.getXpNecessaria(), true, vida, sugeridos, gloria,
+                pontosDaPrevia(jogador, soma(sugeridos), aptidoes, aMais));
+    }
+
+    private static int soma(List<ValoresNpcResponse.Atributo> atributos) {
+        return atributos.stream().mapToInt(ValoresNpcResponse.Atributo::valor).sum();
+    }
+
+    /** Antes de salvar o total é o do jogador, e só atributo vem preenchido. */
+    private static PontosDaFichaResponse pontosDaPrevia(PontosFichaService.PontosFicha jogador, int atributos,
+                                                        boolean aptidoes,
+                                                        List<PontosDaFichaResponse.BonusAMais> bonusAMais) {
+        return new PontosDaFichaResponse(
+                PontosDaFichaResponse.Saldo.de(jogador.atributo(), atributos, jogador.atributo()),
+                aptidoes ? PontosDaFichaResponse.Saldo.de(jogador.aptidao(), 0, jogador.aptidao()) : null,
+                PontosDaFichaResponse.Saldo.de(jogador.vantagem(), 0, jogador.vantagem()), bonusAMais);
     }
 
     private static int minimo(AtributoConfig atributo) {

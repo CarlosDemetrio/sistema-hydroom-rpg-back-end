@@ -17,7 +17,13 @@ public record AtualizarRegrasJogoRequest(Map<ParteDoJogo, Boolean> partes, Boole
                                          Integer limiteCompanheiros, Boolean entradaComAprovacao,
                                          Boolean danoExcedenteContinua,
                                          EntregaHabilidade entregaHabilidade,
-                                         Boolean jogadoresPassamItens) {
+                                         Boolean jogadoresPassamItens,
+                                         Boolean renascidoCumpreNivelDoItem) {
+
+    public static AtualizarRegrasJogoRequest renascidoCumpreNivel(boolean ligada) {
+        return new AtualizarRegrasJogoRequest(null, null, null, null, null, null, null, null, null, null, null,
+                null, null, null, ligada);
+    }
 
     public AtualizarRegrasJogoRequest(Map<ParteDoJogo, Boolean> partes, Boolean danoMembroAfetaVidaTotal,
                                       ModoCustoVantagem modoCustoVantagem,
@@ -28,7 +34,7 @@ public record AtualizarRegrasJogoRequest(Map<ParteDoJogo, Boolean> partes, Boole
                                       EntregaHabilidade entregaHabilidade) {
         this(partes, danoMembroAfetaVidaTotal, modoCustoVantagem, atributoVidaId, atributoEssenciaId,
                 atributoCargaId, subirNivelRecupera, dadoTeste, evolucaoCompanheiro, limiteCompanheiros,
-                entradaComAprovacao, danoExcedenteContinua, entregaHabilidade, null);
+                entradaComAprovacao, danoExcedenteContinua, entregaHabilidade, null, null);
     }
 
     public AtualizarRegrasJogoRequest(Map<ParteDoJogo, Boolean> partes, Boolean danoMembroAfetaVidaTotal,
@@ -39,7 +45,7 @@ public record AtualizarRegrasJogoRequest(Map<ParteDoJogo, Boolean> partes, Boole
                                       Boolean entradaComAprovacao) {
         this(partes, danoMembroAfetaVidaTotal, modoCustoVantagem, atributoVidaId, atributoEssenciaId,
                 atributoCargaId, subirNivelRecupera, dadoTeste, evolucaoCompanheiro, limiteCompanheiros,
-                entradaComAprovacao, null, null, null);
+                entradaComAprovacao, null, null, null, null);
     }
 
     public AtualizarRegrasJogoRequest(Map<ParteDoJogo, Boolean> partes, Boolean danoMembroAfetaVidaTotal,

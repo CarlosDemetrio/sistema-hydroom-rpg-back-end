@@ -52,7 +52,7 @@ public class PartesDoJogoService {
                         : regras.getPartesDesligadas().contains(parte.name()))
                 .collect(Collectors.toCollection(() -> EnumSet.noneOf(ParteDoJogo.class)));
         return new PartesDoJogo(desligadas, !Boolean.FALSE.equals(regras.getDanoMembroAfetaVidaTotal()),
-                Objects.requireNonNullElse(regras.getModoCustoVantagem(), ModoCustoVantagem.TOTAL),
+                Objects.requireNonNullElse(regras.getModoCustoVantagem(), ModoCustoVantagem.POR_NIVEL),
                 new PapeisDeAtributo(id(regras.getAtributoVida()), id(regras.getAtributoEssencia()),
                         id(regras.getAtributoCarga())),
                 !Boolean.FALSE.equals(regras.getSubirNivelRecupera()),
@@ -62,7 +62,8 @@ public class PartesDoJogoService {
                 Boolean.TRUE.equals(regras.getEntradaComAprovacao()),
                 Boolean.TRUE.equals(regras.getDanoExcedenteContinua()),
                 Objects.requireNonNullElse(regras.getEntregaHabilidade(), EntregaHabilidade.JOGADOR_ADICIONA),
-                !Boolean.FALSE.equals(regras.getJogadoresPassamItens()));
+                !Boolean.FALSE.equals(regras.getJogadoresPassamItens()),
+                !Boolean.FALSE.equals(regras.getRenascidoCumpreNivelDoItem()));
     }
 
     private static Long id(AtributoConfig atributo) {

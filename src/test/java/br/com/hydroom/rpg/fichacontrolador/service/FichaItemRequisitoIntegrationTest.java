@@ -89,14 +89,14 @@ class FichaItemRequisitoIntegrationTest {
             autenticar(quem);
             assertThatThrownBy(() -> itemService.equiparItem(fichaId, item, quem.getId()))
                     .isInstanceOf(BusinessException.class)
-                    .hasMessage("Não dá para equipar Coroa: Precisa do nível 7");
+                    .hasMessage("Não dá para equipar Coroa: Precisa do nível 7. Você está no 1.");
         }
         sincronizar();
         assertThat(equipado(item)).isFalse();
         assertThat(totais()).isEqualTo(antes);
         assertThat(resposta(item)).satisfies(r -> {
             assertThat(r.podeEquipar()).isFalse();
-            assertThat(r.motivos()).containsExactly("Precisa do nível 7");
+            assertThat(r.motivos()).containsExactly("Precisa do nível 7. Você está no 1.");
         });
     }
 
@@ -135,7 +135,7 @@ class FichaItemRequisitoIntegrationTest {
         forca(0);
         assertThat(equipado(item)).isTrue();
         assertThat(total()).isEqualTo(minimo - 5 + 3);
-        assertThat(resposta(item).motivos()).containsExactly("Precisa de Força " + minimo);
+        assertThat(resposta(item).motivos()).containsExactly("Precisa de Força " + minimo + ". Você tem " + total() + ".");
 
         itemService.equiparItem(fichaId, item, mestre.getId());
         sincronizar();

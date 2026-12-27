@@ -106,8 +106,10 @@ public class RegrasJogoController {
     @Operation(summary = "Valores sugeridos para um NPC (Mestre)", description = "Não cria nem altera ficha.")
     public ResponseEntity<ValoresNpcResponse> valoresNpc(
             @PathVariable Long id, @RequestParam int nivel, @RequestParam int renascimentos,
-            @RequestParam int ascensoes, @RequestParam Long dificuldadeId) {
-        return ResponseEntity.ok(tabelaNpcService.valores(id, nivel, renascimentos, ascensoes, dificuldadeId));
+            @RequestParam int ascensoes, @RequestParam(required = false) Long dificuldadeId,
+            @RequestParam(required = false) Long racaId, @RequestParam(required = false) Long classeId) {
+        return ResponseEntity.ok(tabelaNpcService.valores(id, nivel, renascimentos, ascensoes, dificuldadeId,
+                racaId, classeId));
     }
 
     @PostMapping("/renascimento/vantagens")

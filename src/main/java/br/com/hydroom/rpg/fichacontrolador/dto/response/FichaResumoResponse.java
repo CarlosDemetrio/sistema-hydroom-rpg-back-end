@@ -69,7 +69,11 @@ public record FichaResumoResponse(
          */
         Long xpNivelAtual,
         /** O mesmo do próximo nível; nulo no último. */
-        Long xpProximoNivel
+        Long xpProximoNivel,
+        /** Nulo no NPC visto por jogador. */
+        PontosDaFichaResponse pontos,
+        /** Só em NPC e companheiro; nulo em ficha de jogador. */
+        Boolean semLimiteDePontos
 ) {
     /** {@code total}: tudo que já soma. {@code paraAscender}: 0 se não exige. */
     public record Gloria(int noCiclo, int maximo, int paraAscender, int total) {
@@ -97,6 +101,6 @@ public record FichaResumoResponse(
                 vidaAtual, vidaTotal, vidaBruta, essenciaAtual, essenciaTotal, essenciaBruta, ameacaTotal,
                 pontosAtributoDisponiveis, pontosAptidaoDisponiveis, pontosVantagemDisponiveis, origens, titulo,
                 subiu, recuperado, renascimento, numeroSorte, pontosSomamNoAtual, gloria, limitadorAtributo,
-                xpNivelAtual, xpProximoNivel);
+                xpNivelAtual, xpProximoNivel, pontos, semLimiteDePontos);
     }
 }

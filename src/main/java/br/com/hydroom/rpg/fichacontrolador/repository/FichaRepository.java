@@ -375,4 +375,8 @@ public interface FichaRepository extends JpaRepository<Ficha, Long> {
             + "WHERE f.jogo.id = :jogoId AND f.isNpc = true AND f.donoFichaId IS NULL AND f.deletedAt IS NULL "
             + "ORDER BY f.nome, f.id")
     List<Object[]> findNpcsComVida(@Param("jogoId") Long jogoId);
+
+    @Query("SELECT f FROM Ficha f WHERE (f.isNpc = true OR f.donoFichaId IS NOT NULL) "
+            + "AND f.semLimiteDePontos IS NULL ORDER BY f.id")
+    List<Ficha> findNpcsECompanheirosSemEscolhaDeLimite();
 }

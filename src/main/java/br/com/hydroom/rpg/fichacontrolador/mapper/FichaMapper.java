@@ -26,6 +26,7 @@ public interface FichaMapper {
     @Mapping(target = "presencaNome", source = "presenca.nome")
     @Mapping(target = "status", expression = "java(ficha.getStatus() != null ? ficha.getStatus().name() : null)")
     @Mapping(target = "visivelGlobalmente", expression = "java(ficha.isNpc() ? ficha.isVisivelGlobalmente() : null)")
+    @Mapping(target = "semLimiteDePontos", expression = "java(ficha.isNpc() || ficha.ehCompanheiro() ? Boolean.TRUE.equals(ficha.getSemLimiteDePontos()) : null)")
     @Mapping(target = "jogadorTemAcessoStats", ignore = true)
     @Mapping(target = "avatarImagemId", ignore = true)
     @Mapping(target = "dataCriacao", source = "createdAt")

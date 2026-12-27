@@ -360,7 +360,7 @@ class PartesDoJogoIntegrationTest {
         KitDeTeste.escolher(kitService, ficha.getId(), mestre.getId());
         sincronizar();
         assertThatThrownBy(() -> fichaService.completar(ficha.getId()))
-                .hasMessageStartingWith("Pontos de aptidão excedidos");
+                .hasMessageEndingWith("de aptidão.");
         sincronizar();
 
         desligar(ParteDoJogo.APTIDOES);

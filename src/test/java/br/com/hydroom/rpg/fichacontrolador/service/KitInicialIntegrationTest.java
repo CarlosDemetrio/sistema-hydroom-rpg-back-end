@@ -266,7 +266,7 @@ class KitInicialIntegrationTest {
         VantagemConfig vantagem = primeiro(VantagemConfig.class);
         Map<String, Long> linhas = new LinkedHashMap<>();
         Map<String, String> esperado = new LinkedHashMap<>();
-        exigir(linhas, esperado, exigente, TipoRequisito.NIVEL, null, 3, "Precisa do nível 3");
+        exigir(linhas, esperado, exigente, TipoRequisito.NIVEL, null, 3, "Precisa do nível 3. Você está no 1.");
         exigir(linhas, esperado, exigente, TipoRequisito.ATRIBUTO, "forca", 15, "Precisa de Força 15");
         exigir(linhas, esperado, exigente, TipoRequisito.BONUS, "b.b.a", 90,
                 "Precisa de " + bba.getNome() + " 90");
@@ -274,13 +274,13 @@ class KitInicialIntegrationTest {
                 "Precisa de " + aptidao.getNome() + " 7");
         exigir(linhas, esperado, exigente, TipoRequisito.VANTAGEM, vantagem.getNome(), null,
                 "Precisa de " + vantagem.getNome());
-        exigir(linhas, esperado, exigente, TipoRequisito.CLASSE, "Bardo", null, "Precisa ser da classe Bardo");
-        exigir(linhas, esperado, exigente, TipoRequisito.RACA, "Gigante", null, "Precisa ser da raça Gigante");
+        exigir(linhas, esperado, exigente, TipoRequisito.CLASSE, "Bardo", null, "Só para a classe Bardo. Você é Exigente.");
+        exigir(linhas, esperado, exigente, TipoRequisito.RACA, "Gigante", null, "Só para a raça Gigante.");
         exigir(linhas, esperado, exigente, TipoRequisito.ATRIBUTO, "Sorte Cósmica", 1,
                 "Requisito não reconhecido: Sorte Cósmica. Fale com o Mestre.");
         ItemConfig avancado = item("Item de nível 2", "Adaga", 2);
         linhas.put("Item de nível 2", daClasse(exigente, avancado, true, null, 1));
-        esperado.put("Item de nível 2", "Precisa do nível 2");
+        esperado.put("Item de nível 2", "Precisa do nível 2. Você está no 1.");
 
         ItemConfig proprio = item("Cinto que dá Força", "Amuleto", 1);
         efeito(proprio, TipoItemEfeito.BONUS_ATRIBUTO, forca, 20);
@@ -309,7 +309,7 @@ class KitInicialIntegrationTest {
             assertThat(i.fichaItemId()).as(nome).isNotNull();
             assertThat(i.podeEquipar()).as(nome).isFalse();
             assertThat(i.equipado()).as(nome).isFalse();
-            assertThat(i.motivos()).as(nome).containsExactly(motivo);
+            assertThat(i.motivos()).as(nome).singleElement().asString().startsWith(motivo);
         });
         assertThat(porNome.get("Poção do kit")).satisfies(p -> {
             assertThat(p.equipavel()).isFalse();

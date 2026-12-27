@@ -250,12 +250,12 @@ class FichaAtualizacaoDirectaIntegrationTest {
     }
 
     @Test
-    @DisplayName("NPC não tem teto de atributo")
+    @DisplayName("NPC sem limite não tem teto de atributo")
     void npcSemTeto() {
         Long configId = limitarNivelUmEm(5);
         autenticarComo(mestre);
         Ficha npc = fichaService.criar(new CreateFichaRequest(
-                jogo.getId(), "Chefe", null, null, null, null, null, null, true));
+                jogo.getId(), "Chefe", null, null, null, null, null, null, true, true));
 
         fichaService.atualizarAtributos(npc.getId(), List.of(new AtualizarAtributoRequest(configId, 9, 9, null)));
         fichaService.atualizar(npc.getId(), new UpdateFichaRequest(

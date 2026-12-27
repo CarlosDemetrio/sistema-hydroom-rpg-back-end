@@ -172,12 +172,16 @@ public class Ficha extends BaseEntity {
     @Column(name = "modelo_companheiro_id")
     private Long modeloCompanheiroId;
 
+    /** Só em NPC e companheiro: o Mestre liberou pôr pontos além do que a ficha tem. Nulo: travado. */
+    @Column(name = "sem_limite_de_pontos")
+    private Boolean semLimiteDePontos;
+
     public boolean ehCompanheiro() {
         return donoFichaId != null;
     }
 
-    /** NPC e companheiro não distribuem pontos: não se cobra saldo nem limitador. */
+    /** Sem saldo nem limitador: só NPC e companheiro que o Mestre liberou. */
     public boolean semSaldoDePontos() {
-        return isNpc || ehCompanheiro();
+        return (isNpc || ehCompanheiro()) && Boolean.TRUE.equals(semLimiteDePontos);
     }
 }

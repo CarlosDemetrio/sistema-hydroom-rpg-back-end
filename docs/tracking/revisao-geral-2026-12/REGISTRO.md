@@ -1031,3 +1031,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - 20:46: **LOTE 15 NO AR** (BE-132/133/116, FE-204/205/188; servidor main 5b55e141, telas main 73619b9a). Cenas separadas, passar e gastar item, vistas na tela de teste. Volta: `ficha-api-volta:b46e7b6a`.
 - Em construção: LOTE-16-PONTOS (BE-135 Aroeira, FE-206 Embaúba) e FE-207 habilidades na classe (Cedro). Decisões do dono: subir vantagem sempre custa; trava em qualquer ponto a mais, inclusive NPC; NPC mostra quanto tem a mais que um jogador.
 - Aguarda o dono: página de balanceamento; classes próprias para Anakarys e Karzarcryer.
+- 21:10: **FE-207 NO AR** (telas main a5346518): ver e editar habilidades dentro da classe. 62 testes na versão juntada; vista em computador e 390 px.

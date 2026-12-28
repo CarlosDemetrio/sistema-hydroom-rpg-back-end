@@ -5,6 +5,7 @@ import br.com.hydroom.rpg.fichacontrolador.dto.request.AcoesSessaoRequest.TipoAc
 import br.com.hydroom.rpg.fichacontrolador.dto.request.mesa.DanoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.mesa.DanoResponse;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
+import br.com.hydroom.rpg.fichacontrolador.model.FichaAcaoSessao;
 import br.com.hydroom.rpg.fichacontrolador.model.MesaDano;
 import br.com.hydroom.rpg.fichacontrolador.model.MesaOnline;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaAcaoSessaoRepository;
@@ -68,8 +69,9 @@ public class DanoDaMesaService {
                 .valor(pedido.valor())
                 .criadoEm(MesaOnlineService.agora())
                 .build();
-        // Recusada, a ação não fica gravada: não há dano para listar nem desfazer
-        if (acaoRepository.existsById(pedido.acaoId())) {
+        // Recusada, a ação não fica gravada: não há dano para listar nem desfazer. A chave é a da ação: com a
+        // antiga já apagada, ela pode voltar em outra ficha, e a linha que existia não é sobrescrita
+        if (acaoDaFicha(dano) != null && !danoRepository.existsById(pedido.acaoId())) {
             danoRepository.save(dano);
             eventos.mesaSoDoMestre(jogoId);
         }
@@ -96,6 +98,13 @@ public class DanoDaMesaService {
     }
 
     private DanoResponse responder(MesaDano dano, String motivo) {
-        return DanoResponse.de(dano, acaoRepository.findById(dano.getAcaoId()).orElse(null), motivo);
+        return DanoResponse.de(dano, acaoDaFicha(dano), motivo);
+    }
+
+    /** Nula quando não há ação gravada com a chave para a ficha do dano. */
+    private FichaAcaoSessao acaoDaFicha(MesaDano dano) {
+        return acaoRepository.findById(dano.getAcaoId())
+                .filter(acao -> acao.getFichaId().equals(dano.getFichaId()))
+                .orElse(null);
     }
 }

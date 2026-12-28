@@ -7,7 +7,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -171,6 +173,77 @@ class MesaDanoTest extends LigacaoTestBase {
 
         assertThat(vida(alheia)).isEqualTo(50);
         assertThat(vida(aria)).isEqualTo(50);
+    }
+
+    @Test
+    @DisplayName("ação que é de outra ficha é recusada e o dano que existia fica igual")
+    void acaoDeOutraFicha() throws Exception {
+        String acaoId = acao();
+        aplicar(acaoId, aria);
+        var antes = linha(acaoId);
+        Long alheia = npcDeOutroJogo();
+
+        var resposta = responder(mestre, post(MESA + "/danos", jogoDe(alheia)).content(corpo(acaoId, alheia, null)));
+
+        assertThat(resposta.getStatus()).isBetween(400, 499);
+        assertThat(vida(alheia)).isEqualTo(50);
+        assertThat(linha(acaoId)).isEqualTo(antes);
+    }
+
+    @Test
+    @DisplayName("com a ação antiga já apagada, a mesma chave em outro jogo não toma o dano que existia")
+    void acaoApagadaNaoSobrescreve() throws Exception {
+        String acaoId = acao();
+        aplicar(acaoId, aria);
+        var antes = linha(acaoId);
+        jdbc.update("delete from ficha_acoes_sessao where id=?", acaoId);
+        Long alheia = npcDeOutroJogo();
+
+        pedir(mestre, post(MESA + "/danos", jogoDe(alheia)).content(corpo(acaoId, alheia, null)));
+
+        assertThat(linha(acaoId)).isEqualTo(antes);
+    }
+
+    @Test
+    @DisplayName("o Mestre relê os dez últimos danos sem jogada da mesa atual, do mais novo para o mais antigo")
+    void danosSemJogada() throws Exception {
+        aplicar(acao(), aria);
+        List<String> ids = new ArrayList<>();
+        for (int i = 0; i < 11; i++) {
+            String acaoId = acao();
+            pedir(mestre, post(MESA + "/danos", jogo.getId())
+                    .content("{\"acaoId\":\"%s\",\"fichaId\":%d,\"valor\":1}".formatted(acaoId, aria)));
+            ids.addFirst(acaoId);
+        }
+        desfazer(ids.getFirst());
+
+        String lido = pedir(mestre, get(MESA, jogo.getId()));
+        assertThat(JsonPath.<List<String>>read(lido, "$.danosSemJogada[*].acaoId")).isEqualTo(ids.subList(0, 10));
+        assertThat(JsonPath.<Boolean>read(lido, "$.danosSemJogada[0].desfeito")).isTrue();
+        assertThat(JsonPath.<Boolean>read(lido, "$.danosSemJogada[1].podeDesfazer")).isTrue();
+
+        pedir(mestre, post(MESA + "/encerrar", jogo.getId()));
+        pedir(mestre, post(MESA + "/abrir", jogo.getId()));
+        assertThat(JsonPath.<List<Object>>read(pedir(mestre, get(MESA, jogo.getId())), "$.danosSemJogada")).isEmpty();
+    }
+
+    private Long npcDeOutroJogo() throws Exception {
+        Long outroJogo = id(mestre, post("/api/v1/jogos").content("{\"nome\":\"Outra mesa " + acao() + "\"}"));
+        Long npc = id(mestre, post("/api/v1/jogos/{j}/npcs", outroJogo)
+                .content("{\"jogoId\":%d,\"nome\":\"De lá\"}".formatted(outroJogo)));
+        jdbc.update("update fichas set status='ATIVA' where id=?", npc);
+        darVida(npc);
+        pedir(mestre, put("/api/v1/jogos/{j}/regras", outroJogo).content("{\"partes\":{\"MESA_ONLINE\":true}}"));
+        pedir(mestre, post(MESA + "/abrir", outroJogo));
+        return npc;
+    }
+
+    private Long jogoDe(Long ficha) {
+        return jdbc.queryForObject("select jogo_id from fichas where id=?", Long.class, ficha);
+    }
+
+    private Map<String, Object> linha(String acaoId) {
+        return jdbc.queryForMap("select * from mesa_danos where acao_id=?", acaoId);
     }
 
     @Test

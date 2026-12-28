@@ -355,6 +355,10 @@ class MesaSegredoTest extends LigacaoTestBase {
         pedir(mestre, post(MESA + "/danos", jogo.getId()).content(
                 "{\"acaoId\":\"dano-secreto-1\",\"fichaId\":%d,\"valor\":7,\"jogadaId\":\"%s\"}"
                         .formatted(aria, visivel)));
+        pedir(mestre, post(MESA + "/danos", jogo.getId()).content(
+                "{\"acaoId\":\"dano-secreto-2\",\"fichaId\":%d,\"valor\":3}".formatted(aria)));
+        assertThat(JsonPath.<List<String>>read(pedir(mestre, get(MESA, jogo.getId())),
+                "$.danosSemJogada[*].acaoId")).containsExactly("dano-secreto-2");
 
         assertThat(enviados()).noneMatch(aviso -> aviso.contains("outro"));
         assertThat(tudoQueLe(outro)).isEqualTo(doColega);

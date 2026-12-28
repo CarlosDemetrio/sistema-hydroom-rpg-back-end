@@ -234,6 +234,20 @@ class MesaPedidoTest extends LigacaoTestBase {
     }
 
     @Test
+    @DisplayName("a chamada que o jogador lê traz a situação, e só a dele")
+    void chamadaTrazASituacaoDeQuemLe() throws Exception {
+        String pedido = chamar(doDono, doOutro);
+        assertThat(JsonPath.<List<String>>read(ver(dono), "$.chamadas[*].situacao")).containsExactly("ESPERANDO");
+
+        pedir(outro, post(MESA + "/pedidos/{id}/agora-nao", jogo.getId(), pedido)
+                .content("{\"fichaId\":" + doOutro + "}"));
+
+        assertThat(JsonPath.<List<String>>read(ver(outro), "$.chamadas[*].situacao")).containsExactly("AGORA_NAO");
+        assertThat(JsonPath.<List<String>>read(ver(dono), "$.chamadas[*].situacao")).containsExactly("ESPERANDO");
+        assertThat(ver(dono)).doesNotContain("AGORA_NAO");
+    }
+
+    @Test
     @DisplayName("quero rolar: avisa só o Mestre, uma vez, e some quando a pessoa é chamada")
     void queroRolar() throws Exception {
         var quero = "{\"quer\":true}";

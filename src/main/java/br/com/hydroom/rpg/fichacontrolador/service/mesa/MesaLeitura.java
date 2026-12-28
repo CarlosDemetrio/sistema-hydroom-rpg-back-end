@@ -70,6 +70,7 @@ public class MesaLeitura {
     private static final int POR_PAGINA = 30;
     private static final int MESAS_ANTERIORES = 20;
     private static final int CHAMADAS_COMPLETAS = 5;
+    private static final int DANOS_SEM_JOGADA = 10;
     private static final String NAO_ENCONTRADA = "Jogada não encontrada.";
 
     private final MesaOnlineService mesaOnlineService;
@@ -118,7 +119,7 @@ public class MesaLeitura {
                     .toList();
             return new MesaDoMestreResponse(true, mesa.getCodigo(), mesa.isRolagemLivre(), entrei, queroRolar,
                     pessoas, List.of(), pagina.jogadas(), pagina.temMais(),
-                    pedidos(mesa.getId()));
+                    pedidos(mesa.getId()), danosSemJogada(mesa.getId()));
         }
         var pessoas = presentes.stream()
                 .map(p -> new MesaDoJogadorResponse.Pessoa(p.nome(), null, p.usuario().urlDaFotoPequena(),
@@ -143,7 +144,7 @@ public class MesaLeitura {
                 .flatMap(p -> respostas.getOrDefault(p.getId(), List.of()).stream()
                         .filter(r -> r.getSituacao() != SituacaoDaChamada.ROLOU && minhas.contains(r.getFichaId()))
                         .map(r -> new ChamadaResponse(p.getId(), r.getFichaId(), p.getTitulo(), p.getTipo(),
-                                p.getConfigId(), p.getAjuste(), p.getLivre())))
+                                p.getConfigId(), p.getAjuste(), p.getLivre(), r.getSituacao())))
                 .toList();
     }
 
@@ -279,17 +280,35 @@ public class MesaLeitura {
                 j.getMotivo(), j.getVisibilidade(), j.getFichaId(), j.isNpc(), j.getPedidoId(), danos);
     }
 
-    /** Uma busca para a página inteira. O estado do desfazer é o da ação, mesmo desfeita pela ficha. */
+    /** Uma busca para a página inteira. */
     private Map<String, List<DanoResponse>> danos(List<MesaJogada> jogadas) {
         List<MesaDano> achados = danoRepository.findByJogadaIdInOrderByCriadoEmAscAcaoIdAsc(
                 jogadas.stream().map(MesaJogada::getId).toList());
-        Map<String, FichaAcaoSessao> acoes = acaoRepository
-                .findAllById(achados.stream().map(MesaDano::getAcaoId).toList()).stream()
-                .collect(Collectors.toMap(FichaAcaoSessao::getId, Function.identity()));
+        Map<String, FichaAcaoSessao> acoes = acoes(achados);
         return achados.stream().collect(Collectors.groupingBy(MesaDano::getJogadaId, Collectors.mapping(
-                d -> DanoResponse.de(d, acoes.get(d.getAcaoId()),
-                        acoes.containsKey(d.getAcaoId()) ? acoes.get(d.getAcaoId()).getMotivo() : null),
-                Collectors.toList())));
+                d -> resposta(d, acoes), Collectors.toList())));
+    }
+
+    /** Os que não saíram de uma jogada, para o Mestre ainda poder desfazer depois de recarregar. */
+    private List<DanoResponse> danosSemJogada(Long mesaId) {
+        List<MesaDano> achados = danoRepository.findByMesaIdAndJogadaIdIsNullOrderByCriadoEmDescAcaoIdDesc(
+                mesaId, Limit.of(DANOS_SEM_JOGADA));
+        Map<String, FichaAcaoSessao> acoes = acoes(achados);
+        return achados.stream().map(d -> resposta(d, acoes)).toList();
+    }
+
+    private Map<String, FichaAcaoSessao> acoes(List<MesaDano> danos) {
+        return acaoRepository.findAllById(danos.stream().map(MesaDano::getAcaoId).toList()).stream()
+                .collect(Collectors.toMap(FichaAcaoSessao::getId, Function.identity()));
+    }
+
+    /** O estado do desfazer é o da ação, mesmo desfeita pela ficha. A de outra ficha não vale. */
+    private static DanoResponse resposta(MesaDano dano, Map<String, FichaAcaoSessao> acoes) {
+        FichaAcaoSessao acao = acoes.get(dano.getAcaoId());
+        if (acao != null && !acao.getFichaId().equals(dano.getFichaId())) {
+            acao = null;
+        }
+        return DanoResponse.de(dano, acao, acao != null ? acao.getMotivo() : null);
     }
 
     /** A escondida ainda não foi mostrada: o Mestre vê a hora em que rolou. */

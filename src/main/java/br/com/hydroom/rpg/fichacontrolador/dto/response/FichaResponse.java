@@ -47,20 +47,22 @@ public record FichaResponse(
     String donoNome,
     String tipoCompanheiro,
     /** Só em NPC e companheiro; nulo em ficha de jogador. */
-    Boolean semLimiteDePontos
+    Boolean semLimiteDePontos,
+    /** True se o personagem é de conta banida; só para o Mestre do jogo. Nulo no resto. */
+    Boolean contaBanida
 ) {
     /** O que o Jogador vê de um NPC: o nome e a imagem. */
     public FichaResponse soNomeEImagem() {
         return new FichaResponse(id, jogoId, nome, null, null, null, null, null, null, null, null, null,
                 null, null, null, null, null, isNpc, null, null, null, false, null, null, avatarImagemId, null, null,
-                null, null, null, null);
+                null, null, null, null, null);
     }
 
     public FichaResponse comAcessoAosNumeros() {
         return new FichaResponse(id, jogoId, nome, jogadorId, racaId, racaNome, classeId, classeNome,
                 generoId, generoNome, indoleId, indoleNome, presencaId, presencaNome, nivel, xp,
                 renascimentos, isNpc, descricao, status, visivelGlobalmente, true,
-                dataCriacao, dataUltimaAtualizacao, avatarImagemId, titulo, null, null, null, null, semLimiteDePontos);
+                dataCriacao, dataUltimaAtualizacao, avatarImagemId, titulo, null, null, null, null, semLimiteDePontos, contaBanida);
     }
 
     public FichaResponse comAvatar(Long imagemId) {
@@ -68,7 +70,7 @@ public record FichaResponse(
                 generoId, generoNome, indoleId, indoleNome, presencaId, presencaNome, nivel, xp,
                 renascimentos, isNpc, descricao, status, visivelGlobalmente, jogadorTemAcessoStats,
                 dataCriacao, dataUltimaAtualizacao, imagemId, titulo, tags, donoFichaId, donoNome,
-                tipoCompanheiro, semLimiteDePontos);
+                tipoCompanheiro, semLimiteDePontos, contaBanida);
     }
 
     public FichaResponse comTitulo(String tituloExibido) {
@@ -76,7 +78,7 @@ public record FichaResponse(
                 generoId, generoNome, indoleId, indoleNome, presencaId, presencaNome, nivel, xp,
                 renascimentos, isNpc, descricao, status, visivelGlobalmente, jogadorTemAcessoStats,
                 dataCriacao, dataUltimaAtualizacao, avatarImagemId, tituloExibido, tags, donoFichaId, donoNome,
-                tipoCompanheiro, semLimiteDePontos);
+                tipoCompanheiro, semLimiteDePontos, contaBanida);
     }
 
     public FichaResponse comTags(List<String> tagsDoNpc) {
@@ -84,7 +86,7 @@ public record FichaResponse(
                 generoId, generoNome, indoleId, indoleNome, presencaId, presencaNome, nivel, xp,
                 renascimentos, isNpc, descricao, status, visivelGlobalmente, jogadorTemAcessoStats,
                 dataCriacao, dataUltimaAtualizacao, avatarImagemId, titulo, tagsDoNpc, donoFichaId, donoNome,
-                tipoCompanheiro, semLimiteDePontos);
+                tipoCompanheiro, semLimiteDePontos, contaBanida);
     }
 
     public FichaResponse comDono(Long donoId, String nomeDoDono, String tipo) {
@@ -92,6 +94,14 @@ public record FichaResponse(
                 generoId, generoNome, indoleId, indoleNome, presencaId, presencaNome, nivel, xp,
                 renascimentos, isNpc, descricao, status, visivelGlobalmente, jogadorTemAcessoStats,
                 dataCriacao, dataUltimaAtualizacao, avatarImagemId, titulo, tags, donoId, nomeDoDono, tipo,
-                semLimiteDePontos);
+                semLimiteDePontos, contaBanida);
+    }
+
+    public FichaResponse comContaBanida() {
+        return new FichaResponse(id, jogoId, nome, jogadorId, racaId, racaNome, classeId, classeNome,
+                generoId, generoNome, indoleId, indoleNome, presencaId, presencaNome, nivel, xp,
+                renascimentos, isNpc, descricao, status, visivelGlobalmente, jogadorTemAcessoStats,
+                dataCriacao, dataUltimaAtualizacao, avatarImagemId, titulo, tags, donoFichaId, donoNome,
+                tipoCompanheiro, semLimiteDePontos, true);
     }
 }

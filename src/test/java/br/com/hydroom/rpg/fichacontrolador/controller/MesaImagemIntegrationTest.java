@@ -200,4 +200,58 @@ class MesaImagemIntegrationTest extends ContratoMvcTestBase {
         assertThat(imagens(outro)).isEmpty();
         assertThat(le(outro, doNpc)).isEqualTo(404);
     }
+
+    private void banir(Usuario quem) {
+        sincronizar();
+        entityManager.createQuery("update JogoParticipante p set p.status = :banido "
+                        + "where p.jogo.id = :jogo and p.usuario.id = :usuario")
+                .setParameter("banido", StatusParticipante.BANIDO)
+                .setParameter("jogo", jogo.getId())
+                .setParameter("usuario", quem.getId())
+                .executeUpdate();
+        sincronizar();
+    }
+
+    @Test
+    @DisplayName("de quem foi banido com a mesa aberta, o avatar deixa de abrir para os colegas")
+    void avatarDeBanido() throws Exception {
+        abrirComAria();
+        assertThat(le(outro, avatar)).isEqualTo(200);
+
+        banir(jogador);
+
+        assertThat(le(outro, avatar)).isEqualTo(403);
+        assertThat(le(mestre, avatar)).isEqualTo(200);
+    }
+
+    @Test
+    @DisplayName("a lista de fichas avisa o Mestre, e só ele, do personagem de conta banida")
+    void listaAvisaOMestre() throws Exception {
+        banir(jogador);
+
+        String doMestre = como(mestre, get("/api/v1/jogos/{j}/fichas", jogo.getId()))
+                .andReturn().getResponse().getContentAsString();
+        assertThat((List<Boolean>) JsonPath.read(doMestre, "$[?(@.id == " + aria + ")].contaBanida"))
+                .containsExactly(true);
+        assertThat((List<Boolean>) JsonPath.read(doMestre, "$[?(@.id == " + bram + ")].contaBanida"))
+                .containsExactly((Boolean) null);
+        String doJogador = como(outro, get("/api/v1/jogos/{j}/fichas", jogo.getId()))
+                .andReturn().getResponse().getContentAsString();
+        assertThat((List<Boolean>) JsonPath.read(doJogador, "$[*].contaBanida")).containsOnlyNulls();
+    }
+
+    @Test
+    @DisplayName("a chamada recusa o personagem de conta banida, com mensagem clara")
+    void chamadaRecusaBanido() throws Exception {
+        mesa(mestre, "/abrir", "{}");
+        banir(jogador);
+
+        var resposta = como(mestre, post(MESA + "/pedidos", jogo.getId()).content(
+                "{\"chave\":\"chamada-1\",\"fichaIds\":[%d],\"tipo\":\"LIVRE\",\"livre\":{\"grupos\":[{\"faces\":20,\"quantos\":1}],\"soma\":0}}"
+                        .formatted(aria)));
+
+        resposta.andExpect(status().is4xxClientError());
+        assertThat(resposta.andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8))
+                .contains("Aria é de uma conta banida");
+    }
 }

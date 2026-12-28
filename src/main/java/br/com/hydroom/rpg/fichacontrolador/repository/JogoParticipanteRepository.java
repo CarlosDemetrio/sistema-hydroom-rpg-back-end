@@ -11,6 +11,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
+import java.util.Set;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -144,6 +145,16 @@ public interface JogoParticipanteRepository extends JpaRepository<JogoParticipan
         AND (p.muralLidoEm IS NULL OR p.muralLidoEm < :ate)
     """)
     void avancarMuralLido(@Param("jogoId") Long jogoId, @Param("email") String email, @Param("ate") LocalDateTime ate);
+
+    /** Dos usuários do jogo, os banidos dele ou da aplicação. */
+    @Query("""
+        SELECT p.usuario.id FROM JogoParticipante p
+        WHERE p.jogo.id = :jogoId
+        AND p.deletedAt IS NULL
+        AND (p.status = br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante.BANIDO
+             OR p.usuario.status = br.com.hydroom.rpg.fichacontrolador.model.enums.UsuarioStatus.BANIDO)
+    """)
+    Set<Long> idsBanidos(@Param("jogoId") Long jogoId);
 
     /** Quem pode receber eventos do jogo: [usuarioId, email, role] das participações aprovadas. */
     @Query("""

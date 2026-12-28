@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.controller;
 
+import br.com.hydroom.rpg.fichacontrolador.repository.JogoParticipanteRepository;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaAptidao;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.GanharComVinteRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.ProspeccaoGanhoResponse;
@@ -113,6 +114,7 @@ public class FichaController {
     private final FichaVisibilidadeService fichaVisibilidadeService;
     private final ProspeccaoService prospeccaoService;
     private final AuthorizationService authorizationService;
+    private final JogoParticipanteRepository participanteRepository;
 
     @GetMapping("/api/v1/jogos/{jogoId}/fichas")
     @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
@@ -778,6 +780,7 @@ public class FichaController {
         Predicate<Ficha> mostraDono = ficha -> ficha.ehCompanheiro() && (!ficha.isNpc() || mestre.test(ficha));
         Map<Long, String> donos = fichaService.nomesDasFichas(
                 fichas.stream().filter(mostraDono).map(Ficha::getDonoFichaId).distinct().toList());
+        Map<Long, Set<Long>> banidos = new HashMap<>();
         return fichas.stream()
                 .map(ficha -> {
                     FichaResponse resposta = fichaMapper.toResponse(ficha)
@@ -788,6 +791,11 @@ public class FichaController {
                     if (mostraDono.test(ficha)) {
                         resposta = resposta.comDono(ficha.getDonoFichaId(), donos.get(ficha.getDonoFichaId()),
                                 ficha.getTipoCompanheiro());
+                    }
+                    if (ficha.getJogadorId() != null && mestre.test(ficha)
+                            && banidos.computeIfAbsent(ficha.getJogo().getId(), participanteRepository::idsBanidos)
+                                    .contains(ficha.getJogadorId())) {
+                        resposta = resposta.comContaBanida();
                     }
                     return veTags ? resposta.comTags(ficha.getTags()) : resposta;
                 })

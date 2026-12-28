@@ -62,7 +62,9 @@ public class NativeHintsRegistrar implements RuntimeHintsRegistrar {
                 DefaultClassesProntasProvider.Kit.class, DefaultClassesProntasProvider.Linha.class,
                 DefaultKitsProvider.ItemDeKit.class, DefaultKitsProvider.ItemDeKit[].class,
                 // Lido do banco por conversor, fora de um controller
-                br.com.hydroom.rpg.fichacontrolador.model.DadoDaJogada.class}) {
+                br.com.hydroom.rpg.fichacontrolador.model.DadoDaJogada.class,
+                br.com.hydroom.rpg.fichacontrolador.model.DadosLivres.class,
+                br.com.hydroom.rpg.fichacontrolador.model.DadosLivres.Grupo.class}) {
             hints.reflection().registerType(lido, MemberCategory.values());
         }
 

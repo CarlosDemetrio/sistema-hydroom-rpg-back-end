@@ -11,6 +11,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.JogoRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.MesaOnlineRepository;
+import br.com.hydroom.rpg.fichacontrolador.repository.MesaPedidoRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.MesaPresencaRepository;
 import br.com.hydroom.rpg.fichacontrolador.service.AuthorizationService;
 import br.com.hydroom.rpg.fichacontrolador.service.JogoService;
@@ -38,6 +39,7 @@ public class MesaOnlineService {
 
     private final MesaOnlineRepository mesaRepository;
     private final MesaPresencaRepository presencaRepository;
+    private final MesaPedidoRepository pedidoRepository;
     private final JogoRepository jogoRepository;
     private final FichaRepository fichaRepository;
     private final PartesDoJogoService partes;
@@ -85,7 +87,10 @@ public class MesaOnlineService {
         if (semFim.filter(MesaOnlineService::valendo).isPresent()) {
             return;
         }
-        semFim.ifPresent(vencida -> vencida.setEncerradaEm(agora));
+        semFim.ifPresent(vencida -> {
+            vencida.setEncerradaEm(agora);
+            cancelarEsperando(vencida.getId(), agora);
+        });
         boolean rolagemLivre = mesaRepository.findFirstByJogoIdOrderByIdDesc(jogoId)
                 .map(MesaOnline::isRolagemLivre)
                 .orElse(false);
@@ -111,6 +116,7 @@ public class MesaOnlineService {
         travarJogo(jogoId);
         aberta(jogoId).map(MesaOnline::getId).map(this::travar).ifPresent(mesa -> {
             mesa.setEncerradaEm(agora());
+            cancelarEsperando(mesa.getId(), mesa.getEncerradaEm());
             eventos.mesa(jogoId);
         });
     }
@@ -187,6 +193,10 @@ public class MesaOnlineService {
         if (ficha.getStatus() != FichaStatus.ATIVA) {
             throw new BusinessException("Este personagem não está em jogo.");
         }
+    }
+
+    private void cancelarEsperando(Long mesaId, LocalDateTime agora) {
+        pedidoRepository.esperando(mesaId).forEach(pedido -> pedido.setCanceladoEm(agora));
     }
 
     private void travarJogo(Long jogoId) {

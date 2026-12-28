@@ -2,21 +2,27 @@ package br.com.hydroom.rpg.fichacontrolador.service.mesa;
 
 import br.com.hydroom.rpg.fichacontrolador.dto.request.mesa.JogarRequest;
 import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
+import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.model.DadoDaJogada;
 import br.com.hydroom.rpg.fichacontrolador.model.DadosLivres;
 import br.com.hydroom.rpg.fichacontrolador.model.Ficha;
 import br.com.hydroom.rpg.fichacontrolador.model.MesaJogada;
 import br.com.hydroom.rpg.fichacontrolador.model.MesaOnline;
+import br.com.hydroom.rpg.fichacontrolador.model.MesaPedido;
+import br.com.hydroom.rpg.fichacontrolador.model.MesaPedidoResposta;
 import br.com.hydroom.rpg.fichacontrolador.model.MesaPresenca;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.FichaStatus;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.SituacaoDaChamada;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoJogada;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.VisibilidadeJogada;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaAptidaoRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaBonusRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.MesaJogadaRepository;
+import br.com.hydroom.rpg.fichacontrolador.repository.MesaPedidoRepository;
+import br.com.hydroom.rpg.fichacontrolador.repository.MesaPedidoRespostaRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.MesaPresencaRepository;
 import br.com.hydroom.rpg.fichacontrolador.service.AuthorizationService;
 import br.com.hydroom.rpg.fichacontrolador.service.JogoService;
@@ -33,6 +39,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 
 /** Rolar, mostrar e anular. Nada entra na ficha. */
@@ -47,6 +54,8 @@ public class JogadaDaMesaService {
 
     private final MesaJogadaRepository jogadaRepository;
     private final MesaPresencaRepository presencaRepository;
+    private final MesaPedidoRepository pedidoRepository;
+    private final MesaPedidoRespostaRepository respostaRepository;
     private final FichaRepository fichaRepository;
     private final FichaAptidaoRepository fichaAptidaoRepository;
     private final FichaBonusRepository fichaBonusRepository;
@@ -60,11 +69,11 @@ public class JogadaDaMesaService {
     private final EntityManager entityManager;
 
     /** Um dado a rolar. */
-    private record Pedido(int faces, String nome) {
+    record Dado(int faces, String nome) {
     }
 
     /** O que será rolado: o nome, o bônus do servidor e os dados. */
-    private record Rolagem(String titulo, int bonus, List<Pedido> dados) {
+    record Rolagem(String titulo, int bonus, List<Dado> dados) {
     }
 
     @Transactional
@@ -83,12 +92,21 @@ public class JogadaDaMesaService {
         }
 
         boolean mestre = autorizacao.isMestreNoJogo(jogoId);
+        MesaPedido chamada = pedido.pedidoId() == null ? null
+                : pedidoRepository.findByIdAndMesaId(pedido.pedidoId(), mesa.getId())
+                        .orElseThrow(JogadaDaMesaService::semChamada);
+        if (chamada != null) {
+            pedido = daChamada(pedido, chamada);
+        }
         VisibilidadeJogada visibilidade = visibilidade(pedido.visibilidade(), mestre);
         Ficha ficha = ficha(jogoId, pedido, mestre, autor);
-        if (!mestre && !mesa.isRolagemLivre()) {
+        MesaPedidoResposta resposta = chamada == null ? null : esperada(chamada, ficha);
+        if (chamada == null && !mestre && !mesa.isRolagemLivre()) {
             throw new BusinessException("Espere o Mestre chamar.");
         }
-        Rolagem rolagem = pedido.tipo() == TipoJogada.LIVRE ? livre(pedido) : teste(jogoId, pedido, ficha);
+        Rolagem rolagem = pedido.tipo() == TipoJogada.LIVRE
+                ? livre(pedido.livre(), pedido.titulo())
+                : teste(jogoId, pedido.tipo(), pedido.configId(), ficha);
         List<DadoDaJogada> dados = valores(jogoId, rolagem.dados(), pedido.fisicos());
         int ajuste = Objects.requireNonNullElse(pedido.ajuste(), 0);
         boolean visivel = visibilidade != VisibilidadeJogada.ESCONDIDA;
@@ -101,6 +119,7 @@ public class JogadaDaMesaService {
                 .autorId(autor)
                 .chave(pedido.chave())
                 .fichaId(ficha != null ? ficha.getId() : null)
+                .pedidoId(pedido.pedidoId())
                 .configId(pedido.tipo() == TipoJogada.LIVRE ? null : pedido.configId())
                 .tipo(pedido.tipo())
                 .titulo(rolagem.titulo())
@@ -118,6 +137,13 @@ public class JogadaDaMesaService {
                 .visivelEm(visivel ? agora : null)
                 .build());
 
+        if (resposta != null) {
+            resposta.setSituacao(SituacaoDaChamada.ROLOU);
+            resposta.setJogadaId(jogada.getId());
+            presencaRepository.findByMesaIdAndUsuarioId(mesa.getId(), ficha.getJogadorId())
+                    .ifPresent(presenca -> presenca.setQuerRolarEm(null));
+        }
+
         if (visivel) {
             mesa.setUltimaVisivelEm(agora);
             entrarSeFalta(mesa, autor, jogada.getFichaId(), agora);
@@ -126,6 +152,35 @@ public class JogadaDaMesaService {
             eventos.mesaSoDoMestre(jogoId);
         }
         return jogada;
+    }
+
+    /** O teste, os dados, o título e o ajuste são os da chamada, e a jogada é sempre à vista. */
+    private static JogarRequest daChamada(JogarRequest pedido, MesaPedido chamada) {
+        return new JogarRequest(pedido.chave(), pedido.fichaId(), chamada.getTipo(), chamada.getConfigId(),
+                chamada.getLivre(), chamada.getTitulo(), chamada.getAjuste(), pedido.fisicos(),
+                VisibilidadeJogada.ABERTA, chamada.getId());
+    }
+
+    /** Quem não foi chamado recebe o mesmo de uma chamada que não existe. */
+    private MesaPedidoResposta esperada(MesaPedido chamada, Ficha ficha) {
+        MesaPedidoResposta resposta = (ficha == null ? Optional.<MesaPedidoResposta>empty()
+                : respostaRepository.findByPedidoIdAndFichaId(chamada.getId(), ficha.getId()))
+                .orElseThrow(JogadaDaMesaService::semChamada);
+        conferirAberta(chamada, resposta);
+        return resposta;
+    }
+
+    static void conferirAberta(MesaPedido chamada, MesaPedidoResposta resposta) {
+        if (chamada.getCanceladoEm() != null) {
+            throw new ConflictException("O Mestre cancelou este pedido.");
+        }
+        if (resposta.getSituacao() == SituacaoDaChamada.ROLOU) {
+            throw new ConflictException("Esta chamada já foi respondida.");
+        }
+    }
+
+    static ResourceNotFoundException semChamada() {
+        return new ResourceNotFoundException("Chamada não encontrada.");
     }
 
     /** Só anda para a frente; pedir igual ou mais fechado devolve a jogada como está. */
@@ -194,13 +249,14 @@ public class JogadaDaMesaService {
 
     /** O jogador rola com um personagem dele; o Mestre, com qualquer um do jogo ou, em dados livres, sem nenhum. */
     private Ficha ficha(Long jogoId, JogarRequest pedido, boolean mestre, Long autor) {
-        if (pedido.fichaId() == null && mestre) {
+        // Na chamada, sem ficha não há o que responder
+        if (pedido.fichaId() == null && mestre && pedido.pedidoId() == null) {
             if (pedido.tipo() != TipoJogada.LIVRE) {
                 throw new BusinessException(SEM_TESTE);
             }
             return null;
         }
-        Ficha ficha = (pedido.fichaId() == null ? java.util.Optional.<Ficha>empty()
+        Ficha ficha = (pedido.fichaId() == null ? Optional.<Ficha>empty()
                 : fichaRepository.findById(pedido.fichaId()))
                 .filter(f -> f.getJogo().getId().equals(jogoId))
                 .filter(f -> mestre || !f.isNpc() && autor.equals(f.getJogadorId()))
@@ -211,63 +267,62 @@ public class JogadaDaMesaService {
         return ficha;
     }
 
-    private Rolagem teste(Long jogoId, JogarRequest pedido, Ficha ficha) {
+    Rolagem teste(Long jogoId, TipoJogada tipo, Long configId, Ficha ficha) {
         partes.exigir(jogoId, ParteDoJogo.DADO_TESTE);
         String titulo;
         Integer total;
-        if (pedido.tipo() == TipoJogada.APTIDAO) {
+        if (tipo == TipoJogada.APTIDAO) {
             partes.exigir(jogoId, ParteDoJogo.APTIDOES);
             var linha = fichaAptidaoRepository.findByFichaIdWithConfig(ficha.getId()).stream()
-                    .filter(a -> a.getAptidaoConfig().getId().equals(pedido.configId()))
+                    .filter(a -> a.getAptidaoConfig().getId().equals(configId))
                     .findFirst()
                     .orElseThrow(() -> new BusinessException(SEM_TESTE));
             titulo = linha.getAptidaoConfig().getNome();
             total = linha.getTotal();
         } else {
             var linha = fichaBonusRepository.findByFichaIdWithConfig(ficha.getId()).stream()
-                    .filter(b -> b.getBonusConfig().getId().equals(pedido.configId()))
+                    .filter(b -> b.getBonusConfig().getId().equals(configId))
                     .findFirst()
                     .orElseThrow(() -> new BusinessException(SEM_TESTE));
             titulo = linha.getBonusConfig().getNome();
             total = linha.getTotal();
         }
 
-        List<Pedido> dados = new ArrayList<>();
-        dados.add(new Pedido(partes.doJogo(jogoId).dadoTeste(), null));
+        List<Dado> dados = new ArrayList<>();
+        dados.add(new Dado(partes.doJogo(jogoId).dadoTeste(), null));
         int ascensoes = Objects.requireNonNullElse(ficha.getAscensoes(), 0);
         if (ascensoes > 0 && partes.ligada(jogoId, ParteDoJogo.RENASCIMENTO)) {
             var etapa = RenascimentoRegra.etapa(renascimentoRegra.doJogo(jogoId).ascensao(), ascensoes);
             if (etapa != null && etapa.dado() != null) {
-                dados.add(new Pedido(etapa.dado().faces(), etapa.dado().nome()));
+                dados.add(new Dado(etapa.dado().faces(), etapa.dado().nome()));
             }
         }
         return new Rolagem(titulo, Objects.requireNonNullElse(total, 0), dados);
     }
 
-    private static Rolagem livre(JogarRequest pedido) {
-        DadosLivres livre = pedido.livre();
+    static Rolagem livre(DadosLivres livre, String nome) {
         if (livre == null || livre.grupos() == null || livre.soma() < -999 || livre.soma() > 999) {
             throw new BusinessException(LIMITE_DE_DADOS);
         }
-        List<Pedido> dados = new ArrayList<>();
+        List<Dado> dados = new ArrayList<>();
         for (DadosLivres.Grupo grupo : livre.grupos()) {
             if (grupo == null || grupo.faces() < 2 || grupo.faces() > 1000
                     || grupo.quantos() < 1 || grupo.quantos() > MAXIMO_DE_DADOS - dados.size()) {
                 throw new BusinessException(LIMITE_DE_DADOS);
             }
             for (int i = 0; i < grupo.quantos(); i++) {
-                dados.add(new Pedido(grupo.faces(), null));
+                dados.add(new Dado(grupo.faces(), null));
             }
         }
         if (dados.isEmpty()) {
             throw new BusinessException(LIMITE_DE_DADOS);
         }
-        String titulo = pedido.titulo() == null || pedido.titulo().isBlank() ? "Livre" : pedido.titulo().strip();
+        String titulo = nome == null || nome.isBlank() ? "Livre" : nome.strip();
         return new Rolagem(titulo, livre.soma(), dados);
     }
 
     /** O dado físico digitado, um por dado; sem ele, o sorteio do servidor. */
-    private List<DadoDaJogada> valores(Long jogoId, List<Pedido> dados, List<Integer> fisicos) {
+    private List<DadoDaJogada> valores(Long jogoId, List<Dado> dados, List<Integer> fisicos) {
         if (fisicos == null) {
             if (!partes.ligada(jogoId, ParteDoJogo.ROLAR_DADOS)) {
                 throw new BusinessException("Neste jogo, digite o número do dado físico.");
@@ -281,7 +336,7 @@ public class JogadaDaMesaService {
         }
         List<DadoDaJogada> digitados = new ArrayList<>();
         for (int i = 0; i < dados.size(); i++) {
-            Pedido dado = dados.get(i);
+            Dado dado = dados.get(i);
             int valor = fisicos.get(i);
             if (valor < 1 || valor > dado.faces()) {
                 throw new BusinessException("O d" + dado.faces() + " vai de 1 a " + dado.faces() + ".");

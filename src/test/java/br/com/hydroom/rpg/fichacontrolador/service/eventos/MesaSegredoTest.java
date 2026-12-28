@@ -288,4 +288,58 @@ class MesaSegredoTest extends LigacaoTestBase {
         assertThat(jdbc.queryForObject("select count(*) from mesa_jogadas where jogo_id=?", Integer.class,
                 jogo.getId())).isEqualTo(1);
     }
+
+    private Long fichaDe(Usuario jogador, String nome) throws Exception {
+        Long ficha = id(mestre, post("/api/v1/jogos/{j}/fichas", jogo.getId())
+                .content("{\"jogoId\":%d,\"nome\":\"%s\",\"jogadorId\":%d}"
+                        .formatted(jogo.getId(), nome, jogador.getId())));
+        jdbc.update("update fichas set status='ATIVA' where id=?", ficha);
+        return ficha;
+    }
+
+    private String chamar(Long ficha) throws Exception {
+        String corpo = ("{\"chave\":\"%s\",\"fichaIds\":[%d],\"tipo\":\"LIVRE\",\"dificuldade\":9876,"
+                + "\"livre\":{\"grupos\":[{\"faces\":20,\"quantos\":1}],\"soma\":0},\"titulo\":\"Salto\"}")
+                .formatted(UUID.randomUUID(), ficha);
+        return JsonPath.read(pedir(mestre, post(MESA + "/pedidos", jogo.getId()).content(corpo)), "$.pedidos[0].id");
+    }
+
+    @Test
+    @DisplayName("antes de o chamado rolar, o outro jogador lê letra por letra o mesmo")
+    void chamadaDeOutroNaoAparece() throws Exception {
+        Long aria = fichaDe(dono, "Aria");
+        Map<String, String> antes = tudoQueLe(outro);
+
+        String pedido = chamar(aria);
+        assertThat(enviados()).containsExactly("mesa [dono, mestre]");
+        assertThat(tudoQueLe(outro)).isEqualTo(antes);
+
+        pedir(dono, post(MESA + "/pedidos/{id}/agora-nao", jogo.getId(), pedido)
+                .content("{\"fichaId\":" + aria + "}"));
+        assertThat(tudoQueLe(outro)).isEqualTo(antes);
+    }
+
+    @Test
+    @DisplayName("a dificuldade e quem quer rolar nunca saem no que o jogador lê")
+    void dificuldadeEQueroRolar() throws Exception {
+        Long aria = fichaDe(dono, "Aria");
+        Long bram = fichaDe(outro, "Bram");
+        pedir(outro, post(MESA + "/entrar", jogo.getId()).content("{\"fichaId\":" + bram + "}"));
+        Map<String, String> antes = tudoQueLe(dono);
+
+        pedir(outro, put(MESA + "/quero-rolar", jogo.getId()).content("{\"quer\":true}"));
+        assertThat(enviados()).containsExactly(SO_MESTRE);
+        assertThat(tudoQueLe(dono)).isEqualTo(antes);
+
+        String pedido = chamar(aria);
+        for (String lido : tudoQueLe(dono).values()) {
+            assertThat(lido).doesNotContain("dificuldade", "9876", "querRolar", "respostas", "Bram\",\"situacao");
+        }
+        jogar(dono, livre(null, ",\"fichaId\":" + aria + ",\"pedidoId\":\"" + pedido + "\""));
+        for (Usuario quem : List.of(dono, outro)) {
+            for (String lido : tudoQueLe(quem).values()) {
+                assertThat(lido).doesNotContain("dificuldade", "9876", "pedidoId", pedido, "respostas");
+            }
+        }
+    }
 }

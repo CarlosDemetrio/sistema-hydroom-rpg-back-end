@@ -1,6 +1,12 @@
 package br.com.hydroom.rpg.fichacontrolador.controller;
 
+import br.com.hydroom.rpg.fichacontrolador.dto.request.mesa.AgoraNaoRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.mesa.ChamarRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.mesa.EntrarNaMesaRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.mesa.QueroRolarRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.mesa.ChamadaResponse;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.mesa.PedidoResponse;
+import br.com.hydroom.rpg.fichacontrolador.service.mesa.PedidoDaMesaService;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.mesa.RolagemLivreRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.mesa.EstadoDaMesaResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.mesa.MesaDoJogadorResponse;
@@ -39,12 +45,13 @@ import java.util.List;
 @RegisterReflectionForBinding({MesaDoJogadorResponse.class, MesaDoJogadorResponse.Pessoa.class,
         MesaDoMestreResponse.class, MesaDoMestreResponse.Pessoa.class, JogadaDoJogadorResponse.class,
         JogadaDoMestreResponse.class, JogadaSoTotalResponse.class, JogadasResponse.class,
-        MesaAnteriorResponse.class})
+        MesaAnteriorResponse.class, ChamadaResponse.class, PedidoResponse.class, PedidoResponse.Resposta.class})
 public class MesaOnlineController {
 
     private final MesaOnlineService mesaOnlineService;
     private final MesaLeitura mesaLeitura;
     private final JogadaDaMesaService jogadaService;
+    private final PedidoDaMesaService pedidoService;
 
     @GetMapping
     @PreAuthorize("@authz.isParticipanteNoJogo(#jogoId)")
@@ -134,5 +141,40 @@ public class MesaOnlineController {
     public ResponseEntity<JogadaResponse> anular(@PathVariable Long jogoId, @PathVariable String id,
                                                  @Valid @RequestBody AnularJogadaRequest request) {
         return ResponseEntity.ok(mesaLeitura.jogada(jogoId, jogadaService.anular(jogoId, id, request.motivo())));
+    }
+
+    @PostMapping("/pedidos")
+    @PreAuthorize("@authz.isMestreNoJogo(#jogoId)")
+    @Operation(summary = "Chamar jogadores (Mestre)", description = "A mesma chave não chama de novo.")
+    public ResponseEntity<EstadoDaMesaResponse> chamar(
+            @PathVariable Long jogoId, @Valid @RequestBody ChamarRequest request) {
+        pedidoService.chamar(jogoId, request);
+        return estado(jogoId);
+    }
+
+    @PostMapping("/pedidos/{id}/cancelar")
+    @PreAuthorize("@authz.isMestreNoJogo(#jogoId)")
+    @Operation(summary = "Cancelar uma chamada (Mestre)")
+    public ResponseEntity<EstadoDaMesaResponse> cancelar(@PathVariable Long jogoId, @PathVariable String id) {
+        pedidoService.cancelar(jogoId, id);
+        return estado(jogoId);
+    }
+
+    @PostMapping("/pedidos/{id}/agora-nao")
+    @PreAuthorize("@authz.isParticipanteNoJogo(#jogoId)")
+    @Operation(summary = "Responder que agora não")
+    public ResponseEntity<Void> agoraNao(@PathVariable Long jogoId, @PathVariable String id,
+                                         @Valid @RequestBody AgoraNaoRequest request) {
+        pedidoService.agoraNao(jogoId, id, request.fichaId());
+        return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/quero-rolar")
+    @PreAuthorize("@authz.isParticipanteNoJogo(#jogoId)")
+    @Operation(summary = "Avisar o Mestre que quer rolar")
+    public ResponseEntity<Void> queroRolar(
+            @PathVariable Long jogoId, @Valid @RequestBody QueroRolarRequest request) {
+        pedidoService.queroRolar(jogoId, request.quer());
+        return ResponseEntity.noContent().build();
     }
 }

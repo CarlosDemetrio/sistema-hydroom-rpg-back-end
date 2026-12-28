@@ -21,5 +21,6 @@ public record JogarRequest(
         @Size(max = 40) String titulo,
         @Min(-99) @Max(99) Integer ajuste,
         List<Integer> fisicos,
-        VisibilidadeJogada visibilidade) {
+        VisibilidadeJogada visibilidade,
+        @Size(max = 36) String pedidoId) {
 }

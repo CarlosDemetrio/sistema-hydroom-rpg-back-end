@@ -18,6 +18,7 @@ import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -141,6 +142,14 @@ public class Eventos {
     public void mesaSoDoMestre(Long jogoId) {
         List<Pessoa> aprovados = aprovados(jogoId);
         publicar(mestres(aprovados), evento("mesa", jogoId, null, null, agora(), aprovados, null));
+    }
+
+    /** Chamada da mesa: os Mestres e os donos das fichas chamadas. */
+    public void mesaPara(Long jogoId, Collection<Long> usuarioIds) {
+        List<Pessoa> aprovados = aprovados(jogoId);
+        Set<String> destinos = mestres(aprovados);
+        usuarioIds.forEach(id -> destinos.addAll(emails(aprovados, id)));
+        publicar(destinos, evento("mesa", jogoId, null, null, agora(), aprovados, null));
     }
 
     /** Conta bloqueada: os canais dela fecham depois do commit; a tela reabre e recebe 401. */

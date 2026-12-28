@@ -9,6 +9,13 @@ import br.com.hydroom.rpg.fichacontrolador.dto.response.mesa.JogadaResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.mesa.JogadaSoTotalResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.mesa.JogadasResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.mesa.MesaAnteriorResponse;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.mesa.ChamadaResponse;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.mesa.PedidoResponse;
+import br.com.hydroom.rpg.fichacontrolador.model.MesaPedido;
+import br.com.hydroom.rpg.fichacontrolador.model.MesaPedidoResposta;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.SituacaoDaChamada;
+import br.com.hydroom.rpg.fichacontrolador.repository.MesaPedidoRepository;
+import br.com.hydroom.rpg.fichacontrolador.repository.MesaPedidoRespostaRepository;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.model.MesaJogada;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
@@ -37,6 +44,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -56,11 +64,14 @@ public class MesaLeitura {
 
     private static final int POR_PAGINA = 30;
     private static final int MESAS_ANTERIORES = 20;
+    private static final int CHAMADAS_COMPLETAS = 5;
     private static final String NAO_ENCONTRADA = "Jogada não encontrada.";
 
     private final MesaOnlineService mesaOnlineService;
     private final MesaOnlineRepository mesaRepository;
     private final MesaJogadaRepository jogadaRepository;
+    private final MesaPedidoRepository pedidoRepository;
+    private final MesaPedidoRespostaRepository respostaRepository;
     private final FichaVisibilidadeRepository visibilidadeRepository;
     private final PartesDoJogoService partes;
     private final MesaPresencaRepository presencaRepository;
@@ -100,14 +111,63 @@ public class MesaLeitura {
                     .toList();
             return new MesaDoMestreResponse(true, mesa.getCodigo(), mesa.isRolagemLivre(), entrei, queroRolar,
                     pessoas, List.of(), pagina.jogadas(), pagina.temMais(),
-                    List.of());
+                    pedidos(mesa.getId()));
         }
         var pessoas = presentes.stream()
                 .map(p -> new MesaDoJogadorResponse.Pessoa(p.nome(), null, p.usuario().urlDaFotoPequena(),
                         p.mestre(), p.usuario().getId().equals(eu), p.fora()))
                 .toList();
         return new MesaDoJogadorResponse(true, mesa.getCodigo(), mesa.isRolagemLivre(), entrei, queroRolar,
-                pessoas, List.of(), pagina.jogadas(), pagina.temMais());
+                pessoas, chamadas(mesa.getId(), eu), pagina.jogadas(), pagina.temMais());
+    }
+
+    /** As das fichas de quem lê, ainda sem jogada, da mais antiga para a mais nova. */
+    private List<ChamadaResponse> chamadas(Long mesaId, Long eu) {
+        List<MesaPedido> pedidos = pedidoRepository.findByMesaIdAndCanceladoEmIsNullOrderByCriadoEmDescIdDesc(mesaId)
+                .reversed();
+        Map<String, List<MesaPedidoResposta>> respostas = respostas(pedidos);
+        Set<Long> minhas = fichaRepository.findAllById(respostas.values().stream()
+                        .flatMap(List::stream).map(MesaPedidoResposta::getFichaId).distinct().toList())
+                .stream()
+                .filter(f -> !f.isNpc() && eu.equals(f.getJogadorId()))
+                .map(Ficha::getId)
+                .collect(Collectors.toSet());
+        return pedidos.stream()
+                .flatMap(p -> respostas.getOrDefault(p.getId(), List.of()).stream()
+                        .filter(r -> r.getSituacao() != SituacaoDaChamada.ROLOU && minhas.contains(r.getFichaId()))
+                        .map(r -> new ChamadaResponse(p.getId(), r.getFichaId(), p.getTitulo(), p.getTipo(),
+                                p.getConfigId(), p.getAjuste(), p.getLivre())))
+                .toList();
+    }
+
+    /** As que esperam alguém e as cinco últimas completas; a cancelada sai. */
+    private List<PedidoResponse> pedidos(Long mesaId) {
+        List<MesaPedido> pedidos = pedidoRepository.findByMesaIdAndCanceladoEmIsNullOrderByCriadoEmDescIdDesc(mesaId);
+        Map<String, List<MesaPedidoResposta>> respostas = respostas(pedidos);
+        Map<Long, String> nomes = fichaRepository.findAllById(respostas.values().stream()
+                        .flatMap(List::stream).map(MesaPedidoResposta::getFichaId).distinct().toList())
+                .stream()
+                .collect(Collectors.toMap(Ficha::getId, Ficha::getNome));
+        List<PedidoResponse> lista = new ArrayList<>();
+        int completas = 0;
+        for (MesaPedido p : pedidos) {
+            List<MesaPedidoResposta> dele = respostas.getOrDefault(p.getId(), List.of());
+            boolean esperando = dele.stream().anyMatch(r -> r.getSituacao() == SituacaoDaChamada.ESPERANDO);
+            if (!esperando && completas++ >= CHAMADAS_COMPLETAS) {
+                continue;
+            }
+            lista.add(new PedidoResponse(p.getId(), p.getTitulo(), p.getAjuste(), p.getDificuldade(), p.getCriadoEm(),
+                    dele.stream()
+                            .map(r -> new PedidoResponse.Resposta(r.getFichaId(),
+                                    nomes.getOrDefault(r.getFichaId(), "Personagem"), r.getSituacao(), r.getJogadaId()))
+                            .toList()));
+        }
+        return lista;
+    }
+
+    private Map<String, List<MesaPedidoResposta>> respostas(List<MesaPedido> pedidos) {
+        return respostaRepository.findByPedidoIdInOrderById(pedidos.stream().map(MesaPedido::getId).toList()).stream()
+                .collect(Collectors.groupingBy(MesaPedidoResposta::getPedidoId));
     }
 
     /** A jogada como quem pede pode vê-la. */

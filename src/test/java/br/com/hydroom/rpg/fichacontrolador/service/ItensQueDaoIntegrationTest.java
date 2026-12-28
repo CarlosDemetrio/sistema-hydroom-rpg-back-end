@@ -15,7 +15,6 @@ import br.com.hydroom.rpg.fichacontrolador.model.*;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.*;
 import br.com.hydroom.rpg.fichacontrolador.repository.*;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.ItemEfeitoService;
-import br.com.hydroom.rpg.fichacontrolador.service.configuracao.UsoConfiguracaoService;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AcoesSessaoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AvancarRodadaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaCondicaoResponse;
@@ -71,7 +70,9 @@ class ItensQueDaoIntegrationTest {
     @Autowired private CondicaoConfigRepository condicaoRepository;
     @Autowired private HabilidadeConfigRepository habilidadeRepository;
     @Autowired private FichaItemRepository fichaItemRepository;
-    @Autowired private UsoConfiguracaoService uso;
+    @Autowired private br.com.hydroom.rpg.fichacontrolador.service.configuracao.VantagemConfiguracaoService vantagemCadastro;
+    @Autowired private br.com.hydroom.rpg.fichacontrolador.service.configuracao.CondicaoConfiguracaoService condicaoCadastro;
+    @Autowired private br.com.hydroom.rpg.fichacontrolador.service.configuracao.HabilidadeConfigService habilidadeCadastro;
     @Autowired private br.com.hydroom.rpg.fichacontrolador.service.configuracao.VantagemEfeitoService vantagemEfeitos;
     @Autowired private JogoParticipanteRepository participanteRepository;
     @Autowired private EntityManager entityManager;
@@ -502,13 +503,19 @@ class ItensQueDaoIntegrationTest {
     @DisplayName("Apagar do cadastro o que um item dá é recusado, dizendo o item")
     void emUso() {
         CondicaoConfig furia = condicao("Fúria de teste", null);
+        HabilidadeConfig salto = habilidadeRepository.save(HabilidadeConfig.builder()
+                .jogo(entityManager.getReference(Jogo.class, jogo.getId())).nome("Salto de teste").build());
         item("Anel", daVantagem(forca, 1));
         item("Elmo", daCondicao(furia));
+        item("Botas", new ItemEfeitoRequest(TipoItemEfeito.DA_HABILIDADE, null, null, null, null, null,
+                null, null, null, null, null, null, null, null, salto.getId(), null, null, null, null));
 
-        assertThatThrownBy(() -> uso.exigirSemUso(entityManager.find(VantagemConfig.class, forca.getId())))
+        assertThatThrownBy(() -> vantagemCadastro.deletar(forca.getId()))
                 .isInstanceOf(ConflictException.class).hasMessageContaining("item (como efeito) (Anel)");
-        assertThatThrownBy(() -> uso.exigirSemUso(entityManager.find(CondicaoConfig.class, furia.getId())))
+        assertThatThrownBy(() -> condicaoCadastro.deletar(furia.getId()))
                 .isInstanceOf(ConflictException.class).hasMessageContaining("item (como efeito) (Elmo)");
+        assertThatThrownBy(() -> habilidadeCadastro.deletar(salto.getId()))
+                .isInstanceOf(ConflictException.class).hasMessageContaining("item (como efeito) (Botas)");
     }
 
     @Test

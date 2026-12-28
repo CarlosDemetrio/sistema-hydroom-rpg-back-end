@@ -1109,3 +1109,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - 28/12: LOTE 24 NO AR: servidor d3490d9b, telas 9378ea04 (base das próximas); 0 erros, 200/401/302, esteira success.
 - 28/12: E3 (789922a8) aceito. Mesa completa em fix/fe-juncao-24, dbe426a8 (lote 24 + 230A a E), 199 + 154 testes, tipos ok. QA-230 com Jaçanã, três pessoas. Servidor 7fa2ff68 (mesma produção do ar). Para publicar: base das telas 9378ea04.
 - 28/12: FE-233 (ecb7e866) aceito e juntado: versão a publicar 6299b17f (fix/fe-juncao-24). Jaçanã confere os dados no fim do QA-230.
+- 28/12: QA-230 NAO PUBLICAR (achados/QA-230.md): cabeçalho quebra o nome com a mesa ao lado; texto cobre os dados na mesa estreita. Combate, segredo, 3 pessoas e mesa desligada passaram; servidor 0 ERROR. Socó no FE-234 (cabeçalho, Entrar, faixa, fora agora), Maguari no FE-235 (centro da mesa). Depois: juntar em fix/fe-juncao-24 (6299b17f) e reconferir.

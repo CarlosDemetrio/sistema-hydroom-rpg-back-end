@@ -19,6 +19,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
@@ -309,7 +310,7 @@ class FichaOrigensIntegrationTest {
     }
 
     @Test
-    @DisplayName("NPC: origens só para o Mestre; o jogador com acesso recebe listas vazias")
+    @DisplayName("NPC: origens só para o Mestre; o jogador com acesso não lê os números e o ADMIN os lê sem parcelas")
     void origensDeNpcSoParaOMestre() {
         String sufixo = UUID.randomUUID().toString();
         Usuario jogador = usuarioRepository.save(Usuario.builder()
@@ -325,10 +326,14 @@ class FichaOrigensIntegrationTest {
 
         SecurityContextHolder.getContext().setAuthentication(
                 new UsernamePasswordAuthenticationToken(jogador.getEmail(), "n/a"));
-        OrigensFichaResponse doJogador = origens();
+        assertThatThrownBy(this::origens).isInstanceOf(ForbiddenException.class);
 
-        assertThat(todos(doJogador)).allSatisfy(n -> assertThat(n.origens()).isEmpty());
-        assertThat(doJogador.vida().total()).isPositive();
+        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(
+                jogador.getEmail(), "n/a", List.of(new SimpleGrantedAuthority("ROLE_ADMIN"))));
+        OrigensFichaResponse doAdmin = origens();
+
+        assertThat(todos(doAdmin)).isNotEmpty().allSatisfy(n -> assertThat(n.origens()).isEmpty());
+        assertThat(doAdmin.vida().total()).isPositive();
         assertThatThrownBy(() -> previewService.simular(fichaId, new FichaPreviewRequest(null, null, null)))
                 .isInstanceOf(ForbiddenException.class);
     }

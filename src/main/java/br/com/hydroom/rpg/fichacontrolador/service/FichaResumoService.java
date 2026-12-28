@@ -19,6 +19,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.stream.Collectors;
@@ -66,7 +67,12 @@ public class FichaResumoService {
         return montar(fichaId, false);
     }
 
-    /** Resumo da leitura da ficha, com a origem de cada número. */
+    /**
+     * Resumo da leitura da ficha, com a origem de cada número. Os totais e o que os compõe saem de
+     * consultas diferentes: todas precisam ver o mesmo instante, ou uma gravação no meio faz a conta
+     * não fechar.
+     */
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public FichaResumoResponse getResumoComOrigens(Long fichaId) {
         return montar(fichaId, true);
     }

@@ -12,7 +12,6 @@ import br.com.hydroom.rpg.fichacontrolador.service.configuracao.CondicaoConfigur
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.HabilidadeConfigService;
 import br.com.hydroom.rpg.fichacontrolador.exception.CampoForaDaRegraException;
 import java.math.BigInteger;
-import java.text.Normalizer;
 import java.util.Comparator;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito;
 import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
@@ -1708,15 +1707,11 @@ public class ConfigExportImportService {
                 .setParameter("jogoId", jogoId)
                 .getResultList();
         return doJogo.stream()
-                .filter(t -> semAcento((String) t[0]).equals(semAcento(doArquivo)))
+                .filter(t -> TipoAptidao.mesmoNome((String) t[0], doArquivo))
                 .min(Comparator.comparing((Object[] t) -> t[1] != null)
                         .thenComparing(t -> !((String) t[0]).equalsIgnoreCase(doArquivo)))
                 .map(t -> (String) t[0])
                 .orElse(doArquivo);
-    }
-
-    private static String semAcento(String nome) {
-        return Normalizer.normalize(nome, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT);
     }
 
     private <T extends BaseEntity> Optional<T> gravar(Class<T> tipo, Long jogoId, String coluna, Object valor,

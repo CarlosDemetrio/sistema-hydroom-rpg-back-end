@@ -16,6 +16,5 @@ public interface FichaHabilidadeMapper {
     @Mapping(target = "descricao", expression = "java(habilidade.descricaoVigente())")
     @Mapping(target = "custoEssencia", expression = "java(habilidade.custoVigente())")
     @Mapping(target = "daClasse", expression = "java(habilidade.daClasse())")
-    @Mapping(target = "pelosItens", expression = "java(java.util.List.of())")
     FichaHabilidadeResponse toResponse(FichaHabilidade habilidade);
 }

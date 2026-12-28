@@ -71,6 +71,7 @@ public class FichaVantagemService {
     private static final Set<TipoPreRequisito> ETAPAS =
             EnumSet.of(TipoPreRequisito.RENASCIMENTO, TipoPreRequisito.ASCENSAO);
 
+    private static final String SO_DE_ITEM = "Esta vantagem só vem de um item ou do Mestre.";
     private static final String SO_O_MESTRE_DA = "Só o Mestre pode dar esta desvantagem";
     private static final String O_PERFIL_JA_DA = "Sua raça ou classe já dá esta desvantagem";
     private static final String SUBIR_DEIXA_DEVENDO =
@@ -134,7 +135,11 @@ public class FichaVantagemService {
 
         boolean desvantagem = vantagemConfig.getTipoVantagem() == TipoVantagem.DESVANTAGEM;
         boolean titulo = vantagemConfig.getTipoVantagem() == TipoVantagem.TITULO;
-        boolean mestre = (desvantagem || titulo) && ehMestre(ficha);
+        boolean soDeItem = Boolean.TRUE.equals(vantagemConfig.getSoDeItem());
+        boolean mestre = (desvantagem || titulo || soDeItem) && ehMestre(ficha);
+        if (soDeItem && !mestre) {
+            throw new BusinessException(SO_DE_ITEM);
+        }
         if (titulo && !mestre) {
             throw new BusinessException("Só o Mestre dá títulos");
         }
@@ -158,9 +163,9 @@ public class FichaVantagemService {
         }
 
         // 6. Calcular custo para nível 1
-        int custo = desvantagem || titulo ? 0 : comMinimo(vantagemConfig,
+        int custo = desvantagem || titulo || soDeItem ? 0 : comMinimo(vantagemConfig,
                 formulaEvaluatorService.calcularCustoVantagem(vantagemConfig.getFormulaCusto(), 0, 1));
-        if (!titulo) {
+        if (!titulo && !soDeItem) {
             validarSaldo(ficha, custo);
         }
 
@@ -177,7 +182,8 @@ public class FichaVantagemService {
         }
         recuperacaoDoNivel.acompanhar(ficha, () -> fichaService.recalcularFicha(fichaId));
         log.info("Vantagem '{}' comprada para ficha {} (custo: {})", vantagemConfig.getNome(), fichaId, custo);
-        String feito = titulo ? "deu o título " : !desvantagem ? "comprou a vantagem " : mestre ? "deu a desvantagem " : "pegou a desvantagem ";
+        String feito = titulo ? "deu o título " : desvantagem ? (mestre ? "deu a desvantagem " : "pegou a desvantagem ")
+                : mestre ? "deu a vantagem " : "comprou a vantagem ";
         eventos.ficha(ficha, Parte.VANTAGENS, feito + vantagemConfig.getNome());
         if (titulo) {
             // O título aparece junto do nome: quem só vê o NPC também precisa reler
@@ -216,7 +222,11 @@ public class FichaVantagemService {
         exigirMestreEmCompanheiro(fichaVantagem.getFicha());
 
         boolean desvantagem = fichaVantagem.getVantagemConfig().getTipoVantagem() == TipoVantagem.DESVANTAGEM;
-        boolean mestre = desvantagem && ehMestre(fichaVantagem.getFicha());
+        boolean soDeItem = Boolean.TRUE.equals(fichaVantagem.getVantagemConfig().getSoDeItem());
+        boolean mestre = (desvantagem || soDeItem) && ehMestre(fichaVantagem.getFicha());
+        if (soDeItem && !mestre) {
+            throw new BusinessException(SO_DE_ITEM);
+        }
         if (desvantagem && !mestre) {
             if (!comprada(fichaVantagem)
                     || !Boolean.TRUE.equals(fichaVantagem.getVantagemConfig().getPermiteEscolhaJogador())) {
@@ -244,12 +254,14 @@ public class FichaVantagemService {
         int novoNivel = fichaVantagem.getNivelAtual() + 1;
 
         // 6. Cobrar o novo nível. O modo é lido uma vez, com a ficha já travada
-        int cobrado = desvantagem ? 0 : comMinimo(fichaVantagem.getVantagemConfig(),
+        int cobrado = desvantagem || soDeItem ? 0 : comMinimo(fichaVantagem.getVantagemConfig(),
                 formulaEvaluatorService.custoDoProximoNivel(
                         fichaVantagem.getVantagemConfig().getFormulaCusto(), fichaVantagem.getNivelAtual(),
                         fichaVantagem.getCustoPago(), modoDeCustoDoJogo(fichaVantagem.getFicha())));
         int novoCusto = desvantagem ? 0 : fichaVantagem.getCustoPago() + cobrado;
-        validarSaldo(fichaVantagem.getFicha(), cobrado);
+        if (!soDeItem) {
+            validarSaldo(fichaVantagem.getFicha(), cobrado);
+        }
         if (desvantagem && !mestre
                 && subirDeixaDevendo(fichaVantagem, saldoDeVantagem(fichaVantagem.getFicha()))) {
             throw new BusinessException(SUBIR_DEIXA_DEVENDO);
@@ -560,6 +572,9 @@ public class FichaVantagemService {
                 .filter(config -> mestre || config.getTipoVantagem() != TipoVantagem.DESVANTAGEM
                         || Boolean.TRUE.equals(config.getPermiteEscolhaJogador())
                         || possuidas.containsKey(config.getId()))
+                // A que só vem de item não se compra: o jogador só a vê se a ficha já a tem
+                .filter(config -> mestre || !Boolean.TRUE.equals(config.getSoDeItem())
+                        || possuidas.containsKey(config.getId()))
                 // Sem renascimento no jogo, o que o exige some; o que a ficha já tem fica
                 .filter(config -> comEtapas || possuidas.containsKey(config.getId())
                         || preRequisitos.getOrDefault(config.getId(), List.of()).stream()
@@ -577,8 +592,10 @@ public class FichaVantagemService {
                                                ModoCustoVantagem modo) {
         boolean comprada = possuida != null && comprada(possuida);
         boolean desvantagem = config.getTipoVantagem() == TipoVantagem.DESVANTAGEM;
-        // O Mestre não precisa de pré-requisito para dar uma desvantagem
-        List<String> faltando = (possuida == null && !(mestre && desvantagem)) || comprada
+        boolean soDeItem = Boolean.TRUE.equals(config.getSoDeItem());
+        boolean mestreDa = mestre && (desvantagem || soDeItem);
+        // O Mestre não precisa de pré-requisito para dar uma desvantagem ou a que só vem de item
+        List<String> faltando = (possuida == null && !mestreDa) || comprada
                 ? motivosDePreRequisitos(ficha, situacao, preRequisitos) : List.of();
         // Comprada que perdeu o perfil ou um requisito: aparece, mas não trava o salvar
         boolean irregular = comprada
@@ -592,10 +609,12 @@ public class FichaVantagemService {
             motivos.add("Já está no nível máximo");
             motivos.addAll(faltando);
         } else {
-            if (!(mestre && desvantagem)) {
+            if (!mestreDa) {
                 motivos.addAll(faltando);
             }
-            if (desvantagem && !mestre) {
+            if (soDeItem && !mestre) {
+                motivos.add(SO_DE_ITEM);
+            } else if (desvantagem && !mestre) {
                 if (possuida != null && (!comprada || !Boolean.TRUE.equals(config.getPermiteEscolhaJogador()))) {
                     motivos.add(SO_O_MESTRE_DA);
                 } else if (ficha.getStatus() != FichaStatus.RASCUNHO) {
@@ -607,7 +626,7 @@ public class FichaVantagemService {
                 }
             }
 
-            custo = custoDoProximoNivel(config, possuida, modo);
+            custo = soDeItem ? Integer.valueOf(0) : custoDoProximoNivel(config, possuida, modo);
             if (custo == null) {
                 motivos.add("Fórmula de custo inválida");
             } else if (!ficha.semSaldoDePontos() && custo > 0 && custo > saldo) {
@@ -653,9 +672,11 @@ public class FichaVantagemService {
                         .vantagemConfig(fichaVantagem.getVantagemConfig()).nivelAtual(comprado)
                         .custoPago(fichaVantagem.getCustoPago()).origem(fichaVantagem.getOrigem())
                         .concedidoPeloMestre(fichaVantagem.getConcedidoPeloMestre()).build();
-        return gravada.podeSubirNivel()
-                ? custoDoProximoNivel(gravada.getVantagemConfig(), gravada, modo)
-                : null;
+        if (!gravada.podeSubirNivel()) {
+            return null;
+        }
+        return Boolean.TRUE.equals(gravada.getVantagemConfig().getSoDeItem()) ? Integer.valueOf(0)
+                : custoDoProximoNivel(gravada.getVantagemConfig(), gravada, modo);
     }
 
     /** Modo de custo do jogo da ficha. */

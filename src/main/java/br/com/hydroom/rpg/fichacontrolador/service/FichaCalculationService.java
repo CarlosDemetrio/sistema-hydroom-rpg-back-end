@@ -1071,6 +1071,21 @@ public class FichaCalculationService {
                 ? nome : nome + " · " + String.join(", ", fichaVantagem.getPelosItens());
     }
 
+    /** Quanto um efeito de vantagem soma num nível, para quem precisa descontar o que um item empresta. */
+    int contribuicaoDe(VantagemEfeito efeito, int nivelVantagem, Ficha ficha, List<FichaAtributo> atributos) {
+        if (nivelVantagem == 0) {
+            return 0;
+        }
+        if (efeito.getTipoEfeito() != TipoEfeito.FORMULA_CUSTOMIZADA) {
+            return calcularValorEfeito(efeito, nivelVantagem);
+        }
+        return efeito.getFormula() == null || efeito.getFormula().isBlank() ? 0 : avaliar(
+                new FormulaDaFicha(TipoOrigem.VANTAGEM, null, false, efeito.getFormula(),
+                        Map.of("nivel_vantagem", nivelVantagem), null, null, null, null,
+                        "VantagemEfeito ID " + efeito.getId()),
+                variaveisDeItem(ficha, atributos));
+    }
+
     private OrigemValorResponse parcelaDeVantagem(FichaVantagem fichaVantagem, int valor) {
         VantagemConfig config = fichaVantagem.getVantagemConfig();
         return new OrigemValorResponse(TipoOrigem.VANTAGEM, nomeNaConta(fichaVantagem), valor,

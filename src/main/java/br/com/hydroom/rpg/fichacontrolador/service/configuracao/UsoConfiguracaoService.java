@@ -123,6 +123,7 @@ public class UsoConfiguracaoService {
                     raca("RacaVantagemPreDefinida", "vantagemConfig"),
                     preRequisito("requisito"),
                     requisitoDeAptidao("requisito"),
+                    efeitoDeItem("dadiva.vantagemAlvo"),
                     ficha("FichaVantagem", "e.vantagemConfig.id = :id"))),
             Map.entry(ClassePersonagem.class, List.of(
                     escolhaDaFicha("classe"),
@@ -139,6 +140,7 @@ public class UsoConfiguracaoService {
                     efeitoDeVantagem("membroAlvo"),
                     ficha("FichaVidaMembro", "e.membroCorpoConfig.id = :id and coalesce(e.danoRecebido, 0) <> 0"))),
             Map.entry(HabilidadeConfig.class, List.of(
+                    efeitoDeItem("dadiva.habilidadeAlvo"),
                     ficha("FichaHabilidade", "e.habilidadeConfig.id = :id"),
                     doJogo("habilidade", "habilidades", "HabilidadeConfig", "evoluiDe"))),
             Map.entry(DadoProspeccaoConfig.class, List.of(
@@ -153,6 +155,7 @@ public class UsoConfiguracaoService {
             Map.entry(RaridadeItemConfig.class, List.of(
                     ficha("FichaItem", "e.raridade.id = :id"))),
             Map.entry(CondicaoConfig.class, List.of(
+                    efeitoDeItem("dadiva.condicaoAlvo"),
                     ficha("FichaCondicao", "e.condicao.id = :id"))),
             Map.entry(ItemConfig.class, List.of(
                     classe("ClasseEquipamentoInicial", "classe", "itemConfig"),

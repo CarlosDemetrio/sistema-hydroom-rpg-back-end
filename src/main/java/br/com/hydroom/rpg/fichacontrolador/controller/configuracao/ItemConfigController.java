@@ -84,7 +84,8 @@ public class ItemConfigController {
         ItemConfigResponse r = mapper.toResponse(item);
         return ResponseEntity.ok(new ItemConfigResponse(r.id(), r.jogoId(), r.nome(), r.raridadeId(),
                 r.raridadeNome(), r.raridadeCor(), r.tipoId(), r.tipoNome(), r.categoria(), r.peso(), r.valor(),
-                r.duracaoPadrao(), r.nivelMinimo(), r.propriedades(), r.descricao(), r.ordemExibicao(), r.efeitos(),
+                r.duracaoPadrao(), r.nivelMinimo(), r.propriedades(), r.descricao(), r.ordemExibicao(),
+                efeitosVisiveis(r.jogoId(), r.efeitos()),
                 requisitosVisiveis(r.jogoId(), r.requisitos()), r.dataCriacao(), r.dataUltimaAtualizacao(),
                 r.imagem(), r.tags(), r.icone()));
     }
@@ -145,9 +146,8 @@ public class ItemConfigController {
     @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('ITEM', #id)")
     @Operation(summary = "Listar efeitos de um item")
     public ResponseEntity<List<ItemEfeitoResponse>> listarEfeitos(@PathVariable Long id) {
-        return ResponseEntity.ok(
-            efeitoService.listarEfeitos(id).stream().map(efeitoMapper::toResponse).toList()
-        );
+        return ResponseEntity.ok(efeitosVisiveis(itemConfigService.buscarPorId(id).getJogo().getId(),
+            efeitoService.listarEfeitos(id).stream().map(efeitoMapper::toResponse).toList()));
     }
 
     @PostMapping("/{id}/efeitos")
@@ -189,6 +189,23 @@ public class ItemConfigController {
     public ResponseEntity<List<ItemRequisitoResponse>> listarRequisitos(@PathVariable Long id) {
         return ResponseEntity.ok(requisitosVisiveis(itemConfigService.buscarPorId(id).getJogo().getId(),
             requisitoService.listarRequisitos(id).stream().map(requisitoMapper::toResponse).toList()));
+    }
+
+    /** O Insólitus que a pessoa não conhece vai sem nome e sem id. */
+    private List<ItemEfeitoResponse> efeitosVisiveis(Long jogoId, List<ItemEfeitoResponse> todos) {
+        if (todos.stream().allMatch(e -> e.vantagemAlvoId() == null)) {
+            return todos;
+        }
+        Visao visao = visibilidade.noJogo(jogoId);
+        return todos.stream()
+                .map(e -> e.vantagemAlvoId() == null || visao.ve(e.vantagemAlvoId()) ? e : semAVantagem(e))
+                .toList();
+    }
+
+    private static ItemEfeitoResponse semAVantagem(ItemEfeitoResponse e) {
+        return new ItemEfeitoResponse(e.id(), e.tipoEfeito(), null, null, null, null, null,
+                VisibilidadeDeVantagens.SO_O_MESTRE_CONCEDE, null, null, null, null, null, null, null,
+                e.vantagemNivel(), null, null, null, null, null, null, null, null);
     }
 
     /** O requisito cita a vantagem só por texto: ao Jogador, sai o que não nomeia uma que ele vê. */

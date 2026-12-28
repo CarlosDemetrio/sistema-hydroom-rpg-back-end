@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import java.util.function.Supplier;
+import br.com.hydroom.rpg.fichacontrolador.model.VantagemConfig;
 import br.com.hydroom.rpg.fichacontrolador.model.Dadiva;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaItem;
 import br.com.hydroom.rpg.fichacontrolador.model.HabilidadeConfig;
@@ -19,6 +21,14 @@ final class TextoEfeitoItem {
     }
 
     record Dado(String nome, String dado) {}
+
+    /** Como {@link #descrever}, sem nomear o Insólitus que a pessoa não conhece. */
+    static String descrever(ItemEfeito efeito, Supplier<VisibilidadeDeVantagens.Visao> visao) {
+        VantagemConfig dada = efeito.getTipoEfeito() == TipoItemEfeito.DA_VANTAGEM
+                ? efeito.dadivaOuVazia().getVantagemAlvo() : null;
+        return dada != null && !visao.get().ve(dada.getId())
+                ? VisibilidadeDeVantagens.SO_O_MESTRE_CONCEDE : descrever(efeito);
+    }
 
     /** "+1 Defesa", "Defesa: nivel * 2", "Dado: 2D6 Fogo"; o que não dá para escrever usa a descrição. */
     static String descrever(ItemEfeito efeito) {

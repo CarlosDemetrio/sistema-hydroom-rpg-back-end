@@ -452,5 +452,6 @@ public class VantagemConfiguracaoService extends AbstractConfiguracaoService<Van
         }
         existente.setPermiteEscolhaJogador(atualizado.getPermiteEscolhaJogador());
         existente.setPontosDevolvidos(atualizado.getPontosDevolvidos());
+        existente.setSoDeItem(atualizado.getSoDeItem());
     }
 }

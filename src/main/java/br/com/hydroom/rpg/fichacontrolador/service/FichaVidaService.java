@@ -68,6 +68,7 @@ import java.util.stream.Stream;
 @RequiredArgsConstructor
 public class FichaVidaService {
 
+    private final ItensQueDao itensQueDao;
     private final CargaService cargaService;
     private final FichaRepository fichaRepository;
     private final FichaVidaRepository fichaVidaRepository;
@@ -269,9 +270,10 @@ public class FichaVidaService {
         if (!partes.ligada(ParteDoJogo.HABILIDADES)) {
             return List.of();
         }
-        return fichaHabilidadeRepository.findByFichaIdComConfig(ficha.getId()).stream()
+        return itensQueDao.habilidades(ficha.getId(),
+                        fichaHabilidadeRepository.findByFichaIdComConfig(ficha.getId())).stream()
                 .map(h -> new FichaEstadoCombateResponse.HabilidadeEstadoResponse(h.getId(), h.nomeVigente(),
-                        h.danoVigente(), h.descricaoVigente(), h.custoVigente(), List.of()))
+                        h.danoVigente(), h.descricaoVigente(), h.custoVigente(), h.getPelosItens()))
                 .toList();
     }
 
@@ -490,8 +492,10 @@ public class FichaVidaService {
         if (!combate.partes().ligada(ParteDoJogo.HABILIDADES)) {
             return ParteDoJogo.HABILIDADES.getRecusa();
         }
-        FichaHabilidade habilidade = fichaHabilidadeRepository
-                .findByIdAndFichaId(habilidadeId, combate.ficha().getId())
+        // Id negativo: não há linha, vem de um item equipado
+        FichaHabilidade habilidade = (habilidadeId < 0
+                ? itensQueDao.habilidadeDoItem(combate.ficha().getId(), habilidadeId)
+                : fichaHabilidadeRepository.findByIdAndFichaId(habilidadeId, combate.ficha().getId()))
                 .orElse(null);
         if (habilidade == null) {
             return "Essa habilidade não está mais na ficha.";

@@ -37,6 +37,7 @@ public class FichaHabilidadeService {
 
     private static final int MAXIMO_POR_FICHA = HabilidadeProgressaoService.MAXIMO_POR_FICHA;
 
+    private final ItensQueDao itensQueDao;
     private final FichaHabilidadeRepository repository;
     private final HabilidadeConfigRepository configRepository;
     private final FichaRepository fichaRepository;
@@ -71,7 +72,7 @@ public class FichaHabilidadeService {
         if (!partesDoJogoService.ligada(ficha.getJogo().getId(), ParteDoJogo.HABILIDADES)) {
             return List.of();
         }
-        return repository.findByFichaIdComConfig(fichaId);
+        return itensQueDao.habilidades(fichaId, repository.findByFichaIdComConfig(fichaId));
     }
 
     @Transactional

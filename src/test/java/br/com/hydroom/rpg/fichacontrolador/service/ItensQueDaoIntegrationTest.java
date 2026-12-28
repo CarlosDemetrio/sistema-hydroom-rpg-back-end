@@ -3,6 +3,7 @@ package br.com.hydroom.rpg.fichacontrolador.service;
 import br.com.hydroom.rpg.fichacontrolador.controller.FichaController;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarRegrasJogoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CreateFichaRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarCompanheiroRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarJogoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.FichaItemAdicionarRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ItemEfeitoRequest;
@@ -14,6 +15,11 @@ import br.com.hydroom.rpg.fichacontrolador.model.*;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.*;
 import br.com.hydroom.rpg.fichacontrolador.repository.*;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.ItemEfeitoService;
+import br.com.hydroom.rpg.fichacontrolador.service.configuracao.UsoConfiguracaoService;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.AcoesSessaoRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.AvancarRodadaRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaCondicaoResponse;
+import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -58,6 +64,16 @@ class ItensQueDaoIntegrationTest {
     @Autowired private RaridadeItemConfigRepository raridadeRepository;
     @Autowired private TipoItemConfigRepository tipoRepository;
     @Autowired private ItemConfigRepository itemRepository;
+    @Autowired private FichaCondicaoService condicoes;
+    @Autowired private FichaHabilidadeService habilidades;
+    @Autowired private FichaVidaService vida;
+    @Autowired private AvaliadorRequisitosItem requisitos;
+    @Autowired private CondicaoConfigRepository condicaoRepository;
+    @Autowired private HabilidadeConfigRepository habilidadeRepository;
+    @Autowired private FichaItemRepository fichaItemRepository;
+    @Autowired private UsoConfiguracaoService uso;
+    @Autowired private br.com.hydroom.rpg.fichacontrolador.service.configuracao.VantagemEfeitoService vantagemEfeitos;
+    @Autowired private JogoParticipanteRepository participanteRepository;
     @Autowired private EntityManager entityManager;
 
     private Usuario mestre;
@@ -253,15 +269,46 @@ class ItensQueDaoIntegrationTest {
     }
 
     @Test
-    @DisplayName("NPC recebe do item como o personagem")
-    void npc() {
+    @DisplayName("NPC e companheiro recebem vantagem e habilidade como o personagem")
+    void npcECompanheiro() {
         Long npc = novaFicha("Goblin", true);
-        int antes = totalDoBonus(npc);
+        entityManager.find(Ficha.class, fichaId).setStatus(FichaStatus.ATIVA);
+        sincronizar();
+        Long companheiro = fichaService.criarCompanheiro(fichaId,
+                new CriarCompanheiroRequest("Lobo", "Animal", null, null)).getId();
+        sincronizar();
+        Long anel = item("Anel", daVantagem(forca, 2));
+        Long luva = item("Luva", new ItemEfeitoRequest(TipoItemEfeito.DA_HABILIDADE, null, null, null, null, null,
+                null, null, null, null, null, null, null, null, null, "Punho", null, null, null));
 
-        equipar(npc, item("Anel", daVantagem(forca, 2)));
+        for (Long ficha : List.of(npc, companheiro)) {
+            int antes = totalDoBonus(ficha);
+            equipar(ficha, anel);
+            equipar(ficha, luva);
 
-        assertThat(totalDoBonus(npc)).isEqualTo(antes + 2);
-        assertThat(unica(npc).pelosItens()).containsExactly("Anel");
+            assertThat(totalDoBonus(ficha)).isEqualTo(antes + 2);
+            assertThat(unica(ficha).pelosItens()).containsExactly("Anel");
+            assertThat(habilidades.listar(ficha)).extracting(FichaHabilidade::nomeVigente).containsExactly("Punho");
+        }
+    }
+
+    @Test
+    @DisplayName("Gasto até acabar, o item deixa de emprestar")
+    void gastoAteAcabar() {
+        Long pocao = item("Poção", daVantagem(forca, 1));
+        entityManager.find(ItemConfig.class, pocao).setTipo(tipoRepository
+                .findByJogoIdOrderByOrdemExibicao(jogo.getId()).stream()
+                .filter(t -> t.getCategoria() == CategoriaItem.CONSUMIVEL).findFirst().orElseThrow());
+        sincronizar();
+        entityManager.find(Ficha.class, fichaId).setStatus(FichaStatus.ATIVA);
+        sincronizar();
+        Long naFicha = equipar(fichaId, pocao);
+        assertThat(lista(fichaId)).hasSize(1);
+
+        passar.gastar(fichaId, naFicha, 1, UUID.randomUUID().toString(), mestre.getId());
+        sincronizar();
+
+        assertThat(lista(fichaId)).isEmpty();
     }
 
     @Test
@@ -305,7 +352,204 @@ class ItensQueDaoIntegrationTest {
         assertThat(TextoEfeitoItem.descrever(trocado)).isEqualTo("Dá a vantagem Força de teste, nível 2");
     }
 
+    @Test
+    @DisplayName("Condição entra uma vez, mesmo posta à mão, e não sai no descanso nem na rodada")
+    void condicao() {
+        entityManager.find(Ficha.class, fichaId).setStatus(FichaStatus.ATIVA);
+        sincronizar();
+        CondicaoConfig furia = condicao("Fúria de teste", 4);
+        int antes = totalDoBonus(fichaId);
+        Long anel = item("Anel", daCondicao(furia));
+        equipar(fichaId, anel);
+
+        assertThat(totalDoBonus(fichaId)).isEqualTo(antes + 3);
+        assertThat(condicoes.listar(fichaId)).singleElement().satisfies(c -> {
+            assertThat(c.id()).isEqualTo(-furia.getId());
+            assertThat(c.pelosItens()).containsExactly("Anel");
+            assertThat(c.podeRemover()).isFalse();
+            assertThat(c.rodadasRestantes()).isNull();
+        });
+        assertThat(condicoes.ativas(jogo.getId())).singleElement()
+                .satisfies(a -> assertThat(a.condicoes()).hasSize(1));
+        assertThatThrownBy(() -> condicoes.retirar(fichaId, -furia.getId()))
+                .isInstanceOf(ValidationException.class).hasMessage("Isso vem do item. Desequipe para tirar.");
+
+        condicoes.aplicar(fichaId, new br.com.hydroom.rpg.fichacontrolador.dto.request.AplicarCondicaoRequest(
+                furia.getId(), null, null));
+        sincronizar();
+        assertThat(totalDoBonus(fichaId)).isEqualTo(antes + 3);
+        FichaCondicaoResponse posta = condicoes.listar(fichaId).getFirst();
+        assertThat(condicoes.listar(fichaId)).hasSize(1);
+        assertThat(posta.id()).isPositive();
+        assertThat(posta.pelosItens()).containsExactly("Anel");
+
+        condicoes.retirar(fichaId, posta.id());
+        sincronizar();
+        assertThat(condicoes.listar(fichaId)).singleElement()
+                .satisfies(c -> assertThat(c.id()).isNegative());
+
+        assertThat(condicoes.avancarRodada(jogo.getId(), new AvancarRodadaRequest("rodada-1234", List.of(fichaId)))
+                .getFirst().avisos()).containsExactly("Fúria de teste: 4 de dano");
+        vida.aplicarAcoes(fichaId, List.of(acao(AcoesSessaoRequest.TipoAcaoSessao.RESTAURAR, null)));
+        sincronizar();
+        assertThat(condicoes.listar(fichaId)).hasSize(1);
+        assertThat(totalDoBonus(fichaId)).isEqualTo(antes + 3);
+
+        desequipar(fichaId, anel);
+        assertThat(condicoes.listar(fichaId)).isEmpty();
+        assertThat(totalDoBonus(fichaId)).isEqualTo(antes);
+    }
+
+    @Test
+    @DisplayName("Habilidade da lista e só do item aparecem, gastam essência e são recusadas sem o item")
+    void habilidade() {
+        HabilidadeConfig salto = habilidadeRepository.save(HabilidadeConfig.builder()
+                .jogo(entityManager.getReference(Jogo.class, jogo.getId()))
+                .nome("Salto de teste").custoEssencia(2).build());
+        Long botas = item("Botas", new ItemEfeitoRequest(TipoItemEfeito.DA_HABILIDADE, null, null, null, null, null,
+                null, null, null, null, null, null, null, null, salto.getId(), null, null, null, null));
+        Long luva = item("Luva", new ItemEfeitoRequest(TipoItemEfeito.DA_HABILIDADE, null, null, null, null, null,
+                null, null, null, null, null, null, null, null, null, "Punho de Pedra", "2D8", null, 1));
+        equipar(fichaId, botas);
+        equipar(fichaId, luva);
+        fichaService.recalcularFicha(fichaId);
+        sincronizar();
+
+        List<FichaHabilidade> lista = habilidades.listar(fichaId);
+        assertThat(lista).extracting(FichaHabilidade::nomeVigente)
+                .containsExactlyInAnyOrder("Salto de teste", "Punho de Pedra");
+        assertThat(lista).allSatisfy(h -> assertThat(h.getId()).isNegative());
+        assertThat(vida.getEstadoCombate(fichaId).habilidades()).hasSize(2);
+        Long punho = lista.stream().filter(h -> h.nomeVigente().equals("Punho de Pedra")).findFirst()
+                .orElseThrow().getId();
+        assertThatThrownBy(() -> habilidades.remover(fichaId, punho))
+                .isInstanceOf(ValidationException.class);
+
+        int tinha = vida.getEstadoCombate(fichaId).essenciaAtual();
+        vida.aplicarAcoes(fichaId, List.of(acao(AcoesSessaoRequest.TipoAcaoSessao.HABILIDADE, punho)));
+        sincronizar();
+        assertThat(vida.getEstadoCombate(fichaId).essenciaAtual()).isEqualTo(tinha - 1);
+
+        desequipar(fichaId, luva);
+        assertThat(vida.aplicarAcoes(fichaId, List.of(acao(AcoesSessaoRequest.TipoAcaoSessao.HABILIDADE, punho))).toString())
+                .contains("Essa habilidade não está mais na ficha.");
+        assertThat(habilidades.listar(fichaId)).hasSize(1);
+
+        desligar(ParteDoJogo.HABILIDADES);
+        assertThat(habilidades.listar(fichaId)).isEmpty();
+    }
+
+    @Test
+    @DisplayName("O emprestado não cumpre requisito, nem do próprio item que o empresta")
+    void naoCumpreRequisito() {
+        int antes = totalDoBonus(fichaId);
+        Long anel = item("Anel", daVantagem(forca, 2));
+        // Equipado antes de ganhar os requisitos: a ficha não os cumpriria
+        equipar(fichaId, anel);
+        assertThat(totalDoBonus(fichaId)).isEqualTo(antes + 2);
+        ItemConfig exigente = entityManager.find(ItemConfig.class, anel);
+        entityManager.persist(ItemRequisito.builder().itemConfig(exigente).tipo(TipoRequisito.BONUS)
+                .alvo(bba.getNome()).valorMinimo(antes + 1).build());
+        entityManager.persist(ItemRequisito.builder().itemConfig(exigente).tipo(TipoRequisito.VANTAGEM)
+                .alvo(forca.getNome()).valorMinimo(1).build());
+        sincronizar();
+
+        Ficha ficha = entityManager.find(Ficha.class, fichaId);
+        List<FichaItem> naFicha = fichaItemRepository.findByFichaId(fichaId);
+        ItemConfig config = entityManager.find(ItemConfig.class, anel);
+        assertThat(requisitos.situacao(ficha, naFicha).motivos(config)).hasSize(2);
+        // Sem descontar, o bônus emprestado cumpre; a vantagem emprestada nunca
+        assertThat(requisitos.situacao(ficha, List.of()).motivos(config)).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("Vantagem só por item: fora da loja do jogador; o Mestre dá e sobe de graça")
+    void soPorItem() {
+        Usuario jogador = usuarioRepository.save(Usuario.builder().nome("Jogador")
+                .email(UUID.randomUUID() + "@test.com").provider("google").providerId(UUID.randomUUID().toString())
+                .role("JOGADOR").build());
+        participanteRepository.save(JogoParticipante.builder().jogo(entityManager.getReference(Jogo.class, jogo.getId()))
+                .usuario(jogador).role(RoleJogo.JOGADOR).status(StatusParticipante.APROVADO).build());
+        entityManager.find(VantagemConfig.class, forca.getId()).setSoDeItem(true);
+        entityManager.find(Ficha.class, fichaId).setJogadorId(jogador.getId());
+        sincronizar();
+
+        autenticar(jogador, "ROLE_JOGADOR");
+        assertThat(vantagens.listarDisponiveis(fichaId)).noneMatch(v -> v.vantagemConfigId().equals(forca.getId()));
+        assertThatThrownBy(() -> vantagens.comprar(fichaId, forca.getId()))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage("Esta vantagem só vem de um item ou do Mestre.");
+
+        autenticar(mestre, "ROLE_MESTRE");
+        assertThat(vantagens.listarDisponiveis(fichaId)).anyMatch(v -> v.vantagemConfigId().equals(forca.getId()));
+        int pontos = pontos();
+        FichaVantagem dada = vantagens.comprar(fichaId, forca.getId());
+        sincronizar();
+        assertThat(dada.getCustoPago()).isZero();
+        assertThat(dada.getOrigem()).isEqualTo(OrigemVantagem.MESTRE);
+        vantagens.aumentarNivel(fichaId, dada.getId());
+        sincronizar();
+        assertThat(unica(fichaId).nivelAtual()).isEqualTo(2);
+        assertThat(unica(fichaId).custoPago()).isZero();
+        assertThat(pontos()).isEqualTo(pontos);
+
+        autenticar(jogador, "ROLE_JOGADOR");
+        assertThatThrownBy(() -> vantagens.aumentarNivel(fichaId, dada.getId()))
+                .hasMessage("Esta vantagem só vem de um item ou do Mestre.");
+    }
+
+    @Test
+    @DisplayName("Apagar do cadastro o que um item dá é recusado, dizendo o item")
+    void emUso() {
+        CondicaoConfig furia = condicao("Fúria de teste", null);
+        item("Anel", daVantagem(forca, 1));
+        item("Elmo", daCondicao(furia));
+
+        assertThatThrownBy(() -> uso.exigirSemUso(entityManager.find(VantagemConfig.class, forca.getId())))
+                .isInstanceOf(ConflictException.class).hasMessageContaining("item (como efeito) (Anel)");
+        assertThatThrownBy(() -> uso.exigirSemUso(entityManager.find(CondicaoConfig.class, furia.getId())))
+                .isInstanceOf(ConflictException.class).hasMessageContaining("item (como efeito) (Elmo)");
+    }
+
+    @Test
+    @DisplayName("Mudar o efeito da vantagem no cadastro alcança quem só a tem por item")
+    void mudarOCadastroRecalcula() {
+        int antes = totalDoBonus(fichaId);
+        equipar(fichaId, item("Anel", daVantagem(forca, 2)));
+        Long efeito = entityManager.find(VantagemConfig.class, forca.getId()).getEfeitos().getFirst().getId();
+        sincronizar();
+
+        vantagemEfeitos.deletar(efeito, forca.getId(), jogo.getId());
+        sincronizar();
+
+        assertThat(totalDoBonus(fichaId)).isEqualTo(antes);
+    }
+
     // ===== apoio =====
+
+    private void autenticar(Usuario usuario, String role) {
+        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(
+                usuario.getEmail(), null, List.of(new SimpleGrantedAuthority(role))));
+    }
+
+    private CondicaoConfig condicao(String nome, Integer dano) {
+        CondicaoConfig condicao = condicaoRepository.save(CondicaoConfig.builder()
+                .jogo(entityManager.getReference(Jogo.class, jogo.getId())).nome(nome).cor("#333333")
+                .duracaoTipo(DuracaoCondicao.ATE_RETIRAR).danoPorRodada(dano)
+                .efeitos(new java.util.ArrayList<>(List.of(new EfeitoAlvo(AlvoEfeito.BONUS, bba.getId(), 3))))
+                .build());
+        sincronizar();
+        return condicao;
+    }
+
+    private static ItemEfeitoRequest daCondicao(CondicaoConfig condicao) {
+        return da(TipoItemEfeito.DA_CONDICAO, null, null, condicao.getId(), null, null);
+    }
+
+    private static AcoesSessaoRequest.AcaoSessaoRequest acao(AcoesSessaoRequest.TipoAcaoSessao tipo, Long habilidadeId) {
+        return new AcoesSessaoRequest.AcaoSessaoRequest(UUID.randomUUID().toString(), tipo, null, null, null, null,
+                habilidadeId);
+    }
 
     private void recusa(Long itemId, ItemEfeitoRequest pedido, String mensagem) {
         assertThatThrownBy(() -> efeitos.adicionarEfeito(itemId, pedido))

@@ -41,6 +41,8 @@ public interface FichaMapper {
     @Mapping(target = "donoFichaId", ignore = true)
     @Mapping(target = "donoNome", ignore = true)
     @Mapping(target = "tipoCompanheiro", ignore = true)
+    // Depende de quem lê: a controller preenche
+    @Mapping(target = "contaBanida", ignore = true)
     FichaResponse toResponse(Ficha ficha);
 
     @Mapping(target = "id", ignore = true)

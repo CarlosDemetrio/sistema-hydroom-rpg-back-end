@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.model.ClasseVantagemPreDefinida;
 import br.com.hydroom.rpg.fichacontrolador.model.Ficha;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaVantagem;
@@ -9,6 +10,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.OrigemVantagem;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoTitulo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.repository.ClasseVantagemPreDefinidaRepository;
+import br.com.hydroom.rpg.fichacontrolador.repository.FichaRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaVantagemRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.RacaVantagemPreDefinidaRepository;
 import lombok.RequiredArgsConstructor;
@@ -48,6 +50,7 @@ public class VantagemAutoConcessaoService {
     private final ClasseVantagemPreDefinidaRepository classeVantagemRepo;
     private final RacaVantagemPreDefinidaRepository racaVantagemRepo;
     private final FichaVantagemRepository fichaVantagemRepository;
+    private final FichaRepository fichaRepository;
     private final FichaTituloService fichaTituloService;
 
     /**
@@ -158,6 +161,46 @@ public class VantagemAutoConcessaoService {
             }
         }
         return doPerfil;
+    }
+
+    /**
+     * Por vantagem que a raça ou a classe da ficha dão, quem dá: CLASSE ou RACA. Vale o menor nível;
+     * no mesmo nível, a classe, que é a ordem da concessão. Só lê.
+     */
+    public Map<Long, String> quemDaNoPerfil(Long fichaId) {
+        Ficha ficha = fichaRepository.findById(fichaId)
+                .orElseThrow(() -> new ResourceNotFoundException("Ficha", fichaId));
+        Map<Long, Integer> niveis = new HashMap<>();
+        Map<Long, String> quem = new HashMap<>();
+        if (ficha.getClasse() != null) {
+            classeVantagemRepo.findByClassePersonagemIdOrderByNivelAscIdAsc(ficha.getClasse().getId())
+                    .forEach(p -> {
+                        Long id = p.getVantagemConfig().getId();
+                        niveis.putIfAbsent(id, p.getNivel());
+                        quem.putIfAbsent(id, "CLASSE");
+                    });
+        }
+        if (ficha.getRaca() != null) {
+            racaVantagemRepo.findByRacaIdOrderByNivelAscIdAsc(ficha.getRaca().getId())
+                    .forEach(p -> {
+                        Long id = p.getVantagemConfig().getId();
+                        if (p.getNivel() < niveis.getOrDefault(id, Integer.MAX_VALUE)) {
+                            niveis.put(id, p.getNivel());
+                            quem.put(id, "RACA");
+                        }
+                    });
+        }
+        return quem;
+    }
+
+    /** RACA, CLASSE, MESTRE ou COMPRADA; nulo se veio do sistema e o perfil atual não a dá. */
+    public static String concedidaPor(FichaVantagem vantagem, Map<Long, String> quemDaNoPerfil) {
+        if (Boolean.TRUE.equals(vantagem.getConcedidoPeloMestre()) || vantagem.getOrigem() == OrigemVantagem.MESTRE) {
+            return "MESTRE";
+        }
+        return vantagem.getOrigem() == OrigemVantagem.SISTEMA
+                ? quemDaNoPerfil.get(vantagem.getVantagemConfig().getId())
+                : "COMPRADA";
     }
 
     /**

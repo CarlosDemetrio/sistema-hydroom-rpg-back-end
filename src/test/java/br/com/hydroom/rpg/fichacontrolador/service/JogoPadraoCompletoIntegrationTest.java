@@ -101,6 +101,13 @@ class JogoPadraoCompletoIntegrationTest {
     }
 
     @Test
+    @DisplayName("os tipos de aptidão do jogo novo saem escritos como palavras")
+    void tiposDeAptidaoComNomeLegivel() {
+        assertThat(jdbc.queryForList("select nome from tipo_aptidao where jogo_id = ? order by ordem_exibicao",
+                String.class, jogo.getId())).containsExactly("Física", "Mental");
+    }
+
+    @Test
     @DisplayName("Toda vantagem pré-definida de classe do provider existe no jogo criado")
     void vantagensPreDefinidasDeClasse_saoCriadas() {
         var classes = classeRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId());

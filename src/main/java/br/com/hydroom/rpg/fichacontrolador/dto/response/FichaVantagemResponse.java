@@ -17,5 +17,7 @@ public record FichaVantagemResponse(
     Integer custoProximoNivel,
     /** Vazia quando a vantagem não dá dado. */
     java.util.List<DadoVantagemResponse> dados,
-    Integer pontosDevolvidos
+    Integer pontosDevolvidos,
+    /** RACA, CLASSE, MESTRE ou COMPRADA. Nulo: veio do sistema e a raça e a classe atuais não a dão mais. */
+    String concedidaPor
 ) {}

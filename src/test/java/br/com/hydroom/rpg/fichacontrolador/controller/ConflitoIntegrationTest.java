@@ -136,7 +136,7 @@ class ConflitoIntegrationTest extends ContratoMvcTestBase {
         previa(pedido(lado("A", grub), lado("B", grub))).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Grúb está nos dois lados. Tire de um."));
         previa(pedido(lado("Vazio", caido), lado("B", grub))).andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value("O lado Vazio não tem ninguém de pé."));
+                .andExpect(jsonPath("$.message").value("Vazio não tem ninguém de pé."));
         jdbc.update("UPDATE fichas SET deleted_at = CURRENT_TIMESTAMP WHERE id = ?", morto);
         previa(corpo).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Escolha só NPCs deste jogo."));

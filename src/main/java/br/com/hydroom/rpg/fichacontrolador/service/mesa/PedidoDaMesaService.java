@@ -14,6 +14,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.SituacaoDaChamada;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoJogada;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaRepository;
+import br.com.hydroom.rpg.fichacontrolador.repository.JogoParticipanteRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.MesaPedidoRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.MesaPedidoRespostaRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.MesaPresencaRepository;
@@ -40,6 +41,7 @@ public class PedidoDaMesaService {
     private final MesaPedidoRespostaRepository respostaRepository;
     private final MesaPresencaRepository presencaRepository;
     private final FichaRepository fichaRepository;
+    private final JogoParticipanteRepository participanteRepository;
     private final MesaOnlineService mesaOnlineService;
     private final JogadaDaMesaService jogadaService;
     private final PartesDoJogoService partes;
@@ -156,6 +158,9 @@ public class PedidoDaMesaService {
                 .orElseThrow(() -> new ResourceNotFoundException("Personagem não encontrado."));
         if (ficha.getStatus() != FichaStatus.ATIVA) {
             throw new BusinessException("Este personagem não está em jogo.");
+        }
+        if (participanteRepository.idsBanidos(jogoId).contains(ficha.getJogadorId())) {
+            throw new BusinessException("%s é de uma conta banida e não pode ser chamado.".formatted(ficha.getNome()));
         }
         return ficha;
     }

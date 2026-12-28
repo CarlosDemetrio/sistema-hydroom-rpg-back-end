@@ -25,6 +25,7 @@ public interface ClasseAptidaoBonusRepository extends JpaRepository<ClasseAptida
         JOIN FETCH cab.aptidao
         WHERE cab.classe.id = :classeId
         AND cab.deletedAt IS NULL
+        ORDER BY cab.aptidao.ordemExibicao, cab.id
         """)
     List<ClasseAptidaoBonus> findByClasseIdWithAptidao(@Param("classeId") Long classeId);
 

@@ -15,6 +15,9 @@ import br.com.hydroom.rpg.fichacontrolador.model.RacaClassePermitida;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.configuracao.ImagemCadastroResponse;
 import org.mapstruct.*;
 
+import java.util.List;
+import java.util.Set;
+
 /**
  * Mapper para conversão entre Raca e seus DTOs.
  */
@@ -28,11 +31,23 @@ public interface RacaMapper {
     @Mapping(target = "imagem", expression = "java(ImagemCadastroResponse.de(\"racas\", entity.getId(), entity.getImagem()))")
     RacaResponse toResponse(Raca entity);
 
-    @Mapping(target = "atributoId", source = "atributo.id")
+    default List<RacaBonusAtributoResponse> atributosEmOrdem(Set<RacaBonusAtributo> linhas) {
+        List<RacaBonusAtributo> emOrdem = ReferenciaExcluida.emOrdem(linhas, RacaBonusAtributo::getAtributo,
+                AtributoConfig::getOrdemExibicao, RacaBonusAtributo::getId);
+        return emOrdem == null ? null : emOrdem.stream().map(this::toBonusAtributoResponse).toList();
+    }
+
+    default List<RacaClassePermitidaResponse> classesEmOrdem(Set<RacaClassePermitida> linhas) {
+        List<RacaClassePermitida> emOrdem = ReferenciaExcluida.emOrdem(linhas, RacaClassePermitida::getClasse,
+                ClassePersonagem::getOrdemExibicao, RacaClassePermitida::getId);
+        return emOrdem == null ? null : emOrdem.stream().map(this::toClassePermitidaResponse).toList();
+    }
+
+    @Mapping(target = "atributoId", expression = "java(ReferenciaExcluida.id(rba.getAtributo(), AtributoConfig::getId))")
     @Mapping(target = "atributoNome", expression = "java(ReferenciaExcluida.ler(rba.getAtributo(), AtributoConfig::getNome))")
     RacaBonusAtributoResponse toBonusAtributoResponse(RacaBonusAtributo rba);
 
-    @Mapping(target = "classeId", source = "classe.id")
+    @Mapping(target = "classeId", expression = "java(ReferenciaExcluida.id(rcp.getClasse(), ClassePersonagem::getId))")
     @Mapping(target = "classeNome", expression = "java(ReferenciaExcluida.ler(rcp.getClasse(), ClassePersonagem::getNome))")
     RacaClassePermitidaResponse toClassePermitidaResponse(RacaClassePermitida rcp);
 

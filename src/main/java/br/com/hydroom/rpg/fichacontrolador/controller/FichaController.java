@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.controller;
 
+import br.com.hydroom.rpg.fichacontrolador.repository.JogoParticipanteRepository;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaAptidao;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.GanharComVinteRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.ProspeccaoGanhoResponse;
@@ -10,6 +11,7 @@ import br.com.hydroom.rpg.fichacontrolador.dto.request.RenascimentosAnterioresRe
 import br.com.hydroom.rpg.fichacontrolador.dto.response.RenascimentoAtoResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.RenascimentoPreviaResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.RenascimentosAnterioresResponse;
+import br.com.hydroom.rpg.fichacontrolador.service.VantagemAutoConcessaoService;
 import br.com.hydroom.rpg.fichacontrolador.service.RenascimentoService;
 import br.com.hydroom.rpg.fichacontrolador.service.RenascimentosAnterioresService;
 import java.util.HashMap;
@@ -113,6 +115,8 @@ public class FichaController {
     private final FichaVisibilidadeService fichaVisibilidadeService;
     private final ProspeccaoService prospeccaoService;
     private final AuthorizationService authorizationService;
+    private final VantagemAutoConcessaoService vantagemAutoConcessaoService;
+    private final JogoParticipanteRepository participanteRepository;
 
     @GetMapping("/api/v1/jogos/{jogoId}/fichas")
     @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
@@ -359,7 +363,8 @@ public class FichaController {
         var vantagens = fichaVantagemService.listar(id);
         var dados = dadosVantagemService.porVantagem(id);
         var modo = fichaVantagemService.modoDeCusto(id);
-        var response = vantagens.stream().map(v -> responder(v, dados, modo)).toList();
+        var quemDa = vantagemAutoConcessaoService.quemDaNoPerfil(id);
+        var response = vantagens.stream().map(v -> responder(v, dados, modo, quemDa)).toList();
         return ResponseEntity.ok(response);
     }
 
@@ -374,15 +379,17 @@ public class FichaController {
     private FichaVantagemResponse responder(FichaVantagem fichaVantagem) {
         Long fichaId = fichaVantagem.getFicha().getId();
         return responder(fichaVantagem, dadosVantagemService.porVantagem(fichaId),
-                fichaVantagemService.modoDeCusto(fichaId));
+                fichaVantagemService.modoDeCusto(fichaId), vantagemAutoConcessaoService.quemDaNoPerfil(fichaId));
     }
 
     private FichaVantagemResponse responder(FichaVantagem fichaVantagem,
                                             java.util.Map<Long, List<DadoVantagemResponse>> dados,
-                                            ModoCustoVantagem modo) {
+                                            ModoCustoVantagem modo,
+                                            java.util.Map<Long, String> quemDa) {
         return fichaVantagemMapper.toResponse(fichaVantagem,
                 fichaVantagemService.custoProximoNivel(fichaVantagem, modo),
-                dados.getOrDefault(fichaVantagem.getId(), List.of()));
+                dados.getOrDefault(fichaVantagem.getId(), List.of()),
+                VantagemAutoConcessaoService.concedidaPor(fichaVantagem, quemDa));
     }
 
     @PostMapping("/api/v1/fichas/{id}/vantagens")
@@ -778,6 +785,7 @@ public class FichaController {
         Predicate<Ficha> mostraDono = ficha -> ficha.ehCompanheiro() && (!ficha.isNpc() || mestre.test(ficha));
         Map<Long, String> donos = fichaService.nomesDasFichas(
                 fichas.stream().filter(mostraDono).map(Ficha::getDonoFichaId).distinct().toList());
+        Map<Long, Set<Long>> banidos = new HashMap<>();
         return fichas.stream()
                 .map(ficha -> {
                     FichaResponse resposta = fichaMapper.toResponse(ficha)
@@ -788,6 +796,11 @@ public class FichaController {
                     if (mostraDono.test(ficha)) {
                         resposta = resposta.comDono(ficha.getDonoFichaId(), donos.get(ficha.getDonoFichaId()),
                                 ficha.getTipoCompanheiro());
+                    }
+                    if (ficha.getJogadorId() != null && mestre.test(ficha)
+                            && banidos.computeIfAbsent(ficha.getJogo().getId(), participanteRepository::idsBanidos)
+                                    .contains(ficha.getJogadorId())) {
+                        resposta = resposta.comContaBanida();
                     }
                     return veTags ? resposta.comTags(ficha.getTags()) : resposta;
                 })

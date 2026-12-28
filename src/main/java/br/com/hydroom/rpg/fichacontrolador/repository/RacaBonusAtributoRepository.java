@@ -31,6 +31,7 @@ public interface RacaBonusAtributoRepository extends JpaRepository<RacaBonusAtri
         JOIN FETCH rba.atributo
         WHERE rba.raca.id = :racaId
         AND rba.deletedAt IS NULL
+        ORDER BY rba.atributo.ordemExibicao, rba.id
         """)
     List<RacaBonusAtributo> findByRacaIdWithAtributo(@Param("racaId") Long racaId);
 

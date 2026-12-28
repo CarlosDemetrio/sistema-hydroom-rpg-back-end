@@ -320,6 +320,7 @@ public class FichaImagemService {
         Long jogoId = ficha.getJogo().getId();
         return imagem.getTipoImagem() == TipoImagem.AVATAR
                 && !ficha.isNpc()
+                && !jogoParticipanteRepository.idsBanidos(jogoId).contains(ficha.getJogadorId())
                 && authorizationService.participaDoJogo(jogoId, usuarioId)
                 && partes.ligada(jogoId, ParteDoJogo.MESA_ONLINE)
                 && mesaPresencaRepository.fichaNaMesaAberta(jogoId, ficha.getId(), MesaOnlineService.limiteDeValidade());

@@ -1042,3 +1042,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - 28/12: dono aprovou atributo no lugar do nível nos itens prontos (BE-137, Ingá) e reclamou de incluir habilidade em NPC e de editar classe (desenho com Pitomba, UX-CLASSE-NPC).
 - 28/12: desenho UX-CLASSE-NPC aceito. BE-138 com Mangaba. FE-209 espera o FE-17; FE-210 espera a varredura ONDE-EDITA e o BE-138. Pergunta ao dono: habilidade de NPC guardada no jogo aparece para os jogadores?
 - 28/12: varredura ONDE-EDITA recebida (30 achados). FE-211 (criar e editar) com Mangostão. Dono pediu habilidades agrupadas, só as relevantes, e escolha pelo jogador ao subir de nível e na criação: desenho com Bacuri, substitui o FE-209. Pergunta C15 pendente.
+- 28/12: dono pediu plano do modo online (Cupuaçu, planos/MODO-ONLINE.md). FE-208 entregue (b88a2ddf), em revisão.

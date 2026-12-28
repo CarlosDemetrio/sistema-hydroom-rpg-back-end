@@ -6,6 +6,15 @@ Pedidos do dono:
 >
 > "por enquanto, jogo online será exceção, não será sempre e temos de pensar direito nos protocolos, jogadas de dados e etc."
 
+## Decidido pelo dono (28/12): o Mestre comanda
+> "no geral, o mestre que vai comandar tudo, se foi dano em alguém, quando cada jogador vai jogar dado e assim por diante"
+
+Vale sobre qualquer trecho abaixo que diga outra coisa:
+- **Quem joga e quando é o Mestre que diz.** Ele chama um ou vários ("Furtividade: Bia e Duda") e o botão de rolar acende para eles. O jogador pode tocar em "Quero rolar", que só avisa o Mestre. Rolagem livre do jogador é uma opção do Mestre, desligada de fábrica.
+- **Acerto e dano são do Mestre.** O sistema mostra os totais; ele diz se acertou, quanto foi e em quem, e aplica com um toque, com desfazer. Nada entra na ficha sozinho.
+- O pedido do Mestre, que estava na etapa 2, **passa para a etapa 1**. Aplicar dano a partir da mesa também.
+- Responde às perguntas 1 (nada sozinho; o Mestre aplica) e 4 (o Mestre decide). Restam 2, 3 e 5.
+
 ## Em resumo
 - **O presencial continua sendo o normal.** O Mestre abre a mesa online quando precisa e encerra quando acaba. Fechada, nada muda.
 - **O servidor sorteia o dado**, e todos recebem o mesmo resultado. Ninguém rola de novo escondido.

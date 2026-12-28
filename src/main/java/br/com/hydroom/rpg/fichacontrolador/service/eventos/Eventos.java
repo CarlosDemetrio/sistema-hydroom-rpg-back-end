@@ -49,8 +49,8 @@ public class Eventos {
         mudancaNaFicha(ficha, parte, true, parte == Parte.FICHA || parte == Parte.ESTADO, oQue);
     }
 
-    /** O avatar foi posto, trocado ou tirado: quem vê o NPC também precisa saber. */
-    public void avatar(Ficha ficha, String oQue) {
+    /** Mudou imagem que quem vê o NPC enxerga: ele também precisa saber. */
+    public void imagens(Ficha ficha, String oQue) {
         mudancaNaFicha(ficha, Parte.IMAGENS, true, true, oQue);
     }
 

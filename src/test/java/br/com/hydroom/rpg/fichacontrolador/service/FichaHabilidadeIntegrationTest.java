@@ -186,7 +186,8 @@ class FichaHabilidadeIntegrationTest {
         entityManager.persist(br.com.hydroom.rpg.fichacontrolador.model.FichaVisibilidade.builder()
                 .ficha(entityManager.find(Ficha.class, npc.getId()))
                 .jogadorId(outroJogador.getId()).build());
-        assertThat(service.listar(npc.getId())).hasSize(1);
+        // A liberação individual é só para o nome e as imagens
+        assertThatThrownBy(() -> service.listar(npc.getId())).isInstanceOf(ForbiddenException.class);
         assertThatThrownBy(() -> service.adicionar(npc.getId(), propria("Z", null, null, null)))
                 .isInstanceOf(ForbiddenException.class);
     }

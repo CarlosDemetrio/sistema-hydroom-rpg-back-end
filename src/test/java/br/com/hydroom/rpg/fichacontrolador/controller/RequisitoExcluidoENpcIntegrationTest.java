@@ -53,7 +53,7 @@ class RequisitoExcluidoENpcIntegrationTest extends ContratoMvcTestBase {
     }
 
     @Test
-    @DisplayName("Jogador recebe o NPC visível e o liberado para ele, uma vez, sem números quando não liberado")
+    @DisplayName("Jogador recebe o NPC visível e o liberado para ele, uma vez e sem números")
     void jogadorRecebeNpcsVisiveisELiberados() throws Exception {
         Usuario outro = criarUsuario("Outro Jogador", "JOGADOR");
         participar(jogo, jogador, RoleJogo.JOGADOR, StatusParticipante.APROVADO);
@@ -68,14 +68,12 @@ class RequisitoExcluidoENpcIntegrationTest extends ContratoMvcTestBase {
         List<Integer> ids = ler(lista, "$[*].id");
         assertThat(ids).containsExactlyInAnyOrder(ambos.intValue(), visivel.intValue(), liberado.intValue());
 
-        for (Long id : new Long[] {ambos, liberado}) {
-            lista.andExpect(jsonPath(campo(id, "jogadorTemAcessoStats")).value(true))
-                    .andExpect(jsonPath(campo(id, "nivel")).value(1));
+        for (Long id : new Long[] {ambos, visivel, liberado}) {
+            lista.andExpect(jsonPath(campo(id, "jogadorTemAcessoStats")).value(false))
+                    .andExpect(jsonPath(campo(id, "nivel")).value(contains(nullValue())))
+                    .andExpect(jsonPath(campo(id, "xp")).value(contains(nullValue())))
+                    .andExpect(jsonPath(campo(id, "renascimentos")).value(contains(nullValue())));
         }
-        lista.andExpect(jsonPath(campo(visivel, "jogadorTemAcessoStats")).value(false))
-                .andExpect(jsonPath(campo(visivel, "nivel")).value(contains(nullValue())))
-                .andExpect(jsonPath(campo(visivel, "xp")).value(contains(nullValue())))
-                .andExpect(jsonPath(campo(visivel, "renascimentos")).value(contains(nullValue())));
     }
 
     private String campo(Long ficha, String campo) {

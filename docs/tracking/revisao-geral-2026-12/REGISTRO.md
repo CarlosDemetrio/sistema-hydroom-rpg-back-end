@@ -1081,3 +1081,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - 28/12: ensaio 20 (Angico) PODE PUBLICAR; lote 20 em publicação. Leves para depois: Esc não fecha a janela com o foco numa aba (Classes, Raças, Itens); vantagem insólita da raça aparece como "Dado pelo Mestre"; jogador sem caminho até o detalhe de classe/raça ("Quem é"); botões da pergunta com textos diferentes.
 - 28/12: FE-218B ligação (d54bea14, Ipezinho) aceita. Mesa inteira: servidor dab152d5, telas fix/fe-juncao-16 4f1575c9 (com lote 20). QA completo com Sabiá.
 - 28/12: LOTE 20 NO AR (telas 64633472, fonte bc3f0673; servidor continua 4e0637e4). Conferido: esteira ok, site 200, textos novos no .js, 0 ERROR.
+- 28/12: FE-222 (ddd03a9c) aceito. FE-223 com Curió (Opus): trava da gaveta "Mais" no celular (Mais > Sair > Continuar aqui), já no ar, + 4 acertos; branch fix/fe-223-travas 3afb4b05.

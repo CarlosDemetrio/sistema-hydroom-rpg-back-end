@@ -151,6 +151,22 @@ class NpcVisivelIntegrationTest extends ContratoMvcTestBase {
     }
 
     @Test
+    @DisplayName("Enviada já só para o Mestre, o jogador nunca a recebe; o avatar antigo que vira galeria mantém a marca")
+    void envioSoDoMestre() throws Exception {
+        titular(avatar, "{\"soDoMestre\":true}");
+
+        Long nova = enviar(mestre, npc, "AVATAR", "true");
+
+        assertThat(imagens(jogador, npc)).extracting(i -> i.get("id")).containsExactly(galeria.intValue());
+        arquivo(npc, nova).andExpect(status().isNotFound());
+        assertThat(imagens(mestre, npc))
+                .filteredOn(i -> List.of(avatar.intValue(), nova.intValue()).contains((Integer) i.get("id")))
+                .extracting(i -> i.get("soDoMestre")).containsOnly(true);
+        assertThat(imagens(mestre, npc)).filteredOn(i -> i.get("id").equals(avatar.intValue()))
+                .extracting(i -> i.get("tipoImagem")).containsExactly("GALERIA");
+    }
+
+    @Test
     @DisplayName("Em ficha de jogador a marca não vale")
     void marcaSoEmNpc() throws Exception {
         Long personagem = ((Number) ler(como(jogador, post("/api/v1/jogos/{j}/fichas", jogo.getId())
@@ -160,7 +176,9 @@ class NpcVisivelIntegrationTest extends ContratoMvcTestBase {
         como(jogador, put("/api/v1/fichas/{f}/imagens/{i}", personagem, retrato).content("{\"soDoMestre\":true}"))
                 .andExpect(status().isOk());
 
-        assertThat(imagens(jogador, personagem)).extracting(i -> i.get("soDoMestre")).containsExactly((Object) null);
+        enviar(jogador, personagem, "GALERIA", "true");
+
+        assertThat(imagens(jogador, personagem)).extracting(i -> i.get("soDoMestre")).containsExactly(null, null);
     }
 
     @Test
@@ -239,6 +257,17 @@ class NpcVisivelIntegrationTest extends ContratoMvcTestBase {
     }
 
     // ==================== apoio ====================
+
+    private Long enviar(Usuario quem, Long ficha, String tipo, String soDoMestre) throws Exception {
+        sincronizar();
+        var resposta = mockMvc.perform(multipart("/api/v1/fichas/{f}/imagens", ficha)
+                        .file("arquivo", new byte[]{(byte) 0x89, 'P', 'N', 'G', 13, 10, 26, 10, 0})
+                        .param("tipoImagem", tipo).param("soDoMestre", soDoMestre)
+                        .with(authentication(new UsernamePasswordAuthenticationToken(quem.getEmail(), null,
+                                List.of(new SimpleGrantedAuthority("ROLE_" + quem.getRole()))))))
+                .andExpect(status().isCreated());
+        return ((Number) JsonPath.read(corpo(resposta), "$.id")).longValue();
+    }
 
     private void titular(Long imagem, String json) throws Exception {
         como(mestre, put("/api/v1/fichas/{f}/imagens/{i}", npc, imagem).content(json)).andExpect(status().isOk());

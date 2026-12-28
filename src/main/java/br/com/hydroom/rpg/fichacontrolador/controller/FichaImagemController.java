@@ -73,7 +73,8 @@ public class FichaImagemController {
         summary = "Fazer upload de imagem",
         description = "Faz upload de imagem e vincula à ficha. " +
                       "Tipos aceitos: JPEG, PNG, WebP, GIF. Tamanho máximo: 10 MB. " +
-                      "Ao adicionar um novo AVATAR, o avatar anterior é convertido para GALERIA."
+                      "Ao adicionar um novo AVATAR, o avatar anterior é convertido para GALERIA. " +
+                      "Em NPC, soDoMestre=true esconde a imagem dos jogadores."
     )
     @RequestBody(content = @Content(mediaType = MediaType.MULTIPART_FORM_DATA_VALUE,
         schema = @Schema(implementation = UploadImagemSchema.class)))
@@ -82,9 +83,11 @@ public class FichaImagemController {
             @RequestParam("arquivo") MultipartFile arquivo,
             @RequestParam(value = "miniatura", required = false) MultipartFile miniatura,
             @RequestParam("tipoImagem") TipoImagem tipoImagem,
-            @RequestParam(value = "titulo", required = false) String titulo) {
+            @RequestParam(value = "titulo", required = false) String titulo,
+            @RequestParam(value = "soDoMestre", required = false) Boolean soDoMestre) {
         Long usuarioAtualId = getUsuarioAtualId();
-        var imagem = fichaImagemService.adicionar(fichaId, arquivo, miniatura, tipoImagem, titulo, usuarioAtualId);
+        var imagem = fichaImagemService.adicionar(
+                fichaId, arquivo, miniatura, tipoImagem, titulo, soDoMestre, usuarioAtualId);
         return ResponseEntity.status(HttpStatus.CREATED).body(fichaImagemMapper.toResponse(imagem));
     }
 
@@ -168,5 +171,8 @@ public class FichaImagemController {
 
         @Schema(description = "Título opcional da imagem", maxLength = 200)
         public String titulo;
+
+        @Schema(description = "Só em NPC: os jogadores não veem a imagem")
+        public Boolean soDoMestre;
     }
 }

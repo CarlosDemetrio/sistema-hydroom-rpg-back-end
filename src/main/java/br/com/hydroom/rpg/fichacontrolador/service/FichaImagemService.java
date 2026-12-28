@@ -119,6 +119,7 @@ public class FichaImagemService {
      * @param tipoImagem     tipo da imagem (AVATAR ou GALERIA)
      * @param titulo         título opcional
      * @param usuarioAtualId ID do usuário solicitante
+     * @param soDoMestre     esconde do jogador desde o envio; só vale em NPC
      * @return entidade FichaImagem persistida
      * @throws BusinessException        se o limite de 20 imagens for atingido
      * @throws DadosInvalidosException se o arquivo for inválido (tipo ou tamanho)
@@ -127,6 +128,13 @@ public class FichaImagemService {
     @Transactional
     public FichaImagem adicionar(Long fichaId, MultipartFile arquivo, MultipartFile miniatura,
                                   TipoImagem tipoImagem, String titulo, Long usuarioAtualId) {
+        return adicionar(fichaId, arquivo, miniatura, tipoImagem, titulo, null, usuarioAtualId);
+    }
+
+    @Transactional
+    public FichaImagem adicionar(Long fichaId, MultipartFile arquivo, MultipartFile miniatura,
+                                  TipoImagem tipoImagem, String titulo, Boolean soDoMestre,
+                                  Long usuarioAtualId) {
         Ficha ficha = buscarFichaOuLancar(fichaId);
         verificarAcesso(ficha, usuarioAtualId);
 
@@ -166,12 +174,14 @@ public class FichaImagemService {
                 .titulo(titulo)
                 .tipoImagem(tipoImagem)
                 .ordemExibicao(0)
+                // Fora de NPC não há de quem esconder
+                .soDoMestre(ficha.isNpc() ? soDoMestre : null)
                 .build();
 
         imagem = fichaImagemRepository.save(imagem);
         log.info("Imagem {} adicionada à ficha {} pelo usuário {} (tipo={})",
                 imagem.getId(), fichaId, usuarioAtualId, tipoImagem);
-        avisarImagens(ficha, true);
+        avisarImagens(ficha, !Boolean.TRUE.equals(imagem.getSoDoMestre()));
         return imagem;
     }
 

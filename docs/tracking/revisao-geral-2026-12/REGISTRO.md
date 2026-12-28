@@ -1032,3 +1032,6 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - Em construção: LOTE-16-PONTOS (BE-135 Aroeira, FE-206 Embaúba) e FE-207 habilidades na classe (Cedro). Decisões do dono: subir vantagem sempre custa; trava em qualquer ponto a mais, inclusive NPC; NPC mostra quanto tem a mais que um jogador.
 - Aguarda o dono: página de balanceamento; classes próprias para Anakarys e Karzarcryer.
 - 21:10: **FE-207 NO AR** (telas main a5346518): ver e editar habilidades dentro da classe. 62 testes na versão juntada; vista em computador e 390 px.
+- 28/12: dono CANCELOU o Sangue Real (BE-128/FE-202) e AUTORIZOU aplicar o balanceamento; magos devem ter mais habilidades que os outros.
+- Dono, prioridade depois da trava e do balanceamento: ESTABILIDADE. "ainda há muito probleminha de UX, coisas estranhas que nem sabemos onde edita ou como edita". Só depois: mais habilidades para escolher, caminhos e evoluções das classes.
+- Ensaio 16 (Cais): PODE PUBLICAR. Defeito que sobrou do lote 14: um item do jogo 4 exige a classe Arqueiro, que não existe mais.

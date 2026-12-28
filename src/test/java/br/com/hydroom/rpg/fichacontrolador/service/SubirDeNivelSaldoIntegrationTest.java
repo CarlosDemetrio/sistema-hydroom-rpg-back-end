@@ -60,7 +60,7 @@ class SubirDeNivelSaldoIntegrationTest {
     void controleDesligada() {
         regras.atualizar(jogo.getId(), new AtualizarRegrasJogoRequest(null, null, null, null, null, null, false)); sinc();
         xp(3000); entrar(jogador); jdbc.update("update ficha_vida set vida_atual=1 where ficha_id=?", ficha); base(vigor, 0); base(vigor, 7);
-        assertThat(vida()).containsExactly(1, 9);
+        assertThat(vida()).containsExactly(1, 24);
     }
     @Test @DisplayName("Essência gasta: tirar pontos antigos e repor não devolve")
     void essenciaIgual() {
@@ -70,8 +70,8 @@ class SubirDeNivelSaldoIntegrationTest {
     @Test @DisplayName("Restaurar depois de dever: distribuir termina cheio")
     void restaurarZeraDevido() {
         xp(3000); base(vigor, 11); acao(TipoAcaoSessao.VIDA, -12); base(vigor, 7); vidas.resetarEstado(ficha); sinc();
-        assertThat(vida()).containsExactly(9, 9); base(vigor, 11);
-        assertThat(vida()).containsExactly(13, 13);
+        assertThat(vida()).containsExactly(24, 24); base(vigor, 11);
+        assertThat(vida()).containsExactly(28, 28);
     }
     @Test @DisplayName("Regra desligada entre gastar e desfazer; religada e reposto: sem vida nova")
     void regraNoMeio() {
@@ -105,17 +105,17 @@ class SubirDeNivelSaldoIntegrationTest {
     @Test @DisplayName("Descer e subir de novo com pontos gastos: cheia, e o teto respeitado")
     void desceSobe() {
         xp(3000); base(vigor, 11); acao(TipoAcaoSessao.VIDA, -5);
-        xps.corrigir(ficha, new CorrigirXpRequest(-3000L, "a", null, null)); sinc(); assertThat(vida()).containsExactly(8, 12);
-        base(vigor, 7); assertThat(vida()).containsExactly(8, 8); base(vigor, 11); assertThat(vida()).containsExactly(8, 12);
-        xps.corrigir(ficha, new CorrigirXpRequest(3000L, "b", null, null)); sinc(); assertThat(vida()).containsExactly(13, 13);
+        xps.corrigir(ficha, new CorrigirXpRequest(-3000L, "a", null, null)); sinc(); assertThat(vida()).containsExactly(23, 27);
+        base(vigor, 7); assertThat(vida()).containsExactly(23, 23); base(vigor, 11); assertThat(vida()).containsExactly(23, 27);
+        xps.corrigir(ficha, new CorrigirXpRequest(3000L, "b", null, null)); sinc(); assertThat(vida()).containsExactly(28, 28);
         acao(TipoAcaoSessao.VIDA, -5); base(vigor, 7); base(vigor, 11);
-        assertThat(vida()).containsExactly(8, 13);
+        assertThat(vida()).containsExactly(23, 28);
     }
     @Test @DisplayName("NPC: sobe cheio, ponto soma, tirar devolve, eventos e morto não revive")
     void npc() {
         entrar(mestre); ficha = criar(true); jdbc.update("update ficha_vida set vida_atual=2 where ficha_id=?", ficha); em.clear();
-        assertThat(fichas.concederXp(ficha, new ConcederXpRequest(3000L, null)).recuperou()).isTrue(); sinc(); assertThat(vida()).containsExactly(9, 9);
-        acao(TipoAcaoSessao.VIDA, -5); base(vigor, 11); assertThat(vida()).containsExactly(8, 13); base(vigor, 7); assertThat(vida()).containsExactly(4, 9);
+        assertThat(fichas.concederXp(ficha, new ConcederXpRequest(3000L, null)).recuperou()).isTrue(); sinc(); assertThat(vida()).containsExactly(24, 24);
+        acao(TipoAcaoSessao.VIDA, -5); base(vigor, 11); assertThat(vida()).containsExactly(23, 28); base(vigor, 7); assertThat(vida()).containsExactly(19, 24);
         fichas.atualizarStatus(ficha, FichaStatus.MORTA); jdbc.update("update ficha_vida set vida_atual=0 where ficha_id=?", ficha); sinc();
         jdbc.update("update ficha_essencia set essencia_atual=0 where ficha_id=?", ficha);
         assertThat(fichas.concederXp(ficha, new ConcederXpRequest(20000L, null)).recuperou()).isFalse(); sinc(); base(vigor, 12);
@@ -124,12 +124,12 @@ class SubirDeNivelSaldoIntegrationTest {
     @Test @DisplayName("Mestre muda o Vigor de quem subiu faz tempo: soma no atual")
     void janelaAberta() {
         xp(3000); acao(TipoAcaoSessao.VIDA, -8); xp(10); vidas.resetarEstado(ficha); sinc(); acao(TipoAcaoSessao.VIDA, -8); base(vigor, 17);
-        assertThat(vida()).containsExactly(11, 19);
+        assertThat(vida()).containsExactly(26, 34);
     }
     @Test @DisplayName("Cura na sessão com máximo reduzido não vira ganho ao repor os pontos")
     void curaParcialNoMeio() {
         xp(3000); acao(TipoAcaoSessao.VIDA, -8); base(vigor, 0); acao(TipoAcaoSessao.VIDA, 1); base(vigor, 7);
-        assertThat(vida()).containsExactly(2, 9);
+        assertThat(vida()).containsExactly(17, 24);
     }
     @Test @DisplayName("Jogo antigo, colunas nulas: ponto não soma antes de subir; depois de subir, sim")
     void jogoAntigo() {
@@ -137,7 +137,7 @@ class SubirDeNivelSaldoIntegrationTest {
         jdbc.update("update ficha_vida set vida_atual=3, ganho_nivel=null, devido_nivel=null where ficha_id=?", ficha);
         jdbc.update("update ficha_essencia set ganho_nivel=null, devido_nivel=null where ficha_id=?", ficha); em.clear();
         assertThat(regras.buscar(jogo.getId()).subirNivelRecupera()).isTrue();
-        base(vigor, 8); assertThat(vida()).containsExactly(3, 9); base(vigor, 7); assertThat(vida()).containsExactly(3, 8);
-        xp(3000); assertThat(vida()).containsExactly(9, 9); base(vigor, 11); assertThat(vida()).containsExactly(13, 13);
+        base(vigor, 8); assertThat(vida()).containsExactly(3, 24); base(vigor, 7); assertThat(vida()).containsExactly(3, 23);
+        xp(3000); assertThat(vida()).containsExactly(24, 24); base(vigor, 11); assertThat(vida()).containsExactly(28, 28);
     }
 }

@@ -98,7 +98,7 @@ class RenascimentoServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("Limites, ordem, escada encurtada, +1 nas três somas e pontos intactos")
+    @DisplayName("Limites, ordem, escada encurtada, somas do renascimento e pontos intactos")
     void limitesEOrdem() {
         var antes = resumoService.getResumo(fichaId);
         assertThatThrownBy(() -> anotar(6, 0)).hasMessage("Este jogo tem 5 renascimentos.");
@@ -108,7 +108,7 @@ class RenascimentoServiceIntegrationTest {
         var um = anotar(1, 0);
         assertThat(um.vidaTotal()).isEqualTo(antes.vidaTotal() + 1);
         assertThat(um.essenciaTotal()).isEqualTo(antes.essenciaTotal() + 1);
-        assertThat(um.ameacaTotal()).isEqualTo(antes.ameacaTotal() + 1);
+        assertThat(um.ameacaTotal()).isEqualTo(antes.ameacaTotal() + 5);
         assertThat(um.nivel()).isEqualTo(antes.nivel());
         assertThat(um.xp()).isEqualTo(antes.xp());
         assertThat(um.atributosTotais()).isEqualTo(antes.atributosTotais());

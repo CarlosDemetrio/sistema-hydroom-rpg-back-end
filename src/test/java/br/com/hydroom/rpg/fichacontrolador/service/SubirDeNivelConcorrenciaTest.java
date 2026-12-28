@@ -101,18 +101,18 @@ class SubirDeNivelConcorrenciaTest {
     void pontosEDano() throws Exception {
         subida();
         sobrepostos(true, () -> base(11), () -> dano(-5));
-        assertThat(atualETotal()).containsExactly(8, 13);
+        assertThat(atualETotal()).containsExactly(23, 28);
         subida();
         sobrepostos(true, () -> dano(-5), () -> base(11));
-        assertThat(atualETotal()).containsExactly(8, 13);
+        assertThat(atualETotal()).containsExactly(23, 28);
         subida();
         sobrepostos(true, () -> base(11), () -> base(11));
-        assertThat(atualETotal()).containsExactly(13, 13);
+        assertThat(atualETotal()).containsExactly(28, 28);
         subida();
         base(11);
         dano(-5);
         sobrepostos(true, () -> base(7), () -> base(11));
-        assertThat(atualETotal()).containsExactly(8, 13);
+        assertThat(atualETotal()).containsExactly(23, 28);
         subida();
         base(11);
         dano(-5);
@@ -126,7 +126,7 @@ class SubirDeNivelConcorrenciaTest {
         subida();
         sobrepostos(true, () -> vidaService.atualizarVida(fichaId, new AtualizarVidaRequest(3, null, null)),
                 () -> base(11));
-        assertThat(atualETotal()).containsExactly(7, 13);
+        assertThat(atualETotal()).containsExactly(7, 28);
     }
 
     @Test

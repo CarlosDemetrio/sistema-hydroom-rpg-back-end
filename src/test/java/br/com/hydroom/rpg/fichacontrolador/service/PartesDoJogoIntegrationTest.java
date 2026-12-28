@@ -425,6 +425,38 @@ class PartesDoJogoIntegrationTest {
     }
 
     @Test
+    @DisplayName("Vida inicial: 15 sem escolha, 0 tira; vai no arquivo e na cópia, e 1000 é recusado")
+    void vidaInicial() throws Exception {
+        fichaService.recalcularFicha(ficha.getId());
+        sincronizar();
+        int comQuinze = fichaResumoService.getResumo(ficha.getId()).vidaTotal();
+
+        assertThat(regrasJogoService.atualizar(jogo.getId(), AtualizarRegrasJogoRequest.vidaInicial(0)).vidaInicial())
+                .isZero();
+        sincronizar();
+        assertThat(fichaResumoService.getResumo(ficha.getId()).vidaTotal()).isEqualTo(comQuinze - 15);
+        assertThatThrownBy(() -> regrasJogoService.atualizar(jogo.getId(),
+                AtualizarRegrasJogoRequest.vidaInicial(1000)))
+                .isInstanceOf(BusinessException.class).hasMessage("A vida inicial vai de 0 a 999.");
+
+        Long copia = duplicacaoService.duplicar(jogo.getId(), "Cópia " + UUID.randomUUID()).getId();
+        sincronizar();
+        assertThat(partes.doJogo(copia).vidaInicial()).isZero();
+
+        String arquivo = objectMapper.writeValueAsString(exportImportService.exportar(jogo.getId()));
+        String antigo = arquivo.replace(",\"vidaInicial\":0", "");
+        assertThat(antigo).isNotEqualTo(arquivo);
+        regrasJogoService.atualizar(jogo.getId(), AtualizarRegrasJogoRequest.vidaInicial(7));
+        sincronizar();
+        exportImportService.importar(jogo.getId(), objectMapper.readValue(antigo, ConfigImportRequest.class));
+        sincronizar();
+        assertThat(partes.doJogo(jogo.getId()).vidaInicial()).isEqualTo(7);
+        exportImportService.importar(jogo.getId(), objectMapper.readValue(arquivo, ConfigImportRequest.class));
+        sincronizar();
+        assertThat(partes.doJogo(jogo.getId()).vidaInicial()).isZero();
+    }
+
+    @Test
     @DisplayName("Duplicar leva o dado")
     void duplicarLevaODado() {
         trocarDado(8);

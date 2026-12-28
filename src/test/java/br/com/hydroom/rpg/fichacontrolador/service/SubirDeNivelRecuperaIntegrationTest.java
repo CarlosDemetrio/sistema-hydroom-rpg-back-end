@@ -99,30 +99,30 @@ class SubirDeNivelRecuperaIntegrationTest {
         jdbc.update("UPDATE ficha_essencia SET essencia_atual = total WHERE ficha_id = ?", fichaId);
         membroId = jdbc.queryForObject(
                 "SELECT MIN(membro_corpo_config_id) FROM ficha_vida_membros WHERE ficha_id = ?", Long.class, fichaId);
-        assertThat(vida()).containsExactly(8, 8);
+        assertThat(vida()).containsExactly(23, 23);
     }
 
     @Test
-    @DisplayName("8 de 8 sobe e distribui Vigor: termina 13 de 13, e desfazer devolve o mesmo")
+    @DisplayName("23 de 23 sobe e distribui Vigor: termina 28 de 28, e desfazer devolve o mesmo")
     void sobeEDistribui() {
         FichaResumoResponse resumo = conceder(NIVEL_2);
 
         assertThat(resumo.subiuDeNivel()).isTrue();
         assertThat(resumo.recuperou()).isTrue();
-        assertThat(vida()).containsExactly(9, 9);
+        assertThat(vida()).containsExactly(24, 24);
         vigorBase(11);
-        assertThat(vida()).containsExactly(13, 13);
+        assertThat(vida()).containsExactly(28, 28);
         int essencia = essencia().get(1);
         assertThat(essencia()).containsExactly(essencia, essencia);
 
         vigorBase(7);
-        assertThat(vida()).containsExactly(9, 9);
+        assertThat(vida()).containsExactly(24, 24);
         vigorBase(11);
-        assertThat(vida()).containsExactly(13, 13);
+        assertThat(vida()).containsExactly(28, 28);
     }
 
     @Test
-    @DisplayName("3 de 8 com braço ferido e essência gasta termina cheio")
+    @DisplayName("3 de 23 com braço ferido e essência gasta termina cheio")
     void encheTudo() {
         acao("f1", TipoAcaoSessao.MEMBRO, -5, membroId);
         jdbc.update("UPDATE ficha_vida SET vida_atual = 3 WHERE ficha_id = ?", fichaId);
@@ -130,7 +130,7 @@ class SubirDeNivelRecuperaIntegrationTest {
 
         conceder(NIVEL_2);
 
-        assertThat(vida()).containsExactly(9, 9);
+        assertThat(vida()).containsExactly(24, 24);
         assertThat(essencia().get(0)).isEqualTo(essencia().get(1));
         assertThat(danoNosMembros()).isZero();
     }
@@ -145,7 +145,7 @@ class SubirDeNivelRecuperaIntegrationTest {
         FichaResumoResponse resumo = conceder(xp);
 
         assertThat(resumo.nivel()).isEqualTo(3);
-        assertThat(vida()).containsExactly(10, 10);
+        assertThat(vida()).containsExactly(25, 25);
     }
 
     @Test
@@ -153,21 +153,21 @@ class SubirDeNivelRecuperaIntegrationTest {
     void danoNoMeio() {
         conceder(NIVEL_2);
         acao("d1", TipoAcaoSessao.VIDA, -5, null);
-        assertThat(vida()).containsExactly(4, 9);
+        assertThat(vida()).containsExactly(19, 24);
 
         vigorBase(11);
-        assertThat(vida()).containsExactly(8, 13);
+        assertThat(vida()).containsExactly(23, 28);
         vigorBase(7);
-        assertThat(vida()).containsExactly(4, 9);
+        assertThat(vida()).containsExactly(19, 24);
         vigorBase(11);
-        assertThat(vida()).containsExactly(8, 13);
+        assertThat(vida()).containsExactly(23, 28);
 
         // Quase morto: tirar e repor o ponto não dá vida
-        acao("d2", TipoAcaoSessao.VIDA, -7, null);
+        acao("d2", TipoAcaoSessao.VIDA, -22, null);
         vigorBase(7);
-        assertThat(vida()).containsExactly(0, 9);
+        assertThat(vida()).containsExactly(0, 24);
         vigorBase(11);
-        assertThat(vida()).containsExactly(1, 13);
+        assertThat(vida()).containsExactly(1, 28);
     }
 
     @Test
@@ -182,13 +182,13 @@ class SubirDeNivelRecuperaIntegrationTest {
 
         conceder(NIVEL_2);
         assertThat(condicoes.listar(fichaId)).hasSize(1);
-        assertThat(vida()).containsExactly(4, 4);
+        assertThat(vida()).containsExactly(19, 19);
         vigorBase(11);
-        assertThat(vida()).containsExactly(8, 8);
+        assertThat(vida()).containsExactly(23, 23);
 
         condicoes.retirar(fichaId, aplicada);
         sincronizar();
-        assertThat(vida()).containsExactly(13, 13);
+        assertThat(vida()).containsExactly(28, 28);
     }
 
     @Test
@@ -204,7 +204,7 @@ class SubirDeNivelRecuperaIntegrationTest {
 
         assertThat(resumo.subiuDeNivel()).isTrue();
         assertThat(resumo.recuperou()).isFalse();
-        assertThat(vida()).containsExactly(3, 13);
+        assertThat(vida()).containsExactly(3, 28);
     }
 
     @Test
@@ -228,7 +228,7 @@ class SubirDeNivelRecuperaIntegrationTest {
 
         assertThat(resumo.subiuDeNivel()).isFalse();
         assertThat(resumo.recuperou()).isFalse();
-        assertThat(vida()).containsExactly(3, 12);
+        assertThat(vida()).containsExactly(3, 27);
     }
 
     @Test
@@ -238,16 +238,16 @@ class SubirDeNivelRecuperaIntegrationTest {
         var subiu = xpService.corrigir(fichaId, new CorrigirXpRequest(NIVEL_2, "ajuste", null, null));
         sincronizar();
         assertThat(subiu.recuperou()).isTrue();
-        assertThat(vida()).containsExactly(9, 9);
+        assertThat(vida()).containsExactly(24, 24);
 
         acao("c1", TipoAcaoSessao.VIDA, -2, null);
         var desceu = xpService.corrigir(fichaId, new CorrigirXpRequest(-NIVEL_2, "ajuste", null, null));
         sincronizar();
         assertThat(desceu.recuperou()).isFalse();
-        assertThat(vida()).containsExactly(7, 8);
+        assertThat(vida()).containsExactly(22, 23);
         // A janela fechou: ponto gasto depois de descer não soma no atual
         vigorBase(11);
-        assertThat(vida()).containsExactly(7, 12);
+        assertThat(vida()).containsExactly(22, 27);
     }
 
     @Test
@@ -258,17 +258,17 @@ class SubirDeNivelRecuperaIntegrationTest {
 
         // A resposta se perdeu e o aparelho manda de novo: não desconta outra vez
         acao("antes-aplicada", TipoAcaoSessao.VIDA, -2, null);
-        assertThat(vida()).containsExactly(9, 9);
+        assertThat(vida()).containsExactly(24, 24);
         // Feita sem rede antes de subir e enviada depois: desconta uma vez da vida cheia
         acao("guardada", TipoAcaoSessao.VIDA, -3, null);
         acao("guardada", TipoAcaoSessao.VIDA, -3, null);
-        assertThat(vida()).containsExactly(6, 9);
+        assertThat(vida()).containsExactly(21, 24);
         // Desfazer o que veio antes de subir não cura o dano novo
         var recusa = vidaService.aplicarAcoes(fichaId, List.of(new AcaoSessaoRequest(
                 "desfazer-1", TipoAcaoSessao.DESFAZER, null, null, "antes-aplicada-" + fichaId, null, null)));
         sincronizar();
         assertThat(recusa.resultados().getFirst().motivo()).isNotBlank();
-        assertThat(vida()).containsExactly(6, 9);
+        assertThat(vida()).containsExactly(21, 24);
     }
 
     @Test
@@ -284,15 +284,15 @@ class SubirDeNivelRecuperaIntegrationTest {
         sincronizar();
         conceder(NIVEL_2);
         acao("v1", TipoAcaoSessao.VIDA, -4, null);
-        assertThat(vida()).containsExactly(5, 9);
+        assertThat(vida()).containsExactly(20, 24);
 
         Long comprada = vantagemService.comprar(fichaId, couro.getId()).getId();
         sincronizar();
-        assertThat(vida()).containsExactly(10, 14);
+        assertThat(vida()).containsExactly(25, 29);
 
         vantagemService.revogarVantagem(fichaId, comprada);
         sincronizar();
-        assertThat(vida()).containsExactly(5, 9);
+        assertThat(vida()).containsExactly(20, 24);
     }
 
     @Test
@@ -310,7 +310,7 @@ class SubirDeNivelRecuperaIntegrationTest {
         jdbc.update("UPDATE fichas SET nivel = 1, xp = 0 WHERE id = ?", fichaId);
         entityManager.clear();
         editarXp(NIVEL_2);
-        assertThat(vida()).containsExactly(9, 9);
+        assertThat(vida()).containsExactly(24, 24);
     }
 
     @Test

@@ -87,6 +87,10 @@ public class Jogo extends BaseEntity {
     @Column(name = "classes_comuns_retiradas_em", updatable = false)
     private java.time.LocalDateTime classesComunsRetiradasEm;
 
+    /** Quando o jogo recebeu os valores do balanceamento. Nulo: ainda não. */
+    @Column(name = "balanceamento_em", updatable = false)
+    private java.time.LocalDateTime balanceamentoEm;
+
     /**
      * Participantes do jogo (Mestre + Jogadores).
      */

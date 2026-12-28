@@ -30,9 +30,9 @@ O sistema permite que o Mestre crie **fórmulas matemáticas personalizáveis** 
 | **Ímpeto de atributo** | `TOTAL * 8` (Força → carga em kg; é o padrão, configurável pelo Mestre) | `TOTAL` (valor total do atributo) |
 | **Bônus calculado** | `FLOOR((FOR + AGI) / 3)` (B.B.A) | Abreviações de todos os atributos do jogo (`FOR`, `AGI`, `VIG`, `SAB`, `INT`, `INTU`, `AST`) |
 | **Custo de vantagem** | `CUSTO_BASE * NIVEL_VANTAGEM` | `CUSTO_BASE`, `NIVEL_VANTAGEM` |
-| **Vida total** | `VIGOR + NIVEL + VANTAGENS + RENASCIMENTOS + OUTROS` | Componentes de vida |
+| **Vida total** | `VIDA_INICIAL + VIGOR + NIVEL + VANTAGENS + RENASCIMENTOS + ASCENSOES + OUTROS` | Componentes de vida |
 | **Essência total** | `FLOOR((VIGOR + SABEDORIA) / 2) + NIVEL + RENASCIMENTOS + VANTAGENS + OUTROS` | Componentes de essência |
-| **Ameaça** | `NIVEL + ITENS + TITULOS + RENASCIMENTOS + OUTROS` | Componentes de ameaça |
+| **Ameaça** | `NIVEL + ITENS + TITULOS + RENASCIMENTOS x 5 + ASCENSOES x 2 + OUTROS` | Componentes de ameaça |
 
 ## Funções matemáticas disponíveis
 

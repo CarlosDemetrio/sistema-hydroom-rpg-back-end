@@ -125,6 +125,7 @@ public class JogoDuplicacaoService {
                 .habilidadesProntasEm(java.time.LocalDateTime.now())
                 .classesRaciaisProntasEm(jogoOrigem.getClassesRaciaisProntasEm())
                 .classesComunsRetiradasEm(jogoOrigem.getClassesComunsRetiradasEm())
+                .balanceamentoEm(jogoOrigem.getBalanceamentoEm())
                 .build();
         novoJogo = jogoRepository.save(novoJogo);
         log.info("Novo jogo criado: ID={}, nome='{}'", novoJogo.getId(), novoJogo.getNome());
@@ -213,6 +214,11 @@ public class JogoDuplicacaoService {
                         .renascerPontosVantagem(origem.getRenascerPontosVantagem())
                         .renascerPontosOutros(origem.getRenascerPontosOutros())
                         .renascerXpAMais(origem.getRenascerXpAMais())
+                        .vidaInicial(origem.getVidaInicial())
+                        .ameacaPorRenascimento(origem.getAmeacaPorRenascimento())
+                        .ameacaPorAscensao(origem.getAmeacaPorAscensao())
+                        .npcAtributosPorRenascimento(origem.getNpcAtributosPorRenascimento())
+                        .npcBonusPorRenascimento(origem.getNpcBonusPorRenascimento())
                         .tabelaNpc(new ArrayList<>(origem.getTabelaNpc()))
                         .atributoVida(naCopia(origem.getAtributoVida(), atributos))
                         .atributoEssencia(naCopia(origem.getAtributoEssencia(), atributos))

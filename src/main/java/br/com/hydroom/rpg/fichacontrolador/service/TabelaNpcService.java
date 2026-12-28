@@ -13,18 +13,23 @@ import br.com.hydroom.rpg.fichacontrolador.mapper.ReferenciaExcluida;
 import br.com.hydroom.rpg.fichacontrolador.model.AtributoConfig;
 import br.com.hydroom.rpg.fichacontrolador.model.BonusConfig;
 import br.com.hydroom.rpg.fichacontrolador.model.CelulaNpc;
+import br.com.hydroom.rpg.fichacontrolador.model.ConfigConflito;
+import br.com.hydroom.rpg.fichacontrolador.model.FocoNpc;
 import br.com.hydroom.rpg.fichacontrolador.model.NivelConfig;
 import br.com.hydroom.rpg.fichacontrolador.model.NpcDificuldadeConfig;
 import br.com.hydroom.rpg.fichacontrolador.model.RegrasJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 import br.com.hydroom.rpg.fichacontrolador.repository.BonusConfigRepository;
+import br.com.hydroom.rpg.fichacontrolador.repository.ClasseBonusRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoAtributoRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoNivelRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.JogoRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.NpcDificuldadeConfigRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.RegrasJogoRepository;
+import br.com.hydroom.rpg.fichacontrolador.service.conflito.RegrasConflitoService;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -39,6 +44,7 @@ import java.util.Set;
 import java.util.stream.IntStream;
 
 /** Tabela nível x etapa de NPC e os valores sugeridos a partir dela. Não toca em ficha. */
+@Slf4j
 @Service
 @Transactional(readOnly = true)
 @RequiredArgsConstructor
@@ -59,6 +65,9 @@ public class TabelaNpcService {
     private final PontosFichaService pontosFichaService;
     private final ConfiguracaoRacaRepository racaRepository;
     private final ConfiguracaoClasseRepository classeRepository;
+    private final RegrasConflitoService regrasConflitoService;
+    private final FormulaEvaluatorService formulaEvaluatorService;
+    private final ClasseBonusRepository classeBonusRepository;
 
     private record Chave(int renascimentos, int ascensoes, int nivel) {
         static Chave de(CelulaNpc c) {
@@ -160,10 +169,14 @@ public class TabelaNpcService {
                 .classe(classeId == null ? null : classeRepository.findById(classeId).filter(MesmoJogo.doJogo(jogoId))
                         .orElseThrow(() -> new ResourceNotFoundException("Classe não encontrada: " + classeId)))
                 .build());
-        boolean aptidoes = partesDoJogoService.doJogo(jogoId).ligada(ParteDoJogo.APTIDOES);
+        PartesDoJogo partesDoJogo = partesDoJogoService.doJogo(jogoId);
+        boolean aptidoes = partesDoJogo.ligada(ParteDoJogo.APTIDOES);
+        int vidaInicial = partesDoJogo.vidaInicial();
+        int ameaca = nivel + FichaCalculationService.ameacaDasEtapas(renascimentos, ascensoes,
+                partesDoJogo.ameacaPorRenascimento(), partesDoJogo.ameacaPorAscensao());
         if (dificuldade == null) {
             return new ValoresNpcResponse(config.getXpNecessaria(), false, null, List.of(), List.of(),
-                    pontosDaPrevia(jogador, 0, aptidoes, List.of()));
+                    pontosDaPrevia(jogador, 0, aptidoes, List.of()), vidaInicial, ameaca);
         }
         Map<Long, Integer> base = new HashMap<>();
         dificuldade.getValoresAtributo().forEach(v -> base.put(
@@ -176,14 +189,15 @@ public class TabelaNpcService {
                             base.getOrDefault(a.getId(), minimo(a))))
                     .toList();
             return new ValoresNpcResponse(config.getXpNecessaria(), false, vida, daDificuldade, List.of(),
-                    pontosDaPrevia(jogador, soma(daDificuldade), aptidoes, List.of()));
+                    pontosDaPrevia(jogador, soma(daDificuldade), aptidoes, List.of()), vidaInicial, ameaca);
         }
         Chave chave = new Chave(renascimentos, ascensoes, nivel);
         Numeros celula = vale(calculo.padrao(chave), mudadas(jogoId).get(chave));
 
         long[] pesos = atributos.stream()
                 .mapToLong(a -> Math.max(0, base.getOrDefault(a.getId(), 0))).toArray();
-        long[] partes = dividir(escalar(celula.atributos(), percentual), pesos);
+        long[] partes = dividir(
+                comParteFixa(celula.atributos(), renascimentos * calculo.npcAtributos(), percentual), pesos);
         List<ValoresNpcResponse.Atributo> sugeridos = IntStream.range(0, atributos.size())
                 .mapToObj(i -> {
                     AtributoConfig atributo = atributos.get(i);
@@ -201,17 +215,79 @@ public class TabelaNpcService {
                 .toList();
 
         List<BonusConfig> bonus = bonusRepository.findByJogoIdOrderByOrdemExibicao(jogoId);
-        long[] iguais = dividir(escalar(celula.gloria(), percentual), new long[bonus.size()]);
+        long[] porBonus = dividirGloria(jogoId,
+                comParteFixa(celula.gloria(), renascimentos * calculo.npcBonus(), percentual),
+                dificuldade.getFoco(), bonus, atributos, sugeridos, nivel, classeId);
         List<ValoresNpcResponse.Gloria> gloria = IntStream.range(0, bonus.size())
-                .mapToObj(i -> new ValoresNpcResponse.Gloria(bonus.get(i).getId(), Math.toIntExact(iguais[i])))
+                .mapToObj(i -> new ValoresNpcResponse.Gloria(bonus.get(i).getId(), Math.toIntExact(porBonus[i])))
                 .toList();
         List<PontosDaFichaResponse.BonusAMais> aMais = IntStream.range(0, bonus.size())
-                .filter(i -> iguais[i] > 0)
+                .filter(i -> porBonus[i] > 0)
                 .mapToObj(i -> new PontosDaFichaResponse.BonusAMais(bonus.get(i).getId(), null,
-                        bonus.get(i).getNome(), Math.toIntExact(iguais[i]), PontosDaFichaResponse.Origem.DIFICULDADE))
+                        bonus.get(i).getNome(), Math.toIntExact(porBonus[i]), PontosDaFichaResponse.Origem.DIFICULDADE))
                 .toList();
         return new ValoresNpcResponse(config.getXpNecessaria(), true, vida, sugeridos, gloria,
-                pontosDaPrevia(jogador, soma(sugeridos), aptidoes, aMais));
+                pontosDaPrevia(jogador, soma(sugeridos), aptidoes, aMais), vidaInicial, ameaca);
+    }
+
+    /**
+     * Metade no ataque do foco (a sobra é dele) e metade na melhor defesa. Se a regra da luta cita uma sigla
+     * que o jogo não tem, divide igualmente entre todos os bônus.
+     */
+    private long[] dividirGloria(Long jogoId, long total, FocoNpc foco, List<BonusConfig> bonus,
+                                 List<AtributoConfig> atributos, List<ValoresNpcResponse.Atributo> sugeridos,
+                                 int nivel, Long classeId) {
+        ConfigConflito luta = regrasConflitoService.config(jogoId);
+        String doAtaque = foco == FocoNpc.MAGICO && luta.ataqueMagico() != null
+                ? luta.ataqueMagico() : luta.ataqueFisico();
+        int ataque = posicao(bonus, doAtaque);
+        int[] defesas = luta.defesas().stream().mapToInt(sigla -> posicao(bonus, sigla)).toArray();
+        if (ataque < 0 || defesas.length == 0 || IntStream.of(defesas).anyMatch(i -> i < 0)) {
+            return dividir(total, new long[bonus.size()]);
+        }
+        Map<String, Integer> variaveis = new HashMap<>();
+        for (int i = 0; i < atributos.size(); i++) {
+            variaveis.put(atributos.get(i).getAbreviacao(), sugeridos.get(i).valor());
+        }
+        variaveis.put("nivel", nivel);
+        Map<Long, Double> daClasse = new HashMap<>();
+        if (classeId != null) {
+            classeBonusRepository.findByClasseIdWithBonusConfig(classeId).forEach(c ->
+                    daClasse.put(c.getBonus().getId(), c.getValorPorNivel().doubleValue() * nivel));
+        }
+        int melhor = defesas[0];
+        double maior = defesa(bonus.get(melhor), variaveis, daClasse);
+        for (int i = 1; i < defesas.length; i++) {
+            double soma = defesa(bonus.get(defesas[i]), variaveis, daClasse);
+            if (soma > maior) {
+                maior = soma;
+                melhor = defesas[i];
+            }
+        }
+        long[] partes = new long[bonus.size()];
+        partes[ataque] += (total + 1) / 2;
+        partes[melhor] += total / 2;
+        return partes;
+    }
+
+    private double defesa(BonusConfig bonus, Map<String, Integer> variaveis, Map<Long, Double> daClasse) {
+        double daFormula = 0;
+        String formula = bonus.getFormulaBase();
+        if (formula != null && !formula.isBlank()) {
+            try {
+                daFormula = formulaEvaluatorService.calcularDerivado(formula, variaveis);
+            } catch (RuntimeException e) {
+                // Fórmula que não se resolve vale 0, como na ficha
+                log.warn("Fórmula do bônus {} não se resolveu: {}", bonus.getId(), e.getMessage());
+            }
+        }
+        return daFormula + daClasse.getOrDefault(bonus.getId(), 0.0);
+    }
+
+    private static int posicao(List<BonusConfig> bonus, String sigla) {
+        return IntStream.range(0, bonus.size())
+                .filter(i -> sigla != null && sigla.equalsIgnoreCase(bonus.get(i).getSigla()))
+                .findFirst().orElse(-1);
     }
 
     private static int soma(List<ValoresNpcResponse.Atributo> atributos) {
@@ -230,6 +306,12 @@ public class TabelaNpcService {
 
     private static int minimo(AtributoConfig atributo) {
         return Objects.requireNonNullElse(atributo.getValorMinimo(), 0);
+    }
+
+    /** A dificuldade não multiplica a parte fixa do renascimento. */
+    private static long comParteFixa(int celula, int fixo, int percentual) {
+        int parte = Math.min(celula, fixo);
+        return parte + escalar(celula - parte, percentual);
     }
 
     private static long escalar(int pontos, int percentual) {
@@ -328,11 +410,15 @@ public class TabelaNpcService {
         int total = 0;
         int porCiclo = 0;
         int paraAscender = 0;
+        int npcAtributos = 0;
+        int npcBonus = 0;
         if (renasce) {
             RenascimentoRegra.Escada escada = renascimentoRegra.doJogo(jogoId);
             total = escada.renascimento().size();
             porCiclo = escada.gloriaPorCiclo();
             paraAscender = escada.gloriaParaAscender();
+            npcAtributos = escada.npcAtributosPorRenascimento();
+            npcBonus = escada.npcBonusPorRenascimento();
             for (int k = 1; k <= total; k++) {
                 etapas.add(new TabelaNpcResponse.Etapa(k, 0));
             }
@@ -342,12 +428,12 @@ public class TabelaNpcService {
         }
         List<NivelConfig> niveis = nivelRepository.findByJogoIdOrderByNivel(jogoId).stream()
                 .filter(n -> n.getNivel() >= 1).toList();
-        return new Calculo(etapas, niveis, total, porCiclo, paraAscender);
+        return new Calculo(etapas, niveis, total, porCiclo, paraAscender, npcAtributos, npcBonus);
     }
 
     /** O que é preciso para o padrão de qualquer célula. Glória por ciclo 0: renascimento desligado. */
     private record Calculo(List<TabelaNpcResponse.Etapa> etapas, List<NivelConfig> niveis, int renascimentosDaEscada,
-                           int gloriaPorCiclo, int gloriaParaAscender) {
+                           int gloriaPorCiclo, int gloriaParaAscender, int npcAtributos, int npcBonus) {
 
         /** A etapa e o nível existem neste jogo. */
         boolean tem(CelulaNpc celula) {
@@ -362,10 +448,10 @@ public class TabelaNpcService {
         private int atributos(Chave chave) {
             int dosNiveis = niveis.stream().filter(n -> n.getNivel() <= chave.nivel())
                     .mapToInt(n -> Objects.requireNonNullElse(n.getPontosAtributo(), 0)).sum();
-            return dosNiveis + (chave.renascimentos() + chave.ascensoes()) * pontosGuardadosPorCiclo();
+            return dosNiveis + chave.ascensoes() * pontosGuardadosPorCiclo() + chave.renascimentos() * npcAtributos;
         }
 
-        /** O que sobra de cada renascimento ou ascensão. Espera a resposta da mesa. */
+        /** O que sobra de cada ascensão. Espera a resposta da mesa. */
         private int pontosGuardadosPorCiclo() {
             return niveis.stream().filter(n -> n.getNivel() == 1)
                     .mapToInt(n -> Objects.requireNonNullElse(n.getPontosAtributo(), 0)).findFirst().orElse(0);
@@ -373,6 +459,10 @@ public class TabelaNpcService {
 
         /** Ciclos completos mais a parte do ciclo atual. */
         private int gloria(Chave chave) {
+            return chave.renascimentos() * npcBonus + gloriaDosCiclos(chave);
+        }
+
+        private int gloriaDosCiclos(Chave chave) {
             int ultimo = niveis.isEmpty() ? 1 : niveis.getLast().getNivel();
             if (chave.ascensoes() == 0) {
                 return gloriaDoRenascimento() * chave.renascimentos()

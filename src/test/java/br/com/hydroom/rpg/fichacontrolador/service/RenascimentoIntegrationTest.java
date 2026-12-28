@@ -89,7 +89,7 @@ class RenascimentoIntegrationTest {
     }
 
     @Test
-    @DisplayName("Kael no 35 renasce: 89 → 16 de vida, 67 → 4 de essência, 38 → 5 de ameaça e 3, 78 e 9 pontos")
+    @DisplayName("Kael no 35 renasce: 104 → 31 de vida, 67 → 4 de essência, 38 → 9 de ameaça e 3, 78 e 9 pontos")
     void kaelRenasce() {
         var previa = service.renascer(kael, pedido(1, true));
         assertThat(jdbc.queryForObject("SELECT nivel FROM fichas WHERE id = ?", Integer.class, kael)).isEqualTo(35);
@@ -101,8 +101,8 @@ class RenascimentoIntegrationTest {
         assertThat(previa.atoId()).isNull();
         assertThat(ato.atoId()).isNotNull();
         for (var r : List.of(previa, ato)) {
-            assertThat(r.antes()).isEqualTo(new RenascimentoPreviaResponse.Retrato(35, 640_000, 89, 67, 38, 0, 75, 3));
-            assertThat(r.depois()).isEqualTo(new RenascimentoPreviaResponse.Retrato(1, 0, 16, 4, 5, 3, 78, 9));
+            assertThat(r.antes()).isEqualTo(new RenascimentoPreviaResponse.Retrato(35, 640_000, 104, 67, 38, 0, 75, 3));
+            assertThat(r.depois()).isEqualTo(new RenascimentoPreviaResponse.Retrato(1, 0, 31, 4, 9, 3, 78, 9));
             assertThat(r.encheu()).isTrue();
             assertThat(r.limite()).isEqualTo(5);
             assertThat(r.dado().faces()).isEqualTo(4);
@@ -114,7 +114,7 @@ class RenascimentoIntegrationTest {
             });
         }
         assertThat(jdbc.queryForObject("SELECT vida_atual FROM ficha_vida WHERE ficha_id = ?", Integer.class, kael))
-                .isEqualTo(16);
+                .isEqualTo(31);
         var linha = xpService.historico(kael).lancamentos().getFirst();
         assertThat(linha.tipo()).isEqualTo(TipoLancamentoXp.RENASCIMENTO);
         assertThat(linha.xp()).isEqualTo(-640_000);
@@ -188,7 +188,7 @@ class RenascimentoIntegrationTest {
         ganhos(0, 0, 0);
         recusa(ganho(new GanhoBase(vig, 1)), "Aqui não se ganha base.");
         recusa(outros(new PontoOutros(vig, null, 1)), "Aqui não se ganha ponto em Outros.");
-        assertThat(service.renascer(kael, base(vig, 0)).depois().vidaTotal()).isEqualTo(14);
+        assertThat(service.renascer(kael, base(vig, 0)).depois().vidaTotal()).isEqualTo(29);
     }
 
     @Test
@@ -355,13 +355,13 @@ class RenascimentoIntegrationTest {
 
         jdbc.update("UPDATE regras_jogo SET subir_nivel_recupera = TRUE WHERE jogo_id = ?", jogo.getId());
         var cheio = service.renascer(kael, pedido(1, false));
-        assertThat(resumoService.getResumo(kael).vidaAtual()).isEqualTo(16);
+        assertThat(resumoService.getResumo(kael).vidaAtual()).isEqualTo(31);
         // Pontos do nível 1 distribuídos agora entram no atual
         fichaService.atualizarAtributos(kael, List.of(new AtualizarAtributoRequest(atributo("VIG"), 2, 3, null)));
-        assertThat(resumoService.getResumo(kael).vidaAtual()).isEqualTo(19);
+        assertThat(resumoService.getResumo(kael).vidaAtual()).isEqualTo(34);
         service.desfazer(kael, cheio.atoId(), false);
-        assertThat(resumoService.getResumo(kael).vidaAtual()).isEqualTo(19);
-        assertThat(resumoService.getResumo(kael).vidaTotal()).isEqualTo(89);
+        assertThat(resumoService.getResumo(kael).vidaAtual()).isEqualTo(34);
+        assertThat(resumoService.getResumo(kael).vidaTotal()).isEqualTo(104);
     }
 
     @Test
@@ -371,10 +371,10 @@ class RenascimentoIntegrationTest {
         jdbc.update("UPDATE ficha_vida SET vida_atual = 80 WHERE ficha_id = ?", kael);
         jdbc.update("UPDATE ficha_essencia SET essencia_atual = 60 WHERE ficha_id = ?", kael);
         Long ato = service.renascer(kael, pedido(1, false)).atoId();
-        assertThat(atuais()).containsExactly(16, 4);
+        assertThat(atuais()).containsExactly(31, 4);
 
         assertThat(service.desfazer(kael, ato, true).avisos()).doesNotContain(mudou);
-        assertThat(atuais()).containsExactly(16, 4);
+        assertThat(atuais()).containsExactly(31, 4);
         service.desfazer(kael, ato, false);
         assertThat(atuais()).containsExactly(80, 60);
 
@@ -382,7 +382,7 @@ class RenascimentoIntegrationTest {
         jdbc.update("UPDATE ficha_essencia SET essencia_atual = 3 WHERE ficha_id = ?", kael);
         assertThat(service.desfazer(kael, ato, true).avisos()).contains(mudou);
         service.desfazer(kael, ato, false);
-        assertThat(atuais()).containsExactly(16, 3);
+        assertThat(atuais()).containsExactly(31, 3);
     }
 
     @Test
@@ -428,7 +428,7 @@ class RenascimentoIntegrationTest {
         Long vilao = personagem("Vilão", true);
         jdbc.update("UPDATE fichas SET sem_limite_de_pontos = TRUE WHERE id = ?", vilao);
         var doNpc = service.renascer(vilao, pedido(1, false));
-        assertThat(doNpc.depois()).isEqualTo(new RenascimentoPreviaResponse.Retrato(1, 0, 16, 4, 5, 0, 0, 0));
+        assertThat(doNpc.depois()).isEqualTo(new RenascimentoPreviaResponse.Retrato(1, 0, 31, 4, 9, 0, 0, 0));
         como(jogador);
         assertThatThrownBy(() -> service.listar(vilao)).isInstanceOf(ForbiddenException.class);
     }

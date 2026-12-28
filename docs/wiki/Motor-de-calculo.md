@@ -55,6 +55,12 @@ flowchart TD
 
 Ajustes temporários e condições entram como mais uma parcela do número que mudam, e saem quando acabam. A vida de cada membro sai da vida total.
 
+A vida começa na **vida inicial** do jogo (15, e o Mestre troca) e soma o resto. A ameaça soma o nível, 5 por renascimento e 2 por ascensão, também editáveis.
+
+### Ataque contra defesa na luta
+
+Cada lado soma o d20 ao seu bônus. A diferença entre os **bônus** para em 10, para mais ou para menos, e só depois entram os dois dados: com ataque 100 contra defesa 20, vale 10, e um d20 ruim ainda erra. O mesmo número decide o acerto e o dano. O Mestre muda o limite nas regras da luta; 0 desliga.
+
 ## As siglas
 
 Atributos, bônus e vantagens têm sigla, e **ela é única no jogo inteiro**. Criar um bônus com a sigla `FOR` dá erro:

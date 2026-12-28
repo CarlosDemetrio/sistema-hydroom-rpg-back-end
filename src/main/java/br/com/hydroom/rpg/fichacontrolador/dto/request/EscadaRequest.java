@@ -24,14 +24,27 @@ public record EscadaRequest(
         @Min(0) @Max(999) Integer renascerPontosVantagem,
         @Min(0) @Max(999) Integer renascerPontosOutros,
         /** Por cento a mais de XP por renascimento. Nulo: fica como está, também ao voltar ao padrão; 0: desliga. */
-        @Min(0) @Max(999) Integer renascerXpAMais) {
+        @Min(0) @Max(999) Integer renascerXpAMais,
+        /** Ameaça e NPC por etapa. Nulo: fica como está. */
+        @Min(0) @Max(99) Integer ameacaPorRenascimento,
+        @Min(0) @Max(99) Integer ameacaPorAscensao,
+        @Min(0) @Max(999) Integer npcAtributosPorRenascimento,
+        @Min(0) @Max(999) Integer npcBonusPorRenascimento) {
 
     public EscadaRequest(List<Etapa> renascimento, List<Etapa> ascensao, Boolean voltarAoPadrao,
                          Integer gloriaPorCiclo, Integer gloriaParaAscender,
                          Boolean ganhaCom20, Boolean perdeNoFim, Integer renascerDadoBase,
                          Integer renascerPontosVantagem, Integer renascerPontosOutros) {
         this(renascimento, ascensao, voltarAoPadrao, gloriaPorCiclo, gloriaParaAscender, ganhaCom20, perdeNoFim,
-                renascerDadoBase, renascerPontosVantagem, renascerPontosOutros, null);
+                renascerDadoBase, renascerPontosVantagem, renascerPontosOutros, null, null, null, null, null);
+    }
+
+    public EscadaRequest(List<Etapa> renascimento, List<Etapa> ascensao, Boolean voltarAoPadrao,
+                         Integer gloriaPorCiclo, Integer gloriaParaAscender,
+                         Boolean ganhaCom20, Boolean perdeNoFim, Integer renascerDadoBase,
+                         Integer renascerPontosVantagem, Integer renascerPontosOutros, Integer renascerXpAMais) {
+        this(renascimento, ascensao, voltarAoPadrao, gloriaPorCiclo, gloriaParaAscender, ganhaCom20, perdeNoFim,
+                renascerDadoBase, renascerPontosVantagem, renascerPontosOutros, renascerXpAMais, null, null, null, null);
     }
 
     public EscadaRequest(List<Etapa> renascimento, List<Etapa> ascensao, Boolean voltarAoPadrao) {

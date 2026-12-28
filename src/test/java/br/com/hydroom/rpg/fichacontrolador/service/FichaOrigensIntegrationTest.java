@@ -198,6 +198,7 @@ class FichaOrigensIntegrationTest {
                 tuple(TipoOrigem.FORMULA, vigor.getNome(), vigorTotal, false),
                 tuple(TipoOrigem.NIVEL, "Nível", nivel, false),
                 tuple(TipoOrigem.OUTROS, "Renascimentos", 1, false),
+                tuple(TipoOrigem.OUTROS, "Vida inicial", 15, false),
                 tuple(TipoOrigem.OUTROS, "Outros", 3, false),
                 tuple(TipoOrigem.VANTAGEM, "Muralha de teste", 4, false),
                 tuple(TipoOrigem.VANTAGEM, "Pacto de teste", 4, true),

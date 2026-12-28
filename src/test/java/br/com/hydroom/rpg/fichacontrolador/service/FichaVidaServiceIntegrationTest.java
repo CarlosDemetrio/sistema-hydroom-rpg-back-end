@@ -628,6 +628,7 @@ class FichaVidaServiceIntegrationTest {
     private Long prepararVida(Ficha ficha, int total) {
         FichaVida vida = fichaVidaRepository.findByFichaId(ficha.getId()).orElseThrow();
         vida.setVidaTotal(total);
+        vida.setTeto(total);
         vida.setVidaAtual(total);
         fichaVidaRepository.save(vida);
         return fichaVidaMembroRepository.findByFichaIdWithConfig(ficha.getId()).get(0)

@@ -327,7 +327,7 @@ class RenascimentoRegraIntegrationTest {
     }
 
     @Test
-    @DisplayName("1 renascimento e 2 ascensões somam 3 em vida, essência e ameaça, e as parcelas fecham")
+    @DisplayName("1 renascimento e 2 ascensões somam 3 em vida e essência e 9 na ameaça, e as parcelas fecham")
     void somas() {
         fichaService.recalcularFicha(ficha.getId());
         sincronizar();
@@ -342,11 +342,37 @@ class RenascimentoRegraIntegrationTest {
 
         assertThat(depois.vidaTotal()).isEqualTo(antes.vidaTotal() + 3);
         assertThat(depois.essenciaTotal()).isEqualTo(antes.essenciaTotal() + 3);
-        assertThat(depois.ameacaTotal()).isEqualTo(antes.ameacaTotal() + 3);
+        assertThat(depois.ameacaTotal()).isEqualTo(antes.ameacaTotal() + 9);
         for (var numero : List.of(depois.origens().vida(), depois.origens().essencia(), depois.origens().ameaca())) {
             assertThat(numero.origens().stream().mapToInt(o -> o.valor()).sum()).isEqualTo(numero.total());
             assertThat(numero.origens()).extracting(o -> o.nome()).containsSubsequence("Renascimentos", "Ascensões");
         }
+    }
+
+    @Test
+    @DisplayName("Mudar a ameaça por etapa recalcula as fichas; voltar ao padrão limpa os quatro")
+    void ameacaPorEtapa() {
+        ficha().setRenascimentos(1);
+        ficha().setAscensoes(1);
+        sincronizar();
+        fichaService.recalcularFicha(ficha.getId());
+        sincronizar();
+        int comOPadrao = resumoDaFicha().ameacaTotal();
+
+        var escada = regrasJogoService.salvarEscada(jogo.getId(), new EscadaRequest(null, null, null, null, null,
+                null, null, null, null, null, null, 10, 4, 30, 40));
+        sincronizar();
+        assertThat(escada.padrao()).isFalse();
+        assertThat(escada.npcAtributosPorRenascimento()).isEqualTo(30);
+        assertThat(escada.npcBonusPorRenascimento()).isEqualTo(40);
+        assertThat(resumoDaFicha().ameacaTotal()).isEqualTo(comOPadrao + 7);
+
+        var volta = regrasJogoService.salvarEscada(jogo.getId(), new EscadaRequest(null, null, true));
+        sincronizar();
+        assertThat(volta.padrao()).isTrue();
+        assertThat(List.of(volta.ameacaPorRenascimento(), volta.ameacaPorAscensao(),
+                volta.npcAtributosPorRenascimento(), volta.npcBonusPorRenascimento())).containsExactly(5, 2, 25, 20);
+        assertThat(resumoDaFicha().ameacaTotal()).isEqualTo(comOPadrao);
     }
 
     @Test

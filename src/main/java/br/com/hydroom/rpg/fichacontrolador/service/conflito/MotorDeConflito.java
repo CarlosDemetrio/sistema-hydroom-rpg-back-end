@@ -13,8 +13,12 @@ final class MotorDeConflito {
     record Lutador(String nome, int vida, int iniciativa, int ataque, boolean magico, int defesa,
                    int reducaoFisica, int reducaoMagica, List<Dado> arma, int nivel, int magias) {}
 
-    /** {@code preparoMagia} em rodadas; {@code dadoMagia} são as faces do dado, e zero desliga a magia de grande porte. */
-    record Regras(boolean superSucesso, boolean erroFatal, int rodadas, int preparoMagia, int dadoMagia) {}
+    /**
+     * {@code preparoMagia} em rodadas; {@code dadoMagia} são as faces do dado, e zero desliga a magia de grande porte.
+     * {@code limiteDiferenca} limita a diferença entre os bônus de ataque e defesa; zero não limita.
+     */
+    record Regras(boolean superSucesso, boolean erroFatal, int rodadas, int preparoMagia, int dadoMagia,
+                  int limiteDiferenca) {}
 
     enum Desfecho { ACERTOU, DEFENDEU, SUPER_ACERTO, SUPER_DEFESA, ERRO_FATAL, DESCUIDO_FATAL, DOIS_ERROS,
         COMECA_MAGIA, PREPARA_MAGIA, PERDE_MAGIA, SOLTA_MAGIA }
@@ -23,9 +27,11 @@ final class MotorDeConflito {
      * Lados e posições de quem bate e de quem defende; dano em cada um e a vida com que ficaram.
      * Em COMECA_MAGIA, PREPARA_MAGIA e PERDE_MAGIA o alvo é -1. Em PERDE_MAGIA, {@code ataque} é a soma do teste
      * e {@code defesa} o número que precisava alcançar. SOLTA_MAGIA vem um por inimigo atingido, sem d20.
+     * {@code limitada}: a diferença entre os bônus passou do limite e valeu o limite.
      */
     record Lance(int rodada, int lado, int quem, int alvo, int d20Ataque, int ataque, int d20Defesa, int defesa,
-                 Desfecho desfecho, int danoNoAlvo, int danoEmQuem, int vidaDoAlvo, int vidaDeQuem) {}
+                 Desfecho desfecho, int danoNoAlvo, int danoEmQuem, int vidaDoAlvo, int vidaDeQuem,
+                 boolean limitada) {}
 
     record Resultado(int vencedor, int rodadas, boolean peloLimite, int[][] vida, List<Lance> lances) {}
 
@@ -105,7 +111,7 @@ final class MotorDeConflito {
                 deles[i] = Math.max(0, deles[i] - dano);
                 // Magia também atrapalha o preparo de quem é atingido
                 Lance golpe = new Lance(rodada, vez.lado(), eu, i, 0, 0, 0, 0, Desfecho.SOLTA_MAGIA, dano, 0,
-                        deles[i], meus[eu]);
+                        deles[i], meus[eu], false);
                 lances.add(golpe);
                 testarPreparo(golpe, outros.get(i), magia.falta()[1 - vez.lado()], dado, lances);
             }
@@ -134,7 +140,7 @@ final class MotorDeConflito {
 
     private static Lance semAlvo(int rodada, int lado, int quem, Desfecho desfecho, int d20, int soma, int precisa,
                                  int vida) {
-        return new Lance(rodada, lado, quem, -1, d20, soma, 0, precisa, desfecho, 0, 0, 0, vida);
+        return new Lance(rodada, lado, quem, -1, d20, soma, 0, precisa, desfecho, 0, 0, 0, vida, false);
     }
 
     /** Caiu em quem prepara magia e há aliado na frente: sorteia mais uma vez, e vale o segundo. */
@@ -151,7 +157,10 @@ final class MotorDeConflito {
         int d20Defesa = dado.applyAsInt(20);
         int ataque = d20Ataque + quem.ataque();
         int defesa = d20Defesa + outro.defesa();
-        int diferenca = ataque - defesa;
+        int dosBonus = quem.ataque() - outro.defesa();
+        int limite = regras.limiteDiferenca();
+        int contada = limite == 0 ? dosBonus : Math.clamp(dosBonus, -limite, limite);
+        int diferenca = d20Ataque - d20Defesa + contada;
         // No dano entra só metade, sem a fração; quem acerta continua sendo decidido pela diferença inteira
         int metade = Math.abs(diferenca) / 2;
         int reducao = quem.magico() ? outro.reducaoMagica() : outro.reducaoFisica();
@@ -180,7 +189,7 @@ final class MotorDeConflito {
         deles[alvo] = Math.max(0, deles[alvo] - noAlvo);
         meus[vez.pos()] = Math.max(0, meus[vez.pos()] - emQuem);
         return new Lance(rodada, vez.lado(), vez.pos(), alvo, d20Ataque, ataque, d20Defesa, defesa, desfecho,
-                noAlvo, emQuem, deles[alvo], meus[vez.pos()]);
+                noAlvo, emQuem, deles[alvo], meus[vez.pos()], contada != dosBonus);
     }
 
     /** Só gasta sorteio quando há escolha. */

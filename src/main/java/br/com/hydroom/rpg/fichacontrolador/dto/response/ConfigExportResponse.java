@@ -111,11 +111,13 @@ public record ConfigExportResponse(
             br.com.hydroom.rpg.fichacontrolador.model.ConfigConflito conflito,
             /* Nulo em arquivo antigo: a escolha do jogo fica como está */
             Boolean jogadoresPassamItens,
-            Boolean renascidoCumpreNivelDoItem
+            Boolean renascidoCumpreNivelDoItem,
+            /* Nulo em arquivo antigo: a vida inicial do jogo fica como está */
+            Integer vidaInicial
     ) {
         public RegrasExport(List<String> partesDesligadas, Boolean danoMembroAfetaVidaTotal,
                             List<FaixaCargaExport> faixasCarga) {
-            this(partesDesligadas, danoMembroAfetaVidaTotal, faixasCarga, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null);
+            this(partesDesligadas, danoMembroAfetaVidaTotal, faixasCarga, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null);
         }
     }
 
@@ -134,11 +136,24 @@ public record ConfigExportResponse(
             @Min(0) @Max(100) Integer renascerDadoBase,
             @Min(0) @Max(999) Integer renascerPontosVantagem,
             @Min(0) @Max(999) Integer renascerPontosOutros,
-            @Min(0) @Max(999) Integer renascerXpAMais) {
+            @Min(0) @Max(999) Integer renascerXpAMais,
+            @Min(0) @Max(99) Integer ameacaPorRenascimento,
+            @Min(0) @Max(99) Integer ameacaPorAscensao,
+            @Min(0) @Max(999) Integer npcAtributosPorRenascimento,
+            @Min(0) @Max(999) Integer npcBonusPorRenascimento) {
+
+        public RenascimentoExport(List<EtapaExport> renascimento, List<EtapaExport> ascensao, Integer gloriaPorCiclo,
+                                  Integer gloriaParaAscender, Boolean ganhaCom20, Boolean perdeNoFim,
+                                  Integer renascerDadoBase, Integer renascerPontosVantagem,
+                                  Integer renascerPontosOutros, Integer renascerXpAMais) {
+            this(renascimento, ascensao, gloriaPorCiclo, gloriaParaAscender, ganhaCom20, perdeNoFim, renascerDadoBase,
+                    renascerPontosVantagem, renascerPontosOutros, renascerXpAMais, null, null, null, null);
+        }
 
         public RenascimentoExport(List<EtapaExport> renascimento, List<EtapaExport> ascensao, Integer gloriaPorCiclo,
                                   Integer gloriaParaAscender, Boolean ganhaCom20, Boolean perdeNoFim) {
-            this(renascimento, ascensao, gloriaPorCiclo, gloriaParaAscender, ganhaCom20, perdeNoFim, null, null, null, null);
+            this(renascimento, ascensao, gloriaPorCiclo, gloriaParaAscender, ganhaCom20, perdeNoFim, null, null, null, null,
+                    null, null, null, null);
         }
     }
 

@@ -29,18 +29,19 @@ class TabelaNpcServiceIntegrationTest extends ContratoMvcTestBase {
         assertThat(JsonPath.<List<Integer>>read(tabela, "$.etapas[*].ascensoes"))
                 .containsExactly(0, 0, 0, 0, 0, 0, 1, 2, 3, 4, 5);
         celula(tabela, 1, 0, 3, 0);
-        celula(tabela, 10, 3, 39, 16);
-        celula(tabela, 35, 5, 120, 30);
-        celula(tabela, 20, 8, 84, 56);
-        celula(tabela, 35, 10, 135, 80);
+        celula(tabela, 10, 3, 105, 76);
+        celula(tabela, 35, 5, 230, 130);
+        celula(tabela, 20, 8, 194, 156);
+        celula(tabela, 35, 10, 245, 180);
     }
 
     @Test
     @DisplayName("Valores sugeridos: divisão pela dificuldade, piso dela e Glória repartida")
     void valoresSugeridos() throws Exception {
         String medio = valores(20, 5, 3, "Médio (Físico)");
-        assertThat(atributos(medio)).containsExactly(17, 17, 17, 10, 10, 10, 10);
-        assertThat(gloria(medio)).containsExactly(7, 7, 6, 6, 6, 6, 6, 6, 6);
+        assertThat(atributos(medio)).containsExactly(37, 37, 37, 23, 23, 22, 22);
+        // Metade no ataque do foco (B.B.A) e metade na melhor defesa (Bloqueio, no empate)
+        assertThat(gloria(medio)).containsExactly(78, 0, 0, 0, 0, 0, 0, 78, 0);
         assertThat(JsonPath.<Boolean>read(medio, "$.segueTabela")).isTrue();
         assertThat(((Number) JsonPath.read(medio, "$.atributoVidaId")).longValue()).isEqualTo(atributo("VIG"));
         assertThat(((Number) JsonPath.read(medio, "$.xpNecessaria")).longValue()).isPositive();
@@ -61,7 +62,7 @@ class TabelaNpcServiceIntegrationTest extends ContratoMvcTestBase {
                 .andExpect(jsonPath("$.linhas[19].celulas[0].atributosPadrao").value(60))
                 .andExpect(jsonPath("$.linhas[19].celulas[0].gloria").value(90));
         assertThat(atributos(valores(20, 0, 0, "Médio (Físico)")).getFirst()).isGreaterThan(60);
-        assertThat(gloria(valores(20, 0, 0, "Médio (Físico)")).getFirst()).isEqualTo(10);
+        assertThat(gloria(valores(20, 0, 0, "Médio (Físico)")).getFirst()).isEqualTo(45);
 
         salvar(celulaJson(0, 0, 20, "null", "null")).andExpect(status().isOk())
                 .andExpect(jsonPath("$.linhas[19].celulas[0].atributos").value(60));

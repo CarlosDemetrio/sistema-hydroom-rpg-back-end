@@ -62,7 +62,7 @@ public class ConflitoService {
         var config = preparo.config();
         var resultado = MotorDeConflito.lutar(preparo.ladoA(), preparo.ladoB(),
                 new MotorDeConflito.Regras(config.superSucesso(), config.erroFatal(), config.rodadas(),
-                        config.preparoMagia(), config.dadoMagia()), dado);
+                        config.preparoMagia(), config.dadoMagia(), config.limiteDiferenca()), dado);
 
         List<ParticipanteConflito> participantes = new ArrayList<>();
         int a = 0;

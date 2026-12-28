@@ -382,13 +382,13 @@ class ExcessoDePesoIntegrationTest {
         prepararVidaEEssenciaPelaForca();
         salvar(faixa(100, penalidade(AlvoEfeito.ATRIBUTO, forca.getId(), 3)));
         Long peso = carregar(limite.add(BigDecimal.ONE));
-        conferirEstado(22, 22, 22, 22);
+        conferirEstado(37, 37, 22, 22);
         recalcularDuasVezesEmMassa();
-        conferirEstado(22, 22, 22, 22);
+        conferirEstado(37, 37, 22, 22);
 
         itemService.removerItem(fichaId, peso, mestre.getId());
         sincronizar();
-        conferirEstado(28, 28, 28, 28);
+        conferirEstado(43, 43, 28, 28);
     }
 
     @Test
@@ -396,17 +396,17 @@ class ExcessoDePesoIntegrationTest {
     void ajusteNoAtributoDaFormulaNaoTiraOAtual() {
         prepararVidaEEssenciaPelaForca();
         Long ajuste = ajustar(forca, -3);
-        conferirEstado(22, 22, 22, 22);
+        conferirEstado(37, 37, 22, 22);
 
         salvar(faixa(100, penalidade(AlvoEfeito.ATRIBUTO, forca.getId(), 2)));
         carregar(limite.add(BigDecimal.ONE));
-        conferirEstado(18, 18, 18, 18);
+        conferirEstado(33, 33, 18, 18);
         recalcularDuasVezesEmMassa();
 
         salvar();
         ajusteService.retirar(fichaId, ajuste);
         sincronizar();
-        conferirEstado(28, 28, 28, 28);
+        conferirEstado(43, 43, 28, 28);
     }
 
     @Test
@@ -432,19 +432,19 @@ class ExcessoDePesoIntegrationTest {
     @DisplayName("Quem estava ferido volta como estava: tirar a penalidade não cura")
     void penalidadePelaFormulaNaoCura() {
         prepararVidaEEssenciaPelaForca();
-        jdbc.update("UPDATE ficha_vida SET vida_atual = 25 WHERE ficha_id = ?", fichaId);
+        jdbc.update("UPDATE ficha_vida SET vida_atual = 40 WHERE ficha_id = ?", fichaId);
         jdbc.update("UPDATE ficha_essencia SET essencia_atual = 10 WHERE ficha_id = ?", fichaId);
         sincronizar();
 
         Long ajuste = ajustar(forca, -3);
         // Durante a penalidade a leitura corta no total
-        conferirEstado(22, 22, 22, 10);
+        conferirEstado(37, 37, 22, 10);
         ajusteService.retirar(fichaId, ajuste);
         sincronizar();
-        conferirEstado(28, 25, 28, 10);
+        conferirEstado(43, 40, 28, 10);
     }
 
-    /** Vida e essência em 28, sendo 20 da fórmula "for * 2" de um item. */
+    /** Vida 43 (com os 15 iniciais) e essência 28, sendo 20 da fórmula "for * 2" de um item. */
     private void prepararVidaEEssenciaPelaForca() {
         jdbc.update("UPDATE ficha_atributos SET base = 7 WHERE ficha_id = ? AND atributo_config_id IN (?, ?)",
                 fichaId, atributo("VIG").getId(), atributo("SAB").getId());
@@ -454,7 +454,7 @@ class ExcessoDePesoIntegrationTest {
         sincronizar();
         vidaService.resetarEstado(fichaId);
         sincronizar();
-        conferirEstado(28, 28, 28, 28);
+        conferirEstado(43, 43, 28, 28);
     }
 
     private void conferirEstado(int vidaTotal, int vidaAtual, int essenciaTotal, int essenciaAtual) {

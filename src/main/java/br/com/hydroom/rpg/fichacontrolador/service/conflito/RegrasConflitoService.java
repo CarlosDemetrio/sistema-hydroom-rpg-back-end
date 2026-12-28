@@ -98,9 +98,11 @@ public class RegrasConflitoService {
         exigir(c.preparoMagia() >= 1 && c.preparoMagia() <= 5, "O preparo da magia vai de 1 a 5 rodadas.");
         exigir(c.dadoMagia() == 0 || c.dadoMagia() >= 4 && c.dadoMagia() <= 20,
                 "O dado da magia vai de D4 a D20, ou não se usa.");
+        exigir(c.limiteDiferenca() >= 0 && c.limiteDiferenca() <= 100,
+                "O limite da diferença vai de 0 a 100; 0 desliga.");
         return new ConfigConflito(iniciativa, ataqueFisico, sigla(c.ataqueMagico()), defesas,
                 sigla(c.reducaoFisica()), sigla(c.reducaoMagica()), c.superSucesso(), c.erroFatal(), c.rodadas(),
-                c.preparoMagia(), c.dadoMagia());
+                c.preparoMagia(), c.dadoMagia(), c.limiteDiferenca());
     }
 
     private static void exigir(boolean valido, String recusa) {

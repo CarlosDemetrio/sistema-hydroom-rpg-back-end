@@ -36,7 +36,7 @@
 
 | Termo | O que é | Exemplo concreto |
 |-------|---------|-------------------|
-| **Vida Total** | Quantidade total de pontos de vida do personagem. Fórmula: Vigor + Nível + VT + Renascimentos + Outros | Vigor 18 + Nível 5 + VT 10 + Renasc 0 + Outros 2 = 35 |
+| **Vida Total** | Quantidade total de pontos de vida do personagem. Fórmula: Vida inicial (15, o Mestre troca) + Vigor + Nível + VT + Renascimentos + Ascensões + Outros | Inicial 15 + Vigor 18 + Nível 5 + VT 10 + Renasc 0 + Outros 2 = 50 |
 | **VG** | Vida do Vigor — componente de vida que vem do atributo Vigor. É o Vigor Total do personagem | Se Vigor Total = 18, então VG = 18 |
 | **VT** | Vida de Vantagens — bônus de vida vindo de vantagens compradas (ex: "Saúde de Ferro" dá +5 por nível) | Saúde de Ferro nível 2 = +10 VT |
 | **RD** | Redução de Dano (físico) — quantidade de dano físico que o personagem ignora em cada golpe. Ímpeto do Vigor | Vigor Total 30 → RD = 3 |
@@ -71,7 +71,7 @@
 
 | Termo | O que é | Exemplo concreto |
 |-------|---------|-------------------|
-| **Ameaça** | Indicador numérico do nível de perigo que o personagem representa. Combina nível, equipamentos, títulos e renascimentos | Nível 10 + Itens 3 + Títulos 2 + Renasc 0 + Outros 1 = 16 |
+| **Ameaça** | Indicador numérico do nível de perigo que o personagem representa. Combina nível, equipamentos, títulos, renascimentos (5 cada) e ascensões (2 cada); o Mestre troca os dois valores | Nível 10 + Itens 3 + Títulos 2 + Renasc 0 + Outros 1 = 16 |
 
 ---
 

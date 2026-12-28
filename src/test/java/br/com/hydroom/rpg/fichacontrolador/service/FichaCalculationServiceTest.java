@@ -347,14 +347,14 @@ class FichaCalculationServiceTest {
         assertThat(vigAtributo.getTotal()).isEqualTo(5);
         assertThat(sabAtributo.getTotal()).isEqualTo(4);
 
-        // vida total: vigorTotal(5) + nivel(5) + vt(0) + renascimentos(1) + outros(0) = 11
-        assertThat(vida.getVidaTotal()).isEqualTo(11);
+        // vida total: inicial(15) + vigorTotal(5) + nivel(5) + vt(0) + renascimentos(1) + outros(0) = 26
+        assertThat(vida.getVidaTotal()).isEqualTo(26);
 
         // essência: floor((5+4)/2) + 5 + 1 + 0 + 0 = 4 + 5 + 1 = 10
         assertThat(essencia.getTotal()).isEqualTo(10);
 
-        // ameaça: nivel(5) + itens(0) + titulos(0) + renascimentos(1) + outros(0) = 6
-        assertThat(ameaca.getTotal()).isEqualTo(6);
+        // ameaça: nivel(5) + itens(0) + titulos(0) + 1 renascimento(5) + outros(0) = 10
+        assertThat(ameaca.getTotal()).isEqualTo(10);
     }
 
     @Test
@@ -378,8 +378,8 @@ class FichaCalculationServiceTest {
                 List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
 
         // Assert - vigorTotal=0, sabedoriaTotal=0 usados como padrão
-        // vida: 0 + 5 + 0 + 1 + 0 = 6
-        assertThat(vida.getVidaTotal()).isEqualTo(6);
+        // vida: 15 + 0 + 5 + 0 + 1 + 0 = 21
+        assertThat(vida.getVidaTotal()).isEqualTo(21);
         // essência: floor((0+0)/2) + 5 + 1 + 0 + 0 = 6
         assertThat(essencia.getTotal()).isEqualTo(6);
     }

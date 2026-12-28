@@ -41,7 +41,7 @@ class MotorDeConflitoTest {
     }
 
     private static Regras regras(int rodadas) {
-        return new Regras(true, true, rodadas, 1, 10);
+        return new Regras(true, true, rodadas, 1, 10, 10);
     }
 
     @ParameterizedTest(name = "{4}")
@@ -57,11 +57,40 @@ class MotorDeConflitoTest {
             "20,18,3,5,10     | 20 | 16 | false | ACERTOU"
     })
     void lance(String dados, int vidaA, int vidaB, boolean especiais, Desfecho desfecho) {
-        var resultado = combinado(List.of(A), List.of(B), new Regras(especiais, especiais, 1, 1, 10), COMECO + dados);
+        var resultado = combinado(List.of(A), List.of(B), new Regras(especiais, especiais, 1, 1, 10, 10), COMECO + dados);
 
         assertThat(resultado.lances().getFirst().desfecho()).isEqualTo(desfecho);
         assertThat(resultado.vida()[0][0]).isEqualTo(vidaA);
         assertThat(resultado.vida()[1][0]).isEqualTo(vidaB);
+    }
+
+    /** A bate com 100 contra defesa 20; B revida com 4 contra 2 e sempre é defendido pelo d20 baixo. */
+    private static Resultado golpeDesigual(int limite, String dados) {
+        var forte = new Lutador("A", 200, 5, 100, false, 2, 1, 1, List.of(new Dado(1, 6)), 6, 0);
+        var fraco = new Lutador("B", 200, 0, 4, false, 20, 1, 1, List.of(new Dado(1, 6)), 6, 0);
+        return combinado(List.of(forte), List.of(fraco), new Regras(true, true, 1, 1, 10, limite), COMECO + dados);
+    }
+
+    @Test
+    @DisplayName("O limite vale na diferença dos bônus: com ele o d20 ainda defende; sem ele, acerta")
+    void limiteDaDiferenca() {
+        var limitado = golpeDesigual(10, "5,19,3,12").lances().getFirst();
+        assertThat(limitado.desfecho()).isEqualTo(Desfecho.DEFENDEU);
+        assertThat(limitado.limitada()).isTrue();
+        assertThat(limitado.ataque()).isEqualTo(105);
+        assertThat(limitado.defesa()).isEqualTo(39);
+
+        var solto = golpeDesigual(0, "5,19,3,3,12").lances().getFirst();
+        assertThat(solto.desfecho()).isEqualTo(Desfecho.ACERTOU);
+        assertThat(solto.limitada()).isFalse();
+    }
+
+    @Test
+    @DisplayName("No dano entra metade da diferença já limitada")
+    void limiteNoDano() {
+        // Diferença 10: metade 5, mais 3 da arma, menos 1 de redução
+        assertThat(golpeDesigual(10, "10,10,3,3,12").lances().getFirst().danoNoAlvo()).isEqualTo(7);
+        assertThat(golpeDesigual(0, "10,10,3,3,12").lances().getFirst().danoNoAlvo()).isEqualTo(42);
     }
 
     @Test
@@ -102,7 +131,7 @@ class MotorDeConflitoTest {
     @Test
     @DisplayName("Preparo de 2 rodadas continua na segunda")
     void preparoLongo() {
-        var r = combinado(List.of(A_MAGO), List.of(B), new Regras(true, true, 2, 2, 10), COMECO + "5,10,5,10");
+        var r = combinado(List.of(A_MAGO), List.of(B), new Regras(true, true, 2, 2, 10, 10), COMECO + "5,10,5,10");
 
         assertThat(r.lances()).extracting(MotorDeConflito.Lance::desfecho).containsExactly(
                 Desfecho.COMECA_MAGIA, Desfecho.DEFENDEU, Desfecho.PREPARA_MAGIA, Desfecho.DEFENDEU);
@@ -113,7 +142,7 @@ class MotorDeConflitoTest {
     @Test
     @DisplayName("Dado da magia zero: só golpe comum")
     void semMagiaDeGrandePorte() {
-        var r = combinado(List.of(A_MAGO), List.of(B), new Regras(true, true, 1, 1, 0), COMECO + "5,10,5,10");
+        var r = combinado(List.of(A_MAGO), List.of(B), new Regras(true, true, 1, 1, 0, 10), COMECO + "5,10,5,10");
 
         assertThat(r.lances()).extracting(MotorDeConflito.Lance::desfecho)
                 .containsExactly(Desfecho.DEFENDEU, Desfecho.DEFENDEU);

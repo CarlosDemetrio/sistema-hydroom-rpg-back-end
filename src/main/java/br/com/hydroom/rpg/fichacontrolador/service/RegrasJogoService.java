@@ -104,7 +104,7 @@ public class RegrasJogoService {
                 partes.dadoTeste(), partes.evolucaoCompanheiro(), partes.limiteCompanheiros(),
                 partes.entradaComAprovacao(), partes.danoExcedenteContinua(),
                 partes.entregaHabilidade(), partes.jogadoresPassamItens(),
-                partes.renascidoCumpreNivelDoItem());
+                partes.renascidoCumpreNivelDoItem(), partes.vidaInicial());
     }
 
     /** Recalcula as fichas só quando algo mudou de fato. */
@@ -118,7 +118,12 @@ public class RegrasJogoService {
         if (limite != null && (limite < 0 || limite > 20)) {
             throw new BusinessException("Escolha um limite de 1 a 20.");
         }
+        Integer vidaInicial = request.vidaInicial();
+        if (vidaInicial != null && (vidaInicial < 0 || vidaInicial > 999)) {
+            throw new BusinessException("A vida inicial vai de 0 a 999.");
+        }
         PartesDoJogo antes = partesDoJogoService.doJogo(jogoId);
+        boolean mudaVidaInicial = vidaInicial != null && vidaInicial != antes.vidaInicial();
         boolean mudaDado = dado != null && dado != antes.dadoTeste();
         Set<ParteDoJogo> ligar = new LinkedHashSet<>();
         Set<ParteDoJogo> desligar = new LinkedHashSet<>();
@@ -181,7 +186,7 @@ public class RegrasJogoService {
         }
         boolean mudaParte = !ligar.isEmpty() || !desligar.isEmpty();
         boolean mudaCalculo = Stream.concat(ligar.stream(), desligar.stream())
-                .anyMatch(parte -> !SEM_RECALCULO.contains(parte)) || mudaVida || mudaPapel;
+                .anyMatch(parte -> !SEM_RECALCULO.contains(parte)) || mudaVida || mudaPapel || mudaVidaInicial;
 
         if (mudaCalculo || mudaParte || mudaDado || mudaModo || mudaRecupera
                 || mudaEvolucao || mudaLimite || mudaEntrada || mudaExcedente || mudaEntrega || mudaPassar || mudaRenascido
@@ -208,6 +213,9 @@ public class RegrasJogoService {
             regras.setPartesDesligadas(desligadas);
             if (mudaVida) {
                 regras.setDanoMembroAfetaVidaTotal(afetaVida);
+            }
+            if (mudaVidaInicial) {
+                regras.setVidaInicial(vidaInicial);
             }
             if (mudaModo) {
                 regras.setModoCustoVantagem(modo);
@@ -326,16 +334,22 @@ public class RegrasJogoService {
         return renascimentoRegra.doJogo(jogoId);
     }
 
-    /** Só grava; nenhuma ficha é recalculada por mudar a escada. */
+    /** Só a ameaça por etapa recalcula as fichas; o resto da escada vale daqui para a frente. */
     @Transactional
     public RenascimentoRegra.Escada salvarEscada(Long jogoId, EscadaRequest request) {
         RegrasJogo regras = regrasJogoRepository.findByJogoId(jogoId)
                 .orElseGet(() -> RegrasJogo.builder().jogo(buscarJogo(jogoId)).build());
+        PartesDoJogo antes = partesDoJogoService.doJogo(jogoId);
         boolean mudou = Boolean.TRUE.equals(request.voltarAoPadrao())
                 ? voltarEscadaAoPadrao(regras)
                 : trocarEscada(jogoId, regras, request);
         if (mudou) {
             regrasJogoRepository.saveAndFlush(regras);
+            PartesDoJogo depois = partesDoJogoService.doJogo(jogoId);
+            if (antes.ameacaPorRenascimento() != depois.ameacaPorRenascimento()
+                    || antes.ameacaPorAscensao() != depois.ameacaPorAscensao()) {
+                recalculoFichasService.recalcular(jogoId);
+            }
             eventos.regras(jogoId);
         }
         return escada(jogoId);
@@ -346,7 +360,13 @@ public class RegrasJogoService {
                 || regras.getGloriaPorCiclo() != null || regras.getGloriaParaAscender() != null
                 || regras.getGanhaCom20() != null || regras.getPerdeNoFim() != null
                 || regras.getRenascerDadoBase() != null || regras.getRenascerPontosVantagem() != null
-                || regras.getRenascerPontosOutros() != null;
+                || regras.getRenascerPontosOutros() != null || regras.getAmeacaPorRenascimento() != null
+                || regras.getAmeacaPorAscensao() != null || regras.getNpcAtributosPorRenascimento() != null
+                || regras.getNpcBonusPorRenascimento() != null;
+        regras.setAmeacaPorRenascimento(null);
+        regras.setAmeacaPorAscensao(null);
+        regras.setNpcAtributosPorRenascimento(null);
+        regras.setNpcBonusPorRenascimento(null);
         regras.setEtapasRenascimento(null);
         regras.setEtapasAscensao(null);
         regras.setGloriaPorCiclo(null);
@@ -367,6 +387,10 @@ public class RegrasJogoService {
         conferirGanho(request.renascerPontosVantagem(), 999, "Os pontos de vantagem vão de 0 a 999.");
         conferirGanho(request.renascerPontosOutros(), 999, "Os pontos para Outros vão de 0 a 999.");
         conferirGanho(request.renascerXpAMais(), 999, "O XP a mais vai de 0 a 999%.");
+        conferirGanho(request.ameacaPorRenascimento(), 99, "A ameaça por etapa vai de 0 a 99.");
+        conferirGanho(request.ameacaPorAscensao(), 99, "A ameaça por etapa vai de 0 a 99.");
+        conferirGanho(request.npcAtributosPorRenascimento(), 999, "Os atributos do NPC vão de 0 a 999.");
+        conferirGanho(request.npcBonusPorRenascimento(), 999, "Os bônus do NPC vão de 0 a 999.");
         Set<Long> dados = dadoRepository.findByJogoIdOrderByOrdemExibicao(jogoId).stream()
                 .map(DadoProspeccaoConfig::getId).collect(Collectors.toSet());
         List<EtapaRenascimento> renascimento = etapas(request.renascimento(), dados);
@@ -418,6 +442,25 @@ public class RegrasJogoService {
         }
         if (mudouGanho(request.renascerXpAMais(), regras.getRenascerXpAMais(), 0)) {
             regras.setRenascerXpAMais(request.renascerXpAMais());
+            mudou = true;
+        }
+        if (mudouGanho(request.ameacaPorRenascimento(), regras.getAmeacaPorRenascimento(),
+                EscadaPadrao.AMEACA_POR_RENASCIMENTO)) {
+            regras.setAmeacaPorRenascimento(request.ameacaPorRenascimento());
+            mudou = true;
+        }
+        if (mudouGanho(request.ameacaPorAscensao(), regras.getAmeacaPorAscensao(), EscadaPadrao.AMEACA_POR_ASCENSAO)) {
+            regras.setAmeacaPorAscensao(request.ameacaPorAscensao());
+            mudou = true;
+        }
+        if (mudouGanho(request.npcAtributosPorRenascimento(), regras.getNpcAtributosPorRenascimento(),
+                EscadaPadrao.NPC_ATRIBUTOS_POR_RENASCIMENTO)) {
+            regras.setNpcAtributosPorRenascimento(request.npcAtributosPorRenascimento());
+            mudou = true;
+        }
+        if (mudouGanho(request.npcBonusPorRenascimento(), regras.getNpcBonusPorRenascimento(),
+                EscadaPadrao.NPC_BONUS_POR_RENASCIMENTO)) {
+            regras.setNpcBonusPorRenascimento(request.npcBonusPorRenascimento());
             mudou = true;
         }
         return mudou;
@@ -472,7 +515,8 @@ public class RegrasJogoService {
                 regras.getGloriaPorCiclo(), regras.getGloriaParaAscender(),
                 regras.getGanhaCom20(), regras.getPerdeNoFim(),
                 regras.getRenascerDadoBase(), regras.getRenascerPontosVantagem(), regras.getRenascerPontosOutros(),
-                escada.renascerXpAMais());
+                escada.renascerXpAMais(), regras.getAmeacaPorRenascimento(), regras.getAmeacaPorAscensao(),
+                regras.getNpcAtributosPorRenascimento(), regras.getNpcBonusPorRenascimento());
     }
 
     private static List<EtapaExport> exportar(List<EtapaRenascimento> etapas, Map<Long, String> nomes) {
@@ -495,7 +539,8 @@ public class RegrasJogoService {
                 arquivo.gloriaPorCiclo(), arquivo.gloriaParaAscender(),
                 arquivo.ganhaCom20(), arquivo.perdeNoFim(),
                 arquivo.renascerDadoBase(), arquivo.renascerPontosVantagem(), arquivo.renascerPontosOutros(),
-                arquivo.renascerXpAMais()));
+                arquivo.renascerXpAMais(), arquivo.ameacaPorRenascimento(), arquivo.ameacaPorAscensao(),
+                arquivo.npcAtributosPorRenascimento(), arquivo.npcBonusPorRenascimento()));
     }
 
     private static List<EscadaRequest.Etapa> importar(List<EtapaExport> etapas, Map<String, Long> ids) {

@@ -35,7 +35,9 @@ public class RenascimentoRegra {
                          boolean ganhaCom20, boolean perdeNoFim,
                          int renascerDadoBase, int renascerPontosVantagem, int renascerPontosOutros,
                          /* Fora do padrao: vale 0 em jogo antigo e 10 em jogo novo */
-                         int renascerXpAMais) {
+                         int renascerXpAMais,
+                         int ameacaPorRenascimento, int ameacaPorAscensao,
+                         int npcAtributosPorRenascimento, int npcBonusPorRenascimento) {
     }
 
     private final RegrasJogoRepository regrasJogoRepository;
@@ -49,14 +51,22 @@ public class RenascimentoRegra {
                         && regras.getGloriaPorCiclo() == null && regras.getGloriaParaAscender() == null
                         && regras.getGanhaCom20() == null && regras.getPerdeNoFim() == null
                         && regras.getRenascerDadoBase() == null && regras.getRenascerPontosVantagem() == null
-                        && regras.getRenascerPontosOutros() == null,
+                        && regras.getRenascerPontosOutros() == null && regras.getAmeacaPorRenascimento() == null
+                        && regras.getAmeacaPorAscensao() == null && regras.getNpcAtributosPorRenascimento() == null
+                        && regras.getNpcBonusPorRenascimento() == null,
                 Objects.requireNonNullElse(regras.getGloriaPorCiclo(), EscadaPadrao.GLORIA_POR_CICLO),
                 Objects.requireNonNullElse(regras.getGloriaParaAscender(), EscadaPadrao.GLORIA_PARA_ASCENDER),
                 !Boolean.FALSE.equals(regras.getGanhaCom20()), !Boolean.FALSE.equals(regras.getPerdeNoFim()),
                 Objects.requireNonNullElse(regras.getRenascerDadoBase(), EscadaPadrao.RENASCER_DADO_BASE),
                 Objects.requireNonNullElse(regras.getRenascerPontosVantagem(), EscadaPadrao.RENASCER_PONTOS_VANTAGEM),
                 Objects.requireNonNullElse(regras.getRenascerPontosOutros(), EscadaPadrao.RENASCER_PONTOS_OUTROS),
-                Objects.requireNonNullElse(regras.getRenascerXpAMais(), 0));
+                Objects.requireNonNullElse(regras.getRenascerXpAMais(), 0),
+                Objects.requireNonNullElse(regras.getAmeacaPorRenascimento(), EscadaPadrao.AMEACA_POR_RENASCIMENTO),
+                Objects.requireNonNullElse(regras.getAmeacaPorAscensao(), EscadaPadrao.AMEACA_POR_ASCENSAO),
+                Objects.requireNonNullElse(regras.getNpcAtributosPorRenascimento(),
+                        EscadaPadrao.NPC_ATRIBUTOS_POR_RENASCIMENTO),
+                Objects.requireNonNullElse(regras.getNpcBonusPorRenascimento(),
+                        EscadaPadrao.NPC_BONUS_POR_RENASCIMENTO));
     }
 
     /** Etapa n, de 1 em diante. Acima da última vale a última: encurtar a escada não tira o dado de quem já passou. 0 ou escada vazia: nulo. */

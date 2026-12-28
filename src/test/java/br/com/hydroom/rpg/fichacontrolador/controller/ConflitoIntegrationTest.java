@@ -350,6 +350,24 @@ class ConflitoIntegrationTest extends ContratoMvcTestBase {
     }
 
     @Test
+    @DisplayName("Limite da diferença: regra sem o campo lê 10, 0 desliga e 101 é recusado")
+    void limiteDaDiferenca() throws Exception {
+        como(mestre, put(BASE + "/config", jogo.getId()).content(SEM_ATAQUE_MAGICO)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.config.limiteDiferenca").value(10));
+        sincronizar();
+        jdbc.update("UPDATE regras_jogo SET conflito = REPLACE(conflito, ',\"limiteDiferenca\":10', '') "
+                + "WHERE jogo_id = ?", jogo.getId());
+        como(mestre, get(BASE + "/config", jogo.getId())).andExpect(jsonPath("$.config.limiteDiferenca").value(10));
+
+        String comLimite = SEM_ATAQUE_MAGICO.replace("\"dadoMagia\":10}", "\"dadoMagia\":10,\"limiteDiferenca\":%d}");
+        como(mestre, put(BASE + "/config", jogo.getId()).content(comLimite.formatted(0))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.config.limiteDiferenca").value(0));
+        como(mestre, put(BASE + "/config", jogo.getId()).content(comLimite.formatted(101)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("O limite da diferença vai de 0 a 100; 0 desliga."));
+    }
+
+    @Test
     @DisplayName("Parte desligada recusa lutar, aplicar e gravar regras; ler e desfazer continuam")
     void parteDesligada() throws Exception {
         Long aplicado = lutar(umContraUm());

@@ -50,8 +50,8 @@ class PapeisDeAtributoTest extends ContratoMvcTestBase {
     @Autowired private JdbcTemplate jdbc;
 
     /** Retrato tirado do código de antes dos papéis: VIG 14 = 14 base + 3 item - 2 condição - 1 peso. */
-    private static final String HOJE = "FOR:10 AGI:30 VIG:14 SAB:12 INTU:5 INT:10 AST:10 | vida 17 | essencia 14 "
-            + "| carga 80 | vida[Nível=1; Couraça=6; Vigor=14 {VIG {VIG=14}}; Excesso de peso=-4] "
+    private static final String HOJE = "FOR:10 AGI:30 VIG:14 SAB:12 INTU:5 INT:10 AST:10 | vida 32 | essencia 14 "
+            + "| carga 80 | vida[Nível=1; Couraça=6; Vigor=14 {VIG {VIG=14}}; Excesso de peso=-4; Vida inicial=15] "
             + "essencia[Nível=1; (Vigor + Sabedoria) / 2=13 {(VIG + SAB) / 2 {SAB=12, VIG=14}}]";
 
     private Long fichaId;

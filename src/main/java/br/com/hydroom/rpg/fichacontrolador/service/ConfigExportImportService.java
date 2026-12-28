@@ -493,7 +493,8 @@ public class ConfigExportImportService {
                 partes.entregaHabilidade(),
                 regrasConflitoService.configGravada(jogoId),
                 partes.jogadoresPassamItens(),
-                partes.renascidoCumpreNivelDoItem());
+                partes.renascidoCumpreNivelDoItem(),
+                partes.vidaInicial());
 
         log.info("Configurações exportadas do jogo ID={}", jogoId);
         return new ConfigExportResponse(
@@ -1020,7 +1021,8 @@ public class ConfigExportImportService {
                         regras.danoExcedenteContinua(),
                         regras.entregaHabilidade(),
                         regras.jogadoresPassamItens(),
-                        regras.renascidoCumpreNivelDoItem()));
+                        regras.renascidoCumpreNivelDoItem(),
+                        regras.vidaInicial()));
         if (regras.faixasCarga() != null) {
             importarFaixas(jogoId, regras.faixasCarga());
         }

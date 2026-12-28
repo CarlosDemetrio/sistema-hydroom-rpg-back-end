@@ -21,5 +21,6 @@ public record RegrasJogoResponse(boolean usaDanoPorMembro, boolean danoMembroAfe
                                  boolean danoExcedenteContinua,
                                  EntregaHabilidade entregaHabilidade,
                                  boolean jogadoresPassamItens,
-                                 boolean renascidoCumpreNivelDoItem) {
+                                 boolean renascidoCumpreNivelDoItem,
+                                 int vidaInicial) {
 }

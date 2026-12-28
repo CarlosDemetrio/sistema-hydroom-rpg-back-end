@@ -430,12 +430,12 @@ class FichaEfeitosCalculationIntegrationTest {
                 .as("valorPorNivel(5) * nivelVantagem(4) deve resultar em vt=20")
                 .isEqualTo(20);
 
-        // vidaTotal = vigTotal + ficha.nivel(5) + vt(20) + renascimentos(0) + outros(0)
+        // vidaTotal = inicial(15) + vigTotal + ficha.nivel(5) + vt(20) + renascimentos(0) + outros(0)
         // VIG: base=20, nivel=4, outros=0 (sem raca) => total=24
         int vigTotal = buscarFichaAtributoPorAbreviacao("VIG").getTotal();
         assertThat(fichaVida.getVidaTotal())
-                .as("vidaTotal = vig(%d) + nivel(5) + vt(20) + renascimentos(0) + outros(0)".formatted(vigTotal))
-                .isEqualTo(vigTotal + 5 + 20 + 0 + 0);
+                .as("vidaTotal = 15 + vig(%d) + nivel(5) + vt(20) + renascimentos(0) + outros(0)".formatted(vigTotal))
+                .isEqualTo(15 + vigTotal + 5 + 20 + 0 + 0);
     }
 
     @Test

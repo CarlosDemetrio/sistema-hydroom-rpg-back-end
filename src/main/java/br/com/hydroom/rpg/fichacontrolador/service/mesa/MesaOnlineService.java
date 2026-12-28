@@ -35,6 +35,11 @@ import java.util.UUID;
 public class MesaOnlineService {
 
     static final int HORAS_SEM_NADA = 12;
+
+    /** Mesa sem encerrar só vale com acontecimento depois deste instante. */
+    public static LocalDateTime limiteDeValidade() {
+        return agora().minusHours(HORAS_SEM_NADA);
+    }
     private static final String ENCERRADA = "A mesa online está encerrada.";
 
     private final MesaOnlineRepository mesaRepository;
@@ -214,7 +219,7 @@ public class MesaOnlineService {
 
     static boolean valendo(MesaOnline mesa) {
         return mesa.getEncerradaEm() == null
-                && mesa.getUltimaVisivelEm().isAfter(agora().minusHours(HORAS_SEM_NADA));
+                && mesa.getUltimaVisivelEm().isAfter(limiteDeValidade());
     }
 
     /** No microssegundo do banco: a hora devolvida é igual à relida. */

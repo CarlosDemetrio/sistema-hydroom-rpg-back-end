@@ -40,6 +40,7 @@ import br.com.hydroom.rpg.fichacontrolador.repository.JogoParticipanteRepository
 import br.com.hydroom.rpg.fichacontrolador.repository.MesaPresencaRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.UsuarioRepository;
 import br.com.hydroom.rpg.fichacontrolador.service.AuthorizationService;
+import br.com.hydroom.rpg.fichacontrolador.service.FichaImagemService;
 import br.com.hydroom.rpg.fichacontrolador.service.JogoService;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.CanalEventos;
 import lombok.RequiredArgsConstructor;
@@ -89,6 +90,7 @@ public class MesaLeitura {
     private final AuthorizationService autorizacao;
     private final JogoService jogoService;
     private final CanalEventos canal;
+    private final FichaImagemService fichaImagemService;
 
     /** Uma presença de quem continua aprovado no jogo, já com o que as duas telas mostram. */
     private record Presente(MesaPresenca presenca, Usuario usuario, String nome, boolean mestre, boolean fora) {
@@ -110,10 +112,12 @@ public class MesaLeitura {
         boolean entrei = minha != null;
         boolean queroRolar = entrei && minha.getQuerRolarEm() != null;
         JogadasResponse pagina = pagina(mesa.getId(), mestre, null, eu);
+        Map<Long, String> imagens = imagens(presentes, mestre, eu);
 
         if (mestre) {
             var pessoas = presentes.stream()
-                    .map(p -> new MesaDoMestreResponse.Pessoa(p.nome(), null, p.usuario().urlDaFotoPequena(),
+                    .map(p -> new MesaDoMestreResponse.Pessoa(p.nome(), imagens.get(p.presenca().getFichaId()),
+                            p.usuario().urlDaFotoPequena(),
                             p.mestre(), p.usuario().getId().equals(eu), p.fora(), p.presenca().getFichaId(),
                             p.usuario().getNome(), p.presenca().getQuerRolarEm() != null))
                     .toList();
@@ -122,11 +126,29 @@ public class MesaLeitura {
                     pedidos(mesa.getId()), danosSemJogada(mesa.getId()));
         }
         var pessoas = presentes.stream()
-                .map(p -> new MesaDoJogadorResponse.Pessoa(p.nome(), null, p.usuario().urlDaFotoPequena(),
+                .map(p -> new MesaDoJogadorResponse.Pessoa(p.nome(), imagens.get(p.presenca().getFichaId()),
+                        p.usuario().urlDaFotoPequena(),
                         p.mestre(), p.usuario().getId().equals(eu), p.fora()))
                 .toList();
         return new MesaDoJogadorResponse(true, mesa.getCodigo(), mesa.isRolagemLivre(), entrei, queroRolar,
                 pessoas, chamadas(mesa.getId(), eu), pagina.jogadas(), pagina.temMais());
+    }
+
+    /**
+     * O endereço da miniatura do avatar, por ficha. Ao jogador não vai a imagem só do Mestre nem a de NPC
+     * que ele não enxerga.
+     */
+    private Map<Long, String> imagens(List<Presente> presentes, boolean mestre, Long eu) {
+        List<Long> ids = presentes.stream().map(p -> p.presenca().getFichaId()).filter(Objects::nonNull).distinct()
+                .toList();
+        Set<Long> escondidas = mestre ? Set.of() : fichaRepository.findAllById(ids).stream()
+                .filter(f -> f.isNpc() && !fichaImagemService.jogadorVeNpc(f.getId(), eu))
+                .map(Ficha::getId)
+                .collect(Collectors.toSet());
+        return fichaImagemService.avatares(ids, id -> mestre).entrySet().stream()
+                .filter(avatar -> !escondidas.contains(avatar.getKey()))
+                .collect(Collectors.toMap(Map.Entry::getKey, avatar -> "/api/v1/fichas/" + avatar.getKey()
+                        + "/imagens/" + avatar.getValue() + "/arquivo?tamanho=miniatura"));
     }
 
     /** As das fichas de quem lê, ainda sem jogada, da mais antiga para a mais nova. */

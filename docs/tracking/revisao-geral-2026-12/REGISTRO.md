@@ -1094,3 +1094,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - 28/12: FE-225 aceito (Sanhaço, feat/fe-225-numero-edicao; teste antigo das gavetas acertado). 1679 testes verdes. Falta conferir na tela com o servidor novo (concedidaPor). Espera o FE-226 para juntar no lote 23.
 - 28/12: FE-230D (737fa9ad, Coleirinho) aceito, 165 testes; ao juntar com o C, apagar pessoas-da-mesa e o spec. Saíra estava parada num ng build travado; avisada.
 - 28/12: FE-226 aceito (Saíra, 628 testes). LOTE 23 juntado: telas fix/fe-juncao-23 8ce0f5ea (FE-225 + FE-226), servidor fix/be-143-acertos d4e7a467. Ensaio com Azulão (tarefa-ensaio23.md). Publicar: servidor e telas juntos.
+- 28/12: dono: "a ficha tem que ficar de fácil acesso" com a mesa aberta. Cardeal (Opus) desenha a troca ficha/mesa do jogador: pacote FE-230E (ONLINE-3E.md), entra sobre o FE-230C e antes de publicar a etapa 3. Pergunta aberta ao dono: aviso de mesa aberta e jogadas num canal do Discord.

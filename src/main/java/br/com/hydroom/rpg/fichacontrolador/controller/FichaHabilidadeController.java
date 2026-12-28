@@ -1,6 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.controller;
 
 import br.com.hydroom.rpg.fichacontrolador.dto.request.FichaHabilidadeRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.HabilidadesEmLoteRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaHabilidadeResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.HabilidadeProgressaoResponse;
 import br.com.hydroom.rpg.fichacontrolador.mapper.FichaHabilidadeMapper;
@@ -53,6 +54,14 @@ public class FichaHabilidadeController {
             @PathVariable Long fichaId, @Valid @RequestBody FichaHabilidadeRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(mapper.toResponse(service.adicionar(fichaId, request)));
+    }
+
+    @PostMapping("/lote")
+    @PreAuthorize("hasRole('MESTRE')")
+    @Operation(summary = "Pôr várias de uma vez, da lista ou próprias (Apenas MESTRE)")
+    public ResponseEntity<List<FichaHabilidadeResponse>> porEmLote(
+            @PathVariable Long fichaId, @Valid @RequestBody HabilidadesEmLoteRequest request) {
+        return ResponseEntity.ok(service.porEmLote(fichaId, request).stream().map(mapper::toResponse).toList());
     }
 
     @PutMapping("/{id}")

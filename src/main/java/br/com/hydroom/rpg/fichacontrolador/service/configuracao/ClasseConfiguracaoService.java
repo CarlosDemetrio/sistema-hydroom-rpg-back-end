@@ -19,6 +19,7 @@ import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoClasseReposito
 import br.com.hydroom.rpg.fichacontrolador.repository.BonusConfigRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoRacaRepository;
 import lombok.extern.slf4j.Slf4j;
+import org.hibernate.Hibernate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -170,6 +171,24 @@ public class ClasseConfiguracaoService extends AbstractConfiguracaoService<Class
         return salvo;
     }
 
+    @Transactional
+    public ClasseBonus mudarBonus(Long classeId, Long classeBonusId, BigDecimal valorPorNivel) {
+        if (valorPorNivel.signum() == 0) {
+            throw new BusinessException("Informe um valor diferente de zero");
+        }
+        ClasseBonus cb = classeBonusRepository.findById(classeBonusId)
+            .orElseThrow(() -> new ResourceNotFoundException("ClasseBonus", classeBonusId));
+        if (!cb.getClasse().getId().equals(classeId)) {
+            throw new ValidationException("Bônus não pertence à classe informada.");
+        }
+        Long jogoId = cb.getClasse().getJogo().getId();
+        cb.setValorPorNivel(valorPorNivel);
+        Hibernate.initialize(cb.getBonus()); // a resposta leva o nome, já fora da transação
+        recalculoFichas.recalcular(jogoId);
+        eventos.regras(jogoId);
+        return cb;
+    }
+
     public List<ClasseBonus> listarBonus(Long classeId) {
         return classeBonusRepository.findByClasseIdWithBonusConfig(classeId);
     }
@@ -206,6 +225,22 @@ public class ClasseConfiguracaoService extends AbstractConfiguracaoService<Class
         recalculoFichas.recalcular(classe.getJogo().getId());
         eventos.regras(classe.getJogo().getId());
         return salvo;
+    }
+
+    /** O recálculo sobrescreve o valor na ficha, inclusive com zero. */
+    @Transactional
+    public ClasseAptidaoBonus mudarAptidaoBonus(Long classeId, Long classeAptidaoBonusId, Integer bonus) {
+        ClasseAptidaoBonus cab = classeAptidaoBonusRepository.findById(classeAptidaoBonusId)
+            .orElseThrow(() -> new ResourceNotFoundException("ClasseAptidaoBonus", classeAptidaoBonusId));
+        if (!cab.getClasse().getId().equals(classeId)) {
+            throw new ValidationException("Bônus de aptidão não pertence à classe informada.");
+        }
+        Long jogoId = cab.getClasse().getJogo().getId();
+        cab.setBonus(bonus);
+        Hibernate.initialize(cab.getAptidao());
+        recalculoFichas.recalcular(jogoId);
+        eventos.regras(jogoId);
+        return cab;
     }
 
     public List<ClasseAptidaoBonus> listarAptidaoBonus(Long classeId) {

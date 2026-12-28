@@ -2,7 +2,9 @@ package br.com.hydroom.rpg.fichacontrolador.service;
 
 import br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.FichaHabilidadeRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.HabilidadesEmLoteRequest;
 import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
+import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.model.Ficha;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaHabilidade;
@@ -19,8 +21,13 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 /** Habilidades do personagem. Quem lê e escreve segue as regras do estado de combate. */
 @Service
@@ -38,6 +45,7 @@ public class FichaHabilidadeService {
     private final Eventos eventos;
     private final HabilidadeProgressaoService progressao;
     private final AuthorizationService authz;
+    private final HabilidadeConfigService cadastro;
 
     /** {@code podeAdicionar} vale para a lista do jogo. */
     public record Progressao(EntregaHabilidade entrega, boolean podeAdicionar,
@@ -84,6 +92,110 @@ public class FichaHabilidadeService {
         return gravada;
     }
 
+    /** Só o Mestre. Tudo ou nada: qualquer recusa desfaz o pedido inteiro. Devolve a lista final. */
+    @Transactional
+    public List<FichaHabilidade> porEmLote(Long fichaId, HabilidadesEmLoteRequest request) {
+        Ficha ficha = paraMudar(fichaId);
+        Long jogoId = ficha.getJogo().getId();
+        if (!authz.isMestreNoJogo(jogoId)) {
+            throw new ForbiddenException("Só o Mestre põe várias habilidades de uma vez.");
+        }
+        List<HabilidadeConfig> pedidas = request.habilidadeConfigIds().stream().distinct()
+                .map(id -> doJogo(id, jogoId))
+                .sorted(Comparator.comparingInt(c -> HabilidadeProgressaoService.corrente(c).size()))
+                .toList();
+        Map<Long, String> antes = retrato(repository.findByFichaIdComConfig(fichaId));
+
+        if (request.soEstas()) {
+            tirarAsDeFora(fichaId, pedidas);
+        }
+        List<Long> ids = pedidas.stream().map(HabilidadeConfig::getId).toList();
+        for (HabilidadeConfig config : pedidas) {
+            List<FichaHabilidade> atuais = repository.findByFichaIdComConfig(fichaId);
+            if (atuais.stream().noneMatch(h -> jaCoberta(h, config, ids))) {
+                porDaLista(ficha, config.getId(), atuais);
+            }
+        }
+        for (HabilidadesEmLoteRequest.Propria propria : request.proprias()) {
+            porPropria(ficha, propria);
+        }
+
+        List<FichaHabilidade> depois = repository.findByFichaIdComConfig(fichaId);
+        avisarDoLote(ficha, antes, retrato(depois));
+        return depois;
+    }
+
+    /** A anterior de uma pedida fica: a evolução toma a linha dela. */
+    private void tirarAsDeFora(Long fichaId, List<HabilidadeConfig> pedidas) {
+        Set<Long> ficam = new HashSet<>();
+        pedidas.forEach(c -> HabilidadeProgressaoService.corrente(c).forEach(a -> ficam.add(a.getId())));
+        repository.findByFichaIdComConfig(fichaId).stream()
+                .filter(h -> !h.daPropriaFicha() && !ficam.contains(h.getHabilidadeConfig().getId()))
+                .forEach(h -> {
+                    h.delete();
+                    repository.save(h);
+                });
+    }
+
+    /** A ficha já tem esta, ou uma posterior que também foi pedida. */
+    private static boolean jaCoberta(FichaHabilidade linha, HabilidadeConfig config, List<Long> pedidas) {
+        if (linha.daPropriaFicha()) {
+            return false;
+        }
+        HabilidadeConfig daLinha = linha.getHabilidadeConfig();
+        return daLinha.getId().equals(config.getId()) || pedidas.contains(daLinha.getId())
+                && HabilidadeProgressaoService.corrente(daLinha).stream().anyMatch(c -> c.getId().equals(config.getId()));
+    }
+
+    /** Pula o nome que a ficha já tem: repetir o pedido não duplica. */
+    private void porPropria(Ficha ficha, HabilidadesEmLoteRequest.Propria propria) {
+        String nome = propria.nome().trim();
+        List<FichaHabilidade> atuais = repository.findByFichaIdComConfig(ficha.getId());
+        if (atuais.stream().anyMatch(h -> h.nomeVigente().equalsIgnoreCase(nome))) {
+            return;
+        }
+        if (!propria.guardarNoJogo()) {
+            criarPropria(ficha, new FichaHabilidadeRequest(null, nome, propria.danoEfeito(), propria.descricao(),
+                    propria.custoEssencia()), atuais);
+            return;
+        }
+        HabilidadeConfig noJogo = cadastro.criar(HabilidadeConfig.builder()
+                .jogo(ficha.getJogo())
+                .nome(nome)
+                .danoEfeito(preenchido(propria.danoEfeito()))
+                .descricao(preenchido(propria.descricao()))
+                .custoEssencia(propria.custoEssencia())
+                .ordemExibicao(0)
+                .build());
+        porDaLista(ficha, noJogo.getId(), atuais);
+    }
+
+    private static Map<Long, String> retrato(List<FichaHabilidade> linhas) {
+        Map<Long, String> retrato = new LinkedHashMap<>();
+        linhas.forEach(h -> retrato.put(h.getId(), h.nomeVigente()));
+        return retrato;
+    }
+
+    private void avisarDoLote(Ficha ficha, Map<Long, String> antes, Map<Long, String> depois) {
+        long postas = depois.entrySet().stream().filter(e -> !e.getValue().equals(antes.get(e.getKey()))).count();
+        long tiradas = antes.keySet().stream().filter(id -> !depois.containsKey(id)).count();
+        if (postas > 0) {
+            eventos.ficha(ficha, Parte.FICHA, "pôs " + quantas(postas));
+        } else if (tiradas > 0) {
+            eventos.ficha(ficha, Parte.FICHA, "tirou " + quantas(tiradas));
+        }
+    }
+
+    private static String quantas(long n) {
+        return n == 1 ? "1 habilidade" : n + " habilidades";
+    }
+
+    private HabilidadeConfig doJogo(Long configId, Long jogoId) {
+        return configRepository.findById(configId)
+                .filter(c -> c.getJogo().getId().equals(jogoId))
+                .orElseThrow(() -> new BusinessException(ValidationMessages.Habilidade.DE_OUTRO_JOGO));
+    }
+
     private FichaHabilidade criarPropria(Ficha ficha, FichaHabilidadeRequest request, List<FichaHabilidade> atuais) {
         recusarFichaCheia(atuais);
         FichaHabilidade nova = FichaHabilidade.builder().ficha(ficha).build();
@@ -92,9 +204,7 @@ public class FichaHabilidadeService {
     }
 
     private FichaHabilidade porDaLista(Ficha ficha, Long configId, List<FichaHabilidade> atuais) {
-        HabilidadeConfig config = configRepository.findById(configId)
-                .filter(c -> c.getJogo().getId().equals(ficha.getJogo().getId()))
-                .orElseThrow(() -> new BusinessException(ValidationMessages.Habilidade.DE_OUTRO_JOGO));
+        HabilidadeConfig config = doJogo(configId, ficha.getJogo().getId());
         if (atuais.stream().anyMatch(h -> !h.daPropriaFicha()
                 && h.getHabilidadeConfig().getId().equals(config.getId()))) {
             throw new BusinessException(ValidationMessages.Habilidade.REPETIDA);

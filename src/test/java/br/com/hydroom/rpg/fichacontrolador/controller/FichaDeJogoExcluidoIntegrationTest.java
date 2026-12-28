@@ -166,6 +166,7 @@ class FichaDeJogoExcluidoIntegrationTest {
 
     /** Corpo válido, para o pedido passar da validação e chegar à ficha. */
     private String corpo(String rota) {
+        if (rota.endsWith("/gastar")) return "{\"quantidade\":1}";
         if (rota.endsWith("/durabilidade")) return "{\"decremento\":1}";
         if (rota.contains("/efeitos")) return "{\"alvo\":\"VIDA\",\"valor\":1,\"nome\":\"Bom\"}";
         return "{}";

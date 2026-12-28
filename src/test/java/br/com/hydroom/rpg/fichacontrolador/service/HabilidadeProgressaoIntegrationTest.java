@@ -26,6 +26,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.EntregaHabilidade;
 import tools.jackson.databind.ObjectMapper;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.ConcederXpRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.FichaHabilidadeRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.HabilidadesEmLoteRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.UpdateFichaRequest;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaHabilidade;
 import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoNivelRepository;
@@ -410,6 +411,79 @@ class HabilidadeProgressaoIntegrationTest {
         sincronizar();
 
         assertThat(nomes()).containsExactly("Faísca");
+    }
+
+    @Test
+    @DisplayName("Lote no NPC de nível 12 com a regra padrão: fica com exatamente as que foram mandadas")
+    void loteNoNpcComARegraPadrao() {
+        HabilidadeConfig inicial = noCadastro("Golpe Firme", 1, null, guerreiro);
+        HabilidadeConfig meio = noCadastro("Entrar na Frente", 5, null, guerreiro);
+        HabilidadeConfig alta = noCadastro("Muralha", 12, null, guerreiro);
+        noCadastro("Tempestade", 13, null, guerreiro);
+        Long npc = npcNoNivel(12);
+        assertThat(nomes(npc)).containsExactly(inicial.getNome());
+
+        naFicha.porEmLote(npc, lote(true, inicial, meio, alta));
+        sincronizar();
+
+        assertThat(nomes(npc)).containsExactlyInAnyOrder("Golpe Firme", "Entrar na Frente", "Muralha");
+    }
+
+    @Test
+    @DisplayName("Lote com SOZINHA: a que não veio sai; a anterior e a evolução juntas ficam na evolução")
+    void loteTiraAsDeFora() {
+        HabilidadeConfig firme = noCadastro("Golpe Firme", 1, null, guerreiro);
+        HabilidadeConfig quebra = noCadastro("Golpe Quebra-Guarda", 8, firme, guerreiro);
+        HabilidadeConfig deFora = noCadastro("Assobio", null, null);
+        entrega(EntregaHabilidade.SOZINHA);
+        Long npc = npcNoNivel(1);
+        naFicha.adicionar(npc, daLista(deFora));
+        sincronizar();
+
+        // A evolução vem primeiro no pedido: a ordem da corrente é que manda
+        naFicha.porEmLote(npc, lote(true, quebra, firme));
+        sincronizar();
+        naFicha.porEmLote(npc, lote(true, quebra, firme));
+        sincronizar();
+
+        assertThat(naFicha.listar(npc)).singleElement().satisfies(h -> {
+            assertThat(h.nomeVigente()).isEqualTo("Golpe Quebra-Guarda");
+            assertThat(h.getAnteriores()).containsExactly("Golpe Firme");
+        });
+    }
+
+    @Test
+    @DisplayName("Lote só com a evolução: a linha da anterior é trocada, não apagada")
+    void loteTrocaALinhaDaAnterior() {
+        HabilidadeConfig firme = noCadastro("Golpe Firme", 1, null, guerreiro);
+        HabilidadeConfig quebra = noCadastro("Golpe Quebra-Guarda", 8, firme, guerreiro);
+        Long npc = npcNoNivel(8);
+        Long linha = naFicha.listar(npc).getFirst().getId();
+
+        naFicha.porEmLote(npc, lote(true, quebra));
+        sincronizar();
+
+        assertThat(naFicha.listar(npc)).singleElement().satisfies(h -> {
+            assertThat(h.getId()).isEqualTo(linha);
+            assertThat(h.getAnteriores()).containsExactly("Golpe Firme");
+        });
+    }
+
+    private Long npcNoNivel(int nivel) {
+        Long npc = fichaService.criar(new CreateFichaRequest(
+                jogo.getId(), "Vilão", null, null, guerreiro.getId(), null, null, null, true)).getId();
+        entityManager.find(Ficha.class, npc).setNivel(nivel);
+        sincronizar();
+        return npc;
+    }
+
+    private List<String> nomes(Long fichaId) {
+        return naFicha.listar(fichaId).stream().map(FichaHabilidade::nomeVigente).toList();
+    }
+
+    private static HabilidadesEmLoteRequest lote(boolean soEstas, HabilidadeConfig... quais) {
+        return new HabilidadesEmLoteRequest(
+                java.util.Arrays.stream(quais).map(HabilidadeConfig::getId).toList(), List.of(), soEstas);
     }
 
     private long xpDoNivel(int nivel) {

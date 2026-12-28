@@ -161,6 +161,31 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
     }
 
     @Test
+    @DisplayName("habilidades em lote: só o que é guardado no jogo soma a versão, uma por pedido")
+    void habilidadesEmLote() throws Exception {
+        Long npc = id(mestre, post("/api/v1/jogos/{j}/npcs", jogo.getId())
+                .content("{\"jogoId\":%d,\"nome\":\"Vilão\"}".formatted(jogo.getId())));
+        String url = "/api/v1/fichas/{f}/habilidades/lote";
+        long antes = versao();
+
+        pedir(mestre, post(url, npc).content(("{\"habilidadeConfigIds\":[%d],\"soEstas\":true,\"proprias\":"
+                + "[{\"nome\":\"Só dele\",\"guardarNoJogo\":false}]}").formatted(umId("habilidade_config"))));
+        assertThat(versao()).isEqualTo(antes);
+        assertThat(enviados()).singleElement().asString().startsWith("ficha").contains("habilidade");
+
+        String corpo = pedir(mestre, post(url, npc).content("{\"habilidadeConfigIds\":[],\"soEstas\":false,"
+                + "\"proprias\":[{\"nome\":\"Zz um\",\"guardarNoJogo\":true},"
+                + "{\"nome\":\"Zz dois\",\"guardarNoJogo\":true}]}"));
+        assertThat(corpo).contains("Só dele", "Zz um", "Zz dois");
+        assertThat(versao()).isEqualTo(antes + 1);
+        assertThat(enviados()).contains("regras [dono, mestre, outro] O Mestre mudou as regras do jogo")
+                .anyMatch(e -> e.startsWith("ficha") && e.endsWith("O Mestre pôs 2 habilidades"));
+
+        pedir(mestre, post(url, npc).content("{\"habilidadeConfigIds\":[],\"soEstas\":false,\"proprias\":[]}"));
+        assertThat(enviados()).isEmpty();
+    }
+
+    @Test
     @DisplayName("aptidão com condições: criar, trocar e limpar somam uma versão cada")
     void aptidaoComCondicoes() throws Exception {
         String condicao = "[{\"grupo\":0,\"tipo\":\"NIVEL\",\"valorMinimo\":%d}]";
@@ -188,9 +213,11 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
 
         Long vinculo = cria(post(API + "classes/{c}/bonus", classe)
                 .content("{\"bonusId\":%d,\"valorPorNivel\":1}".formatted(umId("bonus_config"))));
+        grava(put(API + "classes/{c}/bonus/{v}", classe, vinculo).content("{\"valorPorNivel\":2}"));
         grava(delete(API + "classes/{c}/bonus/{v}", classe, vinculo));
         vinculo = cria(post(API + "classes/{c}/aptidao-bonus", classe)
                 .content("{\"aptidaoId\":%d,\"bonus\":1}".formatted(umId("aptidao_config"))));
+        grava(put(API + "classes/{c}/aptidao-bonus/{v}", classe, vinculo).content("{\"bonus\":2}"));
         grava(delete(API + "classes/{c}/aptidao-bonus/{v}", classe, vinculo));
         vinculo = cria(post(API + "classes/{c}/equipamentos-iniciais", classe)
                 .content("{\"itemConfigId\":%d,\"obrigatorio\":true}".formatted(item)));
@@ -217,6 +244,7 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
         grava(put(API + "racas/{r}/aparencia", raca).content("{\"alturaMax\":200}"));
         vinculo = cria(post(API + "racas/{r}/bonus-atributos", raca)
                 .content("{\"atributoId\":%d,\"bonus\":1}".formatted(umId("atributo_config"))));
+        grava(put(API + "racas/{r}/bonus-atributos/{v}", raca, vinculo).content("{\"bonus\":2}"));
         grava(delete(API + "racas/{r}/bonus-atributos/{v}", raca, vinculo));
         vinculo = cria(post(API + "racas/{r}/classes-permitidas", raca)
                 .content("{\"classeId\":%d}".formatted(classe)));
@@ -426,6 +454,8 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
                 "TabelaNpcService.salvar",
                 "BonusConfiguracaoService.criar",
                 "CategoriaVantagemService.criar",
+                "ClasseConfiguracaoService.mudarBonus",
+                "ClasseConfiguracaoService.mudarAptidaoBonus",
                 "ClasseConfiguracaoService.adicionarAptidaoBonus",
                 "ClasseConfiguracaoService.adicionarBonus",
                 "ClasseConfiguracaoService.criar",
@@ -468,6 +498,7 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
                 "MoedaConfigService.deletar",
                 "NpcDificuldadeConfiguracaoService.criar",
                 "PresencaConfiguracaoService.criar",
+                "RacaConfiguracaoService.mudarBonusAtributo",
                 "RacaConfiguracaoService.atualizarAparencia",
                 "RacaConfiguracaoService.adicionarBonusAtributo",
                 "RacaConfiguracaoService.criar",

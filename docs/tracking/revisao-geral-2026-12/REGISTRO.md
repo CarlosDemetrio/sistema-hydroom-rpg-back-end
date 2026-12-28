@@ -1065,3 +1065,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - 28/12: BE-142A (540c9be5, o Mestre chama) revisado no código e aceito: não chamado recebe 404 igual a chamada inexistente, dificuldade só para o Mestre, repetir o envio devolve a mesma jogada. Juazeiro segue no BE-142B e no BE-141C.
 - 28/12: FE-221 (6469d570, cadastros do Mestre) revisado e aceito. Lote 20 começa em fix/fe-juncao-14 (worktree wt-fe-cadastros), sobre 43adc070; falta entrar o FE-210. Lote 19 segue em ensaio, sem mudança.
 - 28/12 9h35: pausa pedida pelo dono até as 13h. Tudo guardado em commits locais; ver RETOMADA.md.
+- 28/12 13h56: retomada. Dono pediu revisão das vantagens (mais opções, bônus e custos): Murici (Opus) em achados/VANTAGENS.md; amostra de 12 antes da massa.

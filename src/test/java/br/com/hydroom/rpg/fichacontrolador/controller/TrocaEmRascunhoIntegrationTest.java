@@ -5,7 +5,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.is;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -54,7 +54,7 @@ class TrocaEmRascunhoIntegrationTest extends ContratoMvcTestBase {
         preencherAparencia(ficha);
         como(jogador, put("/api/v1/fichas/{f}/completar", ficha))
                 .andExpect(status().isUnprocessableEntity())
-                .andExpect(jsonPath("$.message", containsString("Retire 4")));
+                .andExpect(jsonPath("$.message", is("Faltam 4 pontos de atributo.")));
 
         como(jogador, put("/api/v1/fichas/{f}/atributos", ficha).content(atributos.formatted(pontos - 4)))
                 .andExpect(status().isOk());
@@ -92,6 +92,6 @@ class TrocaEmRascunhoIntegrationTest extends ContratoMvcTestBase {
         preencherAparencia(ficha);
         como(jogador, put("/api/v1/fichas/{f}/completar", ficha))
                 .andExpect(status().isUnprocessableEntity())
-                .andExpect(jsonPath("$.message", containsString("Retire " + pontos)));
+                .andExpect(jsonPath("$.message", is("Faltam " + pontos + " pontos de aptidão.")));
     }
 }

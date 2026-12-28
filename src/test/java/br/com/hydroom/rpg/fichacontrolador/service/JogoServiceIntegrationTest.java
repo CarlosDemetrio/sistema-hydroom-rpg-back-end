@@ -659,16 +659,16 @@ class JogoServiceIntegrationTest {
         assertThat(tipos)
             .hasSize(2)
             .extracting("nome")
-            .containsExactlyInAnyOrder("FISICA", "MENTAL");
+            .containsExactlyInAnyOrder("Física", "Mental");
 
         // Assert - Verificar distribuição de aptidões
         var tipoFisica = tipos.stream()
-            .filter(t -> t.getNome().equals("FISICA"))
+            .filter(t -> t.getNome().equals("Física"))
             .findFirst()
             .orElseThrow();
 
         var tipoMental = tipos.stream()
-            .filter(t -> t.getNome().equals("MENTAL"))
+            .filter(t -> t.getNome().equals("Mental"))
             .findFirst()
             .orElseThrow();
 

@@ -283,7 +283,7 @@ class RenascimentoRegraIntegrationTest {
     }
 
     @Test
-    @DisplayName("NPC: só o Mestre define; o jogador que o vê não recebe os dois campos")
+    @DisplayName("NPC: só o Mestre define; o jogador que o vê não lê a ficha e o ADMIN não recebe os dois campos")
     void npc() {
         Ficha npc = fichaService.criar(new CreateFichaRequest(
                 jogo.getId(), "Guarda", null, null, null, null, null, null, true));
@@ -295,8 +295,12 @@ class RenascimentoRegraIntegrationTest {
         assertThat(resumoService.getResumo(npc.getId()).numeroSorte()).isEqualTo(4);
 
         autenticarComo(jogador);
+        assertThatThrownBy(() -> resumoService.getResumo(npc.getId())).isInstanceOf(ForbiddenException.class);
+        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(
+                jogador.getEmail(), null, List.of(new SimpleGrantedAuthority("ROLE_ADMIN"))));
         assertThat(resumoService.getResumo(npc.getId()).numeroSorte()).isNull();
         assertThat(resumoService.getResumo(npc.getId()).renascimento()).isNull();
+        autenticarComo(jogador);
         assertThatThrownBy(() -> fichaService.definirNumeroSorte(npc.getId(), 5))
                 .isInstanceOf(ForbiddenException.class);
     }

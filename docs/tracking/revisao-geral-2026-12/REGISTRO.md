@@ -1062,3 +1062,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - 28/12: FE-217B (6fa06f95) e FE-217D (3cf3b957) revisados e aceitos. Carnaúba no FE-217C, Buriti no FE-218A.
 - 28/12: FE-210 entregue (a7582fe5), em revisão com Aroeirinha (Opus).
 - 28/12: revisão do FE-210: 2 graves, 3 médios, 4 leves (achados/REV-FE-210.md); voltou à Graviola.
+- 28/12: BE-142A (540c9be5, o Mestre chama) revisado no código e aceito: não chamado recebe 404 igual a chamada inexistente, dificuldade só para o Mestre, repetir o envio devolve a mesma jogada. Juazeiro segue no BE-142B e no BE-141C.

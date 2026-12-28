@@ -55,6 +55,22 @@ class TabelaNpcServiceIntegrationTest extends ContratoMvcTestBase {
     }
 
     @Test
+    @DisplayName("A dificuldade não multiplica a parte do renascimento; o foco e a defesa mais alta recebem o bônus")
+    void parteFixaEDivisao() throws Exception {
+        atualizar("Médio (Físico)", "{\"percentual\":200}").andExpect(status().isOk());
+        // 3ª ascensão no 20: 125 fixos + 2 x 69 atributos (mais 1 de mínimo em cada um) e 100 + 2 x 56 de Glória
+        String dobro = valores(20, 5, 3, "Médio (Físico)");
+        assertThat(atributos(dobro).stream().mapToInt(Integer::intValue).sum()).isEqualTo(263 + 7);
+        assertThat(gloria(dobro)).containsExactly(106, 0, 0, 0, 0, 0, 0, 106, 0);
+
+        // Foco mágico ataca com B.B.M, e a defesa mais alta (aqui o Reflexo) fica com a outra metade
+        sincronizar();
+        entityManager.createNativeQuery("update bonus_config set formula_base = 'AGI' where sigla = 'REF' "
+                + "and jogo_id = " + jogo.getId()).executeUpdate();
+        assertThat(gloria(valores(20, 5, 3, "Médio (Mágico)"))).containsExactly(0, 78, 0, 0, 0, 0, 0, 0, 78);
+    }
+
+    @Test
     @DisplayName("Célula mudada vale nos valores e volta com nulo; igual ao padrão não é guardada")
     void celulaMudada() throws Exception {
         salvar(celulaJson(0, 0, 20, "500", "90")).andExpect(status().isOk())

@@ -1121,3 +1121,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - 28/12: BE-117 S1 pronta (07389d69, 0e750c0e, 3fefa1a6), em revisão (Quero-quero, com PostgreSQL). Cigarra na S2, Marreca na T1 (FE-189). Falta a T2, depois da S2 e da T1.
 - 28/12: revisão da S1 (achados/REVISAO-BE-117-S1.md): 6 achados, nenhum vazamento nem nível gravado errado; troca de versão provada em PostgreSQL 18. Siriri conserta em fix/be-117-s1-ajustes. Decisão minha, a avisar: jogador não pega sozinho item que dá Insólitus ou vantagem só por item.
 - 28/12: ajustes da S1 aceitos (cc894683, e70098ef, a87d01b6 em fix/be-117-s1-ajustes; campo soOMestreEntrega no item). A juntar com a S2; a recusa de virar Título e o soOMestreEntrega precisam olhar também as dádivas do exemplar.
+- 28/12: BE-117 S2 pronta (0601c631, 3db5551a) e junta com os ajustes em fix/be-juncao-28 (c3d8dbd4; 214 testes verdes). Carcará revisa. Marreca termina a T1; depois a T2.

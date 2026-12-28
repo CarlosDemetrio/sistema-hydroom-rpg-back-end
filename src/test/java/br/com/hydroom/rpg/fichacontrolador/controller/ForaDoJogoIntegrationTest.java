@@ -150,6 +150,9 @@ class ForaDoJogoIntegrationTest extends ContratoMvcTestBase {
         String efeitoDeItem = "{\"alvo\":\"VIDA\",\"valor\":1,\"nome\":\"Bênção\"}";
         corpos.put("POST /api/v1/fichas/{fichaId}/itens/{itemId}/efeitos", efeitoDeItem);
         corpos.put("PUT /api/v1/fichas/{fichaId}/itens/{itemId}/efeitos/{efeitoId}", efeitoDeItem);
+        String dadiva = "{\"tipo\":\"DA_HABILIDADE\",\"habilidadeNome\":\"Punho\"}";
+        corpos.put("POST /api/v1/fichas/{fichaId}/itens/{itemId}/dadivas", dadiva);
+        corpos.put("PUT /api/v1/fichas/{fichaId}/itens/{itemId}/dadivas/{dadivaId}", dadiva);
         String ajuste = "{\"alvo\":\"VIDA\",\"valor\":1,\"nome\":\"Bênção\"}";
         corpos.put("POST /api/v1/fichas/{fichaId}/ajustes", ajuste);
         corpos.put("PUT /api/v1/fichas/{fichaId}/ajustes/{ajusteId}", ajuste);
@@ -454,6 +457,9 @@ class ForaDoJogoIntegrationTest extends ContratoMvcTestBase {
                 .nome("Bênção").categoria(CategoriaAjuste.OUTROS).build();
         FichaItemEfeito efeito = FichaItemEfeito.builder().fichaItem(item).alvo(AlvoEfeito.VIDA).valor(1)
                 .nome("Bênção").build();
+        FichaItemDadiva dadivaDoItem = FichaItemDadiva.builder().fichaItem(item)
+                .tipoEfeito(TipoItemEfeito.DA_HABILIDADE).dadiva(Dadiva.builder().habilidadeNome("Golpe").build())
+                .build();
         FichaTitulo titulo = FichaTitulo.builder().ficha(ficha).nome("Guardião").build();
         FichaHabilidade habilidade = FichaHabilidade.builder().ficha(ficha).nome("Golpe").build();
         CondicaoConfig caido = entityManager.createQuery("SELECT c FROM CondicaoConfig c "
@@ -466,7 +472,7 @@ class ForaDoJogoIntegrationTest extends ContratoMvcTestBase {
         FichaItemMovimento gasto = FichaItemMovimento.builder().fichaId(idDaFicha).tipo(TipoMovimentoItem.GASTOU)
                 .itemId(1L).itemNome("Flecha").quantidade(1).build();
         for (Object filho : List.of(vantagem, item, efeito, imagem, pasta, anotacao, uso, ajusteDaFicha, titulo,
-                habilidade, condicao, ato, gasto)) {
+                habilidade, condicao, ato, gasto, dadivaDoItem)) {
             entityManager.persist(filho);
         }
         sincronizar();
@@ -476,6 +482,7 @@ class ForaDoJogoIntegrationTest extends ContratoMvcTestBase {
                 Map.entry("habilidades", habilidade.getId()),
                 Map.entry("titulos", titulo.getId()),
                 Map.entry("efeitos", efeito.getId()),
+                Map.entry("dadivas", dadivaDoItem.getId()),
                 Map.entry("ajustes", ajusteDaFicha.getId()),
                 Map.entry("vantagens", vantagem.getId()),
                 Map.entry("insolitus", vantagemConfigId),

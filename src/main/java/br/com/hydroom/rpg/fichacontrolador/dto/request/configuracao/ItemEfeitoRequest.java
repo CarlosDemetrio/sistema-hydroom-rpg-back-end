@@ -41,7 +41,7 @@ public record ItemEfeitoRequest(
     @Size(max = 500) String habilidadeDano,
     @Size(max = 1000) String habilidadeDescricao,
     Integer habilidadeCusto
-) {
+) implements br.com.hydroom.rpg.fichacontrolador.dto.request.PedidoDeDadiva {
     /** Sem nada emprestado. */
     public ItemEfeitoRequest(TipoItemEfeito tipoEfeito, Long atributoAlvoId, Long aptidaoAlvoId,
                              Long bonusAlvoId, Integer valorFixo, String formula, String descricaoEfeito,

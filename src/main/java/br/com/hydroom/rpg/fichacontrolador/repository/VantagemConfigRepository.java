@@ -75,7 +75,11 @@ public interface VantagemConfigRepository extends JpaRepository<VantagemConfig, 
             + "AND NOT EXISTS (SELECT 1 FROM ficha_itens fi JOIN fichas f ON f.id = fi.ficha_id "
             + "JOIN usuarios u ON u.id = f.jogador_id JOIN item_efeitos ie ON ie.item_config_id = fi.item_config_id "
             + "WHERE ie.vantagem_alvo_id = v.id AND ie.tipo_efeito = 'DA_VANTAGEM' AND u.email = :email "
-            + "AND fi.deleted_at IS NULL AND f.deleted_at IS NULL) THEN 1 ELSE 0 END, "
+            + "AND fi.deleted_at IS NULL AND f.deleted_at IS NULL) "
+            + "AND NOT EXISTS (SELECT 1 FROM ficha_itens fi JOIN fichas f ON f.id = fi.ficha_id "
+            + "JOIN usuarios u ON u.id = f.jogador_id JOIN ficha_item_dadivas d ON d.ficha_item_id = fi.id "
+            + "WHERE d.vantagem_alvo_id = v.id AND d.tipo_efeito = 'DA_VANTAGEM' AND u.email = :email "
+            + "AND d.deleted_at IS NULL AND fi.deleted_at IS NULL AND f.deleted_at IS NULL) THEN 1 ELSE 0 END, "
             + "CASE WHEN v.deleted_at IS NULL THEN 0 ELSE 1 END, "
             + "CASE WHEN v.tipo_vantagem = 'INSOLITUS' THEN 1 ELSE 0 END "
             + "FROM vantagem_config v WHERE v.jogo_id = :jogoId", nativeQuery = true)

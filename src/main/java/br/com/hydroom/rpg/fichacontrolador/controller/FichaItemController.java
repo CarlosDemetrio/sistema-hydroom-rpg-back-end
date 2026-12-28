@@ -7,6 +7,7 @@ import br.com.hydroom.rpg.fichacontrolador.dto.response.GastoDeItemResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.MovimentoDeItemResponse;
 import br.com.hydroom.rpg.fichacontrolador.service.PassarEGastarItemService;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.FichaItemKitRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.FichaItemDadivaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.FichaItemEfeitoRequest;
 import br.com.hydroom.rpg.fichacontrolador.service.FichaItemEfeitoService;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
@@ -56,6 +57,7 @@ public class FichaItemController {
     private final FichaRepository fichaRepository;
     private final FichaItemDetalhes detalhes;
     private final FichaItemEfeitoService efeitoService;
+    private final br.com.hydroom.rpg.fichacontrolador.service.FichaItemDadivaService dadivaService;
     private final UsuarioRepository usuarioRepository;
     private final PassarEGastarItemService passarEGastar;
 
@@ -247,6 +249,38 @@ public class FichaItemController {
             @PathVariable Long itemId,
             @PathVariable Long efeitoId) {
         efeitoService.retirar(fichaId, itemId, efeitoId);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{itemId}/dadivas")
+    @PreAuthorize("hasRole('MESTRE')")
+    @Operation(summary = "Dar vantagem, condição ou habilidade a este item (Apenas MESTRE)")
+    public ResponseEntity<FichaItemResponse.Dadiva> criarDadiva(
+            @PathVariable Long fichaId,
+            @PathVariable Long itemId,
+            @Valid @RequestBody FichaItemDadivaRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(dadivaService.criar(fichaId, itemId, request));
+    }
+
+    @PutMapping("/{itemId}/dadivas/{dadivaId}")
+    @PreAuthorize("hasRole('MESTRE')")
+    @Operation(summary = "Editar o que este item dá (Apenas MESTRE)")
+    public ResponseEntity<FichaItemResponse.Dadiva> atualizarDadiva(
+            @PathVariable Long fichaId,
+            @PathVariable Long itemId,
+            @PathVariable Long dadivaId,
+            @Valid @RequestBody FichaItemDadivaRequest request) {
+        return ResponseEntity.ok(dadivaService.atualizar(fichaId, itemId, dadivaId, request));
+    }
+
+    @DeleteMapping("/{itemId}/dadivas/{dadivaId}")
+    @PreAuthorize("hasRole('MESTRE')")
+    @Operation(summary = "Retirar o que este item dá (Apenas MESTRE)")
+    public ResponseEntity<Void> retirarDadiva(
+            @PathVariable Long fichaId,
+            @PathVariable Long itemId,
+            @PathVariable Long dadivaId) {
+        dadivaService.retirar(fichaId, itemId, dadivaId);
         return ResponseEntity.noContent().build();
     }
 

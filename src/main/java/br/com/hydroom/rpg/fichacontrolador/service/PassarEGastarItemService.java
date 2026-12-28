@@ -45,6 +45,7 @@ public class PassarEGastarItemService {
     private final FichaRepository fichaRepository;
     private final FichaItemRepository fichaItemRepository;
     private final FichaItemEfeitoRepository efeitoRepository;
+    private final br.com.hydroom.rpg.fichacontrolador.repository.FichaItemDadivaRepository dadivaRepository;
     private final FichaItemMovimentoRepository movimentoRepository;
     private final FichaVisibilidadeRepository visibilidadeRepository;
     private final JogoParticipanteRepository participanteRepository;
@@ -283,6 +284,7 @@ public class PassarEGastarItemService {
                         .valor(efeito.getValor())
                         .nome(efeito.getNome())
                         .build())));
+        item.getDadivas().forEach(dadiva -> copia.getDadivas().add(dadivaRepository.save(dadiva.copiaPara(copia))));
         return copia;
     }
 

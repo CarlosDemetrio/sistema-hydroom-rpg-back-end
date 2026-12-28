@@ -33,7 +33,7 @@ final class TextoEfeitoItem {
     /** "+1 Defesa", "Defesa: nivel * 2", "Dado: 2D6 Fogo"; o que não dá para escrever usa a descrição. */
     static String descrever(ItemEfeito efeito) {
         if (efeito.getTipoEfeito().daAlgo()) {
-            String texto = emprestimo(efeito);
+            String texto = emprestimo(efeito.getTipoEfeito(), efeito.dadivaOuVazia());
             return texto != null ? texto : efeito.getDescricaoEfeito();
         }
         String alvo = switch (efeito.getTipoEfeito()) {
@@ -60,13 +60,13 @@ final class TextoEfeitoItem {
         return String.format("%+d %s", efeito.getValorFixo(), alvo);
     }
 
-    private static String emprestimo(ItemEfeito efeito) {
-        Dadiva dadiva = efeito.dadivaOuVazia();
-        if (efeito.getTipoEfeito() == TipoItemEfeito.DA_VANTAGEM) {
+    /** "Dá a condição Enfurecido"; nulo quando o alvo não está mais lá. */
+    static String emprestimo(TipoItemEfeito tipo, Dadiva dadiva) {
+        if (tipo == TipoItemEfeito.DA_VANTAGEM) {
             return dadiva.getVantagemAlvo() == null ? null : "Dá a vantagem " + dadiva.getVantagemAlvo().getNome()
                     + ", nível " + dadiva.getVantagemNivel();
         }
-        if (efeito.getTipoEfeito() == TipoItemEfeito.DA_CONDICAO) {
+        if (tipo == TipoItemEfeito.DA_CONDICAO) {
             return dadiva.getCondicaoAlvo() == null ? null : "Dá a condição " + dadiva.getCondicaoAlvo().getNome();
         }
         HabilidadeConfig daLista = dadiva.getHabilidadeAlvo();

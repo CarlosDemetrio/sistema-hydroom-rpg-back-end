@@ -47,9 +47,7 @@ public class FichaItemEfeitoService {
     public EfeitoProprio criar(Long fichaId, Long itemId, FichaItemEfeitoRequest request) {
         Ficha ficha = travarParaGravar(fichaId);
         FichaItem item = item(fichaId, itemId);
-        if (item.getEfeitosProprios().size() >= MAXIMO_POR_ITEM) {
-            throw new BusinessException("Cada item tem no máximo " + MAXIMO_POR_ITEM + " efeitos.");
-        }
+        recusarSeCheio(item);
         FichaItemEfeito efeito = FichaItemEfeito.builder().fichaItem(item).build();
         preencher(efeito, ficha, request);
         efeito = efeitoRepository.save(efeito);
@@ -86,8 +84,15 @@ public class FichaItemEfeitoService {
         eventos.ficha(ficha, Parte.ITENS, "mudou um efeito de " + item.getNome());
     }
 
+    /** Efeitos próprios e o que o item dá contam no mesmo limite. */
+    static void recusarSeCheio(FichaItem item) {
+        if (item.getEfeitosProprios().size() + item.getDadivas().size() >= MAXIMO_POR_ITEM) {
+            throw new BusinessException("Cada item tem no máximo " + MAXIMO_POR_ITEM + " efeitos.");
+        }
+    }
+
     /** A trava vem antes de qualquer outra leitura, como nas ações da sessão. */
-    private Ficha travarParaGravar(Long fichaId) {
+    Ficha travarParaGravar(Long fichaId) {
         Ficha ficha = fichaRepository.findByIdParaAlterar(fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
         // Se a ficha já estava carregada, a trava não a atualiza: relê antes de conferir e calcular
@@ -106,7 +111,7 @@ public class FichaItemEfeitoService {
         return ficha;
     }
 
-    private FichaItem item(Long fichaId, Long itemId) {
+    FichaItem item(Long fichaId, Long itemId) {
         return fichaItemRepository.findById(itemId)
                 .filter(i -> !i.isDeleted() && i.getFicha().getId().equals(fichaId))
                 .orElseThrow(() -> new ResourceNotFoundException("Item não encontrado: " + itemId));

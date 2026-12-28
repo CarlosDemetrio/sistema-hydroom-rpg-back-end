@@ -49,4 +49,8 @@ public class FichaImagem extends BaseEntity {
     @Column(name = "ordem_exibicao", nullable = false)
     @Builder.Default
     private Integer ordemExibicao = 0;
+
+    /** Só em NPC: a imagem que o jogador não vê. Nulo: ele vê. */
+    @Column(name = "so_do_mestre")
+    private Boolean soDoMestre;
 }

@@ -49,11 +49,7 @@ class ForaDoJogoIntegrationTest extends ContratoMvcTestBase {
 
     /** Leituras que um NPC revelado libera ao jogador. */
     private static final Set<String> LEITURAS_DE_NPC = Set.of(
-            "GET /api/v1/fichas/{fichaId}/condicoes", "GET /api/v1/fichas/{id}", "GET /api/v1/fichas/{id}/resumo", "GET /api/v1/fichas/{id}/atributos",
-            "GET /api/v1/fichas/{id}/aptidoes", "GET /api/v1/fichas/{id}/estado-combate",
-            "GET /api/v1/fichas/{id}/prospeccao",
-            "GET /api/v1/fichas/{fichaId}/habilidades",
-            "GET /api/v1/fichas/{fichaId}/habilidades/progressao");
+            "GET /api/v1/fichas/{id}", "GET /api/v1/fichas/{fichaId}/imagens");
 
     /** Se a regra falhar, o teste acusa sem tentar enviar imagem para fora. */
     @MockitoBean private ArmazenamentoImagens armazenamento;
@@ -216,7 +212,7 @@ class ForaDoJogoIntegrationTest extends ContratoMvcTestBase {
             if (!rota.soMestre()) {
                 conferir(rota, chamar(jogador, rota, fichaId, daFicha), true, erros);
             }
-            conferir(rota, chamar(jogador, rota, npcId, doNpc), LEITURAS_DE_NPC.contains(rota.nome()), erros);
+            conferir(rota, chamar(jogador, rota, npcId, doNpc), false, erros);
         }
 
         assertThat(erros).isEmpty();

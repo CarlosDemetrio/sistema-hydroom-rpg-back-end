@@ -229,11 +229,11 @@ class FichaTituloIntegrationTest {
         como(jogador);
         assertThat(fichaController.listarMinhas(jogo.getId()).getBody())
                 .extracting(FichaResponse::titulo).containsExactly("o Matador de Dragões");
-        // Sem acesso aos números do NPC, o nome continua vindo com o título
+        // Do NPC o jogador recebe o nome, sem o título
         assertThat(fichaController.listar(jogo.getId(), null, null, null, null).getBody())
                 .filteredOn(FichaResponse::isNpc)
                 .extracting(FichaResponse::titulo, FichaResponse::jogadorTemAcessoStats)
-                .containsExactly(tuple("o Andarilho Cego", false));
+                .containsExactly(tuple(null, false));
     }
 
     @Test

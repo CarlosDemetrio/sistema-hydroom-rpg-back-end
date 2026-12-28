@@ -12,7 +12,6 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaTituloRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaVantagemRepository;
-import br.com.hydroom.rpg.fichacontrolador.repository.FichaVisibilidadeRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.UsuarioRepository;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Parte;
@@ -39,7 +38,6 @@ public class FichaTituloService {
     private final FichaRepository fichaRepository;
     private final FichaTituloRepository tituloRepository;
     private final FichaVantagemRepository fichaVantagemRepository;
-    private final FichaVisibilidadeRepository fichaVisibilidadeRepository;
     private final UsuarioRepository usuarioRepository;
     private final AuthorizationService authorizationService;
     private final Eventos eventos;
@@ -205,15 +203,13 @@ public class FichaTituloService {
         authorizationService.exigirParticipacao(ficha.getJogo().getId(), usuarioId);
     }
 
-    /** Como a leitura da ficha: o dono, ou quem recebeu a visibilidade do NPC. */
+    /** Como a leitura da ficha: o dono; título de NPC é só do Mestre. */
     private void exigirLeitura(Ficha ficha) {
         if (authorizationService.isMestreNoJogo(ficha.getJogo().getId())) {
             return;
         }
         Long usuarioId = usuarioAtual();
-        boolean pode = ficha.isNpc()
-                ? fichaVisibilidadeRepository.existsByFichaIdAndJogadorId(ficha.getId(), usuarioId)
-                : usuarioId.equals(ficha.getJogadorId());
+        boolean pode = !ficha.isNpc() && usuarioId.equals(ficha.getJogadorId());
         if (!pode) {
             throw new ForbiddenException("Acesso negado a esta ficha.");
         }

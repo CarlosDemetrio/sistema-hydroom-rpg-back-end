@@ -264,6 +264,7 @@ public class GameConfigInitializerService {
         jogoRepository.marcarClassesRaciaisProntas(jogoId);
         jogoRepository.marcarClassesComunsRetiradas(jogoId);
         jogoRepository.marcarItensPorAtributo(jogoId);
+        jogoRepository.marcarKitAntigoTrocado(jogoId);
 
         log.info("Configuracoes padrao criadas com sucesso para jogo '{}'", jogo.getNome());
     }
@@ -1207,7 +1208,8 @@ public class GameConfigInitializerService {
         return saved.stream().collect(Collectors.toMap(ItemConfig::getNome, item -> item));
     }
 
-    private void createKitsDeAventureiro(Jogo jogo, Map<String, ItemConfig> itens) {
+    /** Também para o jogo antigo que ainda não tem kit nenhum. */
+    public void createKitsDeAventureiro(Jogo jogo, Map<String, ItemConfig> itens) {
         List<KitConfig> kits = CatalogoPadraoDeItens.kitsDeAventureiro().stream().map(dto -> {
             KitConfig kit = KitConfig.builder().jogo(jogo).nome(dto.nome()).descricao(dto.descricao())
                     .icone(dto.icone()).ordemExibicao(dto.ordemExibicao()).build();

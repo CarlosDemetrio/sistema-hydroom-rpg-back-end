@@ -91,6 +91,10 @@ public class Jogo extends BaseEntity {
     @Column(name = "itens_por_atributo_em", updatable = false)
     private java.time.LocalDateTime itensPorAtributoEm;
 
+    /** Quando o item antigo "Kit de Aventureiro" virou peças; mesmas regras de {@link #habilidadesProntasEm}. */
+    @Column(name = "kit_antigo_trocado_em", updatable = false)
+    private java.time.LocalDateTime kitAntigoTrocadoEm;
+
     /**
      * Participantes do jogo (Mestre + Jogadores).
      */

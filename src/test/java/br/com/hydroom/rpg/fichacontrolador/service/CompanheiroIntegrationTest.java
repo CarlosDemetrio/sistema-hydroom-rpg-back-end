@@ -157,13 +157,14 @@ class CompanheiroIntegrationTest extends ContratoMvcTestBase {
     }
 
     @Test
-    @DisplayName("Sem saldo: o Mestre passa dos pontos do nível e o resumo mostra 0 pontos")
+    @DisplayName("Sem limite: o Mestre passa dos pontos do nível e o resumo mostra 0 pontos")
     void semSaldo() throws Exception {
         Long iris = companheiro(kael, "Íris");
         Long aptidao = primeiro("select a.id from AptidaoConfig a where a.jogo.id = :j order by a.id");
         Long cara = primeiro("select v.id from VantagemConfig v where v.jogo.id = :j "
                 + "and v.tipoVantagem = 'VANTAGEM' order by v.id");
 
+        como(mestre, put("/api/v1/fichas/{f}", iris).content("{\"semLimiteDePontos\":true}")).andExpect(status().isOk());
         como(mestre, put("/api/v1/fichas/{f}/atributos", iris)
                 .content("[{\"atributoConfigId\":" + vigor + ",\"base\":500}]")).andExpect(status().isOk());
         como(mestre, put("/api/v1/fichas/{f}/aptidoes", iris)

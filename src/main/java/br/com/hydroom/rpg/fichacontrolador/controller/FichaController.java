@@ -155,7 +155,8 @@ public class FichaController {
                 request.generoId(),
                 request.indoleId(),
                 request.presencaId(),
-                request.isNpc()
+                request.isNpc(),
+                request.semLimiteDePontos()
         );
         var ficha = fichaService.criar(requestComJogo);
         var response = responder(ficha);
@@ -218,7 +219,8 @@ public class FichaController {
                 request.generoId(),
                 request.indoleId(),
                 request.presencaId(),
-                true
+                true,
+                request.semLimiteDePontos()
         );
         // Antes de criar: tag inválida não pode deixar o NPC pela metade
         var tags = Tags.limpar(request.tags());

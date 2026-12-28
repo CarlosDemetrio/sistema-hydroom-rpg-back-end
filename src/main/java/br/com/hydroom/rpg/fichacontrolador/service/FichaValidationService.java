@@ -39,6 +39,10 @@ public class FichaValidationService {
     private final ConfiguracaoNivelRepository nivelConfigRepository;
     private final ConfiguracaoRacaRepository racaRepository;
 
+    public static String faltam(int pontos, String tipo) {
+        return (pontos == 1 ? "Falta 1 ponto" : "Faltam " + pontos + " pontos") + " de " + tipo + ".";
+    }
+
     /**
      * Valida se os pontos de atributo distribuídos não excedem o total acumulado da ficha.
      */
@@ -55,10 +59,7 @@ public class FichaValidationService {
 
         int distribuidos = PontosFichaService.atributosGastos(atributos);
         if (distribuidos - totais.atributo() > dividaAnterior) {
-            throw new BusinessException(
-                    "Pontos de atributo excedidos: distribuídos " + distribuidos
-                            + ", disponíveis " + totais.atributo()
-                            + ". Retire " + (distribuidos - totais.atributo()) + ".");
+            throw new BusinessException(faltam(distribuidos - totais.atributo(), "atributo"));
         }
     }
 
@@ -113,10 +114,7 @@ public class FichaValidationService {
 
         int distribuidos = PontosFichaService.aptidoesGastas(aptidoes);
         if (distribuidos - totais.aptidao() > dividaAnterior) {
-            throw new BusinessException(
-                    "Pontos de aptidão excedidos: distribuídos " + distribuidos
-                            + ", disponíveis " + totais.aptidao()
-                            + ". Retire " + (distribuidos - totais.aptidao()) + ".");
+            throw new BusinessException(faltam(distribuidos - totais.aptidao(), "aptidão"));
         }
     }
 

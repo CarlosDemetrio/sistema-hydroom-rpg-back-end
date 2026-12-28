@@ -60,6 +60,7 @@ class CustoDeVantagemConcorrenciaTest {
                 .nome("Mestre").email(id + "@test.com").provider("google").providerId(id).role("MESTRE").build());
         autenticar(mestre);
         Jogo jogo = jogoService.criarJogo(CriarJogoRequest.builder().nome("Custo " + id).build());
+        regrasService.atualizar(jogo.getId(), new AtualizarRegrasJogoRequest(null, null, ModoCustoVantagem.TOTAL));
         VantagemConfig vantagem = vantagemRepository.save(VantagemConfig.builder()
                 .jogo(jogo).nome("Fixa " + id).formulaCusto("nivel_vantagem").nivelMaximo(3)
                 .tipoVantagem(TipoVantagem.VANTAGEM).ordemExibicao(90).build());

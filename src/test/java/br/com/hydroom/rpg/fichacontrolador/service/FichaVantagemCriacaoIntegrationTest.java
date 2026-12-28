@@ -377,7 +377,7 @@ class FichaVantagemCriacaoIntegrationTest {
 
         FichaVantagem baixada = vantagens.baixarNivel(ficha.getId(), comprada.getId());
 
-        assertThat(baixada.getCustoPago()).isEqualTo(8);
+        assertThat(baixada.getCustoPago()).isEqualTo(9);
         assertThat(saldo()).isEqualTo(noDois);
     }
 

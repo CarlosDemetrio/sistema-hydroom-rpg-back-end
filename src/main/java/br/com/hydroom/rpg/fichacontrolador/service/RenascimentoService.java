@@ -542,7 +542,7 @@ public class RenascimentoService {
 
     private RenascimentoPreviaResponse.Retrato retrato(Ficha ficha) {
         FichaResumoResponse r = fichaResumoService.getResumo(ficha.getId());
-        boolean npc = ficha.isNpc();
+        boolean npc = ficha.semSaldoDePontos();
         return new RenascimentoPreviaResponse.Retrato(r.nivel(), r.xp(), r.vidaTotal(), r.essenciaTotal(),
                 r.ameacaTotal(), npc ? 0 : r.pontosAtributoDisponiveis(), npc ? 0 : r.pontosAptidaoDisponiveis(),
                 npc ? 0 : r.pontosVantagemDisponiveis());

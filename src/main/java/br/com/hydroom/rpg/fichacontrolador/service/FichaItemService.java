@@ -327,7 +327,8 @@ public class FichaItemService {
             List<String> motivos = avaliadorRequisitosItem.motivos(fichaItem.getItemConfig(), fichaItem.getFicha());
             if (!motivos.isEmpty()) {
                 throw new BusinessException("Não dá para equipar " + fichaItem.getNome() + ": "
-                        + String.join("; ", motivos));
+                        + motivos.stream().map(m -> m.endsWith(".") ? m : m + ".")
+                                .collect(java.util.stream.Collectors.joining(" ")));
             }
         }
 

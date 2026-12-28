@@ -260,6 +260,7 @@ public class FichaPreviewService {
                 .pontosVantagemGuardados(original.getPontosVantagemGuardados())
                 .isNpc(original.isNpc())
                 .donoFichaId(original.getDonoFichaId())
+                .semLimiteDePontos(original.getSemLimiteDePontos())
                 .build();
     }
 

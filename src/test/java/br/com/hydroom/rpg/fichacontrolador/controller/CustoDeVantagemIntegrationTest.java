@@ -32,16 +32,17 @@ class CustoDeVantagemIntegrationTest extends ContratoMvcTestBase {
     }
 
     @Test
-    @DisplayName("Fórmula '4' em três níveis: TOTAL gasta 4")
+    @DisplayName("Fórmula '4' em três níveis: TOTAL cobra ao menos 1 por nível")
     void totalCobraSoADiferenca() throws Exception {
+        modo("TOTAL");
         VantagemConfig vantagem = vantagem("Fixa", "4");
         Long ficha = ficha();
 
         Long linha = comprar(ficha, vantagem);
-        subir(ficha, linha).andExpect(jsonPath("$.custoPago").value(4));
+        subir(ficha, linha).andExpect(jsonPath("$.custoPago").value(5));
         subir(ficha, linha)
                 .andExpect(jsonPath("$.nivelAtual").value(3))
-                .andExpect(jsonPath("$.custoPago").value(4));
+                .andExpect(jsonPath("$.custoPago").value(6));
     }
 
     @Test
@@ -64,6 +65,7 @@ class CustoDeVantagemIntegrationTest extends ContratoMvcTestBase {
     @Test
     @DisplayName("Comprou em TOTAL e sobe em POR_NIVEL: trocar não recalcula, e paga só o nível novo")
     void trocarOModoNaoMexeNoQueFoiPago() throws Exception {
+        modo("TOTAL");
         VantagemConfig vantagem = vantagem("Crescente", "nivel_vantagem * 3");
         Long ficha = ficha();
         Long linha = comprar(ficha, vantagem);
@@ -77,7 +79,7 @@ class CustoDeVantagemIntegrationTest extends ContratoMvcTestBase {
     }
 
     @Test
-    @DisplayName("12 pagos em POR_NIVEL, volta para TOTAL: subir não devolve pontos e a lista mostra 0")
+    @DisplayName("12 pagos em POR_NIVEL, volta para TOTAL: subir não devolve pontos e cobra 1")
     void totalNuncaCobraMenosQueZero() throws Exception {
         modo("POR_NIVEL");
         VantagemConfig vantagem = vantagem("Fixa", "4");
@@ -88,12 +90,12 @@ class CustoDeVantagemIntegrationTest extends ContratoMvcTestBase {
 
         modo("TOTAL");
 
-        listar(ficha).andExpect(jsonPath("$[0].custoProximoNivel").value(0));
-        disponivel(ficha, vantagem, contains(0));
+        listar(ficha).andExpect(jsonPath("$[0].custoProximoNivel").value(1));
+        disponivel(ficha, vantagem, contains(1));
         subir(ficha, linha)
                 .andExpect(jsonPath("$.nivelAtual").value(4))
-                .andExpect(jsonPath("$.custoPago").value(12))
-                .andExpect(jsonPath("$.custoProximoNivel").value(0));
+                .andExpect(jsonPath("$.custoPago").value(13))
+                .andExpect(jsonPath("$.custoProximoNivel").value(1));
     }
 
     @Test
@@ -108,7 +110,7 @@ class CustoDeVantagemIntegrationTest extends ContratoMvcTestBase {
 
         como(jogador, put("/api/v1/fichas/{f}/vantagens/{v}", ficha, linha))
                 .andExpect(status().is4xxClientError())
-                .andExpect(jsonPath("$.message").value(containsString("saldo 40, custo 60")));
+                .andExpect(jsonPath("$.message").value(containsString("Faltam 20 pontos de vantagem.")));
         como(jogador, get("/api/v1/fichas/{f}/vantagens/disponiveis", ficha))
                 .andExpect(jsonPath(motivos(vantagem)).value(contains(contains("Faltam 20 pontos"))));
 
@@ -128,9 +130,9 @@ class CustoDeVantagemIntegrationTest extends ContratoMvcTestBase {
         comprar(jogador, rascunho, vantagem);
 
         Long npc = criarEObterId("/api/v1/jogos/{j}/npcs",
-                "{\"jogoId\":%d,\"nome\":\"Orc\"}".formatted(jogo.getId()), jogo.getId());
+                "{\"jogoId\":%d,\"nome\":\"Orc\",\"semLimiteDePontos\":true}".formatted(jogo.getId()), jogo.getId());
         Long linha = comprar(npc, vantagem);
-        // NPC não confere saldo, mas registra o gasto de cada nível
+        // NPC sem limite não confere saldo, mas registra o gasto de cada nível
         subir(npc, linha).andExpect(jsonPath("$.custoPago").value(140));
     }
 
@@ -151,11 +153,12 @@ class CustoDeVantagemIntegrationTest extends ContratoMvcTestBase {
     }
 
     @Test
-    @DisplayName("Regras: padrão TOTAL, só muda o que veio, e o pacote leva o modo")
+    @DisplayName("Regras: padrão POR_NIVEL, só muda o que veio, e o pacote leva o modo")
     void regrasEPacote() throws Exception {
-        pacote().andExpect(jsonPath("$.modoCustoVantagem").value("TOTAL"));
-        como(mestre, get(REGRAS, jogo.getId())).andExpect(jsonPath("$.modoCustoVantagem").value("TOTAL"));
+        pacote().andExpect(jsonPath("$.modoCustoVantagem").value("POR_NIVEL"));
+        como(mestre, get(REGRAS, jogo.getId())).andExpect(jsonPath("$.modoCustoVantagem").value("POR_NIVEL"));
 
+        modo("TOTAL");
         modo("POR_NIVEL");
         como(mestre, put(REGRAS, jogo.getId()).content("{\"danoMembroAfetaVidaTotal\":false}"))
                 .andExpect(jsonPath("$.modoCustoVantagem").value("POR_NIVEL"));

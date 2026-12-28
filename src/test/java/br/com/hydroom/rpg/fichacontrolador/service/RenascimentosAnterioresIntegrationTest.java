@@ -339,12 +339,13 @@ class RenascimentosAnterioresIntegrationTest {
     }
 
     @Test
-    @DisplayName("Rascunho e NPC podem; NPC fica sem pontos")
+    @DisplayName("Rascunho e NPC podem; NPC sem limite fica sem pontos")
     void rascunhoENpc() {
         jdbc.update("UPDATE fichas SET status = 'RASCUNHO' WHERE id = ?", kael);
         assertThat(service.informar(kael, pedido(3, 0, false)).pontosAptidaoLivres()).isEqualTo(3 * 105 + 60);
 
         Long vilao = personagem("Vilão", true);
+        jdbc.update("UPDATE fichas SET sem_limite_de_pontos = TRUE WHERE id = ?", vilao);
         var r = service.informar(vilao, comAtributos(2, 0, false));
         assertThat(List.of(r.pontosAptidaoGuardados(), r.pontosVantagemGuardados(), r.pontosAptidaoCalculados(),
                 r.pontosVantagemCalculados(), r.pontosAtributoLivres(), r.pontosAptidaoLivres(),

@@ -696,10 +696,10 @@ class FichaServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("NPC aceita atributos e aptidões acima do saldo e do limitador, e continua salvando")
+    @DisplayName("NPC sem limite aceita atributos e aptidões acima do saldo e do limitador, e continua salvando")
     void npcNaoValidaPontosNemLimitador() {
         autenticarComo(mestre);
-        Ficha npc = fichaService.criar(new CreateFichaRequest(jogo.getId(), "Dragão", null, null, null, null, null, null, true));
+        Ficha npc = fichaService.criar(new CreateFichaRequest(jogo.getId(), "Dragão", null, null, null, null, null, null, true, true));
         Long atributoId = atributoRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).get(0).getId();
         Long aptidaoId = aptidaoRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).get(0).getId();
 

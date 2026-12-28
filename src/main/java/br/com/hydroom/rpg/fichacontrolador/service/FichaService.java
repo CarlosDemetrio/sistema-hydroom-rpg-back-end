@@ -237,6 +237,7 @@ public class FichaService {
                 .indole(indole)
                 .presenca(presenca)
                 .isNpc(isNpc)
+                .semLimiteDePontos(isNpc ? Boolean.TRUE.equals(request.semLimiteDePontos()) : null)
                 .build();
 
         ficha = fichaRepository.save(ficha);
@@ -296,6 +297,7 @@ public class FichaService {
                 .nivel(dono.getNivel())
                 .xp(dono.getXp())
                 .donoFichaId(donoId)
+                .semLimiteDePontos(false)
                 .tipoCompanheiro(tipo)
                 .modeloCompanheiroId(request.modeloId())
                 .kitFechado(true)
@@ -541,6 +543,10 @@ public class FichaService {
         if (request.descricao() != null) {
             ficha.setDescricao(request.descricao());
         }
+        if (request.semLimiteDePontos() != null && (ficha.isNpc() || ficha.ehCompanheiro())) {
+            verificarAcessoMestreDoJogo(ficha, "mudar o limite de pontos");
+            ficha.setSemLimiteDePontos(request.semLimiteDePontos());
+        }
 
         // Atualizar FKs com validação de jogo
         if (request.racaId() != null) {
@@ -750,6 +756,7 @@ public class FichaService {
                 .kitPulado(original.getKitPulado())
                 .kitFechado(kitFechado)
                 .donoFichaId(original.getDonoFichaId())
+                .semLimiteDePontos(original.getSemLimiteDePontos())
                 .tipoCompanheiro(original.getTipoCompanheiro())
                 .modeloCompanheiroId(original.getModeloCompanheiroId())
                 .build();
@@ -1111,6 +1118,7 @@ public class FichaService {
                         .ficha(copia).informado(true).foto(informe.getFoto())
                         .tipo(informe.getTipo()).numero(informe.getNumero())
                         .nivelAntes(informe.getNivelAntes()).xpAntes(informe.getXpAntes())
+                        .nivelDosCiclos(informe.getNivelDosCiclos())
                         .autorNome(informe.getAutorNome())
                         .build()));
     }

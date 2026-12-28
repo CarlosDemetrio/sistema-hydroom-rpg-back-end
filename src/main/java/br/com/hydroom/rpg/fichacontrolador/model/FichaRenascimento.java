@@ -38,6 +38,10 @@ public class FichaRenascimento extends BaseEntity {
     @Column(name = "nivel_antes", nullable = false)
     private int nivelAntes;
 
+    /** Só no informado: até que nível iam os ciclos passados. Nulo: o último da tabela. */
+    @Column(name = "nivel_dos_ciclos")
+    private Integer nivelDosCiclos;
+
     @Column(name = "xp_antes", nullable = false)
     private long xpAntes;
 

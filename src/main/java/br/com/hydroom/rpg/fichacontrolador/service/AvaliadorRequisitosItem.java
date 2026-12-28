@@ -26,8 +26,36 @@ public class AvaliadorRequisitosItem {
     private final ConfiguracaoClasseRepository classeRepository;
     private final ConfiguracaoRacaRepository racaRepository;
     private final VisibilidadeDeVantagens visibilidade;
+    private final FichaRenascimentoRepository renascimentoRepository;
+    private final ConfiguracaoNivelRepository nivelRepository;
+    private final PartesDoJogoService partesDoJogoService;
+    private final FichaRepository fichaRepository;
 
     static final String REQUISITO_SECRETO = "Tem um requisito que só o Mestre conhece";
+
+    public int nivelQueVale(Long fichaId) {
+        return nivelQueVale(fichaRepository.findById(fichaId).orElseThrow());
+    }
+
+    /** Quem renasceu cumpre o nível do item pelo maior já alcançado, se o jogo quiser. */
+    private int nivelQueVale(Ficha ficha) {
+        int atual = Objects.requireNonNullElse(ficha.getNivel(), 1);
+        int ciclos = Objects.requireNonNullElse(ficha.getRenascimentos(), 0)
+                + Objects.requireNonNullElse(ficha.getAscensoes(), 0);
+        Long jogoId = ficha.getJogo().getId();
+        if (ciclos == 0 || !partesDoJogoService.doJogo(jogoId).renascidoCumpreNivelDoItem()) {
+            return atual;
+        }
+        int ultimo = nivelRepository.findByJogoIdOrderByNivel(jogoId).stream()
+                .mapToInt(NivelConfig::getNivel).max().orElse(1);
+        int alcancado = renascimentoRepository.findByFichaIdOrderByIdDesc(ficha.getId()).stream()
+                .filter(a -> a.getDesfeitoEm() == null)
+                .mapToInt(a -> !Boolean.TRUE.equals(a.getInformado()) ? a.getNivelAntes()
+                        : Objects.requireNonNullElse(a.getNivelDosCiclos(), ultimo))
+                // Só o número anotado, sem registro: vale a tabela inteira
+                .max().orElse(ultimo);
+        return Math.max(atual, alcancado);
+    }
 
     public List<String> motivos(ItemConfig item, Ficha ficha) {
         return situacao(ficha, List.of()).motivos(item);
@@ -97,14 +125,14 @@ public class AvaliadorRequisitosItem {
         Long racaId = ficha.getRaca() == null ? null : ficha.getRaca().getId();
 
         return new Situacao(
-                Objects.requireNonNullElse(ficha.getNivel(), 1),
+                nivelQueVale(ficha), Objects.requireNonNullElse(ficha.getNivel(), 1),
                 atributos, bonus, aptidoes, vantagens, visibilidade.adiada(jogoId),
                 nomes(classes, ClassePersonagem::getNome),
                 nomes(racas, Raca::getNome),
                 classes.stream().filter(c -> c.getId().equals(classeId))
-                        .map(c -> normalizar(c.getNome())).findFirst().orElse(null),
+                        .map(ClassePersonagem::getNome).findFirst().orElse(null),
                 racas.stream().filter(r -> r.getId().equals(racaId))
-                        .map(r -> normalizar(r.getNome())).findFirst().orElse(null));
+                        .map(Raca::getNome).findFirst().orElse(null));
     }
 
     private static <T> void somar(Map<Long, Integer> mapa, T alvo, Function<T, Long> id, int valor) {
@@ -139,6 +167,7 @@ public class AvaliadorRequisitosItem {
     public static final class Situacao {
 
         private final int nivel;
+        private final int nivelAtual;
         private final Map<String, Total> atributos;
         private final Map<String, Total> bonus;
         private final Map<String, Total> aptidoes;
@@ -149,11 +178,12 @@ public class AvaliadorRequisitosItem {
         private final String classe;
         private final String raca;
 
-        private Situacao(int nivel, Map<String, Total> atributos, Map<String, Total> bonus,
+        private Situacao(int nivel, int nivelAtual, Map<String, Total> atributos, Map<String, Total> bonus,
                          Map<String, Total> aptidoes, Map<String, Total> vantagens,
                          Supplier<VisibilidadeDeVantagens.Visao> visao,
                          Set<String> classes, Set<String> racas, String classe, String raca) {
             this.nivel = nivel;
+            this.nivelAtual = nivelAtual;
             this.atributos = atributos;
             this.bonus = bonus;
             this.aptidoes = aptidoes;
@@ -203,7 +233,7 @@ public class AvaliadorRequisitosItem {
 
         private void exigirNivel(int minimo, Set<String> motivos) {
             if (minimo > nivel) {
-                motivos.add("Precisa do nível " + minimo);
+                motivos.add("Precisa do nível " + minimo + ". Você está no " + nivelAtual + ".");
             }
         }
 
@@ -213,7 +243,8 @@ public class AvaliadorRequisitosItem {
             if (total == null) {
                 motivos.add(naoReconhecido(alvo));
             } else if (total.valor() < minimo) {
-                motivos.add("Precisa de " + total.nome() + (sempreComValor || minimo > 1 ? " " + minimo : ""));
+                motivos.add("Precisa de " + total.nome() + (sempreComValor || minimo > 1
+                        ? " " + minimo + ". Você tem " + total.valor() + "." : ""));
             }
         }
 
@@ -221,14 +252,15 @@ public class AvaliadorRequisitosItem {
         private static void exigirUmDe(TipoRequisito tipo, List<String> aceitos, Set<String> doJogo, String daFicha,
                                        Set<String> motivos) {
             if (aceitos.isEmpty() || daFicha != null
-                    && aceitos.stream().anyMatch(a -> normalizar(a).equals(daFicha))) {
+                    && aceitos.stream().anyMatch(a -> normalizar(a).equals(normalizar(daFicha)))) {
                 return;
             }
             List<String> conhecidos = aceitos.stream().filter(a -> doJogo.contains(normalizar(a))).toList();
             aceitos.stream().filter(a -> !conhecidos.contains(a)).forEach(a -> motivos.add(naoReconhecido(a)));
             if (!conhecidos.isEmpty()) {
-                motivos.add("Precisa ser da " + (tipo == TipoRequisito.CLASSE ? "classe " : "raça ")
-                        + String.join(" ou ", conhecidos));
+                String que = tipo == TipoRequisito.CLASSE ? "classe" : "raça";
+                motivos.add("Só para a " + que + " " + String.join(" ou ", conhecidos) + ". "
+                        + (daFicha == null ? "Você não tem " + que : "Você é " + daFicha) + ".");
             }
         }
 

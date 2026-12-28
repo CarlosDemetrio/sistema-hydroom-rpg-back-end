@@ -138,6 +138,7 @@ public class RenascimentosAnterioresService {
                     .tipo(ascensoes > 0 ? TipoRenascimento.ASCENSAO : TipoRenascimento.RENASCIMENTO)
                     .numero(ascensoes > 0 ? ascensoes : renascimentos)
                     .nivelAntes(Objects.requireNonNullElse(ficha.getNivel(), 1))
+                    .nivelDosCiclos(nivelDosCiclos)
                     .xpAntes(Objects.requireNonNullElse(ficha.getXp(), 0L))
                     .autorNome(carteiraLancamentos.autor())
                     .build());
@@ -239,7 +240,7 @@ public class RenascimentosAnterioresService {
             avisos.add("A Glória dos ciclos passados na ficha é " + gloria + ", e o esperado é até "
                     + gloriaEsperada + ".");
         }
-        boolean npc = ficha.isNpc();
+        boolean npc = ficha.semSaldoDePontos();
         return new RenascimentosAnterioresResponse(renascimentos, ascensoes,
                 valor(ficha.getPontosAptidaoGuardados()), valor(ficha.getPontosVantagemGuardados()),
                 gravados == null ? null : gravados.aptidao(), gravados == null ? null : gravados.vantagem(),

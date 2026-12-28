@@ -1044,3 +1044,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - 28/12: varredura ONDE-EDITA recebida (30 achados). FE-211 (criar e editar) com Mangostão. Dono pediu habilidades agrupadas, só as relevantes, e escolha pelo jogador ao subir de nível e na criação: desenho com Bacuri, substitui o FE-209. Pergunta C15 pendente.
 - 28/12: dono pediu plano do modo online (Cupuaçu, planos/MODO-ONLINE.md). FE-208 entregue (b88a2ddf), em revisão.
 - 28/12: BE-137 aceito (058f6ae8; 202 itens; 0 com nível). BE-150/FE-220 NPC só nome e imagens, com Cagaita. Modo online: exceção, protocolo primeiro.
+- 28/12: FE-17 entregue (a61ac708, feat/fe-balanceamento; 402 testes). Falta revisar, juntar com BE-17A/B e a validação do Mestre. Pendente: chave config.regras.vidaInicial no AJUDA.md. Próximo da fila de telas: ONDE-EDITA pacote 2 (cadastros), quando abrir vaga.

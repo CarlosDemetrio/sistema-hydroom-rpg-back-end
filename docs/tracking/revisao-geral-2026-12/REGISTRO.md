@@ -1102,3 +1102,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - 28/12: Rolinha no E2 e E3 (ficha e mesa juntas), feat/fe-230e-ficha-e-mesa em wt-fe-cadastros, sobre 7bd4d4f0.
 - 28/12: FE-230E1 NO AR: telas be94f9f7 (base das próximas publicações), servidor 846b6aa0; conferido.
 - 28/12: FE-231 (eb0ce918, dados de pé e maiores) aceito; antes e depois enviado ao dono. Juntado em fix/fe-juncao-24 e, sozinho, em fix/fe-juncao-24a (wt-fe-mesa-mestre) para subir antes da mesa, depois de visto no aplicativo. Sugestão guardada: ordenar dezena e unidade do d100 na tela, como no d1000.
+- 28/12: BE-144 (fd1f157e, 49b674fb) e FE-232 (e363e6b6) aceitos. LOTE 24 em ensaio (Patativa): servidor 49b674fb, telas fix/fe-juncao-24a 66693e87 (base no ar be94f9f7). Canário no BE-145: 5 testes já vermelhos no que está no ar. Mesa: fix/fe-juncao-24 em 2341ca3d.

@@ -20,6 +20,8 @@ Vale sobre qualquer trecho abaixo que diga outra coisa:
 
 Substitui a recomendação do medalhão como destino final; o medalhão continua sendo o reserva de quem não montar. Arte livre a comparar: KayKit Adventurers (CC0, chibi) e Quaternius Modular Outfits (CC0, 62 peças). O 3D só carrega na tela de montar; na mesa entra uma foto do boneco. `three` já é dependência das telas.
 
+**Tripo:** o dono não se importa que os modelos fiquem públicos; começa no plano grátis. O boneco fica parado, então não precisa de esqueleto. Roupa: 3 a 5 versões vestidas por raça, mais acessórios soltos e cores. Teste: um Humano e um Atlas, em GLB. Conferir nos termos oficiais o que o plano grátis permite.
+
 ## Em resumo
 - **O presencial continua sendo o normal.** O Mestre abre a mesa online quando precisa e encerra quando acaba. Fechada, nada muda.
 - **O servidor sorteia o dado**, e todos recebem o mesmo resultado. Ninguém rola de novo escondido.

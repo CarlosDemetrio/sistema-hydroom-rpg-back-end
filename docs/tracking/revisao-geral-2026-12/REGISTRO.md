@@ -1107,3 +1107,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - 28/12: E2 (9cfa6c47, celular: ficha e mesa a um toque) aceito no código; Rolinha no E3.
 - 28/12: ensaio 24 PODE PUBLICAR (achados/ENSAIO-24.md). LOTE 24 em publicação: servidor d3490d9b (volta ficha-api-volta:846b6aa0), telas 66693e87 sobre be94f9f7. Biguá no FE-233 (d4 legível, d100 em ordem e sem encostar, mão grande menos arrumada, amostra da cor).
 - 28/12: LOTE 24 NO AR: servidor d3490d9b, telas 9378ea04 (base das próximas); 0 erros, 200/401/302, esteira success.
+- 28/12: E3 (789922a8) aceito. Mesa completa em fix/fe-juncao-24, dbe426a8 (lote 24 + 230A a E), 199 + 154 testes, tipos ok. QA-230 com Jaçanã, três pessoas. Servidor 7fa2ff68 (mesma produção do ar). Para publicar: base das telas 9378ea04.

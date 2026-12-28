@@ -34,7 +34,7 @@ public class DefaultPontosVantagemProvider {
             PontosVantagemConfigDTO.of(22, 0),
             PontosVantagemConfigDTO.of(23, 0),
             PontosVantagemConfigDTO.of(24, 0),
-            PontosVantagemConfigDTO.of(25, 3),
+            PontosVantagemConfigDTO.of(25, 10),
             PontosVantagemConfigDTO.of(26, 0),
             PontosVantagemConfigDTO.of(27, 0),
             PontosVantagemConfigDTO.of(28, 0),
@@ -44,7 +44,7 @@ public class DefaultPontosVantagemProvider {
             PontosVantagemConfigDTO.of(32, 0),
             PontosVantagemConfigDTO.of(33, 0),
             PontosVantagemConfigDTO.of(34, 0),
-            PontosVantagemConfigDTO.of(35, 3)
+            PontosVantagemConfigDTO.of(35, 10)
         );
     }
 }

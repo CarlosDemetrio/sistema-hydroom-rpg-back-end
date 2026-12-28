@@ -201,8 +201,8 @@
    "nivelMinimo": 35,
    "evoluiDe": null,
    "custoEssencia": 20,
-   "danoEfeito": "+5d10 de dano",
-   "descricao": "O fim da caçada. Só contra a sua presa: ela sofre o dano da arma + 5d10. Se cair, você tira dela um troféu, e até descansar todo inimigo do mesmo tipo que o vir fica Amedrontado. Se ela não cair, você perde a marca e não marca outra presa até descansar: um Caçador que erra o último golpe volta para casa de mãos vazias.\nJogada: B.B.A · Alcance: arma · Limite: 1 vez por combate",
+   "danoEfeito": "+12d10 de dano",
+   "descricao": "O fim da caçada. Só contra a sua presa: ela sofre o dano da arma + 12d10. Se cair, você tira dela um troféu, e até descansar todo inimigo do mesmo tipo que o vir fica Amedrontado. Se ela não cair, você perde a marca e não marca outra presa até descansar: um Caçador que erra o último golpe volta para casa de mãos vazias.\nJogada: B.B.A · Alcance: arma · Limite: 1 vez por combate",
    "tags": [
     "ataque",
     "presa",
@@ -619,8 +619,8 @@
    "nivelMinimo": 35,
    "evoluiDe": null,
    "custoEssencia": 20,
-   "danoEfeito": "+5d10 de dano",
-   "descricao": "O último golpe do legado é contra quem manda. O alvo sofre o dano da arma + 5d10, e tudo o que ele controla se solta: servos, feras, enfeitiçados, mortos-vivos. A regra vale para os dois lados: os seus cativos também ficam livres, e você não faz outros até descansar. Quem viu, dos inimigos, fica Amedrontado.\nJogada: B.B.A · Alcance: arma · Limite: 1 vez por combate",
+   "danoEfeito": "+12d10 de dano",
+   "descricao": "O último golpe do legado é contra quem manda. O alvo sofre o dano da arma + 12d10, e tudo o que ele controla se solta: servos, feras, enfeitiçados, mortos-vivos. A regra vale para os dois lados: os seus cativos também ficam livres, e você não faz outros até descansar. Quem viu, dos inimigos, fica Amedrontado.\nJogada: B.B.A · Alcance: arma · Limite: 1 vez por combate",
    "tags": [
     "ataque",
     "liberdade",
@@ -826,8 +826,8 @@
    "nivelMinimo": 35,
    "evoluiDe": null,
    "custoEssencia": 20,
-   "danoEfeito": "+5d10 de dano com 3 de Medida",
-   "descricao": "Você põe num golpe só a força estática que resta e o dobro da força do braço. Causa o dano da arma + 2d10, e mais 1d10 por ponto de Medida que tiver sobre o alvo. Gasta a Medida e toda a Força Estática, e você cai de joelhos: fica Caído e exausto, com -3 em B.B.A e Esquiva até descansar.\nJogada: B.B.A · Alcance: corpo a corpo · Limite: 1 vez por combate",
+   "danoEfeito": "+12d10 de dano com 3 de Medida",
+   "descricao": "Você põe num golpe só a força estática que resta e o dobro da força do braço. Causa o dano da arma + 9d10, e mais 1d10 por ponto de Medida que tiver sobre o alvo. Gasta a Medida e toda a Força Estática, e você cai de joelhos: fica Caído e exausto, com -3 em B.B.A e Esquiva até descansar.\nJogada: B.B.A · Alcance: corpo a corpo · Limite: 1 vez por combate",
    "tags": [
     "ataque",
     "preço"
@@ -1463,7 +1463,7 @@
    "nivelMinimo": 35,
    "evoluiDe": null,
    "custoEssencia": 20,
-   "danoEfeito": "+5d10 de dano",
+   "danoEfeito": "+12d10 de dano",
    "descricao": "Você mergulha, atravessa o chão com o alvo e o arrasta pelo caminho que só o seu mestre fez inteiro. Ele sofre o dano e some por 1 rodada; quando volta, está Amedrontado e Caído. Você volta com ele, exausto: tem -3 em B.B.A e Esquiva e não abre frestas até descansar.\nJogada: B.B.A · Alcance: arma · Limite: 1 vez por combate",
    "tags": [
     "ataque",
@@ -1670,8 +1670,8 @@
    "nivelMinimo": 35,
    "evoluiDe": null,
    "custoEssencia": 20,
-   "danoEfeito": "+6d8 de dano",
-   "descricao": "A flecha que se guarda para o dia em que a fronteira cair. Você gasta nela todo o vento das asas e acerta 1 alvo que consiga ver, a qualquer distância, com dano da arma + 6d8, ignorando a Defesa. Depois você desce planando e não voa mais até descansar.\nJogada: B.B.A · Alcance: até onde você enxergar · Limite: 1 vez por combate",
+   "danoEfeito": "+12d10 de dano",
+   "descricao": "A flecha que se guarda para o dia em que a fronteira cair. Você gasta nela todo o vento das asas e acerta 1 alvo que consiga ver, a qualquer distância, com dano da arma + 12d10, ignorando a Defesa. Depois você desce planando e não voa mais até descansar.\nJogada: B.B.A · Alcance: até onde você enxergar · Limite: 1 vez por combate",
    "tags": [
     "ataque",
     "preço"
@@ -2093,8 +2093,8 @@
    "nivelMinimo": 35,
    "evoluiDe": null,
    "custoEssencia": 20,
-   "danoEfeito": "+5d10 de dano",
-   "descricao": "Você encosta a lâmina e chama o sangue inteiro de uma vez. Só funciona em quem está Sangrando; o alvo sofre o dano da arma + 5d10. Para puxar tanto sangue é preciso dar o seu: você perde 3d6 de vida antes do golpe, e nada reduz essa perda.\nJogada: B.B.A · Alcance: arma · Limite: 1 vez por combate",
+   "danoEfeito": "+12d10 de dano",
+   "descricao": "Você encosta a lâmina e chama o sangue inteiro de uma vez. Só funciona em quem está Sangrando; o alvo sofre o dano da arma + 12d10. Para puxar tanto sangue é preciso dar o seu: você perde 3d6 de vida antes do golpe, e nada reduz essa perda.\nJogada: B.B.A · Alcance: arma · Limite: 1 vez por combate",
    "tags": [
     "ataque",
     "sangue",
@@ -2730,8 +2730,8 @@
    "nivelMinimo": 35,
    "evoluiDe": null,
    "custoEssencia": 20,
-   "danoEfeito": "+5d10 de dano",
-   "descricao": "Uma bala, um tiro, anos de trabalho. O alvo sofre o dano da arma + 5d10, e nenhuma armadura, muro ou barreira mágica reduz esse dano. A arma derrete na sua mão: você fica sem ela e com -2 em B.B.A até descansar e montar outra.\nJogada: B.B.A · Alcance: 60 m · Limite: 1 vez por combate",
+   "danoEfeito": "+12d10 de dano",
+   "descricao": "Uma bala, um tiro, anos de trabalho. O alvo sofre o dano da arma + 12d10, e nenhuma armadura, muro ou barreira mágica reduz esse dano. A arma derrete na sua mão: você fica sem ela e com -2 em B.B.A até descansar e montar outra.\nJogada: B.B.A · Alcance: 60 m · Limite: 1 vez por combate",
    "tags": [
     "ataque",
     "ouro",
@@ -3147,8 +3147,8 @@
    "nivelMinimo": 35,
    "evoluiDe": null,
    "custoEssencia": 20,
-   "danoEfeito": "+6d8 de dano",
-   "descricao": "Dizem que o mestre dos primeiros Lonarts derrubou um Kaymer com a folha que caiu no seu ombro. Você lança uma folha, e só uma: o alvo sofre o dano da arma + 6d8, e nem armadura, nem escudo, nem vento contam. O braço não aguenta duas vezes: você tem -3 em B.B.A até descansar.\nJogada: B.B.A · Alcance: até onde você enxergar · Limite: 1 vez por combate",
+   "danoEfeito": "+12d10 de dano",
+   "descricao": "Dizem que o mestre dos primeiros Lonarts derrubou um Kaymer com a folha que caiu no seu ombro. Você lança uma folha, e só uma: o alvo sofre o dano da arma + 12d10, e nem armadura, nem escudo, nem vento contam. O braço não aguenta duas vezes: você tem -3 em B.B.A até descansar.\nJogada: B.B.A · Alcance: até onde você enxergar · Limite: 1 vez por combate",
    "tags": [
     "ataque",
     "preço"
@@ -3776,8 +3776,8 @@
    "nivelMinimo": 35,
    "evoluiDe": null,
    "custoEssencia": 20,
-   "danoEfeito": "+5d10 de dano",
-   "descricao": "Só com a espada na bainha. Todos veem você parado; depois, veem você parado do outro lado do alvo, guardando a espada. Ele sofre o dano da arma + 5d10, sem Defesa nem barreira que conte, e o caos em volta se cala: os inimigos que virem ficam Amedrontados. A lâmina não sai mais da bainha até você descansar.\nJogada: B.B.A · Alcance: 10 m · Limite: 1 vez por combate",
+   "danoEfeito": "+12d10 de dano",
+   "descricao": "Só com a espada na bainha. Todos veem você parado; depois, veem você parado do outro lado do alvo, guardando a espada. Ele sofre o dano da arma + 12d10, sem Defesa nem barreira que conte, e o caos em volta se cala: os inimigos que virem ficam Amedrontados. A lâmina não sai mais da bainha até você descansar.\nJogada: B.B.A · Alcance: 10 m · Limite: 1 vez por combate",
    "tags": [
     "ataque",
     "bainha",

@@ -17,8 +17,8 @@ public class DefaultBonusProvider {
             BonusConfigDTO.of("Iniciativa", "INI", "INTU / 5",        "Determina a ordem de ação em combate, derivada da Intuição",                                      5),
             BonusConfigDTO.of("Percepção",  "PER", "INTU / 3",        "Capacidade de notar detalhes, ameaças e pistas no ambiente, derivada da Intuição",                6),
             BonusConfigDTO.of("Raciocínio", "RAC", "INT / 3",         "Qualidade do pensamento analítico e resolução de problemas, derivado da Inteligência",            7),
-            BonusConfigDTO.of("Bloqueio",   "BLO", "VIG / 3",         "Capacidade de absorver impactos com escudo ou arma, derivado do Vigor",                          8),
-            BonusConfigDTO.of("Reflexo",    "REF", "AGI / 3",         "Velocidade de reação a eventos imprevistos ou ataques surpresa, derivado da Agilidade",           9)
+            BonusConfigDTO.of("Bloqueio",   "BLO", "VIG / 3 + nivel * 1.5", "Capacidade de absorver impactos com escudo ou arma, derivado do Vigor e do nível",                          8),
+            BonusConfigDTO.of("Reflexo",    "REF", "AGI / 3 + nivel * 1.5", "Velocidade de reação a eventos imprevistos ou ataques surpresa, derivado da Agilidade e do nível",           9)
         );
     }
 }

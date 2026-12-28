@@ -82,10 +82,10 @@ class RenascimentosAnterioresIntegrationTest {
 
         var r = service.informar(kael, comAtributos(3, 0, false));
 
-        assertThat(List.of(r.pontosAptidaoCalculados(), r.pontosVantagemCalculados())).containsExactly(3 * 105, 3 * 53);
-        assertThat(List.of(r.pontosAptidaoGuardados(), r.pontosVantagemGuardados())).containsExactly(3 * 105, 3 * 53);
+        assertThat(List.of(r.pontosAptidaoCalculados(), r.pontosVantagemCalculados())).containsExactly(3 * 105, 3 * 67);
+        assertThat(List.of(r.pontosAptidaoGuardados(), r.pontosVantagemGuardados())).containsExactly(3 * 105, 3 * 67);
         assertThat(List.of(r.pontosAtributoLivres(), r.pontosAptidaoLivres(), r.pontosVantagemLivres()))
-                .containsExactly(0, 3 * 105 + 60, 3 * 53 + 32);
+                .containsExactly(0, 3 * 105 + 60, 3 * 67 + 32);
         assertThat(r.avisos()).isEmpty();
         assertThat(resumoService.getResumo(kael).nivel()).isEqualTo(20);
         assertThat(xpService.historico(kael).lancamentos()).isEmpty();
@@ -109,7 +109,7 @@ class RenascimentosAnterioresIntegrationTest {
         var r = service.informar(kael, pedido);
 
         assertThat(List.of(r.pontosAptidaoGuardados(), r.pontosVantagemGuardados()))
-                .containsExactly(9 * 105, 9 * 53 + 5 * 20);
+                .containsExactly(9 * 105, 9 * 67 + 5 * 20);
         // 100 de Outros e 90 de Glória são o esperado; os 3 do ciclo atual não contam
         assertThat(r.avisos()).isEmpty();
         assertThat(numero("SELECT outros FROM ficha_bonus WHERE ficha_id = ? AND bonus_config_id = ?", kael, bonus()))
@@ -321,7 +321,7 @@ class RenascimentosAnterioresIntegrationTest {
                 renascimentoService.listar(kael).getFirst().id(), false)).isInstanceOf(ConflictException.class);
         var ato = renascimentoService.renascer(kael, new RenascerRequest(
                 TipoRenascimento.RENASCIMENTO, 4, null, null, null, null, null, null));
-        assertThat(ato.depois().pontosVantagem()).isEqualTo(3 * 53 + 53 + 6);
+        assertThat(ato.depois().pontosVantagem()).isEqualTo(3 * 67 + 67 + 6);
         assertThatThrownBy(() -> service.informar(kael, pedido(2, 0, false))).isInstanceOf(ConflictException.class)
                 .hasMessage("Este personagem já renasceu aqui. Desfaça antes de informar outro número.");
 
@@ -335,7 +335,7 @@ class RenascimentosAnterioresIntegrationTest {
     void pontosDaRaca() {
         racaPontosRepository.save(RacaPontosConfig.builder().raca(raca).nivel(10).pontosAtributo(0)
                 .pontosVantagem(2).build());
-        assertThat(service.informar(kael, pedido(3, 0, true)).pontosVantagemCalculados()).isEqualTo(3 * 55);
+        assertThat(service.informar(kael, pedido(3, 0, true)).pontosVantagemCalculados()).isEqualTo(3 * 69);
     }
 
     @Test

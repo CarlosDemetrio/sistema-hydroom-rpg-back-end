@@ -263,6 +263,7 @@ public class GameConfigInitializerService {
         jogoRepository.marcarHabilidadesProntas(jogoId);
         jogoRepository.marcarClassesRaciaisProntas(jogoId);
         jogoRepository.marcarClassesComunsRetiradas(jogoId);
+        jogoRepository.marcarBalanceamento(jogoId);
 
         log.info("Configuracoes padrao criadas com sucesso para jogo '{}'", jogo.getNome());
     }

@@ -65,7 +65,7 @@ class TabelaNpcServiceIntegrationTest extends ContratoMvcTestBase {
 
         // Foco mágico ataca com B.B.M, e a defesa mais alta (aqui o Reflexo) fica com a outra metade
         sincronizar();
-        entityManager.createNativeQuery("update bonus_config set formula_base = 'AGI' where sigla = 'REF' "
+        entityManager.createNativeQuery("update bonus_config set formula_base = 'AGI + nivel * 1.5' where sigla = 'REF' "
                 + "and jogo_id = " + jogo.getId()).executeUpdate();
         assertThat(gloria(valores(20, 5, 3, "Médio (Mágico)"))).containsExactly(0, 78, 0, 0, 0, 0, 0, 0, 78);
     }

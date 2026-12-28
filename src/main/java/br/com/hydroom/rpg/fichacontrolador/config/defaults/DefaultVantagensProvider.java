@@ -141,7 +141,7 @@ public class DefaultVantagensProvider {
                 dado("Dano ofensivo", "3,4,5,6,7,8,9,10", true, "1 dado de dano ofensivo: começa em D3 e sobe um tipo a cada nível, até D10 (D3→D4→D5→D6→D7→D8→D9→D10). Depois do D10, um novo dado começa em D3")
             );
             case "VTCD" -> List.of(
-                efeito(TipoEfeito.BONUS_DERIVADO, null, null, "Bloqueio", null, null, new BigDecimal("1"), null, "+1 Bloqueio por nível de vantagem"),
+                efeito(TipoEfeito.BONUS_DERIVADO, null, null, "Bloqueio", null, null, new BigDecimal("2"), null, "+2 Bloqueio por nível de vantagem"),
                 dado("RD natural (contusão)", "3,4,5,6,7,8,9,10", true, "1 dado de redução de dano (RD) natural contra contusão: começa em D3 e sobe um tipo a cada nível, até D10 (D3→D4→D5→D6→D7→D8→D9→D10). Depois do D10, um novo dado começa em D3")
             );
             case "VTCE" -> List.of(
@@ -416,7 +416,7 @@ public class DefaultVantagensProvider {
                 10, "4", "+1 em Bônus Base de Ataque (B.B.A) e 1 dado de dano por nível. O dado começa em D3 e sobe um tipo a cada nível", "VANTAGEM", CAT, 1),
             vantagem("VTCD", "Treinamento em Combate Defensivo",
                 "Treinamento especializado em técnicas defensivas. Os dados geram RD natural resistente a danos por contusão.",
-                10, "4", "+1 em Bloqueio e 1 dado de redução de dano (RD) natural por nível. O dado começa em D3 e sobe um tipo a cada nível", "VANTAGEM", CAT, 2),
+                10, "4", "+2 em Bloqueio e 1 dado de redução de dano (RD) natural por nível. O dado começa em D3 e sobe um tipo a cada nível", "VANTAGEM", CAT, 2),
             vantagem("VTCE", "Treinamento em Combate Evasivo",
                 "Treinamento especializado em evasão. Recebe 2 de bônus de Reflexo por nível ao invés de 1.",
                 10, "2", "+2 Reflexo por nível", "VANTAGEM", CAT, 3)

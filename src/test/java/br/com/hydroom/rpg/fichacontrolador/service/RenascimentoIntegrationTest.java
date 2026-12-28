@@ -101,8 +101,8 @@ class RenascimentoIntegrationTest {
         assertThat(previa.atoId()).isNull();
         assertThat(ato.atoId()).isNotNull();
         for (var r : List.of(previa, ato)) {
-            assertThat(r.antes()).isEqualTo(new RenascimentoPreviaResponse.Retrato(35, 640_000, 104, 67, 38, 0, 75, 3));
-            assertThat(r.depois()).isEqualTo(new RenascimentoPreviaResponse.Retrato(1, 0, 31, 4, 9, 3, 78, 9));
+            assertThat(r.antes()).isEqualTo(new RenascimentoPreviaResponse.Retrato(35, 640_000, 104, 67, 38, 0, 75, 17));
+            assertThat(r.depois()).isEqualTo(new RenascimentoPreviaResponse.Retrato(1, 0, 31, 4, 9, 3, 78, 23));
             assertThat(r.encheu()).isTrue();
             assertThat(r.limite()).isEqualTo(5);
             assertThat(r.dado().faces()).isEqualTo(4);
@@ -141,7 +141,7 @@ class RenascimentoIntegrationTest {
         assertThat(List.of(ato.dadoBase(), ato.pontosVantagemGanhos(), ato.pontosOutros(), ato.pontosOutrosUsados()))
                 .containsExactly(6, 20, 20, 12);
         assertThat(ato.depois().pontosAtributo()).isEqualTo(3);
-        assertThat(ato.depois().pontosVantagem()).isEqualTo(29);
+        assertThat(ato.depois().pontosVantagem()).isEqualTo(43);
         assertThat(ato.avisos()).contains("Faltam distribuir 8 de 20 pontos para Outros.");
         assertThat(ato.atributos()).filteredOn(a -> a.nome().equals("Vigor")).singleElement()
                 .satisfies(a -> assertThat(List.of(a.baseDepois(), a.totalDepois())).containsExactly(8, 15));
@@ -209,9 +209,9 @@ class RenascimentoIntegrationTest {
 
         assertThat(segundo.avisos()).containsExactly("A base tem 4 pontos a mais que no último renascimento.");
         assertThat(segundo.dado().faces()).isEqualTo(6);
-        // 105 + 105 + 3 de aptidão, menos 30; 53 + 53 + 6 de vantagem, menos 50
+        // 105 + 105 + 3 de aptidão, menos 30; 67 + 67 + 6 de vantagem, menos 50
         assertThat(segundo.depois().pontosAptidao()).isEqualTo(183);
-        assertThat(segundo.depois().pontosVantagem()).isEqualTo(62);
+        assertThat(segundo.depois().pontosVantagem()).isEqualTo(90);
         assertThat(segundo.depois().pontosAtributo()).isEqualTo(3);
 
         assertThatThrownBy(() -> service.desfazer(kael, primeiro.atoId(), false))
@@ -228,9 +228,9 @@ class RenascimentoIntegrationTest {
                 .formulaCusto("1").nivelMaximo(1).tipoVantagem(TipoVantagem.VANTAGEM).ordemExibicao(91).build());
         racaVantagemRepository.save(RacaVantagemPreDefinida.builder().raca(raca).nivel(2).vantagemConfig(doNivel).build());
         jdbc.update("UPDATE ficha_vantagens SET pontos_devolvidos = 4 WHERE ficha_id = ?", kael);
-        assertThat(resumoService.getResumo(kael).pontosVantagemDisponiveis()).isEqualTo(7);
+        assertThat(resumoService.getResumo(kael).pontosVantagemDisponiveis()).isEqualTo(21);
 
-        assertThat(service.renascer(kael, pedido(1, false)).depois().pontosVantagem()).isEqualTo(13);
+        assertThat(service.renascer(kael, pedido(1, false)).depois().pontosVantagem()).isEqualTo(27);
 
         fichaService.concederXp(kael, new ConcederXpRequest(3_000L, null));
         var ato = service.listar(kael).getFirst();
@@ -246,7 +246,7 @@ class RenascimentoIntegrationTest {
     void desfazerDepoisDeJogar() {
         var ato = service.renascer(kael, pedido(1, false));
         fichaService.concederXp(kael, new ConcederXpRequest(3_000L, null));
-        jdbc.update("UPDATE ficha_vantagens SET custo_pago = 58 WHERE ficha_id = ?", kael);
+        jdbc.update("UPDATE ficha_vantagens SET custo_pago = 72 WHERE ficha_id = ?", kael);
 
         var previa = service.desfazer(kael, ato.atoId(), true);
         assertThat(nivel()).isEqualTo(2);
@@ -306,7 +306,7 @@ class RenascimentoIntegrationTest {
         var primeira = service.renascer(kael, ascensao(1, null, false));
         assertThat(List.of(primeira.dadoBase(), primeira.pontosVantagemGanhos(), primeira.pontosOutros(),
                 primeira.prospeccoes())).containsExactly(0, 0, 0, 0);
-        assertThat(primeira.depois().pontosVantagem()).isEqualTo(9);
+        assertThat(primeira.depois().pontosVantagem()).isEqualTo(23);
         assertThatThrownBy(() -> service.anotar(kael, new AnotarRenascimentosRequest(5, 2, null)))
                 .isInstanceOf(ConflictException.class);
 

@@ -78,7 +78,7 @@ class RenascimentoConcorrenciaTest {
 
             assertThat(conflitos).hasValue(1);
             assertThat(jdbc.queryForMap("SELECT renascimentos, nivel, xp, pontos_vantagem_guardados FROM fichas "
-                    + "WHERE id = ?", fichaId).values()).containsExactly(1, 1, 0L, 73);
+                    + "WHERE id = ?", fichaId).values()).containsExactly(1, 1, 0L, 87);
             assertThat(jdbc.queryForObject("SELECT count(*) FROM ficha_renascimentos WHERE ficha_id = ? "
                     + "AND desfeito_em IS NULL", Integer.class, fichaId)).isEqualTo(1);
         }

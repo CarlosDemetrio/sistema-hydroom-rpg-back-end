@@ -2418,11 +2418,11 @@
     },
     {
      "bonus": "Raciocínio",
-     "valorPorNivel": 2
+     "valorPorNivel": 1
     },
     {
      "bonus": "B.B.M",
-     "valorPorNivel": 1
+     "valorPorNivel": 2
     }
    ],
    "aptidoes": [

@@ -348,7 +348,7 @@ class ItensQueDaoIntegrationTest {
                 null, null, null, null, null, null, null, null, null, "Punho de Pedra", "2D8", null, 3));
         ItemEfeito efeito = efeitos.listarEfeitos(luva).getFirst();
         assertThat(TextoEfeitoItem.descrever(efeito))
-                .isEqualTo("Dá a habilidade Punho de Pedra: 2D8 de dano, 3 de essência");
+                .isEqualTo("Dá a habilidade Punho de Pedra: 2D8, 3 de essência");
 
         efeitos.atualizarEfeito(luva, efeito.getId(), daVantagem(forca, 2));
         sincronizar();

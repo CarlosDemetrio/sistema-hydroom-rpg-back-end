@@ -294,6 +294,19 @@ class FichaItemDadivaIntegrationTest {
 
     // ===== apoio =====
 
+    @Test
+    @DisplayName("Virar Título é recusado enquanto um exemplar der a vantagem")
+    void tituloRecusado() {
+        dadivas.criar(fichaId, equipado(fichaId, catalogo), daVantagem(forca, 1));
+        sincronizar();
+        VantagemConfig mudada = vantagemRepository.findById(forca.getId()).orElseThrow();
+        entityManager.detach(mudada);
+        mudada.setTipoVantagem(TipoVantagem.TITULO);
+
+        assertThatThrownBy(() -> vantagemCadastro.atualizar(forca.getId(), mudada))
+                .hasMessage("'Força de teste' é dada por um item: tire do item antes de mudar para Título");
+    }
+
     private void conferirCopia(Long jogoId, List<String> esperado) {
         assertThat(textos(jogoId)).containsExactlyInAnyOrderElementsOf(esperado);
         assertThat(vantagemRepository.findByJogoIdOrderByOrdemExibicao(jogoId))

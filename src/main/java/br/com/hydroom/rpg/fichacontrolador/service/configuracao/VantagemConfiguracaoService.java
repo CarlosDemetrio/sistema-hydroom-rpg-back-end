@@ -16,6 +16,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.Raca;
 import br.com.hydroom.rpg.fichacontrolador.model.VantagemConfig;
 import br.com.hydroom.rpg.fichacontrolador.model.VantagemPreRequisito;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoPreRequisito;
+import br.com.hydroom.rpg.fichacontrolador.repository.FichaItemDadivaRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.ItemEfeitoRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoAptidaoRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoAtributoRepository;
@@ -83,6 +84,9 @@ public class VantagemConfiguracaoService extends AbstractConfiguracaoService<Van
 
     @Autowired
     private ItemEfeitoRepository itemEfeitoRepository;
+
+    @Autowired
+    private FichaItemDadivaRepository fichaItemDadivaRepository;
 
     public VantagemConfiguracaoService(VantagemConfigRepository repository) {
         super(repository, "Vantagem");
@@ -162,7 +166,8 @@ public class VantagemConfiguracaoService extends AbstractConfiguracaoService<Van
                     + "' está em ficha: retire das fichas antes de mudar o tipo");
         }
         if (tipoAtual != tipoNovo && tipoNovo == TipoVantagem.TITULO
-                && itemEfeitoRepository.algumItemDaAVantagem(configuracaoExistente.getId())) {
+                && (itemEfeitoRepository.algumItemDaAVantagem(configuracaoExistente.getId())
+                || fichaItemDadivaRepository.algumItemDaAVantagem(configuracaoExistente.getId()))) {
             throw new ConflictException("'" + configuracaoExistente.getNome()
                     + "' é dada por um item: tire do item antes de mudar para Título");
         }

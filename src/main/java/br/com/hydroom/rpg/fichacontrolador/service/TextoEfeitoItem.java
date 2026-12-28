@@ -76,7 +76,7 @@ final class TextoEfeitoItem {
         }
         String dano = daLista != null ? daLista.getDanoEfeito() : dadiva.getHabilidadeDano();
         Integer custo = daLista != null ? daLista.getCustoEssencia() : dadiva.getHabilidadeCusto();
-        String partes = Stream.of(dano == null || dano.isBlank() ? null : dano + " de dano",
+        String partes = Stream.of(dano == null || dano.isBlank() ? null : dano,
                         custo == null || custo == 0 ? null : custo + " de essência")
                 .filter(Objects::nonNull)
                 .collect(Collectors.joining(", "));

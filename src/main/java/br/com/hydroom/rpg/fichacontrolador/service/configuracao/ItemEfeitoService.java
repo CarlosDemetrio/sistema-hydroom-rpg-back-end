@@ -20,12 +20,24 @@ import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoAptidaoReposit
 import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoAtributoRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.ItemConfigRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.ItemEfeitoRepository;
+import br.com.hydroom.rpg.fichacontrolador.model.CondicaoConfig;
+import br.com.hydroom.rpg.fichacontrolador.model.Dadiva;
+import br.com.hydroom.rpg.fichacontrolador.model.HabilidadeConfig;
+import br.com.hydroom.rpg.fichacontrolador.model.VantagemConfig;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoVantagem;
+import br.com.hydroom.rpg.fichacontrolador.repository.CondicaoConfigRepository;
+import br.com.hydroom.rpg.fichacontrolador.repository.HabilidadeConfigRepository;
+import br.com.hydroom.rpg.fichacontrolador.repository.VantagemConfigRepository;
+import br.com.hydroom.rpg.fichacontrolador.service.PartesDoJogoService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
 
 /**
  * Service para gerenciamento de efeitos de itens.
@@ -47,6 +59,10 @@ public class ItemEfeitoService {
     private final RegraEfeitoItem regraEfeitoItem;
     private final RecalculoFichasService recalculoFichas;
     private final Eventos eventos;
+    private final VantagemConfigRepository vantagemRepository;
+    private final CondicaoConfigRepository condicaoRepository;
+    private final HabilidadeConfigRepository habilidadeRepository;
+    private final PartesDoJogoService partes;
 
     /**
      * Lista todos os efeitos de um item.
@@ -80,6 +96,10 @@ public class ItemEfeitoService {
             .dadoQuantidade(request.dadoQuantidade())
             .build();
 
+        if (request.tipoEfeito().daAlgo()) {
+            partes.exigir(jogoId, ParteDoJogo.ITENS_QUE_DAO);
+        }
+
         resolverAlvo(efeito, request, jogoId);
         validarCamposObrigatorios(efeito, jogoId);
 
@@ -104,6 +124,11 @@ public class ItemEfeitoService {
 
         Long jogoId = efeito.getItemConfig().getJogo().getId();
 
+        // Com a parte desligada não nasce efeito novo, mas o que já existe continua editável
+        if (request.tipoEfeito().daAlgo() && !efeito.getTipoEfeito().daAlgo()) {
+            partes.exigir(jogoId, ParteDoJogo.ITENS_QUE_DAO);
+        }
+
         efeito.setTipoEfeito(request.tipoEfeito());
         efeito.setValorFixo(request.valorFixo());
         efeito.setFormula(request.formula());
@@ -115,6 +140,7 @@ public class ItemEfeitoService {
         efeito.setAtributoAlvo(null);
         efeito.setAptidaoAlvo(null);
         efeito.setBonusAlvo(null);
+        efeito.setDadiva(null);
 
         resolverAlvo(efeito, request, jogoId);
         validarCamposObrigatorios(efeito, jogoId);
@@ -197,6 +223,9 @@ public class ItemEfeitoService {
             case BONUS_VIDA, BONUS_ESSENCIA, BONUS_CARGA, EFEITO_DADO -> {
                 // Sem alvo
             }
+            case DA_VANTAGEM -> efeito.setDadiva(daVantagem(request, jogoId));
+            case DA_CONDICAO -> efeito.setDadiva(daCondicao(request, jogoId));
+            case DA_HABILIDADE -> efeito.setDadiva(daHabilidade(request, jogoId));
         }
     }
 
@@ -214,6 +243,10 @@ public class ItemEfeitoService {
         switch (efeito.getTipoEfeito()) {
             case FORMULA_CUSTOMIZADA -> validarFormula(efeito, jogoId);
             case EFEITO_DADO -> validarDado(efeito);
+            case DA_VANTAGEM, DA_CONDICAO, DA_HABILIDADE -> {
+                efeito.setValorFixo(null);
+                recusarRepetido(efeito);
+            }
             default -> {
                 if (efeito.getValorFixo() == null) {
                     throw new ValidationException(
@@ -222,6 +255,84 @@ public class ItemEfeitoService {
                 }
             }
         }
+    }
+
+    private Dadiva daVantagem(ItemEfeitoRequest request, Long jogoId) {
+        if (request.vantagemAlvoId() == null) {
+            throw new ValidationException("Escolha a vantagem que o item dá.");
+        }
+        VantagemConfig vantagem = vantagemRepository.findById(request.vantagemAlvoId())
+            .filter(doJogo(jogoId))
+            .orElseThrow(() -> new ResourceNotFoundException("VantagemConfig", request.vantagemAlvoId()));
+        if (vantagem.getTipoVantagem() == TipoVantagem.TITULO) {
+            throw new ValidationException("Título não pode vir de item.");
+        }
+        Integer nivel = request.vantagemNivel();
+        if (nivel == null || nivel < 1 || nivel > vantagem.getNivelMaximo()) {
+            throw new ValidationException("O nível vai de 1 a " + vantagem.getNivelMaximo() + ".");
+        }
+        return Dadiva.builder().vantagemAlvo(vantagem).vantagemNivel(nivel).build();
+    }
+
+    private Dadiva daCondicao(ItemEfeitoRequest request, Long jogoId) {
+        if (request.condicaoAlvoId() == null) {
+            throw new ValidationException("Escolha a condição que o item dá.");
+        }
+        CondicaoConfig condicao = condicaoRepository.findById(request.condicaoAlvoId())
+            .filter(doJogo(jogoId))
+            .orElseThrow(() -> new ResourceNotFoundException("CondicaoConfig", request.condicaoAlvoId()));
+        return Dadiva.builder().condicaoAlvo(condicao).build();
+    }
+
+    /** Da lista do jogo, ou escrita só neste item: a segunda mora no efeito, não no cadastro. */
+    private Dadiva daHabilidade(ItemEfeitoRequest request, Long jogoId) {
+        String nome = preenchido(request.habilidadeNome());
+        if ((request.habilidadeAlvoId() == null) == (nome == null)) {
+            throw new ValidationException("Escolha uma habilidade da lista ou escreva uma só deste item.");
+        }
+        if (request.habilidadeAlvoId() != null) {
+            HabilidadeConfig habilidade = habilidadeRepository.findById(request.habilidadeAlvoId())
+                .filter(doJogo(jogoId))
+                .orElseThrow(() -> new ResourceNotFoundException("HabilidadeConfig", request.habilidadeAlvoId()));
+            return Dadiva.builder().habilidadeAlvo(habilidade).build();
+        }
+        if (request.habilidadeCusto() != null && request.habilidadeCusto() < 0) {
+            throw new ValidationException("O custo de essência não pode ser negativo.");
+        }
+        return Dadiva.builder().habilidadeNome(nome)
+            .habilidadeDano(preenchido(request.habilidadeDano()))
+            .habilidadeDescricao(preenchido(request.habilidadeDescricao()))
+            .habilidadeCusto(request.habilidadeCusto())
+            .build();
+    }
+
+    private static String preenchido(String texto) {
+        return texto == null || texto.isBlank() ? null : texto.strip();
+    }
+
+    private void recusarRepetido(ItemEfeito efeito) {
+        Object alvo = alvoDaDadiva(efeito);
+        boolean repetido = efeitoRepository.findByItemConfigId(efeito.getItemConfig().getId()).stream()
+            .filter(outro -> !outro.getId().equals(efeito.getId()) && outro.getTipoEfeito() == efeito.getTipoEfeito())
+            .anyMatch(outro -> Objects.equals(alvoDaDadiva(outro), alvo));
+        if (repetido) {
+            throw new ValidationException("Este item já dá isso.");
+        }
+    }
+
+    /** O id do cadastro, ou o nome em minúsculas da habilidade escrita só no item. */
+    private static Object alvoDaDadiva(ItemEfeito efeito) {
+        Dadiva dadiva = efeito.dadivaOuVazia();
+        if (dadiva.getVantagemAlvo() != null) {
+            return dadiva.getVantagemAlvo().getId();
+        }
+        if (dadiva.getCondicaoAlvo() != null) {
+            return dadiva.getCondicaoAlvo().getId();
+        }
+        if (dadiva.getHabilidadeAlvo() != null) {
+            return dadiva.getHabilidadeAlvo().getId();
+        }
+        return dadiva.getHabilidadeNome() == null ? null : dadiva.getHabilidadeNome().toLowerCase(Locale.ROOT);
     }
 
     private void validarFormula(ItemEfeito efeito, Long jogoId) {

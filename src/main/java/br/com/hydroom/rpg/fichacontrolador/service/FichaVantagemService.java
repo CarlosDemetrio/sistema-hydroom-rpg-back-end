@@ -195,6 +195,7 @@ public class FichaVantagemService {
      */
     @Transactional
     public FichaVantagem aumentarNivel(Long fichaId, Long fichaVantagemId) {
+        ItensQueDao.recusarSeVemDoItem(fichaVantagemId);
         // Antes de qualquer leitura: o recálculo não grava por cima do que o Mestre acabou de mudar
         travarFicha(fichaId);
 
@@ -324,6 +325,7 @@ public class FichaVantagemService {
      */
     @Transactional
     public void revogarVantagem(Long fichaId, Long fichaVantagemId) {
+        ItensQueDao.recusarSeVemDoItem(fichaVantagemId);
         // Antes de qualquer leitura: o saldo conferido é o que vale na hora de gravar
         travarFicha(fichaId);
         fichaRepository.findByIdWithRelationships(fichaId);
@@ -378,6 +380,7 @@ public class FichaVantagemService {
      */
     @Transactional
     public FichaVantagem baixarNivel(Long fichaId, Long fichaVantagemId) {
+        ItensQueDao.recusarSeVemDoItem(fichaVantagemId);
         travarFicha(fichaId);
         fichaRepository.findByIdWithRelationships(fichaId);
 
@@ -640,8 +643,18 @@ public class FichaVantagemService {
 
     /** Pontos que subir um nível ainda custa; nulo no nível máximo ou com fórmula inválida. */
     public Integer custoProximoNivel(FichaVantagem fichaVantagem, ModoCustoVantagem modo) {
-        return fichaVantagem.podeSubirNivel()
-                ? custoDoProximoNivel(fichaVantagem.getVantagemConfig(), fichaVantagem, modo)
+        // Quem só vem do item não se sobe; a elevada por item cobra a partir do que foi comprado
+        Integer comprado = fichaVantagem.nivelComprado();
+        if (comprado == null) {
+            return null;
+        }
+        FichaVantagem gravada = comprado.equals(fichaVantagem.getNivelAtual()) ? fichaVantagem
+                : FichaVantagem.builder().ficha(fichaVantagem.getFicha())
+                        .vantagemConfig(fichaVantagem.getVantagemConfig()).nivelAtual(comprado)
+                        .custoPago(fichaVantagem.getCustoPago()).origem(fichaVantagem.getOrigem())
+                        .concedidoPeloMestre(fichaVantagem.getConcedidoPeloMestre()).build();
+        return gravada.podeSubirNivel()
+                ? custoDoProximoNivel(gravada.getVantagemConfig(), gravada, modo)
                 : null;
     }
 

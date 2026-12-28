@@ -11,6 +11,8 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
+
 /**
  * Entidade que armazena as vantagens de uma ficha (compradas ou concedidas pelo Mestre).
  */
@@ -80,6 +82,23 @@ public class FichaVantagem extends BaseEntity {
      */
     @Column(name = "revogada_pelo_mestre")
     private Boolean revogadaPeloMestre;
+
+    /** Itens equipados que dão ou elevam esta vantagem. Só a cópia montada na leitura os tem. */
+    @Transient
+    @Builder.Default
+    private List<String> pelosItens = List.of();
+
+    /** Na cópia elevada por item, o nível que está gravado. */
+    @Transient
+    private Integer nivelGravado;
+
+    /** O nível que o personagem tem sem os itens; nulo quando a vantagem só vem de um. */
+    public Integer nivelComprado() {
+        if (id != null && id < 0) {
+            return null;
+        }
+        return nivelGravado != null ? nivelGravado : nivelAtual;
+    }
 
     /**
      * Calcula se pode subir de nível.

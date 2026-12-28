@@ -258,6 +258,7 @@ public class FichaHabilidadeService {
 
     @Transactional
     public FichaHabilidade atualizar(Long fichaId, Long id, FichaHabilidadeRequest request) {
+        ItensQueDao.recusarSeVemDoItem(id);
         Ficha ficha = paraMudar(fichaId);
         FichaHabilidade habilidade = daFicha(fichaId, id);
         if (!habilidade.daPropriaFicha()) {
@@ -273,6 +274,7 @@ public class FichaHabilidadeService {
 
     @Transactional
     public void remover(Long fichaId, Long id) {
+        ItensQueDao.recusarSeVemDoItem(id);
         Ficha ficha = paraMudar(fichaId);
         FichaHabilidade habilidade = daFicha(fichaId, id);
         String nome = habilidade.nomeVigente();

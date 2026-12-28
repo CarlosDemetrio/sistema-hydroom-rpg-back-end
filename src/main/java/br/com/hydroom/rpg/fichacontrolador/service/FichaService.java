@@ -67,6 +67,7 @@ import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaResumoResponse;
 public class FichaService {
 
     // Repositories de ficha
+    private final ItensQueDao itensQueDao;
     private final FichaRepository fichaRepository;
     private final FichaTituloService fichaTituloService;
     private final FichaAtributoRepository fichaAtributoRepository;
@@ -1899,7 +1900,8 @@ public class FichaService {
                 : List.of();
 
         // Carregar FichaVantagem com efeitos para aplicarEfeitosVantagens (Spec 007 T1)
-        List<FichaVantagem> vantagens = fichaVantagemRepository.findByFichaIdWithEfeitos(fichaId);
+        List<FichaVantagem> vantagens = itensQueDao.valendo(fichaId,
+                fichaVantagemRepository.findByFichaIdWithEfeitos(fichaId));
 
         // Carregar DadoProspeccaoConfig e FichaProspeccao para DADO_UP (Spec 007 T5)
         List<DadoProspeccaoConfig> dadosOrdenados = ficha.getJogo() != null

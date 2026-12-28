@@ -88,7 +88,7 @@ public class CondicoesDaFicha {
                 fc.getDuracaoTipo(), fc.getRodadasRestantes(), vezes, efeitos,
                 c.getDanoPorRodada() != null ? c.getDanoPorRodada() * vezes : null,
                 // De personagem morto ou abandonado, só o Mestre retira
-                mestre || (emJogo && dono && c.getJogadorPodeAplicar()));
+                mestre || (emJogo && dono && c.getJogadorPodeAplicar()), List.of());
     }
 
     private static String nomeDoAlvo(AlvoEfeito alvo, Long id, Map<AlvoEfeito, Map<Long, String>> nomes) {

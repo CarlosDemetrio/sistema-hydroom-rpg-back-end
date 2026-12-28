@@ -35,6 +35,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class FichaPreviewService {
 
+    private final ItensQueDao itensQueDao;
     private final FichaRepository fichaRepository;
     private final FichaAtributoRepository fichaAtributoRepository;
     private final FichaAptidaoRepository fichaAptidaoRepository;
@@ -163,7 +164,8 @@ public class FichaPreviewService {
 
         // 3. Carregar sub-registros (JOIN FETCH para evitar N+1 ao acessar configs)
         List<FichaVidaMembro> membros = fichaVidaMembroRepository.findByFichaIdWithConfig(fichaId);
-        List<FichaVantagem> vantagens = fichaVantagemRepository.findByFichaIdWithEfeitos(fichaId);
+        List<FichaVantagem> vantagens = itensQueDao.valendo(fichaId,
+                fichaVantagemRepository.findByFichaIdWithEfeitos(fichaId));
         List<FichaProspeccao> prospeccoes = fichaProspeccaoRepository.findByFichaIdWithConfig(fichaId);
         Long jogoId = ficha.getJogo().getId();
         List<DadoProspeccaoConfig> dadosOrdenados = dadoProspeccaoConfigRepository.findByJogoIdOrderByOrdemExibicao(jogoId);

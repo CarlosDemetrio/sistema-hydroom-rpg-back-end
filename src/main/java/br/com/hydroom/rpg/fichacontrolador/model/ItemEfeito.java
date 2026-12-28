@@ -16,14 +16,15 @@ import lombok.*;
  */
 @Entity
 @SQLRestriction(AlvoAtivo.ATRIBUTO + "atributo_alvo_id) and " + AlvoAtivo.APTIDAO + "aptidao_alvo_id) and "
-        + AlvoAtivo.BONUS + "bonus_alvo_id)")
+        + AlvoAtivo.BONUS + "bonus_alvo_id) and " + AlvoAtivo.VANTAGEM + "vantagem_alvo_id) and "
+        + AlvoAtivo.CONDICAO + "condicao_alvo_id) and " + AlvoAtivo.HABILIDADE + "habilidade_alvo_id)")
 @Table(name = "item_efeitos")
 @Data
-@EqualsAndHashCode(callSuper = false)
+@EqualsAndHashCode(callSuper = false, exclude = "dadiva")
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@ToString(exclude = "itemConfig")
+@ToString(exclude = {"itemConfig", "dadiva"})
 public class ItemEfeito {
 
     @Id
@@ -72,4 +73,12 @@ public class ItemEfeito {
 
     @Column(name = "dado_quantidade")
     private Integer dadoQuantidade;
+
+    /** Só nos tipos que emprestam algo. O Hibernate devolve nulo quando tudo está vazio. */
+    @Embedded
+    private Dadiva dadiva;
+
+    public Dadiva dadivaOuVazia() {
+        return dadiva != null ? dadiva : new Dadiva();
+    }
 }

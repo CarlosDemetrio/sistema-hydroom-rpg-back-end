@@ -19,5 +19,9 @@ public record FichaVantagemResponse(
     java.util.List<DadoVantagemResponse> dados,
     Integer pontosDevolvidos,
     /** RACA, CLASSE, MESTRE ou COMPRADA. Nulo: veio do sistema e a raça e a classe atuais não a dão mais. */
-    String concedidaPor
+    String concedidaPor,
+    /** Itens equipados que dão ou elevam a vantagem; vazia no resto. */
+    java.util.List<String> pelosItens,
+    /** O nível sem os itens. Nulo: a vantagem só vem de um item. {@code nivelAtual} é o que vale. */
+    Integer nivelComprado
 ) {}

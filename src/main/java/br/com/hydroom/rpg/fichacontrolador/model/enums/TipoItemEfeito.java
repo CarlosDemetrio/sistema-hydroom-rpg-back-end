@@ -12,5 +12,14 @@ public enum TipoItemEfeito {
     FORMULA_CUSTOMIZADA,
     EFEITO_DADO,
     /** Carga máxima em kg, com sinal; sem alvo. */
-    BONUS_CARGA
+    BONUS_CARGA,
+    /** Empresta enquanto o item está equipado; o alvo fica na dádiva do efeito. */
+    DA_VANTAGEM,
+    DA_CONDICAO,
+    DA_HABILIDADE;
+
+    /** O item empresta algo, em vez de mudar um número. */
+    public boolean daAlgo() {
+        return this == DA_VANTAGEM || this == DA_CONDICAO || this == DA_HABILIDADE;
+    }
 }

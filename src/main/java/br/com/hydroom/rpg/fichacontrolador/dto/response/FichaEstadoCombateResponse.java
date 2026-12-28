@@ -33,7 +33,9 @@ public record FichaEstadoCombateResponse(
 ) {
 
     public record HabilidadeEstadoResponse(Long id, String nome, String danoEfeito, String descricao,
-                                           Integer custoEssencia) {}
+                                           Integer custoEssencia,
+            /* Itens equipados que dão a habilidade; vazia no resto */
+            List<String> pelosItens) {}
 
     public record ItemEstadoResponse(Long id, String nome, int quantidade) {}
 

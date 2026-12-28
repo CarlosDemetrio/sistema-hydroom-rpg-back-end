@@ -102,6 +102,7 @@ public class FichaCondicaoService {
 
     @Transactional
     public void retirar(Long fichaId, Long fichaCondicaoId) {
+        ItensQueDao.recusarSeVemDoItem(fichaCondicaoId);
         Ficha ficha = travar(fichaId);
         fichaVidaService.verificarAcessoEscrita(ficha);
         Long jogoId = ficha.getJogo().getId();

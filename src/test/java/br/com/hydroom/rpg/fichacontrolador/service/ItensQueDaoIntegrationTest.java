@@ -1,0 +1,419 @@
+package br.com.hydroom.rpg.fichacontrolador.service;
+
+import br.com.hydroom.rpg.fichacontrolador.controller.FichaController;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarRegrasJogoRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.CreateFichaRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarJogoRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.FichaItemAdicionarRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ItemEfeitoRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaVantagemResponse;
+import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
+import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
+import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
+import br.com.hydroom.rpg.fichacontrolador.model.*;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.*;
+import br.com.hydroom.rpg.fichacontrolador.repository.*;
+import br.com.hydroom.rpg.fichacontrolador.service.configuracao.ItemEfeitoService;
+import jakarta.persistence.EntityManager;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+@SpringBootTest
+@Transactional
+@ActiveProfiles("test")
+@DisplayName("Itens que dão vantagem, condição ou habilidade")
+class ItensQueDaoIntegrationTest {
+
+    @Autowired private JogoService jogoService;
+    @Autowired private FichaService fichaService;
+    @Autowired private FichaItemService itens;
+    @Autowired private PassarEGastarItemService passar;
+    @Autowired private ItemEfeitoService efeitos;
+    @Autowired private FichaVantagemService vantagens;
+    @Autowired private FichaController controller;
+    @Autowired private FichaResumoService resumos;
+    @Autowired private RegrasJogoService regras;
+    @Autowired private UsuarioRepository usuarioRepository;
+    @Autowired private BonusConfigRepository bonusRepository;
+    @Autowired private VantagemConfigRepository vantagemRepository;
+    @Autowired private FichaVantagemRepository fichaVantagemRepository;
+    @Autowired private FichaBonusRepository fichaBonusRepository;
+    @Autowired private RaridadeItemConfigRepository raridadeRepository;
+    @Autowired private TipoItemConfigRepository tipoRepository;
+    @Autowired private ItemConfigRepository itemRepository;
+    @Autowired private EntityManager entityManager;
+
+    private Usuario mestre;
+    private Jogo jogo;
+    private Long fichaId;
+    private BonusConfig bba;
+    private VantagemConfig forca;
+
+    @BeforeEach
+    void montar() {
+        String id = UUID.randomUUID().toString();
+        mestre = usuarioRepository.save(Usuario.builder().nome("Mestre").email(id + "@test.com")
+                .provider("google").providerId(id).role("MESTRE").build());
+        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(
+                mestre.getEmail(), null, List.of(new SimpleGrantedAuthority("ROLE_MESTRE"))));
+        jogo = jogoService.criarJogo(CriarJogoRequest.builder().nome("Itens que dão " + id).build());
+        bba = bonusRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).getFirst();
+        forca = vantagem("Força de teste", TipoVantagem.VANTAGEM, 5);
+        fichaId = novaFicha("Herói", false);
+        sincronizar();
+    }
+
+    @AfterEach
+    void limpar() {
+        SecurityContextHolder.clearContext();
+    }
+
+    @Test
+    @DisplayName("Equipar empresta a vantagem, soma o bônus e nada é gravado; tirar volta tudo")
+    void equiparEmprestaETirarVolta() {
+        int antes = totalDoBonus(fichaId);
+        int pontos = pontos();
+        Long anel = item("Anel de teste", daVantagem(forca, 2));
+
+        equipar(fichaId, anel);
+
+        assertThat(totalDoBonus(fichaId)).isEqualTo(antes + 2);
+        FichaVantagemResponse linha = unica(fichaId);
+        assertThat(linha.id()).isEqualTo(-forca.getId());
+        assertThat(linha.pelosItens()).containsExactly("Anel de teste");
+        assertThat(linha.nivelAtual()).isEqualTo(2);
+        assertThat(linha.nivelComprado()).isNull();
+        assertThat(linha.custoPago()).isZero();
+        assertThat(linha.custoProximoNivel()).isNull();
+        assertThat(linha.origem()).isNull();
+        assertThat(linha.concedidaPor()).isNull();
+        assertThat(resumos.getResumoComOrigens(fichaId).origens().toString()).contains("Força de teste · Anel de teste");
+        assertThat(pontos()).isEqualTo(pontos);
+        assertThat(linhasGravadas()).isZero();
+
+        desequipar(fichaId, anel);
+
+        assertThat(totalDoBonus(fichaId)).isEqualTo(antes);
+        assertThat(lista(fichaId)).isEmpty();
+        assertThat(pontos()).isEqualTo(pontos);
+    }
+
+    @Test
+    @DisplayName("Comprada em nível menor vale o do item sem gravar; ao tirar volta ao comprado")
+    void elevadaNaoEGravada() {
+        int antes = totalDoBonus(fichaId);
+        comprada(1, 7);
+        Long anel = item("Anel de teste", daVantagem(forca, 3));
+        int pontos = pontos();
+
+        equipar(fichaId, anel);
+        fichaService.recalcularFicha(fichaId);
+        sincronizar();
+
+        FichaVantagemResponse linha = unica(fichaId);
+        sincronizar();
+        assertThat(linha.id()).isPositive();
+        assertThat(linha.nivelAtual()).isEqualTo(3);
+        assertThat(linha.nivelComprado()).isEqualTo(1);
+        assertThat(linha.custoPago()).isEqualTo(7);
+        assertThat(totalDoBonus(fichaId)).isEqualTo(antes + 3);
+        assertThat(nivelGravado()).isEqualTo(1);
+        assertThat(pontos()).isEqualTo(pontos);
+
+        desequipar(fichaId, anel);
+
+        assertThat(unica(fichaId)).satisfies(l -> {
+            assertThat(l.nivelAtual()).isEqualTo(1);
+            assertThat(l.custoPago()).isEqualTo(7);
+            assertThat(l.pelosItens()).isEmpty();
+        });
+        assertThat(totalDoBonus(fichaId)).isEqualTo(antes + 1);
+    }
+
+    @Test
+    @DisplayName("Comprada em nível maior que o do item continua como está")
+    void compradaMaiorFica() {
+        comprada(4, 8);
+        equipar(fichaId, item("Anel de teste", daVantagem(forca, 2)));
+
+        assertThat(unica(fichaId)).satisfies(l -> {
+            assertThat(l.nivelAtual()).isEqualTo(4);
+            assertThat(l.nivelComprado()).isEqualTo(4);
+            assertThat(l.pelosItens()).isEmpty();
+        });
+    }
+
+    @Test
+    @DisplayName("Dois itens: uma vez, no maior nível, com os dois nomes; o máximo que baixou vale")
+    void doisItens() {
+        int antes = totalDoBonus(fichaId);
+        Long anel = item("Anel", daVantagem(forca, 2));
+        Long botas = item("Botas", daVantagem(forca, 4));
+        equipar(fichaId, anel);
+        equipar(fichaId, botas);
+
+        assertThat(totalDoBonus(fichaId)).isEqualTo(antes + 4);
+        assertThat(unica(fichaId).pelosItens()).containsExactly("Anel", "Botas");
+
+        VantagemConfig config = entityManager.find(VantagemConfig.class, forca.getId());
+        config.setNivelMaximo(3);
+        fichaService.recalcularFicha(fichaId);
+        sincronizar();
+        assertThat(unica(fichaId).nivelAtual()).isEqualTo(3);
+
+        desequipar(fichaId, botas);
+        assertThat(totalDoBonus(fichaId)).isEqualTo(antes + 2);
+        assertThat(unica(fichaId).pelosItens()).containsExactly("Anel");
+    }
+
+    @Test
+    @DisplayName("O que vem do item não se sobe, não se baixa e não se revoga")
+    void semBotoesPelaFicha() {
+        equipar(fichaId, item("Anel", daVantagem(forca, 2)));
+        Long emprestada = -forca.getId();
+
+        for (Runnable acao : List.<Runnable>of(() -> vantagens.aumentarNivel(fichaId, emprestada),
+                () -> vantagens.baixarNivel(fichaId, emprestada),
+                () -> vantagens.revogarVantagem(fichaId, emprestada))) {
+            assertThatThrownBy(acao::run).isInstanceOf(ValidationException.class)
+                    .hasMessage("Isso vem do item. Desequipe para tirar.");
+        }
+    }
+
+    @Test
+    @DisplayName("Item apagado, passado ou quebrado deixa de emprestar; sem desgaste, o quebrado vale")
+    void somemComOItem() {
+        int antes = totalDoBonus(fichaId);
+        Long outra = novaFicha("Outro", false);
+        Long passado = item("Passado", daVantagem(forca, 2));
+        Long passadoNaFicha = equipar(fichaId, passado);
+        passar.transferir(fichaId, passadoNaFicha, outra, 1, mestre.getId());
+        sincronizar();
+        assertThat(totalDoBonus(fichaId)).isEqualTo(antes);
+        assertThat(lista(fichaId)).isEmpty();
+
+        Long apagado = equipar(fichaId, item("Apagado", daVantagem(forca, 2)));
+        itens.removerItem(fichaId, apagado, mestre.getId());
+        sincronizar();
+        assertThat(lista(fichaId)).isEmpty();
+        assertThat(totalDoBonus(fichaId)).isEqualTo(antes);
+
+        Long quebrado = equipar(fichaId, item("Quebrado", daVantagem(forca, 2)));
+        entityManager.find(FichaItem.class, quebrado).setDuracaoAtual(0);
+        fichaService.recalcularFicha(fichaId);
+        sincronizar();
+        assertThat(lista(fichaId)).isEmpty();
+        assertThat(totalDoBonus(fichaId)).isEqualTo(antes);
+
+        desligar(ParteDoJogo.DURABILIDADE);
+        assertThat(lista(fichaId)).hasSize(1);
+        assertThat(totalDoBonus(fichaId)).isEqualTo(antes + 2);
+    }
+
+    @Test
+    @DisplayName("Parte desligada cala o emprestado e recusa efeito novo; religar devolve")
+    void parteDesligada() {
+        int antes = totalDoBonus(fichaId);
+        Long anel = item("Anel", daVantagem(forca, 2));
+        equipar(fichaId, anel);
+        assertThat(regras.efeito(jogo.getId(), ParteDoJogo.ITENS_QUE_DAO).personagens()).isEqualTo(1);
+
+        desligar(ParteDoJogo.ITENS_QUE_DAO);
+
+        assertThat(lista(fichaId)).isEmpty();
+        assertThat(totalDoBonus(fichaId)).isEqualTo(antes);
+        VantagemConfig outra = vantagem("Outra", TipoVantagem.VANTAGEM, 5);
+        assertThatThrownBy(() -> efeitos.adicionarEfeito(anel, daVantagem(outra, 1)))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage("Itens que dão vantagem, condição ou habilidade estão desligados neste jogo.");
+        Long efeito = efeitos.listarEfeitos(anel).getFirst().getId();
+        efeitos.atualizarEfeito(anel, efeito, daVantagem(forca, 3));
+
+        regras.atualizar(jogo.getId(),
+                new AtualizarRegrasJogoRequest(Map.of(ParteDoJogo.ITENS_QUE_DAO, true), null));
+        sincronizar();
+        assertThat(totalDoBonus(fichaId)).isEqualTo(antes + 3);
+    }
+
+    @Test
+    @DisplayName("NPC recebe do item como o personagem")
+    void npc() {
+        Long npc = novaFicha("Goblin", true);
+        int antes = totalDoBonus(npc);
+
+        equipar(npc, item("Anel", daVantagem(forca, 2)));
+
+        assertThat(totalDoBonus(npc)).isEqualTo(antes + 2);
+        assertThat(unica(npc).pelosItens()).containsExactly("Anel");
+    }
+
+    @Test
+    @DisplayName("Cadastro do efeito: alvo do jogo, nível na faixa, sem título e sem repetir")
+    void cadastroDaVantagem() {
+        Long anel = item("Anel", daVantagem(forca, 2));
+        VantagemConfig titulo = vantagem("Título de teste", TipoVantagem.TITULO, 1);
+
+        recusa(anel, daVantagem(null, 1), "Escolha a vantagem que o item dá.");
+        recusa(anel, daVantagem(forca, 6), "O nível vai de 1 a 5.");
+        recusa(anel, daVantagem(forca, null), "O nível vai de 1 a 5.");
+        recusa(anel, daVantagem(titulo, 1), "Título não pode vir de item.");
+        recusa(anel, daVantagem(forca, 1), "Este item já dá isso.");
+        recusa(anel, da(TipoItemEfeito.DA_CONDICAO, null, null, null, null, null),
+                "Escolha a condição que o item dá.");
+        recusa(anel, da(TipoItemEfeito.DA_HABILIDADE, null, null, null, null, null),
+                "Escolha uma habilidade da lista ou escreva uma só deste item.");
+        recusa(anel, da(TipoItemEfeito.DA_HABILIDADE, null, null, null, "Punho", -1),
+                "O custo de essência não pode ser negativo.");
+
+        Jogo outro = jogoService.criarJogo(CriarJogoRequest.builder().nome("Outro " + UUID.randomUUID()).build());
+        VantagemConfig deOutro = vantagemRepository.save(VantagemConfig.builder().jogo(outro).nome("De fora")
+                .nivelMaximo(3).formulaCusto("2").build());
+        assertThatThrownBy(() -> efeitos.adicionarEfeito(anel, daVantagem(deOutro, 1)))
+                .isInstanceOf(ResourceNotFoundException.class);
+    }
+
+    @Test
+    @DisplayName("Habilidade escrita só no item: texto pronto, sem as partes vazias, e trocar de tipo limpa")
+    void habilidadeSoDoItem() {
+        Long luva = item("Luva", new ItemEfeitoRequest(TipoItemEfeito.DA_HABILIDADE, null, null, null, null, null,
+                null, null, null, null, null, null, null, null, null, "Punho de Pedra", "2D8", null, 3));
+        ItemEfeito efeito = efeitos.listarEfeitos(luva).getFirst();
+        assertThat(TextoEfeitoItem.descrever(efeito))
+                .isEqualTo("Dá a habilidade Punho de Pedra: 2D8 de dano, 3 de essência");
+
+        efeitos.atualizarEfeito(luva, efeito.getId(), daVantagem(forca, 2));
+        sincronizar();
+        ItemEfeito trocado = efeitos.listarEfeitos(luva).getFirst();
+        assertThat(trocado.dadivaOuVazia().getHabilidadeNome()).isNull();
+        assertThat(TextoEfeitoItem.descrever(trocado)).isEqualTo("Dá a vantagem Força de teste, nível 2");
+    }
+
+    // ===== apoio =====
+
+    private void recusa(Long itemId, ItemEfeitoRequest pedido, String mensagem) {
+        assertThatThrownBy(() -> efeitos.adicionarEfeito(itemId, pedido))
+                .isInstanceOf(ValidationException.class).hasMessage(mensagem);
+    }
+
+    private static ItemEfeitoRequest daVantagem(VantagemConfig vantagem, Integer nivel) {
+        return da(TipoItemEfeito.DA_VANTAGEM, vantagem == null ? null : vantagem.getId(), nivel, null, null, null);
+    }
+
+    private static ItemEfeitoRequest da(TipoItemEfeito tipo, Long vantagemId, Integer nivel, Long condicaoId,
+                                        String habilidade, Integer custo) {
+        return new ItemEfeitoRequest(tipo, null, null, null, null, null, null, null, null, null, null,
+                vantagemId, nivel, condicaoId, null, habilidade, null, null, custo);
+    }
+
+    private VantagemConfig vantagem(String nome, TipoVantagem tipo, int maximo) {
+        VantagemConfig config = vantagemRepository.save(VantagemConfig.builder().jogo(jogo).nome(nome)
+                .nivelMaximo(maximo).formulaCusto("2").tipoVantagem(tipo).build());
+        VantagemEfeito efeito = VantagemEfeito.builder().vantagemConfig(config).tipoEfeito(TipoEfeito.BONUS_DERIVADO)
+                .bonusAlvo(bba).valorPorNivel(BigDecimal.ONE).build();
+        entityManager.persist(efeito);
+        config.getEfeitos().add(efeito);
+        return config;
+    }
+
+    private Long novaFicha(String nome, boolean npc) {
+        return fichaService.criar(new CreateFichaRequest(jogo.getId(), nome, null, null, null, null, null, null,
+                npc)).getId();
+    }
+
+    private Long item(String nome, ItemEfeitoRequest efeito) {
+        ItemConfig item = itemRepository.save(ItemConfig.builder()
+                .jogo(entityManager.getReference(Jogo.class, jogo.getId()))
+                .nome(nome)
+                .raridade(raridadeRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).getFirst())
+                .tipo(tipoRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).getFirst())
+                .peso(BigDecimal.ONE)
+                .ordemExibicao(1)
+                .build());
+        efeitos.adicionarEfeito(item.getId(), efeito);
+        sincronizar();
+        return item.getId();
+    }
+
+    /** Devolve o id do item na ficha. */
+    private Long equipar(Long ficha, Long itemConfigId) {
+        Long naFicha = itens.adicionarItem(ficha,
+                new FichaItemAdicionarRequest(itemConfigId, 1, null, false), mestre.getId()).getId();
+        itens.equiparItem(ficha, naFicha, mestre.getId());
+        sincronizar();
+        return naFicha;
+    }
+
+    private void desequipar(Long ficha, Long itemConfigId) {
+        Long naFicha = itens.listarItens(ficha, mestre.getId()).stream()
+                .filter(i -> i.getItemConfig().getId().equals(itemConfigId)).findFirst().orElseThrow().getId();
+        itens.desequiparItem(ficha, naFicha, mestre.getId());
+        sincronizar();
+    }
+
+    private void comprada(int nivel, int custo) {
+        fichaVantagemRepository.save(FichaVantagem.builder()
+                .ficha(entityManager.getReference(Ficha.class, fichaId))
+                .vantagemConfig(entityManager.getReference(VantagemConfig.class, forca.getId()))
+                .nivelAtual(nivel).custoPago(custo).build());
+        sincronizar();
+        fichaService.recalcularFicha(fichaId);
+        sincronizar();
+    }
+
+    private List<FichaVantagemResponse> lista(Long ficha) {
+        return controller.listarVantagens(ficha).getBody();
+    }
+
+    private FichaVantagemResponse unica(Long ficha) {
+        List<FichaVantagemResponse> lista = lista(ficha);
+        assertThat(lista).hasSize(1);
+        return lista.getFirst();
+    }
+
+    private int totalDoBonus(Long ficha) {
+        return fichaBonusRepository.findByFichaIdWithConfig(ficha).stream()
+                .filter(b -> b.getBonusConfig().getId().equals(bba.getId()))
+                .findFirst().orElseThrow().getTotal();
+    }
+
+    private int pontos() {
+        return resumos.getResumo(fichaId).pontosVantagemDisponiveis();
+    }
+
+    private long linhasGravadas() {
+        return ((Number) entityManager.createNativeQuery("select count(*) from ficha_vantagens where ficha_id = :f")
+                .setParameter("f", fichaId).getSingleResult()).longValue();
+    }
+
+    private int nivelGravado() {
+        return ((Number) entityManager.createNativeQuery("select nivel_atual from ficha_vantagens where ficha_id = :f")
+                .setParameter("f", fichaId).getSingleResult()).intValue();
+    }
+
+    private void desligar(ParteDoJogo parte) {
+        regras.atualizar(jogo.getId(), new AtualizarRegrasJogoRequest(Map.of(parte, false), null));
+        sincronizar();
+    }
+
+    private void sincronizar() {
+        entityManager.flush();
+        entityManager.clear();
+    }
+}

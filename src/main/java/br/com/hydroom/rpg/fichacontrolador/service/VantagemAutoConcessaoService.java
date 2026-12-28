@@ -195,6 +195,10 @@ public class VantagemAutoConcessaoService {
 
     /** RACA, CLASSE, MESTRE ou COMPRADA; nulo se veio do sistema e o perfil atual não a dá. */
     public static String concedidaPor(FichaVantagem vantagem, Map<Long, String> quemDaNoPerfil) {
+        // Sem origem: só vem de um item, ninguém a concedeu
+        if (vantagem.getOrigem() == null) {
+            return null;
+        }
         if (Boolean.TRUE.equals(vantagem.getConcedidoPeloMestre()) || vantagem.getOrigem() == OrigemVantagem.MESTRE) {
             return "MESTRE";
         }

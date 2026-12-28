@@ -16,7 +16,9 @@ public record FichaCondicaoResponse(
         int acumulos,
         List<Efeito> efeitos,
         Integer danoPorRodada,
-        boolean podeRemover
+        boolean podeRemover,
+        /* Itens equipados que dão a condição; vazia no resto */
+        List<String> pelosItens
 ) {
     public record Efeito(String alvoNome, int valor) {}
 }

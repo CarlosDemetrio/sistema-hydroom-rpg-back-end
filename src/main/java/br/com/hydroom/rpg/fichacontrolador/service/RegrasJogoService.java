@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import java.util.Arrays;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoItemEfeito;
 import br.com.hydroom.rpg.fichacontrolador.config.defaults.EscadaPadrao;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.EscadaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.ConfigExportResponse.EtapaExport;
@@ -64,6 +66,11 @@ public class RegrasJogoService {
             .concat(SO_DE_TELA.stream(), Stream.of(ParteDoJogo.RENASCIMENTO, ParteDoJogo.COMPANHEIROS,
                     ParteDoJogo.INFLUENCIA))
             .collect(Collectors.toUnmodifiableSet());
+
+    private static final String TIPOS_QUE_DAO = Arrays.stream(TipoItemEfeito.values())
+            .filter(TipoItemEfeito::daAlgo)
+            .map(tipo -> TipoItemEfeito.class.getName() + "." + tipo.name())
+            .collect(Collectors.joining(", "));
 
     private final RenascimentoRegra renascimentoRegra;
     private final DadoProspeccaoConfigRepository dadoRepository;
@@ -587,6 +594,8 @@ public class RegrasJogoService {
             case RENASCIMENTO -> "f.renascimentos > 0 or coalesce(f.ascensoes, 0) > 0";
             case INFLUENCIA -> "exists (select 1 from InfluenciaLancamento l "
                     + "where l.fichaId = f.id and l.desfeito = false)";
+            case ITENS_QUE_DAO -> "exists (select 1 from FichaItem i join i.itemConfig c join c.efeitos e "
+                    + "where i.ficha = f and i.equipado = true and e.tipoEfeito in (" + TIPOS_QUE_DAO + "))";
             case HABILIDADES, DADO_TESTE, ROLAR_DADOS, COMPANHEIROS, BADALARES, CONFLITO, MESA_ONLINE ->
                     throw new IllegalStateException("A parte não conta fichas");
         };
@@ -604,6 +613,7 @@ public class RegrasJogoService {
             case CONDICOES -> "As condições deixam de contar e ficam guardadas.";
             case RENASCIMENTO -> "Os dados da escada somem. O que já conta na ficha fica.";
             case INFLUENCIA -> "Os níveis somem das telas. Os lançamentos ficam guardados.";
+            case ITENS_QUE_DAO -> "Os itens deixam de dar vantagem, condição e habilidade.";
             case HABILIDADES, DADO_TESTE, ROLAR_DADOS, COMPANHEIROS, BADALARES, CONFLITO, MESA_ONLINE ->
                     throw new IllegalStateException("A parte não conta fichas");
         };

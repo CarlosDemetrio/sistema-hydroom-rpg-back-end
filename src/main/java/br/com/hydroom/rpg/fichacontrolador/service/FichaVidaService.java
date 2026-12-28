@@ -271,7 +271,7 @@ public class FichaVidaService {
         }
         return fichaHabilidadeRepository.findByFichaIdComConfig(ficha.getId()).stream()
                 .map(h -> new FichaEstadoCombateResponse.HabilidadeEstadoResponse(h.getId(), h.nomeVigente(),
-                        h.danoVigente(), h.descricaoVigente(), h.custoVigente()))
+                        h.danoVigente(), h.descricaoVigente(), h.custoVigente(), List.of()))
                 .toList();
     }
 

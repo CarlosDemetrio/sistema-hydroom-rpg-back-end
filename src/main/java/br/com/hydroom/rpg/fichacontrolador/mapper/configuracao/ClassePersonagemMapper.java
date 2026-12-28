@@ -14,6 +14,9 @@ import br.com.hydroom.rpg.fichacontrolador.model.ClasseBonus;
 import br.com.hydroom.rpg.fichacontrolador.model.ClassePersonagem;
 import org.mapstruct.*;
 
+import java.util.List;
+import java.util.Set;
+
 /**
  * Mapper para conversão entre ClassePersonagem e seus DTOs.
  */
@@ -26,11 +29,23 @@ public interface ClassePersonagemMapper {
     @Mapping(target = "dataUltimaAtualizacao", source = "updatedAt")
     ClasseResponse toResponse(ClassePersonagem entity);
 
-    @Mapping(target = "bonusId", source = "bonus.id")
+    default List<ClasseBonusResponse> bonusEmOrdem(Set<ClasseBonus> linhas) {
+        List<ClasseBonus> emOrdem = ReferenciaExcluida.emOrdem(linhas, ClasseBonus::getBonus,
+                BonusConfig::getOrdemExibicao, ClasseBonus::getId);
+        return emOrdem == null ? null : emOrdem.stream().map(this::toBonusResponse).toList();
+    }
+
+    default List<ClasseAptidaoBonusResponse> aptidoesEmOrdem(Set<ClasseAptidaoBonus> linhas) {
+        List<ClasseAptidaoBonus> emOrdem = ReferenciaExcluida.emOrdem(linhas, ClasseAptidaoBonus::getAptidao,
+                AptidaoConfig::getOrdemExibicao, ClasseAptidaoBonus::getId);
+        return emOrdem == null ? null : emOrdem.stream().map(this::toAptidaoResponse).toList();
+    }
+
+    @Mapping(target = "bonusId", expression = "java(ReferenciaExcluida.id(cb.getBonus(), BonusConfig::getId))")
     @Mapping(target = "bonusNome", expression = "java(ReferenciaExcluida.ler(cb.getBonus(), BonusConfig::getNome))")
     ClasseBonusResponse toBonusResponse(ClasseBonus cb);
 
-    @Mapping(target = "aptidaoId", source = "aptidao.id")
+    @Mapping(target = "aptidaoId", expression = "java(ReferenciaExcluida.id(cab.getAptidao(), AptidaoConfig::getId))")
     @Mapping(target = "aptidaoNome", expression = "java(ReferenciaExcluida.ler(cab.getAptidao(), AptidaoConfig::getNome))")
     ClasseAptidaoBonusResponse toAptidaoResponse(ClasseAptidaoBonus cab);
 

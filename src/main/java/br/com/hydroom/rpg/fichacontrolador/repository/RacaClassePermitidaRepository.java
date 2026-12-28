@@ -17,7 +17,8 @@ public interface RacaClassePermitidaRepository extends JpaRepository<RacaClasseP
     List<RacaClassePermitida> findByRacaId(Long racaId);
 
     /** Com a classe já carregada; classe excluída fica fora da lista. */
-    @Query("SELECT rcp FROM RacaClassePermitida rcp JOIN FETCH rcp.classe WHERE rcp.raca.id = :racaId")
+    @Query("SELECT rcp FROM RacaClassePermitida rcp JOIN FETCH rcp.classe WHERE rcp.raca.id = :racaId "
+            + "ORDER BY rcp.classe.ordemExibicao, rcp.id")
     List<RacaClassePermitida> findByRacaIdWithClasse(@Param("racaId") Long racaId);
 
     boolean existsByRacaIdAndClasseId(Long racaId, Long classeId);

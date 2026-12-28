@@ -127,11 +127,11 @@ public class PacoteRegrasController {
                         id -> !p.mestre() && !p.vantagensDoJogador().contains(id)))).toList(),
                 p.bonus().stream().map(bonusConfigMapper::toResponse).toList(),
                 p.membrosCorpo().stream().map(membroCorpoConfigMapper::toResponse).toList(),
-                p.classes().stream().map(c -> emOrdem(classePersonagemMapper.toResponse(c))).toList(),
+                p.classes().stream().map(c -> classePersonagemMapper.toResponse(c)).toList(),
                 p.classePontos().stream().map(classePontosConfigMapper::toResponse).toList(),
                 p.classeVantagens().stream().map(classeVantagemPreDefinidaMapper::toResponse)
                         .filter(v -> p.mestre() || p.vantagensDoJogador().contains(v.vantagemConfigId())).toList(),
-                p.racas().stream().map(r -> emOrdem(racaMapper.toResponse(r))).toList(),
+                p.racas().stream().map(r -> racaMapper.toResponse(r)).toList(),
                 p.racaPontos().stream().map(racaPontosConfigMapper::toResponse).toList(),
                 p.racaVantagens().stream().map(racaVantagemPreDefinidaMapper::toResponse)
                         .filter(v -> p.mestre() || p.vantagensDoJogador().contains(v.vantagemConfigId())).toList(),
@@ -173,23 +173,6 @@ public class PacoteRegrasController {
                 r.descricaoEfeito(), r.ordemExibicao(), porId(visiveis, VantagemPreRequisitoResponse::id),
                 porId(r.efeitos(), VantagemEfeitoResponse::id), r.dataCriacao(), r.dataUltimaAtualizacao(),
                 r.permiteEscolhaJogador(), r.pontosDevolvidos());
-    }
-
-    private static ClasseResponse emOrdem(ClasseResponse r) {
-        return new ClasseResponse(r.id(), r.jogoId(), r.nome(), r.descricao(), r.ordemExibicao(),
-                porId(r.bonusConfig(), ClasseBonusResponse::id),
-                porId(r.aptidaoBonus(), ClasseAptidaoBonusResponse::id),
-                r.dataCriacao(), r.dataUltimaAtualizacao(), r.racaIds(),
-                r.insolita());
-    }
-
-    private static RacaResponse emOrdem(RacaResponse r) {
-        return new RacaResponse(r.id(), r.jogoId(), r.nome(), r.descricao(), r.ordemExibicao(),
-                porId(r.bonusAtributos(), RacaBonusAtributoResponse::id),
-                porId(r.classesPermitidas(), RacaClassePermitidaResponse::id),
-                r.dataCriacao(), r.dataUltimaAtualizacao(), r.alturaMin(), r.alturaMax(), r.idadeMin(),
-                r.idadeMax(), r.pesoMin(), r.pesoMax(), r.coresOlhos(), r.coresCabelo(), r.coresPele(),
-                r.imagem());
     }
 
     private static <T> List<T> porId(List<T> itens, Function<T, Long> id) {

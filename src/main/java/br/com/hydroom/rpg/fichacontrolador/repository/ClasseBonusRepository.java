@@ -25,6 +25,7 @@ public interface ClasseBonusRepository extends JpaRepository<ClasseBonus, Long> 
         JOIN FETCH cb.bonus
         WHERE cb.classe.id = :classeId
         AND cb.deletedAt IS NULL
+        ORDER BY cb.bonus.ordemExibicao, cb.id
         """)
     List<ClasseBonus> findByClasseIdWithBonusConfig(@Param("classeId") Long classeId);
 

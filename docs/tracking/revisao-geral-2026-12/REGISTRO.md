@@ -1048,3 +1048,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - 28/12: desenho ESCOLHA-HABILIDADES aceito (BE-139, BE-140, FE-212 a 216; substitui FE-209). Espera BE-136/137/138 e BE-17. Perguntas ao dono: 2 no começo?; renascido escolhe de novo? (rec. não); jogador ainda edita/apaga habilidade do cadastro (vem da Spec 021; ninguém usou, segundo o log do porteiro) (rec. só o Mestre); troca de classe depois de finalizar (C15).
 - 28/12: BE-138 revisado e aceito (2be6cf8d). FE-210 (com complemento T1/T3/T4) com Graviola. FichaDeJogoExcluido: 2 falhas antigas na rota gastar (400 no lugar de 404), a conferir na junção.
 - 28/12: plano do modo online pronto (planos/MODO-ONLINE.md), 5 perguntas ao dono, sem pressa. Junção do servidor (ensaio-13) já tem BE-137 e BE-138; falta BE-136.
+- 28/12: BE-136 revisado e juntado; LOTE 18 = BE-136, BE-137, BE-138, FE-208 (ensaio-13 23babc31; fe-juncao-13 450b84d5). Ensaio com Guariroba.

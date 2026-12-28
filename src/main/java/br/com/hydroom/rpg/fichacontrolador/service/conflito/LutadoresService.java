@@ -116,7 +116,7 @@ public class LutadoresService {
                         texto(arma), magias));
             }
             if (lados.get(lado).isEmpty()) {
-                throw new ValidationException("O lado " + (lado == MotorDeConflito.A ? nomeA : nomeB)
+                throw new ValidationException((lado == MotorDeConflito.A ? nomeA : nomeB)
                         + " não tem ninguém de pé.");
             }
         }

@@ -212,7 +212,7 @@ public class FichaCalculationService {
     static int vidaBruta(Ficha ficha, FichaVida vida, int vigorTotal) {
         return vigorTotal + (ficha.getNivel() != null ? ficha.getNivel() : 1) + zeroSeNulo(ficha.getRenascimentos())
                 + zeroSeNulo(ficha.getAscensoes()) + zeroSeNulo(vida.getVt()) + zeroSeNulo(vida.getItens()) + zeroSeNulo(vida.getOutros())
-                + zeroSeNulo(vida.getAjuste());
+                + zeroSeNulo(vida.getAjuste()) + zeroSeNulo(vida.getInicial());
     }
 
     /** Soma das parcelas da essência, antes do corte em zero. */
@@ -302,6 +302,11 @@ public class FichaCalculationService {
     private record Atual(int valor, Integer devido) {
     }
 
+    /** Quanto os renascimentos e as ascensões somam à ameaça. */
+    public static int ameacaDasEtapas(int renascimentos, int ascensoes, int porRenascimento, int porAscensao) {
+        return renascimentos * porRenascimento + ascensoes * porAscensao;
+    }
+
     /**
      * Calcula o total de ameaça da ficha.
      * Formula: ficha.nivel + ameaca.itens + ameaca.titulos + ameaca.renascimentos + ameaca.outros
@@ -331,12 +336,13 @@ public class FichaCalculationService {
             int vigorTotal,
             int sabedoriaTotal) {
 
-        recalcularEstado(ficha, vida, membros, essencia, ameaca, vigorTotal, sabedoriaTotal, 0, 0);
+        recalcularEstado(ficha, vida, membros, essencia, ameaca, vigorTotal, sabedoriaTotal, 0, 0, PartesDoJogo.TUDO);
     }
 
     private void recalcularEstado(Ficha ficha, FichaVida vida, List<FichaVidaMembro> membros,
                                   FichaEssencia essencia, FichaAmeaca ameaca, int vigorTotal,
-                                  int sabedoriaTotal, int vidaSemPenalidade, int essenciaSemPenalidade) {
+                                  int sabedoriaTotal, int vidaSemPenalidade, int essenciaSemPenalidade,
+                                  PartesDoJogo partes) {
 
         // 1. Vida total
         int vidaTotal = calcularVidaTotal(ficha, vida, vigorTotal, vidaSemPenalidade);
@@ -352,8 +358,9 @@ public class FichaCalculationService {
         // 3. Essência
         calcularEssenciaTotal(ficha, essencia, vigorTotal, sabedoriaTotal, essenciaSemPenalidade);
 
-        // 4. Ameaça: cada renascimento e cada ascensão soma 1
-        ameaca.setRenascimentos(zeroSeNulo(ficha.getRenascimentos()) + zeroSeNulo(ficha.getAscensoes()));
+        // 4. Ameaça: cada renascimento e cada ascensão soma o que o jogo diz
+        ameaca.setRenascimentos(ameacaDasEtapas(zeroSeNulo(ficha.getRenascimentos()), zeroSeNulo(ficha.getAscensoes()),
+                partes.ameacaPorRenascimento(), partes.ameacaPorAscensao()));
         calcularAmeacaTotal(ficha, ameaca);
     }
 
@@ -456,6 +463,8 @@ public class FichaCalculationService {
             /* Efeitos que dependem dos atributos já totalizados (excesso de peso) */
             Function<List<FichaAtributo>, List<EfeitoTemporario>> peloTotal) {
 
+        vida.setInicial(partes.vidaInicial());
+
         // Primeira passagem sem as penalidades temporárias, só para saber até onde o atual pode ir:
         // elas chegam à vida e à essência também por fórmulas, que não dá para desfazer somando
         aplicarParcelas(ficha, atributos, aptidoes, bonus, vida, membros, essencia, ameaca,
@@ -484,11 +493,11 @@ public class FichaCalculationService {
 
         // PASSO 11: recalcular estado (vida, membros, essência, ameaça)
         recalcularEstado(ficha, vida, membros, essencia, ameaca, vigorTotal, sabedoriaTotal,
-                vidaSemPenalidade, essenciaSemPenalidade);
+                vidaSemPenalidade, essenciaSemPenalidade, partes);
 
         registrarParcelasDaFicha(origens, ficha, atributos, aptidoes, bonus, vida, essencia,
                 vigorTotal, sabedoriaTotal, papeis);
-        registrarParcelasDaAmeaca(origens, ficha, ameaca);
+        registrarParcelasDaAmeaca(origens, ficha, ameaca, partes);
 
         return origens;
     }
@@ -613,6 +622,7 @@ public class FichaCalculationService {
         origens.adicionar(vida, TipoOrigem.NIVEL, "Nível", nivelFicha);
         origens.adicionar(vida, TipoOrigem.OUTROS, "Renascimentos", ficha.getRenascimentos());
         origens.adicionar(vida, TipoOrigem.OUTROS, "Ascensões", ficha.getAscensoes());
+        origens.adicionar(vida, TipoOrigem.OUTROS, "Vida inicial", vida.getInicial());
         origens.adicionar(vida, TipoOrigem.OUTROS, "Outros", vida.getOutros());
         registrarMinimoZero(origens, vida, vidaBruta(ficha, vida, vigorTotal));
 
@@ -632,12 +642,15 @@ public class FichaCalculationService {
         registrarMinimoZero(origens, essencia, essenciaBruta(ficha, essencia, vigorTotal, sabedoriaTotal));
     }
 
-    private void registrarParcelasDaAmeaca(OrigensCalculo origens, Ficha ficha, FichaAmeaca ameaca) {
+    private void registrarParcelasDaAmeaca(OrigensCalculo origens, Ficha ficha, FichaAmeaca ameaca,
+                                           PartesDoJogo partes) {
         int nivelFicha = ficha.getNivel() != null ? ficha.getNivel() : 1;
         origens.adicionar(ameaca, TipoOrigem.NIVEL, "Nível", nivelFicha);
         origens.adicionar(ameaca, TipoOrigem.OUTROS, "Títulos", ameaca.getTitulos());
-        origens.adicionar(ameaca, TipoOrigem.OUTROS, "Renascimentos", ficha.getRenascimentos());
-        origens.adicionar(ameaca, TipoOrigem.OUTROS, "Ascensões", ficha.getAscensoes());
+        origens.adicionar(ameaca, TipoOrigem.OUTROS, "Renascimentos",
+                zeroSeNulo(ficha.getRenascimentos()) * partes.ameacaPorRenascimento());
+        origens.adicionar(ameaca, TipoOrigem.OUTROS, "Ascensões",
+                zeroSeNulo(ficha.getAscensoes()) * partes.ameacaPorAscensao());
         origens.adicionar(ameaca, TipoOrigem.OUTROS, "Outros", ameaca.getOutros());
         registrarMinimoZero(origens, ameaca, nivelFicha + zeroSeNulo(ameaca.getItens())
                 + zeroSeNulo(ameaca.getTitulos()) + zeroSeNulo(ameaca.getRenascimentos())

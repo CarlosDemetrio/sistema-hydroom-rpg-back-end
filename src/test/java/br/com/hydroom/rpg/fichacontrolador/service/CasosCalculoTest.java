@@ -60,8 +60,11 @@ class CasosCalculoTest {
                     i(e, "nivelAtual"), i(e, "custoPago"), ModoCustoVantagem.valueOf(e.get("modo").asString()));
             case "vida" -> calculo.calcularVidaTotal(
                     ficha(e),
-                    FichaVida.builder().vt(i(e, "vt")).itens(i(e, "itens")).outros(i(e, "outros")).build(),
+                    FichaVida.builder().vt(i(e, "vt")).itens(i(e, "itens")).outros(i(e, "outros"))
+                            .inicial(e.has("inicial") ? i(e, "inicial") : null).build(),
                     i(e, "vig"));
+            case "ameacaEtapas" -> FichaCalculationService.ameacaDasEtapas(i(e, "renascimentos"), i(e, "ascensoes"),
+                    i(e, "porRenascimento"), i(e, "porAscensao"));
             case "membro" -> calculo.calcularVidaMembro(
                     FichaVidaMembro.builder().bonusVantagens(i(e, "bonus")).build(),
                     i(e, "vidaTotal"),

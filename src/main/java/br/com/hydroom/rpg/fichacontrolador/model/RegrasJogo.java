@@ -155,6 +155,26 @@ public class RegrasJogo extends BaseEntity {
     @Column(name = "renascido_cumpre_nivel_item")
     private Boolean renascidoCumpreNivelDoItem;
 
+    /** Nulo é 15. */
+    @Column(name = "vida_inicial")
+    private Integer vidaInicial;
+
+    /** Nulo é 5. */
+    @Column(name = "ameaca_por_renascimento")
+    private Integer ameacaPorRenascimento;
+
+    /** Nulo é 2. */
+    @Column(name = "ameaca_por_ascensao")
+    private Integer ameacaPorAscensao;
+
+    /** Nulo é 25. */
+    @Column(name = "npc_atributos_por_renascimento")
+    private Integer npcAtributosPorRenascimento;
+
+    /** Nulo é 20. */
+    @Column(name = "npc_bonus_por_renascimento")
+    private Integer npcBonusPorRenascimento;
+
     /** Nos três papéis, nulo é o atributo da sigla (VIG, SAB, FOR). */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "atributo_vida_id")

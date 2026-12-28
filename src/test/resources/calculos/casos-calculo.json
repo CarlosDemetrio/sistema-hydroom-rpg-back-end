@@ -86,5 +86,11 @@
 {"nome":"parte sem vida própria: na vida","tipo":"golpeVida","entrada":{"vida":0,"dano":0,"valor":-5,"continua":false},"esperado":0},
 {"nome":"cura em parte inteira: membro","tipo":"golpeMembro","entrada":{"vida":10,"dano":0,"valor":5,"continua":true},"esperado":0},
 {"nome":"cura em parte inteira: dano","tipo":"golpeDano","entrada":{"vida":10,"dano":0,"valor":5,"continua":true},"esperado":0},
-{"nome":"cura em parte inteira: na vida","tipo":"golpeVida","entrada":{"vida":10,"dano":0,"valor":5,"continua":true},"esperado":0}
+{"nome":"cura em parte inteira: na vida","tipo":"golpeVida","entrada":{"vida":10,"dano":0,"valor":5,"continua":true},"esperado":0},
+{"nome":"bloqueio cresce com o nivel","tipo":"bonus","entrada":{"formula":"VIG / 3 + nivel * 1.5","valores":{"VIG":10,"nivel":35}},"esperado":56},
+{"nome":"bloqueio no nivel 1 arredonda meio para cima","tipo":"bonus","entrada":{"formula":"VIG / 3 + nivel * 1.5","valores":{"VIG":3,"nivel":1}},"esperado":3},
+{"nome":"bloqueio com vigor negativo","tipo":"bonus","entrada":{"formula":"VIG / 3 + nivel * 1.5","valores":{"VIG":-9,"nivel":1}},"esperado":-1},
+{"nome":"vida com a vida inicial","tipo":"vida","entrada":{"vig":1,"nivel":1,"vt":0,"itens":0,"renascimentos":0,"outros":0,"inicial":15},"esperado":17},
+{"nome":"vida inicial cobre a conta negativa","tipo":"vida","entrada":{"vig":-8,"nivel":1,"vt":0,"itens":0,"renascimentos":0,"outros":0,"inicial":15},"esperado":8},
+{"nome":"ameaca das etapas","tipo":"ameacaEtapas","entrada":{"renascimentos":5,"ascensoes":4,"porRenascimento":5,"porAscensao":2},"esperado":33}
 ]}

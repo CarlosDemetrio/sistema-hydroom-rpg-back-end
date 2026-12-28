@@ -18,6 +18,14 @@ public final class EscadaPadrao {
     /** Por cento a mais de XP por renascimento. Só em jogo novo: vazio num jogo que já existia é 0. */
     public static final int RENASCER_XP_A_MAIS_JOGO_NOVO = 10;
 
+    public static final int VIDA_INICIAL = 15;
+
+    public static final int AMEACA_POR_RENASCIMENTO = 5;
+    public static final int AMEACA_POR_ASCENSAO = 2;
+
+    public static final int NPC_ATRIBUTOS_POR_RENASCIMENTO = 25;
+    public static final int NPC_BONUS_POR_RENASCIMENTO = 20;
+
     private EscadaPadrao() {
     }
 }

@@ -59,6 +59,10 @@ public class FichaVida extends BaseEntity {
     @Column(name = "outros", nullable = false)
     private Integer outros = 0;
 
+    /** Vida inicial do jogo, refeita a cada recálculo, como {@code itens}. Nulo conta 0. */
+    @Column(name = "inicial")
+    private Integer inicial;
+
     /**
      * Vida total calculada: vigorTotal + ficha.nivel + vt + ficha.renascimentos + outros.
      * Calculada exclusivamente via FichaCalculationService.calcularVidaTotal().

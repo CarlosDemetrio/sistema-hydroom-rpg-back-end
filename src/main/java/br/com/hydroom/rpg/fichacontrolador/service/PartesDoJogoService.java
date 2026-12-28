@@ -4,6 +4,7 @@ import java.util.Objects;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.EntregaHabilidade;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.EvolucaoCompanheiro;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ModoCustoVantagem;
+import br.com.hydroom.rpg.fichacontrolador.config.defaults.EscadaPadrao;
 import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
 import br.com.hydroom.rpg.fichacontrolador.model.AtributoConfig;
 import br.com.hydroom.rpg.fichacontrolador.model.RegrasJogo;
@@ -63,7 +64,10 @@ public class PartesDoJogoService {
                 Boolean.TRUE.equals(regras.getDanoExcedenteContinua()),
                 Objects.requireNonNullElse(regras.getEntregaHabilidade(), EntregaHabilidade.JOGADOR_ADICIONA),
                 !Boolean.FALSE.equals(regras.getJogadoresPassamItens()),
-                !Boolean.FALSE.equals(regras.getRenascidoCumpreNivelDoItem()));
+                !Boolean.FALSE.equals(regras.getRenascidoCumpreNivelDoItem()),
+                Objects.requireNonNullElse(regras.getVidaInicial(), EscadaPadrao.VIDA_INICIAL),
+                Objects.requireNonNullElse(regras.getAmeacaPorRenascimento(), EscadaPadrao.AMEACA_POR_RENASCIMENTO),
+                Objects.requireNonNullElse(regras.getAmeacaPorAscensao(), EscadaPadrao.AMEACA_POR_ASCENSAO));
     }
 
     private static Long id(AtributoConfig atributo) {

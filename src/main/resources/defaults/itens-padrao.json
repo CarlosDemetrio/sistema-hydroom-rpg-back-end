@@ -100,7 +100,7 @@
    "peso": 3.0,
    "valorEmPrata": 1200,
    "duracaoPadrao": 20,
-   "nivelMinimo": 2,
+   "nivelMinimo": 1,
    "propriedades": "duas mãos, pesada",
    "descricao": "Quase da altura de quem empunha. Abre espaço no meio de um grupo sem pedir licença.",
    "icone": "delapouite/two-handed-sword",
@@ -172,7 +172,7 @@
    "peso": 3.2,
    "valorEmPrata": 1000,
    "duracaoPadrao": 20,
-   "nivelMinimo": 2,
+   "nivelMinimo": 1,
    "propriedades": "duas mãos, pesado",
    "descricao": "Pede ombro, chão firme e distância dos amigos.",
    "icone": "delapouite/sharp-axe",
@@ -222,7 +222,7 @@
    "peso": 2.0,
    "valorEmPrata": 450,
    "duracaoPadrao": 20,
-   "nivelMinimo": 2,
+   "nivelMinimo": 1,
    "propriedades": "corrente e esfera",
    "descricao": "Uma esfera de ferro com opinião própria. Treine longe dos outros.\n\nNa mesa: A corrente contorna escudos; o Mestre pode dar vantagem contra quem bloqueia.",
    "icone": "delapouite/flail",
@@ -235,7 +235,13 @@
      "dadoQuantidade": 1
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "FOR",
+     "valorMinimo": 2
+    }
+   ]
   },
   {
    "nome": "Martelo de Guerra",
@@ -266,7 +272,7 @@
    "peso": 4.5,
    "valorEmPrata": 900,
    "duracaoPadrao": 25,
-   "nivelMinimo": 2,
+   "nivelMinimo": 1,
    "propriedades": "duas mãos, pesado",
    "descricao": "Um tronco com cinta de ferro. A ideia é antiga e continua funcionando.\n\nNa mesa: Derruba porta e muro fraco.",
    "icone": "lorc/flat-hammer",
@@ -365,7 +371,7 @@
    "peso": 2.8,
    "valorEmPrata": 900,
    "duracaoPadrao": 20,
-   "nivelMinimo": 2,
+   "nivelMinimo": 1,
    "propriedades": "duas mãos, alcance longo",
    "descricao": "Machado, gancho e ponta no mesmo cabo. Quem guarda portão conhece bem.\n\nNa mesa: Acerta um passo além das outras armas e puxa cavaleiro da sela.",
    "icone": "lorc/halberd",
@@ -545,7 +551,7 @@
    "peso": 1.4,
    "valorEmPrata": 1000,
    "duracaoPadrao": 15,
-   "nivelMinimo": 2,
+   "nivelMinimo": 1,
    "propriedades": "duas mãos, usa flechas, alcance 60 m",
    "descricao": "Tão alto quanto o arqueiro. A corda canta antes de o alvo ouvir a flecha.",
    "icone": "lorc/pocket-bow",
@@ -600,7 +606,7 @@
    "peso": 1.0,
    "valorEmPrata": 1200,
    "duracaoPadrao": 15,
-   "nivelMinimo": 2,
+   "nivelMinimo": 1,
    "propriedades": "uma mão, usa virotes, alcance 10 m",
    "descricao": "Cabe sob a capa. Seu dono costuma dizer que é só para defesa.",
    "icone": "delapouite/bow-string",
@@ -618,7 +624,13 @@
      "valorFixo": 1
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AGI",
+     "valorMinimo": 2
+    }
+   ]
   },
   {
    "nome": "Funda",
@@ -875,7 +887,7 @@
    "peso": 9.0,
    "valorEmPrata": 1500,
    "duracaoPadrao": 20,
-   "nivelMinimo": 2,
+   "nivelMinimo": 1,
    "propriedades": "anéis de ferro",
    "descricao": "Até o meio da coxa, sob a túnica, sem anunciar demais.",
    "icone": "lorc/mail-shirt",
@@ -902,7 +914,7 @@
    "peso": 10.0,
    "valorEmPrata": 2500,
    "duracaoPadrao": 25,
-   "nivelMinimo": 2,
+   "nivelMinimo": 1,
    "propriedades": "placa no tronco",
    "descricao": "Uma peça só, polida na frente e amassada onde salvou alguém.",
    "icone": "delapouite/chest-armor",
@@ -934,7 +946,7 @@
    "peso": 14.0,
    "valorEmPrata": 3000,
    "duracaoPadrao": 20,
-   "nivelMinimo": 3,
+   "nivelMinimo": 1,
    "propriedades": "escamas de metal, barulhenta",
    "descricao": "Escama sobre escama, como um peixe que resolveu ir à guerra.",
    "icone": "lorc/scale-mail",
@@ -966,7 +978,7 @@
    "peso": 18.0,
    "valorEmPrata": 5000,
    "duracaoPadrao": 25,
-   "nivelMinimo": 3,
+   "nivelMinimo": 1,
    "propriedades": "corpo inteiro, barulhenta",
    "descricao": "Quarenta mil anéis e um ferreiro sem paciência para reclamação.",
    "icone": "willdabeast/chain-mail",
@@ -998,7 +1010,7 @@
    "peso": 25.0,
    "valorEmPrata": 12000,
    "duracaoPadrao": 35,
-   "nivelMinimo": 5,
+   "nivelMinimo": 1,
    "propriedades": "sob medida, barulhenta",
    "descricao": "Meses de forja e uma prova de roupa por semana. Quem tem uma tem também um nome a zelar.\n\nNa mesa: Vestir sozinho leva tempo; peça ajuda.",
    "icone": "delapouite/abdominal-armor",
@@ -1108,7 +1120,7 @@
    "peso": 7.0,
    "valorEmPrata": 1200,
    "duracaoPadrao": 25,
-   "nivelMinimo": 3,
+   "nivelMinimo": 1,
    "propriedades": "cobre o corpo, pesado",
    "descricao": "Uma porta com alça. Atrás dele cabem você e o seu medo.\n\nNa mesa: Fincado no chão, serve de cobertura contra flechas.",
    "icone": "delapouite/roman-shield",
@@ -2085,7 +2097,7 @@
    "peso": 0.2,
    "valorEmPrata": 1000,
    "duracaoPadrao": null,
-   "nivelMinimo": 5,
+   "nivelMinimo": 1,
    "propriedades": "beber",
    "descricao": "Brilha um pouco no escuro. A ferida fecha antes de o frasco cair.\n\nNa mesa: Some os pontos à vida na aba Sessão.",
    "icone": "caro-asercion/round-potion",
@@ -2107,7 +2119,7 @@
    "peso": 0.2,
    "valorEmPrata": 6000,
    "duracaoPadrao": null,
-   "nivelMinimo": 12,
+   "nivelMinimo": 1,
    "propriedades": "beber",
    "descricao": "Um gole, um clarão atrás dos olhos e a lembrança de nunca ter caído.\n\nNa mesa: Some os pontos à vida na aba Sessão.\n\nEfeito especial · Nunca Ter Caído: quem bebe recupera os 6d12 de vida e deixa de estar Envenenado ou Sangrando.",
    "icone": "lorc/heart-bottle",
@@ -2173,7 +2185,7 @@
    "peso": 0.2,
    "valorEmPrata": 1500,
    "duracaoPadrao": null,
-   "nivelMinimo": 5,
+   "nivelMinimo": 1,
    "propriedades": "beber",
    "descricao": "Quem bebe ouve, por um instante, uma música que ninguém tocou.\n\nNa mesa: Some a essência na aba Sessão.",
    "icone": "lorc/bubbling-flask",
@@ -2210,7 +2222,7 @@
    "peso": 0.2,
    "valorEmPrata": 600,
    "duracaoPadrao": null,
-   "nivelMinimo": 3,
+   "nivelMinimo": 1,
    "propriedades": "beber, uma cena",
    "descricao": "Mel escuro e pelo que não deveria estar ali.\n\nNa mesa: O Mestre lança +3 de Força como ajuste por uma cena.",
    "icone": "delapouite/honey-jar",
@@ -2225,7 +2237,7 @@
    "peso": 0.2,
    "valorEmPrata": 600,
    "duracaoPadrao": null,
-   "nivelMinimo": 3,
+   "nivelMinimo": 1,
    "propriedades": "beber, uma cena",
    "descricao": "Depois do primeiro gole, toda queda parece opcional.\n\nNa mesa: O Mestre lança +3 de Agilidade como ajuste por uma cena.",
    "icone": "lorc/square-bottle",
@@ -2240,7 +2252,7 @@
    "peso": 0.2,
    "valorEmPrata": 3000,
    "duracaoPadrao": null,
-   "nivelMinimo": 7,
+   "nivelMinimo": 1,
    "propriedades": "beber, dez minutos",
    "descricao": "O frasco parece vazio. É assim que se sabe que é verdadeira.\n\nNa mesa: O Mestre decide quem percebe.\n\nEfeito especial · Sem Sombra: quem bebe fica invisível por 10 minutos ou até atacar.",
    "icone": "delapouite/bottled-shadow",
@@ -2336,7 +2348,7 @@
    "peso": 1.4,
    "valorEmPrata": 8500,
    "duracaoPadrao": 25,
-   "nivelMinimo": 3,
+   "nivelMinimo": 1,
    "propriedades": "mágica",
    "descricao": "Acende um fio pálido quando alguém mal-intencionado cruza a porta. Ou quando venta.",
    "icone": "lorc/shining-sword",
@@ -2360,7 +2372,13 @@
      "dadoQuantidade": 1
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "FOR",
+     "valorMinimo": 3
+    }
+   ]
   },
   {
    "nome": "Machado do Uivo",
@@ -2369,7 +2387,7 @@
    "peso": 1.8,
    "valorEmPrata": 8500,
    "duracaoPadrao": 25,
-   "nivelMinimo": 3,
+   "nivelMinimo": 1,
    "propriedades": "mágico",
    "descricao": "No giro, o ar entra num furo do cabo e o bando inteiro responde.",
    "icone": "delapouite/war-axe",
@@ -2393,7 +2411,13 @@
      "dadoQuantidade": 1
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "FOR",
+     "valorMinimo": 3
+    }
+   ]
   },
   {
    "nome": "Martelo do Juramento",
@@ -2402,7 +2426,7 @@
    "peso": 2.3,
    "valorEmPrata": 10500,
    "duracaoPadrao": 30,
-   "nivelMinimo": 3,
+   "nivelMinimo": 1,
    "propriedades": "mágico",
    "descricao": "Há uma promessa gravada na cabeça. Cada dono acrescenta uma linha.",
    "icone": "delapouite/thor-hammer",
@@ -2425,7 +2449,13 @@
      "valorFixo": 2
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "FOR",
+     "valorMinimo": 3
+    }
+   ]
   },
   {
    "nome": "Adaga Sussurrante",
@@ -2434,7 +2464,7 @@
    "peso": 0.4,
    "valorEmPrata": 10000,
    "duracaoPadrao": 25,
-   "nivelMinimo": 3,
+   "nivelMinimo": 1,
    "propriedades": "mágica",
    "descricao": "Não faz barulho ao sair da bainha. Nem ao voltar.",
    "icone": "lorc/curvy-knife",
@@ -2457,7 +2487,13 @@
      "valorFixo": 2
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AGI",
+     "valorMinimo": 3
+    }
+   ]
   },
   {
    "nome": "Arco da Garça",
@@ -2466,7 +2502,7 @@
    "peso": 1.4,
    "valorEmPrata": 11000,
    "duracaoPadrao": 20,
-   "nivelMinimo": 3,
+   "nivelMinimo": 1,
    "propriedades": "mágico, alcance 60 m",
    "descricao": "Branco, fino e paciente como o bicho que lhe deu o nome.",
    "icone": "lorc/lightning-bow",
@@ -2504,7 +2540,7 @@
    "peso": 1.2,
    "valorEmPrata": 10000,
    "duracaoPadrao": 20,
-   "nivelMinimo": 3,
+   "nivelMinimo": 1,
    "propriedades": "mágico, foco",
    "descricao": "Brotou uma folha no topo, e ela muda de cor com o humor do dono.",
    "icone": "lorc/wizard-staff",
@@ -2532,7 +2568,13 @@
      "dadoQuantidade": 1
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "INT",
+     "valorMinimo": 3
+    }
+   ]
   },
   {
    "nome": "Bandagens do Mestre Quieto",
@@ -2541,7 +2583,7 @@
    "peso": 0.2,
    "valorEmPrata": 8000,
    "duracaoPadrao": 20,
-   "nivelMinimo": 3,
+   "nivelMinimo": 1,
    "propriedades": "mágicas, luta desarmada",
    "descricao": "Nunca mancham. O velho monge dizia que era só lavar direito.",
    "icone": "delapouite/hand-wing",
@@ -2565,7 +2607,13 @@
      "dadoQuantidade": 1
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AGI",
+     "valorMinimo": 3
+    }
+   ]
   },
   {
    "nome": "Couro da Raposa",
@@ -2574,7 +2622,7 @@
    "peso": 2.2,
    "valorEmPrata": 10500,
    "duracaoPadrao": 25,
-   "nivelMinimo": 3,
+   "nivelMinimo": 1,
    "propriedades": "mágica",
    "descricao": "Couro ruivo que se ajeita sozinho antes do salto.",
    "icone": "delapouite/ninja-armor",
@@ -2600,7 +2648,13 @@
      "valorFixo": 2
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AGI",
+     "valorMinimo": 3
+    }
+   ]
   },
   {
    "nome": "Manto do Aprendiz",
@@ -2609,7 +2663,7 @@
    "peso": 0.8,
    "valorEmPrata": 10000,
    "duracaoPadrao": 20,
-   "nivelMinimo": 3,
+   "nivelMinimo": 1,
    "propriedades": "mágico",
    "descricao": "As estrelas bordadas mudam de lugar quando ninguém olha.",
    "icone": "lucasms/cloak",
@@ -2621,7 +2675,13 @@
      "valorFixo": 1
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "INT",
+     "valorMinimo": 3
+    }
+   ]
   },
   {
    "nome": "Escudo do Carvalho",
@@ -2630,7 +2690,7 @@
    "peso": 2.5,
    "valorEmPrata": 10000,
    "duracaoPadrao": 25,
-   "nivelMinimo": 3,
+   "nivelMinimo": 1,
    "propriedades": "mágico",
    "descricao": "A madeira ainda está viva. Regue de vez em quando.",
    "icone": "lorc/checked-shield",
@@ -2646,7 +2706,13 @@
      "valorFixo": 2
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "VIG",
+     "valorMinimo": 3
+    }
+   ]
   },
   {
    "nome": "Botas da Estrada",
@@ -2655,7 +2721,7 @@
    "peso": 0.8,
    "valorEmPrata": 8000,
    "duracaoPadrao": 25,
-   "nivelMinimo": 3,
+   "nivelMinimo": 1,
    "propriedades": "mágicas",
    "descricao": "Já sabem o caminho e só pedem que você acompanhe.",
    "icone": "lorc/walking-boot",
@@ -2672,7 +2738,13 @@
      "valorFixo": 2
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AGI",
+     "valorMinimo": 3
+    }
+   ]
   },
   {
    "nome": "Luvas do Arrombador",
@@ -2681,7 +2753,7 @@
    "peso": 0.1,
    "valorEmPrata": 10000,
    "duracaoPadrao": 20,
-   "nivelMinimo": 3,
+   "nivelMinimo": 1,
    "propriedades": "mágicas",
    "descricao": "Dedos finos, sem costura, e uma leve antipatia por cadeados.",
    "icone": "delapouite/gloves",
@@ -2698,7 +2770,13 @@
      "valorFixo": 3
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AGI",
+     "valorMinimo": 3
+    }
+   ]
   },
   {
    "nome": "Capa das Folhas Mudas",
@@ -2707,7 +2785,7 @@
    "peso": 0.5,
    "valorEmPrata": 8000,
    "duracaoPadrao": 20,
-   "nivelMinimo": 3,
+   "nivelMinimo": 1,
    "propriedades": "mágica",
    "descricao": "Imóvel, some no mato. Em movimento, parece vento.",
    "icone": "lorc/wing-cloak",
@@ -2719,7 +2797,13 @@
      "valorFixo": 4
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AGI",
+     "valorMinimo": 3
+    }
+   ]
   },
   {
    "nome": "Amuleto de Saúde",
@@ -2728,7 +2812,7 @@
    "peso": 0.05,
    "valorEmPrata": 10000,
    "duracaoPadrao": null,
-   "nivelMinimo": 3,
+   "nivelMinimo": 1,
    "propriedades": "mágico",
    "descricao": "Uma gota vermelha presa em vidro. Pulsa junto com você.",
    "icone": "delapouite/heart-necklace",
@@ -2739,7 +2823,13 @@
      "valorFixo": 5
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "VIG",
+     "valorMinimo": 3
+    }
+   ]
   },
   {
    "nome": "Amuleto da Essência",
@@ -2748,7 +2838,7 @@
    "peso": 0.05,
    "valorEmPrata": 8000,
    "duracaoPadrao": null,
-   "nivelMinimo": 3,
+   "nivelMinimo": 1,
    "propriedades": "mágico",
    "descricao": "Uma gota azul presa em vidro. Pulsa um pouco antes de você.",
    "icone": "lorc/gem-pendant",
@@ -2759,7 +2849,13 @@
      "valorFixo": 2
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "INT",
+     "valorMinimo": 3
+    }
+   ]
   },
   {
    "nome": "Anel do Trapaceiro",
@@ -2768,7 +2864,7 @@
    "peso": 0.01,
    "valorEmPrata": 10000,
    "duracaoPadrao": null,
-   "nivelMinimo": 3,
+   "nivelMinimo": 1,
    "propriedades": "mágico",
    "descricao": "Esquenta quando alguém mente. Em quem usa, vive quente.",
    "icone": "delapouite/power-ring",
@@ -2785,7 +2881,13 @@
      "valorFixo": 2
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AST",
+     "valorMinimo": 3
+    }
+   ]
   },
   {
    "nome": "Anel da Força",
@@ -2794,7 +2896,7 @@
    "peso": 0.01,
    "valorEmPrata": 40000,
    "duracaoPadrao": null,
-   "nivelMinimo": 7,
+   "nivelMinimo": 1,
    "propriedades": "mágico",
    "descricao": "Largo, de ferro escuro. Ajusta-se ao dedo com um aperto de mão firme demais.\n\nEfeito especial · Aperto de Ferro: uma vez por cena, some 1d6 a um teste de Atletismo.",
    "icone": "delapouite/ring-mould",
@@ -2815,7 +2917,13 @@
      "valorFixo": 3
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "FOR",
+     "valorMinimo": 7
+    }
+   ]
   },
   {
    "nome": "Anel de Proteção",
@@ -2824,7 +2932,7 @@
    "peso": 0.01,
    "valorEmPrata": 65000,
    "duracaoPadrao": null,
-   "nivelMinimo": 7,
+   "nivelMinimo": 1,
    "propriedades": "mágico",
    "descricao": "Uma pedra leitosa que racha no lugar do dono e se refaz ao amanhecer.\n\nEfeito especial · Pedra que Racha: uma vez por dia, reduza em 2d6 o dano de um golpe.",
    "icone": "lorc/fire-ring",
@@ -2841,7 +2949,13 @@
      "valorFixo": 1
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "SAB",
+     "valorMinimo": 7
+    }
+   ]
   },
   {
    "nome": "Lâmina da Maré",
@@ -2850,7 +2964,7 @@
    "peso": 1.4,
    "valorEmPrata": 65000,
    "duracaoPadrao": 30,
-   "nivelMinimo": 7,
+   "nivelMinimo": 1,
    "propriedades": "mágica",
    "descricao": "Pinga água salgada mesmo no deserto.\n\nEfeito especial · Ressaca: uma vez por cena, ao acertar, empurre o alvo 3 metros e deixe-o Caído.",
    "icone": "lorc/dripping-sword",
@@ -2874,7 +2988,13 @@
      "dadoQuantidade": 1
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "FOR",
+     "valorMinimo": 7
+    }
+   ]
   },
   {
    "nome": "Quebra-Muralha",
@@ -2883,7 +3003,7 @@
    "peso": 4.5,
    "valorEmPrata": 65000,
    "duracaoPadrao": 35,
-   "nivelMinimo": 7,
+   "nivelMinimo": 1,
    "propriedades": "mágico, duas mãos",
    "descricao": "Tem nove riscos no cabo, um por portão. Há espaço para mais.\n\nEfeito especial · Décimo Risco: contra porta, muro ou escudo, o golpe causa mais 2d6 de dano.",
    "icone": "lorc/hammer-drop",
@@ -2922,7 +3042,7 @@
    "peso": 0.4,
    "valorEmPrata": 65000,
    "duracaoPadrao": 30,
-   "nivelMinimo": 7,
+   "nivelMinimo": 1,
    "propriedades": "mágica",
    "descricao": "O veneno volta a brotar do canal da lâmina a cada noite.\n\nEfeito especial · Canal Cheio: uma vez por cena, ao acertar, o alvo fica Envenenado por 3 rodadas.",
    "icone": "lorc/dripping-knife",
@@ -2946,7 +3066,13 @@
      "dadoQuantidade": 1
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AGI",
+     "valorMinimo": 7
+    }
+   ]
   },
   {
    "nome": "Arco do Horizonte",
@@ -2955,7 +3081,7 @@
    "peso": 1.4,
    "valorEmPrata": 75000,
    "duracaoPadrao": 30,
-   "nivelMinimo": 7,
+   "nivelMinimo": 1,
    "propriedades": "mágico, alcance 90 m",
    "descricao": "Quem olha pela corda enxerga um pouco além do que devia.\n\nEfeito especial · Olho Longe: a primeira flecha de cada luta causa mais 1d8 de dano.",
    "icone": "lorc/arrow-flights",
@@ -2982,7 +3108,7 @@
     {
      "tipo": "ATRIBUTO",
      "alvo": "FOR",
-     "valorMinimo": 4
+     "valorMinimo": 7
     }
    ]
   },
@@ -2993,7 +3119,7 @@
    "peso": 1.6,
    "valorEmPrata": 80000,
    "duracaoPadrao": 30,
-   "nivelMinimo": 7,
+   "nivelMinimo": 1,
    "propriedades": "mágico, foco",
    "descricao": "Quatro discos de prata giram no topo. O quarto só aparece para quem usa.\n\nEfeito especial · Quarta Lua: uma vez por cena, uma magia sua causa mais 2d8 de dano.",
    "icone": "delapouite/crescent-staff",
@@ -3021,7 +3147,13 @@
      "dadoQuantidade": 1
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "INT",
+     "valorMinimo": 7
+    }
+   ]
   },
   {
    "nome": "Grimório da Cripta",
@@ -3030,7 +3162,7 @@
    "peso": 1,
    "valorEmPrata": 80000,
    "duracaoPadrao": 30,
-   "nivelMinimo": 7,
+   "nivelMinimo": 1,
    "propriedades": "mágico, foco",
    "descricao": "As páginas viram sozinhas e sempre param no capítulo que você queria evitar.\n\nEfeito especial · Capítulo Proibido: uma vez por cena, ao derrubar um inimigo, recupere 1d8 de essência.",
    "icone": "lorc/evil-book",
@@ -3067,7 +3199,13 @@
      "dadoQuantidade": 1
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "INT",
+     "valorMinimo": 7
+    }
+   ]
   },
   {
    "nome": "Cota do Vigia Noturno",
@@ -3076,7 +3214,7 @@
    "peso": 18.0,
    "valorEmPrata": 85000,
    "duracaoPadrao": 40,
-   "nivelMinimo": 7,
+   "nivelMinimo": 1,
    "propriedades": "mágica",
    "descricao": "Os anéis esquentam minutos antes de um ataque. O dono dorme melhor assim.\n\nEfeito especial · Sono Leve: você não é surpreendido e soma 1d6 à iniciativa na primeira rodada.",
    "icone": "delapouite/heart-armor",
@@ -3101,7 +3239,7 @@
     {
      "tipo": "ATRIBUTO",
      "alvo": "FOR",
-     "valorMinimo": 6
+     "valorMinimo": 7
     }
    ]
   },
@@ -3112,7 +3250,7 @@
    "peso": 1.5,
    "valorEmPrata": 80000,
    "duracaoPadrao": 30,
-   "nivelMinimo": 7,
+   "nivelMinimo": 1,
    "propriedades": "mágica",
    "descricao": "O tecido escorre do golpe como água de pedra.\n\nEfeito especial · Água na Pedra: uma vez por cena, reduza em 1d10 o dano de um golpe.",
    "icone": "delapouite/travel-dress",
@@ -3139,7 +3277,13 @@
      "valorFixo": 2
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AGI",
+     "valorMinimo": 7
+    }
+   ]
   },
   {
    "nome": "Botas do Vento",
@@ -3148,7 +3292,7 @@
    "peso": 0.6,
    "valorEmPrata": 80000,
    "duracaoPadrao": 30,
-   "nivelMinimo": 7,
+   "nivelMinimo": 1,
    "propriedades": "mágicas",
    "descricao": "Na lama, deixam pegada nenhuma. No gelo, deixam inveja.\n\nEfeito especial · Pé no Ar: uma vez por cena, salte até 10 metros em qualquer direção.",
    "icone": "lorc/wingfoot",
@@ -3165,7 +3309,13 @@
      "valorFixo": 3
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AGI",
+     "valorMinimo": 7
+    }
+   ]
   },
   {
    "nome": "Diadema do Estrategista",
@@ -3174,7 +3324,7 @@
    "peso": 0.3,
    "valorEmPrata": 80000,
    "duracaoPadrao": null,
-   "nivelMinimo": 7,
+   "nivelMinimo": 1,
    "propriedades": "mágico",
    "descricao": "Aperta de leve quando você está prestes a dizer uma bobagem.\n\nEfeito especial · Três Lances à Frente: uma vez por cena, some 1d6 ao teste de um aliado que ouve você.",
    "icone": "delapouite/jewel-crown",
@@ -3191,7 +3341,13 @@
      "valorFixo": 4
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AST",
+     "valorMinimo": 7
+    }
+   ]
   },
   {
    "nome": "Ceifadora Pálida",
@@ -3200,7 +3356,7 @@
    "peso": 2,
    "valorEmPrata": 400000,
    "duracaoPadrao": 40,
-   "nivelMinimo": 12,
+   "nivelMinimo": 1,
    "propriedades": "mágica, duas mãos",
    "descricao": "Não projeta sombra. A sombra é que projeta a foice.\n\nEfeito especial · Colheita: ao derrubar um inimigo, recupere 1d10 de vida e 1d6 de essência.",
    "icone": "lorc/reaper-scythe",
@@ -3233,7 +3389,13 @@
      "valorFixo": 4
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "FOR",
+     "valorMinimo": 12
+    }
+   ]
   },
   {
    "nome": "Fúria do Vulcão",
@@ -3242,7 +3404,7 @@
    "peso": 3.2,
    "valorEmPrata": 360000,
    "duracaoPadrao": 40,
-   "nivelMinimo": 12,
+   "nivelMinimo": 1,
    "propriedades": "mágico, duas mãos",
    "descricao": "O fio nunca esfria. Serve para acender a fogueira depois.\n\nEfeito especial · Erupção: uma vez por cena, ao acertar, o fogo causa 2d8 de dano em todos os inimigos a até 3 metros do alvo.",
    "icone": "lorc/fire-axe",
@@ -3270,7 +3432,7 @@
     {
      "tipo": "ATRIBUTO",
      "alvo": "FOR",
-     "valorMinimo": 10
+     "valorMinimo": 12
     }
    ]
   },
@@ -3281,7 +3443,7 @@
    "peso": 0.2,
    "valorEmPrata": 360000,
    "duracaoPadrao": 40,
-   "nivelMinimo": 12,
+   "nivelMinimo": 1,
    "propriedades": "mágica, foco",
    "descricao": "Há uma tempestade ali dentro, e ela conta os dias.\n\nEfeito especial · Tempestade Solta: uma vez por dia, uma magia sua causa mais 4d10 de dano de raio.",
    "icone": "willdabeast/orb-wand",
@@ -3309,7 +3471,13 @@
      "valorFixo": 5
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "INT",
+     "valorMinimo": 12
+    }
+   ]
   },
   {
    "nome": "Cetro da Aurora",
@@ -3318,7 +3486,7 @@
    "peso": 1.5,
    "valorEmPrata": 450000,
    "duracaoPadrao": 40,
-   "nivelMinimo": 12,
+   "nivelMinimo": 1,
    "propriedades": "mágico, foco",
    "descricao": "Ao nascer do sol, esquenta. Mesmo debaixo da terra.\n\nEfeito especial · Primeira Luz: uma vez por cena, até 3 aliados à vista recuperam 2d10 de vida cada um.",
    "icone": "delapouite/winged-scepter",
@@ -3355,7 +3523,13 @@
      "dadoQuantidade": 1
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "SAB",
+     "valorMinimo": 12
+    }
+   ]
   },
   {
    "nome": "Égide do Leão",
@@ -3364,7 +3538,7 @@
    "peso": 3.0,
    "valorEmPrata": 420000,
    "duracaoPadrao": 45,
-   "nivelMinimo": 12,
+   "nivelMinimo": 1,
    "propriedades": "mágico",
    "descricao": "A cabeça de bronze ruge quando apara um golpe mortal. Só ruge, mas ajuda.\n\nEfeito especial · Rugido de Bronze: uma vez por cena, ao bloquear um golpe, quem atacou fica Amedrontado por 2 rodadas.",
    "icone": "delapouite/griffin-shield",
@@ -3381,7 +3555,13 @@
      "valorFixo": 1
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "VIG",
+     "valorMinimo": 12
+    }
+   ]
   },
   {
    "nome": "Manto da Noite Funda",
@@ -3390,7 +3570,7 @@
    "peso": 0.5,
    "valorEmPrata": 450000,
    "duracaoPadrao": 40,
-   "nivelMinimo": 12,
+   "nivelMinimo": 1,
    "propriedades": "mágico",
    "descricao": "Forrado de céu sem lua. Coisas guardadas no bolso às vezes demoram a voltar.\n\nEfeito especial · Noite de Bolso: uma vez por dia, fique invisível por 3 rodadas ou até atacar.",
    "icone": "delapouite/vampire-cape",
@@ -3407,7 +3587,13 @@
      "valorFixo": 5
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AGI",
+     "valorMinimo": 12
+    }
+   ]
   },
   {
    "nome": "Selo do Grande Mercador",
@@ -3416,7 +3602,7 @@
    "peso": 0.02,
    "valorEmPrata": 450000,
    "duracaoPadrao": null,
-   "nivelMinimo": 12,
+   "nivelMinimo": 1,
    "propriedades": "mágico",
    "descricao": "Todo contrato lacrado com ele é lembrado palavra por palavra pelos dois lados.\n\nEfeito especial · Contrato Lacrado: uma vez por dia, quem der a palavra diante do selo não consegue mentir por 10 minutos.",
    "icone": "delapouite/diamond-ring",
@@ -3438,7 +3624,13 @@
      "valorFixo": 3
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AST",
+     "valorMinimo": 12
+    }
+   ]
   },
   {
    "nome": "Juramento de Ferro",
@@ -3447,7 +3639,7 @@
    "peso": 25.0,
    "valorEmPrata": 2000000,
    "duracaoPadrao": 50,
-   "nivelMinimo": 20,
+   "nivelMinimo": 1,
    "propriedades": "mágica",
    "descricao": "Forjada com as espadas de um exército que se rendeu inteiro no mesmo dia.\n\nEfeito especial · Rendição: uma vez por cena, durante 3 rodadas, cada golpe que você recebe causa 10 a menos de dano.\n\nContrapartida: vestir ou tirar leva 10 minutos, e com ela ninguém nada.",
    "icone": "lorc/spiked-armor",
@@ -3482,7 +3674,7 @@
     {
      "tipo": "ATRIBUTO",
      "alvo": "FOR",
-     "valorMinimo": 12
+     "valorMinimo": 20
     }
    ]
   },
@@ -3493,7 +3685,7 @@
    "peso": 1.4,
    "valorEmPrata": 1500000,
    "duracaoPadrao": 50,
-   "nivelMinimo": 20,
+   "nivelMinimo": 1,
    "propriedades": "mágico, alcance 120 m",
    "descricao": "A corda é um fio de luz antiga. A estrela de onde veio já não está lá.\n\nEfeito especial · Estrela Cadente: uma vez por cena, uma flecha acerta sem rolar o ataque e causa mais 4d10 de dano.\n\nContrapartida: o arco nunca para de brilhar, e quem o carrega é fácil de achar (Furtividade -3).",
    "icone": "lorc/winged-arrow",
@@ -3526,7 +3718,7 @@
     {
      "tipo": "ATRIBUTO",
      "alvo": "FOR",
-     "valorMinimo": 6
+     "valorMinimo": 20
     }
    ]
   },
@@ -3537,7 +3729,7 @@
    "peso": 0.8,
    "valorEmPrata": 1500000,
    "duracaoPadrao": 50,
-   "nivelMinimo": 20,
+   "nivelMinimo": 1,
    "propriedades": "mágicos, luta desarmada",
    "descricao": "Pedra viva moldada em luva. Move-se devagar até o último palmo.\n\nEfeito especial · Desabamento: uma vez por cena, ao acertar, cause mais 3d10 de dano e deixe o alvo Caído.\n\nContrapartida: dedos de pedra não fazem trabalho fino (Prestidigitação -4).",
    "icone": "lorc/mailed-fist",
@@ -3571,7 +3763,13 @@
      "valorFixo": -4
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AGI",
+     "valorMinimo": 20
+    }
+   ]
   },
   {
    "nome": "Coração da Tempestade",
@@ -3580,7 +3778,7 @@
    "peso": 0.1,
    "valorEmPrata": 2000000,
    "duracaoPadrao": null,
-   "nivelMinimo": 20,
+   "nivelMinimo": 1,
    "propriedades": "mágico",
    "descricao": "Uma pedra que troveja baixinho quando o dono se irrita.\n\nEfeito especial · Trovão Guardado: uma vez por dia, uma magia sua causa mais 6d10 de dano de raio.\n\nContrapartida: a pedra responde a cada irritação (Auto Controle -4).",
    "icone": "lorc/crystal-shine",
@@ -3606,7 +3804,13 @@
      "valorFixo": -4
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "INT",
+     "valorMinimo": 20
+    }
+   ]
   },
   {
    "nome": "Alvorada, a Espada Sem Dono",
@@ -3615,7 +3819,7 @@
    "peso": 2.5,
    "valorEmPrata": 10000000,
    "duracaoPadrao": null,
-   "nivelMinimo": 28,
+   "nivelMinimo": 1,
    "propriedades": "mágica, duas mãos",
    "descricao": "Já foi enterrada com quatro reis e saiu de quatro tumbas. Escolhe a mão que quer. Os quatro reis venceram a guerra e perderam o reino no ano seguinte. O quinto dono ainda não apareceu.\n\nEfeito especial · Amanhecer: uma vez por dia, a lâmina acende: todos os inimigos a até 10 metros sofrem 6d10 de dano e ficam Cegos por 1 rodada.",
    "icone": "delapouite/sword-brandish",
@@ -3652,7 +3856,7 @@
     {
      "tipo": "ATRIBUTO",
      "alvo": "FOR",
-     "valorMinimo": 15
+     "valorMinimo": 28
     }
    ]
   },
@@ -3663,7 +3867,7 @@
    "peso": 1.8,
    "valorEmPrata": 12500000,
    "duracaoPadrao": null,
-   "nivelMinimo": 28,
+   "nivelMinimo": 1,
    "propriedades": "mágico, foco",
    "descricao": "Dizem que o mundo começou com uma palavra. A última sílaba ainda ecoa na madeira. Três escolas de magia nasceram em volta dele, e as três acabaram brigando pela mesma sala vazia.\n\nEfeito especial · Última Sílaba: uma vez por dia, uma magia de grande porte sai sem preparo e causa mais 8d10 de dano em cada atingido.",
    "icone": "delapouite/lunar-wand",
@@ -3696,7 +3900,13 @@
      "dadoQuantidade": 3
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "INT",
+     "valorMinimo": 28
+    }
+   ]
   },
   {
    "nome": "Passo Entre Mundos",
@@ -3705,7 +3915,7 @@
    "peso": 0.5,
    "valorEmPrata": 12500000,
    "duracaoPadrao": null,
-   "nivelMinimo": 28,
+   "nivelMinimo": 1,
    "propriedades": "mágicas",
    "descricao": "Quem calça chega um instante antes de ter saído. Foram feitas para um mensageiro que precisava entregar duas cartas ao mesmo tempo. As duas chegaram.\n\nEfeito especial · Chegar Antes: uma vez por cena, aja duas vezes na mesma rodada, com até 30 metros entre uma ação e a outra.",
    "icone": "lorc/boots",
@@ -3727,7 +3937,13 @@
      "valorFixo": 4
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AGI",
+     "valorMinimo": 28
+    }
+   ]
   },
   {
    "nome": "Punhos do Eco",
@@ -3736,7 +3952,7 @@
    "peso": 0.6,
    "valorEmPrata": 65000,
    "duracaoPadrao": 30,
-   "nivelMinimo": 7,
+   "nivelMinimo": 1,
    "propriedades": "mágicos, luta desarmada",
    "descricao": "Batem uma vez. O som bate a segunda.\n\nEfeito especial · Segundo Toque: uma vez por rodada, ao acertar, gaste 1 de essência e cause mais 1d6 de dano.",
    "icone": "delapouite/brass-knuckles",
@@ -3760,7 +3976,13 @@
      "dadoQuantidade": 1
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AGI",
+     "valorMinimo": 7
+    }
+   ]
   },
   {
    "nome": "Machado da Cicatriz",
@@ -3769,7 +3991,7 @@
    "peso": 1.9,
    "valorEmPrata": 65000,
    "duracaoPadrao": 30,
-   "nivelMinimo": 7,
+   "nivelMinimo": 1,
    "propriedades": "mágico",
    "descricao": "Cada dente no fio tem uma história. O dono só conta as que ganhou.\n\nEfeito especial · Sangue Quente: com metade da vida ou menos, seus golpes com ele causam mais 1d6 de dano.",
    "icone": "lorc/battle-axe",
@@ -3793,7 +4015,13 @@
      "dadoQuantidade": 1
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "FOR",
+     "valorMinimo": 7
+    }
+   ]
   },
   {
    "nome": "Lira do Primeiro Bosque",
@@ -3802,7 +4030,7 @@
    "peso": 0.9,
    "valorEmPrata": 75000,
    "duracaoPadrao": 30,
-   "nivelMinimo": 7,
+   "nivelMinimo": 1,
    "propriedades": "mágica, foco, precisa das duas mãos para tocar",
    "descricao": "As cordas crescem de volta na primavera, já afinadas.\n\nEfeito especial · Acorde Amigo: uma vez por cena, um aliado que ouve a lira recupera 2d6 de vida.",
    "icone": "lorc/lyre",
@@ -3824,7 +4052,13 @@
      "dadoQuantidade": 1
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "SAB",
+     "valorMinimo": 7
+    }
+   ]
   },
   {
    "nome": "Varinha da Brasa Viva",
@@ -3833,7 +4067,7 @@
    "peso": 0.2,
    "valorEmPrata": 75000,
    "duracaoPadrao": 30,
-   "nivelMinimo": 7,
+   "nivelMinimo": 1,
    "propriedades": "mágica, foco",
    "descricao": "Foi galho de uma árvore atingida por raio. Ainda não esqueceu.\n\nEfeito especial · Faísca Teimosa: uma vez por cena, role de novo o dano de uma magia sua e fique com o melhor dos 2 resultados.",
    "icone": "lorc/fairy-wand",
@@ -3855,7 +4089,13 @@
      "dadoQuantidade": 1
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "INT",
+     "valorMinimo": 7
+    }
+   ]
   },
   {
    "nome": "Maça do Perdão",
@@ -3864,7 +4104,7 @@
    "peso": 1.6,
    "valorEmPrata": 75000,
    "duracaoPadrao": 30,
-   "nivelMinimo": 7,
+   "nivelMinimo": 1,
    "propriedades": "mágica, foco",
    "descricao": "Tem uma oração gravada no cabo e outra, bem mais curta, na cabeça.\n\nEfeito especial · Mão Estendida: uma vez por cena, uma cura feita por você recupera mais 2d6 de vida.",
    "icone": "delapouite/flanged-mace",
@@ -3892,7 +4132,13 @@
      "dadoQuantidade": 1
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "SAB",
+     "valorMinimo": 7
+    }
+   ]
   },
   {
    "nome": "Lâmina do Beco",
@@ -3901,7 +4147,7 @@
    "peso": 0.8,
    "valorEmPrata": 65000,
    "duracaoPadrao": 30,
-   "nivelMinimo": 7,
+   "nivelMinimo": 1,
    "propriedades": "mágica, leve",
    "descricao": "Nunca foi vendida. Só trocou de cinto, sempre de noite.\n\nEfeito especial · Pelas Costas: ao acertar quem não viu você chegar, cause mais 2d6 de dano.",
    "icone": "lorc/pointy-sword",
@@ -3930,7 +4176,13 @@
      "dadoQuantidade": 1
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AGI",
+     "valorMinimo": 7
+    }
+   ]
   },
   {
    "nome": "Besta do Cobrador",
@@ -3939,7 +4191,7 @@
    "peso": 1.1,
    "valorEmPrata": 65000,
    "duracaoPadrao": 30,
-   "nivelMinimo": 7,
+   "nivelMinimo": 1,
    "propriedades": "mágica, uma mão, alcance 20 m",
    "descricao": "Pequena o bastante para caber embaixo do balcão. Era onde ela ficava.\n\nEfeito especial · Última Oferta: uma vez por cena, faça uma exigência antes de atirar; se o alvo recusar, o tiro causa mais 2d6 de dano.",
    "icone": "delapouite/bow-string",
@@ -3963,7 +4215,13 @@
      "dadoQuantidade": 1
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AGI",
+     "valorMinimo": 7
+    }
+   ]
   },
   {
    "nome": "Peles do Urso Velho",
@@ -3972,7 +4230,7 @@
    "peso": 8.0,
    "valorEmPrata": 75000,
    "duracaoPadrao": 30,
-   "nivelMinimo": 7,
+   "nivelMinimo": 1,
    "propriedades": "mágica",
    "descricao": "O urso morreu de velho e de bom humor. As peles guardaram as duas coisas.\n\nEfeito especial · Casca Grossa: uma vez por cena, reduza em 1d10 o dano de um golpe.",
    "icone": "delapouite/fur-shirt",
@@ -3992,7 +4250,7 @@
     {
      "tipo": "ATRIBUTO",
      "alvo": "FOR",
-     "valorMinimo": 5
+     "valorMinimo": 7
     }
    ]
   },
@@ -4003,7 +4261,7 @@
    "peso": 2.4,
    "valorEmPrata": 75000,
    "duracaoPadrao": 30,
-   "nivelMinimo": 7,
+   "nivelMinimo": 1,
    "propriedades": "mágica",
    "descricao": "Dizem que dá azar. Para quem está do outro lado, dá mesmo.\n\nEfeito especial · Queda de Gato: você não sofre dano em quedas de até 10 metros e sempre cai de pé.",
    "icone": "delapouite/ninja-armor",
@@ -4020,7 +4278,13 @@
      "valorFixo": 3
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AGI",
+     "valorMinimo": 7
+    }
+   ]
   },
   {
    "nome": "Vestes das Linhas Vivas",
@@ -4029,7 +4293,7 @@
    "peso": 1.4,
    "valorEmPrata": 80000,
    "duracaoPadrao": 30,
-   "nivelMinimo": 7,
+   "nivelMinimo": 1,
    "propriedades": "mágicas",
    "descricao": "O bordado refaz o próprio desenho enquanto você pensa.\n\nEfeito especial · Bordado Atento: no teste para não perder uma magia em preparo, some 1d6.",
    "icone": "lorc/robe",
@@ -4050,7 +4314,13 @@
      "valorFixo": 4
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "INT",
+     "valorMinimo": 7
+    }
+   ]
   },
   {
    "nome": "Amuleto do Poço Azul",
@@ -4059,7 +4329,7 @@
    "peso": 0.05,
    "valorEmPrata": 75000,
    "duracaoPadrao": null,
-   "nivelMinimo": 7,
+   "nivelMinimo": 1,
    "propriedades": "mágico",
    "descricao": "Encoste no ouvido: dá para ouvir água, muito embaixo.\n\nEfeito especial · Gole Guardado: uma vez por dia, recupere 2d4 de essência.",
    "icone": "lorc/gem-pendant",
@@ -4075,7 +4345,13 @@
      "valorFixo": 3
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "INT",
+     "valorMinimo": 7
+    }
+   ]
   },
   {
    "nome": "Luvas do Dedo Leve",
@@ -4084,7 +4360,7 @@
    "peso": 0.1,
    "valorEmPrata": 65000,
    "duracaoPadrao": 30,
-   "nivelMinimo": 7,
+   "nivelMinimo": 1,
    "propriedades": "mágicas",
    "descricao": "Serviram em todos os donos, inclusive nos que não sabiam que eram donos.\n\nEfeito especial · Mão que Volta: uma vez por cena, refaça 1 teste de Prestidigitação ou de Operação de Mecanismos.",
    "icone": "delapouite/gloves",
@@ -4106,7 +4382,13 @@
      "valorFixo": 4
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AGI",
+     "valorMinimo": 7
+    }
+   ]
   },
   {
    "nome": "Anel da Palavra Dada",
@@ -4115,7 +4397,7 @@
    "peso": 0.01,
    "valorEmPrata": 65000,
    "duracaoPadrao": null,
-   "nivelMinimo": 7,
+   "nivelMinimo": 1,
    "propriedades": "mágico",
    "descricao": "Aperta quando a conversa vai mal. Costuma apertar cedo.\n\nEfeito especial · Preço Justo: uma vez por cena, some 1d6 a um teste de Diplomacia ou de Blefar.",
    "icone": "delapouite/ring",
@@ -4137,7 +4419,13 @@
      "valorFixo": 4
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AST",
+     "valorMinimo": 7
+    }
+   ]
   },
   {
    "nome": "Guarda-Portão",
@@ -4146,7 +4434,7 @@
    "peso": 1.5,
    "valorEmPrata": 400000,
    "duracaoPadrao": 40,
-   "nivelMinimo": 12,
+   "nivelMinimo": 1,
    "propriedades": "mágica",
    "descricao": "Defendeu a mesma porta por cem anos. A casa caiu; a porta, não.\n\nEfeito especial · Daqui Ninguém Passa: uma vez por rodada, quando um inimigo tentar passar por você, ataque antes; se acertar, ele para e sofre mais 2d8 de dano.",
    "icone": "lorc/broadsword",
@@ -4175,7 +4463,13 @@
      "dadoQuantidade": 1
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "FOR",
+     "valorMinimo": 12
+    }
+   ]
   },
   {
    "nome": "Arco Caça-Tempestade",
@@ -4184,7 +4478,7 @@
    "peso": 1.5,
    "valorEmPrata": 420000,
    "duracaoPadrao": 40,
-   "nivelMinimo": 12,
+   "nivelMinimo": 1,
    "propriedades": "mágico, alcance 90 m",
    "descricao": "Arrepia o cabelo de quem mira. O de quem é mirado, também.\n\nEfeito especial · Flecha Bifurcada: uma vez por cena, a flecha também atinge um segundo alvo a até 6 metros e causa 2d8 de dano nele.",
    "icone": "lorc/pocket-bow",
@@ -4217,7 +4511,7 @@
     {
      "tipo": "ATRIBUTO",
      "alvo": "FOR",
-     "valorMinimo": 4
+     "valorMinimo": 12
     }
    ]
   },
@@ -4228,7 +4522,7 @@
    "peso": 0.3,
    "valorEmPrata": 360000,
    "duracaoPadrao": 40,
-   "nivelMinimo": 12,
+   "nivelMinimo": 1,
    "propriedades": "mágicas, luta desarmada",
    "descricao": "O golpe chega em silêncio. O barulho vem depois, educado, pedindo licença.\n\nEfeito especial · Palma Muda: uma vez por cena, ao acertar, o alvo fica Atordoado por 1 rodada.",
    "icone": "lorc/bandage-roll",
@@ -4257,7 +4551,13 @@
      "dadoQuantidade": 1
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AGI",
+     "valorMinimo": 12
+    }
+   ]
   },
   {
    "nome": "Espinho da Meia-Noite",
@@ -4266,7 +4566,7 @@
    "peso": 0.4,
    "valorEmPrata": 400000,
    "duracaoPadrao": 40,
-   "nivelMinimo": 12,
+   "nivelMinimo": 1,
    "propriedades": "mágica, leve",
    "descricao": "Só aparece no espelho. Quase ninguém olha a tempo.\n\nEfeito especial · Sem Testemunha: ao acertar quem não viu você chegar, cause mais 3d8 de dano.",
    "icone": "lorc/sacrificial-dagger",
@@ -4295,7 +4595,13 @@
      "dadoQuantidade": 1
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AGI",
+     "valorMinimo": 12
+    }
+   ]
   },
   {
    "nome": "Chifre da Mata Antiga",
@@ -4304,7 +4610,7 @@
    "peso": 0.6,
    "valorEmPrata": 420000,
    "duracaoPadrao": 40,
-   "nivelMinimo": 12,
+   "nivelMinimo": 1,
    "propriedades": "mágico, foco",
    "descricao": "Um sopro, e o bosque mais próximo vira a cabeça para olhar.\n\nEfeito especial · Chamado da Mata: uma vez por cena, raízes causam 4d8 de dano em um inimigo à vista, que não anda por 1 rodada.",
    "icone": "delapouite/whistle",
@@ -4331,7 +4637,13 @@
      "dadoQuantidade": 1
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "SAB",
+     "valorMinimo": 12
+    }
+   ]
   },
   {
    "nome": "Cajado do Observatório",
@@ -4340,7 +4652,7 @@
    "peso": 1.6,
    "valorEmPrata": 450000,
    "duracaoPadrao": 40,
-   "nivelMinimo": 12,
+   "nivelMinimo": 1,
    "propriedades": "mágico, foco",
    "descricao": "Aponta sozinho para a estrela que vai cair. Ainda não errou nenhuma.\n\nEfeito especial · Céu Aberto: uma vez por dia, uma magia sua com preparo causa mais 4d10 de dano em cada atingido.",
    "icone": "lorc/wizard-staff",
@@ -4373,7 +4685,13 @@
      "dadoQuantidade": 1
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "INT",
+     "valorMinimo": 12
+    }
+   ]
   },
   {
    "nome": "Dente de Rato",
@@ -4382,7 +4700,7 @@
    "peso": 0.7,
    "valorEmPrata": 360000,
    "duracaoPadrao": 40,
-   "nivelMinimo": 12,
+   "nivelMinimo": 1,
    "propriedades": "mágica, leve",
    "descricao": "Rói couro, corda e reputação.\n\nEfeito especial · Roer a Corda: uma vez por cena, ao acertar, tire um objeto da mão do alvo e cause mais 2d8 de dano.",
    "icone": "lorc/curvy-knife",
@@ -4416,7 +4734,13 @@
      "dadoQuantidade": 1
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AGI",
+     "valorMinimo": 12
+    }
+   ]
   },
   {
    "nome": "Besta do Último Aviso",
@@ -4425,7 +4749,7 @@
    "peso": 2.6,
    "valorEmPrata": 400000,
    "duracaoPadrao": 40,
-   "nivelMinimo": 12,
+   "nivelMinimo": 1,
    "propriedades": "mágica, alcance 60 m",
    "descricao": "Tem um recibo gravado na coronha. O campo do nome está em branco.\n\nEfeito especial · Juros: cada acerto seguido no mesmo alvo causa mais 1d4 de dano, até 3d4.",
    "icone": "carl-olsen/crossbow",
@@ -4454,7 +4778,13 @@
      "dadoQuantidade": 1
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AGI",
+     "valorMinimo": 12
+    }
+   ]
   },
   {
    "nome": "Armadura do Sino Partido",
@@ -4463,7 +4793,7 @@
    "peso": 23.0,
    "valorEmPrata": 450000,
    "duracaoPadrao": 40,
-   "nivelMinimo": 12,
+   "nivelMinimo": 1,
    "propriedades": "mágica",
    "descricao": "Fundida do sino de uma cidade que não existe mais. Ainda dá as horas de lá.\n\nEfeito especial · Badalada: uma vez por cena, reduza em 2d10 o dano de um golpe, e quem bateu fica Atordoado por 1 rodada.",
    "icone": "delapouite/abdominal-armor",
@@ -4498,7 +4828,7 @@
     {
      "tipo": "ATRIBUTO",
      "alvo": "FOR",
-     "valorMinimo": 10
+     "valorMinimo": 12
     }
    ]
   },
@@ -4509,7 +4839,7 @@
    "peso": 12.0,
    "valorEmPrata": 400000,
    "duracaoPadrao": 40,
-   "nivelMinimo": 12,
+   "nivelMinimo": 1,
    "propriedades": "mágica",
    "descricao": "Cada escama veio de um lobo diferente. Eles continuam caçando juntos.\n\nEfeito especial · Uivo de Guerra: uma vez por cena, você e até 3 aliados têm +2 em B.B.A por 3 rodadas.",
    "icone": "lorc/scale-mail",
@@ -4539,7 +4869,7 @@
     {
      "tipo": "ATRIBUTO",
      "alvo": "FOR",
-     "valorMinimo": 6
+     "valorMinimo": 12
     }
    ]
   },
@@ -4550,7 +4880,7 @@
    "peso": 2.0,
    "valorEmPrata": 420000,
    "duracaoPadrao": 40,
-   "nivelMinimo": 12,
+   "nivelMinimo": 1,
    "propriedades": "mágica",
    "descricao": "Lave com cuidado. Uma vez o vento levou, e foi difícil convencer a voltar.\n\nEfeito especial · Onde Eu Estava: uma vez por cena, 1 golpe que acertou você passa a errar.",
    "icone": "lorc/armor-vest",
@@ -4572,7 +4902,13 @@
      "valorFixo": 4
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AGI",
+     "valorMinimo": 12
+    }
+   ]
   },
   {
    "nome": "Vestes do Eclipse",
@@ -4581,7 +4917,7 @@
    "peso": 1.6,
    "valorEmPrata": 450000,
    "duracaoPadrao": 40,
-   "nivelMinimo": 12,
+   "nivelMinimo": 1,
    "propriedades": "mágicas",
    "descricao": "Escuras no meio, claras na borda. Quem encara muito tempo precisa piscar.\n\nEfeito especial · Hora Escura: uma vez por dia, durante 1 preparo, o dano sofrido não pede teste: a magia continua.",
    "icone": "delapouite/travel-dress",
@@ -4602,7 +4938,13 @@
      "valorFixo": 6
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "INT",
+     "valorMinimo": 12
+    }
+   ]
   },
   {
    "nome": "Elmo do Javali",
@@ -4611,7 +4953,7 @@
    "peso": 1.8,
    "valorEmPrata": 360000,
    "duracaoPadrao": 40,
-   "nivelMinimo": 12,
+   "nivelMinimo": 1,
    "propriedades": "mágico",
    "descricao": "Não ensina a pensar antes de correr. Só garante que você chega.\n\nEfeito especial · Cabeça Dura: você não fica Atordoado, e o primeiro golpe na sua cabeça em cada luta causa 10 a menos de dano.",
    "icone": "lorc/visored-helm",
@@ -4632,7 +4974,13 @@
      "valorFixo": 4
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "VIG",
+     "valorMinimo": 12
+    }
+   ]
   },
   {
    "nome": "Botas do Telhado",
@@ -4641,7 +4989,7 @@
    "peso": 0.7,
    "valorEmPrata": 400000,
    "duracaoPadrao": 40,
-   "nivelMinimo": 12,
+   "nivelMinimo": 1,
    "propriedades": "mágicas",
    "descricao": "A sola não gasta. O telhado dos vizinhos, sim.\n\nEfeito especial · Parede é Chão: uma vez por cena, ande por paredes e tetos durante 3 rodadas.",
    "icone": "lorc/walking-boot",
@@ -4663,7 +5011,13 @@
      "valorFixo": 5
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AGI",
+     "valorMinimo": 12
+    }
+   ]
   },
   {
    "nome": "Colar das Três Marés",
@@ -4672,7 +5026,7 @@
    "peso": 0.08,
    "valorEmPrata": 420000,
    "duracaoPadrao": null,
-   "nivelMinimo": 12,
+   "nivelMinimo": 1,
    "propriedades": "mágico",
    "descricao": "Três gotas que sobem e descem. Nunca as três ao mesmo tempo.\n\nEfeito especial · Maré Cheia: uma vez por dia, recupere 3d6 de essência.",
    "icone": "delapouite/heart-necklace",
@@ -4688,7 +5042,13 @@
      "valorFixo": 6
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "SAB",
+     "valorMinimo": 12
+    }
+   ]
   },
   {
    "nome": "Quebra-Cerco",
@@ -4697,7 +5057,7 @@
    "peso": 2.8,
    "valorEmPrata": 1500000,
    "duracaoPadrao": 50,
-   "nivelMinimo": 20,
+   "nivelMinimo": 1,
    "propriedades": "mágica, duas mãos",
    "descricao": "Forjada do portão que ninguém conseguiu derrubar, por quem acabou derrubando.\n\nEfeito especial · Linha de Frente: uma vez por cena, um golpe seu atinge todos os inimigos ao alcance e causa mais 3d10 de dano em cada um.\n\nContrapartida: depois da Linha de Frente, você fica 1 rodada sem agir.",
    "icone": "delapouite/two-handed-sword",
@@ -4730,7 +5090,7 @@
     {
      "tipo": "ATRIBUTO",
      "alvo": "FOR",
-     "valorMinimo": 14
+     "valorMinimo": 20
     }
    ]
   },
@@ -4741,7 +5101,7 @@
    "peso": 3.4,
    "valorEmPrata": 1500000,
    "duracaoPadrao": 50,
-   "nivelMinimo": 20,
+   "nivelMinimo": 1,
    "propriedades": "mágico, duas mãos",
    "descricao": "O cabo está sempre gelado, menos durante a luta.\n\nEfeito especial · Fio Faminto: ao derrubar um inimigo, recupere 3d6 de vida.\n\nContrapartida: se ninguém cair pela lâmina até o fim da luta, você perde 1d10 de vida.",
    "icone": "delapouite/sharp-axe",
@@ -4773,7 +5133,7 @@
     {
      "tipo": "ATRIBUTO",
      "alvo": "FOR",
-     "valorMinimo": 14
+     "valorMinimo": 20
     }
    ]
   },
@@ -4784,7 +5144,7 @@
    "peso": 0.4,
    "valorEmPrata": 1500000,
    "duracaoPadrao": 50,
-   "nivelMinimo": 20,
+   "nivelMinimo": 1,
    "propriedades": "mágica, leve",
    "descricao": "Uma cidade inteira jura que ela não existe. Jura rápido demais.\n\nEfeito especial · Ponto Final: uma vez por cena, ao acertar quem não viu você chegar, cause mais 4d10 de dano.\n\nContrapartida: com ela na mão, você não consegue falar.",
    "icone": "lorc/plain-dagger",
@@ -4813,7 +5173,13 @@
      "dadoQuantidade": 1
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AGI",
+     "valorMinimo": 20
+    }
+   ]
   },
   {
    "nome": "Harpa da Linhagem Perdida",
@@ -4822,7 +5188,7 @@
    "peso": 1.2,
    "valorEmPrata": 2000000,
    "duracaoPadrao": 50,
-   "nivelMinimo": 20,
+   "nivelMinimo": 1,
    "propriedades": "mágica, foco, precisa das duas mãos para tocar",
    "descricao": "Cada corda tem a voz de um avô. Eles discordam sobre quase tudo, menos sobre você.\n\nEfeito especial · Coro dos Antepassados: uma vez por dia, a música causa 6d10 de dano de som em todos os inimigos a até 8 metros.\n\nContrapartida: cada uso do Coro custa 2d6 da sua própria vida.",
    "icone": "lorc/lyre",
@@ -4849,7 +5215,13 @@
      "dadoQuantidade": 1
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "INT",
+     "valorMinimo": 20
+    }
+   ]
   },
   {
    "nome": "Cajado do Último Céu",
@@ -4858,7 +5230,7 @@
    "peso": 1.8,
    "valorEmPrata": 2000000,
    "duracaoPadrao": 50,
-   "nivelMinimo": 20,
+   "nivelMinimo": 1,
    "propriedades": "mágico, foco",
    "descricao": "No topo gira um céu com uma estrela a menos a cada ano. Ninguém gosta de contar.\n\nEfeito especial · Céu em Queda: uma vez por dia, uma magia de área sua causa mais 7d10 de dano em cada atingido.\n\nContrapartida: o céu cobra de quem o carrega: sua vida máxima cai 5.",
    "icone": "delapouite/crescent-staff",
@@ -4895,7 +5267,13 @@
      "valorFixo": -5
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "INT",
+     "valorMinimo": 20
+    }
+   ]
   },
   {
    "nome": "Coração de Fornalha",
@@ -4904,7 +5282,7 @@
    "peso": 0.4,
    "valorEmPrata": 2000000,
    "duracaoPadrao": 50,
-   "nivelMinimo": 20,
+   "nivelMinimo": 1,
    "propriedades": "mágico, foco",
    "descricao": "Não aceita ordens. Aceita convites, desde que sejam feitos em voz alta.\n\nEfeito especial · Sem Esperar: uma vez por dia, solte sem preparo 1 magia que pediria preparo.\n\nContrapartida: depois disso, você fica Atordoado por 1 rodada.",
    "icone": "willdabeast/orb-wand",
@@ -4931,7 +5309,13 @@
      "dadoQuantidade": 1
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "INT",
+     "valorMinimo": 20
+    }
+   ]
   },
   {
    "nome": "Livro dos Nomes Apagados",
@@ -4940,7 +5324,7 @@
    "peso": 1.3,
    "valorEmPrata": 2000000,
    "duracaoPadrao": 50,
-   "nivelMinimo": 20,
+   "nivelMinimo": 1,
    "propriedades": "mágico, foco",
    "descricao": "Só tem páginas riscadas. A tinta ainda está fresca em algumas.\n\nEfeito especial · Nome Riscado: uma vez por dia, um inimigo à vista sofre 5d10 de dano e você recupera metade disso em vida.\n\nContrapartida: quem conversa com você sente frio e quer ir embora (Diplomacia -4).",
    "icone": "delapouite/spell-book",
@@ -4972,7 +5356,13 @@
      "valorFixo": -4
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "INT",
+     "valorMinimo": 20
+    }
+   ]
   },
   {
    "nome": "Martelo do Amanhecer",
@@ -4981,7 +5371,7 @@
    "peso": 2.2,
    "valorEmPrata": 2000000,
    "duracaoPadrao": 50,
-   "nivelMinimo": 20,
+   "nivelMinimo": 1,
    "propriedades": "mágico, foco",
    "descricao": "Construiu um hospital antes de entrar em qualquer guerra. Prefere o primeiro serviço.\n\nEfeito especial · Levanta: uma vez por dia, um aliado com 0 de vida volta com 6d10 de vida.\n\nContrapartida: quem abandona um ferido perde este efeito até salvar outra pessoa.",
    "icone": "delapouite/warhammer",
@@ -5014,7 +5404,13 @@
      "dadoQuantidade": 1
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "SAB",
+     "valorMinimo": 20
+    }
+   ]
   },
   {
    "nome": "Chave-Mestra, a Lâmina que Abre",
@@ -5023,7 +5419,7 @@
    "peso": 0.8,
    "valorEmPrata": 1500000,
    "duracaoPadrao": 50,
-   "nivelMinimo": 20,
+   "nivelMinimo": 1,
    "propriedades": "mágica, leve",
    "descricao": "Nenhum cofre a prende. Foi roubada onze vezes, e nove delas foi ela que saiu.\n\nEfeito especial · Toda Porta Abre: uma vez por cena, corte uma fechadura ou corrente num só golpe ou, contra um inimigo, cause mais 4d10 de dano.\n\nContrapartida: ela tilinta perto de ouro, e sempre há ouro por perto (Furtividade -3).",
    "icone": "lorc/shining-sword",
@@ -5062,7 +5458,13 @@
      "valorFixo": -3
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AGI",
+     "valorMinimo": 20
+    }
+   ]
   },
   {
    "nome": "Voz do Leiloeiro",
@@ -5071,7 +5473,7 @@
    "peso": 2.4,
    "valorEmPrata": 1500000,
    "duracaoPadrao": 50,
-   "nivelMinimo": 20,
+   "nivelMinimo": 1,
    "propriedades": "mágica, alcance 80 m",
    "descricao": "O gatilho faz o barulho de um martelo batendo na mesa.\n\nEfeito especial · Vendido!: uma vez por cena, escolha um alvo: até o fim da luta, o primeiro acerto de cada aliado nele causa mais 2d10 de dano.\n\nContrapartida: cada uso custa 100 moedas de Prata, que somem do bolso.",
    "icone": "delapouite/bow-string",
@@ -5100,7 +5502,13 @@
      "dadoQuantidade": 1
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AGI",
+     "valorMinimo": 20
+    }
+   ]
   },
   {
    "nome": "Carapaça do Monte que Anda",
@@ -5109,7 +5517,7 @@
    "peso": 18.0,
    "valorEmPrata": 2000000,
    "duracaoPadrao": 50,
-   "nivelMinimo": 20,
+   "nivelMinimo": 1,
    "propriedades": "mágica",
    "descricao": "Um pedaço de serra que resolveu ver o mundo. Você é a carona.\n\nEfeito especial · Raiz Funda: uma vez por cena, fique 1 rodada sem andar e reduza em 4d10 o dano que sofrer nela.\n\nContrapartida: pesa como um morro (Esquiva -2).",
    "icone": "delapouite/heart-armor",
@@ -5134,7 +5542,7 @@
     {
      "tipo": "ATRIBUTO",
      "alvo": "FOR",
-     "valorMinimo": 12
+     "valorMinimo": 20
     }
    ]
   },
@@ -5145,7 +5553,7 @@
    "peso": 1.8,
    "valorEmPrata": 2000000,
    "duracaoPadrao": 50,
-   "nivelMinimo": 20,
+   "nivelMinimo": 1,
    "propriedades": "mágica",
    "descricao": "A serpente saiu dela há mil anos. Volta de vez em quando para conferir.\n\nEfeito especial · Troca de Pele: uma vez por dia, o golpe que derrubaria você causa 0 de dano.\n\nContrapartida: aperta o peito a cada respiração: sua vida máxima cai 5.",
    "icone": "delapouite/leather-armor",
@@ -5171,7 +5579,13 @@
      "valorFixo": -5
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AGI",
+     "valorMinimo": 20
+    }
+   ]
   },
   {
    "nome": "Vestes do Fim da Página",
@@ -5180,7 +5594,7 @@
    "peso": 1.5,
    "valorEmPrata": 2000000,
    "duracaoPadrao": 50,
-   "nivelMinimo": 20,
+   "nivelMinimo": 1,
    "propriedades": "mágicas",
    "descricao": "Costuradas com o último parágrafo de um livro que ninguém terminou de escrever.\n\nEfeito especial · Página em Branco: uma vez por dia, uma magia que atingiria você causa 0 de dano e devolve 3d6 de essência.\n\nContrapartida: as mangas são longas demais para qualquer esforço (Atletismo -4).",
    "icone": "lucasms/cloak",
@@ -5206,7 +5620,13 @@
      "valorFixo": -4
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "INT",
+     "valorMinimo": 20
+    }
+   ]
   },
   {
    "nome": "Coroa do Rei Vencido",
@@ -5215,7 +5635,7 @@
    "peso": 1.2,
    "valorEmPrata": 1500000,
    "duracaoPadrao": 50,
-   "nivelMinimo": 20,
+   "nivelMinimo": 1,
    "propriedades": "mágica",
    "descricao": "Ele perdeu a guerra e a cabeça, nessa ordem. A coroa ficou com a lição.\n\nEfeito especial · De Joelhos: uma vez por cena, até 3 inimigos à vista ficam Amedrontados por 3 rodadas.\n\nContrapartida: ela brilha até no escuro (Furtividade -4).",
    "icone": "lorc/crown",
@@ -5241,7 +5661,13 @@
      "valorFixo": -4
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "FOR",
+     "valorMinimo": 20
+    }
+   ]
   },
   {
    "nome": "Capa da Quarta Sombra",
@@ -5250,7 +5676,7 @@
    "peso": 0.5,
    "valorEmPrata": 2000000,
    "duracaoPadrao": 50,
-   "nivelMinimo": 20,
+   "nivelMinimo": 1,
    "propriedades": "mágica",
    "descricao": "Você tem uma sombra. Ela trouxe as amigas.\n\nEfeito especial · Troca de Lugar: uma vez por cena, apareça atrás de um inimigo a até 15 metros; seu próximo acerto nele causa mais 3d10 de dano.\n\nContrapartida: as sombras passam na frente dos seus olhos (Percepção -2).",
    "icone": "delapouite/cape",
@@ -5277,7 +5703,13 @@
      "valorFixo": -2
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AGI",
+     "valorMinimo": 20
+    }
+   ]
   },
   {
    "nome": "Anel das Duas Caras",
@@ -5286,7 +5718,7 @@
    "peso": 0.02,
    "valorEmPrata": 1500000,
    "duracaoPadrao": null,
-   "nivelMinimo": 20,
+   "nivelMinimo": 1,
    "propriedades": "mágico",
    "descricao": "Um lado diz a verdade. O outro também, só que para outra pessoa.\n\nEfeito especial · Cara ou Coroa: uma vez por cena, refaça 1 teste seu com +5.\n\nContrapartida: vale o segundo resultado, mesmo que seja pior.",
    "icone": "delapouite/power-ring",
@@ -5308,7 +5740,13 @@
      "valorFixo": 8
     }
    ],
-   "requisitos": []
+   "requisitos": [
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AST",
+     "valorMinimo": 20
+    }
+   ]
   },
   {
    "nome": "Laço de Rastreador",
@@ -5349,7 +5787,7 @@
    "peso": 8.0,
    "valorEmPrata": 80000,
    "duracaoPadrao": 30,
-   "nivelMinimo": 7,
+   "nivelMinimo": 1,
    "propriedades": "mágica",
    "descricao": "Costuradas no caminho, com o que o caminho deu. Ainda cheiram a mato molhado.\n\nEfeito especial · Faro na Gola: enquanto você tiver uma presa marcada, sabe em que direção ela está, a até 1 quilômetro.",
    "icone": "delapouite/fur-shirt",
@@ -5379,7 +5817,7 @@
     {
      "tipo": "ATRIBUTO",
      "alvo": "FOR",
-     "valorMinimo": 5
+     "valorMinimo": 7
     }
    ]
   },
@@ -5390,7 +5828,7 @@
    "peso": 2.0,
    "valorEmPrata": 1500000,
    "duracaoPadrao": 50,
-   "nivelMinimo": 20,
+   "nivelMinimo": 1,
    "propriedades": "mágico, duas mãos, alcance 60 m",
    "descricao": "Um arco de pedra que enverga. Ninguém sabe explicar como, e ele não ajuda.\n\nEfeito especial · Tiro de Penhasco: uma vez por cena, uma flecha contra a sua presa causa mais 4d10 de dano e a deixa Caída.\n\nContrapartida: armar a pedra leva tempo (Iniciativa -2).",
    "icone": "delapouite/bow-arrow",
@@ -5428,7 +5866,7 @@
     {
      "tipo": "ATRIBUTO",
      "alvo": "FOR",
-     "valorMinimo": 6
+     "valorMinimo": 20
     }
    ]
   },
@@ -5439,7 +5877,7 @@
    "peso": 0.2,
    "valorEmPrata": 8000,
    "duracaoPadrao": 20,
-   "nivelMinimo": 3,
+   "nivelMinimo": 1,
    "propriedades": "mágicas, dois pares",
    "descricao": "Dois pares iguais. O cabo de qualquer arma encontra a palma certa.",
    "icone": "lorc/mailed-fist",
@@ -5461,6 +5899,11 @@
      "tipo": "CLASSE",
      "alvo": "Guerreiro Atlas",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "FOR",
+     "valorMinimo": 3
     }
    ]
   },
@@ -5471,7 +5914,7 @@
    "peso": 5.0,
    "valorEmPrata": 450000,
    "duracaoPadrao": 40,
-   "nivelMinimo": 12,
+   "nivelMinimo": 1,
    "propriedades": "mágico",
    "descricao": "Tem encaixe dos dois lados, para o ombro de quem estiver perto.\n\nEfeito especial · Ombro a Ombro: uma vez por cena, você e os aliados a até 3 metros têm +2 em Bloqueio por 3 rodadas.",
    "icone": "delapouite/roman-shield",
@@ -5493,6 +5936,11 @@
      "tipo": "CLASSE",
      "alvo": "Guerreiro Atlas",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "VIG",
+     "valorMinimo": 12
     }
    ]
   },
@@ -5503,7 +5951,7 @@
    "peso": 3.4,
    "valorEmPrata": 1500000,
    "duracaoPadrao": 50,
-   "nivelMinimo": 20,
+   "nivelMinimo": 1,
    "propriedades": "mágica, duas mãos",
    "descricao": "O cabo é comprido o bastante para quatro mãos, e pede as quatro.\n\nEfeito especial · Troca Perfeita: uma vez por cena, ao acertar logo depois de usar outra arma, cause mais 4d10 de dano.\n\nContrapartida: o peso prende os pés no chão (Esquiva -2).",
    "icone": "delapouite/two-handed-sword",
@@ -5546,7 +5994,7 @@
     {
      "tipo": "ATRIBUTO",
      "alvo": "FOR",
-     "valorMinimo": 14
+     "valorMinimo": 20
     }
    ]
   },
@@ -5557,7 +6005,7 @@
    "peso": 0.8,
    "valorEmPrata": 8000,
    "duracaoPadrao": 20,
-   "nivelMinimo": 3,
+   "nivelMinimo": 1,
    "propriedades": "mágica",
    "descricao": "Feita de panos de muitos povos. Cada pedaço foi dado, nenhum foi tomado.",
    "icone": "delapouite/cape",
@@ -5579,6 +6027,11 @@
      "tipo": "CLASSE",
      "alvo": "Liberun",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "FOR",
+     "valorMinimo": 3
     }
    ]
   },
@@ -5589,7 +6042,7 @@
    "peso": 1.0,
    "valorEmPrata": 65000,
    "duracaoPadrao": 30,
-   "nivelMinimo": 7,
+   "nivelMinimo": 1,
    "propriedades": "mágica, alcance 4 m",
    "descricao": "O último elo está aberto. Foi o primeiro que alguém quebrou.\n\nEfeito especial · Elo Solto: uma vez por cena, ao acertar, puxe o alvo até 4 metros e deixe-o Caído.",
    "icone": "lorc/whip",
@@ -5618,6 +6071,11 @@
      "tipo": "CLASSE",
      "alvo": "Liberun",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AGI",
+     "valorMinimo": 7
     }
    ]
   },
@@ -5628,7 +6086,7 @@
    "peso": 1.9,
    "valorEmPrata": 1500000,
    "duracaoPadrao": 50,
-   "nivelMinimo": 20,
+   "nivelMinimo": 1,
    "propriedades": "mágico",
    "descricao": "Tem marcas de areia, sal e gelo. Nenhuma delas é de casa.\n\nEfeito especial · Ordem que Fica: uma vez por cena, até 3 cativos ou aliados que ouvem você agem na hora, fora da vez deles.\n\nContrapartida: ninguém negocia tranquilo com quem o usa (Diplomacia -4).",
    "icone": "lorc/visored-helm",
@@ -5659,6 +6117,11 @@
      "tipo": "CLASSE",
      "alvo": "Liberun",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "VIG",
+     "valorMinimo": 20
     }
    ]
   },
@@ -5702,7 +6165,7 @@
    "peso": 7.0,
    "valorEmPrata": 80000,
    "duracaoPadrao": 30,
-   "nivelMinimo": 7,
+   "nivelMinimo": 1,
    "propriedades": "mágica",
    "descricao": "Cada remendo tem a forma da arma que o abriu.\n\nEfeito especial · Golpe Anotado: uma vez por cena, ao sofrer um golpe corpo a corpo, ganhe mais 1 ponto de Medida sobre quem bateu.",
    "icone": "delapouite/leather-armor",
@@ -5727,7 +6190,7 @@
     {
      "tipo": "ATRIBUTO",
      "alvo": "FOR",
-     "valorMinimo": 5
+     "valorMinimo": 7
     }
    ]
   },
@@ -5738,7 +6201,7 @@
    "peso": 0.02,
    "valorEmPrata": 1500000,
    "duracaoPadrao": null,
-   "nivelMinimo": 20,
+   "nivelMinimo": 1,
    "propriedades": "mágico",
    "descricao": "Aperta quando o golpe é forte e afrouxa quando é fraco. Nunca erra.\n\nEfeito especial · Conta Fechada: uma vez por cena, contra um alvo em quem você tem 3 pontos de Medida, um golpe seu causa mais 4d10 de dano.\n\nContrapartida: depois desse golpe, a Medida sobre o alvo volta a zero.",
    "icone": "delapouite/ring-mould",
@@ -5764,6 +6227,11 @@
      "tipo": "CLASSE",
      "alvo": "Batedor",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "VIG",
+     "valorMinimo": 20
     }
    ]
   },
@@ -5774,7 +6242,7 @@
    "peso": 0.3,
    "valorEmPrata": 10000,
    "duracaoPadrao": 20,
-   "nivelMinimo": 3,
+   "nivelMinimo": 1,
    "propriedades": "mágica, foco",
    "descricao": "Estala quando chove. O inventor garante que é de propósito.",
    "icone": "willdabeast/orb-wand",
@@ -5801,6 +6269,11 @@
      "tipo": "CLASSE",
      "alvo": "Phaedrus",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "INT",
+     "valorMinimo": 3
     }
    ]
   },
@@ -5811,7 +6284,7 @@
    "peso": 2.6,
    "valorEmPrata": 80000,
    "duracaoPadrao": 30,
-   "nivelMinimo": 7,
+   "nivelMinimo": 1,
    "propriedades": "mágica",
    "descricao": "Tem lugar para cada chave de fenda e uma mancha que ninguém explica.\n\nEfeito especial · Bolso a Mais: uma vez por dia, recupere 1 Peça gasta.",
    "icone": "lorc/armor-vest",
@@ -5833,6 +6306,11 @@
      "tipo": "CLASSE",
      "alvo": "Phaedrus",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "INT",
+     "valorMinimo": 7
     }
    ]
   },
@@ -5843,7 +6321,7 @@
    "peso": 0.1,
    "valorEmPrata": 2000000,
    "duracaoPadrao": null,
-   "nivelMinimo": 20,
+   "nivelMinimo": 1,
    "propriedades": "mágico",
    "descricao": "Bate sessenta vezes por minuto, com ou sem alguém por perto para ouvir.\n\nEfeito especial · Corda Dupla: uma vez por cena, o seu mascote age 2 vezes na mesma rodada e causa mais 3d10 de dano em cada acerto.\n\nContrapartida: depois disso, o mascote fica parado por 2 rodadas.",
    "icone": "delapouite/heart-necklace",
@@ -5874,6 +6352,11 @@
      "tipo": "CLASSE",
      "alvo": "Phaedrus",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "INT",
+     "valorMinimo": 20
     }
    ]
   },
@@ -5884,7 +6367,7 @@
    "peso": 1.4,
    "valorEmPrata": 10500,
    "duracaoPadrao": 25,
-   "nivelMinimo": 3,
+   "nivelMinimo": 1,
    "propriedades": "mágica",
    "descricao": "Os cotovelos estão gastos de mesa. O resto parece novo.",
    "icone": "lorc/robe",
@@ -5910,6 +6393,11 @@
      "tipo": "CLASSE",
      "alvo": "Tyler",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "INT",
+     "valorMinimo": 3
     }
    ]
   },
@@ -5920,7 +6408,7 @@
    "peso": 1.5,
    "valorEmPrata": 75000,
    "duracaoPadrao": 30,
-   "nivelMinimo": 7,
+   "nivelMinimo": 1,
    "propriedades": "mágico, foco, duas mãos",
    "descricao": "Alguma coisa se move lá dentro, devagar, sempre na direção de quem o segura.\n\nEfeito especial · Vaso Quieto: uma vez por cena, ao juntar pontos para o Corpo em Animus, junte mais 1d6.",
    "icone": "delapouite/lunar-wand",
@@ -5953,6 +6441,11 @@
      "tipo": "CLASSE",
      "alvo": "Tyler",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "INT",
+     "valorMinimo": 7
     }
    ]
   },
@@ -5963,7 +6456,7 @@
    "peso": 0.01,
    "valorEmPrata": 2000000,
    "duracaoPadrao": null,
-   "nivelMinimo": 20,
+   "nivelMinimo": 1,
    "propriedades": "mágico",
    "descricao": "Às vezes o dedo aparece através dele. Às vezes, só o anel aparece.\n\nEfeito especial · Meio Corpo: uma vez por dia, entre em Corpo em Animus com apenas 5 pontos.\n\nContrapartida: o corpo vai ficando para trás: sua vida máxima cai 5.",
    "icone": "delapouite/ring",
@@ -5993,6 +6486,11 @@
      "tipo": "CLASSE",
      "alvo": "Tyler",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "INT",
+     "valorMinimo": 20
     }
    ]
   },
@@ -6003,7 +6501,7 @@
    "peso": 1.6,
    "valorEmPrata": 10500,
    "duracaoPadrao": 25,
-   "nivelMinimo": 3,
+   "nivelMinimo": 1,
    "propriedades": "mágica",
    "descricao": "Cortado sem costura nas costas, para as asas não reclamarem.",
    "icone": "delapouite/leather-armor",
@@ -6025,6 +6523,11 @@
      "tipo": "CLASSE",
      "alvo": "Dialteruz",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AGI",
+     "valorMinimo": 3
     }
    ]
   },
@@ -6035,7 +6538,7 @@
    "peso": 1.1,
    "valorEmPrata": 400000,
    "duracaoPadrao": 40,
-   "nivelMinimo": 12,
+   "nivelMinimo": 1,
    "propriedades": "mágica, arremesso, alcance 9 m",
    "descricao": "Leve na subida. Na descida, pesa como um sino.\n\nEfeito especial · Peso da Altura: uma vez por cena, um golpe de mergulho causa mais 3d8 de dano e deixa o alvo Caído.",
    "icone": "lorc/spears",
@@ -6069,6 +6572,11 @@
      "tipo": "CLASSE",
      "alvo": "Dialteruz",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AGI",
+     "valorMinimo": 12
     }
    ]
   },
@@ -6079,7 +6587,7 @@
    "peso": 0.5,
    "valorEmPrata": 1500000,
    "duracaoPadrao": 50,
-   "nivelMinimo": 20,
+   "nivelMinimo": 1,
    "propriedades": "mágicas",
    "descricao": "A poeira nas solas é de um lugar que não está em mapa nenhum.\n\nEfeito especial · Passagem Curta: uma vez por cena, depois de acertar um golpe, apareça no alto, a até 15 metros, sem que ninguém reaja.\n\nContrapartida: a passagem cobra de quem atravessa: sua vida máxima cai 5.",
    "icone": "lorc/wingfoot",
@@ -6110,6 +6618,11 @@
      "tipo": "CLASSE",
      "alvo": "Dialteruz",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AGI",
+     "valorMinimo": 20
     }
    ]
   },
@@ -6141,7 +6654,7 @@
    "peso": 1.2,
    "valorEmPrata": 80000,
    "duracaoPadrao": 30,
-   "nivelMinimo": 7,
+   "nivelMinimo": 1,
    "propriedades": "mágica",
    "descricao": "Pesa menos do que o vento que passa por ele.\n\nEfeito especial · Asa que Não Prende: uma vez por cena, solte-se na hora de quem agarra ou prende você.",
    "icone": "delapouite/hand-wing",
@@ -6168,6 +6681,11 @@
      "tipo": "CLASSE",
      "alvo": "Kaymer",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AGI",
+     "valorMinimo": 7
     }
    ]
   },
@@ -6178,7 +6696,7 @@
    "peso": 1.3,
    "valorEmPrata": 1500000,
    "duracaoPadrao": 50,
-   "nivelMinimo": 20,
+   "nivelMinimo": 1,
    "propriedades": "mágico, duas mãos, alcance 100 m",
    "descricao": "A corda canta antes do tiro. Quem já ouviu a canção de longe não ficou para o final.\n\nEfeito especial · Cem Passos: uma vez por cena, uma flecha alcança qualquer alvo que você enxergue e causa mais 4d10 de dano.\n\nContrapartida: em lugar fechado, o vento se debate: o arco não soma o dado de vento.",
    "icone": "lorc/pocket-bow",
@@ -6216,7 +6734,7 @@
     {
      "tipo": "ATRIBUTO",
      "alvo": "FOR",
-     "valorMinimo": 6
+     "valorMinimo": 20
     }
    ]
   },
@@ -6227,7 +6745,7 @@
    "peso": 0.1,
    "valorEmPrata": 1000,
    "duracaoPadrao": null,
-   "nivelMinimo": 3,
+   "nivelMinimo": 1,
    "propriedades": "uma dose, para desenho",
    "descricao": "Densa e escura. Escorre para cima se ninguém estiver olhando.\n\nNa mesa: Some a essência na aba Sessão.",
    "icone": "lorc/square-bottle",
@@ -6255,7 +6773,7 @@
    "peso": 0.1,
    "valorEmPrata": 75000,
    "duracaoPadrao": 30,
-   "nivelMinimo": 7,
+   "nivelMinimo": 1,
    "propriedades": "mágico, foco",
    "descricao": "As cerdas procuram a pele mais próxima. Guarde com a ponta para baixo.\n\nEfeito especial · Traço Firme: uma vez por cena, um desenho seu ignora cobertura e causa mais 2d6 de dano.",
    "icone": "lorc/quill-ink",
@@ -6287,6 +6805,11 @@
      "tipo": "CLASSE",
      "alvo": "Shusai",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "INT",
+     "valorMinimo": 7
     }
    ]
   },
@@ -6297,7 +6820,7 @@
    "peso": 1.6,
    "valorEmPrata": 2000000,
    "duracaoPadrao": 50,
-   "nivelMinimo": 20,
+   "nivelMinimo": 1,
    "propriedades": "mágica",
    "descricao": "O forro muda toda noite. De manhã, é bom conferir o que ficou desenhado.\n\nEfeito especial · Pele de Volta: uma vez por dia, recupere as tatuagens que você já gastou.\n\nContrapartida: os desenhos encaram quem chega perto (Diplomacia -4).",
    "icone": "delapouite/travel-dress",
@@ -6333,6 +6856,11 @@
      "tipo": "CLASSE",
      "alvo": "Shusai",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "INT",
+     "valorMinimo": 20
     }
    ]
   },
@@ -6375,7 +6903,7 @@
    "peso": 0.3,
    "valorEmPrata": 65000,
    "duracaoPadrao": 30,
-   "nivelMinimo": 7,
+   "nivelMinimo": 1,
    "propriedades": "mágica",
    "descricao": "Tem uma canaleta fina até o cabo. Nada do que entra ali se perde.\n\nEfeito especial · Gosto de Ferro: uma vez por cena, ao acertar, o alvo fica Sangrando por 3 rodadas.",
    "icone": "lorc/dripping-knife",
@@ -6404,6 +6932,11 @@
      "tipo": "CLASSE",
      "alvo": "Yliako",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AGI",
+     "valorMinimo": 7
     }
    ]
   },
@@ -6414,7 +6947,7 @@
    "peso": 0.02,
    "valorEmPrata": 1500000,
    "duracaoPadrao": null,
-   "nivelMinimo": 20,
+   "nivelMinimo": 1,
    "propriedades": "mágico",
    "descricao": "Tem um espinho do lado de dentro. É por ali que ele conversa.\n\nEfeito especial · Fluxo Contrário: uma vez por cena, um alvo Sangrando sofre 4d10 de dano, e você recupera metade disso em vida.\n\nContrapartida: o anel bebe primeiro: você perde 1d10 de vida antes de rolar o dano.",
    "icone": "delapouite/power-ring",
@@ -6445,6 +6978,11 @@
      "tipo": "CLASSE",
      "alvo": "Yliako",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AGI",
+     "valorMinimo": 20
     }
    ]
   },
@@ -6455,7 +6993,7 @@
    "peso": 2.0,
    "valorEmPrata": 10500,
    "duracaoPadrao": 25,
-   "nivelMinimo": 3,
+   "nivelMinimo": 1,
    "propriedades": "mágica",
    "descricao": "Três bolsos de lã grossa, um para cada vidro. Nada tilinta.",
    "icone": "lorc/armor-vest",
@@ -6482,6 +7020,11 @@
      "tipo": "CLASSE",
      "alvo": "O Coletor",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AGI",
+     "valorMinimo": 3
     }
    ]
   },
@@ -6492,7 +7035,7 @@
    "peso": 1.7,
    "valorEmPrata": 450000,
    "duracaoPadrao": 40,
-   "nivelMinimo": 12,
+   "nivelMinimo": 1,
    "propriedades": "mágico, foco, duas mãos",
    "descricao": "Cada bocal aceita uma rolha diferente. Nenhum aceita a errada.\n\nEfeito especial · Gargalo Largo: uma vez por cena, uma habilidade que encheria 1 vidro enche 2.",
    "icone": "lorc/wizard-staff",
@@ -6530,6 +7073,11 @@
      "tipo": "CLASSE",
      "alvo": "O Coletor",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "INT",
+     "valorMinimo": 12
     }
    ]
   },
@@ -6540,7 +7088,7 @@
    "peso": 0.1,
    "valorEmPrata": 2000000,
    "duracaoPadrao": null,
-   "nivelMinimo": 20,
+   "nivelMinimo": 1,
    "propriedades": "mágico",
    "descricao": "Encostado no ouvido, sussurra. Nunca a mesma coisa, nunca sobre você.\n\nEfeito especial · Safra Dobrada: uma vez por dia, uma magia sua que gasta um vidro cheio causa mais 7d10 de dano em cada atingido.\n\nContrapartida: o vidro trinca, e você não pode enchê-lo de novo até descansar.",
    "icone": "sbed/vial",
@@ -6571,6 +7119,11 @@
      "tipo": "CLASSE",
      "alvo": "O Coletor",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "INT",
+     "valorMinimo": 20
     }
    ]
   },
@@ -6581,7 +7134,7 @@
    "peso": 0.9,
    "valorEmPrata": 10000,
    "duracaoPadrao": 20,
-   "nivelMinimo": 3,
+   "nivelMinimo": 1,
    "propriedades": "mágica, foco",
    "descricao": "O laço se refaz sozinho. Dá vontade de aceitar, seja lá o que for.",
    "icone": "delapouite/bo",
@@ -6613,6 +7166,11 @@
      "tipo": "CLASSE",
      "alvo": "Noel",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "INT",
+     "valorMinimo": 3
     }
    ]
   },
@@ -6623,7 +7181,7 @@
    "peso": 1.8,
    "valorEmPrata": 80000,
    "duracaoPadrao": 30,
-   "nivelMinimo": 7,
+   "nivelMinimo": 1,
    "propriedades": "mágica",
    "descricao": "Sempre tem um doce no bolso direito. No esquerdo, uma lista de nomes.\n\nEfeito especial · Fica Devendo: uma vez por cena, quem aceita um presente seu recupera também 2d6 de vida.",
    "icone": "delapouite/ample-dress",
@@ -6654,6 +7212,11 @@
      "tipo": "CLASSE",
      "alvo": "Noel",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "INT",
+     "valorMinimo": 7
     }
    ]
   },
@@ -6664,7 +7227,7 @@
    "peso": 0.02,
    "valorEmPrata": 2000000,
    "duracaoPadrao": null,
-   "nivelMinimo": 20,
+   "nivelMinimo": 1,
    "propriedades": "mágico",
    "descricao": "Quente, macio e um pouco mais apertado a cada dia.\n\nEfeito especial · Laço Apertado: uma vez por dia, um Dependente seu cumpre 1 ordem curta, mesmo que ela o ponha em perigo.\n\nContrapartida: você também não consegue recusar presentes, venham de quem vierem.",
    "icone": "delapouite/diamond-ring",
@@ -6690,6 +7253,11 @@
      "tipo": "CLASSE",
      "alvo": "Noel",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "INT",
+     "valorMinimo": 20
     }
    ]
   },
@@ -6732,7 +7300,7 @@
    "peso": 2.8,
    "valorEmPrata": 400000,
    "duracaoPadrao": 40,
-   "nivelMinimo": 12,
+   "nivelMinimo": 1,
    "propriedades": "mágica, duas mãos, alcance 30 m",
    "descricao": "Chia, treme e solta fumaça. Preocupe-se quando ela ficar quieta.\n\nEfeito especial · Válvula Fria: uma vez por cena, baixe o seu Calor para 1 sem gastar a vez; o próximo tiro causa mais 2d8 de dano.",
    "icone": "carl-olsen/crossbow",
@@ -6766,6 +7334,11 @@
      "tipo": "CLASSE",
      "alvo": "Tenart",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AGI",
+     "valorMinimo": 12
     }
    ]
   },
@@ -6776,7 +7349,7 @@
    "peso": 0.1,
    "valorEmPrata": 1500000,
    "duracaoPadrao": 50,
-   "nivelMinimo": 20,
+   "nivelMinimo": 1,
    "propriedades": "mágicas",
    "descricao": "O metal escorreu entre os dedos, gostou do lugar e ficou.\n\nEfeito especial · Passar do Ponto: uma vez por cena, a sua arma não estoura ao passar de 3 de Calor, e esse tiro causa mais 4d10 de dano.\n\nContrapartida: as luvas queimam depois do tiro: você sofre 1d10 de dano.",
    "icone": "delapouite/gloves",
@@ -6803,6 +7376,11 @@
      "tipo": "CLASSE",
      "alvo": "Tenart",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "INT",
+     "valorMinimo": 20
     }
    ]
   },
@@ -6813,7 +7391,7 @@
    "peso": 0.1,
    "valorEmPrata": 600,
    "duracaoPadrao": null,
-   "nivelMinimo": 3,
+   "nivelMinimo": 1,
    "propriedades": "passa na espada, uma cena",
    "descricao": "Uma gota corre o fio inteiro e volta para a ponta.\n\nNa mesa: Some o dado aos golpes com a espada até o fim da cena.",
    "icone": "delapouite/oil-can",
@@ -6841,7 +7419,7 @@
    "peso": 7.5,
    "valorEmPrata": 80000,
    "duracaoPadrao": 30,
-   "nivelMinimo": 7,
+   "nivelMinimo": 1,
    "propriedades": "mágica",
    "descricao": "Reforçada só do lado da espada. O outro lado não deveria ser atingido.\n\nEfeito especial · Pé Firme: uma vez por cena, um erro seu não quebra a ordem de abertura, meio e fecho.",
    "icone": "lorc/mail-shirt",
@@ -6872,7 +7450,7 @@
     {
      "tipo": "ATRIBUTO",
      "alvo": "FOR",
-     "valorMinimo": 5
+     "valorMinimo": 7
     }
    ]
   },
@@ -6883,7 +7461,7 @@
    "peso": 1.3,
    "valorEmPrata": 1500000,
    "duracaoPadrao": 50,
-   "nivelMinimo": 20,
+   "nivelMinimo": 1,
    "propriedades": "mágica",
    "descricao": "Não tem emenda entre a lâmina e o cabo. Com o tempo, nem entre o cabo e a mão.\n\nEfeito especial · Fecho Limpo: uma vez por cena, ao acertar abertura, meio e fecho no mesmo alvo, o fecho causa mais 5d10 de dano.\n\nContrapartida: se um golpe da ordem errar, a espada não soma o dado de aço frio até a sua próxima vez.",
    "icone": "lorc/broadsword",
@@ -6917,6 +7495,11 @@
      "tipo": "CLASSE",
      "alvo": "Espadart",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "FOR",
+     "valorMinimo": 20
     }
    ]
   },
@@ -6948,7 +7531,7 @@
    "peso": 0.8,
    "valorEmPrata": 65000,
    "duracaoPadrao": 30,
-   "nivelMinimo": 7,
+   "nivelMinimo": 1,
    "propriedades": "mágico, arremesso, alcance 20 m",
    "descricao": "Pesado na ponta e torto no meio. No ar, endireita.\n\nEfeito especial · Alvo no Alto: uma vez por cena, ao acertar quem voa, cause mais 2d6 de dano e derrube o alvo no chão.",
    "icone": "delapouite/dart",
@@ -6977,6 +7560,11 @@
      "tipo": "CLASSE",
      "alvo": "Lonart",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AGI",
+     "valorMinimo": 7
     }
    ]
   },
@@ -6987,7 +7575,7 @@
    "peso": 0.6,
    "valorEmPrata": 1500000,
    "duracaoPadrao": 50,
-   "nivelMinimo": 20,
+   "nivelMinimo": 1,
    "propriedades": "mágica",
    "descricao": "Quem tenta descrevê-lo para no meio da frase.\n\nEfeito especial · Qualquer Coisa Serve: uma vez por cena, lance 3 objetos de uma vez; cada acerto causa mais 2d10 de dano.\n\nContrapartida: quem o veste é esquecido no meio da conversa (Atuação -4).",
    "icone": "lucasms/cloak",
@@ -7019,6 +7607,11 @@
      "tipo": "CLASSE",
      "alvo": "Lonart",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AGI",
+     "valorMinimo": 20
     }
    ]
   },
@@ -7056,7 +7649,7 @@
    "peso": 0.2,
    "valorEmPrata": 400000,
    "duracaoPadrao": 40,
-   "nivelMinimo": 12,
+   "nivelMinimo": 1,
    "propriedades": "mágicas, luta desarmada",
    "descricao": "Enrolam-se sozinhas até o cotovelo. O nó, quem dá é você.\n\nEfeito especial · Fôlego Preso: uma vez por cena, force um golpe sem ganhar Exaustão e cause mais 3d8 de dano.",
    "icone": "lorc/bandage-roll",
@@ -7090,6 +7683,11 @@
      "tipo": "CLASSE",
      "alvo": "Artista Marcial",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AGI",
+     "valorMinimo": 12
     }
    ]
   },
@@ -7100,7 +7698,7 @@
    "peso": 2.0,
    "valorEmPrata": 2000000,
    "duracaoPadrao": 50,
-   "nivelMinimo": 20,
+   "nivelMinimo": 1,
    "propriedades": "mágica",
    "descricao": "Dobra como pano e para faca como parede.\n\nEfeito especial · Soltar o Ar: uma vez por dia, zere a sua Exaustão e recupere 4d10 de vida.\n\nContrapartida: o tecido não aceita companhia: com ela, você não usa escudo nem arma, fora as faixas das mãos.",
    "icone": "delapouite/ninja-armor",
@@ -7126,6 +7724,11 @@
      "tipo": "CLASSE",
      "alvo": "Artista Marcial",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AGI",
+     "valorMinimo": 20
     }
    ]
   },
@@ -7136,7 +7739,7 @@
    "peso": 1.4,
    "valorEmPrata": 8500,
    "duracaoPadrao": 25,
-   "nivelMinimo": 3,
+   "nivelMinimo": 1,
    "propriedades": "mágico",
    "descricao": "Pequeno demais para a guerra. Ninguém contou isso a ele.",
    "icone": "lorc/flat-hammer",
@@ -7164,6 +7767,11 @@
      "tipo": "CLASSE",
      "alvo": "Tecnomancer",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "FOR",
+     "valorMinimo": 3
     }
    ]
   },
@@ -7174,7 +7782,7 @@
    "peso": 11.0,
    "valorEmPrata": 450000,
    "duracaoPadrao": 40,
-   "nivelMinimo": 12,
+   "nivelMinimo": 1,
    "propriedades": "mágica",
    "descricao": "Os rebites têm um número gravado. Ninguém achou ainda o número um.\n\nEfeito especial · Runa no Peito: uma vez por cena, acenda a sua runa sem gastar a vez.",
    "icone": "delapouite/chest-armor",
@@ -7204,7 +7812,7 @@
     {
      "tipo": "ATRIBUTO",
      "alvo": "FOR",
-     "valorMinimo": 6
+     "valorMinimo": 12
     }
    ]
   },
@@ -7215,7 +7823,7 @@
    "peso": 0.1,
    "valorEmPrata": 2000000,
    "duracaoPadrao": null,
-   "nivelMinimo": 20,
+   "nivelMinimo": 1,
    "propriedades": "mágico",
    "descricao": "Gira sem estar presa a nada. Em algum lugar, a outra metade gira também.\n\nEfeito especial · Melhor que Novo: uma vez por dia, durante 3 rodadas, as armas de até 4 aliados à vista causam mais 2d10 de dano em cada acerto.\n\nContrapartida: quando o efeito acaba, cada uma dessas armas perde 5 de durabilidade.",
    "icone": "lorc/compass",
@@ -7246,6 +7854,11 @@
      "tipo": "CLASSE",
      "alvo": "Tecnomancer",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "INT",
+     "valorMinimo": 20
     }
    ]
   },
@@ -7256,7 +7869,7 @@
    "peso": 0.05,
    "valorEmPrata": 8000,
    "duracaoPadrao": null,
-   "nivelMinimo": 3,
+   "nivelMinimo": 1,
    "propriedades": "mágico",
    "descricao": "Seda trançada, um nó por promessa. Aperta quando alguém pensa em atacar.",
    "icone": "delapouite/prayer-beads",
@@ -7278,6 +7891,11 @@
      "tipo": "CLASSE",
      "alvo": "Samurai",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AGI",
+     "valorMinimo": 3
     }
    ]
   },
@@ -7288,7 +7906,7 @@
    "peso": 9.0,
    "valorEmPrata": 80000,
    "duracaoPadrao": 30,
-   "nivelMinimo": 7,
+   "nivelMinimo": 1,
    "propriedades": "mágica",
    "descricao": "Placas pequenas e cordões vermelhos. Leva meia hora para vestir em silêncio.\n\nEfeito especial · Mão no Cabo: com a espada na bainha, some 1d6 à iniciativa na primeira rodada.",
    "icone": "lorc/scale-mail",
@@ -7319,7 +7937,7 @@
     {
      "tipo": "ATRIBUTO",
      "alvo": "FOR",
-     "valorMinimo": 5
+     "valorMinimo": 7
     }
    ]
   },
@@ -7330,7 +7948,7 @@
    "peso": 1.2,
    "valorEmPrata": 1500000,
    "duracaoPadrao": 50,
-   "nivelMinimo": 20,
+   "nivelMinimo": 1,
    "propriedades": "mágica",
    "descricao": "Quase ninguém viu a lâmina. Quem viu lembra só da luz.\n\nEfeito especial · Um Só Gesto: uma vez por cena, o golpe dado ao sacar acerta sem rolar o ataque e causa mais 4d10 de dano.\n\nContrapartida: quem mata com ela alguém que se rendeu perde este efeito até reparar o erro.",
    "icone": "lorc/shining-sword",
@@ -7364,6 +7982,11 @@
      "tipo": "CLASSE",
      "alvo": "Samurai",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "FOR",
+     "valorMinimo": 20
     }
    ]
   },
@@ -7374,7 +7997,7 @@
    "peso": 0.1,
    "valorEmPrata": 800,
    "duracaoPadrao": null,
-   "nivelMinimo": 3,
+   "nivelMinimo": 1,
    "propriedades": "passar na pele",
    "descricao": "Fecha o corte e deixa a letra. É assim que os mestres reconhecem uns aos outros.\n\nNa mesa: Some os pontos à vida na aba Sessão.",
    "icone": "sbed/vial",
@@ -7402,7 +8025,7 @@
    "peso": 1.5,
    "valorEmPrata": 80000,
    "duracaoPadrao": 30,
-   "nivelMinimo": 7,
+   "nivelMinimo": 1,
    "propriedades": "mágica",
    "descricao": "A barra parece bordada. De perto, é escrita.\n\nEfeito especial · Runa Guardada: uma vez por dia, desenhe uma runa sem perder vida.",
    "icone": "lorc/robe",
@@ -7428,6 +8051,11 @@
      "tipo": "CLASSE",
      "alvo": "Enirah",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "INT",
+     "valorMinimo": 7
     }
    ]
   },
@@ -7438,7 +8066,7 @@
    "peso": 1.2,
    "valorEmPrata": 2000000,
    "duracaoPadrao": 50,
-   "nivelMinimo": 20,
+   "nivelMinimo": 1,
    "propriedades": "mágico, foco",
    "descricao": "Só se lê de trás para a frente. A primeira página é sempre um nome.\n\nEfeito especial · Volte Aqui: uma vez por dia, alguém que morreu há no máximo 10 minutos volta com 4d10 de vida.\n\nContrapartida: a porta cobra dos dois lados: sua vida máxima cai 5.",
    "icone": "delapouite/spell-book",
@@ -7474,6 +8102,11 @@
      "tipo": "CLASSE",
      "alvo": "Enirah",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "INT",
+     "valorMinimo": 20
     }
    ]
   },
@@ -7484,7 +8117,7 @@
    "peso": 0.7,
    "valorEmPrata": 8000,
    "duracaoPadrao": 20,
-   "nivelMinimo": 3,
+   "nivelMinimo": 1,
    "propriedades": "mágica",
    "descricao": "Cai reto mesmo no vento. Quem o veste também.",
    "icone": "lucasms/cloak",
@@ -7506,6 +8139,11 @@
      "tipo": "CLASSE",
      "alvo": "Lignus",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "INT",
+     "valorMinimo": 3
     }
    ]
   },
@@ -7516,7 +8154,7 @@
    "peso": 0.1,
    "valorEmPrata": 75000,
    "duracaoPadrao": 30,
-   "nivelMinimo": 7,
+   "nivelMinimo": 1,
    "propriedades": "mágica, foco, voa sem arco",
    "descricao": "Aponta para quem está mentindo. Na dúvida, aponta para todos.\n\nEfeito especial · Volta Sozinha: uma vez por cena, depois de acertar, a flecha fere o mesmo alvo de novo e causa mais 2d6 de dano.",
    "icone": "lorc/heavy-arrow",
@@ -7549,6 +8187,11 @@
      "tipo": "CLASSE",
      "alvo": "Lignus",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "INT",
+     "valorMinimo": 7
     }
    ]
   },
@@ -7559,7 +8202,7 @@
    "peso": 0.3,
    "valorEmPrata": 2000000,
    "duracaoPadrao": 50,
-   "nivelMinimo": 20,
+   "nivelMinimo": 1,
    "propriedades": "mágico",
    "descricao": "Uma fenda corta o metal ao meio, bem acima dos olhos.\n\nEfeito especial · Antes de Você: uma vez por cena, quando um inimigo à vista for agir, ele perde a ação.\n\nContrapartida: você sente o que os outros sentem: cada aliado que cai causa 1d10 de dano em você.",
    "icone": "delapouite/jewel-crown",
@@ -7590,6 +8233,11 @@
      "tipo": "CLASSE",
      "alvo": "Lignus",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "INT",
+     "valorMinimo": 20
     }
    ]
   },
@@ -7600,7 +8248,7 @@
    "peso": 1.9,
    "valorEmPrata": 10500,
    "duracaoPadrao": 25,
-   "nivelMinimo": 3,
+   "nivelMinimo": 1,
    "propriedades": "mágica",
    "descricao": "Preto de um lado só. Do outro, também, mas menos.",
    "icone": "delapouite/ninja-armor",
@@ -7622,6 +8270,11 @@
      "tipo": "CLASSE",
      "alvo": "Venumbra",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AGI",
+     "valorMinimo": 3
     }
    ]
   },
@@ -7632,7 +8285,7 @@
    "peso": 0.4,
    "valorEmPrata": 400000,
    "duracaoPadrao": 40,
-   "nivelMinimo": 12,
+   "nivelMinimo": 1,
    "propriedades": "mágica",
    "descricao": "Diante do espelho, aparece só a mão.\n\nEfeito especial · Golpe Calado: uma vez por cena, ao acertar quem não viu você, cause mais 3d8 de dano; o alvo fica sem voz por 2 rodadas.",
    "icone": "lorc/curvy-knife",
@@ -7666,6 +8319,11 @@
      "tipo": "CLASSE",
      "alvo": "Venumbra",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AGI",
+     "valorMinimo": 12
     }
    ]
   },
@@ -7676,7 +8334,7 @@
    "peso": 0.3,
    "valorEmPrata": 1500000,
    "duracaoPadrao": 50,
-   "nivelMinimo": 20,
+   "nivelMinimo": 1,
    "propriedades": "mágica",
    "descricao": "Lisa, sem olhos nem boca. Ela espera.\n\nEfeito especial · Outra Vida: uma vez por dia, tenha por 1 hora o rosto e a voz de alguém que você viu; o primeiro golpe com esse rosto causa mais 4d10 de dano.\n\nContrapartida: enquanto o rosto durar, você não atende pelo próprio nome.",
    "icone": "delapouite/carnival-mask",
@@ -7708,6 +8366,11 @@
      "tipo": "CLASSE",
      "alvo": "Venumbra",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AST",
+     "valorMinimo": 20
     }
    ]
   },
@@ -7718,7 +8381,7 @@
    "peso": 0.01,
    "valorEmPrata": 8000,
    "duracaoPadrao": null,
-   "nivelMinimo": 3,
+   "nivelMinimo": 1,
    "propriedades": "mágico",
    "descricao": "A pedra é uma gota que nunca cai. O reflexo nela chega um pouco atrasado.",
    "icone": "delapouite/power-ring",
@@ -7739,6 +8402,11 @@
      "tipo": "CLASSE",
      "alvo": "Warlock",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "INT",
+     "valorMinimo": 3
     }
    ]
   },
@@ -7749,7 +8417,7 @@
    "peso": 1.6,
    "valorEmPrata": 450000,
    "duracaoPadrao": 40,
-   "nivelMinimo": 12,
+   "nivelMinimo": 1,
    "propriedades": "mágica",
    "descricao": "Lançam três sombras. Só uma acompanha você.\n\nEfeito especial · Qual Deles: uma vez por cena, um golpe que acertaria você acerta uma ilusão.",
    "icone": "delapouite/travel-dress",
@@ -7780,6 +8448,11 @@
      "tipo": "CLASSE",
      "alvo": "Warlock",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "INT",
+     "valorMinimo": 12
     }
    ]
   },
@@ -7790,7 +8463,7 @@
    "peso": 0.6,
    "valorEmPrata": 2000000,
    "duracaoPadrao": 50,
-   "nivelMinimo": 20,
+   "nivelMinimo": 1,
    "propriedades": "mágico, foco",
    "descricao": "Mostra sempre mais gente do que há na sala.\n\nEfeito especial · Cercados: uma vez por dia, até 4 inimigos à vista sofrem 4d10 de dano e têm -3 em B.B.A por 3 rodadas.\n\nContrapartida: enquanto durar, você também vê as ilusões e não enxerga além de 10 metros.",
    "icone": "lorc/mirror-mirror",
@@ -7822,6 +8495,11 @@
      "tipo": "CLASSE",
      "alvo": "Warlock",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "INT",
+     "valorMinimo": 20
     }
    ]
   },
@@ -7832,7 +8510,7 @@
    "peso": 0.2,
    "valorEmPrata": 800,
    "duracaoPadrao": null,
-   "nivelMinimo": 3,
+   "nivelMinimo": 1,
    "propriedades": "beber",
    "descricao": "Gira devagar dentro do vidro, como quem procura a saída.\n\nNa mesa: Some os pontos à vida na aba Sessão.",
    "icone": "lorc/bubbling-flask",
@@ -7860,7 +8538,7 @@
    "peso": 1.7,
    "valorEmPrata": 420000,
    "duracaoPadrao": 40,
-   "nivelMinimo": 12,
+   "nivelMinimo": 1,
    "propriedades": "mágico, foco, arremesso, alcance 6 m",
    "descricao": "As pontas pingam mesmo no deserto. A água é doce.\n\nEfeito especial · Vai e Vem: uma vez por cena, uma magia sua em área também recupera 2d8 de vida de cada aliado dentro dela.",
    "icone": "lorc/trident",
@@ -7893,6 +8571,11 @@
      "tipo": "CLASSE",
      "alvo": "Hydroarcanis",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "SAB",
+     "valorMinimo": 12
     }
    ]
   },
@@ -7903,7 +8586,7 @@
    "peso": 1.9,
    "valorEmPrata": 2000000,
    "duracaoPadrao": 50,
-   "nivelMinimo": 20,
+   "nivelMinimo": 1,
    "propriedades": "mágica",
    "descricao": "Nunca secam. Quem abraça quem as veste entende por que os peixes não falam de frio.\n\nEfeito especial · Corrente Inteira: uma vez por dia, até 4 aliados à vista recuperam 3d10 de vida, e os inimigos a até 8 metros sofrem 3d10 de dano.\n\nContrapartida: pingam por onde passam (Furtividade -4).",
    "icone": "lorc/robe",
@@ -7939,6 +8622,11 @@
      "tipo": "CLASSE",
      "alvo": "Hydroarcanis",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "SAB",
+     "valorMinimo": 20
     }
    ]
   },
@@ -7949,7 +8637,7 @@
    "peso": 0.05,
    "valorEmPrata": 8000,
    "duracaoPadrao": null,
-   "nivelMinimo": 3,
+   "nivelMinimo": 1,
    "propriedades": "mágico",
    "descricao": "Nenhuma pena é igual à outra, e nenhuma suja.",
    "icone": "lorc/holy-symbol",
@@ -7970,6 +8658,11 @@
      "tipo": "CLASSE",
      "alvo": "Kyrie",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "SAB",
+     "valorMinimo": 3
     }
    ]
   },
@@ -7980,7 +8673,7 @@
    "peso": 0.9,
    "valorEmPrata": 65000,
    "duracaoPadrao": 30,
-   "nivelMinimo": 7,
+   "nivelMinimo": 1,
    "propriedades": "mágicas, luta desarmada",
    "descricao": "Ficam mornas quando alguém por perto está com medo.\n\nEfeito especial · Punho em Guarda: uma vez por cena, enquanto carrega um golpe, reduza em 1d10 o dano que sofrer.",
    "icone": "lorc/mailed-fist",
@@ -8009,6 +8702,11 @@
      "tipo": "CLASSE",
      "alvo": "Kyrie",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AGI",
+     "valorMinimo": 7
     }
    ]
   },
@@ -8019,7 +8717,7 @@
    "peso": 22.0,
    "valorEmPrata": 2000000,
    "duracaoPadrao": 50,
-   "nivelMinimo": 20,
+   "nivelMinimo": 1,
    "propriedades": "mágica",
    "descricao": "O peito tem um amassado fundo. O golpe era para outra pessoa.\n\nEfeito especial · Força Devolvida: uma vez por cena, quando um golpe ferir você, quem bateu sofre 4d10 de dano.\n\nContrapartida: você não pode reduzir o dano que assumiu no lugar de um aliado.",
    "icone": "delapouite/heart-armor",
@@ -8059,7 +8757,7 @@
     {
      "tipo": "ATRIBUTO",
      "alvo": "FOR",
-     "valorMinimo": 12
+     "valorMinimo": 20
     }
    ]
   },
@@ -8070,7 +8768,7 @@
    "peso": 0.8,
    "valorEmPrata": 8500,
    "duracaoPadrao": 25,
-   "nivelMinimo": 3,
+   "nivelMinimo": 1,
    "propriedades": "mágica",
    "descricao": "Fumega no verão. No inverno, ninguém nota.",
    "icone": "lorc/pointy-sword",
@@ -8099,6 +8797,11 @@
      "tipo": "CLASSE",
      "alvo": "Tryfler",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AGI",
+     "valorMinimo": 3
     }
    ]
   },
@@ -8109,7 +8812,7 @@
    "peso": 2.0,
    "valorEmPrata": 450000,
    "duracaoPadrao": 40,
-   "nivelMinimo": 12,
+   "nivelMinimo": 1,
    "propriedades": "mágica",
    "descricao": "Estala de leve a cada passo, como lago que ainda não decidiu quebrar.\n\nEfeito especial · Frio que Segura: uma vez por cena, o inimigo que acertar você de perto não anda por 2 rodadas.",
    "icone": "lorc/armor-vest",
@@ -8136,6 +8839,11 @@
      "tipo": "CLASSE",
      "alvo": "Tryfler",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AGI",
+     "valorMinimo": 12
     }
    ]
   },
@@ -8146,7 +8854,7 @@
    "peso": 0.7,
    "valorEmPrata": 1500000,
    "duracaoPadrao": 50,
-   "nivelMinimo": 20,
+   "nivelMinimo": 1,
    "propriedades": "mágicas",
    "descricao": "Deixam pegadas pretas em chão de madeira. Paga-se à parte.\n\nEfeito especial · Chegar Queimando: uma vez por cena, cruze até 15 metros em linha reta; cada inimigo no caminho sofre 3d10 de dano de raio.\n\nContrapartida: o clarão anuncia a chegada (Furtividade -4).",
    "icone": "lorc/walking-boot",
@@ -8178,6 +8886,11 @@
      "tipo": "CLASSE",
      "alvo": "Tryfler",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AGI",
+     "valorMinimo": 20
     }
    ]
   },
@@ -8220,7 +8933,7 @@
    "peso": 1.0,
    "valorEmPrata": 80000,
    "duracaoPadrao": 30,
-   "nivelMinimo": 7,
+   "nivelMinimo": 1,
    "propriedades": "mágica",
    "descricao": "Leve, fria e do tamanho exato de quem a veste. Sempre.\n\nEfeito especial · Lugar Vago: uma vez por cena, quando alguém cair a até 15 metros, recupere 1d10 de vida.",
    "icone": "delapouite/cape",
@@ -8246,6 +8959,11 @@
      "tipo": "CLASSE",
      "alvo": "Ceifador Sombrio",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "INT",
+     "valorMinimo": 7
     }
    ]
   },
@@ -8256,7 +8974,7 @@
    "peso": 2.1,
    "valorEmPrata": 2000000,
    "duracaoPadrao": 50,
-   "nivelMinimo": 20,
+   "nivelMinimo": 1,
    "propriedades": "mágica, foco, duas mãos",
    "descricao": "Não tem fio. Nunca precisou de um.\n\nEfeito especial · Soma dos Feridos: uma vez por dia, 1 alvo sofre 2d10 de dano por pessoa ferida à vista, até 6d10.\n\nContrapartida: com ela, poções recuperam só metade da vida em você.",
    "icone": "lorc/reaper-scythe",
@@ -8294,6 +9012,11 @@
      "tipo": "CLASSE",
      "alvo": "Ceifador Sombrio",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "INT",
+     "valorMinimo": 20
     }
    ]
   },
@@ -8336,7 +9059,7 @@
    "peso": 0.01,
    "valorEmPrata": 65000,
    "duracaoPadrao": null,
-   "nivelMinimo": 7,
+   "nivelMinimo": 1,
    "propriedades": "mágico",
    "descricao": "De latão, o mais barato da feira. O mestre usava um igual.\n\nEfeito especial · Aprende Olhando: uma vez por cena, some 1d6 a um teste que você acabou de ver outra pessoa fazer.",
    "icone": "delapouite/ring",
@@ -8358,6 +9081,11 @@
      "tipo": "RACA",
      "alvo": "Humano",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "INT",
+     "valorMinimo": 7
     }
    ]
   },
@@ -8368,7 +9096,7 @@
    "peso": 1.4,
    "valorEmPrata": 400000,
    "duracaoPadrao": 40,
-   "nivelMinimo": 12,
+   "nivelMinimo": 1,
    "propriedades": "mágica",
    "descricao": "Forjada com os pregos do portão, depois que o portão aguentou.\n\nEfeito especial · De Pé Outra Vez: uma vez por cena, levante-se sem gastar a vez; o seu próximo golpe causa mais 3d8 de dano.",
    "icone": "lorc/broadsword",
@@ -8402,6 +9130,11 @@
      "tipo": "RACA",
      "alvo": "Humano",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "FOR",
+     "valorMinimo": 12
     }
    ]
   },
@@ -8412,7 +9145,7 @@
    "peso": 13.0,
    "valorEmPrata": 2000000,
    "duracaoPadrao": 50,
-   "nivelMinimo": 20,
+   "nivelMinimo": 1,
    "propriedades": "mágica",
    "descricao": "Da peça original resta uma fivela. A fivela também já foi trocada.\n\nEfeito especial · Mais um Remendo: uma vez por dia, o golpe que derrubaria você deixa você com 4d10 de vida.\n\nContrapartida: os remendos batem uns nos outros (Furtividade -5).",
    "icone": "delapouite/chest-armor",
@@ -8447,7 +9180,7 @@
     {
      "tipo": "ATRIBUTO",
      "alvo": "FOR",
-     "valorMinimo": 12
+     "valorMinimo": 20
     }
    ]
   },
@@ -8458,7 +9191,7 @@
    "peso": 2.6,
    "valorEmPrata": 10000000,
    "duracaoPadrao": null,
-   "nivelMinimo": 28,
+   "nivelMinimo": 1,
    "propriedades": "mágica, duas mãos",
    "descricao": "O pano já foi queimado, rasgado e vendido. Sempre alguém o ergueu de novo.\n\nEfeito especial · Quem Está Comigo: uma vez por dia, até 5 aliados à vista agem na hora, fora da vez deles, e cada acerto causa mais 3d10 de dano.",
    "icone": "lorc/halberd",
@@ -8496,6 +9229,11 @@
      "tipo": "RACA",
      "alvo": "Humano",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "FOR",
+     "valorMinimo": 28
     }
    ]
   },
@@ -8506,7 +9244,7 @@
    "peso": 0.05,
    "valorEmPrata": 8000,
    "duracaoPadrao": null,
-   "nivelMinimo": 3,
+   "nivelMinimo": 1,
    "propriedades": "mágico",
    "descricao": "Esfria quando o dono esquenta. Trabalha muito.",
    "icone": "lorc/fire-ring",
@@ -8527,6 +9265,11 @@
      "tipo": "RACA",
      "alvo": "Karzarcryer",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "VIG",
+     "valorMinimo": 3
     }
    ]
   },
@@ -8537,7 +9280,7 @@
    "peso": 0.6,
    "valorEmPrata": 65000,
    "duracaoPadrao": 30,
-   "nivelMinimo": 7,
+   "nivelMinimo": 1,
    "propriedades": "mágicas, luta desarmada",
    "descricao": "Por fora, ferro preto. Nas frestas, dá para ver que ainda não apagou.\n\nEfeito especial · Sangue Fervente: uma vez por cena, quem ferir você de perto sofre 2d6 de dano de fogo.",
    "icone": "delapouite/brass-knuckles",
@@ -8566,6 +9309,11 @@
      "tipo": "RACA",
      "alvo": "Karzarcryer",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AGI",
+     "valorMinimo": 7
     }
    ]
   },
@@ -8576,7 +9324,7 @@
    "peso": 12.0,
    "valorEmPrata": 450000,
    "duracaoPadrao": 40,
-   "nivelMinimo": 12,
+   "nivelMinimo": 1,
    "propriedades": "mágica",
    "descricao": "Feita das escamas que a família perdeu e guardou, geração após geração.\n\nEfeito especial · Pele de Forno: uma vez por cena, reduza em 2d10 o dano de uma magia.",
    "icone": "lorc/scale-mail",
@@ -8606,7 +9354,7 @@
     {
      "tipo": "ATRIBUTO",
      "alvo": "FOR",
-     "valorMinimo": 6
+     "valorMinimo": 12
     }
    ]
   },
@@ -8617,7 +9365,7 @@
    "peso": 2.2,
    "valorEmPrata": 2000000,
    "duracaoPadrao": 50,
-   "nivelMinimo": 20,
+   "nivelMinimo": 1,
    "propriedades": "mágico",
    "descricao": "A viseira tem dentes. A fumaça que sai por eles não é enfeite.\n\nEfeito especial · Sopro Antigo: uma vez por dia, cuspa fogo num cone de 8 metros e cause 6d10 de dano em cada atingido.\n\nContrapartida: o fogo sobe à cabeça (Auto Controle -4).",
    "icone": "lorc/visored-helm",
@@ -8653,6 +9401,11 @@
      "tipo": "RACA",
      "alvo": "Karzarcryer",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "VIG",
+     "valorMinimo": 20
     }
    ]
   },
@@ -8663,7 +9416,7 @@
    "peso": 0.1,
    "valorEmPrata": 12500000,
    "duracaoPadrao": null,
-   "nivelMinimo": 28,
+   "nivelMinimo": 1,
    "propriedades": "mágico",
    "descricao": "Bate uma vez por dia. No dia em que bater duas, é melhor estar longe.\n\nEfeito especial · Despertar: uma vez por dia, durante 3 rodadas, o fogo não fere você, e cada acerto ou magia sua causa mais 4d10 de dano de fogo.",
    "icone": "lorc/heart-bottle",
@@ -8693,6 +9446,11 @@
      "tipo": "RACA",
      "alvo": "Karzarcryer",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "VIG",
+     "valorMinimo": 28
     }
    ]
   },
@@ -8703,7 +9461,7 @@
    "peso": 1.0,
    "valorEmPrata": 10500,
    "duracaoPadrao": 25,
-   "nivelMinimo": 3,
+   "nivelMinimo": 1,
    "propriedades": "mágica",
    "descricao": "Cruzam nas costas e abrem espaço exato para duas asas.",
    "icone": "delapouite/hand-wing",
@@ -8725,6 +9483,11 @@
      "tipo": "RACA",
      "alvo": "Ikarúz",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AGI",
+     "valorMinimo": 3
     }
    ]
   },
@@ -8735,7 +9498,7 @@
    "peso": 0.5,
    "valorEmPrata": 65000,
    "duracaoPadrao": 30,
-   "nivelMinimo": 7,
+   "nivelMinimo": 1,
    "propriedades": "mágicas",
    "descricao": "Quase não tocam o chão. O chão agradece.\n\nEfeito especial · Pouso Mudo: uma vez por cena, desça de qualquer altura sem ruído e sem dano, e o seu próximo golpe causa mais 1d6.",
    "icone": "lorc/wingfoot",
@@ -8762,6 +9525,11 @@
      "tipo": "RACA",
      "alvo": "Ikarúz",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AGI",
+     "valorMinimo": 7
     }
    ]
   },
@@ -8772,7 +9540,7 @@
    "peso": 1.0,
    "valorEmPrata": 400000,
    "duracaoPadrao": 40,
-   "nivelMinimo": 12,
+   "nivelMinimo": 1,
    "propriedades": "mágica, arremesso, alcance 12 m",
    "descricao": "A ponta guarda um pouco do meio-dia para mais tarde.\n\nEfeito especial · Sol na Ponta: uma vez por cena, ao atacar do alto, cause mais 2d8 de dano e deixe o alvo Cego por 1 rodada.",
    "icone": "lorc/spears",
@@ -8806,6 +9574,11 @@
      "tipo": "RACA",
      "alvo": "Ikarúz",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AGI",
+     "valorMinimo": 12
     }
    ]
   },
@@ -8816,7 +9589,7 @@
    "peso": 0.6,
    "valorEmPrata": 1500000,
    "duracaoPadrao": 50,
-   "nivelMinimo": 20,
+   "nivelMinimo": 1,
    "propriedades": "mágica",
    "descricao": "Um segundo par de asas, para quando o primeiro cansar.\n\nEfeito especial · Voo de Resgate: uma vez por cena, voe até 20 metros levando até 2 aliados, sem que ninguém reaja.\n\nContrapartida: o manto quer subir, e as pernas desaprendem o chão (Atletismo -4).",
    "icone": "lorc/wing-cloak",
@@ -8848,6 +9621,11 @@
      "tipo": "RACA",
      "alvo": "Ikarúz",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AGI",
+     "valorMinimo": 20
     }
    ]
   },
@@ -8858,7 +9636,7 @@
    "peso": 0.2,
    "valorEmPrata": 12500000,
    "duracaoPadrao": null,
-   "nivelMinimo": 28,
+   "nivelMinimo": 1,
    "propriedades": "mágico",
    "descricao": "Uma lasca do céu, dobrada em círculo. Falta um pedaço, e chove por ali.\n\nEfeito especial · Abrir as Nuvens: uma vez por dia, a luz desce sobre até 4 inimigos à vista: cada um sofre 7d10 de dano, e quem voa cai.",
    "icone": "lorc/crown",
@@ -8889,6 +9667,11 @@
      "tipo": "RACA",
      "alvo": "Ikarúz",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "SAB",
+     "valorMinimo": 28
     }
    ]
   },
@@ -8899,7 +9682,7 @@
    "peso": 0.01,
    "valorEmPrata": 8000,
    "duracaoPadrao": null,
-   "nivelMinimo": 3,
+   "nivelMinimo": 1,
    "propriedades": "mágico",
    "descricao": "Fica bem na orelha, na sobrancelha ou onde a coragem permitir.",
    "icone": "delapouite/power-ring",
@@ -8920,6 +9703,11 @@
      "tipo": "RACA",
      "alvo": "Hankráz",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "INT",
+     "valorMinimo": 3
     }
    ]
   },
@@ -8930,7 +9718,7 @@
    "peso": 0.05,
    "valorEmPrata": 65000,
    "duracaoPadrao": null,
-   "nivelMinimo": 7,
+   "nivelMinimo": 1,
    "propriedades": "mágico",
    "descricao": "Metade do metal está aqui. A outra metade sente frio.\n\nEfeito especial · Atalho: uma vez por cena, atravesse uma parede de até 1 metro.",
    "icone": "lorc/crystal-shine",
@@ -8956,6 +9744,11 @@
      "tipo": "RACA",
      "alvo": "Hankráz",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "INT",
+     "valorMinimo": 7
     }
    ]
   },
@@ -8966,7 +9759,7 @@
    "peso": 1.2,
    "valorEmPrata": 450000,
    "duracaoPadrao": 40,
-   "nivelMinimo": 12,
+   "nivelMinimo": 1,
    "propriedades": "mágico, foco, duas mãos",
    "descricao": "Bate no chão aqui, e alguém atende do lado de lá.\n\nEfeito especial · De Onde Menos se Espera: uma vez por cena, uma magia sua parte de qualquer ponto à vista e causa mais 3d8 de dano.",
    "icone": "delapouite/lunar-wand",
@@ -9004,6 +9797,11 @@
      "tipo": "RACA",
      "alvo": "Hankráz",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "INT",
+     "valorMinimo": 12
     }
    ]
   },
@@ -9014,7 +9812,7 @@
    "peso": 1.1,
    "valorEmPrata": 2000000,
    "duracaoPadrao": 50,
-   "nivelMinimo": 20,
+   "nivelMinimo": 1,
    "propriedades": "mágica",
    "descricao": "Balançam com um vento que não sopra em você.\n\nEfeito especial · Metade Ausente: uma vez por cena, durante 1 rodada, golpes físicos atravessam você sem ferir.\n\nContrapartida: um pouco de você fica do lado de lá: sua vida máxima cai 5.",
    "icone": "lorc/robe",
@@ -9044,6 +9842,11 @@
      "tipo": "RACA",
      "alvo": "Hankráz",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "INT",
+     "valorMinimo": 20
     }
    ]
   },
@@ -9054,7 +9857,7 @@
    "peso": 0.02,
    "valorEmPrata": 12500000,
    "duracaoPadrao": null,
-   "nivelMinimo": 28,
+   "nivelMinimo": 1,
    "propriedades": "mágico",
    "descricao": "Olhe por dentro dele e verá outro céu. Não é bom olhar muito.\n\nEfeito especial · Porta sem Parede: uma vez por dia, leve você e até 5 pessoas a qualquer lugar onde já esteve.",
    "icone": "delapouite/diamond-ring",
@@ -9085,6 +9888,11 @@
      "tipo": "RACA",
      "alvo": "Hankráz",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "INT",
+     "valorMinimo": 28
     }
    ]
   },
@@ -9122,7 +9930,7 @@
    "peso": 4.0,
    "valorEmPrata": 80000,
    "duracaoPadrao": 30,
-   "nivelMinimo": 7,
+   "nivelMinimo": 1,
    "propriedades": "mágico",
    "descricao": "São dois, iguais, e contam como um. Separados, ficam teimosos.\n\nEfeito especial · Par Fechado: uma vez por cena, junte os dois escudos e reduza em 1d10 o dano de um golpe.",
    "icone": "sbed/shield",
@@ -9143,6 +9951,11 @@
      "tipo": "RACA",
      "alvo": "Atlas",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "VIG",
+     "valorMinimo": 7
     }
    ]
   },
@@ -9153,7 +9966,7 @@
    "peso": 6.0,
    "valorEmPrata": 400000,
    "duracaoPadrao": 40,
-   "nivelMinimo": 12,
+   "nivelMinimo": 1,
    "propriedades": "mágico, duas mãos",
    "descricao": "Abriu metade das estradas da serra. A outra metade abriu de medo.\n\nEfeito especial · Chão Partido: uma vez por cena, ao acertar, o alvo e os inimigos a até 3 metros dele sofrem mais 2d8 de dano e ficam Caídos.",
    "icone": "delapouite/warhammer",
@@ -9190,7 +10003,7 @@
     {
      "tipo": "ATRIBUTO",
      "alvo": "FOR",
-     "valorMinimo": 10
+     "valorMinimo": 12
     }
    ]
   },
@@ -9201,7 +10014,7 @@
    "peso": 0.5,
    "valorEmPrata": 1500000,
    "duracaoPadrao": null,
-   "nivelMinimo": 20,
+   "nivelMinimo": 1,
    "propriedades": "mágico",
    "descricao": "Para os outros é uma pedreira com cordão. Para um Atlas, é um colar.\n\nEfeito especial · Quatro de Uma Vez: uma vez por cena, ataque uma vez com cada braço; cada acerto causa mais 1d10 de dano.\n\nContrapartida: a pedra pensa devagar, e você junto com ela (Raciocínio -3).",
    "icone": "delapouite/stone-pile",
@@ -9231,6 +10044,11 @@
      "tipo": "RACA",
      "alvo": "Atlas",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "FOR",
+     "valorMinimo": 20
     }
    ]
   },
@@ -9241,7 +10059,7 @@
    "peso": 6.0,
    "valorEmPrata": 10000000,
    "duracaoPadrao": null,
-   "nivelMinimo": 28,
+   "nivelMinimo": 1,
    "propriedades": "mágico, duas mãos",
    "descricao": "Segurava alguma coisa importante. Desde que foi tirado de lá, todos evitam o assunto.\n\nEfeito especial · Erguer e Largar: uma vez por dia, todos os inimigos a até 10 metros sofrem 6d10 de dano e ficam Caídos.",
    "icone": "delapouite/thor-hammer",
@@ -9283,7 +10101,7 @@
     {
      "tipo": "ATRIBUTO",
      "alvo": "FOR",
-     "valorMinimo": 15
+     "valorMinimo": 28
     }
    ]
   },
@@ -9322,7 +10140,7 @@
    "peso": 1.6,
    "valorEmPrata": 80000,
    "duracaoPadrao": 30,
-   "nivelMinimo": 7,
+   "nivelMinimo": 1,
    "propriedades": "mágica",
    "descricao": "Macia para um lado, silenciosa para o outro.\n\nEfeito especial · Olho no Escuro: você enxerga no escuro a até 30 metros.",
    "icone": "delapouite/fur-shirt",
@@ -9344,6 +10162,11 @@
      "tipo": "RACA",
      "alvo": "Anakarys",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AGI",
+     "valorMinimo": 7
     }
    ]
   },
@@ -9354,7 +10177,7 @@
    "peso": 0.4,
    "valorEmPrata": 400000,
    "duracaoPadrao": 40,
-   "nivelMinimo": 12,
+   "nivelMinimo": 1,
    "propriedades": "mágicas, luta desarmada",
    "descricao": "Só brilham quando não há lua. Nas outras noites, basta sentir.\n\nEfeito especial · Segundo Bote: uma vez por rodada, ao acertar, gaste 1 de essência e cause mais 1d8 de dano.",
    "icone": "delapouite/hand-bandage",
@@ -9388,6 +10211,11 @@
      "tipo": "RACA",
      "alvo": "Anakarys",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AGI",
+     "valorMinimo": 12
     }
    ]
   },
@@ -9398,7 +10226,7 @@
    "peso": 0.1,
    "valorEmPrata": 1500000,
    "duracaoPadrao": null,
-   "nivelMinimo": 20,
+   "nivelMinimo": 1,
    "propriedades": "mágico",
    "descricao": "Grande demais para qualquer bicho de hoje.\n\nEfeito especial · Cheiro de Medo: uma vez por cena, salte até 12 metros sobre 1 inimigo; se acertar, cause mais 4d10 de dano e deixe-o Amedrontado por 1 rodada.\n\nContrapartida: quem conversa com você se sente presa (Diplomacia -4).",
    "icone": "lorc/gem-pendant",
@@ -9430,6 +10258,11 @@
      "tipo": "RACA",
      "alvo": "Anakarys",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AGI",
+     "valorMinimo": 20
     }
    ]
   },
@@ -9440,7 +10273,7 @@
    "peso": 0.9,
    "valorEmPrata": 12500000,
    "duracaoPadrao": null,
-   "nivelMinimo": 28,
+   "nivelMinimo": 1,
    "propriedades": "mágica",
    "descricao": "Ninguém o caçou. Ele foi deixado no caminho, dobrado, para quem merecesse.\n\nEfeito especial · Noite de Caça: uma vez por dia, durante 3 rodadas, você ataca 2 vezes em cada vez sua, e cada acerto causa mais 2d10 de dano.",
    "icone": "lorc/wing-cloak",
@@ -9472,6 +10305,11 @@
      "tipo": "RACA",
      "alvo": "Anakarys",
      "valorMinimo": null
+    },
+    {
+     "tipo": "ATRIBUTO",
+     "alvo": "AGI",
+     "valorMinimo": 28
     }
    ]
   }

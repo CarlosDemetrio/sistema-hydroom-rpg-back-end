@@ -46,5 +46,18 @@ public class ConteudoProntoRunner implements ApplicationRunner {
         } catch (Exception e) {
             log.error("Classes comuns NÃO retiradas de nenhum jogo, tenta na próxima subida", e);
         }
+        try {
+            for (Long jogoId : jogoRepository.findSemItensPorAtributo()) {
+                try {
+                    log.info("Jogo {}: {} item(ns) passaram a pedir atributo no lugar do nível", jogoId,
+                            conteudo.trocarNivelPorAtributo(jogoId));
+                } catch (Exception e) {
+                    log.error("Jogo {}: itens NÃO trocados de nível para atributo, tenta na próxima subida",
+                            jogoId, e);
+                }
+            }
+        } catch (Exception e) {
+            log.error("Nível de item NÃO trocado por atributo em nenhum jogo, tenta na próxima subida", e);
+        }
     }
 }

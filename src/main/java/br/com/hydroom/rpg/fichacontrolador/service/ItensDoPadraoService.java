@@ -237,7 +237,15 @@ public class ItensDoPadraoService {
     /** Nulo quando não há o que mostrar: o catálogo não mudou este item, ou o jogo já está como o novo. */
     private Comparacao comparar(Jogo jogo, ItemConfig item, ItemConfigDefault novo, ItemConfigDefault anterior,
                                 MontagemDeItem.Alvos alvos) {
-        if (anterior == null || anterior.equals(novo)) {
+        if (anterior == null) {
+            return null;
+        }
+        // O nível que virou atributo não conta como mudança do Mestre: vale com o de antes ou com o de agora
+        ItemConfigDefault trocado = new ItemConfigDefault(anterior.nome(), anterior.raridadeNome(),
+                anterior.tipoNome(), anterior.peso(), anterior.valor(), anterior.duracaoPadrao(), novo.nivelMinimo(),
+                anterior.propriedades(), anterior.ordemExibicao(), anterior.efeitos(), anterior.descricao(),
+                anterior.icone(), novo.requisitos());
+        if (anterior.equals(novo) || trocado.equals(novo)) {
             return null;
         }
         List<String> avisos = new ArrayList<>();
@@ -245,8 +253,8 @@ public class ItensDoPadraoService {
         if (igual(item, novo, esperado)) {
             return null;
         }
-        boolean intacto = igual(item, anterior,
-                montagem.item(jogo, anterior, null, null, alvos, new ArrayList<>()));
+        boolean intacto = Stream.of(anterior, trocado).anyMatch(de -> igual(item, de,
+                montagem.item(jogo, de, null, null, alvos, new ArrayList<>())));
         return new Comparacao(intacto ? AtualizacaoDeItensResponse.Situacao.ATUALIZA
                 : AtualizacaoDeItensResponse.Situacao.ALTERADO, esperado, avisos);
     }

@@ -1114,4 +1114,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - 28/12: FE-234 (2cc0f626) aceito e juntado em fix/fe-juncao-24. Falta o FE-235 (Maguari) para publicar.
 - 28/12: FE-235 (709aee13) aceito; consertos da mesa em publicação (493d6967 sobre 36984dd0). Gralha no FE-236 (cadastros: C11, C12, C13, I5, I9, I10, T3), Choca no FE-237 (criar e editar: C8, C9, C10, I1 e afins).
 - 28/12: CONSERTOS DA MESA NO AR: telas 0950058c (fonte 493d6967, base das próximas), servidor d3490d9b; 0 erros, 200/401/302, esteira success.
-- 28/12: FE-236 (eab0462a, 4b761e8d) aceito e juntado. Surucuá na análise do item que dá vantagem, condição ou habilidade enquanto equipado (pacotes/ITEM-QUE-DA.md).
+- 28/12: FE-236 (7b4eaacd, ba477280) aceito e juntado. Surucuá na análise do item que dá vantagem, condição ou habilidade enquanto equipado (pacotes/ITEM-QUE-DA.md).

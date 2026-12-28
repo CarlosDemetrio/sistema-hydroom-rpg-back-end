@@ -1051,3 +1051,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - 28/12: BE-136 revisado e juntado; LOTE 18 = BE-136, BE-137, BE-138, FE-208 (ensaio-13 23babc31; fe-juncao-13 450b84d5). Ensaio com Guariroba.
 - 28/12: modo online: o Mestre comanda quem rola, acerto e dano (dono). BE-17A entregue (08e8cd4f), revisão pendente; Cajá segue no 17B.
 - 28/12: boneco chibi 3D com roupinhas (dono); ele quer gerar no Tripo. Lote 18: +itens da primeira versão e tipos da versão nativa (ce196577); ensaio B e C pendentes.
+- 28/12: LOTE 18 servidor NO AR (bad45c95; volta daa760be), 3 fichas com ração 10; telas 035780e2 na esteira. FE-211 revisado e junto (f0c25db3). Em construção: BE-17B Cajá, BE-150/FE-220 Cagaita, FE-210 Graviola, FE-221 Pindaíba; Sapucaia (Opus) escreve ONLINE-1.

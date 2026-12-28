@@ -398,14 +398,14 @@ public class GameConfigInitializerService {
     private Map<String, TipoAptidao> createTiposAptidao(Jogo jogo) {
         TipoAptidao fisica = TipoAptidao.builder()
                 .jogo(jogo)
-                .nome("FISICA")
+                .nome("Física")
                 .descricao("Aptidões físicas e corporais")
                 .ordemExibicao(1)
                 .build();
 
         TipoAptidao mental = TipoAptidao.builder()
                 .jogo(jogo)
-                .nome("MENTAL")
+                .nome("Mental")
                 .descricao("Aptidões mentais e sociais")
                 .ordemExibicao(2)
                 .build();

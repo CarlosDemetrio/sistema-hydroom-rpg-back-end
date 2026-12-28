@@ -1040,3 +1040,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - 28/12: **LOTE 16 NO AR** (trava de pontos). Servidor main daa760be, telas main 3a9c5316. 0 ERROR; ficha 1 sem limite, ficha 5 com trava; compras das 6 fichas iguais. 968 testes do servidor e 1.136 das telas na versão juntada. Volta: `ficha-api-volta:5b55e141`. Aberta a varredura ONDE-EDITA (QA Cambará).
 - 28/12: dono relatou que não dá para gastar ração. Causa: kit antigo de um item só no jogo 2. Pacote BE-136/FE-208 com Umburana; sobe assim que passar, sem esperar o balanceamento.
 - 28/12: dono aprovou atributo no lugar do nível nos itens prontos (BE-137, Ingá) e reclamou de incluir habilidade em NPC e de editar classe (desenho com Pitomba, UX-CLASSE-NPC).
+- 28/12: desenho UX-CLASSE-NPC aceito. BE-138 com Mangaba. FE-209 espera o FE-17; FE-210 espera a varredura ONDE-EDITA e o BE-138. Pergunta ao dono: habilidade de NPC guardada no jogo aparece para os jogadores?

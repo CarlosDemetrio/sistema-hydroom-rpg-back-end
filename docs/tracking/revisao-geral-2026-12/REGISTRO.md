@@ -1061,3 +1061,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - 28/12: BE-141B (23e731b4) revisado linha a linha e aceito. Juazeiro em BE-142A, 142B e 141C. LOTE 19 (FE-211 + BE-150/FE-220) em ensaio com Imburana: servidor 49348078, telas 43adc070.
 - 28/12: FE-217B (6fa06f95) e FE-217D (3cf3b957) revisados e aceitos. Carnaúba no FE-217C, Buriti no FE-218A.
 - 28/12: FE-210 entregue (a7582fe5), em revisão com Aroeirinha (Opus).
+- 28/12: revisão do FE-210: 2 graves, 3 médios, 4 leves (achados/REV-FE-210.md); voltou à Graviola.

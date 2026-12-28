@@ -529,3 +529,20 @@ Antes do FE-5D são 6 passos na criação; o texto não cita quantidade.
 ## Ajustes ao texto seguro dos itens ⚠
 
 Até a resposta, o arquivo entra assim: `config.atributo.unidadeImpeto`, `config.classe.equipamento`, `config.tipoItem.duasMaos`, `config.item.nivelMinimo`, `diario.visibilidade`, `ficha.gloria` e `ficha.sorte` **têm chave, mas as telas não colocam o "?"**. Os demais entram como escritos.
+
+## Acrescentadas em 28/12
+
+`npc.semLimite`
+**Sem limite de pontos.** Desligado, vale o mesmo total de pontos de um jogador. Ligado, dá para passar do total, e o placar só informa. Só o Mestre vê e muda. *Ex.:* um chefe de nível 5 com 80 pontos de atributo.
+
+`npc.aMais`
+**Quanto tem a mais.** Compara com um jogador do mesmo nível, raça, classe e renascimentos. O que passa vem dos valores da dificuldade ou do que você pôs à mão. Só o Mestre vê. *Ex.:* 353 pontos contra 300 de um jogador: 53 a mais.
+
+`config.regras.renascidoCumpreNivelDoItem`
+**Renascido e nível do item.** Quem renasce volta ao nível 1. Ligado, o item que pede nível olha o maior nível que ele já alcançou. *Ex.:* quem foi ao nível 35 usa um item de nível 20 mesmo no nível 3.
+
+`config.regras.vidaInicial` (sobe com o balanceamento)
+**Vida inicial.** Vida que todo personagem, NPC e companheiro já tem, antes do atributo, do nível e do resto. *Ex.:* Com 15, quem tem atributo 1 no nível 1 fica com 17.
+
+`mesa.online`
+**Mesa online.** Para jogar à distância. O Mestre chama quem rola, e o resultado aparece para todos. Nada muda na ficha sozinho; a voz continua no Discord. *Ex.:* Cuidado: se o Mestre compartilhar a tela, os segredos do Painel aparecem.

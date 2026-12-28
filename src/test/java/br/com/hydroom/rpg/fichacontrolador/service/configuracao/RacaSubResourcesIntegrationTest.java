@@ -6,6 +6,8 @@ import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
 import br.com.hydroom.rpg.fichacontrolador.mapper.configuracao.RacaMapper;
 import br.com.hydroom.rpg.fichacontrolador.model.AtributoConfig;
 import br.com.hydroom.rpg.fichacontrolador.model.ClassePersonagem;
+import br.com.hydroom.rpg.fichacontrolador.model.Ficha;
+import br.com.hydroom.rpg.fichacontrolador.model.FichaAtributo;
 import br.com.hydroom.rpg.fichacontrolador.model.Jogo;
 import br.com.hydroom.rpg.fichacontrolador.model.Raca;
 import br.com.hydroom.rpg.fichacontrolador.model.RacaBonusAtributo;
@@ -256,5 +258,23 @@ class RacaSubResourcesIntegrationTest {
         assertThat(responses).hasSize(1);
         assertThat(responses.get(0).bonusAtributos()).hasSize(1);
         assertThat(responses.get(0).classesPermitidas()).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("mudar o bônus de atributo recalcula a ficha e recusa o de outra raça")
+    void deveMudarBonusAtributo() {
+        Ficha ficha = Ficha.builder().jogo(jogo).raca(raca).nome("Herói").nivel(1).build();
+        entityManager.persist(ficha);
+        FichaAtributo noAtributo = FichaAtributo.builder().ficha(ficha).atributoConfig(atributo).build();
+        entityManager.persist(noAtributo);
+        Long vinculo = racaService.adicionarBonusAtributo(raca.getId(), atributo.getId(), 2).getId();
+
+        racaService.mudarBonusAtributo(raca.getId(), vinculo, -1);
+        entityManager.flush();
+        entityManager.clear();
+
+        assertThat(entityManager.find(FichaAtributo.class, noAtributo.getId()).getOutros()).isEqualTo(-1);
+        assertThrows(ValidationException.class,
+                () -> racaService.mudarBonusAtributo(raca.getId() + 9999, vinculo, 3));
     }
 }

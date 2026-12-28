@@ -2,6 +2,8 @@ package br.com.hydroom.rpg.fichacontrolador.controller.configuracao;
 
 import br.com.hydroom.rpg.fichacontrolador.service.VisibilidadeDeVantagens;
 import br.com.hydroom.rpg.fichacontrolador.service.VisibilidadeDeVantagens.Visao;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ValorBonusRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ValorPorNivelRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ClassePontosConfigRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ClasseVantagemPreDefinidaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.CreateClasseRequest;
@@ -318,6 +320,16 @@ public class ClasseController {
         return ResponseEntity.status(HttpStatus.CREATED).body(mapper.toBonusResponse(cb));
     }
 
+    @PutMapping("/{id}/bonus/{bonusId}")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('CLASSE', #id)")
+    @Operation(summary = "Mudar o valor por nível de um bônus da classe (Apenas MESTRE)")
+    public ResponseEntity<ClasseBonusResponse> mudarBonus(
+            @PathVariable Long id, @PathVariable Long bonusId,
+            @Valid @RequestBody ValorPorNivelRequest request) {
+        return ResponseEntity.ok(
+            mapper.toBonusResponse(configuracaoService.mudarBonus(id, bonusId, request.valorPorNivel())));
+    }
+
     @DeleteMapping("/{id}/bonus/{bonusId}")
     @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('CLASSE', #id)")
     @Operation(summary = "Remover bônus de uma classe (Apenas MESTRE)")
@@ -345,6 +357,16 @@ public class ClasseController {
             @Valid @RequestBody ClasseAptidaoBonusRequest request) {
         ClasseAptidaoBonus cab = configuracaoService.adicionarAptidaoBonus(id, request.aptidaoId(), request.bonus());
         return ResponseEntity.status(HttpStatus.CREATED).body(mapper.toAptidaoResponse(cab));
+    }
+
+    @PutMapping("/{id}/aptidao-bonus/{aptidaoBonusId}")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('CLASSE', #id)")
+    @Operation(summary = "Mudar o bônus de aptidão de uma classe (Apenas MESTRE)")
+    public ResponseEntity<ClasseAptidaoBonusResponse> mudarAptidaoBonus(
+            @PathVariable Long id, @PathVariable Long aptidaoBonusId,
+            @Valid @RequestBody ValorBonusRequest request) {
+        return ResponseEntity.ok(mapper.toAptidaoResponse(
+            configuracaoService.mudarAptidaoBonus(id, aptidaoBonusId, request.bonus())));
     }
 
     @DeleteMapping("/{id}/aptidao-bonus/{aptidaoBonusId}")

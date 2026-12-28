@@ -1075,3 +1075,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - 28/12: servidor da mesa completo em feat/be-142-mestre (d758a52d, já com a junção 49348078; teto de medição 350). Juazeiro dispensado.
 - 28/12: FE-217C completo (d915e8fd) aceito. Carnaúba nas janelas do FE-218B (chamar e dano), em feat/fe-218b-janelas; ligar no Painel depois do FE-218A.
 - 28/12: FE-218A (30f365d0) revisado e aceito. Junção da mesa: feat/fe-218b-chamadas ced3c00d (217C d915e8fd + 218A). Baru nas chamadas da coluna (Buriti dispensado, contexto 61%); falta a ligação final das janelas da Carnaúba.
+- 28/12: chamadas na coluna (8c86848b, Baru, feat/fe-218b-chamadas) revisadas. Na ligação final: "Chamar", "Digitar por X", "Aplicar dano", "dano · Desfazer" (com danosSemJogada) e, no celular, a linha da mesa avisar "X quer rolar". Achado à parte: em janela estreita com mouse, o p-toast vazio do painel-vida-grupo engole o clique (styles.css, .p-toast até 767 px).

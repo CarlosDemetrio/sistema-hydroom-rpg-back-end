@@ -41,7 +41,9 @@ import java.util.UUID;
 @SpringBootTest
 @ActiveProfiles("test")
 @TestPropertySource(properties = "spring.datasource.url=${PROPOSTA_DB_URL:jdbc:h2:mem:propostas;"
-        + "DB_CLOSE_DELAY=-1;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE}")
+        + "DB_CLOSE_DELAY=-1;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;"
+        // Quem perde a corrida espera o primeiro terminar, como no PostgreSQL
+        + "LOCK_TIMEOUT=30000}")
 public abstract class PropostaTestBase {
 
     @Autowired protected PropostaService service;

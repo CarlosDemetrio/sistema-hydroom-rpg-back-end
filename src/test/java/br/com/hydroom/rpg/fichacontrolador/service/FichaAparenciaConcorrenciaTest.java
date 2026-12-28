@@ -68,7 +68,9 @@ class FichaAparenciaConcorrenciaTest {
                 .role(RoleJogo.JOGADOR).status(StatusParticipante.APROVADO).build());
         var humano = racaRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).getFirst();
         Long ficha = fichaService.criar(new CreateFichaRequest(jogo.getId(), "Herói", jogador.getId(), humano.getId(),
-                classeRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).getFirst().getId(),
+                // Há classes do padrão que são só de uma raça: vai a primeira que serve a qualquer uma
+                classeRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).stream()
+                        .filter(c -> c.getRacaIds().isEmpty()).findFirst().orElseThrow().getId(),
                 generoRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).getFirst().getId(),
                 indoleRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).getFirst().getId(),
                 presencaRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).getFirst().getId(), false)).getId();

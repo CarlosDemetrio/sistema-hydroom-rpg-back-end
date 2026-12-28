@@ -32,6 +32,12 @@ Bonequinho sai das etapas 1 a 3: até lá, imagem do personagem, foto da conta o
 
 Decisão final. Por isso não há UDP nem WebRTC: continua o SSE, sobre TCP. Medido em 28/12, daqui: respostas entre 0,2 e 0,7 s.
 
+## Aonde isto chega (dono, 28/12)
+> "quero como se fosse realmente uma mesa de RPG que todos veem e estão ao redor. por isso futuramente irei ver os bonequinhos que todos terão"
+> "pode manter para terceira etapa. só quero que isso fique claro"
+
+O destino é uma **mesa de verdade na tela**: todos ao redor, cada um no seu lugar, e o dado caindo no meio, à vista de todos. **Continua na etapa 3**, no celular e no computador; os bonequinhos ocupam os lugares depois. As etapas 1 e 2 não antecipam o desenho, mas nada nelas pode atrapalhá-lo.
+
 ## Em resumo
 - **O presencial continua sendo o normal.** O Mestre abre a mesa online quando precisa e encerra quando acaba. Fechada, nada muda.
 - **O servidor sorteia o dado**, e todos recebem o mesmo resultado. Ninguém rola de novo escondido.

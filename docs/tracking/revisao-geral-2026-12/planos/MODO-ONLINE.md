@@ -104,7 +104,7 @@ Ao tocar na linha:
 ```
 - A jogada mais nova fica em cima. O total é o maior número da linha.
 - "Rolar" abre as opções: aptidão, bônus ou dados livres.
-- O dado 3D aparece só para quem rolou. Os outros recebem a linha pronta, o que poupa bateria.
+- O dado 3D cai no aparelho de **todos** (dono, 28/12: "quero que TODOS vejam o dado cair"), nas mesmas faces, e o total só aparece quando ele para.
 
 ### Computador (1440 px)
 ```

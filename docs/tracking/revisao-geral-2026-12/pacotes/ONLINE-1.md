@@ -23,14 +23,29 @@ Fonte das decisões: `planos/MODO-ONLINE.md` (o topo manda), `PADROES-UI.md` e a
 
 ```
 Servidor: 141A → 141B → 142A → 142B      (141C depois do BE-150, a qualquer hora após 141A)
-Telas:    217A → 217B → 217C
-                      ↘ 218A → 218B
+Telas:    217A → 217B → 217D → 217C
+                             ↘ 218A → 218B
 ```
 - Servidor e telas andam **em paralelo**: os contratos da parte 1 são fixos.
 - **217C e 218A** podem ir juntos: um mexe na ficha, o outro no Painel.
 - 142A e 142B mexem nos mesmos arquivos (`MesaLeitura`, `MesaOnlineController`): **um depois do outro**.
 - O teste na tela precisa de BE-142B e FE-218B integrados.
 - **Não publicar com só uma parte.** A parte nasce desligada, mas o interruptor aparece em Regras do jogo. Publique BE e FE juntos, no fim.
+
+### Dono, 28/12: TODOS veem o dado cair (manda sobre o resto)
+> "não, quero que TODOS vejam o dado cair"
+
+Onde este arquivo disser que só quem rolou vê a animação, vale isto. Entra um pacote novo, **FE-217D**, depois do 217B e **antes** de 217C e 218A, que usam a peça dele.
+
+**PACOTE FE-217D · O dado cai para todos.** Peça `shared/components/mesa/dado-da-mesa.component.ts`, sobre `app-mesa-de-dados`, e uma fila no `MesaStore`.
+- Toda jogada **nova e à vista** anima no aparelho de cada pessoa que está na mesa, esteja ela na tela da mesa, na ficha ou no Painel. Aparece por cima, com quem rolou e o teste, sem impedir o toque no resto da tela. Tocar nela pula.
+- Os dados param nas faces que o servidor mandou. **O total só aparece quando param**, na peça e na lista: até lá a linha diz "Bia está rolando…". Vale também para o leitor de tela.
+- Cada `id` anima **uma vez** por aparelho, inclusive no de quem rolou (resposta do pedido e aviso trazem a mesma jogada).
+- Várias juntas: uma de cada vez, na ordem de chegada. Com mais de 3 esperando, as mais antigas vão direto para a lista.
+- **Não anima:** o que já existia ao entrar, voltar da queda ou voltar para a tela (a primeira leitura depois disso); dado físico; só o total (denunciaria os dados); anulada; tela escondida; `prefers-reduced-motion`; mais peças do que a mesa desenha. Nesses casos a linha sai pronta.
+- "Mostrar a todos" anima nos aparelhos dos jogadores na hora em que é mostrada. Jogada escondida anima só no aparelho do Mestre.
+- Prazo de 4 s: se o 3D não carregar, mostra o resultado. O 3D continua em `@defer` e só é baixado com a mesa aberta; ao entrar nela, já baixe, para a primeira jogada não atrasar.
+- Testes primeiro: duas pessoas recebem a mesma jogada e as duas animam com as mesmas faces; o total não está na tela antes de parar; não repete; fila de 5; nenhuma animação ao entrar nem ao reconectar; só o total não anima.
 
 ### Vale para todos os pacotes
 - **Nomes de rota, campo e texto são estes.** Se algo não bater com o código, PARE e relate.

@@ -32,8 +32,19 @@ class SubRegistros {
 
     private final ApoioDosExecutores apoio;
 
+    /** O que um item de lista pede além das referências. Recebe o campo do DTO → campo da operação, para as recusas. */
+    interface Ajuste {
+        void aplicar(Map<String, Object> dados, Map<String, String> trocados, String prefixo);
+    }
+
     <P> List<Item<P>> ler(Long jogoId, Map<String, Object> campos, String lista, Class<? extends Record> vocabulario,
                           Class<P> tipoDoPedido, Referencia... referencias) {
+        return ler(jogoId, campos, lista, vocabulario, tipoDoPedido, (dados, trocados, prefixo) -> {
+        }, referencias);
+    }
+
+    <P> List<Item<P>> ler(Long jogoId, Map<String, Object> campos, String lista, Class<? extends Record> vocabulario,
+                          Class<P> tipoDoPedido, Ajuste ajuste, Referencia... referencias) {
         Set<String> aceitos = ExecutorSimples.campos(vocabulario);
         List<?> itens = ApoioDosExecutores.lista(campos.get(lista), lista);
         List<Item<P>> lidos = new ArrayList<>();
@@ -51,6 +62,7 @@ class SubRegistros {
                             prefixo + referencia.campoNome()));
                 }
             }
+            ajuste.aplicar(dados, trocados, prefixo);
             lidos.add(new Item<>(campo, apoio.pedido(tipoDoPedido, dados, trocados, prefixo)));
         }
         return lidos;

@@ -3,6 +3,8 @@ package br.com.hydroom.rpg.fichacontrolador.service.ia;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.*;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.ConfigExportResponse.*;
 import br.com.hydroom.rpg.fichacontrolador.mapper.configuracao.ItemConfigMapper;
+import br.com.hydroom.rpg.fichacontrolador.model.CondicaoConfig;
+import br.com.hydroom.rpg.fichacontrolador.model.Dadiva;
 import br.com.hydroom.rpg.fichacontrolador.model.ItemConfig;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
@@ -119,9 +121,12 @@ class ItemExecutor extends ExecutorComListas<ItemConfig, ItemConfigRequest, Item
         apoio.sincronizar();
         if (campos.containsKey("efeitos")) {
             var novos = sub.ler(jogoId, campos, "efeitos", ItemEfeitoExport.class, ItemEfeitoRequest.class,
+                    (dados, trocados, prefixo) -> lerDadiva(jogoId, dados, trocados, prefixo),
                     new Referencia("atributoNome", "atributoAlvoId", TipoCadastroIa.ATRIBUTO),
                     new Referencia("aptidaoNome", "aptidaoAlvoId", TipoCadastroIa.APTIDAO),
-                    new Referencia("bonusNome", "bonusAlvoId", TipoCadastroIa.BONUS));
+                    new Referencia("bonusNome", "bonusAlvoId", TipoCadastroIa.BONUS),
+                    new Referencia("vantagemNome", "vantagemAlvoId", TipoCadastroIa.VANTAGEM),
+                    new Referencia("habilidadeNome", "habilidadeAlvoId", TipoCadastroIa.HABILIDADE));
             apoio.sincronizar();
             Map<Long, String> atuais = new LinkedHashMap<>();
             efeitos.listarEfeitos(id).forEach(e -> atuais.put(e.getId(), chave(e.getTipoEfeito(),
@@ -129,11 +134,13 @@ class ItemExecutor extends ExecutorComListas<ItemConfig, ItemConfigRequest, Item
                     e.getAptidaoAlvo() == null ? null : e.getAptidaoAlvo().getId(),
                     e.getBonusAlvo() == null ? null : e.getBonusAlvo().getId(),
                     e.getValorFixo(), e.getFormula(), e.getDescricaoEfeito(), e.getAlvoFormula(),
-                    e.getDadoNome(), e.getDadoFaces(), e.getDadoQuantidade())));
+                    e.getDadoNome(), e.getDadoFaces(), e.getDadoQuantidade(), chaveDaDadiva(e.dadivaOuVazia()))));
             sub.substituir(novos, atuais,
                     p -> chave(p.tipoEfeito(), p.atributoAlvoId(), p.aptidaoAlvoId(), p.bonusAlvoId(),
                             p.valorFixo(), p.formula(), p.descricaoEfeito(), p.alvoFormula(), p.dadoNome(),
-                            p.dadoFaces(), p.dadoQuantidade()),
+                            p.dadoFaces(), p.dadoQuantidade(), chave(p.vantagemAlvoId(), p.vantagemNivel(),
+                                    p.condicaoAlvoId(), p.habilidadeAlvoId(), p.habilidadeNome(), p.habilidadeDano(),
+                                    p.habilidadeDescricao(), p.habilidadeCusto())),
                     atual -> efeitos.removerEfeito(id, atual),
                     p -> {
                         conferirPartes(jogoId, p);
@@ -157,7 +164,43 @@ class ItemExecutor extends ExecutorComListas<ItemConfig, ItemConfigRequest, Item
         }
     }
 
+    /** A condição, por nome, e a habilidade escrita só no item, que vem num bloco à parte. */
+    private void lerDadiva(Long jogoId, Map<String, Object> dados, Map<String, String> trocados, String prefixo) {
+        Object condicao = dados.remove("condicaoNome");
+        trocados.put("condicaoAlvoId", "condicaoNome");
+        if (condicao != null) {
+            dados.put("condicaoAlvoId", apoio.id(CondicaoConfig.class, "condição", null, jogoId,
+                    condicao.toString(), prefixo + "condicaoNome"));
+        }
+        Object propria = dados.remove("habilidadePropria");
+        if (propria == null) {
+            return;
+        }
+        String bloco = prefixo + "habilidadePropria";
+        Map<String, Object> campos = ApoioDosExecutores.objeto(propria, bloco);
+        apoio.conferirCampos(campos, ExecutorSimples.campos(HabilidadePropriaExport.class), bloco + ".");
+        for (String campo : ExecutorSimples.campos(HabilidadePropriaExport.class)) {
+            String pedido = "habilidade" + Character.toUpperCase(campo.charAt(0)) + campo.substring(1);
+            trocados.put(pedido, "habilidadePropria." + campo);
+            if (campos.containsKey(campo)) {
+                dados.put(pedido, campos.get(campo));
+            }
+        }
+    }
+
+    private static String chaveDaDadiva(Dadiva dadiva) {
+        return chave(dadiva.getVantagemAlvo() == null ? null : dadiva.getVantagemAlvo().getId(),
+                dadiva.getVantagemNivel(),
+                dadiva.getCondicaoAlvo() == null ? null : dadiva.getCondicaoAlvo().getId(),
+                dadiva.getHabilidadeAlvo() == null ? null : dadiva.getHabilidadeAlvo().getId(),
+                dadiva.getHabilidadeNome(), dadiva.getHabilidadeDano(), dadiva.getHabilidadeDescricao(),
+                dadiva.getHabilidadeCusto());
+    }
+
     private void conferirPartes(Long jogoId, ItemEfeitoRequest efeito) {
+        if (efeito.tipoEfeito() != null && efeito.tipoEfeito().daAlgo()) {
+            partes.exigir(jogoId, ParteDoJogo.ITENS_QUE_DAO);
+        }
         if (Objects.nonNull(efeito.aptidaoAlvoId())) {
             partes.exigir(jogoId, ParteDoJogo.APTIDOES);
         }

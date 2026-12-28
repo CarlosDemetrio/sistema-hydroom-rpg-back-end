@@ -2,6 +2,9 @@ package br.com.hydroom.rpg.fichacontrolador.service;
 
 import br.com.hydroom.rpg.fichacontrolador.controller.FichaController;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.*;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ConfigImportRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ItemEfeitoRequest;
+import br.com.hydroom.rpg.fichacontrolador.service.configuracao.ItemEfeitoService;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaItemResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaVantagemResponse;
 import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
@@ -13,6 +16,8 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.*;
 import br.com.hydroom.rpg.fichacontrolador.repository.*;
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.VantagemConfiguracaoService;
 import jakarta.persistence.EntityManager;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -59,6 +64,12 @@ class FichaItemDadivaIntegrationTest {
     @Autowired private TipoItemConfigRepository tipoRepository;
     @Autowired private ItemConfigRepository itemRepository;
     @Autowired private EntityManager entityManager;
+    @Autowired private ItemEfeitoService efeitosDoCatalogo;
+    @Autowired private HabilidadeConfigRepository habilidadeRepository;
+    @Autowired private JogoDuplicacaoService duplicacao;
+    @Autowired private ConfigExportImportService exportacao;
+    @Autowired private JogoRepository jogoRepository;
+    @Autowired private ObjectMapper json;
 
     private Usuario mestre;
     private Jogo jogo;
@@ -238,7 +249,81 @@ class FichaItemDadivaIntegrationTest {
                 .isInstanceOf(ConflictException.class).hasMessageContaining("Herói");
     }
 
+    @Test
+    @DisplayName("Copiar o jogo, exportar e importar levam os três tipos e a marca; arquivo antigo entra")
+    void copiarExportarEImportar() throws Exception {
+        VantagemConfig marcada = entityManager.find(VantagemConfig.class, forca.getId());
+        marcada.setSoDeItem(true);
+        CondicaoConfig condicao = condicaoRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).getFirst();
+        HabilidadeConfig daLista = habilidadeRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).getFirst();
+        efeitosDoCatalogo.adicionarEfeito(catalogo, efeito(TipoItemEfeito.DA_VANTAGEM, forca.getId(), 2,
+                null, null, null));
+        efeitosDoCatalogo.adicionarEfeito(catalogo, efeito(TipoItemEfeito.DA_CONDICAO, null, null,
+                condicao.getId(), null, null));
+        efeitosDoCatalogo.adicionarEfeito(catalogo, efeito(TipoItemEfeito.DA_HABILIDADE, null, null,
+                null, daLista.getId(), null));
+        efeitosDoCatalogo.adicionarEfeito(catalogo, efeito(TipoItemEfeito.DA_HABILIDADE, null, null,
+                null, null, "Punho"));
+        sincronizar();
+        List<String> esperado = textos(jogo.getId());
+        assertThat(esperado).hasSize(4).allSatisfy(t -> assertThat(t).startsWith("Dá a "));
+
+        Jogo copia = duplicacao.duplicar(jogo.getId(), "Cópia " + UUID.randomUUID());
+        sincronizar();
+        conferirCopia(copia.getId(), esperado);
+
+        String arquivo = json.writeValueAsString(exportacao.exportar(jogo.getId()));
+        Long vazio = jogoVazio();
+        exportacao.importar(vazio, json.readValue(arquivo, ConfigImportRequest.class));
+        sincronizar();
+        conferirCopia(vazio, esperado);
+
+        ObjectNode antigo = (ObjectNode) json.readTree(arquivo);
+        antigo.withArray("vantagens").forEach(v -> ((ObjectNode) v).remove("soDeItem"));
+        antigo.withArray("itens").forEach(i -> ((ObjectNode) i).withArray("efeitos").forEach(e -> ((ObjectNode) e)
+                .remove(List.of("vantagemNome", "vantagemNivel", "condicaoNome", "habilidadeNome",
+                        "habilidadePropria"))));
+        Long outro = jogoVazio();
+        exportacao.importar(outro, json.treeToValue(antigo, ConfigImportRequest.class));
+        sincronizar();
+        // Sem os campos novos não há o que dar: o efeito fica de fora e a importação segue
+        assertThat(textos(outro)).isEmpty();
+        assertThat(vantagemRepository.findByJogoIdOrderByOrdemExibicao(outro))
+                .noneMatch(v -> Boolean.TRUE.equals(v.getSoDeItem()));
+    }
+
     // ===== apoio =====
+
+    private void conferirCopia(Long jogoId, List<String> esperado) {
+        assertThat(textos(jogoId)).containsExactlyInAnyOrderElementsOf(esperado);
+        assertThat(vantagemRepository.findByJogoIdOrderByOrdemExibicao(jogoId))
+                .filteredOn(v -> v.getNome().equals("Força de teste"))
+                .singleElement().satisfies(v -> assertThat(v.getSoDeItem()).isTrue());
+    }
+
+    private List<String> textos(Long jogoId) {
+        return itemRepository.findByJogoIdOrderByOrdemExibicao(jogoId).stream()
+                .filter(i -> i.getNome().equals("Anel comum"))
+                .findFirst().orElseThrow().getEfeitos().stream()
+                .map(TextoEfeitoItem::descrever)
+                .toList();
+    }
+
+    private Long jogoVazio() {
+        Jogo vazio = jogoRepository.save(Jogo.builder().nome("Vazio " + UUID.randomUUID()).jogoAtivo(false).build());
+        participanteRepository.save(JogoParticipante.builder().jogo(vazio)
+                .usuario(entityManager.getReference(Usuario.class, mestre.getId()))
+                .role(RoleJogo.MESTRE).status(StatusParticipante.APROVADO).build());
+        sincronizar();
+        return vazio.getId();
+    }
+
+    private static ItemEfeitoRequest efeito(TipoItemEfeito tipo, Long vantagemId, Integer nivel, Long condicaoId,
+                                            Long habilidadeId, String propria) {
+        return new ItemEfeitoRequest(tipo, null, null, null, null, null, null, null, null, null, null,
+                vantagemId, nivel, condicaoId, habilidadeId, propria, propria == null ? null : "2D8", null,
+                propria == null ? null : 3);
+    }
 
     private void autenticar(Usuario usuario, String role) {
         SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(

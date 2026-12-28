@@ -1106,3 +1106,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - 28/12: BE-145 (7fa2ff68, só testes) aceito: as 5 falhas eram testes velhos. Servidor do lote 24 = 7fa2ff68 (produção igual a 49b674fb). Texto para depois: "Faltam 4 pontos" ao concluir com pontos gastos a mais soa como "distribua mais 4" (FichaValidationService:43).
 - 28/12: E2 (9cfa6c47, celular: ficha e mesa a um toque) aceito no código; Rolinha no E3.
 - 28/12: ensaio 24 PODE PUBLICAR (achados/ENSAIO-24.md). LOTE 24 em publicação: servidor d3490d9b (volta ficha-api-volta:846b6aa0), telas 66693e87 sobre be94f9f7. Biguá no FE-233 (d4 legível, d100 em ordem e sem encostar, mão grande menos arrumada, amostra da cor).
+- 28/12: LOTE 24 NO AR: servidor d3490d9b, telas 9378ea04 (base das próximas); 0 erros, 200/401/302, esteira success.

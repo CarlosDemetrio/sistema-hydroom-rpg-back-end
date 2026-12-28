@@ -229,10 +229,16 @@ class NpcVisivelIntegrationTest extends ContratoMvcTestBase {
         return criarEObterId("/api/v1/jogos/{j}/npcs",
                 ("{\"jogoId\":%d,\"nome\":\"%s\",\"visivelGlobalmente\":%s,\"descricao\":\"Segredo\","
                         + "\"racaId\":%d,\"classeId\":%d,\"generoId\":%d,\"indoleId\":%d,\"presencaId\":%d}")
-                        .formatted(jogo.getId(), nome, visivel, primeiro(Raca.class), primeiro(ClassePersonagem.class),
+                        .formatted(jogo.getId(), nome, visivel, atlas(), primeiro(ClassePersonagem.class),
                                 primeiro(GeneroConfig.class), primeiro(IndoleConfig.class),
                                 primeiro(PresencaConfig.class)),
                 jogo.getId());
+    }
+
+    /** A primeira classe do jogo padrão é só desta raça. */
+    private Long atlas() {
+        return entityManager.createQuery("SELECT r.id FROM Raca r WHERE r.jogo.id = :jogo AND r.nome = 'Atlas'",
+                Long.class).setParameter("jogo", jogo.getId()).getSingleResult();
     }
 
     private Long primeiro(Class<?> tipo) {

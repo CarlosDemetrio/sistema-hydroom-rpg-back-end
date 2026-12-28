@@ -1068,3 +1068,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - 28/12 13h56: retomada. Dono pediu revisão das vantagens (mais opções, bônus e custos): Murici (Opus) em achados/VANTAGENS.md; amostra de 12 antes da massa.
 - 28/12: BE-142B (4b6d6140, dano com desfazer) revisado e aceito; dois acertos pequenos pedidos (dono da ação, danos sem jogada). Juazeiro segue para o BE-141C.
 - 28/12: ensaio 19 PODE PUBLICAR (Imburana). Publicando lote 19: servidor 4e0637e4, volta ficha-api-volta:bad45c95. FE-222 (Voltar depois de Descartar, pergunta que some) com Cambuci, para o lote 20.
+- 28/12: BE-142C (b8d88cef: dano não sobrescreve o de outra ficha, danos sem jogada, situação da chamada) revisado e aceito. Juazeiro no BE-141C.

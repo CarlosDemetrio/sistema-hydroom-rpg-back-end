@@ -1035,3 +1035,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - 28/12: dono CANCELOU o Sangue Real (BE-128/FE-202) e AUTORIZOU aplicar o balanceamento; magos devem ter mais habilidades que os outros.
 - Dono, prioridade depois da trava e do balanceamento: ESTABILIDADE. "ainda há muito probleminha de UX, coisas estranhas que nem sabemos onde edita ou como edita". Só depois: mais habilidades para escolher, caminhos e evoluções das classes.
 - Ensaio 16 (Cais): PODE PUBLICAR. Defeito que sobrou do lote 14: um item do jogo 4 exige a classe Arqueiro, que não existe mais.
+- 28/12: página de balanceamento refeita em linguagem simples; o dono manda ao MESTRE validar. O lote 17 pode ser construído, mas NÃO sobe antes da validação. Amostra dos magos pronta em pacotes/LOTE-17-MAGOS.md (falta o ok do dono para as outras 48).

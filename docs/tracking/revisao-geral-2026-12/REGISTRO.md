@@ -1072,3 +1072,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - 28/12: LOTE 19 NO AR: servidor 4e0637e4, telas 940a93c5, 0 ERROR; volta bad45c95. FE-217C (fdb870b4, mesa na ficha do jogador) revisado e aceito; falta baixar a peça do dado no computador.
 - 28/12: BE-141C (dbf34c76, imagem dos colegas) revisado e aceito: servidor da mesa completo. VANTAGENS.md entregue (Murici): 82 no padrão, 65/73 nos jogos; 26 novas, 60 ideias, 6 decisões; página para o dono.
 - 28/12: página privada "Revisão das vantagens" (slug a1466739-2ded-44d7-b4cf-a4a37fe6fa69), respostas na coleção escolhas (d1-d5, v-<sigla>, i1-i60). Gerador: scratchpad/pagina-vant/montar.py lê VANTAGENS.md.
+- 28/12: servidor da mesa completo em feat/be-142-mestre (d758a52d, já com a junção 49348078; teto de medição 350). Juazeiro dispensado.

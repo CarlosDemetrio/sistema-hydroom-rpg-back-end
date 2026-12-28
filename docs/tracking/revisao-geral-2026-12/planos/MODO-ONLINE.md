@@ -22,6 +22,11 @@ Substitui a recomendação do medalhão como destino final; o medalhão continua
 
 **Tripo:** o dono não se importa que os modelos fiquem públicos; começa no plano grátis. O boneco fica parado, então não precisa de esqueleto. Roupa: 3 a 5 versões vestidas por raça, mais acessórios soltos e cores. Teste: um Humano e um Atlas, em GLB. Conferir nos termos oficiais o que o plano grátis permite.
 
+## Ordem (dono, 28/12)
+> "vamos deixar essa parte dos bonequinhos por último, o foco é no online e nas outras correções"
+
+Bonequinho sai das etapas 1 a 3: até lá, imagem do personagem, foto da conta ou iniciais.
+
 ## Em resumo
 - **O presencial continua sendo o normal.** O Mestre abre a mesa online quando precisa e encerra quando acaba. Fechada, nada muda.
 - **O servidor sorteia o dado**, e todos recebem o mesmo resultado. Ninguém rola de novo escondido.

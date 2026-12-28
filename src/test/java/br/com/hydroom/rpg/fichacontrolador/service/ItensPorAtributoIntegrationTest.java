@@ -95,6 +95,29 @@ class ItensPorAtributoIntegrationTest {
     }
 
     @Test
+    @DisplayName("Item da primeira versão do catálogo, que só pedia nível, também troca; o editado fica")
+    void primeiraVersao() {
+        Long jogo = jogoNoAr();
+        daPrimeira(jogo, "Malho", "Espada Longa +2", 5);
+        daPrimeira(jogo, "Placa Completa", "Placa Completa", 7);
+        daPrimeira(jogo, "Poção de Cura Superior", "Poção de Cura Superior", 3);
+        daPrimeira(jogo, "Mangual", "Meia Placa", 9);
+
+        subir();
+
+        assertThat(situacao(jogo, "Espada Longa +2")).isEqualTo("1 [ATRIBUTO FOR 5]");
+        assertThat(situacao(jogo, "Placa Completa")).isEqualTo("1 [ATRIBUTO FOR 7]");
+        assertThat(situacao(jogo, "Poção de Cura Superior")).isEqualTo("1 []");
+        assertThat(situacao(jogo, "Meia Placa")).isEqualTo("9 []");
+    }
+
+    private void daPrimeira(Long jogo, String de, String nome, int nivel) {
+        Long id = item(jogo, de);
+        jdbc.update("delete from item_requisitos where item_config_id = ?", id);
+        jdbc.update("update item_configs set nome = ?, nivel_minimo = ? where id = ?", nome, nivel, id);
+    }
+
+    @Test
     @DisplayName("Jogo sem o atributo da sigla não muda o item")
     void semOAtributo() {
         Long jogo = jogoNoAr();

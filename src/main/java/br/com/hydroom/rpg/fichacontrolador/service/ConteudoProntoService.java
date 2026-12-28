@@ -244,8 +244,23 @@ public class ConteudoProntoService {
         Set<String> siglas = atributoRepository.findByJogoIdOrderByOrdemExibicao(jogoId).stream()
                 .map(AtributoConfig::getAbreviacao).collect(Collectors.toSet());
 
+        Map<String, CatalogoPadraoDeItens.ItemDaPrimeiraVersao> primeira = CatalogoPadraoDeItens
+                .itensDaPrimeiraVersao().stream().collect(Collectors.toMap(i -> chave(i.nome()), i -> i));
+
         int mudados = 0;
         for (ItemConfig item : itemRepository.findByJogoIdOrderByOrdemExibicao(jogoId)) {
+            var velho = primeira.get(chave(item.getNome()));
+            if (velho != null && item.getNivelMinimo() == velho.nivelMinimo() && item.getRequisitos().isEmpty()) {
+                if (velho.alvo() == null || siglas.contains(velho.alvo())) {
+                    if (velho.alvo() != null) {
+                        item.getRequisitos().add(ItemRequisito.builder().itemConfig(item)
+                                .tipo(TipoRequisito.ATRIBUTO).alvo(velho.alvo()).valorMinimo(velho.nivelMinimo()).build());
+                    }
+                    item.setNivelMinimo(1);
+                    mudados++;
+                }
+                continue;
+            }
             var original = antes.get(chave(item.getNome()));
             if (original == null || item.getNivelMinimo() != original.nivelMinimo() || !item.getRequisitos().stream()
                     .map(r -> linha(r.getTipo(), r.getAlvo(), r.getValorMinimo())).sorted().toList()

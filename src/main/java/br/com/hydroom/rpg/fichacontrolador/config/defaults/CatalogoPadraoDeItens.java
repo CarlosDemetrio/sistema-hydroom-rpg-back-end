@@ -85,8 +85,17 @@ public final class CatalogoPadraoDeItens {
                 .map(CatalogoPadraoDeItens::paraDefault).toList();
     }
 
+    /** Item da primeira versão do catálogo, que só pedia nível. {@code alvo} nulo: passa a não pedir nada. */
+    public record ItemDaPrimeiraVersao(String nome, int nivelMinimo, String alvo) {}
+
+    public static List<ItemDaPrimeiraVersao> itensDaPrimeiraVersao() {
+        return PorNivelLidos.PRIMEIRA;
+    }
+
     private static final class PorNivelLidos {
         static final List<ItemPorNivel> ITENS = List.of(ler(CAMINHO_POR_NIVEL, ItemPorNivel[].class));
+        static final List<ItemDaPrimeiraVersao> PRIMEIRA = List.of(
+                ler("defaults/itens-da-primeira-versao-por-nivel.json", ItemDaPrimeiraVersao[].class));
     }
 
     private static final class KitsLidos {

@@ -1036,3 +1036,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - Dono, prioridade depois da trava e do balanceamento: ESTABILIDADE. "ainda há muito probleminha de UX, coisas estranhas que nem sabemos onde edita ou como edita". Só depois: mais habilidades para escolher, caminhos e evoluções das classes.
 - Ensaio 16 (Cais): PODE PUBLICAR. Defeito que sobrou do lote 14: um item do jogo 4 exige a classe Arqueiro, que não existe mais.
 - 28/12: página de balanceamento refeita em linguagem simples; o dono manda ao MESTRE validar. O lote 17 pode ser construído, mas NÃO sobe antes da validação. Amostra dos magos pronta em pacotes/LOTE-17-MAGOS.md (falta o ok do dono para as outras 48).
+- 28/12: pacotes do lote 17 prontos (LOTE-17-PACOTES.md). Decisões confirmadas pelo Orquestrador: D1 a D6; companheiro também recebe vida e defesa. Em construção: BE-17A/B (Cajá) e FE-17 (Pequi). Não sobe antes da validação do Mestre.

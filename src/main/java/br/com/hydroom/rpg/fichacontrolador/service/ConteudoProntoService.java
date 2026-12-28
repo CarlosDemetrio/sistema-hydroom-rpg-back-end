@@ -1,21 +1,28 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.config.defaults.CatalogoPadraoDeItens;
 import br.com.hydroom.rpg.fichacontrolador.config.defaults.DefaultClassesProntasProvider;
 import br.com.hydroom.rpg.fichacontrolador.config.defaults.DefaultClassesProvider;
 import br.com.hydroom.rpg.fichacontrolador.config.defaults.DefaultHabilidadesProvider;
+import br.com.hydroom.rpg.fichacontrolador.config.defaults.DefaultItensProvider;
+import br.com.hydroom.rpg.fichacontrolador.dto.defaults.ItemConfigDefault;
 import br.com.hydroom.rpg.fichacontrolador.config.defaults.DefaultKitsProvider;
 import br.com.hydroom.rpg.fichacontrolador.dto.defaults.ClasseConfigDTO;
 import br.com.hydroom.rpg.fichacontrolador.dto.defaults.ClasseVantagemPreDefinidaDefault;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.ItemDoPadraoResponse;
+import br.com.hydroom.rpg.fichacontrolador.model.AtributoConfig;
 import br.com.hydroom.rpg.fichacontrolador.model.ClassePersonagem;
 import br.com.hydroom.rpg.fichacontrolador.model.Ficha;
 import br.com.hydroom.rpg.fichacontrolador.model.ItemConfig;
+import br.com.hydroom.rpg.fichacontrolador.model.ItemRequisito;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoRequisito;
 import br.com.hydroom.rpg.fichacontrolador.model.HabilidadeConfig;
 import br.com.hydroom.rpg.fichacontrolador.model.Jogo;
 import br.com.hydroom.rpg.fichacontrolador.model.Raca;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.FichaStatus;
+import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoAtributoRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoClasseRepository;
+import br.com.hydroom.rpg.fichacontrolador.repository.ItemConfigRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoRacaRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.HabilidadeConfigRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaAptidaoRepository;
@@ -69,6 +76,9 @@ public class ConteudoProntoService {
     private final ItensDoPadraoService itensDoPadrao;
     private final RecalculoFichasService recalculoFichas;
     private final Eventos eventos;
+    private final DefaultItensProvider itensDeFabrica;
+    private final ItemConfigRepository itemRepository;
+    private final ConfiguracaoAtributoRepository atributoRepository;
 
     /** As 23 de fábrica que passaram do nível 3 para o 1. */
     private static final Set<String> VIRARAM_INICIAIS = Set.of(
@@ -215,6 +225,49 @@ public class ConteudoProntoService {
                 classesAtivas(jogoId).stream().filter(c -> comuns.contains(chave(c.getNome()))).count(),
                 baixadas, novas);
         return apagar.size();
+    }
+
+    /**
+     * Passa a pedir atributo o item pronto cujo nível e requisitos ainda são os de fábrica; o que o Mestre
+     * mudou e o jogo sem o atributo ficam. Não toca no inventário: o equipado continua equipado.
+     * Devolve quantos mudaram.
+     */
+    @Transactional
+    public int trocarNivelPorAtributo(Long jogoId) {
+        if (jogoRepository.marcarItensPorAtributo(jogoId) == 0) {
+            return 0;
+        }
+        Map<String, CatalogoPadraoDeItens.ItemPorNivel> antes = CatalogoPadraoDeItens.itensPorNivel().stream()
+                .collect(Collectors.toMap(i -> chave(i.nome()), i -> i));
+        Map<String, ItemConfigDefault> agora = itensDeFabrica.getItens().stream()
+                .collect(Collectors.toMap(i -> chave(i.nome()), i -> i));
+        Set<String> siglas = atributoRepository.findByJogoIdOrderByOrdemExibicao(jogoId).stream()
+                .map(AtributoConfig::getAbreviacao).collect(Collectors.toSet());
+
+        int mudados = 0;
+        for (ItemConfig item : itemRepository.findByJogoIdOrderByOrdemExibicao(jogoId)) {
+            var original = antes.get(chave(item.getNome()));
+            if (original == null || item.getNivelMinimo() != original.nivelMinimo() || !item.getRequisitos().stream()
+                    .map(r -> linha(r.getTipo(), r.getAlvo(), r.getValorMinimo())).sorted().toList()
+                    .equals(original.requisitos().stream()
+                            .map(r -> linha(r.tipo(), r.alvo(), r.valorMinimo())).sorted().toList())) {
+                continue;
+            }
+            ItemConfigDefault novo = agora.get(chave(item.getNome()));
+            if (novo.requisitos().stream()
+                    .anyMatch(r -> r.tipo() == TipoRequisito.ATRIBUTO && !siglas.contains(r.alvo()))) {
+                continue;
+            }
+            item.setNivelMinimo(novo.nivelMinimo());
+            item.getRequisitos().clear();
+            novo.requisitos().forEach(r -> item.getRequisitos().add(ItemRequisito.builder()
+                    .itemConfig(item).tipo(r.tipo()).alvo(r.alvo()).valorMinimo(r.valorMinimo()).build()));
+            mudados++;
+        }
+        if (mudados > 0) {
+            eventos.regras(jogoId);
+        }
+        return mudados;
     }
 
     /** Pela classe e a raça da ficha, em qualquer status. Itens, vantagens e habilidades ficam. */

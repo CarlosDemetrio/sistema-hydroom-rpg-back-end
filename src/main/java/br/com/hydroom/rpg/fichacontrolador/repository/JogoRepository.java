@@ -112,6 +112,14 @@ public interface JogoRepository extends JpaRepository<Jogo, Long> {
     @Query("SELECT j.id FROM Jogo j WHERE j.classesComunsRetiradasEm IS NULL AND j.deletedAt IS NULL ORDER BY j.id")
     java.util.List<Long> findSemClassesComunsRetiradas();
 
+    @Modifying(flushAutomatically = true)
+    @Query("UPDATE Jogo j SET j.itensPorAtributoEm = local datetime "
+            + "WHERE j.id = :jogoId AND j.itensPorAtributoEm IS NULL")
+    int marcarItensPorAtributo(@Param("jogoId") Long jogoId);
+
+    @Query("SELECT j.id FROM Jogo j WHERE j.itensPorAtributoEm IS NULL AND j.deletedAt IS NULL ORDER BY j.id")
+    java.util.List<Long> findSemItensPorAtributo();
+
     @Query("SELECT j.versaoRegras FROM Jogo j WHERE j.id = :jogoId AND j.deletedAt IS NULL")
     Optional<Long> findVersaoRegras(@Param("jogoId") Long jogoId);
 }

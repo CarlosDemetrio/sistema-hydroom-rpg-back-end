@@ -1,0 +1,1815 @@
+[
+ {
+  "nome": "Montante",
+  "nivelMinimo": 2,
+  "requisitos": [
+   {
+    "tipo": "ATRIBUTO",
+    "alvo": "FOR",
+    "valorMinimo": 5
+   }
+  ]
+ },
+ {
+  "nome": "Machado Grande",
+  "nivelMinimo": 2,
+  "requisitos": [
+   {
+    "tipo": "ATRIBUTO",
+    "alvo": "FOR",
+    "valorMinimo": 6
+   }
+  ]
+ },
+ {
+  "nome": "Mangual",
+  "nivelMinimo": 2,
+  "requisitos": []
+ },
+ {
+  "nome": "Malho",
+  "nivelMinimo": 2,
+  "requisitos": [
+   {
+    "tipo": "ATRIBUTO",
+    "alvo": "FOR",
+    "valorMinimo": 6
+   }
+  ]
+ },
+ {
+  "nome": "Alabarda",
+  "nivelMinimo": 2,
+  "requisitos": [
+   {
+    "tipo": "ATRIBUTO",
+    "alvo": "FOR",
+    "valorMinimo": 4
+   }
+  ]
+ },
+ {
+  "nome": "Arco Longo",
+  "nivelMinimo": 2,
+  "requisitos": [
+   {
+    "tipo": "ATRIBUTO",
+    "alvo": "FOR",
+    "valorMinimo": 4
+   }
+  ]
+ },
+ {
+  "nome": "Besta de Mão",
+  "nivelMinimo": 2,
+  "requisitos": []
+ },
+ {
+  "nome": "Camisão de Malha",
+  "nivelMinimo": 2,
+  "requisitos": [
+   {
+    "tipo": "ATRIBUTO",
+    "alvo": "FOR",
+    "valorMinimo": 3
+   }
+  ]
+ },
+ {
+  "nome": "Peitoral de Aço",
+  "nivelMinimo": 2,
+  "requisitos": [
+   {
+    "tipo": "ATRIBUTO",
+    "alvo": "FOR",
+    "valorMinimo": 4
+   }
+  ]
+ },
+ {
+  "nome": "Cota de Escamas",
+  "nivelMinimo": 3,
+  "requisitos": [
+   {
+    "tipo": "ATRIBUTO",
+    "alvo": "FOR",
+    "valorMinimo": 5
+   }
+  ]
+ },
+ {
+  "nome": "Cota de Malha",
+  "nivelMinimo": 3,
+  "requisitos": [
+   {
+    "tipo": "ATRIBUTO",
+    "alvo": "FOR",
+    "valorMinimo": 6
+   }
+  ]
+ },
+ {
+  "nome": "Placa Completa",
+  "nivelMinimo": 5,
+  "requisitos": [
+   {
+    "tipo": "ATRIBUTO",
+    "alvo": "FOR",
+    "valorMinimo": 10
+   }
+  ]
+ },
+ {
+  "nome": "Escudo de Corpo",
+  "nivelMinimo": 3,
+  "requisitos": [
+   {
+    "tipo": "ATRIBUTO",
+    "alvo": "FOR",
+    "valorMinimo": 7
+   }
+  ]
+ },
+ {
+  "nome": "Poção de Cura Superior",
+  "nivelMinimo": 5,
+  "requisitos": []
+ },
+ {
+  "nome": "Poção de Cura Suprema",
+  "nivelMinimo": 12,
+  "requisitos": []
+ },
+ {
+  "nome": "Tônico de Essência Superior",
+  "nivelMinimo": 5,
+  "requisitos": []
+ },
+ {
+  "nome": "Elixir do Urso",
+  "nivelMinimo": 3,
+  "requisitos": []
+ },
+ {
+  "nome": "Elixir do Gato",
+  "nivelMinimo": 3,
+  "requisitos": []
+ },
+ {
+  "nome": "Poção de Sombra",
+  "nivelMinimo": 7,
+  "requisitos": []
+ },
+ {
+  "nome": "Lâmina do Vigia",
+  "nivelMinimo": 3,
+  "requisitos": []
+ },
+ {
+  "nome": "Machado do Uivo",
+  "nivelMinimo": 3,
+  "requisitos": []
+ },
+ {
+  "nome": "Martelo do Juramento",
+  "nivelMinimo": 3,
+  "requisitos": []
+ },
+ {
+  "nome": "Adaga Sussurrante",
+  "nivelMinimo": 3,
+  "requisitos": []
+ },
+ {
+  "nome": "Arco da Garça",
+  "nivelMinimo": 3,
+  "requisitos": [
+   {
+    "tipo": "ATRIBUTO",
+    "alvo": "FOR",
+    "valorMinimo": 4
+   }
+  ]
+ },
+ {
+  "nome": "Cajado Desperto",
+  "nivelMinimo": 3,
+  "requisitos": []
+ },
+ {
+  "nome": "Bandagens do Mestre Quieto",
+  "nivelMinimo": 3,
+  "requisitos": []
+ },
+ {
+  "nome": "Couro da Raposa",
+  "nivelMinimo": 3,
+  "requisitos": []
+ },
+ {
+  "nome": "Manto do Aprendiz",
+  "nivelMinimo": 3,
+  "requisitos": []
+ },
+ {
+  "nome": "Escudo do Carvalho",
+  "nivelMinimo": 3,
+  "requisitos": []
+ },
+ {
+  "nome": "Botas da Estrada",
+  "nivelMinimo": 3,
+  "requisitos": []
+ },
+ {
+  "nome": "Luvas do Arrombador",
+  "nivelMinimo": 3,
+  "requisitos": []
+ },
+ {
+  "nome": "Capa das Folhas Mudas",
+  "nivelMinimo": 3,
+  "requisitos": []
+ },
+ {
+  "nome": "Amuleto de Saúde",
+  "nivelMinimo": 3,
+  "requisitos": []
+ },
+ {
+  "nome": "Amuleto da Essência",
+  "nivelMinimo": 3,
+  "requisitos": []
+ },
+ {
+  "nome": "Anel do Trapaceiro",
+  "nivelMinimo": 3,
+  "requisitos": []
+ },
+ {
+  "nome": "Anel da Força",
+  "nivelMinimo": 7,
+  "requisitos": []
+ },
+ {
+  "nome": "Anel de Proteção",
+  "nivelMinimo": 7,
+  "requisitos": []
+ },
+ {
+  "nome": "Lâmina da Maré",
+  "nivelMinimo": 7,
+  "requisitos": []
+ },
+ {
+  "nome": "Quebra-Muralha",
+  "nivelMinimo": 7,
+  "requisitos": [
+   {
+    "tipo": "ATRIBUTO",
+    "alvo": "FOR",
+    "valorMinimo": 8
+   }
+  ]
+ },
+ {
+  "nome": "Presa da Víbora",
+  "nivelMinimo": 7,
+  "requisitos": []
+ },
+ {
+  "nome": "Arco do Horizonte",
+  "nivelMinimo": 7,
+  "requisitos": [
+   {
+    "tipo": "ATRIBUTO",
+    "alvo": "FOR",
+    "valorMinimo": 4
+   }
+  ]
+ },
+ {
+  "nome": "Cajado das Quatro Luas",
+  "nivelMinimo": 7,
+  "requisitos": []
+ },
+ {
+  "nome": "Grimório da Cripta",
+  "nivelMinimo": 7,
+  "requisitos": []
+ },
+ {
+  "nome": "Cota do Vigia Noturno",
+  "nivelMinimo": 7,
+  "requisitos": [
+   {
+    "tipo": "ATRIBUTO",
+    "alvo": "FOR",
+    "valorMinimo": 6
+   }
+  ]
+ },
+ {
+  "nome": "Vestes do Rio Calmo",
+  "nivelMinimo": 7,
+  "requisitos": []
+ },
+ {
+  "nome": "Botas do Vento",
+  "nivelMinimo": 7,
+  "requisitos": []
+ },
+ {
+  "nome": "Diadema do Estrategista",
+  "nivelMinimo": 7,
+  "requisitos": []
+ },
+ {
+  "nome": "Ceifadora Pálida",
+  "nivelMinimo": 12,
+  "requisitos": []
+ },
+ {
+  "nome": "Fúria do Vulcão",
+  "nivelMinimo": 12,
+  "requisitos": [
+   {
+    "tipo": "ATRIBUTO",
+    "alvo": "FOR",
+    "valorMinimo": 10
+   }
+  ]
+ },
+ {
+  "nome": "Varinha do Relâmpago Preso",
+  "nivelMinimo": 12,
+  "requisitos": []
+ },
+ {
+  "nome": "Cetro da Aurora",
+  "nivelMinimo": 12,
+  "requisitos": []
+ },
+ {
+  "nome": "Égide do Leão",
+  "nivelMinimo": 12,
+  "requisitos": []
+ },
+ {
+  "nome": "Manto da Noite Funda",
+  "nivelMinimo": 12,
+  "requisitos": []
+ },
+ {
+  "nome": "Selo do Grande Mercador",
+  "nivelMinimo": 12,
+  "requisitos": []
+ },
+ {
+  "nome": "Juramento de Ferro",
+  "nivelMinimo": 20,
+  "requisitos": [
+   {
+    "tipo": "ATRIBUTO",
+    "alvo": "FOR",
+    "valorMinimo": 12
+   }
+  ]
+ },
+ {
+  "nome": "Arco da Última Estrela",
+  "nivelMinimo": 20,
+  "requisitos": [
+   {
+    "tipo": "ATRIBUTO",
+    "alvo": "FOR",
+    "valorMinimo": 6
+   }
+  ]
+ },
+ {
+  "nome": "Punhos da Montanha",
+  "nivelMinimo": 20,
+  "requisitos": []
+ },
+ {
+  "nome": "Coração da Tempestade",
+  "nivelMinimo": 20,
+  "requisitos": []
+ },
+ {
+  "nome": "Alvorada, a Espada Sem Dono",
+  "nivelMinimo": 28,
+  "requisitos": [
+   {
+    "tipo": "ATRIBUTO",
+    "alvo": "FOR",
+    "valorMinimo": 15
+   }
+  ]
+ },
+ {
+  "nome": "Cajado da Primeira Palavra",
+  "nivelMinimo": 28,
+  "requisitos": []
+ },
+ {
+  "nome": "Passo Entre Mundos",
+  "nivelMinimo": 28,
+  "requisitos": []
+ },
+ {
+  "nome": "Punhos do Eco",
+  "nivelMinimo": 7,
+  "requisitos": []
+ },
+ {
+  "nome": "Machado da Cicatriz",
+  "nivelMinimo": 7,
+  "requisitos": []
+ },
+ {
+  "nome": "Lira do Primeiro Bosque",
+  "nivelMinimo": 7,
+  "requisitos": []
+ },
+ {
+  "nome": "Varinha da Brasa Viva",
+  "nivelMinimo": 7,
+  "requisitos": []
+ },
+ {
+  "nome": "Maça do Perdão",
+  "nivelMinimo": 7,
+  "requisitos": []
+ },
+ {
+  "nome": "Lâmina do Beco",
+  "nivelMinimo": 7,
+  "requisitos": []
+ },
+ {
+  "nome": "Besta do Cobrador",
+  "nivelMinimo": 7,
+  "requisitos": []
+ },
+ {
+  "nome": "Peles do Urso Velho",
+  "nivelMinimo": 7,
+  "requisitos": [
+   {
+    "tipo": "ATRIBUTO",
+    "alvo": "FOR",
+    "valorMinimo": 5
+   }
+  ]
+ },
+ {
+  "nome": "Couro do Gato Preto",
+  "nivelMinimo": 7,
+  "requisitos": []
+ },
+ {
+  "nome": "Vestes das Linhas Vivas",
+  "nivelMinimo": 7,
+  "requisitos": []
+ },
+ {
+  "nome": "Amuleto do Poço Azul",
+  "nivelMinimo": 7,
+  "requisitos": []
+ },
+ {
+  "nome": "Luvas do Dedo Leve",
+  "nivelMinimo": 7,
+  "requisitos": []
+ },
+ {
+  "nome": "Anel da Palavra Dada",
+  "nivelMinimo": 7,
+  "requisitos": []
+ },
+ {
+  "nome": "Guarda-Portão",
+  "nivelMinimo": 12,
+  "requisitos": []
+ },
+ {
+  "nome": "Arco Caça-Tempestade",
+  "nivelMinimo": 12,
+  "requisitos": [
+   {
+    "tipo": "ATRIBUTO",
+    "alvo": "FOR",
+    "valorMinimo": 4
+   }
+  ]
+ },
+ {
+  "nome": "Mãos do Trovão Manso",
+  "nivelMinimo": 12,
+  "requisitos": []
+ },
+ {
+  "nome": "Espinho da Meia-Noite",
+  "nivelMinimo": 12,
+  "requisitos": []
+ },
+ {
+  "nome": "Chifre da Mata Antiga",
+  "nivelMinimo": 12,
+  "requisitos": []
+ },
+ {
+  "nome": "Cajado do Observatório",
+  "nivelMinimo": 12,
+  "requisitos": []
+ },
+ {
+  "nome": "Dente de Rato",
+  "nivelMinimo": 12,
+  "requisitos": []
+ },
+ {
+  "nome": "Besta do Último Aviso",
+  "nivelMinimo": 12,
+  "requisitos": []
+ },
+ {
+  "nome": "Armadura do Sino Partido",
+  "nivelMinimo": 12,
+  "requisitos": [
+   {
+    "tipo": "ATRIBUTO",
+    "alvo": "FOR",
+    "valorMinimo": 10
+   }
+  ]
+ },
+ {
+  "nome": "Couraça da Matilha",
+  "nivelMinimo": 12,
+  "requisitos": [
+   {
+    "tipo": "ATRIBUTO",
+    "alvo": "FOR",
+    "valorMinimo": 6
+   }
+  ]
+ },
+ {
+  "nome": "Pele de Fumaça",
+  "nivelMinimo": 12,
+  "requisitos": []
+ },
+ {
+  "nome": "Vestes do Eclipse",
+  "nivelMinimo": 12,
+  "requisitos": []
+ },
+ {
+  "nome": "Elmo do Javali",
+  "nivelMinimo": 12,
+  "requisitos": []
+ },
+ {
+  "nome": "Botas do Telhado",
+  "nivelMinimo": 12,
+  "requisitos": []
+ },
+ {
+  "nome": "Colar das Três Marés",
+  "nivelMinimo": 12,
+  "requisitos": []
+ },
+ {
+  "nome": "Quebra-Cerco",
+  "nivelMinimo": 20,
+  "requisitos": [
+   {
+    "tipo": "ATRIBUTO",
+    "alvo": "FOR",
+    "valorMinimo": 14
+   }
+  ]
+ },
+ {
+  "nome": "Fome do Inverno",
+  "nivelMinimo": 20,
+  "requisitos": [
+   {
+    "tipo": "ATRIBUTO",
+    "alvo": "FOR",
+    "valorMinimo": 14
+   }
+  ]
+ },
+ {
+  "nome": "Silêncio, a Última Palavra",
+  "nivelMinimo": 20,
+  "requisitos": []
+ },
+ {
+  "nome": "Harpa da Linhagem Perdida",
+  "nivelMinimo": 20,
+  "requisitos": []
+ },
+ {
+  "nome": "Cajado do Último Céu",
+  "nivelMinimo": 20,
+  "requisitos": []
+ },
+ {
+  "nome": "Coração de Fornalha",
+  "nivelMinimo": 20,
+  "requisitos": []
+ },
+ {
+  "nome": "Livro dos Nomes Apagados",
+  "nivelMinimo": 20,
+  "requisitos": []
+ },
+ {
+  "nome": "Martelo do Amanhecer",
+  "nivelMinimo": 20,
+  "requisitos": []
+ },
+ {
+  "nome": "Chave-Mestra, a Lâmina que Abre",
+  "nivelMinimo": 20,
+  "requisitos": []
+ },
+ {
+  "nome": "Voz do Leiloeiro",
+  "nivelMinimo": 20,
+  "requisitos": []
+ },
+ {
+  "nome": "Carapaça do Monte que Anda",
+  "nivelMinimo": 20,
+  "requisitos": [
+   {
+    "tipo": "ATRIBUTO",
+    "alvo": "FOR",
+    "valorMinimo": 12
+   }
+  ]
+ },
+ {
+  "nome": "Segunda Pele da Serpente",
+  "nivelMinimo": 20,
+  "requisitos": []
+ },
+ {
+  "nome": "Vestes do Fim da Página",
+  "nivelMinimo": 20,
+  "requisitos": []
+ },
+ {
+  "nome": "Coroa do Rei Vencido",
+  "nivelMinimo": 20,
+  "requisitos": []
+ },
+ {
+  "nome": "Capa da Quarta Sombra",
+  "nivelMinimo": 20,
+  "requisitos": []
+ },
+ {
+  "nome": "Anel das Duas Caras",
+  "nivelMinimo": 20,
+  "requisitos": []
+ },
+ {
+  "nome": "Peles da Longa Trilha",
+  "nivelMinimo": 7,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Caçador",
+    "valorMinimo": null
+   },
+   {
+    "tipo": "ATRIBUTO",
+    "alvo": "FOR",
+    "valorMinimo": 5
+   }
+  ]
+ },
+ {
+  "nome": "Rochedo",
+  "nivelMinimo": 20,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Caçador",
+    "valorMinimo": null
+   },
+   {
+    "tipo": "ATRIBUTO",
+    "alvo": "FOR",
+    "valorMinimo": 6
+   }
+  ]
+ },
+ {
+  "nome": "Luvas do Arsenal",
+  "nivelMinimo": 3,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Guerreiro Atlas",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Escudo da Linha Fechada",
+  "nivelMinimo": 12,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Guerreiro Atlas",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Lâmina dos Quatro Punhos",
+  "nivelMinimo": 20,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Guerreiro Atlas",
+    "valorMinimo": null
+   },
+   {
+    "tipo": "ATRIBUTO",
+    "alvo": "FOR",
+    "valorMinimo": 14
+   }
+  ]
+ },
+ {
+  "nome": "Capa do Libertador",
+  "nivelMinimo": 3,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Liberun",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Corrente Partida",
+  "nivelMinimo": 7,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Liberun",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Elmo da Terra Alheia",
+  "nivelMinimo": 20,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Liberun",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Gibão das Cicatrizes",
+  "nivelMinimo": 7,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Batedor",
+    "valorMinimo": null
+   },
+   {
+    "tipo": "ATRIBUTO",
+    "alvo": "FOR",
+    "valorMinimo": 5
+   }
+  ]
+ },
+ {
+  "nome": "Anel do Peso Exato",
+  "nivelMinimo": 20,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Batedor",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Vareta de Cobre",
+  "nivelMinimo": 3,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Phaedrus",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Avental de Placas Finas",
+  "nivelMinimo": 7,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Phaedrus",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Coração de Corda",
+  "nivelMinimo": 20,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Phaedrus",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Túnica do Estudo Longo",
+  "nivelMinimo": 3,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Tyler",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Cajado de Vidro Fosco",
+  "nivelMinimo": 7,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Tyler",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Anel da Forma Perdida",
+  "nivelMinimo": 20,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Tyler",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Couro de Vento Alto",
+  "nivelMinimo": 3,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Dialteruz",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Lança da Queda Livre",
+  "nivelMinimo": 12,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Dialteruz",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Botas da Fresta",
+  "nivelMinimo": 20,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Dialteruz",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Colete de Pena e Linho",
+  "nivelMinimo": 7,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Kaymer",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Arco do Vento Cativo",
+  "nivelMinimo": 20,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Kaymer",
+    "valorMinimo": null
+   },
+   {
+    "tipo": "ATRIBUTO",
+    "alvo": "FOR",
+    "valorMinimo": 6
+   }
+  ]
+ },
+ {
+  "nome": "Tinta de Reserva",
+  "nivelMinimo": 3,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Shusai",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Pincel de Osso",
+  "nivelMinimo": 7,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Shusai",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Casaco dos Desenhos Vivos",
+  "nivelMinimo": 20,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Shusai",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Lâmina do Primeiro Corte",
+  "nivelMinimo": 7,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Yliako",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Anel da Veia Aberta",
+  "nivelMinimo": 20,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Yliako",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Colete de Vidros Forrados",
+  "nivelMinimo": 3,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "O Coletor",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Cajado de Três Bocais",
+  "nivelMinimo": 12,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "O Coletor",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Frasco do Segredo Alheio",
+  "nivelMinimo": 20,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "O Coletor",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Bengala de Fita",
+  "nivelMinimo": 3,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Noel",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Casaca do Bom Anfitrião",
+  "nivelMinimo": 7,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Noel",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Anel da Mão Estendida",
+  "nivelMinimo": 20,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Noel",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Besta de Três Válvulas",
+  "nivelMinimo": 12,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Tenart",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Luvas do Ouro Quente",
+  "nivelMinimo": 20,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Tenart",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Óleo Dourado de Lâmina",
+  "nivelMinimo": 3,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Espadart",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Cota de Duelo",
+  "nivelMinimo": 7,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Espadart",
+    "valorMinimo": null
+   },
+   {
+    "tipo": "ATRIBUTO",
+    "alvo": "FOR",
+    "valorMinimo": 5
+   }
+  ]
+ },
+ {
+  "nome": "Espada do Fio Contínuo",
+  "nivelMinimo": 20,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Espadart",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Dardo do Caçador de Asas",
+  "nivelMinimo": 7,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Lonart",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Manto de Cor Nenhuma",
+  "nivelMinimo": 20,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Lonart",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Faixas do Punho Aberto",
+  "nivelMinimo": 12,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Artista Marcial",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Veste de Fio de Aço",
+  "nivelMinimo": 20,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Artista Marcial",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Martelo de Relojoeiro",
+  "nivelMinimo": 3,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Tecnomancer",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Armadura de Rebites Antigos",
+  "nivelMinimo": 12,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Tecnomancer",
+    "valorMinimo": null
+   },
+   {
+    "tipo": "ATRIBUTO",
+    "alvo": "FOR",
+    "valorMinimo": 6
+   }
+  ]
+ },
+ {
+  "nome": "Engrenagem do Mundo Velho",
+  "nivelMinimo": 20,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Tecnomancer",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Cordão da Bainha",
+  "nivelMinimo": 3,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Samurai",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Armadura de Placas Atadas",
+  "nivelMinimo": 7,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Samurai",
+    "valorMinimo": null
+   },
+   {
+    "tipo": "ATRIBUTO",
+    "alvo": "FOR",
+    "valorMinimo": 5
+   }
+  ]
+ },
+ {
+  "nome": "Espada do Saque Único",
+  "nivelMinimo": 20,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Samurai",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Unguento de Escriba",
+  "nivelMinimo": 3,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Enirah",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Vestes de Margem Vermelha",
+  "nivelMinimo": 7,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Enirah",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Livro da Porta Aberta",
+  "nivelMinimo": 20,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Enirah",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Manto das Mãos Quietas",
+  "nivelMinimo": 3,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Lignus",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Flecha de Osso Polido",
+  "nivelMinimo": 7,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Lignus",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Diadema do Gesto Partido",
+  "nivelMinimo": 20,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Lignus",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Couro da Meia-Luz",
+  "nivelMinimo": 3,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Venumbra",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Punhal sem Reflexo",
+  "nivelMinimo": 12,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Venumbra",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Máscara do Rosto Emprestado",
+  "nivelMinimo": 20,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Venumbra",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Anel da Água Parada",
+  "nivelMinimo": 3,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Warlock",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Vestes de Muitos Vultos",
+  "nivelMinimo": 12,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Warlock",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Espelho do Falso Cerco",
+  "nivelMinimo": 20,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Warlock",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Frasco de Água Viva",
+  "nivelMinimo": 3,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Hydroarcanis",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Tridente da Maré Mansa",
+  "nivelMinimo": 12,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Hydroarcanis",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Vestes da Fonte Clara",
+  "nivelMinimo": 20,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Hydroarcanis",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Cordão de Penas Brancas",
+  "nivelMinimo": 3,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Kyrie",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Manoplas da Vigília",
+  "nivelMinimo": 7,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Kyrie",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Armadura da Promessa Mantida",
+  "nivelMinimo": 20,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Kyrie",
+    "valorMinimo": null
+   },
+   {
+    "tipo": "ATRIBUTO",
+    "alvo": "FOR",
+    "valorMinimo": 12
+   }
+  ]
+ },
+ {
+  "nome": "Lâmina de Geada",
+  "nivelMinimo": 3,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Tryfler",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Couro de Inverno",
+  "nivelMinimo": 12,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Tryfler",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Botas do Clarão",
+  "nivelMinimo": 20,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Tryfler",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Mortalha de Cinza",
+  "nivelMinimo": 7,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Ceifador Sombrio",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Foice do Último Convite",
+  "nivelMinimo": 20,
+  "requisitos": [
+   {
+    "tipo": "CLASSE",
+    "alvo": "Ceifador Sombrio",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Anel do Aprendiz",
+  "nivelMinimo": 7,
+  "requisitos": [
+   {
+    "tipo": "RACA",
+    "alvo": "Humano",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Espada da Cidade Murada",
+  "nivelMinimo": 12,
+  "requisitos": [
+   {
+    "tipo": "RACA",
+    "alvo": "Humano",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Armadura dos Mil Remendos",
+  "nivelMinimo": 20,
+  "requisitos": [
+   {
+    "tipo": "RACA",
+    "alvo": "Humano",
+    "valorMinimo": null
+   },
+   {
+    "tipo": "ATRIBUTO",
+    "alvo": "FOR",
+    "valorMinimo": 12
+   }
+  ]
+ },
+ {
+  "nome": "Estandarte da Primeira Cidade",
+  "nivelMinimo": 28,
+  "requisitos": [
+   {
+    "tipo": "RACA",
+    "alvo": "Humano",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Argola de Crista",
+  "nivelMinimo": 3,
+  "requisitos": [
+   {
+    "tipo": "RACA",
+    "alvo": "Karzarcryer",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Garras de Brasa",
+  "nivelMinimo": 7,
+  "requisitos": [
+   {
+    "tipo": "RACA",
+    "alvo": "Karzarcryer",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Couraça de Escama Caída",
+  "nivelMinimo": 12,
+  "requisitos": [
+   {
+    "tipo": "RACA",
+    "alvo": "Karzarcryer",
+    "valorMinimo": null
+   },
+   {
+    "tipo": "ATRIBUTO",
+    "alvo": "FOR",
+    "valorMinimo": 6
+   }
+  ]
+ },
+ {
+  "nome": "Goela de Ferro",
+  "nivelMinimo": 20,
+  "requisitos": [
+   {
+    "tipo": "RACA",
+    "alvo": "Karzarcryer",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Coração do Dragão Adormecido",
+  "nivelMinimo": 28,
+  "requisitos": [
+   {
+    "tipo": "RACA",
+    "alvo": "Karzarcryer",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Correias de Voo",
+  "nivelMinimo": 3,
+  "requisitos": [
+   {
+    "tipo": "RACA",
+    "alvo": "Ikarúz",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Botas de Pena",
+  "nivelMinimo": 7,
+  "requisitos": [
+   {
+    "tipo": "RACA",
+    "alvo": "Ikarúz",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Lança do Céu Claro",
+  "nivelMinimo": 12,
+  "requisitos": [
+   {
+    "tipo": "RACA",
+    "alvo": "Ikarúz",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Manto das Duas Asas",
+  "nivelMinimo": 20,
+  "requisitos": [
+   {
+    "tipo": "RACA",
+    "alvo": "Ikarúz",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Auréola do Céu Partido",
+  "nivelMinimo": 28,
+  "requisitos": [
+   {
+    "tipo": "RACA",
+    "alvo": "Ikarúz",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Argola de Prata Fosca",
+  "nivelMinimo": 3,
+  "requisitos": [
+   {
+    "tipo": "RACA",
+    "alvo": "Hankráz",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Pino do Outro Lado",
+  "nivelMinimo": 7,
+  "requisitos": [
+   {
+    "tipo": "RACA",
+    "alvo": "Hankráz",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Cajado do Plano Vizinho",
+  "nivelMinimo": 12,
+  "requisitos": [
+   {
+    "tipo": "RACA",
+    "alvo": "Hankráz",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Vestes do Meio-Caminho",
+  "nivelMinimo": 20,
+  "requisitos": [
+   {
+    "tipo": "RACA",
+    "alvo": "Hankráz",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Anel do Limiar",
+  "nivelMinimo": 28,
+  "requisitos": [
+   {
+    "tipo": "RACA",
+    "alvo": "Hankráz",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Escudo Gêmeo",
+  "nivelMinimo": 7,
+  "requisitos": [
+   {
+    "tipo": "RACA",
+    "alvo": "Atlas",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Marreta da Pedreira",
+  "nivelMinimo": 12,
+  "requisitos": [
+   {
+    "tipo": "RACA",
+    "alvo": "Atlas",
+    "valorMinimo": null
+   },
+   {
+    "tipo": "ATRIBUTO",
+    "alvo": "FOR",
+    "valorMinimo": 10
+   }
+  ]
+ },
+ {
+  "nome": "Colar de Pedra Bruta",
+  "nivelMinimo": 20,
+  "requisitos": [
+   {
+    "tipo": "RACA",
+    "alvo": "Atlas",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Pilar do Horizonte",
+  "nivelMinimo": 28,
+  "requisitos": [
+   {
+    "tipo": "RACA",
+    "alvo": "Atlas",
+    "valorMinimo": null
+   },
+   {
+    "tipo": "ATRIBUTO",
+    "alvo": "FOR",
+    "valorMinimo": 15
+   }
+  ]
+ },
+ {
+  "nome": "Pele de Caça Noturna",
+  "nivelMinimo": 7,
+  "requisitos": [
+   {
+    "tipo": "RACA",
+    "alvo": "Anakarys",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Garras de Lua Nova",
+  "nivelMinimo": 12,
+  "requisitos": [
+   {
+    "tipo": "RACA",
+    "alvo": "Anakarys",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Presa do Primeiro Bando",
+  "nivelMinimo": 20,
+  "requisitos": [
+   {
+    "tipo": "RACA",
+    "alvo": "Anakarys",
+    "valorMinimo": null
+   }
+  ]
+ },
+ {
+  "nome": "Manto do Grande Predador",
+  "nivelMinimo": 28,
+  "requisitos": [
+   {
+    "tipo": "RACA",
+    "alvo": "Anakarys",
+    "valorMinimo": null
+   }
+  ]
+ }
+]

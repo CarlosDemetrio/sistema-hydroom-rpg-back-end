@@ -32,8 +32,8 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** O Jogador vê só nome e imagem do NPC enquanto o Mestre não libera os números. */
-@DisplayName("NPC visível sem números liberados")
+/** De um NPC o Jogador vê só o nome e as imagens que o Mestre não guardou para si. */
+@DisplayName("NPC: o jogador vê só nome e imagens")
 class NpcVisivelIntegrationTest extends ContratoMvcTestBase {
 
     private static final String[] TRAVADO = {"id", "jogoId", "nome", "isNpc", "jogadorTemAcessoStats",
@@ -76,15 +76,15 @@ class NpcVisivelIntegrationTest extends ContratoMvcTestBase {
     }
 
     @Test
-    @DisplayName("Liberado: o Jogador vê a ficha como antes, na lista e por id")
+    @DisplayName("Liberação individual não abre a ficha: continua só nome e imagem")
     void liberado() throws Exception {
         liberar(npc);
 
         for (Map<String, Object> visto : List.of(naLista(npc), porId(jogador, npc))) {
-            assertThat(preenchidos(visto)).contains("racaNome", "classeNome", "status", "nivel", "descricao",
-                    "avatarImagemId");
+            assertThat(preenchidos(visto)).containsExactlyInAnyOrder(TRAVADO);
         }
-        assertThat(naLista(npc)).containsEntry("jogadorTemAcessoStats", true);
+        como(jogador, get("/api/v1/fichas/{id}/resumo", npc)).andExpect(status().isForbidden());
+        como(mestre, get("/api/v1/fichas/{id}/resumo", npc)).andExpect(status().isOk());
     }
 
     @Test
@@ -103,21 +103,64 @@ class NpcVisivelIntegrationTest extends ContratoMvcTestBase {
     }
 
     @Test
-    @DisplayName("Do NPC visível o Jogador baixa só o avatar e a miniatura")
-    void soOAvatar() throws Exception {
-        for (int vez = 0; vez < 2; vez++) {
-            arquivo(npc, avatar).andExpect(status().isOk());
-            como(jogador, get("/api/v1/fichas/{f}/imagens/{i}/arquivo?tamanho=miniatura", npc, avatar))
+    @DisplayName("Do NPC visível o Jogador vê as imagens, sem texto, e não mexe nelas")
+    void vejaAsImagens() throws Exception {
+        titular(galeria, "{\"titulo\":\"Segredo da imagem\"}");
+
+        List<Map<String, Object>> vistas = imagens(jogador, npc);
+        assertThat(vistas).extracting(i -> i.get("id")).containsExactly(avatar.intValue(), galeria.intValue());
+        assertThat(vistas).allSatisfy(i -> {
+            assertThat(i.get("titulo")).isNull();
+            assertThat(i.get("soDoMestre")).isNull();
+        });
+        assertThat(imagens(mestre, npc)).extracting(i -> i.get("titulo")).contains("Segredo da imagem");
+        for (Long imagem : List.of(avatar, galeria)) {
+            arquivo(npc, imagem).andExpect(status().isOk());
+            como(jogador, get("/api/v1/fichas/{f}/imagens/{i}/arquivo?tamanho=miniatura", npc, imagem))
                     .andExpect(status().isOk());
-            arquivo(npc, galeria).andExpect(status().isForbidden());
-            como(jogador, get("/api/v1/fichas/{f}/imagens", npc)).andExpect(status().isForbidden());
-            como(jogador, delete("/api/v1/fichas/{f}/imagens/{i}", npc, avatar)).andExpect(status().isForbidden());
-            liberar(npc);
+            como(jogador, delete("/api/v1/fichas/{f}/imagens/{i}", npc, imagem)).andExpect(status().isForbidden());
+            como(jogador, put("/api/v1/fichas/{f}/imagens/{i}", npc, imagem).content("{\"soDoMestre\":false}"))
+                    .andExpect(status().isForbidden());
         }
 
         Usuario estranho = criarUsuario("Estranho", "JOGADOR");
         como(estranho, get("/api/v1/fichas/{f}/imagens/{i}/arquivo", npc, avatar))
                 .andExpect(status().isForbidden());
+        como(estranho, get("/api/v1/fichas/{f}/imagens", npc)).andExpect(status().isForbidden());
+    }
+
+    @Test
+    @DisplayName("Imagem só do Mestre não sai em lista, arquivo, miniatura nem avatar")
+    void soDoMestre() throws Exception {
+        titular(avatar, "{\"soDoMestre\":true}");
+        titular(galeria, "{\"soDoMestre\":true}");
+
+        assertThat(imagens(jogador, npc)).isEmpty();
+        assertThat(naLista(npc).get("avatarImagemId")).isNull();
+        assertThat(porId(jogador, npc).get("avatarImagemId")).isNull();
+        for (Long imagem : List.of(avatar, galeria)) {
+            arquivo(npc, imagem).andExpect(status().isNotFound());
+            como(jogador, get("/api/v1/fichas/{f}/imagens/{i}/arquivo?tamanho=miniatura", npc, imagem))
+                    .andExpect(status().isNotFound());
+        }
+        assertThat(imagens(mestre, npc)).extracting(i -> i.get("soDoMestre")).containsExactly(true, true);
+        assertThat(porId(mestre, npc)).containsEntry("avatarImagemId", avatar.intValue());
+
+        titular(galeria, "{\"soDoMestre\":false}");
+        assertThat(imagens(jogador, npc)).extracting(i -> i.get("id")).containsExactly(galeria.intValue());
+    }
+
+    @Test
+    @DisplayName("Em ficha de jogador a marca não vale")
+    void marcaSoEmNpc() throws Exception {
+        Long personagem = ((Number) ler(como(jogador, post("/api/v1/jogos/{j}/fichas", jogo.getId())
+                .content("{\"jogoId\":%d,\"nome\":\"Heroi\"}".formatted(jogo.getId()))), "$.id")).longValue();
+        Long retrato = imagem(personagem, TipoImagem.AVATAR);
+
+        como(jogador, put("/api/v1/fichas/{f}/imagens/{i}", personagem, retrato).content("{\"soDoMestre\":true}"))
+                .andExpect(status().isOk());
+
+        assertThat(imagens(jogador, personagem)).extracting(i -> i.get("soDoMestre")).containsExactly((Object) null);
     }
 
     @Test
@@ -192,10 +235,19 @@ class NpcVisivelIntegrationTest extends ContratoMvcTestBase {
         }
 
         assertThat(consultasNaLista()).isEqualTo(comUm);
-        assertThat(lista(jogador)).filteredOn(f -> Boolean.TRUE.equals(f.get("jogadorTemAcessoStats"))).hasSize(3);
+        assertThat(lista(jogador)).filteredOn(f -> Boolean.TRUE.equals(f.get("jogadorTemAcessoStats"))).isEmpty();
     }
 
     // ==================== apoio ====================
+
+    private void titular(Long imagem, String json) throws Exception {
+        como(mestre, put("/api/v1/fichas/{f}/imagens/{i}", npc, imagem).content(json)).andExpect(status().isOk());
+    }
+
+    private List<Map<String, Object>> imagens(Usuario quem, Long ficha) throws Exception {
+        return JsonPath.read(corpo(como(quem, get("/api/v1/fichas/{f}/imagens", ficha))
+                .andExpect(status().isOk())), "$");
+    }
 
     /** Status e mensagem, com o id trocado por um marcador; o corpo de sucesso entra inteiro. */
     private String pedir(Usuario quem, String metodo, String padrao, long ficha) throws Exception {

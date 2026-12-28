@@ -136,10 +136,7 @@ class TotalCortadoEmZeroIntegrationTest extends ContratoMvcTestBase {
         jdbc.update("INSERT INTO ficha_visibilidades (ficha_id, jogador_id, created_at, updated_at) "
                 + "VALUES (?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)", npc, jogador.getId());
 
-        String doJogador = como(jogador, get("/api/v1/fichas/{f}/resumo", npc)).andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString();
-
-        assertThat(JsonPath.<Integer>read(doJogador, "$.vidaBruta")).isZero();
+        como(jogador, get("/api/v1/fichas/{f}/resumo", npc)).andExpect(status().isForbidden());
         assertThat(JsonPath.<Integer>read(corpo(get("/api/v1/fichas/{f}/resumo", npc)), "$.vidaBruta")).isNegative();
     }
 

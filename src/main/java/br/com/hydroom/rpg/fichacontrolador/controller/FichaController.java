@@ -83,7 +83,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.Function;
+import java.util.stream.Collectors;
 import java.util.function.Predicate;
 
 /**
@@ -126,7 +126,9 @@ public class FichaController {
         var fichas = fichaService.listarComFiltros(jogoId, nome, classeId, racaId, nivel);
         var liberadas = fichaVisibilidadeService.liberadasAoUsuarioAtual(
                 fichas.stream().filter(Ficha::isNpc).map(Ficha::getId).toList());
-        var response = responder(fichas, ficha -> enriquecerComVisibilidade(ficha, liberadas));
+        var response = responder(fichas).stream()
+                .map(r -> r.isNpc() ? paraQuemListou(r, liberadas) : r)
+                .toList();
         return ResponseEntity.ok(response);
     }
 
@@ -765,22 +767,20 @@ public class FichaController {
     }
 
     private List<FichaResponse> responder(List<Ficha> fichas) {
-        return responder(fichas, fichaMapper::toResponse);
-    }
-
-    private List<FichaResponse> responder(List<Ficha> fichas, Function<Ficha, FichaResponse> montar) {
-        Map<Long, Long> avatares = fichaImagemService.avatares(fichas.stream().map(Ficha::getId).toList());
         var titulos = fichaTituloService.nomesExibidos(fichas);
         Map<Long, Boolean> mestreDoJogo = new HashMap<>();
         Predicate<Ficha> mestre = ficha -> mestreDoJogo.computeIfAbsent(
                 ficha.getJogo().getId(), authorizationService::isMestreNoJogo);
+        Map<Long, Ficha> porId = fichas.stream().collect(Collectors.toMap(Ficha::getId, f -> f, (a, b) -> a));
+        Map<Long, Long> avatares = fichaImagemService.avatares(porId.keySet(),
+                id -> !porId.get(id).isNpc() || mestre.test(porId.get(id)));
         // De NPC, só o Mestre sabe que existe um dono
         Predicate<Ficha> mostraDono = ficha -> ficha.ehCompanheiro() && (!ficha.isNpc() || mestre.test(ficha));
         Map<Long, String> donos = fichaService.nomesDasFichas(
                 fichas.stream().filter(mostraDono).map(Ficha::getDonoFichaId).distinct().toList());
         return fichas.stream()
                 .map(ficha -> {
-                    FichaResponse resposta = montar.apply(ficha)
+                    FichaResponse resposta = fichaMapper.toResponse(ficha)
                             .comAvatar(avatares.get(ficha.getId()))
                             .comTitulo(titulos.get(ficha.getId()));
                     // Tags de NPC só para o Mestre do jogo (e o ADMIN)
@@ -795,18 +795,12 @@ public class FichaController {
     }
 
     /**
-     * Enriquece o FichaResponse com o campo jogadorTemAcessoStats para NPCs.
-     * Para fichas de jogadores, jogadorTemAcessoStats fica null.
+     * NPC só chega a esta rota por quem não é o Mestre do jogo: sai o nome e a imagem. O ADMIN com
+     * liberação segue vendo a ficha.
      */
-    private FichaResponse enriquecerComVisibilidade(Ficha ficha, Set<Long> liberadas) {
-        FichaResponse base = fichaMapper.toResponse(ficha);
-        if (!ficha.isNpc()) {
-            return base;
-        }
-        // NPC só chega por esta rota ao Jogador: sem acesso, ele sabe que existe e vê o nome e a imagem
-        if (!liberadas.contains(ficha.getId())) {
-            return base.soNomeEImagem();
-        }
-        return base.comAcessoAosNumeros();
+    private FichaResponse paraQuemListou(FichaResponse resposta, Set<Long> liberadas) {
+        return authorizationService.isAdmin() && liberadas.contains(resposta.id())
+                ? resposta.comAcessoAosNumeros()
+                : resposta.soNomeEImagem();
     }
 }

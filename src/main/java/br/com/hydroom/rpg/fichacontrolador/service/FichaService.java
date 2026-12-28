@@ -378,18 +378,22 @@ public class FichaService {
     }
 
     /**
-     * NPC visível a todos, sem os números liberados para quem pede: o Jogador que participa do jogo
-     * o abre, mas a resposta leva só o nome e a imagem.
+     * NPC visível a todos ou liberado a quem pede: o Jogador que participa do jogo o abre, mas a
+     * resposta leva só o nome e a imagem. O ADMIN com liberação segue vendo a ficha.
      */
     public boolean soVeNomeEImagem(Ficha ficha) {
-        if (!ficha.isNpc() || !ficha.isVisivelGlobalmente()) {
+        if (!ficha.isNpc()) {
             return false;
         }
         Usuario usuarioAtual = getUsuarioAtual();
         Long jogoId = ficha.getJogo().getId();
-        return !jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
-                        jogoId, usuarioAtual.getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO)
-                && !fichaVisibilidadeRepository.existsByFichaIdAndJogadorId(ficha.getId(), usuarioAtual.getId())
+        if (jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                jogoId, usuarioAtual.getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO)) {
+            return false;
+        }
+        boolean liberado = fichaVisibilidadeRepository.existsByFichaIdAndJogadorId(ficha.getId(), usuarioAtual.getId());
+        return (ficha.isVisivelGlobalmente() || liberado)
+                && !(liberado && authorizationService.isAdmin())
                 && authorizationService.participaDoJogo(jogoId, usuarioAtual.getId());
     }
 
@@ -1712,7 +1716,7 @@ public class FichaService {
 
     /**
      * Verifica se o usuário atual pode LER a ficha.
-     * Para NPCs: Mestre vê tudo; Jogadores precisam de FichaVisibilidade ativa.
+     * Para NPCs: só o Mestre (e o ADMIN com liberação).
      */
     private void verificarAcessoLeitura(Ficha ficha) {
         Usuario usuarioAtual = getUsuarioAtual();
@@ -1725,9 +1729,9 @@ public class FichaService {
             return; // Mestre vê tudo
         }
 
-        // NPCs: apenas Jogadores com FichaVisibilidade ativa podem acessar stats
+        // Números de NPC são do Mestre; o ADMIN com liberação segue lendo
         if (ficha.isNpc()) {
-            if (!fichaVisibilidadeRepository.existsByFichaIdAndJogadorId(
+            if (!authorizationService.isAdmin() || !fichaVisibilidadeRepository.existsByFichaIdAndJogadorId(
                     ficha.getId(), usuarioAtual.getId())) {
                 throw new ForbiddenException("Acesso negado: você não tem acesso às estatísticas deste NPC.");
             }

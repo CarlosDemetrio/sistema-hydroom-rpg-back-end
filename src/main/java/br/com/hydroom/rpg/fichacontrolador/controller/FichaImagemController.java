@@ -61,6 +61,9 @@ public class FichaImagemController {
         Long usuarioAtualId = getUsuarioAtualId();
         var imagens = fichaImagemService.listar(fichaId, usuarioAtualId);
         var response = imagens.stream().map(fichaImagemMapper::toResponse).toList();
+        if (fichaImagemService.jogadorVeNpc(fichaId, usuarioAtualId)) {
+            response = response.stream().map(FichaImagemResponse::semTexto).toList();
+        }
         return ResponseEntity.ok(response);
     }
 

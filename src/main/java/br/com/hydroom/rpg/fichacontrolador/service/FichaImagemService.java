@@ -27,6 +27,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.Map;
 import java.util.Collection;
@@ -39,7 +40,8 @@ import java.util.UUID;
  * <p>Regras de acesso:</p>
  * <ul>
  *   <li>MESTRE acessa e opera em qualquer ficha do jogo</li>
- *   <li>JOGADOR acessa apenas a própria ficha (não-NPC)</li>
+ *   <li>JOGADOR opera apenas na própria ficha (não-NPC)</li>
+ *   <li>De um NPC que enxerga, o JOGADOR lê as imagens que não são só do Mestre</li>
  * </ul>
  *
  * <p>Regras de negócio:</p>
@@ -78,16 +80,31 @@ public class FichaImagemService {
      */
     public List<FichaImagem> listar(Long fichaId, Long usuarioAtualId) {
         Ficha ficha = buscarFichaOuLancar(fichaId);
-        verificarAcesso(ficha, usuarioAtualId);
-        return fichaImagemRepository.findByFichaIdOrderByTipoImagemAscOrdemExibicaoAsc(fichaId);
+        boolean comoJogador = jogadorVeNpc(ficha, usuarioAtualId);
+        if (!comoJogador) {
+            verificarAcesso(ficha, usuarioAtualId);
+        }
+        var imagens = fichaImagemRepository.findByFichaIdOrderByTipoImagemAscOrdemExibicaoAsc(fichaId);
+        return comoJogador
+                ? imagens.stream().filter(i -> !Boolean.TRUE.equals(i.getSoDoMestre())).toList()
+                : imagens;
     }
 
-    /** Avatar de cada ficha, por id de ficha, numa consulta só para a lista inteira. */
-    public Map<Long, Long> avatares(Collection<Long> fichaIds) {
+    /** Quem pede é um jogador olhando um NPC que enxerga: recebe as imagens, sem texto nenhum. */
+    public boolean jogadorVeNpc(Long fichaId, Long usuarioAtualId) {
+        return jogadorVeNpc(buscarFichaOuLancar(fichaId), usuarioAtualId);
+    }
+
+    /**
+     * Avatar de cada ficha, por id de ficha, numa consulta só para a lista inteira. O avatar só do
+     * Mestre fica de fora das fichas em que {@code veOsDoMestre} é falso.
+     */
+    public Map<Long, Long> avatares(Collection<Long> fichaIds, Predicate<Long> veOsDoMestre) {
         if (fichaIds.isEmpty()) {
             return Map.of();
         }
         return fichaImagemRepository.findAvatares(fichaIds).stream()
+                .filter(par -> !Boolean.TRUE.equals(par[2]) || veOsDoMestre.test((Long) par[0]))
                 .collect(Collectors.toMap(par -> (Long) par[0], par -> (Long) par[1], (a, b) -> a));
     }
 
@@ -154,7 +171,7 @@ public class FichaImagemService {
         imagem = fichaImagemRepository.save(imagem);
         log.info("Imagem {} adicionada à ficha {} pelo usuário {} (tipo={})",
                 imagem.getId(), fichaId, usuarioAtualId, tipoImagem);
-        avisarImagens(ficha, tipoImagem);
+        avisarImagens(ficha, true);
         return imagem;
     }
 
@@ -176,11 +193,19 @@ public class FichaImagemService {
         verificarPertencimento(imagem, fichaId);
         verificarAcesso(imagem.getFicha(), usuarioAtualId);
 
+        boolean eraVisivel = !Boolean.TRUE.equals(imagem.getSoDoMestre());
         fichaImagemMapper.atualizarEntidade(request, imagem);
+        // Fora de NPC não há de quem esconder
+        if (!imagem.getFicha().isNpc()) {
+            imagem.setSoDoMestre(null);
+        }
 
         imagem = fichaImagemRepository.save(imagem);
         log.info("Imagem {} atualizada na ficha {} pelo usuário {}", imagemId, fichaId, usuarioAtualId);
-        eventos.ficha(imagem.getFicha(), Parte.IMAGENS, "mudou as imagens");
+        // Quem vê o NPC só é avisado do que muda para ele: a ordem, esconder ou mostrar (o título ele não vê)
+        boolean visivel = !Boolean.TRUE.equals(imagem.getSoDoMestre());
+        avisarImagens(imagem.getFicha(),
+                eraVisivel != visivel || visivel && request.ordemExibicao() != null);
         return imagem;
     }
 
@@ -203,7 +228,7 @@ public class FichaImagemService {
         imagem.delete();
         fichaImagemRepository.save(imagem);
         log.info("Imagem {} deletada da ficha {} pelo usuário {}", imagemId, fichaId, usuarioAtualId);
-        avisarImagens(imagem.getFicha(), imagem.getTipoImagem());
+        avisarImagens(imagem.getFicha(), !Boolean.TRUE.equals(imagem.getSoDoMestre()));
     }
 
     /**
@@ -213,8 +238,11 @@ public class FichaImagemService {
         buscarFichaOuLancar(fichaId);
         FichaImagem imagem = buscarImagemOuLancar(imagemId);
         verificarPertencimento(imagem, fichaId);
-        if (!avatarDeNpcVisivel(imagem, usuarioAtualId)) {
+        if (!jogadorVeNpc(imagem.getFicha(), usuarioAtualId)) {
             verificarAcesso(imagem.getFicha(), usuarioAtualId);
+        } else if (Boolean.TRUE.equals(imagem.getSoDoMestre())) {
+            // Para o jogador, a imagem só do Mestre não existe
+            throw new ResourceNotFoundException("Imagem não encontrada: " + imagemId);
         }
 
         return miniatura && imagem.getChaveMiniatura() != null
@@ -232,10 +260,10 @@ public class FichaImagemService {
 
     // ==================== PRIVADOS ====================
 
-    /** Só o avatar avisa quem vê o NPC: a galeria é do Mestre, e o Jogador não deve saber que mudou. */
-    private void avisarImagens(Ficha ficha, TipoImagem tipo) {
-        if (tipo == TipoImagem.AVATAR) {
-            eventos.avatar(ficha, "mudou as imagens");
+    /** Imagem só do Mestre não avisa quem vê o NPC: o Jogador não deve saber que mudou. */
+    private void avisarImagens(Ficha ficha, boolean jogadorVe) {
+        if (jogadorVe) {
+            eventos.imagens(ficha, "mudou as imagens");
         } else {
             eventos.ficha(ficha, Parte.IMAGENS, "mudou as imagens");
         }
@@ -257,13 +285,15 @@ public class FichaImagemService {
         }
     }
 
-    /** O rosto do NPC que o Jogador enxerga na lista; o resto das imagens segue só do Mestre. */
-    private boolean avatarDeNpcVisivel(FichaImagem imagem, Long usuarioId) {
-        Ficha ficha = imagem.getFicha();
-        return imagem.getTipoImagem() == TipoImagem.AVATAR && ficha.isNpc()
+    /** NPC visível a todos ou liberado a quem pede, que participa do jogo e não é o Mestre dele. */
+    private boolean jogadorVeNpc(Ficha ficha, Long usuarioId) {
+        Long jogoId = ficha.getJogo().getId();
+        return ficha.isNpc()
+                && !jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                        jogoId, usuarioId, RoleJogo.MESTRE, StatusParticipante.APROVADO)
                 && (ficha.isVisivelGlobalmente()
                         || fichaVisibilidadeRepository.existsByFichaIdAndJogadorId(ficha.getId(), usuarioId))
-                && authorizationService.participaDoJogo(ficha.getJogo().getId(), usuarioId);
+                && authorizationService.participaDoJogo(jogoId, usuarioId);
     }
 
     private void verificarAcesso(Ficha ficha, Long usuarioAtualId) {

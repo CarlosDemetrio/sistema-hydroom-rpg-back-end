@@ -8,6 +8,7 @@ import br.com.hydroom.rpg.fichacontrolador.dto.response.RegrasJogoResponse;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 import br.com.hydroom.rpg.fichacontrolador.service.AuthorizationService;
 import br.com.hydroom.rpg.fichacontrolador.service.RegrasJogoService;
+import br.com.hydroom.rpg.fichacontrolador.service.mesa.MesaOnlineService;
 import br.com.hydroom.rpg.fichacontrolador.service.RenascimentoVantagensService;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.ExigirRenascimentoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.VantagemComRenascimentoResponse;
@@ -39,12 +40,14 @@ public class RegrasJogoController {
     private final AuthorizationService authorizationService;
     private final TabelaNpcService tabelaNpcService;
     private final RenascimentoVantagensService renascimentoVantagensService;
+    private final MesaOnlineService mesaOnlineService;
 
     @GetMapping
     @PreAuthorize("@authz.isParticipanteNoJogo(#id)")
     @Operation(summary = "Regras do jogo")
     public ResponseEntity<RegrasJogoResponse> buscar(@PathVariable Long id) {
-        return ResponseEntity.ok(regrasJogoService.buscar(id, authorizationService.isMestreNoJogo(id)));
+        return ResponseEntity.ok(regrasJogoService.buscar(id, authorizationService.isMestreNoJogo(id))
+                .comMesa(mesaOnlineService.dicaDeAberta(id)));
     }
 
     @PutMapping

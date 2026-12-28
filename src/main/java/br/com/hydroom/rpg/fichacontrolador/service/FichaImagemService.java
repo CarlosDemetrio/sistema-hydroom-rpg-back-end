@@ -9,6 +9,7 @@ import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.mapper.FichaImagemMapper;
 import br.com.hydroom.rpg.fichacontrolador.model.Ficha;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaImagem;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoImagem;
@@ -17,9 +18,11 @@ import br.com.hydroom.rpg.fichacontrolador.repository.FichaImagemRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaVisibilidadeRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.JogoParticipanteRepository;
+import br.com.hydroom.rpg.fichacontrolador.repository.MesaPresencaRepository;
 import br.com.hydroom.rpg.fichacontrolador.service.imagens.ArquivoDeImagem;
 import br.com.hydroom.rpg.fichacontrolador.service.imagens.ArquivosNaTransacao;
 import br.com.hydroom.rpg.fichacontrolador.service.imagens.ImagemAberta;
+import br.com.hydroom.rpg.fichacontrolador.service.mesa.MesaOnlineService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -42,6 +45,7 @@ import java.util.UUID;
  *   <li>MESTRE acessa e opera em qualquer ficha do jogo</li>
  *   <li>JOGADOR opera apenas na própria ficha (não-NPC)</li>
  *   <li>De um NPC que enxerga, o JOGADOR lê as imagens que não são só do Mestre</li>
+ *   <li>Com a mesa online aberta, o arquivo do avatar de quem está nela abre para quem participa do jogo</li>
  * </ul>
  *
  * <p>Regras de negócio:</p>
@@ -69,6 +73,8 @@ public class FichaImagemService {
     private final ArquivosNaTransacao arquivos;
     private final FichaImagemMapper fichaImagemMapper;
     private final Eventos eventos;
+    private final PartesDoJogoService partes;
+    private final MesaPresencaRepository mesaPresencaRepository;
 
     /**
      * Lista todas as imagens de uma ficha, respeitando controle de acesso.
@@ -248,11 +254,13 @@ public class FichaImagemService {
         buscarFichaOuLancar(fichaId);
         FichaImagem imagem = buscarImagemOuLancar(imagemId);
         verificarPertencimento(imagem, fichaId);
-        if (!jogadorVeNpc(imagem.getFicha(), usuarioAtualId)) {
-            verificarAcesso(imagem.getFicha(), usuarioAtualId);
-        } else if (Boolean.TRUE.equals(imagem.getSoDoMestre())) {
+        if (jogadorVeNpc(imagem.getFicha(), usuarioAtualId)) {
             // Para o jogador, a imagem só do Mestre não existe
-            throw new ResourceNotFoundException("Imagem não encontrada: " + imagemId);
+            if (Boolean.TRUE.equals(imagem.getSoDoMestre())) {
+                throw new ResourceNotFoundException("Imagem não encontrada: " + imagemId);
+            }
+        } else if (!avatarNaMesa(imagem, usuarioAtualId)) {
+            verificarAcesso(imagem.getFicha(), usuarioAtualId);
         }
 
         return miniatura && imagem.getChaveMiniatura() != null
@@ -304,6 +312,17 @@ public class FichaImagemService {
                 && (ficha.isVisivelGlobalmente()
                         || fichaVisibilidadeRepository.existsByFichaIdAndJogadorId(ficha.getId(), usuarioId))
                 && authorizationService.participaDoJogo(jogoId, usuarioId);
+    }
+
+    /** O avatar do personagem de um jogador que está na mesa aberta: quem participa do jogo vê. */
+    private boolean avatarNaMesa(FichaImagem imagem, Long usuarioId) {
+        Ficha ficha = imagem.getFicha();
+        Long jogoId = ficha.getJogo().getId();
+        return imagem.getTipoImagem() == TipoImagem.AVATAR
+                && !ficha.isNpc()
+                && authorizationService.participaDoJogo(jogoId, usuarioId)
+                && partes.ligada(jogoId, ParteDoJogo.MESA_ONLINE)
+                && mesaPresencaRepository.fichaNaMesaAberta(jogoId, ficha.getId(), MesaOnlineService.limiteDeValidade());
     }
 
     private void verificarAcesso(Ficha ficha, Long usuarioAtualId) {

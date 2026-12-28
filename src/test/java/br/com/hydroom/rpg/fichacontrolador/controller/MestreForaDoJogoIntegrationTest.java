@@ -133,6 +133,20 @@ class MestreForaDoJogoIntegrationTest extends ContratoMvcTestBase {
         corpos.put("POST /api/v1/jogos/{jogoId}/condicoes/avancar-rodada",
                 "{\"fichaIds\":[%d],\"acaoId\":\"rodada-banido\"}".formatted(ficha));
         corpos.put("POST /api/v1/jogos/{jogoId}/sessao/encerrar", "{\"atual\":0}");
+        corpos.put("PUT /api/v1/jogos/{jogoId}/mesa/rolagem-livre", "{\"livre\":true}");
+        corpos.put("POST /api/v1/jogos/{jogoId}/mesa/entrar", "{}");
+        corpos.put("POST /api/v1/jogos/{jogoId}/mesa/jogadas",
+                "{\"chave\":\"do-banido-1\",\"tipo\":\"LIVRE\",\"livre\":{\"grupos\":[{\"faces\":20,\"quantos\":1}],\"soma\":0}}");
+        corpos.put("POST /api/v1/jogos/{jogoId}/mesa/jogadas/{id}/mostrar", "{\"visibilidade\":\"ABERTA\"}");
+        corpos.put("POST /api/v1/jogos/{jogoId}/mesa/jogadas/{id}/anular", "{\"motivo\":\"x\"}");
+        corpos.put("POST /api/v1/jogos/{jogoId}/mesa/pedidos",
+                "{\"chave\":\"do-banido-2\",\"fichaIds\":[%d],\"tipo\":\"LIVRE\",\"livre\":{\"grupos\":[{\"faces\":20,\"quantos\":1}],\"soma\":0}}"
+                        .formatted(ficha));
+        corpos.put("POST /api/v1/jogos/{jogoId}/mesa/pedidos/{id}/agora-nao", "{\"fichaId\":%d}".formatted(ficha));
+        corpos.put("PUT /api/v1/jogos/{jogoId}/mesa/quero-rolar", "{\"quer\":true}");
+        corpos.put("POST /api/v1/jogos/{jogoId}/mesa/danos",
+                "{\"acaoId\":\"do-banido-3\",\"fichaId\":%d,\"valor\":1}".formatted(ficha));
+        corpos.put("POST /api/v1/jogos/{jogoId}/mesa/danos/{id}/desfazer", "{\"acaoId\":\"do-banido-4\"}");
         corpos.put("POST /api/v1/jogos/{jogoId}/influencia/sessoes",
                 "{\"data\":\"2026-01-01\",\"personagens\":[{\"fichaId\":%d}]}".formatted(ficha));
         corpos.put("PUT /api/v1/jogos/{jogoId}/influencia/config", "{}");

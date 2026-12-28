@@ -49,6 +49,8 @@ public class PartesDoJogoService {
                         ? !Boolean.TRUE.equals(regras.getInfluenciaLigada())
                         : parte == ParteDoJogo.BADALARES
                         ? !Boolean.TRUE.equals(regras.getBadalaresLigados())
+                        : parte == ParteDoJogo.MESA_ONLINE
+                        ? !Boolean.TRUE.equals(regras.getMesaOnlineLigada())
                         : regras.getPartesDesligadas().contains(parte.name()))
                 .collect(Collectors.toCollection(() -> EnumSet.noneOf(ParteDoJogo.class)));
         return new PartesDoJogo(desligadas, !Boolean.FALSE.equals(regras.getDanoMembroAfetaVidaTotal()),

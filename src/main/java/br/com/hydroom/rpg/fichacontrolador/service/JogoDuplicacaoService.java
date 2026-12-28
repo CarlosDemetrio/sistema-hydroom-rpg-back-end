@@ -205,6 +205,7 @@ public class JogoDuplicacaoService {
                         .influencia(origem.getInfluencia())
                         .conflito(origem.getConflito())
                         .badalaresLigados(origem.getBadalaresLigados())
+                        .mesaOnlineLigada(origem.getMesaOnlineLigada())
                         .etapasRenascimento(religarEtapas(origem.getEtapasRenascimento(), dados))
                         .etapasAscensao(religarEtapas(origem.getEtapasAscensao(), dados))
                         .gloriaPorCiclo(origem.getGloriaPorCiclo())

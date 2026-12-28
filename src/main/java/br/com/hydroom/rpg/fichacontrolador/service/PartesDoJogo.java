@@ -16,7 +16,8 @@ public record PartesDoJogo(Set<ParteDoJogo> desligadas, boolean danoMembroAfetaV
                            EntregaHabilidade entregaHabilidade,
                            boolean jogadoresPassamItens, boolean renascidoCumpreNivelDoItem) {
 
-    public static final PartesDoJogo TUDO = new PartesDoJogo(Set.of(ParteDoJogo.INFLUENCIA, ParteDoJogo.BADALARES), true,
+    public static final PartesDoJogo TUDO = new PartesDoJogo(Set.of(ParteDoJogo.INFLUENCIA, ParteDoJogo.BADALARES,
+            ParteDoJogo.MESA_ONLINE), true,
             ModoCustoVantagem.POR_NIVEL, PapeisDeAtributo.PELA_SIGLA, true, 20,
             EvolucaoCompanheiro.NIVEL_DO_DONO, null, false, false,
             EntregaHabilidade.JOGADOR_ADICIONA, true, true);

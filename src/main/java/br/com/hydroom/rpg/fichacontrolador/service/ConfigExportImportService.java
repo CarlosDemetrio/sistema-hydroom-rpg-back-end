@@ -467,7 +467,9 @@ public class ConfigExportImportService {
 
         PartesDoJogo partes = partesDoJogoService.doJogo(jogoId);
         var regras = new ConfigExportResponse.RegrasExport(
-                partes.desligadas().stream().filter(p -> p != ParteDoJogo.INFLUENCIA && p != ParteDoJogo.BADALARES)
+                partes.desligadas().stream()
+                        .filter(p -> p != ParteDoJogo.INFLUENCIA && p != ParteDoJogo.BADALARES
+                                && p != ParteDoJogo.MESA_ONLINE)
                         .map(Enum::name).sorted().toList(),
                 partes.danoMembroAfetaVidaTotal(),
                 regrasJogoService.faixasDeCarga(jogoId).stream()
@@ -987,6 +989,8 @@ public class ConfigExportImportService {
             // Opcionais: arquivo antigo não as cita entre as desligadas e não pode ligá-las
             partes.remove(ParteDoJogo.INFLUENCIA);
             partes.remove(ParteDoJogo.BADALARES);
+            // A mesa online não viaja no arquivo
+            partes.remove(ParteDoJogo.MESA_ONLINE);
         }
         if (regras.influencia() != null) {
             if (partes == null) {

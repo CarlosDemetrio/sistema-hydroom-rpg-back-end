@@ -5,6 +5,8 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.EvolucaoCompanheiro;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ModoCustoVantagem;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+
 import java.util.Map;
 
 /** {@code usaDanoPorMembro} repete {@code partes.DANO_MEMBRO}: é o nome que a Sessão já lê. */
@@ -21,5 +23,14 @@ public record RegrasJogoResponse(boolean usaDanoPorMembro, boolean danoMembroAfe
                                  boolean danoExcedenteContinua,
                                  EntregaHabilidade entregaHabilidade,
                                  boolean jogadoresPassamItens,
-                                 boolean renascidoCumpreNivelDoItem) {
+                                 boolean renascidoCumpreNivelDoItem,
+                                 /* Só no GET das regras, e com a mesa online ligada */
+                                 @JsonInclude(JsonInclude.Include.NON_NULL) Boolean mesaAberta) {
+
+    public RegrasJogoResponse comMesa(Boolean aberta) {
+        return new RegrasJogoResponse(usaDanoPorMembro, danoMembroAfetaVidaTotal, partes, modoCustoVantagem,
+                atributoVidaId, atributoEssenciaId, atributoCargaId, subirNivelRecupera, dadoTeste,
+                evolucaoCompanheiro, limiteCompanheiros, entradaComAprovacao, danoExcedenteContinua,
+                entregaHabilidade, jogadoresPassamItens, renascidoCumpreNivelDoItem, aberta);
+    }
 }

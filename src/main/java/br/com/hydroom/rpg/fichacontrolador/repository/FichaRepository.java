@@ -286,6 +286,8 @@ public interface FichaRepository extends JpaRepository<Ficha, Long> {
      */
     boolean existsByIdAndJogadorId(Long id, Long jogadorId);
 
+    boolean existsByIdAndJogoId(Long id, Long jogoId);
+
     /**
      * NPCs que o jogador enxerga: os visíveis para todos e os que o Mestre liberou para ele,
      * cada um uma vez (o EXISTS não multiplica linhas).

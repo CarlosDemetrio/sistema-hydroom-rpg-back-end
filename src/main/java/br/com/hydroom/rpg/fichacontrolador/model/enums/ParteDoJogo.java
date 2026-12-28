@@ -23,7 +23,9 @@ public enum ParteDoJogo {
     /** Ao contrário das outras, sem escolha gravada está desligada. */
     INFLUENCIA("A influência está desligada neste jogo."),
     BADALARES("Os Badalares estão desligados neste jogo."),
-    CONFLITO("Os conflitos estão desligados neste jogo.");
+    CONFLITO("Os conflitos estão desligados neste jogo."),
+    /** Sem escolha gravada está desligada. */
+    MESA_ONLINE("A mesa online está desligada neste jogo.");
 
     private final String recusa;
 

@@ -15,6 +15,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -32,6 +33,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -59,7 +61,7 @@ abstract class LigacaoTestBase {
     @MockitoBean private CanalEventos canal;
     @MockitoBean protected ArmazenamentoImagens armazenamento;
 
-    private final List<Envio> envios = new ArrayList<>();
+    private final List<Envio> envios = new CopyOnWriteArrayList<>();
     private final Map<String, String> apelidos = new ConcurrentHashMap<>();
     private MockMvc mockMvc;
 
@@ -106,18 +108,24 @@ abstract class LigacaoTestBase {
 
     /** Faz o pedido, exige sucesso e devolve o corpo. */
     protected String pedir(Usuario quem, AbstractMockHttpServletRequestBuilder<?> pedido) throws Exception {
-        envios.clear();
-        if (!(pedido instanceof AbstractMockMultipartHttpServletRequestBuilder<?>)) {
-            pedido.contentType("application/json");
-        }
-        var resposta = mockMvc.perform(pedido
-                        .with(authentication(new UsernamePasswordAuthenticationToken(quem.getEmail(), null,
-                                List.of(new SimpleGrantedAuthority("ROLE_" + quem.getRole()))))))
-                .andReturn().getResponse();
+        var resposta = responder(quem, pedido);
         assertThat(resposta.getStatus())
                 .as(resposta.getContentAsString(StandardCharsets.UTF_8))
                 .isBetween(200, 299);
         return resposta.getContentAsString(StandardCharsets.UTF_8);
+    }
+
+    /** Faz o pedido e devolve a resposta, seja qual for o status. */
+    protected MockHttpServletResponse responder(Usuario quem, AbstractMockHttpServletRequestBuilder<?> pedido)
+            throws Exception {
+        envios.clear();
+        if (!(pedido instanceof AbstractMockMultipartHttpServletRequestBuilder<?>)) {
+            pedido.contentType("application/json");
+        }
+        return mockMvc.perform(pedido
+                        .with(authentication(new UsernamePasswordAuthenticationToken(quem.getEmail(), null,
+                                List.of(new SimpleGrantedAuthority("ROLE_" + quem.getRole()))))))
+                .andReturn().getResponse();
     }
 
     protected Long id(Usuario quem, AbstractMockHttpServletRequestBuilder<?> pedido) throws Exception {

@@ -220,7 +220,7 @@ class ConfigExportImportServiceIntegrationTest {
 
         PartesDoJogo partes = partesDoJogoService.doJogo(jogoB.getId());
         assertThat(partes.desligadas())
-                .containsExactlyInAnyOrder(ParteDoJogo.ESSENCIA, ParteDoJogo.PESO_CARGA, ParteDoJogo.INFLUENCIA, ParteDoJogo.BADALARES);
+                .containsExactlyInAnyOrder(ParteDoJogo.ESSENCIA, ParteDoJogo.PESO_CARGA, ParteDoJogo.INFLUENCIA, ParteDoJogo.BADALARES, ParteDoJogo.MESA_ONLINE);
         assertThat(partes.danoMembroAfetaVidaTotal()).isFalse();
         assertThat(partes.danoExcedenteContinua()).isTrue();
         assertThat(regrasJogoService.buscar(jogoB.getId()).danoExcedenteContinua()).isTrue();
@@ -245,7 +245,7 @@ class ConfigExportImportServiceIntegrationTest {
         entityManager.clear();
 
         assertThat(partesDoJogoService.doJogo(jogoB.getId()).desligadas())
-                .containsExactlyInAnyOrder(ParteDoJogo.AMEACA, ParteDoJogo.INFLUENCIA, ParteDoJogo.BADALARES);
+                .containsExactlyInAnyOrder(ParteDoJogo.AMEACA, ParteDoJogo.INFLUENCIA, ParteDoJogo.BADALARES, ParteDoJogo.MESA_ONLINE);
         assertThat(partesDoJogoService.doJogo(jogoB.getId()).danoExcedenteContinua()).isTrue();
     }
 

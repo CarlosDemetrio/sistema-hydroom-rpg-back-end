@@ -1095,3 +1095,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - 28/12: FE-230D (737fa9ad, Coleirinho) aceito, 165 testes; ao juntar com o C, apagar pessoas-da-mesa e o spec. Saíra estava parada num ng build travado; avisada.
 - 28/12: FE-226 aceito (Saíra, 628 testes). LOTE 23 juntado: telas fix/fe-juncao-23 8ce0f5ea (FE-225 + FE-226), servidor fix/be-143-acertos d4e7a467. Ensaio com Azulão (tarefa-ensaio23.md). Publicar: servidor e telas juntos.
 - 28/12: dono: "a ficha tem que ficar de fácil acesso" com a mesa aberta. Cardeal (Opus) desenha a troca ficha/mesa do jogador: pacote FE-230E (ONLINE-3E.md), entra sobre o FE-230C e antes de publicar a etapa 3. Pergunta aberta ao dono: aviso de mesa aberta e jogadas num canal do Discord.
+- 28/12: dono achou os dados estranhos: FE-231 com Pintassilgo (Opus), feat/fe-231-dados-bonitos: número de pé e em destaque, dados maiores, sombra. Tiê fica com a conta junta (4d10 (7 + 6 + 1 + 8) + 5).

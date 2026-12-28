@@ -49,10 +49,10 @@ public record FichaResponse(
     /** Só em NPC e companheiro; nulo em ficha de jogador. */
     Boolean semLimiteDePontos
 ) {
-    /** O que o Jogador vê de um NPC sem os números liberados: só o nome, a imagem e o título. */
+    /** O que o Jogador vê de um NPC: o nome e a imagem. */
     public FichaResponse soNomeEImagem() {
         return new FichaResponse(id, jogoId, nome, null, null, null, null, null, null, null, null, null,
-                null, null, null, null, null, isNpc, null, null, null, false, null, null, avatarImagemId, titulo, null,
+                null, null, null, null, null, isNpc, null, null, null, false, null, null, avatarImagemId, null, null,
                 null, null, null, null);
     }
 

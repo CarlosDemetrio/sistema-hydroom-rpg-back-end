@@ -44,12 +44,12 @@ class TagsDeNpcVazamentoTest extends ContratoMvcTestBase {
     }
 
     @Test
-    @DisplayName("O Jogador não recebe o texto, com o NPC visível e com os números liberados")
+    @DisplayName("O Jogador não recebe o texto, com o NPC visível e com liberação individual")
     void jogadorNaoVe() throws Exception {
         semSegredo(jogador);
         como(mestre, post("/api/v1/fichas/{id}/visibilidade", npc)
                 .content("{\"jogadoresIds\":[%d]}".formatted(jogador.getId()))).andExpect(status().isOk());
-        como(jogador, get("/api/v1/fichas/{id}", npc)).andExpect(jsonPath("$.status").isNotEmpty());
+        como(jogador, get("/api/v1/fichas/{id}", npc)).andExpect(jsonPath("$.status").isEmpty());
         semSegredo(jogador);
     }
 

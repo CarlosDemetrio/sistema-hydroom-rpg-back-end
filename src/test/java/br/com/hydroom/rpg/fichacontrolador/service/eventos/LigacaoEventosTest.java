@@ -51,9 +51,24 @@ class LigacaoEventosTest extends LigacaoTestBase {
         novaImagem(npc, "AVATAR");
         assertThat(enviados()).containsExactly(soMestre, quemVe);
 
+        // Quem vê o NPC vê a galeria dele
         Long galeria = novaImagem(npc, "GALERIA");
+        assertThat(enviados()).containsExactly(soMestre, quemVe);
+
+        // Enviada já só para o Mestre, o jogador não fica sabendo
+        id(mestre, multipart("/api/v1/fichas/{f}/imagens", npc)
+                .file(new org.springframework.mock.web.MockMultipartFile("arquivo", "b.png", "image/png",
+                        new byte[]{(byte) 0x89, 'P', 'N', 'G', 13, 10, 26, 10, 0}))
+                .param("tipoImagem", "GALERIA").param("soDoMestre", "true"));
         assertThat(enviados()).containsExactly(soMestre);
-        pedir(mestre, delete("/api/v1/fichas/{f}/imagens/{i}", npc, galeria));
+
+        String url = "/api/v1/fichas/{f}/imagens/{i}";
+        // Esconder avisa, para sair da tela de quem via; depois disso nada dela avisa o jogador
+        pedir(mestre, put(url, npc, galeria).content("{\"soDoMestre\":true}"));
+        assertThat(enviados()).containsExactly(soMestre, quemVe);
+        pedir(mestre, put(url, npc, galeria).content("{\"ordemExibicao\":7}"));
+        assertThat(enviados()).containsExactly(soMestre);
+        pedir(mestre, delete(url, npc, galeria));
         assertThat(enviados()).containsExactly(soMestre);
 
         Long ultimo = novaImagem(npc, "AVATAR");

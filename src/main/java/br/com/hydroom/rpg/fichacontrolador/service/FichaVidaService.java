@@ -918,9 +918,9 @@ public class FichaVidaService {
             return;
         }
 
-        // NPCs: apenas Jogadores com FichaVisibilidade ativa podem acessar stats
+        // Números de NPC são do Mestre; o ADMIN com liberação segue lendo
         if (ficha.isNpc()) {
-            if (!fichaVisibilidadeRepository.existsByFichaIdAndJogadorId(
+            if (!authorizationService.isAdmin() || !fichaVisibilidadeRepository.existsByFichaIdAndJogadorId(
                     ficha.getId(), usuarioAtual.getId())) {
                 throw new ForbiddenException("Acesso negado: você não tem acesso às estatísticas deste NPC.");
             }

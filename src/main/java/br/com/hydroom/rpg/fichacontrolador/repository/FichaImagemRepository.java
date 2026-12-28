@@ -15,8 +15,8 @@ public interface FichaImagemRepository extends JpaRepository<FichaImagem, Long> 
     Optional<FichaImagem> findByFichaIdAndTipoImagem(Long fichaId, TipoImagem tipoImagem);
     long countByFichaId(Long fichaId);
 
-    /** Pares (fichaId, imagemId) do avatar de cada ficha que tem um. */
-    @Query("SELECT i.ficha.id, i.id FROM FichaImagem i WHERE i.ficha.id IN :fichaIds "
+    /** [fichaId, imagemId, soDoMestre] do avatar de cada ficha que tem um. */
+    @Query("SELECT i.ficha.id, i.id, i.soDoMestre FROM FichaImagem i WHERE i.ficha.id IN :fichaIds "
             + "AND i.tipoImagem = br.com.hydroom.rpg.fichacontrolador.model.enums.TipoImagem.AVATAR")
     List<Object[]> findAvatares(@Param("fichaIds") Collection<Long> fichaIds);
 }

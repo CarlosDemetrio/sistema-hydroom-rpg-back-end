@@ -16,5 +16,13 @@ public record FichaImagemResponse(
     TipoImagem tipoImagem,
     Integer ordemExibicao,
     LocalDateTime dataCriacao,
-    LocalDateTime dataUltimaAtualizacao
-) {}
+    LocalDateTime dataUltimaAtualizacao,
+    /** Só para o Mestre; nulo é visível ao jogador. */
+    Boolean soDoMestre
+) {
+    /** O que o Jogador recebe de uma imagem de NPC: o arquivo, sem texto. */
+    public FichaImagemResponse semTexto() {
+        return new FichaImagemResponse(id, fichaId, url, urlMiniatura, null, tipoImagem, ordemExibicao,
+                null, null, null);
+    }
+}

@@ -89,8 +89,7 @@ class SegredoDeVantagemVarreduraTest extends ContratoMvcTestBase {
     @Test void npcComNumerosLiberados() throws Exception {
         entityManager.persist(FichaVisibilidade.builder().ficha(entityManager.getReference(Ficha.class, npc)).jogadorId(jogador.getId()).build());
         assertThat(varrer(jogador)).isEmpty();
-        String combate = corpo(jogador, "/api/v1/fichas/{f}/estado-combate", npc);
-        assertThat(combate).contains("Efeito especial", "1D4");
+        assertThat(status(jogador, get("/api/v1/fichas/{f}/estado-combate", npc))).isEqualTo(403);
         assertThat(corpo(mestre, "/api/v1/fichas/{f}/estado-combate", npc)).contains(SEGREDO);
     }
     @Test void donoMestreAdminNaoPerdem() throws Exception {

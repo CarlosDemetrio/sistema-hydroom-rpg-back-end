@@ -8,7 +8,7 @@ import java.util.List;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record MesaDoJogadorResponse(boolean aberta, String codigo, Boolean rolagemLivre, Boolean entrei,
                                     Boolean queroRolar, List<Pessoa> pessoas, List<Object> chamadas,
-                                    List<Object> jogadas, Boolean temMais) implements EstadoDaMesaResponse {
+                                    List<JogadaResponse> jogadas, Boolean temMais) implements EstadoDaMesaResponse {
 
     public static final MesaDoJogadorResponse FECHADA =
             new MesaDoJogadorResponse(false, null, null, null, null, null, null, null, null);

@@ -3,6 +3,20 @@ package br.com.hydroom.rpg.fichacontrolador.service.mesa;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.mesa.EstadoDaMesaResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.mesa.MesaDoJogadorResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.mesa.MesaDoMestreResponse;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.mesa.JogadaDoJogadorResponse;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.mesa.JogadaDoMestreResponse;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.mesa.JogadaResponse;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.mesa.JogadaSoTotalResponse;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.mesa.JogadasResponse;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.mesa.MesaAnteriorResponse;
+import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
+import br.com.hydroom.rpg.fichacontrolador.model.MesaJogada;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.VisibilidadeJogada;
+import br.com.hydroom.rpg.fichacontrolador.repository.FichaVisibilidadeRepository;
+import br.com.hydroom.rpg.fichacontrolador.repository.MesaJogadaRepository;
+import br.com.hydroom.rpg.fichacontrolador.repository.MesaOnlineRepository;
+import br.com.hydroom.rpg.fichacontrolador.service.PartesDoJogoService;
 import br.com.hydroom.rpg.fichacontrolador.model.Ficha;
 import br.com.hydroom.rpg.fichacontrolador.model.MesaOnline;
 import br.com.hydroom.rpg.fichacontrolador.model.MesaPresenca;
@@ -17,10 +31,12 @@ import br.com.hydroom.rpg.fichacontrolador.service.AuthorizationService;
 import br.com.hydroom.rpg.fichacontrolador.service.JogoService;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.CanalEventos;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -38,7 +54,15 @@ public class MesaLeitura {
     /** A tela escondida fecha o canal sozinha: só conta como fora depois desta folga. */
     private static final Duration FOLGA = Duration.ofMinutes(2);
 
+    private static final int POR_PAGINA = 30;
+    private static final int MESAS_ANTERIORES = 20;
+    private static final String NAO_ENCONTRADA = "Jogada não encontrada.";
+
     private final MesaOnlineService mesaOnlineService;
+    private final MesaOnlineRepository mesaRepository;
+    private final MesaJogadaRepository jogadaRepository;
+    private final FichaVisibilidadeRepository visibilidadeRepository;
+    private final PartesDoJogoService partes;
     private final MesaPresencaRepository presencaRepository;
     private final JogoParticipanteRepository participanteRepository;
     private final UsuarioRepository usuarioRepository;
@@ -66,6 +90,7 @@ public class MesaLeitura {
                 .orElse(null);
         boolean entrei = minha != null;
         boolean queroRolar = entrei && minha.getQuerRolarEm() != null;
+        JogadasResponse pagina = pagina(mesa.getId(), mestre, null, eu);
 
         if (mestre) {
             var pessoas = presentes.stream()
@@ -74,14 +99,118 @@ public class MesaLeitura {
                             p.usuario().getNome(), p.presenca().getQuerRolarEm() != null))
                     .toList();
             return new MesaDoMestreResponse(true, mesa.getCodigo(), mesa.isRolagemLivre(), entrei, queroRolar,
-                    pessoas, List.of(), List.of(), false, List.of());
+                    pessoas, List.of(), pagina.jogadas(), pagina.temMais(),
+                    List.of());
         }
         var pessoas = presentes.stream()
                 .map(p -> new MesaDoJogadorResponse.Pessoa(p.nome(), null, p.usuario().urlDaFotoPequena(),
                         p.mestre(), p.usuario().getId().equals(eu), p.fora()))
                 .toList();
         return new MesaDoJogadorResponse(true, mesa.getCodigo(), mesa.isRolagemLivre(), entrei, queroRolar,
-                pessoas, List.of(), List.of(), false);
+                pessoas, List.of(), pagina.jogadas(), pagina.temMais());
+    }
+
+    /** A jogada como quem pede pode vê-la. */
+    public JogadaResponse jogada(Long jogoId, MesaJogada jogada) {
+        boolean mestre = autorizacao.isMestreNoJogo(jogoId);
+        if (!mestre && jogada.getVisivelEm() == null) {
+            throw new ResourceNotFoundException(NAO_ENCONTRADA);
+        }
+        return paraLeitor(List.of(jogada), mestre, jogoService.getUsuarioAtualId()).getFirst();
+    }
+
+    /** Sem {@code codigo}, a mesa mais recente. */
+    public JogadasResponse jogadas(Long jogoId, String codigo, String antesDe) {
+        partes.exigir(jogoId, ParteDoJogo.MESA_ONLINE);
+        boolean mestre = autorizacao.isMestreNoJogo(jogoId);
+        Long mesaId = (codigo == null
+                ? mesaRepository.findFirstByJogoIdOrderByIdDesc(jogoId)
+                : mesaRepository.findByJogoIdAndCodigo(jogoId, codigo))
+                .map(MesaOnline::getId)
+                .orElse(null);
+        MesaJogada cursor = null;
+        if (antesDe != null) {
+            // O jogador busca só entre as visíveis: a escondida responde como a que não existe
+            cursor = (mestre
+                    ? jogadaRepository.findByIdAndJogoId(antesDe, jogoId)
+                    : jogadaRepository.findByIdAndJogoIdAndVisivelEmIsNotNull(antesDe, jogoId))
+                    .filter(j -> j.getMesaId().equals(mesaId))
+                    .orElseThrow(() -> new ResourceNotFoundException(NAO_ENCONTRADA));
+        }
+        if (mesaId == null) {
+            return new JogadasResponse(List.of(), false);
+        }
+        return pagina(mesaId, mestre, cursor, jogoService.getUsuarioAtualId());
+    }
+
+    /** As que já acabaram, da mais nova para a mais antiga. */
+    public List<MesaAnteriorResponse> anteriores(Long jogoId) {
+        partes.exigir(jogoId, ParteDoJogo.MESA_ONLINE);
+        return mesaRepository.findByJogoIdOrderByIdDesc(jogoId).stream()
+                .filter(mesa -> !MesaOnlineService.valendo(mesa))
+                .limit(MESAS_ANTERIORES)
+                .map(mesa -> new MesaAnteriorResponse(mesa.getCodigo(), mesa.getAbertaEm(),
+                        mesa.getEncerradaEm() != null ? mesa.getEncerradaEm()
+                                : mesa.getUltimaVisivelEm().plusHours(MesaOnlineService.HORAS_SEM_NADA)))
+                .toList();
+    }
+
+    /** Pede uma a mais, que só serve para saber se há mais. */
+    private JogadasResponse pagina(Long mesaId, boolean mestre, MesaJogada cursor, Long eu) {
+        Limit limite = Limit.of(POR_PAGINA + 1);
+        List<MesaJogada> achadas;
+        if (cursor == null) {
+            achadas = mestre ? jogadaRepository.todas(mesaId, limite) : jogadaRepository.visiveis(mesaId, limite);
+        } else {
+            achadas = mestre
+                    ? jogadaRepository.todasAntesDe(mesaId, hora(cursor), cursor.getId(), limite)
+                    : jogadaRepository.visiveisAntesDe(mesaId, cursor.getVisivelEm(), cursor.getId(), limite);
+        }
+        boolean temMais = achadas.size() > POR_PAGINA;
+        return new JogadasResponse(
+                paraLeitor(temMais ? achadas.subList(0, POR_PAGINA) : achadas, mestre, eu), temMais);
+    }
+
+    private List<JogadaResponse> paraLeitor(List<MesaJogada> jogadas, boolean mestre, Long eu) {
+        List<Long> ids = jogadas.stream().map(MesaJogada::getFichaId).filter(Objects::nonNull).distinct().toList();
+        Map<Long, Ficha> fichas = fichaRepository.findAllById(ids).stream()
+                .collect(Collectors.toMap(Ficha::getId, Function.identity()));
+        Set<Long> liberadas = mestre || ids.isEmpty()
+                ? Set.of()
+                : visibilidadeRepository.findFichaIdsLiberadas(eu, ids);
+        return jogadas.stream()
+                .map(j -> {
+                    Ficha ficha = fichas.get(j.getFichaId());
+                    boolean npc = j.isNpc() || ficha != null && ficha.isNpc();
+                    boolean minha = j.getAutorId().equals(eu)
+                            || ficha != null && !ficha.isNpc() && eu.equals(ficha.getJogadorId());
+                    // O nome do NPC é decidido a cada leitura: o Mestre pode revelá-lo ou escondê-lo depois
+                    boolean comNome = j.getNomeDaFicha() != null && (mestre || !npc
+                            || ficha != null && (ficha.isVisivelGlobalmente() || liberadas.contains(ficha.getId())));
+                    String quem = comNome ? j.getNomeDaFicha() : "Mestre";
+                    return mestre ? paraMestre(j, quem, minha) : paraJogador(j, quem, minha);
+                })
+                .toList();
+    }
+
+    private static JogadaResponse paraJogador(MesaJogada j, String quem, boolean minha) {
+        boolean anulada = j.getAnuladaEm() != null;
+        if (j.getVisibilidade() == VisibilidadeJogada.SO_TOTAL) {
+            return new JogadaSoTotalResponse(j.getId(), quem, j.getTotal(), hora(j), true, anulada, j.getMotivo());
+        }
+        return new JogadaDoJogadorResponse(j.getId(), quem, j.getTitulo(), j.getTipo(), j.getDados(), j.getBonus(),
+                j.getAjuste(), j.getTotal(), hora(j), j.isFisico(), j.isSorte(), minha, anulada, j.getMotivo());
+    }
+
+    private static JogadaResponse paraMestre(MesaJogada j, String quem, boolean minha) {
+        return new JogadaDoMestreResponse(j.getId(), quem, j.getTitulo(), j.getTipo(), j.getDados(), j.getBonus(),
+                j.getAjuste(), j.getTotal(), hora(j), j.isFisico(), j.isSorte(), minha, j.getAnuladaEm() != null,
+                j.getMotivo(), j.getVisibilidade(), j.getFichaId(), j.isNpc(), j.getPedidoId());
+    }
+
+    /** A escondida ainda não foi mostrada: o Mestre vê a hora em que rolou. */
+    private static LocalDateTime hora(MesaJogada jogada) {
+        return jogada.getVisivelEm() != null ? jogada.getVisivelEm() : jogada.getCriadaEm();
     }
 
     /** Mestre primeiro, depois a ordem de entrada. */

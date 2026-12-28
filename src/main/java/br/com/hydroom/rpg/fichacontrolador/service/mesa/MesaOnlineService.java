@@ -33,7 +33,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class MesaOnlineService {
 
-    private static final int HORAS_SEM_NADA = 12;
+    static final int HORAS_SEM_NADA = 12;
     private static final String ENCERRADA = "A mesa online está encerrada.";
 
     private final MesaOnlineRepository mesaRepository;
@@ -68,7 +68,7 @@ public class MesaOnlineService {
     /** Para quem vai gravar: trava a mesa e confere de novo se ela continua aberta. */
     @Transactional
     public MesaOnline exigirAbertaComTrava(Long jogoId) {
-        MesaOnline mesa = travar(exigirAberta(jogoId));
+        MesaOnline mesa = travar(exigirAberta(jogoId).getId());
         if (!valendo(mesa)) {
             throw new ConflictException(ENCERRADA);
         }
@@ -109,7 +109,7 @@ public class MesaOnlineService {
         autorizacao.exigirPessoa();
         partes.exigir(jogoId, ParteDoJogo.MESA_ONLINE);
         travarJogo(jogoId);
-        aberta(jogoId).map(this::travar).ifPresent(mesa -> {
+        aberta(jogoId).map(MesaOnline::getId).map(this::travar).ifPresent(mesa -> {
             mesa.setEncerradaEm(agora());
             eventos.mesa(jogoId);
         });
@@ -195,20 +195,20 @@ public class MesaOnlineService {
     }
 
     /** A mesa já pode estar na memória: depois da trava, relê do banco. */
-    private MesaOnline travar(MesaOnline mesa) {
-        MesaOnline travada = mesaRepository.findByIdParaAlterar(mesa.getId())
+    MesaOnline travar(Long mesaId) {
+        MesaOnline travada = mesaRepository.findByIdParaAlterar(mesaId)
                 .orElseThrow(() -> new ConflictException(ENCERRADA));
         entityManager.refresh(travada);
         return travada;
     }
 
-    private static boolean valendo(MesaOnline mesa) {
+    static boolean valendo(MesaOnline mesa) {
         return mesa.getEncerradaEm() == null
                 && mesa.getUltimaVisivelEm().isAfter(agora().minusHours(HORAS_SEM_NADA));
     }
 
     /** No microssegundo do banco: a hora devolvida é igual à relida. */
-    private static LocalDateTime agora() {
+    static LocalDateTime agora() {
         return LocalDateTime.now().truncatedTo(ChronoUnit.MICROS);
     }
 }

@@ -5,6 +5,16 @@ import br.com.hydroom.rpg.fichacontrolador.dto.request.mesa.RolagemLivreRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.mesa.EstadoDaMesaResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.mesa.MesaDoJogadorResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.mesa.MesaDoMestreResponse;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.mesa.AnularJogadaRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.mesa.JogarRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.mesa.MostrarJogadaRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.mesa.JogadaDoJogadorResponse;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.mesa.JogadaDoMestreResponse;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.mesa.JogadaResponse;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.mesa.JogadaSoTotalResponse;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.mesa.JogadasResponse;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.mesa.MesaAnteriorResponse;
+import br.com.hydroom.rpg.fichacontrolador.service.mesa.JogadaDaMesaService;
 import br.com.hydroom.rpg.fichacontrolador.service.mesa.MesaLeitura;
 import br.com.hydroom.rpg.fichacontrolador.service.mesa.MesaOnlineService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -17,19 +27,24 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 /** A mesa online: para jogar à distância. */
 @RestController
 @RequiredArgsConstructor
 @SecurityRequirement(name = "bearer-jwt")
-@Tag(name = "Mesa online", description = "Abrir, encerrar e quem está na mesa")
+@Tag(name = "Mesa online", description = "Abrir, encerrar, quem está na mesa e as jogadas")
 @RequestMapping("/api/v1/jogos/{jogoId}/mesa")
 // Por trás da interface, a imagem nativa não descobre os records sozinha
 @RegisterReflectionForBinding({MesaDoJogadorResponse.class, MesaDoJogadorResponse.Pessoa.class,
-        MesaDoMestreResponse.class, MesaDoMestreResponse.Pessoa.class})
+        MesaDoMestreResponse.class, MesaDoMestreResponse.Pessoa.class, JogadaDoJogadorResponse.class,
+        JogadaDoMestreResponse.class, JogadaSoTotalResponse.class, JogadasResponse.class,
+        MesaAnteriorResponse.class})
 public class MesaOnlineController {
 
     private final MesaOnlineService mesaOnlineService;
     private final MesaLeitura mesaLeitura;
+    private final JogadaDaMesaService jogadaService;
 
     @GetMapping
     @PreAuthorize("@authz.isParticipanteNoJogo(#jogoId)")
@@ -78,5 +93,46 @@ public class MesaOnlineController {
     public ResponseEntity<Void> sair(@PathVariable Long jogoId) {
         mesaOnlineService.sair(jogoId);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/anteriores")
+    @PreAuthorize("@authz.isParticipanteNoJogo(#jogoId)")
+    @Operation(summary = "Mesas que já acabaram")
+    public ResponseEntity<List<MesaAnteriorResponse>> anteriores(@PathVariable Long jogoId) {
+        return ResponseEntity.ok(mesaLeitura.anteriores(jogoId));
+    }
+
+    @GetMapping("/jogadas")
+    @PreAuthorize("@authz.isParticipanteNoJogo(#jogoId)")
+    @Operation(summary = "Jogadas", description = "Sem mesa, a mais recente. Cada um recebe só o que pode ver.")
+    public ResponseEntity<JogadasResponse> jogadas(@PathVariable Long jogoId,
+                                                   @RequestParam(required = false) String mesa,
+                                                   @RequestParam(required = false) String antesDe) {
+        return ResponseEntity.ok(mesaLeitura.jogadas(jogoId, mesa, antesDe));
+    }
+
+    @PostMapping("/jogadas")
+    @PreAuthorize("@authz.isParticipanteNoJogo(#jogoId)")
+    @Operation(summary = "Rolar", description = "A mesma chave devolve a mesma jogada.")
+    public ResponseEntity<JogadaResponse> jogar(
+            @PathVariable Long jogoId, @Valid @RequestBody JogarRequest request) {
+        return ResponseEntity.ok(mesaLeitura.jogada(jogoId, jogadaService.jogar(jogoId, request)));
+    }
+
+    @PostMapping("/jogadas/{id}/mostrar")
+    @PreAuthorize("@authz.isMestreNoJogo(#jogoId)")
+    @Operation(summary = "Mostrar uma jogada (Mestre)")
+    public ResponseEntity<JogadaResponse> mostrar(@PathVariable Long jogoId, @PathVariable String id,
+                                                  @Valid @RequestBody MostrarJogadaRequest request) {
+        return ResponseEntity.ok(
+                mesaLeitura.jogada(jogoId, jogadaService.mostrar(jogoId, id, request.visibilidade())));
+    }
+
+    @PostMapping("/jogadas/{id}/anular")
+    @PreAuthorize("@authz.isMestreNoJogo(#jogoId)")
+    @Operation(summary = "Anular uma jogada (Mestre)")
+    public ResponseEntity<JogadaResponse> anular(@PathVariable Long jogoId, @PathVariable String id,
+                                                 @Valid @RequestBody AnularJogadaRequest request) {
+        return ResponseEntity.ok(mesaLeitura.jogada(jogoId, jogadaService.anular(jogoId, id, request.motivo())));
     }
 }

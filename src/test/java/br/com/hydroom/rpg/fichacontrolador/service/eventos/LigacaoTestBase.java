@@ -33,6 +33,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -60,7 +61,7 @@ abstract class LigacaoTestBase {
     @MockitoBean private CanalEventos canal;
     @MockitoBean protected ArmazenamentoImagens armazenamento;
 
-    private final List<Envio> envios = new ArrayList<>();
+    private final List<Envio> envios = new CopyOnWriteArrayList<>();
     private final Map<String, String> apelidos = new ConcurrentHashMap<>();
     private MockMvc mockMvc;
 

@@ -2,6 +2,7 @@ package br.com.hydroom.rpg.fichacontrolador.service.ia;
 
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.model.Jogo;
+import br.com.hydroom.rpg.fichacontrolador.model.TipoAptidao;
 import br.com.hydroom.rpg.fichacontrolador.model.ia.TipoCadastroIa;
 import br.com.hydroom.rpg.fichacontrolador.repository.JogoRepository;
 import jakarta.persistence.EntityManager;
@@ -62,6 +63,9 @@ class ApoioDosExecutores {
                     "Informe o nome como aparece no jogo");
         }
         List<Long> achados = porTexto(entidade, "nome", jogoId, nome);
+        if (achados.isEmpty() && entidade == TipoAptidao.class) {
+            achados = tipoDeAptidaoSemAcento(jogoId, nome);
+        }
         if (achados.isEmpty() && campoSigla != null) {
             achados = porTexto(entidade, campoSigla, jogoId, nome);
         }
@@ -78,6 +82,16 @@ class ApoioDosExecutores {
                 .setParameter("jogo", jogoId)
                 .setParameter("texto", texto.trim())
                 .getResultList();
+    }
+
+    private List<Long> tipoDeAptidaoSemAcento(Long jogoId, String nome) {
+        return entityManager.createQuery("select e from TipoAptidao e where e.jogo.id = :jogo "
+                        + "and e.deletedAt is null order by e.id", TipoAptidao.class)
+                .setParameter("jogo", jogoId)
+                .getResultStream()
+                .filter(t -> TipoAptidao.mesmoNome(t.getNome(), nome.trim()))
+                .map(TipoAptidao::getId)
+                .toList();
     }
 
     private String sugestao(Class<?> entidade, Long jogoId) {

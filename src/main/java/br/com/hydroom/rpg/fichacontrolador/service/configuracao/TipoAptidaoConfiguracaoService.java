@@ -55,14 +55,15 @@ public class TipoAptidaoConfiguracaoService extends AbstractConfiguracaoService<
 
     @Override
     protected void validarAntesCriar(TipoAptidao configuracao) {
-        validateUniqueNome(configuracao.getNome(), configuracao.getJogo().getId());
+        validateUniqueNome(configuracao.getNome(), configuracao.getJogo().getId(), null);
     }
 
     @Override
     protected void validarAntesAtualizar(TipoAptidao configuracaoExistente, TipoAptidao configuracaoAtualizada) {
         // Validar nome único apenas se mudou
         if (!configuracaoExistente.getNome().equalsIgnoreCase(configuracaoAtualizada.getNome())) {
-            validateUniqueNome(configuracaoAtualizada.getNome(), configuracaoExistente.getJogo().getId());
+            validateUniqueNome(configuracaoAtualizada.getNome(), configuracaoExistente.getJogo().getId(),
+                    configuracaoExistente.getId());
         }
     }
 
@@ -74,14 +75,16 @@ public class TipoAptidaoConfiguracaoService extends AbstractConfiguracaoService<
     }
 
     /**
-     * Valida se já existe um tipo de aptidão com o mesmo nome no jogo.
+     * Valida se já existe outro tipo de aptidão com o mesmo nome no jogo, sem olhar acento nem maiúsculas.
      *
      * @param nome Nome do tipo de aptidão
      * @param jogoId ID do jogo
+     * @param proprioId o tipo que está sendo renomeado; null ao criar
      * @throws ConflictException se nome já existe
      */
-    private void validateUniqueNome(String nome, Long jogoId) {
-        if (repository.existsByJogoIdAndNomeIgnoreCase(jogoId, nome)) {
+    private void validateUniqueNome(String nome, Long jogoId, Long proprioId) {
+        if (repository.findByJogoIdOrderByOrdemExibicao(jogoId).stream()
+                .anyMatch(t -> !t.getId().equals(proprioId) && TipoAptidao.mesmoNome(t.getNome(), nome))) {
             throw new ConflictException("Já existe um tipo de aptidão com o nome '" + nome + "' neste jogo");
         }
     }

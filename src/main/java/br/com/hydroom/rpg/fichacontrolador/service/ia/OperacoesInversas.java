@@ -1,6 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.service.ia;
 
 import br.com.hydroom.rpg.fichacontrolador.dto.request.ia.OperacaoIa;
+import br.com.hydroom.rpg.fichacontrolador.model.TipoAptidao;
 import br.com.hydroom.rpg.fichacontrolador.model.ia.AcaoIa;
 import br.com.hydroom.rpg.fichacontrolador.model.ia.TipoCadastroIa;
 import br.com.hydroom.rpg.fichacontrolador.service.ia.Comparacao.Mudanca;
@@ -13,6 +14,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BiPredicate;
 import java.util.function.ToIntFunction;
 
 /** Monta as operações que devolvem o que uma proposta aplicada mudou. */
@@ -97,7 +99,9 @@ final class OperacoesInversas {
                 nomes.add(dados.path(tipo.getCampoSigla()).asString());
             }
         }
-        return nomes.stream().anyMatch(n -> n.equalsIgnoreCase(operacao.nome().trim())
-                || nomeNovo != null && n.equalsIgnoreCase(nomeNovo.toString().trim()));
+        BiPredicate<String, String> mesmo = tipo == TipoCadastroIa.TIPO_APTIDAO
+                ? TipoAptidao::mesmoNome : String::equalsIgnoreCase;
+        return nomes.stream().anyMatch(n -> mesmo.test(n, operacao.nome().trim())
+                || nomeNovo != null && mesmo.test(n, nomeNovo.toString().trim()));
     }
 }

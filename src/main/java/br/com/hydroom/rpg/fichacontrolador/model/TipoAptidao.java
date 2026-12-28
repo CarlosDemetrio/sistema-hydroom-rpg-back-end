@@ -8,6 +8,9 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
+import java.text.Normalizer;
+import java.util.Locale;
+
 /**
  * Tipo de aptidão (Física, Mental, etc.).
  */
@@ -45,4 +48,13 @@ public class TipoAptidao extends BaseEntity implements ConfiguracaoEntity {
     @Builder.Default
     @Column(name = "ordem_exibicao")
     private Integer ordemExibicao = 0;
+
+    /** "FISICA" é "Física": o nome do tipo casa sem olhar acento nem maiúsculas. */
+    public static boolean mesmoNome(String um, String outro) {
+        return semAcento(um).equals(semAcento(outro));
+    }
+
+    private static String semAcento(String nome) {
+        return Normalizer.normalize(nome, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT);
+    }
 }

@@ -78,6 +78,7 @@ class ItensQueDaoIntegrationTest {
     @Autowired private JogoParticipanteRepository participanteRepository;
     @Autowired private br.com.hydroom.rpg.fichacontrolador.mapper.configuracao.KitConfigMapper kitMapper;
     @Autowired private KitConfigRepository kitRepository;
+    @Autowired private br.com.hydroom.rpg.fichacontrolador.controller.FichaHabilidadeController habilidadeController;
     @Autowired private EntityManager entityManager;
 
     private Usuario mestre;
@@ -638,6 +639,21 @@ class ItensQueDaoIntegrationTest {
                         List.of(), List.of(), false));
 
         assertThat(depois).extracting(FichaHabilidade::getNome).containsExactly("Golpe do anel");
+    }
+
+    @Test
+    @DisplayName("Pôr uma habilidade que o item já dá responde com o nome do item")
+    void umaSoDizOItem() {
+        HabilidadeConfig salto = habilidadeRepository.save(HabilidadeConfig.builder()
+                .jogo(entityManager.getReference(Jogo.class, jogo.getId())).nome("Salto de teste").build());
+        equipar(fichaId, item("Botas", new ItemEfeitoRequest(TipoItemEfeito.DA_HABILIDADE, null, null, null, null,
+                null, null, null, null, null, null, null, null, null, salto.getId(), null, null, null, null)));
+
+        var posta = habilidadeController.adicionar(fichaId,
+                new br.com.hydroom.rpg.fichacontrolador.dto.request.FichaHabilidadeRequest(
+                        salto.getId(), null, null, null, null)).getBody();
+
+        assertThat(posta.pelosItens()).containsExactly("Botas");
     }
 
     @Test

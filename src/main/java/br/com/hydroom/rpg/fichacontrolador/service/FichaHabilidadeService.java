@@ -90,6 +90,8 @@ public class FichaHabilidadeService {
                 ? porDaLista(ficha, request.habilidadeConfigId(), atuais)
                 : criarPropria(ficha, request, atuais);
         eventos.ficha(ficha, Parte.FICHA, "pôs a habilidade " + gravada.nomeVigente());
+        // Preenche o nome dos itens que já dão a mesma
+        itensQueDao.habilidades(fichaId, List.of(gravada));
         return gravada;
     }
 

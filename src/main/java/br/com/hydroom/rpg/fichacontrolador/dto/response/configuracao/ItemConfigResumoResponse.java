@@ -27,5 +27,7 @@ public record ItemConfigResumoResponse(
     String descricao,
     ImagemCadastroResponse imagem,
     List<String> tags,
-    String icone
+    String icone,
+    /** O jogador não pega este item sozinho. Não diz por quê. */
+    boolean soOMestreEntrega
 ) {}

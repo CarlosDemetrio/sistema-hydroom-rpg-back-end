@@ -653,4 +653,25 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
             return t != null && !t.readOnly() && !metodo.isBridge() && metodo.getDeclaringClass() != Object.class;
         });
     }
+
+    @Test
+    @DisplayName("o que o item dá só naquele exemplar é da ficha: não soma versão das regras")
+    void dadivaDoExemplar() throws Exception {
+        Long npc = id(mestre, post("/api/v1/jogos/{j}/npcs", jogo.getId())
+                .content("{\"jogoId\":%d,\"nome\":\"Vilão\"}".formatted(jogo.getId())));
+        Long raridade = umId("raridade_item_configs");
+        Long item = id(mestre, post("/api/v1/fichas/{f}/itens/customizado", npc)
+                .content("{\"nome\":\"Amuleto\",\"raridadeId\":%d,\"peso\":1}".formatted(raridade)));
+        String url = "/api/v1/fichas/{f}/itens/{i}/dadivas";
+        String corpo = "{\"tipo\":\"DA_HABILIDADE\",\"habilidadeNome\":\"Punho\"}";
+        enviados();
+        long antes = versao();
+
+        Long dadiva = id(mestre, post(url, npc, item).content(corpo));
+        pedir(mestre, put(url + "/{d}", npc, item, dadiva).content(corpo));
+        pedir(mestre, delete(url + "/{d}", npc, item, dadiva));
+
+        assertThat(versao()).isEqualTo(antes);
+        assertThat(enviados()).isNotEmpty().allMatch(e -> e.startsWith("ficha"));
+    }
 }

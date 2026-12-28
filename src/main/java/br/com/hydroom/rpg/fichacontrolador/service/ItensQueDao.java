@@ -31,6 +31,9 @@ public class ItensQueDao {
             .comparing(VantagemConfig::getOrdemExibicao, Comparator.nullsLast(Comparator.naturalOrder()))
             .thenComparing(VantagemConfig::getNome);
 
+    /** Os efeitos do item do catálogo e o que o Mestre deu só ao exemplar. */
+    private static final List<String> DE_ONDE_VEM = List.of("join i.itemConfig c join c.efeitos e", "join i.dadivas e");
+
     private final PartesDoJogoService partesDoJogoService;
     private final CondicaoConfigRepository condicaoRepository;
 
@@ -43,8 +46,11 @@ public class ItensQueDao {
     /** A condição emprestada, uma vez só, com os nomes dos itens. */
     public record Condicao(CondicaoConfig condicao, List<String> itens) {}
 
-    /** Um efeito de um item equipado que está valendo. */
-    record Concessao(Long fichaId, String item, ItemEfeito efeito) {}
+    /**
+     * O que um item equipado está dando. {@code origem} é o id do efeito do catálogo ou, no exemplar, o da
+     * linha dele.
+     */
+    record Concessao(Long fichaId, Long itemNaFicha, String item, Dadiva dadiva, long origem, boolean doExemplar) {}
 
     /** O que vem de item tem id negativo: não há linha para subir, baixar, editar ou tirar. */
     public static void recusarSeVemDoItem(Long id) {
@@ -61,8 +67,8 @@ public class ItensQueDao {
     /** O mesmo, sem contar os itens da ficha em {@code semEstes}. */
     Map<Long, Vantagem> vantagens(Long fichaId, Set<Long> semEstes) {
         Map<Long, List<Concessao>> porVantagem = concessoes(fichaId, TipoItemEfeito.DA_VANTAGEM, semEstes).stream()
-                .filter(c -> c.efeito().dadivaOuVazia().getVantagemAlvo() != null)
-                .collect(Collectors.groupingBy(c -> c.efeito().getDadiva().getVantagemAlvo().getId()));
+                .filter(c -> c.dadiva().getVantagemAlvo() != null)
+                .collect(Collectors.groupingBy(c -> c.dadiva().getVantagemAlvo().getId()));
         if (porVantagem.isEmpty()) {
             return Map.of();
         }
@@ -85,7 +91,7 @@ public class ItensQueDao {
                 .forEach(v -> {
                     List<Concessao> dela = porVantagem.get(v.getId());
                     int nivel = dela.stream()
-                            .mapToInt(c -> Objects.requireNonNullElse(c.efeito().getDadiva().getVantagemNivel(), 1))
+                            .mapToInt(c -> Objects.requireNonNullElse(c.dadiva().getVantagemNivel(), 1))
                             .max().orElse(1);
                     vantagens.put(v.getId(), new Vantagem(v, Math.max(1, Math.min(nivel, v.getNivelMaximo())),
                             nomes(dela)));
@@ -131,14 +137,16 @@ public class ItensQueDao {
 
     /** Por ficha, as de todos os personagens do jogo nos status pedidos, numa consulta só dos itens. */
     public Map<Long, List<Condicao>> condicoesDoJogo(Long jogoId, Collection<FichaStatus> status) {
-        List<Object[]> linhas = entityManager.createQuery("""
-                        select i, e from FichaItem i join i.ficha f join i.itemConfig c join c.efeitos e
-                        where f.jogo.id = :jogo and f.status in :status and i.equipado = true and e.tipoEfeito = :tipo
-                        order by f.id, i.id, e.id""", Object[].class)
-                .setParameter("jogo", jogoId)
-                .setParameter("status", status)
-                .setParameter("tipo", TipoItemEfeito.DA_CONDICAO)
-                .getResultList();
+        List<Object[]> linhas = new ArrayList<>();
+        for (String dado : DE_ONDE_VEM) {
+            linhas.addAll(entityManager.createQuery("select i, e from FichaItem i join i.ficha f " + dado
+                            + " where f.jogo.id = :jogo and f.status in :status and i.equipado = true"
+                            + " and e.tipoEfeito = :tipo order by f.id, i.id, e.id", Object[].class)
+                    .setParameter("jogo", jogoId)
+                    .setParameter("status", status)
+                    .setParameter("tipo", TipoItemEfeito.DA_CONDICAO)
+                    .getResultList());
+        }
         List<Concessao> concessoes = valendo(linhas, TipoItemEfeito.DA_CONDICAO, Set.of());
         Map<Long, CondicaoConfig> dadas = condicoesDadas(concessoes);
         Map<Long, List<Condicao>> porFicha = new LinkedHashMap<>();
@@ -150,7 +158,7 @@ public class ItensQueDao {
 
     private Map<Long, CondicaoConfig> condicoesDadas(List<Concessao> concessoes) {
         Set<Long> ids = concessoes.stream()
-                .map(c -> c.efeito().dadivaOuVazia().getCondicaoAlvo())
+                .map(c -> c.dadiva().getCondicaoAlvo())
                 .filter(Objects::nonNull)
                 .map(CondicaoConfig::getId)
                 .collect(Collectors.toSet());
@@ -160,8 +168,8 @@ public class ItensQueDao {
 
     private static List<Condicao> emCondicoes(List<Concessao> concessoes, Map<Long, CondicaoConfig> dadas) {
         return concessoes.stream()
-                .filter(c -> c.efeito().dadivaOuVazia().getCondicaoAlvo() != null)
-                .collect(Collectors.groupingBy(c -> c.efeito().getDadiva().getCondicaoAlvo().getId(),
+                .filter(c -> c.dadiva().getCondicaoAlvo() != null)
+                .collect(Collectors.groupingBy(c -> c.dadiva().getCondicaoAlvo().getId(),
                         LinkedHashMap::new, Collectors.toList()))
                 .entrySet().stream()
                 .map(e -> new Condicao(dadas.get(e.getKey()), nomes(e.getValue())))
@@ -204,15 +212,15 @@ public class ItensQueDao {
         }
         Map<Long, List<Concessao>> porId = new LinkedHashMap<>();
         for (Concessao concessao : concessoes) {
-            Dadiva dadiva = concessao.efeito().dadivaOuVazia();
+            Dadiva dadiva = concessao.dadiva();
             Long id = dadiva.getHabilidadeAlvo() != null ? idDaLista(dadiva.getHabilidadeAlvo().getId())
-                    : idDoEfeito(concessao.efeito().getId());
+                    : idProprio(concessao);
             porId.computeIfAbsent(id, chave -> new ArrayList<>()).add(concessao);
         }
         Ficha ficha = entityManager.find(Ficha.class, fichaId);
         Map<Long, FichaHabilidade> dosItens = new LinkedHashMap<>();
         porId.forEach((id, dela) -> {
-            Dadiva dadiva = dela.getFirst().efeito().getDadiva();
+            Dadiva dadiva = dela.getFirst().dadiva();
             boolean daLista = dadiva.getHabilidadeAlvo() != null;
             dosItens.put(id, FichaHabilidade.builder()
                     .id(id)
@@ -228,13 +236,16 @@ public class ItensQueDao {
         return dosItens;
     }
 
-    /** Id estável e negativo do que não está gravado: -(id * 4 + k), k = 0 da lista, 1 escrita no item. */
+    /**
+     * Id estável e negativo do que não está gravado: -(id * 4 + k), k = 0 da lista, 1 escrita no item do
+     * catálogo, 2 escrita no exemplar.
+     */
     private static long idDaLista(long habilidadeConfigId) {
         return -(habilidadeConfigId * 4);
     }
 
-    private static long idDoEfeito(long itemEfeitoId) {
-        return -(itemEfeitoId * 4 + 1);
+    private static long idProprio(Concessao concessao) {
+        return -(concessao.origem() * 4 + (concessao.doExemplar() ? 2 : 1));
     }
 
     private static FichaVantagem elevada(FichaVantagem gravada, Vantagem doItem) {
@@ -269,25 +280,27 @@ public class ItensQueDao {
         return concessoes.stream().map(Concessao::item).distinct().toList();
     }
 
-    /** Uma consulta só; as partes do jogo só são lidas quando há o que conferir. */
+    /** Uma consulta no catálogo e uma nos exemplares; as partes do jogo só são lidas quando há o que conferir. */
     private List<Concessao> concessoes(Long fichaId, TipoItemEfeito tipo, Set<Long> semEstes) {
-        List<Object[]> linhas = entityManager.createQuery("""
-                        select i, e from FichaItem i join i.itemConfig c join c.efeitos e
-                        where i.ficha.id = :ficha and i.equipado = true and e.tipoEfeito = :tipo
-                        order by i.id, e.id""", Object[].class)
-                .setParameter("ficha", fichaId)
-                .setParameter("tipo", tipo)
-                .getResultList();
+        List<Object[]> linhas = new ArrayList<>();
+        for (String dado : DE_ONDE_VEM) {
+            linhas.addAll(entityManager.createQuery("select i, e from FichaItem i " + dado
+                            + " where i.ficha.id = :ficha and i.equipado = true and e.tipoEfeito = :tipo"
+                            + " order by i.id, e.id", Object[].class)
+                    .setParameter("ficha", fichaId)
+                    .setParameter("tipo", tipo)
+                    .getResultList());
+        }
         return valendo(linhas, tipo, semEstes);
     }
 
-    /** Tira o que a parte desligada cala e o item quebrado. */
+    /** Tira o que a parte desligada cala e o item quebrado; do catálogo e do exemplar, na ordem dos itens. */
     private List<Concessao> valendo(List<Object[]> linhas, TipoItemEfeito tipo, Set<Long> semEstes) {
         if (linhas.isEmpty()) {
             return List.of();
         }
         PartesDoJogo partes = partesDoJogoService.doJogo(
-                ((ItemEfeito) linhas.getFirst()[1]).getItemConfig().getJogo().getId());
+                ((FichaItem) linhas.getFirst()[0]).getFicha().getJogo().getId());
         if (!ligado(partes, tipo)) {
             return List.of();
         }
@@ -297,10 +310,18 @@ public class ItensQueDao {
             FichaItem item = (FichaItem) linha[0];
             boolean quebrado = itemQuebra && item.getDuracaoAtual() != null && item.getDuracaoAtual() == 0;
             if (!quebrado && !semEstes.contains(item.getId())) {
-                concessoes.add(new Concessao(item.getFicha().getId(), item.getNome(), (ItemEfeito) linha[1]));
+                concessoes.add(concessao(item, linha[1]));
             }
         }
+        concessoes.sort(Comparator.comparing(Concessao::itemNaFicha));
         return concessoes;
+    }
+
+    private static Concessao concessao(FichaItem item, Object dado) {
+        boolean doExemplar = dado instanceof FichaItemDadiva;
+        Dadiva dadiva = doExemplar ? ((FichaItemDadiva) dado).dadivaOuVazia() : ((ItemEfeito) dado).dadivaOuVazia();
+        Long origem = doExemplar ? ((FichaItemDadiva) dado).getId() : ((ItemEfeito) dado).getId();
+        return new Concessao(item.getFicha().getId(), item.getId(), item.getNome(), dadiva, origem, doExemplar);
     }
 
     private static boolean ligado(PartesDoJogo partes, TipoItemEfeito tipo) {

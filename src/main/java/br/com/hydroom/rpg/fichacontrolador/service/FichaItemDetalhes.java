@@ -89,7 +89,8 @@ public class FichaItemDetalhes {
                 motivos,
                 base.descricao(),
                 base.imagem(),
-                base.icone()
+                base.icone(),
+                item.getDadivas().stream().map(d -> DadivaDeExemplar.responder(d, visao)).toList()
         );
     }
 }

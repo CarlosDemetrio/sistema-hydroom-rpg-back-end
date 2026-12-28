@@ -36,7 +36,8 @@ public class RegistrosExcluidos {
             AptidaoConfig.class, List.of("aptidao_requisitos.aptidao_config_id"),
             ItemConfig.class, List.of("item_efeitos.item_config_id", "item_requisitos.item_config_id"),
             KitConfig.class, List.of("kit_item.kit_id"),
-            VantagemConfig.class, List.of("vantagem_efeito.vantagem_config_id", "vantagem_pre_requisitos.vantagem_id"),
+            VantagemConfig.class, List.of("vantagem_efeito.vantagem_config_id", "vantagem_pre_requisitos.vantagem_id",
+                    "ficha_item_dadivas.vantagem_alvo_id"),
             ClassePersonagem.class, List.of("classe_bonus.classe_id", "classe_aptidao_bonus.classe_id",
                     "classe_pontos_config.classe_personagem_id", "classe_vantagem_predefinida.classe_personagem_id",
                     "classe_equipamentos_iniciais.classe_id", "dinheiro_inicial.classe_id"),
@@ -46,7 +47,8 @@ public class RegistrosExcluidos {
             NpcDificuldadeConfig.class, List.of("npc_dificuldade_atributo.npc_dificuldade_config_id"),
             CompanheiroModeloConfig.class, List.of("companheiro_modelo_atributo.companheiro_modelo_config_id"),
             CondicaoConfig.class, List.of("condicao_efeitos.condicao_config_id",
-                    "ficha_condicoes.condicao_config_id"));
+                    "ficha_condicoes.condicao_config_id", "ficha_item_dadivas.condicao_alvo_id"),
+            HabilidadeConfig.class, List.of("ficha_item_dadivas.habilidade_alvo_id"));
 
     private final EntityManager entityManager;
 

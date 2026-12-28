@@ -88,4 +88,11 @@ public class FichaItem extends BaseEntity {
     @BatchSize(size = 50)
     @OneToMany(mappedBy = "fichaItem")
     private List<FichaItemEfeito> efeitosProprios = new ArrayList<>();
+
+    @Builder.Default
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    @BatchSize(size = 50)
+    @OneToMany(mappedBy = "fichaItem")
+    private List<FichaItemDadiva> dadivas = new ArrayList<>();
 }

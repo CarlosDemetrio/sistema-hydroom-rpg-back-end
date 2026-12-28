@@ -301,7 +301,8 @@ public record ConfigExportResponse(
             List<@NotNull @Valid VantagemEfeitoExport> efeitos,
             List<@NotNull @Valid PreRequisitoExport> preRequisitos,
             Boolean permiteEscolhaJogador,
-            Integer pontosDevolvidos
+            Integer pontosDevolvidos,
+            Boolean soDeItem
     ) {}
 
     public record ClasseBonusExport(String bonusNome, BigDecimal valorPorNivel) {}
@@ -395,8 +396,16 @@ public record ConfigExportResponse(
             AlvoEfeito alvoFormula,
             String dadoNome,
             Integer dadoFaces,
-            Integer dadoQuantidade
+            Integer dadoQuantidade,
+            String vantagemNome,
+            Integer vantagemNivel,
+            String condicaoNome,
+            /** Da lista do jogo; a escrita só no item vai em {@code habilidadePropria}. */
+            String habilidadeNome,
+            HabilidadePropriaExport habilidadePropria
     ) {}
+
+    public record HabilidadePropriaExport(String nome, String dano, String descricao, Integer custo) {}
 
     public record ItemRequisitoExport(TipoRequisito tipo, String alvo, Integer valorMinimo) {}
 

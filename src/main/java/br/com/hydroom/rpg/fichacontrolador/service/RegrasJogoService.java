@@ -595,7 +595,9 @@ public class RegrasJogoService {
             case INFLUENCIA -> "exists (select 1 from InfluenciaLancamento l "
                     + "where l.fichaId = f.id and l.desfeito = false)";
             case ITENS_QUE_DAO -> "exists (select 1 from FichaItem i join i.itemConfig c join c.efeitos e "
-                    + "where i.ficha = f and i.equipado = true and e.tipoEfeito in (" + TIPOS_QUE_DAO + "))";
+                    + "where i.ficha = f and i.equipado = true and e.tipoEfeito in (" + TIPOS_QUE_DAO + ")) "
+                    + "or exists (select 1 from FichaItem i join i.dadivas d "
+                    + "where i.ficha = f and i.equipado = true)";
             case HABILIDADES, DADO_TESTE, ROLAR_DADOS, COMPANHEIROS, BADALARES, CONFLITO, MESA_ONLINE ->
                     throw new IllegalStateException("A parte não conta fichas");
         };

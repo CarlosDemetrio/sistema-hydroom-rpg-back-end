@@ -34,6 +34,7 @@ public interface FichaItemMapper {
     @Mapping(target = "dados", ignore = true)
     @Mapping(target = "podeEquipar", ignore = true)
     @Mapping(target = "motivos", ignore = true)
+    @Mapping(target = "dadivas", ignore = true)
     @Mapping(target = "descricao", source = "itemConfig.descricao")
     @Mapping(target = "icone", source = "itemConfig.icone")
     @Mapping(target = "imagem", expression = "java(fichaItem.getItemConfig() == null ? null : ImagemCadastroResponse.de("

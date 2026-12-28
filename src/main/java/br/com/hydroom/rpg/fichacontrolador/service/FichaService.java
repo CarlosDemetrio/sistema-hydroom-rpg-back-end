@@ -85,6 +85,7 @@ public class FichaService {
     private final FichaItemRepository fichaItemRepository;
     private final FichaHabilidadeRepository fichaHabilidadeRepository;
     private final FichaItemEfeitoRepository fichaItemEfeitoRepository;
+    private final br.com.hydroom.rpg.fichacontrolador.repository.FichaItemDadivaRepository fichaItemDadivaRepository;
 
     // Repositories de configuração
     private final ConfiguracaoAtributoRepository atributoConfigRepository;
@@ -1707,6 +1708,8 @@ public class FichaService {
                                     .nome(e.getNome())
                                     .build())
                             .toList()));
+            novo.getDadivas().addAll(fichaItemDadivaRepository.saveAll(
+                    itensDeOrigem.get(i).getDadivas().stream().map(d -> d.copiaPara(novo)).toList()));
         }
 
         log.debug("Sub-registros copiados para ficha '{}' (ID: {}): {} atributos, {} aptidões, {} bônus, {} membros, {} prospecções, {} vantagens",

@@ -258,7 +258,8 @@ public class FichaItemService {
                 && (linha.getOrigemKit() == null || !assistenteTroca)
                 && (linha.getNotas() == null || linha.getNotas().isBlank())
                 && Objects.equals(linha.getDuracaoAtual(), peca.getItemConfig().getDuracaoPadrao())
-                && linha.getEfeitosProprios().isEmpty();
+                && linha.getEfeitosProprios().isEmpty()
+                && linha.getDadivas().isEmpty();
     }
 
     /**

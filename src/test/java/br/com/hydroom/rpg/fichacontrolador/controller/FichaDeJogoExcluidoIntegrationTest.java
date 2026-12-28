@@ -170,6 +170,7 @@ class FichaDeJogoExcluidoIntegrationTest {
         if (rota.endsWith("/transferir")) return "{\"fichaDestinoId\":1,\"quantidade\":1}";
         if (rota.endsWith("/durabilidade")) return "{\"decremento\":1}";
         if (rota.contains("/efeitos")) return "{\"alvo\":\"VIDA\",\"valor\":1,\"nome\":\"Bom\"}";
+        if (rota.contains("/dadivas")) return "{\"tipo\":\"DA_HABILIDADE\",\"habilidadeNome\":\"Golpe\"}";
         return "{}";
     }
 

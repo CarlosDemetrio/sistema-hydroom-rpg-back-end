@@ -857,7 +857,7 @@ class FichaVantagemServiceIntegrationTest {
 
         // Act
         List<FichaVantagem> vantagens = fichaVantagemService.listar(ficha.getId());
-        FichaVantagemResponse response = fichaVantagemMapper.toResponse(vantagens.get(0), null, List.of());
+        FichaVantagemResponse response = fichaVantagemMapper.toResponse(vantagens.get(0), null, List.of(), null);
 
         // Assert
         assertThat(response.categoriaNome()).isEqualTo("Combate");
@@ -874,7 +874,7 @@ class FichaVantagemServiceIntegrationTest {
 
         // Act
         List<FichaVantagem> vantagens = fichaVantagemService.listar(ficha.getId());
-        FichaVantagemResponse response = fichaVantagemMapper.toResponse(vantagens.get(0), null, List.of());
+        FichaVantagemResponse response = fichaVantagemMapper.toResponse(vantagens.get(0), null, List.of(), null);
 
         // Assert
         assertThat(response.categoriaNome()).isNull();

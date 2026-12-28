@@ -2,6 +2,7 @@ package br.com.hydroom.rpg.fichacontrolador.config;
 
 import br.com.hydroom.rpg.fichacontrolador.config.defaults.CatalogoPadraoDeItens;
 import br.com.hydroom.rpg.fichacontrolador.config.defaults.DefaultAptidoesProvider;
+import br.com.hydroom.rpg.fichacontrolador.config.defaults.DefaultAtributosProvider;
 import br.com.hydroom.rpg.fichacontrolador.config.defaults.DefaultBonusProvider;
 import br.com.hydroom.rpg.fichacontrolador.config.defaults.DefaultItensProvider;
 import br.com.hydroom.rpg.fichacontrolador.dto.defaults.ItemConfigDefault;
@@ -24,7 +25,7 @@ class CatalogoPorRaridadeTest {
     private static final Pattern ESPECIAL =
             Pattern.compile("(?:^|\\n\\n)Efeito especial · ([^:\\n]{1,40}): ([^\\n]+)");
 
-    /** Nível dos novos (nulo: livre), bônus, vida, essência e aptidão. */
+    /** Atributo mínimo dos novos (nulo: livre), bônus, vida, essência e aptidão. */
     private record Teto(Integer nivel, int bonus, int vida, int essencia, int aptidao) {}
 
     private static final Map<String, Teto> TETOS = Map.of(
@@ -54,12 +55,13 @@ class CatalogoPorRaridadeTest {
     }
 
     @Test
-    @DisplayName("Os 101 Comuns de antes não mudam; os 11 novos são de classe ou raça; nenhum tem efeito especial")
+    @DisplayName("Os 101 Comuns de antes só trocam nível por atributo; os 11 novos são de classe ou raça; nenhum tem efeito especial")
     void comum() {
         var comuns = itens.stream().filter(i -> i.raridadeNome().equals("Comum")).toList();
         assertThat(comuns).allSatisfy(i -> assertThat(i.descricao()).doesNotContain("Efeito especial"));
         assertThat(comuns).filteredOn(i -> anteriores.containsKey(i.nome())).hasSize(101)
-                .allSatisfy(i -> assertThat(i).isEqualTo(anteriores.get(i.nome())));
+                .allSatisfy(i -> assertThat(i).usingRecursiveComparison()
+                        .ignoringFields("nivelMinimo", "requisitos").isEqualTo(anteriores.get(i.nome())));
         assertThat(comuns).filteredOn(i -> !anteriores.containsKey(i.nome())).hasSize(11)
                 .allSatisfy(i -> assertThat(i.requisitos()).as(i.nome())
                         .anyMatch(r -> r.tipo() == TipoRequisito.CLASSE || r.tipo() == TipoRequisito.RACA));
@@ -72,7 +74,7 @@ class CatalogoPorRaridadeTest {
                 && !List.of("Poção", "Munição").contains(i.tipoNome())).isNotEmpty().allSatisfy(i -> {
             Teto teto = TETOS.get(i.raridadeNome());
             if (teto.nivel() != null && !anteriores.containsKey(i.nome())) {
-                assertThat(i.nivelMinimo()).as(i.nome()).isEqualTo(teto.nivel());
+                assertThat(atributo(i)).as(i.nome()).isGreaterThanOrEqualTo(teto.nivel());
             }
             Map<String, Integer> alem = new HashMap<>();
             for (ItemEfeitoDefault e : i.efeitos()) {
@@ -126,13 +128,46 @@ class CatalogoPorRaridadeTest {
     }
 
     @Test
-    @DisplayName("Os 150 de antes só mudam descrição e efeitos")
+    @DisplayName("Os 150 de antes só mudam descrição, efeitos e o nível que virou atributo")
     void antigosPreservados() {
         assertThat(anteriores).hasSize(150);
         assertThat(itens).extracting(ItemConfigDefault::nome).containsAll(anteriores.keySet());
         assertThat(itens).filteredOn(i -> anteriores.containsKey(i.nome())).allSatisfy(i ->
-                assertThat(i).usingRecursiveComparison().ignoringFields("descricao", "efeitos")
+                assertThat(i).usingRecursiveComparison().ignoringFields("descricao", "efeitos", "nivelMinimo", "requisitos")
                         .isEqualTo(anteriores.get(i.nome())));
+    }
+
+    @Test
+    @DisplayName("Nenhum item pronto pede nível; o que pedia passa a pedir um atributo, no mínimo desse valor")
+    void nivelViraAtributo() {
+        var siglas = new DefaultAtributosProvider().get().stream().map(c -> c.getAbreviacao()).toList();
+        var porNome = itens.stream().collect(Collectors.toMap(ItemConfigDefault::nome, Function.identity()));
+
+        assertThat(itens).allSatisfy(i -> assertThat(i.nivelMinimo()).as(i.nome()).isLessThanOrEqualTo(1));
+        assertThat(itens).flatExtracting(ItemConfigDefault::requisitos)
+                .filteredOn(r -> r.tipo() == TipoRequisito.ATRIBUTO || r.tipo() == TipoRequisito.NIVEL)
+                .isNotEmpty().allSatisfy(r -> assertThat(siglas).contains(r.alvo()));
+        assertThat(CatalogoPadraoDeItens.itensPorNivel()).hasSize(202).allSatisfy(antes -> {
+            var agora = porNome.get(antes.nome());
+            var atributos = agora.requisitos().stream().filter(r -> r.tipo() == TipoRequisito.ATRIBUTO).toList();
+            assertThat(agora.requisitos()).as(antes.nome()).containsAll(antes.requisitos().stream()
+                    .filter(r -> r.tipo() != TipoRequisito.ATRIBUTO).toList());
+            if (agora.tipoNome().equals("Poção")) {
+                assertThat(atributos).as(antes.nome()).isEmpty();
+                return;
+            }
+            var pedia = antes.requisitos().stream().filter(r -> r.tipo() == TipoRequisito.ATRIBUTO).findFirst();
+            assertThat(atributos).as(antes.nome()).singleElement().satisfies(r -> {
+                assertThat(r.valorMinimo()).isEqualTo(
+                        Math.max(antes.nivelMinimo(), pedia.map(p -> p.valorMinimo()).orElse(0)));
+                pedia.ifPresent(p -> assertThat(r.alvo()).isEqualTo(p.alvo()));
+            });
+        });
+    }
+
+    private static int atributo(ItemConfigDefault item) {
+        return item.requisitos().stream().filter(r -> r.tipo() == TipoRequisito.ATRIBUTO)
+                .mapToInt(r -> r.valorMinimo()).max().orElse(0);
     }
 
     @Test

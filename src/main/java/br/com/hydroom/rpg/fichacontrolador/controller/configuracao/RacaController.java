@@ -2,6 +2,7 @@ package br.com.hydroom.rpg.fichacontrolador.controller.configuracao;
 
 import br.com.hydroom.rpg.fichacontrolador.service.VisibilidadeDeVantagens;
 import br.com.hydroom.rpg.fichacontrolador.service.VisibilidadeDeVantagens.Visao;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ValorBonusRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.CreateRacaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.RacaPontosConfigRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.RacaVantagemPreDefinidaRequest;
@@ -215,6 +216,16 @@ public class RacaController {
                 configuracaoService.adicionarBonusAtributo(id, request.atributoId(), request.bonus())
             )
         );
+    }
+
+    @PutMapping("/{id}/bonus-atributos/{bonusAtributoId}")
+    @PreAuthorize("hasRole('MESTRE') and @authz.mestreDe('RACA', #id)")
+    @Operation(summary = "Mudar o bônus de atributo de uma raça (Apenas MESTRE)")
+    public ResponseEntity<RacaBonusAtributoResponse> mudarBonusAtributo(
+            @PathVariable Long id, @PathVariable Long bonusAtributoId,
+            @Valid @RequestBody ValorBonusRequest request) {
+        return ResponseEntity.ok(mapper.toBonusAtributoResponse(
+            configuracaoService.mudarBonusAtributo(id, bonusAtributoId, request.bonus())));
     }
 
     @DeleteMapping("/{id}/bonus-atributos/{bonusAtributoId}")

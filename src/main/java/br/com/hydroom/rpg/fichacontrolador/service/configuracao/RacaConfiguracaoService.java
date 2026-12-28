@@ -21,6 +21,7 @@ import br.com.hydroom.rpg.fichacontrolador.exception.CampoForaDaRegraException;
 import br.com.hydroom.rpg.fichacontrolador.service.AvaliadorAparencia;
 import br.com.hydroom.rpg.fichacontrolador.service.ImagemDeCadastroService;
 import lombok.extern.slf4j.Slf4j;
+import org.hibernate.Hibernate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -227,6 +228,21 @@ public class RacaConfiguracaoService extends AbstractConfiguracaoService<Raca, C
         recalculoFichas.recalcular(raca.getJogo().getId());
         eventos.regras(raca.getJogo().getId());
         return salvo;
+    }
+
+    @Transactional
+    public RacaBonusAtributo mudarBonusAtributo(Long racaId, Long bonusAtributoId, Integer bonus) {
+        RacaBonusAtributo rba = bonusAtributoRepository.findById(bonusAtributoId)
+            .orElseThrow(() -> new ResourceNotFoundException("RacaBonusAtributo", bonusAtributoId));
+        if (!rba.getRaca().getId().equals(racaId)) {
+            throw new ValidationException("Bônus de atributo não pertence à raça informada.");
+        }
+        Long jogoId = rba.getRaca().getJogo().getId();
+        rba.setBonus(bonus);
+        Hibernate.initialize(rba.getAtributo()); // a resposta leva o nome, já fora da transação
+        recalculoFichas.recalcular(jogoId);
+        eventos.regras(jogoId);
+        return rba;
     }
 
     public List<RacaBonusAtributo> listarBonusAtributo(Long racaId) {

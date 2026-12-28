@@ -1,6 +1,10 @@
 package br.com.hydroom.rpg.fichacontrolador.service.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
+import br.com.hydroom.rpg.fichacontrolador.model.Ficha;
+import br.com.hydroom.rpg.fichacontrolador.model.FichaAptidao;
+import br.com.hydroom.rpg.fichacontrolador.model.FichaBonus;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.configuracao.ClasseResponse;
@@ -409,5 +413,50 @@ class ClasseSubRecursosIntegrationTest {
         assertThat(responses).hasSize(1);
         assertThat(responses.get(0).bonusConfig()).hasSize(1);
         assertThat(responses.get(0).aptidaoBonus()).hasSize(1);
+    }
+
+    // =========================================================================
+    // mudar o valor
+    // =========================================================================
+
+    @Test
+    @DisplayName("mudar o valor do bônus e da aptidão chega à ficha, inclusive de 3 para 0")
+    void deveMudarOValorERecalcularAFicha() {
+        Ficha ficha = Ficha.builder().jogo(jogo).classe(classe).nome("Herói").nivel(4).build();
+        entityManager.persist(ficha);
+        FichaBonus noBonus = FichaBonus.builder().ficha(ficha).bonusConfig(bonus).build();
+        FichaAptidao naAptidao = FichaAptidao.builder().ficha(ficha).aptidaoConfig(aptidao).build();
+        entityManager.persist(noBonus);
+        entityManager.persist(naAptidao);
+        Long doBonus = classeService.adicionarBonus(classe.getId(), bonus.getId(), BigDecimal.ONE).getId();
+        Long daAptidao = classeService.adicionarAptidaoBonus(classe.getId(), aptidao.getId(), 3).getId();
+
+        for (int valor : new int[]{5, 0}) {
+            classeService.mudarAptidaoBonus(classe.getId(), daAptidao, valor);
+            entityManager.flush();
+            entityManager.clear();
+            assertThat(entityManager.find(FichaAptidao.class, naAptidao.getId()).getClasse()).isEqualTo(valor);
+        }
+        classeService.mudarBonus(classe.getId(), doBonus, new BigDecimal("2"));
+        entityManager.flush();
+        entityManager.clear();
+
+        assertThat(entityManager.find(FichaBonus.class, noBonus.getId()).getClasse()).isEqualTo(8);
+    }
+
+    @Test
+    @DisplayName("bônus de outra classe e valor zero por nível são recusados ao mudar")
+    void deveRecusarMudancaInvalida() {
+        Long doBonus = classeService.adicionarBonus(classe.getId(), bonus.getId(), BigDecimal.ONE).getId();
+        Long daAptidao = classeService.adicionarAptidaoBonus(classe.getId(), aptidao.getId(), 3).getId();
+        ClassePersonagem outra = classeService.criar(ClassePersonagem.builder()
+                .jogo(jogo).nome("Outra " + counter.getAndIncrement()).build());
+
+        assertThrows(ValidationException.class,
+                () -> classeService.mudarBonus(outra.getId(), doBonus, BigDecimal.TEN));
+        assertThrows(ValidationException.class,
+                () -> classeService.mudarAptidaoBonus(outra.getId(), daAptidao, 1));
+        assertThrows(BusinessException.class,
+                () -> classeService.mudarBonus(classe.getId(), doBonus, new BigDecimal("0.0")));
     }
 }

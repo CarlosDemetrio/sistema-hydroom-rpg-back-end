@@ -41,7 +41,11 @@ public final class CatalogoPadraoDeItens {
     public record KitDeAventureiro(String nome, String descricao, String icone, int ordemExibicao,
                                    List<Linha> pecas) {}
 
+    /** Como o item pronto saiu quando ainda pedia nível: é com isso que se sabe se o Mestre mexeu nele. */
+    public record ItemPorNivel(String nome, int nivelMinimo, List<ItemRequisitoDefault> requisitos) {}
+
     private static final String CAMINHO = "defaults/itens-padrao.json";
+    private static final String CAMINHO_POR_NIVEL = "defaults/itens-por-nivel.json";
     private static final String CAMINHO_ANTERIOR = "defaults/itens-padrao-anterior.json";
     private static final String CAMINHO_DOS_KITS = "defaults/kits-padrao.json";
 
@@ -68,6 +72,10 @@ public final class CatalogoPadraoDeItens {
         return KitsLidos.KITS;
     }
 
+    public static List<ItemPorNivel> itensPorNivel() {
+        return PorNivelLidos.ITENS;
+    }
+
     private static final class Lido {
         static final Arquivo ARQUIVO = carregar();
     }
@@ -75,6 +83,19 @@ public final class CatalogoPadraoDeItens {
     private static final class AnterioresLidos {
         static final List<ItemConfigDefault> ITENS = ler(CAMINHO_ANTERIOR, Arquivo.class).itens().stream()
                 .map(CatalogoPadraoDeItens::paraDefault).toList();
+    }
+
+    /** Item da primeira versão do catálogo, que só pedia nível. {@code alvo} nulo: passa a não pedir nada. */
+    public record ItemDaPrimeiraVersao(String nome, int nivelMinimo, String alvo) {}
+
+    public static List<ItemDaPrimeiraVersao> itensDaPrimeiraVersao() {
+        return PorNivelLidos.PRIMEIRA;
+    }
+
+    private static final class PorNivelLidos {
+        static final List<ItemPorNivel> ITENS = List.of(ler(CAMINHO_POR_NIVEL, ItemPorNivel[].class));
+        static final List<ItemDaPrimeiraVersao> PRIMEIRA = List.of(
+                ler("defaults/itens-da-primeira-versao-por-nivel.json", ItemDaPrimeiraVersao[].class));
     }
 
     private static final class KitsLidos {

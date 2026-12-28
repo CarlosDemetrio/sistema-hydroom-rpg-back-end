@@ -125,6 +125,8 @@ public class JogoDuplicacaoService {
                 .habilidadesProntasEm(java.time.LocalDateTime.now())
                 .classesRaciaisProntasEm(jogoOrigem.getClassesRaciaisProntasEm())
                 .classesComunsRetiradasEm(jogoOrigem.getClassesComunsRetiradasEm())
+                .itensPorAtributoEm(jogoOrigem.getItensPorAtributoEm())
+                .kitAntigoTrocadoEm(jogoOrigem.getKitAntigoTrocadoEm())
                 .build();
         novoJogo = jogoRepository.save(novoJogo);
         log.info("Novo jogo criado: ID={}, nome='{}'", novoJogo.getId(), novoJogo.getNome());

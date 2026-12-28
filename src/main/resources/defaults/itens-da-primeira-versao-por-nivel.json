@@ -1,0 +1,77 @@
+[
+ {
+  "nome": "Espada Longa +2",
+  "nivelMinimo": 5,
+  "alvo": "FOR"
+ },
+ {
+  "nome": "Machado Grande",
+  "nivelMinimo": 3,
+  "alvo": "FOR"
+ },
+ {
+  "nome": "Arco Longo",
+  "nivelMinimo": 2,
+  "alvo": "AGI"
+ },
+ {
+  "nome": "Arco Longo +1",
+  "nivelMinimo": 4,
+  "alvo": "AGI"
+ },
+ {
+  "nome": "Cajado Arcano +1",
+  "nivelMinimo": 3,
+  "alvo": "INT"
+ },
+ {
+  "nome": "Camisão de Malha",
+  "nivelMinimo": 2,
+  "alvo": "FOR"
+ },
+ {
+  "nome": "Cota de Escamas",
+  "nivelMinimo": 3,
+  "alvo": "FOR"
+ },
+ {
+  "nome": "Cota de Malha",
+  "nivelMinimo": 4,
+  "alvo": "FOR"
+ },
+ {
+  "nome": "Meia Placa",
+  "nivelMinimo": 5,
+  "alvo": "FOR"
+ },
+ {
+  "nome": "Placa Completa",
+  "nivelMinimo": 7,
+  "alvo": "FOR"
+ },
+ {
+  "nome": "Escudo Enfeitiçado +1",
+  "nivelMinimo": 3,
+  "alvo": "VIG"
+ },
+ {
+  "nome": "Anel da Força +1",
+  "nivelMinimo": 5,
+  "alvo": "FOR"
+ },
+ {
+  "nome": "Anel de Proteção +1",
+  "nivelMinimo": 5,
+  "alvo": "VIG"
+ },
+ {
+  "nome": "Manto de Elvenkind",
+  "nivelMinimo": 7,
+  "alvo": "AGI"
+ },
+ {
+  "nome": "Poção de Cura Superior",
+  "nivelMinimo": 3,
+  "alvo": null
+ }
+]

@@ -3,6 +3,7 @@ package br.com.hydroom.rpg.fichacontrolador.service;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CreateFichaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarJogoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.FichaHabilidadeRequest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.HabilidadesEmLoteRequest;
 import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
@@ -257,6 +258,75 @@ class FichaHabilidadeIntegrationTest {
         assertThat(lista).extracting(FichaHabilidade::nomeVigente).containsExactly("Corte", "Grito");
         assertThat(lista).extracting(FichaHabilidade::custoVigente).containsExactly(3, 2);
         assertThat(lista.get(0).getHabilidadeConfig().getId()).isEqualTo(corte.getId());
+    }
+
+    @Test
+    @DisplayName("Lote é só do Mestre; id de outro jogo não grava nenhuma; passar de 50 é recusado")
+    void loteRecusas() {
+        assertThatThrownBy(() -> service.porEmLote(ficha.getId(), lote(List.of(corte.getId()), false)))
+                .isInstanceOf(ForbiddenException.class);
+
+        autenticarComo(mestre);
+        Jogo outro = jogoService.criarJogo(CriarJogoRequest.builder().nome("Outro " + UUID.randomUUID()).build());
+        Long deFora = noCadastro(outro, "Voo", null, 1).getId();
+        recusa(() -> service.porEmLote(ficha.getId(), lote(List.of(corte.getId(), deFora), false, propria("Grito"))),
+                "Essa habilidade não é deste jogo.");
+        assertThat(service.listar(ficha.getId())).isEmpty();
+
+        var cinquenta = java.util.stream.IntStream.rangeClosed(1, 50).mapToObj(i -> propria("H" + i))
+                .toArray(HabilidadesEmLoteRequest.Propria[]::new);
+        recusa(() -> service.porEmLote(ficha.getId(), lote(List.of(corte.getId()), false, cinquenta)),
+                "A ficha já tem 50 habilidades.");
+    }
+
+    @Test
+    @DisplayName("Lote: guardar no jogo cria no cadastro e liga; nome que o jogo já tem dá 409")
+    void loteGuardaNoJogo() {
+        autenticarComo(mestre);
+        var guardada = new HabilidadesEmLoteRequest.Propria(" Grito ", "medo", "alto", 0, true);
+
+        service.porEmLote(ficha.getId(), lote(List.of(), false, guardada, propria("Só dele")));
+        sincronizar();
+        service.porEmLote(ficha.getId(), lote(List.of(), false, guardada, propria("SÓ DELE")));
+        sincronizar();
+
+        var lista = service.listar(ficha.getId());
+        assertThat(lista).extracting(FichaHabilidade::nomeVigente).containsExactly("Grito", "Só dele");
+        assertThat(lista.get(0).daPropriaFicha()).isFalse();
+        assertThat(lista.get(0).getHabilidadeConfig().getClasseIds()).isEmpty();
+        assertThat(lista.get(0).getHabilidadeConfig().getNivelMinimo()).isNull();
+        assertThat(lista.get(1).daPropriaFicha()).isTrue();
+
+        assertThatThrownBy(() -> service.porEmLote(ficha.getId(), lote(List.of(), false,
+                new HabilidadesEmLoteRequest.Propria("corte", null, null, null, true))))
+                .isInstanceOf(ConflictException.class);
+    }
+
+    @Test
+    @DisplayName("Lote: sem soEstas nada sai; com soEstas sai a da lista e a própria fica")
+    void loteSoEstas() {
+        autenticarComo(mestre);
+        Long voo = noCadastro(jogo, "Voo", null, 1).getId();
+        service.porEmLote(ficha.getId(), lote(List.of(corte.getId()), false, propria("Grito")));
+        service.porEmLote(ficha.getId(), lote(List.of(voo), false));
+        sincronizar();
+        assertThat(service.listar(ficha.getId())).extracting(FichaHabilidade::nomeVigente)
+                .containsExactly("Corte", "Grito", "Voo");
+
+        var resultado = service.porEmLote(ficha.getId(), lote(List.of(voo), true));
+        sincronizar();
+        assertThat(resultado).extracting(FichaHabilidade::getId).hasSize(2);
+        assertThat(service.listar(ficha.getId())).extracting(FichaHabilidade::nomeVigente)
+                .containsExactly("Grito", "Voo");
+    }
+
+    private static HabilidadesEmLoteRequest lote(List<Long> ids, boolean soEstas,
+                                                 HabilidadesEmLoteRequest.Propria... proprias) {
+        return new HabilidadesEmLoteRequest(ids, List.of(proprias), soEstas);
+    }
+
+    private static HabilidadesEmLoteRequest.Propria propria(String nome) {
+        return new HabilidadesEmLoteRequest.Propria(nome, null, null, null, false);
     }
 
     private void partesDesligadas(Set<String> partes) {

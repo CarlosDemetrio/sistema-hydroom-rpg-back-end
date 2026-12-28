@@ -25,10 +25,10 @@ class DefaultItensProviderTest {
             .collect(Collectors.toMap(ItemConfigDefault::nome, Function.identity()));
 
     @Test
-    @DisplayName("338 itens de nomes únicos, com tipo e raridade existentes")
+    @DisplayName("302 itens de nomes únicos, com tipo e raridade existentes")
     void itensValidos() {
-        assertThat(itens.getItens()).hasSize(338);
-        assertThat(porNome).hasSize(338);
+        assertThat(itens.getItens()).hasSize(302);
+        assertThat(porNome).hasSize(302);
         assertThat(itens.getTipos()).hasSize(32);
         assertThat(itens.getItens()).extracting(ItemConfigDefault::tipoNome)
                 .isSubsetOf(itens.getTipos().stream().map(TipoItemConfigDefault::nome).toList());

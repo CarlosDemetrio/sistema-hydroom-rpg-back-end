@@ -53,6 +53,8 @@ public class NativeHintsRegistrar implements RuntimeHintsRegistrar {
                 CatalogoPadraoDeItens.Efeito.class, CatalogoPadraoDeItens.Kit.class,
                 CatalogoPadraoDeItens.Linha.class, CatalogoPadraoDeItens.KitDeAventureiro.class,
                 CatalogoPadraoDeItens.KitDeAventureiro[].class, ItemRequisitoDefault.class,
+                CatalogoPadraoDeItens.ItemPorNivel.class, CatalogoPadraoDeItens.ItemPorNivel[].class,
+                CatalogoPadraoDeItens.ItemDaPrimeiraVersao.class, CatalogoPadraoDeItens.ItemDaPrimeiraVersao[].class,
                 DefaultHabilidadesProvider.Arquivo.class, DefaultHabilidadesProvider.Habilidade.class,
                 DefaultClassesProntasProvider.Arquivo.class, DefaultClassesProntasProvider.Classe.class,
                 DefaultClassesProntasProvider.Pontos.class, DefaultClassesProntasProvider.Bonus.class,

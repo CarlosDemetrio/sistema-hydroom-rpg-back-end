@@ -2,6 +2,7 @@ package br.com.hydroom.rpg.fichacontrolador.config;
 
 import br.com.hydroom.rpg.fichacontrolador.repository.JogoRepository;
 import br.com.hydroom.rpg.fichacontrolador.service.ConteudoProntoService;
+import br.com.hydroom.rpg.fichacontrolador.service.KitAntigoService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.ApplicationArguments;
@@ -19,6 +20,7 @@ public class ConteudoProntoRunner implements ApplicationRunner {
 
     private final JogoRepository jogoRepository;
     private final ConteudoProntoService conteudo;
+    private final KitAntigoService kitAntigo;
 
     @Override
     public void run(ApplicationArguments args) {
@@ -45,6 +47,30 @@ public class ConteudoProntoRunner implements ApplicationRunner {
             }
         } catch (Exception e) {
             log.error("Classes comuns NÃO retiradas de nenhum jogo, tenta na próxima subida", e);
+        }
+        try {
+            for (Long jogoId : jogoRepository.findSemItensPorAtributo()) {
+                try {
+                    log.info("Jogo {}: {} item(ns) passaram a pedir atributo no lugar do nível", jogoId,
+                            conteudo.trocarNivelPorAtributo(jogoId));
+                } catch (Exception e) {
+                    log.error("Jogo {}: itens NÃO trocados de nível para atributo, tenta na próxima subida",
+                            jogoId, e);
+                }
+            }
+        } catch (Exception e) {
+            log.error("Nível de item NÃO trocado por atributo em nenhum jogo, tenta na próxima subida", e);
+        }
+        try {
+            for (Long jogoId : jogoRepository.findSemKitAntigoTrocado()) {
+                try {
+                    log.info("Jogo {}: kit antigo trocado em {} linha(s) de ficha", jogoId, kitAntigo.trocar(jogoId));
+                } catch (Exception e) {
+                    log.error("Jogo {}: kit antigo NÃO trocado, tenta na próxima subida", jogoId, e);
+                }
+            }
+        } catch (Exception e) {
+            log.error("Kit antigo NÃO trocado em nenhum jogo, tenta na próxima subida", e);
         }
     }
 }

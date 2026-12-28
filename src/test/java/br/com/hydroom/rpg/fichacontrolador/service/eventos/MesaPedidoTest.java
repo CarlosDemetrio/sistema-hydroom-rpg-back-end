@@ -117,6 +117,9 @@ class MesaPedidoTest extends LigacaoTestBase {
         assertThat(JsonPath.<String>read(doDonoLe, "$.chamadas[0].tipo")).isEqualTo("APTIDAO");
         assertThat(JsonPath.<Integer>read(doDonoLe, "$.chamadas[0].configId")).isEqualTo(aptidao.intValue());
 
+        assertThat(JsonPath.<String>read(doMestre, "$.pedidos[0].tipo")).isEqualTo("APTIDAO");
+        assertThat(JsonPath.<Integer>read(doMestre, "$.pedidos[0].configId")).isEqualTo(aptidao.intValue());
+
         assertThat(JsonPath.<Integer>read(doMestre, "$.pedidos[0].dificuldade")).isEqualTo(15);
         assertThat(JsonPath.<String>read(doMestre, "$.pedidos[0].respostas[0].nome")).isEqualTo("Aria");
         assertThat(JsonPath.<String>read(doMestre, "$.pedidos[0].respostas[0].situacao")).isEqualTo("ESPERANDO");

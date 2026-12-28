@@ -186,7 +186,8 @@ public class MesaLeitura {
             if (!esperando && completas++ >= CHAMADAS_COMPLETAS) {
                 continue;
             }
-            lista.add(new PedidoResponse(p.getId(), p.getTitulo(), p.getAjuste(), p.getDificuldade(), p.getCriadoEm(),
+            lista.add(new PedidoResponse(p.getId(), p.getTitulo(), p.getTipo(), p.getConfigId(), p.getLivre(),
+                    p.getAjuste(), p.getDificuldade(), p.getCriadoEm(),
                     dele.stream()
                             .map(r -> new PedidoResponse.Resposta(r.getFichaId(),
                                     nomes.getOrDefault(r.getFichaId(), "Personagem"), r.getSituacao(), r.getJogadaId()))

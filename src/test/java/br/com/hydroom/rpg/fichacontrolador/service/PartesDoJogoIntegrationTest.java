@@ -109,7 +109,7 @@ class PartesDoJogoIntegrationTest {
     void jogoNovoTudoLigado() {
         for (ParteDoJogo parte : ParteDoJogo.values()) {
             // Os Badalares são ferramenta opcional: nascem desligados
-            assertThat(partes.ligada(jogo.getId(), parte)).as(parte.name()).isEqualTo(parte != ParteDoJogo.BADALARES);
+            assertThat(partes.ligada(jogo.getId(), parte)).as(parte.name()).isEqualTo(parte != ParteDoJogo.BADALARES && parte != ParteDoJogo.MESA_ONLINE);
         }
         assertThat(partes.doJogo(jogo.getId()).danoMembroAfetaVidaTotal()).isTrue();
         assertThat(regrasRepository.findByJogoId(jogo.getId()))

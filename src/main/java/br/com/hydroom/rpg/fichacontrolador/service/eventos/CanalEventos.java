@@ -11,6 +11,7 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.io.IOException;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -45,6 +46,8 @@ public class CanalEventos {
     }
 
     private final Map<String, List<Canal>> abertos = new ConcurrentHashMap<>();
+    /** Quando caiu o último canal de cada conta. */
+    private final Map<String, Instant> caiuEm = new ConcurrentHashMap<>();
     private final ScheduledExecutorService fio = new ScheduledThreadPoolExecutor(1, tarefa -> {
         Thread thread = new Thread(tarefa, "eventos-sse");
         thread.setDaemon(true);
@@ -73,6 +76,7 @@ public class CanalEventos {
             }
             return atuais;
         });
+        caiuEm.remove(email);
         // Fora do compute: encerrar chama de volta o remover, que mexe no mesmo mapa
         sobrando.forEach(antigo -> antigo.saida().complete());
         return saida;
@@ -86,6 +90,15 @@ public class CanalEventos {
     /** Quem tem canal aberto agora. Para as métricas, que só publicam a contagem. */
     public Set<String> conectados() {
         return Set.copyOf(abertos.keySet());
+    }
+
+    /** Sem canal há pelo menos {@code tempo}. A tela escondida fecha o canal em 30 s: por isso há folga. */
+    public boolean foraHa(String email, Duration tempo) {
+        if (abertos.containsKey(email)) {
+            return false;
+        }
+        Instant caiu = caiuEm.get(email);
+        return caiu == null || caiu.isBefore(Instant.now().minus(tempo));
     }
 
     void enviar(Collection<String> emails, Evento evento) {
@@ -147,7 +160,11 @@ public class CanalEventos {
     private void remover(String email, Canal canal) {
         abertos.computeIfPresent(email, (chave, canais) -> {
             canais.remove(canal);
-            return canais.isEmpty() ? null : canais;
+            if (canais.isEmpty()) {
+                caiuEm.put(email, Instant.now());
+                return null;
+            }
+            return canais;
         });
     }
 

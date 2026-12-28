@@ -57,7 +57,7 @@ public class RegrasJogoService {
     private static final Set<Integer> DADOS = Set.of(4, 6, 8, 10, 12, 20);
     /** Só mudam a tela: não entram em conta nenhuma nem guardam nada na ficha. */
     private static final Set<ParteDoJogo> SO_DE_TELA = Set.of(ParteDoJogo.DADO_TESTE, ParteDoJogo.ROLAR_DADOS,
-            ParteDoJogo.BADALARES, ParteDoJogo.CONFLITO);
+            ParteDoJogo.BADALARES, ParteDoJogo.CONFLITO, ParteDoJogo.MESA_ONLINE);
 
     /** Ligar ou desligar não recalcula ficha nenhuma. */
     private static final Set<ParteDoJogo> SEM_RECALCULO = Stream
@@ -104,7 +104,9 @@ public class RegrasJogoService {
                 partes.dadoTeste(), partes.evolucaoCompanheiro(), partes.limiteCompanheiros(),
                 partes.entradaComAprovacao(), partes.danoExcedenteContinua(),
                 partes.entregaHabilidade(), partes.jogadoresPassamItens(),
-                partes.renascidoCumpreNivelDoItem());
+                partes.renascidoCumpreNivelDoItem(),
+                // A dica da mesa aberta é posta pelo controller: este retrato também vai no pacote guardado
+                null);
     }
 
     /** Recalcula as fichas só quando algo mudou de fato. */
@@ -204,6 +206,11 @@ public class RegrasJogoService {
             desligadas.remove(ParteDoJogo.BADALARES.name());
             if (ligar.contains(ParteDoJogo.BADALARES) || desligar.contains(ParteDoJogo.BADALARES)) {
                 regras.setBadalaresLigados(ligar.contains(ParteDoJogo.BADALARES));
+            }
+            // A mesa online também tem coluna própria e nasce desligada
+            desligadas.remove(ParteDoJogo.MESA_ONLINE.name());
+            if (ligar.contains(ParteDoJogo.MESA_ONLINE) || desligar.contains(ParteDoJogo.MESA_ONLINE)) {
+                regras.setMesaOnlineLigada(ligar.contains(ParteDoJogo.MESA_ONLINE));
             }
             regras.setPartesDesligadas(desligadas);
             if (mudaVida) {
@@ -580,7 +587,7 @@ public class RegrasJogoService {
             case RENASCIMENTO -> "f.renascimentos > 0 or coalesce(f.ascensoes, 0) > 0";
             case INFLUENCIA -> "exists (select 1 from InfluenciaLancamento l "
                     + "where l.fichaId = f.id and l.desfeito = false)";
-            case HABILIDADES, DADO_TESTE, ROLAR_DADOS, COMPANHEIROS, BADALARES, CONFLITO ->
+            case HABILIDADES, DADO_TESTE, ROLAR_DADOS, COMPANHEIROS, BADALARES, CONFLITO, MESA_ONLINE ->
                     throw new IllegalStateException("A parte não conta fichas");
         };
     }
@@ -597,7 +604,7 @@ public class RegrasJogoService {
             case CONDICOES -> "As condições deixam de contar e ficam guardadas.";
             case RENASCIMENTO -> "Os dados da escada somem. O que já conta na ficha fica.";
             case INFLUENCIA -> "Os níveis somem das telas. Os lançamentos ficam guardados.";
-            case HABILIDADES, DADO_TESTE, ROLAR_DADOS, COMPANHEIROS, BADALARES, CONFLITO ->
+            case HABILIDADES, DADO_TESTE, ROLAR_DADOS, COMPANHEIROS, BADALARES, CONFLITO, MESA_ONLINE ->
                     throw new IllegalStateException("A parte não conta fichas");
         };
     }

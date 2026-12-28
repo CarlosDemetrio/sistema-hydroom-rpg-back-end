@@ -147,7 +147,7 @@ class JogoDuplicacaoServiceIntegrationTest {
         entityManager.clear();
 
         PartesDoJogo partes = partesDoJogoService.doJogo(novo.getId());
-        assertThat(partes.desligadas()).containsExactlyInAnyOrder(ParteDoJogo.PROSPECCAO, ParteDoJogo.INFLUENCIA, ParteDoJogo.BADALARES);
+        assertThat(partes.desligadas()).containsExactlyInAnyOrder(ParteDoJogo.PROSPECCAO, ParteDoJogo.INFLUENCIA, ParteDoJogo.BADALARES, ParteDoJogo.MESA_ONLINE);
         assertThat(partes.danoMembroAfetaVidaTotal()).isFalse();
         assertThat(partes.danoExcedenteContinua()).isTrue();
     }

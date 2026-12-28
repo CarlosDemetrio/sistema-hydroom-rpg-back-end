@@ -7,6 +7,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.UsuarioStatus;
 import br.com.hydroom.rpg.fichacontrolador.service.UsuarioAdminService;
+import br.com.hydroom.rpg.fichacontrolador.service.eventos.CanalEventos;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -17,6 +18,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import java.net.URI;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -28,6 +30,7 @@ class CanalEventosHttpTest extends EventosHttpTestBase {
     @Autowired private Eventos eventos;
     @Autowired private PlatformTransactionManager transactionManager;
     @Autowired private UsuarioAdminService usuarioAdminService;
+    @Autowired private CanalEventos canalEventos;
 
     @Test
     @DisplayName("Dez canais por conta: o décimo primeiro fecha o mais antigo")
@@ -83,6 +86,28 @@ class CanalEventosHttpTest extends EventosHttpTestBase {
             assertThat(doOutro.proximo()).contains("\"tipo\":\"jogo\"");
             assertThat(doOutro.encerrou(1)).as("o outro continua").isFalse();
         }
+    }
+
+    @Test
+    @DisplayName("Fora há um tempo: só quem não tem canal, e o último caiu antes da folga")
+    void foraHa() throws Exception {
+        Usuario pessoa = usuario("Tela escondida");
+        Duration folga = Duration.ofMinutes(2);
+        assertThat(canalEventos.foraHa(pessoa.getEmail(), folga)).as("nunca abriu").isTrue();
+        String cookie = entrar(pessoa);
+
+        try (Canal celular = abrirCanal(cookie)) {
+            assertThat(canalEventos.foraHa(pessoa.getEmail(), Duration.ZERO)).as("com canal").isFalse();
+            sair(cookie);
+            assertThat(celular.encerrou()).isTrue();
+        }
+        long fim = System.currentTimeMillis() + 5_000;
+        while (!canalEventos.foraHa(pessoa.getEmail(), Duration.ZERO) && System.currentTimeMillis() < fim) {
+            Thread.sleep(50);
+        }
+
+        assertThat(canalEventos.foraHa(pessoa.getEmail(), Duration.ZERO)).as("caiu").isTrue();
+        assertThat(canalEventos.foraHa(pessoa.getEmail(), folga)).as("caiu agora há pouco").isFalse();
     }
 
     @Test

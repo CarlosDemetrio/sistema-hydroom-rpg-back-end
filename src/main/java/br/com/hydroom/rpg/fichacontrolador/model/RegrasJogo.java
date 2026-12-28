@@ -92,6 +92,10 @@ public class RegrasJogo extends BaseEntity {
     @Column(name = "badalares_ligados")
     private Boolean badalaresLigados;
 
+    /** Nulo é desligada. */
+    @Column(name = "mesa_online_ligada")
+    private Boolean mesaOnlineLigada;
+
     /** Nulo é NIVEL_DO_DONO. */
     @Enumerated(EnumType.STRING)
     @Column(name = "evolucao_companheiro", length = 20)

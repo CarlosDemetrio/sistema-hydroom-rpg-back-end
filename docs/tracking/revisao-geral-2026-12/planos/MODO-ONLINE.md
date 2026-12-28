@@ -27,6 +27,11 @@ Substitui a recomendação do medalhão como destino final; o medalhão continua
 
 Bonequinho sai das etapas 1 a 3: até lá, imagem do personagem, foto da conta ou iniciais.
 
+## Voz: Discord (dono, 28/12)
+> "não teremos voz no nosso sistema, usaremos discord para isso"
+
+Decisão final. Por isso não há UDP nem WebRTC: continua o SSE, sobre TCP. Medido em 28/12, daqui: respostas entre 0,2 e 0,7 s.
+
 ## Em resumo
 - **O presencial continua sendo o normal.** O Mestre abre a mesa online quando precisa e encerra quando acaba. Fechada, nada muda.
 - **O servidor sorteia o dado**, e todos recebem o mesmo resultado. Ninguém rola de novo escondido.

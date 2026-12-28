@@ -144,6 +144,9 @@ class MestreForaDoJogoIntegrationTest extends ContratoMvcTestBase {
                         .formatted(ficha));
         corpos.put("POST /api/v1/jogos/{jogoId}/mesa/pedidos/{id}/agora-nao", "{\"fichaId\":%d}".formatted(ficha));
         corpos.put("PUT /api/v1/jogos/{jogoId}/mesa/quero-rolar", "{\"quer\":true}");
+        corpos.put("POST /api/v1/jogos/{jogoId}/mesa/danos",
+                "{\"acaoId\":\"do-banido-3\",\"fichaId\":%d,\"valor\":1}".formatted(ficha));
+        corpos.put("POST /api/v1/jogos/{jogoId}/mesa/danos/{id}/desfazer", "{\"acaoId\":\"do-banido-4\"}");
         corpos.put("POST /api/v1/jogos/{jogoId}/influencia/sessoes",
                 "{\"data\":\"2026-01-01\",\"personagens\":[{\"fichaId\":%d}]}".formatted(ficha));
         corpos.put("PUT /api/v1/jogos/{jogoId}/influencia/config", "{}");

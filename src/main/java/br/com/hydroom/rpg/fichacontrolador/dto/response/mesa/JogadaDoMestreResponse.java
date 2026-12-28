@@ -14,5 +14,6 @@ public record JogadaDoMestreResponse(String id, String quem, String titulo, Tipo
                                      List<DadoDaJogada> dados, int bonus, int ajuste, int total,
                                      LocalDateTime em, boolean fisico, boolean sorte, boolean minha,
                                      boolean anulada, String motivo, VisibilidadeJogada visibilidade,
-                                     Long fichaId, boolean npc, String pedidoId) implements JogadaResponse {
+                                     Long fichaId, boolean npc, String pedidoId,
+                                     List<DanoResponse> danos) implements JogadaResponse {
 }

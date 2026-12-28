@@ -16,6 +16,11 @@ import br.com.hydroom.rpg.fichacontrolador.model.MesaPedidoResposta;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.SituacaoDaChamada;
 import br.com.hydroom.rpg.fichacontrolador.repository.MesaPedidoRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.MesaPedidoRespostaRepository;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.mesa.DanoResponse;
+import br.com.hydroom.rpg.fichacontrolador.model.FichaAcaoSessao;
+import br.com.hydroom.rpg.fichacontrolador.model.MesaDano;
+import br.com.hydroom.rpg.fichacontrolador.repository.FichaAcaoSessaoRepository;
+import br.com.hydroom.rpg.fichacontrolador.repository.MesaDanoRepository;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.model.MesaJogada;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
@@ -71,6 +76,8 @@ public class MesaLeitura {
     private final MesaOnlineRepository mesaRepository;
     private final MesaJogadaRepository jogadaRepository;
     private final MesaPedidoRepository pedidoRepository;
+    private final MesaDanoRepository danoRepository;
+    private final FichaAcaoSessaoRepository acaoRepository;
     private final MesaPedidoRespostaRepository respostaRepository;
     private final FichaVisibilidadeRepository visibilidadeRepository;
     private final PartesDoJogoService partes;
@@ -238,6 +245,7 @@ public class MesaLeitura {
         Set<Long> liberadas = mestre || ids.isEmpty()
                 ? Set.of()
                 : visibilidadeRepository.findFichaIdsLiberadas(eu, ids);
+        Map<String, List<DanoResponse>> danos = mestre ? danos(jogadas) : Map.of();
         return jogadas.stream()
                 .map(j -> {
                     Ficha ficha = fichas.get(j.getFichaId());
@@ -248,7 +256,9 @@ public class MesaLeitura {
                     boolean comNome = j.getNomeDaFicha() != null && (mestre || !npc
                             || ficha != null && (ficha.isVisivelGlobalmente() || liberadas.contains(ficha.getId())));
                     String quem = comNome ? j.getNomeDaFicha() : "Mestre";
-                    return mestre ? paraMestre(j, quem, minha) : paraJogador(j, quem, minha);
+                    return mestre
+                            ? paraMestre(j, quem, minha, danos.getOrDefault(j.getId(), List.of()))
+                            : paraJogador(j, quem, minha);
                 })
                 .toList();
     }
@@ -262,10 +272,24 @@ public class MesaLeitura {
                 j.getAjuste(), j.getTotal(), hora(j), j.isFisico(), j.isSorte(), minha, anulada, j.getMotivo());
     }
 
-    private static JogadaResponse paraMestre(MesaJogada j, String quem, boolean minha) {
+    private static JogadaResponse paraMestre(MesaJogada j, String quem, boolean minha,
+                                             List<DanoResponse> danos) {
         return new JogadaDoMestreResponse(j.getId(), quem, j.getTitulo(), j.getTipo(), j.getDados(), j.getBonus(),
                 j.getAjuste(), j.getTotal(), hora(j), j.isFisico(), j.isSorte(), minha, j.getAnuladaEm() != null,
-                j.getMotivo(), j.getVisibilidade(), j.getFichaId(), j.isNpc(), j.getPedidoId());
+                j.getMotivo(), j.getVisibilidade(), j.getFichaId(), j.isNpc(), j.getPedidoId(), danos);
+    }
+
+    /** Uma busca para a página inteira. O estado do desfazer é o da ação, mesmo desfeita pela ficha. */
+    private Map<String, List<DanoResponse>> danos(List<MesaJogada> jogadas) {
+        List<MesaDano> achados = danoRepository.findByJogadaIdInOrderByCriadoEmAscAcaoIdAsc(
+                jogadas.stream().map(MesaJogada::getId).toList());
+        Map<String, FichaAcaoSessao> acoes = acaoRepository
+                .findAllById(achados.stream().map(MesaDano::getAcaoId).toList()).stream()
+                .collect(Collectors.toMap(FichaAcaoSessao::getId, Function.identity()));
+        return achados.stream().collect(Collectors.groupingBy(MesaDano::getJogadaId, Collectors.mapping(
+                d -> DanoResponse.de(d, acoes.get(d.getAcaoId()),
+                        acoes.containsKey(d.getAcaoId()) ? acoes.get(d.getAcaoId()).getMotivo() : null),
+                Collectors.toList())));
     }
 
     /** A escondida ainda não foi mostrada: o Mestre vê a hora em que rolou. */

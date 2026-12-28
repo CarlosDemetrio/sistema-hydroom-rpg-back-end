@@ -342,4 +342,22 @@ class MesaSegredoTest extends LigacaoTestBase {
             }
         }
     }
+
+    @Test
+    @DisplayName("o dano não aparece na mesa de nenhum jogador e o colega nem é avisado")
+    void danoNaoApareceParaOsJogadores() throws Exception {
+        Long aria = fichaDe(dono, "Aria");
+        jdbc.update("update ficha_vida set vida_total=50, vida_atual=50 where ficha_id=?", aria);
+        String visivel = idDaJogada("ABERTA", "");
+        Map<String, String> doDono = tudoQueLe(dono);
+        Map<String, String> doColega = tudoQueLe(outro);
+
+        pedir(mestre, post(MESA + "/danos", jogo.getId()).content(
+                "{\"acaoId\":\"dano-secreto-1\",\"fichaId\":%d,\"valor\":7,\"jogadaId\":\"%s\"}"
+                        .formatted(aria, visivel)));
+
+        assertThat(enviados()).noneMatch(aviso -> aviso.contains("outro"));
+        assertThat(tudoQueLe(outro)).isEqualTo(doColega);
+        assertThat(tudoQueLe(dono)).isEqualTo(doDono);
+    }
 }

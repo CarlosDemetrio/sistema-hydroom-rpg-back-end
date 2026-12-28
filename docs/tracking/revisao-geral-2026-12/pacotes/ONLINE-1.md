@@ -37,6 +37,8 @@ Telas:    217A → 217B → 217D → 217C
 
 Onde este arquivo disser que só quem rolou vê a animação, vale isto. Entra um pacote novo, **FE-217D**, depois do 217B e **antes** de 217C e 218A, que usam a peça dele.
 
+**FE-218A, texto das opções do Mestre:** ao rolar por um NPC "à vista", os dados mostram também o bônus dele. Diga isso na opção: "À vista: todos veem os dados e o bônus". A de fábrica continua "Só eu". Ao reler mesa antiga, mande sempre `mesa=<codigo>`.
+
 **PACOTE FE-217D · O dado cai para todos.** Peça `shared/components/mesa/dado-da-mesa.component.ts`, sobre `app-mesa-de-dados`, e uma fila no `MesaStore`.
 - Toda jogada **nova e à vista** anima no aparelho de cada pessoa que está na mesa, esteja ela na tela da mesa, na ficha ou no Painel. Aparece por cima, com quem rolou e o teste, sem impedir o toque no resto da tela. Tocar nela pula.
 - Os dados param nas faces que o servidor mandou. **O total só aparece quando param**, na peça e na lista: até lá a linha diz "Bia está rolando…". Vale também para o leitor de tela.

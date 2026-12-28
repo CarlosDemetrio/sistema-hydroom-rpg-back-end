@@ -1058,3 +1058,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - 28/12: BE-17B (c4d53cab) revisado e aceito; balanceamento A+B e FE-17 prontos para juntar, sobem só após validação do Mestre. Conserto à parte: FichaAparenciaConcorrenciaTest usa classe que só serve a Atlas.
 - 28/12: BE-141A (c2f8b411) revisado e aceito; Jatobá no BE-141B.
 - 28/12: FE-217A (5d3d4ebf + b9964969 ajuda) revisado e aceito; Carnaúba no FE-217B. achados/AJUDA.md em dia.
+- 28/12: BE-141B (23e731b4) revisado linha a linha e aceito. Juazeiro em BE-142A, 142B e 141C. LOTE 19 (FE-211 + BE-150/FE-220) em ensaio com Imburana: servidor 49348078, telas 43adc070.

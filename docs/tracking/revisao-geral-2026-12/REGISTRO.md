@@ -1089,3 +1089,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - 28/12: desenho da mesa etapa 3 (Uirapuru) aceito: pacotes/ONLINE-3.md (FE-230A a D, sem servidor) e maquetes/mesa-desenhada.html; imagens enviadas ao dono. Gaturamo no FE-230A/B (feat/fe-230a-mesa-desenhada).
 - 28/12: BE-143 (cdbb03ef, Tico-tico) aceito: ordem fixa, contaBanida, mensagem do conflito, Física/Mental em jogo novo, concedidaPor, dois testes da base. Publicar junto com FE-225/226 (a tela tira o banido do Chamar). Ensaio 22 PODE PUBLICAR; lote 22 em publicação.
 - 28/12: LOTE 22 NO AR (telas 32f40879, fonte b2bb1440; servidor 698343e3).
+- 28/12: BE-143 completo em d4e7a467 (importar casa tipo sem acento). Tico-tico dispensado. Servidor do lote 23 = fix/be-143-acertos.

@@ -1054,3 +1054,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - 28/12: LOTE 18 servidor NO AR (bad45c95; volta daa760be), 3 fichas com ração 10; telas 035780e2 na esteira. FE-211 revisado e junto (f0c25db3). Em construção: BE-17B Cajá, BE-150/FE-220 Cagaita, FE-210 Graviola, FE-221 Pindaíba; Sapucaia (Opus) escreve ONLINE-1.
 - 28/12: LOTE 18 NO AR completo (servidor bad45c95, telas 035780e2).
 - 28/12: ONLINE-1 escrito (10 pacotes, Sapucaia). Memória do servidor medida: 9 GB livres, API 724 MB. Em construção: BE-141A Jatobá, FE-217A Carnaúba. Falta a etapa 0 (atraso do canal no site) antes de publicar.
+- 28/12: BE-150 (d2c78bf2) e FE-220 (2c4b0686) revisados e aceitos; Cagaita acrescenta "Só para o Mestre" no envio.

@@ -15,6 +15,11 @@ Vale sobre qualquer trecho abaixo que diga outra coisa:
 - O pedido do Mestre, que estava na etapa 2, **passa para a etapa 1**. Aplicar dano a partir da mesa também.
 - Responde às perguntas 1 (nada sozinho; o Mestre aplica) e 4 (o Mestre decide). Restam 2, 3 e 5.
 
+## Bonequinho: preferência do dono (28/12)
+> "eu pensei em personagens meio chibi 3d. com várias opções de roupinha e personagem" · "pensei em usar o studio.tripo3d.ai para gerar isso"
+
+Substitui a recomendação do medalhão como destino final; o medalhão continua sendo o reserva de quem não montar. Arte livre a comparar: KayKit Adventurers (CC0, chibi) e Quaternius Modular Outfits (CC0, 62 peças). O 3D só carrega na tela de montar; na mesa entra uma foto do boneco. `three` já é dependência das telas.
+
 ## Em resumo
 - **O presencial continua sendo o normal.** O Mestre abre a mesa online quando precisa e encerra quando acaba. Fechada, nada muda.
 - **O servidor sorteia o dado**, e todos recebem o mesmo resultado. Ninguém rola de novo escondido.

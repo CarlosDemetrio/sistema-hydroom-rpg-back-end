@@ -1050,3 +1050,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - 28/12: plano do modo online pronto (planos/MODO-ONLINE.md), 5 perguntas ao dono, sem pressa. Junção do servidor (ensaio-13) já tem BE-137 e BE-138; falta BE-136.
 - 28/12: BE-136 revisado e juntado; LOTE 18 = BE-136, BE-137, BE-138, FE-208 (ensaio-13 23babc31; fe-juncao-13 450b84d5). Ensaio com Guariroba.
 - 28/12: modo online: o Mestre comanda quem rola, acerto e dano (dono). BE-17A entregue (08e8cd4f), revisão pendente; Cajá segue no 17B.
+- 28/12: boneco chibi 3D com roupinhas (dono); ele quer gerar no Tripo. Lote 18: +itens da primeira versão e tipos da versão nativa (ce196577); ensaio B e C pendentes.

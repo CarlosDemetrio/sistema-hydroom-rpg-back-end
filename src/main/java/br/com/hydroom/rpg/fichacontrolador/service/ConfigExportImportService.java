@@ -12,6 +12,7 @@ import br.com.hydroom.rpg.fichacontrolador.service.configuracao.CondicaoConfigur
 import br.com.hydroom.rpg.fichacontrolador.service.configuracao.HabilidadeConfigService;
 import br.com.hydroom.rpg.fichacontrolador.exception.CampoForaDaRegraException;
 import java.math.BigInteger;
+import java.text.Normalizer;
 import java.util.Comparator;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito;
 import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
@@ -545,9 +546,10 @@ public class ConfigExportImportService {
         // TiposAptidao
 
         for (var item : request.tiposAptidao()) {
-            gravar(TipoAptidao.class, jogoId, "nome", item.nome(), item, TipoAptidao.builder()
+            String nome = nomeDoTipoDeAptidao(jogoId, item.nome());
+            gravar(TipoAptidao.class, jogoId, "nome", nome, item, TipoAptidao.builder()
                     .jogo(jogo)
-                    .nome(item.nome())
+                    .nome(nome)
                     .descricao(item.descricao())
                     .ordemExibicao(ou(item.ordemExibicao(), 0))
                     .build(), tipoAptidaoRepository::save);
@@ -558,7 +560,7 @@ public class ConfigExportImportService {
         // Aptidoes (as condições vêm depois de vantagens, classes e raças)
         Map<AptidaoConfig, ConfigExportResponse.AptidaoExport> aptidoesNovas = new LinkedHashMap<>();
         for (var item : request.aptidoes()) {
-            TipoAptidao tipo = buscar(tipos, item.tipoAptidaoNome());
+            TipoAptidao tipo = buscar(tipos, nomeDoTipoDeAptidao(jogoId, item.tipoAptidaoNome()));
             if (tipo == null) {
                 log.warn("TipoAptidao '{}' não encontrado no jogo {}, aptidão '{}' ignorada.",
                         item.tipoAptidaoNome(), jogoId, item.nome());
@@ -1690,6 +1692,31 @@ public class ConfigExportImportService {
             // A que voltou de excluída volta a ficar excluída; a criada agora sai
             classe.delete();
         });
+    }
+
+    /**
+     * O nome que o jogo já usa para aquele tipo de aptidão, sem olhar acento nem maiúsculas ("FISICA" é
+     * "Física"): o ativo antes do excluído, o escrito igual antes do parecido. Sem nenhum, o do arquivo.
+     */
+    @SuppressWarnings("unchecked")
+    private String nomeDoTipoDeAptidao(Long jogoId, String doArquivo) {
+        if (doArquivo == null) {
+            return null;
+        }
+        List<Object[]> doJogo = entityManager.createNativeQuery(
+                        "select nome, deleted_at from tipo_aptidao where jogo_id = :jogoId order by id")
+                .setParameter("jogoId", jogoId)
+                .getResultList();
+        return doJogo.stream()
+                .filter(t -> semAcento((String) t[0]).equals(semAcento(doArquivo)))
+                .min(Comparator.comparing((Object[] t) -> t[1] != null)
+                        .thenComparing(t -> !((String) t[0]).equalsIgnoreCase(doArquivo)))
+                .map(t -> (String) t[0])
+                .orElse(doArquivo);
+    }
+
+    private static String semAcento(String nome) {
+        return Normalizer.normalize(nome, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT);
     }
 
     private <T extends BaseEntity> Optional<T> gravar(Class<T> tipo, Long jogoId, String coluna, Object valor,

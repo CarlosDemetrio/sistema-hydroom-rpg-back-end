@@ -123,7 +123,7 @@ public class FichaHabilidadeService {
 
         List<FichaHabilidade> depois = repository.findByFichaIdComConfig(fichaId);
         avisarDoLote(ficha, antes, retrato(depois));
-        return depois;
+        return itensQueDao.habilidades(fichaId, depois);
     }
 
     /** A anterior de uma pedida fica: a evolução toma a linha dela. */

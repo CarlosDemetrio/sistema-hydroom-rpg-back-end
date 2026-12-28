@@ -147,6 +147,10 @@ public class FichaItemService {
                     "Jogadores não podem adicionar itens de raridade '"
                     + itemConfig.getRaridade().getNome() + "' ao inventário.");
         }
+        // A frase não diz por quê: o que o item dá pode ser segredo
+        if (!isMestre && itemConfig.soOMestreEntrega()) {
+            throw new ForbiddenException("Só o Mestre entrega este item.");
+        }
 
         Usuario usuarioAtual = buscarUsuario(usuarioAtualId);
 
@@ -194,6 +198,9 @@ public class FichaItemService {
                 if (!item.getRaridade().isPodeJogadorAdicionar()) {
                     throw new ForbiddenException("Jogadores não podem adicionar itens de raridade '"
                             + item.getRaridade().getNome() + "' ao inventário: " + item.getNome() + ".");
+                }
+                if (item.soOMestreEntrega()) {
+                    throw new ForbiddenException("Só o Mestre pode entregar este kit.");
                 }
             }
         }
@@ -383,6 +390,7 @@ public class FichaItemService {
         partesDoJogoService.exigir(fichaItem.getFicha().getJogo().getId(), ParteDoJogo.DURABILIDADE);
 
         boolean estaEquipadoAntes = fichaItem.isEquipado();
+        boolean estavaQuebrado = fichaItem.getDuracaoAtual() != null && fichaItem.getDuracaoAtual() == 0;
 
         if (request.restaurar()) {
             Integer duracaoPadrao = fichaItem.getItemConfig() != null
@@ -407,8 +415,10 @@ public class FichaItemService {
 
         fichaItem = fichaItemRepository.save(fichaItem);
 
-        // Recalcula se o estado de equipado mudou (auto-desequipe por durabilidade 0)
-        if (estaEquipadoAntes && !fichaItem.isEquipado()) {
+        // Recalcula se saiu do corpo (quebrou) ou se, equipado, deixou de estar quebrado
+        boolean consertado = estavaQuebrado && fichaItem.isEquipado()
+                && (fichaItem.getDuracaoAtual() == null || fichaItem.getDuracaoAtual() > 0);
+        if (estaEquipadoAntes && !fichaItem.isEquipado() || consertado) {
             fichaService.recalcularFicha(fichaId);
         }
 

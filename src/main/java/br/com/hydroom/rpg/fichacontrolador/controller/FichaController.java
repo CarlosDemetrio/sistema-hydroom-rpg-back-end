@@ -380,7 +380,11 @@ public class FichaController {
 
     private FichaVantagemResponse responder(FichaVantagem fichaVantagem) {
         Long fichaId = fichaVantagem.getFicha().getId();
-        return responder(fichaVantagem, dadosVantagemService.porVantagem(fichaId),
+        Long id = fichaVantagem.getId();
+        // Com o item equipado, o que vale pode ser maior que o gravado
+        var vale = itensQueDao.valendo(fichaId, List.of(fichaVantagem)).stream()
+                .filter(v -> v.getId().equals(id)).findFirst().orElseThrow();
+        return responder(vale, dadosVantagemService.porVantagem(fichaId),
                 fichaVantagemService.modoDeCusto(fichaId), vantagemAutoConcessaoService.quemDaNoPerfil(fichaId));
     }
 

@@ -35,7 +35,8 @@ public class KitConfigMapper {
                 : pecas.stream().mapToLong(p -> (long) p.getItemConfig().getValor() * p.getQuantidade()).sum();
         return new KitConfigResponse(kit.getId(), kit.getJogo().getId(), kit.getNome(), kit.getDescricao(),
                 kit.getIcone(), kit.getOrdemExibicao(), peso, valor,
-                !pecas.isEmpty() && pecas.stream().allMatch(p -> p.getItemConfig().getRaridade().isPodeJogadorAdicionar()),
+                !pecas.isEmpty() && pecas.stream().allMatch(p -> p.getItemConfig().getRaridade().isPodeJogadorAdicionar()
+                        && !p.getItemConfig().soOMestreEntrega()),
                 pecas.stream().map(this::peca).toList(), kit.getCreatedAt(), kit.getUpdatedAt());
     }
 

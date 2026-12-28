@@ -9,6 +9,7 @@ import br.com.hydroom.rpg.fichacontrolador.dto.request.FichaItemAdicionarRequest
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ItemEfeitoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaVantagemResponse;
 import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
+import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
@@ -75,6 +76,8 @@ class ItensQueDaoIntegrationTest {
     @Autowired private br.com.hydroom.rpg.fichacontrolador.service.configuracao.HabilidadeConfigService habilidadeCadastro;
     @Autowired private br.com.hydroom.rpg.fichacontrolador.service.configuracao.VantagemEfeitoService vantagemEfeitos;
     @Autowired private JogoParticipanteRepository participanteRepository;
+    @Autowired private br.com.hydroom.rpg.fichacontrolador.mapper.configuracao.KitConfigMapper kitMapper;
+    @Autowired private KitConfigRepository kitRepository;
     @Autowired private EntityManager entityManager;
 
     private Usuario mestre;
@@ -532,7 +535,165 @@ class ItensQueDaoIntegrationTest {
         assertThat(totalDoBonus(fichaId)).isEqualTo(antes);
     }
 
+    @Test
+    @DisplayName("Mudar o nível máximo no cadastro recalcula quem tem a vantagem pelo item")
+    void maximoNoCadastroRecalcula() {
+        int antes = totalDoBonus(fichaId);
+        equipar(fichaId, item("Anel", daVantagem(forca, 4)));
+        assertThat(totalDoBonus(fichaId)).isEqualTo(antes + 4);
+
+        mudarVantagem(v -> v.setNivelMaximo(2));
+
+        assertThat(totalDoBonus(fichaId)).isEqualTo(antes + 2);
+    }
+
+    @Test
+    @DisplayName("Mudar o tipo recalcula; virar Título é recusado enquanto um item der a vantagem")
+    void tipoNoCadastro() {
+        item("Anel", daVantagem(forca, 2));
+
+        assertThatThrownBy(() -> mudarVantagem(v -> v.setTipoVantagem(TipoVantagem.TITULO)))
+                .isInstanceOf(ConflictException.class)
+                .hasMessage("'Força de teste' é dada por um item: tire do item antes de mudar para Título");
+
+        int antes = totalDoBonus(fichaId);
+        equipar(fichaId, item("Botas", daVantagem(forca, 2)));
+        // Total velho de propósito: só um recálculo o acerta
+        entityManager.createQuery("update FichaBonus b set b.total = 999 where b.ficha.id = :f")
+                .setParameter("f", fichaId).executeUpdate();
+        sincronizar();
+
+        mudarVantagem(v -> v.setTipoVantagem(TipoVantagem.INSOLITUS));
+
+        assertThat(totalDoBonus(fichaId)).isEqualTo(antes + 2);
+    }
+
+    @Test
+    @DisplayName("Comprar, subir e baixar com o item equipado respondem o que vale, sem gravar o do item")
+    void respostaDeUmaSo() {
+        equipar(fichaId, item("ItemElev", daVantagem(forca, 3)));
+
+        var comprou = controller.comprarVantagem(fichaId,
+                new br.com.hydroom.rpg.fichacontrolador.dto.request.ComprarVantagemRequest(forca.getId())).getBody();
+        sincronizar();
+        assertThat(comprou.nivelAtual()).isEqualTo(3);
+        assertThat(comprou.nivelComprado()).isEqualTo(1);
+        assertThat(comprou.pelosItens()).containsExactly("ItemElev");
+
+        var subiu = controller.aumentarNivelVantagem(fichaId, comprou.id()).getBody();
+        sincronizar();
+        assertThat(subiu.nivelAtual()).isEqualTo(3);
+        assertThat(subiu.nivelComprado()).isEqualTo(2);
+        assertThat(nivelGravado()).isEqualTo(2);
+
+        var baixou = controller.baixarNivelVantagem(fichaId, comprou.id()).getBody();
+        sincronizar();
+        assertThat(baixou.nivelAtual()).isEqualTo(3);
+        assertThat(baixou.nivelComprado()).isEqualTo(1);
+        assertThat(nivelGravado()).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("Jogador não pega sozinho item nem kit que dê Insólitus ou vantagem só por item")
+    void soOMestreEntrega() {
+        Usuario jogador = jogadorDaFicha();
+        VantagemConfig soDeItem = vantagem("Só de item", TipoVantagem.VANTAGEM, 3);
+        entityManager.find(VantagemConfig.class, soDeItem.getId()).setSoDeItem(true);
+        List<Long> segredos = List.of(
+                item("Anel secreto", daVantagem(vantagem("Segredo", TipoVantagem.INSOLITUS, 1), 1)),
+                item("Anel raro", daVantagem(soDeItem, 1)));
+        Long comum = item("Anel comum", daVantagem(forca, 1));
+        Long kitSecreto = kit("Kit secreto", segredos.getFirst(), comum);
+        Long kitComum = kit("Kit comum", comum);
+
+        assertThat(kitMapper.toResponse(kitRepository.findById(kitSecreto).orElseThrow()).jogadorPodeAbrir())
+                .isFalse();
+        assertThat(kitMapper.toResponse(kitRepository.findById(kitComum).orElseThrow()).jogadorPodeAbrir())
+                .isTrue();
+
+        autenticar(jogador, "ROLE_JOGADOR");
+        for (Long segredo : segredos) {
+            assertThatThrownBy(() -> itens.adicionarItem(fichaId,
+                    new FichaItemAdicionarRequest(segredo, 1, null, false), jogador.getId()))
+                    .isInstanceOf(ForbiddenException.class).hasMessage("Só o Mestre entrega este item.");
+        }
+        assertThatThrownBy(() -> itens.adicionarKit(fichaId, kitSecreto, jogador.getId()))
+                .isInstanceOf(ForbiddenException.class).hasMessage("Só o Mestre pode entregar este kit.");
+        assertThat(fichaItemRepository.findByFichaId(fichaId)).isEmpty();
+        itens.adicionarItem(fichaId, new FichaItemAdicionarRequest(comum, 1, null, false), jogador.getId());
+
+        autenticar(mestre, "ROLE_MESTRE");
+        itens.adicionarItem(fichaId, new FichaItemAdicionarRequest(segredos.getFirst(), 1, null, false),
+                mestre.getId());
+        itens.adicionarKit(fichaId, kitSecreto, mestre.getId());
+    }
+
+    @Test
+    @DisplayName("Habilidades em lote devolvem também as dos itens")
+    void loteTrazAsDosItens() {
+        equipar(fichaId, item("Anel", da(TipoItemEfeito.DA_HABILIDADE, null, null, null, "Golpe do anel", 1)));
+
+        var depois = habilidades.porEmLote(fichaId,
+                new br.com.hydroom.rpg.fichacontrolador.dto.request.HabilidadesEmLoteRequest(
+                        List.of(), List.of(), false));
+
+        assertThat(depois).extracting(FichaHabilidade::getNome).containsExactly("Golpe do anel");
+    }
+
+    @Test
+    @DisplayName("Consertar item equipado devolve o que ele empresta")
+    void consertarRecalcula() {
+        int antes = totalDoBonus(fichaId);
+        Long anel = item("Anel", daVantagem(forca, 2));
+        entityManager.find(ItemConfig.class, anel).setDuracaoPadrao(5);
+        sincronizar();
+        desligar(ParteDoJogo.DURABILIDADE);
+        Long naFicha = equipar(fichaId, anel);
+        entityManager.find(FichaItem.class, naFicha).setDuracaoAtual(0);
+        sincronizar();
+        regras.atualizar(jogo.getId(), new AtualizarRegrasJogoRequest(Map.of(ParteDoJogo.DURABILIDADE, true), null));
+        sincronizar();
+        assertThat(totalDoBonus(fichaId)).isEqualTo(antes);
+
+        itens.decrementarDurabilidade(fichaId, naFicha,
+                new br.com.hydroom.rpg.fichacontrolador.dto.request.FichaItemDuracaoRequest(0, true), mestre.getId());
+        sincronizar();
+
+        assertThat(totalDoBonus(fichaId)).isEqualTo(antes + 2);
+    }
+
     // ===== apoio =====
+
+    private void mudarVantagem(java.util.function.Consumer<VantagemConfig> mudanca) {
+        VantagemConfig config = vantagemCadastro.buscarPorId(forca.getId());
+        mudanca.accept(config);
+        vantagemCadastro.atualizar(forca.getId(), config);
+        sincronizar();
+    }
+
+    private Usuario jogadorDaFicha() {
+        Usuario jogador = usuarioRepository.save(Usuario.builder().nome("Jogador")
+                .email(UUID.randomUUID() + "@test.com").provider("google").providerId(UUID.randomUUID().toString())
+                .role("JOGADOR").build());
+        participanteRepository.save(JogoParticipante.builder().jogo(entityManager.getReference(Jogo.class, jogo.getId()))
+                .usuario(jogador).role(RoleJogo.JOGADOR).status(StatusParticipante.APROVADO).build());
+        entityManager.find(Ficha.class, fichaId).setJogadorId(jogador.getId());
+        sincronizar();
+        return jogador;
+    }
+
+    private Long kit(String nome, Long... itemIds) {
+        KitConfig kit = KitConfig.builder().jogo(entityManager.getReference(Jogo.class, jogo.getId())).nome(nome)
+                .pecas(new java.util.ArrayList<>()).build();
+        for (int i = 0; i < itemIds.length; i++) {
+            kit.getPecas().add(KitItem.builder().kit(kit)
+                    .itemConfig(entityManager.getReference(ItemConfig.class, itemIds[i]))
+                    .quantidade(1).ordem(i + 1).build());
+        }
+        Long id = kitRepository.save(kit).getId();
+        sincronizar();
+        return id;
+    }
 
     private void autenticar(Usuario usuario, String role) {
         SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(

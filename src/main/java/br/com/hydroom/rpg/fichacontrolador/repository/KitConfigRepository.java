@@ -23,8 +23,10 @@ public interface KitConfigRepository extends JpaRepository<KitConfig, Long> {
      * com item excluído por fora.
      */
     @Query("""
-        SELECT i FROM ItemConfig i
+        SELECT DISTINCT i FROM ItemConfig i
         JOIN FETCH i.raridade
+        LEFT JOIN FETCH i.efeitos e
+        LEFT JOIN FETCH e.dadiva.vantagemAlvo
         WHERE i.id IN (SELECT p.itemConfig.id FROM KitItem p WHERE p.kit.jogo.id = :jogoId)
         """)
     List<ItemConfig> itensDosKits(@Param("jogoId") Long jogoId);

@@ -1090,3 +1090,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - 28/12: BE-143 (cdbb03ef, Tico-tico) aceito: ordem fixa, contaBanida, mensagem do conflito, Física/Mental em jogo novo, concedidaPor, dois testes da base. Publicar junto com FE-225/226 (a tela tira o banido do Chamar). Ensaio 22 PODE PUBLICAR; lote 22 em publicação.
 - 28/12: LOTE 22 NO AR (telas 32f40879, fonte b2bb1440; servidor 698343e3).
 - 28/12: BE-143 completo em d4e7a467 (importar casa tipo sem acento). Tico-tico dispensado. Servidor do lote 23 = fix/be-143-acertos.
+- 28/12: FE-230A (40838e87) e FE-230B (05b92e9a) aceitos (Gaturamo, 93 testes). Tiê no FE-230C (feat/fe-230c-mesa-jogador, com o retoque da conta no bordado), Coleirinho no FE-230D (feat/fe-230d-mesa-mestre).

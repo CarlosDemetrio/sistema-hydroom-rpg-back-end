@@ -11,6 +11,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -56,6 +57,7 @@ public interface ItemConfigRepository extends JpaRepository<ItemConfig, Long> {
         AND (:nomeLike IS NULL OR LOWER(i.nome) LIKE :nomeLike)
         AND (:raridadeId IS NULL OR r.id = :raridadeId)
         AND (:categoriaItem IS NULL OR t.categoria = :categoriaItem)
+        AND i.id NOT IN :escondidos
         ORDER BY t.categoria, i.ordemExibicao, i.id
         """)
     Page<ItemConfig> findByJogoIdWithFilters(
@@ -63,7 +65,30 @@ public interface ItemConfigRepository extends JpaRepository<ItemConfig, Long> {
         @Param("nomeLike") String nomeLike,
         @Param("raridadeId") Long raridadeId,
         @Param("categoriaItem") CategoriaItem categoriaItem,
+        @Param("escondidos") Collection<Long> escondidos,
         Pageable pageable);
+
+    /** Todos do jogo com o que decide se só o Mestre entrega, numa consulta só. */
+    @Query("""
+        SELECT DISTINCT i FROM ItemConfig i
+        LEFT JOIN FETCH i.raridade
+        LEFT JOIN FETCH i.efeitos e
+        LEFT JOIN FETCH e.dadiva.vantagemAlvo
+        WHERE i.jogo.id = :jogoId
+        """)
+    List<ItemConfig> findComDadivas(@Param("jogoId") Long jogoId);
+
+    @Query("SELECT e.itemConfig.id FROM ClasseEquipamentoInicial e WHERE e.classe.jogo.id = :jogoId")
+    List<Long> idsDoEquipamentoDeClasse(@Param("jogoId") Long jogoId);
+
+    @Query("SELECT e.itemConfig.id FROM RacaEquipamentoInicial e WHERE e.raca.jogo.id = :jogoId")
+    List<Long> idsDoEquipamentoDeRaca(@Param("jogoId") Long jogoId);
+
+    /** Quais destes itens estão em alguma ficha da pessoa no jogo; companheiro leva o dono dela. */
+    @Query("SELECT DISTINCT i.itemConfig.id FROM FichaItem i WHERE i.ficha.jogo.id = :jogoId "
+            + "AND i.ficha.jogadorId = :jogadorId AND i.itemConfig.id IN :ids")
+    List<Long> idsNasFichasDe(@Param("jogoId") Long jogoId, @Param("jogadorId") Long jogadorId,
+                              @Param("ids") Collection<Long> ids);
     boolean existsByRaridadeId(Long raridadeId);
 
     boolean existsByTipoId(Long tipoId);

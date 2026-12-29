@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.controller.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.service.VisibilidadeDeItens;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.configuracao.ImagemCadastroResponse;
 import br.com.hydroom.rpg.fichacontrolador.model.BaseEntity;
 import br.com.hydroom.rpg.fichacontrolador.model.ComImagem;
@@ -38,6 +39,7 @@ import java.time.Duration;
 public class ImagemDeCadastroController {
 
     private final ImagemDeCadastroService service;
+    private final VisibilidadeDeItens visibilidadeDeItens;
 
     @Value("${app.cache.cloudflare:true}")
     private boolean cloudflare;
@@ -101,6 +103,7 @@ public class ImagemDeCadastroController {
             @PathVariable Long id,
             @RequestParam(value = "tamanho", required = false) String tamanho,
             @RequestHeader(value = "X-Copias", required = false) String copias) {
+        visibilidadeDeItens.exigirVisivel(id);
         return arquivo(ItemConfig.class, id, tamanho, copias);
     }
 

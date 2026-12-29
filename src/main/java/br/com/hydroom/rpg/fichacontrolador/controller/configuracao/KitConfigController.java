@@ -1,5 +1,8 @@
 package br.com.hydroom.rpg.fichacontrolador.controller.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
+import br.com.hydroom.rpg.fichacontrolador.mapper.PecasDoKit;
+import br.com.hydroom.rpg.fichacontrolador.service.VisibilidadeDeItens;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.KitConfigRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.KitConfigUpdateRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.configuracao.KitConfigResponse;
@@ -17,6 +20,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Set;
 import java.util.List;
 
 @RestController
@@ -29,19 +33,27 @@ public class KitConfigController {
     private final KitConfigService service;
     private final JogoService jogoService;
     private final KitConfigMapper mapper;
+    private final VisibilidadeDeItens visibilidadeDeItens;
 
     @GetMapping
     @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('JOGO', #jogoId)")
     @Operation(summary = "Listar os kits de um jogo")
     public ResponseEntity<List<KitConfigResponse>> listar(@RequestParam Long jogoId) {
-        return ResponseEntity.ok(service.listar(jogoId).stream().map(mapper::toResponse).toList());
+        Set<Long> escondidos = visibilidadeDeItens.escondidos(jogoId);
+        return ResponseEntity.ok(service.listar(jogoId).stream()
+                .filter(kit -> !temPecaEm(kit, escondidos))
+                .map(mapper::toResponse).toList());
     }
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('KIT', #id)")
     @Operation(summary = "Buscar kit por ID")
     public ResponseEntity<KitConfigResponse> buscar(@PathVariable Long id) {
-        return ResponseEntity.ok(mapper.toResponse(service.buscarPorId(id)));
+        KitConfig kit = service.buscarPorId(id);
+        if (temPecaEm(kit, visibilidadeDeItens.escondidos(kit.getJogo().getId()))) {
+            throw new ResourceNotFoundException("KitConfig", id);
+        }
+        return ResponseEntity.ok(mapper.toResponse(kit));
     }
 
     @PostMapping
@@ -81,5 +93,10 @@ public class KitConfigController {
     public ResponseEntity<Void> deletar(@PathVariable Long id) {
         service.deletar(id);
         return ResponseEntity.noContent().build();
+    }
+
+    private static boolean temPecaEm(KitConfig kit, Set<Long> escondidos) {
+        return !escondidos.isEmpty() && PecasDoKit.comItem(kit).stream()
+                .anyMatch(peca -> escondidos.contains(peca.getItemConfig().getId()));
     }
 }

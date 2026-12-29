@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.controller.configuracao;
 
+import br.com.hydroom.rpg.fichacontrolador.service.VisibilidadeDeItens;
 import br.com.hydroom.rpg.fichacontrolador.service.VisibilidadeDeVantagens;
 import br.com.hydroom.rpg.fichacontrolador.service.VisibilidadeDeVantagens.Visao;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoRequisito;
@@ -57,6 +58,7 @@ public class ItemConfigController {
     private final ItemEfeitoMapper efeitoMapper;
     private final ItemRequisitoMapper requisitoMapper;
     private final VisibilidadeDeVantagens visibilidade;
+    private final VisibilidadeDeItens visibilidadeDeItens;
 
     // ===== ItemConfig CRUD =====
 
@@ -70,7 +72,8 @@ public class ItemConfigController {
             @RequestParam(required = false) CategoriaItem categoriaItem,
             Pageable pageable) {
         log.info("Listando itens do jogo: {} com filtros", jogoId);
-        Page<ItemConfig> page = itemConfigService.listarComFiltros(jogoId, nomeQuery, raridadeId, categoriaItem, pageable);
+        Page<ItemConfig> page = itemConfigService.listarComFiltros(jogoId, nomeQuery, raridadeId, categoriaItem,
+                visibilidadeDeItens.escondidos(jogoId), pageable);
         Page<ItemConfigResumoResponse> response = page.map(mapper::toResumoResponse);
         return ResponseEntity.ok(response);
     }
@@ -80,6 +83,7 @@ public class ItemConfigController {
     @Operation(summary = "Buscar item por ID (inclui efeitos e requisitos)")
     public ResponseEntity<ItemConfigResponse> buscar(@PathVariable Long id) {
         log.info("Buscando item ID: {}", id);
+        visibilidadeDeItens.exigirVisivel(id);
         ItemConfig item = itemConfigService.buscarPorId(id);
         ItemConfigResponse r = mapper.toResponse(item);
         return ResponseEntity.ok(new ItemConfigResponse(r.id(), r.jogoId(), r.nome(), r.raridadeId(),
@@ -146,6 +150,7 @@ public class ItemConfigController {
     @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('ITEM', #id)")
     @Operation(summary = "Listar efeitos de um item")
     public ResponseEntity<List<ItemEfeitoResponse>> listarEfeitos(@PathVariable Long id) {
+        visibilidadeDeItens.exigirVisivel(id);
         return ResponseEntity.ok(efeitosVisiveis(itemConfigService.buscarPorId(id).getJogo().getId(),
             efeitoService.listarEfeitos(id).stream().map(efeitoMapper::toResponse).toList()));
     }
@@ -187,6 +192,7 @@ public class ItemConfigController {
     @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR') and @authz.participaDe('ITEM', #id)")
     @Operation(summary = "Listar requisitos de um item")
     public ResponseEntity<List<ItemRequisitoResponse>> listarRequisitos(@PathVariable Long id) {
+        visibilidadeDeItens.exigirVisivel(id);
         return ResponseEntity.ok(requisitosVisiveis(itemConfigService.buscarPorId(id).getJogo().getId(),
             requisitoService.listarRequisitos(id).stream().map(requisitoMapper::toResponse).toList()));
     }

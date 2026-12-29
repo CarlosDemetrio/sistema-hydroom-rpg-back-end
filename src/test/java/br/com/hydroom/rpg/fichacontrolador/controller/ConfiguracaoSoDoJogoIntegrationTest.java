@@ -202,6 +202,8 @@ class ConfiguracaoSoDoJogoIntegrationTest extends ContratoMvcTestBase {
     void participanteLe() throws Exception {
         participar(jogo, jogador, RoleJogo.JOGADOR, StatusParticipante.APROVADO);
         Usuario admin = criarUsuario("Admin", "ADMIN");
+        // Com os itens do Mestre escondidos o jogador paga o filtro; aqui só se mede a conferência
+        entityManager.createQuery("update RegrasJogo r set r.jogadorVeItensDoMestre = true").executeUpdate();
         Statistics idas = estatisticas();
         List<String> erros = new ArrayList<>();
         for (Rota rota : rotas(true)) {

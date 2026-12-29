@@ -22,6 +22,7 @@ import org.hibernate.annotations.SQLRestriction;
  *   <li>ATRIBUTO — ter valorBase de atributo >= valorMinimo</li>
  *   <li>NIVEL — ter nível de personagem >= valorMinimo</li>
  *   <li>APTIDAO — ter valorBase de aptidão >= valorMinimo</li>
+ *   <li>BONUS — ter o total do bônus, sem itens e efeitos passageiros, >= valorMinimo</li>
  * </ul>
  *
  * <p>Lógica de verificação no momento da compra:
@@ -95,8 +96,13 @@ public class VantagemPreRequisito extends BaseEntity implements Requisito {
     @JoinColumn(name = "aptidao_id")
     private AptidaoConfig aptidao;
 
+    /** [BONUS] Bônus cujo total, sem itens e efeitos passageiros, deve atingir valorMinimo. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "bonus_id")
+    private BonusConfig bonus;
+
     /**
-     * [ATRIBUTO / APTIDAO / NIVEL] Valor mínimo numérico exigido.
+     * [ATRIBUTO / APTIDAO / BONUS / NIVEL] Valor mínimo numérico exigido.
      * Para NIVEL: nível mínimo do personagem.
      * Para ATRIBUTO: valorBase mínimo do atributo.
      * Para APTIDAO: valorBase mínimo da aptidão.

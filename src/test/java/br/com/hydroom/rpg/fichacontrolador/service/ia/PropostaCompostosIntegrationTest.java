@@ -134,6 +134,23 @@ class PropostaCompostosIntegrationTest extends PropostaTestBase {
     }
 
     @Test
+    @DisplayName("Vantagem que exige bônus: a proposta cria o requisito e desfaz")
+    void vantagemExigeBonus() {
+        ConfigExportResponse antes = exportar();
+
+        aplicar(propor(op(CRIAR, VANTAGEM, "Olho aberto", "nivelMaximo", 1, "formulaCusto", "1",
+                "preRequisitos", List.of(Map.of("tipo", "BONUS", "bonusNome", "Raciocínio", "valorMinimo", 5)))));
+
+        assertThat(exportar().vantagens()).filteredOn(v -> v.nome().equals("Olho aberto")).singleElement()
+                .satisfies(v -> assertThat(v.preRequisitos())
+                        .extracting(p -> p.tipo() + " " + p.bonusNome() + " " + p.valorMinimo())
+                        .containsExactly("BONUS Raciocínio 5"));
+
+        desfazer();
+        assertThat(exportar()).usingRecursiveComparison().ignoringCollectionOrder().isEqualTo(antes);
+    }
+
+    @Test
     @DisplayName("Marcar só por item numa vantagem que nunca teve a marca pode ser desfeito")
     void soDeItemDesfaz() {
         aplicar(propor(op(CRIAR, VANTAGEM, "Olho aberto", "nivelMaximo", 1, "formulaCusto", "1")));

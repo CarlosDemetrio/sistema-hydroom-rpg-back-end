@@ -95,6 +95,9 @@ public class AptidaoRequisitoService {
         List<Integer> grupos = pedido.stream().map(AptidaoRequisitoRequest::grupo).distinct().sorted().toList();
         Map<List<Object>, AptidaoRequisito> semRepetir = new LinkedHashMap<>();
         for (AptidaoRequisitoRequest req : pedido) {
+            if (req.tipo() == TipoPreRequisito.BONUS) {
+                throw new ValidationException("Aptidão não exige bônus.");
+            }
             AptidaoRequisito r = AptidaoRequisito.builder()
                     .aptidaoConfig(dona).tipo(req.tipo()).grupo(grupos.indexOf(req.grupo())).build();
             r.setNivelMinimo(null);

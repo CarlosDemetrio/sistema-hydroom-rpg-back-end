@@ -11,6 +11,7 @@ import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
 import br.com.hydroom.rpg.fichacontrolador.model.AptidaoConfig;
 import br.com.hydroom.rpg.fichacontrolador.model.AtributoConfig;
+import br.com.hydroom.rpg.fichacontrolador.model.BonusConfig;
 import br.com.hydroom.rpg.fichacontrolador.model.ClassePersonagem;
 import br.com.hydroom.rpg.fichacontrolador.model.Raca;
 import br.com.hydroom.rpg.fichacontrolador.model.VantagemConfig;
@@ -19,6 +20,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoPreRequisito;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaItemDadivaRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.ItemEfeitoRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoAptidaoRepository;
+import br.com.hydroom.rpg.fichacontrolador.repository.BonusConfigRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoAtributoRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoClasseRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoRacaRepository;
@@ -69,6 +71,9 @@ public class VantagemConfiguracaoService extends AbstractConfiguracaoService<Van
 
     @Autowired
     private ConfiguracaoAtributoRepository atributoRepository;
+
+    @Autowired
+    private BonusConfigRepository bonusRepository;
 
     @Autowired
     private ConfiguracaoAptidaoRepository aptidaoRepository;
@@ -234,6 +239,7 @@ public class VantagemConfiguracaoService extends AbstractConfiguracaoService<Van
             case NIVEL -> adicionarPreRequisitoNivel(vantagem, request);
             case RENASCIMENTO, ASCENSAO -> adicionarPreRequisitoDeEtapa(vantagem, request);
             case APTIDAO -> adicionarPreRequisitoAptidao(vantagem, jogoId, request);
+            case BONUS -> adicionarPreRequisitoBonus(vantagem, jogoId, request);
         };
     }
 
@@ -340,6 +346,26 @@ public class VantagemConfiguracaoService extends AbstractConfiguracaoService<Van
             .vantagem(vantagem)
             .tipo(TipoPreRequisito.ATRIBUTO)
             .atributo(atributo)
+            .valorMinimo(request.valorMinimo())
+            .build());
+    }
+
+    private VantagemPreRequisito adicionarPreRequisitoBonus(VantagemConfig vantagem, Long jogoId,
+                                                           VantagemPreRequisitoRequest request) {
+        if (request.bonusId() == null) {
+            throw new ValidationException("Escolha o bônus exigido.");
+        }
+        if (request.valorMinimo() == null) {
+            throw new ValidationException("Informe o valor mínimo do bônus.");
+        }
+        BonusConfig bonus = bonusRepository.findById(request.bonusId())
+            .filter(doJogo(jogoId))
+            .orElseThrow(() -> new ResourceNotFoundException("BonusConfig", request.bonusId()));
+
+        return prerequisitoRepository.save(VantagemPreRequisito.builder()
+            .vantagem(vantagem)
+            .tipo(TipoPreRequisito.BONUS)
+            .bonus(bonus)
             .valorMinimo(request.valorMinimo())
             .build());
     }

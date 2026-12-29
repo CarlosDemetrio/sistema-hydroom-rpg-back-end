@@ -392,7 +392,20 @@ public class DefaultVantagensProvider {
     }
 
     private VantagemPreRequisitoDefault renascimentos(int quantos) {
-        return new VantagemPreRequisitoDefault(null, null, TipoPreRequisito.RENASCIMENTO, quantos);
+        return new VantagemPreRequisitoDefault(null, null, TipoPreRequisito.RENASCIMENTO, quantos, null);
+    }
+
+    private VantagemPreRequisitoDefault atributo(String sigla, int minimo) {
+        return new VantagemPreRequisitoDefault(null, null, TipoPreRequisito.ATRIBUTO, minimo, sigla);
+    }
+
+    private VantagemPreRequisitoDefault bonus(String sigla, int minimo) {
+        return new VantagemPreRequisitoDefault(null, null, TipoPreRequisito.BONUS, minimo, sigla);
+    }
+
+    /** "Bônus Base" e "Bônus Ofensivo" valem pelo de ataque ou pelo mágico, o que for maior. */
+    private List<VantagemPreRequisitoDefault> ataqueOuMagico(int minimo) {
+        return List.of(bonus("BBA", minimo), bonus("BBM", minimo));
     }
 
     private List<VantagemPreRequisitoDefault> getPreRequisitos(String sigla) {
@@ -404,6 +417,22 @@ public class DefaultVantagensProvider {
             case "VCDA", "VUSI", "VESC", "VAI", "VDNL", "VATD", "VSNM", "VPBF", "VMEI",
                     "VCCO", "VAMO", "VIGU", "VPRF",
                     "VFOL", "VHAD", "VHSI", "VIAH", "VCFO" -> List.of(renascimentos(1));
+            // O que a descrição já pede; VRE fica só no texto, porque não há bônus P.MAG de fábrica
+            case "VTL", "VAS" -> List.of(bonus("RAC", 5));
+            case "VTMA" -> List.of(bonus("BBM", 8));
+            case "VAA" -> ataqueOuMagico(15);
+            case "VCA", "VITC" -> ataqueOuMagico(10);
+            case "VIH", "VDH" -> ataqueOuMagico(18);
+            case "VISB", "VRA" -> List.of(bonus("REF", 7));
+            case "VIN" -> List.of(bonus("RAC", 7));
+            case "VMF" -> List.of(bonus("RAC", 10));
+            case "VSAG" -> List.of(atributo("SAB", 3));
+            case "VSFE" -> List.of(atributo("VIG", 3));
+            case "VSRQ" -> List.of(atributo("AGI", 10));
+            case "VCFM" -> List.of(atributo("FOR", 10));
+            case "VTEN" -> List.of(atributo("VIG", 10));
+            case "VDF" -> List.of(atributo("AGI", 10));
+            case "VSG" -> List.of(atributo("SAB", 10));
             default -> List.of();
         };
     }

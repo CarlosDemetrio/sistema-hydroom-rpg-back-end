@@ -84,4 +84,10 @@ public class AptidaoRequisito extends BaseEntity implements Requisito {
      */
     @Column(name = "valor_minimo")
     private Integer valorMinimo;
+
+    /** Aptidão não exige bônus. */
+    @Override
+    public BonusConfig getBonus() {
+        return null;
+    }
 }

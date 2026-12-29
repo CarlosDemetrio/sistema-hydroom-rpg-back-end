@@ -7,6 +7,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoPreRequisito;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaAptidaoRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaAtributoRepository;
+import br.com.hydroom.rpg.fichacontrolador.repository.FichaBonusRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaVantagemRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -26,13 +27,14 @@ public class AvaliadorRequisitos {
     private final FichaVantagemRepository fichaVantagemRepository;
     private final FichaAtributoRepository fichaAtributoRepository;
     private final FichaAptidaoRepository fichaAptidaoRepository;
+    private final FichaBonusRepository fichaBonusRepository;
     private final PartesDoJogoService partesDoJogoService;
     private final VisibilidadeDeVantagens visibilidade;
 
     /** O que a ficha já tem, por id de configuração: lido uma vez para conferir os requisitos. */
     public record Situacao(Map<Long, Integer> vantagens, Map<Long, Integer> atributos,
                             Map<Long, Integer> aptidoes, boolean temAptidoes,
-                            Supplier<VisibilidadeDeVantagens.Visao> visao) {}
+                            Supplier<VisibilidadeDeVantagens.Visao> visao, Map<Long, Integer> bonus) {}
 
     public Situacao situacaoDe(Ficha ficha) {
         Long fichaId = ficha.getId();
@@ -46,7 +48,12 @@ public class AvaliadorRequisitos {
                 fichaAptidaoRepository.findByFichaIdWithConfig(fichaId).stream().collect(Collectors.toMap(
                         a -> a.getAptidaoConfig().getId(), FichaAptidao::getBase)),
                 partesDoJogoService.ligada(ficha.getJogo().getId(), ParteDoJogo.APTIDOES),
-                visibilidade.adiada(ficha.getJogo().getId()));
+                visibilidade.adiada(ficha.getJogo().getId()),
+                fichaBonusRepository.findByFichaIdWithConfig(fichaId).stream().collect(Collectors.toMap(
+                        b -> b.getBonusConfig().getId(),
+                        // sem item nem efeito passageiro: o que é emprestado ou acaba não libera a compra
+                        b -> b.getTotal() - Objects.requireNonNullElse(b.getItens(), 0)
+                                - Objects.requireNonNullElse(b.getAjuste(), 0))));
     }
 
     /** O que o pré-requisito pede e quanto a ficha tem. */
@@ -58,6 +65,8 @@ public class AvaliadorRequisitos {
                     + " (você tem " + situacao.atributos().getOrDefault(prereq.getAtributo().getId(), 0) + ")";
             case APTIDAO -> prereq.getAptidao().getNome() + " " + prereq.getValorMinimo()
                     + " (você tem " + situacao.aptidoes().getOrDefault(prereq.getAptidao().getId(), 0) + ")";
+            case BONUS -> prereq.getBonus().getNome() + " " + prereq.getValorMinimo()
+                    + " (você tem " + situacao.bonus().getOrDefault(prereq.getBonus().getId(), 0) + ")";
             case NIVEL -> "nível " + prereq.getValorMinimo() + " (você está no " + ficha.getNivel() + ")";
             case RENASCIMENTO -> contagem(prereq.getValorMinimo(), "renascimento", "renascimentos")
                     + " (você tem " + renascimentos(ficha) + ")";
@@ -80,6 +89,8 @@ public class AvaliadorRequisitos {
                     || atende(situacao.aptidoes().get(prereq.getAptidao().getId()), prereq.getValorMinimo());
             case RACA -> ficha.getRaca() != null && ficha.getRaca().getId().equals(prereq.getRaca().getId());
             case CLASSE -> ficha.getClasse() != null && ficha.getClasse().getId().equals(prereq.getClasse().getId());
+            // Ficha sem a linha do bônus conta como 0
+            case BONUS -> situacao.bonus().getOrDefault(prereq.getBonus().getId(), 0) >= prereq.getValorMinimo();
             case NIVEL -> ficha.getNivel() >= prereq.getValorMinimo();
             case RENASCIMENTO -> renascimentos(ficha) >= prereq.getValorMinimo();
             case ASCENSAO -> ascensoes(ficha) >= prereq.getValorMinimo();
@@ -97,6 +108,7 @@ public class AvaliadorRequisitos {
             case APTIDAO -> ReferenciaExcluida.ler(prereq.getAptidao(), AptidaoConfig::getNome);
             case RACA -> ReferenciaExcluida.ler(prereq.getRaca(), Raca::getNome);
             case CLASSE -> ReferenciaExcluida.ler(prereq.getClasse(), ClassePersonagem::getNome);
+            case BONUS -> ReferenciaExcluida.ler(prereq.getBonus(), BonusConfig::getNome);
             case NIVEL -> "nível";
             case RENASCIMENTO -> "renascimento";
             case ASCENSAO -> "ascensão";
@@ -170,6 +182,9 @@ public class AvaliadorRequisitos {
                     r.getAptidao().getNome() + " " + r.getValorMinimo(),
                     situacao.aptidoes().getOrDefault(r.getAptidao().getId(), 0), atendido,
                     r.getAptidao().getId(), r.getValorMinimo());
+            case BONUS -> new RequisitoDaFichaResponse.Alternativa(
+                    r.getBonus().getNome() + " " + r.getValorMinimo(),
+                    situacao.bonus().getOrDefault(r.getBonus().getId(), 0), atendido, null, null);
             case NIVEL -> new RequisitoDaFichaResponse.Alternativa(
                     "nível " + r.getValorMinimo(), ficha.getNivel(), atendido, null, null);
             case RENASCIMENTO -> new RequisitoDaFichaResponse.Alternativa(

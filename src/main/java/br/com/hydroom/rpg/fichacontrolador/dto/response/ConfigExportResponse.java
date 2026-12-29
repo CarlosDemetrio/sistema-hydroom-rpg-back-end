@@ -353,7 +353,8 @@ public record ConfigExportResponse(
             String atributoNome,
             String aptidaoNome,
             Integer nivelMinimo,
-            Integer valorMinimo
+            Integer valorMinimo,
+            String bonusNome
     ) {}
 
     public record CategoriaVantagemExport(String nome, String descricao, String cor, Integer ordemExibicao) {}

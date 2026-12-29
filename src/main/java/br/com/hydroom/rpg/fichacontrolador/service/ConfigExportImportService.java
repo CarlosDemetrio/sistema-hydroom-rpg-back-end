@@ -349,7 +349,8 @@ public class ConfigExportImportService {
                                         && !perdeuAlvo(p.getRaca(), nome(nomesRacas, p.getRaca(), Raca::getId))
                                         && !perdeuAlvo(p.getClasse(), nome(nomesClasses, p.getClasse(), ClassePersonagem::getId))
                                         && !perdeuAlvo(p.getAtributo(), nome(nomesAtributos, p.getAtributo(), AtributoConfig::getId))
-                                        && !perdeuAlvo(p.getAptidao(), nome(nomesAptidoes, p.getAptidao(), AptidaoConfig::getId)))
+                                        && !perdeuAlvo(p.getAptidao(), nome(nomesAptidoes, p.getAptidao(), AptidaoConfig::getId))
+                                        && !perdeuAlvo(p.getBonus(), nome(nomesBonus, p.getBonus(), BonusConfig::getId)))
                                 .map(p -> new ConfigExportResponse.PreRequisitoExport(
                                         p.getTipo(),
                                         nome(nomesVantagens, p.getRequisito(), VantagemConfig::getId),
@@ -357,7 +358,8 @@ public class ConfigExportImportService {
                                         nome(nomesClasses, p.getClasse(), ClassePersonagem::getId),
                                         nome(nomesAtributos, p.getAtributo(), AtributoConfig::getId),
                                         nome(nomesAptidoes, p.getAptidao(), AptidaoConfig::getId),
-                                        p.getNivelMinimo(), p.getValorMinimo()))
+                                        p.getNivelMinimo(), p.getValorMinimo(),
+                                        nome(nomesBonus, p.getBonus(), BonusConfig::getId)))
                                 .toList(),
                         v.getPermiteEscolhaJogador(), v.getPontosDevolvidos(), Boolean.TRUE.equals(v.getSoDeItem())))
                 .toList();
@@ -1956,15 +1958,17 @@ public class ConfigExportImportService {
             ClassePersonagem classe = buscar(classes, pre.classeNome());
             AtributoConfig atributo = buscar(atributos, pre.atributoNome());
             AptidaoConfig aptidao = buscar(aptidoes, pre.aptidaoNome());
+            BonusConfig derivado = buscar(bonus, pre.bonusNome());
             if (perdeuAlvo(pre.vantagemNome(), requisito) || perdeuAlvo(pre.racaNome(), raca)
                     || perdeuAlvo(pre.classeNome(), classe) || perdeuAlvo(pre.atributoNome(), atributo)
-                    || perdeuAlvo(pre.aptidaoNome(), aptidao)) {
+                    || perdeuAlvo(pre.aptidaoNome(), aptidao) || perdeuAlvo(pre.bonusNome(), derivado)) {
                 log.warn("Pré-requisito da vantagem '{}' ignorado: referência não encontrada.", vantagem.getNome());
                 continue;
             }
             TipoPreRequisito tipo = ou(pre.tipo(), TipoPreRequisito.VANTAGEM);
             // Sem a quantidade, a conferência na ficha quebraria a lista de vantagens do jogo
             if (tipo == TipoPreRequisito.NIVEL && pre.valorMinimo() == null
+                    || tipo == TipoPreRequisito.BONUS && (derivado == null || pre.valorMinimo() == null)
                     || (tipo == TipoPreRequisito.RENASCIMENTO || tipo == TipoPreRequisito.ASCENSAO)
                     && tipo.recusaDaQuantidade(pre.valorMinimo()) != null) {
                 log.warn("Pré-requisito da vantagem '{}' ignorado: quantidade inválida.", vantagem.getNome());
@@ -1978,6 +1982,7 @@ public class ConfigExportImportService {
                     .classe(classe)
                     .atributo(atributo)
                     .aptidao(aptidao)
+                    .bonus(derivado)
                     .nivelMinimo(pre.nivelMinimo())
                     .valorMinimo(pre.valorMinimo())
                     .build());
@@ -2005,6 +2010,8 @@ public class ConfigExportImportService {
                 case APTIDAO -> alvo != null && r.valorMinimo() != null && !alvo.getId().equals(aptidao.getId());
                 case NIVEL -> r.valorMinimo() != null;
                 case RENASCIMENTO, ASCENSAO -> tipo.recusaDaQuantidade(r.valorMinimo()) == null;
+                // Aptidão não exige bônus
+                case BONUS -> false;
             };
             if (!completa) {
                 log.warn("Requisito da aptidão '{}' ignorado: referência não encontrada.", aptidao.getNome());

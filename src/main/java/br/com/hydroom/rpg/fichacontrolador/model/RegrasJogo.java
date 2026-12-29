@@ -3,6 +3,7 @@ package br.com.hydroom.rpg.fichacontrolador.model;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.EntregaHabilidade;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.EvolucaoCompanheiro;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ModoCustoVantagem;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.ModoPegarItem;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.SQLRestriction;
@@ -110,7 +111,32 @@ public class RegrasJogo extends BaseEntity {
     @Column(name = "jogadores_passam_itens")
     private Boolean jogadoresPassamItens;
 
-    /** Companheiros em jogo por ficha. Nulo é sem limite. */
+    /** Jogador tira pontos já distribuídos. Nulo é verdadeiro. */
+    @Column(name = "jogador_redistribui_pontos")
+    private Boolean jogadorRedistribuiPontos;
+
+    /** Como o jogador pega item. Nulo é LIVRE. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "modo_pegar_item", length = 20)
+    private ModoPegarItem modoPegarItem;
+
+    /** Jogador soma dinheiro na própria ficha. Nulo é verdadeiro. */
+    @Column(name = "jogador_soma_dinheiro")
+    private Boolean jogadorSomaDinheiro;
+
+    /** Jogador usa o curar tudo. Nulo é verdadeiro. */
+    @Column(name = "jogador_cura_tudo")
+    private Boolean jogadorCuraTudo;
+
+    /** Jogador vê os itens que só o Mestre entrega. Nulo é verdadeiro. */
+    @Column(name = "jogador_ve_itens_do_mestre")
+    private Boolean jogadorVeItensDoMestre;
+
+    /** Depois de escolhido, só o Mestre muda o número da sorte. Nulo é falso. */
+    @Column(name = "numero_sorte_travado")
+    private Boolean numeroSorteTravado;
+
+
     @Column(name = "limite_companheiros")
     private Integer limiteCompanheiros;
 

@@ -710,6 +710,14 @@ public class FichaVidaService {
                 : "Esta ficha foi abandonada e não recebe mudanças.";
     }
 
+    /** Ficha morta ou abandonada é só leitura para o jogador; o Mestre segue podendo. */
+    static void exigirAbertaParaJogador(Ficha ficha, boolean mestre) {
+        String recusa = mestre ? null : recusaDeEncerrada(ficha);
+        if (recusa != null) {
+            throw new BusinessException(recusa);
+        }
+    }
+
     /** Depois de restaurar tudo, o que veio antes não se desfaz. */
     private void marcarAcoesComoRestauradas(Long fichaId) {
         fichaAcaoSessaoRepository.findByFichaIdAndRestauradaIsNull(fichaId)

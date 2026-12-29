@@ -16,6 +16,7 @@ import br.com.hydroom.rpg.fichacontrolador.repository.FichaRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoAtributoRepository;
 import br.com.hydroom.rpg.fichacontrolador.model.AtributoConfig;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ModoCustoVantagem;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.ModoPegarItem;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.FaixasCargaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.FaixaCargaResponse;
 import br.com.hydroom.rpg.fichacontrolador.model.FaixaCarga;
@@ -112,6 +113,8 @@ public class RegrasJogoService {
                 partes.entradaComAprovacao(), partes.danoExcedenteContinua(),
                 partes.entregaHabilidade(), partes.jogadoresPassamItens(),
                 partes.renascidoCumpreNivelDoItem(),
+                partes.jogadorRedistribuiPontos(), partes.modoPegarItem(), partes.jogadorSomaDinheiro(),
+                partes.jogadorCuraTudo(), partes.jogadorVeItensDoMestre(), partes.numeroSorteTravado(),
                 // A dica da mesa aberta é posta pelo controller: este retrato também vai no pacote guardado
                 null);
     }
@@ -165,6 +168,20 @@ public class RegrasJogoService {
         Boolean renascido = request.renascidoCumpreNivelDoItem();
         boolean mudaRenascido = renascido != null && renascido != antes.renascidoCumpreNivelDoItem();
 
+        // Só guardam a escolha: nenhuma delas recalcula ficha
+        Boolean redistribui = request.jogadorRedistribuiPontos();
+        boolean mudaRedistribuir = redistribui != null && redistribui != antes.jogadorRedistribuiPontos();
+        ModoPegarItem pegar = request.modoPegarItem();
+        boolean mudaPegar = pegar != null && pegar != antes.modoPegarItem();
+        Boolean soma = request.jogadorSomaDinheiro();
+        boolean mudaSoma = soma != null && soma != antes.jogadorSomaDinheiro();
+        Boolean cura = request.jogadorCuraTudo();
+        boolean mudaCura = cura != null && cura != antes.jogadorCuraTudo();
+        Boolean veItens = request.jogadorVeItensDoMestre();
+        boolean mudaVerItens = veItens != null && veItens != antes.jogadorVeItensDoMestre();
+        Boolean sorte = request.numeroSorteTravado();
+        boolean mudaSorte = sorte != null && sorte != antes.numeroSorteTravado();
+
         ModoCustoVantagem modo = request.modoCustoVantagem();
         boolean mudaModo = modo != null && modo != antes.modoCustoVantagem();
         // Escolher o atributo que já vale pela sigla grava a escolha, sem recalcular
@@ -194,6 +211,7 @@ public class RegrasJogoService {
 
         if (mudaCalculo || mudaParte || mudaDado || mudaModo || mudaRecupera
                 || mudaEvolucao || mudaLimite || mudaEntrada || mudaExcedente || mudaEntrega || mudaPassar || mudaRenascido
+                || mudaRedistribuir || mudaPegar || mudaSoma || mudaCura || mudaVerItens || mudaSorte
                 || !escolhas.isEmpty()) {
             // Trocar a evolução espera o XP que está sendo dado, e trava todas, na ordem, antes de gravar a primeira
             if (mudaModo || mudaEvolucao) {
@@ -234,6 +252,24 @@ public class RegrasJogoService {
             }
             if (mudaPassar) {
                 regras.setJogadoresPassamItens(passam);
+            }
+            if (mudaRedistribuir) {
+                regras.setJogadorRedistribuiPontos(redistribui);
+            }
+            if (mudaPegar) {
+                regras.setModoPegarItem(pegar);
+            }
+            if (mudaSoma) {
+                regras.setJogadorSomaDinheiro(soma);
+            }
+            if (mudaCura) {
+                regras.setJogadorCuraTudo(cura);
+            }
+            if (mudaVerItens) {
+                regras.setJogadorVeItensDoMestre(veItens);
+            }
+            if (mudaSorte) {
+                regras.setNumeroSorteTravado(sorte);
             }
             if (mudaRecupera) {
                 regras.setSubirNivelRecupera(recupera);

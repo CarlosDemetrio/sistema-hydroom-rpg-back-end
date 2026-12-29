@@ -4,6 +4,7 @@ import java.util.Objects;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.EntregaHabilidade;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.EvolucaoCompanheiro;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ModoCustoVantagem;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.ModoPegarItem;
 import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
 import br.com.hydroom.rpg.fichacontrolador.model.AtributoConfig;
 import br.com.hydroom.rpg.fichacontrolador.model.RegrasJogo;
@@ -65,7 +66,13 @@ public class PartesDoJogoService {
                 Boolean.TRUE.equals(regras.getDanoExcedenteContinua()),
                 Objects.requireNonNullElse(regras.getEntregaHabilidade(), EntregaHabilidade.JOGADOR_ADICIONA),
                 !Boolean.FALSE.equals(regras.getJogadoresPassamItens()),
-                !Boolean.FALSE.equals(regras.getRenascidoCumpreNivelDoItem()));
+                !Boolean.FALSE.equals(regras.getRenascidoCumpreNivelDoItem()),
+                !Boolean.FALSE.equals(regras.getJogadorRedistribuiPontos()),
+                Objects.requireNonNullElse(regras.getModoPegarItem(), ModoPegarItem.LIVRE),
+                !Boolean.FALSE.equals(regras.getJogadorSomaDinheiro()),
+                !Boolean.FALSE.equals(regras.getJogadorCuraTudo()),
+                !Boolean.FALSE.equals(regras.getJogadorVeItensDoMestre()),
+                Boolean.TRUE.equals(regras.getNumeroSorteTravado()));
     }
 
     private static Long id(AtributoConfig atributo) {

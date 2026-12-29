@@ -5,6 +5,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.ClassePersonagem;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarJogoRequest;
 import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.ModoPegarItem;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
@@ -150,6 +151,26 @@ class JogoDuplicacaoServiceIntegrationTest {
         assertThat(partes.desligadas()).containsExactlyInAnyOrder(ParteDoJogo.PROSPECCAO, ParteDoJogo.INFLUENCIA, ParteDoJogo.BADALARES, ParteDoJogo.MESA_ONLINE);
         assertThat(partes.danoMembroAfetaVidaTotal()).isFalse();
         assertThat(partes.danoExcedenteContinua()).isTrue();
+    }
+
+    @Test
+    @DisplayName("jogo duplicado leva as regras do jogador como estão: nulo continua nulo")
+    void deveCopiarAsRegrasDoJogador() {
+        regrasJogoRepository.save(RegrasJogo.builder().jogo(jogoOrigem)
+                .jogadorRedistribuiPontos(false).modoPegarItem(ModoPegarItem.PAGANDO).jogadorSomaDinheiro(false)
+                .jogadorCuraTudo(false).numeroSorteTravado(true).build());
+
+        Long novo = jogoDuplicacaoService.duplicar(jogoOrigem.getId(), "Cópia").getId();
+        entityManager.flush();
+        entityManager.clear();
+
+        RegrasJogo copia = regrasJogoRepository.findByJogoId(novo).orElseThrow();
+        assertThat(copia.getJogadorRedistribuiPontos()).isFalse();
+        assertThat(copia.getModoPegarItem()).isEqualTo(ModoPegarItem.PAGANDO);
+        assertThat(copia.getJogadorSomaDinheiro()).isFalse();
+        assertThat(copia.getJogadorCuraTudo()).isFalse();
+        assertThat(copia.getJogadorVeItensDoMestre()).isNull();
+        assertThat(copia.getNumeroSorteTravado()).isTrue();
     }
 
     private void setAuthentication(String email, String role) {

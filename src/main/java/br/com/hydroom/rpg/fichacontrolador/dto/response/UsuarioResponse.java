@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.dto.response;
 
+import br.com.hydroom.rpg.fichacontrolador.model.PreferenciasDoUsuario;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoUsuario;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.UsuarioStatus;
 import lombok.AllArgsConstructor;
@@ -37,4 +38,7 @@ public class UsuarioResponse {
     private TipoUsuario tipoUsuario;
     private UsuarioStatus status;
     private List<JogoContextoResponse> jogos;
+
+    // Só no /usuarios/me; nulo se a pessoa nunca escolheu
+    private PreferenciasDoUsuario preferencias;
 }

@@ -96,6 +96,9 @@ class VantagemPreRequisitoPolimorficosIntegrationTest {
     private AptidaoConfiguracaoService aptidaoService;
 
     @Autowired
+    private BonusConfiguracaoService bonusService;
+
+    @Autowired
     private VantagemConfigRepository vantagemRepository;
 
     @Autowired
@@ -373,6 +376,18 @@ class VantagemPreRequisitoPolimorficosIntegrationTest {
             new VantagemPreRequisitoRequest(TipoPreRequisito.APTIDAO, null, null, null, null, null, arcos.getId(), 5));
 
         assertThrows(ConflictException.class, () -> aptidaoService.deletar(arcos.getId()));
+    }
+
+    @Test
+    @DisplayName("deve lançar ConflictException ao deletar BonusConfig usado como pré-req")
+    void deveLancarConflictAoDeletarBonusUsadoComoPreReq() {
+        BonusConfig raciocinio = criarBonus("Raciocínio", "RAC");
+        VantagemConfig v = criarVantagem("Vantagem Lógica");
+        exigirBonus(v, raciocinio, 5);
+
+        ConflictException recusa = assertThrows(ConflictException.class,
+                () -> bonusService.deletar(raciocinio.getId()));
+        assertThat(recusa.getMessage()).contains("1 vantagem (como pré-requisito) (Vantagem Lógica)");
     }
 
     @Test

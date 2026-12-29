@@ -132,6 +132,32 @@ class ItensEscondidosIntegrationTest extends ContratoMvcTestBase {
     }
 
     @Test
+    @DisplayName("Pegar item ou kit escondido responde igual ao que não existe; o Mestre entrega")
+    void pegarEscondido() throws Exception {
+        KitConfig kit = KitConfig.builder().jogo(jogo).nome("Kit Do Cofre").ordemExibicao(900).build();
+        kit.getPecas().add(KitItem.builder().kit(kit).itemConfig(itens.findById(raro.getId()).orElseThrow())
+                .quantidade(1).ordem(1).build());
+        Long kitId = kits.save(kit).getId();
+        sincronizar();
+
+        for (Long id : List.of(raro.getId(), dadiva.getId())) {
+            assertThat(pegar(bia, "", "itemConfigId", id)).isEqualTo(pegar(bia, "", "itemConfigId", 987654321L));
+        }
+        assertThat(pegar(bia, "/kit", "kitId", kitId)).isEqualTo(pegar(bia, "/kit", "kitId", 987654321L));
+        assertThat(resposta(mestre, post("/api/v1/fichas/{f}/itens/kit", fichaDaBia)
+                .content("{\"kitId\":" + kitId + "}")).status()).isEqualTo(201);
+    }
+
+    /** Situação e mensagem, sem o número pedido. */
+    private String pegar(Usuario quem, String rota, String campo, Long id) throws Exception {
+        Resposta r = resposta(quem, post("/api/v1/fichas/" + fichaDaBia + "/itens" + rota)
+                .content("{\"" + campo + "\":" + id + ",\"quantidade\":1}"));
+        assertThat(r.status()).isEqualTo(404);
+        String mensagem = com.jayway.jsonpath.JsonPath.read(r.corpo(), "$.message");
+        return mensagem.replace(id.toString(), "N");
+    }
+
+    @Test
     @DisplayName("Pacote com a cópia quente: cada jogador recebe só o seu, e receber ou perder muda a resposta")
     void pacoteComCopiaQuente() throws Exception {
         Long linha = dar(fichaDaAna, raro);

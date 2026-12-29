@@ -29,6 +29,9 @@ class ItemSoOMestreEntregaContratoTest extends ContratoMvcTestBase {
         Long soDeItem = item("Anel raro", vantagem("Só de item", "VANTAGEM", true));
         Long comum = item("Anel comum", vantagem("Comum", "VANTAGEM", false));
 
+        // Com a regra em não, o jogador nem vê estes itens (ItensEscondidosIntegrationTest)
+        assertThat(como(mestre, put("/api/v1/jogos/{j}/regras", jogo.getId())
+                .content("{\"jogadorVeItensDoMestre\":true}")).andReturn().getResponse().getStatus()).isEqualTo(200);
         for (Usuario quem : List.of(mestre, jogador)) {
             var lista = como(quem, get("/api/v1/configuracoes/itens?jogoId={j}&size=500", jogo.getId()));
             var pacote = como(quem, get("/api/v1/jogos/{j}/pacote-regras", jogo.getId()));

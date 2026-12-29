@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarRegrasJogoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CreateFichaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarJogoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.FichaItemAdicionarRequest;
@@ -57,6 +58,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 @ActiveProfiles("test")
 @DisplayName("FichaItemService - Testes de Integração")
 class FichaItemServiceIntegrationTest {
+
+    @Autowired
+    private RegrasJogoService regrasJogoService;
 
     @Autowired
     private FichaItemService fichaItemService;
@@ -263,7 +267,10 @@ class FichaItemServiceIntegrationTest {
     @Test
     @DisplayName("Jogador não deve adicionar item de raridade restrita")
     void deveImpedirJogadorDeAdicionarItemDeRaridadeRestrita() {
-        // Arrange
+        // Arrange: item à vista do jogador; escondido, responde como o que não existe
+        autenticarComo(mestre);
+        regrasJogoService.atualizar(jogo.getId(), new AtualizarRegrasJogoRequest(null, null, null, null, null, null, null,
+                null, null, null, null, null, null, null, null, null, null, null, null, true, null));
         autenticarComo(jogador);
         var request = new FichaItemAdicionarRequest(itemRaro.getId(), 1, null, false);
 

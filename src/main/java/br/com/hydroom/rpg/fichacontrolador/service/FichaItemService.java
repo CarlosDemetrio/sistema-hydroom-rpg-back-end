@@ -87,6 +87,7 @@ public class FichaItemService {
     private final CargaService cargaService;
     private final AvaliadorRequisitosItem avaliadorRequisitosItem;
     private final KitConfigRepository kitConfigRepository;
+    private final VisibilidadeDeItens visibilidadeDeItens;
 
     /** O teto das ações de sessão: a soma do kit não passa dele numa linha. */
     private static final int QUANTIDADE_MAXIMA = 9999;
@@ -152,6 +153,11 @@ public class FichaItemService {
             throw new ValidationException("Item não pertence ao jogo desta ficha.");
         }
 
+        // O item escondido responde igual ao que não existe, antes de qualquer recusa que fale dele
+        if (!isMestre && (!itemConfig.getRaridade().isPodeJogadorAdicionar() || itemConfig.soOMestreEntrega())
+                && visibilidadeDeItens.escondidos(ficha.getJogo().getId()).contains(itemConfig.getId())) {
+            throw new ResourceNotFoundException("Item do catálogo não encontrado: " + request.itemConfigId());
+        }
         // Jogador só pode adicionar itens cuja raridade permita
         if (!isMestre && !itemConfig.getRaridade().isPodeJogadorAdicionar()) {
             throw new ForbiddenException(
@@ -218,6 +224,10 @@ public class FichaItemService {
             throw new ValidationException("O kit '" + kit.getNome() + "' não tem peças.");
         }
         if (!isMestre) {
+            Set<Long> escondidos = visibilidadeDeItens.escondidos(ficha.getJogo().getId());
+            if (pecas.stream().anyMatch(p -> escondidos.contains(p.getItemConfig().getId()))) {
+                throw new ResourceNotFoundException("Kit não encontrado: " + kitId);
+            }
             for (KitItem peca : pecas) {
                 ItemConfig item = peca.getItemConfig();
                 if (!item.getRaridade().isPodeJogadorAdicionar()) {

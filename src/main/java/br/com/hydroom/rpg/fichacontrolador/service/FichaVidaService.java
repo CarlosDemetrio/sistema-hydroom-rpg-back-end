@@ -3,6 +3,7 @@ package br.com.hydroom.rpg.fichacontrolador.service;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.DadoVantagemResponse;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Parte;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.ModoPegarItem;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AcoesSessaoRequest.AcaoSessaoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AcoesSessaoRequest.TipoAcaoSessao;
@@ -423,6 +424,11 @@ public class FichaVidaService {
                 alvo.setDesfeita(true);
             }
             case ITEM -> {
+                // Repor é pegar mais: só no modo livre. O desfazer de um uso não passa por aqui
+                if (acao.valor() > 0 && combate.partes().modoPegarItem() != ModoPegarItem.LIVRE
+                        && !ehMestre(combate.ficha())) {
+                    return recusada(acao, "Neste jogo, o jogador não repõe itens.", combate.vida());
+                }
                 String recusa = mudarItem(combate.ficha(), acao.itemId(), acao.valor(), efeito);
                 if (recusa != null) {
                     return recusada(acao, recusa, combate.vida());

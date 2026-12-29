@@ -1142,3 +1142,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - 28/12: S1 = BE-147 (ded484bc) aceito, com dois testes antigos atualizados (3e344d4f). S4 = BE-151 com a Jandaia, wt-be-mesa.
 - 28/12: BE-148 fechado (161d0164, com ajuste de velocidade meu em teste). FE-246 (2733747a) e FE-247 (5aa52633) aceitos e juntos (ffdc54c5). T0 = FE-238 com a Pipira, wt-fe-classe.
 - 28/12: NO AR telas 5c6f30f1 (= ffdc54c5): FE-244 a 247. Servidor segue 41e82093.
+- 28/12: T0 = FE-238 (b868a146) aceito e junto. Servidor junto em fix/be-juncao-28: 7a29f7f1 (S0, S1, S2, S3, BE-152). Em construção: FE-239 (Gavião), FE-240 (Seriema), FE-241 (Jacu), FE-242 (Mutum). A fazer: BE-153, duas regras gravadas juntas perdem uma (travar o jogo com findByIdParaAlterar antes de ler, com teste de concorrência).

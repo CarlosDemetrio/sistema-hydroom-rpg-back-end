@@ -60,6 +60,12 @@ public class FichaHabilidade extends BaseEntity {
     @Column(name = "anteriores", columnDefinition = "TEXT")
     private List<String> anteriores = new ArrayList<>();
 
+    /** Itens equipados que dão esta habilidade. Preenchido só na leitura. */
+    @Transient
+    @Builder.Default
+    @EqualsAndHashCode.Exclude
+    private List<String> pelosItens = List.of();
+
     public boolean daPropriaFicha() {
         return habilidadeConfig == null;
     }

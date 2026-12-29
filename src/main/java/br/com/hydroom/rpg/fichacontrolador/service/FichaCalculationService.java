@@ -1056,7 +1056,7 @@ public class FichaCalculationService {
 
     private FormulaDaFicha formulaDeVantagem(FichaVantagem fichaVantagem, VantagemEfeito efeito, int nivel) {
         VantagemConfig config = fichaVantagem.getVantagemConfig();
-        return new FormulaDaFicha(TipoOrigem.VANTAGEM, config.getNome(),
+        return new FormulaDaFicha(TipoOrigem.VANTAGEM, nomeNaConta(fichaVantagem),
                 config.getTipoVantagem() == TipoVantagem.INSOLITUS, efeito.getFormula(),
                 Map.of("nivel_vantagem", nivel),
                 efeito.getAtributoAlvo() == null ? null : efeito.getAtributoAlvo().getId(), null,
@@ -1064,9 +1064,31 @@ public class FichaCalculationService {
                 "VantagemEfeito ID " + efeito.getId());
     }
 
+    /** "Força Bruta · Anel da Força" quando o que vale vem de item. */
+    private static String nomeNaConta(FichaVantagem fichaVantagem) {
+        String nome = fichaVantagem.getVantagemConfig().getNome();
+        return fichaVantagem.getPelosItens().isEmpty()
+                ? nome : nome + " · " + String.join(", ", fichaVantagem.getPelosItens());
+    }
+
+    /** Quanto um efeito de vantagem soma num nível, para quem precisa descontar o que um item empresta. */
+    int contribuicaoDe(VantagemEfeito efeito, int nivelVantagem, Ficha ficha, List<FichaAtributo> atributos) {
+        if (nivelVantagem == 0) {
+            return 0;
+        }
+        if (efeito.getTipoEfeito() != TipoEfeito.FORMULA_CUSTOMIZADA) {
+            return calcularValorEfeito(efeito, nivelVantagem);
+        }
+        return efeito.getFormula() == null || efeito.getFormula().isBlank() ? 0 : avaliar(
+                new FormulaDaFicha(TipoOrigem.VANTAGEM, null, false, efeito.getFormula(),
+                        Map.of("nivel_vantagem", nivelVantagem), null, null, null, null,
+                        "VantagemEfeito ID " + efeito.getId()),
+                variaveisDeItem(ficha, atributos));
+    }
+
     private OrigemValorResponse parcelaDeVantagem(FichaVantagem fichaVantagem, int valor) {
         VantagemConfig config = fichaVantagem.getVantagemConfig();
-        return new OrigemValorResponse(TipoOrigem.VANTAGEM, config.getNome(), valor,
+        return new OrigemValorResponse(TipoOrigem.VANTAGEM, nomeNaConta(fichaVantagem), valor,
                 config.getTipoVantagem() == TipoVantagem.INSOLITUS, null, null);
     }
 
@@ -1210,7 +1232,9 @@ public class FichaCalculationService {
                             log.warn("Fórmula de item sem alvo — ItemEfeito ID {}", efeito.getId());
                         }
                     }
-                    case EFEITO_DADO, BONUS_CARGA -> { /* não entra em número nenhum da ficha; a carga é do CargaService */ }
+                    case EFEITO_DADO, BONUS_CARGA, DA_VANTAGEM, DA_CONDICAO, DA_HABILIDADE -> {
+                        /* não entra em número nenhum aqui: a carga é do CargaService, o emprestado é do ItensQueDao */
+                    }
                 }
             }
             for (FichaItemEfeito proprio : fichaItem.getEfeitosProprios()) {

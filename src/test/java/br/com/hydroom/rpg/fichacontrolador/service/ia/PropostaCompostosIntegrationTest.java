@@ -134,6 +134,21 @@ class PropostaCompostosIntegrationTest extends PropostaTestBase {
     }
 
     @Test
+    @DisplayName("Marcar só por item numa vantagem que nunca teve a marca pode ser desfeito")
+    void soDeItemDesfaz() {
+        aplicar(propor(op(CRIAR, VANTAGEM, "Olho aberto", "nivelMaximo", 1, "formulaCusto", "1")));
+        ConfigExportResponse antes = exportar();
+        assertThat(antes.vantagens()).filteredOn(v -> v.nome().equals("Olho aberto"))
+                .singleElement().satisfies(v -> assertThat(v.soDeItem()).isNull());
+
+        aplicar(propor(op(ALTERAR, VANTAGEM, "Olho aberto", "soDeItem", true)));
+        desfazer();
+
+        assertThat(exportar().vantagens()).filteredOn(v -> v.nome().equals("Olho aberto"))
+                .singleElement().satisfies(v -> assertThat(v.soDeItem()).isNotEqualTo(Boolean.TRUE));
+    }
+
+    @Test
     @DisplayName("Item com efeitos e requisitos: alterar e desfazer voltam ao que era")
     void itemComListas() {
         var atributo = exportar().atributos().getFirst();
@@ -339,5 +354,30 @@ class PropostaCompostosIntegrationTest extends PropostaTestBase {
 
     private static String texto(String valor) {
         return valor == null ? "" : valor;
+    }
+
+    @Test
+    @DisplayName("Item que dá algo: grava os três tipos, e mudar só a descrição não os apaga")
+    void itemQueDa() {
+        ItemExport existente = exportar().itens().getFirst();
+        String condicao = exportar().condicoes().getFirst().nome();
+        aplicar(propor(
+                op(CRIAR, VANTAGEM, "Olho do anel", "nivelMaximo", 3, "formulaCusto", "1", "soDeItem", true),
+                op(ALTERAR, ITEM, existente.nome(), "efeitos", List.of(
+                        Map.of("tipoEfeito", "DA_VANTAGEM", "vantagemNome", "Olho do anel", "vantagemNivel", 2),
+                        Map.of("tipoEfeito", "DA_CONDICAO", "condicaoNome", condicao),
+                        Map.of("tipoEfeito", "DA_HABILIDADE",
+                                "habilidadePropria", Map.of("nome", "Punho", "dano", "2D8", "custo", 3))))));
+
+        var antes = item(existente.nome()).efeitos();
+        assertThat(antes).hasSize(3);
+        assertThat(antes).filteredOn(e -> e.habilidadePropria() != null).singleElement()
+                .satisfies(e -> assertThat(e.habilidadePropria().custo()).isEqualTo(3));
+        assertThat(exportar().vantagens()).filteredOn(v -> v.nome().equals("Olho do anel"))
+                .singleElement().satisfies(v -> assertThat(v.soDeItem()).isTrue());
+
+        aplicar(propor(op(ALTERAR, ITEM, existente.nome(), "descricao", "Só a descrição")));
+
+        assertThat(item(existente.nome()).efeitos()).containsExactlyInAnyOrderElementsOf(antes);
     }
 }

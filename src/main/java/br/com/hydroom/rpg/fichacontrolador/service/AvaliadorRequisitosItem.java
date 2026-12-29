@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import java.util.stream.Stream;
+import java.util.stream.Collectors;
 import java.util.function.Supplier;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoRequisito;
@@ -30,6 +32,9 @@ public class AvaliadorRequisitosItem {
     private final ConfiguracaoNivelRepository nivelRepository;
     private final PartesDoJogoService partesDoJogoService;
     private final FichaRepository fichaRepository;
+    private final ItensQueDao itensQueDao;
+    private final FichaCalculationService calculo;
+    private final FichaCondicaoRepository fichaCondicaoRepository;
 
     static final String REQUISITO_SECRETO = "Tem um requisito que só o Mestre conhece";
 
@@ -89,8 +94,21 @@ public class AvaliadorRequisitosItem {
             }
         }
 
+        List<FichaAtributo> atributosDaFicha = fichaAtributoRepository.findByFichaIdWithConfig(fichaId);
+        Map<Long, Integer> niveis = new HashMap<>();
+        fichaVantagemRepository.findByFichaIdWithConfig(fichaId)
+                .forEach(v -> niveis.put(v.getVantagemConfig().getId(), v.getNivelAtual()));
+        // Nem com o que ele empresta: a vantagem e a condição que só ele dá também saem da conta
+        Set<Long> equipados = desconsiderar.stream().filter(FichaItem::isEquipado).map(FichaItem::getId)
+                .collect(Collectors.toSet());
+        if (!equipados.isEmpty()) {
+            descontarVantagens(ficha, equipados, niveis, atributosDaFicha,
+                    atributoDosItens, bonusDosItens, aptidaoDosItens);
+            descontarCondicoes(fichaId, equipados, atributoDosItens, bonusDosItens, aptidaoDosItens);
+        }
+
         Map<String, Total> atributos = new HashMap<>();
-        for (FichaAtributo a : fichaAtributoRepository.findByFichaIdWithConfig(fichaId)) {
+        for (FichaAtributo a : atributosDaFicha) {
             AtributoConfig config = a.getAtributoConfig();
             Total total = new Total(config.getNome(),
                     a.getTotal() - atributoDosItens.getOrDefault(config.getId(), 0));
@@ -110,9 +128,6 @@ public class AvaliadorRequisitosItem {
             registrar(aptidoes, total, config.getNome());
         }
 
-        Map<Long, Integer> niveis = new HashMap<>();
-        fichaVantagemRepository.findByFichaIdWithConfig(fichaId)
-                .forEach(v -> niveis.put(v.getVantagemConfig().getId(), v.getNivelAtual()));
         Map<String, Total> vantagens = new HashMap<>();
         for (VantagemConfig v : vantagemRepository.findByJogoIdOrderByOrdemExibicao(jogoId)) {
             registrar(vantagens, new Total(v.getNome(), niveis.getOrDefault(v.getId(), 0)), v.getSigla(), v.getNome());
@@ -133,6 +148,69 @@ public class AvaliadorRequisitosItem {
                         .map(ClassePersonagem::getNome).findFirst().orElse(null),
                 racas.stream().filter(r -> r.getId().equals(racaId))
                         .map(Raca::getNome).findFirst().orElse(null));
+    }
+
+    private void descontarVantagens(Ficha ficha, Set<Long> semEstes, Map<Long, Integer> comprados,
+                                    List<FichaAtributo> atributos, Map<Long, Integer> atributoDosItens,
+                                    Map<Long, Integer> bonusDosItens, Map<Long, Integer> aptidaoDosItens) {
+        Map<Long, ItensQueDao.Vantagem> emprestadas = itensQueDao.vantagens(ficha.getId());
+        if (emprestadas.isEmpty()) {
+            return;
+        }
+        Map<Long, ItensQueDao.Vantagem> semEles = itensQueDao.vantagens(ficha.getId(), semEstes);
+        emprestadas.forEach((id, emprestada) -> {
+            int comprado = comprados.getOrDefault(id, 0);
+            int com = Math.max(comprado, emprestada.nivel());
+            int sem = semEles.containsKey(id) ? Math.max(comprado, semEles.get(id).nivel()) : comprado;
+            if (com <= sem) {
+                return;
+            }
+            for (VantagemEfeito efeito : emprestada.config().getEfeitos()) {
+                if (efeito.getDeletedAt() != null) {
+                    continue;
+                }
+                int valor = calculo.contribuicaoDe(efeito, com, ficha, atributos)
+                        - calculo.contribuicaoDe(efeito, sem, ficha, atributos);
+                switch (efeito.getTipoEfeito()) {
+                    case BONUS_ATRIBUTO -> somar(atributoDosItens, efeito.getAtributoAlvo(), AtributoConfig::getId, valor);
+                    case BONUS_APTIDAO -> somar(aptidaoDosItens, efeito.getAptidaoAlvo(), AptidaoConfig::getId, valor);
+                    case BONUS_DERIVADO -> somar(bonusDosItens, efeito.getBonusAlvo(), BonusConfig::getId, valor);
+                    case FORMULA_CUSTOMIZADA -> {
+                        somar(atributoDosItens, efeito.getAtributoAlvo(), AtributoConfig::getId, valor);
+                        somar(bonusDosItens, efeito.getBonusAlvo(), BonusConfig::getId, valor);
+                    }
+                    default -> { }
+                }
+            }
+        });
+    }
+
+    private void descontarCondicoes(Long fichaId, Set<Long> semEstes, Map<Long, Integer> atributoDosItens,
+                                    Map<Long, Integer> bonusDosItens, Map<Long, Integer> aptidaoDosItens) {
+        List<ItensQueDao.Condicao> emprestadas = itensQueDao.condicoes(fichaId);
+        if (emprestadas.isEmpty()) {
+            return;
+        }
+        // Continua valendo a que outro item dá ou que foi posta à mão
+        Set<Long> ficam = Stream.concat(
+                        itensQueDao.condicoes(fichaId, semEstes).stream().map(c -> c.condicao().getId()),
+                        fichaCondicaoRepository.daFicha(fichaId).stream().map(c -> c.getCondicao().getId()))
+                .collect(Collectors.toSet());
+        emprestadas.stream()
+                .map(ItensQueDao.Condicao::condicao)
+                .filter(c -> !ficam.contains(c.getId()))
+                .flatMap(c -> c.getEfeitos().stream())
+                .forEach(e -> {
+                    Map<Long, Integer> mapa = switch (e.getAlvo()) {
+                        case ATRIBUTO -> atributoDosItens;
+                        case BONUS -> bonusDosItens;
+                        case APTIDAO -> aptidaoDosItens;
+                        case VIDA, ESSENCIA, AMEACA -> null;
+                    };
+                    if (mapa != null) {
+                        mapa.merge(e.getAlvoConfigId(), e.getValor(), Integer::sum);
+                    }
+                });
     }
 
     private static <T> void somar(Map<Long, Integer> mapa, T alvo, Function<T, Long> id, int valor) {

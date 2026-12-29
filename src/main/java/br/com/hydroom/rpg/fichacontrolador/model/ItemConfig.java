@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.model;
 
+import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoItemEfeito;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.DynamicUpdate;
@@ -78,6 +79,7 @@ public class ItemConfig extends BaseEntity implements ConfiguracaoEntity, ComIma
 
     @OneToMany(mappedBy = "itemConfig", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @Builder.Default
+    @OrderBy("id")
     private List<ItemEfeito> efeitos = new ArrayList<>();
 
     @OneToMany(mappedBy = "itemConfig", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
@@ -88,4 +90,11 @@ public class ItemConfig extends BaseEntity implements ConfiguracaoEntity, ComIma
     @Convert(converter = ListaTextoConverter.class)
     @Column(name = "tags", columnDefinition = "TEXT")
     private List<String> tags = new ArrayList<>();
+
+    /** Insólitus e vantagem só por item chegam pelo Mestre: o jogador não os pega sozinho, em raridade nenhuma. */
+    public boolean soOMestreEntrega() {
+        return efeitos.stream()
+                .filter(e -> e.getTipoEfeito() == TipoItemEfeito.DA_VANTAGEM)
+                .anyMatch(e -> e.dadivaOuVazia().soOMestreEntrega());
+    }
 }

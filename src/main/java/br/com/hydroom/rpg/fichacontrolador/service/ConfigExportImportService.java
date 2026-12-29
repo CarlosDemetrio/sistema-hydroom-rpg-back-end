@@ -359,7 +359,7 @@ public class ConfigExportImportService {
                                         nome(nomesAptidoes, p.getAptidao(), AptidaoConfig::getId),
                                         p.getNivelMinimo(), p.getValorMinimo()))
                                 .toList(),
-                        v.getPermiteEscolhaJogador(), v.getPontosDevolvidos()))
+                        v.getPermiteEscolhaJogador(), v.getPontosDevolvidos(), v.getSoDeItem()))
                 .toList();
 
         var requisitosPorAptidao = aptidaoRequisitoRepository.findByJogoId(jogoId).stream()
@@ -408,6 +408,11 @@ public class ConfigExportImportService {
                         t.getOrdemExibicao(), t.getDescricao()))
                 .toList();
 
+        var nomesCondicoes = nomes(ativos(condicaoRepository.findByJogoIdOrderByOrdemExibicao(jogoId)),
+                CondicaoConfig::getId, CondicaoConfig::getNome);
+        var nomesHabilidades = nomes(ativos(habilidadeRepository.findByJogoIdOrderByOrdemExibicao(jogoId)),
+                HabilidadeConfig::getId, HabilidadeConfig::getNome);
+
         var itens = listaItens.stream()
                 .map(i -> new ConfigExportResponse.ItemExport(
                         i.getNome(),
@@ -418,14 +423,22 @@ public class ConfigExportImportService {
                         itemEfeitoRepository.findByItemConfigId(i.getId()).stream()
                                 .filter(e -> !perdeuAlvo(e.getAtributoAlvo(), nome(nomesAtributos, e.getAtributoAlvo(), AtributoConfig::getId))
                                         && !perdeuAlvo(e.getAptidaoAlvo(), nome(nomesAptidoes, e.getAptidaoAlvo(), AptidaoConfig::getId))
-                                        && !perdeuAlvo(e.getBonusAlvo(), nome(nomesBonus, e.getBonusAlvo(), BonusConfig::getId)))
+                                        && !perdeuAlvo(e.getBonusAlvo(), nome(nomesBonus, e.getBonusAlvo(), BonusConfig::getId))
+                                        && !perdeuAlvo(e.dadivaOuVazia().getVantagemAlvo(), nome(nomesVantagens, e.dadivaOuVazia().getVantagemAlvo(), VantagemConfig::getId))
+                                        && !perdeuAlvo(e.dadivaOuVazia().getCondicaoAlvo(), nome(nomesCondicoes, e.dadivaOuVazia().getCondicaoAlvo(), CondicaoConfig::getId))
+                                        && !perdeuAlvo(e.dadivaOuVazia().getHabilidadeAlvo(), nome(nomesHabilidades, e.dadivaOuVazia().getHabilidadeAlvo(), HabilidadeConfig::getId)))
                                 .map(e -> new ConfigExportResponse.ItemEfeitoExport(
                                         e.getTipoEfeito(),
                                         nome(nomesAtributos, e.getAtributoAlvo(), AtributoConfig::getId),
                                         nome(nomesAptidoes, e.getAptidaoAlvo(), AptidaoConfig::getId),
                                         nome(nomesBonus, e.getBonusAlvo(), BonusConfig::getId),
                                         e.getValorFixo(), e.getFormula(), e.getDescricaoEfeito(), e.getAlvoFormula(),
-                                        e.getDadoNome(), e.getDadoFaces(), e.getDadoQuantidade()))
+                                        e.getDadoNome(), e.getDadoFaces(), e.getDadoQuantidade(),
+                                        nome(nomesVantagens, e.dadivaOuVazia().getVantagemAlvo(), VantagemConfig::getId),
+                                        e.dadivaOuVazia().getVantagemNivel(),
+                                        nome(nomesCondicoes, e.dadivaOuVazia().getCondicaoAlvo(), CondicaoConfig::getId),
+                                        nome(nomesHabilidades, e.dadivaOuVazia().getHabilidadeAlvo(), HabilidadeConfig::getId),
+                                        habilidadePropria(e.dadivaOuVazia())))
                                 .toList(),
                         itemRequisitoRepository.findByItemConfigId(i.getId()).stream()
                                 .map(r -> new ConfigExportResponse.ItemRequisitoExport(
@@ -732,6 +745,7 @@ public class ConfigExportImportService {
                     .tipoVantagem(ou(item.tipoVantagem(), TipoVantagem.VANTAGEM))
                     .permiteEscolhaJogador(item.permiteEscolhaJogador())
                     .pontosDevolvidos(item.pontosDevolvidos())
+                    .soDeItem(item.soDeItem())
                     .categoriaVantagem(buscar(categorias, item.categoriaNome()))
                     .ordemExibicao(ou(item.ordemExibicao(), 0))
                     .build();
@@ -835,7 +849,6 @@ public class ConfigExportImportService {
         classesNovas.forEach((classe, item) -> importarSubRecursosDeClasse(
                 classe, item, bonus, aptidoes, vantagens, itens));
         racasNovas.forEach((raca, item) -> importarSubRecursosDeRaca(raca, item, atributos, classes, vantagens, itens));
-        itensNovos.forEach((novo, item) -> importarSubRecursosDeItem(novo, item, atributos, aptidoes, bonus));
         aptidoesNovas.forEach((aptidao, item) -> importarRequisitosDeAptidao(
                 aptidao, item, vantagens, racas, classes, atributos, aptidoes));
 
@@ -859,6 +872,13 @@ public class ConfigExportImportService {
         }
 
         importarCondicoes(jogo, request.condicoes());
+
+        // Depois das habilidades e das condições: o item pode dar qualquer uma delas
+        var condicoes = porNome(condicaoRepository.findByJogoIdOrderByOrdemExibicao(jogoId), CondicaoConfig::getNome);
+        var habilidadesDoJogo = porNome(habilidadeRepository.findByJogoIdOrderByOrdemExibicao(jogoId),
+                HabilidadeConfig::getNome);
+        itensNovos.forEach((novo, item) -> importarSubRecursosDeItem(novo, item, atributos, aptidoes, bonus,
+                vantagens, condicoes, habilidadesDoJogo));
 
         // Dificuldades de NPC
         for (var item : request.dificuldadesNpc()) {
@@ -2169,16 +2189,60 @@ public class ConfigExportImportService {
                         && (efeito.getDadoQuantidade() < 1 || efeito.getDadoQuantidade() > 20))) {
             throw new ValidationException("Dado inválido em efeito de item.");
         }
+        Integer custo = efeito.dadivaOuVazia().getHabilidadeCusto();
+        if (custo != null && custo < 0) {
+            throw new ValidationException("O custo de essência não pode ser negativo.");
+        }
+    }
+
+    private static ConfigExportResponse.HabilidadePropriaExport habilidadePropria(Dadiva dadiva) {
+        return dadiva.getHabilidadeNome() == null ? null : new ConfigExportResponse.HabilidadePropriaExport(
+                dadiva.getHabilidadeNome(), dadiva.getHabilidadeDano(), dadiva.getHabilidadeDescricao(),
+                dadiva.getHabilidadeCusto());
+    }
+
+    /** Nulo quando o que o item dá não existe no jogo. */
+    private Dadiva dadivaDoArquivo(ConfigExportResponse.ItemEfeitoExport efeito,
+            Map<String, VantagemConfig> vantagens, Map<String, CondicaoConfig> condicoes,
+            Map<String, HabilidadeConfig> habilidades) {
+        if (efeito.tipoEfeito() == TipoItemEfeito.DA_VANTAGEM) {
+            VantagemConfig vantagem = buscar(vantagens, efeito.vantagemNome());
+            // Título não se dá por item: fica de fora como alvo ausente
+            if (vantagem == null || vantagem.getTipoVantagem() == TipoVantagem.TITULO) {
+                return null;
+            }
+            int nivel = Math.clamp(ou(efeito.vantagemNivel(), 1), 1, Math.max(1, vantagem.getNivelMaximo()));
+            return Dadiva.builder().vantagemAlvo(vantagem).vantagemNivel(nivel).build();
+        }
+        if (efeito.tipoEfeito() == TipoItemEfeito.DA_CONDICAO) {
+            CondicaoConfig condicao = buscar(condicoes, efeito.condicaoNome());
+            return condicao == null ? null : Dadiva.builder().condicaoAlvo(condicao).build();
+        }
+        if (efeito.habilidadeNome() != null) {
+            HabilidadeConfig habilidade = buscar(habilidades, efeito.habilidadeNome());
+            return habilidade == null ? null : Dadiva.builder().habilidadeAlvo(habilidade).build();
+        }
+        var propria = efeito.habilidadePropria();
+        return propria == null || propria.nome() == null || propria.nome().isBlank() ? null
+                : Dadiva.builder().habilidadeNome(propria.nome()).habilidadeDano(propria.dano())
+                        .habilidadeDescricao(propria.descricao()).habilidadeCusto(propria.custo()).build();
     }
 
     private void importarSubRecursosDeItem(ItemConfig novo, ConfigExportResponse.ItemExport item,
             Map<String, AtributoConfig> atributos, Map<String, AptidaoConfig> aptidoes,
-            Map<String, BonusConfig> bonus) {
+            Map<String, BonusConfig> bonus, Map<String, VantagemConfig> vantagens,
+            Map<String, CondicaoConfig> condicoes, Map<String, HabilidadeConfig> habilidades) {
         for (var efeito : lista(item.efeitos())) {
             AtributoConfig atributo = buscar(atributos, efeito.atributoNome());
             AptidaoConfig aptidao = buscar(aptidoes, efeito.aptidaoNome());
             BonusConfig derivado = buscar(bonus, efeito.bonusNome());
-            if (perdeuAlvo(efeito.atributoNome(), atributo) || perdeuAlvo(efeito.aptidaoNome(), aptidao)
+            Dadiva dadiva = null;
+            boolean semDadiva = false;
+            if (efeito.tipoEfeito() != null && efeito.tipoEfeito().daAlgo()) {
+                dadiva = dadivaDoArquivo(efeito, vantagens, condicoes, habilidades);
+                semDadiva = dadiva == null;
+            }
+            if (semDadiva || perdeuAlvo(efeito.atributoNome(), atributo) || perdeuAlvo(efeito.aptidaoNome(), aptidao)
                     || perdeuAlvo(efeito.bonusNome(), derivado)) {
                 log.warn("Efeito do item '{}' ignorado: alvo não encontrado.", novo.getNome());
                 continue;
@@ -2196,6 +2260,7 @@ public class ConfigExportImportService {
                     .dadoNome(efeito.dadoNome())
                     .dadoFaces(efeito.dadoFaces())
                     .dadoQuantidade(efeito.dadoQuantidade())
+                    .dadiva(dadiva)
                     .build();
             conferirEfeitoImportado(copia);
             itemEfeitoRepository.save(copia);

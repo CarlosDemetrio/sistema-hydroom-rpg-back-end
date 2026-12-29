@@ -2,6 +2,7 @@ package br.com.hydroom.rpg.fichacontrolador.service;
 
 import br.com.hydroom.rpg.fichacontrolador.dto.response.configuracao.FormulaValidationResult;
 import br.com.hydroom.rpg.fichacontrolador.model.AtributoConfig;
+import br.com.hydroom.rpg.fichacontrolador.model.Dadiva;
 import br.com.hydroom.rpg.fichacontrolador.model.ItemEfeito;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoItemEfeito;
 import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoAtributoRepository;
@@ -39,10 +40,23 @@ public class RegraEfeitoItem {
                 efeito.getAlvoFormula()).filter(Objects::nonNull).count() == 1;
     }
 
+    private static boolean temDadiva(ItemEfeito efeito) {
+        Dadiva dadiva = efeito.dadivaOuVazia();
+        return switch (efeito.getTipoEfeito()) {
+            case DA_VANTAGEM -> dadiva.getVantagemAlvo() != null;
+            case DA_CONDICAO -> dadiva.getCondicaoAlvo() != null;
+            case DA_HABILIDADE -> dadiva.getHabilidadeAlvo() != null || dadiva.getHabilidadeNome() != null;
+            default -> false;
+        };
+    }
+
     /** O que falta num efeito gravado antes destas regras; nulo quando está inteiro. */
     public String problema(ItemEfeito efeito) {
         if (efeito.getTipoEfeito() == TipoItemEfeito.EFEITO_DADO) {
             return efeito.getDadoFaces() == null ? "Falta informar as faces do dado." : null;
+        }
+        if (efeito.getTipoEfeito() != null && efeito.getTipoEfeito().daAlgo()) {
+            return temDadiva(efeito) ? null : "Falta escolher o que o item dá.";
         }
         if (efeito.getTipoEfeito() != TipoItemEfeito.FORMULA_CUSTOMIZADA) {
             return null;

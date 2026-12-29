@@ -225,7 +225,8 @@ public class KitAntigoService {
                     && !Boolean.TRUE.equals(ficha.getKitFechado());
             boolean doMestreOuDoJogador = !velho.getNome().equals(antigo.getNome())
                     || velho.getNotas() != null && !velho.getNotas().isBlank()
-                    || !velho.getEfeitosProprios().isEmpty();
+                    || !velho.getEfeitosProprios().isEmpty()
+                    || !velho.getDadivas().isEmpty();
             if (doMestreOuDoJogador) {
                 // Sem isto o assistente apagaria a linha, que saiu do kit da classe
                 if (assistenteTroca && novasLinhas.containsKey(
@@ -324,7 +325,8 @@ public class KitAntigoService {
                 && (linha.getOrigemKit() == null || !assistenteTroca)
                 && (linha.getNotas() == null || linha.getNotas().isBlank())
                 && Objects.equals(linha.getDuracaoAtual(), item.getDuracaoPadrao())
-                && linha.getEfeitosProprios().isEmpty();
+                && linha.getEfeitosProprios().isEmpty()
+                && linha.getDadivas().isEmpty();
     }
 
     /** Conta também o gasto que ainda se desfaz: a linha volta apontando para o item. */

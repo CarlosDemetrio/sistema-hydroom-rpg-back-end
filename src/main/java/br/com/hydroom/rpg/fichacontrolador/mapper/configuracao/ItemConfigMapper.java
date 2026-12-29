@@ -29,6 +29,7 @@ public interface ItemConfigMapper {
     @Mapping(target = "dataCriacao", source = "createdAt")
     @Mapping(target = "dataUltimaAtualizacao", source = "updatedAt")
     @Mapping(target = "imagem", expression = "java(ImagemCadastroResponse.de(\"itens\", entity.getId(), entity.getImagem()))")
+    @Mapping(target = "soOMestreEntrega", expression = "java(entity.soOMestreEntrega())")
     ItemConfigResponse toResponse(ItemConfig entity);
 
     @Mapping(target = "jogoId", source = "jogo.id")
@@ -39,6 +40,7 @@ public interface ItemConfigMapper {
     @Mapping(target = "tipoNome", source = "tipo.nome")
     @Mapping(target = "categoria", source = "tipo.categoria")
     @Mapping(target = "imagem", expression = "java(ImagemCadastroResponse.de(\"itens\", entity.getId(), entity.getImagem()))")
+    @Mapping(target = "soOMestreEntrega", expression = "java(entity.soOMestreEntrega())")
     ItemConfigResumoResponse toResumoResponse(ItemConfig entity);
 
     @Mapping(target = "id", ignore = true)

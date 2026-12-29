@@ -67,6 +67,7 @@ import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaResumoResponse;
 public class FichaService {
 
     // Repositories de ficha
+    private final ItensQueDao itensQueDao;
     private final FichaRepository fichaRepository;
     private final FichaTituloService fichaTituloService;
     private final FichaAtributoRepository fichaAtributoRepository;
@@ -84,6 +85,7 @@ public class FichaService {
     private final FichaItemRepository fichaItemRepository;
     private final FichaHabilidadeRepository fichaHabilidadeRepository;
     private final FichaItemEfeitoRepository fichaItemEfeitoRepository;
+    private final br.com.hydroom.rpg.fichacontrolador.repository.FichaItemDadivaRepository fichaItemDadivaRepository;
 
     // Repositories de configuração
     private final ConfiguracaoAtributoRepository atributoConfigRepository;
@@ -768,7 +770,7 @@ public class FichaService {
         copia = fichaRepository.save(copia);
         log.info("Duplicando ficha '{}' (ID: {}) como '{}' (ID: {})", original.getNome(), fichaId, novoNome, copia.getId());
 
-        copiarSubRegistros(fichaId, copia);
+        copiarSubRegistros(fichaId, copia, isMestre);
         carteiraLancamentos.copiar(fichaId, copia.getId());
         fichaTituloService.copiar(original, copia);
         copiarInforme(fichaId, copia);
@@ -1491,7 +1493,7 @@ public class FichaService {
      * Copia todos os sub-registros da ficha original para a nova ficha com os mesmos valores.
      * Usa queries com JOIN FETCH para evitar N+1 ao acessar configs durante cópia.
      */
-    private void copiarSubRegistros(Long fichaOrigemId, Ficha novaFicha) {
+    private void copiarSubRegistros(Long fichaOrigemId, Ficha novaFicha, boolean peloMestre) {
         fichaAjusteRepository.saveAll(fichaAjusteRepository.findByFichaIdOrderById(fichaOrigemId).stream()
                 .map(a -> FichaAjuste.builder()
                         .ficha(novaFicha)
@@ -1675,7 +1677,10 @@ public class FichaService {
         fichaDescricaoFisicaRepository.save(descricaoFisica.build());
 
         // FichaItem
-        List<FichaItem> itensDeOrigem = fichaItemRepository.findByFichaId(fichaOrigemId);
+        // O que só o Mestre entrega não se multiplica pela cópia que o jogador faz
+        List<FichaItem> itensDeOrigem = fichaItemRepository.findByFichaId(fichaOrigemId).stream()
+                .filter(i -> peloMestre || i.getItemConfig() == null || !i.getItemConfig().soOMestreEntrega())
+                .toList();
         List<FichaItem> itensNovos = fichaItemRepository.saveAll(itensDeOrigem.stream()
                 .map(i -> FichaItem.builder()
                         .ficha(novaFicha)
@@ -1705,6 +1710,11 @@ public class FichaService {
                                     .valor(e.getValor())
                                     .nome(e.getNome())
                                     .build())
+                            .toList()));
+            novo.getDadivas().addAll(fichaItemDadivaRepository.saveAll(
+                    itensDeOrigem.get(i).getDadivas().stream()
+                            .filter(d -> peloMestre || !d.dadivaOuVazia().soOMestreEntrega())
+                            .map(d -> d.copiaPara(novo))
                             .toList()));
         }
 
@@ -1899,7 +1909,8 @@ public class FichaService {
                 : List.of();
 
         // Carregar FichaVantagem com efeitos para aplicarEfeitosVantagens (Spec 007 T1)
-        List<FichaVantagem> vantagens = fichaVantagemRepository.findByFichaIdWithEfeitos(fichaId);
+        List<FichaVantagem> vantagens = itensQueDao.valendo(fichaId,
+                fichaVantagemRepository.findByFichaIdWithEfeitos(fichaId));
 
         // Carregar DadoProspeccaoConfig e FichaProspeccao para DADO_UP (Spec 007 T5)
         List<DadoProspeccaoConfig> dadosOrdenados = ficha.getJogo() != null

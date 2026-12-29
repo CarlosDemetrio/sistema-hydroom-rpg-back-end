@@ -17,5 +17,16 @@ public interface ItemEfeitoMapper {
     @Mapping(target = "aptidaoAlvoId", source = "aptidaoAlvo.id")
     @Mapping(target = "bonusAlvoId", source = "bonusAlvo.id")
     @Mapping(target = "problema", source = "entity")
+    @Mapping(target = "vantagemAlvoId", source = "dadiva.vantagemAlvo.id")
+    @Mapping(target = "vantagemAlvoNome", source = "dadiva.vantagemAlvo.nome")
+    @Mapping(target = "vantagemNivel", source = "dadiva.vantagemNivel")
+    @Mapping(target = "condicaoAlvoId", source = "dadiva.condicaoAlvo.id")
+    @Mapping(target = "condicaoAlvoNome", source = "dadiva.condicaoAlvo.nome")
+    @Mapping(target = "habilidadeAlvoId", source = "dadiva.habilidadeAlvo.id")
+    @Mapping(target = "habilidadeAlvoNome", source = "dadiva.habilidadeAlvo.nome")
+    @Mapping(target = "habilidadeNome", source = "dadiva.habilidadeNome")
+    @Mapping(target = "habilidadeDano", source = "dadiva.habilidadeDano")
+    @Mapping(target = "habilidadeDescricao", source = "dadiva.habilidadeDescricao")
+    @Mapping(target = "habilidadeCusto", source = "dadiva.habilidadeCusto")
     ItemEfeitoResponse toResponse(ItemEfeito entity);
 }

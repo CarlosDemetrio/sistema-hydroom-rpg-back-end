@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Tira de um item excluído, que está voltando, os efeitos cujo atributo, aptidão ou bônus também foi excluído.
+ * Tira de um item excluído, que está voltando, os efeitos cujo alvo também foi excluído.
  * Serve a qualquer caminho que restaure item.
  */
 @Component
@@ -23,6 +23,9 @@ public class EfeitosSemAlvo {
         tirar("atributo_alvo_id", "atributo_config", itemId, nomes);
         tirar("aptidao_alvo_id", "aptidao_config", itemId, nomes);
         tirar("bonus_alvo_id", "bonus_config", itemId, nomes);
+        tirar("vantagem_alvo_id", "vantagem_config", itemId, nomes);
+        tirar("condicao_alvo_id", "condicoes_config", itemId, nomes);
+        tirar("habilidade_alvo_id", "habilidade_config", itemId, nomes);
         return nomes;
     }
 

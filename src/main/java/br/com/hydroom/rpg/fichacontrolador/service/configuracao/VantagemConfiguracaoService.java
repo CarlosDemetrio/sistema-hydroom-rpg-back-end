@@ -16,6 +16,8 @@ import br.com.hydroom.rpg.fichacontrolador.model.Raca;
 import br.com.hydroom.rpg.fichacontrolador.model.VantagemConfig;
 import br.com.hydroom.rpg.fichacontrolador.model.VantagemPreRequisito;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoPreRequisito;
+import br.com.hydroom.rpg.fichacontrolador.repository.FichaItemDadivaRepository;
+import br.com.hydroom.rpg.fichacontrolador.repository.ItemEfeitoRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoAptidaoRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoAtributoRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoClasseRepository;
@@ -79,6 +81,12 @@ public class VantagemConfiguracaoService extends AbstractConfiguracaoService<Van
 
     @Autowired
     private FichaVantagemRepository fichaVantagemRepository;
+
+    @Autowired
+    private ItemEfeitoRepository itemEfeitoRepository;
+
+    @Autowired
+    private FichaItemDadivaRepository fichaItemDadivaRepository;
 
     public VantagemConfiguracaoService(VantagemConfigRepository repository) {
         super(repository, "Vantagem");
@@ -157,6 +165,12 @@ public class VantagemConfiguracaoService extends AbstractConfiguracaoService<Van
             throw new ConflictException("'" + configuracaoExistente.getNome()
                     + "' está em ficha: retire das fichas antes de mudar o tipo");
         }
+        if (tipoAtual != tipoNovo && tipoNovo == TipoVantagem.TITULO
+                && (itemEfeitoRepository.algumItemDaAVantagem(configuracaoExistente.getId())
+                || fichaItemDadivaRepository.algumItemDaAVantagem(configuracaoExistente.getId()))) {
+            throw new ConflictException("'" + configuracaoExistente.getNome()
+                    + "' é dada por um item: tire do item antes de mudar para Título");
+        }
         ajustarAoTipo(configuracaoAtualizada, tipoNovo);
 
         if (configuracaoAtualizada.getFormulaCusto().isBlank()
@@ -167,6 +181,14 @@ public class VantagemConfiguracaoService extends AbstractConfiguracaoService<Van
             throw new ValidationException("A fórmula de custo é obrigatória");
         }
         validarFormulaCusto(configuracaoAtualizada.getFormulaCusto());
+    }
+
+    /** O nível que um item empresta é limitado pelo máximo, e o tipo decide se ele empresta. */
+    @Override
+    protected boolean atualizacaoAfetaCalculo(VantagemConfig existente, VantagemConfig atualizado) {
+        return !Objects.equals(existente.getNivelMaximo(), atualizado.getNivelMaximo())
+                || atualizado.getTipoVantagem() != null
+                && atualizado.getTipoVantagem() != existente.getTipoVantagem();
     }
 
     /** Tipos com regra própria de custo: quem os tem em ficha não muda de tipo. */
@@ -452,5 +474,6 @@ public class VantagemConfiguracaoService extends AbstractConfiguracaoService<Van
         }
         existente.setPermiteEscolhaJogador(atualizado.getPermiteEscolhaJogador());
         existente.setPontosDevolvidos(atualizado.getPontosDevolvidos());
+        existente.setSoDeItem(atualizado.getSoDeItem());
     }
 }

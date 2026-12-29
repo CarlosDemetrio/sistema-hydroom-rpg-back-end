@@ -82,6 +82,13 @@ public class UsoConfiguracaoService {
                 "select e.itemConfig.id from ItemEfeito e where e." + campo + ".id = :id");
     }
 
+    /** O que o Mestre deu a um exemplar: cita a ficha. */
+    private static Uso dadivaDeExemplar(String campo) {
+        return uso("ficha (num item dela)", "fichas (num item delas)", "Ficha",
+                "select e.fichaItem.ficha.id from FichaItemDadiva e where e.deletedAt is null "
+                        + "and e.fichaItem.deletedAt is null and e.dadiva." + campo + ".id = :id");
+    }
+
     private static Uso efeitoDeCondicao(AlvoEfeito alvo) {
         return uso("condição (como efeito)", "condições (como efeito)", "CondicaoConfig",
                 "select c.id from CondicaoConfig c join c.efeitos e where e.alvo = "
@@ -123,6 +130,8 @@ public class UsoConfiguracaoService {
                     raca("RacaVantagemPreDefinida", "vantagemConfig"),
                     preRequisito("requisito"),
                     requisitoDeAptidao("requisito"),
+                    efeitoDeItem("dadiva.vantagemAlvo"),
+                    dadivaDeExemplar("vantagemAlvo"),
                     ficha("FichaVantagem", "e.vantagemConfig.id = :id"))),
             Map.entry(ClassePersonagem.class, List.of(
                     escolhaDaFicha("classe"),
@@ -139,6 +148,8 @@ public class UsoConfiguracaoService {
                     efeitoDeVantagem("membroAlvo"),
                     ficha("FichaVidaMembro", "e.membroCorpoConfig.id = :id and coalesce(e.danoRecebido, 0) <> 0"))),
             Map.entry(HabilidadeConfig.class, List.of(
+                    efeitoDeItem("dadiva.habilidadeAlvo"),
+                    dadivaDeExemplar("habilidadeAlvo"),
                     ficha("FichaHabilidade", "e.habilidadeConfig.id = :id"),
                     doJogo("habilidade", "habilidades", "HabilidadeConfig", "evoluiDe"))),
             Map.entry(DadoProspeccaoConfig.class, List.of(
@@ -153,6 +164,8 @@ public class UsoConfiguracaoService {
             Map.entry(RaridadeItemConfig.class, List.of(
                     ficha("FichaItem", "e.raridade.id = :id"))),
             Map.entry(CondicaoConfig.class, List.of(
+                    efeitoDeItem("dadiva.condicaoAlvo"),
+                    dadivaDeExemplar("condicaoAlvo"),
                     ficha("FichaCondicao", "e.condicao.id = :id"))),
             Map.entry(ItemConfig.class, List.of(
                     classe("ClasseEquipamentoInicial", "classe", "itemConfig"),

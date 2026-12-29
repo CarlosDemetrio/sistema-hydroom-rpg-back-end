@@ -115,6 +115,9 @@ final class RetratoDoJogo {
             if (dados.path("pontosDevolvidos").isNull()) {
                 dados.put("pontosDevolvidos", 0);
             }
+            if (dados.path("soDeItem").isNull()) {
+                dados.put("soDeItem", false);
+            }
         }
     }
 

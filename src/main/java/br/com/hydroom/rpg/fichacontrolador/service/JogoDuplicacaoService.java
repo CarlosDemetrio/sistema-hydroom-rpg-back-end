@@ -165,18 +165,19 @@ public class JogoDuplicacaoService {
         var raridades = copiarRaridades(jogoOrigemId, novoJogo);
         var tiposItem = copiarTiposItem(jogoOrigemId, novoJogo);
         var itens = copiarItens(jogoOrigemId, novoJogo, raridades, tiposItem);
-        copiarEfeitosERequisitosDeItens(itens, atributos, aptidoes, bonus);
         copiarEquipamentoInicial(classes, itens);
         copiarEquipamentoInicialDasRacas(racas, itens);
         copiarKits(jogoOrigemId, novoJogo, itens);
-        copiarHabilidades(jogoOrigemId, novoJogo, classes);
+        var habilidades = copiarHabilidades(jogoOrigemId, novoJogo, classes);
         copiarBadalares(jogoOrigemId, novoJogo);
         var moedas = copiarMoedas(jogoOrigemId, novoJogo);
         copiarDinheiroInicial(classes, racas, moedas, novoJogo);
         copiarDificuldadesNpc(jogoOrigemId, novoJogo, atributos);
         copiarModelosDeCompanheiro(jogoOrigemId, novoJogo, atributos);
         copiarRegras(jogoOrigemId, novoJogo, atributos, aptidoes, bonus, dados);
-        copiarCondicoes(jogoOrigemId, novoJogo, atributos, aptidoes, bonus);
+        var condicoes = copiarCondicoes(jogoOrigemId, novoJogo, atributos, aptidoes, bonus);
+        // Depois das habilidades e das condições: o item pode dar qualquer uma delas
+        copiarEfeitosERequisitosDeItens(itens, atributos, aptidoes, bonus, vantagens, condicoes, habilidades);
 
         log.info("Jogo duplicado com sucesso: origem={}, novo={}", jogoOrigemId, novoJogo.getId());
         return novoJogo;
@@ -238,8 +239,9 @@ public class JogoDuplicacaoService {
         return original != null ? atributos.get(original.getId()) : null;
     }
 
-    private void copiarCondicoes(Long jogoOrigemId, Jogo novoJogo, Map<Long, AtributoConfig> atributos,
-                                 Map<Long, AptidaoConfig> aptidoes, Map<Long, BonusConfig> bonus) {
+    private Map<Long, CondicaoConfig> copiarCondicoes(Long jogoOrigemId, Jogo novoJogo,
+            Map<Long, AtributoConfig> atributos, Map<Long, AptidaoConfig> aptidoes, Map<Long, BonusConfig> bonus) {
+        Map<Long, CondicaoConfig> copias = new java.util.HashMap<>();
         for (CondicaoConfig original : condicaoRepository.findByJogoIdOrderByOrdemExibicao(jogoOrigemId)) {
             List<EfeitoAlvo> efeitos = new ArrayList<>();
             for (EfeitoAlvo e : original.getEfeitos()) {
@@ -252,7 +254,7 @@ public class JogoDuplicacaoService {
                     efeitos.add(new EfeitoAlvo(e.getAlvo(), novo, e.getValor()));
                 }
             }
-            condicaoRepository.save(CondicaoConfig.builder()
+            copias.put(original.getId(), condicaoRepository.save(CondicaoConfig.builder()
                     .jogo(novoJogo)
                     .nome(original.getNome())
                     .descricao(original.getDescricao())
@@ -264,8 +266,9 @@ public class JogoDuplicacaoService {
                     .danoPorRodada(original.getDanoPorRodada())
                     .ordemExibicao(original.getOrdemExibicao())
                     .efeitos(efeitos)
-                    .build());
+                    .build()));
         }
+        return copias;
     }
 
     private static Long idNaCopia(AlvoEfeito alvo, Long id, Map<Long, AtributoConfig> atributos,
@@ -500,6 +503,7 @@ public class JogoDuplicacaoService {
                         .tipoVantagem(original.getTipoVantagem())
                         .permiteEscolhaJogador(original.getPermiteEscolhaJogador())
                         .pontosDevolvidos(original.getPontosDevolvidos())
+                        .soDeItem(original.getSoDeItem())
                         .categoriaVantagem(original.getCategoriaVantagem() == null ? null
                                 : categorias.get(original.getCategoriaVantagem().getId()))
                         .ordemExibicao(original.getOrdemExibicao())
@@ -765,7 +769,10 @@ public class JogoDuplicacaoService {
     }
 
     private void copiarEfeitosERequisitosDeItens(Map<Long, ItemConfig> itens, Map<Long, AtributoConfig> atributos,
-                                                 Map<Long, AptidaoConfig> aptidoes, Map<Long, BonusConfig> bonus) {
+                                                 Map<Long, AptidaoConfig> aptidoes, Map<Long, BonusConfig> bonus,
+                                                 Map<Long, VantagemConfig> vantagens,
+                                                 Map<Long, CondicaoConfig> condicoes,
+                                                 Map<Long, HabilidadeConfig> habilidades) {
         itens.forEach((antigoId, item) -> {
             for (ItemEfeito original : itemEfeitoRepository.findByItemConfigId(antigoId)) {
                 AtributoConfig atributo = original.getAtributoAlvo() == null ? null : atributos.get(original.getAtributoAlvo().getId());
@@ -774,6 +781,22 @@ public class JogoDuplicacaoService {
                 if (perdeuAlvo(original.getAtributoAlvo(), atributo) || perdeuAlvo(original.getAptidaoAlvo(), aptidao)
                         || perdeuAlvo(original.getBonusAlvo(), derivado)) {
                     continue;
+                }
+                Dadiva dadiva = null;
+                if (original.getTipoEfeito().daAlgo()) {
+                    Dadiva antiga = original.dadivaOuVazia();
+                    VantagemConfig vantagem = antiga.getVantagemAlvo() == null ? null
+                            : vantagens.get(antiga.getVantagemAlvo().getId());
+                    CondicaoConfig condicao = antiga.getCondicaoAlvo() == null ? null
+                            : condicoes.get(antiga.getCondicaoAlvo().getId());
+                    HabilidadeConfig habilidade = antiga.getHabilidadeAlvo() == null ? null
+                            : habilidades.get(antiga.getHabilidadeAlvo().getId());
+                    if (perdeuAlvo(antiga.getVantagemAlvo(), vantagem) || perdeuAlvo(antiga.getCondicaoAlvo(), condicao)
+                            || perdeuAlvo(antiga.getHabilidadeAlvo(), habilidade)) {
+                        continue;
+                    }
+                    dadiva = antiga.toBuilder().vantagemAlvo(vantagem).condicaoAlvo(condicao)
+                            .habilidadeAlvo(habilidade).build();
                 }
                 itemEfeitoRepository.save(ItemEfeito.builder()
                         .itemConfig(item)
@@ -788,6 +811,7 @@ public class JogoDuplicacaoService {
                         .dadoNome(original.getDadoNome())
                         .dadoFaces(original.getDadoFaces())
                         .dadoQuantidade(original.getDadoQuantidade())
+                        .dadiva(dadiva)
                         .build());
             }
             for (ItemRequisito original : itemRequisitoRepository.findByItemConfigId(antigoId)) {

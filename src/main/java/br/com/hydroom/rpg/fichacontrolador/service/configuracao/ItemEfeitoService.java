@@ -5,6 +5,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoItemEfeito;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito;
 import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
 import br.com.hydroom.rpg.fichacontrolador.service.RegraEfeitoItem;
+import br.com.hydroom.rpg.fichacontrolador.service.ConferenciaDeDadiva;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
 import static br.com.hydroom.rpg.fichacontrolador.service.MesmoJogo.doJogo;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.ItemEfeitoRequest;
@@ -20,12 +21,15 @@ import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoAptidaoReposit
 import br.com.hydroom.rpg.fichacontrolador.repository.ConfiguracaoAtributoRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.ItemConfigRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.ItemEfeitoRepository;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
+import br.com.hydroom.rpg.fichacontrolador.service.PartesDoJogoService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Service para gerenciamento de efeitos de itens.
@@ -47,6 +51,8 @@ public class ItemEfeitoService {
     private final RegraEfeitoItem regraEfeitoItem;
     private final RecalculoFichasService recalculoFichas;
     private final Eventos eventos;
+    private final ConferenciaDeDadiva conferencia;
+    private final PartesDoJogoService partes;
 
     /**
      * Lista todos os efeitos de um item.
@@ -80,6 +86,10 @@ public class ItemEfeitoService {
             .dadoQuantidade(request.dadoQuantidade())
             .build();
 
+        if (request.tipoEfeito().daAlgo()) {
+            partes.exigir(jogoId, ParteDoJogo.ITENS_QUE_DAO);
+        }
+
         resolverAlvo(efeito, request, jogoId);
         validarCamposObrigatorios(efeito, jogoId);
 
@@ -104,6 +114,11 @@ public class ItemEfeitoService {
 
         Long jogoId = efeito.getItemConfig().getJogo().getId();
 
+        // Com a parte desligada não nasce efeito novo, mas o que já existe continua editável
+        if (request.tipoEfeito().daAlgo() && !efeito.getTipoEfeito().daAlgo()) {
+            partes.exigir(jogoId, ParteDoJogo.ITENS_QUE_DAO);
+        }
+
         efeito.setTipoEfeito(request.tipoEfeito());
         efeito.setValorFixo(request.valorFixo());
         efeito.setFormula(request.formula());
@@ -115,6 +130,7 @@ public class ItemEfeitoService {
         efeito.setAtributoAlvo(null);
         efeito.setAptidaoAlvo(null);
         efeito.setBonusAlvo(null);
+        efeito.setDadiva(null);
 
         resolverAlvo(efeito, request, jogoId);
         validarCamposObrigatorios(efeito, jogoId);
@@ -197,6 +213,8 @@ public class ItemEfeitoService {
             case BONUS_VIDA, BONUS_ESSENCIA, BONUS_CARGA, EFEITO_DADO -> {
                 // Sem alvo
             }
+            case DA_VANTAGEM, DA_CONDICAO, DA_HABILIDADE ->
+                    efeito.setDadiva(conferencia.montar(request.tipoEfeito(), request, jogoId));
         }
     }
 
@@ -214,6 +232,10 @@ public class ItemEfeitoService {
         switch (efeito.getTipoEfeito()) {
             case FORMULA_CUSTOMIZADA -> validarFormula(efeito, jogoId);
             case EFEITO_DADO -> validarDado(efeito);
+            case DA_VANTAGEM, DA_CONDICAO, DA_HABILIDADE -> {
+                efeito.setValorFixo(null);
+                recusarRepetido(efeito);
+            }
             default -> {
                 if (efeito.getValorFixo() == null) {
                     throw new ValidationException(
@@ -221,6 +243,16 @@ public class ItemEfeitoService {
                     );
                 }
             }
+        }
+    }
+
+    private void recusarRepetido(ItemEfeito efeito) {
+        Object alvo = ConferenciaDeDadiva.alvo(efeito.dadivaOuVazia());
+        boolean repetido = efeitoRepository.findByItemConfigId(efeito.getItemConfig().getId()).stream()
+            .filter(outro -> !outro.getId().equals(efeito.getId()) && outro.getTipoEfeito() == efeito.getTipoEfeito())
+            .anyMatch(outro -> Objects.equals(ConferenciaDeDadiva.alvo(outro.dadivaOuVazia()), alvo));
+        if (repetido) {
+            throw new ValidationException(ConferenciaDeDadiva.REPETIDO);
         }
     }
 

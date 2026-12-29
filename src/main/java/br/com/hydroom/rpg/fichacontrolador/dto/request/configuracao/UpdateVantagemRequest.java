@@ -46,5 +46,8 @@ public record UpdateVantagemRequest(
 
     @Min(value = 0, message = "Pontos devolvidos não podem ser negativos")
     @Max(value = 100, message = "Pontos devolvidos: no máximo 100")
-    Integer pontosDevolvidos
+    Integer pontosDevolvidos,
+
+    /** Só chega por item ou pelo Mestre. */
+    Boolean soDeItem
 ) {}

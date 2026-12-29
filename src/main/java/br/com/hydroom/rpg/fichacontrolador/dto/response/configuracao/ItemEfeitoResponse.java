@@ -20,5 +20,16 @@ public record ItemEfeitoResponse(
     Integer dadoFaces,
     Integer dadoQuantidade,
     /** Preenchido em registro antigo incompleto, que não entra na conta. */
-    String problema
+    String problema,
+    Long vantagemAlvoId,
+    String vantagemAlvoNome,
+    Integer vantagemNivel,
+    Long condicaoAlvoId,
+    String condicaoAlvoNome,
+    Long habilidadeAlvoId,
+    String habilidadeAlvoNome,
+    String habilidadeNome,
+    String habilidadeDano,
+    String habilidadeDescricao,
+    Integer habilidadeCusto
 ) {}

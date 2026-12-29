@@ -37,6 +37,7 @@ public class FichaHabilidadeService {
 
     private static final int MAXIMO_POR_FICHA = HabilidadeProgressaoService.MAXIMO_POR_FICHA;
 
+    private final ItensQueDao itensQueDao;
     private final FichaHabilidadeRepository repository;
     private final HabilidadeConfigRepository configRepository;
     private final FichaRepository fichaRepository;
@@ -71,7 +72,7 @@ public class FichaHabilidadeService {
         if (!partesDoJogoService.ligada(ficha.getJogo().getId(), ParteDoJogo.HABILIDADES)) {
             return List.of();
         }
-        return repository.findByFichaIdComConfig(fichaId);
+        return itensQueDao.habilidades(fichaId, repository.findByFichaIdComConfig(fichaId));
     }
 
     @Transactional
@@ -89,6 +90,8 @@ public class FichaHabilidadeService {
                 ? porDaLista(ficha, request.habilidadeConfigId(), atuais)
                 : criarPropria(ficha, request, atuais);
         eventos.ficha(ficha, Parte.FICHA, "pôs a habilidade " + gravada.nomeVigente());
+        // Preenche o nome dos itens que já dão a mesma
+        itensQueDao.habilidades(fichaId, List.of(gravada));
         return gravada;
     }
 
@@ -122,7 +125,7 @@ public class FichaHabilidadeService {
 
         List<FichaHabilidade> depois = repository.findByFichaIdComConfig(fichaId);
         avisarDoLote(ficha, antes, retrato(depois));
-        return depois;
+        return itensQueDao.habilidades(fichaId, depois);
     }
 
     /** A anterior de uma pedida fica: a evolução toma a linha dela. */
@@ -258,6 +261,7 @@ public class FichaHabilidadeService {
 
     @Transactional
     public FichaHabilidade atualizar(Long fichaId, Long id, FichaHabilidadeRequest request) {
+        ItensQueDao.recusarSeVemDoItem(id);
         Ficha ficha = paraMudar(fichaId);
         FichaHabilidade habilidade = daFicha(fichaId, id);
         if (!habilidade.daPropriaFicha()) {
@@ -273,6 +277,7 @@ public class FichaHabilidadeService {
 
     @Transactional
     public void remover(Long fichaId, Long id) {
+        ItensQueDao.recusarSeVemDoItem(id);
         Ficha ficha = paraMudar(fichaId);
         FichaHabilidade habilidade = daFicha(fichaId, id);
         String nome = habilidade.nomeVigente();

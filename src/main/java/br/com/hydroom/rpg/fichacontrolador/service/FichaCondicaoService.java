@@ -1,5 +1,8 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import java.util.stream.Collectors;
+import java.util.Set;
+import java.util.LinkedHashSet;
 import br.com.hydroom.rpg.fichacontrolador.constants.ValidationMessages;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AplicarCondicaoEmLoteRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AplicarCondicaoRequest;
@@ -56,6 +59,7 @@ public class FichaCondicaoService {
     private static final int DIAS_DE_MEMORIA_DAS_ACOES = 30;
     private static final List<FichaStatus> EM_JOGO = CondicoesDaFicha.EM_JOGO;
 
+    private final ItensQueDao itensQueDao;
     private final FichaCondicaoRepository fichaCondicaoRepository;
     private final CondicaoConfigRepository condicaoRepository;
     private final FichaRepository fichaRepository;
@@ -96,12 +100,17 @@ public class FichaCondicaoService {
         FichaCondicao aplicada = gravar(ficha, condicao,
                 duracao(condicao, request.duracaoTipo(), request.rodadas()), usuario);
         mudou(ficha, "aplicou " + condicao.getNome());
+        List<String> pelosItens = itensQueDao.condicoes(fichaId).stream()
+                .filter(c -> c.condicao().getId().equals(condicao.getId()))
+                .flatMap(c -> c.itens().stream())
+                .toList();
         return condicoesDaFicha.responder(aplicada, partesDoJogoService.doJogo(jogoId),
-                nomesDosAlvos.doJogo(jogoId), mestre, usuario.getId().equals(ficha.getJogadorId()), true);
+                nomesDosAlvos.doJogo(jogoId), mestre, usuario.getId().equals(ficha.getJogadorId()), true, pelosItens);
     }
 
     @Transactional
     public void retirar(Long fichaId, Long fichaCondicaoId) {
+        ItensQueDao.recusarSeVemDoItem(fichaCondicaoId);
         Ficha ficha = travar(fichaId);
         fichaVidaService.verificarAcessoEscrita(ficha);
         Long jogoId = ficha.getJogo().getId();
@@ -134,12 +143,17 @@ public class FichaCondicaoService {
             return List.of();
         }
         Map<AlvoEfeito, Map<Long, String>> nomes = nomesDosAlvos.doJogo(jogoId);
-        Map<Long, List<FichaCondicaoResponse>> porFicha = new LinkedHashMap<>();
-        fichaCondicaoRepository.doJogo(jogoId, EM_JOGO).forEach(c -> porFicha
+        Map<Long, List<FichaCondicao>> postas = new LinkedHashMap<>();
+        fichaCondicaoRepository.doJogo(jogoId, EM_JOGO).forEach(c -> postas
                 .computeIfAbsent(c.getFicha().getId(), id -> new ArrayList<>())
-                .add(condicoesDaFicha.responder(c, partes, nomes, true, false, true)));
-        return porFicha.entrySet().stream()
-                .map(e -> new CondicoesDaFichaResponse(e.getKey(), e.getValue()))
+                .add(c));
+        Map<Long, List<ItensQueDao.Condicao>> dosItens = itensQueDao.condicoesDoJogo(jogoId, EM_JOGO);
+        Set<Long> fichas = new LinkedHashSet<>(postas.keySet());
+        fichas.addAll(dosItens.keySet());
+        return fichas.stream()
+                .map(id -> new CondicoesDaFichaResponse(id, condicoesDaFicha.juntar(
+                        postas.getOrDefault(id, List.of()), dosItens.getOrDefault(id, List.of()),
+                        partes, nomes, true, false, true)))
                 .toList();
     }
 
@@ -200,7 +214,18 @@ public class FichaCondicaoService {
                 LocalDateTime.now().minusDays(DIAS_DE_MEMORIA_DAS_ACOES), List.of(toque));
         entityManager.persist(FichaAcaoSessao.builder().id(toque).fichaId(fichaId).build());
         boolean passou = false;
-        for (FichaCondicao c : fichaCondicaoRepository.daFicha(fichaId)) {
+        List<FichaCondicao> postas = fichaCondicaoRepository.daFicha(fichaId);
+        Set<Long> jaPostas = postas.stream().map(c -> c.getCondicao().getId()).collect(Collectors.toSet());
+        // A do item não conta rodada: só avisa o dano dela, uma vez
+        itensQueDao.condicoes(fichaId).stream()
+                .map(ItensQueDao.Condicao::condicao)
+                .filter(c -> !jaPostas.contains(c.getId()))
+                .forEach(c -> {
+                    if (c.getDanoPorRodada() != null && c.getDanoPorRodada() > 0) {
+                        avisos.add(c.getNome() + ": " + c.getDanoPorRodada() + " de dano");
+                    }
+                });
+        for (FichaCondicao c : postas) {
             Integer dano = c.getCondicao().getDanoPorRodada();
             if (dano != null && dano > 0) {
                 avisos.add(c.getCondicao().getNome() + ": " + dano * c.getAcumulos() + " de dano");

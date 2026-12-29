@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import java.util.function.Supplier;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.AlvoEfeito;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.FichaItemResponse;
 import br.com.hydroom.rpg.fichacontrolador.mapper.FichaItemMapper;
@@ -19,6 +20,7 @@ import java.util.Objects;
 @RequiredArgsConstructor
 public class FichaItemDetalhes {
 
+    private final VisibilidadeDeVantagens visibilidade;
     private final FichaItemMapper fichaItemMapper;
     private final CargaService cargaService;
     private final PartesDoJogoService partesDoJogoService;
@@ -42,12 +44,14 @@ public class FichaItemDetalhes {
         // Uma leitura da ficha para todos, sobre os totais de agora
         AvaliadorRequisitosItem.Situacao situacao =
                 avaliadorRequisitosItem.situacao(itens.getFirst().getFicha(), List.of());
-        return itens.stream().map(item -> responder(item, partes, nomes,
+        Supplier<VisibilidadeDeVantagens.Visao> visao = visibilidade.adiada(jogoId);
+        return itens.stream().map(item -> responder(item, partes, nomes, visao,
                 item.getItemConfig() == null ? List.of() : situacao.motivos(item.getItemConfig()))).toList();
     }
 
     private FichaItemResponse responder(FichaItem item, PartesDoJogo partes,
-                                        Map<AlvoEfeito, Map<Long, String>> nomes, List<String> motivos) {
+                                        Map<AlvoEfeito, Map<Long, String>> nomes,
+                                        Supplier<VisibilidadeDeVantagens.Visao> visao, List<String> motivos) {
         boolean pesa = partes.ligada(ParteDoJogo.PESO_CARGA);
         boolean desgasta = partes.ligada(ParteDoJogo.DURABILIDADE);
         boolean inteiro = !desgasta || item.getDuracaoAtual() == null || item.getDuracaoAtual() != 0;
@@ -72,7 +76,7 @@ public class FichaItemDetalhes {
                 base.categoria(),
                 FichaVidaService.consumivel(item),
                 item.getItemConfig() == null ? List.of() : item.getItemConfig().getEfeitos().stream()
-                        .map(TextoEfeitoItem::descrever)
+                        .map(e -> TextoEfeitoItem.descrever(e, visao))
                         .filter(Objects::nonNull)
                         .toList(),
                 item.getEfeitosProprios().stream().map(e -> NomesDosAlvos.responder(e, nomes)).toList(),
@@ -85,7 +89,8 @@ public class FichaItemDetalhes {
                 motivos,
                 base.descricao(),
                 base.imagem(),
-                base.icone()
+                base.icone(),
+                item.getDadivas().stream().map(d -> DadivaDeExemplar.responder(d, visao)).toList()
         );
     }
 }

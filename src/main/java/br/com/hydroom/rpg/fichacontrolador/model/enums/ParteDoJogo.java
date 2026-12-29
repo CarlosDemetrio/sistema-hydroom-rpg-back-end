@@ -25,7 +25,8 @@ public enum ParteDoJogo {
     BADALARES("Os Badalares estão desligados neste jogo."),
     CONFLITO("Os conflitos estão desligados neste jogo."),
     /** Sem escolha gravada está desligada. */
-    MESA_ONLINE("A mesa online está desligada neste jogo.");
+    MESA_ONLINE("A mesa online está desligada neste jogo."),
+    ITENS_QUE_DAO("Itens que dão vantagem, condição ou habilidade estão desligados neste jogo.");
 
     private final String recusa;
 

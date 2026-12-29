@@ -97,6 +97,10 @@ public class VantagemConfig extends BaseEntity implements ConfiguracaoEntity {
     @Column(name = "pontos_devolvidos")
     private Integer pontosDevolvidos;
 
+    /** Fora da loja e da criação: chega por item ou pelo Mestre, de graça. Nulo = não. */
+    @Column(name = "so_de_item")
+    private Boolean soDeItem;
+
     @Builder.Default
     @Column(name = "ordem_exibicao")
     private Integer ordemExibicao = 0;

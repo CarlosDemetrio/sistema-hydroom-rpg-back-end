@@ -11,5 +11,7 @@ public record FichaHabilidadeResponse(
         Integer custoEssencia,
         /* Nomes do que esta habilidade já foi, do mais antigo ao mais novo */
         java.util.List<String> anteriores,
-        boolean daClasse
+        boolean daClasse,
+        /* Itens equipados que dão a habilidade; vazia no resto */
+        java.util.List<String> pelosItens
 ) {}

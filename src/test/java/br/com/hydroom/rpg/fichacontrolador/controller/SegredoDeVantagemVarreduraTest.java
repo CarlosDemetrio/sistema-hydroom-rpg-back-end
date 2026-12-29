@@ -21,7 +21,7 @@ class SegredoDeVantagemVarreduraTest extends ContratoMvcTestBase {
     @Autowired ConfiguracaoRacaRepository racas;
     @Autowired ItemConfigRepository itens;
     @Autowired @Qualifier("requestMappingHandlerMapping") RequestMappingHandlerMapping rotas;
-    VantagemConfig secreta, comum; ClassePersonagem classe; Raca raca; ItemConfig item;
+    VantagemConfig secreta, comum; ClassePersonagem classe; Raca raca; ItemConfig item, queDa;
     Usuario dono, pendente, banido, admin;
     Long doJogador, doDono, doBanido, npc;
 
@@ -43,6 +43,10 @@ class SegredoDeVantagemVarreduraTest extends ContratoMvcTestBase {
         entityManager.persist(RacaVantagemPreDefinida.builder().raca(raca).vantagemConfig(secreta).nivel(20).build());
         item = itens.findByJogoIdOrderByOrdemExibicao(jogo.getId()).getFirst();
         for (String alvo : List.of(SEGREDO, SIGLA)) requisito(alvo);
+        // Um item que empresta o segredo: está no catálogo e no inventário só do NPC
+        queDa = itens.findByJogoIdOrderByOrdemExibicao(jogo.getId()).get(1);
+        entityManager.persist(ItemEfeito.builder().itemConfig(queDa).tipoEfeito(TipoItemEfeito.DA_VANTAGEM)
+                .dadiva(Dadiva.builder().vantagemAlvo(secreta).vantagemNivel(1).build()).build());
         sincronizar();
         doJogador = ficha(jogador); doDono = ficha(dono); doBanido = ficha(banido);
         npc = ((Number) ler(como(mestre, post("/api/v1/jogos/{j}/npcs", jogo.getId()).content("{\"jogoId\":" + jogo.getId() + ",\"nome\":\"Vilao\"}")), "$.id")).longValue();
@@ -52,6 +56,7 @@ class SegredoDeVantagemVarreduraTest extends ContratoMvcTestBase {
         for (Long f : List.of(doJogador, doDono, npc)) {
             assertThat(status(mestre, post("/api/v1/fichas/{f}/itens", f).content("{\"itemConfigId\":" + item.getId() + ",\"quantidade\":1,\"forcarAdicao\":true}"))).isEqualTo(201);
         }
+        assertThat(status(mestre, post("/api/v1/fichas/{f}/itens", npc).content("{\"itemConfigId\":" + queDa.getId() + ",\"quantidade\":1,\"forcarAdicao\":true}"))).isEqualTo(201);
         pb = entityManager.find(JogoParticipante.class, pb.getId()); pb.setStatus(StatusParticipante.BANIDO);
         sincronizar();
     }
@@ -64,7 +69,7 @@ class SegredoDeVantagemVarreduraTest extends ContratoMvcTestBase {
 
     /** Todas as rotas GET do sistema. */
     SortedSet<String> varrer(Usuario u) throws Exception {
-        List<Long> ids = List.of(jogo.getId(), comum.getId(), secreta.getId(), classe.getId(), raca.getId(), item.getId(), doJogador, doDono, doBanido, npc);
+        List<Long> ids = List.of(jogo.getId(), comum.getId(), secreta.getId(), classe.getId(), raca.getId(), item.getId(), queDa.getId(), doJogador, doDono, doBanido, npc);
         Set<String> urls = new TreeSet<>();
         rotas.getHandlerMethods().keySet().stream().filter(r -> r.getMethodsCondition().getMethods().contains(RequestMethod.GET))
             .flatMap(r -> r.getPatternValues().stream()).filter(p -> p.startsWith("/api") && !p.equals("/api/v1/eventos"))
@@ -120,6 +125,14 @@ class SegredoDeVantagemVarreduraTest extends ContratoMvcTestBase {
         vantagens.save(VantagemConfig.builder().jogo(entityManager.getReference(Jogo.class, jogo.getId())).nome("Olho Que Ninguem Conhece").tipoVantagem(TipoVantagem.VANTAGEM).formulaCusto("1").nivelMaximo(1).ordemExibicao(998).build());
         requisito("Olho Que Ninguem Conhece"); sincronizar();
         assertThat(corpo(jogador, "/api/v1/configuracoes/itens/{i}/requisitos", item.getId())).contains("Olho Que Ninguem Conhece");
+    }
+    @Test void quemTemOItemConheceOQueEleDa() throws Exception {
+        String url = "/api/v1/configuracoes/itens/{i}/efeitos";
+        assertThat(corpo(jogador, url, queDa.getId())).contains("que só o Mestre concede").doesNotContain(SEGREDO);
+        assertThat(corpo(mestre, url, queDa.getId())).contains(SEGREDO);
+        assertThat(status(mestre, post("/api/v1/fichas/{f}/itens", doJogador).content("{\"itemConfigId\":" + queDa.getId() + ",\"quantidade\":1,\"forcarAdicao\":true}"))).isEqualTo(201);
+        sincronizar();
+        assertThat(corpo(jogador, url, queDa.getId())).contains(SEGREDO);
     }
     @Test void escondidaIgualAInexistente() throws Exception {
         for (String url : List.of("/api/v1/configuracoes/vantagens/{v}", "/api/v1/configuracoes/vantagens/{v}/prerequisitos", "/api/v1/jogos/" + jogo.getId() + "/configuracoes/vantagens/{v}/efeitos")) {

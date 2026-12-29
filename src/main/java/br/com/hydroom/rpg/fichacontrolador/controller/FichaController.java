@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.controller;
 
+import br.com.hydroom.rpg.fichacontrolador.service.ItensQueDao;
 import br.com.hydroom.rpg.fichacontrolador.repository.JogoParticipanteRepository;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaAptidao;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.GanharComVinteRequest;
@@ -97,6 +98,7 @@ import java.util.function.Predicate;
 @Tag(name = "Fichas", description = "Gerenciamento de fichas de personagem")
 public class FichaController {
 
+    private final ItensQueDao itensQueDao;
     private final FichaService fichaService;
     private final FichaXpService fichaXpService;
     private final FichaMapper fichaMapper;
@@ -360,7 +362,7 @@ public class FichaController {
     @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
     @Operation(summary = "Listar vantagens da ficha")
     public ResponseEntity<List<FichaVantagemResponse>> listarVantagens(@PathVariable Long id) {
-        var vantagens = fichaVantagemService.listar(id);
+        var vantagens = itensQueDao.valendo(id, fichaVantagemService.listar(id));
         var dados = dadosVantagemService.porVantagem(id);
         var modo = fichaVantagemService.modoDeCusto(id);
         var quemDa = vantagemAutoConcessaoService.quemDaNoPerfil(id);
@@ -378,7 +380,11 @@ public class FichaController {
 
     private FichaVantagemResponse responder(FichaVantagem fichaVantagem) {
         Long fichaId = fichaVantagem.getFicha().getId();
-        return responder(fichaVantagem, dadosVantagemService.porVantagem(fichaId),
+        Long id = fichaVantagem.getId();
+        // Com o item equipado, o que vale pode ser maior que o gravado
+        var vale = itensQueDao.valendo(fichaId, List.of(fichaVantagem)).stream()
+                .filter(v -> v.getId().equals(id)).findFirst().orElseThrow();
+        return responder(vale, dadosVantagemService.porVantagem(fichaId),
                 fichaVantagemService.modoDeCusto(fichaId), vantagemAutoConcessaoService.quemDaNoPerfil(fichaId));
     }
 
@@ -388,8 +394,17 @@ public class FichaController {
                                             java.util.Map<Long, String> quemDa) {
         return fichaVantagemMapper.toResponse(fichaVantagem,
                 fichaVantagemService.custoProximoNivel(fichaVantagem, modo),
-                dados.getOrDefault(fichaVantagem.getId(), List.of()),
+                dadosDe(fichaVantagem, dados),
                 VantagemAutoConcessaoService.concedidaPor(fichaVantagem, quemDa));
+    }
+
+    /** O que só vem do item não sobe: sem o próximo dado. */
+    private static List<DadoVantagemResponse> dadosDe(FichaVantagem fichaVantagem,
+                                                      java.util.Map<Long, List<DadoVantagemResponse>> dados) {
+        List<DadoVantagemResponse> da = dados.getOrDefault(fichaVantagem.getId(), List.of());
+        return fichaVantagem.nivelComprado() != null ? da : da.stream()
+                .map(d -> new DadoVantagemResponse(d.nome(), d.dado(), null, null, null, d.origem()))
+                .toList();
     }
 
     @PostMapping("/api/v1/fichas/{id}/vantagens")

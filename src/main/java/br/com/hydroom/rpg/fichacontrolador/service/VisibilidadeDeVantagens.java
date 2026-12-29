@@ -25,6 +25,9 @@ import java.util.function.Supplier;
 @Transactional(readOnly = true)
 public class VisibilidadeDeVantagens {
 
+    /** O que entra no lugar do nome de um Insólitus que a pessoa não conhece. */
+    public static final String SO_O_MESTRE_CONCEDE = "Uma vantagem que só o Mestre concede.";
+
     private final AuthorizationService authorizationService;
     private final VantagemConfigRepository vantagemRepository;
 
@@ -55,7 +58,8 @@ public class VisibilidadeDeVantagens {
                     r.categoriaVantagemId(), r.categoriaNome(), r.tipoVantagem(), r.nivelMaximo(), r.formulaCusto(),
                     r.descricaoEfeito(), r.ordemExibicao(), preRequisitos(r.preRequisitos()), r.efeitos(),
                     r.dataCriacao(), r.dataUltimaAtualizacao(),
-                    r.permiteEscolhaJogador(), r.pontosDevolvidos());
+                    r.permiteEscolhaJogador(), r.pontosDevolvidos(),
+                    r.soDeItem());
         }
 
         public List<VantagemPreRequisitoResponse> preRequisitos(List<VantagemPreRequisitoResponse> todos) {

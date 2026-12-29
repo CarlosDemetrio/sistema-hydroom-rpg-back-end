@@ -24,5 +24,6 @@ public record VantagemResponse(
     LocalDateTime dataCriacao,
     LocalDateTime dataUltimaAtualizacao,
     Boolean permiteEscolhaJogador,
-    Integer pontosDevolvidos
+    Integer pontosDevolvidos,
+    Boolean soDeItem
 ) {}

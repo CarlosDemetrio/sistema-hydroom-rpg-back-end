@@ -172,7 +172,8 @@ public class PacoteRegrasController {
                 r.categoriaVantagemId(), r.categoriaNome(), r.tipoVantagem(), r.nivelMaximo(), r.formulaCusto(),
                 r.descricaoEfeito(), r.ordemExibicao(), porId(visiveis, VantagemPreRequisitoResponse::id),
                 porId(r.efeitos(), VantagemEfeitoResponse::id), r.dataCriacao(), r.dataUltimaAtualizacao(),
-                r.permiteEscolhaJogador(), r.pontosDevolvidos());
+                r.permiteEscolhaJogador(), r.pontosDevolvidos(),
+                    r.soDeItem());
     }
 
     private static <T> List<T> porId(List<T> itens, Function<T, Long> id) {

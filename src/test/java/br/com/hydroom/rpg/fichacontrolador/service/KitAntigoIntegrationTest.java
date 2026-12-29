@@ -123,12 +123,17 @@ class KitAntigoIntegrationTest {
         Long comEfeito = linha(ficha, 1, null, false);
         jdbc.update("insert into ficha_item_efeitos (ficha_item_id, alvo, valor, nome, created_at, updated_at) "
                 + "values (?, 'VIDA', 1, 'Bênção', current_timestamp, current_timestamp)", comEfeito);
+        Long comDadiva = linha(ficha, 1, null, false);
+        dadiva(comDadiva);
+        Long racao = linhaDe(ficha, item("Ração de Viagem"), "Ração de Viagem", 2, null, false);
+        dadiva(racao);
 
         subir();
 
-        assertThat(List.of(comNota, renomeado, comEfeito)).allSatisfy(l -> assertThat(contar(
+        assertThat(quantidade(racao)).isEqualTo(2);
+        assertThat(List.of(comNota, renomeado, comEfeito, comDadiva)).allSatisfy(l -> assertThat(contar(
                 "select count(*) from ficha_itens where id = ? and deleted_at is null", l)).isEqualTo(1));
-        assertThat(mochila(ficha)).containsOnlyKeys("Kit de Aventureiro", "Trouxa velha");
+        assertThat(mochila(ficha)).containsOnlyKeys("Kit de Aventureiro", "Trouxa velha", "Ração de Viagem");
         assertThat(ativo(antigo)).isTrue();
     }
 
@@ -197,6 +202,11 @@ class KitAntigoIntegrationTest {
         assertThat(contar(kitsDoNovo, novo)).isEqualTo(13);
         assertThat(contar("select count(*) from jogos where id = ? and kit_antigo_trocado_em is not null", novo))
                 .isEqualTo(1);
+    }
+
+    private void dadiva(Long linhaId) {
+        jdbc.update("insert into ficha_item_dadivas (ficha_item_id, tipo_efeito, habilidade_nome, created_at, "
+                + "updated_at) values (?, 'DA_HABILIDADE', 'Punho', current_timestamp, current_timestamp)", linhaId);
     }
 
     private Long novoJogo() {

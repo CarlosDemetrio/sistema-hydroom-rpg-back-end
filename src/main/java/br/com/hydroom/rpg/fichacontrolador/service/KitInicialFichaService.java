@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import java.util.function.Supplier;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.configuracao.ImagemCadastroResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.KitInicialRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.KitInicialResponse;
@@ -27,6 +28,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class KitInicialFichaService {
 
+    private final VisibilidadeDeVantagens visibilidade;
     private final FichaRepository fichaRepository;
     private final JogoParticipanteRepository jogoParticipanteRepository;
     private final KitInicialService kitInicialService;
@@ -112,12 +114,13 @@ public class KitInicialFichaService {
         Map<KitInicialService.Chave, FichaItem> entregues = kitInicialService.entregues(ficha.getId());
         boolean editavel = ficha.getStatus() == FichaStatus.RASCUNHO;
         boolean pulado = Boolean.TRUE.equals(ficha.getKitPulado());
+        Supplier<VisibilidadeDeVantagens.Visao> visao = visibilidade.adiada(ficha.getJogo().getId());
 
         List<KitInicialResponse.Grupo> grupos = kit.grupos().stream()
                 .map(g -> new KitInicialResponse.Grupo(g.origem(), g.origemNome(), g.numero(),
                         KitInicialService.escolhida(g, entregues.keySet(), entregues)
                                 .map(l -> l.chave().equipamentoId()).orElse(null),
-                        g.opcoes().stream().map(l -> item(ficha, l, entregues.get(l.chave()), situacao)).toList()))
+                        g.opcoes().stream().map(l -> item(ficha, l, entregues.get(l.chave()), situacao, visao)).toList()))
                 .toList();
         List<KitInicialResponse.Pendencia> pendencias = pulado ? List.of() : grupos.stream()
                 .filter(g -> g.escolhidoId() == null)
@@ -131,12 +134,13 @@ public class KitInicialFichaService {
 
         return new KitInicialResponse(!kit.vazio() || !dinheiro.isEmpty(), editavel, pulado,
                 editavel && ficha.isNpc() && mestre(ficha, usuarioId), pendencias,
-                kit.fixos().stream().map(l -> item(ficha, l, entregues.get(l.chave()), situacao)).toList(),
+                kit.fixos().stream().map(l -> item(ficha, l, entregues.get(l.chave()), situacao, visao)).toList(),
                 grupos, dinheiro);
     }
 
     private KitInicialResponse.Item item(Ficha ficha, KitInicialService.Linha linha, FichaItem entregue,
-                                         AvaliadorRequisitosItem.Situacao situacao) {
+                                         AvaliadorRequisitosItem.Situacao situacao,
+                                         Supplier<VisibilidadeDeVantagens.Visao> visao) {
         ItemConfig config = linha.item();
         List<String> motivos = new ArrayList<>(situacao.motivos(config));
         if (entregue != null && kitInicialService.quebrado(ficha, entregue)) {
@@ -149,7 +153,7 @@ public class KitInicialFichaService {
                 config.getNome(), linha.quantidade(), config.getDescricao(), config.getPropriedades(),
                 config.getPeso(), config.getTipo().getCategoria(),
                 config.getRaridade().getNome(), config.getRaridade().getCor(),
-                config.getEfeitos().stream().map(TextoEfeitoItem::descrever).filter(Objects::nonNull).toList(),
+                config.getEfeitos().stream().map(e -> TextoEfeitoItem.descrever(e, visao)).filter(Objects::nonNull).toList(),
                 equipavel, equipavel && motivos.isEmpty(), motivos,
                 entregue != null && entregue.isEquipado(), config.getIcone(),
                 ImagemCadastroResponse.de("itens", config.getId(), config.getImagem()));

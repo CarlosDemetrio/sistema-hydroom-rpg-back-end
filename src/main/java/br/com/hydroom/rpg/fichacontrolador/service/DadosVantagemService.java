@@ -32,6 +32,7 @@ public class DadosVantagemService {
     private static final int FACES_MAXIMO = 100;
     private static final int TAMANHO_MAXIMO_DA_SEQUENCIA = 20;
 
+    private final ItensQueDao itensQueDao;
     private final FichaRepository fichaRepository;
     private final FichaVantagemRepository fichaVantagemRepository;
     private final DadoProspeccaoConfigRepository dadoRepository;
@@ -65,7 +66,8 @@ public class DadosVantagemService {
 
         Map<String, Candidato> vencedores = new HashMap<>();
         Map<Long, Set<String>> nomesPorVantagem = new LinkedHashMap<>();
-        for (FichaVantagem fichaVantagem : fichaVantagemRepository.findByFichaIdWithEfeitos(fichaId)) {
+        for (FichaVantagem fichaVantagem : itensQueDao.valendo(fichaId,
+                fichaVantagemRepository.findByFichaIdWithEfeitos(fichaId))) {
             VantagemConfig config = fichaVantagem.getVantagemConfig();
             if (config == null) {
                 continue;

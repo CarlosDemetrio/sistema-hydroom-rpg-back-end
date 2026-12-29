@@ -15,6 +15,9 @@ import jakarta.validation.constraints.Size;
  *   <li>BONUS_DERIVADO → bonusAlvoId obrigatório</li>
  *   <li>FORMULA_CUSTOMIZADA → formula obrigatória e validada via FormulaEvaluatorService</li>
  *   <li>EFEITO_DADO → dadoFaces (2 a 100); dadoQuantidade de 1 a 20, em branco vale 1</li>
+ *   <li>DA_VANTAGEM → vantagemAlvoId e vantagemNivel, de 1 ao máximo dela; título não</li>
+ *   <li>DA_CONDICAO → condicaoAlvoId</li>
+ *   <li>DA_HABILIDADE → habilidadeAlvoId ou habilidadeNome, nunca os dois</li>
  *   <li>Demais tipos → valorFixo obrigatório</li>
  * </ul></p>
  */
@@ -29,8 +32,25 @@ public record ItemEfeitoRequest(
     AlvoEfeito alvoFormula,
     @Size(max = 60) String dadoNome,
     Integer dadoFaces,
-    Integer dadoQuantidade
-) {
+    Integer dadoQuantidade,
+    Long vantagemAlvoId,
+    Integer vantagemNivel,
+    Long condicaoAlvoId,
+    Long habilidadeAlvoId,
+    @Size(max = 100) String habilidadeNome,
+    @Size(max = 500) String habilidadeDano,
+    @Size(max = 1000) String habilidadeDescricao,
+    Integer habilidadeCusto
+) implements br.com.hydroom.rpg.fichacontrolador.dto.request.PedidoDeDadiva {
+    /** Sem nada emprestado. */
+    public ItemEfeitoRequest(TipoItemEfeito tipoEfeito, Long atributoAlvoId, Long aptidaoAlvoId,
+                             Long bonusAlvoId, Integer valorFixo, String formula, String descricaoEfeito,
+                             AlvoEfeito alvoFormula, String dadoNome, Integer dadoFaces, Integer dadoQuantidade) {
+        this(tipoEfeito, atributoAlvoId, aptidaoAlvoId, bonusAlvoId, valorFixo, formula, descricaoEfeito,
+                alvoFormula, dadoNome, dadoFaces, dadoQuantidade, null, null, null, null, null, null, null, null);
+    }
+
+
     public ItemEfeitoRequest(TipoItemEfeito tipoEfeito, Long atributoAlvoId, Long aptidaoAlvoId,
                              Long bonusAlvoId, Integer valorFixo, String formula, String descricaoEfeito) {
         this(tipoEfeito, atributoAlvoId, aptidaoAlvoId, bonusAlvoId, valorFixo, formula, descricaoEfeito,

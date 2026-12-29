@@ -919,6 +919,7 @@ public class FichaVantagemService {
             throw new ForbiddenException("Acesso negado: você só pode modificar suas próprias fichas.");
         }
         authorizationService.exigirParticipacao(jogoId, usuarioAtual.getId());
+        FichaVidaService.exigirAbertaParaJogador(ficha, false);
     }
 
     private Usuario getUsuarioAtual() {

@@ -405,6 +405,22 @@ class FichaCondicaoIntegrationTest {
         sincronizar();
     }
 
+    @Test
+    @DisplayName("Quem vai aplicar lê descrição, duração, dano e efeitos com o nome do alvo")
+    void aplicaveisDizemOQueFazem() {
+        autenticar(mestre);
+
+        var aplicavel = vidaService.getEstadoCombate(fichaId).aplicaveis().stream()
+                .filter(a -> a.condicaoId().equals(veneno.getId())).findFirst().orElseThrow();
+
+        assertThat(aplicavel.descricao()).isEqualTo(veneno.getDescricao());
+        assertThat(aplicavel.duracaoTipo()).isEqualTo(DuracaoCondicao.RODADAS);
+        assertThat(aplicavel.duracaoRodadas()).isEqualTo(3);
+        assertThat(aplicavel.danoPorRodada()).isEqualTo(2);
+        assertThat(aplicavel.efeitos()).extracting(e -> e.alvoNome(), e -> e.valor())
+                .containsExactly(org.assertj.core.groups.Tuple.tuple(vigor.getNome(), -5));
+    }
+
     private CondicaoConfig condicao(String nome, DuracaoCondicao tipo, Integer rodadas, boolean acumula,
                                     boolean jogadorPode, Integer dano, EfeitoAlvo... efeitos) {
         return configService.criar(CondicaoConfig.builder().jogo(jogo).nome(nome).cor("#AA0000")

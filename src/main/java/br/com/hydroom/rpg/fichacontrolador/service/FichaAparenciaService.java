@@ -74,6 +74,7 @@ public class FichaAparenciaService {
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
         entityManager.refresh(ficha);
         boolean mestre = conferirAcesso(ficha);
+        FichaVidaService.exigirAbertaParaJogador(ficha, mestre);
 
         FichaDescricaoFisica atual = descricaoRepository.findByFichaId(fichaId)
                 .orElseGet(() -> FichaDescricaoFisica.builder().ficha(ficha).build());

@@ -201,6 +201,7 @@ public class FichaTituloService {
             throw new ForbiddenException("Acesso negado: você só pode editar suas próprias fichas.");
         }
         authorizationService.exigirParticipacao(ficha.getJogo().getId(), usuarioId);
+        FichaVidaService.exigirAbertaParaJogador(ficha, false);
     }
 
     /** Como a leitura da ficha: o dono; título de NPC é só do Mestre. */

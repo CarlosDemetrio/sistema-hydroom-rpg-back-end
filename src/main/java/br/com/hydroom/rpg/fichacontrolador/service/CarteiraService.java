@@ -43,9 +43,10 @@ public class CarteiraService {
     private final FichaItemService fichaItemService;
     private final CarteiraLancamentos lancamentos;
     private final Eventos eventos;
+    private final PartesDoJogoService partes;
 
     public CarteiraResponse obter(Long fichaId, Long usuarioId) {
-        return responder(paraLeitura(fichaId, usuarioId));
+        return responder(paraLeitura(fichaId, usuarioId), usuarioId);
     }
 
     public Page<ExtratoResponse> extrato(Long fichaId, int page, int size, Long usuarioId) {
@@ -64,9 +65,12 @@ public class CarteiraService {
     public CarteiraResponse movimentar(Long fichaId, MovimentoCarteiraRequest pedido, Long usuarioId) {
         Ficha ficha = paraEscrita(fichaId, usuarioId);
         if (jaAplicado(pedido.id(), fichaId)) {
-            return responder(ficha);
+            return responder(ficha, usuarioId);
         }
         exigirAberta(ficha);
+        if (pedido.itens().stream().anyMatch(item -> item.valor() > 0) && !podeSomar(ficha, usuarioId)) {
+            throw new BusinessException("Neste jogo, só o Mestre põe dinheiro.");
+        }
 
         lancamentos.travar(pedido.itens().stream().map(MovimentoCarteiraRequest.Item::moedaId).toList());
         Map<Long, MoedaConfig> moedas = moedas(ficha);
@@ -93,14 +97,14 @@ public class CarteiraService {
                     pedido.id(), motivo, autor);
         }
         eventos.ficha(ficha, Parte.ITENS, "mexeu no dinheiro");
-        return responder(ficha);
+        return responder(ficha, usuarioId);
     }
 
     @Transactional
     public CarteiraResponse trocar(Long fichaId, TrocaCarteiraRequest pedido, Long usuarioId) {
         Ficha ficha = paraEscrita(fichaId, usuarioId);
         if (jaAplicado(pedido.id(), fichaId)) {
-            return responder(ficha);
+            return responder(ficha, usuarioId);
         }
         exigirAberta(ficha);
 
@@ -135,7 +139,7 @@ public class CarteiraService {
         lancamentos.lancar(fichaId, de.getId(), -sai, TipoMovimentoMoeda.TROCA, pedido.id(), null, autor);
         lancamentos.lancar(fichaId, para.getId(), entrando, TipoMovimentoMoeda.TROCA, pedido.id(), null, autor);
         eventos.ficha(ficha, Parte.ITENS, "trocou moedas");
-        return responder(ficha);
+        return responder(ficha, usuarioId);
     }
 
     /** O começo da página tem de caber num int; além disso o banco não recebe o pedido. */
@@ -154,10 +158,18 @@ public class CarteiraService {
         // Antes de qualquer leitura: dois pedidos juntos não gastam o mesmo saldo nem valem duas vezes
         Ficha ficha = fichaRepository.findByIdParaAlterar(fichaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
-        boolean mestre = participanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
-                ficha.getJogo().getId(), usuarioId, RoleJogo.MESTRE, StatusParticipante.APROVADO);
-        fichaItemService.verificarAcessoEscrita(ficha, usuarioId, mestre);
+        fichaItemService.verificarAcessoEscrita(ficha, usuarioId, mestre(ficha, usuarioId));
         return ficha;
+    }
+
+    private boolean mestre(Ficha ficha, Long usuarioId) {
+        return participanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                ficha.getJogo().getId(), usuarioId, RoleJogo.MESTRE, StatusParticipante.APROVADO);
+    }
+
+    /** O Mestre sempre põe dinheiro; o jogador, se a regra do jogo deixa. */
+    private boolean podeSomar(Ficha ficha, Long usuarioId) {
+        return mestre(ficha, usuarioId) || partes.doJogo(ficha.getJogo().getId()).jogadorSomaDinheiro();
     }
 
     private boolean jaAplicado(String movimentoId, Long fichaId) {
@@ -203,11 +215,11 @@ public class CarteiraService {
                 .collect(Collectors.toMap(MoedaConfig::getId, m -> m, (a, b) -> a, LinkedHashMap::new));
     }
 
-    private CarteiraResponse responder(Ficha ficha) {
+    private CarteiraResponse responder(Ficha ficha, Long usuarioId) {
         Map<Long, Long> saldos = lancamentos.saldos(ficha.getId());
         return new CarteiraResponse(moedas(ficha).values().stream()
                 .map(m -> new CarteiraResponse.Moeda(m.getId(), m.getNome(), m.getCor(), m.getRelacao(),
                         m.getValorBase(), m.isPrecoCatalogo(), saldos.getOrDefault(m.getId(), 0L)))
-                .toList(), !encerrada(ficha));
+                .toList(), !encerrada(ficha), podeSomar(ficha, usuarioId));
     }
 }

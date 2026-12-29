@@ -1143,3 +1143,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - 28/12: BE-148 fechado (161d0164, com ajuste de velocidade meu em teste). FE-246 (2733747a) e FE-247 (5aa52633) aceitos e juntos (ffdc54c5). T0 = FE-238 com a Pipira, wt-fe-classe.
 - 28/12: NO AR telas 5c6f30f1 (= ffdc54c5): FE-244 a 247. Servidor segue 41e82093.
 - 28/12: T0 = FE-238 (b868a146) aceito e junto. Servidor junto em fix/be-juncao-28: 7a29f7f1 (S0, S1, S2, S3, BE-152). Em construção: FE-239 (Gavião), FE-240 (Seriema), FE-241 (Jacu), FE-242 (Mutum). A fazer: BE-153, duas regras gravadas juntas perdem uma (travar o jogo com findByIdParaAlterar antes de ler, com teste de concorrência).
+- 28/12: FE-239 (be9dbe1a) e FE-242 (6d8cf7ae) aceitos, com retoques meus, e juntos em fix/fe-juncao-28. Pequeno para depois: em Membros do corpo os nomes sem vida aparecem em duas frases seguidas.

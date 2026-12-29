@@ -25,6 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 import br.com.hydroom.rpg.fichacontrolador.service.CargaService;
 import br.com.hydroom.rpg.fichacontrolador.service.ImagemDeCadastroService;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Service para gerenciamento de configurações de itens.
@@ -214,12 +215,20 @@ public class ItemConfigService extends AbstractConfiguracaoService<ItemConfig, I
      */
     public Page<ItemConfig> listarComFiltros(
             Long jogoId, String nomeQuery, Long raridadeId, CategoriaItem categoriaItem, Pageable pageable) {
+        return listarComFiltros(jogoId, nomeQuery, raridadeId, categoriaItem, Set.of(), pageable);
+    }
+
+    /** O filtro dos escondidos vai na consulta, para a contagem e as páginas baterem. */
+    public Page<ItemConfig> listarComFiltros(
+            Long jogoId, String nomeQuery, Long raridadeId, CategoriaItem categoriaItem,
+            Set<Long> escondidos, Pageable pageable) {
         log.debug("Listando itens do jogo {} com filtros: nome={}, raridade={}, categoria={}",
             jogoId, nomeQuery, raridadeId, categoriaItem);
         String nomeLike = (nomeQuery != null && !nomeQuery.isBlank())
             ? "%" + nomeQuery.toLowerCase() + "%"
             : null;
-        return repository.findByJogoIdWithFilters(jogoId, nomeLike, raridadeId, categoriaItem, pageable);
+        return repository.findByJogoIdWithFilters(jogoId, nomeLike, raridadeId, categoriaItem,
+                escondidos.isEmpty() ? List.of(-1L) : escondidos, pageable);
     }
 
     /**

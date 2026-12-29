@@ -29,16 +29,23 @@ public class PacotesProntos {
 
     private static final String MESTRE = "MESTRE";
 
-    /** Os segredos são os Insólitus que a pessoa vê, em ordem crescente; vazio para o Mestre. */
-    public record Chave(Long jogoId, Long versao, String papel, List<Long> segredos) {
+    /**
+     * Os segredos são os Insólitus que a pessoa vê; os itens, os que ela conhece por ter num jogo que
+     * esconde os demais. Os dois em ordem crescente e vazios para o Mestre.
+     */
+    public record Chave(Long jogoId, Long versao, String papel, List<Long> segredos, List<Long> itens) {
+
+        public Chave(Long jogoId, Long versao, String papel, List<Long> segredos) {
+            this(jogoId, versao, papel, segredos, List.of());
+        }
 
         public boolean mestre() {
             return MESTRE.equals(papel);
         }
 
-        /** Jogador com segredo tem pacote só dele: nunca vai para um guardado comum. */
+        /** Jogador com segredo ou item só dele tem pacote só dele: nunca vai para um guardado comum. */
         public boolean pessoal() {
-            return !segredos.isEmpty();
+            return !segredos.isEmpty() || !itens.isEmpty();
         }
 
         private String grupo() {

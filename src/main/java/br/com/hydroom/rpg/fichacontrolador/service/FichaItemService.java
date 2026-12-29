@@ -7,6 +7,13 @@ import br.com.hydroom.rpg.fichacontrolador.model.KitItem;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.CategoriaItem;
 import br.com.hydroom.rpg.fichacontrolador.model.KitConfig;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.FichaStatus;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.FormaDePegar;
+import br.com.hydroom.rpg.fichacontrolador.repository.MoedaConfigRepository;
+import br.com.hydroom.rpg.fichacontrolador.repository.FichaMoedaMovimentoRepository;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoMovimentoMoeda;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.ModoPegarItem;
+import br.com.hydroom.rpg.fichacontrolador.model.MoedaConfig;
+import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Eventos;
 import br.com.hydroom.rpg.fichacontrolador.service.eventos.Parte;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
@@ -64,6 +71,9 @@ import java.util.Set;
 public class FichaItemService {
 
     private final FichaRepository fichaRepository;
+    private final MoedaConfigRepository moedaRepository;
+    private final FichaMoedaMovimentoRepository movimentoRepository;
+    private final CarteiraLancamentos lancamentos;
     private final FichaItemRepository fichaItemRepository;
     private final ItemConfigRepository itemConfigRepository;
     private final RaridadeItemConfigRepository raridadeItemConfigRepository;
@@ -131,6 +141,7 @@ public class FichaItemService {
         Ficha ficha = buscarFicha(fichaId);
         boolean isMestre = isMestreDoJogo(ficha.getJogo().getId(), usuarioAtualId);
         verificarAcessoEscrita(ficha, usuarioAtualId, isMestre);
+        FichaVidaService.exigirAbertaParaJogador(ficha, isMestre);
 
         ItemConfig itemConfig = itemConfigRepository.findById(request.itemConfigId())
                 .orElseThrow(() -> new ResourceNotFoundException(
@@ -150,6 +161,13 @@ public class FichaItemService {
         // A frase não diz por quê: o que o item dá pode ser segredo
         if (!isMestre && itemConfig.soOMestreEntrega()) {
             throw new ForbiddenException("Só o Mestre entrega este item.");
+        }
+        if (!isMestre) {
+            exigirModo(ficha, request.forma());
+        }
+        if (request.forma() == FormaDePegar.COMPREI) {
+            cobrar(ficha, request.compraId(), List.of(new Peca(itemConfig, request.quantidade())),
+                    "Comprou " + request.quantidade() + " " + itemConfig.getNome());
         }
 
         Usuario usuarioAtual = buscarUsuario(usuarioAtualId);
@@ -181,9 +199,16 @@ public class FichaItemService {
      */
     @Transactional
     public List<FichaItem> adicionarKit(Long fichaId, Long kitId, Long usuarioAtualId) {
+        return adicionarKit(fichaId, kitId, null, null, usuarioAtualId);
+    }
+
+    @Transactional
+    public List<FichaItem> adicionarKit(Long fichaId, Long kitId, FormaDePegar forma, String compraId,
+                                        Long usuarioAtualId) {
         Ficha ficha = buscarFicha(fichaId);
         boolean isMestre = isMestreDoJogo(ficha.getJogo().getId(), usuarioAtualId);
         verificarAcessoEscrita(ficha, usuarioAtualId, isMestre);
+        FichaVidaService.exigirAbertaParaJogador(ficha, isMestre);
 
         KitConfig kit = kitConfigRepository.findById(kitId)
                 .filter(k -> k.getJogo().getId().equals(ficha.getJogo().getId()))
@@ -203,6 +228,14 @@ public class FichaItemService {
                     throw new ForbiddenException("Só o Mestre pode entregar este kit.");
                 }
             }
+        }
+
+        if (!isMestre) {
+            exigirModo(ficha, forma);
+        }
+        if (forma == FormaDePegar.COMPREI) {
+            cobrar(ficha, compraId, pecas.stream().map(p -> new Peca(p.getItemConfig(), p.getQuantidade())).toList(),
+                    "Comprou " + kit.getNome());
         }
 
         // Antes de ler as quantidades: dois pedidos ao mesmo tempo somam os dois
@@ -528,6 +561,53 @@ public class FichaItemService {
         authorizationService.exigirParticipacao(ficha.getJogo().getId(), usuarioAtualId);
     }
 
+    private record Peca(ItemConfig item, int quantidade) {}
+
+    /** A regra do jogo para o jogador pegar item do catálogo; o Mestre não passa por aqui. */
+    private void exigirModo(Ficha ficha, FormaDePegar forma) {
+        ModoPegarItem modo = partesDoJogoService.doJogo(ficha.getJogo().getId()).modoPegarItem();
+        if (modo == ModoPegarItem.SO_O_MESTRE) {
+            throw new BusinessException("Neste jogo, só o Mestre entrega itens.");
+        }
+        if (modo == ModoPegarItem.PAGANDO && forma != FormaDePegar.COMPREI) {
+            throw new BusinessException("Neste jogo, o jogador compra o item.");
+        }
+    }
+
+    /** Tira da moeda dos preços, sem trocar moedas. Vem antes de criar a linha, na mesma transação. */
+    private void cobrar(Ficha ficha, String compraId, List<Peca> pecas, String motivo) {
+        if (compraId == null || compraId.isBlank()) {
+            throw new BusinessException("Falta o número da compra.");
+        }
+        // A trava vem antes de ler: dois pedidos juntos não gastam o mesmo saldo nem valem duas vezes
+        fichaRepository.findByIdParaAlterar(ficha.getId());
+        if (!movimentoRepository.findByMovimentoId(compraId).isEmpty()) {
+            throw new ConflictException("Esta compra já foi registrada.");
+        }
+        MoedaConfig moeda = moedaRepository.findByJogoIdOrderByOrdemExibicaoAscIdAsc(ficha.getJogo().getId())
+                .stream().filter(MoedaConfig::isPrecoCatalogo).findFirst()
+                .orElseThrow(() -> new BusinessException("Este jogo não tem moeda para os preços."));
+        long total = 0;
+        for (Peca peca : pecas) {
+            Integer valor = peca.item().getValor();
+            if (valor == null) {
+                throw new BusinessException(peca.item().getNome() + " não tem preço. Peça ao Mestre.");
+            }
+            total += (long) valor * peca.quantidade();
+        }
+        if (total == 0) {
+            return;
+        }
+        lancamentos.travar(List.of(moeda.getId()));
+        long saldo = lancamentos.saldos(ficha.getId()).getOrDefault(moeda.getId(), 0L);
+        if (saldo < total) {
+            throw new BusinessException("Faltam " + (total - saldo) + " de " + moeda.getNome()
+                    + ": custa " + total + " e você tem " + saldo + ".");
+        }
+        lancamentos.lancar(ficha.getId(), moeda.getId(), -total, TipoMovimentoMoeda.GASTO, compraId,
+                motivo.substring(0, Math.min(motivo.length(), 200)), lancamentos.autor());
+    }
+
     private void verificarAcessoEscritaItem(FichaItem fichaItem, Long usuarioAtualId) {
         Ficha ficha = fichaItem.getFicha();
         Long jogoId = ficha.getJogo().getId();
@@ -540,6 +620,7 @@ public class FichaItemService {
             throw new ForbiddenException("Acesso negado: você só pode modificar suas próprias fichas.");
         }
         authorizationService.exigirParticipacao(ficha.getJogo().getId(), usuarioAtualId);
+        FichaVidaService.exigirAbertaParaJogador(ficha, false);
     }
 
     private Usuario getUsuarioAtual() {

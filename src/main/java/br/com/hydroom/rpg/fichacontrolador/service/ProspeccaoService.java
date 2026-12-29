@@ -90,7 +90,9 @@ public class ProspeccaoService {
     public ProspeccaoUsoResponse usar(Long fichaId, UsarProspeccaoRequest request) {
         Ficha ficha = travar(fichaId);
         Long jogoId = ficha.getJogo().getId();
-        verificarDonoOuMestre(ficha, "Acesso negado: você só pode usar dados de prospecção das suas próprias fichas.");
+        boolean mestre = verificarDonoOuMestre(ficha,
+                "Acesso negado: você só pode usar dados de prospecção das suas próprias fichas.");
+        FichaVidaService.exigirAbertaParaJogador(ficha, mestre);
         partesDoJogoService.exigir(jogoId, ParteDoJogo.PROSPECCAO);
 
         Long dadoId = request.dadoProspeccaoConfigId();
@@ -122,6 +124,7 @@ public class ProspeccaoService {
                 .status(ProspeccaoUsoStatus.PENDENTE)
                 .sessao(daSessao ? sessao.atual() : null)
                 .anulaErro(anulaErro)
+                .motivo(semSobras(request.motivo()))
                 .build());
 
         log.info("Dado de prospecção usado: fichaId={}, dadoId={}, usoId={}", fichaId, dadoId, uso.getId());
@@ -252,7 +255,8 @@ public class ProspeccaoService {
     public List<FichaProspeccaoResponse> desfazerGanho(Long fichaId, Long ganhoId) {
         Ficha ficha = travar(fichaId);
         Long jogoId = ficha.getJogo().getId();
-        verificarDonoOuMestre(ficha, "Acesso negado: você só desfaz ganhos das suas próprias fichas.");
+        boolean mestre = verificarDonoOuMestre(ficha, "Acesso negado: você só desfaz ganhos das suas próprias fichas.");
+        FichaVidaService.exigirAbertaParaJogador(ficha, mestre);
         partesDoJogoService.exigir(jogoId, ParteDoJogo.PROSPECCAO);
         partesDoJogoService.exigir(jogoId, ParteDoJogo.RENASCIMENTO);
         FichaProspeccaoGanho ganho = ganhoRepository.findById(ganhoId)
@@ -454,7 +458,8 @@ public class ProspeccaoService {
                 uso.getCreatedAt(),
                 Boolean.TRUE.equals(uso.getAnulaErro()),
                 uso.getStatus() == ProspeccaoUsoStatus.PENDENTE
-                        && (uso.getSessao() == null || uso.getSessao() >= corte)
+                        && (uso.getSessao() == null || uso.getSessao() >= corte),
+                uso.getMotivo()
         );
     }
 
@@ -488,18 +493,23 @@ public class ProspeccaoService {
                         .build()));
     }
 
-    /** Dono que participa, ou Mestre. NPC não tem dono: só o Mestre. */
-    private void verificarDonoOuMestre(Ficha ficha, String recusa) {
+    private static String semSobras(String texto) {
+        return texto == null || texto.isBlank() ? null : texto.strip();
+    }
+
+    /** Dono que participa, ou Mestre (e diz se é o Mestre). NPC não tem dono: só o Mestre. */
+    private boolean verificarDonoOuMestre(Ficha ficha, String recusa) {
         Usuario usuario = getUsuarioAtual();
         Long jogoId = ficha.getJogo().getId();
         if (jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
                 jogoId, usuario.getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO)) {
-            return;
+            return true;
         }
         if (!usuario.getId().equals(ficha.getJogadorId())) {
             throw new ForbiddenException(recusa);
         }
         authorizationService.exigirParticipacao(jogoId, usuario.getId());
+        return false;
     }
 
     private ProspeccaoUso buscarUso(Long usoId) {

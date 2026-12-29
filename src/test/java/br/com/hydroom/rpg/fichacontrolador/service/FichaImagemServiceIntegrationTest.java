@@ -574,6 +574,68 @@ class FichaImagemServiceIntegrationTest {
                 ficha.getId(), criarArquivoMock(), criarArquivoMock(), tipo, titulo, mestre.getId());
     }
 
+    // =========================================================
+    // USAR COMO RETRATO
+    // =========================================================
+
+    @Test
+    @DisplayName("Promover uma imagem da galeria a retrato rebaixa o anterior: só há um AVATAR")
+    void promoverImagemARetrato() {
+        autenticarComo(jogador);
+        FichaImagem a = criarImagemMock(fichaDoJogador, TipoImagem.AVATAR, "A");
+        FichaImagem b = criarImagemMock(fichaDoJogador, TipoImagem.GALERIA, "B");
+
+        fichaImagemService.atualizar(fichaDoJogador.getId(), b.getId(),
+                new AtualizarImagemRequest(null, null, null, TipoImagem.AVATAR), jogador.getId());
+        entityManager.flush();
+        entityManager.clear();
+
+        assertThat(tipo(b)).isEqualTo(TipoImagem.AVATAR);
+        assertThat(tipo(a)).isEqualTo(TipoImagem.GALERIA);
+        assertThat(fichaImagemService.listar(fichaDoJogador.getId(), jogador.getId()))
+                .filteredOn(i -> i.getTipoImagem() == TipoImagem.AVATAR)
+                .hasSize(1);
+    }
+
+    @Test
+    @DisplayName("Mudar só o título não mexe no tipo; pedir GALERIA é recusado")
+    void tituloNaoMudaOTipoEGaleriaERecusada() {
+        autenticarComo(jogador);
+        FichaImagem retrato = criarImagemMock(fichaDoJogador, TipoImagem.AVATAR, "A");
+
+        fichaImagemService.atualizar(fichaDoJogador.getId(), retrato.getId(),
+                new AtualizarImagemRequest("Outro nome", null), jogador.getId());
+        assertThat(tipo(retrato)).isEqualTo(TipoImagem.AVATAR);
+
+        assertThatThrownBy(() -> fichaImagemService.atualizar(fichaDoJogador.getId(), retrato.getId(),
+                new AtualizarImagemRequest(null, null, null, TipoImagem.GALERIA), jogador.getId()))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage("Escolha outra imagem como retrato.");
+        assertThat(tipo(retrato)).isEqualTo(TipoImagem.AVATAR);
+    }
+
+    @Test
+    @DisplayName("Imagem de NPC escondida não vira retrato; mostrada no mesmo pedido, vira")
+    void imagemEscondidaDeNpcNaoViraRetrato() {
+        autenticarComo(mestre);
+        FichaImagem escondida = criarImagemMock(fichaDeNpc, TipoImagem.GALERIA, "Segredo");
+        fichaImagemService.atualizar(fichaDeNpc.getId(), escondida.getId(),
+                new AtualizarImagemRequest(null, null, true), mestre.getId());
+
+        assertThatThrownBy(() -> fichaImagemService.atualizar(fichaDeNpc.getId(), escondida.getId(),
+                new AtualizarImagemRequest(null, null, null, TipoImagem.AVATAR), mestre.getId()))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage("Mostre a imagem aos jogadores antes de usar como retrato.");
+
+        fichaImagemService.atualizar(fichaDeNpc.getId(), escondida.getId(),
+                new AtualizarImagemRequest(null, null, false, TipoImagem.AVATAR), mestre.getId());
+        assertThat(tipo(escondida)).isEqualTo(TipoImagem.AVATAR);
+    }
+
+    private TipoImagem tipo(FichaImagem imagem) {
+        return fichaImagemRepository.findById(imagem.getId()).orElseThrow().getTipoImagem();
+    }
+
     private static ArmazenamentoImagens.Aberto aberto(byte[] conteudo) {
         return new ArmazenamentoImagens.Aberto(new ByteArrayInputStream(conteudo), conteudo.length);
     }

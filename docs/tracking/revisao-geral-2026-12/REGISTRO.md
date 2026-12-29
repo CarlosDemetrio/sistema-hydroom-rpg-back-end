@@ -1137,3 +1137,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - 28/12: NO AR o item que dá vantagem, condição e habilidade (BE-117, FE-189): servidor 41e82093 (= 78f73bc4; volta ficha-api-volta:d3490d9b, só até alguém cadastrar o primeiro efeito novo), telas 73d4a53a (= c8fedeae). Ensaio Trinca-ferro: PODE; achado 1 consertado (c8fedeae), achado 2 = FE-248 (Noivinha). Sobra pequena: a Revisão da criação não conta item dado pelo Mestre no rascunho. BE-147 a 149 sobre f2d7d499. FE-245 com a Noivinha.
 - 28/12: BE-149 (2ca66f5f) e BE-148 itens 1 a 3 (80db0ba2) entregues. Item 4 (esconder itens): decidido como os Insólitus, um lugar só, com o que a pessoa conhece na chave da cópia do pacote de regras; Ararinha segue.
 - 28/12: FE-248 (9d4d45b2) aceito e publicado só nas telas (publicar29); hash em origin/main.
+- 28/12: FE-244 (ed4de7a0) aceito e junto em fix/fe-juncao-28; espera FE-246 e 247 (Tuim) para subir.

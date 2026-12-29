@@ -359,7 +359,7 @@ public class ConfigExportImportService {
                                         nome(nomesAptidoes, p.getAptidao(), AptidaoConfig::getId),
                                         p.getNivelMinimo(), p.getValorMinimo()))
                                 .toList(),
-                        v.getPermiteEscolhaJogador(), v.getPontosDevolvidos(), v.getSoDeItem()))
+                        v.getPermiteEscolhaJogador(), v.getPontosDevolvidos(), Boolean.TRUE.equals(v.getSoDeItem())))
                 .toList();
 
         var requisitosPorAptidao = aptidaoRequisitoRepository.findByJogoId(jogoId).stream()

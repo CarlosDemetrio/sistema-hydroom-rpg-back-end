@@ -136,7 +136,7 @@ public class RegrasJogo extends BaseEntity {
     @Column(name = "numero_sorte_travado")
     private Boolean numeroSorteTravado;
 
-
+    /** Companheiros em jogo por ficha. Nulo é sem limite. */
     @Column(name = "limite_companheiros")
     private Integer limiteCompanheiros;
 

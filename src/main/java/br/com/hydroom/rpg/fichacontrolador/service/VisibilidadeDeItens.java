@@ -59,7 +59,8 @@ public class VisibilidadeDeItens {
     /** O item escondido responde como o que não existe. */
     public void exigirVisivel(Long itemId) {
         itemRepository.findById(itemId).ifPresent(item -> {
-            if (escondidos(item.getJogo().getId()).contains(itemId)) {
+            // O item comum, quase todos, não paga a leitura do catálogo
+            if (soOMestreDa(item) && escondidos(item.getJogo().getId()).contains(itemId)) {
                 throw new ResourceNotFoundException("ItemConfig", itemId);
             }
         });
@@ -69,8 +70,7 @@ public class VisibilidadeDeItens {
     private Set<Long> escondiveis(Long jogoId) {
         Set<Long> ids = new HashSet<>();
         for (ItemConfig item : itemRepository.findComDadivas(jogoId)) {
-            if (item.getRaridade() != null && !item.getRaridade().isPodeJogadorAdicionar()
-                    || item.soOMestreEntrega()) {
+            if (soOMestreDa(item)) {
                 ids.add(item.getId());
             }
         }
@@ -79,6 +79,10 @@ public class VisibilidadeDeItens {
             ids.removeAll(itemRepository.idsDoEquipamentoDeRaca(jogoId));
         }
         return ids;
+    }
+
+    private static boolean soOMestreDa(ItemConfig item) {
+        return item.getRaridade() != null && !item.getRaridade().isPodeJogadorAdicionar() || item.soOMestreEntrega();
     }
 
     private List<Long> queTem(Long jogoId, Set<Long> entre) {

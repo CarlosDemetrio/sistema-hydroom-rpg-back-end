@@ -21,5 +21,6 @@ public interface UsuarioMapper {
     @Mapping(target = "ativo", expression = "java(usuario.isActive())")
     @Mapping(target = "jogoAtivo", ignore = true)
     @Mapping(target = "jogos", ignore = true)
+    @Mapping(target = "preferencias", ignore = true)
     UsuarioResponse toResponse(Usuario usuario);
 }

@@ -16,6 +16,7 @@ import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.model.Ficha;
+import br.com.hydroom.rpg.fichacontrolador.model.FichaAptidao;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaAcaoSessao;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaEssencia;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaHabilidade;
@@ -31,6 +32,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.SubcategoriaItem;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaAcaoSessaoRepository;
+import br.com.hydroom.rpg.fichacontrolador.repository.FichaAptidaoRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaEssenciaRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaHabilidadeRepository;
 import br.com.hydroom.rpg.fichacontrolador.repository.FichaItemRepository;
@@ -53,6 +55,7 @@ import br.com.hydroom.rpg.fichacontrolador.service.RegrasSessaoService.RegrasSes
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -89,6 +92,7 @@ public class FichaVidaService {
     private final FichaService fichaService;
     private final FichaHabilidadeRepository fichaHabilidadeRepository;
     private final CondicoesDaFicha condicoesDaFicha;
+    private final FichaAptidaoRepository fichaAptidaoRepository;
 
     private static final int DIAS_DE_MEMORIA_DAS_ACOES = 30;
     private static final int VALOR_MAXIMO_DE_ACAO = 100_000;
@@ -120,6 +124,7 @@ public class FichaVidaService {
                 .orElseThrow(() -> new ResourceNotFoundException("Ficha não encontrada: " + fichaId));
 
         verificarAcessoEscrita(ficha);
+        exigirAbertaParaJogador(ficha, ehMestre(ficha));
 
         // Atualizar FichaVida
         FichaVida fichaVida = fichaVidaRepository.findByFichaId(fichaId)
@@ -242,8 +247,18 @@ public class FichaVidaService {
                 consumiveis(ficha),
                 habilidades(ficha, partes),
                 condicoesDaFicha.daFicha(ficha, partes, mestre, dono),
-                condicoesDaFicha.aplicaveis(ficha, partes, mestre, dono)
+                condicoesDaFicha.aplicaveis(ficha, partes, mestre, dono),
+                mestre || partes.jogadorCuraTudo(),
+                partes.ligada(ParteDoJogo.APTIDOES) ? aptidoesFavoritas(fichaId) : List.of()
         );
+    }
+
+    private List<Long> aptidoesFavoritas(Long fichaId) {
+        return fichaAptidaoRepository.findByFichaIdWithConfig(fichaId).stream()
+                .filter(a -> Boolean.TRUE.equals(a.getFavorita()))
+                .sorted(Comparator.comparing(FichaAptidao::getId))
+                .map(a -> a.getAptidaoConfig().getId())
+                .toList();
     }
 
     /** Os de vantagem e depois os dos itens equipados e inteiros. */
@@ -315,7 +330,8 @@ public class FichaVidaService {
         CombateEmCurso combate = new CombateEmCurso(ficha, vida, essencia,
                 membros,
                 regrasSessaoService.doJogo(ficha.getJogo().getId()),
-                partes);
+                partes,
+                partes.jogadorCuraTudo() || ehMestre(ficha));
 
         List<ResultadoAcaoResponse> resultados = acoes.stream()
                 .map(acao -> aplicar(acao, combate))
@@ -373,7 +389,12 @@ public class FichaVidaService {
                     }
                 }
             }
-            case CURAR_TUDO -> curarTudo(combate, efeito);
+            case CURAR_TUDO -> {
+                if (!combate.podeCurarTudo()) {
+                    return recusada(acao, "Neste jogo, só o Mestre cura tudo.", combate.vida());
+                }
+                curarTudo(combate, efeito);
+            }
             case DESFAZER -> {
                 FichaAcaoSessao alvo = entityManager.find(FichaAcaoSessao.class, acao.alvo());
                 if (alvo == null || !alvo.getFichaId().equals(fichaId)) {
@@ -710,6 +731,14 @@ public class FichaVidaService {
                 : "Esta ficha foi abandonada e não recebe mudanças.";
     }
 
+    /** Ficha morta ou abandonada é só leitura para o jogador; o Mestre segue podendo. */
+    static void exigirAbertaParaJogador(Ficha ficha, boolean mestre) {
+        String recusa = mestre ? null : recusaDeEncerrada(ficha);
+        if (recusa != null) {
+            throw new BusinessException(recusa);
+        }
+    }
+
     /** Depois de restaurar tudo, o que veio antes não se desfaz. */
     private void marcarAcoesComoRestauradas(Long fichaId) {
         fichaAcaoSessaoRepository.findByFichaIdAndRestauradaIsNull(fichaId)
@@ -738,7 +767,7 @@ public class FichaVidaService {
     /** O que o lote está mudando, lido depois da trava. */
     private record CombateEmCurso(Ficha ficha, FichaVida vida, FichaEssencia essencia,
                                   List<FichaVidaMembro> membros, RegrasSessao regras,
-                                  PartesDoJogo partes) {
+                                  PartesDoJogo partes, boolean podeCurarTudo) {
 
         boolean temEssencia() {
             return partes.ligada(ParteDoJogo.ESSENCIA);
@@ -904,11 +933,12 @@ public class FichaVidaService {
     }
 
     private boolean podeEscrever(Ficha ficha) {
-        Usuario usuarioAtual = getUsuarioAtual();
-        boolean isMestre = jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
-                ficha.getJogo().getId(), usuarioAtual.getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO);
+        return ehMestre(ficha) || (!ficha.isNpc() && getUsuarioAtual().getId().equals(ficha.getJogadorId()));
+    }
 
-        return isMestre || (!ficha.isNpc() && usuarioAtual.getId().equals(ficha.getJogadorId()));
+    private boolean ehMestre(Ficha ficha) {
+        return jogoParticipanteRepository.existsByJogoIdAndUsuarioIdAndRoleAndStatus(
+                ficha.getJogo().getId(), getUsuarioAtual().getId(), RoleJogo.MESTRE, StatusParticipante.APROVADO);
     }
 
     void verificarAcessoLeitura(Ficha ficha) {

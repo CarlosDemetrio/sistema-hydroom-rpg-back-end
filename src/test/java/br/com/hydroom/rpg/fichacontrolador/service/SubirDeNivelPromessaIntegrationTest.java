@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.*;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AcoesSessaoRequest.*;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
@@ -16,6 +17,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.*;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @SpringBootTest @Transactional @ActiveProfiles("test")
 @DisplayName("BE-96: o resumo só promete o que o servidor grava")
@@ -86,11 +88,11 @@ class SubirDeNivelPromessaIntegrationTest {
         entrar(mestre); regras.atualizar(jogo.getId(), new AtualizarRegrasJogoRequest(Map.of(ParteDoJogo.ESSENCIA, false), null)); sinc();
         assertThat(promete()).isTrue();
     }
-    @Test @DisplayName("NPC visto por jogador e ficha sem vida: nulo")
+    @Test @DisplayName("NPC visto por jogador: recusa; ficha sem vida: nulo")
     void nulos() {
         entrar(mestre); ficha = criar(true); xp(3000); assertThat(promete()).isTrue();
         visibilidades.save(FichaVisibilidade.builder().ficha(fichaRepository.findById(ficha).orElseThrow()).jogadorId(jogador.getId()).build());
-        entrar(jogador); assertThat(promete()).isNull();
+        entrar(jogador); assertThatThrownBy(this::promete).isInstanceOf(ForbiddenException.class);
         entrar(mestre); jdbc.update("delete from ficha_vida where ficha_id=?", ficha); em.clear(); assertThat(promete()).isNull();
     }
 }

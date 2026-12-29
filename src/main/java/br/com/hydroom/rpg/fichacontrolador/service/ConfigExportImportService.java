@@ -359,7 +359,7 @@ public class ConfigExportImportService {
                                         nome(nomesAptidoes, p.getAptidao(), AptidaoConfig::getId),
                                         p.getNivelMinimo(), p.getValorMinimo()))
                                 .toList(),
-                        v.getPermiteEscolhaJogador(), v.getPontosDevolvidos(), v.getSoDeItem()))
+                        v.getPermiteEscolhaJogador(), v.getPontosDevolvidos(), Boolean.TRUE.equals(v.getSoDeItem())))
                 .toList();
 
         var requisitosPorAptidao = aptidaoRequisitoRepository.findByJogoId(jogoId).stream()
@@ -508,7 +508,13 @@ public class ConfigExportImportService {
                 partes.entregaHabilidade(),
                 regrasConflitoService.configGravada(jogoId),
                 partes.jogadoresPassamItens(),
-                partes.renascidoCumpreNivelDoItem());
+                partes.renascidoCumpreNivelDoItem(),
+                partes.jogadorRedistribuiPontos(),
+                partes.modoPegarItem(),
+                partes.jogadorSomaDinheiro(),
+                partes.jogadorCuraTudo(),
+                partes.jogadorVeItensDoMestre(),
+                partes.numeroSorteTravado());
 
         log.info("Configurações exportadas do jogo ID={}", jogoId);
         return new ConfigExportResponse(
@@ -1045,7 +1051,13 @@ public class ConfigExportImportService {
                         regras.danoExcedenteContinua(),
                         regras.entregaHabilidade(),
                         regras.jogadoresPassamItens(),
-                        regras.renascidoCumpreNivelDoItem()));
+                        regras.renascidoCumpreNivelDoItem(),
+                        regras.jogadorRedistribuiPontos(),
+                        regras.modoPegarItem(),
+                        regras.jogadorSomaDinheiro(),
+                        regras.jogadorCuraTudo(),
+                        regras.jogadorVeItensDoMestre(),
+                        regras.numeroSorteTravado()));
         if (regras.faixasCarga() != null) {
             importarFaixas(jogoId, regras.faixasCarga());
         }

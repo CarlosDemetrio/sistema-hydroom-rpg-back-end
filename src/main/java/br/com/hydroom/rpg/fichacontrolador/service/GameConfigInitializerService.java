@@ -356,6 +356,8 @@ public class GameConfigInitializerService {
         RegrasJogo regras = RegrasJogo.builder()
                 .jogo(jogo)
                 .influenciaLigada(true)
+                .jogadorRedistribuiPontos(false)
+                .jogadorVeItensDoMestre(false)
                 .renascerXpAMais(EscadaPadrao.RENASCER_XP_A_MAIS_JOGO_NOVO)
                 .build();
         atributos.stream()

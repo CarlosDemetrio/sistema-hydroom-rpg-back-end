@@ -136,6 +136,8 @@ class Bloco3IntegrationTest extends ContratoMvcTestBase {
     @Test
     @DisplayName("Ficha que ficou devendo pontos mostra o saldo negativo, salva e não gasta mais")
     void saldoNegativo() throws Exception {
+        como(mestre, put("/api/v1/jogos/{j}/regras", jogo.getId()).content("{\"jogadorRedistribuiPontos\":true}"))
+                .andExpect(status().isOk());
         Long ficha = fichaCompleta();
         var resumo = como(jogador, get("/api/v1/fichas/{f}/resumo", ficha));
         int atributos = ler(resumo, "$.pontosAtributoDisponiveis");

@@ -29,7 +29,11 @@ public record FichaEstadoCombateResponse(
         /** Com os valores do cadastro nas da lista; vazio com Habilidades desligadas. */
         List<HabilidadeEstadoResponse> habilidades,
         List<FichaCondicaoResponse> condicoes,
-        List<CondicaoAplicavelResponse> aplicaveis
+        List<CondicaoAplicavelResponse> aplicaveis,
+        /** Mestre sempre; jogador, se as regras do jogo deixam. */
+        boolean podeCurarTudo,
+        /** Ids de aptidaoConfig, na ordem das linhas da ficha. */
+        List<Long> aptidoesFavoritas
 ) {
 
     public record HabilidadeEstadoResponse(Long id, String nome, String danoEfeito, String descricao,

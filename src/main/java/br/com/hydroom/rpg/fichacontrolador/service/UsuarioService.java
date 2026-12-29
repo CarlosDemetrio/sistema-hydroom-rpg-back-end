@@ -1,9 +1,11 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarPreferenciasRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.JogoContextoResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.UsuarioResponse;
 import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
 import br.com.hydroom.rpg.fichacontrolador.model.JogoParticipante;
+import br.com.hydroom.rpg.fichacontrolador.model.PreferenciasDoUsuario;
 import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.UsuarioStatus;
@@ -90,6 +92,7 @@ public class UsuarioService {
                 .tipoUsuario(usuario.getTipoUsuario())
                 .status(usuario.getStatus())
                 .jogos(jogos)
+                .preferencias(usuario.getPreferencias())
                 .build();
     }
 
@@ -105,6 +108,25 @@ public class UsuarioService {
         Usuario salvo = usuarioRepository.save(usuario);
         log.info("Nome do usuário {} atualizado para '{}'", usuario.getId(), novoNome);
         return salvo;
+    }
+
+    /** Grava a aparência da conta. Campo nulo mantém o gravado: um aparelho não apaga o que outro escolheu. */
+    @Transactional
+    public PreferenciasDoUsuario atualizarPreferencias(AtualizarPreferenciasRequest request) {
+        Usuario usuario = getUsuarioAtual();
+        PreferenciasDoUsuario gravado = usuario.getPreferencias() != null
+                ? usuario.getPreferencias()
+                : new PreferenciasDoUsuario(null, null, null);
+        var dado = request.dado();
+        PreferenciasDoUsuario novo = new PreferenciasDoUsuario(
+                request.tema() != null ? request.tema() : gravado.tema(),
+                request.aparencia() != null ? request.aparencia() : gravado.aparencia(),
+                dado != null
+                        ? new PreferenciasDoUsuario.DadoEscolhido(dado.modelo(), dado.corDado(), dado.corNumero())
+                        : gravado.dado());
+        usuario.setPreferencias(novo);
+        usuarioRepository.save(usuario);
+        return novo;
     }
 
     private Usuario getUsuarioAtual() {

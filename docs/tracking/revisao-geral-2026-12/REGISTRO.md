@@ -1131,3 +1131,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - 28/12: UX-JOGADOR-1 pronta (achados/UX-JOGADOR-1.md). Japacanim escreve o pacote. Decisões a pedir ao dono: sair do jogo, começar gênero/índole/presença vazios, duplicar personagem, companheiro, mural.
 - 28/12: pacote UX-JOGADOR-2 pronto (S0 a S4, T0 a T5). S0 = BE-146 (Choró-boi, base 78f73bc4); S1 a S3 = BE-147 a 149; S4 = BE-151; T0 a T5 = FE-238 a 243, depois da T2 do item.
 - 28/12: pacote UX-JOGADOR-1 pronto (P1 a P5 sem decisão; A1, A2 e R à espera do dono). Números: P1 = FE-244, P2 = BE-152, P3 = FE-245, P4 = FE-246, P5 = FE-247.
+- 28/12: T2A (44f21a80, e0f5a81a, c893431b) e T2B (7ca60fef, 63e66bce, ea08de5c, 20fa8a17) aceitas e juntas em fix/fe-juncao-28 (298ea229; 805 testes). Trinca-ferro no ensaio final com o servidor 78f73bc4.

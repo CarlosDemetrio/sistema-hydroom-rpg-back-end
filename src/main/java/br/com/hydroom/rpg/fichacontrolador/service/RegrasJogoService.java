@@ -130,6 +130,11 @@ public class RegrasJogoService {
         if (limite != null && (limite < 0 || limite > 20)) {
             throw new BusinessException("Escolha um limite de 1 a 20.");
         }
+        // O jogo primeiro: dois pedidos juntos entram um de cada vez, e o segundo compara com o que o primeiro gravou
+        jogoRepository.findByIdParaAlterar(jogoId)
+                .orElseThrow(() -> new ResourceNotFoundException("Jogo não encontrado: " + jogoId));
+        // Se a linha já estava na memória desde antes da trava, relê do banco
+        regrasJogoRepository.findByJogoId(jogoId).ifPresent(entityManager::refresh);
         PartesDoJogo antes = partesDoJogoService.doJogo(jogoId);
         boolean mudaDado = dado != null && dado != antes.dadoTeste();
         Set<ParteDoJogo> ligar = new LinkedHashSet<>();

@@ -48,6 +48,7 @@ class VantagemExecutor extends ExecutorSimples<VantagemConfig, CreateVantagemReq
             Alvo.de(TipoCadastroIa.VANTAGEM, "requisitoId"),
             Alvo.de(TipoCadastroIa.ATRIBUTO, "atributoId"),
             Alvo.de(TipoCadastroIa.APTIDAO, "aptidaoId"),
+            Alvo.de(TipoCadastroIa.BONUS, "bonusId"),
             new Alvo("racaNome", "racaId", Raca.class, "raça", null),
             new Alvo("classeNome", "classeId", ClassePersonagem.class, "classe", null));
 

@@ -10,6 +10,8 @@ import br.com.hydroom.rpg.fichacontrolador.service.AuthorizationService;
 import br.com.hydroom.rpg.fichacontrolador.service.RegrasJogoService;
 import br.com.hydroom.rpg.fichacontrolador.service.mesa.MesaOnlineService;
 import br.com.hydroom.rpg.fichacontrolador.service.RenascimentoVantagensService;
+import br.com.hydroom.rpg.fichacontrolador.service.RequisitosDoTextoService;
+import br.com.hydroom.rpg.fichacontrolador.dto.response.RequisitoDoTextoResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.ExigirRenascimentoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.VantagemComRenascimentoResponse;
 import io.swagger.v3.oas.annotations.Operation;
@@ -40,6 +42,7 @@ public class RegrasJogoController {
     private final AuthorizationService authorizationService;
     private final TabelaNpcService tabelaNpcService;
     private final RenascimentoVantagensService renascimentoVantagensService;
+    private final RequisitosDoTextoService requisitosDoTextoService;
     private final MesaOnlineService mesaOnlineService;
 
     @GetMapping
@@ -122,6 +125,15 @@ public class RegrasJogoController {
     public ResponseEntity<List<VantagemComRenascimentoResponse>> exigirRenascimento(
             @PathVariable Long id, @RequestBody ExigirRenascimentoRequest request) {
         return ResponseEntity.ok(renascimentoVantagensService.exigir(id, request));
+    }
+
+    @PostMapping("/requisitos-do-texto")
+    @PreAuthorize("@authz.isMestreNoJogo(#id)")
+    @Operation(summary = "Exigir o requisito que só está na descrição da vantagem (Mestre)",
+            description = "Sem \"simular\": false, só mostra.")
+    public ResponseEntity<List<RequisitoDoTextoResponse>> exigirRequisitosDoTexto(
+            @PathVariable Long id, @RequestBody ExigirRenascimentoRequest request) {
+        return ResponseEntity.ok(requisitosDoTextoService.exigir(id, request));
     }
 
     @GetMapping("/efeito")

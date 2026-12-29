@@ -16,7 +16,8 @@ public enum TipoPreRequisito {
     VANTAGEM("Vantagem", "Requer outra vantagem"),
     APTIDAO("Aptidão", "Requer valor mínimo em uma aptidão"),
     RENASCIMENTO("Renascimento", "Requer uma quantidade de renascimentos"),
-    ASCENSAO("Ascensão", "Requer uma quantidade de ascensões");
+    ASCENSAO("Ascensão", "Requer uma quantidade de ascensões"),
+    BONUS("Bônus", "Requer valor mínimo em um bônus");
 
     private final String nome;
     private final String descricao;

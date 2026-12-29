@@ -20,7 +20,7 @@ public interface VantagemPreRequisitoRepository extends JpaRepository<VantagemPr
     /** Todos os pré-requisitos do jogo, já com o que cada um exige: uma consulta para a lista inteira. */
     @Query("SELECT p FROM VantagemPreRequisito p "
             + "LEFT JOIN FETCH p.requisito LEFT JOIN FETCH p.raca LEFT JOIN FETCH p.classe "
-            + "LEFT JOIN FETCH p.atributo LEFT JOIN FETCH p.aptidao "
+            + "LEFT JOIN FETCH p.atributo LEFT JOIN FETCH p.aptidao LEFT JOIN FETCH p.bonus "
             + "WHERE p.vantagem.jogo.id = :jogoId")
     List<VantagemPreRequisito> findByJogoId(@Param("jogoId") Long jogoId);
 

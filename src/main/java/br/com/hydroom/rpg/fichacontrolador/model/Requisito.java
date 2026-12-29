@@ -19,5 +19,7 @@ public interface Requisito {
 
     AptidaoConfig getAptidao();
 
+    BonusConfig getBonus();
+
     Integer getValorMinimo();
 }

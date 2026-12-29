@@ -417,6 +417,7 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
                 br.com.hydroom.rpg.fichacontrolador.service.RegrasJogoService.class,
                 br.com.hydroom.rpg.fichacontrolador.service.TabelaNpcService.class,
                 br.com.hydroom.rpg.fichacontrolador.service.RenascimentoVantagensService.class,
+                br.com.hydroom.rpg.fichacontrolador.service.RequisitosDoTextoService.class,
                 br.com.hydroom.rpg.fichacontrolador.service.ImagemDeCadastroService.class,
                 br.com.hydroom.rpg.fichacontrolador.service.ConfigExportImportService.class));
         for (var bean : busca.findCandidateComponents(ReordenacaoService.class.getPackageName() + ".configuracao")) {
@@ -447,6 +448,7 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
                 "ImagemDeCadastroService.travarDoJogo",
                 "RegrasJogoService.atualizar",
                 "RenascimentoVantagensService.exigir",
+                "RequisitosDoTextoService.exigir",
                 "RegrasJogoService.importarEscada",
                 "RegrasJogoService.salvarEscada",
                 "RegrasJogoService.salvarFaixasDeCarga",
@@ -545,6 +547,7 @@ class VersaoDasRegrasTest extends LigacaoTestBase {
             "TabelaNpcService",
             "ReordenacaoService",
             "RenascimentoVantagensService",
+            "RequisitosDoTextoService",
             "ConfigExportImportService",
             "KitConfigService",
             "KitAntigoService",

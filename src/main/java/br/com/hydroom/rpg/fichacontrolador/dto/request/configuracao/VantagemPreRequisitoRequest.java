@@ -15,6 +15,7 @@ import jakarta.validation.constraints.NotNull;
  *   <li>ATRIBUTO: {@code atributoId} e {@code valorMinimo} obrigatórios</li>
  *   <li>NIVEL: {@code valorMinimo} obrigatório</li>
  *   <li>APTIDAO: {@code aptidaoId} e {@code valorMinimo} obrigatórios</li>
+ *   <li>BONUS: {@code bonusId} e {@code valorMinimo} obrigatórios</li>
  * </ul>
  */
 public record VantagemPreRequisitoRequest(
@@ -41,7 +42,16 @@ public record VantagemPreRequisitoRequest(
     /** [APTIDAO] ID da aptidão cujo valorBase deve atingir valorMinimo. */
     Long aptidaoId,
 
-    /** [ATRIBUTO / APTIDAO / NIVEL] Valor mínimo numérico exigido. */
+    /** [ATRIBUTO / APTIDAO / BONUS / NIVEL] Valor mínimo numérico exigido. */
     @Min(value = 1, message = "Valor mínimo deve ser no mínimo 1")
-    Integer valorMinimo
-) {}
+    Integer valorMinimo,
+
+    /** [BONUS] ID do bônus cujo total deve atingir valorMinimo. */
+    Long bonusId
+) {
+    /** Os tipos que não usam bônus. */
+    public VantagemPreRequisitoRequest(TipoPreRequisito tipo, Long requisitoId, Integer nivelMinimo, Long racaId,
+                                       Long classeId, Long atributoId, Long aptidaoId, Integer valorMinimo) {
+        this(tipo, requisitoId, nivelMinimo, racaId, classeId, atributoId, aptidaoId, valorMinimo, null);
+    }
+}

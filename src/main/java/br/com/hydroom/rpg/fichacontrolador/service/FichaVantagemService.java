@@ -500,7 +500,8 @@ public class FichaVantagemService {
         } else {
             niveis.put(configId, novoNivel);
         }
-        Situacao depois = new Situacao(niveis, agora.atributos(), agora.aptidoes(), agora.temAptidoes(), agora.visao());
+        Situacao depois = new Situacao(niveis, agora.atributos(), agora.aptidoes(), agora.temAptidoes(), agora.visao(),
+                agora.bonus());
 
         List<String> dependentes = fichaVantagemRepository.findByFichaIdWithConfig(ficha.getId()).stream()
                 .filter(v -> comprada(v) && !v.getId().equals(fichaVantagem.getId()))
@@ -653,10 +654,11 @@ public class FichaVantagemService {
                 || Objects.requireNonNullElse(ficha.getAscensoes(), 0) > 0;
     }
 
-    /** Nível e atributo voltam ao começo: quem já cumpriu e recomeçou não fica irregular. */
+    /** Nível, atributo e o bônus que vem deles voltam ao começo: quem já cumpriu e recomeçou não fica irregular. */
     private static List<VantagemPreRequisito> semOQueRecomeca(List<VantagemPreRequisito> preRequisitos) {
         return preRequisitos.stream()
-                .filter(p -> p.getTipo() != TipoPreRequisito.NIVEL && p.getTipo() != TipoPreRequisito.ATRIBUTO)
+                .filter(p -> p.getTipo() != TipoPreRequisito.NIVEL && p.getTipo() != TipoPreRequisito.ATRIBUTO
+                        && p.getTipo() != TipoPreRequisito.BONUS)
                 .toList();
     }
 
@@ -709,7 +711,7 @@ public class FichaVantagemService {
     }
 
     /** Comprada pelo jogador, e não concedida pelo Mestre nem pela classe ou raça. */
-    private boolean comprada(FichaVantagem fichaVantagem) {
+    static boolean comprada(FichaVantagem fichaVantagem) {
         return fichaVantagem.getOrigem() == OrigemVantagem.JOGADOR
                 && !Boolean.TRUE.equals(fichaVantagem.getConcedidoPeloMestre());
     }

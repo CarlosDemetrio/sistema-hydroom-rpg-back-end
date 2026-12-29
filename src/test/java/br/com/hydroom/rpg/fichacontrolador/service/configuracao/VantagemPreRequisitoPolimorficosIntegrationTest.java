@@ -2,9 +2,23 @@ package br.com.hydroom.rpg.fichacontrolador.service.configuracao;
 
 import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.VantagemPreRequisitoRequest;
 import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
+import br.com.hydroom.rpg.fichacontrolador.exception.ResourceNotFoundException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
 import br.com.hydroom.rpg.fichacontrolador.model.AptidaoConfig;
 import br.com.hydroom.rpg.fichacontrolador.model.AtributoConfig;
+import br.com.hydroom.rpg.fichacontrolador.model.BonusConfig;
+import br.com.hydroom.rpg.fichacontrolador.model.Ficha;
+import br.com.hydroom.rpg.fichacontrolador.model.FichaBonus;
+import br.com.hydroom.rpg.fichacontrolador.model.JogoParticipante;
+import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
+import br.com.hydroom.rpg.fichacontrolador.repository.BonusConfigRepository;
+import br.com.hydroom.rpg.fichacontrolador.repository.FichaBonusRepository;
+import br.com.hydroom.rpg.fichacontrolador.repository.FichaRepository;
+import br.com.hydroom.rpg.fichacontrolador.repository.JogoParticipanteRepository;
+import br.com.hydroom.rpg.fichacontrolador.repository.UsuarioRepository;
+import br.com.hydroom.rpg.fichacontrolador.service.FichaVantagemService;
 import br.com.hydroom.rpg.fichacontrolador.model.ClassePersonagem;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaAptidao;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaAtributo;
@@ -27,6 +41,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -102,6 +118,24 @@ class VantagemPreRequisitoPolimorficosIntegrationTest {
 
     @Autowired
     private JogoRepository jogoRepository;
+
+    @Autowired
+    private FichaVantagemService fichaVantagemService;
+
+    @Autowired
+    private BonusConfigRepository bonusRepository;
+
+    @Autowired
+    private FichaRepository fichaRepository;
+
+    @Autowired
+    private FichaBonusRepository fichaBonusRepository;
+
+    @Autowired
+    private UsuarioRepository usuarioRepository;
+
+    @Autowired
+    private JogoParticipanteRepository participanteRepository;
 
     private static final AtomicInteger counter = new AtomicInteger(1);
 
@@ -407,5 +441,105 @@ class VantagemPreRequisitoPolimorficosIntegrationTest {
         vantagemService.removerPreRequisito(v.getId(), pr.getId());
 
         assertThat(vantagemService.listarPreRequisitos(v.getId())).isEmpty();
+    }
+
+    // ===== TESTES: BÔNUS =====
+
+    private BonusConfig criarBonus(String nome, String sigla) {
+        return bonusRepository.save(BonusConfig.builder().jogo(jogo).nome(nome).sigla(sigla).build());
+    }
+
+    private void exigirBonus(VantagemConfig vantagem, BonusConfig bonus, int minimo) {
+        vantagemService.adicionarPreRequisito(vantagem.getId(), new VantagemPreRequisitoRequest(
+            TipoPreRequisito.BONUS, null, null, null, null, null, null, minimo, bonus.getId()));
+    }
+
+    /** Ficha cujo dono é o Mestre do jogo, já autenticado. */
+    private Ficha fichaDoMestre() {
+        Usuario mestre = usuarioRepository.save(Usuario.builder().nome("Mestre Bônus")
+            .email("bonus" + counter.getAndIncrement() + "@test.com").provider("google")
+            .providerId("bonus" + counter.getAndIncrement()).role("MESTRE").build());
+        participanteRepository.save(JogoParticipante.builder().jogo(jogo).usuario(mestre)
+            .role(RoleJogo.MESTRE).status(StatusParticipante.APROVADO).build());
+        SecurityContextHolder.getContext().setAuthentication(
+            new UsernamePasswordAuthenticationToken(mestre.getEmail(), null, List.of()));
+        return fichaRepository.save(Ficha.builder().jogo(jogo).nome("Herói").jogadorId(mestre.getId())
+            .pontosVantagemGuardados(10).build());
+    }
+
+    private FichaBonus naFicha(Ficha ficha, BonusConfig bonus, int base) {
+        FichaBonus linha = FichaBonus.builder().ficha(ficha).bonusConfig(bonus).base(base).build();
+        linha.recalcularTotal();
+        return fichaBonusRepository.save(linha);
+    }
+
+    @Test
+    @DisplayName("deve criar pré-req tipo BONUS e recusar sem bônus, sem valor ou de outro jogo")
+    void deveCriarPreRequisitoTipoBonus() {
+        VantagemConfig v = criarVantagem("Vantagem Lógica");
+        BonusConfig raciocinio = criarBonus("Raciocínio", "RAC");
+        exigirBonus(v, raciocinio, 5);
+
+        assertThat(vantagemService.listarPreRequisitos(v.getId())).singleElement().satisfies(p -> {
+            assertThat(p.getTipo()).isEqualTo(TipoPreRequisito.BONUS);
+            assertThat(p.getBonus().getId()).isEqualTo(raciocinio.getId());
+            assertThat(p.getValorMinimo()).isEqualTo(5);
+        });
+        assertThrows(ValidationException.class, () -> vantagemService.adicionarPreRequisito(v.getId(),
+            new VantagemPreRequisitoRequest(TipoPreRequisito.BONUS, null, null, null, null, null, null, 5, null)));
+        assertThrows(ValidationException.class, () -> vantagemService.adicionarPreRequisito(v.getId(),
+            new VantagemPreRequisitoRequest(TipoPreRequisito.BONUS, null, null, null, null, null, null, null,
+                raciocinio.getId())));
+        Jogo outro = jogoRepository.save(Jogo.builder()
+            .nome("Outro " + counter.getAndIncrement()).jogoAtivo(true).dataInicio(LocalDate.now()).build());
+        BonusConfig deFora = bonusRepository.save(BonusConfig.builder().jogo(outro).nome("Fora").sigla("FOR").build());
+        assertThrows(ResourceNotFoundException.class, () -> exigirBonus(v, deFora, 5));
+    }
+
+    @Test
+    @DisplayName("BONUS: com 3 recusa dizendo quanto tem; 3 mais 2 de item e de efeito recusa; com 5 compra")
+    void bonusPedeValorSemItemNemAjuste() {
+        VantagemConfig v = criarVantagem("Vantagem Lógica");
+        BonusConfig raciocinio = criarBonus("Raciocínio", "RAC");
+        exigirBonus(v, raciocinio, 5);
+        Ficha ficha = fichaDoMestre();
+        FichaBonus linha = naFicha(ficha, raciocinio, 3);
+
+        assertThat(assertThrows(ValidationException.class,
+                () -> fichaVantagemService.comprar(ficha.getId(), v.getId())).getMessage())
+            .endsWith("Requer Raciocínio 5 (você tem 3)");
+
+        linha.setItens(1);
+        linha.setAjuste(1);
+        linha.recalcularTotal();
+        assertThat(linha.getTotal()).isEqualTo(5);
+        assertThat(assertThrows(ValidationException.class,
+                () -> fichaVantagemService.comprar(ficha.getId(), v.getId())).getMessage())
+            .endsWith("Requer Raciocínio 5 (você tem 3)");
+
+        linha.setVantagens(2);
+        linha.recalcularTotal();
+        assertThat(fichaVantagemService.comprar(ficha.getId(), v.getId()).getNivelAtual()).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("BONUS: dois bônus valem como um ou outro")
+    void doisBonusBastaUm() {
+        VantagemConfig v = criarVantagem("Ataque a Mais");
+        BonusConfig ataque = criarBonus("B.B.A", "BBA");
+        BonusConfig magico = criarBonus("B.B.M", "BBM");
+        exigirBonus(v, ataque, 15);
+        exigirBonus(v, magico, 15);
+        Ficha ficha = fichaDoMestre();
+        naFicha(ficha, ataque, 2);
+        FichaBonus linha = naFicha(ficha, magico, 4);
+
+        assertThat(assertThrows(ValidationException.class,
+                () -> fichaVantagemService.comprar(ficha.getId(), v.getId())).getMessage())
+            .contains("B.B.A 15 (você tem 2)", " ou ", "B.B.M 15 (você tem 4)");
+
+        linha.setBase(15);
+        linha.recalcularTotal();
+        assertThat(fichaVantagemService.comprar(ficha.getId(), v.getId()).getNivelAtual()).isEqualTo(1);
     }
 }

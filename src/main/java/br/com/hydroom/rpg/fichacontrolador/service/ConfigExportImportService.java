@@ -2207,8 +2207,12 @@ public class ConfigExportImportService {
             Map<String, HabilidadeConfig> habilidades) {
         if (efeito.tipoEfeito() == TipoItemEfeito.DA_VANTAGEM) {
             VantagemConfig vantagem = buscar(vantagens, efeito.vantagemNome());
-            return vantagem == null ? null
-                    : Dadiva.builder().vantagemAlvo(vantagem).vantagemNivel(efeito.vantagemNivel()).build();
+            // Título não se dá por item: fica de fora como alvo ausente
+            if (vantagem == null || vantagem.getTipoVantagem() == TipoVantagem.TITULO) {
+                return null;
+            }
+            int nivel = Math.clamp(ou(efeito.vantagemNivel(), 1), 1, Math.max(1, vantagem.getNivelMaximo()));
+            return Dadiva.builder().vantagemAlvo(vantagem).vantagemNivel(nivel).build();
         }
         if (efeito.tipoEfeito() == TipoItemEfeito.DA_CONDICAO) {
             CondicaoConfig condicao = buscar(condicoes, efeito.condicaoNome());

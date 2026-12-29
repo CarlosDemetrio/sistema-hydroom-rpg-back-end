@@ -13,6 +13,7 @@ import java.util.List;
 @Repository
 public interface ItemEfeitoRepository extends JpaRepository<ItemEfeito, Long> {
 
+    @Query("select e from ItemEfeito e where e.itemConfig.id = :itemConfigId order by e.id")
     List<ItemEfeito> findByItemConfigId(Long itemConfigId);
 
     /** Só conta item que não foi excluído. */

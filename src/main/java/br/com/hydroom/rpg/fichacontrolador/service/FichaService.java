@@ -770,7 +770,7 @@ public class FichaService {
         copia = fichaRepository.save(copia);
         log.info("Duplicando ficha '{}' (ID: {}) como '{}' (ID: {})", original.getNome(), fichaId, novoNome, copia.getId());
 
-        copiarSubRegistros(fichaId, copia);
+        copiarSubRegistros(fichaId, copia, isMestre);
         carteiraLancamentos.copiar(fichaId, copia.getId());
         fichaTituloService.copiar(original, copia);
         copiarInforme(fichaId, copia);
@@ -1493,7 +1493,7 @@ public class FichaService {
      * Copia todos os sub-registros da ficha original para a nova ficha com os mesmos valores.
      * Usa queries com JOIN FETCH para evitar N+1 ao acessar configs durante cópia.
      */
-    private void copiarSubRegistros(Long fichaOrigemId, Ficha novaFicha) {
+    private void copiarSubRegistros(Long fichaOrigemId, Ficha novaFicha, boolean peloMestre) {
         fichaAjusteRepository.saveAll(fichaAjusteRepository.findByFichaIdOrderById(fichaOrigemId).stream()
                 .map(a -> FichaAjuste.builder()
                         .ficha(novaFicha)
@@ -1677,7 +1677,10 @@ public class FichaService {
         fichaDescricaoFisicaRepository.save(descricaoFisica.build());
 
         // FichaItem
-        List<FichaItem> itensDeOrigem = fichaItemRepository.findByFichaId(fichaOrigemId);
+        // O que só o Mestre entrega não se multiplica pela cópia que o jogador faz
+        List<FichaItem> itensDeOrigem = fichaItemRepository.findByFichaId(fichaOrigemId).stream()
+                .filter(i -> peloMestre || i.getItemConfig() == null || !i.getItemConfig().soOMestreEntrega())
+                .toList();
         List<FichaItem> itensNovos = fichaItemRepository.saveAll(itensDeOrigem.stream()
                 .map(i -> FichaItem.builder()
                         .ficha(novaFicha)
@@ -1709,7 +1712,10 @@ public class FichaService {
                                     .build())
                             .toList()));
             novo.getDadivas().addAll(fichaItemDadivaRepository.saveAll(
-                    itensDeOrigem.get(i).getDadivas().stream().map(d -> d.copiaPara(novo)).toList()));
+                    itensDeOrigem.get(i).getDadivas().stream()
+                            .filter(d -> peloMestre || !d.dadivaOuVazia().soOMestreEntrega())
+                            .map(d -> d.copiaPara(novo))
+                            .toList()));
         }
 
         log.debug("Sub-registros copiados para ficha '{}' (ID: {}): {} atributos, {} aptidões, {} bônus, {} membros, {} prospecções, {} vantagens",

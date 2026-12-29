@@ -1,6 +1,8 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.model.FichaItem;
 import br.com.hydroom.rpg.fichacontrolador.model.ItemConfig;
+import br.com.hydroom.rpg.fichacontrolador.repository.ItemEfeitoRepository;
 import jakarta.persistence.EntityManager;
 import org.hibernate.resource.jdbc.spi.StatementInspector;
 import org.junit.jupiter.api.DisplayName;
@@ -34,6 +36,7 @@ class OrdemDosEfeitosDoItemTest {
     }
 
     @Autowired private EntityManager entityManager;
+    @Autowired private ItemEfeitoRepository efeitos;
 
     @Test
     @DisplayName("A leitura dos efeitos pede a ordem ao banco")
@@ -42,6 +45,27 @@ class OrdemDosEfeitosDoItemTest {
 
         entityManager.createQuery("select i from ItemConfig i left join fetch i.efeitos", ItemConfig.class)
                 .getResultList();
+
+        assertThat(Sql.ENVIADO).anySatisfy(sql -> assertThat(sql).containsPattern("order by \\w+\\.id"));
+    }
+
+    @Test
+    @DisplayName("A leitura do que o exemplar dá pede a ordem ao banco")
+    void pedeAOrdemDasDadivas() {
+        Sql.ENVIADO.clear();
+
+        entityManager.createQuery("select i from FichaItem i left join fetch i.dadivas", FichaItem.class)
+                .getResultList();
+
+        assertThat(Sql.ENVIADO).anySatisfy(sql -> assertThat(sql).containsPattern("order by \\w+\\.id"));
+    }
+
+    @Test
+    @DisplayName("A exportação pede os efeitos em ordem")
+    void pedeAOrdemNaExportacao() {
+        Sql.ENVIADO.clear();
+
+        efeitos.findByItemConfigId(1L);
 
         assertThat(Sql.ENVIADO).anySatisfy(sql -> assertThat(sql).containsPattern("order by \\w+\\.id"));
     }

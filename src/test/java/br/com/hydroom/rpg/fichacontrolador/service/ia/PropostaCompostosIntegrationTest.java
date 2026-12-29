@@ -134,6 +134,21 @@ class PropostaCompostosIntegrationTest extends PropostaTestBase {
     }
 
     @Test
+    @DisplayName("Marcar só por item numa vantagem que nunca teve a marca pode ser desfeito")
+    void soDeItemDesfaz() {
+        aplicar(propor(op(CRIAR, VANTAGEM, "Olho aberto", "nivelMaximo", 1, "formulaCusto", "1")));
+        ConfigExportResponse antes = exportar();
+        assertThat(antes.vantagens()).filteredOn(v -> v.nome().equals("Olho aberto"))
+                .singleElement().satisfies(v -> assertThat(v.soDeItem()).isNull());
+
+        aplicar(propor(op(ALTERAR, VANTAGEM, "Olho aberto", "soDeItem", true)));
+        desfazer();
+
+        assertThat(exportar().vantagens()).filteredOn(v -> v.nome().equals("Olho aberto"))
+                .singleElement().satisfies(v -> assertThat(v.soDeItem()).isNotEqualTo(Boolean.TRUE));
+    }
+
+    @Test
     @DisplayName("Item com efeitos e requisitos: alterar e desfazer voltam ao que era")
     void itemComListas() {
         var atributo = exportar().atributos().getFirst();

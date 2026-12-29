@@ -1,7 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.model;
 
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoItemEfeito;
-import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoVantagem;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.DynamicUpdate;
@@ -96,8 +95,6 @@ public class ItemConfig extends BaseEntity implements ConfiguracaoEntity, ComIma
     public boolean soOMestreEntrega() {
         return efeitos.stream()
                 .filter(e -> e.getTipoEfeito() == TipoItemEfeito.DA_VANTAGEM)
-                .map(e -> e.dadivaOuVazia().getVantagemAlvo())
-                .anyMatch(v -> v != null && (v.getTipoVantagem() == TipoVantagem.INSOLITUS
-                        || Boolean.TRUE.equals(v.getSoDeItem())));
+                .anyMatch(e -> e.dadivaOuVazia().soOMestreEntrega());
     }
 }

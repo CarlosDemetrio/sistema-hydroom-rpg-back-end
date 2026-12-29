@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.model;
 
+import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoVantagem;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -41,4 +42,10 @@ public class Dadiva {
 
     @Column(name = "habilidade_custo")
     private Integer habilidadeCusto;
+
+    /** Insólitus e vantagem só por item. */
+    public boolean soOMestreEntrega() {
+        return vantagemAlvo != null && (vantagemAlvo.getTipoVantagem() == TipoVantagem.INSOLITUS
+                || Boolean.TRUE.equals(vantagemAlvo.getSoDeItem()));
+    }
 }

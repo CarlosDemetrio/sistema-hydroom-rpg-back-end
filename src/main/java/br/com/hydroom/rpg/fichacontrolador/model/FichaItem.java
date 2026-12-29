@@ -94,5 +94,6 @@ public class FichaItem extends BaseEntity {
     @EqualsAndHashCode.Exclude
     @BatchSize(size = 50)
     @OneToMany(mappedBy = "fichaItem")
+    @OrderBy("id")
     private List<FichaItemDadiva> dadivas = new ArrayList<>();
 }

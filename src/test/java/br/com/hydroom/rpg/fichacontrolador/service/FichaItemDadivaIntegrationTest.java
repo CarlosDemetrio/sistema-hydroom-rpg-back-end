@@ -307,6 +307,115 @@ class FichaItemDadivaIntegrationTest {
                 .hasMessage("'Força de teste' é dada por um item: tire do item antes de mudar para Título");
     }
 
+    @Test
+    @DisplayName("Cópia feita pelo jogador não leva o que só o Mestre entrega; a do Mestre leva tudo")
+    void duplicarNaoMultiplica() {
+        VantagemConfig insolitus = vantagem("Segredo", TipoVantagem.INSOLITUS, null);
+        VantagemConfig marcada = vantagem("Marca", TipoVantagem.VANTAGEM, true);
+        Long anel = itemRepository.save(ItemConfig.builder()
+                .jogo(entityManager.getReference(Jogo.class, jogo.getId())).nome("Anel raro de teste")
+                .raridade(raridadeRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).getFirst())
+                .tipo(tipoRepository.findByJogoIdOrderByOrdemExibicao(jogo.getId()).getFirst())
+                .peso(BigDecimal.ONE).ordemExibicao(2).build()).getId();
+        sincronizar();
+        efeitosDoCatalogo.adicionarEfeito(anel, efeito(TipoItemEfeito.DA_VANTAGEM, insolitus.getId(), 1,
+                null, null, null));
+        sincronizar();
+        equipado(fichaId, anel);
+        Long comum = equipado(fichaId, catalogo);
+        dadivas.criar(fichaId, comum, daVantagem(insolitus, 1));
+        dadivas.criar(fichaId, comum, daVantagem(marcada, 1));
+        dadivas.criar(fichaId, comum, daVantagem(forca, 1));
+        sincronizar();
+
+        Long doMestre = fichaService.duplicar(fichaId, "Cópia do Mestre", false).getId();
+        sincronizar();
+        assertThat(itens.listarItens(doMestre, mestre.getId())).hasSize(2);
+        assertThat(lista(doMestre)).hasSize(3);
+
+        Usuario jogador = jogadorDaFicha();
+        Long doJogador = fichaService.duplicar(fichaId, "Cópia do jogador", true).getId();
+        sincronizar();
+
+        assertThat(itens.listarItens(doJogador, jogador.getId())).singleElement()
+                .satisfies(i -> assertThat(i.getNome()).isEqualTo("Anel comum"));
+        assertThat(lista(doJogador)).extracting(FichaVantagemResponse::vantagemConfigId)
+                .containsExactly(forca.getId());
+        // O original não muda
+        assertThat(itens.listarItens(fichaId, jogador.getId())).hasSize(2);
+    }
+
+    @Test
+    @DisplayName("Ficha excluída não impede a vantagem de virar Título")
+    void tituloComNpcExcluido() {
+        Long npc = fichaService.criar(new CreateFichaRequest(jogo.getId(), "Figurante", null, null, null, null,
+                null, null, true)).getId();
+        sincronizar();
+        dadivas.criar(npc, equipado(npc, catalogo), daVantagem(forca, 1));
+        sincronizar();
+        fichaService.deletar(npc);
+        sincronizar();
+
+        VantagemConfig mudada = vantagemRepository.findById(forca.getId()).orElseThrow();
+        entityManager.detach(mudada);
+        mudada.setTipoVantagem(TipoVantagem.TITULO);
+        vantagemCadastro.atualizar(forca.getId(), mudada);
+        sincronizar();
+
+        assertThat(vantagemRepository.findById(forca.getId()).orElseThrow().getTipoVantagem())
+                .isEqualTo(TipoVantagem.TITULO);
+    }
+
+    @Test
+    @DisplayName("Importar põe o nível na faixa e deixa de fora o Título")
+    void importarForaDaFaixa() throws Exception {
+        efeitosDoCatalogo.adicionarEfeito(catalogo, efeito(TipoItemEfeito.DA_VANTAGEM, forca.getId(), 2,
+                null, null, null));
+        sincronizar();
+        ObjectNode arquivo = (ObjectNode) json.readTree(json.writeValueAsString(exportacao.exportar(jogo.getId())));
+
+        assertThat(importadoComNivel(arquivo, 999)).containsExactly("Dá a vantagem Força de teste, nível 3");
+        assertThat(importadoComNivel(arquivo, -3)).containsExactly("Dá a vantagem Força de teste, nível 1");
+        assertThat(importadoComNivel(arquivo, null)).containsExactly("Dá a vantagem Força de teste, nível 1");
+
+        arquivo.withArray("vantagens").forEach(v -> {
+            if (v.path("nome").asString().equals("Força de teste")) {
+                ((ObjectNode) v).put("tipoVantagem", "TITULO");
+            }
+        });
+        assertThat(importadoComNivel(arquivo, 1)).isEmpty();
+    }
+
+    private List<String> importadoComNivel(ObjectNode arquivo, Integer nivel) throws Exception {
+        arquivo.withArray("itens").forEach(i -> ((ObjectNode) i).withArray("efeitos").forEach(e -> {
+            if (e.path("tipoEfeito").asString().equals("DA_VANTAGEM")) {
+                ((ObjectNode) e).put("vantagemNivel", nivel);
+            }
+        }));
+        Long vazio = jogoVazio();
+        exportacao.importar(vazio, json.treeToValue(arquivo, ConfigImportRequest.class));
+        sincronizar();
+        return textos(vazio);
+    }
+
+    private VantagemConfig vantagem(String nome, TipoVantagem tipo, Boolean soDeItem) {
+        return vantagemRepository.save(VantagemConfig.builder()
+                .jogo(entityManager.getReference(Jogo.class, jogo.getId())).nome(nome)
+                .nivelMaximo(1).formulaCusto("2").tipoVantagem(tipo).soDeItem(soDeItem).build());
+    }
+
+    private Usuario jogadorDaFicha() {
+        Usuario jogador = usuarioRepository.save(Usuario.builder().nome("Jogador")
+                .email(UUID.randomUUID() + "@test.com").provider("google")
+                .providerId(UUID.randomUUID().toString()).role("JOGADOR").build());
+        participanteRepository.save(JogoParticipante.builder().jogo(entityManager.getReference(Jogo.class, jogo.getId()))
+                .usuario(jogador).role(RoleJogo.JOGADOR).status(StatusParticipante.APROVADO).build());
+        entityManager.find(Ficha.class, fichaId).setJogadorId(jogador.getId());
+        sincronizar();
+        autenticar(jogador, "ROLE_JOGADOR");
+        return jogador;
+    }
+
     private void conferirCopia(Long jogoId, List<String> esperado) {
         assertThat(textos(jogoId)).containsExactlyInAnyOrderElementsOf(esperado);
         assertThat(vantagemRepository.findByJogoIdOrderByOrdemExibicao(jogoId))

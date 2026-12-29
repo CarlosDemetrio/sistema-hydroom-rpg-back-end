@@ -1133,3 +1133,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - 28/12: pacote UX-JOGADOR-1 pronto (P1 a P5 sem decisão; A1, A2 e R à espera do dono). Números: P1 = FE-244, P2 = BE-152, P3 = FE-245, P4 = FE-246, P5 = FE-247.
 - 28/12: T2A (44f21a80, e0f5a81a, c893431b) e T2B (7ca60fef, 63e66bce, ea08de5c, 20fa8a17) aceitas e juntas em fix/fe-juncao-28 (298ea229; 805 testes). Trinca-ferro no ensaio final com o servidor 78f73bc4.
 - 28/12: em construção, a partir de 298ea229 e 78f73bc4: FE-244 (Guaxe), FE-246 e 247 (Tuim), BE-152 (Anu, wt-be-ux). FE-245 depois.
+- 28/12: S0 = BE-146 (313f2852) aceito, com o desfazer da IA consertado; BE-152 (115861d0) aceito e junto: base f2d7d499. Em construção: BE-147 (Maracanã, wt-be-mesa), BE-149 e 148 (Ararinha, wt-be-ux). PostgreSQL 18 do BE-152 fica para o ensaio do lote.

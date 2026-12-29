@@ -111,11 +111,24 @@ public record ConfigExportResponse(
             br.com.hydroom.rpg.fichacontrolador.model.ConfigConflito conflito,
             /* Nulo em arquivo antigo: a escolha do jogo fica como está */
             Boolean jogadoresPassamItens,
-            Boolean renascidoCumpreNivelDoItem
+            Boolean renascidoCumpreNivelDoItem,
+            /* Nulo em arquivo antigo: a escolha do jogo fica como está */
+            Boolean jogadorRedistribuiPontos,
+            /* Nulo em arquivo antigo: a escolha do jogo fica como está */
+            br.com.hydroom.rpg.fichacontrolador.model.enums.ModoPegarItem modoPegarItem,
+            /* Nulo em arquivo antigo: a escolha do jogo fica como está */
+            Boolean jogadorSomaDinheiro,
+            /* Nulo em arquivo antigo: a escolha do jogo fica como está */
+            Boolean jogadorCuraTudo,
+            /* Nulo em arquivo antigo: a escolha do jogo fica como está */
+            Boolean jogadorVeItensDoMestre,
+            /* Nulo em arquivo antigo: a escolha do jogo fica como está */
+            Boolean numeroSorteTravado
     ) {
         public RegrasExport(List<String> partesDesligadas, Boolean danoMembroAfetaVidaTotal,
                             List<FaixaCargaExport> faixasCarga) {
-            this(partesDesligadas, danoMembroAfetaVidaTotal, faixasCarga, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null);
+            this(partesDesligadas, danoMembroAfetaVidaTotal, faixasCarga, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
+                    null, null, null, null, null, null);
         }
     }
 
@@ -340,7 +353,8 @@ public record ConfigExportResponse(
             String atributoNome,
             String aptidaoNome,
             Integer nivelMinimo,
-            Integer valorMinimo
+            Integer valorMinimo,
+            String bonusNome
     ) {}
 
     public record CategoriaVantagemExport(String nome, String descricao, String cor, Integer ordemExibicao) {}

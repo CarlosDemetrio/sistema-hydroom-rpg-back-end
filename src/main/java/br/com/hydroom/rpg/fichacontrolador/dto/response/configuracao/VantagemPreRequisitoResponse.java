@@ -13,6 +13,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoPreRequisito;
  *   <li>ATRIBUTO: {@code atributoId}, {@code atributoNome}, {@code atributoAbreviacao}, {@code valorMinimo}</li>
  *   <li>NIVEL: {@code valorMinimo}</li>
  *   <li>APTIDAO: {@code aptidaoId}, {@code aptidaoNome}, {@code valorMinimo}</li>
+ *   <li>BONUS: {@code bonusId}, {@code bonusNome}, {@code bonusSigla}, {@code valorMinimo}</li>
  * </ul>
  */
 public record VantagemPreRequisitoResponse(
@@ -41,6 +42,11 @@ public record VantagemPreRequisitoResponse(
     Long aptidaoId,
     String aptidaoNome,
 
-    // ATRIBUTO / APTIDAO / NIVEL
-    Integer valorMinimo
+    // ATRIBUTO / APTIDAO / BONUS / NIVEL
+    Integer valorMinimo,
+
+    // BONUS
+    Long bonusId,
+    String bonusNome,
+    String bonusSigla
 ) {}

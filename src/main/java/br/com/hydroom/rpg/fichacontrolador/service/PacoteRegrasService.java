@@ -52,6 +52,7 @@ public class PacoteRegrasService {
     private final BadalarConfigService badalares;
     private final PartesDoJogoService partesDoJogoService;
     private final VisibilidadeDeVantagens visibilidade;
+    private final VisibilidadeDeItens visibilidadeDeItens;
     private final AptidaoRequisitoService requisitosDeAptidao;
     private final ItemConfigService itens;
     private final RaridadeItemConfigService raridadesItem;
@@ -113,17 +114,18 @@ public class PacoteRegrasService {
     ) {}
 
     /**
-     * Quem pede e o que o jogo tem agora. Os segredos vêm antes da versão e das listas, e são
-     * eles, sem nova consulta, que filtram o conteúdo: concessão no meio da montagem não entra no
+     * Quem pede e o que o jogo tem agora. Os segredos e os itens conhecidos vêm antes da versão e
+     * das listas, e são eles, sem nova consulta, que filtram o conteúdo: concessão no meio da montagem não entra no
      * que é guardado para quem não a tinha.
      */
     public Chave chave(Long jogoId) {
         boolean mestre = authorizationService.isMestreNoJogo(jogoId);
         List<Long> segredos = mestre ? List.of() : visibilidade.segredos(jogoId);
+        List<Long> itensConhecidos = mestre ? List.of() : visibilidadeDeItens.conhecidos(jogoId);
         // Lida antes das listas: mudança no meio deixa o conteúdo na versão velha, que ninguém mais pede
         Long versao = jogoRepository.findVersaoRegras(jogoId)
                 .orElseThrow(() -> new ResourceNotFoundException("Jogo não encontrado: " + jogoId));
-        return new Chave(jogoId, versao, mestre ? "MESTRE" : "JOGADOR", segredos);
+        return new Chave(jogoId, versao, mestre ? "MESTRE" : "JOGADOR", segredos, itensConhecidos);
     }
 
     /**
@@ -148,6 +150,9 @@ public class PacoteRegrasService {
 
         List<AtributoConfig> doJogoAtributos = atributos.listar(jogoId);
         PartesDoJogo partes = partesDoJogoService.doJogo(jogoId);
+
+        Set<Long> itensEscondidos = mestre || partes.jogadorVeItensDoMestre()
+                ? Set.of() : visibilidadeDeItens.escondidosDoJogador(jogoId, chave.itens());
 
         return new Pacote(
                 chave.versao(),
@@ -178,7 +183,7 @@ public class PacoteRegrasService {
                 partes.modoCustoVantagem(),
                 partes.papeis().efetivos(doJogoAtributos),
                 partes.subirNivelRecupera(),
-                itens.listarComFiltros(jogoId, null, null, null, Pageable.unpaged()).getContent(),
+                itens.listarComFiltros(jogoId, null, null, null, itensEscondidos, Pageable.unpaged()).getContent(),
                 raridadesItem.listar(jogoId),
                 tiposItem.listar(jogoId),
                 moedas.listar(jogoId),

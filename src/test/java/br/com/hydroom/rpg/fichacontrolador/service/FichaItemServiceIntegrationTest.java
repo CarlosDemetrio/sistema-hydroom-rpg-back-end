@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarRegrasJogoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CreateFichaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarJogoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.FichaItemAdicionarRequest;
@@ -18,6 +19,10 @@ import br.com.hydroom.rpg.fichacontrolador.service.configuracao.TipoItemConfigSe
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.FichaStatus;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -30,6 +35,7 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
@@ -52,6 +58,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 @ActiveProfiles("test")
 @DisplayName("FichaItemService - Testes de Integração")
 class FichaItemServiceIntegrationTest {
+
+    @Autowired
+    private RegrasJogoService regrasJogoService;
 
     @Autowired
     private FichaItemService fichaItemService;
@@ -258,7 +267,10 @@ class FichaItemServiceIntegrationTest {
     @Test
     @DisplayName("Jogador não deve adicionar item de raridade restrita")
     void deveImpedirJogadorDeAdicionarItemDeRaridadeRestrita() {
-        // Arrange
+        // Arrange: item à vista do jogador; escondido, responde como o que não existe
+        autenticarComo(mestre);
+        regrasJogoService.atualizar(jogo.getId(), new AtualizarRegrasJogoRequest(null, null, null, null, null, null, null,
+                null, null, null, null, null, null, null, null, null, null, null, null, true, null));
         autenticarComo(jogador);
         var request = new FichaItemAdicionarRequest(itemRaro.getId(), 1, null, false);
 
@@ -614,6 +626,48 @@ class FichaItemServiceIntegrationTest {
 
         // Assert: 3.00 + 0.30 = 3.30
         assertThat(pesoTotal).isEqualByComparingTo("3.30");
+    }
+
+    // =========================================================
+    // FICHA ENCERRADA
+    // =========================================================
+
+    @ParameterizedTest
+    @EnumSource(value = FichaStatus.class, names = {"MORTA", "ABANDONADA"})
+    @DisplayName("Ficha encerrada recusa o jogador nas cinco rotas de item e aceita o Mestre")
+    void fichaEncerradaRecusaSoOJogador(FichaStatus status) {
+        Long fichaId = fichaDoJogador.getId();
+        autenticarComo(jogador);
+        Long guardado = fichaItemService.adicionarItem(fichaId,
+                new FichaItemAdicionarRequest(itemComum.getId(), 1, null, false), jogador.getId()).getId();
+        Long vestido = fichaItemService.adicionarItem(fichaId,
+                new FichaItemAdicionarRequest(itemComum.getId(), 1, null, false), jogador.getId()).getId();
+        fichaItemService.equiparItem(fichaId, vestido, jogador.getId());
+        Ficha ficha = fichaRepository.findById(fichaId).orElseThrow();
+        ficha.setStatus(status);
+        fichaRepository.saveAndFlush(ficha);
+        String recusa = status == FichaStatus.MORTA
+                ? "Esta ficha está morta e não recebe mudanças."
+                : "Esta ficha foi abandonada e não recebe mudanças.";
+
+        List<ThrowingCallable> rotas = List.of(
+                () -> fichaItemService.adicionarItem(fichaId,
+                        new FichaItemAdicionarRequest(itemComum.getId(), 1, null, false), jogador.getId()),
+                () -> fichaItemService.adicionarKit(fichaId, -1L, jogador.getId()),
+                () -> fichaItemService.equiparItem(fichaId, guardado, jogador.getId()),
+                () -> fichaItemService.desequiparItem(fichaId, vestido, jogador.getId()),
+                () -> fichaItemService.removerItem(fichaId, guardado, jogador.getId()));
+        rotas.forEach(rota -> assertThatThrownBy(rota)
+                .isInstanceOf(BusinessException.class).hasMessage(recusa));
+        assertThat(fichaItemService.listarItens(fichaId, jogador.getId()))
+                .extracting(FichaItem::isEquipado).containsExactlyInAnyOrder(false, true);
+
+        autenticarComo(mestre);
+        fichaItemService.adicionarItem(fichaId,
+                new FichaItemAdicionarRequest(itemComum.getId(), 1, null, false), mestre.getId());
+        fichaItemService.desequiparItem(fichaId, vestido, mestre.getId());
+        fichaItemService.removerItem(fichaId, guardado, mestre.getId());
+        assertThat(fichaItemService.listarItens(fichaId, mestre.getId())).hasSize(2);
     }
 
     // =========================================================

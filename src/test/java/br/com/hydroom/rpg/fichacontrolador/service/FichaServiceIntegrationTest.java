@@ -1,5 +1,7 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarRegrasJogoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarAptidaoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarAtributoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CreateFichaRequest;
@@ -1564,6 +1566,142 @@ class FichaServiceIntegrationTest {
         ValidationException ex = assertThrows(ValidationException.class,
                 () -> fichaService.atualizarStatus(ficha.getId(), FichaStatus.RASCUNHO));
         assertThat(ex.getErrors()).containsKey("status");
+    }
+
+    // =========================================================
+    // O QUE O JOGADOR FAZ NA PRÓPRIA FICHA
+    // =========================================================
+
+    @Autowired
+    private RegrasJogoService regrasJogoService;
+
+    @Test
+    @DisplayName("Regra desligada: jogador em ficha ativa não tira ponto, mas sobe")
+    void jogadorNaoTiraPontoDistribuido() {
+        Long ficha = fichaComPontos(FichaStatus.ATIVA);
+        var atributo = fichaAtributoRepository.findByFichaIdWithConfig(ficha).getFirst().getAtributoConfig();
+        var aptidao = fichaAptidaoRepository.findByFichaIdWithConfig(ficha).getFirst().getAptidaoConfig();
+        autenticarComo(jogador);
+
+        assertThatThrownBy(() -> fichaService.atualizarAtributos(ficha,
+                List.of(new AtualizarAtributoRequest(atributo.getId(), 1, null, null))))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage("Neste jogo, só o Mestre tira pontos já distribuídos: " + atributo.getNome() + ".");
+        assertThatThrownBy(() -> fichaService.atualizarAtributos(ficha,
+                List.of(new AtualizarAtributoRequest(atributo.getId(), 3, 0, null))))
+                .hasMessage("Neste jogo, só o Mestre tira pontos já distribuídos: " + atributo.getNome() + ".");
+        assertThatThrownBy(() -> fichaService.atualizarAptidoes(ficha,
+                List.of(new AtualizarAptidaoRequest(aptidao.getId(), 1, null, null))))
+                .hasMessage("Neste jogo, só o Mestre tira pontos já distribuídos: " + aptidao.getNome() + ".");
+
+        fichaService.atualizarAtributos(ficha, List.of(new AtualizarAtributoRequest(atributo.getId(), 3, null, null)));
+        fichaService.atualizarAptidoes(ficha, List.of(new AtualizarAptidaoRequest(aptidao.getId(), 3, null, null)));
+    }
+
+    @Test
+    @DisplayName("Regra desligada: rascunho, Mestre e jogo com a regra ligada tiram pontos")
+    void quemPodeTirarPonto() {
+        Long rascunho = fichaComPontos(FichaStatus.RASCUNHO);
+        Long ativa = fichaComPontos(FichaStatus.ATIVA);
+        Long atributo = fichaAtributoRepository.findByFichaIdWithConfig(ativa).getFirst().getAtributoConfig().getId();
+        Long aptidao = fichaAptidaoRepository.findByFichaIdWithConfig(ativa).getFirst().getAptidaoConfig().getId();
+        var baixarAtributo = List.of(new AtualizarAtributoRequest(atributo, 1, null, null));
+        var baixarAptidao = List.of(new AtualizarAptidaoRequest(aptidao, 1, null, null));
+
+        autenticarComo(jogador);
+        fichaService.atualizarAtributos(rascunho, baixarAtributo);
+        fichaService.atualizarAptidoes(rascunho, baixarAptidao);
+        autenticarComo(mestre);
+        fichaService.atualizarAtributos(ativa, baixarAtributo);
+        fichaService.atualizarAptidoes(ativa, baixarAptidao);
+
+        Long outra = fichaComPontos(FichaStatus.ATIVA);
+        escolhas(true, null);
+        autenticarComo(jogador);
+        fichaService.atualizarAtributos(outra, baixarAtributo);
+        fichaService.atualizarAptidoes(outra, baixarAptidao);
+    }
+
+    @Test
+    @DisplayName("Número da sorte travado: o jogador escolhe uma vez; o Mestre muda")
+    void numeroDaSorteTravado() {
+        Long ficha = fichaComPontos(FichaStatus.ATIVA);
+        escolhas(false, true);
+        autenticarComo(jogador);
+
+        fichaService.definirNumeroSorte(ficha, 3);
+        fichaService.definirNumeroSorte(ficha, 3);
+        String recusa = "Neste jogo, só o Mestre muda o número da sorte depois de escolhido.";
+        assertThatThrownBy(() -> fichaService.definirNumeroSorte(ficha, 4)).hasMessage(recusa);
+        assertThatThrownBy(() -> fichaService.definirNumeroSorte(ficha, null)).hasMessage(recusa);
+        assertThat(fichaRepository.findById(ficha).orElseThrow().getNumeroSorte()).isEqualTo(3);
+
+        autenticarComo(mestre);
+        fichaService.definirNumeroSorte(ficha, 4);
+        assertThat(fichaRepository.findById(ficha).orElseThrow().getNumeroSorte()).isEqualTo(4);
+    }
+
+    @Test
+    @DisplayName("Até 4 favoritas, sem mexer em pontos; a cópia leva")
+    void aptidoesFavoritas() {
+        Long ficha = fichaComPontos(FichaStatus.ATIVA);
+        List<Long> aptidoes = fichaAptidaoRepository.findByFichaIdWithConfig(ficha).stream()
+                .map(a -> a.getAptidaoConfig().getId()).toList();
+        autenticarComo(jogador);
+
+        aptidoes.subList(0, 4).forEach(a -> fichaService.marcarAptidaoFavorita(ficha, a, true));
+        fichaService.marcarAptidaoFavorita(ficha, aptidoes.get(0), true);
+        assertThatThrownBy(() -> fichaService.marcarAptidaoFavorita(ficha, aptidoes.get(4), true))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage("Você já tem 4 favoritas. Tire uma antes.");
+        fichaService.marcarAptidaoFavorita(ficha, aptidoes.get(1), false);
+        fichaService.marcarAptidaoFavorita(ficha, aptidoes.get(4), true);
+        entityManager.flush();
+        entityManager.clear();
+
+        assertThat(favoritas(ficha)).containsExactlyInAnyOrder(
+                aptidoes.get(0), aptidoes.get(2), aptidoes.get(3), aptidoes.get(4));
+        assertThat(fichaVidaService.getEstadoCombate(ficha).aptidoesFavoritas())
+                .containsExactlyElementsOf(favoritas(ficha));
+
+        autenticarComo(mestre);
+        Long copia = fichaService.duplicar(ficha, "Cópia", true).getId();
+        assertThat(favoritas(copia)).containsExactlyInAnyOrderElementsOf(favoritas(ficha));
+    }
+
+    @Autowired
+    private FichaVidaService fichaVidaService;
+
+    private List<Long> favoritas(Long ficha) {
+        return fichaAptidaoRepository.findByFichaIdWithConfig(ficha).stream()
+                .filter(a -> Boolean.TRUE.equals(a.getFavorita()))
+                .sorted(java.util.Comparator.comparing(a -> a.getId()))
+                .map(a -> a.getAptidaoConfig().getId()).toList();
+    }
+
+    /** Ficha do jogador com base 2 no primeiro atributo e na primeira aptidão. */
+    private Long fichaComPontos(FichaStatus status) {
+        autenticarComo(mestre);
+        Long id = fichaService.criar(new CreateFichaRequest(jogo.getId(), "Pontos " + status + counter.getAndIncrement(),
+                jogador.getId(), null, null, null, null, null, false)).getId();
+        var atributo = fichaAtributoRepository.findByFichaIdWithConfig(id).getFirst();
+        atributo.setBase(2);
+        atributo.setNivel(1);
+        var aptidao = fichaAptidaoRepository.findByFichaIdWithConfig(id).getFirst();
+        aptidao.setBase(2);
+        Ficha ficha = fichaRepository.findById(id).orElseThrow();
+        ficha.setStatus(status);
+        ficha.setXp(100000L);
+        ficha.setNivel(10);
+        entityManager.flush();
+        return id;
+    }
+
+    private void escolhas(boolean redistribui, Boolean sorteTravada) {
+        autenticarComo(mestre);
+        regrasJogoService.atualizar(jogo.getId(), new AtualizarRegrasJogoRequest(null, null, null, null, null,
+                null, null, null, null, null, null, null, null, null, null,
+                redistribui, null, null, null, null, sorteTravada));
     }
 
     // =========================================================

@@ -3,6 +3,7 @@ package br.com.hydroom.rpg.fichacontrolador.dto.response;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.EntregaHabilidade;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.EvolucaoCompanheiro;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ModoCustoVantagem;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.ModoPegarItem;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -24,6 +25,12 @@ public record RegrasJogoResponse(boolean usaDanoPorMembro, boolean danoMembroAfe
                                  EntregaHabilidade entregaHabilidade,
                                  boolean jogadoresPassamItens,
                                  boolean renascidoCumpreNivelDoItem,
+                                 boolean jogadorRedistribuiPontos,
+                                 ModoPegarItem modoPegarItem,
+                                 boolean jogadorSomaDinheiro,
+                                 boolean jogadorCuraTudo,
+                                 boolean jogadorVeItensDoMestre,
+                                 boolean numeroSorteTravado,
                                  /* Só no GET das regras, e com a mesa online ligada */
                                  @JsonInclude(JsonInclude.Include.NON_NULL) Boolean mesaAberta) {
 
@@ -31,6 +38,8 @@ public record RegrasJogoResponse(boolean usaDanoPorMembro, boolean danoMembroAfe
         return new RegrasJogoResponse(usaDanoPorMembro, danoMembroAfetaVidaTotal, partes, modoCustoVantagem,
                 atributoVidaId, atributoEssenciaId, atributoCargaId, subirNivelRecupera, dadoTeste,
                 evolucaoCompanheiro, limiteCompanheiros, entradaComAprovacao, danoExcedenteContinua,
-                entregaHabilidade, jogadoresPassamItens, renascidoCumpreNivelDoItem, aberta);
+                entregaHabilidade, jogadoresPassamItens, renascidoCumpreNivelDoItem,
+                jogadorRedistribuiPontos, modoPegarItem, jogadorSomaDinheiro, jogadorCuraTudo,
+                jogadorVeItensDoMestre, numeroSorteTravado, aberta);
     }
 }

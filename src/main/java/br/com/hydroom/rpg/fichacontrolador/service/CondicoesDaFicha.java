@@ -88,9 +88,11 @@ public class CondicoesDaFicha {
         if (!partes.ligada(ParteDoJogo.CONDICOES) || !EM_JOGO.contains(ficha.getStatus()) || !mestre && !dono) {
             return List.of();
         }
+        Map<AlvoEfeito, Map<Long, String>> nomes = nomesDosAlvos.doJogo(ficha.getJogo().getId());
         return condicaoRepository.findByJogoIdOrderByOrdemExibicao(ficha.getJogo().getId()).stream()
                 .filter(c -> mestre || c.getJogadorPodeAplicar())
-                .map(c -> new CondicaoAplicavelResponse(c.getId(), c.getNome()))
+                .map(c -> new CondicaoAplicavelResponse(c.getId(), c.getNome(), c.getDescricao(), c.getDuracaoTipo(),
+                        c.getDuracaoRodadas(), c.getDanoPorRodada(), efeitos(c, 1, partes, nomes)))
                 .toList();
     }
 

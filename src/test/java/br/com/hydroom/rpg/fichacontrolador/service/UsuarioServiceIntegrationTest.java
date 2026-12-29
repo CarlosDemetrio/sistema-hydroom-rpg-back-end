@@ -1,9 +1,11 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarPreferenciasRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.UsuarioResponse;
 import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
 import br.com.hydroom.rpg.fichacontrolador.model.Jogo;
 import br.com.hydroom.rpg.fichacontrolador.model.JogoParticipante;
+import br.com.hydroom.rpg.fichacontrolador.model.PreferenciasDoUsuario;
 import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
@@ -19,6 +21,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
+import jakarta.persistence.EntityManager;
 
 import java.time.LocalDate;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -53,6 +56,9 @@ class UsuarioServiceIntegrationTest {
 
     @Autowired
     private JogoParticipanteRepository participanteRepository;
+
+    @Autowired
+    private EntityManager entityManager;
 
     private static final AtomicInteger counter = new AtomicInteger(1);
 
@@ -247,6 +253,44 @@ class UsuarioServiceIntegrationTest {
         assertThat(response.getAtivo()).isTrue();
         assertThat(response.getStatus()).isNotNull();
         assertThat(response.getJogos()).isNotNull();
+    }
+
+    // =========================================================
+    // TESTES: PREFERÊNCIAS DE APARÊNCIA (BE-152)
+    // =========================================================
+
+    @Test
+    @DisplayName("Quem nunca escolheu a aparência recebe preferências nulas")
+    void usuarioNovoNaoTemPreferencias() {
+        autenticarComo(jogador);
+
+        assertThat(usuarioService.buscarAtualComContexto().getPreferencias()).isNull();
+    }
+
+    @Test
+    @DisplayName("Campo não enviado mantém o gravado, e o que foi gravado volta do banco")
+    void gravarTemaEDepoisDadoMantemOsDois() {
+        autenticarComo(jogador);
+        var dado = new AtualizarPreferenciasRequest.Dado("classico", "#00ff00", "#FFFFFF");
+
+        usuarioService.atualizarPreferencias(new AtualizarPreferenciasRequest("runa", "claro", null));
+        usuarioService.atualizarPreferencias(new AtualizarPreferenciasRequest(null, null, dado));
+        entityManager.flush();
+        entityManager.clear();
+
+        assertThat(usuarioService.buscarAtualComContexto().getPreferencias()).isEqualTo(new PreferenciasDoUsuario(
+                "runa", "claro", new PreferenciasDoUsuario.DadoEscolhido("classico", "#00ff00", "#FFFFFF")));
+    }
+
+    @Test
+    @DisplayName("A aparência de uma conta não aparece em outra")
+    void preferenciasSaoDeCadaConta() {
+        autenticarComo(jogador);
+        usuarioService.atualizarPreferencias(new AtualizarPreferenciasRequest("runa", null, null));
+
+        autenticarComo(mestre);
+
+        assertThat(usuarioService.buscarAtualComContexto().getPreferencias()).isNull();
     }
 
     // =========================================================

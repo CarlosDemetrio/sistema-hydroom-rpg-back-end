@@ -106,6 +106,7 @@ class ForaDoJogoIntegrationTest extends ContratoMvcTestBase {
         corpos.put("POST /api/v1/fichas/{id}/vantagens", "{\"vantagemConfigId\":%d}".formatted(vantagens.get(0)));
         corpos.put("PUT /api/v1/fichas/{id}/atributos", "[{\"atributoConfigId\":%d,\"base\":1}]".formatted(atributo));
         corpos.put("PUT /api/v1/fichas/{id}/aptidoes", "[{\"aptidaoConfigId\":%d,\"base\":1}]".formatted(aptidao));
+        corpos.put("PUT /api/v1/fichas/{id}/aptidoes/{aptidaoConfigId}/favorita", "{\"favorita\":true}");
         corpos.put("PUT /api/v1/fichas/{id}/vida", "{\"vidaAtual\":3}");
         corpos.put("PUT /api/v1/fichas/{id}/tags", "{\"tags\":[\"Fora\"]}");
         corpos.put("POST /api/v1/fichas/{id}/companheiros", "{\"nome\":\"Íris\",\"tipo\":\"Águia\"}");
@@ -478,6 +479,8 @@ class ForaDoJogoIntegrationTest extends ContratoMvcTestBase {
         sincronizar();
         return Map.ofEntries(
                 Map.entry("condicoes", condicao.getId()),
+                Map.entry("aptidoes", ids("SELECT a FROM AptidaoConfig a WHERE a.jogo.id = :jogo ORDER BY a.id",
+                        AptidaoConfig.class, AptidaoConfig::getId).getFirst()),
                 Map.entry("renascimentos", ato.getId()),
                 Map.entry("habilidades", habilidade.getId()),
                 Map.entry("titulos", titulo.getId()),

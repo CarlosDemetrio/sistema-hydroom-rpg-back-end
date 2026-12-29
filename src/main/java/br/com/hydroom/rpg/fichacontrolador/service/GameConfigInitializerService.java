@@ -356,6 +356,8 @@ public class GameConfigInitializerService {
         RegrasJogo regras = RegrasJogo.builder()
                 .jogo(jogo)
                 .influenciaLigada(true)
+                .jogadorRedistribuiPontos(false)
+                .jogadorVeItensDoMestre(false)
                 .renascerXpAMais(EscadaPadrao.RENASCER_XP_A_MAIS_JOGO_NOVO)
                 .build();
         atributos.stream()
@@ -1032,6 +1034,8 @@ public class GameConfigInitializerService {
             log.debug("{} efeitos de vantagem criados", efeitos.size());
         }
 
+        Map<String, BonusConfig> bonusPorSigla = bonusMap.values().stream().filter(b -> b.getSigla() != null)
+                .collect(Collectors.toMap(BonusConfig::getSigla, b -> b, (a, b) -> a));
         List<VantagemPreRequisito> preRequisitos = new ArrayList<>();
         for (VantagemConfigDTO dto : dtos) {
             VantagemConfig vantagem = vantagemMap.get(dto.getSigla());
@@ -1041,9 +1045,20 @@ public class GameConfigInitializerService {
 
             for (VantagemPreRequisitoDefault preRequisitoDto : dto.getPreRequisitos()) {
                 if (preRequisitoDto.tipo() != TipoPreRequisito.VANTAGEM) {
+                    AtributoConfig atributo = preRequisitoDto.tipo() == TipoPreRequisito.ATRIBUTO
+                            ? atributoMap.get(preRequisitoDto.alvoSigla()) : null;
+                    BonusConfig bonus = preRequisitoDto.tipo() == TipoPreRequisito.BONUS
+                            ? bonusPorSigla.get(preRequisitoDto.alvoSigla()) : null;
+                    if (preRequisitoDto.alvoSigla() != null && atributo == null && bonus == null) {
+                        log.warn("Alvo '{}' não encontrado para '{}'. Pulando pré-requisito.",
+                                preRequisitoDto.alvoSigla(), vantagem.getNome());
+                        continue;
+                    }
                     preRequisitos.add(VantagemPreRequisito.builder()
                             .vantagem(vantagem)
                             .tipo(preRequisitoDto.tipo())
+                            .atributo(atributo)
+                            .bonus(bonus)
                             .valorMinimo(preRequisitoDto.valorMinimo())
                             .build());
                     continue;

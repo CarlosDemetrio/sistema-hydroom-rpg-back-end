@@ -42,6 +42,9 @@ class SubirDeNivelSaldoIntegrationTest {
         vigor = as.stream().filter(a -> "VIG".equals(a.getAbreviacao())).findFirst().orElseThrow().getId();
         sab = as.stream().filter(a -> "SAB".equals(a.getAbreviacao())).findFirst().orElseThrow().getId();
         jdbc.update("update niveis_config set pontos_atributo=20, limitador_atributo=100 where jogo_id=?", jogo.getId());
+        // Jogo novo nasce sem redistribuir pontos, e os casos daqui tiram e repõem pelo jogador
+        regras.atualizar(jogo.getId(), new AtualizarRegrasJogoRequest(null, null, null, null, null, null, null, null,
+                null, null, null, null, null, null, null, true, null, null, null, null, null));
         ficha = criar(false);
     }
     void xp(long v) { entrar(mestre); fichas.concederXp(ficha, new ConcederXpRequest(v, null)); sinc(); }

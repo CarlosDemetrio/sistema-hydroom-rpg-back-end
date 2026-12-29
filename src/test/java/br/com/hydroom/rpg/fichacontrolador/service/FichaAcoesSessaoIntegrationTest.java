@@ -912,6 +912,44 @@ class FichaAcoesSessaoIntegrationTest {
                 valor, ficha.getId(), membroId);
     }
 
+    @Autowired private RegrasJogoService regrasJogoService;
+
+    @Test
+    @DisplayName("Regra de curar tudo desligada: o dano do lote vale e o curar volta recusado, sem derrubar")
+    void curarTudoSoDoMestre() {
+        autenticarComo(mestre);
+        regrasJogoService.atualizar(jogo.getId(), new br.com.hydroom.rpg.fichacontrolador.dto.request
+                .AtualizarRegrasJogoRequest(null, null, null, null, null, null, null, null, null, null, null,
+                null, null, null, null, null, null, null, false, null, null));
+        autenticarComo(jogador);
+        assertThat(fichaVidaService.getEstadoCombate(ficha.getId()).podeCurarTudo()).isFalse();
+        AcaoSessaoRequest cura = curarTudoAcao();
+
+        var resposta = aplicar(vida(-5), cura);
+
+        assertThat(resposta.resultados()).extracting(ResultadoAcaoResponse::motivo)
+                .containsExactly(null, "Neste jogo, só o Mestre cura tudo.");
+        assertThat(vidaAtual()).isEqualTo(13);
+        assertThat(unico(vida(2)).vida()).isEqualTo(2);
+
+        autenticarComo(mestre);
+        assertThat(fichaVidaService.getEstadoCombate(ficha.getId()).podeCurarTudo()).isTrue();
+        AcaoSessaoRequest doMestre = curarTudoAcao();
+        assertThat(unico(doMestre).motivo()).isNull();
+        assertThat(vidaAtual()).isEqualTo(18);
+    }
+
+    @Test
+    @DisplayName("Com a regra ligada o jogador cura tudo, como antes")
+    void jogadorCuraTudoPorPadrao() {
+        autenticarComo(jogador);
+        assertThat(fichaVidaService.getEstadoCombate(ficha.getId()).podeCurarTudo()).isTrue();
+        unico(vida(-5));
+
+        assertThat(unico(curarTudoAcao()).motivo()).isNull();
+        assertThat(vidaAtual()).isEqualTo(18);
+    }
+
     private AcaoSessaoRequest curarTudoAcao() {
         return acao(TipoAcaoSessao.CURAR_TUDO, null, null, null);
     }

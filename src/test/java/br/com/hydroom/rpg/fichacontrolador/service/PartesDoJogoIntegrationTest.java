@@ -27,6 +27,7 @@ import br.com.hydroom.rpg.fichacontrolador.model.Ficha;
 import br.com.hydroom.rpg.fichacontrolador.model.Jogo;
 import br.com.hydroom.rpg.fichacontrolador.model.JogoParticipante;
 import br.com.hydroom.rpg.fichacontrolador.model.Usuario;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.ModoPegarItem;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.StatusParticipante;
@@ -515,6 +516,67 @@ class PartesDoJogoIntegrationTest {
         exportImportService.importar(jogo.getId(), objectMapper.readValue(antigo, ConfigImportRequest.class));
         sincronizar();
         assertThat(partes.ligada(jogo.getId(), ParteDoJogo.ROLAR_DADOS)).isTrue();
+    }
+
+    @Test
+    @DisplayName("Regras do jogador: sem linha de regras, tudo como sempre foi")
+    void regrasDoJogadorSemLinha() {
+        jdbc.update("DELETE FROM regras_jogo WHERE jogo_id = ?", jogo.getId());
+        sincronizar();
+
+        var regras = regrasJogoService.buscar(jogo.getId());
+
+        assertThat(regras.jogadorRedistribuiPontos()).isTrue();
+        assertThat(regras.modoPegarItem()).isEqualTo(ModoPegarItem.LIVRE);
+        assertThat(regras.jogadorSomaDinheiro()).isTrue();
+        assertThat(regras.jogadorCuraTudo()).isTrue();
+        assertThat(regras.jogadorVeItensDoMestre()).isTrue();
+        assertThat(regras.numeroSorteTravado()).isFalse();
+    }
+
+    @Test
+    @DisplayName("Regras do jogador: jogo novo não redistribui pontos nem vê os itens do Mestre")
+    void regrasDoJogadorNoJogoNovo() {
+        var regras = regrasJogoService.buscar(jogo.getId());
+
+        assertThat(regras.jogadorRedistribuiPontos()).isFalse();
+        assertThat(regras.modoPegarItem()).isEqualTo(ModoPegarItem.LIVRE);
+        assertThat(regras.jogadorSomaDinheiro()).isTrue();
+        assertThat(regras.jogadorCuraTudo()).isTrue();
+        assertThat(regras.jogadorVeItensDoMestre()).isFalse();
+        assertThat(regras.numeroSorteTravado()).isFalse();
+    }
+
+    @Test
+    @DisplayName("Regras do jogador: cada escolha grava sozinha e não recalcula ficha")
+    void regrasDoJogadorGravamSemRecalcular() {
+        marcarAmeaca();
+
+        assertThat(gravarRegrasDoJogador(true, null, null, null, null, null).jogadorRedistribuiPontos()).isTrue();
+        assertThat(gravarRegrasDoJogador(null, ModoPegarItem.PAGANDO, null, null, null, null).modoPegarItem())
+                .isEqualTo(ModoPegarItem.PAGANDO);
+        assertThat(gravarRegrasDoJogador(null, null, false, null, null, null).jogadorSomaDinheiro()).isFalse();
+        assertThat(gravarRegrasDoJogador(null, null, null, false, null, null).jogadorCuraTudo()).isFalse();
+        assertThat(gravarRegrasDoJogador(null, null, null, null, true, null).jogadorVeItensDoMestre()).isTrue();
+        assertThat(gravarRegrasDoJogador(null, null, null, null, null, true).numeroSorteTravado()).isTrue();
+
+        var relido = regrasJogoService.buscar(jogo.getId());
+        assertThat(relido.jogadorRedistribuiPontos()).isTrue();
+        assertThat(relido.modoPegarItem()).isEqualTo(ModoPegarItem.PAGANDO);
+        assertThat(relido.jogadorSomaDinheiro()).isFalse();
+        assertThat(relido.jogadorCuraTudo()).isFalse();
+        assertThat(relido.jogadorVeItensDoMestre()).isTrue();
+        assertThat(relido.numeroSorteTravado()).isTrue();
+        assertThat(ameacaGravada()).isEqualTo(999);
+    }
+
+    private RegrasJogoResponse gravarRegrasDoJogador(Boolean redistribui, ModoPegarItem modo, Boolean soma,
+                                                     Boolean cura, Boolean veItens, Boolean sorte) {
+        regrasJogoService.atualizar(jogo.getId(), new AtualizarRegrasJogoRequest(null, null, null, null, null, null,
+                null, null, null, null, null, null, null, null, null,
+                redistribui, modo, soma, cura, veItens, sorte));
+        sincronizar();
+        return regrasJogoService.buscar(jogo.getId());
     }
 
     private RegrasJogoResponse trocarDado(int faces) {

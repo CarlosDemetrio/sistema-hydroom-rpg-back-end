@@ -1,5 +1,6 @@
 package br.com.hydroom.rpg.fichacontrolador.controller;
 
+import br.com.hydroom.rpg.fichacontrolador.dto.request.AptidaoFavoritaRequest;
 import br.com.hydroom.rpg.fichacontrolador.service.ItensQueDao;
 import br.com.hydroom.rpg.fichacontrolador.repository.JogoParticipanteRepository;
 import br.com.hydroom.rpg.fichacontrolador.model.FichaAptidao;
@@ -515,6 +516,18 @@ public class FichaController {
             @PathVariable Long id,
             @Valid @RequestBody List<AtualizarAptidaoRequest> requests) {
         return ResponseEntity.ok(comRequisitos(id, fichaService.atualizarAptidoes(id, requests)));
+    }
+
+    @PutMapping("/api/v1/fichas/{id}/aptidoes/{aptidaoConfigId}/favorita")
+    @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
+    @Operation(summary = "Marcar ou desmarcar uma aptidão como favorita",
+               description = "Até 4 por ficha. Não muda pontos nem recalcula. Jogador só nas próprias fichas em jogo.")
+    public ResponseEntity<Void> marcarAptidaoFavorita(
+            @PathVariable Long id,
+            @PathVariable Long aptidaoConfigId,
+            @Valid @RequestBody AptidaoFavoritaRequest request) {
+        fichaService.marcarAptidaoFavorita(id, aptidaoConfigId, request.favorita());
+        return ResponseEntity.noContent().build();
     }
 
     // ==================== VIDA (ESTADO DE COMBATE) ====================

@@ -168,7 +168,7 @@ public class AuthorizationService {
             .anyMatch(a -> a.getAuthority().equals(authority));
     }
 
-    private Long currentUserId() {
+    Long currentUserId() {
         String email = currentEmail();
         if (email == null) return null;
         return usuarioRepository.findByEmail(email)

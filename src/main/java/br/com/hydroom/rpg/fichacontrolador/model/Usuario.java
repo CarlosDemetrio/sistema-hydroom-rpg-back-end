@@ -82,6 +82,11 @@ public class Usuario extends BaseEntity {
     @AttributeOverride(name = "chaveMiniatura", column = @Column(name = "foto_chave_miniatura", length = 512))
     private ImagemDoCadastro foto;
 
+    /** Nulo: nunca escolheu; vale o do aparelho. */
+    @Convert(converter = PreferenciasDoUsuarioConverter.class)
+    @Column(name = "preferencias", columnDefinition = "TEXT")
+    private PreferenciasDoUsuario preferencias;
+
     public boolean temFotoPropria() {
         return foto != null && foto.getChave() != null;
     }

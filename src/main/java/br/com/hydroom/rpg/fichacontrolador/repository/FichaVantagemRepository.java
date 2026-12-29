@@ -52,6 +52,12 @@ public interface FichaVantagemRepository extends JpaRepository<FichaVantagem, Lo
             + "GROUP BY fv.vantagemConfig.id")
     List<Object[]> contarPorVantagem(@Param("jogoId") Long jogoId, @Param("fora") Collection<FichaStatus> fora);
 
+    /** Quem tem cada uma destas vantagens, já com a ficha. */
+    @Query("SELECT fv FROM FichaVantagem fv JOIN FETCH fv.ficha f "
+            + "WHERE fv.vantagemConfig.id IN :ids AND f.status NOT IN :fora")
+    List<FichaVantagem> findComFichaPorVantagens(@Param("ids") Collection<Long> ids,
+                                                 @Param("fora") Collection<FichaStatus> fora);
+
     /** Pontos que as desvantagens ativas devolvem à ficha. O join deixa de fora a configuração excluída. */
     @Query("SELECT COALESCE(SUM(fv.pontosDevolvidos), 0) FROM FichaVantagem fv JOIN fv.vantagemConfig vc "
             + "WHERE fv.ficha.id = :fichaId AND fv.deletedAt IS NULL")

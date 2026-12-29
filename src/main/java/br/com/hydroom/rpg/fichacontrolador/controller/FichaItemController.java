@@ -107,12 +107,13 @@ public class FichaItemController {
     @PostMapping("/kit")
     @PreAuthorize("hasAnyRole('MESTRE', 'JOGADOR')")
     @Operation(summary = "Abrir um kit na mochila",
-               description = "Adiciona cada peça do kit separada, de uma vez só, sem cobrar. Devolve as linhas "
+               description = "Adiciona cada peça do kit separada, de uma vez só; só cobra com forma COMPREI. Devolve as linhas "
                        + "criadas ou somadas. Jogador não abre kit com peça de raridade que não pode adicionar.")
     public ResponseEntity<List<FichaItemResponse>> adicionarKit(
             @PathVariable Long fichaId,
             @Valid @RequestBody FichaItemKitRequest request) {
-        List<FichaItem> linhas = fichaItemService.adicionarKit(fichaId, request.kitId(), getUsuarioAtualId());
+        List<FichaItem> linhas = fichaItemService.adicionarKit(fichaId, request.kitId(),
+                request.forma(), request.compraId(), getUsuarioAtualId());
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(detalhes.responder(linhas));
     }

@@ -612,6 +612,9 @@ class ItensQueDaoIntegrationTest {
         assertThat(kitMapper.toResponse(kitRepository.findById(kitComum).orElseThrow()).jogadorPodeAbrir())
                 .isTrue();
 
+        // À vista do jogador: escondidos, respondem como o que não existe
+        regras.atualizar(jogo.getId(), new AtualizarRegrasJogoRequest(null, null, null, null, null, null, null,
+                null, null, null, null, null, null, null, null, null, null, null, null, true, null));
         autenticar(jogador, "ROLE_JOGADOR");
         for (Long segredo : segredos) {
             assertThatThrownBy(() -> itens.adicionarItem(fichaId,

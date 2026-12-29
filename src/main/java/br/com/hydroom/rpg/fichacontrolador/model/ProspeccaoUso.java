@@ -54,4 +54,8 @@ public class ProspeccaoUso extends BaseEntity {
     /** Gasto para anular um erro crítico. Nulo é falso. */
     @Column(name = "anula_erro")
     private Boolean anulaErro;
+
+    /** Para que o dado foi usado. Nulo é sem motivo dito. */
+    @Column(name = "motivo", length = 100)
+    private String motivo;
 }

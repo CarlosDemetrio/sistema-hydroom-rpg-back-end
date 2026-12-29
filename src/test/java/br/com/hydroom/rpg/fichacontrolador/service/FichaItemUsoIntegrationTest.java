@@ -1,5 +1,9 @@
 package br.com.hydroom.rpg.fichacontrolador.service;
 
+import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.ParameterizedTest;
+import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarRegrasJogoRequest;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.ModoPegarItem;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AcoesSessaoRequest.AcaoSessaoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AcoesSessaoRequest.TipoAcaoSessao;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CreateFichaRequest;
@@ -121,6 +125,28 @@ class FichaItemUsoIntegrationTest {
 
         assertThat(unico(usar(pocao, 5)).item()).isEqualTo(5);
         assertThat(quantidade(pocao)).isEqualTo(5);
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = ModoPegarItem.class, names = {"PAGANDO", "SO_O_MESTRE"})
+    @DisplayName("Fora do modo livre o jogador usa e desfaz, mas não repõe; o Mestre repõe")
+    void reporForaDoModoLivre(ModoPegarItem modo) {
+        Long pocao = item("Poção", 3, CategoriaItem.CONSUMIVEL, SubcategoriaItem.POCAO);
+        autenticar(mestre);
+        regrasService.atualizar(jogo.getId(), new AtualizarRegrasJogoRequest(null, null, null, null, null, null, null,
+                null, null, null, null, null, null, null, null, null, modo, null, null, null, null));
+        autenticar(jogador);
+
+        assertThat(unico(usar(pocao, 5)).motivo()).isEqualTo("Neste jogo, o jogador não repõe itens.");
+        assertThat(quantidade(pocao)).isEqualTo(3);
+        AcaoSessaoRequest uso = usar(pocao, -1);
+        assertThat(unico(uso).item()).isEqualTo(-1);
+        assertThat(unico(desfazer(uso.id())).item()).isEqualTo(1);
+        assertThat(quantidade(pocao)).isEqualTo(3);
+
+        autenticar(mestre);
+        assertThat(unico(usar(pocao, 5)).item()).isEqualTo(5);
+        assertThat(quantidade(pocao)).isEqualTo(8);
     }
 
     @Test

@@ -157,7 +157,7 @@ public class JogoDuplicacaoService {
         var categorias = copiarCategorias(jogoOrigemId, novoJogo);
         var vantagens = copiarVantagens(jogoOrigemId, novoJogo, categorias);
         copiarEfeitos(vantagens, atributos, aptidoes, bonus, membros);
-        copiarPreRequisitos(vantagens, racas, classes, atributos, aptidoes);
+        copiarPreRequisitos(vantagens, racas, classes, atributos, aptidoes, bonus);
         copiarRequisitosDeAptidao(vantagens, racas, classes, atributos, aptidoes);
         copiarPontosVantagem(jogoOrigemId, novoJogo);
         copiarSubRecursosDeClasse(classes, bonus, aptidoes, vantagens);
@@ -202,6 +202,12 @@ public class JogoDuplicacaoService {
                         .limiteCompanheiros(origem.getLimiteCompanheiros())
                         .entregaHabilidade(origem.getEntregaHabilidade())
                         .jogadoresPassamItens(origem.getJogadoresPassamItens())
+                        .jogadorRedistribuiPontos(origem.getJogadorRedistribuiPontos())
+                        .modoPegarItem(origem.getModoPegarItem())
+                        .jogadorSomaDinheiro(origem.getJogadorSomaDinheiro())
+                        .jogadorCuraTudo(origem.getJogadorCuraTudo())
+                        .jogadorVeItensDoMestre(origem.getJogadorVeItensDoMestre())
+                        .numeroSorteTravado(origem.getNumeroSorteTravado())
                         .influenciaLigada(origem.getInfluenciaLigada())
                         .influencia(origem.getInfluencia())
                         .conflito(origem.getConflito())
@@ -549,7 +555,7 @@ public class JogoDuplicacaoService {
 
     private void copiarPreRequisitos(Map<Long, VantagemConfig> vantagens, Map<Long, Raca> racas,
                                      Map<Long, ClassePersonagem> classes, Map<Long, AtributoConfig> atributos,
-                                     Map<Long, AptidaoConfig> aptidoes) {
+                                     Map<Long, AptidaoConfig> aptidoes, Map<Long, BonusConfig> bonus) {
         vantagens.forEach((antigoId, vantagem) -> {
             for (VantagemPreRequisito original : ativos(preRequisitoRepository.findByVantagemId(antigoId))) {
                 VantagemConfig requisito = original.getRequisito() == null ? null : vantagens.get(original.getRequisito().getId());
@@ -557,9 +563,10 @@ public class JogoDuplicacaoService {
                 ClassePersonagem classe = original.getClasse() == null ? null : classes.get(original.getClasse().getId());
                 AtributoConfig atributo = original.getAtributo() == null ? null : atributos.get(original.getAtributo().getId());
                 AptidaoConfig aptidao = original.getAptidao() == null ? null : aptidoes.get(original.getAptidao().getId());
+                BonusConfig derivado = original.getBonus() == null ? null : bonus.get(original.getBonus().getId());
                 if (perdeuAlvo(original.getRequisito(), requisito) || perdeuAlvo(original.getRaca(), raca)
                         || perdeuAlvo(original.getClasse(), classe) || perdeuAlvo(original.getAtributo(), atributo)
-                        || perdeuAlvo(original.getAptidao(), aptidao)) {
+                        || perdeuAlvo(original.getAptidao(), aptidao) || perdeuAlvo(original.getBonus(), derivado)) {
                     continue;
                 }
                 preRequisitoRepository.save(VantagemPreRequisito.builder()
@@ -571,6 +578,7 @@ public class JogoDuplicacaoService {
                         .classe(classe)
                         .atributo(atributo)
                         .aptidao(aptidao)
+                        .bonus(derivado)
                         .valorMinimo(original.getValorMinimo())
                         .build());
             }

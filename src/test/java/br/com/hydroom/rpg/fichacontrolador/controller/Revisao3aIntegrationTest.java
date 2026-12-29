@@ -45,6 +45,8 @@ class Revisao3aIntegrationTest extends ContratoMvcTestBase {
     @Test
     @DisplayName("Ficha que cai de nível com os pontos gastos ainda renomeia, ganha XP e retira pontos")
     void quedaDeNivelNaoTrava() throws Exception {
+        como(mestre, put("/api/v1/jogos/{j}/regras", jogo.getId()).content("{\"jogadorRedistribuiPontos\":true}"))
+                .andExpect(status().isOk());
         participar(jogo, jogador, RoleJogo.JOGADOR, StatusParticipante.APROVADO);
         var criada = como(jogador, post("/api/v1/jogos/{j}/fichas", jogo.getId())
                 .content(("{\"jogoId\":%d,\"nome\":\"Heroi\",\"racaId\":%d,\"classeId\":%d,\"generoId\":%d,"

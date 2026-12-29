@@ -12,6 +12,7 @@ import br.com.hydroom.rpg.fichacontrolador.dto.request.configuracao.UpdateVantag
 import br.com.hydroom.rpg.fichacontrolador.dto.response.configuracao.VantagemEfeitoResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.configuracao.VantagemPreRequisitoResponse;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.configuracao.VantagemResponse;
+import br.com.hydroom.rpg.fichacontrolador.model.BonusConfig;
 import br.com.hydroom.rpg.fichacontrolador.model.VantagemConfig;
 import br.com.hydroom.rpg.fichacontrolador.model.VantagemPreRequisito;
 import org.mapstruct.*;
@@ -19,7 +20,7 @@ import org.mapstruct.*;
 /**
  * Mapper para conversão entre VantagemConfig e seus DTOs.
  */
-@Mapper(imports = {AptidaoConfig.class, AtributoConfig.class, CategoriaVantagem.class, ClassePersonagem.class, Raca.class, ReferenciaExcluida.class, VantagemConfig.class},
+@Mapper(imports = {AptidaoConfig.class, AtributoConfig.class, BonusConfig.class, CategoriaVantagem.class, ClassePersonagem.class, Raca.class, ReferenciaExcluida.class, VantagemConfig.class},
         componentModel = MappingConstants.ComponentModel.SPRING, uses = {TextoOpcional.class, VantagemEfeitoMapper.class})
 public interface VantagemConfigMapper {
 
@@ -45,6 +46,9 @@ public interface VantagemConfigMapper {
     @Mapping(target = "atributoAbreviacao", expression = "java(ReferenciaExcluida.ler(pr.getAtributo(), AtributoConfig::getAbreviacao))")
     @Mapping(target = "aptidaoId", expression = "java(ReferenciaExcluida.id(pr.getAptidao(), AptidaoConfig::getId))")
     @Mapping(target = "aptidaoNome", expression = "java(ReferenciaExcluida.ler(pr.getAptidao(), AptidaoConfig::getNome))")
+    @Mapping(target = "bonusId", expression = "java(ReferenciaExcluida.id(pr.getBonus(), BonusConfig::getId))")
+    @Mapping(target = "bonusNome", expression = "java(ReferenciaExcluida.ler(pr.getBonus(), BonusConfig::getNome))")
+    @Mapping(target = "bonusSigla", expression = "java(ReferenciaExcluida.ler(pr.getBonus(), BonusConfig::getSigla))")
     VantagemPreRequisitoResponse toPreRequisitoResponse(VantagemPreRequisito pr);
 
     @Mapping(target = "id", ignore = true)

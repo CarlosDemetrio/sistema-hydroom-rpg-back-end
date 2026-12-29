@@ -5,7 +5,9 @@ import br.com.hydroom.rpg.fichacontrolador.dto.request.CreateFichaRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.CriarJogoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.UsarProspeccaoRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.ProspeccaoUsoResponse;
+import br.com.hydroom.rpg.fichacontrolador.exception.BusinessException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ForbiddenException;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.FichaStatus;
 import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
 import br.com.hydroom.rpg.fichacontrolador.model.DadoProspeccaoConfig;
 import br.com.hydroom.rpg.fichacontrolador.model.Ficha;
@@ -34,6 +36,8 @@ import br.com.hydroom.rpg.fichacontrolador.repository.UsuarioRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -45,6 +49,7 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
@@ -492,6 +497,62 @@ class ProspeccaoServiceIntegrationTest {
         // Assert: apenas 1 pendente (o segundo uso)
         assertThat(pendentes).hasSize(1);
         assertThat(pendentes.get(0).status()).isEqualTo(ProspeccaoUsoStatus.PENDENTE);
+    }
+
+    // =========================================================
+    // PARA QUÊ? E FICHA ENCERRADA
+    // =========================================================
+
+    @Test
+    @DisplayName("O motivo volta no histórico e nos pendentes; vazio vira nulo")
+    void motivoDoUsoVoltaNoHistoricoENosPendentes() {
+        autenticarComo(mestre);
+        prospeccaoService.conceder(fichaJogador.getId(), new ConcederProspeccaoRequest(dadoD6.getId(), 3));
+
+        autenticarComo(jogador);
+        var comMotivo = prospeccaoService.usar(fichaJogador.getId(),
+                new UsarProspeccaoRequest(dadoD6.getId(), null, "  Abrir a porta  "));
+        var semMotivo = prospeccaoService.usar(fichaJogador.getId(),
+                new UsarProspeccaoRequest(dadoD6.getId(), null, "   "));
+
+        assertThat(comMotivo.motivo()).isEqualTo("Abrir a porta");
+        assertThat(semMotivo.motivo()).isNull();
+        assertThat(prospeccaoService.listarUsos(fichaJogador.getId()))
+                .extracting(ProspeccaoUsoResponse::motivo)
+                .containsExactlyInAnyOrder("Abrir a porta", null);
+        autenticarComo(mestre);
+        assertThat(prospeccaoService.listarPendentesJogo(jogo.getId()))
+                .extracting(ProspeccaoUsoResponse::motivo)
+                .containsExactlyInAnyOrder("Abrir a porta", null);
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = FichaStatus.class, names = {"MORTA", "ABANDONADA"})
+    @DisplayName("Ficha encerrada recusa o jogador ao usar e desfazer, e aceita o Mestre")
+    void fichaEncerradaRecusaSoOJogador(FichaStatus status) {
+        autenticarComo(mestre);
+        prospeccaoService.conceder(fichaJogador.getId(), new ConcederProspeccaoRequest(dadoD6.getId(), 2));
+        Ficha ficha = fichaRepository.findById(fichaJogador.getId()).orElseThrow();
+        ficha.setStatus(status);
+        fichaRepository.saveAndFlush(ficha);
+        String recusa = status == FichaStatus.MORTA
+                ? "Esta ficha está morta e não recebe mudanças."
+                : "Esta ficha foi abandonada e não recebe mudanças.";
+
+        autenticarComo(jogador);
+        assertThatThrownBy(() -> prospeccaoService.usar(fichaJogador.getId(),
+                new UsarProspeccaoRequest(dadoD6.getId())))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage(recusa);
+        assertThatThrownBy(() -> prospeccaoService.desfazerGanho(fichaJogador.getId(), 1L))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage(recusa);
+        assertThat(prospeccaoService.listarGanhos(fichaJogador.getId())).isEmpty();
+        assertThat(prospeccaoService.listarUsos(fichaJogador.getId())).isEmpty();
+
+        autenticarComo(mestre);
+        assertThat(prospeccaoService.usar(fichaJogador.getId(),
+                new UsarProspeccaoRequest(dadoD6.getId())).status()).isEqualTo(ProspeccaoUsoStatus.PENDENTE);
     }
 
     // =========================================================

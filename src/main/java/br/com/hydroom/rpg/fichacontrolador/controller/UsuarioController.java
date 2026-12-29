@@ -1,8 +1,10 @@
 package br.com.hydroom.rpg.fichacontrolador.controller;
 
+import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarPreferenciasRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.request.AtualizarUsuarioRequest;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.UsuarioResponse;
 import br.com.hydroom.rpg.fichacontrolador.mapper.UsuarioMapper;
+import br.com.hydroom.rpg.fichacontrolador.model.PreferenciasDoUsuario;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.UsuarioStatus;
 import br.com.hydroom.rpg.fichacontrolador.service.UsuarioService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -58,5 +60,14 @@ public class UsuarioController {
         var usuario = usuarioService.atualizarNome(request.nome());
         var response = usuarioMapper.toResponse(usuario);
         return ResponseEntity.ok(response);
+    }
+
+    @PutMapping("/me/preferencias")
+    @PreAuthorize("isAuthenticated()")
+    @Operation(summary = "Gravar a aparência da conta",
+               description = "Tema, claro ou escuro e cor dos dados. Campo não enviado mantém o gravado.")
+    public ResponseEntity<PreferenciasDoUsuario> atualizarPreferencias(
+            @Valid @RequestBody AtualizarPreferenciasRequest request) {
+        return ResponseEntity.ok(usuarioService.atualizarPreferencias(request));
     }
 }

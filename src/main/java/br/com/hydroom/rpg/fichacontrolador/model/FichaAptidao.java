@@ -79,6 +79,10 @@ public class FichaAptidao extends BaseEntity {
     @Column(name = "ajuste")
     private Integer ajuste = 0;
 
+    /** Marcada para aparecer na Sessão. Nulo é falso. */
+    @Column(name = "favorita")
+    private Boolean favorita;
+
     /**
      * Recalcula e persiste o total.
      */

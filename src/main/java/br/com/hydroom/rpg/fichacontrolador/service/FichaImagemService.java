@@ -52,7 +52,7 @@ import java.util.UUID;
  * <ul>
  *   <li>Máximo 20 imagens ativas por ficha</li>
  *   <li>Somente um AVATAR por ficha — ao adicionar novo, o anterior vira GALERIA</li>
- *   <li>Arquivo e tipoImagem são imutáveis após upload</li>
+ *   <li>O arquivo é imutável após o upload; o tipo só muda para promover uma imagem a retrato</li>
  *   <li>O arquivo só é entregue a quem vê a ficha</li>
  * </ul>
  */
@@ -165,12 +165,7 @@ public class FichaImagemService {
         }
 
         if (TipoImagem.AVATAR.equals(tipoImagem)) {
-            fichaImagemRepository.findByFichaIdAndTipoImagem(fichaId, TipoImagem.AVATAR)
-                    .ifPresent(avatarAnterior -> {
-                        avatarAnterior.setTipoImagem(TipoImagem.GALERIA);
-                        fichaImagemRepository.save(avatarAnterior);
-                        log.info("Avatar anterior (id={}) convertido para GALERIA na ficha {}", avatarAnterior.getId(), fichaId);
-                    });
+            rebaixarRetrato(fichaId);
         }
 
         FichaImagem imagem = FichaImagem.builder()
@@ -192,8 +187,8 @@ public class FichaImagemService {
     }
 
     /**
-     * Atualiza metadados da imagem (título e ordemExibicao). Campos nulos são ignorados.
-     * O arquivo e o tipoImagem são imutáveis.
+     * Atualiza metadados da imagem (título, ordem e só do Mestre) e, se pedido, a promove a retrato.
+     * Campos nulos são ignorados. O arquivo é imutável.
      *
      * @param fichaId        ID da ficha (validação de pertencimento)
      * @param imagemId       ID da imagem
@@ -215,13 +210,14 @@ public class FichaImagemService {
         if (!imagem.getFicha().isNpc()) {
             imagem.setSoDoMestre(null);
         }
+        boolean promovida = promoverARetrato(imagem, request.tipoImagem());
 
         imagem = fichaImagemRepository.save(imagem);
         log.info("Imagem {} atualizada na ficha {} pelo usuário {}", imagemId, fichaId, usuarioAtualId);
         // Quem vê o NPC só é avisado do que muda para ele: a ordem, esconder ou mostrar (o título ele não vê)
         boolean visivel = !Boolean.TRUE.equals(imagem.getSoDoMestre());
         avisarImagens(imagem.getFicha(),
-                eraVisivel != visivel || visivel && request.ordemExibicao() != null);
+                eraVisivel != visivel || visivel && (request.ordemExibicao() != null || promovida));
         return imagem;
     }
 
@@ -277,6 +273,36 @@ public class FichaImagemService {
     }
 
     // ==================== PRIVADOS ====================
+
+    /** Só promove: o retrato deixa de ser retrato quando outro toma o lugar. */
+    private boolean promoverARetrato(FichaImagem imagem, TipoImagem pedido) {
+        if (pedido == null) {
+            return false;
+        }
+        if (pedido != TipoImagem.AVATAR) {
+            throw new BusinessException("Escolha outra imagem como retrato.");
+        }
+        if (imagem.getTipoImagem() == TipoImagem.AVATAR) {
+            return false;
+        }
+        if (Boolean.TRUE.equals(imagem.getSoDoMestre())) {
+            throw new BusinessException("Mostre a imagem aos jogadores antes de usar como retrato.");
+        }
+        Long fichaId = imagem.getFicha().getId();
+        fichaRepository.findByIdParaAlterar(fichaId);
+        rebaixarRetrato(fichaId);
+        imagem.setTipoImagem(TipoImagem.AVATAR);
+        return true;
+    }
+
+    private void rebaixarRetrato(Long fichaId) {
+        fichaImagemRepository.findByFichaIdAndTipoImagem(fichaId, TipoImagem.AVATAR)
+                .ifPresent(anterior -> {
+                    anterior.setTipoImagem(TipoImagem.GALERIA);
+                    fichaImagemRepository.save(anterior);
+                    log.info("Avatar anterior (id={}) convertido para GALERIA na ficha {}", anterior.getId(), fichaId);
+                });
+    }
 
     /** Imagem só do Mestre não avisa quem vê o NPC: o Jogador não deve saber que mudou. */
     private void avisarImagens(Ficha ficha, boolean jogadorVe) {

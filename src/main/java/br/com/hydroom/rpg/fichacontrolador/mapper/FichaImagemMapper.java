@@ -24,10 +24,11 @@ public interface FichaImagemMapper {
     FichaImagemResponse toResponse(FichaImagem imagem);
 
     /**
-     * Atualiza apenas título e ordemExibicao — campos nulos são ignorados.
-     * O arquivo e o tipoImagem são imutáveis.
+     * Atualiza os metadados — campos nulos são ignorados. O arquivo é imutável e o tipo
+     * só muda no serviço, que garante um retrato por ficha.
      */
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+    @Mapping(target = "tipoImagem", ignore = true)
     void atualizarEntidade(AtualizarImagemRequest request, @MappingTarget FichaImagem imagem);
 
     default String caminhoDoArquivo(FichaImagem imagem) {

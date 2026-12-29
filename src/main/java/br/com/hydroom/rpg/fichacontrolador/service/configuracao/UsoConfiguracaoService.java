@@ -123,6 +123,7 @@ public class UsoConfiguracaoService {
                     efeitoDeVantagem("bonusAlvo"),
                     efeitoDeItem("bonusAlvo"),
                     efeitoDeCondicao(AlvoEfeito.BONUS),
+                    preRequisito("bonus"),
                     ficha("FichaBonus", "e.bonusConfig.id = :id and (coalesce(e.gloria, 0) <> 0 "
                             + "or coalesce(e.outros, 0) <> 0)"))),
             Map.entry(VantagemConfig.class, List.of(

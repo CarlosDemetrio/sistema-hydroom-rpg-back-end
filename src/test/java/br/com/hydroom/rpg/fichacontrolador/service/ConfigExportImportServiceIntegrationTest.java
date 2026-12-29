@@ -8,6 +8,7 @@ import br.com.hydroom.rpg.fichacontrolador.exception.ConflictException;
 import br.com.hydroom.rpg.fichacontrolador.exception.ValidationException;
 import br.com.hydroom.rpg.fichacontrolador.dto.response.ConfigExportResponse;
 import br.com.hydroom.rpg.fichacontrolador.model.*;
+import br.com.hydroom.rpg.fichacontrolador.model.enums.ModoPegarItem;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.ParteDoJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.RoleJogo;
 import br.com.hydroom.rpg.fichacontrolador.model.enums.TipoEfeito;
@@ -247,6 +248,39 @@ class ConfigExportImportServiceIntegrationTest {
         assertThat(partesDoJogoService.doJogo(jogoB.getId()).desligadas())
                 .containsExactlyInAnyOrder(ParteDoJogo.AMEACA, ParteDoJogo.INFLUENCIA, ParteDoJogo.BADALARES, ParteDoJogo.MESA_ONLINE);
         assertThat(partesDoJogoService.doJogo(jogoB.getId()).danoExcedenteContinua()).isTrue();
+    }
+
+    @Test
+    @DisplayName("as regras do jogador vão no arquivo; arquivo sem os campos não muda nada")
+    void deveLevarAsRegrasDoJogadorNoArquivo() {
+        regrasJogoRepository.save(RegrasJogo.builder().jogo(jogoA)
+                .jogadorRedistribuiPontos(false).modoPegarItem(ModoPegarItem.SO_O_MESTRE).jogadorSomaDinheiro(false)
+                .jogadorCuraTudo(false).jogadorVeItensDoMestre(false).numeroSorteTravado(true).build());
+
+        String arquivo = objectMapper.writeValueAsString(configExportImportService.exportar(jogoA.getId()));
+        configExportImportService.importar(jogoB.getId(), objectMapper.readValue(arquivo, ConfigImportRequest.class));
+        entityManager.flush();
+        entityManager.clear();
+        conferirRegrasDoJogadorTrocadas(jogoB.getId());
+
+        String antigo = arquivo.replaceAll(
+                ",\"(jogadorRedistribuiPontos|modoPegarItem|jogadorSomaDinheiro|jogadorCuraTudo|"
+                        + "jogadorVeItensDoMestre|numeroSorteTravado)\":(true|false|\"[A-Z_]+\")", "");
+        assertThat(antigo).doesNotContain("jogadorRedistribuiPontos", "modoPegarItem", "numeroSorteTravado");
+        configExportImportService.importar(jogoB.getId(), objectMapper.readValue(antigo, ConfigImportRequest.class));
+        entityManager.flush();
+        entityManager.clear();
+        conferirRegrasDoJogadorTrocadas(jogoB.getId());
+    }
+
+    private void conferirRegrasDoJogadorTrocadas(Long jogoId) {
+        PartesDoJogo partes = partesDoJogoService.doJogo(jogoId);
+        assertThat(partes.jogadorRedistribuiPontos()).isFalse();
+        assertThat(partes.modoPegarItem()).isEqualTo(ModoPegarItem.SO_O_MESTRE);
+        assertThat(partes.jogadorSomaDinheiro()).isFalse();
+        assertThat(partes.jogadorCuraTudo()).isFalse();
+        assertThat(partes.jogadorVeItensDoMestre()).isFalse();
+        assertThat(partes.numeroSorteTravado()).isTrue();
     }
 
     @Test

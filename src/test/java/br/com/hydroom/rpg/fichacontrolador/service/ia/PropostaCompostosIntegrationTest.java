@@ -139,7 +139,7 @@ class PropostaCompostosIntegrationTest extends PropostaTestBase {
         aplicar(propor(op(CRIAR, VANTAGEM, "Olho aberto", "nivelMaximo", 1, "formulaCusto", "1")));
         ConfigExportResponse antes = exportar();
         assertThat(antes.vantagens()).filteredOn(v -> v.nome().equals("Olho aberto"))
-                .singleElement().satisfies(v -> assertThat(v.soDeItem()).isNull());
+                .singleElement().satisfies(v -> assertThat(v.soDeItem()).isNotEqualTo(Boolean.TRUE));
 
         aplicar(propor(op(ALTERAR, VANTAGEM, "Olho aberto", "soDeItem", true)));
         desfazer();

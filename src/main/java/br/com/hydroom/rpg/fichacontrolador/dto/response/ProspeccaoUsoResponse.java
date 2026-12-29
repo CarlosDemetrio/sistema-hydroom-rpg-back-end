@@ -14,5 +14,7 @@ public record ProspeccaoUsoResponse(
         LocalDateTime criadoEm,
         boolean anulaErro,
         /** Reverter ainda devolve o dado. */
-        boolean devolve
+        boolean devolve,
+        /** Para que o dado foi usado; nulo se não disseram. */
+        String motivo
 ) {}

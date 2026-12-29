@@ -1138,3 +1138,4 @@ SITE NO AR (24/12 18:38): administrador do dono ajustado no banco, com ok dele. 
 - 28/12: BE-149 (2ca66f5f) e BE-148 itens 1 a 3 (80db0ba2) entregues. Item 4 (esconder itens): decidido como os Insólitus, um lugar só, com o que a pessoa conhece na chave da cópia do pacote de regras; Ararinha segue.
 - 28/12: FE-248 (9d4d45b2) aceito e publicado só nas telas (publicar29); hash em origin/main.
 - 28/12: FE-244 (ed4de7a0) aceito e junto em fix/fe-juncao-28; espera FE-246 e 247 (Tuim) para subir.
+- 28/12: FE-245 (3a87ac43) aceito e junto em fix/fe-juncao-28; sem efeito até o servidor com BE-152 subir.
